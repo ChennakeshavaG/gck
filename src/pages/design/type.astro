@@ -5,34 +5,19 @@
 import Sample from './_Sample.astro';
 
 const pairings = [
-  {
-    id: 'A',
-    name: 'IBM Plex Sans + Plex Mono',
-    note: 'Engineered and even. Reads like a well-made manual.',
-    body: "'IBM Plex Sans', sans-serif",
-    head: "'IBM Plex Sans', sans-serif",
-    mono: "'IBM Plex Mono', monospace",
-  },
+  // Kept from round one
   {
     id: 'B',
     name: 'Atkinson Hyperlegible Next + Mono',
-    note: 'Designed for legibility: every letter shape is made hard to confuse.',
+    note: 'Round one. Designed for legibility.',
     body: "'Atkinson Hyperlegible Next', sans-serif",
     head: "'Atkinson Hyperlegible Next', sans-serif",
     mono: "'Atkinson Hyperlegible Mono', monospace",
   },
   {
-    id: 'C',
-    name: 'Source Serif 4 + JetBrains Mono',
-    note: 'Serif body with mono labels. A lab notebook.',
-    body: "'Source Serif 4', serif",
-    head: "'Source Serif 4', serif",
-    mono: "'JetBrains Mono', monospace",
-  },
-  {
     id: 'D',
     name: 'Recursive (one family)',
-    note: 'A single font that morphs from sans to mono. Informal, unmistakable.',
+    note: 'Round one. One font that morphs from sans to mono.',
     body: "'Recursive', sans-serif",
     head: "'Recursive', sans-serif",
     mono: "'Recursive', monospace",
@@ -43,25 +28,84 @@ const pairings = [
   {
     id: 'E',
     name: 'Literata + Geist + Geist Mono',
-    note: 'An e-reader serif for the text, a crisp sans for headings and labels.',
+    note: 'Round one. E-reader serif text, crisp sans headings.',
     body: "'Literata', serif",
     head: "'Geist', sans-serif",
     mono: "'Geist Mono', monospace",
+  },
+  // Round two: mixes of the three above
+  {
+    id: 'F',
+    name: 'Atkinson text + Recursive headings and code',
+    note: 'B crossed with D: calm text, Recursive supplies the character.',
+    body: "'Atkinson Hyperlegible Next', sans-serif",
+    head: "'Recursive', sans-serif",
+    mono: "'Recursive', monospace",
+    headVar: "'MONO' 0, 'CASL' 1",
+    monoVar: "'MONO' 1, 'CASL' 0",
+  },
+  {
+    id: 'G',
+    name: 'Literata text + Recursive headings and code',
+    note: 'E crossed with D: bookish text, playful technical headings.',
+    body: "'Literata', serif",
+    head: "'Recursive', sans-serif",
+    mono: "'Recursive', monospace",
+    headVar: "'MONO' 0, 'CASL' 1",
+    monoVar: "'MONO' 1, 'CASL' 0",
+  },
+  // Round two: new families
+  {
+    id: 'H',
+    name: 'Lexend + Red Hat Mono',
+    note: 'Lexend was built from reading-speed research. Wide and open. No true italic.',
+    body: "'Lexend', sans-serif",
+    head: "'Lexend', sans-serif",
+    mono: "'Red Hat Mono', monospace",
+  },
+  {
+    id: 'I',
+    name: 'Spline Sans + Spline Sans Mono',
+    note: 'Compact and slightly quirky; made for dense interfaces. No true italic.',
+    body: "'Spline Sans', sans-serif",
+    head: "'Spline Sans', sans-serif",
+    mono: "'Spline Sans Mono', monospace",
+  },
+  {
+    id: 'J',
+    name: 'Reddit Sans + Reddit Mono',
+    note: 'Friendly and round, tuned for long threads on phones.',
+    body: "'Reddit Sans', sans-serif",
+    head: "'Reddit Sans', sans-serif",
+    mono: "'Reddit Mono', monospace",
+  },
+  {
+    id: 'K',
+    name: 'Newsreader + Space Grotesk + Space Mono',
+    note: 'A screen-first news serif with odd, retro-technical headings and code.',
+    body: "'Newsreader', serif",
+    head: "'Space Grotesk', sans-serif",
+    mono: "'Space Mono', monospace",
   },
 ];
 
 const fontsUrl =
   'https://fonts.googleapis.com/css2' +
-  '?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400' +
-  '&family=IBM+Plex+Mono:wght@400;500' +
-  '&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400' +
+  '?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400' +
   '&family=Atkinson+Hyperlegible+Mono:wght@400;500' +
-  '&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400' +
-  '&family=JetBrains+Mono:wght@400;500' +
   '&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1' +
   '&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400' +
   '&family=Geist:wght@400;600' +
   '&family=Geist+Mono:wght@400;500' +
+  '&family=Lexend:wght@400;600' +
+  '&family=Red+Hat+Mono:wght@400;500' +
+  '&family=Spline+Sans:wght@400;600' +
+  '&family=Spline+Sans+Mono:wght@400;500' +
+  '&family=Reddit+Sans:ital,wght@0,400;0,600;1,400' +
+  '&family=Reddit+Mono:wght@400;500' +
+  '&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400' +
+  '&family=Space+Grotesk:wght@400;600' +
+  '&family=Space+Mono:wght@400' +
   '&display=swap';
 ---
 
