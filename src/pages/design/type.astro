@@ -1,0 +1,224 @@
+---
+// Design specimen: the same page set in several typeface pairings.
+// Temporary working page. Not linked from the site and excluded from the sitemap.
+// Colours are the browser's own defaults on purpose: this page is only about type.
+import Sample from './_Sample.astro';
+
+const pairings = [
+  {
+    id: 'A',
+    name: 'IBM Plex Sans + Plex Mono',
+    note: 'Engineered and even. Reads like a well-made manual.',
+    body: "'IBM Plex Sans', sans-serif",
+    head: "'IBM Plex Sans', sans-serif",
+    mono: "'IBM Plex Mono', monospace",
+  },
+  {
+    id: 'B',
+    name: 'Atkinson Hyperlegible Next + Mono',
+    note: 'Designed for legibility: every letter shape is made hard to confuse.',
+    body: "'Atkinson Hyperlegible Next', sans-serif",
+    head: "'Atkinson Hyperlegible Next', sans-serif",
+    mono: "'Atkinson Hyperlegible Mono', monospace",
+  },
+  {
+    id: 'C',
+    name: 'Source Serif 4 + JetBrains Mono',
+    note: 'Serif body with mono labels. A lab notebook.',
+    body: "'Source Serif 4', serif",
+    head: "'Source Serif 4', serif",
+    mono: "'JetBrains Mono', monospace",
+  },
+  {
+    id: 'D',
+    name: 'Recursive (one family)',
+    note: 'A single font that morphs from sans to mono. Informal, unmistakable.',
+    body: "'Recursive', sans-serif",
+    head: "'Recursive', sans-serif",
+    mono: "'Recursive', monospace",
+    bodyVar: "'MONO' 0, 'CASL' 0",
+    headVar: "'MONO' 0, 'CASL' 0.6",
+    monoVar: "'MONO' 1, 'CASL' 0",
+  },
+  {
+    id: 'E',
+    name: 'Literata + Geist + Geist Mono',
+    note: 'An e-reader serif for the text, a crisp sans for headings and labels.',
+    body: "'Literata', serif",
+    head: "'Geist', sans-serif",
+    mono: "'Geist Mono', monospace",
+  },
+];
+
+const fontsUrl =
+  'https://fonts.googleapis.com/css2' +
+  '?family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400' +
+  '&family=IBM+Plex+Mono:wght@400;500' +
+  '&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400' +
+  '&family=Atkinson+Hyperlegible+Mono:wght@400;500' +
+  '&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400' +
+  '&family=JetBrains+Mono:wght@400;500' +
+  '&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1' +
+  '&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400' +
+  '&family=Geist:wght@400;600' +
+  '&family=Geist+Mono:wght@400;500' +
+  '&display=swap';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Type specimen | gck.sh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fontsUrl} />
+  </head>
+  <body>
+    <div class="strip">
+      {
+        pairings.map((p) => (
+          <section
+            class="col"
+            style={`--body:${p.body};--head:${p.head};--mono:${p.mono};--body-var:${p.bodyVar ?? 'normal'};--head-var:${p.headVar ?? 'normal'};--mono-var:${p.monoVar ?? 'normal'}`}
+          >
+            <header class="tag">
+              <b>{p.id}</b> {p.name}
+              <small>{p.note}</small>
+            </header>
+            <div class="page">
+              <Sample />
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+
+  /* Columns sit side by side. Swipe on a phone, scroll sideways on a laptop. */
+  .strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .col {
+    flex: 0 0 min(100vw, 400px);
+    min-width: 0; /* let the code block scroll instead of widening the column */
+    scroll-snap-align: start;
+    border-right: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  .tag {
+    position: sticky;
+    top: 0;
+    padding: 10px 20px;
+    font: 13px/1.4 system-ui, sans-serif;
+    background: Canvas;
+    border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  .tag small {
+    display: block;
+    opacity: 0.65;
+  }
+
+  /* Same sizes and spacing in every column, so only the typeface differs. */
+  .page {
+    padding: 24px 20px 64px;
+    font-family: var(--body);
+    font-variation-settings: var(--body-var);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .page h1,
+  .page h2,
+  .page h3 {
+    font-family: var(--head);
+    font-variation-settings: var(--head-var);
+    font-weight: 600;
+    line-height: 1.25;
+    margin: 1.6em 0 0.5em;
+  }
+
+  .page h1 { font-size: 1.65em; margin-top: 0.3em; }
+  .page h2 { font-size: 1.3em; }
+  .page h3 { font-size: 1.1em; }
+
+  .page p,
+  .page ul,
+  .page pre,
+  .page blockquote,
+  .page table {
+    margin: 0 0 1em;
+  }
+
+  .page ul { padding-left: 1.2em; }
+  .page li { margin-bottom: 0.3em; }
+
+  .page .meta {
+    font-family: var(--mono);
+    font-variation-settings: var(--mono-var);
+    font-size: 0.72em;
+    letter-spacing: 0.04em;
+    opacity: 0.65;
+  }
+
+  .page .lede {
+    font-size: 1.08em;
+    opacity: 0.75;
+  }
+
+  .page code {
+    font-family: var(--mono);
+    font-variation-settings: var(--mono-var);
+    font-size: 0.9em;
+  }
+
+  .page pre {
+    padding: 12px 14px;
+    overflow-x: auto;
+    line-height: 1.5;
+    font-size: 0.82em;
+    border: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  .page pre code { font-size: 1em; }
+
+  .page blockquote {
+    padding-left: 14px;
+    border-left: 2px solid currentColor;
+    font-style: italic;
+  }
+
+  .page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+
+  .page th,
+  .page td {
+    text-align: left;
+    padding: 6px 8px 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  .page th {
+    font-family: var(--mono);
+    font-variation-settings: var(--mono-var);
+    font-weight: 500;
+    font-size: 0.82em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+</style>

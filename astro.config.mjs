@@ -8,5 +8,6 @@ export default defineConfig({
   site: 'https://gck.sh',
   // Every page is plain HTML generated at build time. No server.
   output: 'static',
-  integrations: [mdx(), sitemap()],
+  // src/pages/design/ holds working specimens; keep them out of the sitemap.
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/design/') })],
 });
