@@ -5,105 +5,66 @@
 import Sample from './_Sample.astro';
 
 const pairings = [
-  // Kept from round one
   {
-    id: 'B',
-    name: 'Atkinson Hyperlegible Next + Mono',
-    note: 'Round one. Designed for legibility.',
+    id: 'F1',
+    name: 'Atkinson text + Recursive headings and code',
+    note: 'Unchanged from round two, as the reference.',
+    body: "'Atkinson Hyperlegible Next', sans-serif",
+    head: "'Recursive', sans-serif",
+    mono: "'Recursive', monospace",
+    headVar: "'MONO' 0, 'CASL' 1",
+    monoVar: "'MONO' 1, 'CASL' 0",
+  },
+  {
+    id: 'F2',
+    name: 'F, with the two fonts matched',
+    note: 'Code scaled so its lowercase is the same height as the text. Headings a little less casual, a little heavier.',
+    body: "'Atkinson Hyperlegible Next', sans-serif",
+    head: "'Recursive', sans-serif",
+    mono: "'Recursive', monospace",
+    headVar: "'MONO' 0, 'CASL' 0.5",
+    monoVar: "'MONO' 1, 'CASL' 0",
+    headWeight: 700,
+    adjust: 'from-font',
+    codeSize: '1em',
+  },
+  {
+    id: 'B2',
+    name: 'Atkinson only, stronger hierarchy',
+    note: 'Still one family. Headings much heavier and tighter so they stand out from the text.',
     body: "'Atkinson Hyperlegible Next', sans-serif",
     head: "'Atkinson Hyperlegible Next', sans-serif",
     mono: "'Atkinson Hyperlegible Mono', monospace",
-  },
-  {
-    id: 'D',
-    name: 'Recursive (one family)',
-    note: 'Round one. One font that morphs from sans to mono.',
-    body: "'Recursive', sans-serif",
-    head: "'Recursive', sans-serif",
-    mono: "'Recursive', monospace",
-    bodyVar: "'MONO' 0, 'CASL' 0",
-    headVar: "'MONO' 0, 'CASL' 0.6",
-    monoVar: "'MONO' 1, 'CASL' 0",
-  },
-  {
-    id: 'E',
-    name: 'Literata + Geist + Geist Mono',
-    note: 'Round one. E-reader serif text, crisp sans headings.',
-    body: "'Literata', serif",
-    head: "'Geist', sans-serif",
-    mono: "'Geist Mono', monospace",
-  },
-  // Round two: mixes of the three above
-  {
-    id: 'F',
-    name: 'Atkinson text + Recursive headings and code',
-    note: 'B crossed with D: calm text, Recursive supplies the character.',
-    body: "'Atkinson Hyperlegible Next', sans-serif",
-    head: "'Recursive', sans-serif",
-    mono: "'Recursive', monospace",
-    headVar: "'MONO' 0, 'CASL' 1",
-    monoVar: "'MONO' 1, 'CASL' 0",
-  },
-  {
-    id: 'G',
-    name: 'Literata text + Recursive headings and code',
-    note: 'E crossed with D: bookish text, playful technical headings.',
-    body: "'Literata', serif",
-    head: "'Recursive', sans-serif",
-    mono: "'Recursive', monospace",
-    headVar: "'MONO' 0, 'CASL' 1",
-    monoVar: "'MONO' 1, 'CASL' 0",
-  },
-  // Round two: new families
-  {
-    id: 'H',
-    name: 'Lexend + Red Hat Mono',
-    note: 'Lexend was built from reading-speed research. Wide and open. No true italic.',
-    body: "'Lexend', sans-serif",
-    head: "'Lexend', sans-serif",
-    mono: "'Red Hat Mono', monospace",
-  },
-  {
-    id: 'I',
-    name: 'Spline Sans + Spline Sans Mono',
-    note: 'Compact and slightly quirky; made for dense interfaces. No true italic.',
-    body: "'Spline Sans', sans-serif",
-    head: "'Spline Sans', sans-serif",
-    mono: "'Spline Sans Mono', monospace",
+    headWeight: 800,
+    headSpacing: '-0.015em',
   },
   {
     id: 'J',
     name: 'Reddit Sans + Reddit Mono',
-    note: 'Friendly and round, tuned for long threads on phones.',
+    note: 'Unchanged. This column is already phone width.',
     body: "'Reddit Sans', sans-serif",
     head: "'Reddit Sans', sans-serif",
     mono: "'Reddit Mono', monospace",
   },
   {
-    id: 'K',
-    name: 'Newsreader + Space Grotesk + Space Mono',
-    note: 'A screen-first news serif with odd, retro-technical headings and code.',
+    id: 'K2',
+    name: 'Newsreader, heavier + Space Grotesk + Space Mono',
+    note: 'Same as K with the text weight raised from 400 to 480 so it is less thin.',
     body: "'Newsreader', serif",
     head: "'Space Grotesk', sans-serif",
     mono: "'Space Mono', monospace",
+    bodyWeight: 480,
   },
 ];
 
 const fontsUrl =
   'https://fonts.googleapis.com/css2' +
-  '?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;1,400' +
+  '?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800' +
   '&family=Atkinson+Hyperlegible+Mono:wght@400;500' +
   '&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1' +
-  '&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400' +
-  '&family=Geist:wght@400;600' +
-  '&family=Geist+Mono:wght@400;500' +
-  '&family=Lexend:wght@400;600' +
-  '&family=Red+Hat+Mono:wght@400;500' +
-  '&family=Spline+Sans:wght@400;600' +
-  '&family=Spline+Sans+Mono:wght@400;500' +
   '&family=Reddit+Sans:ital,wght@0,400;0,600;1,400' +
   '&family=Reddit+Mono:wght@400;500' +
-  '&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400' +
+  '&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800' +
   '&family=Space+Grotesk:wght@400;600' +
   '&family=Space+Mono:wght@400' +
   '&display=swap';
@@ -127,7 +88,7 @@ const fontsUrl =
         pairings.map((p) => (
           <section
             class="col"
-            style={`--body:${p.body};--head:${p.head};--mono:${p.mono};--body-var:${p.bodyVar ?? 'normal'};--head-var:${p.headVar ?? 'normal'};--mono-var:${p.monoVar ?? 'normal'}`}
+            style={`--body:${p.body};--head:${p.head};--mono:${p.mono};--body-var:${p.bodyVar ?? 'normal'};--head-var:${p.headVar ?? 'normal'};--mono-var:${p.monoVar ?? 'normal'};--body-w:${p.bodyWeight ?? 400};--head-w:${p.headWeight ?? 600};--head-ls:${p.headSpacing ?? 'normal'};--adjust:${p.adjust ?? 'none'};--code-size:${p.codeSize ?? '0.9em'}`}
           >
             <header class="tag">
               <b>{p.id}</b> {p.name}
@@ -182,6 +143,10 @@ const fontsUrl =
     font-variation-settings: var(--body-var);
     font-size: 17px;
     line-height: 1.6;
+    font-weight: var(--body-w);
+    /* When set, every font in the column is scaled so its lowercase letters
+       are as tall as the text font's. Makes mixed fonts sit together. */
+    font-size-adjust: var(--adjust);
   }
 
   .page h1,
@@ -189,7 +154,8 @@ const fontsUrl =
   .page h3 {
     font-family: var(--head);
     font-variation-settings: var(--head-var);
-    font-weight: 600;
+    font-weight: var(--head-w);
+    letter-spacing: var(--head-ls);
     line-height: 1.25;
     margin: 1.6em 0 0.5em;
   }
@@ -225,7 +191,7 @@ const fontsUrl =
   .page code {
     font-family: var(--mono);
     font-variation-settings: var(--mono-var);
-    font-size: 0.9em;
+    font-size: var(--code-size);
   }
 
   .page pre {
