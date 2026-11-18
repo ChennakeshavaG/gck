@@ -1,6 +1,13 @@
 ---
 // The one HTML shell every page uses.
-// Deliberately has no CSS yet: design comes in step 2.
+// Fonts are served from this site (no third-party requests):
+//   Atkinson Hyperlegible Next, upright and italic, for text
+//   Recursive with all its dials, for headings and code
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+import '@fontsource-variable/recursive/full.css';
+import '../styles/global.css';
+
 interface Props {
   title: string;
   description: string;
@@ -15,7 +22,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Lets the browser pick its own light or dark default colours. No CSS involved. -->
+    <!-- Tells the browser both themes exist, so it paints the right one before CSS loads. -->
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -24,7 +31,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="sitemap" href="/sitemap-index.xml" />
   </head>
   <body>
-    <header>
+    <header class="site-header">
       <nav>
         <a href="/">gck.sh</a>
         <a href="/rss.xml">RSS</a>

@@ -11,14 +11,20 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const { title, date, description, tags, draft } = post.data;
 ---
 
-<Base title={`${post.data.title} | gck.sh`} description={post.data.description ?? post.data.title}>
+<Base title={`${title} | gck.sh`} description={description ?? title}>
   <article>
     <header>
-      <h1>{post.data.title}</h1>
-      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-      {post.data.description && <p>{post.data.description}</p>}
+      <!-- The small label line: tags, then the date. -->
+      <p class="label">
+        {tags.map((tag) => <>{tag} · </>)}
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {draft && <> · draft</>}
+      </p>
+      <h1>{title}</h1>
+      {description && <p class="lede">{description}</p>}
     </header>
     <Content />
   </article>
