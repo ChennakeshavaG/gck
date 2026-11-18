@@ -8,7 +8,7 @@ const pairings = [
   {
     id: 'F1',
     name: 'Atkinson text + Recursive headings and code',
-    note: 'Unchanged from round two, as the reference.',
+    note: 'Your current favourite, unchanged.',
     body: "'Atkinson Hyperlegible Next', sans-serif",
     head: "'Recursive', sans-serif",
     mono: "'Recursive', monospace",
@@ -16,57 +16,31 @@ const pairings = [
     monoVar: "'MONO' 1, 'CASL' 0",
   },
   {
-    id: 'F2',
-    name: 'F, with the two fonts matched',
-    note: 'Code scaled so its lowercase is the same height as the text. Headings a little less casual, a little heavier.',
-    body: "'Atkinson Hyperlegible Next', sans-serif",
-    head: "'Recursive', sans-serif",
-    mono: "'Recursive', monospace",
-    headVar: "'MONO' 0, 'CASL' 0.5",
-    monoVar: "'MONO' 1, 'CASL' 0",
-    headWeight: 700,
-    adjust: 'from-font',
-    codeSize: '1em',
-  },
-  {
-    id: 'B2',
-    name: 'Atkinson only, stronger hierarchy',
-    note: 'Still one family. Headings much heavier and tighter so they stand out from the text.',
-    body: "'Atkinson Hyperlegible Next', sans-serif",
-    head: "'Atkinson Hyperlegible Next', sans-serif",
-    mono: "'Atkinson Hyperlegible Mono', monospace",
-    headWeight: 800,
-    headSpacing: '-0.015em',
-  },
-  {
     id: 'J',
     name: 'Reddit Sans + Reddit Mono',
-    note: 'Unchanged. This column is already phone width.',
+    note: 'Still in the running, unchanged.',
     body: "'Reddit Sans', sans-serif",
     head: "'Reddit Sans', sans-serif",
     mono: "'Reddit Mono', monospace",
   },
   {
-    id: 'K2',
-    name: 'Newsreader, heavier + Space Grotesk + Space Mono',
-    note: 'Same as K with the text weight raised from 400 to 480 so it is less thin.',
-    body: "'Newsreader', serif",
-    head: "'Space Grotesk', sans-serif",
-    mono: "'Space Mono', monospace",
-    bodyWeight: 480,
+    id: 'J2',
+    name: 'Reddit Sans text + Recursive headings and code',
+    note: 'J for reading, with the same light casual headings and code font as F1.',
+    body: "'Reddit Sans', sans-serif",
+    head: "'Recursive', sans-serif",
+    mono: "'Recursive', monospace",
+    headVar: "'MONO' 0, 'CASL' 1",
+    monoVar: "'MONO' 1, 'CASL' 0",
   },
 ];
 
 const fontsUrl =
   'https://fonts.googleapis.com/css2' +
   '?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800' +
-  '&family=Atkinson+Hyperlegible+Mono:wght@400;500' +
   '&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1' +
   '&family=Reddit+Sans:ital,wght@0,400;0,600;1,400' +
   '&family=Reddit+Mono:wght@400;500' +
-  '&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800' +
-  '&family=Space+Grotesk:wght@400;600' +
-  '&family=Space+Mono:wght@400' +
   '&display=swap';
 ---
 
