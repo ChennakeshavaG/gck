@@ -1,0 +1,328 @@
+---
+// Design tuning page for the chosen typefaces (F1):
+//   text      Atkinson Hyperlegible Next
+//   headings  Recursive, casual
+//   code      Recursive, mono
+// Sliders change CSS variables on the preview. Nothing here is final;
+// the numbers you settle on get copied into the real stylesheet later.
+// Temporary working page, excluded from the sitemap.
+import Lecture from './_Sample.astro';
+import Essay from './_SampleEssay.astro';
+
+const fontsUrl =
+  'https://fonts.googleapis.com/css2' +
+  '?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800' +
+  '&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1' +
+  '&display=swap';
+
+// name: CSS variable. unit: appended to the number. The rest feed the slider.
+const controls = [
+  { name: 'size', label: 'Text size', unit: 'px', min: 15, max: 20, step: 0.5, value: 17, help: 'Size of paragraph text. Everything else scales from it.' },
+  { name: 'bw', label: 'Text weight', unit: '', min: 350, max: 500, step: 10, value: 400, help: 'Thickness of paragraph letters. 400 is regular.' },
+  { name: 'lh', label: 'Line height', unit: '', min: 1.35, max: 1.85, step: 0.05, value: 1.6, help: 'Space between lines, as a multiple of text size.' },
+  { name: 'gap', label: 'Paragraph gap', unit: 'em', min: 0.5, max: 1.5, step: 0.05, value: 1, help: 'Space between paragraphs.' },
+  { name: 'measure', label: 'Line length', unit: 'ch', min: 45, max: 75, step: 1, value: 58, help: 'Column width, in digit-widths. Real characters per line run about 20% higher (58 is roughly 70). Desktop view only.' },
+  { name: 'ratio', label: 'Heading scale', unit: '', min: 1.08, max: 1.35, step: 0.01, value: 1.18, help: 'How much bigger each heading level is than the one below.' },
+  { name: 'hw', label: 'Heading weight', unit: '', min: 400, max: 800, step: 25, value: 600, help: 'Thickness of heading letters.' },
+  { name: 'casl', label: 'Heading casual', unit: '', min: 0, max: 1, step: 0.05, value: 1, help: '0 is straight and formal, 1 is the hand-drawn look.' },
+  { name: 'code', label: 'Code size', unit: 'em', min: 0.8, max: 1, step: 0.01, value: 0.9, help: 'Inline code size relative to the text around it.' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Type tuning | gck.sh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fontsUrl} />
+  </head>
+  <body>
+    <aside class="panel">
+      <div class="row">
+        <label><input type="radio" name="view" value="phone" checked /> Phone</label>
+        <label><input type="radio" name="view" value="desktop" /> Desktop</label>
+        <span class="sep"></span>
+        <label><input type="radio" name="sample" value="lecture" checked /> Lecture</label>
+        <label><input type="radio" name="sample" value="essay" /> Essay</label>
+      </div>
+
+      {
+        controls.map((c) => (
+          <label class="ctl" title={c.help}>
+            <span class="ctl-name">{c.label}</span>
+            <output data-for={c.name}>{c.value}{c.unit}</output>
+            <input
+              type="range"
+              data-name={c.name}
+              data-unit={c.unit}
+              data-default={c.value}
+              min={c.min}
+              max={c.max}
+              step={c.step}
+              value={c.value}
+            />
+            <small>{c.help}</small>
+          </label>
+        ))
+      }
+
+      <div class="row">
+        <button type="button" id="reset">Reset</button>
+        <button type="button" id="copy">Copy settings</button>
+      </div>
+      <pre id="summary"></pre>
+    </aside>
+
+    <main class="stage" data-view="phone" data-sample="lecture">
+      <div class="page">
+        <div class="sample sample-lecture"><Lecture /></div>
+        <div class="sample sample-essay"><Essay /></div>
+      </div>
+    </main>
+
+    <script is:inline>
+      (function () {
+        const stage = document.querySelector('.stage');
+        const sliders = [...document.querySelectorAll('input[type=range]')];
+        const summary = document.getElementById('summary');
+        const KEY = 'gck-type-tune';
+
+        function load() {
+          try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+        }
+        function save(state) {
+          try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function apply() {
+          const state = {};
+          const lines = [];
+          for (const s of sliders) {
+            const name = s.dataset.name;
+            const unit = s.dataset.unit;
+            stage.style.setProperty('--' + name, s.value + unit);
+            document.querySelector('output[data-for="' + name + '"]').textContent = s.value + unit;
+            state[name] = s.value;
+            lines.push(name.padEnd(8) + s.value + unit + (s.value === s.dataset.default ? '' : '   (default ' + s.dataset.default + unit + ')'));
+          }
+          summary.textContent = lines.join('\n');
+          save(state);
+        }
+
+        const saved = load();
+        for (const s of sliders) {
+          if (saved[s.dataset.name] != null) s.value = saved[s.dataset.name];
+          s.addEventListener('input', apply);
+        }
+
+        for (const r of document.querySelectorAll('input[type=radio]')) {
+          r.addEventListener('change', () => { stage.dataset[r.name] = r.value; });
+        }
+
+        document.getElementById('reset').addEventListener('click', () => {
+          for (const s of sliders) s.value = s.dataset.default;
+          apply();
+        });
+
+        document.getElementById('copy').addEventListener('click', (e) => {
+          const done = () => { e.target.textContent = 'Copied'; setTimeout(() => (e.target.textContent = 'Copy settings'), 1200); };
+          if (navigator.clipboard) navigator.clipboard.writeText(summary.textContent).then(done, () => {});
+        });
+
+        apply();
+      })();
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: 100dvh;
+  }
+
+  /* ── Controls ── */
+
+  .panel {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 16px;
+    font: 13px/1.4 system-ui, sans-serif;
+    border-right: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .sep {
+    width: 1px;
+    height: 16px;
+    background: color-mix(in srgb, CanvasText 25%, Canvas);
+  }
+
+  .ctl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    margin-bottom: 12px;
+  }
+
+  .ctl-name { font-weight: 600; }
+  .ctl output { font-variant-numeric: tabular-nums; }
+  .ctl input,
+  .ctl small { grid-column: 1 / -1; }
+  .ctl input { width: 100%; margin: 0; }
+  .ctl small { opacity: 0.65; }
+
+  #summary {
+    margin: 0;
+    padding: 10px;
+    font: 12px/1.5 ui-monospace, monospace;
+    border: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+    white-space: pre-wrap;
+  }
+
+  /* ── Preview ── */
+
+  .stage {
+    min-width: 0;
+    padding: 24px 0 80px;
+  }
+
+  .page {
+    margin: 0 auto;
+    padding: 0 20px;
+    font-family: 'Atkinson Hyperlegible Next', sans-serif;
+    font-size: var(--size);
+    font-weight: var(--bw);
+    line-height: var(--lh);
+  }
+
+  /* Phone view: a 400px column with a frame, like the specimen columns. */
+  .stage[data-view='phone'] .page {
+    width: min(100%, 400px);
+    padding-block: 24px;
+    border: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  /* Desktop view: as wide as the line-length setting allows. */
+  .stage[data-view='desktop'] .page {
+    max-width: calc(var(--measure) + 40px);
+  }
+
+  .sample { display: none; }
+  .stage[data-sample='lecture'] .sample-lecture,
+  .stage[data-sample='essay'] .sample-essay { display: block; }
+
+  .page h1,
+  .page h2,
+  .page h3 {
+    font-family: 'Recursive', sans-serif;
+    font-variation-settings: 'MONO' 0, 'CASL' var(--casl);
+    font-weight: var(--hw);
+    line-height: 1.25;
+    margin: 1.6em 0 0.5em;
+  }
+
+  /* Each level is one step of the ratio bigger than the level below. */
+  .page h3 { font-size: calc(1em * var(--ratio)); }
+  .page h2 { font-size: calc(1em * var(--ratio) * var(--ratio)); }
+  .page h1 { font-size: calc(1em * var(--ratio) * var(--ratio) * var(--ratio)); margin-top: 0.3em; }
+
+  .page p,
+  .page ul,
+  .page ol,
+  .page pre,
+  .page blockquote,
+  .page table {
+    margin: 0 0 var(--gap);
+  }
+
+  .page ul,
+  .page ol { padding-left: 1.2em; }
+  .page li { margin-bottom: 0.3em; }
+
+  .page .meta,
+  .page code,
+  .page th {
+    font-family: 'Recursive', monospace;
+    font-variation-settings: 'MONO' 1, 'CASL' 0;
+  }
+
+  .page .meta {
+    font-size: 0.72em;
+    letter-spacing: 0.04em;
+    opacity: 0.65;
+  }
+
+  .page .lede {
+    font-size: 1.08em;
+    opacity: 0.75;
+  }
+
+  .page code { font-size: var(--code); }
+
+  .page pre {
+    padding: 12px 14px;
+    overflow-x: auto;
+    line-height: 1.5;
+    font-size: 0.82em;
+    border: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  .page pre code { font-size: 1em; }
+
+  .page blockquote {
+    padding-left: 14px;
+    border-left: 2px solid currentColor;
+    font-style: italic;
+  }
+
+  .page table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92em;
+  }
+
+  .page th,
+  .page td {
+    text-align: left;
+    padding: 6px 8px 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+  }
+
+  .page th {
+    font-weight: 500;
+    font-size: 0.82em;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* On a real phone the controls sit above the preview and scroll away. */
+  @media (max-width: 760px) {
+    body { display: block; }
+    .panel {
+      position: static;
+      height: auto;
+      border-right: 0;
+      border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
+    }
+    .stage[data-view='phone'] .page { border: 0; }
+  }
+</style>
