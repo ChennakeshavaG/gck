@@ -19,6 +19,7 @@ const fontsUrl =
 const controls = [
   { name: 'size', label: 'Text size', unit: 'px', min: 15, max: 20, step: 0.5, value: 17, help: 'Size of paragraph text. Everything else scales from it.' },
   { name: 'bw', label: 'Text weight', unit: '', min: 350, max: 500, step: 10, value: 400, help: 'Thickness of paragraph letters. 400 is regular.' },
+  { name: 'sw', label: 'Bold weight', unit: '', min: 500, max: 800, step: 25, value: 700, help: 'Thickness of bold words inside paragraphs. 700 is standard bold.' },
   { name: 'lh', label: 'Line height', unit: '', min: 1.35, max: 1.85, step: 0.05, value: 1.6, help: 'Space between lines, as a multiple of text size.' },
   { name: 'gap', label: 'Paragraph gap', unit: 'em', min: 0.5, max: 1.5, step: 0.05, value: 1, help: 'Space between paragraphs.' },
   { name: 'measure', label: 'Line length', unit: 'ch', min: 45, max: 75, step: 1, value: 58, help: 'Column width, in digit-widths. Real characters per line run about 20% higher (58 is roughly 70). Desktop view only.' },
@@ -257,6 +258,7 @@ const controls = [
   .page ul,
   .page ol { padding-left: 1.2em; }
   .page li { margin-bottom: 0.3em; }
+  .page strong { font-weight: var(--sw); }
 
   .page .meta,
   .page code,
