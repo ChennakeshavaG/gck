@@ -108,15 +108,23 @@ const fontsUrl =
   * { box-sizing: border-box; }
   body { margin: 0; }
 
-  /* Columns sit side by side. Swipe on a phone, scroll sideways on a laptop. */
+  /* Columns sit side by side. Swipe on a phone, scroll sideways on a laptop.
+     The strip is a two-row grid (label row, page row) and each column borrows
+     those rows, so every label is as tall as the tallest one and the text
+     starts at the same height in every column. */
   .strip {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(100vw, 400px);
+    grid-template-rows: auto 1fr;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
   }
 
   .col {
-    flex: 0 0 min(100vw, 400px);
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
     min-width: 0; /* let the code block scroll instead of widening the column */
     scroll-snap-align: start;
     border-right: 1px solid color-mix(in srgb, CanvasText 15%, Canvas);
@@ -138,6 +146,7 @@ const fontsUrl =
 
   /* Same sizes and spacing in every column, so only the typeface differs. */
   .page {
+    min-width: 0; /* stay inside the column; long code lines scroll */
     padding: 24px 20px 64px;
     font-family: var(--body);
     font-variation-settings: var(--body-var);
