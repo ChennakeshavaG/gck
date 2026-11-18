@@ -1,0 +1,72 @@
+---
+// Second sample for design specimens: a first-person write-up, mostly prose.
+// Contrast with _Sample.astro, which is structured lecture notes.
+---
+
+<p class="meta">BLOG · 12 MIN READ · 03 OCT 2026</p>
+<h1>What a year of on-call taught me about logging</h1>
+<p class="lede">
+  I used to think good logs were detailed logs. Then I had to read them at 3 a.m.
+</p>
+
+<p>
+  For most of my first two years as an engineer, I treated logging as a way of talking to myself. I
+  would add a line when I was confused, leave it in when the confusion passed, and move on. The
+  result was a service that produced about 40 GB of text a day, almost none of which anyone could
+  use. I did not notice, because I was never the person who had to use it.
+</p>
+
+<p>
+  That changed the week I joined the on-call rotation. The first page arrived at 03:12 on a Tuesday:
+  login failures had jumped from 0.2% to 11% in six minutes. I opened the logs, typed the customer's
+  ID, and got 1,840 lines back. Somewhere in there was the answer. It took
+  me <em>fifty minutes</em> to find it, and the fix took four.
+</p>
+
+<h2>The three questions</h2>
+<p>
+  Since then I have come to believe that a log line has exactly one job: to answer a question that
+  somebody will ask later, under pressure, without context. In practice there are only three such
+  questions.
+</p>
+
+<ol>
+  <li><strong>What happened?</strong> One event, stated plainly, in the past tense.</li>
+  <li><strong>To whom?</strong> The request, the user and the tenant, as fields and not as prose.</li>
+  <li><strong>What should I look at next?</strong> An ID that links to the neighbouring lines.</li>
+</ol>
+
+<p>
+  Anything that does not serve one of these is noise, however interesting it was on the day you
+  wrote it. That includes the line I was proudest of, which printed the full state of a cache on
+  every miss.
+</p>
+
+<h3>Before and after</h3>
+<p>
+  Here is the kind of line I used to write, followed by what replaced it. The second is longer to
+  type and far shorter to read.
+</p>
+
+<pre><code>// before
+log.info("token check failed for " + user + ", retrying...");
+
+// after
+log.warn("token_rejected", Map.of(
+    "reason", "expired",
+    "user_id", user.id(),
+    "request_id", ctx.requestId(),
+    "age_seconds", token.age().toSeconds()));</code></pre>
+
+<blockquote>
+  Write the log line for the person who is tired, worried and has never seen this code. Most of the
+  time, that person will be you.
+</blockquote>
+
+<p>
+  None of this is new. It is in every guide on <a href="#">structured logging</a>, and I had read
+  several of them before that Tuesday. What I had not done was feel the cost. If you maintain a
+  service and have never been paged for it, I would gently suggest asking to join the rotation for a
+  month. You will delete more log statements than you add, and the ones that remain will be the
+  ones worth keeping.
+</p>

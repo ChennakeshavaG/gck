@@ -2,7 +2,9 @@
 // Design specimen: the same page set in several typeface pairings.
 // Temporary working page. Not linked from the site and excluded from the sitemap.
 // Colours are the browser's own defaults on purpose: this page is only about type.
-import Sample from './_Sample.astro';
+// Two samples exist: _Sample.astro (lecture notes) and _SampleEssay.astro (prose).
+// Swap the file name here to change what every column shows.
+import Sample from './_SampleEssay.astro';
 
 const pairings = [
   {
@@ -155,7 +157,8 @@ const fontsUrl =
     margin: 0 0 1em;
   }
 
-  .page ul { padding-left: 1.2em; }
+  .page ul,
+  .page ol { padding-left: 1.2em; margin: 0 0 1em; }
   .page li { margin-bottom: 0.3em; }
 
   .page .meta {
