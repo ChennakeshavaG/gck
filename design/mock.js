@@ -22,7 +22,14 @@
     window.scrollTo(0, 0);
   }
 
-  window.addEventListener('hashchange', show);
+  // Cross-fade between views where the browser supports it, as the real site will between pages.
+  function go() {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(show);
+    else show();
+  }
+
+  window.addEventListener('hashchange', go);
   show();
 
   // Light/dark switch. Starts from the device setting; a tap overrides it and
@@ -226,4 +233,278 @@
   });
 
   applyTune();
+})();
+
+// ── Copy buttons on code blocks ──
+(function () {
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var pre = button.closest('.code').querySelector('pre');
+      function done(text) {
+        button.textContent = text;
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      }
+      try {
+        navigator.clipboard.writeText(pre.textContent).then(function () { done('Copied'); }, function () { done('Select the code'); });
+      } catch (e) { done('Select the code'); }
+    });
+  });
+})();
+
+// ── Search: filter the list by title and description ──
+(function () {
+  var box = document.getElementById('search-box');
+  var items = [].slice.call(document.querySelectorAll('#search-list li'));
+  var count = document.getElementById('search-count');
+
+  function filter() {
+    var words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    items.forEach(function (li) {
+      var text = (li.querySelector('a').textContent + ' ' + li.querySelector('p').textContent).toLowerCase();
+      var match = words.every(function (word) { return text.indexOf(word) !== -1; });
+      li.hidden = !match;
+      if (match) shown++;
+    });
+    count.textContent = words.length ? shown + ' of ' + items.length + ' posts' : items.length + ' posts';
+  }
+
+  box.addEventListener('input', filter);
+  filter();
+})();
+
+// ── Canvas playground ──
+// Finds every <figure class="demo">, adds a canvas and word controls, and runs
+// the source in its <pre>. Demo code receives: canvas, ctx, w, h, addListener,
+// requestAnimationFrame, cancelAnimationFrame. That is the same contract as the
+// old site's playground, so its 142 demos would run unchanged.
+(function () {
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  document.querySelectorAll('.demo').forEach(function (demo) {
+    var pre = demo.querySelector('pre');
+    var original = pre.textContent;
+    var code = original;
+    var size = (demo.dataset.size || '500x300').split('x');
+    var w = Number(size[0]);
+    var h = Number(size[1]);
+
+    var bar = make('div', 'code-bar');
+    var controls = make('span', 'demo-controls');
+    var playButton = make('button', 'label word', 'Pause');
+    var runButton = make('button', 'label word', 'Run');
+    var resetButton = make('button', 'label word', 'Reset');
+    var editButton = make('button', 'label word', 'Edit');
+    [playButton, runButton, resetButton, editButton].forEach(function (b) { b.type = 'button'; controls.appendChild(b); });
+    bar.appendChild(make('span', 'label', demo.dataset.title || 'Demo'));
+    bar.appendChild(controls);
+
+    var canvas = make('canvas', 'demo-canvas');
+    canvas.style.aspectRatio = w + ' / ' + h;
+    canvas.style.maxWidth = w + 'px';
+    var error = make('p', 'label demo-error');
+    error.hidden = true;
+    var editor = make('textarea', 'demo-editor');
+    editor.hidden = true;
+    editor.spellcheck = false;
+    editor.setAttribute('aria-label', 'Demo source');
+
+    demo.insertBefore(bar, pre);
+    demo.insertBefore(canvas, pre);
+    demo.insertBefore(error, pre);
+    demo.appendChild(editor);
+
+    var frames = [];      // callbacks waiting for the next animation frame
+    var frameId = 0;
+    var listeners = [];   // listeners the demo registered, removed on every restart
+    var generation = 0;   // bumped on restart so callbacks from an old run are ignored
+    var paused = true;
+    var pausedByReader = false;
+    var started = false;
+
+    function fail(e) {
+      error.textContent = 'Error: ' + e.message;
+      error.hidden = false;
+    }
+
+    function tick(time) {
+      frameId = 0;
+      var due = frames;
+      frames = [];
+      due.forEach(function (f) {
+        try { f.fn(time); } catch (e) { fail(e); }
+      });
+    }
+
+    function schedule() {
+      if (!frameId && frames.length && !paused) frameId = window.requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      generation++;
+      frames = [];
+      if (frameId) { window.cancelAnimationFrame(frameId); frameId = 0; }
+      listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2]); });
+      listeners = [];
+    }
+
+    function start() {
+      stop();
+      error.hidden = true;
+      started = true;
+      var ratio = window.devicePixelRatio || 1;
+      canvas.width = w * ratio;
+      canvas.height = h * ratio;
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      var mine = generation;
+      var nextId = 1;
+      function raf(fn) {
+        if (mine !== generation) return 0;
+        var id = nextId++;
+        frames.push({ id: id, fn: fn });
+        schedule();
+        return id;
+      }
+      function caf(id) {
+        frames = frames.filter(function (f) { return f.id !== id; });
+      }
+      function addListener(target, type, fn) {
+        target.addEventListener(type, fn);
+        listeners.push([target, type, fn]);
+      }
+
+      try {
+        new Function('canvas', 'ctx', 'w', 'h', 'addListener', 'requestAnimationFrame', 'cancelAnimationFrame', code)(
+          canvas, ctx, w, h, addListener, raf, caf);
+      } catch (e) { fail(e); }
+    }
+
+    function setPaused(value) {
+      paused = value;
+      playButton.textContent = value ? 'Play' : 'Pause';
+      if (value) {
+        if (frameId) { window.cancelAnimationFrame(frameId); frameId = 0; }
+      } else {
+        schedule();
+      }
+    }
+
+    playButton.addEventListener('click', function () {
+      pausedByReader = !paused;
+      if (!started) start();
+      setPaused(!paused);
+    });
+
+    runButton.addEventListener('click', function () {
+      if (!editor.hidden) code = editor.value;
+      pausedByReader = false;
+      start();
+      setPaused(false);
+    });
+
+    resetButton.addEventListener('click', function () {
+      code = original;
+      editor.value = original;
+      pre.querySelector('code').textContent = original;
+      pausedByReader = false;
+      start();
+      setPaused(false);
+    });
+
+    editButton.addEventListener('click', function () {
+      if (editor.hidden) {
+        editor.value = code;
+        editor.hidden = false;
+        pre.hidden = true;
+        editButton.textContent = 'Done';
+      } else {
+        code = editor.value;
+        pre.querySelector('code').textContent = code;
+        editor.hidden = true;
+        pre.hidden = false;
+        editButton.textContent = 'Edit';
+        start();
+        setPaused(pausedByReader);
+      }
+    });
+
+    // Run only while on screen.
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) {
+        if (!started) start();
+        if (!pausedByReader) setPaused(false);
+      } else {
+        setPaused(true);
+      }
+    }, { rootMargin: '200px' }).observe(canvas);
+  });
+})();
+
+// ── Interactive figure: round-robin, one quantum per step ──
+(function () {
+  var QUANTUM = 2;
+  var cpu = document.getElementById('rr-cpu');
+  var queue = document.getElementById('rr-queue');
+  var done = document.getElementById('rr-done');
+  var status = document.getElementById('rr-status');
+  var state;
+
+  function reset() {
+    state = {
+      running: null,
+      ready: [{ name: 'P1', left: 5 }, { name: 'P2', left: 3 }, { name: 'P3', left: 1 }, { name: 'P4', left: 4 }],
+      finished: [],
+      clock: 0,
+      note: 'Four processes are waiting. Nothing has run yet.'
+    };
+    draw();
+  }
+
+  function chips(target, list, withTime) {
+    target.textContent = '';
+    list.forEach(function (p) {
+      var chip = document.createElement('span');
+      chip.className = 'rr-chip';
+      chip.textContent = withTime ? p.name + ' · ' + p.left : p.name;
+      target.appendChild(chip);
+    });
+  }
+
+  function draw() {
+    chips(cpu, state.running ? [state.running] : [], true);
+    chips(queue, state.ready, true);
+    chips(done, state.finished, false);
+    status.textContent = 'Time ' + state.clock + '. ' + state.note;
+  }
+
+  function step() {
+    if (state.running) {
+      if (state.running.left > 0) state.ready.push(state.running);
+      else state.finished.push(state.running);
+      state.running = null;
+    }
+    if (!state.ready.length) {
+      state.note = 'Everything has finished.';
+      draw();
+      return;
+    }
+    var p = state.ready.shift();
+    var ran = Math.min(QUANTUM, p.left);
+    p.left -= ran;
+    state.clock += ran;
+    state.running = p;
+    state.note = p.name + ' ran for ' + ran + '. ' + (p.left > 0 ? 'It still needs ' + p.left + ', so it goes to the back next.' : 'It is done.');
+    draw();
+  }
+
+  document.getElementById('rr-step').addEventListener('click', step);
+  document.getElementById('rr-reset').addEventListener('click', reset);
+  reset();
 })();

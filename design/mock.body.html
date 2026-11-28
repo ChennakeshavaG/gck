@@ -236,12 +236,14 @@
       <h3>What a switch costs</h3>
       <p>The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See <a href="#lecture">Lecture 05 on virtual memory</a> for why that hurts.</p>
 
+<div class="code"><div class="code-bar"><span class="label">c</span><button type="button" class="label word" data-copy>Copy</button></div>
 <pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">struct</span> task *pick_next(<span style="color:var(--astro-code-token-keyword)">struct</span> runqueue *rq) {
     <span style="color:var(--astro-code-token-keyword)">struct</span> task *t = list_first(&amp;rq-&gt;ready);
     list_move_tail(&amp;t-&gt;node, &amp;rq-&gt;ready);  <span style="color:var(--astro-code-token-comment)">// back of the line</span>
     t-&gt;slice = QUANTUM_MS;
     <span style="color:var(--astro-code-token-keyword)">return</span> t;
 }</code></pre>
+</div>
 
       <blockquote><p>Fairness is not the same as speed. Round-robin optimises for the first and pays with the second.</p></blockquote>
 
@@ -300,11 +302,156 @@
     <p>I like solving problems and thinking about things for the most part; programming is a means to do both. This site is where I keep lecture notes, project write-ups and the occasional opinion.</p>
     <p>Elsewhere: <a href="#about">LinkedIn</a> and <a href="#about">GitHub</a>.</p>
   </section>
+  <!-- ── Search ── -->
+  <section data-view="search" hidden>
+    <h1>Search</h1>
+    <label class="label" for="search-box">Filter posts by title or description</label>
+    <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type to filter">
+    <p class="label" id="search-count"></p>
+    <ul class="post-list" id="search-list">
+      <li><span class="label">Notes · Operating Systems · 18 Nov 2026</span><a href="#lecture">Round-robin scheduling and the cost of a context switch</a><p>Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</p></li>
+      <li><span class="label">Notes · Operating Systems · 20 Nov 2026</span><a href="#webinar">How the Linux scheduler really decides</a><p>Notes from a guest talk by a kernel engineer.</p></li>
+      <li><span class="label">Notes · Operating Systems · 11 Nov 2026</span><a href="#lecture">Processes, threads and the scheduler's job</a><p>What the kernel has to remember about a running program.</p></li>
+      <li><span class="label">Notes · Advanced Algorithms · 04 Nov 2026</span><a href="#lecture">Maximum flow</a><p>Augmenting paths, and why the answer equals the smallest cut.</p></li>
+      <li><span class="label">Blog · 03 Oct 2026</span><a href="#post">What a year of on-call taught me about logging</a><p>I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p></li>
+      <li><span class="label">Blog · 02 Jun 2026</span><a href="#post">Scheduling without jank: from the event loop to scheduler.yield()</a><p>A mental model of how the browser decides what runs next.</p></li>
+      <li><span class="label">Projects · Canvas Lab · 14 May 2026</span><a href="#components">Paths and shapes</a><p>Draw any shape you can imagine using paths, arcs and curves.</p></li>
+    </ul>
+  </section>
+
+  <!-- ── Components: every open visual decision, as a working example ── -->
+  <section data-view="components" hidden>
+    <p class="label">Mock only</p>
+    <h1>Components</h1>
+    <p class="lede">Each thing a post can contain that still needs your decision. Where there is a choice, both options are shown and labelled.</p>
+
+    <h2>1. Aside</h2>
+    <p>Written as a Markdown quote. It replaces the old callout boxes and the quote callouts. Pick one look.</p>
+
+    <p class="label">Option A · quote bar</p>
+    <blockquote class="aside-a"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+
+    <p class="label">Option B · tinted box</p>
+    <blockquote class="aside-b"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+
+    <h2>2. Text diagram</h2>
+    <p>A code block with the language <code>text</code>. No label, no Copy. Lines never wrap; a wide diagram scrolls sideways.</p>
+<pre class="text-diagram"> ready queue                 CPU
+┌────┬────┬────┬────┐      ┌──────┐
+│ P1 │ P2 │ P3 │ P4 │ ───▶ │  P1  │
+└────┴────┴────┴────┘      └──────┘
+   ▲                           │
+   └───── quantum expires ─────┘</pre>
+
+    <p class="label">The same diagram inside an aside (the lessons do this 117 times)</p>
+    <blockquote class="aside-a">
+<pre class="text-diagram"> ready queue                 CPU
+┌────┬────┬────┬────┐      ┌──────┐
+│ P1 │ P2 │ P3 │ P4 │ ───▶ │  P1  │
+└────┴────┴────┴────┘      └──────┘</pre>
+    </blockquote>
+
+    <h2>3. Code block</h2>
+    <p>The language as a label, and a Copy word. Decided; shown here for the look.</p>
+    <div class="code"><div class="code-bar"><span class="label">js</span><button type="button" class="label word" data-copy>Copy</button></div>
+<pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">function</span> nextTask(queue) {
+  <span style="color:var(--astro-code-token-keyword)">const</span> task = queue.shift();  <span style="color:var(--astro-code-token-comment)">// front of the line</span>
+  queue.push(task);
+  <span style="color:var(--astro-code-token-keyword)">return</span> task;
+}</code></pre>
+    </div>
+
+    <h2>4. Canvas playground</h2>
+    <p>A real, working demo. The source is an ordinary code block; one script adds the canvas and the controls. Tap the canvas, then try Edit, change a number, and Run.</p>
+    <figure class="demo" data-title="Bouncing balls" data-size="500x280">
+<pre><code>// Tap the canvas to add a ball.
+const balls = [{ x: 80, y: 60, vx: 2.2, vy: 1.6 }];
+
+addListener(canvas, 'click', (e) =&gt; {
+  const box = canvas.getBoundingClientRect();
+  balls.push({
+    x: (e.clientX - box.left) * (w / box.width),
+    y: (e.clientY - box.top) * (h / box.height),
+    vx: Math.random() * 4 - 2,
+    vy: Math.random() * 4 - 2,
+  });
+});
+
+function frame() {
+  ctx.fillStyle = 'rgba(10, 10, 15, 0.25)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#7895d8';
+  for (const b of balls) {
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.x &lt; 8 || b.x &gt; w - 8) b.vx *= -1;
+    if (b.y &lt; 8 || b.y &gt; h - 8) b.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+frame();</code></pre>
+    </figure>
+
+    <h2>5. Figure, still</h2>
+    <p>A diagram written for this post as SVG, using only the palette and the font roles. It follows light and dark by itself. This is what the 18 old Mermaid diagrams would become.</p>
+    <figure class="figure">
+      <svg viewBox="0 0 360 170" role="img" aria-label="Round-robin: a process moves from the ready queue to the CPU, then either finishes or returns to the back of the queue">
+        <defs>
+          <marker id="fig-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+          </marker>
+        </defs>
+        <rect class="fig-box" x="10" y="30" width="100" height="40" rx="4"/>
+        <text class="fig-text" x="60" y="54" text-anchor="middle">Ready queue</text>
+        <rect class="fig-box fig-focus" x="140" y="30" width="80" height="40" rx="4"/>
+        <text class="fig-text" x="180" y="54" text-anchor="middle">CPU</text>
+        <rect class="fig-box" x="260" y="30" width="90" height="40" rx="4"/>
+        <text class="fig-text" x="305" y="54" text-anchor="middle">Finished</text>
+        <path class="fig-line" d="M110 50 H138" marker-end="url(#fig-arrow)"/>
+        <path class="fig-line" d="M220 50 H258" marker-end="url(#fig-arrow)"/>
+        <text class="fig-note" x="239" y="24" text-anchor="middle">done</text>
+        <path class="fig-line" d="M180 70 V120 H60 V72" marker-end="url(#fig-arrow)"/>
+        <text class="fig-note" x="120" y="140" text-anchor="middle">quantum used up: back of the queue</text>
+      </svg>
+      <figcaption>The life of a process under round-robin.</figcaption>
+    </figure>
+
+    <h2>6. Figure, interactive</h2>
+    <p>The same idea with script. Free in what it does, strict in how it looks: tokens only, word controls, a readable still state.</p>
+    <figure class="figure" id="rr">
+      <div class="rr">
+        <span class="label">CPU</span><div class="rr-slot" id="rr-cpu"></div>
+        <span class="label">Ready queue</span><div class="rr-slot" id="rr-queue"></div>
+        <span class="label">Finished</span><div class="rr-slot" id="rr-done"></div>
+      </div>
+      <p class="label" id="rr-status"></p>
+      <p class="figure-controls"><button type="button" class="label word" id="rr-step">Step</button><button type="button" class="label word" id="rr-reset">Reset</button></p>
+      <figcaption>Round-robin with a quantum of 2. The number is the time each process still needs.</figcaption>
+    </figure>
+
+    <h2>7. Verse</h2>
+    <p>For the two poems on the About page. Text font, line breaks kept, no box.</p>
+<pre class="verse">They are a traveler.
+I got to see their arrival,
+and experience the momentum of their journey.
+Just like everyone else;</pre>
+
+    <h2>8. Yellow marker</h2>
+    <p>For a sentence you want found again: <mark>80% of CPU bursts should finish within one quantum.</mark> Its colour can be changed under Tune colours.</p>
+
+    <h2>9. Page changes</h2>
+    <p>Moving between pages in this mock now cross-fades, the way the real site will in Chrome, Edge and Safari. Tap any link in the header to see it.</p>
+  </section>
 </main>
 
 <footer class="site-footer">
   <div>
     <a class="label" href="#about">About</a>
+    <a class="label" href="#search">Search</a>
+    <a class="label" href="#components">Components</a>
     <a class="label" href="#home">RSS</a>
     <button type="button" class="label theme-switch" id="tune-open">Tune colours</button>
     <span class="label">Mock · sample content</span>

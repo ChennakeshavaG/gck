@@ -652,6 +652,269 @@ a.group-label:hover {
   color: var(--accent);
 }
 
+/* ── Word buttons: an action shown as a word, no border ── */
+
+.word {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.word:hover {
+  color: var(--accent);
+}
+
+.word:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Code block with a language label and Copy ── */
+
+.code {
+  margin: 0 0 var(--gap);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 5px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.code pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* ── Aside: two candidate looks ── */
+
+/* Option A: a bar in the accent colour; upright text in the text colour. */
+.aside-a {
+  font-style: normal;
+  color: var(--fg);
+}
+
+/* Option B: a tinted box, no bar. */
+.aside-b {
+  font-style: normal;
+  color: var(--fg);
+  border-left: 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+/* ── Text diagram: characters must line up, so one system font draws them all ── */
+
+.text-diagram {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-variation-settings: normal;
+  line-height: 1.25;
+  white-space: pre;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--fg);
+}
+
+blockquote .text-diagram {
+  margin: 0;
+}
+
+/* ── Verse ── */
+
+.verse {
+  font-family: var(--font-text);
+  font-variation-settings: normal;
+  font-size: 1em;
+  line-height: var(--line-height);
+  white-space: pre-line;
+  border: 0;
+  padding: 0 0 0 1.2em;
+  background: none;
+}
+
+/* ── Canvas playground ── */
+
+.demo {
+  margin: 0 0 var(--gap);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.demo-controls {
+  display: flex;
+  gap: 12px;
+}
+
+/* Dark in both themes: demos choose their colours for a dark canvas. */
+.demo-canvas {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+  background: #0a0a0f;
+  touch-action: manipulation;
+}
+
+.demo-error {
+  margin: 0;
+  padding: 6px 14px;
+  text-transform: none;
+  color: var(--accent);
+  border-top: 1px solid var(--line);
+}
+
+.demo pre {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  max-height: 22em;
+}
+
+/* Shown only while editing (the hidden attribute must keep it out of the way). */
+.demo-editor[hidden] {
+  display: none;
+}
+
+.demo-editor {
+  display: block;
+  width: 100%;
+  height: 22em;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: 0.82em;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* ── Figures ── */
+
+.figure {
+  margin: 0 0 var(--gap);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.figure figcaption {
+  margin-top: 10px;
+  font-size: 0.88em;
+  color: var(--muted);
+}
+
+.fig-box { fill: var(--surface); stroke: var(--line); }
+.fig-focus { stroke: var(--accent); }
+.fig-line { fill: none; stroke: var(--muted); }
+.fig-arrowhead { fill: var(--muted); }
+
+.fig-text,
+.fig-note {
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: 11px;
+  fill: var(--fg);
+}
+
+.fig-note { fill: var(--muted); }
+
+.figure-controls {
+  display: flex;
+  gap: 16px;
+  margin: 10px 0 0;
+}
+
+/* The interactive round-robin figure. */
+.rr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.rr-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 30px;
+}
+
+.rr-chip {
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: 0.78em;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+#rr-cpu .rr-chip {
+  border-color: var(--accent);
+}
+
+#rr-status {
+  margin: 10px 0 0;
+  text-transform: none;
+}
+
+/* ── Search ── */
+
+.search-box {
+  display: block;
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.search-box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ── Page changes: a short cross-fade, off for readers who ask for less motion ── */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
 </style>
 <header class="site-header">
   <nav>
@@ -891,12 +1154,14 @@ a.group-label:hover {
       <h3>What a switch costs</h3>
       <p>The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See <a href="#lecture">Lecture 05 on virtual memory</a> for why that hurts.</p>
 
+<div class="code"><div class="code-bar"><span class="label">c</span><button type="button" class="label word" data-copy>Copy</button></div>
 <pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">struct</span> task *pick_next(<span style="color:var(--astro-code-token-keyword)">struct</span> runqueue *rq) {
     <span style="color:var(--astro-code-token-keyword)">struct</span> task *t = list_first(&amp;rq-&gt;ready);
     list_move_tail(&amp;t-&gt;node, &amp;rq-&gt;ready);  <span style="color:var(--astro-code-token-comment)">// back of the line</span>
     t-&gt;slice = QUANTUM_MS;
     <span style="color:var(--astro-code-token-keyword)">return</span> t;
 }</code></pre>
+</div>
 
       <blockquote><p>Fairness is not the same as speed. Round-robin optimises for the first and pays with the second.</p></blockquote>
 
@@ -955,11 +1220,156 @@ a.group-label:hover {
     <p>I like solving problems and thinking about things for the most part; programming is a means to do both. This site is where I keep lecture notes, project write-ups and the occasional opinion.</p>
     <p>Elsewhere: <a href="#about">LinkedIn</a> and <a href="#about">GitHub</a>.</p>
   </section>
+  <!-- ── Search ── -->
+  <section data-view="search" hidden>
+    <h1>Search</h1>
+    <label class="label" for="search-box">Filter posts by title or description</label>
+    <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type to filter">
+    <p class="label" id="search-count"></p>
+    <ul class="post-list" id="search-list">
+      <li><span class="label">Notes · Operating Systems · 18 Nov 2026</span><a href="#lecture">Round-robin scheduling and the cost of a context switch</a><p>Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</p></li>
+      <li><span class="label">Notes · Operating Systems · 20 Nov 2026</span><a href="#webinar">How the Linux scheduler really decides</a><p>Notes from a guest talk by a kernel engineer.</p></li>
+      <li><span class="label">Notes · Operating Systems · 11 Nov 2026</span><a href="#lecture">Processes, threads and the scheduler's job</a><p>What the kernel has to remember about a running program.</p></li>
+      <li><span class="label">Notes · Advanced Algorithms · 04 Nov 2026</span><a href="#lecture">Maximum flow</a><p>Augmenting paths, and why the answer equals the smallest cut.</p></li>
+      <li><span class="label">Blog · 03 Oct 2026</span><a href="#post">What a year of on-call taught me about logging</a><p>I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p></li>
+      <li><span class="label">Blog · 02 Jun 2026</span><a href="#post">Scheduling without jank: from the event loop to scheduler.yield()</a><p>A mental model of how the browser decides what runs next.</p></li>
+      <li><span class="label">Projects · Canvas Lab · 14 May 2026</span><a href="#components">Paths and shapes</a><p>Draw any shape you can imagine using paths, arcs and curves.</p></li>
+    </ul>
+  </section>
+
+  <!-- ── Components: every open visual decision, as a working example ── -->
+  <section data-view="components" hidden>
+    <p class="label">Mock only</p>
+    <h1>Components</h1>
+    <p class="lede">Each thing a post can contain that still needs your decision. Where there is a choice, both options are shown and labelled.</p>
+
+    <h2>1. Aside</h2>
+    <p>Written as a Markdown quote. It replaces the old callout boxes and the quote callouts. Pick one look.</p>
+
+    <p class="label">Option A · quote bar</p>
+    <blockquote class="aside-a"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+
+    <p class="label">Option B · tinted box</p>
+    <blockquote class="aside-b"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+
+    <h2>2. Text diagram</h2>
+    <p>A code block with the language <code>text</code>. No label, no Copy. Lines never wrap; a wide diagram scrolls sideways.</p>
+<pre class="text-diagram"> ready queue                 CPU
+┌────┬────┬────┬────┐      ┌──────┐
+│ P1 │ P2 │ P3 │ P4 │ ───▶ │  P1  │
+└────┴────┴────┴────┘      └──────┘
+   ▲                           │
+   └───── quantum expires ─────┘</pre>
+
+    <p class="label">The same diagram inside an aside (the lessons do this 117 times)</p>
+    <blockquote class="aside-a">
+<pre class="text-diagram"> ready queue                 CPU
+┌────┬────┬────┬────┐      ┌──────┐
+│ P1 │ P2 │ P3 │ P4 │ ───▶ │  P1  │
+└────┴────┴────┴────┘      └──────┘</pre>
+    </blockquote>
+
+    <h2>3. Code block</h2>
+    <p>The language as a label, and a Copy word. Decided; shown here for the look.</p>
+    <div class="code"><div class="code-bar"><span class="label">js</span><button type="button" class="label word" data-copy>Copy</button></div>
+<pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">function</span> nextTask(queue) {
+  <span style="color:var(--astro-code-token-keyword)">const</span> task = queue.shift();  <span style="color:var(--astro-code-token-comment)">// front of the line</span>
+  queue.push(task);
+  <span style="color:var(--astro-code-token-keyword)">return</span> task;
+}</code></pre>
+    </div>
+
+    <h2>4. Canvas playground</h2>
+    <p>A real, working demo. The source is an ordinary code block; one script adds the canvas and the controls. Tap the canvas, then try Edit, change a number, and Run.</p>
+    <figure class="demo" data-title="Bouncing balls" data-size="500x280">
+<pre><code>// Tap the canvas to add a ball.
+const balls = [{ x: 80, y: 60, vx: 2.2, vy: 1.6 }];
+
+addListener(canvas, 'click', (e) =&gt; {
+  const box = canvas.getBoundingClientRect();
+  balls.push({
+    x: (e.clientX - box.left) * (w / box.width),
+    y: (e.clientY - box.top) * (h / box.height),
+    vx: Math.random() * 4 - 2,
+    vy: Math.random() * 4 - 2,
+  });
+});
+
+function frame() {
+  ctx.fillStyle = 'rgba(10, 10, 15, 0.25)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#7895d8';
+  for (const b of balls) {
+    b.x += b.vx;
+    b.y += b.vy;
+    if (b.x &lt; 8 || b.x &gt; w - 8) b.vx *= -1;
+    if (b.y &lt; 8 || b.y &gt; h - 8) b.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+frame();</code></pre>
+    </figure>
+
+    <h2>5. Figure, still</h2>
+    <p>A diagram written for this post as SVG, using only the palette and the font roles. It follows light and dark by itself. This is what the 18 old Mermaid diagrams would become.</p>
+    <figure class="figure">
+      <svg viewBox="0 0 360 170" role="img" aria-label="Round-robin: a process moves from the ready queue to the CPU, then either finishes or returns to the back of the queue">
+        <defs>
+          <marker id="fig-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+          </marker>
+        </defs>
+        <rect class="fig-box" x="10" y="30" width="100" height="40" rx="4"/>
+        <text class="fig-text" x="60" y="54" text-anchor="middle">Ready queue</text>
+        <rect class="fig-box fig-focus" x="140" y="30" width="80" height="40" rx="4"/>
+        <text class="fig-text" x="180" y="54" text-anchor="middle">CPU</text>
+        <rect class="fig-box" x="260" y="30" width="90" height="40" rx="4"/>
+        <text class="fig-text" x="305" y="54" text-anchor="middle">Finished</text>
+        <path class="fig-line" d="M110 50 H138" marker-end="url(#fig-arrow)"/>
+        <path class="fig-line" d="M220 50 H258" marker-end="url(#fig-arrow)"/>
+        <text class="fig-note" x="239" y="24" text-anchor="middle">done</text>
+        <path class="fig-line" d="M180 70 V120 H60 V72" marker-end="url(#fig-arrow)"/>
+        <text class="fig-note" x="120" y="140" text-anchor="middle">quantum used up: back of the queue</text>
+      </svg>
+      <figcaption>The life of a process under round-robin.</figcaption>
+    </figure>
+
+    <h2>6. Figure, interactive</h2>
+    <p>The same idea with script. Free in what it does, strict in how it looks: tokens only, word controls, a readable still state.</p>
+    <figure class="figure" id="rr">
+      <div class="rr">
+        <span class="label">CPU</span><div class="rr-slot" id="rr-cpu"></div>
+        <span class="label">Ready queue</span><div class="rr-slot" id="rr-queue"></div>
+        <span class="label">Finished</span><div class="rr-slot" id="rr-done"></div>
+      </div>
+      <p class="label" id="rr-status"></p>
+      <p class="figure-controls"><button type="button" class="label word" id="rr-step">Step</button><button type="button" class="label word" id="rr-reset">Reset</button></p>
+      <figcaption>Round-robin with a quantum of 2. The number is the time each process still needs.</figcaption>
+    </figure>
+
+    <h2>7. Verse</h2>
+    <p>For the two poems on the About page. Text font, line breaks kept, no box.</p>
+<pre class="verse">They are a traveler.
+I got to see their arrival,
+and experience the momentum of their journey.
+Just like everyone else;</pre>
+
+    <h2>8. Yellow marker</h2>
+    <p>For a sentence you want found again: <mark>80% of CPU bursts should finish within one quantum.</mark> Its colour can be changed under Tune colours.</p>
+
+    <h2>9. Page changes</h2>
+    <p>Moving between pages in this mock now cross-fades, the way the real site will in Chrome, Edge and Safari. Tap any link in the header to see it.</p>
+  </section>
 </main>
 
 <footer class="site-footer">
   <div>
     <a class="label" href="#about">About</a>
+    <a class="label" href="#search">Search</a>
+    <a class="label" href="#components">Components</a>
     <a class="label" href="#home">RSS</a>
     <button type="button" class="label theme-switch" id="tune-open">Tune colours</button>
     <span class="label">Mock · sample content</span>
@@ -1007,7 +1417,14 @@ a.group-label:hover {
     window.scrollTo(0, 0);
   }
 
-  window.addEventListener('hashchange', show);
+  // Cross-fade between views where the browser supports it, as the real site will between pages.
+  function go() {
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (document.startViewTransition && !calm) document.startViewTransition(show);
+    else show();
+  }
+
+  window.addEventListener('hashchange', go);
   show();
 
   // Light/dark switch. Starts from the device setting; a tap overrides it and
@@ -1211,6 +1628,280 @@ a.group-label:hover {
   });
 
   applyTune();
+})();
+
+// ── Copy buttons on code blocks ──
+(function () {
+  document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var pre = button.closest('.code').querySelector('pre');
+      function done(text) {
+        button.textContent = text;
+        setTimeout(function () { button.textContent = 'Copy'; }, 1500);
+      }
+      try {
+        navigator.clipboard.writeText(pre.textContent).then(function () { done('Copied'); }, function () { done('Select the code'); });
+      } catch (e) { done('Select the code'); }
+    });
+  });
+})();
+
+// ── Search: filter the list by title and description ──
+(function () {
+  var box = document.getElementById('search-box');
+  var items = [].slice.call(document.querySelectorAll('#search-list li'));
+  var count = document.getElementById('search-count');
+
+  function filter() {
+    var words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var shown = 0;
+    items.forEach(function (li) {
+      var text = (li.querySelector('a').textContent + ' ' + li.querySelector('p').textContent).toLowerCase();
+      var match = words.every(function (word) { return text.indexOf(word) !== -1; });
+      li.hidden = !match;
+      if (match) shown++;
+    });
+    count.textContent = words.length ? shown + ' of ' + items.length + ' posts' : items.length + ' posts';
+  }
+
+  box.addEventListener('input', filter);
+  filter();
+})();
+
+// ── Canvas playground ──
+// Finds every <figure class="demo">, adds a canvas and word controls, and runs
+// the source in its <pre>. Demo code receives: canvas, ctx, w, h, addListener,
+// requestAnimationFrame, cancelAnimationFrame. That is the same contract as the
+// old site's playground, so its 142 demos would run unchanged.
+(function () {
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  document.querySelectorAll('.demo').forEach(function (demo) {
+    var pre = demo.querySelector('pre');
+    var original = pre.textContent;
+    var code = original;
+    var size = (demo.dataset.size || '500x300').split('x');
+    var w = Number(size[0]);
+    var h = Number(size[1]);
+
+    var bar = make('div', 'code-bar');
+    var controls = make('span', 'demo-controls');
+    var playButton = make('button', 'label word', 'Pause');
+    var runButton = make('button', 'label word', 'Run');
+    var resetButton = make('button', 'label word', 'Reset');
+    var editButton = make('button', 'label word', 'Edit');
+    [playButton, runButton, resetButton, editButton].forEach(function (b) { b.type = 'button'; controls.appendChild(b); });
+    bar.appendChild(make('span', 'label', demo.dataset.title || 'Demo'));
+    bar.appendChild(controls);
+
+    var canvas = make('canvas', 'demo-canvas');
+    canvas.style.aspectRatio = w + ' / ' + h;
+    canvas.style.maxWidth = w + 'px';
+    var error = make('p', 'label demo-error');
+    error.hidden = true;
+    var editor = make('textarea', 'demo-editor');
+    editor.hidden = true;
+    editor.spellcheck = false;
+    editor.setAttribute('aria-label', 'Demo source');
+
+    demo.insertBefore(bar, pre);
+    demo.insertBefore(canvas, pre);
+    demo.insertBefore(error, pre);
+    demo.appendChild(editor);
+
+    var frames = [];      // callbacks waiting for the next animation frame
+    var frameId = 0;
+    var listeners = [];   // listeners the demo registered, removed on every restart
+    var generation = 0;   // bumped on restart so callbacks from an old run are ignored
+    var paused = true;
+    var pausedByReader = false;
+    var started = false;
+
+    function fail(e) {
+      error.textContent = 'Error: ' + e.message;
+      error.hidden = false;
+    }
+
+    function tick(time) {
+      frameId = 0;
+      var due = frames;
+      frames = [];
+      due.forEach(function (f) {
+        try { f.fn(time); } catch (e) { fail(e); }
+      });
+    }
+
+    function schedule() {
+      if (!frameId && frames.length && !paused) frameId = window.requestAnimationFrame(tick);
+    }
+
+    function stop() {
+      generation++;
+      frames = [];
+      if (frameId) { window.cancelAnimationFrame(frameId); frameId = 0; }
+      listeners.forEach(function (l) { l[0].removeEventListener(l[1], l[2]); });
+      listeners = [];
+    }
+
+    function start() {
+      stop();
+      error.hidden = true;
+      started = true;
+      var ratio = window.devicePixelRatio || 1;
+      canvas.width = w * ratio;
+      canvas.height = h * ratio;
+      var ctx = canvas.getContext('2d');
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      var mine = generation;
+      var nextId = 1;
+      function raf(fn) {
+        if (mine !== generation) return 0;
+        var id = nextId++;
+        frames.push({ id: id, fn: fn });
+        schedule();
+        return id;
+      }
+      function caf(id) {
+        frames = frames.filter(function (f) { return f.id !== id; });
+      }
+      function addListener(target, type, fn) {
+        target.addEventListener(type, fn);
+        listeners.push([target, type, fn]);
+      }
+
+      try {
+        new Function('canvas', 'ctx', 'w', 'h', 'addListener', 'requestAnimationFrame', 'cancelAnimationFrame', code)(
+          canvas, ctx, w, h, addListener, raf, caf);
+      } catch (e) { fail(e); }
+    }
+
+    function setPaused(value) {
+      paused = value;
+      playButton.textContent = value ? 'Play' : 'Pause';
+      if (value) {
+        if (frameId) { window.cancelAnimationFrame(frameId); frameId = 0; }
+      } else {
+        schedule();
+      }
+    }
+
+    playButton.addEventListener('click', function () {
+      pausedByReader = !paused;
+      if (!started) start();
+      setPaused(!paused);
+    });
+
+    runButton.addEventListener('click', function () {
+      if (!editor.hidden) code = editor.value;
+      pausedByReader = false;
+      start();
+      setPaused(false);
+    });
+
+    resetButton.addEventListener('click', function () {
+      code = original;
+      editor.value = original;
+      pre.querySelector('code').textContent = original;
+      pausedByReader = false;
+      start();
+      setPaused(false);
+    });
+
+    editButton.addEventListener('click', function () {
+      if (editor.hidden) {
+        editor.value = code;
+        editor.hidden = false;
+        pre.hidden = true;
+        editButton.textContent = 'Done';
+      } else {
+        code = editor.value;
+        pre.querySelector('code').textContent = code;
+        editor.hidden = true;
+        pre.hidden = false;
+        editButton.textContent = 'Edit';
+        start();
+        setPaused(pausedByReader);
+      }
+    });
+
+    // Run only while on screen.
+    new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) {
+        if (!started) start();
+        if (!pausedByReader) setPaused(false);
+      } else {
+        setPaused(true);
+      }
+    }, { rootMargin: '200px' }).observe(canvas);
+  });
+})();
+
+// ── Interactive figure: round-robin, one quantum per step ──
+(function () {
+  var QUANTUM = 2;
+  var cpu = document.getElementById('rr-cpu');
+  var queue = document.getElementById('rr-queue');
+  var done = document.getElementById('rr-done');
+  var status = document.getElementById('rr-status');
+  var state;
+
+  function reset() {
+    state = {
+      running: null,
+      ready: [{ name: 'P1', left: 5 }, { name: 'P2', left: 3 }, { name: 'P3', left: 1 }, { name: 'P4', left: 4 }],
+      finished: [],
+      clock: 0,
+      note: 'Four processes are waiting. Nothing has run yet.'
+    };
+    draw();
+  }
+
+  function chips(target, list, withTime) {
+    target.textContent = '';
+    list.forEach(function (p) {
+      var chip = document.createElement('span');
+      chip.className = 'rr-chip';
+      chip.textContent = withTime ? p.name + ' · ' + p.left : p.name;
+      target.appendChild(chip);
+    });
+  }
+
+  function draw() {
+    chips(cpu, state.running ? [state.running] : [], true);
+    chips(queue, state.ready, true);
+    chips(done, state.finished, false);
+    status.textContent = 'Time ' + state.clock + '. ' + state.note;
+  }
+
+  function step() {
+    if (state.running) {
+      if (state.running.left > 0) state.ready.push(state.running);
+      else state.finished.push(state.running);
+      state.running = null;
+    }
+    if (!state.ready.length) {
+      state.note = 'Everything has finished.';
+      draw();
+      return;
+    }
+    var p = state.ready.shift();
+    var ran = Math.min(QUANTUM, p.left);
+    p.left -= ran;
+    state.clock += ran;
+    state.running = p;
+    state.note = p.name + ' ran for ' + ran + '. ' + (p.left > 0 ? 'It still needs ' + p.left + ', so it goes to the back next.' : 'It is done.');
+    draw();
+  }
+
+  document.getElementById('rr-step').addEventListener('click', step);
+  document.getElementById('rr-reset').addEventListener('click', reset);
+  reset();
 })();
 
 </script>
