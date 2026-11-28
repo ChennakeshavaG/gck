@@ -518,19 +518,62 @@
 // A list of file paths, and the same rules the real site will use to turn
 // them into pages. Every page shown is computed from the list.
 (function () {
-  var START = [
-    'section/index',
-    'section/parent-folder/index',
-    'section/parent-folder/loose-file',
-    'section/parent-folder/group-one/01-file',
-    'section/parent-folder/group-one/02-file',
-    'section/parent-folder/group-one/03-file',
-    'section/parent-folder/group-two/file-a',
-    'section/parent-folder/group-two/file-b',
-    'section/parent-folder/child-folder/index',
-    'section/parent-folder/child-folder/01-file',
-    'section/parent-folder/child-folder/02-file'
+  var P = 'section/parent-folder';
+  var EXAMPLES = [
+    {
+      name: 'Mixed',
+      about: 'One child folder has an index.md and two do not. The parent page shows a link for the first and headings for the other two.',
+      start: P,
+      entries: ['section/index', P + '/index', P + '/loose-file',
+        P + '/child-folder/index', P + '/child-folder/01-file', P + '/child-folder/02-file',
+        P + '/group-one/01-file', P + '/group-one/02-file', P + '/group-one/03-file',
+        P + '/group-two/file-a', P + '/group-two/file-b']
+    },
+    {
+      name: 'Every child has an index',
+      about: 'All three child folders have an index.md, so each is its own page. The parent page is just three links; none of their files appear on it.',
+      start: P,
+      entries: ['section/index', P + '/index',
+        P + '/child-a/index', P + '/child-a/01-file', P + '/child-a/02-file',
+        P + '/child-b/index', P + '/child-b/01-file',
+        P + '/child-c/index', P + '/child-c/file-x', P + '/child-c/file-y']
+    },
+    {
+      name: 'No child has an index',
+      about: 'None of the three child folders has an index.md, so none is a page. The parent page carries everything: three headings with their files under them.',
+      start: P,
+      entries: ['section/index', P + '/index',
+        P + '/group-a/01-file', P + '/group-a/02-file',
+        P + '/group-b/01-file',
+        P + '/group-c/file-x', P + '/group-c/file-y']
+    },
+    {
+      name: 'Headings inside headings',
+      about: 'A folder with no index.md holds two more folders with no index.md. All of it lands on the parent page, with headings that show the nesting.',
+      start: P,
+      entries: ['section/index', P + '/index',
+        P + '/group/loose-file',
+        P + '/group/part-one/01-file', P + '/group/part-one/02-file',
+        P + '/group/part-two/01-file']
+    },
+    {
+      name: 'Index inside no index',
+      about: 'A folder with no index.md holds a child folder that does have one. The child is a link under the heading, and has its own page.',
+      start: P,
+      entries: ['section/index', P + '/index',
+        P + '/group/loose-file',
+        P + '/group/child-folder/index', P + '/group/child-folder/01-file', P + '/group/child-folder/02-file']
+    },
+    {
+      name: 'Files only',
+      about: 'The simplest case: a folder with an index.md and files, no child folders. One numbered list.',
+      start: P,
+      entries: ['section/index', P + '/index',
+        P + '/01-file', P + '/02-file', P + '/03-file', P + '/04-file']
+    }
   ];
+
+  var example = 0;
   var entries;
   var current;
 
@@ -538,7 +581,8 @@
   var page = document.getElementById('st-page');
   var why = document.getElementById('st-why');
   var address = document.getElementById('st-address');
-  var indexButton = document.getElementById('st-index');
+  var about = document.getElementById('st-about');
+  var picker = document.getElementById('st-examples');
 
   function make(tag, className, text) {
     var node = document.createElement(tag);
@@ -557,8 +601,11 @@
     var words = last(path).replace(/^\d+-/, '').replace(/-/g, ' ');
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
+  function filesUnder(folder) {
+    return entries.filter(function (e) { return e.indexOf(folder + '/') === 0 && last(e) !== 'index'; });
+  }
 
-  // Rule 4: a parent finds its children by path prefix.
+  // A parent finds its children by path prefix.
   function childrenOf(folder) {
     var files = [];
     var folders = [];
@@ -574,7 +621,7 @@
     return { files: files.sort(), folders: folders.sort() };
   }
 
-  // Rule 5: a child finds its parents from its own path.
+  // A child finds its parents from its own path.
   function parentsOf(path) {
     var parts = path.split('/').slice(0, -1);
     return parts.map(function (_, i) { return parts.slice(0, i + 1).join('/'); });
@@ -616,34 +663,47 @@
     return list;
   }
 
-  function drawFolderPage(folder) {
+  // Lists what is inside a folder: its files, links to child folders that
+  // have their own page, then a heading for each child folder that does not,
+  // going down until a folder with an index.md is reached.
+  function drawInside(folder, trail, found) {
     var kids = childrenOf(folder);
-    var headings = kids.folders.filter(function (f) { return !hasIndex(f); });
-    var pages = kids.folders.filter(hasIndex);
+    if (kids.files.length) page.appendChild(fileList(kids.files));
 
+    var pages = kids.folders.filter(hasIndex);
+    if (pages.length) {
+      var list = make('ul', 'index-list');
+      pages.forEach(function (sub) {
+        var item = make('li');
+        item.appendChild(link(sub, titleOf(sub)));
+        item.appendChild(make('span', 'label', filesUnder(sub).length + ' files'));
+        list.appendChild(item);
+        found.links.push((trail.length ? trail.join(' / ') + ' / ' : '') + last(sub));
+      });
+      page.appendChild(list);
+    }
+
+    kids.folders.filter(function (f) { return !hasIndex(f); }).forEach(function (sub) {
+      var words = trail.concat(titleOf(sub));
+      page.appendChild(make('span', 'label group-label', words.join(' / ')));
+      found.headings.push(words.join(' / '));
+      drawInside(sub, words, found);
+    });
+  }
+
+  function drawFolderPage(folder) {
+    var found = { links: [], headings: [] };
     if (parentsOf(folder).length) page.appendChild(labelLine(folder));
     page.appendChild(make('h3', null, titleOf(folder)));
     page.appendChild(make('p', 'st-words', 'The words written in ' + last(folder) + '/index.md appear here.'));
-    if (kids.files.length) page.appendChild(fileList(kids.files));
-    pages.forEach(function (sub) {
-      var list = make('ul', 'index-list');
-      var item = make('li');
-      item.appendChild(link(sub, titleOf(sub)));
-      item.appendChild(make('span', 'label', childrenOf(sub).files.length + ' files'));
-      list.appendChild(item);
-      page.appendChild(list);
-    });
-    headings.forEach(function (sub) {
-      page.appendChild(make('span', 'label group-label', titleOf(sub)));
-      page.appendChild(fileList(childrenOf(sub).files));
-    });
+    drawInside(folder, [], found);
 
+    var direct = childrenOf(folder).files;
     explain([
-      'Asked the list for every path starting with "' + folder + '/". Found ' +
-        entries.filter(function (e) { return e.indexOf(folder + '/') === 0 && last(e) !== 'index'; }).length + ' files.',
-      kids.files.length ? 'Files directly inside it are listed first: ' + kids.files.map(last).join(', ') + '.' : 'No files sit directly inside it.',
-      pages.length ? 'Folders with an index.md became links to their own pages: ' + pages.map(last).join(', ') + '.' : 'No folder inside it has an index.md, so there are no links to sub-pages.',
-      headings.length ? 'Folders without an index.md became headings: ' + headings.map(last).join(', ') + '.' : 'Every folder inside it has an index.md, so there are no headings.',
+      'Asked the list for every path starting with "' + folder + '/". Found ' + filesUnder(folder).length + ' files.',
+      direct.length ? 'Files directly inside it are listed first: ' + direct.map(last).join(', ') + '.' : 'No files sit directly inside it.',
+      found.links.length ? 'Folders with an index.md became links to their own pages: ' + found.links.join(', ') + '. Their files are not shown here.' : 'No folder below it has an index.md, so there are no links to sub-pages.',
+      found.headings.length ? 'Folders without an index.md became headings, with their files listed under them: ' + found.headings.join('; ') + '.' : 'No folder below it lacks an index.md, so there are no headings.',
       'The index.md was not edited to make any of this appear.'
     ]);
   }
@@ -668,9 +728,10 @@
     });
     page.appendChild(pager);
 
+    var plain = parentsOf(file).filter(function (f) { return !hasIndex(f); }).map(last);
     explain([
       'Parents come from its own path, read right to left: ' + parentsOf(file).map(last).reverse().join(', ') + '.',
-      'A parent with an index.md is a link in the label line; one without is plain text.',
+      plain.length ? 'In the label line, ' + plain.join(' and ') + ' ' + (plain.length > 1 ? 'are' : 'is') + ' plain words, because ' + (plain.length > 1 ? 'they have' : 'it has') + ' no index.md and so no page to link to. The others are links.' : 'Every parent has an index.md, so every part of the label line is a link.',
       numberOf(file) ? 'Number ' + numberOf(file) + ' comes from the digits at the start of the file name.' : 'The file name starts with no digits, so it has no number.',
       'Previous and next are its neighbours among the ' + siblings.length + ' files in "' + parentOf(file) + '/", sorted by name.'
     ]);
@@ -679,6 +740,13 @@
   function explain(lines) {
     why.textContent = '';
     lines.forEach(function (text) { why.appendChild(make('li', null, text)); });
+  }
+
+  function act(row, text, fn) {
+    var button = make('button', 'label word tree-act', text);
+    button.type = 'button';
+    button.addEventListener('click', fn);
+    row.appendChild(button);
   }
 
   function drawTree() {
@@ -698,55 +766,71 @@
       var kind = nodes[path];
       var target = kind === 'index' ? parentOf(path) : path;
       var isPage = kind === 'file' || kind === 'index' || hasIndex(path);
-      var row = make(isPage ? 'button' : 'div', 'tree-row');
-      if (isPage) {
-        row.type = 'button';
-        row.addEventListener('click', function () { select(target); });
-      }
+      var row = make('div', 'tree-row');
       row.style.paddingLeft = 14 + (path.split('/').length - 1) * 16 + 'px';
       if (path === current) row.setAttribute('aria-current', 'true');
-      row.appendChild(make('span', 'tree-name', last(path) + (kind === 'folder' ? '/' : '.md')));
+
+      var words = last(path) + (kind === 'folder' ? '/' : '.md');
+      if (isPage) {
+        var pick = make('button', 'tree-pick tree-name', words);
+        pick.type = 'button';
+        pick.addEventListener('click', function () { select(target); });
+        row.appendChild(pick);
+      } else {
+        row.appendChild(make('span', 'tree-name', words));
+      }
       row.appendChild(make('span', 'tree-tag',
         kind === 'file' ? 'file: a page'
           : kind === 'index' ? "that folder's own words"
           : hasIndex(path) ? 'folder with index.md: a page'
           : 'folder without index.md: a heading'));
+
+      if (kind === 'folder' && path !== 'section') {
+        act(row, hasIndex(path) ? 'remove index.md' : 'add index.md', function () {
+          var at = entries.indexOf(path + '/index');
+          if (at === -1) entries.push(path + '/index'); else entries.splice(at, 1);
+          select(current);
+        });
+        act(row, 'add file', function () {
+          var files = childrenOf(path).files;
+          var numbered = !files.length || files.every(numberOf);
+          var n = files.length + 1;
+          entries.push(path + '/' + (numbered ? (n < 10 ? '0' : '') + n + '-file' : 'file-' + n));
+          select(current);
+        });
+      }
       tree.appendChild(row);
     });
   }
 
   function select(path) {
-    // If the chosen thing no longer exists or is no longer a page, fall back.
-    var isPage = entries.indexOf(path) !== -1 || hasIndex(path);
-    current = isPage ? path : 'section/parent-folder';
+    // If the chosen thing is no longer a page, fall back to the nearest page above it.
+    function isPage(p) { return (entries.indexOf(p) !== -1 && last(p) !== 'index') || hasIndex(p); }
+    while (path && !isPage(path)) path = parentOf(path);
+    current = path || 'section';
     page.textContent = '';
     address.textContent = 'Address: /' + current + '/';
     if (isFolder(current)) drawFolderPage(current); else drawFilePage(current);
     drawTree();
-    indexButton.textContent = hasIndex('section/parent-folder/group-two')
-      ? 'Take the index.md away from group-two'
-      : 'Give group-two an index.md';
   }
 
-  document.getElementById('st-add').addEventListener('click', function () {
-    var folder = 'section/parent-folder/group-one';
-    var next = childrenOf(folder).files.length + 1;
-    entries.push(folder + '/' + (next < 10 ? '0' : '') + next + '-file');
-    select(current);
-  });
-
-  indexButton.addEventListener('click', function () {
-    var index = 'section/parent-folder/group-two/index';
-    var at = entries.indexOf(index);
-    if (at === -1) entries.push(index); else entries.splice(at, 1);
-    select(current);
-  });
-
-  function reset() {
-    entries = START.slice();
-    select('section/parent-folder');
+  function load(index) {
+    example = index;
+    entries = EXAMPLES[index].entries.slice();
+    about.textContent = EXAMPLES[index].about;
+    [].forEach.call(picker.children, function (button, i) {
+      button.setAttribute('aria-pressed', String(i === index));
+    });
+    select(EXAMPLES[index].start);
   }
 
-  document.getElementById('st-reset').addEventListener('click', reset);
-  reset();
+  EXAMPLES.forEach(function (item, index) {
+    var button = make('button', 'label theme-switch', item.name);
+    button.type = 'button';
+    button.addEventListener('click', function () { load(index); });
+    picker.appendChild(button);
+  });
+
+  document.getElementById('st-reset').addEventListener('click', function () { load(example); });
+  load(0);
 })();

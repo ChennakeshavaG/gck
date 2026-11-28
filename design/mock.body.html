@@ -442,13 +442,12 @@ Just like everyone else;</pre>
     <p class="lede">Generic names, real rules. The page in part 2 is computed from the list of files in part 1 each time you tap; nothing in it is written by hand.</p>
 
     <h2>1. The files</h2>
-    <p>Tap any row marked <strong>page</strong> to see what the site builds for it. Then change the files and watch the page change.</p>
+    <p>Pick an example. Each one is a different mix of child folders with and without an <code>index.md</code>.</p>
+    <p class="st-examples" id="st-examples"></p>
+    <blockquote><p id="st-about"></p></blockquote>
+    <p>Tap a name marked <strong>page</strong> to see what the site builds for it. On any folder, tap <strong>add index.md</strong> or <strong>remove index.md</strong> to flip it, or <strong>add file</strong>, and watch part 2 change.</p>
     <div class="tree" id="st-tree"></div>
-    <p class="figure-controls">
-      <button type="button" class="label word" id="st-add">Add a file to group-one</button>
-      <button type="button" class="label word" id="st-index">Give group-two an index.md</button>
-      <button type="button" class="label word" id="st-reset">Reset</button>
-    </p>
+    <p class="figure-controls"><button type="button" class="label word" id="st-reset">Reset this example</button></p>
 
     <h2>2. The page that gets built</h2>
     <p class="label" id="st-address"></p>
@@ -457,11 +456,25 @@ Just like everyone else;</pre>
     <h2>3. How it was found</h2>
     <ul id="st-why"></ul>
 
+    <h2>What an index.md changes</h2>
+    <table>
+      <thead>
+        <tr><th>A child folder</th><th>On its parent's page</th><th>Own page?</th><th>In a file's label line</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>has an <code>index.md</code></td><td>One link, with a count of what is inside</td><td>Yes; it lists its own files</td><td>A link</td></tr>
+        <tr><td>has no <code>index.md</code></td><td>A heading, with its files listed under it right there</td><td>No</td><td>Plain words</td></tr>
+        <tr><td>no index, inside another folder with no index</td><td>A longer heading: "Group / Part one"</td><td>No</td><td>Plain words, twice</td></tr>
+        <tr><td>has an index, inside a folder with no index</td><td>A link, placed under that folder's heading</td><td>Yes</td><td>A link, after plain words</td></tr>
+      </tbody>
+    </table>
+
     <h2>The rules</h2>
     <ol>
       <li><strong>A file is a page.</strong> Its path is its address.</li>
       <li><strong>A folder with an <code>index.md</code> is a page.</strong> The index holds only that folder's own title and words. It never lists its children.</li>
-      <li><strong>A folder without an <code>index.md</code> is a heading</strong> on the nearest page above it.</li>
+      <li><strong>A folder without an <code>index.md</code> is a heading</strong> on the nearest page above it. Its files are listed there.</li>
+      <li><strong>A page lists everything below it</strong> down to the next folder that has its own <code>index.md</code>; that folder becomes a link, and what is inside it belongs to its page.</li>
       <li><strong>A parent finds its children</strong> by asking for every path that starts with its own path.</li>
       <li><strong>A child finds its parents</strong> by reading its own path from right to left.</li>
       <li><strong>Digits at the start of a file name</strong> set its number and its place in the order.</li>

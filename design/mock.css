@@ -616,3 +616,52 @@ button.tree-row:hover .tree-name {
 #st-address {
   text-transform: none;
 }
+
+/* Structure explainer: example picker and per-folder actions */
+
+.st-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.st-examples .theme-switch[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--fg);
+  border-color: var(--fg);
+}
+
+.tree-pick {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.tree-pick:hover {
+  color: var(--accent);
+}
+
+.tree-row[aria-current='true'] .tree-pick {
+  color: var(--accent);
+}
+
+.tree-act {
+  font-size: 0.82em;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+
+/* On a narrow screen a row's actions drop to a second line instead of
+   hiding off the right edge. */
+.tree-row {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.tree-row > * {
+  white-space: nowrap;
+}
