@@ -8,10 +8,12 @@ This project is coordinated through one living document:
 
 **gck.sh Blog Rebuild PRD**: https://claude.ai/artifact/G3oafMtBXMTPxGcNHrnYAm
 
-It has three tabs. The main tab holds the status, plan, principles, decisions log,
-workstreams, open questions and a session log. The Analysis tab holds the content model, the
-catalogue of everything a post can contain, and the build order. The Research tab is a
-verified inventory of the old site. It is a Claude Doc: read and edit it with the docs tools,
+It has four tabs. The main tab holds the status, plan, principles, decisions log,
+workstreams, open questions and a session log. The Technical tab is the build spec: file
+layout, schema, the folder rules with every edge case, page logic, the playground contract,
+the migration script and a verification checklist. Read it before writing code. The Analysis
+tab holds the reasoning behind the decisions. The Research tab is a verified inventory of the
+old site. It is a Claude Doc: read and edit it with the docs tools,
 never with a web fetch. Sub-agents are blocked from writing to it; have them write to a file
 and enter their findings from the main session.
 
