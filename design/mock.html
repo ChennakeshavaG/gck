@@ -1,0 +1,865 @@
+<title>gck.sh Blog Mock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,200..800;1,200..800&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1&display=swap">
+<style>
+/*
+  The whole site's styling. Every value below was chosen in a design round:
+  typefaces and sizes on the type specimen and tuning pages, colours on the
+  colour specimen. Change a token here and it changes everywhere.
+*/
+
+/* ── Tokens ── */
+
+:root {
+  /* Colour: "Ink blue", light */
+  --bg: #fbfbfa;        /* page */
+  --surface: #f1f2f3;   /* code blocks, inline code */
+  --fg: #1c1d1f;        /* text */
+  --muted: #5f6368;     /* labels, dates, secondary text */
+  --line: #dcdee1;      /* borders and rules */
+  --accent: #2b59c3;    /* links, list markers, quote bar */
+
+  /* Typefaces */
+  --font-text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-head: 'Recursive', system-ui, sans-serif;
+  --font-mono: 'Recursive', ui-monospace, monospace;
+
+  /* Recursive is one font with dials. These are the two settings we use. */
+  --head-settings: 'MONO' 0, 'CASL' 1; /* proportional, fully casual */
+  --mono-settings: 'MONO' 1, 'CASL' 0; /* fixed width, straight */
+
+  /* Type */
+  --text-size: 17px;
+  --text-weight: 400;
+  --bold-weight: 700;
+  --line-height: 1.6;
+  --head-weight: 600;
+  --ratio: 1.18;        /* each heading level is this much bigger than the next */
+  --code-size: 0.9em;
+
+  /* Space */
+  --gap: 1em;           /* between paragraphs and other blocks */
+  --measure: 58ch;      /* widest a line of text may get (about 70 characters) */
+  --gutter: 20px;       /* space between text and the screen edge */
+
+  color-scheme: light;
+}
+
+/* Colour: "Low glow", dark. Deliberately low contrast so text does not glare.
+   Applies when the device is in dark mode, unless the page is forced light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #17181a;
+    --surface: #1f2123;
+    --fg: #b4b7bc;
+    --muted: #858990;
+    --line: #2a2c30;
+    --accent: #7895d8;
+    color-scheme: dark;
+  }
+}
+
+/* Same dark values, for a future manual light/dark switch. */
+:root[data-theme='dark'] {
+  --bg: #17181a;
+  --surface: #1f2123;
+  --fg: #b4b7bc;
+  --muted: #858990;
+  --line: #2a2c30;
+  --accent: #7895d8;
+  color-scheme: dark;
+}
+
+/* ── Base ── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--text-size);
+  font-weight: var(--text-weight);
+  line-height: var(--line-height);
+}
+
+/* One centred column. Header and content share it so their edges line up. */
+.site-header,
+main {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
+  /* The gutter, or the phone's own safe area if that is wider (notches, rounded corners). */
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+}
+
+main {
+  padding-block: 24px 80px;
+}
+
+/* ── Site header ── */
+
+.site-header {
+  padding-block: 16px;
+}
+
+.site-header nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Small fixed-width labels: the header, dates, tags, table headings. */
+.site-header a,
+.label {
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.site-header a {
+  text-decoration: none;
+}
+
+.site-header a:hover {
+  color: var(--accent);
+}
+
+/* ── Headings ── */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  font-variation-settings: var(--head-settings);
+  font-weight: var(--head-weight);
+  line-height: 1.25;
+  margin: 1.6em 0 0.5em;
+}
+
+h3 { font-size: calc(1em * var(--ratio)); }
+h2 { font-size: calc(1em * var(--ratio) * var(--ratio)); }
+h1 { font-size: calc(1em * var(--ratio) * var(--ratio) * var(--ratio)); margin-top: 0.3em; }
+
+/* ── Text ── */
+
+p,
+ul,
+ol,
+pre,
+blockquote,
+table,
+hr {
+  margin: 0 0 var(--gap);
+}
+
+strong {
+  font-weight: var(--bold-weight);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+ul,
+ol {
+  padding-left: 1.2em;
+}
+
+li {
+  margin-bottom: 0.3em;
+}
+
+li::marker {
+  color: var(--accent);
+}
+
+/* Nested lists sit tight under their parent item. */
+li > ul,
+li > ol {
+  margin: 0.3em 0 0;
+}
+
+blockquote {
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  font-style: italic;
+  color: var(--muted);
+}
+
+blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 2em;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* The intro line under a post title. */
+.lede {
+  font-size: 1.08em;
+  color: var(--muted);
+}
+
+/* ── Code ── */
+
+code {
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: var(--code-size);
+  padding: 0.1em 0.3em;
+  background: var(--surface);
+  border-radius: 4px;
+}
+
+pre {
+  padding: 12px 14px;
+  overflow-x: auto;
+  line-height: 1.5;
+  font-size: 0.82em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+pre code {
+  font-size: 1em;
+  padding: 0;
+  background: none;
+}
+
+/* Syntax highlighting. The highlighter asks for these colours by name, so
+   code follows the palette in both themes. Kept quiet: comments recede,
+   keywords take the accent, everything else is plain text. */
+:root {
+  --astro-code-foreground: var(--fg);
+  --astro-code-background: var(--surface);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-keyword: var(--accent);
+  --astro-code-token-constant: var(--fg);
+  --astro-code-token-string: var(--fg);
+  --astro-code-token-string-expression: var(--fg);
+  --astro-code-token-function: var(--fg);
+  --astro-code-token-parameter: var(--fg);
+  --astro-code-token-punctuation: var(--muted);
+  --astro-code-token-link: var(--accent);
+}
+
+/* ── Tables ── */
+
+/* A wide table scrolls sideways inside itself instead of widening the page. */
+table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92em;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 6px 16px 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-weight: 500;
+  font-size: 0.82em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── Post list (home) ── */
+
+.post-list {
+  list-style: none;
+  padding: 0;
+}
+
+.post-list li {
+  margin-bottom: 1.2em;
+}
+
+.post-list a {
+  display: block;
+  font-family: var(--font-head);
+  font-variation-settings: var(--head-settings);
+  font-weight: var(--head-weight);
+  font-size: calc(1em * var(--ratio));
+  line-height: 1.3;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.post-list a:hover {
+  color: var(--accent);
+}
+
+.post-list p {
+  margin: 0.2em 0 0;
+  color: var(--muted);
+}
+
+/*
+  DRAFT component styles for the blog mock. Nothing here is approved yet.
+  Approved styles live in src/styles/global.css; a draft moves there once the
+  owner picks it. Every value uses the approved tokens.
+*/
+
+/* Yellow marker: open question. Shown once in the lecture so it can be judged in context. */
+:root {
+  --mark: #ffe55c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --mark: #5a5016;
+  }
+}
+
+:root[data-theme='dark'] {
+  --mark: #5a5016;
+}
+
+mark {
+  background: var(--mark);
+  color: inherit;
+  padding: 0.05em 0.15em;
+  border-radius: 2px;
+}
+
+/* ── Header: site name, section links, light/dark switch ── */
+
+.site-header nav {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.nav-links {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+
+/* The section you are in is shown in text colour instead of muted. */
+.site-header a[aria-current='page'] {
+  color: var(--fg);
+}
+
+.theme-switch {
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.theme-switch:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Footer ── */
+
+.site-footer {
+  width: 100%;
+  max-width: calc(var(--measure) + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  padding-bottom: 32px;
+}
+
+.site-footer div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer a {
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--accent);
+}
+
+.site-footer span {
+  margin-left: auto;
+}
+
+/* ── Home ── */
+
+/* A small label that introduces a group of links. */
+.group-label {
+  display: block;
+  margin: 2.4em 0 0.8em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── Section index: one row per collection ── */
+
+.index-list {
+  list-style: none;
+  padding: 0;
+}
+
+.index-list li {
+  margin-bottom: 1.2em;
+}
+
+.index-list a {
+  font-family: var(--font-head);
+  font-variation-settings: var(--head-settings);
+  font-weight: var(--head-weight);
+  font-size: calc(1em * var(--ratio));
+  line-height: 1.3;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.index-list a:hover {
+  color: var(--accent);
+}
+
+.index-list .label {
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.index-list p {
+  margin: 0.2em 0 0;
+  color: var(--muted);
+}
+
+/* ── Collection page: the numbered list of lectures ── */
+
+.lecture-list {
+  list-style: none;
+  padding: 0;
+}
+
+.lecture-list li {
+  display: grid;
+  grid-template-columns: 2.2em minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  margin: 0;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lecture-list a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.lecture-list a:hover {
+  color: var(--accent);
+}
+
+/* ── Callout: a key idea set apart from the running text ── */
+
+.callout {
+  margin: 0 0 var(--gap);
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 6px;
+}
+
+.callout .label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.callout > :last-child {
+  margin-bottom: 0;
+}
+
+/* ── Previous / next at the end of a lecture ── */
+
+.pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 2.4em;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.pager a {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.pager a:hover {
+  color: var(--accent);
+}
+
+.pager .label {
+  display: block;
+}
+
+.pager .next {
+  text-align: right;
+}
+
+/* ── Links inside a label line (the breadcrumb on a post) ── */
+
+.label .label {
+  font-size: 1em; /* already label-sized; do not shrink twice */
+  text-decoration: none;
+}
+
+.label a:hover {
+  color: var(--accent);
+}
+
+</style>
+<header class="site-header">
+  <nav>
+    <a href="#home" data-nav="home">gck.sh</a>
+    <span class="nav-links">
+      <a href="#notes" data-nav="notes">Notes</a>
+      <a href="#projects" data-nav="projects">Projects</a>
+      <a href="#blog" data-nav="blog">Blog</a>
+    </span>
+    <button type="button" class="label theme-switch" id="theme-switch" aria-label="Switch between light and dark">Dark</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ── Home ── -->
+  <section data-view="home">
+    <h1>Chennakeshava Gudapalli</h1>
+    <p class="lede">Software engineer. Lecture notes from my M.Tech, side projects, and the occasional write-up.</p>
+
+    <span class="label group-label">Latest</span>
+    <ul class="post-list">
+      <li>
+        <span class="label">Notes · Operating Systems · 18 Nov 2026</span>
+        <a href="#lecture">Round-robin scheduling and the cost of a context switch</a>
+        <p>Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</p>
+      </li>
+      <li>
+        <span class="label">Blog · 03 Oct 2026</span>
+        <a href="#post">What a year of on-call taught me about logging</a>
+        <p>I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p>
+      </li>
+      <li>
+        <span class="label">Notes · Operating Systems · 11 Nov 2026</span>
+        <a href="#lecture">Processes, threads and the scheduler's job</a>
+        <p>What the kernel has to remember about a running program.</p>
+      </li>
+      <li>
+        <span class="label">Blog · 02 Jun 2026</span>
+        <a href="#post">Scheduling without jank: from the event loop to scheduler.yield()</a>
+        <p>A mental model of how the browser decides what runs next.</p>
+      </li>
+    </ul>
+
+    <span class="label group-label">Browse</span>
+    <ul class="index-list">
+      <li>
+        <a href="#notes">Notes</a><span class="label">4 subjects · 31 lectures</span>
+        <p>Lecture notes, one subject at a time, in order.</p>
+      </li>
+      <li>
+        <a href="#projects">Projects</a><span class="label">2 projects</span>
+        <p>Things I built, and what I learnt building them.</p>
+      </li>
+      <li>
+        <a href="#blog">Blog</a><span class="label">2 posts</span>
+        <p>Standalone write-ups and opinions.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Section index: Notes ── -->
+  <section data-view="notes" hidden>
+    <p class="label">Section</p>
+    <h1>Notes</h1>
+    <p class="lede">Lecture notes from my M.Tech. Each subject is a set of lectures, read in order.</p>
+
+    <span class="label group-label">Semester 1</span>
+    <ul class="index-list">
+      <li>
+        <a href="#os">Operating Systems</a><span class="label">9 lectures</span>
+        <p>Processes, scheduling, memory and file systems.</p>
+      </li>
+      <li>
+        <a href="#os">Advanced Algorithms</a><span class="label">8 lectures</span>
+        <p>Amortised analysis, graphs, flows and hardness.</p>
+      </li>
+      <li>
+        <a href="#os">Distributed Systems</a><span class="label">7 lectures</span>
+        <p>Time, consensus and what failure really means.</p>
+      </li>
+      <li>
+        <a href="#os">Database Internals</a><span class="label">7 lectures</span>
+        <p>Storage engines, indexes, transactions and recovery.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Section index: Projects ── -->
+  <section data-view="projects" hidden>
+    <p class="label">Section</p>
+    <h1>Projects</h1>
+    <p class="lede">Things I built, and what I learnt building them.</p>
+
+    <ul class="index-list">
+      <li>
+        <a href="#os">Canvas Lab</a><span class="label">10 lessons · complete</span>
+        <p>Learn HTML Canvas from scratch, with live editors in every lesson.</p>
+      </li>
+      <li>
+        <a href="#os">Eclipse DOM</a><span class="label">3 notes · active</span>
+        <p>Sample entry for a side project and its working notes.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Section index: Blog ── -->
+  <section data-view="blog" hidden>
+    <p class="label">Section</p>
+    <h1>Blog</h1>
+    <p class="lede">Standalone write-ups and opinions.</p>
+
+    <ul class="post-list">
+      <li>
+        <span class="label">03 Oct 2026</span>
+        <a href="#post">What a year of on-call taught me about logging</a>
+        <p>I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p>
+      </li>
+      <li>
+        <span class="label">02 Jun 2026</span>
+        <a href="#post">Scheduling without jank: from the event loop to scheduler.yield()</a>
+        <p>A mental model of how the browser decides what runs next.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Collection: one subject ── -->
+  <section data-view="os" hidden>
+    <p class="label"><a class="label" href="#notes">Notes</a> · Semester 1</p>
+    <h1>Operating Systems</h1>
+    <p class="lede">Processes, scheduling, memory and file systems. Nine lectures, written up from class and the textbook.</p>
+
+    <ol class="lecture-list">
+      <li><span class="label">01</span><a href="#lecture">What an operating system is for</a></li>
+      <li><span class="label">02</span><a href="#lecture">System calls and the kernel boundary</a></li>
+      <li><span class="label">03</span><a href="#lecture">Processes and their address space</a></li>
+      <li><span class="label">04</span><a href="#lecture">Threads and the cost of sharing</a></li>
+      <li><span class="label">05</span><a href="#lecture">Virtual memory and paging</a></li>
+      <li><span class="label">06</span><a href="#lecture">Processes, threads and the scheduler's job</a></li>
+      <li><span class="label">07</span><a href="#lecture">Round-robin scheduling and the cost of a context switch</a></li>
+      <li><span class="label">08</span><a href="#lecture">Multilevel feedback queues</a></li>
+      <li><span class="label">09</span><a href="#lecture">Locks, and why they are hard</a></li>
+    </ol>
+  </section>
+
+  <!-- ── Article: a lecture inside a collection ── -->
+  <section data-view="lecture" hidden>
+    <article>
+      <header>
+        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#os">Operating Systems</a> · Lecture 07 · 18 Nov 2026</p>
+        <h1>Round-robin scheduling and the cost of a context switch</h1>
+        <p class="lede">Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</p>
+      </header>
+
+      <p>A scheduler decides which runnable process gets the CPU next. <strong>Round-robin</strong> is the simplest fair answer: give every process a fixed <em>quantum</em> of time, then move it to the back of the queue. Nothing starves, and the worst-case wait is easy to reason about.</p>
+
+      <h2>Choosing the quantum</h2>
+      <p>With <code>n</code> processes and a quantum of <code>q</code> milliseconds, no process waits longer than <code>(n - 1) * q</code> before it runs again. At 100 processes and q = 10 ms, that is 990 ms: long enough for a person to notice.</p>
+
+      <ul>
+        <li>Too large, and the system degrades into first-come, first-served.</li>
+        <li>Too small, and the CPU spends its time switching instead of working.</li>
+        <li><mark>The rule of thumb: 80% of CPU bursts should finish within one quantum.</mark></li>
+      </ul>
+
+      <div class="callout">
+        <span class="label">Key idea</span>
+        <p>The quantum is a trade between response time and throughput. There is no value that maximises both.</p>
+      </div>
+
+      <h3>What a switch costs</h3>
+      <p>The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See <a href="#lecture">Lecture 05 on virtual memory</a> for why that hurts.</p>
+
+<pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">struct</span> task *pick_next(<span style="color:var(--astro-code-token-keyword)">struct</span> runqueue *rq) {
+    <span style="color:var(--astro-code-token-keyword)">struct</span> task *t = list_first(&amp;rq-&gt;ready);
+    list_move_tail(&amp;t-&gt;node, &amp;rq-&gt;ready);  <span style="color:var(--astro-code-token-comment)">// back of the line</span>
+    t-&gt;slice = QUANTUM_MS;
+    <span style="color:var(--astro-code-token-keyword)">return</span> t;
+}</code></pre>
+
+      <blockquote><p>Fairness is not the same as speed. Round-robin optimises for the first and pays with the second.</p></blockquote>
+
+      <table>
+        <thead>
+          <tr><th>Quantum</th><th>Response</th><th>Overhead</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 ms</td><td>Excellent</td><td>~10%</td></tr>
+          <tr><td>10 ms</td><td>Good</td><td>~1%</td></tr>
+          <tr><td>100 ms</td><td>Sluggish</td><td>~0.1%</td></tr>
+        </tbody>
+      </table>
+
+      <p>Next lecture: multilevel feedback queues, which keep round-robin's fairness for interactive work while letting long batch jobs run in bigger slices.</p>
+
+      <nav class="pager" aria-label="Lectures">
+        <a href="#lecture"><span class="label">Previous · 06</span>Processes, threads and the scheduler's job</a>
+        <a class="next" href="#lecture"><span class="label">Next · 08</span>Multilevel feedback queues</a>
+      </nav>
+    </article>
+  </section>
+
+  <!-- ── Article: a standalone blog post ── -->
+  <section data-view="post" hidden>
+    <article>
+      <header>
+        <p class="label"><a class="label" href="#blog">Blog</a> · 03 Oct 2026</p>
+        <h1>What a year of on-call taught me about logging</h1>
+        <p class="lede">I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p>
+      </header>
+
+      <p>For most of my first two years as an engineer, I treated logging as a way of talking to myself. I would add a line when I was confused, leave it in when the confusion passed, and move on. The result was a service that produced about 40 GB of text a day, almost none of which anyone could use.</p>
+
+      <p>That changed the week I joined the on-call rotation. The first page arrived at 03:12 on a Tuesday: login failures had jumped from 0.2% to 11% in six minutes. I opened the logs, typed the customer's ID, and got 1,840 lines back. It took me <em>fifty minutes</em> to find the answer, and the fix took four.</p>
+
+      <h2>The three questions</h2>
+      <p>A log line has exactly one job: to answer a question that somebody will ask later, under pressure, without context. In practice there are only three such questions.</p>
+
+      <ol>
+        <li><strong>What happened?</strong> One event, stated plainly, in the past tense.</li>
+        <li><strong>To whom?</strong> The request, the user and the tenant, as fields and not as prose.</li>
+        <li><strong>What should I look at next?</strong> An ID that links to the neighbouring lines.</li>
+      </ol>
+
+      <blockquote><p>Write the log line for the person who is tired, worried and has never seen this code. Most of the time, that person will be you.</p></blockquote>
+
+      <p>None of this is new. It is in every guide on <a href="#post">structured logging</a>, and I had read several of them before that Tuesday. What I had not done was feel the cost.</p>
+    </article>
+  </section>
+
+  <!-- ── About ── -->
+  <section data-view="about" hidden>
+    <h1>About</h1>
+    <p class="lede">Chennakeshava Gudapalli. Software engineer working on identity and access management.</p>
+    <p>I like solving problems and thinking about things for the most part; programming is a means to do both. This site is where I keep lecture notes, project write-ups and the occasional opinion.</p>
+    <p>Elsewhere: <a href="#about">LinkedIn</a> and <a href="#about">GitHub</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div>
+    <a class="label" href="#about">About</a>
+    <a class="label" href="#home">RSS</a>
+    <span class="label">Mock · sample content</span>
+  </div>
+</footer>
+
+<script>
+// Mock-only behaviour: switching between "pages" and the light/dark switch.
+// On the real site each page is its own URL; here they are views in one file
+// so the whole blog fits behind a single link.
+(function () {
+  var views = [].slice.call(document.querySelectorAll('[data-view]'));
+
+  // Which header link is "current" for each view.
+  var SECTION = { notes: 'notes', os: 'notes', lecture: 'notes', projects: 'projects', blog: 'blog', post: 'blog' };
+
+  function show() {
+    var name = location.hash.slice(1);
+    var known = views.some(function (v) { return v.dataset.view === name; });
+    if (!known) name = 'home';
+
+    views.forEach(function (v) { v.hidden = v.dataset.view !== name; });
+
+    document.querySelectorAll('[data-nav]').forEach(function (a) {
+      if (a.dataset.nav === SECTION[name]) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', show);
+  show();
+
+  // Light/dark switch. Starts from the device setting; a tap overrides it and
+  // the choice is remembered on this device.
+  var root = document.documentElement;
+  var button = document.getElementById('theme-switch');
+  var KEY = 'gck-theme';
+
+  function current() {
+    var forced = root.getAttribute('data-theme');
+    if (forced) return forced;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+
+  // The button names the theme you would switch to.
+  function label() {
+    button.textContent = current() === 'dark' ? 'Light' : 'Dark';
+  }
+
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  } catch (e) {}
+
+  button.addEventListener('click', function () {
+    var next = current() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+    label();
+  });
+
+  label();
+})();
+
+</script>

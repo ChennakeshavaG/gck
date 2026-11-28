@@ -95,7 +95,9 @@ main {
   width: 100%;
   max-width: calc(var(--measure) + var(--gutter) * 2);
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  /* The gutter, or the phone's own safe area if that is wider (notches, rounded corners). */
+  padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
 }
 
 main {

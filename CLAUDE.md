@@ -15,6 +15,16 @@ Claude Doc: read and edit it with the docs tools, never with a web fetch.
 Before starting work, read it. Before ending, write your outcome back: decisions into the
 Decisions log, answered questions ticked, the workstream's state updated.
 
+## The live mock
+
+One link shows how the whole blog looks and is updated in place:
+https://claude.ai/artifact/VDDnohn6WAywVYbcAorabJ
+
+To change it: edit `src/styles/global.css` (approved tokens), `design/mock.css` (draft
+component styles) or `design/mock.body.html` (sample pages), run `node design/build-mock.mjs`,
+then publish `design/mock.html` to that same URL (pass it as the artifact to update). Never
+create a second mock link. Log what you did in the PRD's Session log.
+
 ## Project
 
 Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old site in
@@ -41,4 +51,4 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 - `src/content.config.ts`: the post schema
 - `src/styles/global.css`: design tokens, then element styles
 - `src/layouts/Base.astro`: the one HTML shell
-- `src/pages/design/`, `design/`: design working files (specimens, tuning page)
+- `src/pages/design/`, `design/`: design working files (specimens, tuning page, the mock)
