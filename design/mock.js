@@ -513,3 +513,240 @@
   document.getElementById('rr-reset').addEventListener('click', reset);
   reset();
 })();
+
+// ── Structure explainer ──
+// A list of file paths, and the same rules the real site will use to turn
+// them into pages. Every page shown is computed from the list.
+(function () {
+  var START = [
+    'section/index',
+    'section/parent-folder/index',
+    'section/parent-folder/loose-file',
+    'section/parent-folder/group-one/01-file',
+    'section/parent-folder/group-one/02-file',
+    'section/parent-folder/group-one/03-file',
+    'section/parent-folder/group-two/file-a',
+    'section/parent-folder/group-two/file-b',
+    'section/parent-folder/child-folder/index',
+    'section/parent-folder/child-folder/01-file',
+    'section/parent-folder/child-folder/02-file'
+  ];
+  var entries;
+  var current;
+
+  var tree = document.getElementById('st-tree');
+  var page = document.getElementById('st-page');
+  var why = document.getElementById('st-why');
+  var address = document.getElementById('st-address');
+  var indexButton = document.getElementById('st-index');
+
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  // ── The rules ──
+  function last(path) { return path.split('/').pop(); }
+  function parentOf(path) { return path.split('/').slice(0, -1).join('/'); }
+  function hasIndex(folder) { return entries.indexOf(folder + '/index') !== -1; }
+  function isFolder(path) { return entries.some(function (e) { return e.indexOf(path + '/') === 0; }); }
+  function numberOf(path) { var m = /^(\d+)-/.exec(last(path)); return m ? m[1] : ''; }
+  function titleOf(path) {
+    var words = last(path).replace(/^\d+-/, '').replace(/-/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
+
+  // Rule 4: a parent finds its children by path prefix.
+  function childrenOf(folder) {
+    var files = [];
+    var folders = [];
+    entries.forEach(function (e) {
+      if (e.indexOf(folder + '/') !== 0) return;
+      var rest = e.slice(folder.length + 1).split('/');
+      if (rest.length === 1) {
+        if (rest[0] !== 'index') files.push(e);
+      } else if (folders.indexOf(folder + '/' + rest[0]) === -1) {
+        folders.push(folder + '/' + rest[0]);
+      }
+    });
+    return { files: files.sort(), folders: folders.sort() };
+  }
+
+  // Rule 5: a child finds its parents from its own path.
+  function parentsOf(path) {
+    var parts = path.split('/').slice(0, -1);
+    return parts.map(function (_, i) { return parts.slice(0, i + 1).join('/'); });
+  }
+
+  // ── Drawing ──
+  function link(path, text) {
+    var a = make('a', null, text);
+    a.href = '#structure';
+    a.addEventListener('click', function (event) { event.preventDefault(); select(path); });
+    return a;
+  }
+
+  function labelLine(path) {
+    var line = make('p', 'label');
+    parentsOf(path).forEach(function (folder, i) {
+      if (i) line.appendChild(document.createTextNode(' · '));
+      if (hasIndex(folder)) {
+        var a = link(folder, titleOf(folder));
+        a.className = 'label';
+        line.appendChild(a);
+      } else {
+        line.appendChild(document.createTextNode(titleOf(folder)));
+      }
+    });
+    if (numberOf(path)) line.appendChild(document.createTextNode(' ' + numberOf(path)));
+    return line;
+  }
+
+  function fileList(files) {
+    var numbered = files.every(numberOf);
+    var list = make(numbered ? 'ol' : 'ul', numbered ? 'lecture-list' : 'post-list');
+    files.forEach(function (file) {
+      var item = make('li');
+      if (numbered) item.appendChild(make('span', 'label', numberOf(file)));
+      item.appendChild(link(file, titleOf(file)));
+      list.appendChild(item);
+    });
+    return list;
+  }
+
+  function drawFolderPage(folder) {
+    var kids = childrenOf(folder);
+    var headings = kids.folders.filter(function (f) { return !hasIndex(f); });
+    var pages = kids.folders.filter(hasIndex);
+
+    if (parentsOf(folder).length) page.appendChild(labelLine(folder));
+    page.appendChild(make('h3', null, titleOf(folder)));
+    page.appendChild(make('p', 'st-words', 'The words written in ' + last(folder) + '/index.md appear here.'));
+    if (kids.files.length) page.appendChild(fileList(kids.files));
+    pages.forEach(function (sub) {
+      var list = make('ul', 'index-list');
+      var item = make('li');
+      item.appendChild(link(sub, titleOf(sub)));
+      item.appendChild(make('span', 'label', childrenOf(sub).files.length + ' files'));
+      list.appendChild(item);
+      page.appendChild(list);
+    });
+    headings.forEach(function (sub) {
+      page.appendChild(make('span', 'label group-label', titleOf(sub)));
+      page.appendChild(fileList(childrenOf(sub).files));
+    });
+
+    explain([
+      'Asked the list for every path starting with "' + folder + '/". Found ' +
+        entries.filter(function (e) { return e.indexOf(folder + '/') === 0 && last(e) !== 'index'; }).length + ' files.',
+      kids.files.length ? 'Files directly inside it are listed first: ' + kids.files.map(last).join(', ') + '.' : 'No files sit directly inside it.',
+      pages.length ? 'Folders with an index.md became links to their own pages: ' + pages.map(last).join(', ') + '.' : 'No folder inside it has an index.md, so there are no links to sub-pages.',
+      headings.length ? 'Folders without an index.md became headings: ' + headings.map(last).join(', ') + '.' : 'Every folder inside it has an index.md, so there are no headings.',
+      'The index.md was not edited to make any of this appear.'
+    ]);
+  }
+
+  function drawFilePage(file) {
+    var siblings = childrenOf(parentOf(file)).files;
+    var at = siblings.indexOf(file);
+    page.appendChild(labelLine(file));
+    page.appendChild(make('h3', null, titleOf(file)));
+    page.appendChild(make('p', 'st-words', 'The words written in ' + last(file) + '.md appear here.'));
+
+    var pager = make('nav', 'pager');
+    [['Previous', siblings[at - 1], ''], ['Next', siblings[at + 1], 'next']].forEach(function (side) {
+      var slot = make(side[1] ? 'a' : 'span', side[2]);
+      if (side[1]) {
+        slot.href = '#structure';
+        slot.addEventListener('click', function (event) { event.preventDefault(); select(side[1]); });
+        slot.appendChild(make('span', 'label', side[0]));
+        slot.appendChild(document.createTextNode(titleOf(side[1])));
+      }
+      pager.appendChild(slot);
+    });
+    page.appendChild(pager);
+
+    explain([
+      'Parents come from its own path, read right to left: ' + parentsOf(file).map(last).reverse().join(', ') + '.',
+      'A parent with an index.md is a link in the label line; one without is plain text.',
+      numberOf(file) ? 'Number ' + numberOf(file) + ' comes from the digits at the start of the file name.' : 'The file name starts with no digits, so it has no number.',
+      'Previous and next are its neighbours among the ' + siblings.length + ' files in "' + parentOf(file) + '/", sorted by name.'
+    ]);
+  }
+
+  function explain(lines) {
+    why.textContent = '';
+    lines.forEach(function (text) { why.appendChild(make('li', null, text)); });
+  }
+
+  function drawTree() {
+    tree.textContent = '';
+    var nodes = {};
+    entries.forEach(function (e) {
+      nodes[e] = last(e) === 'index' ? 'index' : 'file';
+      parentsOf(e).forEach(function (folder) { nodes[folder] = 'folder'; });
+    });
+    // index.md first inside each folder
+    var paths = Object.keys(nodes).sort(function (a, b) {
+      var ka = a.replace(/\/index$/, '/ index');
+      var kb = b.replace(/\/index$/, '/ index');
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
+    paths.forEach(function (path) {
+      var kind = nodes[path];
+      var target = kind === 'index' ? parentOf(path) : path;
+      var isPage = kind === 'file' || kind === 'index' || hasIndex(path);
+      var row = make(isPage ? 'button' : 'div', 'tree-row');
+      if (isPage) {
+        row.type = 'button';
+        row.addEventListener('click', function () { select(target); });
+      }
+      row.style.paddingLeft = 14 + (path.split('/').length - 1) * 16 + 'px';
+      if (path === current) row.setAttribute('aria-current', 'true');
+      row.appendChild(make('span', 'tree-name', last(path) + (kind === 'folder' ? '/' : '.md')));
+      row.appendChild(make('span', 'tree-tag',
+        kind === 'file' ? 'file: a page'
+          : kind === 'index' ? "that folder's own words"
+          : hasIndex(path) ? 'folder with index.md: a page'
+          : 'folder without index.md: a heading'));
+      tree.appendChild(row);
+    });
+  }
+
+  function select(path) {
+    // If the chosen thing no longer exists or is no longer a page, fall back.
+    var isPage = entries.indexOf(path) !== -1 || hasIndex(path);
+    current = isPage ? path : 'section/parent-folder';
+    page.textContent = '';
+    address.textContent = 'Address: /' + current + '/';
+    if (isFolder(current)) drawFolderPage(current); else drawFilePage(current);
+    drawTree();
+    indexButton.textContent = hasIndex('section/parent-folder/group-two')
+      ? 'Take the index.md away from group-two'
+      : 'Give group-two an index.md';
+  }
+
+  document.getElementById('st-add').addEventListener('click', function () {
+    var folder = 'section/parent-folder/group-one';
+    var next = childrenOf(folder).files.length + 1;
+    entries.push(folder + '/' + (next < 10 ? '0' : '') + next + '-file');
+    select(current);
+  });
+
+  indexButton.addEventListener('click', function () {
+    var index = 'section/parent-folder/group-two/index';
+    var at = entries.indexOf(index);
+    if (at === -1) entries.push(index); else entries.splice(at, 1);
+    select(current);
+  });
+
+  function reset() {
+    entries = START.slice();
+    select('section/parent-folder');
+  }
+
+  document.getElementById('st-reset').addEventListener('click', reset);
+  reset();
+})();

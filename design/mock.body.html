@@ -338,13 +338,7 @@
    ▲                           │
    └───── quantum expires ─────┘</pre>
 
-    <p class="label">The same diagram inside an aside (the lessons do this 117 times)</p>
-    <blockquote>
-<pre class="text-diagram"> ready queue                 CPU
-┌────┬────┬────┬────┐      ┌──────┐
-│ P1 │ P2 │ P3 │ P4 │ ───▶ │  P1  │
-└────┴────┴────┴────┘      └──────┘</pre>
-    </blockquote>
+    <p>A diagram stands on its own like this. It does not go inside an aside: asides are for notes.</p>
 
     <h2>3. Code block</h2>
     <p>The language as a label, a Copy word, and syntax colours: keywords, strings, numbers, function names and comments each get their own colour. The colours can be changed under Tune colours.</p>
@@ -440,6 +434,39 @@ Just like everyone else;</pre>
     <h2>9. Page changes</h2>
     <p>Moving between pages in this mock now cross-fades, the way the real site will in Chrome, Edge and Safari. Tap any link in the header to see it.</p>
   </section>
+
+  <!-- ── Structure: how folders and files become pages, with generic names ── -->
+  <section data-view="structure" hidden>
+    <p class="label">Mock only</p>
+    <h1>How folders become pages</h1>
+    <p class="lede">Generic names, real rules. The page in part 2 is computed from the list of files in part 1 each time you tap; nothing in it is written by hand.</p>
+
+    <h2>1. The files</h2>
+    <p>Tap any row marked <strong>page</strong> to see what the site builds for it. Then change the files and watch the page change.</p>
+    <div class="tree" id="st-tree"></div>
+    <p class="figure-controls">
+      <button type="button" class="label word" id="st-add">Add a file to group-one</button>
+      <button type="button" class="label word" id="st-index">Give group-two an index.md</button>
+      <button type="button" class="label word" id="st-reset">Reset</button>
+    </p>
+
+    <h2>2. The page that gets built</h2>
+    <p class="label" id="st-address"></p>
+    <div class="figure" id="st-page"></div>
+
+    <h2>3. How it was found</h2>
+    <ul id="st-why"></ul>
+
+    <h2>The rules</h2>
+    <ol>
+      <li><strong>A file is a page.</strong> Its path is its address.</li>
+      <li><strong>A folder with an <code>index.md</code> is a page.</strong> The index holds only that folder's own title and words. It never lists its children.</li>
+      <li><strong>A folder without an <code>index.md</code> is a heading</strong> on the nearest page above it.</li>
+      <li><strong>A parent finds its children</strong> by asking for every path that starts with its own path.</li>
+      <li><strong>A child finds its parents</strong> by reading its own path from right to left.</li>
+      <li><strong>Digits at the start of a file name</strong> set its number and its place in the order.</li>
+    </ol>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -447,6 +474,7 @@ Just like everyone else;</pre>
     <a class="label" href="#about">About</a>
     <a class="label" href="#search">Search</a>
     <a class="label" href="#components">Components</a>
+    <a class="label" href="#structure">Structure</a>
     <a class="label" href="#home">RSS</a>
     <button type="button" class="label theme-switch" id="tune-open">Tune colours</button>
     <span class="label">Mock · sample content</span>

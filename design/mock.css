@@ -543,3 +543,76 @@ blockquote .text-diagram {
     animation: none;
   }
 }
+
+/* ── Structure explainer (mock only) ── */
+
+.tree {
+  margin: 0 0 var(--gap);
+  padding: 10px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.tree-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 3px 14px;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  text-align: left;
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: 0.82em;
+  white-space: nowrap;
+}
+
+button.tree-row {
+  cursor: pointer;
+}
+
+button.tree-row:hover .tree-name {
+  color: var(--accent);
+}
+
+.tree-row[aria-current='true'] {
+  background: var(--surface);
+}
+
+.tree-row[aria-current='true'] .tree-name {
+  color: var(--accent);
+}
+
+.tree-tag {
+  font-size: 0.86em;
+  color: var(--muted);
+}
+
+/* The computed page, drawn small inside a frame. */
+#st-page h3 {
+  margin: 0.2em 0 0.3em;
+}
+
+#st-page .st-words {
+  color: var(--muted);
+}
+
+#st-page .group-label {
+  margin-top: 1.4em;
+}
+
+#st-page .pager {
+  margin-top: 1.4em;
+}
+
+#st-page .lecture-list,
+#st-page .post-list {
+  margin-bottom: 0;
+}
+
+#st-address {
+  text-transform: none;
+}
