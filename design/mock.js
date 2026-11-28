@@ -5,7 +5,7 @@
   var views = [].slice.call(document.querySelectorAll('[data-view]'));
 
   // Which header link is "current" for each view.
-  var SECTION = { notes: 'notes', sem1: 'notes', os: 'notes', algo: 'notes', lecture: 'notes', webinar: 'notes', projects: 'projects', blog: 'blog', post: 'blog' };
+  var SECTION = { notes: 'notes', sem1: 'notes', os: 'notes', algo: 'notes', lecture: 'notes', webinar: 'notes', projects: 'projects', lab: 'projects', lesson: 'projects', blog: 'blog', post: 'blog' };
 
   function show() {
     var name = location.hash.slice(1);
@@ -25,8 +25,14 @@
   // Cross-fade between views where the browser supports it, as the real site will between pages.
   function go() {
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (document.startViewTransition && !calm) document.startViewTransition(show);
-    else show();
+    if (document.startViewTransition && !calm) {
+      // A fade that is cut short by the next tap is not an error.
+      var fade = document.startViewTransition(show);
+      fade.ready.catch(function () {});
+      fade.finished.catch(function () {});
+    } else {
+      show();
+    }
   }
 
   window.addEventListener('hashchange', go);

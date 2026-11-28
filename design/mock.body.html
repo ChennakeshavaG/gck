@@ -114,11 +114,11 @@
 
     <ul class="index-list">
       <li>
-        <a href="#os">Canvas Lab</a><span class="label">10 lessons · complete</span>
+        <a href="#lab">Canvas Lab</a><span class="label">11 lessons</span>
         <p>Learn HTML Canvas from scratch, with live editors in every lesson.</p>
       </li>
       <li>
-        <a href="#os">Eclipse DOM</a><span class="label">3 notes · active</span>
+        <a href="#projects">Eclipse DOM</a><span class="label">3 notes</span>
         <p>Sample entry for a side project and its working notes.</p>
       </li>
     </ul>
@@ -286,6 +286,28 @@
         <li><strong>What should I look at next?</strong> An ID that links to the neighbouring lines.</li>
       </ol>
 
+      <h3>Before and after</h3>
+      <p>Here is the kind of line I used to write, followed by what replaced it.</p>
+      <div class="code"><div class="code-bar"><span class="label">java</span><button type="button" class="label word" data-copy>Copy</button></div>
+<pre data-lang="java"><code>// before
+log.info("token check failed for " + user + ", retrying...");
+
+// after
+log.warn("token_rejected", Map.of(
+    "reason", "expired",
+    "user_id", user.id(),
+    "request_id", ctx.requestId()));</code></pre>
+      </div>
+
+      <table>
+        <thead><tr><th>Question</th><th>Field</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>What happened?</td><td>event</td><td>token_rejected</td></tr>
+          <tr><td>To whom?</td><td>user_id</td><td>u_48121</td></tr>
+          <tr><td>What next?</td><td>request_id</td><td>r_9f3a</td></tr>
+        </tbody>
+      </table>
+
       <blockquote><p>Write the log line for the person who is tired, worried and has never seen this code. Most of the time, that person will be you.</p></blockquote>
 
       <p>None of this is new. It is in every guide on <a href="#post">structured logging</a>, and I had read several of them before that Tuesday. What I had not done was feel the cost.</p>
@@ -298,6 +320,16 @@
     <p class="lede">Chennakeshava Gudapalli. Software engineer working on identity and access management.</p>
     <p>I like solving problems and thinking about things for the most part; programming is a means to do both. This site is where I keep lecture notes, project write-ups and the occasional opinion.</p>
     <p>Elsewhere: <a href="#about">LinkedIn</a> and <a href="#about">GitHub</a>.</p>
+    <p>Something I wrote for myself after 25 years:</p>
+<pre class="verse">They are a traveler.
+I got to see their arrival,
+and experience the momentum of their journey.
+Just like everyone else;
+
+They traveled short, while others traveled longer.
+Life is a road with stops, we carried our bags.
+They got down when the time came.
+Just like everyone else;</pre>
   </section>
   <!-- ── Search ── -->
   <section data-view="search" hidden>
@@ -312,7 +344,7 @@
       <li><span class="label">Notes · Advanced Algorithms · 04 Nov 2026</span><a href="#lecture">Maximum flow</a><p>Augmenting paths, and why the answer equals the smallest cut.</p></li>
       <li><span class="label">Blog · 03 Oct 2026</span><a href="#post">What a year of on-call taught me about logging</a><p>I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p></li>
       <li><span class="label">Blog · 02 Jun 2026</span><a href="#post">Scheduling without jank: from the event loop to scheduler.yield()</a><p>A mental model of how the browser decides what runs next.</p></li>
-      <li><span class="label">Projects · Canvas Lab · 14 May 2026</span><a href="#components">Paths and shapes</a><p>Draw any shape you can imagine using paths, arcs and curves.</p></li>
+      <li><span class="label">Projects · Canvas Lab · 14 May 2026</span><a href="#lesson">Paths and shapes</a><p>Draw any shape you can imagine using paths, arcs and curves.</p></li>
     </ul>
   </section>
 
@@ -320,7 +352,7 @@
   <section data-view="components" hidden>
     <p class="label">Mock only</p>
     <h1>Components</h1>
-    <p class="lede">Each thing a post can contain that still needs your decision. Where there is a choice, both options are shown and labelled.</p>
+    <p class="lede">Each thing a post can contain, as a working example. The aside and the code block are decided; the rest are the proposed final form, waiting for your yes.</p>
 
     <h2>1. Aside</h2>
     <p>Written as a Markdown quote. It replaces the old callout boxes and the quote callouts. Decided: a tinted box. A bold first phrase acts as its label.</p>
@@ -431,7 +463,10 @@ Just like everyone else;</pre>
     <h2>8. Yellow marker</h2>
     <p>For a sentence you want found again: <mark>80% of CPU bursts should finish within one quantum.</mark> Its colour can be changed under Tune colours.</p>
 
-    <h2>9. Page changes</h2>
+    <h2>9. In context</h2>
+    <p>The same pieces inside real pages: a lesson with a text diagram, asides and a playground is at <a href="#lesson">Canvas Lab, Paths and shapes</a>; a write-up with code and a table is at <a href="#post">the logging post</a>; the verse is on <a href="#about">About</a>; and this is the <a href="#missing">page shown for an address that does not exist</a>.</p>
+
+    <h2>10. Page changes</h2>
     <p>Moving between pages in this mock now cross-fades, the way the real site will in Chrome, Edge and Safari. Tap any link in the header to see it.</p>
   </section>
 
@@ -479,6 +514,88 @@ Just like everyone else;</pre>
       <li><strong>A child finds its parents</strong> by reading its own path from right to left.</li>
       <li><strong>Digits at the start of a file name</strong> set its number and its place in the order.</li>
     </ol>
+  </section>
+  <!-- ── Collection: a project with numbered parts ── -->
+  <section data-view="lab" hidden>
+    <p class="label"><a class="label" href="#projects">Projects</a></p>
+    <h1>Canvas Lab</h1>
+    <p class="lede">Learn HTML Canvas from scratch, with a live editor in every lesson.</p>
+    <p>Every lesson has code you can change and run in the page. You will draw shapes, animate them, handle input, and build a particle system. You need to know JavaScript variables, functions, loops and arrays.</p>
+
+    <ol class="lecture-list">
+      <li><span class="label">00</span><a href="#lesson">Foundation</a></li>
+      <li><span class="label">01</span><a href="#lesson">Basics</a></li>
+      <li><span class="label">02</span><a href="#lesson">Paths and shapes</a></li>
+      <li><span class="label">03</span><a href="#lesson">Colours</a></li>
+      <li><span class="label">04</span><a href="#lesson">Text and images</a></li>
+      <li><span class="label">05</span><a href="#lesson">Transforms</a></li>
+      <li><span class="label">06</span><a href="#lesson">Animation</a></li>
+      <li><span class="label">07</span><a href="#lesson">Interaction</a></li>
+      <li><span class="label">08</span><a href="#lesson">Particle system</a></li>
+      <li><span class="label">09</span><a href="#lesson">Final boss: the drift</a></li>
+      <li><span class="label">10</span><a href="#lesson">Appendix: the math behind curves</a></li>
+    </ol>
+  </section>
+
+  <!-- ── Article: a lesson with a text diagram, asides and a playground ── -->
+  <section data-view="lesson" hidden>
+    <article>
+      <header>
+        <p class="label"><a class="label" href="#projects">Projects</a> · <a class="label" href="#lab">Canvas Lab</a> 02 · 14 May 2026</p>
+        <h1>Paths and shapes</h1>
+        <p class="lede">Draw any shape you can imagine using paths, arcs and curves.</p>
+      </header>
+
+      <p>Rectangles are useful for prototyping, but real graphics need triangles, circles and freeform shapes. This lesson introduces the <strong>path system</strong>: Canvas's way of describing any shape.</p>
+
+      <h2>The pen metaphor</h2>
+      <p>Imagine holding an invisible pen over a piece of paper. A path is a list of instructions for that pen.</p>
+<pre class="text-diagram">beginPath()    lift the pen, start fresh
+moveTo(x, y)   move without drawing
+lineTo(x, y)   draw a line to here
+closePath()    draw back to the start
+stroke()       now the ink appears</pre>
+
+      <blockquote><p><strong>Key idea:</strong> path commands do not draw anything. They build an invisible outline. Only <code>fill()</code> or <code>stroke()</code> makes it visible.</p></blockquote>
+
+      <h2>Why beginPath matters</h2>
+      <p><code>beginPath()</code> starts a new path and throws away the old one. Forgetting it is the most common Canvas bug: the second shape is drawn together with the first.</p>
+
+      <figure class="demo" data-title="Two triangles" data-size="500x240">
+<pre data-lang="js"><code>// Left: outline only. Right: filled.
+function triangle(x, y, size) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - size);
+  ctx.lineTo(x + size, y + size);
+  ctx.lineTo(x - size, y + size);
+  ctx.closePath();
+}
+
+ctx.lineWidth = 3;
+ctx.strokeStyle = '#7895d8';
+triangle(150, 120, 60);
+ctx.stroke();
+
+ctx.fillStyle = '#c9a36a';
+triangle(350, 120, 60);
+ctx.fill();</code></pre>
+      </figure>
+
+      <blockquote><p><strong>Try this:</strong> press Edit, delete the line <code>ctx.beginPath();</code>, then Run. The second triangle's fill now covers the first one too.</p></blockquote>
+
+      <nav class="pager" aria-label="Lessons">
+        <a href="#lesson"><span class="label">Previous · 01</span>Basics</a>
+        <a class="next" href="#lesson"><span class="label">Next · 03</span>Colours</a>
+      </nav>
+    </article>
+  </section>
+
+  <!-- ── Not found ── -->
+  <section data-view="missing" hidden>
+    <p class="label">Not found</p>
+    <h1>Nothing at this address</h1>
+    <p class="lede">The page may have moved, or the link may be wrong.</p>
+    <p>Try <a href="#search">Search</a>, or start from <a href="#notes">Notes</a>, <a href="#projects">Projects</a> or <a href="#blog">Blog</a>.</p>
   </section>
 </main>
 
