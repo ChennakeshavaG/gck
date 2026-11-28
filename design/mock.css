@@ -307,3 +307,12 @@ mark {
   background: var(--bg);
   user-select: all;
 }
+
+/* A group label that is also a link (a semester name on the Notes page). */
+a.group-label {
+  text-decoration: none;
+}
+
+a.group-label:hover {
+  color: var(--accent);
+}

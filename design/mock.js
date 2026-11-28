@@ -5,7 +5,7 @@
   var views = [].slice.call(document.querySelectorAll('[data-view]'));
 
   // Which header link is "current" for each view.
-  var SECTION = { notes: 'notes', os: 'notes', lecture: 'notes', projects: 'projects', blog: 'blog', post: 'blog' };
+  var SECTION = { notes: 'notes', sem1: 'notes', os: 'notes', algo: 'notes', lecture: 'notes', webinar: 'notes', projects: 'projects', blog: 'blog', post: 'blog' };
 
   function show() {
     var name = location.hash.slice(1);

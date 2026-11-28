@@ -643,6 +643,15 @@ mark {
   user-select: all;
 }
 
+/* A group label that is also a link (a semester name on the Notes page). */
+a.group-label {
+  text-decoration: none;
+}
+
+a.group-label:hover {
+  color: var(--accent);
+}
+
 </style>
 <header class="site-header">
   <nav>
@@ -689,8 +698,8 @@ mark {
     <span class="label group-label">Browse</span>
     <ul class="index-list">
       <li>
-        <a href="#notes">Notes</a><span class="label">4 subjects · 31 lectures</span>
-        <p>Lecture notes, one subject at a time, in order.</p>
+        <a href="#notes">Notes</a><span class="label">2 semesters · 4 subjects</span>
+        <p>Lecture notes, by semester and subject.</p>
       </li>
       <li>
         <a href="#projects">Projects</a><span class="label">2 projects</span>
@@ -707,18 +716,22 @@ mark {
   <section data-view="notes" hidden>
     <p class="label">Section</p>
     <h1>Notes</h1>
-    <p class="lede">Lecture notes from my M.Tech. Each subject is a set of lectures, read in order.</p>
+    <p class="lede">Lecture notes from my M.Tech, by semester and subject.</p>
 
-    <span class="label group-label">Semester 1</span>
+    <a class="label group-label" href="#sem1">Semester 1</a>
     <ul class="index-list">
       <li>
-        <a href="#os">Operating Systems</a><span class="label">9 lectures</span>
+        <a href="#os">Operating Systems</a><span class="label">9 lectures · 1 webinar</span>
         <p>Processes, scheduling, memory and file systems.</p>
       </li>
       <li>
-        <a href="#os">Advanced Algorithms</a><span class="label">8 lectures</span>
+        <a href="#algo">Advanced Algorithms</a><span class="label">4 lectures</span>
         <p>Amortised analysis, graphs, flows and hardness.</p>
       </li>
+    </ul>
+
+    <a class="label group-label" href="#sem1">Semester 2</a>
+    <ul class="index-list">
       <li>
         <a href="#os">Distributed Systems</a><span class="label">7 lectures</span>
         <p>Time, consensus and what failure really means.</p>
@@ -726,6 +739,24 @@ mark {
       <li>
         <a href="#os">Database Internals</a><span class="label">7 lectures</span>
         <p>Storage engines, indexes, transactions and recovery.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Collection: a semester (a folder with an index, holding subject folders) ── -->
+  <section data-view="sem1" hidden>
+    <p class="label"><a class="label" href="#notes">Notes</a></p>
+    <h1>Semester 1</h1>
+    <p class="lede">July to November 2026. Two subjects written up so far.</p>
+
+    <ul class="index-list">
+      <li>
+        <a href="#os">Operating Systems</a><span class="label">9 lectures · 1 webinar</span>
+        <p>Processes, scheduling, memory and file systems.</p>
+      </li>
+      <li>
+        <a href="#algo">Advanced Algorithms</a><span class="label">4 lectures</span>
+        <p>Amortised analysis, graphs, flows and hardness.</p>
       </li>
     </ul>
   </section>
@@ -768,12 +799,21 @@ mark {
     </ul>
   </section>
 
-  <!-- ── Collection: one subject ── -->
+  <!-- ── Collection: a subject with a loose post and two headed folders ── -->
   <section data-view="os" hidden>
-    <p class="label"><a class="label" href="#notes">Notes</a> · Semester 1</p>
+    <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a></p>
     <h1>Operating Systems</h1>
-    <p class="lede">Processes, scheduling, memory and file systems. Nine lectures, written up from class and the textbook.</p>
+    <p class="lede">Processes, scheduling, memory and file systems. Written up from class and the textbook.</p>
 
+    <ul class="post-list">
+      <li>
+        <span class="label">02 Aug 2026</span>
+        <a href="#lecture">Reading list</a>
+        <p>The textbook chapters and papers behind these notes.</p>
+      </li>
+    </ul>
+
+    <span class="label group-label">Lectures</span>
     <ol class="lecture-list">
       <li><span class="label">01</span><a href="#lecture">What an operating system is for</a></li>
       <li><span class="label">02</span><a href="#lecture">System calls and the kernel boundary</a></li>
@@ -785,13 +825,49 @@ mark {
       <li><span class="label">08</span><a href="#lecture">Multilevel feedback queues</a></li>
       <li><span class="label">09</span><a href="#lecture">Locks, and why they are hard</a></li>
     </ol>
+
+    <span class="label group-label">Webinars</span>
+    <ul class="post-list">
+      <li>
+        <span class="label">20 Nov 2026</span>
+        <a href="#webinar">How the Linux scheduler really decides</a>
+        <p>Notes from a guest talk by a kernel engineer.</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ── Collection: a subject with lectures directly inside it (no headings) ── -->
+  <section data-view="algo" hidden>
+    <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a></p>
+    <h1>Advanced Algorithms</h1>
+    <p class="lede">Amortised analysis, graphs, flows and hardness.</p>
+
+    <ol class="lecture-list">
+      <li><span class="label">01</span><a href="#lecture">Amortised analysis</a></li>
+      <li><span class="label">02</span><a href="#lecture">Shortest paths, revisited</a></li>
+      <li><span class="label">03</span><a href="#lecture">Maximum flow</a></li>
+      <li><span class="label">04</span><a href="#lecture">Reductions and hardness</a></li>
+    </ol>
+  </section>
+
+  <!-- ── Article: an unnumbered post in a headed folder ── -->
+  <section data-view="webinar" hidden>
+    <article>
+      <header>
+        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a> · <a class="label" href="#os">Operating Systems</a> · Webinars · 20 Nov 2026</p>
+        <h1>How the Linux scheduler really decides</h1>
+        <p class="lede">Notes from a guest talk by a kernel engineer.</p>
+      </header>
+      <p>The talk walked through what happens between a timer interrupt and the next task running. Most of it matched lecture 07; the surprise was how much of the scheduler's work is deciding <em>where</em> a task runs, not when.</p>
+      <p>A webinar has no number, so it shows none, and it sits under its own heading on the subject page. Nothing in the file says "webinar": it is simply in the <code>webinars</code> folder.</p>
+    </article>
   </section>
 
   <!-- ── Article: a lecture inside a collection ── -->
   <section data-view="lecture" hidden>
     <article>
       <header>
-        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#os">Operating Systems</a> · Lecture 07 · 18 Nov 2026</p>
+        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a> · <a class="label" href="#os">Operating Systems</a> · Lectures 07 · 18 Nov 2026 · Edited 24 Nov 2026</p>
         <h1>Round-robin scheduling and the cost of a context switch</h1>
         <p class="lede">Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</p>
       </header>
@@ -914,7 +990,7 @@ mark {
   var views = [].slice.call(document.querySelectorAll('[data-view]'));
 
   // Which header link is "current" for each view.
-  var SECTION = { notes: 'notes', os: 'notes', lecture: 'notes', projects: 'projects', blog: 'blog', post: 'blog' };
+  var SECTION = { notes: 'notes', sem1: 'notes', os: 'notes', algo: 'notes', lecture: 'notes', webinar: 'notes', projects: 'projects', blog: 'blog', post: 'blog' };
 
   function show() {
     var name = location.hash.slice(1);
