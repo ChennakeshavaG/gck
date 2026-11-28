@@ -8,9 +8,12 @@ This project is coordinated through one living document:
 
 **gck.sh Blog Rebuild PRD**: https://claude.ai/artifact/G3oafMtBXMTPxGcNHrnYAm
 
-It holds the purpose, principles, decisions log (typefaces, type settings, colour tokens),
-proposed content structure, design system scope, workstreams and open questions. It is a
-Claude Doc: read and edit it with the docs tools, never with a web fetch.
+It has three tabs. The main tab holds the status, plan, principles, decisions log,
+workstreams, open questions and a session log. The Analysis tab holds the content model, the
+catalogue of everything a post can contain, and the build order. The Research tab is a
+verified inventory of the old site. It is a Claude Doc: read and edit it with the docs tools,
+never with a web fetch. Sub-agents are blocked from writing to it; have them write to a file
+and enter their findings from the main session.
 
 Before starting work, read it. Before ending, write your outcome back: decisions into the
 Decisions log, answered questions ticked, the workstream's state updated.
@@ -35,6 +38,19 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 - `npm run dev`: dev server (use `-- --port 4322` to avoid clashing with the old site)
 - `npm run build`: production build to `./dist/`
 - `npm run preview`: preview the production build
+
+## Decided so far (details in the PRD)
+
+- Three sections: `notes/`, `projects/`, `blog/`. A file is a page; a folder with `index.md`
+  is a page; a folder without one is a heading on the page above. Folders nest to any depth.
+- Four fields per post: `title`, `date`, optional `description`, optional `edited`. A file
+  name starting with `_` is a draft. No tags, types or groups.
+- A parent never lists its children. Lists, numbers, label lines and previous/next are
+  generated from paths.
+- Text throughout, no icons. Rebuild over reuse: the canvas playground is the only component.
+- Asides are a tinted box for notes only. Diagrams are figures written per post (HTML, SVG,
+  CSS, script if needed) using only the tokens; no diagram library.
+- Page transitions are native cross-document view transitions plus prefetch, not ClientRouter.
 
 ## Rules
 
