@@ -228,20 +228,17 @@
         <li><mark>The rule of thumb: 80% of CPU bursts should finish within one quantum.</mark></li>
       </ul>
 
-      <div class="callout">
-        <span class="label">Key idea</span>
-        <p>The quantum is a trade between response time and throughput. There is no value that maximises both.</p>
-      </div>
+      <blockquote><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
 
       <h3>What a switch costs</h3>
       <p>The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See <a href="#lecture">Lecture 05 on virtual memory</a> for why that hurts.</p>
 
 <div class="code"><div class="code-bar"><span class="label">c</span><button type="button" class="label word" data-copy>Copy</button></div>
-<pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">struct</span> task *pick_next(<span style="color:var(--astro-code-token-keyword)">struct</span> runqueue *rq) {
-    <span style="color:var(--astro-code-token-keyword)">struct</span> task *t = list_first(&amp;rq-&gt;ready);
-    list_move_tail(&amp;t-&gt;node, &amp;rq-&gt;ready);  <span style="color:var(--astro-code-token-comment)">// back of the line</span>
+<pre data-lang="c"><code>struct task *pick_next(struct runqueue *rq) {
+    struct task *t = list_first(&amp;rq-&gt;ready);
+    list_move_tail(&amp;t-&gt;node, &amp;rq-&gt;ready);  // back of the line
     t-&gt;slice = QUANTUM_MS;
-    <span style="color:var(--astro-code-token-keyword)">return</span> t;
+    return t;
 }</code></pre>
 </div>
 
@@ -326,13 +323,11 @@
     <p class="lede">Each thing a post can contain that still needs your decision. Where there is a choice, both options are shown and labelled.</p>
 
     <h2>1. Aside</h2>
-    <p>Written as a Markdown quote. It replaces the old callout boxes and the quote callouts. Pick one look.</p>
+    <p>Written as a Markdown quote. It replaces the old callout boxes and the quote callouts. Decided: a tinted box. A bold first phrase acts as its label.</p>
 
-    <p class="label">Option A · quote bar</p>
-    <blockquote class="aside-a"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+    <blockquote><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
 
-    <p class="label">Option B · tinted box</p>
-    <blockquote class="aside-b"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+    <blockquote><p><strong>Try this:</strong> change the quantum to 1 and count how many switches it takes to finish all four processes.</p></blockquote>
 
     <h2>2. Text diagram</h2>
     <p>A code block with the language <code>text</code>. No label, no Copy. Lines never wrap; a wide diagram scrolls sideways.</p>
@@ -344,7 +339,7 @@
    └───── quantum expires ─────┘</pre>
 
     <p class="label">The same diagram inside an aside (the lessons do this 117 times)</p>
-    <blockquote class="aside-a">
+    <blockquote>
 <pre class="text-diagram"> ready queue                 CPU
 ┌────┬────┬────┬────┐      ┌──────┐
 │ P1 │ P2 │ P3 │ P4 │ ───▶ │  P1  │
@@ -352,19 +347,19 @@
     </blockquote>
 
     <h2>3. Code block</h2>
-    <p>The language as a label, and a Copy word. Decided; shown here for the look.</p>
+    <p>The language as a label, a Copy word, and syntax colours: keywords, strings, numbers, function names and comments each get their own colour. The colours can be changed under Tune colours.</p>
     <div class="code"><div class="code-bar"><span class="label">js</span><button type="button" class="label word" data-copy>Copy</button></div>
-<pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">function</span> nextTask(queue) {
-  <span style="color:var(--astro-code-token-keyword)">const</span> task = queue.shift();  <span style="color:var(--astro-code-token-comment)">// front of the line</span>
+<pre data-lang="js"><code>function nextTask(queue) {
+  const task = queue.shift();  // front of the line
   queue.push(task);
-  <span style="color:var(--astro-code-token-keyword)">return</span> task;
+  return task;
 }</code></pre>
     </div>
 
     <h2>4. Canvas playground</h2>
     <p>A real, working demo. The source is an ordinary code block; one script adds the canvas and the controls. Tap the canvas, then try Edit, change a number, and Run.</p>
     <figure class="demo" data-title="Bouncing balls" data-size="500x280">
-<pre><code>// Tap the canvas to add a ball.
+<pre data-lang="js"><code>// Tap the canvas to add a ball.
 const balls = [{ x: 80, y: 60, vx: 2.2, vy: 1.6 }];
 
 addListener(canvas, 'click', (e) =&gt; {

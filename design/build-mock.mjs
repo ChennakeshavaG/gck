@@ -10,6 +10,7 @@
 //   design/mock.body.html   the sample pages
 //   design/mock.js          page switching and the light/dark switch
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { codeToHtml, createCssVariablesTheme } from 'shiki';
 
 const here = new URL('.', import.meta.url);
 const read = (path) => readFileSync(new URL(path, here), 'utf8');
@@ -26,6 +27,26 @@ const fonts =
   '&family=Recursive:slnt,wght,CASL,CRSV,MONO@-15..0,300..1000,0..1,0..1,0..1' +
   '&display=swap';
 
+// Code blocks written as <pre data-lang="js"><code>source</code></pre> are coloured
+// by Shiki, the same highlighter the real site uses, with the same variable names.
+const theme = createCssVariablesTheme({ name: 'css-variables', variablePrefix: '--astro-code-', variableDefaults: {}, fontStyle: true });
+const unescape = (text) => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+
+async function highlight(html) {
+  const pattern = /<pre data-lang="([a-z]+)"><code>([\s\S]*?)<\/code><\/pre>/g;
+  const parts = [];
+  let last = 0;
+  for (const match of html.matchAll(pattern)) {
+    parts.push(html.slice(last, match.index));
+    parts.push(await codeToHtml(unescape(match[2]), { lang: match[1], theme }));
+    last = match.index + match[0].length;
+  }
+  parts.push(html.slice(last));
+  return parts.join('');
+}
+
+const body = await highlight(read('mock.body.html'));
+
 const page = `<title>gck.sh Blog Mock</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,7 +56,7 @@ const page = `<title>gck.sh Blog Mock</title>
 ${approved}
 ${read('mock.css')}
 </style>
-${read('mock.body.html')}
+${body}
 <script>
 ${read('mock.js')}
 </script>

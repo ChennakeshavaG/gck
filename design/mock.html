@@ -19,7 +19,14 @@
   --fg: #1c1d1f;        /* text */
   --muted: #5f6368;     /* labels, dates, secondary text */
   --line: #dcdee1;      /* borders and rules */
-  --accent: #2b59c3;    /* links, list markers, quote bar */
+  --accent: #2b59c3;    /* links, list markers */
+
+  /* Code colours: one per kind of word in a code block */
+  --code-keyword: #2b59c3;   /* const, function, return */
+  --code-string: #1a6e3c;    /* "text in quotes" */
+  --code-number: #9a4a00;    /* numbers and named values */
+  --code-function: #6f42b5;  /* function names */
+  --code-comment: #5f6368;   /* comments */
 
   /* Typefaces */
   --font-text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
@@ -57,6 +64,11 @@
     --muted: #858990;
     --line: #2a2c30;
     --accent: #7895d8;
+    --code-keyword: #7895d8;
+    --code-string: #7fb38a;
+    --code-number: #c9a36a;
+    --code-function: #b295d6;
+    --code-comment: #858990;
     color-scheme: dark;
   }
 }
@@ -69,6 +81,11 @@
   --muted: #858990;
   --line: #2a2c30;
   --accent: #7895d8;
+  --code-keyword: #7895d8;
+  --code-string: #7fb38a;
+  --code-number: #c9a36a;
+  --code-function: #b295d6;
+  --code-comment: #858990;
   color-scheme: dark;
 }
 
@@ -203,11 +220,12 @@ li > ol {
   margin: 0.3em 0 0;
 }
 
+/* An aside: a Markdown quote, shown as a tinted box. An optional bold first
+   phrase ("Key idea:", "Try this:") acts as its label. */
 blockquote {
-  padding-left: 14px;
-  border-left: 3px solid var(--accent);
-  font-style: italic;
-  color: var(--muted);
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 6px;
 }
 
 blockquote > :last-child {
@@ -257,18 +275,17 @@ pre code {
   background: none;
 }
 
-/* Syntax highlighting. The highlighter asks for these colours by name, so
-   code follows the palette in both themes. Kept quiet: comments recede,
-   keywords take the accent, everything else is plain text. */
+/* Syntax highlighting. The highlighter asks for these names; each is pointed
+   at one of the code colour tokens above, so code follows both themes. */
 :root {
   --astro-code-foreground: var(--fg);
   --astro-code-background: var(--surface);
-  --astro-code-token-comment: var(--muted);
-  --astro-code-token-keyword: var(--accent);
-  --astro-code-token-constant: var(--fg);
-  --astro-code-token-string: var(--fg);
-  --astro-code-token-string-expression: var(--fg);
-  --astro-code-token-function: var(--fg);
+  --astro-code-token-comment: var(--code-comment);
+  --astro-code-token-keyword: var(--code-keyword);
+  --astro-code-token-constant: var(--code-number);
+  --astro-code-token-string: var(--code-string);
+  --astro-code-token-string-expression: var(--code-string);
+  --astro-code-token-function: var(--code-function);
   --astro-code-token-parameter: var(--fg);
   --astro-code-token-punctuation: var(--muted);
   --astro-code-token-link: var(--accent);
@@ -499,24 +516,6 @@ mark {
   color: var(--accent);
 }
 
-/* ── Callout: a key idea set apart from the running text ── */
-
-.callout {
-  margin: 0 0 var(--gap);
-  padding: 12px 14px;
-  background: var(--surface);
-  border-radius: 6px;
-}
-
-.callout .label {
-  display: block;
-  margin-bottom: 4px;
-}
-
-.callout > :last-child {
-  margin-bottom: 0;
-}
-
 /* ── Previous / next at the end of a lecture ── */
 
 .pager {
@@ -694,24 +693,6 @@ a.group-label:hover {
   margin: 0;
   border: 0;
   border-radius: 0;
-}
-
-/* ── Aside: two candidate looks ── */
-
-/* Option A: a bar in the accent colour; upright text in the text colour. */
-.aside-a {
-  font-style: normal;
-  color: var(--fg);
-}
-
-/* Option B: a tinted box, no bar. */
-.aside-b {
-  font-style: normal;
-  color: var(--fg);
-  border-left: 0;
-  padding: 12px 14px;
-  background: var(--surface);
-  border-radius: 6px;
 }
 
 /* ── Text diagram: characters must line up, so one system font draws them all ── */
@@ -1146,21 +1127,18 @@ blockquote .text-diagram {
         <li><mark>The rule of thumb: 80% of CPU bursts should finish within one quantum.</mark></li>
       </ul>
 
-      <div class="callout">
-        <span class="label">Key idea</span>
-        <p>The quantum is a trade between response time and throughput. There is no value that maximises both.</p>
-      </div>
+      <blockquote><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
 
       <h3>What a switch costs</h3>
       <p>The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See <a href="#lecture">Lecture 05 on virtual memory</a> for why that hurts.</p>
 
 <div class="code"><div class="code-bar"><span class="label">c</span><button type="button" class="label word" data-copy>Copy</button></div>
-<pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">struct</span> task *pick_next(<span style="color:var(--astro-code-token-keyword)">struct</span> runqueue *rq) {
-    <span style="color:var(--astro-code-token-keyword)">struct</span> task *t = list_first(&amp;rq-&gt;ready);
-    list_move_tail(&amp;t-&gt;node, &amp;rq-&gt;ready);  <span style="color:var(--astro-code-token-comment)">// back of the line</span>
-    t-&gt;slice = QUANTUM_MS;
-    <span style="color:var(--astro-code-token-keyword)">return</span> t;
-}</code></pre>
+<pre class="shiki css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)" tabindex="0"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">struct</span><span style="color:var(--astro-code-foreground)"> task </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">pick_next</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-keyword)">struct</span><span style="color:var(--astro-code-foreground)"> runqueue </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-foreground)">rq) {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    struct</span><span style="color:var(--astro-code-foreground)"> task </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-foreground)">t </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> list_first(</span><span style="color:var(--astro-code-token-keyword)">&#x26;</span><span style="color:var(--astro-code-token-constant)">rq</span><span style="color:var(--astro-code-token-punctuation)">-></span><span style="color:var(--astro-code-token-function)">ready)</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">    list_move_tail(</span><span style="color:var(--astro-code-token-keyword)">&#x26;</span><span style="color:var(--astro-code-token-constant)">t</span><span style="color:var(--astro-code-token-punctuation)">-></span><span style="color:var(--astro-code-token-function)">node</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)"> &#x26;</span><span style="color:var(--astro-code-token-constant)">rq</span><span style="color:var(--astro-code-token-punctuation)">-></span><span style="color:var(--astro-code-token-function)">ready)</span><span style="color:var(--astro-code-foreground)">;</span><span style="color:var(--astro-code-token-comment)">  // back of the line</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">    t</span><span style="color:var(--astro-code-token-punctuation)">-></span><span style="color:var(--astro-code-foreground)">slice </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> QUANTUM_MS;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    return</span><span style="color:var(--astro-code-foreground)"> t;</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span></code></pre>
 </div>
 
       <blockquote><p>Fairness is not the same as speed. Round-robin optimises for the first and pays with the second.</p></blockquote>
@@ -1244,13 +1222,11 @@ blockquote .text-diagram {
     <p class="lede">Each thing a post can contain that still needs your decision. Where there is a choice, both options are shown and labelled.</p>
 
     <h2>1. Aside</h2>
-    <p>Written as a Markdown quote. It replaces the old callout boxes and the quote callouts. Pick one look.</p>
+    <p>Written as a Markdown quote. It replaces the old callout boxes and the quote callouts. Decided: a tinted box. A bold first phrase acts as its label.</p>
 
-    <p class="label">Option A · quote bar</p>
-    <blockquote class="aside-a"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+    <blockquote><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
 
-    <p class="label">Option B · tinted box</p>
-    <blockquote class="aside-b"><p><strong>Key idea:</strong> the quantum is a trade between response time and throughput. There is no value that maximises both.</p></blockquote>
+    <blockquote><p><strong>Try this:</strong> change the quantum to 1 and count how many switches it takes to finish all four processes.</p></blockquote>
 
     <h2>2. Text diagram</h2>
     <p>A code block with the language <code>text</code>. No label, no Copy. Lines never wrap; a wide diagram scrolls sideways.</p>
@@ -1262,7 +1238,7 @@ blockquote .text-diagram {
    └───── quantum expires ─────┘</pre>
 
     <p class="label">The same diagram inside an aside (the lessons do this 117 times)</p>
-    <blockquote class="aside-a">
+    <blockquote>
 <pre class="text-diagram"> ready queue                 CPU
 ┌────┬────┬────┬────┐      ┌──────┐
 │ P1 │ P2 │ P3 │ P4 │ ───▶ │  P1  │
@@ -1270,47 +1246,47 @@ blockquote .text-diagram {
     </blockquote>
 
     <h2>3. Code block</h2>
-    <p>The language as a label, and a Copy word. Decided; shown here for the look.</p>
+    <p>The language as a label, a Copy word, and syntax colours: keywords, strings, numbers, function names and comments each get their own colour. The colours can be changed under Tune colours.</p>
     <div class="code"><div class="code-bar"><span class="label">js</span><button type="button" class="label word" data-copy>Copy</button></div>
-<pre style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)"><code><span style="color:var(--astro-code-token-keyword)">function</span> nextTask(queue) {
-  <span style="color:var(--astro-code-token-keyword)">const</span> task = queue.shift();  <span style="color:var(--astro-code-token-comment)">// front of the line</span>
-  queue.push(task);
-  <span style="color:var(--astro-code-token-keyword)">return</span> task;
-}</code></pre>
+<pre class="shiki css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)" tabindex="0"><code><span class="line"><span style="color:var(--astro-code-token-keyword)">function</span><span style="color:var(--astro-code-token-function)"> nextTask</span><span style="color:var(--astro-code-foreground)">(queue) {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  const</span><span style="color:var(--astro-code-token-constant)"> task</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> queue</span><span style="color:var(--astro-code-token-function)">.shift</span><span style="color:var(--astro-code-foreground)">();  </span><span style="color:var(--astro-code-token-comment)">// front of the line</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">  queue</span><span style="color:var(--astro-code-token-function)">.push</span><span style="color:var(--astro-code-foreground)">(task);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  return</span><span style="color:var(--astro-code-foreground)"> task;</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span></code></pre>
     </div>
 
     <h2>4. Canvas playground</h2>
     <p>A real, working demo. The source is an ordinary code block; one script adds the canvas and the controls. Tap the canvas, then try Edit, change a number, and Run.</p>
     <figure class="demo" data-title="Bouncing balls" data-size="500x280">
-<pre><code>// Tap the canvas to add a ball.
-const balls = [{ x: 80, y: 60, vx: 2.2, vy: 1.6 }];
-
-addListener(canvas, 'click', (e) =&gt; {
-  const box = canvas.getBoundingClientRect();
-  balls.push({
-    x: (e.clientX - box.left) * (w / box.width),
-    y: (e.clientY - box.top) * (h / box.height),
-    vx: Math.random() * 4 - 2,
-    vy: Math.random() * 4 - 2,
-  });
-});
-
-function frame() {
-  ctx.fillStyle = 'rgba(10, 10, 15, 0.25)';
-  ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#7895d8';
-  for (const b of balls) {
-    b.x += b.vx;
-    b.y += b.vy;
-    if (b.x &lt; 8 || b.x &gt; w - 8) b.vx *= -1;
-    if (b.y &lt; 8 || b.y &gt; h - 8) b.vy *= -1;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, 8, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  requestAnimationFrame(frame);
-}
-frame();</code></pre>
+<pre class="shiki css-variables" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground)" tabindex="0"><code><span class="line"><span style="color:var(--astro-code-token-comment)">// Tap the canvas to add a ball.</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> balls</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-foreground)"> [{ x</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> 80</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> y</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> 60</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> vx</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> 2.2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> vy</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> 1.6</span><span style="color:var(--astro-code-foreground)"> }];</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">addListener</span><span style="color:var(--astro-code-foreground)">(canvas</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)"> 'click'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> (e) </span><span style="color:var(--astro-code-token-keyword)">=></span><span style="color:var(--astro-code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  const</span><span style="color:var(--astro-code-token-constant)"> box</span><span style="color:var(--astro-code-token-keyword)"> =</span><span style="color:var(--astro-code-token-constant)"> canvas</span><span style="color:var(--astro-code-token-function)">.getBoundingClientRect</span><span style="color:var(--astro-code-foreground)">();</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">  balls</span><span style="color:var(--astro-code-token-function)">.push</span><span style="color:var(--astro-code-foreground)">({</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    x</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> (</span><span style="color:var(--astro-code-token-constant)">e</span><span style="color:var(--astro-code-foreground)">.clientX </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)"> box</span><span style="color:var(--astro-code-foreground)">.left) </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-foreground)"> (w </span><span style="color:var(--astro-code-token-keyword)">/</span><span style="color:var(--astro-code-token-constant)"> box</span><span style="color:var(--astro-code-foreground)">.width)</span><span style="color:var(--astro-code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    y</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-foreground)"> (</span><span style="color:var(--astro-code-token-constant)">e</span><span style="color:var(--astro-code-foreground)">.clientY </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)"> box</span><span style="color:var(--astro-code-foreground)">.top) </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-foreground)"> (h </span><span style="color:var(--astro-code-token-keyword)">/</span><span style="color:var(--astro-code-token-constant)"> box</span><span style="color:var(--astro-code-foreground)">.height)</span><span style="color:var(--astro-code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    vx</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> Math</span><span style="color:var(--astro-code-token-function)">.random</span><span style="color:var(--astro-code-foreground)">() </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)"> 4</span><span style="color:var(--astro-code-token-keyword)"> -</span><span style="color:var(--astro-code-token-constant)"> 2</span><span style="color:var(--astro-code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    vy</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)"> Math</span><span style="color:var(--astro-code-token-function)">.random</span><span style="color:var(--astro-code-foreground)">() </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)"> 4</span><span style="color:var(--astro-code-token-keyword)"> -</span><span style="color:var(--astro-code-token-constant)"> 2</span><span style="color:var(--astro-code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  });</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">function</span><span style="color:var(--astro-code-token-function)"> frame</span><span style="color:var(--astro-code-foreground)">() {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">  ctx</span><span style="color:var(--astro-code-foreground)">.fillStyle </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)"> 'rgba(10, 10, 15, 0.25)'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">  ctx</span><span style="color:var(--astro-code-token-function)">.fillRect</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> 0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> w</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> h);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">  ctx</span><span style="color:var(--astro-code-foreground)">.fillStyle </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)"> '#7895d8'</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">  for</span><span style="color:var(--astro-code-foreground)"> (</span><span style="color:var(--astro-code-token-keyword)">const</span><span style="color:var(--astro-code-token-constant)"> b</span><span style="color:var(--astro-code-token-keyword)"> of</span><span style="color:var(--astro-code-foreground)"> balls) {</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">    b</span><span style="color:var(--astro-code-foreground)">.x </span><span style="color:var(--astro-code-token-keyword)">+=</span><span style="color:var(--astro-code-token-constant)"> b</span><span style="color:var(--astro-code-foreground)">.vx;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">    b</span><span style="color:var(--astro-code-foreground)">.y </span><span style="color:var(--astro-code-token-keyword)">+=</span><span style="color:var(--astro-code-token-constant)"> b</span><span style="color:var(--astro-code-foreground)">.vy;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    if</span><span style="color:var(--astro-code-foreground)"> (</span><span style="color:var(--astro-code-token-constant)">b</span><span style="color:var(--astro-code-foreground)">.x </span><span style="color:var(--astro-code-token-keyword)">&#x3C;</span><span style="color:var(--astro-code-token-constant)"> 8</span><span style="color:var(--astro-code-token-keyword)"> ||</span><span style="color:var(--astro-code-token-constant)"> b</span><span style="color:var(--astro-code-foreground)">.x </span><span style="color:var(--astro-code-token-keyword)">></span><span style="color:var(--astro-code-foreground)"> w </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)"> 8</span><span style="color:var(--astro-code-foreground)">) </span><span style="color:var(--astro-code-token-constant)">b</span><span style="color:var(--astro-code-foreground)">.vx </span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-keyword)"> -</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-keyword)">    if</span><span style="color:var(--astro-code-foreground)"> (</span><span style="color:var(--astro-code-token-constant)">b</span><span style="color:var(--astro-code-foreground)">.y </span><span style="color:var(--astro-code-token-keyword)">&#x3C;</span><span style="color:var(--astro-code-token-constant)"> 8</span><span style="color:var(--astro-code-token-keyword)"> ||</span><span style="color:var(--astro-code-token-constant)"> b</span><span style="color:var(--astro-code-foreground)">.y </span><span style="color:var(--astro-code-token-keyword)">></span><span style="color:var(--astro-code-foreground)"> h </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)"> 8</span><span style="color:var(--astro-code-foreground)">) </span><span style="color:var(--astro-code-token-constant)">b</span><span style="color:var(--astro-code-foreground)">.vy </span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-keyword)"> -</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">    ctx</span><span style="color:var(--astro-code-token-function)">.beginPath</span><span style="color:var(--astro-code-foreground)">();</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">    ctx</span><span style="color:var(--astro-code-token-function)">.arc</span><span style="color:var(--astro-code-foreground)">(</span><span style="color:var(--astro-code-token-constant)">b</span><span style="color:var(--astro-code-foreground)">.x</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> b</span><span style="color:var(--astro-code-foreground)">.y</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> 8</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> 0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)"> Math</span><span style="color:var(--astro-code-foreground)">.</span><span style="color:var(--astro-code-token-constant)">PI</span><span style="color:var(--astro-code-token-keyword)"> *</span><span style="color:var(--astro-code-token-constant)"> 2</span><span style="color:var(--astro-code-foreground)">);</span></span>
+<span class="line"><span style="color:var(--astro-code-token-constant)">    ctx</span><span style="color:var(--astro-code-token-function)">.fill</span><span style="color:var(--astro-code-foreground)">();</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  }</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">  requestAnimationFrame</span><span style="color:var(--astro-code-foreground)">(frame);</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span>
+<span class="line"><span style="color:var(--astro-code-token-function)">frame</span><span style="color:var(--astro-code-foreground)">();</span></span></code></pre>
     </figure>
 
     <h2>5. Figure, still</h2>
@@ -1468,7 +1444,12 @@ Just like everyone else;</pre>
     ['muted', 'Muted text'],
     ['line', 'Lines'],
     ['accent', 'Links'],
-    ['mark', 'Marker']
+    ['mark', 'Marker'],
+    ['code-keyword', 'Code: keyword'],
+    ['code-string', 'Code: string'],
+    ['code-number', 'Code: number'],
+    ['code-function', 'Code: function'],
+    ['code-comment', 'Code: comment']
   ];
   var TUNE_KEY = 'gck-tune';
   var dock = document.getElementById('tune');

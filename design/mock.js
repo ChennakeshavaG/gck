@@ -73,7 +73,12 @@
     ['muted', 'Muted text'],
     ['line', 'Lines'],
     ['accent', 'Links'],
-    ['mark', 'Marker']
+    ['mark', 'Marker'],
+    ['code-keyword', 'Code: keyword'],
+    ['code-string', 'Code: string'],
+    ['code-number', 'Code: number'],
+    ['code-function', 'Code: function'],
+    ['code-comment', 'Code: comment']
   ];
   var TUNE_KEY = 'gck-tune';
   var dock = document.getElementById('tune');

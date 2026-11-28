@@ -13,7 +13,14 @@
   --fg: #1c1d1f;        /* text */
   --muted: #5f6368;     /* labels, dates, secondary text */
   --line: #dcdee1;      /* borders and rules */
-  --accent: #2b59c3;    /* links, list markers, quote bar */
+  --accent: #2b59c3;    /* links, list markers */
+
+  /* Code colours: one per kind of word in a code block */
+  --code-keyword: #2b59c3;   /* const, function, return */
+  --code-string: #1a6e3c;    /* "text in quotes" */
+  --code-number: #9a4a00;    /* numbers and named values */
+  --code-function: #6f42b5;  /* function names */
+  --code-comment: #5f6368;   /* comments */
 
   /* Typefaces */
   --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
@@ -51,6 +58,11 @@
     --muted: #858990;
     --line: #2a2c30;
     --accent: #7895d8;
+    --code-keyword: #7895d8;
+    --code-string: #7fb38a;
+    --code-number: #c9a36a;
+    --code-function: #b295d6;
+    --code-comment: #858990;
     color-scheme: dark;
   }
 }
@@ -63,6 +75,11 @@
   --muted: #858990;
   --line: #2a2c30;
   --accent: #7895d8;
+  --code-keyword: #7895d8;
+  --code-string: #7fb38a;
+  --code-number: #c9a36a;
+  --code-function: #b295d6;
+  --code-comment: #858990;
   color-scheme: dark;
 }
 
@@ -197,11 +214,12 @@ li > ol {
   margin: 0.3em 0 0;
 }
 
+/* An aside: a Markdown quote, shown as a tinted box. An optional bold first
+   phrase ("Key idea:", "Try this:") acts as its label. */
 blockquote {
-  padding-left: 14px;
-  border-left: 3px solid var(--accent);
-  font-style: italic;
-  color: var(--muted);
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 6px;
 }
 
 blockquote > :last-child {
@@ -251,18 +269,17 @@ pre code {
   background: none;
 }
 
-/* Syntax highlighting. The highlighter asks for these colours by name, so
-   code follows the palette in both themes. Kept quiet: comments recede,
-   keywords take the accent, everything else is plain text. */
+/* Syntax highlighting. The highlighter asks for these names; each is pointed
+   at one of the code colour tokens above, so code follows both themes. */
 :root {
   --astro-code-foreground: var(--fg);
   --astro-code-background: var(--surface);
-  --astro-code-token-comment: var(--muted);
-  --astro-code-token-keyword: var(--accent);
-  --astro-code-token-constant: var(--fg);
-  --astro-code-token-string: var(--fg);
-  --astro-code-token-string-expression: var(--fg);
-  --astro-code-token-function: var(--fg);
+  --astro-code-token-comment: var(--code-comment);
+  --astro-code-token-keyword: var(--code-keyword);
+  --astro-code-token-constant: var(--code-number);
+  --astro-code-token-string: var(--code-string);
+  --astro-code-token-string-expression: var(--code-string);
+  --astro-code-token-function: var(--code-function);
   --astro-code-token-parameter: var(--fg);
   --astro-code-token-punctuation: var(--muted);
   --astro-code-token-link: var(--accent);

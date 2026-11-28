@@ -164,24 +164,6 @@ mark {
   color: var(--accent);
 }
 
-/* ── Callout: a key idea set apart from the running text ── */
-
-.callout {
-  margin: 0 0 var(--gap);
-  padding: 12px 14px;
-  background: var(--surface);
-  border-radius: 6px;
-}
-
-.callout .label {
-  display: block;
-  margin-bottom: 4px;
-}
-
-.callout > :last-child {
-  margin-bottom: 0;
-}
-
 /* ── Previous / next at the end of a lecture ── */
 
 .pager {
@@ -359,24 +341,6 @@ a.group-label:hover {
   margin: 0;
   border: 0;
   border-radius: 0;
-}
-
-/* ── Aside: two candidate looks ── */
-
-/* Option A: a bar in the accent colour; upright text in the text colour. */
-.aside-a {
-  font-style: normal;
-  color: var(--fg);
-}
-
-/* Option B: a tinted box, no bar. */
-.aside-b {
-  font-style: normal;
-  color: var(--fg);
-  border-left: 0;
-  padding: 12px 14px;
-  background: var(--surface);
-  border-radius: 6px;
 }
 
 /* ── Text diagram: characters must line up, so one system font draws them all ── */
