@@ -239,6 +239,23 @@
   <div>
     <a class="label" href="#about">About</a>
     <a class="label" href="#home">RSS</a>
+    <button type="button" class="label theme-switch" id="tune-open">Tune colours</button>
     <span class="label">Mock · sample content</span>
   </div>
 </footer>
+
+<!-- Colour tuning dock. Mock only: lets the owner adjust both palettes on the real pages. -->
+<aside class="tune" id="tune" aria-label="Colour tuning" hidden>
+  <div class="tune-head">
+    <span class="label" id="tune-mode">Tuning light mode</span>
+    <button type="button" class="label theme-switch" id="tune-flip">Switch to dark</button>
+    <button type="button" class="label theme-switch" id="tune-close">Close</button>
+  </div>
+  <div class="tune-grid" id="tune-grid"></div>
+  <p class="label tune-read" id="tune-read"></p>
+  <div class="tune-head">
+    <button type="button" class="label theme-switch" id="tune-reset">Reset this mode</button>
+    <button type="button" class="label theme-switch" id="tune-copy">Copy both palettes</button>
+  </div>
+  <pre class="tune-out" id="tune-out" hidden></pre>
+</aside>
