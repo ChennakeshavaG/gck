@@ -108,9 +108,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('particles: ' + particles.length, 10, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 > **Try this:** Change how many particles spawn each frame: push 5 or 10 instead of 3. Then widen the velocity range to make particles spread further. Small tweaks here create very different visual effects.
@@ -191,9 +191,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Move mouse here | particles: ' + particles.length, 10, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Emitter Patterns
@@ -317,9 +317,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Click to switch | ' + particles.length + ' particles', 10, 45);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Forces: Gravity, Wind, and Turbulence
@@ -414,9 +414,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Click to switch | ' + particles.length + ' particles', 10, 45);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Attraction and Repulsion
@@ -520,9 +520,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Move mouse | Click to toggle', 10, 45);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Explosion on Click
@@ -591,9 +591,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Click anywhere to explode! | ' + particles.length + ' particles', 10, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Connecting Particles with Lines (Constellation Effect)
@@ -727,9 +727,9 @@ function loop(now) {
   ctx.fillStyle = fps < 30 ? 'tomato' : fps < 55 ? 'gold' : 'lightgreen';
   ctx.fillText(fps + ' fps', w - 60, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Blending Modes (globalCompositeOperation)
@@ -840,9 +840,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Additive blending | particles: ' + particles.length, 10, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Fire Effect
@@ -933,9 +933,9 @@ function loop(now) {
 
   ctx.globalCompositeOperation = 'source-over';
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Snow and Rain
@@ -1049,9 +1049,9 @@ function loop() {
   ctx.font = '12px monospace';
   ctx.fillText((isSnow ? 'Snow' : 'Rain') + ' | Click to toggle', 10, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Confetti Celebration
@@ -1124,9 +1124,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Click for confetti! | ' + particles.length, 10, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Starfield (Flying Through Space)
@@ -1217,9 +1217,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('Move mouse to steer through space', 130, 390);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Object Pooling (Performance Concept)
@@ -1339,9 +1339,9 @@ function loop(now) {
   ctx.fillText('No new objects created: all recycled from pool', 10, 40);
   ctx.fillText('Move mouse to emit', 10, 60);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## The Complete System
@@ -1465,9 +1465,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText(particles.length + ' particles', 10, 45);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Performance Tips
@@ -1838,9 +1838,9 @@ function loop(now) {
 
   ctx.globalCompositeOperation = 'source-over';
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 > **Try this:** Comment out the `project()` calls in `fluidStep` and watch the flow lose its incompressibility: currents stop curling and instead pile up or vanish into nothing, exactly like the visual difference between Drift and a noise-only field. Push the force amplitude `s` from `800` to `2000` for a violent, hurricane-y fluid. Drop the damping from `0.9995` to `0.9999` and disturbances persist much longer, building up into massive vortices. Swap the `PALETTE` for cool blues (`[200, 90, 30]`, `[195, 85, 50]`, `[180, 80, 65]`, `[165, 70, 75]`, `[210, 60, 85]`) for the Poolside theme.

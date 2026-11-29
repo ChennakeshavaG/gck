@@ -967,7 +967,7 @@ function animate() {
   }
 
   frame++;
-  __raf = requestAnimationFrame(animate);
+  requestAnimationFrame(animate);
 }
 animate();
 ```

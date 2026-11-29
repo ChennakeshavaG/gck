@@ -760,7 +760,7 @@ function loop() {
   // Advance one line every 10 frames for visible rotation
   frame = (frame + 0.1) % numLines;
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 loop();
 ```
@@ -857,7 +857,7 @@ function loop() {
   ctx.fillText('Nested transforms: Moon orbits Earth which orbits Sun', 60, 385);
 
   time += 0.02;
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 loop();
 ```

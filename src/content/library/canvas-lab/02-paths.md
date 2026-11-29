@@ -469,7 +469,7 @@ ctx.stroke();
 
 // Show control point and guide lines (dashed)
 ctx.setLineDash([5, 5]);
-ctx.strokeStyle = '#1a1a2a';
+ctx.strokeStyle = '#4a4a5a';
 ctx.lineWidth = 1;
 ctx.beginPath();
 ctx.moveTo(startX, startY);
@@ -532,7 +532,7 @@ ctx.stroke();
 
 // Guide lines from start->cp1 and end->cp2
 ctx.setLineDash([5, 5]);
-ctx.strokeStyle = '#1a1a2a';
+ctx.strokeStyle = '#4a4a5a';
 ctx.lineWidth = 1;
 ctx.beginPath();
 ctx.moveTo(sx, sy);
@@ -591,7 +591,7 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
 
   // Draw faint circle showing where vertices sit
-  ctx.strokeStyle = '#1a1a2a';
+  ctx.strokeStyle = '#4a4a5a';
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();

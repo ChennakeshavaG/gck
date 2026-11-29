@@ -84,8 +84,7 @@ function loop() {
   ctx.fill();
 
   // Step 4: Ask for the next frame
-  // Store the ID in __raf so the demo can cancel it on reset
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 
 // Start the loop
@@ -94,7 +93,7 @@ loop();
 
 > **Try this:** Change `x += 2` to `x += 5` for faster movement, or `x += 0.5` for slow motion. Then add a `var y = 50;` variable and increment it each frame to make the ball move diagonally.
 
-Notice the pattern: `clearRect` wipes the slate, we move `x` a bit, draw the circle at the new `x`, and call `requestAnimationFrame(loop)` to schedule the next frame. The variable `__raf` stores the frame ID so the demo harness can cancel the loop when you hit Reset or navigate away.
+Notice the pattern: `clearRect` wipes the slate, we move `x` a bit, draw the circle at the new `x`, and call `requestAnimationFrame(loop)` to schedule the next frame. The playground stops the loop for you when you hit Reset or scroll away.
 
 **Stopping an animation:** When building your own pages, call `cancelAnimationFrame(id)` with the ID returned by `requestAnimationFrame` to stop the loop. Without this, animation loops keep running forever, even after removing the canvas from the page, wasting CPU and causing memory leaks.
 
@@ -106,9 +105,9 @@ When the browser calls your animation function, it passes one argument: a **time
 function loop(timestamp) {
   // timestamp = 16834.5  (milliseconds since page load)
   // ...draw stuff...
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 The browser calls `loop(timestamp)` for you. You never pass the timestamp yourself: the browser does.
@@ -168,9 +167,9 @@ function loop(now) {
   ctx.fillStyle = 'gray';
   ctx.fillText('fixed += 2.5  (too fast at 120fps)', 60, 235);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 On a standard 60fps display both balls look similar, but the green one (delta time) will maintain the same speed on any device. The pink one will be twice as fast on a 120Hz gaming monitor. **Always use delta time.**
@@ -265,9 +264,9 @@ function loop(now) {
   ctx.fillStyle = 'gray';
   ctx.fillText('acceleration: starts slow, gets faster', 60, 235);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 The green ball starts slowly and speeds up. That is acceleration at work. This single idea (velocity changes position, acceleration changes velocity) is the foundation of all physics-based animation: gravity, bouncing, springs, friction, and more.
@@ -365,9 +364,9 @@ function loop(now) {
   ctx.ellipse(ball.x, floorY + 5, ball.radius * (0.5 + shadowScale * 0.5), 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 > **Try this:** Once the ball settles on the floor, click **Run** to drop it again.
@@ -467,9 +466,9 @@ function loop(now) {
   }
   ctx.globalAlpha = 1;
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Sine Wave Motion: Oscillation
@@ -572,9 +571,9 @@ function loop(now) {
   }
   ctx.stroke();
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Lerp: The Most Useful Animation Function
@@ -667,7 +666,7 @@ function loop() {
   ctx.font = '12px monospace';
   ctx.fillText('move your mouse: circle follows with lerp', 110, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 loop();
 ```
@@ -752,9 +751,9 @@ function loop(now) {
   }
   ctx.shadowBlur = 0;
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Animating Colors: Hue Cycling
@@ -813,9 +812,9 @@ function loop(now) {
   ctx.font = '13px monospace';
   ctx.fillText('hue cycling + sine wave heights', 130, 30);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## FPS Counter: Measuring Performance
@@ -891,9 +890,9 @@ function loop(now) {
   ctx.font = 'bold 14px monospace';
   ctx.fillText(fps + ' FPS', 18, 28);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 Green means smooth (55+ fps), yellow means acceptable (30-54), red means trouble (below 30). If your FPS drops, try reducing the number of objects, simplifying draw calls, or using techniques like offscreen canvases.
@@ -1001,9 +1000,9 @@ function loop(now) {
   ctx.font = '11px monospace';
   ctx.fillText('t = ' + t.toFixed(2), 440, 390);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 Watch how each ball moves differently despite covering the same distance. The bounce easing looks like a ball dropped on the floor. The elastic one overshoots then settles. Choose the easing that matches the feeling you want.
@@ -1114,9 +1113,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('click to set target: ball springs to it', 115, 20);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 Click in different spots rapidly and watch the ball oscillate. Springs are perfect for UI interactions (drag-and-snap, pull-to-refresh, dialog animations) because they respond naturally to interruption; you can change the target mid-animation and the spring adapts smoothly.
@@ -1167,9 +1166,9 @@ function loop(now) {
   ctx.fill();
   ctx.globalAlpha = 1;
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Practical: Wave / Ocean Effect
@@ -1262,9 +1261,9 @@ function loop(now) {
   ctx.font = '12px monospace';
   ctx.fillText('3 sine layers + different speeds = ocean', 115, 30);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 ## Practical: Analog Clock
@@ -1366,7 +1365,7 @@ function loop() {
   ctx.fillText(timeStr, cx, cy + 45);
   ctx.textAlign = 'start';
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 loop();
 ```
@@ -1387,7 +1386,7 @@ loop();
 - Color cycling: `hsl(hue, sat, light)` where hue increases over time
 - Easing: curve functions that map t (0 to 1) to modified t (0 to 1)
 - FPS counter: count frames per half-second interval
-- `__raf`: always store `requestAnimationFrame` ID for cleanup
+- Stopping a loop: keep the ID that `requestAnimationFrame` returns and pass it to `cancelAnimationFrame`
 
 With these tools you can animate almost anything. The next lesson covers **interaction**: responding to mouse, touch, and keyboard input to make your animations interactive.
 
@@ -1446,8 +1445,7 @@ With these tools you can animate almost anything. The next lesson covers **inter
   <rect class="fig-box" x="4" y="282" width="140" height="40" rx="4"/>
   <text class="fig-text" x="74" y="299" text-anchor="middle">5. Request next</text>
   <text class="fig-text" x="74" y="313" text-anchor="middle">frame</text>
-  <text class="fig-note" x="152" y="299" text-anchor="start">__raf =</text>
-  <text class="fig-note" x="165.2" y="313" text-anchor="start">requestAnimationFrame(loop)</text>
+  <text class="fig-note" x="152" y="306" text-anchor="start">requestAnimationFrame(loop)</text>
   <path class="fig-line" d="M74 322 V340 H352 V28 H146" marker-end="url(#game-loop-arrow)"/>
   <text class="fig-note" x="213" y="355" text-anchor="middle">repeats forever</text>
 </svg>

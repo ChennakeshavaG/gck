@@ -33,7 +33,7 @@ var spread = 60;    // how far apart the centers are
 // Enable "lighter" blending (a composite mode covered later in this lesson)
 // that simulates real light mixing
 ctx.globalCompositeOperation = 'lighter';
-ctx.globalAlpha = 0.6;
+ctx.globalAlpha = 1;   // full-strength light
 
 // Red spotlight (top-left position)
 ctx.fillStyle = 'rgb(255, 0, 0)';
@@ -68,7 +68,7 @@ ctx.fillText('All three = White', 250, 370);
 ctx.textAlign = 'left';
 ```
 
-> **Try this:** Change the `globalAlpha` values from `0.6` to `0.3` for subtle blending, or `0.9` for near-solid layers. Watch how the overlap colors shift.
+> **Try this:** Change `globalAlpha` from `1` to `0.6` for dimmer spotlights, or `0.3` for subtle blending. Watch how the overlap colors get darker: dimmer lights add up to less.
 
 ## Color Formats Canvas Understands
 
@@ -1003,7 +1003,7 @@ function draw() {
 
   offset += 0.3;
   if (offset > 20) offset = 0;
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 
 draw();

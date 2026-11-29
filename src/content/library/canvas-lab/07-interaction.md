@@ -141,7 +141,7 @@ function draw() {
   ctx.font = '12px monospace';
   ctx.fillText('Move mouse, click, hold Shift/Ctrl/Alt', 100, 340);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -206,7 +206,7 @@ function loop() {
   ctx.font = '13px monospace';
   ctx.fillText('Move your mouse over the canvas', 120, 290);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 loop();
 ```
@@ -360,7 +360,7 @@ ctx.fillText('Draw with mouse or touch', 140, 340);
 
 ## Keyboard Events on Canvas
 
-Canvas elements do not receive keyboard events by default because they are not "focusable" elements (like input fields). To make a canvas keyboard-interactive, you need to give it a `tabindex` attribute and then focus it. Here we listen on the `window` for simplicity; use the arrow keys to move the square.
+Canvas elements do not receive keyboard events by default because they are not "focusable" elements (like input fields). To make a canvas keyboard-interactive, you need to give it a `tabindex` attribute and then focus it. The demo does exactly that: click the canvas first, then use the arrow keys (or W, A, S, D) to move the square.
 
 ```js canvas title="Keyboard Control: Arrow Keys to Move" size=500x350
 // Object that the player controls
@@ -369,17 +369,25 @@ var player = { x: 230, y: 155, size: 40, speed: 200 };
 // Track which keys are currently pressed
 var keys = {};
 
-addListener(window, 'keydown', function(e) {
+// A canvas only hears the keyboard once it can take focus.
+canvas.tabIndex = 0;
+addListener(canvas, 'mousedown', function() { canvas.focus(); });
+addListener(canvas, 'touchstart', function() { canvas.focus(); });
+
+addListener(canvas, 'keydown', function(e) {
   keys[e.key] = true;           // mark key as pressed
-  // Prevent page scrolling with arrow keys
+  // Prevent page scrolling with arrow keys (only while the canvas has focus)
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].indexOf(e.key) !== -1) {
     e.preventDefault();
   }
 });
 
-addListener(window, 'keyup', function(e) {
+addListener(canvas, 'keyup', function(e) {
   keys[e.key] = false;          // mark key as released
 });
+
+// Clicking away drops every key, so the square does not run off on its own
+addListener(canvas, 'blur', function() { keys = {}; });
 
 var lastTime = performance.now();
 
@@ -423,9 +431,9 @@ function loop(now) {
 
   ctx.fillStyle = 'gray';
   ctx.font = '12px monospace';
-  ctx.fillText('Arrow keys or WASD to move', 150, 340);
+  ctx.fillText('Click here, then arrow keys or WASD', 120, 340);
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
 loop(performance.now());
 ```
@@ -493,7 +501,7 @@ function draw() {
   ctx.font = '13px monospace';
   ctx.fillText('Click the circles to change their color', 110, 340);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -622,7 +630,7 @@ function draw() {
   ctx.font = '12px monospace';
   ctx.fillText('Drag the blue circle into the others', 270, 485);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -750,7 +758,7 @@ function draw() {
   ctx.font = '12px monospace';
   ctx.fillText('Drag the blue box into the others', 130, 340);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -862,7 +870,7 @@ function draw() {
   ctx.font = '13px monospace';
   ctx.fillText('Drag the boxes around', 150, 340);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -946,7 +954,7 @@ function draw() {
   });
   ctx.globalAlpha = 1;
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -1093,7 +1101,7 @@ function draw() {
   ctx.font = '12px monospace';
   ctx.fillText('Scroll to zoom, drag to pan', 155, 340);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -1210,7 +1218,7 @@ function draw() {
   ctx.font = '12px monospace';
   ctx.fillText('Canvas buttons with hover + click states', 100, 280);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```
@@ -1359,7 +1367,7 @@ function draw() {
   ctx.font = '12px monospace';
   ctx.fillText('Click gradient or hue strip', 110, 340);
 
-  __raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 }
 draw();
 ```

@@ -80,7 +80,7 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
 
   // Line from A to B
-  ctx.strokeStyle = '#1a1a2a';
+  ctx.strokeStyle = '#4a4a5a';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(ax, ay);
@@ -233,7 +233,7 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
 
   // Control polygon
-  ctx.strokeStyle = '#1a1a2a';
+  ctx.strokeStyle = '#4a4a5a';
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();
@@ -392,7 +392,7 @@ function draw() {
   ctx.clearRect(0, 0, w, h);
 
   // Control polygon
-  ctx.strokeStyle = '#1a1a2a';
+  ctx.strokeStyle = '#4a4a5a';
   ctx.lineWidth = 1;
   ctx.setLineDash([4, 4]);
   ctx.beginPath();

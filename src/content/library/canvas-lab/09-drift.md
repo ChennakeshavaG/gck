@@ -78,9 +78,9 @@ function loop() {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 > **Try this:** Change `SPACING` to 12 for a much denser grid, or 40 for sparse. Change the `lineTo` end point so all lines aim diagonally instead of right. The visual you should reach for next: lines that each pick their own direction based on where they sit.
@@ -142,9 +142,9 @@ function loop() {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 That is your first flow field. Bands of lines bend and twist together, because the noise function gives nearby cells nearly-identical angles. It is static (the pattern never changes), but you can already see structure. Drop a particle anywhere and it would follow these arrows around a curving path. This is, by the way, the technique behind a thousand "generative art" pieces on Codepen.
@@ -196,9 +196,9 @@ function loop(now) {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 Watch it for ten seconds. It looks... fine? The bands twist, swirls form, dissolve, reform. If you saw this on a stranger's portfolio you would tap "save" and move on. Put it side by side with Drift and something is off. Drift looks *alive*. This looks like a smooth pattern with the time knob being turned. Why?
@@ -308,9 +308,9 @@ function loop(now) {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 You should see a sparse, jittery field of arrows. Every other cell gets kicked each frame (the rest stay near zero because nothing transports the velocities sideways). Compared to step 3's noise field this looks *worse*: chunky, disconnected, ugly. That is the point. We have stopped lying with the noise function and started honestly storing velocities. Now we add the steps that make those velocities behave like a fluid.
@@ -425,9 +425,9 @@ function loop(now) {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 Now the arrows are no longer isolated dots. Diffusion has spread each injection across a small patch of neighbors. The field looks woolly. It is still *not flowing* (the patches do not travel, they just morph and dissolve), but adjacent cells now agree. That agreement is the soil eddies will grow in once we add transport.
@@ -551,9 +551,9 @@ function loop(now) {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 Visually, this barely changes. The walls were never very leaky to begin with. But every later step (advection, projection) will read from the boundary, and without `setBnd` they would silently corrupt the interior. Phase B is now done: we have a velocity grid, forces injecting smoothly, diffusion smearing them sideways, and walls that hold. The field still does not *flow*. That comes next.
@@ -713,9 +713,9 @@ function loop(now) {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 Wait twenty seconds. Watch a single bright patch. It *moves*. Not just morphs. It drifts across the canvas, deforming as it goes, getting picked up by its neighbors' velocities. The field has gained memory. This is the moment the noise-flow-field demo from step 3 has been envying for the last six demos.
@@ -918,9 +918,9 @@ function loop(now) {
     }
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 That is a fluid. Eddies curl. Disturbances flow downstream. Bright patches travel rather than breathing in place. The visualization is still ugly (arrows on a grid), but the field under it is doing real physics. Everything from here is presentation.
@@ -1166,9 +1166,9 @@ function loop(now) {
     ctx.stroke();
   }
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 The arrows are gone. In their place is a much denser carpet of lines, each glued to its anchor, each curling slowly toward whatever direction the local fluid is pointing. Strong flow regions show long lines bunched together; calm regions collapse to nearly-invisible nubs. The lag from the easing factor makes the whole thing look like ribbons being pulled through space.
@@ -1430,9 +1430,9 @@ function loop(now) {
 
   ctx.globalCompositeOperation = 'source-over';
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 That is starting to look like a screensaver. Plasma colors sweep across the canvas in slow bands, lines glow where they bunch, dark regions look like deep space. The motion is real fluid motion. There is one annoying problem: when the demo starts, every line is at `angle: 0, len: 0, tone: 0`. For the first second or two you see a parking lot of identical hairs while the field warms up. We fix the warm-up next.
@@ -1697,9 +1697,9 @@ function loop(now) {
 
   ctx.globalCompositeOperation = 'source-over';
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 The field no longer starts from rest: we ran the simulation forward four seconds before drawing, so the flow is fully developed from the first frame. The lines themselves still start at `len: 0` and take about a second to ease in, but they grow straight into the finished flow instead of into a field that is still warming up. And if you let it run, the bright eddies *travel* across the canvas instead of pulsing in place. We are one demo away from Drift.
@@ -1988,9 +1988,9 @@ function loop(now) {
 
   ctx.globalCompositeOperation = 'source-over';
 
-  __raf = requestAnimationFrame(loop);
+  requestAnimationFrame(loop);
 }
-__raf = requestAnimationFrame(loop);
+requestAnimationFrame(loop);
 ```
 
 > **Try this:** Comment out the second `project()` call in `fluidStep` and watch the flow lose its incompressibility. Eddies pile up or vanish into nothing, exactly the visual difference between Drift and a noise-only field. Push the force amplitude `s` from `800` to `2000` for a hurricane. Drop the damping from `0.9995` to `0.9999` and you will see almost no change: advection and projection already remove far more energy than the damping does. Swap the `PALETTE` for cool blues (`[200,90,30], [195,85,50], [180,80,65], [165,70,75], [210,60,85]`) for the Poolside theme.
