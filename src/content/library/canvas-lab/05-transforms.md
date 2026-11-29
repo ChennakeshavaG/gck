@@ -10,17 +10,9 @@ Before we talk about transforms, let's make sure we understand the **coordinate 
 
 **The Canvas coordinate system:**
 
-```text
-(0,0)───────────────────────▶ x increases
-  │
-  │    (50,30)●
-  │
-  │              (200,100)●
-  │
-  │                          (400,250)●
-  │
-  ▼
-y increases
+```figure
+coordinates
+The origin (0,0) is at the top-left. x increases to the right and y increases downward.
 ```
 
 Notice two things that are different from math class: (1) the origin `(0,0)` is at the **top-left**, not bottom-left; (2) `y` goes **down**, not up. This is standard for all computer graphics.
@@ -102,16 +94,9 @@ Imagine you're drawing on a sheet of graph paper taped to a table. Normally, to 
 
 **The "moving the paper, not the pen" analogy:**
 
-```text
- Method 1: Move the pen              Method 2: Move the paper
-┌─────────────────────┐             ┌─────────────────────┐
-│                     │             │                     │
-│     ▲ pen moves     │             │     paper slides    │
-│     │ to (200,100)  │             │     under the pen   │
-│     └──────●        │             │     ●───────────▶   │
-│       draw here     │             │  pen stays at (0,0) │
-│                     │             │                     │
-└─────────────────────┘             └─────────────────────┘
+```figure
+pen-or-paper
+Two ways to draw at the same spot: move the pen across the paper, or slide the paper under a pen that stays put.
 ```
 
 Transforms use Method 2. You **transform the coordinate system** (move/rotate/scale the "paper"), then draw at simple coordinates. This is especially powerful for rotation, since calculating rotated coordinates by hand requires trigonometry, but with transforms the canvas does the math for you.
@@ -124,20 +109,18 @@ There are three basic transforms: `translate` (slide), `rotate` (spin), and `sca
 
 **Step by step: what translate does:**
 
-```text
-Before translate(200, 100):       After translate(200, 100):
-┌────────────────────┐            ┌────────────────────┐
-│(0,0)               │            │ old origin         │
-│  ●                 │            │  ○                 │
-│  │                 │            │       (0,0)        │
-│  │                 │            │         ●          │
-│  │                 │            │         │ new      │
-│  │                 │            │         │ origin   │
-└────────────────────┘            └────────────────────┘
+```figure
+translate-origin
+Before, the origin (0,0) is the top-left corner. After, the old origin is left behind (dashed) and the new origin sits further right and down.
+```
 
 Drawing at (50, 30) now appears at (250, 130) on screen.
-The formula: screen_x = draw_x + 200
-             screen_y = draw_y + 100
+
+The formula:
+
+```js
+screen_x = draw_x + 200
+screen_y = draw_y + 100
 ```
 
 ```js canvas title="translate: Moving the Origin" size=500x300
@@ -222,21 +205,23 @@ Before we learn `rotate()`, we need to talk about **radians**. Canvas measures a
 
 **Degrees vs Radians, a quick conversion chart:**
 
-```text
-Degrees │ Radians          │ In code
-────────┼──────────────────┼──────────────────────
-   0°   │ 0                │ 0
-  30°   │ PI / 6  ≈ 0.524  │ Math.PI / 6
-  45°   │ PI / 4  ≈ 0.785  │ Math.PI / 4
-  60°   │ PI / 3  ≈ 1.047  │ Math.PI / 3
-  90°   │ PI / 2  ≈ 1.571  │ Math.PI / 2
- 120°   │ 2*PI/3  ≈ 2.094  │ 2 * Math.PI / 3
- 180°   │ PI      ≈ 3.142  │ Math.PI
- 270°   │ 3*PI/2  ≈ 4.712  │ 3 * Math.PI / 2
- 360°   │ 2 * PI  ≈ 6.283  │ Math.PI * 2
+| Degrees | Radians | In code |
+| --- | --- | --- |
+| 0° | `0` | `0` |
+| 30° | `PI / 6` ≈ 0.524 | `Math.PI / 6` |
+| 45° | `PI / 4` ≈ 0.785 | `Math.PI / 4` |
+| 60° | `PI / 3` ≈ 1.047 | `Math.PI / 3` |
+| 90° | `PI / 2` ≈ 1.571 | `Math.PI / 2` |
+| 120° | `2*PI/3` ≈ 2.094 | `2 * Math.PI / 3` |
+| 180° | `PI` ≈ 3.142 | `Math.PI` |
+| 270° | `3*PI/2` ≈ 4.712 | `3 * Math.PI / 2` |
+| 360° | `2 * PI` ≈ 6.283 | `Math.PI * 2` |
 
-To convert: radians = degrees * (Math.PI / 180)
-            degrees = radians * (180 / Math.PI)
+To convert:
+
+```js
+radians = degrees * (Math.PI / 180)
+degrees = radians * (180 / Math.PI)
 ```
 
 `ctx.rotate(angle)` spins the coordinate system around the **current origin**. Positive angles go **clockwise** (because y points down). This is opposite to math class!
@@ -245,22 +230,12 @@ Several demos in this lesson use `ctx.globalAlpha` to make shapes semi-transpare
 
 **The Canvas unit circle (y-axis is flipped!):**
 
-```text
-                270° (-PI/2)
-                      │
-                      │  ↺ negative
-                      │    (counter-clockwise)
-                      │
-180° (PI) ────────────●──────────── 0° (0)
-                      │
-                      │  ↻ positive
-                      │    (clockwise)
-                      │
-                  90° (PI/2)
-
-NOTE: In Canvas, positive rotation = clockwise
-(opposite of standard math, because Y points down)
+```figure
+unit-circle
+Where each angle points in Canvas. Positive angles turn clockwise, negative angles turn counter-clockwise.
 ```
+
+NOTE: In Canvas, positive rotation = clockwise (opposite of standard math, because Y points down)
 
 ```js canvas title="rotate: How Rotation Works" size=500x350
 // Helper to convert degrees to radians
@@ -477,17 +452,9 @@ ctx.fillText('scale(-1, -1)', 220, 255);
 
 **Think of it like an undo stack:**
 
-```text
- save()         save()         restore()       restore()
-   │               │               │               │
-   ▼               ▼               ▼               ▼
-┌───────┐      ┌───────┐      ┌───────┐      ┌───────┐
-│State A│      │State B│      │       │      │       │
-├───────┤      ├───────┤      ├───────┤      ├───────┤
-│       │      │State A│      │State A│      │       │
-└───────┘      └───────┘      └───────┘      └───────┘
- Stack: [A]    Stack: [A,B]   Stack: [A]     Stack: []
-                              (B popped)     (A popped)
+```figure
+state-stack
+Each save() pushes a state onto the stack. Each restore() pops the most recent one off.
 ```
 
 **Golden rule:** Every `save()` MUST have a matching `restore()`. Unmatched pairs are the #1 source of transform bugs.
@@ -554,23 +521,24 @@ This is the single most confusing thing about transforms: **the order you apply 
 
 **Visualizing transform order:**
 
-```text
-Translate-then-Rotate:            Rotate-then-Translate:
-1. Move origin to (200, 100)      1. Rotate axes 45°
-2. Rotate axes 45°                2. Move along NEW rotated axes
-3. Draw                           3. Draw
+Translate-then-Rotate:
 
-┌────────────────────┐            ┌────────────────────┐
-│                    │            │     ◇              │
-│        ◇           │            │    ╱               │
-│     tilted at      │            │   ╱ moved along    │
-│     (200,100)      │            │  ╱  rotated axis   │
-│                    │            │ ╱                  │
-└────────────────────┘            └────────────────────┘
+1. Move origin to (200, 100)
+2. Rotate axes 45°
+3. Draw
 
-The difference: "translate" moves along the CURRENT axes.
-After a rotate, the axes point in a different direction!
+Rotate-then-Translate:
+
+1. Rotate axes 45°
+2. Move along NEW rotated axes
+3. Draw
+
+```figure
+transform-order
+The same two steps in a different order put the shape in a different place.
 ```
+
+The difference: "translate" moves along the CURRENT axes. After a rotate, the axes point in a different direction!
 
 ```js canvas title="Transform Order: Same Operations, Different Results" size=500x350
 var angle = Math.PI / 6;  // 30 degrees
@@ -622,23 +590,24 @@ Canvas gives you three lower-level transform methods:
 
 **The 2D transformation matrix:**
 
-```text
 Canvas uses a 3x3 matrix internally, but you only set 6 values:
 
-┌          ┐     ┌                                ┐
-│  a  c  e  │     │  scaleX   skewX    translateX  │
-│  b  d  f  │  =  │  skewY    scaleY   translateY  │
-│  0  0  1  │     │  0        0        1           │
-└          ┘     └                                ┘
+```figure
+matrix
+The six values you set, and what each one controls. The bottom row is always 0, 0, 1.
+```
 
-The default (identity) matrix: a=1, b=0, c=0, d=1, e=0, f=0
-ctx.setTransform(1, 0, 0, 1, 0, 0) resets to default.
+The default (identity) matrix: `a=1, b=0, c=0, d=1, e=0, f=0`
+
+`ctx.setTransform(1, 0, 0, 1, 0, 0)` resets to default.
 
 What the convenient methods do internally:
-  translate(tx, ty)  →  transform(1, 0, 0, 1, tx, ty)
-  rotate(angle)      →  transform(cos, sin, -sin, cos, 0, 0)
-  scale(sx, sy)      →  transform(sx, 0, 0, sy, 0, 0)
-```
+
+| Convenient method | Internally |
+| --- | --- |
+| `translate(tx, ty)` | `transform(1, 0, 0, 1, tx, ty)` |
+| `rotate(angle)` | `transform(cos, sin, -sin, cos, 0, 0)` |
+| `scale(sx, sy)` | `transform(sx, 0, 0, sy, 0, 0)` |
 
 ```js canvas title="setTransform vs transform: Reset vs Accumulate" size=500x300
 // Demonstrate transform() accumulation
@@ -1206,3 +1175,187 @@ ctx.restore();
 > - **The 2x3 matrix:** [scaleX, skewY, skewX, scaleY, translateX, translateY]
 > - **Nested transforms:** Inner coordinate systems ride on outer ones (solar system pattern)
 > - **Recursive transforms:** Fractals emerge from repeated translate+rotate+scale
+
+## Figures
+
+```html figure=coordinates
+<svg viewBox="0 0 360 212" role="img" aria-label="Canvas axes starting at (0,0) in the top-left corner: x increases to the right, y increases downward. Three points are plotted: (50,30), (200,100) and (400,250)">
+  <defs>
+    <marker id="coordinates-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <path class="fig-line" d="M44 30 H274" marker-end="url(#coordinates-arrow)"/>
+  <path class="fig-line" d="M44 30 V184" marker-end="url(#coordinates-arrow)"/>
+  <circle class="fig-box fig-focus" cx="44" cy="30" r="4"/>
+  <text class="fig-text" x="44" y="18" text-anchor="middle">(0,0)</text>
+  <text class="fig-note" x="356" y="34" text-anchor="end">x increases</text>
+  <text class="fig-note" x="8" y="204" text-anchor="start">y increases</text>
+  <circle class="fig-arrowhead" cx="74" cy="48" r="3.5"/>
+  <text class="fig-text" x="82" y="52" text-anchor="start">(50,30)</text>
+  <circle class="fig-arrowhead" cx="164" cy="90" r="3.5"/>
+  <text class="fig-text" x="172" y="94" text-anchor="start">(200,100)</text>
+  <circle class="fig-arrowhead" cx="284" cy="180" r="3.5"/>
+  <text class="fig-text" x="292" y="184" text-anchor="start">(400,250)</text>
+</svg>
+```
+
+```html figure=pen-or-paper
+<svg viewBox="0 0 360 180" role="img" aria-label="Method 1, move the pen: the pen travels across the paper to (200,100) and draws there. Method 2, move the paper: the paper slides from its dashed starting position so its corner sits under the pen, and the pen stays at (0,0)">
+  <defs>
+    <marker id="pen-or-paper-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="88" y="16" text-anchor="middle">Method 1: Move the pen</text>
+  <rect class="fig-box" x="8" y="38" width="160" height="100"/>
+  <path class="fig-line" d="M8 38 L90 84.5" marker-end="url(#pen-or-paper-arrow)"/>
+  <circle class="fig-box fig-focus" cx="96" cy="88" r="4"/>
+  <text class="fig-note" x="160" y="54" text-anchor="end">pen moves</text>
+  <text class="fig-note" x="160" y="68" text-anchor="end">to (200,100)</text>
+  <text class="fig-text" x="96" y="110" text-anchor="middle">draw here</text>
+  <text class="fig-text" x="272" y="16" text-anchor="middle">Method 2: Move the paper</text>
+  <rect class="fig-line" x="192" y="38" width="120" height="80" stroke-dasharray="4 3"/>
+  <rect class="fig-box" x="232" y="68" width="120" height="80"/>
+  <path class="fig-line" d="M192 38 L226.5 64" marker-end="url(#pen-or-paper-arrow)"/>
+  <circle class="fig-box fig-focus" cx="232" cy="68" r="4"/>
+  <text class="fig-note" x="292" y="104" text-anchor="middle">paper slides</text>
+  <text class="fig-note" x="292" y="118" text-anchor="middle">under the pen</text>
+  <text class="fig-text" x="272" y="170" text-anchor="middle">pen stays at (0,0)</text>
+</svg>
+```
+
+```html figure=translate-origin
+<svg viewBox="0 0 360 160" role="img" aria-label="Two canvases. Before translate(200, 100) the origin (0,0) and its axes sit at the top-left corner. After translate(200, 100) the old origin is shown dashed in the corner and the new origin (0,0), with its axes, sits to the right and below it">
+  <defs>
+    <marker id="translate-origin-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="8" y="14" text-anchor="start">Before</text>
+  <text class="fig-text" x="8" y="28" text-anchor="start">translate(200, 100)</text>
+  <rect class="fig-box" x="8" y="40" width="160" height="110"/>
+  <path class="fig-line fig-focus" d="M8 40 H66" marker-end="url(#translate-origin-arrow)"/>
+  <path class="fig-line fig-focus" d="M8 40 V98" marker-end="url(#translate-origin-arrow)"/>
+  <circle class="fig-box fig-focus" cx="8" cy="40" r="4"/>
+  <text class="fig-text" x="20" y="60" text-anchor="start">(0,0)</text>
+  <text class="fig-text" x="192" y="14" text-anchor="start">After</text>
+  <text class="fig-text" x="192" y="28" text-anchor="start">translate(200, 100)</text>
+  <rect class="fig-box" x="192" y="40" width="160" height="110"/>
+  <path class="fig-line" d="M192 40 H236" stroke-dasharray="4 3"/>
+  <path class="fig-line" d="M192 40 V84" stroke-dasharray="4 3"/>
+  <circle class="fig-line" cx="192" cy="40" r="4" stroke-dasharray="2 2"/>
+  <text class="fig-note" x="204" y="60" text-anchor="start">old origin</text>
+  <path class="fig-line fig-focus" d="M262 84 H320" marker-end="url(#translate-origin-arrow)"/>
+  <path class="fig-line fig-focus" d="M262 84 V140" marker-end="url(#translate-origin-arrow)"/>
+  <circle class="fig-box fig-focus" cx="262" cy="84" r="4"/>
+  <text class="fig-text" x="272" y="104" text-anchor="start">(0,0)</text>
+  <text class="fig-text" x="272" y="118" text-anchor="start">new origin</text>
+</svg>
+```
+
+```html figure=unit-circle
+<svg viewBox="0 0 360 224" role="img" aria-label="Two crossed axes through a centre point. 0 degrees is on the right, 90 degrees or PI over 2 at the bottom, 180 degrees or PI on the left, 270 degrees or minus PI over 2 at the top. An arrow turning downward from 0 is marked positive, clockwise; an arrow turning upward from 0 is marked negative, counter-clockwise">
+  <defs>
+    <marker id="unit-circle-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <path class="fig-line" d="M100 112 H260"/>
+  <path class="fig-line" d="M180 42 V182"/>
+  <circle class="fig-box fig-focus" cx="180" cy="112" r="4"/>
+  <path class="fig-line fig-focus" d="M219.4 105.1 A40 40 0 0 0 193.7 74.4" marker-end="url(#unit-circle-arrow)"/>
+  <path class="fig-line fig-focus" d="M219.4 118.9 A40 40 0 0 1 193.7 149.6" marker-end="url(#unit-circle-arrow)"/>
+  <text class="fig-text" x="230" y="70" text-anchor="start">negative</text>
+  <text class="fig-note" x="230" y="84" text-anchor="start">(counter-clockwise)</text>
+  <text class="fig-text" x="230" y="148" text-anchor="start">positive</text>
+  <text class="fig-note" x="230" y="162" text-anchor="start">(clockwise)</text>
+  <text class="fig-text" x="266" y="116" text-anchor="start">0° (0)</text>
+  <text class="fig-text" x="180" y="202" text-anchor="middle">90° (PI/2)</text>
+  <text class="fig-text" x="94" y="116" text-anchor="end">180° (PI)</text>
+  <text class="fig-text" x="180" y="30" text-anchor="middle">270° (-PI/2)</text>
+</svg>
+```
+
+```html figure=state-stack
+<svg viewBox="0 0 360 136" role="img" aria-label="Four stacks in a row. After save() the stack holds A. After a second save() it holds A and B, with B on top. After restore() B is popped and the stack holds A. After a second restore() A is popped and the stack is empty">
+  <defs>
+    <marker id="state-stack-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="45" y="14" text-anchor="middle">save()</text>
+  <path class="fig-line" d="M45 20 V38" marker-end="url(#state-stack-arrow)"/>
+  <rect class="fig-line" x="13" y="42" width="64" height="24" stroke-dasharray="4 3"/>
+  <rect class="fig-box fig-focus" x="13" y="66" width="64" height="24"/>
+  <text class="fig-text" x="45" y="82" text-anchor="middle">State A</text>
+  <text class="fig-note" x="45" y="108" text-anchor="middle">Stack: [A]</text>
+  <text class="fig-text" x="135" y="14" text-anchor="middle">save()</text>
+  <path class="fig-line" d="M135 20 V38" marker-end="url(#state-stack-arrow)"/>
+  <rect class="fig-box" x="103" y="66" width="64" height="24"/>
+  <text class="fig-text" x="135" y="82" text-anchor="middle">State A</text>
+  <rect class="fig-box fig-focus" x="103" y="42" width="64" height="24"/>
+  <text class="fig-text" x="135" y="58" text-anchor="middle">State B</text>
+  <text class="fig-note" x="135" y="108" text-anchor="middle">Stack: [A,B]</text>
+  <text class="fig-text" x="225" y="14" text-anchor="middle">restore()</text>
+  <path class="fig-line" d="M225 20 V38" marker-end="url(#state-stack-arrow)"/>
+  <rect class="fig-line" x="193" y="42" width="64" height="24" stroke-dasharray="4 3"/>
+  <rect class="fig-box" x="193" y="66" width="64" height="24"/>
+  <text class="fig-text" x="225" y="82" text-anchor="middle">State A</text>
+  <text class="fig-note" x="225" y="108" text-anchor="middle">Stack: [A]</text>
+  <text class="fig-note" x="225" y="124" text-anchor="middle">(B popped)</text>
+  <text class="fig-text" x="315" y="14" text-anchor="middle">restore()</text>
+  <path class="fig-line" d="M315 20 V38" marker-end="url(#state-stack-arrow)"/>
+  <rect class="fig-line" x="283" y="42" width="64" height="24" stroke-dasharray="4 3"/>
+  <rect class="fig-line" x="283" y="66" width="64" height="24" stroke-dasharray="4 3"/>
+  <text class="fig-note" x="315" y="108" text-anchor="middle">Stack: []</text>
+  <text class="fig-note" x="315" y="124" text-anchor="middle">(A popped)</text>
+</svg>
+```
+
+```html figure=transform-order
+<svg viewBox="0 0 360 134" role="img" aria-label="Two canvases, each starting from the origin in the top-left corner. Translate-then-Rotate: the path runs right and then down along the normal axes, and the shape ends up tilted at (200,100). Rotate-then-Translate: the path runs diagonally along the rotated axes, and the tilted shape ends up lower and further left, moved along the rotated axis">
+  <text class="fig-text" x="8" y="14" text-anchor="start">Translate-then-Rotate</text>
+  <rect class="fig-box" x="8" y="24" width="160" height="102"/>
+  <path class="fig-line fig-focus" d="M8 24 H72 V39" stroke-width="2"/>
+  <path class="fig-box fig-focus" d="M72 39 L89 56 L72 73 L55 56 z"/>
+  <circle class="fig-box fig-focus" cx="8" cy="24" r="4"/>
+  <text class="fig-note" x="162" y="102" text-anchor="end">tilted at</text>
+  <text class="fig-note" x="162" y="116" text-anchor="end">(200,100)</text>
+  <text class="fig-text" x="192" y="14" text-anchor="start">Rotate-then-Translate</text>
+  <rect class="fig-box" x="192" y="24" width="160" height="102"/>
+  <path class="fig-line fig-focus" d="M192 24 L237.3 69.3 L223.1 83.4" stroke-width="2"/>
+  <path class="fig-box fig-focus" d="M214.6 74.9 L231.6 91.9 L214.6 108.9 L197.6 91.9 z"/>
+  <circle class="fig-box fig-focus" cx="192" cy="24" r="4"/>
+  <text class="fig-note" x="346" y="102" text-anchor="end">moved along</text>
+  <text class="fig-note" x="346" y="116" text-anchor="end">rotated axis</text>
+</svg>
+```
+
+```html figure=matrix
+<svg viewBox="0 0 360 96" role="img" aria-label="A 3 by 3 matrix with rows a c e, b d f, and 0 0 1, equal to a matrix with rows scaleX skewX translateX, skewY scaleY translateY, and 0 0 1">
+  <path class="fig-line" d="M30 12 H24 V84 H30"/>
+  <path class="fig-line" d="M92 12 H98 V84 H92"/>
+  <text class="fig-text" x="39" y="32" text-anchor="middle">a</text>
+  <text class="fig-text" x="61" y="32" text-anchor="middle">c</text>
+  <text class="fig-text" x="83" y="32" text-anchor="middle">e</text>
+  <text class="fig-text" x="39" y="52" text-anchor="middle">b</text>
+  <text class="fig-text" x="61" y="52" text-anchor="middle">d</text>
+  <text class="fig-text" x="83" y="52" text-anchor="middle">f</text>
+  <text class="fig-note" x="39" y="72" text-anchor="middle">0</text>
+  <text class="fig-note" x="61" y="72" text-anchor="middle">0</text>
+  <text class="fig-note" x="83" y="72" text-anchor="middle">1</text>
+  <text class="fig-text" x="115" y="52" text-anchor="middle">=</text>
+  <path class="fig-line" d="M138 12 H132 V84 H138"/>
+  <path class="fig-line" d="M330 12 H336 V84 H330"/>
+  <text class="fig-text" x="144" y="32" text-anchor="start">scaleX</text>
+  <text class="fig-text" x="200" y="32" text-anchor="start">skewX</text>
+  <text class="fig-text" x="256" y="32" text-anchor="start">translateX</text>
+  <text class="fig-text" x="144" y="52" text-anchor="start">skewY</text>
+  <text class="fig-text" x="200" y="52" text-anchor="start">scaleY</text>
+  <text class="fig-text" x="256" y="52" text-anchor="start">translateY</text>
+  <text class="fig-note" x="144" y="72" text-anchor="start">0</text>
+  <text class="fig-note" x="200" y="72" text-anchor="start">0</text>
+  <text class="fig-note" x="256" y="72" text-anchor="start">1</text>
+</svg>
+```

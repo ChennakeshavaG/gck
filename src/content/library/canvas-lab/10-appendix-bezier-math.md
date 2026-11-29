@@ -18,41 +18,54 @@ Everything starts with one idea: **lerp**.
 
 **Building the formula step by step:**
 
-```text
-Example: A=10, B=50, you want the point 30% of the way.
+Example: `A=10`, `B=50`, you want the point 30% of the way.
 
-Distance from A to B:       B - A = 40
-30% of that distance:       0.3 x 40 = 12
-Start at A, walk 12:        10 + 12 = 22
+| Step | Calculation |
+| --- | --- |
+| Distance from A to B | `B - A = 40` |
+| 30% of that distance | `0.3 x 40 = 12` |
+| Start at A, walk 12 | `10 + 12 = 22` |
 
 As a formula:
-    result = A + t * (B - A)
+
+```
+result = A + t * (B - A)
+```
 
 Distribute the terms:
-    result = A + t*B - t*A
-    result = A*(1 - t) + B*t
+
+```
+result = A + t*B - t*A
+result = A*(1 - t) + B*t
+```
 
 Final form:
-    lerp(A, B, t) = (1-t)*A + t*B
+
+```
+lerp(A, B, t) = (1-t)*A + t*B
 ```
 
 **t** is a fraction from 0 to 1. Think of it as "how far along." **(1-t)** is the leftover. If t is 0.3, then (1-t) is 0.7. Together they are weights that say how much each point contributes:
 
-```text
-t=0.0  ->  (1.0)*A + (0.0)*B  =  all A, none of B    -> at A
-t=0.3  ->  (0.7)*A + (0.3)*B  =  mostly A, some B     -> 30% toward B
-t=0.5  ->  (0.5)*A + (0.5)*B  =  equal mix             -> midpoint
-t=1.0  ->  (0.0)*A + (1.0)*B  =  none of A, all B     -> at B
+| t | Weights | Mix |
+| --- | --- | --- |
+| `t=0.0` | `(1.0)*A + (0.0)*B` | all A, none of B |
+| `t=0.3` | `(0.7)*A + (0.3)*B` | mostly A, some B |
+| `t=0.5` | `(0.5)*A + (0.5)*B` | equal mix |
+| `t=1.0` | `(0.0)*A + (1.0)*B` | none of A, all B |
 
-The weights always sum to 1:   (1-t) + t = 1
-
-This keeps you on the line between A and B.
-If they didn't sum to 1, you'd fly past the endpoints.
+```figure
+lerp-points
+Where each t lands: at A, 30% toward B, midpoint, at B.
 ```
+
+The weights always sum to 1: `(1-t) + t = 1`
+
+This keeps you on the line between A and B. If they didn't sum to 1, you'd fly past the endpoints.
 
 For 2D points, apply lerp to x and y separately:
 
-```text
+```js
 x = (1-t) * Ax  +  t * Bx
 y = (1-t) * Ay  +  t * By
 ```
@@ -122,69 +135,91 @@ That green dot is lerp in action. It computes `(1-t)*A + t*B` for every value of
 
 A quadratic Bezier curve uses 3 points:
 
-```text
-P0 = start       (curve passes through this)
-P1 = control      (the "magnet" that pulls the curve)
-P2 = end          (curve passes through this)
+- `P0` = start (curve passes through this)
+- `P1` = control (the "magnet" that pulls the curve)
+- `P2` = end (curve passes through this)
 
-The curve always starts at P0 and ends at P2.
-It bends toward P1 but never touches it.
-```
+The curve always starts at P0 and ends at P2. It bends toward P1 but never touches it.
 
 The curve is built from **two levels of lerp**:
 
 **Level 1:** Two lerps running in parallel.
 
-```text
-A(t) = lerp(P0, P1, t) = (1-t)*P0 + t*P1
-                           slide along P0 -> P1
-
-B(t) = lerp(P1, P2, t) = (1-t)*P1 + t*P2
-                           slide along P1 -> P2
 ```
+A(t) = lerp(P0, P1, t)
+     = (1-t)*P0 + t*P1
+
+B(t) = lerp(P1, P2, t)
+     = (1-t)*P1 + t*P2
+```
+
+- `A(t)`: slide along `P0` to `P1`
+- `B(t)`: slide along `P1` to `P2`
 
 **Level 2:** Lerp between those two results.
 
-```text
-C(t) = lerp(A, B, t) = (1-t)*A(t) + t*B(t)
-                         this is the curve point
+```
+C(t) = lerp(A, B, t)
+     = (1-t)*A(t) + t*B(t)
+```
+
+`C(t)`: this is the curve point.
+
+```figure
+quadratic-lerps
+A slides along P0 to P1, B slides along P1 to P2, and C, between A and B, is the curve point.
 ```
 
 ### Deriving the Formula
 
 Substitute Level 1 into Level 2:
 
-```text
+```
 C(t) = (1-t) * A(t) + t * B(t)
+```
 
 Replace A(t) and B(t) with their definitions:
 
+```
 C(t) = (1-t) * [(1-t)*P0 + t*P1]
      + t     * [(1-t)*P1 + t*P2]
+```
 
 Multiply through each bracket:
 
+```
 C(t) = (1-t)(1-t)*P0 + (1-t)*t*P1
      + t*(1-t)*P1    + t*t*P2
+```
 
 Simplify the powers:
 
+```
 C(t) = (1-t)^2 * P0
      + (1-t)*t * P1
      + t*(1-t) * P1
      + t^2     * P2
+```
 
-The two middle terms both have P1.
-Combine them:
+The two middle terms both have P1. Combine them:
 
-     (1-t)*t + t*(1-t) = 2*(1-t)*t
+```
+(1-t)*t + t*(1-t) = 2*(1-t)*t
+```
 
 Final result:
 
-C(t) = (1-t)^2 * P0  +  2*(1-t)*t * P1  +  t^2 * P2
-       ---------        -----------        ------
-       weight of P0     weight of P1     weight of P2
 ```
+C(t) = (1-t)^2   * P0
+     + 2*(1-t)*t * P1
+     + t^2       * P2
+```
+
+| Term | What it is |
+| --- | --- |
+| `(1-t)^2` | weight of P0 |
+| `2*(1-t)*t` | weight of P1 |
+| `t^2` | weight of P2 |
 
 ```js canvas title="Quadratic Bezier: Seeing the Lerps" size=500x320 readonly
 // De Casteljau construction: see the lerps build the curve
@@ -278,37 +313,48 @@ Watch the yellow line (Level 1 lerps) slide along the control polygon. The green
 
 A cubic Bezier adds one more point and one more level of lerp:
 
-```text
-P0 = start           (curve passes through)
-P1 = control point 1  (pulls curve near the start)
-P2 = control point 2  (pulls curve near the end)
-P3 = end              (curve passes through)
+- `P0` = start (curve passes through)
+- `P1` = control point 1 (pulls curve near the start)
+- `P2` = control point 2 (pulls curve near the end)
+- `P3` = end (curve passes through)
 
-Two control points allow S-curves:
-P1 pulls one direction, P2 pulls another.
-```
+Two control points allow S-curves: P1 pulls one direction, P2 pulls another.
 
 **Three levels of lerp:**
 
-```text
 Level 1 (3 lerps):
-    A = lerp(P0, P1, t)
-    B = lerp(P1, P2, t)
-    C = lerp(P2, P3, t)
+
+```js
+A = lerp(P0, P1, t)
+B = lerp(P1, P2, t)
+C = lerp(P2, P3, t)
+```
 
 Level 2 (2 lerps):
-    D = lerp(A, B, t)
-    E = lerp(B, C, t)
+
+```js
+D = lerp(A, B, t)
+E = lerp(B, C, t)
+```
 
 Level 3 (1 lerp):
-    F = lerp(D, E, t)     <- the curve point
+
+```js
+F = lerp(D, E, t)
+```
+
+`F` is the curve point.
+
+```figure
+cubic-lerps
+Level 1 gives A, B and C on the control lines. Level 2 gives D and E between them. Level 3 gives F, the curve point.
 ```
 
 ### Deriving the Formula
 
 Same substitution process as quadratic, one more level deep:
 
-```text
+```
 F(t) = lerp(D, E, t)
      = (1-t)*D(t) + t*E(t)
 
@@ -318,9 +364,11 @@ E(t) = (1-t)*B(t) + t*C(t)
 A(t) = (1-t)*P0 + t*P1
 B(t) = (1-t)*P1 + t*P2
 C(t) = (1-t)*P2 + t*P3
+```
 
 Substituting all the way down and collecting terms:
 
+```
 F(t) = (1-t)^3 * P0
      + 3*(1-t)^2*t * P1
      + 3*(1-t)*t^2 * P2
@@ -448,99 +496,87 @@ The coefficients in the Bezier formulas aren't arbitrary. They come from a funda
 
 Here a = (1-t), b = t, so:
 
-```text
 Degree 2 (quadratic):
-    ((1-t) + t)^2 = 1
-    (1-t)^2 + 2*(1-t)*t + t^2 = 1
-                                 ^
-              these are the coefficients
-              from the quadratic formula!
+
+```
+((1-t) + t)^2 = 1
+(1-t)^2 + 2*(1-t)*t + t^2 = 1
+```
+
+These are the coefficients from the quadratic formula!
 
 Degree 3 (cubic):
-    ((1-t) + t)^3 = 1
-    (1-t)^3 + 3*(1-t)^2*t + 3*(1-t)*t^2 + t^3 = 1
-                                                   ^
-              these are the coefficients
-              from the cubic formula!
+
 ```
+((1-t) + t)^3 = 1
+(1-t)^3 + 3*(1-t)^2*t
+        + 3*(1-t)*t^2 + t^3 = 1
+```
+
+These are the coefficients from the cubic formula!
 
 These weight functions are called **Bernstein polynomials** (named after Sergei Bernstein, a Russian mathematician). Because they always sum to 1, the curve point is always a **weighted average** of the control points. It can never escape the shape formed by connecting the outermost points (the **convex hull**).
 
 The numbers in front (1, 2, 1 for quadratic; 1, 3, 3, 1 for cubic) are **binomial coefficients**. They come from **Pascal's triangle**, where each number is the sum of the two above it:
 
-```text
-Pascal's triangle:
-
-    Row 0:       1
-    Row 1:      1   1
-    Row 2:     1   2   1           <- quadratic
-    Row 3:    1   3   3   1        <- cubic
-    Row 4:   1   4   6   4   1    <- quartic (degree 4)
-
-Each row gives the coefficients for that degree.
-The numbers tell you "how many ways" each weight
-appears when you expand the nested lerps.
+```figure
+pascal
+Pascal's triangle: Row 2 is the quadratic, Row 3 the cubic, Row 4 the quartic (degree 4).
 ```
+
+Each row gives the coefficients for that degree. The numbers tell you "how many ways" each weight appears when you expand the nested lerps.
 
 ### Verifying the Endpoints
 
 You can check that the curve really passes through P0 and the last point by plugging in t=0 and t=1:
 
-```text
-Quadratic at t=0:
-    (1-0)^2*P0 + 2*(1-0)*0*P1 + 0^2*P2
-    = 1*P0 + 0 + 0
-    = P0                                  at start
+Quadratic at `t=0`:
 
-Quadratic at t=1:
-    (1-1)^2*P0 + 2*(1-1)*1*P1 + 1^2*P2
-    = 0 + 0 + 1*P2
-    = P2                                  at end
+```
+(1-0)^2*P0 + 2*(1-0)*0*P1 + 0^2*P2
+= 1*P0 + 0 + 0
+= P0                at start
+```
+
+Quadratic at `t=1`:
+
+```
+(1-1)^2*P0 + 2*(1-1)*1*P1 + 1^2*P2
+= 0 + 0 + 1*P2
+= P2                at end
+```
 
 Same logic for cubic:
-    t=0 gives P0 (only the first term survives)
-    t=1 gives P3 (only the last term survives)
 
-Control points get zero weight at both endpoints.
-They only have influence between 0 and 1.
-```
+- `t=0` gives `P0` (only the first term survives)
+- `t=1` gives `P3` (only the last term survives)
+
+Control points get zero weight at both endpoints. They only have influence between 0 and 1.
 
 ## The General Pattern
 
-```text
-Degree  Points  Endpoints  Control pts  Pascal's row
-  1       2        2           0          1, 1           line
-  2       3        2           1          1, 2, 1        one bend
-  3       4        2           2          1, 3, 3, 1     S-curve
-  n      n+1       2          n-1         row n
+| Degree | Points | Endpoints | Control pts | Pascal's row | Shape |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 2 | 0 | 1, 1 | line |
+| 2 | 3 | 2 | 1 | 1, 2, 1 | one bend |
+| 3 | 4 | 2 | 2 | 1, 3, 3, 1 | S-curve |
+| n | n+1 | 2 | n-1 | row n | |
 
-Always 2 endpoints (start and end).
-Everything else is a control point.
-```
+Always 2 endpoints (start and end). Everything else is a control point.
 
 ## Why Canvas Stops at Cubic
 
 Higher degrees (4+ control points) are mathematically valid. You could build a degree-10 curve with 11 points. But nobody does, for three reasons:
 
-```text
-1. INSTABILITY
-   Move one control point slightly and the
-   entire curve wobbles unpredictably.
+1. INSTABILITY: Move one control point slightly and the entire curve wobbles unpredictably.
+2. UNNECESSARY: Any shape can be made by chaining multiple cubics end to end. Fonts, SVG, Figma, and Photoshop all do this.
+3. PERFORMANCE: More levels = more lerps per point. Cubic is the sweet spot.
 
-2. UNNECESSARY
-   Any shape can be made by chaining multiple
-   cubics end to end. Fonts, SVG, Figma, and
-   Photoshop all do this.
-
-3. PERFORMANCE
-   More levels = more lerps per point.
-   Cubic is the sweet spot.
-
-One degree-10 curve:          Chained cubics:
-  hard to control               3-4 points each
-  wobbles everywhere             edit one, rest stays
-  slow to compute                fast and predictable
-```
+| One degree-10 curve | Chained cubics |
+| --- | --- |
+| hard to control | 3-4 points each |
+| wobbles everywhere | edit one, rest stays |
+| slow to compute | fast and predictable |
 
 Canvas only provides `quadraticCurveTo` (degree 2) and `bezierCurveTo` (degree 3) because that's all anyone needs. Complex shapes like font glyphs and vector illustrations are made from dozens of short cubics stitched together, not one high-degree monster.
 
@@ -549,3 +585,83 @@ Canvas only provides `quadraticCurveTo` (degree 2) and `bezierCurveTo` (degree 3
 Every smooth curve in computer graphics is **lerps stacked on lerps**. One level = line. Two levels = quadratic. Three levels = cubic. The operation never changes; you just add layers.
 
 The Bezier formula, Bernstein polynomials, and binomial coefficients are all just the algebra that falls out when you substitute nested lerps into each other. If you understand `(1-t)*A + t*B`, you understand the whole thing.
+
+## Figures
+
+```html figure=lerp-points
+<svg viewBox="0 0 360 122" role="img" aria-label="A straight line from A to B with four points marked on it: t=0.0 at A, t=0.3 which is 30% toward B, t=0.5 at the midpoint, and t=1.0 at B">
+  <path class="fig-line" d="M40 46 H320"/>
+  <circle class="fig-box" cx="40" cy="46" r="4"/><circle class="fig-box" cx="320" cy="46" r="4"/>
+  <circle class="fig-box fig-focus" cx="124" cy="46" r="4"/><circle class="fig-box fig-focus" cx="180" cy="46" r="4"/>
+  <text class="fig-text" x="40" y="28" text-anchor="middle">A</text>
+  <text class="fig-text" x="320" y="28" text-anchor="middle">B</text>
+  <text class="fig-text" x="40" y="70" text-anchor="middle">t=0.0</text>
+  <text class="fig-text" x="124" y="70" text-anchor="middle">t=0.3</text>
+  <text class="fig-text" x="180" y="70" text-anchor="middle">t=0.5</text>
+  <text class="fig-text" x="320" y="70" text-anchor="middle">t=1.0</text>
+  <text class="fig-note" x="40" y="88" text-anchor="middle">at A</text>
+  <text class="fig-note" x="180" y="88" text-anchor="middle">midpoint</text>
+  <text class="fig-note" x="320" y="88" text-anchor="middle">at B</text>
+  <text class="fig-note" x="124" y="106" text-anchor="middle">30% toward B</text>
+</svg>
+```
+
+```html figure=quadratic-lerps
+<svg viewBox="0 0 360 176" role="img" aria-label="Three points P0, P1 and P2 joined by dashed lines. Point A sits on the line from P0 to P1 and point B on the line from P1 to P2. A line joins A and B, and point C on that line lies on the curve from P0 to P2">
+  <path class="fig-line" d="M50 146 L180 34 L310 146" stroke-dasharray="4 3"/>
+  <path class="fig-line fig-focus" d="M50 146 Q180 34 310 146" stroke-width="2"/>
+  <path class="fig-line" d="M102 101.2 L232 78.8" stroke-width="1.5"/>
+  <circle class="fig-box" cx="50" cy="146" r="4"/><circle class="fig-box" cx="180" cy="34" r="4"/><circle class="fig-box" cx="310" cy="146" r="4"/>
+  <circle class="fig-box" cx="102" cy="101.2" r="3.5"/><circle class="fig-box" cx="232" cy="78.8" r="3.5"/>
+  <circle class="fig-arrowhead" cx="154" cy="92.2" r="4.5"/>
+  <text class="fig-text" x="180" y="20" text-anchor="middle">P1</text>
+  <text class="fig-text" x="50" y="166" text-anchor="middle">P0</text>
+  <text class="fig-text" x="310" y="166" text-anchor="middle">P2</text>
+  <text class="fig-text" x="92" y="100" text-anchor="end">A</text>
+  <text class="fig-text" x="242" y="78" text-anchor="start">B</text>
+  <text class="fig-text" x="154" y="114" text-anchor="middle">C</text>
+</svg>
+```
+
+```html figure=cubic-lerps
+<svg viewBox="0 0 360 190" role="img" aria-label="Four points P0 to P3 joined by dashed lines. Points A, B and C sit on those three lines. Points D and E sit on the lines from A to B and from B to C. Point F, on the line from D to E, lies on the curve from P0 to P3">
+  <path class="fig-line" d="M40 164 L100 40 L260 40 L320 164" stroke-dasharray="4 3"/>
+  <path class="fig-line fig-focus" d="M40 164 C100 40 260 40 320 164" stroke-width="2"/>
+  <path class="fig-line" d="M64 114.4 L164 40 L284 89.6"/>
+  <path class="fig-line" d="M104 84.6 L212 59.8" stroke-width="1.5"/>
+  <circle class="fig-box" cx="40" cy="164" r="4"/><circle class="fig-box" cx="100" cy="40" r="4"/><circle class="fig-box" cx="260" cy="40" r="4"/><circle class="fig-box" cx="320" cy="164" r="4"/>
+  <circle class="fig-box" cx="64" cy="114.4" r="3.5"/><circle class="fig-box" cx="164" cy="40" r="3.5"/><circle class="fig-box" cx="284" cy="89.6" r="3.5"/>
+  <circle class="fig-box" cx="104" cy="84.6" r="3.5"/><circle class="fig-box" cx="212" cy="59.8" r="3.5"/>
+  <circle class="fig-arrowhead" cx="147.2" cy="74.7" r="4.5"/>
+  <text class="fig-text" x="100" y="26" text-anchor="middle">P1</text>
+  <text class="fig-text" x="260" y="26" text-anchor="middle">P2</text>
+  <text class="fig-text" x="40" y="184" text-anchor="middle">P0</text>
+  <text class="fig-text" x="320" y="184" text-anchor="middle">P3</text>
+  <text class="fig-text" x="54" y="114" text-anchor="end">A</text>
+  <text class="fig-text" x="164" y="28" text-anchor="middle">B</text>
+  <text class="fig-text" x="294" y="92" text-anchor="start">C</text>
+  <text class="fig-text" x="104" y="74" text-anchor="middle">D</text>
+  <text class="fig-text" x="218" y="52" text-anchor="start">E</text>
+  <text class="fig-text" x="148" y="96" text-anchor="middle">F</text>
+</svg>
+```
+
+```html figure=pascal
+<svg viewBox="0 0 360 140" role="img" aria-label="Pascal's triangle, rows 0 to 4: 1; 1 1; 1 2 1, marked quadratic; 1 3 3 1, marked cubic; 1 4 6 4 1, marked quartic, degree 4">
+  <text class="fig-note" x="12" y="24">Row 0</text>
+  <text class="fig-note" x="12" y="50">Row 1</text>
+  <text class="fig-note" x="12" y="76">Row 2</text>
+  <text class="fig-note" x="12" y="102">Row 3</text>
+  <text class="fig-note" x="12" y="128">Row 4</text>
+  <g class="fig-text" text-anchor="middle">
+    <text x="150" y="24">1</text>
+    <text x="137" y="50">1</text><text x="163" y="50">1</text>
+    <text x="124" y="76">1</text><text x="150" y="76">2</text><text x="176" y="76">1</text>
+    <text x="111" y="102">1</text><text x="137" y="102">3</text><text x="163" y="102">3</text><text x="189" y="102">1</text>
+    <text x="98" y="128">1</text><text x="124" y="128">4</text><text x="150" y="128">6</text><text x="176" y="128">4</text><text x="202" y="128">1</text>
+  </g>
+  <text class="fig-note" x="226" y="76">quadratic</text>
+  <text class="fig-note" x="226" y="102">cubic</text>
+  <text class="fig-note" x="226" y="128">quartic (degree 4)</text>
+</svg>
+```

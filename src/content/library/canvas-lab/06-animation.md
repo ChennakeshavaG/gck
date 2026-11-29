@@ -10,22 +10,17 @@ Animation is an illusion. Nothing actually "moves" on your screen. Instead, you 
 
 **The flipbook analogy:**
 
-```text
-Frame 1       Frame 2       Frame 3       Frame 4
-┌────────┐   ┌────────┐   ┌────────┐   ┌────────┐
-│        │   │        │   │        │   │        │
-│ ●      │   │  ●     │   │   ●    │   │    ●   │
-│        │   │        │   │        │   │        │
-└────────┘   └────────┘   └────────┘   └────────┘
-
-Show these fast enough → your brain sees a ball moving right!
+```figure
+flipbook
+Show these fast enough and your brain sees a ball moving right!
+```
 
 Canvas animation:
-1. Clear the canvas        (erase the page)
-2. Update positions        (draw the next frame slightly different)
-3. Draw everything         (show the new page)
-4. Repeat 60 times/second  (flip fast!)
-```
+
+1. Clear the canvas (erase the page)
+2. Update positions (draw the next frame slightly different)
+3. Draw everything (show the new page)
+4. Repeat 60 times/second (flip fast!)
 
 On a Canvas, we do this by writing a function that clears the screen, updates some numbers (positions, sizes, colors), draws everything fresh, and then asks the browser to call that function again for the next frame. That cycle (clear, update, draw, repeat) is called the **game loop** (even if you are not making a game).
 
@@ -35,18 +30,15 @@ Most monitors refresh their display 60 times per second. That is 60 *frames per 
 
 **Frame timing at different rates:**
 
-```text
-Framerate   Time per frame   Feels like
-─────────   ──────────────   ──────────
- 10 fps       100.0 ms       slideshow, painful
- 24 fps        41.7 ms       cinema film
- 30 fps        33.3 ms       okay for video
- 60 fps        16.7 ms       smooth for interaction ← target
-120 fps         8.3 ms       butter-smooth (gaming monitors)
+| Framerate | Time per frame | Feels like |
+| --- | --- | --- |
+| 10 fps | 100.0 ms | slideshow, painful |
+| 24 fps | 41.7 ms | cinema film |
+| 30 fps | 33.3 ms | okay for video |
+| 60 fps | 16.7 ms | smooth for interaction (target) |
+| 120 fps | 8.3 ms | butter-smooth (gaming monitors) |
 
-Rule of thumb: keep your update+draw under 16ms and
-the browser handles the rest.
-```
+Rule of thumb: keep your update+draw under 16ms and the browser handles the rest.
 
 ## requestAnimationFrame vs setInterval
 
@@ -56,21 +48,21 @@ You might think: "I will just use `setInterval(draw, 16)` to run my loop 60 time
 
 **setInterval vs requestAnimationFrame:**
 
-```text
-setInterval(draw, 16):
-├─ fires every ~16ms regardless of monitor refresh
-├─ keeps firing when tab is hidden (wastes CPU/battery)
-├─ can drift: 16ms timer ≠ exactly 60fps
-└─ no guarantee drawing happens before next screen paint
+`setInterval(draw, 16)`:
 
-requestAnimationFrame(draw):
-├─ fires exactly once before each screen repaint
-├─ pauses automatically when tab is hidden
-├─ adapts to any refresh rate (60hz, 120hz, 144hz)
-└─ browser optimizes paint timing
+- fires every ~16ms regardless of monitor refresh
+- keeps firing when tab is hidden (wastes CPU/battery)
+- can drift: 16ms timer ≠ exactly 60fps
+- no guarantee drawing happens before next screen paint
+
+`requestAnimationFrame(draw)`:
+
+- fires exactly once before each screen repaint
+- pauses automatically when tab is hidden
+- adapts to any refresh rate (60hz, 120hz, 144hz)
+- browser optimizes paint timing
 
 Always use requestAnimationFrame for canvas animation.
-```
 
 ```js canvas title="Your First Animation" size=500x300
 // A ball moving across the screen: the simplest animation
@@ -110,17 +102,16 @@ Notice the pattern: `clearRect` wipes the slate, we move `x` a bit, draw the cir
 
 When the browser calls your animation function, it passes one argument: a **timestamp** in milliseconds. This is a high-precision number from `performance.now()` that tells you exactly when this frame started. You will use it to calculate how much time has passed between frames.
 
-```text
+```js
 function loop(timestamp) {
   // timestamp = 16834.5  (milliseconds since page load)
   // ...draw stuff...
   __raf = requestAnimationFrame(loop);
 }
 __raf = requestAnimationFrame(loop);
-//                              ↑
-// The browser calls loop(timestamp) for you.
-// You never pass the timestamp yourself: the browser does.
 ```
+
+The browser calls `loop(timestamp)` for you. You never pass the timestamp yourself: the browser does.
 
 ## Delta Time: Frame-Rate Independent Motion
 
@@ -130,20 +121,14 @@ The fix is **delta time** (often written `dt`). Instead of moving a fixed amount
 
 **The delta time formula:**
 
-```text
-speed = 150 pixels per second
+`speed = 150` pixels per second
 
-Frame at 60fps (dt = 0.0167s):
-  movement = 150 * 0.0167 = 2.5 pixels this frame
+- Frame at 60fps (`dt = 0.0167s`): `movement = 150 * 0.0167 = 2.5` pixels this frame
+- Frame at 120fps (`dt = 0.0083s`): `movement = 150 * 0.0083 = 1.25` pixels this frame
 
-Frame at 120fps (dt = 0.0083s):
-  movement = 150 * 0.0083 = 1.25 pixels this frame
+Both rates give 150 pixels per second. Consistent speed!
 
-Both rates → 150 pixels per second. Consistent speed!
-
-Formula:  distance = speed * deltaTime
-          where deltaTime = (now - lastTime) / 1000
-```
+Formula: `distance = speed * deltaTime`, where `deltaTime = (now - lastTime) / 1000`
 
 ```js canvas title="Frame-Rate Independent Motion" size=500x300
 // Compare delta-time motion vs fixed-increment motion
@@ -196,42 +181,9 @@ Let's zoom out and see the full picture of what happens each frame. This is the 
 
 **The game loop: what happens 60 times per second:**
 
-```text
-┌──────────────────────┐
-│  Browser calls your  │
-│  loop(timestamp)     │
-└──────────┬───────────┘
-           │
-           ▼
-┌──────────────────────┐
-│  1. Calculate dt     │  dt = (now - last) / 1000
-│     (delta time)     │  last = now
-└──────────┬───────────┘
-           │
-           ▼
-┌──────────────────────┐
-│  2. Clear canvas     │  ctx.clearRect(0, 0, w, h)
-└──────────┬───────────┘
-           │
-           ▼
-┌──────────────────────┐
-│  3. Update state     │  position += velocity * dt
-│     (physics, AI,    │  check collisions
-│      input, logic)   │  handle user input
-└──────────┬───────────┘
-           │
-           ▼
-┌──────────────────────┐
-│  4. Draw everything  │  ctx.fillRect, arc, etc.
-└──────────┬───────────┘
-           │
-           ▼
-┌──────────────────────┐
-│  5. Request next     │  __raf = requestAnimation-
-│     frame            │    Frame(loop)
-└──────────┬───────────┘
-           │
-           └──── repeats forever ───┘
+```figure
+game-loop
+What happens each frame, from the browser calling your loop to requesting the next frame.
 ```
 
 ## Physics Basics: Position, Velocity, Acceleration
@@ -240,22 +192,24 @@ Real-world objects do not teleport; they accelerate, cruise, and slow down. To m
 
 **The three layers of motion:**
 
-```text
-Position     = where the object is right now (x, y)
-Velocity     = how fast it's moving and in what direction (vx, vy)
-Acceleration = how velocity is changing (ax, ay)
+- Position = where the object is right now (`x`, `y`)
+- Velocity = how fast it's moving and in what direction (`vx`, `vy`)
+- Acceleration = how velocity is changing (`ax`, `ay`)
 
 Each frame:
-  velocity += acceleration * dt
-  position += velocity * dt
+
+```js
+velocity += acceleration * dt
+position += velocity * dt
+```
 
 Example: a ball falling due to gravity:
-  ay = 500 (pixels/sec², pointing down)
-  vy += 500 * dt    → velocity increases each frame
-  y  += vy  * dt    → position changes by velocity
+
+- `ay = 500` (pixels/sec², pointing down)
+- `vy += 500 * dt`: velocity increases each frame
+- `y += vy * dt`: position changes by velocity
 
 This is Euler integration: simple and good enough for games.
-```
 
 ```js canvas title="Position, Velocity, and Acceleration" size=500x350
 // Three balls showing different levels of physics
@@ -322,18 +276,22 @@ The green ball starts slowly and speeds up. That is acceleration at work. This s
 
 Gravity is just acceleration pointing downward. Each frame, gravity adds to the ball's downward velocity, making it fall faster and faster. When the ball hits the floor, we reverse its vertical velocity (bounce) and multiply by a number less than 1 so it loses energy each bounce, just like a real ball. This demo also uses `ctx.shadowColor` and `ctx.shadowBlur` to add a glow effect around the ball; setting `shadowBlur` back to 0 disables it for subsequent draws.
 
-```text
 Gravity simulation each frame:
-  vy += gravity * dt        // gravity pulls the ball down
-  y  += vy * dt             // ball moves according to velocity
 
-When ball hits floor (y + radius > floorY):
-  y  = floorY - radius      // snap to floor surface
-  vy = vy * -0.7            // reverse direction, lose 30% energy
-                             //  -0.7 = bounce + energy loss
+```js
+vy += gravity * dt        // gravity pulls the ball down
+y  += vy * dt             // ball moves according to velocity
+```
+
+When ball hits floor (`y + radius > floorY`):
+
+```js
+y  = floorY - radius      // snap to floor surface
+vy = vy * -0.7            // reverse direction, lose 30% energy
+                           //  -0.7 = bounce + energy loss
+```
 
 The ball bounces lower each time until it "settles" on the floor.
-```
 
 ```js canvas title="Gravity and Bouncing Ball" size=500x400
 var ball = {
@@ -418,21 +376,26 @@ __raf = requestAnimationFrame(loop);
 
 In real life, things slow down. A ball rolling on the ground loses speed to friction. A swinging pendulum gradually stops. In code, we simulate this by multiplying velocity by a number slightly less than 1 each frame. This is called **damping**.
 
-```text
 Damping (simple friction):
-  velocity *= 0.99          // lose 1% speed each frame
 
-Problem: this is frame-rate dependent! At 120fps you
-apply 0.99 twice as often → things slow down faster.
+```js
+velocity *= 0.99          // lose 1% speed each frame
+```
+
+Problem: this is frame-rate dependent! At 120fps you apply 0.99 twice as often, so things slow down faster.
 
 Frame-rate independent damping:
-  velocity *= Math.pow(damping, dt)
 
-Example with damping = 0.01 (meaning "keep 1% per second"):
-  At 60fps:  v *= pow(0.01, 0.0167) = v *= 0.926  each frame
-  At 120fps: v *= pow(0.01, 0.0083) = v *= 0.962  each frame
-  Both reach the same speed after 1 second!
+```js
+velocity *= Math.pow(damping, dt)
 ```
+
+Example with `damping = 0.01` (meaning "keep 1% per second"):
+
+- At 60fps: `v *= pow(0.01, 0.0167)` = `v *= 0.926` each frame
+- At 120fps: `v *= pow(0.01, 0.0083)` = `v *= 0.962` each frame
+
+Both reach the same speed after 1 second!
 
 ```js canvas title="Friction: Things Slow Down" size=500x350
 // Click to launch a ball: it slows down from friction
@@ -515,22 +478,18 @@ __raf = requestAnimationFrame(loop);
 
 **Sine wave anatomy:**
 
-```text
-Math.sin(time) oscillates between -1 and +1:
-
- +1 ─  ╭──╮       ╭──╮       ╭──╮
-       │  │       │  │       │  │
-  0 ───┤  ├───────┤  ├───────┤  ├──── time →
-       │  │       │  │       │  │
- -1 ─  ╰──╯       ╰──╯       ╰──╯
+```figure
+sine-wave
+Math.sin(time) oscillates between -1 and +1.
+```
 
 To control oscillation:
-  Amplitude:  Math.sin(t) * 50       → swings 50px each way
-  Frequency:  Math.sin(t * 3)        → 3x faster oscillation
-  Offset:     200 + Math.sin(t) * 50 → centers at y=200
+
+- Amplitude: `Math.sin(t) * 50` swings 50px each way
+- Frequency: `Math.sin(t * 3)` gives 3x faster oscillation
+- Offset: `200 + Math.sin(t) * 50` centers at y=200
 
 Use cases: bobbing, pulsing, floating, breathing effects
-```
 
 ```js canvas title="Sine Wave: Bobbing, Pulsing, Orbiting" size=500x400
 // Three uses of sine: bobbing, pulsing, and orbiting
@@ -624,24 +583,25 @@ __raf = requestAnimationFrame(loop);
 
 **Lerp explained:**
 
-```text
+```js
 function lerp(start, end, t) {
   return start + (end - start) * t;
 }
+```
 
-t = 0   → returns start
-t = 0.5 → returns halfway between start and end
-t = 1   → returns end
+- `t = 0` returns start
+- `t = 0.5` returns halfway between start and end
+- `t = 1` returns end
 
-Example: lerp(100, 300, 0.25) = 100 + (300-100) * 0.25 = 150
+Example: `lerp(100, 300, 0.25) = 100 + (300-100) * 0.25 = 150`
 
 The "smooth follow" trick:
-  x = lerp(x, targetX, 0.1)   // each frame, move 10% closer
 
-This creates smooth, decelerating motion: the object
-moves fast when far away and slows as it approaches.
-It's how most UI animations work!
+```js
+x = lerp(x, targetX, 0.1)   // each frame, move 10% closer
 ```
+
+This creates smooth, decelerating motion: the object moves fast when far away and slows as it approaches. It's how most UI animations work!
 
 ```js canvas title="Lerp: Smooth Follow" size=500x350
 // Move your mouse: the circle smoothly follows using lerp
@@ -718,21 +678,27 @@ This "smooth follow" pattern is everywhere: camera systems in games, cursor trai
 
 Normally we clear the canvas completely each frame with `clearRect`. But there is a beautiful trick: instead of clearing fully, draw a semi-transparent rectangle over the entire canvas. The previous frame fades but does not disappear instantly, creating a trail or "ghosting" effect.
 
-```text
 Normal clear (no trails):
-  ctx.clearRect(0, 0, w, h);     // 100% erase, clean slate
+
+```js
+ctx.clearRect(0, 0, w, h);     // 100% erase, clean slate
+```
 
 Trail effect (semi-transparent overlay):
-  ctx.fillStyle = 'rgba(10, 10, 15, 0.1)';  // dark + 10% opaque
-  ctx.fillRect(0, 0, w, h);
 
-Lower alpha = longer trails (more ghosting)
-Higher alpha = shorter trails (fades faster)
-
-rgba(10, 10, 15, 0.05) → long comet tails
-rgba(10, 10, 15, 0.15) → medium trails
-rgba(10, 10, 15, 0.4)  → short fade
+```js
+ctx.fillStyle = 'rgba(10, 10, 15, 0.1)';  // dark + 10% opaque
+ctx.fillRect(0, 0, w, h);
 ```
+
+- Lower alpha = longer trails (more ghosting)
+- Higher alpha = shorter trails (fades faster)
+
+| Fill | Trail |
+| --- | --- |
+| `rgba(10, 10, 15, 0.05)` | long comet tails |
+| `rgba(10, 10, 15, 0.15)` | medium trails |
+| `rgba(10, 10, 15, 0.4)` | short fade |
 
 ```js canvas title="Particle Trails: Semi-Transparent Clear" size=500x400
 // Particles orbit a center point, leaving colorful trails
@@ -795,16 +761,20 @@ __raf = requestAnimationFrame(loop);
 
 HSL color mode makes animating colors trivial. The **hue** component goes from 0 to 360 (red -> yellow -> green -> cyan -> blue -> magenta -> red). Just increase the hue over time and you get a smooth rainbow cycle.
 
-```text
 HSL = Hue (0-360), Saturation (0-100%), Lightness (0-100%)
 
-hue: 0=red  60=yellow  120=green  180=cyan  240=blue  300=magenta
+| hue | color |
+| --- | --- |
+| 0 | red |
+| 60 | yellow |
+| 120 | green |
+| 180 | cyan |
+| 240 | blue |
+| 300 | magenta |
 
-Cycling: hue = (hue + speed * dt) % 360
+Cycling: `hue = (hue + speed * dt) % 360`
 
-Per-object rainbow: hue = (baseHue + index * spacing) % 360
-This offsets each object's color for a rainbow spread.
-```
+Per-object rainbow: `hue = (baseHue + index * spacing) % 360`. This offsets each object's color for a rainbow spread.
 
 ```js canvas title="Hue Cycling: Rainbow Animation" size=500x300
 // Bars of color cycling through the rainbow
@@ -852,16 +822,13 @@ __raf = requestAnimationFrame(loop);
 
 How do you know if your animation is running smoothly? Build an FPS counter. Count how many frames happen each second. If the number drops below 60, your drawing code is too slow and you need to optimize.
 
-```text
 FPS counter strategy:
-  1. Count frames in a running window
-  2. Every 0.5 seconds, calculate: frames / elapsed = fps
-  3. Display the number
 
-Alternative (simpler): fps = 1 / deltaTime
-  But this fluctuates wildly frame-to-frame.
-  Averaging over 0.5-1 second looks much better.
-```
+1. Count frames in a running window
+2. Every 0.5 seconds, calculate: `frames / elapsed = fps`
+3. Display the number
+
+Alternative (simpler): `fps = 1 / deltaTime`. But this fluctuates wildly frame-to-frame. Averaging over 0.5-1 second looks much better.
 
 ```js canvas title="FPS Counter with Animated Scene" size=500x350
 // An FPS counter overlaid on an animated scene
@@ -937,21 +904,24 @@ Linear motion, moving the same amount every frame, looks robotic. Real objects e
 
 **Common easing functions:**
 
-```text
-linear(t)       = t              flat line, constant speed
-easeInQuad(t)    = t * t          starts slow, ends fast
-easeOutQuad(t)   = t * (2 - t)   starts fast, ends slow
-easeInOutCubic   = smooth S-curve slow → fast → slow
+- `linear(t) = t`: flat line, constant speed
+- `easeInQuad(t) = t * t`: starts slow, ends fast
+- `easeOutQuad(t) = t * (2 - t)`: starts fast, ends slow
+- `easeInOutCubic` = smooth S-curve: slow, then fast, then slow
+- `bounce(t)` = ball-drop effect
+- `elastic(t)` = springy overshoot
 
-bounce(t)  = ball-drop effect
-elastic(t) = springy overshoot
-
-All take t from 0→1 and return a modified 0→1 value.
+```figure
+easing-curves
+All take t from 0 to 1 and return a modified 0 to 1 value.
+```
 
 Usage:
-  var t = elapsed / duration;        // 0 → 1 over time
-  var eased = easeInOutCubic(t);     // apply curve
-  var x = startX + (endX - startX) * eased;  // interpolate
+
+```js
+var t = elapsed / duration;        // 0 → 1 over time
+var eased = easeInOutCubic(t);     // apply curve
+var x = startX + (endX - startX) * eased;  // interpolate
 ```
 
 ```js canvas title="Easing Functions: Visual Comparison" size=500x400
@@ -1044,24 +1014,27 @@ A spring simulation gives you organic, bouncy motion that is hard to achieve wit
 
 **Spring physics:**
 
-```text
-Spring force = -stiffness * displacement
-Damping force = -damping * velocity
+- `Spring force = -stiffness * displacement`
+- `Damping force = -damping * velocity`
 
 Each frame:
-  var displacement = position - target;
-  var springForce  = -stiffness * displacement;
-  var dampingForce = -damping * velocity;
-  velocity += (springForce + dampingForce) * dt;
-  position += velocity * dt;
 
-stiffness controls how "snappy" it is  (higher = faster)
-damping controls how quickly it settles (higher = less bounce)
-
-Low stiffness + low damping  = slow, bouncy jelly
-High stiffness + low damping = fast, ringy vibration
-High stiffness + high damping = fast snap, minimal bounce
+```js
+var displacement = position - target;
+var springForce  = -stiffness * displacement;
+var dampingForce = -damping * velocity;
+velocity += (springForce + dampingForce) * dt;
+position += velocity * dt;
 ```
+
+- `stiffness` controls how "snappy" it is (higher = faster)
+- `damping` controls how quickly it settles (higher = less bounce)
+
+| Combination | Result |
+| --- | --- |
+| Low stiffness + low damping | slow, bouncy jelly |
+| High stiffness + low damping | fast, ringy vibration |
+| High stiffness + high damping | fast snap, minimal bounce |
 
 ```js canvas title="Spring Physics: Click to Set Target" size=500x350
 // Click anywhere: the ball springs to that position
@@ -1402,20 +1375,158 @@ loop();
 
 **Lesson 6 recap, everything you need for canvas animation:**
 
-```text
-Core loop:      clear → update → draw → requestAnimationFrame
-Delta time:      distance = speed * dt  (frame-rate independent)
-Physics:         velocity += acceleration * dt; position += velocity * dt
-Gravity:         acceleration pointing down + bounce on collision
-Friction:        velocity *= Math.pow(damping, dt)
-Sine waves:      Math.sin(time * freq) * amplitude + offset
-Lerp:            start + (end - start) * t  (smooth follow)
-Springs:         force = -stiffness * displacement - damping * velocity
-Trails:          semi-transparent fillRect instead of clearRect
-Color cycling:   hsl(hue, sat, light) where hue increases over time
-Easing:          curve functions that map t(0→1) to modified t(0→1)
-FPS counter:     count frames per half-second interval
-__raf:           always store requestAnimationFrame ID for cleanup
-```
+- Core loop: clear, then update, then draw, then `requestAnimationFrame`
+- Delta time: `distance = speed * dt` (frame-rate independent)
+- Physics: `velocity += acceleration * dt; position += velocity * dt`
+- Gravity: acceleration pointing down + bounce on collision
+- Friction: `velocity *= Math.pow(damping, dt)`
+- Sine waves: `Math.sin(time * freq) * amplitude + offset`
+- Lerp: `start + (end - start) * t` (smooth follow)
+- Springs: `force = -stiffness * displacement - damping * velocity`
+- Trails: semi-transparent `fillRect` instead of `clearRect`
+- Color cycling: `hsl(hue, sat, light)` where hue increases over time
+- Easing: curve functions that map t (0 to 1) to modified t (0 to 1)
+- FPS counter: count frames per half-second interval
+- `__raf`: always store `requestAnimationFrame` ID for cleanup
 
 With these tools you can animate almost anything. The next lesson covers **interaction**: responding to mouse, touch, and keyboard input to make your animations interactive.
+
+## Figures
+
+```html figure=flipbook
+<svg viewBox="0 0 360 86" role="img" aria-label="Four frames side by side. In each one the same ball sits a little further to the right than in the frame before">
+  <text class="fig-text" x="45" y="14" text-anchor="middle">Frame 1</text>
+  <rect class="fig-box" x="6" y="22" width="78" height="56" rx="4"/>
+  <circle class="fig-arrowhead" cx="21" cy="50" r="6"/>
+  <text class="fig-text" x="135" y="14" text-anchor="middle">Frame 2</text>
+  <rect class="fig-box" x="96" y="22" width="78" height="56" rx="4"/>
+  <circle class="fig-arrowhead" cx="127" cy="50" r="6"/>
+  <text class="fig-text" x="225" y="14" text-anchor="middle">Frame 3</text>
+  <rect class="fig-box" x="186" y="22" width="78" height="56" rx="4"/>
+  <circle class="fig-arrowhead" cx="233" cy="50" r="6"/>
+  <text class="fig-text" x="315" y="14" text-anchor="middle">Frame 4</text>
+  <rect class="fig-box" x="276" y="22" width="78" height="56" rx="4"/>
+  <circle class="fig-arrowhead" cx="339" cy="50" r="6"/>
+</svg>
+```
+
+```html figure=game-loop
+<svg viewBox="0 0 360 362" role="img" aria-label="The game loop as six boxes joined by arrows: the browser calls loop(timestamp), then calculate dt, clear the canvas, update state, draw everything and request the next frame. A line runs from the last box back to the first: it repeats forever">
+  <defs>
+    <marker id="game-loop-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <rect class="fig-box fig-focus" x="4" y="8" width="140" height="40" rx="4"/>
+  <text class="fig-text" x="74" y="25" text-anchor="middle">Browser calls your</text>
+  <text class="fig-text" x="74" y="39" text-anchor="middle">loop(timestamp)</text>
+  <path class="fig-line" d="M74 48 V62" marker-end="url(#game-loop-arrow)"/>
+  <rect class="fig-box" x="4" y="64" width="140" height="40" rx="4"/>
+  <text class="fig-text" x="74" y="81" text-anchor="middle">1. Calculate dt</text>
+  <text class="fig-text" x="74" y="95" text-anchor="middle">(delta time)</text>
+  <text class="fig-note" x="152" y="81" text-anchor="start">dt = (now - last) / 1000</text>
+  <text class="fig-note" x="152" y="95" text-anchor="start">last = now</text>
+  <path class="fig-line" d="M74 104 V118" marker-end="url(#game-loop-arrow)"/>
+  <rect class="fig-box" x="4" y="120" width="140" height="30" rx="4"/>
+  <text class="fig-text" x="74" y="139" text-anchor="middle">2. Clear canvas</text>
+  <text class="fig-note" x="152" y="139" text-anchor="start">ctx.clearRect(0, 0, w, h)</text>
+  <path class="fig-line" d="M74 150 V164" marker-end="url(#game-loop-arrow)"/>
+  <rect class="fig-box" x="4" y="166" width="140" height="54" rx="4"/>
+  <text class="fig-text" x="74" y="183" text-anchor="middle">3. Update state</text>
+  <text class="fig-text" x="74" y="197" text-anchor="middle">(physics, AI,</text>
+  <text class="fig-text" x="74" y="211" text-anchor="middle">input, logic)</text>
+  <text class="fig-note" x="152" y="183" text-anchor="start">position += velocity * dt</text>
+  <text class="fig-note" x="152" y="197" text-anchor="start">check collisions</text>
+  <text class="fig-note" x="152" y="211" text-anchor="start">handle user input</text>
+  <path class="fig-line" d="M74 220 V234" marker-end="url(#game-loop-arrow)"/>
+  <rect class="fig-box" x="4" y="236" width="140" height="30" rx="4"/>
+  <text class="fig-text" x="74" y="255" text-anchor="middle">4. Draw everything</text>
+  <text class="fig-note" x="152" y="255" text-anchor="start">ctx.fillRect, arc, etc.</text>
+  <path class="fig-line" d="M74 266 V280" marker-end="url(#game-loop-arrow)"/>
+  <rect class="fig-box" x="4" y="282" width="140" height="40" rx="4"/>
+  <text class="fig-text" x="74" y="299" text-anchor="middle">5. Request next</text>
+  <text class="fig-text" x="74" y="313" text-anchor="middle">frame</text>
+  <text class="fig-note" x="152" y="299" text-anchor="start">__raf =</text>
+  <text class="fig-note" x="165.2" y="313" text-anchor="start">requestAnimationFrame(loop)</text>
+  <path class="fig-line" d="M74 322 V340 H352 V28 H146" marker-end="url(#game-loop-arrow)"/>
+  <text class="fig-note" x="213" y="355" text-anchor="middle">repeats forever</text>
+</svg>
+```
+
+```html figure=sine-wave
+<svg viewBox="0 0 360 160" role="img" aria-label="A sine curve drawn against a time axis. It swings smoothly up to +1 and down to -1, over and over, crossing 0 in between">
+  <defs>
+    <marker id="sine-wave-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <path class="fig-line" d="M40 30 H316" stroke-dasharray="4 3"/>
+  <path class="fig-line" d="M40 130 H316" stroke-dasharray="4 3"/>
+  <path class="fig-line" d="M40 14 V146"/>
+  <path class="fig-line" d="M40 80 H316" marker-end="url(#sine-wave-arrow)"/>
+  <path class="fig-line fig-focus" stroke-width="2" d="M40 80 L42.5 71.3 L45 62.9 L47.5 55 L50 47.9 L52.5 41.7 L55 36.7 L57.5 33 L60 30.8 L62.5 30 L65 30.8 L67.5 33 L70 36.7 L72.5 41.7 L75 47.9 L77.5 55 L80 62.9 L82.5 71.3 L85 80 L87.5 88.7 L90 97.1 L92.5 105 L95 112.1 L97.5 118.3 L100 123.3 L102.5 127 L105 129.2 L107.5 130 L110 129.2 L112.5 127 L115 123.3 L117.5 118.3 L120 112.1 L122.5 105 L125 97.1 L127.5 88.7 L130 80 L132.5 71.3 L135 62.9 L137.5 55 L140 47.9 L142.5 41.7 L145 36.7 L147.5 33 L150 30.8 L152.5 30 L155 30.8 L157.5 33 L160 36.7 L162.5 41.7 L165 47.9 L167.5 55 L170 62.9 L172.5 71.3 L175 80 L177.5 88.7 L180 97.1 L182.5 105 L185 112.1 L187.5 118.3 L190 123.3 L192.5 127 L195 129.2 L197.5 130 L200 129.2 L202.5 127 L205 123.3 L207.5 118.3 L210 112.1 L212.5 105 L215 97.1 L217.5 88.7 L220 80 L222.5 71.3 L225 62.9 L227.5 55 L230 47.9 L232.5 41.7 L235 36.7 L237.5 33 L240 30.8 L242.5 30 L245 30.8 L247.5 33 L250 36.7 L252.5 41.7 L255 47.9 L257.5 55 L260 62.9 L262.5 71.3 L265 80 L267.5 88.7 L270 97.1 L272.5 105 L275 112.1 L277.5 118.3 L280 123.3 L282.5 127 L285 129.2 L287.5 130 L290 129.2 L292.5 127 L295 123.3 L297.5 118.3 L300 112.1 L302.5 105 L305 97.1 L307.5 88.7 L310 80"/>
+  <text class="fig-text" x="32" y="34" text-anchor="end">+1</text>
+  <text class="fig-text" x="32" y="84" text-anchor="end">0</text>
+  <text class="fig-text" x="32" y="134" text-anchor="end">-1</text>
+  <text class="fig-note" x="324" y="84" text-anchor="start">time</text>
+</svg>
+```
+
+```html figure=easing-curves
+<svg viewBox="0 0 360 458" role="img" aria-label="Six small graphs, one per easing function, each plotting the returned value against t from 0 to 1: linear is a straight line, easeInQuad curves up slowly then steeply, easeOutQuad rises steeply then levels off, easeInOutCubic is an S-curve, bounce reaches 1 in a series of shrinking arcs, and elastic shoots past 1 then settles on it">
+  <text class="fig-text" x="90" y="14" text-anchor="middle">linear(t)</text>
+  <path class="fig-line" d="M40 48 H150 V102" stroke-dasharray="3 3" opacity="0.6"/>
+  <path class="fig-line" d="M40 24 V102 H158"/>
+  <path class="fig-line fig-focus" stroke-width="2" stroke-linejoin="round" d="M40 102 L41 101.5 L42 101 L43 100.5 L44 100 L45 99.5 L46 99.1 L47 98.6 L48 98.1 L49 97.6 L50 97.1 L51 96.6 L52 96.1 L53 95.6 L54 95.1 L55 94.6 L56 94.1 L57 93.7 L58 93.2 L59 92.7 L60 92.2 L61 91.7 L62 91.2 L63 90.7 L64 90.2 L65 89.7 L66 89.2 L67 88.7 L68 88.3 L69 87.8 L70 87.3 L71 86.8 L72 86.3 L73 85.8 L74 85.3 L75 84.8 L76 84.3 L77 83.8 L78 83.3 L79 82.9 L80 82.4 L81 81.9 L82 81.4 L83 80.9 L84 80.4 L85 79.9 L86 79.4 L87 78.9 L88 78.4 L89 77.9 L90 77.5 L91 77 L92 76.5 L93 76 L94 75.5 L95 75 L96 74.5 L97 74 L98 73.5 L99 73 L100 72.5 L101 72.1 L102 71.6 L103 71.1 L104 70.6 L105 70.1 L106 69.6 L107 69.1 L108 68.6 L109 68.1 L110 67.6 L111 67.1 L112 66.7 L113 66.2 L114 65.7 L115 65.2 L116 64.7 L117 64.2 L118 63.7 L119 63.2 L120 62.7 L121 62.2 L122 61.7 L123 61.3 L124 60.8 L125 60.3 L126 59.8 L127 59.3 L128 58.8 L129 58.3 L130 57.8 L131 57.3 L132 56.8 L133 56.3 L134 55.9 L135 55.4 L136 54.9 L137 54.4 L138 53.9 L139 53.4 L140 52.9 L141 52.4 L142 51.9 L143 51.4 L144 50.9 L145 50.5 L146 50 L147 49.5 L148 49 L149 48.5 L150 48"/>
+  <text class="fig-note" x="33" y="52" text-anchor="end">1</text>
+  <text class="fig-note" x="33" y="106" text-anchor="end">0</text>
+  <text class="fig-note" x="150" y="116" text-anchor="middle">1</text>
+  <text class="fig-note" x="95" y="116" text-anchor="middle">t</text>
+  <text class="fig-note" x="90" y="137" text-anchor="middle">flat line, constant speed</text>
+  <text class="fig-text" x="270" y="14" text-anchor="middle">easeInQuad(t)</text>
+  <path class="fig-line" d="M220 48 H330 V102" stroke-dasharray="3 3" opacity="0.6"/>
+  <path class="fig-line" d="M220 24 V102 H338"/>
+  <path class="fig-line fig-focus" stroke-width="2" stroke-linejoin="round" d="M220 102 L221 102 L222 102 L223 102 L224 101.9 L225 101.9 L226 101.8 L227 101.8 L228 101.7 L229 101.6 L230 101.6 L231 101.5 L232 101.4 L233 101.2 L234 101.1 L235 101 L236 100.9 L237 100.7 L238 100.6 L239 100.4 L240 100.2 L241 100 L242 99.8 L243 99.6 L244 99.4 L245 99.2 L246 99 L247 98.7 L248 98.5 L249 98.2 L250 98 L251 97.7 L252 97.4 L253 97.1 L254 96.8 L255 96.5 L256 96.2 L257 95.9 L258 95.6 L259 95.2 L260 94.9 L261 94.5 L262 94.1 L263 93.7 L264 93.4 L265 93 L266 92.6 L267 92.1 L268 91.7 L269 91.3 L270 90.8 L271 90.4 L272 89.9 L273 89.5 L274 89 L275 88.5 L276 88 L277 87.5 L278 87 L279 86.5 L280 85.9 L281 85.4 L282 84.8 L283 84.3 L284 83.7 L285 83.1 L286 82.6 L287 82 L288 81.4 L289 80.8 L290 80.1 L291 79.5 L292 78.9 L293 78.2 L294 77.6 L295 76.9 L296 76.2 L297 75.5 L298 74.8 L299 74.1 L300 73.4 L301 72.7 L302 72 L303 71.3 L304 70.5 L305 69.8 L306 69 L307 68.2 L308 67.4 L309 66.7 L310 65.9 L311 65 L312 64.2 L313 63.4 L314 62.6 L315 61.7 L316 60.9 L317 60 L318 59.1 L319 58.3 L320 57.4 L321 56.5 L322 55.6 L323 54.7 L324 53.7 L325 52.8 L326 51.9 L327 50.9 L328 49.9 L329 49 L330 48"/>
+  <text class="fig-note" x="213" y="52" text-anchor="end">1</text>
+  <text class="fig-note" x="213" y="106" text-anchor="end">0</text>
+  <text class="fig-note" x="330" y="116" text-anchor="middle">1</text>
+  <text class="fig-note" x="275" y="116" text-anchor="middle">t</text>
+  <text class="fig-note" x="270" y="137" text-anchor="middle">starts slow, ends fast</text>
+  <text class="fig-text" x="90" y="166" text-anchor="middle">easeOutQuad(t)</text>
+  <path class="fig-line" d="M40 200 H150 V254" stroke-dasharray="3 3" opacity="0.6"/>
+  <path class="fig-line" d="M40 176 V254 H158"/>
+  <path class="fig-line fig-focus" stroke-width="2" stroke-linejoin="round" d="M40 254 L41 253 L42 252.1 L43 251.1 L44 250.1 L45 249.2 L46 248.3 L47 247.3 L48 246.4 L49 245.5 L50 244.6 L51 243.7 L52 242.9 L53 242 L54 241.1 L55 240.3 L56 239.4 L57 238.6 L58 237.8 L59 237 L60 236.1 L61 235.3 L62 234.6 L63 233.8 L64 233 L65 232.2 L66 231.5 L67 230.7 L68 230 L69 229.3 L70 228.6 L71 227.9 L72 227.2 L73 226.5 L74 225.8 L75 225.1 L76 224.4 L77 223.8 L78 223.1 L79 222.5 L80 221.9 L81 221.2 L82 220.6 L83 220 L84 219.4 L85 218.9 L86 218.3 L87 217.7 L88 217.2 L89 216.6 L90 216.1 L91 215.5 L92 215 L93 214.5 L94 214 L95 213.5 L96 213 L97 212.5 L98 212.1 L99 211.6 L100 211.2 L101 210.7 L102 210.3 L103 209.9 L104 209.4 L105 209 L106 208.6 L107 208.3 L108 207.9 L109 207.5 L110 207.1 L111 206.8 L112 206.4 L113 206.1 L114 205.8 L115 205.5 L116 205.2 L117 204.9 L118 204.6 L119 204.3 L120 204 L121 203.8 L122 203.5 L123 203.3 L124 203 L125 202.8 L126 202.6 L127 202.4 L128 202.2 L129 202 L130 201.8 L131 201.6 L132 201.4 L133 201.3 L134 201.1 L135 201 L136 200.9 L137 200.8 L138 200.6 L139 200.5 L140 200.4 L141 200.4 L142 200.3 L143 200.2 L144 200.2 L145 200.1 L146 200.1 L147 200 L148 200 L149 200 L150 200"/>
+  <text class="fig-note" x="33" y="204" text-anchor="end">1</text>
+  <text class="fig-note" x="33" y="258" text-anchor="end">0</text>
+  <text class="fig-note" x="150" y="268" text-anchor="middle">1</text>
+  <text class="fig-note" x="95" y="268" text-anchor="middle">t</text>
+  <text class="fig-note" x="90" y="289" text-anchor="middle">starts fast, ends slow</text>
+  <text class="fig-text" x="270" y="166" text-anchor="middle">easeInOutCubic</text>
+  <path class="fig-line" d="M220 200 H330 V254" stroke-dasharray="3 3" opacity="0.6"/>
+  <path class="fig-line" d="M220 176 V254 H338"/>
+  <path class="fig-line fig-focus" stroke-width="2" stroke-linejoin="round" d="M220 254 L221 254 L222 254 L223 254 L224 254 L225 254 L226 254 L227 253.9 L228 253.9 L229 253.9 L230 253.8 L231 253.8 L232 253.7 L233 253.6 L234 253.6 L235 253.5 L236 253.3 L237 253.2 L238 253.1 L239 252.9 L240 252.7 L241 252.5 L242 252.3 L243 252 L244 251.8 L245 251.5 L246 251.1 L247 250.8 L248 250.4 L249 250 L250 249.6 L251 249.2 L252 248.7 L253 248.2 L254 247.6 L255 247 L256 246.4 L257 245.8 L258 245.1 L259 244.4 L260 243.6 L261 242.8 L262 242 L263 241.1 L264 240.2 L265 239.2 L266 238.2 L267 237.2 L268 236.1 L269 234.9 L270 233.7 L271 232.5 L272 231.2 L273 229.8 L274 228.4 L275 227 L276 225.6 L277 224.2 L278 222.8 L279 221.5 L280 220.3 L281 219.1 L282 217.9 L283 216.8 L284 215.8 L285 214.8 L286 213.8 L287 212.9 L288 212 L289 211.2 L290 210.4 L291 209.6 L292 208.9 L293 208.2 L294 207.6 L295 207 L296 206.4 L297 205.8 L298 205.3 L299 204.8 L300 204.4 L301 204 L302 203.6 L303 203.2 L304 202.9 L305 202.5 L306 202.2 L307 202 L308 201.7 L309 201.5 L310 201.3 L311 201.1 L312 200.9 L313 200.8 L314 200.7 L315 200.5 L316 200.4 L317 200.4 L318 200.3 L319 200.2 L320 200.2 L321 200.1 L322 200.1 L323 200.1 L324 200 L325 200 L326 200 L327 200 L328 200 L329 200 L330 200"/>
+  <text class="fig-note" x="213" y="204" text-anchor="end">1</text>
+  <text class="fig-note" x="213" y="258" text-anchor="end">0</text>
+  <text class="fig-note" x="330" y="268" text-anchor="middle">1</text>
+  <text class="fig-note" x="275" y="268" text-anchor="middle">t</text>
+  <text class="fig-note" x="270" y="289" text-anchor="middle">smooth S-curve</text>
+  <text class="fig-text" x="90" y="318" text-anchor="middle">bounce(t)</text>
+  <path class="fig-line" d="M40 352 H150 V406" stroke-dasharray="3 3" opacity="0.6"/>
+  <path class="fig-line" d="M40 328 V406 H158"/>
+  <path class="fig-line fig-focus" stroke-width="2" stroke-linejoin="round" d="M40 406 L41 406 L42 405.9 L43 405.7 L44 405.5 L45 405.2 L46 404.8 L47 404.3 L48 403.8 L49 403.3 L50 402.6 L51 401.9 L52 401.1 L53 400.3 L54 399.4 L55 398.4 L56 397.4 L57 396.2 L58 395.1 L59 393.8 L60 392.5 L61 391.1 L62 389.7 L63 388.1 L64 386.6 L65 384.9 L66 383.2 L67 381.4 L68 379.5 L69 377.6 L70 375.6 L71 373.6 L72 371.4 L73 369.2 L74 367 L75 364.7 L76 362.3 L77 359.8 L78 357.3 L79 354.7 L80 352 L81 353.3 L82 354.6 L83 355.7 L84 356.9 L85 357.9 L86 358.9 L87 359.8 L88 360.6 L89 361.4 L90 362.1 L91 362.8 L92 363.3 L93 363.8 L94 364.3 L95 364.7 L96 365 L97 365.2 L98 365.4 L99 365.5 L100 365.5 L101 365.5 L102 365.4 L103 365.2 L104 365 L105 364.7 L106 364.3 L107 363.8 L108 363.3 L109 362.8 L110 362.1 L111 361.4 L112 360.6 L113 359.8 L114 358.9 L115 357.9 L116 356.9 L117 355.7 L118 354.6 L119 353.3 L120 352 L121 352.6 L122 353.2 L123 353.7 L124 354.2 L125 354.5 L126 354.8 L127 355.1 L128 355.2 L129 355.3 L130 355.4 L131 355.3 L132 355.2 L133 355.1 L134 354.8 L135 354.5 L136 354.2 L137 353.7 L138 353.2 L139 352.6 L140 352 L141 352.3 L142 352.5 L143 352.7 L144 352.8 L145 352.8 L146 352.8 L147 352.7 L148 352.5 L149 352.3 L150 352"/>
+  <text class="fig-note" x="33" y="356" text-anchor="end">1</text>
+  <text class="fig-note" x="33" y="410" text-anchor="end">0</text>
+  <text class="fig-note" x="150" y="420" text-anchor="middle">1</text>
+  <text class="fig-note" x="95" y="420" text-anchor="middle">t</text>
+  <text class="fig-note" x="90" y="441" text-anchor="middle">ball-drop effect</text>
+  <text class="fig-text" x="270" y="318" text-anchor="middle">elastic(t)</text>
+  <path class="fig-line" d="M220 352 H330 V406" stroke-dasharray="3 3" opacity="0.6"/>
+  <path class="fig-line" d="M220 328 V406 H338"/>
+  <path class="fig-line fig-focus" stroke-width="2" stroke-linejoin="round" d="M220 406 L221 401.8 L222 396.2 L223 389.6 L224 382.4 L225 374.9 L226 367.4 L227 360.2 L228 353.6 L229 347.6 L230 342.6 L231 338.5 L232 335.4 L233 333.3 L234 332.1 L235 331.9 L236 332.4 L237 333.6 L238 335.3 L239 337.5 L240 340 L241 342.6 L242 345.2 L243 347.9 L244 350.3 L245 352.5 L246 354.5 L247 356.1 L248 357.4 L249 358.3 L250 358.9 L251 359.1 L252 359.1 L253 358.8 L254 358.2 L255 357.5 L256 356.7 L257 355.8 L258 354.9 L259 353.9 L260 353 L261 352.2 L262 351.5 L263 350.8 L264 350.3 L265 349.9 L266 349.7 L267 349.5 L268 349.5 L269 349.5 L270 349.7 L271 349.9 L272 350.2 L273 350.5 L274 350.8 L275 351.2 L276 351.5 L277 351.8 L278 352.1 L279 352.3 L280 352.5 L281 352.7 L282 352.8 L283 352.9 L284 352.9 L285 352.9 L286 352.8 L287 352.8 L288 352.7 L289 352.6 L290 352.5 L291 352.4 L292 352.2 L293 352.1 L294 352 L295 351.9 L296 351.9 L297 351.8 L298 351.7 L299 351.7 L300 351.7 L301 351.7 L302 351.7 L303 351.7 L304 351.7 L305 351.8 L306 351.8 L307 351.9 L308 351.9 L309 351.9 L310 352 L311 352 L312 352 L313 352.1 L314 352.1 L315 352.1 L316 352.1 L317 352.1 L318 352.1 L319 352.1 L320 352.1 L321 352.1 L322 352.1 L323 352.1 L324 352 L325 352 L326 352 L327 352 L328 352 L329 352 L330 352"/>
+  <text class="fig-note" x="213" y="356" text-anchor="end">1</text>
+  <text class="fig-note" x="213" y="410" text-anchor="end">0</text>
+  <text class="fig-note" x="330" y="420" text-anchor="middle">1</text>
+  <text class="fig-note" x="275" y="420" text-anchor="middle">t</text>
+  <text class="fig-note" x="270" y="441" text-anchor="middle">springy overshoot</text>
+</svg>
+```

@@ -27,25 +27,14 @@ Every particle system follows the same pattern, every single frame. Think of it 
 
 **The particle lifecycle, running 60 times per second:**
 
-```text
-┌──────────┐     ┌──────────┐     ┌──────────┐     ┌──────────┐
-│  BIRTH   │────→│  UPDATE  │────→│  DEATH   │────→│   DRAW   │
-│          │     │          │     │          │     │          │
-│ Create   │     │ Move it  │     │ Remove   │     │ Render   │
-│ new      │     │ Apply    │     │ if life  │     │ surviving│
-│ particle │     │ physics  │     │ is <= 0  │     │ particles│
-│ with     │     │ (gravity,│     │          │     │          │
-│ position │     │  wind,   │     │          │     │          │
-│ velocity │     │  drag)   │     │          │     │          │
-│ lifetime │     │ Age it   │     │          │     │          │
-└──────────┘     └──────────┘     └──────────┘     └──────────┘
-     │                                                   │
-     └──────────── next frame ───────────────────────────┘
+```figure
+lifecycle
+The particle lifecycle: birth, update, death, draw, then the next frame.
 ```
 
 A particle is just a plain JavaScript object with properties. Here is the anatomy of a typical particle:
 
-```text
+```js
 {
   x: 250,          // position (where it is)
   y: 200,
@@ -213,16 +202,9 @@ So far we have emitted from a single point. But real effects need different emis
 
 **Common emitter shapes:**
 
-```text
-POINT            LINE             CIRCLE           CONE
-All from         Along a          Around a         Within an
-one spot         segment          ring             angle range
-
-   ·              ─────            ╭───╮          · · ·
-  /|\            ↓↓↓↓↓↓↓         ↗ · · ↖        · · · · ·
- / | \                            ↑     ↓       · · · · · · ·
-                                  ↙ · · ↘            ▲
-                                   ╰───╯          emitter
+```figure
+emitters
+Common emitter shapes: point, line, circle and cone.
 ```
 
 ```js canvas title="Emitter Patterns: Click to Switch" size=500x400
@@ -346,19 +328,18 @@ Particles that move in straight lines look boring. Real-world particles are affe
 
 **How forces modify velocity:**
 
-```text
 Each frame:
-  p.vy += gravity * dt;                    // gravity: constant downward pull
-  p.vx += wind * dt;                       // wind: constant sideways push
-  p.vx += (random-0.5) * turbulence * dt;  // turbulence: random jitter
-  p.vy += (random-0.5) * turbulence * dt;
-  p.vx *= friction;                        // friction: gradual slowdown (0.98)
-  p.vy *= friction;
 
-Think of velocity as "speed + direction".
-Forces change the speed and direction a little bit each frame.
-Over many frames, this creates natural-looking curves.
+```js
+p.vy += gravity * dt;                    // gravity: constant downward pull
+p.vx += wind * dt;                       // wind: constant sideways push
+p.vx += (random-0.5) * turbulence * dt;  // turbulence: random jitter
+p.vy += (random-0.5) * turbulence * dt;
+p.vx *= friction;                        // friction: gradual slowdown (0.98)
+p.vy *= friction;
 ```
+
+Think of velocity as "speed + direction". Forces change the speed and direction a little bit each frame. Over many frames, this creates natural-looking curves.
 
 ```js canvas title="Forces Playground: Click to Switch" size=500x400
 var particles = [];
@@ -621,18 +602,14 @@ One of the most popular web effects: particles drift gently, and when two partic
 
 **The algorithm:**
 
-```text
-For each pair of particles (i, j):
-  distance = sqrt((xi-xj)^2 + (yi-yj)^2)
-  if distance < threshold:
-    opacity = 1 - (distance / threshold)
-    draw a line between them with that opacity
+For each pair of particles `(i, j)`:
 
-Note: checking every pair is O(n²). With 100 particles,
-that is 4,950 checks per frame : fine for Canvas.
-With 1000 particles, it would be 499,500: too slow!
-Keep particle count moderate for this effect.
-```
+1. `distance = sqrt((xi-xj)^2 + (yi-yj)^2)`
+2. if `distance < threshold`:
+   - `opacity = 1 - (distance / threshold)`
+   - draw a line between them with that opacity
+
+Note: checking every pair is O(n²). With 100 particles, that is 4,950 checks per frame : fine for Canvas. With 1000 particles, it would be 499,500: too slow! Keep particle count moderate for this effect.
 
 ```js canvas title="Interactive Constellation" size=500x400 fluid
 var particles = [];
@@ -761,22 +738,26 @@ By default, new drawings cover what is beneath them. But Canvas supports **blend
 
 **Key blending modes for particles:**
 
-```text
-'source-over' → Default. New covers old.
-'lighter'     → Additive. Colors add up → bright overlaps.
-'multiply'    → Colors darken where they overlap.
-'screen'      → Opposite of multiply, lightens.
+| Mode | What it does |
+| --- | --- |
+| `'source-over'` | Default. New covers old. |
+| `'lighter'` | Additive. Colors add up → bright overlaps. |
+| `'multiply'` | Colors darken where they overlap. |
+| `'screen'` | Opposite of multiply, lightens. |
 
-'lighter' is the secret ingredient for:
-  - Glowing fire/spark effects
-  - Neon trails
-  - Energy/magic effects
-  - Laser beams
+`'lighter'` is the secret ingredient for:
+
+- Glowing fire/spark effects
+- Neon trails
+- Energy/magic effects
+- Laser beams
 
 Usage:
-  ctx.globalCompositeOperation = 'lighter';
-  // draw glowy things
-  ctx.globalCompositeOperation = 'source-over';  // reset
+
+```js
+ctx.globalCompositeOperation = 'lighter';
+// draw glowy things
+ctx.globalCompositeOperation = 'source-over';  // reset
 ```
 
 ```js canvas title="Additive Blending (lighter): Move Mouse" size=500x400
@@ -1247,24 +1228,23 @@ When you spawn thousands of particles, creating `new` objects every frame and le
 
 **How object pooling works:**
 
-```text
 Without pooling:
-emit() → push new object  → GC cleans up dead objects
-emit() → push new object  → GC cleans up (STUTTER!)
-emit() → push new object  → ...
+
+- `emit()` → push new object → GC cleans up dead objects
+- `emit()` → push new object → GC cleans up (STUTTER!)
+- `emit()` → push new object → ...
 
 With pooling:
-┌────────────────────────────────────────────┐
-│ Pool: [particle, particle, particle, ...]  │
-│                                            │
-│ emit() → find a dead particle in pool      │
-│        → reset its properties              │
-│        → it is "alive" again               │
-│                                            │
-│ No new objects created!                    │
-│ No garbage collection needed!              │
-└────────────────────────────────────────────┘
-```
+
+Pool: `[particle, particle, particle, ...]`
+
+`emit()`:
+
+1. find a dead particle in pool
+2. reset its properties
+3. it is "alive" again
+
+No new objects created! No garbage collection needed!
 
 ```js canvas title="Object Pooling: 1000 Particle Pool" size=500x400
 // Pre-allocate a pool of 1000 particles
@@ -1518,26 +1498,21 @@ One of the most hypnotic particle effects is a **flow field**. Instead of giving
 
 **How a flow field works:**
 
-```text
-Every (x, y) position has an angle.
-Angle changes smoothly as you move across the canvas.
+Every `(x, y)` position has an angle.
 
-  ↘ ↘ → → ↗ ↗
-  ↘ → → → ↗ ↑
-  → → ↗ ↑ ↑ ↑
-  → ↗ ↑ ↑ ↖ ↖
-  ↗ ↑ ↑ ↖ ↖ ←
+```figure
+flow-field
+Angle changes smoothly as you move across the canvas.
+```
 
 Each frame, for each particle:
-  1. Read the angle at its current (x, y)
-  2. Convert angle → velocity: (cos(a), sin(a)) * speed
-  3. Move particle
-  4. Draw a tiny line segment from old → new position
 
-The field itself slowly evolves over time, so the curves
-keep shifting. Particles wrap around edges, giving the
-illusion of an infinite drifting flow.
-```
+1. Read the angle at its current `(x, y)`
+2. Convert angle → velocity: `(cos(a), sin(a)) * speed`
+3. Move particle
+4. Draw a tiny line segment from old → new position
+
+The field itself slowly evolves over time, so the curves keep shifting. Particles wrap around edges, giving the illusion of an infinite drifting flow.
 
 The macOS Catalina "Drift" screensaver looks like moving particles but actually isn't — peek at [sandydoo/flux](https://github.com/sandydoo/flux) (the open-source tribute) and you'll see the trick: it's a **fixed grid of lines**, where each line points along a velocity field and stretches based on its magnitude. The grid never moves. Everything you see is the field underneath flowing.
 
@@ -1894,3 +1869,149 @@ Congratulations. You have built a complete particle system from scratch and lear
 - **Procedural generation:** generate terrain, trees, caves using noise functions and Canvas
 
 > **You now have all the building blocks for Canvas graphics.** Every game, visualization, and creative coding project uses some combination of what you learned in these 8 lessons: shapes, color, transforms, text, images, animation, interaction, and particle systems. Go build something amazing.
+
+## Figures
+
+```html figure=lifecycle
+<svg viewBox="0 0 360 172" role="img" aria-label="Four boxes in a row joined by arrows: BIRTH, UPDATE, DEATH, DRAW. An arrow labelled next frame runs from DRAW back to BIRTH">
+  <defs>
+    <marker id="lifecycle-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <rect class="fig-box" x="8" y="8" width="74" height="128" rx="4"/>
+  <text class="fig-text" x="45" y="27" text-anchor="middle">BIRTH</text>
+  <text class="fig-note" x="45" y="48" text-anchor="middle">Create</text>
+  <text class="fig-note" x="45" y="61" text-anchor="middle">new</text>
+  <text class="fig-note" x="45" y="74" text-anchor="middle">particle</text>
+  <text class="fig-note" x="45" y="87" text-anchor="middle">with</text>
+  <text class="fig-note" x="45" y="100" text-anchor="middle">position</text>
+  <text class="fig-note" x="45" y="113" text-anchor="middle">velocity</text>
+  <text class="fig-note" x="45" y="126" text-anchor="middle">lifetime</text>
+  <path class="fig-line" d="M82 72 H97" marker-end="url(#lifecycle-arrow)"/>
+  <rect class="fig-box" x="98" y="8" width="74" height="128" rx="4"/>
+  <text class="fig-text" x="135" y="27" text-anchor="middle">UPDATE</text>
+  <text class="fig-note" x="135" y="48" text-anchor="middle">Move it</text>
+  <text class="fig-note" x="135" y="61" text-anchor="middle">Apply</text>
+  <text class="fig-note" x="135" y="74" text-anchor="middle">physics</text>
+  <text class="fig-note" x="135" y="87" text-anchor="middle">(gravity,</text>
+  <text class="fig-note" x="135" y="100" text-anchor="middle">wind,</text>
+  <text class="fig-note" x="135" y="113" text-anchor="middle">drag)</text>
+  <text class="fig-note" x="135" y="126" text-anchor="middle">Age it</text>
+  <path class="fig-line" d="M172 72 H187" marker-end="url(#lifecycle-arrow)"/>
+  <rect class="fig-box" x="188" y="8" width="74" height="128" rx="4"/>
+  <text class="fig-text" x="225" y="27" text-anchor="middle">DEATH</text>
+  <text class="fig-note" x="225" y="48" text-anchor="middle">Remove</text>
+  <text class="fig-note" x="225" y="61" text-anchor="middle">if life</text>
+  <text class="fig-note" x="225" y="74" text-anchor="middle">is &lt;= 0</text>
+  <path class="fig-line" d="M262 72 H277" marker-end="url(#lifecycle-arrow)"/>
+  <rect class="fig-box" x="278" y="8" width="74" height="128" rx="4"/>
+  <text class="fig-text" x="315" y="27" text-anchor="middle">DRAW</text>
+  <text class="fig-note" x="315" y="48" text-anchor="middle">Render</text>
+  <text class="fig-note" x="315" y="61" text-anchor="middle">surviving</text>
+  <text class="fig-note" x="315" y="74" text-anchor="middle">particles</text>
+  <path class="fig-line" d="M315 136 V162 H45 V138" marker-end="url(#lifecycle-arrow)"/>
+  <text class="fig-note" x="180" y="155" text-anchor="middle">next frame</text>
+</svg>
+```
+
+```html figure=emitters
+<svg viewBox="0 0 360 170" role="img" aria-label="Four emitter shapes side by side. POINT: arrows leave one spot. LINE: arrows leave along a segment. CIRCLE: arrows leave around a ring. CONE: dots spread out from an emitter within an angle range">
+  <defs>
+    <marker id="emitters-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="46" y="16" text-anchor="middle">POINT</text>
+  <text class="fig-note" x="46" y="34" text-anchor="middle">All from</text>
+  <text class="fig-note" x="46" y="48" text-anchor="middle">one spot</text>
+  <text class="fig-text" x="136" y="16" text-anchor="middle">LINE</text>
+  <text class="fig-note" x="136" y="34" text-anchor="middle">Along a</text>
+  <text class="fig-note" x="136" y="48" text-anchor="middle">segment</text>
+  <text class="fig-text" x="226" y="16" text-anchor="middle">CIRCLE</text>
+  <text class="fig-note" x="226" y="34" text-anchor="middle">Around a</text>
+  <text class="fig-note" x="226" y="48" text-anchor="middle">ring</text>
+  <text class="fig-text" x="316" y="16" text-anchor="middle">CONE</text>
+  <text class="fig-note" x="316" y="34" text-anchor="middle">Within an</text>
+  <text class="fig-note" x="316" y="48" text-anchor="middle">angle range</text>
+  <path class="fig-line" d="M55 104 L76 104" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M52.4 110.4 L67.2 125.2" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M46 113 L46 134" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M39.6 110.4 L24.8 125.2" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M37 104 L16 104" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M39.6 97.6 L24.8 82.8" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M46 95 L46 74" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M52.4 97.6 L67.2 82.8" marker-end="url(#emitters-arrow)"/>
+  <circle class="fig-box fig-focus" cx="46" cy="104" r="4"/>
+  <path class="fig-line fig-focus" d="M106 84 H166" stroke-width="2"/>
+  <path class="fig-line" d="M111 91 V124" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M121 91 V124" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M131 91 V124" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M141 91 V124" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M151 91 V124" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M161 91 V124" marker-end="url(#emitters-arrow)"/>
+  <circle class="fig-line fig-focus" cx="226" cy="104" r="16" stroke-width="2"/>
+  <path class="fig-line" d="M247 104 L264 104" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M240.8 118.8 L252.9 130.9" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M226 125 L226 142" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M211.2 118.8 L199.1 130.9" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M205 104 L188 104" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M211.2 89.2 L199.1 77.1" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M226 83 L226 66" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M240.8 89.2 L252.9 77.1" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M316 138 L288.4 71.5" stroke-dasharray="4 3"/>
+  <path class="fig-line" d="M316 138 L343.6 71.5" stroke-dasharray="4 3"/>
+  <circle class="fig-arrowhead" cx="310.9" cy="114.6" r="2"/>
+  <circle class="fig-arrowhead" cx="321.1" cy="114.6" r="2"/>
+  <circle class="fig-arrowhead" cx="307" cy="97" r="2"/>
+  <circle class="fig-arrowhead" cx="316" cy="96" r="2"/>
+  <circle class="fig-arrowhead" cx="325" cy="97" r="2"/>
+  <circle class="fig-arrowhead" cx="303.1" cy="79.4" r="2"/>
+  <circle class="fig-arrowhead" cx="311.7" cy="78.2" r="2"/>
+  <circle class="fig-arrowhead" cx="320.3" cy="78.2" r="2"/>
+  <circle class="fig-arrowhead" cx="328.9" cy="79.4" r="2"/>
+  <circle class="fig-box fig-focus" cx="316" cy="138" r="4"/>
+  <text class="fig-note" x="316" y="160" text-anchor="middle">emitter</text>
+</svg>
+```
+
+```html figure=flow-field
+<svg viewBox="0 0 360 200" role="img" aria-label="A grid of arrows, five rows by six columns. Arrows on the left point right and down, and turn gradually to point up and then left toward the bottom right corner">
+  <defs>
+    <marker id="flow-field-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <rect class="fig-box" x="44" y="6" width="272" height="188" rx="4"/>
+  <path class="fig-line" d="M61.5 19.5 L78.5 36.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M105.5 19.5 L122.5 36.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M146 28 L170 28" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M190 28 L214 28" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M237.5 36.5 L254.5 19.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M281.5 36.5 L298.5 19.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M61.5 55.5 L78.5 72.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M102 64 L126 64" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M146 64 L170 64" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M190 64 L214 64" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M237.5 72.5 L254.5 55.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M290 76 L290 52" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M58 100 L82 100" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M102 100 L126 100" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M149.5 108.5 L166.5 91.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M202 112 L202 88" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M246 112 L246 88" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M290 112 L290 88" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M58 136 L82 136" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M105.5 144.5 L122.5 127.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M158 148 L158 124" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M202 148 L202 124" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M254.5 144.5 L237.5 127.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M298.5 144.5 L281.5 127.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M61.5 180.5 L78.5 163.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M114 184 L114 160" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M158 184 L158 160" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M210.5 180.5 L193.5 163.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M254.5 180.5 L237.5 163.5" marker-end="url(#flow-field-arrow)"/>
+  <path class="fig-line" d="M302 172 L278 172" marker-end="url(#flow-field-arrow)"/>
+</svg>
+```

@@ -841,6 +841,9 @@ pre[data-language='verse'] {
 .fig-focus { stroke: var(--accent); }
 .fig-line { fill: none; stroke: var(--muted); }
 .fig-arrowhead { fill: var(--muted); }
+/* A line that is the point of the figure (a curve, an axis) takes the accent
+   colour. This comes after .fig-line so that it wins. */
+.fig-line.fig-focus { stroke: var(--accent); }
 
 .fig-text,
 .fig-note {

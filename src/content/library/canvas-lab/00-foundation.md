@@ -20,23 +20,8 @@ Before we talk about drawing, let's talk about what we are drawing *on*. Your sc
 
 **Think of it like this:** imagine a huge sheet of graph paper where every tiny square can be colored in. That is your screen. Each square is one pixel. When you "draw" on a computer, you are really just telling the computer which squares to color and what color to make them.
 
-```text
-Each square = one pixel
-┌───┬───┬───┬───┬───┬───┬───┬───┐
-│   │   │ ■ │ ■ │ ■ │ ■ │   │   │
-├───┼───┼───┼───┼───┼───┼───┼───┤
-│   │ ■ │   │   │   │   │ ■ │   │
-├───┼───┼───┼───┼───┼───┼───┼───┤
-│ ■ │   │ ■ │   │   │ ■ │   │ ■ │
-├───┼───┼───┼───┼───┼───┼───┼───┤
-│ ■ │   │   │   │   │   │   │ ■ │
-├───┼───┼───┼───┼───┼───┼───┼───┤
-│ ■ │   │ ■ │   │   │ ■ │   │ ■ │
-├───┼───┼───┼───┼───┼───┼───┼───┤
-│   │ ■ │   │ ■ │ ■ │   │ ■ │   │
-├───┼───┼───┼───┼───┼───┼───┼───┤
-│   │   │ ■ │ ■ │ ■ │ ■ │   │   │
-└───┴───┴───┴───┴───┴───┴───┴───┘
+```figure
+pixel-grid
 A smiley face, 8 pixels wide!
 ```
 
@@ -48,21 +33,12 @@ Canvas gives you direct control over a rectangle of these pixels inside your web
 
 In HTML, you create a drawing surface with the `<canvas>` tag:
 
-```text
+```html
 <canvas id="myCanvas" width="500" height="400"></canvas>
-
-┌──────── id ─────────┐
-│  A unique name so   │
-│  JavaScript can     │
-│  find this element  │
-└─────────────────────┘
-
-┌── width & height ───┐
-│  How many pixels    │
-│  wide and tall the  │
-│  drawing surface is │
-└─────────────────────┘
 ```
+
+- `id`: A unique name so JavaScript can find this element
+- `width` & `height`: How many pixels wide and tall the drawing surface is
 
 A `<canvas>` element is fundamentally different from other HTML elements:
 
@@ -79,15 +55,13 @@ If you put a `<canvas>` tag in your HTML and do nothing else, you will see... no
 
 The `<canvas>` element itself is just a container, a blank rectangle in your HTML. It cannot draw anything on its own. To actually put pixels on the screen, you need a **rendering context**. You get one by calling:
 
-```text
+```js
 var canvas = document.getElementById('myCanvas');
 var ctx = canvas.getContext('2d');
-//  ^^^                    ^^^^
-//  This variable is       '2d' asks for the 2D drawing API.
-//  your drawing toolkit.  It returns a CanvasRenderingContext2D
-//  By convention we       object: a massive toolkit with
-//  call it "ctx".         dozens of methods and properties.
 ```
+
+- `ctx`: This variable is your drawing toolkit. By convention we call it "ctx".
+- `'2d'`: '2d' asks for the 2D drawing API. It returns a CanvasRenderingContext2D object: a massive toolkit with dozens of methods and properties.
 
 The `ctx` object (short for "context") is the single most important object in Canvas programming. It is your paintbrush, your palette, your ruler, and your eraser all rolled into one. *Every* drawing operation goes through `ctx`:
 
@@ -104,25 +78,13 @@ The `ctx` object (short for "context") is the single most important object in Ca
 
 The `'2d'` context is what we will use throughout this course, but it is not the only option. When you call `getContext()`, you can request different types:
 
-```text
-Context Type          What It Does
-───────────────────── ──────────────────────────────────
-'2d'                  2D drawing: shapes, text, images,
-                      gradients. This is what we use.
-
-'webgl'               3D graphics via OpenGL ES 2.0.
-                      Used for 3D games and visualizations.
-
-'webgl2'              3D graphics via OpenGL ES 3.0.
-                      More features than webgl.
-
-'webgpu'              Next-gen GPU access (newer API).
-                      Maximum performance for 3D/compute.
-
-'bitmaprenderer'      Efficiently displays an ImageBitmap.
-                      Used for transferring images between
-                      canvases or from workers.
-```
+| Context Type | What It Does |
+| --- | --- |
+| `'2d'` | 2D drawing: shapes, text, images, gradients. This is what we use. |
+| `'webgl'` | 3D graphics via OpenGL ES 2.0. Used for 3D games and visualizations. |
+| `'webgl2'` | 3D graphics via OpenGL ES 3.0. More features than webgl. |
+| `'webgpu'` | Next-gen GPU access (newer API). Maximum performance for 3D/compute. |
+| `'bitmaprenderer'` | Efficiently displays an ImageBitmap. Used for transferring images between canvases or from workers. |
 
 A canvas can only have **one** context at a time. Once you call `getContext('2d')`, that canvas is locked to 2D; calling `getContext('webgl')` on the same canvas returns `null`. For this entire course, `'2d'` is all you need.
 
@@ -185,28 +147,17 @@ This trips up almost every beginner, so read carefully. A canvas has **two** ind
 
 **The two sizes of a canvas:**
 
-```text
-1. DRAWING SURFACE (set via HTML attributes)
-   width="500" height="400"
-   = 500 x 400 pixels of actual drawing space
-
-2. DISPLAY SIZE (set via CSS)
-   style="width: 250px; height: 200px"
-   = how big it appears on the page
+1. DRAWING SURFACE (set via HTML attributes): `width="500" height="400"` = 500 x 400 pixels of actual drawing space
+2. DISPLAY SIZE (set via CSS): `style="width: 250px; height: 200px"` = how big it appears on the page
 
 If these don't match, your drawing gets STRETCHED:
 
-Drawing surface: 500x400    CSS display: 250x200
-┌─────────────────────┐    ┌──────────┐
-│  ●  (perfect circle)│ -->│ ( oval!  │
-│                     │    │    )     │
-│                     │    └──────────┘
-│                     │    Squished to half size!
-└─────────────────────┘
-
-RULE: Always set size via width/height attributes,
-      not CSS, unless you know what you're doing.
+```figure
+stretched
+Squished to half size!
 ```
+
+RULE: Always set size via width/height attributes, not CSS, unless you know what you're doing.
 
 Think of it like a photograph: the **resolution** (how many pixels are in the image) and the **print size** (how big you print it on paper) are two different things. Stretching a 100×100 photo to fill a billboard makes it blurry. Same idea with canvas.
 
@@ -251,22 +202,14 @@ This is how Canvas works. You tell the canvas "paint red pixels in a circle shap
 
 Here is a side-by-side comparison of how the two modes handle the same operations:
 
-```text
-RETAINED MODE (DOM / SVG)          IMMEDIATE MODE (Canvas)
-
-You: "Draw a red circle"           You: "Draw a red circle"
-Browser: "OK, I'll remember        Canvas: "OK, done. Red pixels
- that. Object #47: red circle       are on the bitmap now."
- at position (100, 80)."
-                                    You: "Move the circle right"
-You: "Move the circle right"        Canvas: "What circle? I only
-Browser: "Sure, updating             see pixels. You'll have to
- object #47's position."             clear me and redraw."
-
-You: "What color is it?"            You: "What color is object #47?"
-Browser: "Red. It's object #47."    Canvas: "I don't know what
-                                     objects are. I'm just pixels."
-```
+| RETAINED MODE (DOM / SVG) | IMMEDIATE MODE (Canvas) |
+| --- | --- |
+| You: "Draw a red circle" | You: "Draw a red circle" |
+| Browser: "OK, I'll remember that. Object #47: red circle at position (100, 80)." | Canvas: "OK, done. Red pixels are on the bitmap now." |
+| You: "Move the circle right" | You: "Move the circle right" |
+| Browser: "Sure, updating object #47's position." | Canvas: "What circle? I only see pixels. You'll have to clear me and redraw." |
+| You: "What color is it?" | You: "What color is object #47?" |
+| Browser: "Red. It's object #47." | Canvas: "I don't know what objects are. I'm just pixels." |
 
 ### Why Would You Want Something That Forgets?
 
@@ -290,27 +233,15 @@ In retained mode, every object you add consumes memory and processing time. The 
 
 Before we look at the animation loop, one detail trips up almost every newcomer: Canvas does **not** run your drawing code repeatedly on its own. There is no built-in loop, no auto-refresh, no automatic per-frame redraw. Your script executes top to bottom like any other JavaScript, and whatever pixels end up on the canvas simply sit there.
 
-```text
+```js
 var ctx = canvas.getContext('2d');
-//                ^
-//  Called ONCE when your program starts.
-//  Returns a reference you reuse for ALL
-//  drawing calls. You do NOT call this
-//  every frame.
-
 ctx.fillRect(10, 10, 50, 50);
-//  ^
-//  Executes IMMEDIATELY on this line.
-//  The browser writes pixels to the canvas
-//  bitmap right here, then moves to the
-//  next line of JavaScript. Those pixels
-//  now sit on the bitmap until something
-//  clears or overwrites them.
-
-// If your script ends here, the rectangle
-// is on screen FOREVER (or until reload).
-// The canvas does nothing on its own.
 ```
+
+- `getContext('2d')`: Called ONCE when your program starts. Returns a reference you reuse for ALL drawing calls. You do NOT call this every frame.
+- `fillRect(10, 10, 50, 50)`: Executes IMMEDIATELY on this line. The browser writes pixels to the canvas bitmap right here, then moves to the next line of JavaScript. Those pixels now sit on the bitmap until something clears or overwrites them.
+
+If your script ends here, the rectangle is on screen FOREVER (or until reload). The canvas does nothing on its own.
 
 Think of drawing with a pen on paper. You draw a line, the ink stays put, the paper does not redraw it on its own. Canvas works the same way: each call to `ctx.fillRect()`, `ctx.arc()`, or any other drawing method is a single, instant action. Pixels go down. Done. Until you do something else, that is what stays on screen.
 
@@ -396,23 +327,12 @@ Every drawing command needs to know *where* to draw. Canvas uses a coordinate sy
 
 **How Canvas coordinates work:**
 
-```text
-(0,0) ──── X increases ────> (500,0)
-  │
-  │
-  Y increases
-  │
-  │
-  v
-(0,400)                      (500,400)
-
-IMPORTANT: Y goes DOWN, not up!
-This is opposite to math class.
-
-(0,0) is the TOP-LEFT corner.
-(500,400) is the BOTTOM-RIGHT corner
-(for a 500x400 canvas).
+```figure
+coordinates
+(0,0) is the TOP-LEFT corner. (500,400) is the BOTTOM-RIGHT corner (for a 500x400 canvas).
 ```
+
+IMPORTANT: Y goes DOWN, not up! This is opposite to math class.
 
 If you have ever used a spreadsheet, it is the same idea: row 1 is at the top, and higher row numbers go further down. Column A is on the left, and later columns go further right.
 
@@ -434,17 +354,9 @@ Our reality: Canvas Y down comes from 130 years of machines that print top to bo
 
 **The family tree:**
 
-```text
-Descartes (1637):           Typewriter (1870s):
-"Y goes up because          "Y goes down because
- more is up, obviously."     that's how paper feeds."
-        │                           │
-        ▼                           ▼
-   OpenGL (1992)              Every screen ever
-   Scientific viz              ▼
-                          Canvas (2004)
-                          "Don't look at me,
-                           I just work here."
+```figure
+family-tree
+The family tree.
 ```
 
 One detail worth noting: coordinates do not have to be whole numbers. You can draw at position `(100.5, 75.3)`, and the browser will use **anti-aliasing** (blending neighboring pixels) to approximate the sub-pixel position. This is useful for smooth animations but can cause blurry lines if you are not careful. We will revisit this in later lessons.
@@ -566,45 +478,18 @@ Do not worry about memorizing any of this. As we work through each lesson, these
 
 **What you learned in this lesson:**
 
-```text
-Concept                      Key Takeaway
-──────────────────────────── ─────────────────────────────────
-Pixels                       Your screen is a grid of tiny
-                             colored dots. Canvas controls a
-                             rectangle of them.
-
-The <canvas> element         A blank bitmap in HTML. Nothing
-                             appears until JS draws on it.
-
-The ctx object               Your drawing toolkit. Got via
-                             canvas.getContext('2d'). Every
-                             drawing call goes through it.
-
-Canvas size vs CSS size      Two independent sizes. Mismatch
-                             = stretched/blurry graphics.
-                             Always set width/height attrs.
-
-Immediate mode               Canvas forgets what you drew.
-                             No objects; just pixels.
-                             You must redraw every frame.
-
-Code runs once               Drawing calls execute instantly,
-                             once, like pen on paper. Canvas
-                             has no auto-loop. Animation = you
-                             schedule redraws via rAF.
-
-The rendering pipeline       HTML -> canvas -> ctx -> pixels.
-
-Canvas vs SVG vs DOM         DOM for pages, SVG for scalable
-                             vector graphics, Canvas for
-                             raw speed and pixel control.
-
-The coordinate system        (0,0) is top-left. X goes right.
-                             Y goes DOWN (not up!).
-
-What you can build           Games, charts, editors, art,
-                             maps, video effects, and more.
-```
+| Concept | Key Takeaway |
+| --- | --- |
+| Pixels | Your screen is a grid of tiny colored dots. Canvas controls a rectangle of them. |
+| The `<canvas>` element | A blank bitmap in HTML. Nothing appears until JS draws on it. |
+| The ctx object | Your drawing toolkit. Got via `canvas.getContext('2d')`. Every drawing call goes through it. |
+| Canvas size vs CSS size | Two independent sizes. Mismatch = stretched/blurry graphics. Always set width/height attrs. |
+| Immediate mode | Canvas forgets what you drew. No objects; just pixels. You must redraw every frame. |
+| Code runs once | Drawing calls execute instantly, once, like pen on paper. Canvas has no auto-loop. Animation = you schedule redraws via rAF. |
+| The rendering pipeline | `HTML -> canvas -> ctx -> pixels`. |
+| Canvas vs SVG vs DOM | DOM for pages, SVG for scalable vector graphics, Canvas for raw speed and pixel control. |
+| The coordinate system | (0,0) is top-left. X goes right. Y goes DOWN (not up!). |
+| What you can build | Games, charts, editors, art, maps, video effects, and more. |
 
 You now have the conceptual foundation for everything that follows. Next up: **Lesson 1, Basics**, where you will draw your first rectangles and start building real scenes.
 
@@ -654,5 +539,89 @@ You now have the conceptual foundation for everything that follows. Next up: **L
   <text class="fig-note" x="188" y="182" text-anchor="start">browser renders</text>
   <rect class="fig-box fig-focus" x="90" y="194" width="180" height="32" rx="4"/>
   <text class="fig-text" x="180" y="214" text-anchor="middle">Pixels on screen</text>
+</svg>
+```
+
+```html figure=pixel-grid
+<svg viewBox="0 0 360 222" role="img" aria-label="A grid 8 squares wide and 7 tall. The filled squares make a round smiley face with two eyes and a smile">
+  <text class="fig-text" x="180" y="18" text-anchor="middle">Each square = one pixel</text>
+  <rect class="fig-box" x="76" y="30" width="208" height="182"/>
+  <path class="fig-line" d="M102 30 V212 M128 30 V212 M154 30 V212 M180 30 V212 M206 30 V212 M232 30 V212 M258 30 V212 M76 56 H284 M76 82 H284 M76 108 H284 M76 134 H284 M76 160 H284 M76 186 H284" opacity="0.5"/>
+  <rect class="fig-arrowhead" x="131" y="33" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="157" y="33" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="183" y="33" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="209" y="33" width="20" height="20" rx="2"/>
+  <rect class="fig-arrowhead" x="105" y="59" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="235" y="59" width="20" height="20" rx="2"/>
+  <rect class="fig-arrowhead" x="79" y="85" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="131" y="85" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="209" y="85" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="261" y="85" width="20" height="20" rx="2"/>
+  <rect class="fig-arrowhead" x="79" y="111" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="261" y="111" width="20" height="20" rx="2"/>
+  <rect class="fig-arrowhead" x="79" y="137" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="131" y="137" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="209" y="137" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="261" y="137" width="20" height="20" rx="2"/>
+  <rect class="fig-arrowhead" x="105" y="163" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="157" y="163" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="183" y="163" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="235" y="163" width="20" height="20" rx="2"/>
+  <rect class="fig-arrowhead" x="131" y="189" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="157" y="189" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="183" y="189" width="20" height="20" rx="2"/><rect class="fig-arrowhead" x="209" y="189" width="20" height="20" rx="2"/>
+</svg>
+```
+
+```html figure=stretched
+<svg viewBox="0 0 360 158" role="img" aria-label="A drawing surface of 500 by 400 holding a perfect circle, and an arrow to a smaller CSS display of 250 by 200 where the circle has become an oval">
+  <defs>
+    <marker id="stretched-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="4" y="16" text-anchor="start">Drawing surface: 500x400</text>
+  <rect class="fig-box" x="4" y="26" width="155" height="124" rx="4"/>
+  <circle class="fig-line fig-focus" cx="81" cy="76" r="30" stroke-width="2"/>
+  <text class="fig-note" x="81" y="134" text-anchor="middle">perfect circle</text>
+  <path class="fig-line" d="M165 58 H199" marker-end="url(#stretched-arrow)"/>
+  <text class="fig-text" x="205" y="16" text-anchor="start">CSS display: 250x200</text>
+  <rect class="fig-box" x="205" y="26" width="140" height="64" rx="4"/>
+  <ellipse class="fig-line fig-focus" cx="250" cy="58" rx="34" ry="17" stroke-width="2"/>
+  <text class="fig-note" x="296" y="62" text-anchor="start">oval!</text>
+</svg>
+```
+
+```html figure=coordinates
+<svg viewBox="0 0 360 250" role="img" aria-label="A canvas with (0,0) at the top left, (500,0) at the top right, (0,400) at the bottom left and (500,400) at the bottom right. X increases to the right and Y increases downward">
+  <defs>
+    <marker id="coordinates-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <rect class="fig-box" x="70" y="44" width="220" height="176" stroke-dasharray="4 3"/>
+  <path class="fig-line fig-focus" d="M70 44 H280" stroke-width="2" marker-end="url(#coordinates-arrow)"/>
+  <path class="fig-line fig-focus" d="M70 44 V210" stroke-width="2" marker-end="url(#coordinates-arrow)"/>
+  <circle class="fig-arrowhead" cx="70" cy="44" r="4"/><circle class="fig-arrowhead" cx="290" cy="44" r="4"/><circle class="fig-arrowhead" cx="70" cy="220" r="4"/><circle class="fig-arrowhead" cx="290" cy="220" r="4"/>
+  <text class="fig-text" x="70" y="30" text-anchor="middle">(0,0)</text>
+  <text class="fig-text" x="290" y="30" text-anchor="middle">(500,0)</text>
+  <text class="fig-text" x="70" y="242" text-anchor="middle">(0,400)</text>
+  <text class="fig-text" x="290" y="242" text-anchor="middle">(500,400)</text>
+  <text class="fig-note" x="180" y="62" text-anchor="middle">X increases</text>
+  <text class="fig-note" x="82" y="136" text-anchor="start">Y increases</text>
+</svg>
+```
+
+```html figure=family-tree
+<svg viewBox="0 0 360 220" role="img" aria-label="Two family lines. Descartes in 1637, with Y going up, leads to OpenGL in 1992. The typewriter of the 1870s, with Y going down, leads to every screen ever and then to Canvas in 2004">
+  <defs>
+    <marker id="family-tree-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <rect class="fig-box" x="2" y="8" width="174" height="62" rx="4"/>
+  <text class="fig-text" x="89" y="26" text-anchor="middle">Descartes (1637)</text>
+  <text class="fig-note" x="89" y="43" text-anchor="middle">"Y goes up because</text>
+  <text class="fig-note" x="89" y="58" text-anchor="middle">more is up, obviously."</text>
+  <path class="fig-line" d="M89 70 V92" marker-end="url(#family-tree-arrow)"/>
+  <rect class="fig-box" x="2" y="94" width="174" height="46" rx="4"/>
+  <text class="fig-text" x="89" y="113" text-anchor="middle">OpenGL (1992)</text>
+  <text class="fig-note" x="89" y="128" text-anchor="middle">Scientific viz</text>
+  <rect class="fig-box" x="184" y="8" width="174" height="62" rx="4"/>
+  <text class="fig-text" x="271" y="26" text-anchor="middle">Typewriter (1870s)</text>
+  <text class="fig-note" x="271" y="43" text-anchor="middle">"Y goes down because</text>
+  <text class="fig-note" x="271" y="58" text-anchor="middle">that's how paper feeds."</text>
+  <path class="fig-line" d="M271 70 V92" marker-end="url(#family-tree-arrow)"/>
+  <rect class="fig-box" x="184" y="94" width="174" height="32" rx="4"/>
+  <text class="fig-text" x="271" y="114" text-anchor="middle">Every screen ever</text>
+  <path class="fig-line" d="M271 126 V148" marker-end="url(#family-tree-arrow)"/>
+  <rect class="fig-box fig-focus" x="184" y="150" width="174" height="62" rx="4"/>
+  <text class="fig-text" x="271" y="168" text-anchor="middle">Canvas (2004)</text>
+  <text class="fig-note" x="271" y="185" text-anchor="middle">"Don't look at me,</text>
+  <text class="fig-note" x="271" y="200" text-anchor="middle">I just work here."</text>
 </svg>
 ```

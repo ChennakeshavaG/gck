@@ -12,31 +12,32 @@ Drift looks like moving particles, but it isn't. The trick is a **fixed grid of 
 
 **The plan:**
 
-```text
-┌─────────────────────────────────────────────────────────┐
-│  Phase A.  the naive attempt                            │
-│     1. Static grid of lines                             │
-│     2. Lines aimed by a noise function                  │
-│     3. Animate the noise → it jitters, doesn't flow     │
-│                                                         │
-│  Phase B.  give the field memory                        │
-│     4. Velocity grid + force injection                  │
-│     5. Diffusion (viscosity)                            │
-│     6. Reflective boundaries                            │
-│                                                         │
-│  Phase C.  the killer steps                             │
-│     7. Advection (the field carries itself)             │
-│     8. Pressure projection (no sources, no sinks)       │
-│                                                         │
-│  Phase D.  the look                                     │
-│     9. Bilinear sampling + easing line grid             │
-│    10. Palette, blending, gradient                      │
-│                                                         │
-│  Phase E.  polish                                       │
-│    11. Pre-warming + drifting noise origin              │
-│    12. The full Drift                                   │
-└─────────────────────────────────────────────────────────┘
-```
+Phase A. the naive attempt
+
+1. Static grid of lines
+2. Lines aimed by a noise function
+3. Animate the noise: it jitters, doesn't flow
+
+Phase B. give the field memory
+
+4. Velocity grid + force injection
+5. Diffusion (viscosity)
+6. Reflective boundaries
+
+Phase C. the killer steps
+
+7. Advection (the field carries itself)
+8. Pressure projection (no sources, no sinks)
+
+Phase D. the look
+
+9. Bilinear sampling + easing line grid
+10. Palette, blending, gradient
+
+Phase E. polish
+
+11. Pre-warming + drifting noise origin
+12. The full Drift
 
 The published open-source tribute to Drift is [sandydoo/flux](https://github.com/sandydoo/flux), which runs the same algorithm on a GPU. We are going to run a smaller version on the CPU in plain JavaScript, and it will still hit 60fps. The whole simulation fits in about 200 lines.
 
@@ -46,15 +47,9 @@ Start with the dumbest possible version: a regular grid of identical horizontal 
 
 **The grid:**
 
-```text
- ─  ─  ─  ─  ─  ─  ─  ─  ─  ─
- ─  ─  ─  ─  ─  ─  ─  ─  ─  ─
- ─  ─  ─  ─  ─  ─  ─  ─  ─  ─
- ─  ─  ─  ─  ─  ─  ─  ─  ─  ─
-
-Each cell has one anchor (the center)
-and one line that grows outward
-in some direction.
+```figure
+line-grid
+Each cell has one anchor (the center) and one line that grows outward in some direction.
 ```
 
 ```js canvas title="Step 1: Static Grid of Lines" size=500x400
@@ -98,20 +93,15 @@ Noise is not the same as `Math.random()`. Random gives uncorrelated samples; eve
 
 **From noise value to angle:**
 
-```text
+```js
 noise(x, y)  =  Math.sin(x * 0.9)
               + Math.cos(y * 1.1)
               + Math.sin((x + y) * 0.6) * 0.6
-
-Output is roughly in [-2.6, 2.6].
-Multiply by Math.PI to get an angle in radians.
-Then (cos(angle), sin(angle)) is a unit vector.
-
-Important: one noise call → one angle. If you sampled
-noise twice (once for vx, once for vy) you would get
-vectors of wildly varying length: some cells barely
-moving, some lines stretched across half the canvas.
 ```
+
+Output is roughly in `[-2.6, 2.6]`. Multiply by `Math.PI` to get an angle in radians. Then `(cos(angle), sin(angle))` is a unit vector.
+
+Important: one noise call gives one angle. If you sampled noise twice (once for `vx`, once for `vy`) you would get vectors of wildly varying length: some cells barely moving, some lines stretched across half the canvas.
 
 ```js canvas title="Step 2: Angles From Noise" size=500x400
 // Three sines at awkward frequencies (0.9, 1.1, 0.6, chosen because
@@ -229,19 +219,17 @@ Stop drawing the field directly from a function. Allocate two flat arrays, `vx` 
 
 **Grid storage:**
 
-```text
-NX = 40 cells wide
-NY = 32 cells tall
-N  = NX * NY = 1280 cells
+- `NX = 40` cells wide
+- `NY = 32` cells tall
+- `N = NX * NY = 1280` cells
+- `vx`, `vy`: `Float32Array`, length `N` each
+- `IX(i, j) = i + NX * j` (flat index from 2D cell coords)
 
-vx, vy: Float32Array, length N each
-IX(i, j) = i + NX * j   (flat index from 2D cell coords)
+Why `Float32Array`?
 
-Why Float32Array?
-  - No GC pressure: allocate once, reuse forever
-  - Contiguous memory: cache-friendly, JIT can vectorize
-  - V8 specializes typed-array loops aggressively
-```
+- No GC pressure: allocate once, reuse forever
+- Contiguous memory: cache-friendly, JIT can vectorize
+- V8 specializes typed-array loops aggressively
 
 To visualize the field we will draw a tiny arrow in every cell, pointing along that cell's velocity, with length proportional to the velocity's magnitude. This is a debug view; in Phase D we replace it with the proper line grid.
 
@@ -333,22 +321,17 @@ The first plumbing step is **diffusion**. Real fluids smear momentum sideways: p
 
 **The diffusion update:**
 
-```text
-For each cell (i, j):
+For each cell `(i, j)`:
 
-  x_new = (x_old + a * (left + right + up + down)) / (1 + 4 * a)
-
-where a = dt * diffusionRate * (NX-2) * (NY-2)
-
-Naive Euler would overshoot and explode when a is large
-(the simulation is "stiff"). Stam's trick is the implicit
-scheme above: solve "what new values would yield the old
-values under reverse diffusion?" via Gauss-Seidel sweeps.
-
-Four sweeps is enough at our resolution. Each cuts the
-residual error roughly in half. The system is unconditionally
-stable: no matter how big dt or diff, it stays bounded.
+```js
+x_new = (x_old + a * (left + right + up + down)) / (1 + 4 * a)
 ```
+
+where `a = dt * diffusionRate * (NX-2) * (NY-2)`
+
+Naive Euler would overshoot and explode when `a` is large (the simulation is "stiff"). Stam's trick is the implicit scheme above: solve "what new values would yield the old values under reverse diffusion?" via Gauss-Seidel sweeps.
+
+Four sweeps is enough at our resolution. Each cuts the residual error roughly in half. The system is unconditionally stable: no matter how big `dt` or `diff`, it stays bounded.
 
 ```js canvas title="Step 5: + Diffusion" size=500x400
 var NX = 40, NY = 32;
@@ -457,19 +440,18 @@ Quick plumbing: the cells at the very edge of the grid have no neighbor on one s
 
 **The boundary rule:**
 
-```text
-Tangential component (along the wall): copy from neighbor inside.
-Normal component (into the wall): flip sign.
+- Tangential component (along the wall): copy from neighbor inside.
+- Normal component (into the wall): flip sign.
 
-Why? Setting the outside ghost cell to -inside means their
-average is zero, and that average sits on the wall surface,
-which is exactly the "no flow through the wall" condition.
+Why? Setting the outside ghost cell to `-inside` means their average is zero, and that average sits on the wall surface, which is exactly the "no flow through the wall" condition.
 
-setBnd(b, x):
-  b = 1 → x is vx, flip on left/right walls
-  b = 2 → x is vy, flip on top/bottom walls
-  b = 0 → x is a scalar (we'll need this in step 8 for pressure)
-```
+`setBnd(b, x)`:
+
+| `b` | `x` is | What it does |
+| --- | --- | --- |
+| `b = 1` | `vx` | flip on left/right walls |
+| `b = 2` | `vy` | flip on top/bottom walls |
+| `b = 0` | a scalar | (we'll need this in step 8 for pressure) |
 
 ```js canvas title="Step 6: + Reflective Walls" size=500x400
 var NX = 40, NY = 32;
@@ -584,24 +566,20 @@ This is the killer step. Without it, every previous demo is just a different way
 
 **Why backwards, not forwards:**
 
-```text
-Naive forward: "for each cell, push its value to where
-                its velocity points."
-  → Multiple cells may push to the same destination (double-write).
-  → Other cells receive nothing (holes).
-  → You'd have to accumulate and normalize. Painful.
+Naive forward: "for each cell, push its value to where its velocity points."
 
-Semi-Lagrangian: "for each destination cell, ask where its
-                  fluid came FROM one timestep ago."
-  → Walk backward along the velocity. (i - vx*dt, j - vy*dt)
-  → That lands at some non-integer point in the grid.
-  → Bilinearly interpolate the value from the 4 nearest cells.
-  → Every destination gets exactly one value. No holes.
+- Multiple cells may push to the same destination (double-write).
+- Other cells receive nothing (holes).
+- You'd have to accumulate and normalize. Painful.
 
-This trick is Stam's headline contribution. It is also why
-the scheme is unconditionally stable: backward tracing
-can't blow up.
-```
+Semi-Lagrangian: "for each destination cell, ask where its fluid came FROM one timestep ago."
+
+- Walk backward along the velocity. `(i - vx*dt, j - vy*dt)`
+- That lands at some non-integer point in the grid.
+- Bilinearly interpolate the value from the 4 nearest cells.
+- Every destination gets exactly one value. No holes.
+
+This trick is Stam's headline contribution. It is also why the scheme is unconditionally stable: backward tracing can't blow up.
 
 ```js canvas title="Step 7: + Advection (the moment)" size=500x400
 var NX = 40, NY = 32;
@@ -750,37 +728,32 @@ But look carefully and you will see a new problem: the field *breathes*. Bright 
 
 **Helmholtz decomposition, in one breath:**
 
-```text
 Any vector field can be split, uniquely, into two parts:
 
-  1. A curl-free part. Think: water flowing downhill from a
-     height map. Pure expansion and contraction. No swirls.
-  2. A divergence-free part. Think: a hurricane. Pure swirling.
-     No sources or sinks.
+1. A curl-free part. Think: water flowing downhill from a height map. Pure expansion and contraction. No swirls.
+2. A divergence-free part. Think: a hurricane. Pure swirling. No sources or sinks.
 
 We want only the second part. So we:
-  1. Compute divergence of the current field.
-  2. Solve a Poisson equation to find a scalar 'pressure' field
-     whose gradient equals the curl-free component.
-  3. Subtract pressure's gradient from the velocity.
+
+1. Compute divergence of the current field.
+2. Solve a Poisson equation to find a scalar 'pressure' field whose gradient equals the curl-free component.
+3. Subtract pressure's gradient from the velocity.
 
 What's left is divergence-free. The eddies curl.
-```
 
 The Poisson solve is iterative. Same Gauss-Seidel pattern as diffusion, but you need many more sweeps (18 in our code) because the Poisson operator has no diagonal dominance to make it converge fast. The number 18 was picked by Stam decades ago for a 64-cell grid and still works fine for our scale.
 
 **The canonical step order:**
 
-```text
-fluidStep(dt):
-  inject forces
-  diffuse → project   (diffusion adds divergence, scrub it out)
-  advect  → project   (advection adds divergence too, scrub again)
-
-Skip the second project → breathing returns.
-Reorder advect/diffuse → instability.
-This is the recipe from Jos Stam's 1999 paper.
+```figure
+step-order
+The canonical step order.
 ```
+
+- Skip the second project: breathing returns.
+- Reorder advect/diffuse: instability.
+
+This is the recipe from Jos Stam's 1999 paper.
 
 Damping relaxes one more notch, from `0.995` to `0.9995`. Advection and projection together dissipate enough energy on their own that we want the field to retain its eddies between injection bursts; bigger eddies survive longer at lower damping. We also switch from a raw `dt` substep to a fixed `1/220`, which gives the fluid a lazier, more cinematic timescale (the lines you draw on top will still move at full frame rate).
 
@@ -962,37 +935,39 @@ Two pieces matter here:
 
 **Bilinear sampling:**
 
-```text
-Line at canvas pixel (px, py) doesn't sit on a cell center.
-It lives at some continuous (fi, fj) in cell-index space.
+Line at canvas pixel `(px, py)` doesn't sit on a cell center. It lives at some continuous `(fi, fj)` in cell-index space.
 
 Find the 4 surrounding cells and weigh each by area:
 
-  i0 = floor(fi)         j0 = floor(fj)
-  s  = fi - i0           u  = fj - j0
-  weight(i0, j0)   = (1-s) * (1-u)
-  weight(i0+1, j0) =   s   * (1-u)
-  weight(i0, j0+1) = (1-s) *   u
-  weight(i0+1, j0+1) = s   *   u
-
-Sum: 1. Result varies smoothly inside the cell.
-Nearest-neighbor sampling would give blocky stairs.
+```js
+i0 = floor(fi)         j0 = floor(fj)
+s  = fi - i0           u  = fj - j0
 ```
+
+```figure
+bilinear-weights
+The point (fi, fj) among its 4 surrounding cells.
+```
+
+| Cell | Weight |
+| --- | --- |
+| `weight(i0, j0)` | `(1-s) * (1-u)` |
+| `weight(i0+1, j0)` | `s * (1-u)` |
+| `weight(i0, j0+1)` | `(1-s) * u` |
+| `weight(i0+1, j0+1)` | `s * u` |
+
+Sum: 1. Result varies smoothly inside the cell. Nearest-neighbor sampling would give blocky stairs.
 
 **Easing toward the target:**
 
-```text
-Don't snap a line to its new target angle each frame.
-Ease toward it with an exponential filter:
+Don't snap a line to its new target angle each frame. Ease toward it with an exponential filter:
 
-  k = 1 - exp(-EASE * dt)   // frame-rate independent
-  angle += (targetAngle - angle) * k
-
-EASE = 1.5 gives roughly 0.67-second time constant.
-Why? Real flowing ribbons lag the current; they curl
-OVER TIME, they don't whip around instantly. The lag IS
-the ribbon look.
+```js
+k = 1 - exp(-EASE * dt)   // frame-rate independent
+angle += (targetAngle - angle) * k
 ```
+
+`EASE = 1.5` gives roughly 0.67-second time constant. Why? Real flowing ribbons lag the current; they curl OVER TIME, they don't whip around instantly. The lag IS the ribbon look.
 
 ```js canvas title="Step 9: Bilinear Sampling + Easing Line Grid" size=500x400 fluid
 var NX = 60, NY = 44;
@@ -1204,33 +1179,25 @@ Three rendering tricks are left between us and the screensaver: a real **palette
 
 **Palette interpolation:**
 
-```text
-A 5-stop HSL palette: deep violet → magenta → coral → gold → cyan.
-Sample the palette at a value t01 in [0, 1]:
+A 5-stop HSL palette: deep violet, then magenta, then coral, then gold, then cyan. Sample the palette at a value `t01` in `[0, 1]`:
 
-  f = t01 * (n - 1)
-  i = floor(f)
-  k = f - i
-  color = lerp(palette[i], palette[i + 1], k)
-
-What drives t01? Three signals blended:
-  - velocity magnitude (faster = brighter colors)
-  - position diagonal  (sweeps hue across the canvas)
-  - slow temporal sine (the whole palette breathes)
+```js
+f = t01 * (n - 1)
+i = floor(f)
+k = f - i
+color = lerp(palette[i], palette[i + 1], k)
 ```
+
+What drives `t01`? Three signals blended:
+
+- velocity magnitude (faster = brighter colors)
+- position diagonal (sweeps hue across the canvas)
+- slow temporal sine (the whole palette breathes)
 
 **Blending and gradients:**
 
-```text
-globalCompositeOperation = 'screen'
-  Additive in the dark, saturating toward white in the bright.
-  'lighter' (pure additive) blows out to harsh X-shapes where
-  lines cross. 'screen' stays in glow territory.
-
-Per-line gradient along the line:
-  transparent at the anchor → opaque at the tip
-  Lines read as STREAKS, not bars. Same trick Flux uses.
-```
+- `globalCompositeOperation = 'screen'`: Additive in the dark, saturating toward white in the bright. `'lighter'` (pure additive) blows out to harsh X-shapes where lines cross. `'screen'` stays in glow territory.
+- Per-line gradient along the line: transparent at the anchor, becoming opaque at the tip. Lines read as STREAKS, not bars. Same trick Flux uses.
 
 ```js canvas title="Step 10: Palette + Blending + Gradient" size=500x400 fluid
 var NX = 60, NY = 44;
@@ -1480,18 +1447,20 @@ Two small additions, both invisible if you do them right.
 
 **The wandering offset:**
 
-```text
+```js
 driftX = sin(t * 0.07) * 60 + cos(t * 0.041) * 40
 driftY = cos(t * 0.063) * 45 + sin(t * 0.033) * 30
-
-Two oscillators at frequencies whose ratio is irrational.
-Their sum traces a Lissajous-like path that never repeats.
-
-Use as: noise( (i + driftX) * 0.035, (j + driftY) * 0.035, t * 0.04 )
-
-Result: one or two large eddies that glide around the
-canvas instead of being pinned to fixed spots.
 ```
+
+Two oscillators at frequencies whose ratio is irrational. Their sum traces a Lissajous-like path that never repeats.
+
+Use as:
+
+```js
+noise( (i + driftX) * 0.035, (j + driftY) * 0.035, t * 0.04 )
+```
+
+Result: one or two large eddies that glide around the canvas instead of being pinned to fixed spots.
 
 ```js canvas title="Step 11: Pre-warmed + Wandering Eddies" size=500x400 fluid
 var NX = 60, NY = 44;
@@ -1741,22 +1710,28 @@ Everything pulls together. The last demo scales the grid to the canvas (mobile g
 
 **Performance choices:**
 
-```text
 Scale everything to canvas width:
-  GRID_SPACING = max(20, w / 55)        (fewer lines on small canvases)
-  LINE_LENGTH  = max(60, w / 8)
-  LINE_WIDTH   = max(2,  w / 240)
-  NX           = clamp(round(w/14), 40, 96)
+
+| Setting | Value |
+| --- | --- |
+| `GRID_SPACING` | `max(20, w / 55)` (fewer lines on small canvases) |
+| `LINE_LENGTH` | `max(60, w / 8)` |
+| `LINE_WIDTH` | `max(2,  w / 240)` |
+| `NX` | `clamp(round(w/14), 40, 96)` |
 
 Object pool:
-  Build the lines[] array ONCE at startup.
-  Each frame, mutate { angle, len, tone } in place.
-  No 'new' calls in the loop. No GC.
+
+- Build the `lines[]` array ONCE at startup.
+- Each frame, mutate `{ angle, len, tone }` in place.
+- No `'new'` calls in the loop. No GC.
 
 Culling:
-  if (line.len < MIN_LINE) continue;
-  Skips ~half the strokes in calm regions.
+
+```js
+if (line.len < MIN_LINE) continue;
 ```
+
+Skips ~half the strokes in calm regions.
 
 ```js canvas title="Step 12: The Drift" size=500x400 fluid
 // Final Drift. Same code as the Lesson 8 demo, fully explained now.
@@ -2038,3 +2013,63 @@ This chapter ends the Canvas Lab. Some directions to take what you learned:
 - **GPU Gems Chapter 38:** [Fast Fluid Dynamics Simulation on the GPU](https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-38-fast-fluid-dynamics-simulation-gpu). The GPU port that Flux is built on top of.
 
 > Congratulations. You started with `ctx.fillRect` and finished with a real fluid solver. There is no more Canvas Lab. Go make something.
+
+## Figures
+
+```html figure=line-grid
+<svg viewBox="0 0 360 152" role="img" aria-label="A grid of square cells, ten across and four down. Each cell has a dot at its center and one short line growing from the dot toward the right">
+  <rect class="fig-box" x="20" y="12" width="320" height="128"/>
+  <path class="fig-line" opacity="0.45" d="M52 12 V140 M84 12 V140 M116 12 V140 M148 12 V140 M180 12 V140 M212 12 V140 M244 12 V140 M276 12 V140 M308 12 V140 M20 44 H340 M20 76 H340 M20 108 H340"/>
+  <path class="fig-line fig-focus" stroke-width="2" d="M36 28 h12 M68 28 h12 M100 28 h12 M132 28 h12 M164 28 h12 M196 28 h12 M228 28 h12 M260 28 h12 M292 28 h12 M324 28 h12 M36 60 h12 M68 60 h12 M100 60 h12 M132 60 h12 M164 60 h12 M196 60 h12 M228 60 h12 M260 60 h12 M292 60 h12 M324 60 h12 M36 92 h12 M68 92 h12 M100 92 h12 M132 92 h12 M164 92 h12 M196 92 h12 M228 92 h12 M260 92 h12 M292 92 h12 M324 92 h12 M36 124 h12 M68 124 h12 M100 124 h12 M132 124 h12 M164 124 h12 M196 124 h12 M228 124 h12 M260 124 h12 M292 124 h12 M324 124 h12"/>
+  <circle class="fig-arrowhead" cx="36" cy="28" r="2"/><circle class="fig-arrowhead" cx="68" cy="28" r="2"/><circle class="fig-arrowhead" cx="100" cy="28" r="2"/><circle class="fig-arrowhead" cx="132" cy="28" r="2"/><circle class="fig-arrowhead" cx="164" cy="28" r="2"/><circle class="fig-arrowhead" cx="196" cy="28" r="2"/><circle class="fig-arrowhead" cx="228" cy="28" r="2"/><circle class="fig-arrowhead" cx="260" cy="28" r="2"/><circle class="fig-arrowhead" cx="292" cy="28" r="2"/><circle class="fig-arrowhead" cx="324" cy="28" r="2"/>
+  <circle class="fig-arrowhead" cx="36" cy="60" r="2"/><circle class="fig-arrowhead" cx="68" cy="60" r="2"/><circle class="fig-arrowhead" cx="100" cy="60" r="2"/><circle class="fig-arrowhead" cx="132" cy="60" r="2"/><circle class="fig-arrowhead" cx="164" cy="60" r="2"/><circle class="fig-arrowhead" cx="196" cy="60" r="2"/><circle class="fig-arrowhead" cx="228" cy="60" r="2"/><circle class="fig-arrowhead" cx="260" cy="60" r="2"/><circle class="fig-arrowhead" cx="292" cy="60" r="2"/><circle class="fig-arrowhead" cx="324" cy="60" r="2"/>
+  <circle class="fig-arrowhead" cx="36" cy="92" r="2"/><circle class="fig-arrowhead" cx="68" cy="92" r="2"/><circle class="fig-arrowhead" cx="100" cy="92" r="2"/><circle class="fig-arrowhead" cx="132" cy="92" r="2"/><circle class="fig-arrowhead" cx="164" cy="92" r="2"/><circle class="fig-arrowhead" cx="196" cy="92" r="2"/><circle class="fig-arrowhead" cx="228" cy="92" r="2"/><circle class="fig-arrowhead" cx="260" cy="92" r="2"/><circle class="fig-arrowhead" cx="292" cy="92" r="2"/><circle class="fig-arrowhead" cx="324" cy="92" r="2"/>
+  <circle class="fig-arrowhead" cx="36" cy="124" r="2"/><circle class="fig-arrowhead" cx="68" cy="124" r="2"/><circle class="fig-arrowhead" cx="100" cy="124" r="2"/><circle class="fig-arrowhead" cx="132" cy="124" r="2"/><circle class="fig-arrowhead" cx="164" cy="124" r="2"/><circle class="fig-arrowhead" cx="196" cy="124" r="2"/><circle class="fig-arrowhead" cx="228" cy="124" r="2"/><circle class="fig-arrowhead" cx="260" cy="124" r="2"/><circle class="fig-arrowhead" cx="292" cy="124" r="2"/><circle class="fig-arrowhead" cx="324" cy="124" r="2"/>
+</svg>
+```
+
+```html figure=step-order
+<svg viewBox="0 0 360 236" role="img" aria-label="The steps of fluidStep in order: inject forces, then diffuse followed by project, then advect followed by project. Each project removes the divergence added by the step just before it">
+  <defs>
+    <marker id="step-order-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="180" y="18" text-anchor="middle">fluidStep(dt):</text>
+  <rect class="fig-box" x="116" y="30" width="128" height="30" rx="3"/>
+  <text class="fig-text" x="180" y="49" text-anchor="middle">inject forces</text>
+  <path class="fig-line" d="M180 60 V80" marker-end="url(#step-order-arrow)"/>
+  <rect class="fig-box" x="60" y="82" width="96" height="30" rx="3"/>
+  <text class="fig-text" x="108" y="101" text-anchor="middle">diffuse</text>
+  <path class="fig-line" d="M156 97 H202" marker-end="url(#step-order-arrow)"/>
+  <rect class="fig-box fig-focus" x="204" y="82" width="96" height="30" rx="3"/>
+  <text class="fig-text" x="252" y="101" text-anchor="middle">project</text>
+  <text class="fig-note" x="180" y="130" text-anchor="middle">(diffusion adds divergence, scrub it out)</text>
+  <path class="fig-line" d="M180 138 V158" marker-end="url(#step-order-arrow)"/>
+  <rect class="fig-box" x="60" y="160" width="96" height="30" rx="3"/>
+  <text class="fig-text" x="108" y="179" text-anchor="middle">advect</text>
+  <path class="fig-line" d="M156 175 H202" marker-end="url(#step-order-arrow)"/>
+  <rect class="fig-box fig-focus" x="204" y="160" width="96" height="30" rx="3"/>
+  <text class="fig-text" x="252" y="179" text-anchor="middle">project</text>
+  <text class="fig-note" x="180" y="208" text-anchor="middle">(advection adds divergence too, scrub again)</text>
+</svg>
+```
+
+```html figure=bilinear-weights
+<svg viewBox="0 0 360 232" role="img" aria-label="A square whose four corners are the cells (i0, j0), (i0+1, j0), (i0, j0+1) and (i0+1, j0+1). The point (fi, fj) sits inside it, a distance s across from the left side and a distance u down from the top, which splits the square into four areas">
+  <rect class="fig-box" x="100" y="36" width="160" height="160"/>
+  <path class="fig-line" stroke-dasharray="4 3" d="M196 100 H260 M196 100 V196"/>
+  <path class="fig-line fig-focus" stroke-width="2" d="M100 100 H196 M196 36 V100"/>
+  <circle class="fig-box" cx="100" cy="36" r="4"/><circle class="fig-box" cx="260" cy="36" r="4"/><circle class="fig-box" cx="100" cy="196" r="4"/><circle class="fig-box" cx="260" cy="196" r="4"/>
+  <circle class="fig-box fig-focus" cx="196" cy="100" r="4"/>
+  <text class="fig-text" x="100" y="22" text-anchor="middle">(i0, j0)</text>
+  <text class="fig-text" x="260" y="22" text-anchor="middle">(i0+1, j0)</text>
+  <text class="fig-text" x="100" y="218" text-anchor="middle">(i0, j0+1)</text>
+  <text class="fig-text" x="260" y="218" text-anchor="middle">(i0+1, j0+1)</text>
+  <text class="fig-text" x="148" y="93" text-anchor="middle">s</text>
+  <text class="fig-note" x="228" y="93" text-anchor="middle">1-s</text>
+  <text class="fig-text" x="187" y="72" text-anchor="end">u</text>
+  <text class="fig-note" x="204" y="160" text-anchor="start">1-u</text>
+  <text class="fig-text" x="204" y="118" text-anchor="start">(fi, fj)</text>
+</svg>
+```

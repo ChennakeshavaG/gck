@@ -12,17 +12,9 @@ Before we make our canvas interactive, let's understand how browsers tell your c
 
 **Analogy:** Imagine you are sitting in a room with a doorbell. You do not constantly check the door. Instead, you *listen* for the bell. When it rings, you go check who is there. Browser events work the same way: you register a "listener" function, and the browser calls it when that event happens.
 
-```text
-Your code            The browser
-┌──────────┐        ┌───────────────┐
-│ listener │◄───────│ "click" event │
-│ function │        │ happened!     │
-└──────────┘        └───────────────┘
-     │
-     ▼
-"Oh! The user
- clicked at
- x=150, y=80"
+```figure
+event-listener
+The browser hands the event to your listener function, which reads the details from it.
 ```
 
 When we do `addListener(canvas, 'mousemove', function(e) { ... })`, we are telling the browser: "whenever the mouse moves over the canvas, run this function and give me the details in `e`." The `e` parameter (the event object) contains everything about what happened: where the mouse is, which button was pressed, whether Shift was held, and more.
@@ -33,18 +25,18 @@ Every event handler receives an event object packed with useful properties. Here
 
 **Key event properties for mouse events:**
 
-```text
-e.clientX, e.clientY   → position relative to the browser window
-e.pageX, e.pageY       → position relative to the entire page
-e.offsetX, e.offsetY   → position relative to the target element
-e.button               → which mouse button (0=left, 1=middle, 2=right)
-e.buttons              → bitmask of currently pressed buttons
-e.shiftKey             → true if Shift is held
-e.ctrlKey              → true if Ctrl/Cmd is held
-e.altKey               → true if Alt is held
-e.preventDefault()     → stop the browser default action
-e.target               → the element the event fired on
-```
+| Property | What it gives you |
+| --- | --- |
+| `e.clientX`, `e.clientY` | position relative to the browser window |
+| `e.pageX`, `e.pageY` | position relative to the entire page |
+| `e.offsetX`, `e.offsetY` | position relative to the target element |
+| `e.button` | which mouse button (0=left, 1=middle, 2=right) |
+| `e.buttons` | bitmask of currently pressed buttons |
+| `e.shiftKey` | true if Shift is held |
+| `e.ctrlKey` | true if Ctrl/Cmd is held |
+| `e.altKey` | true if Alt is held |
+| `e.preventDefault()` | stop the browser default action |
+| `e.target` | the element the event fired on |
 
 Let's build a demo that shows you the event object in real time. Move your mouse, click, and hold modifier keys to see the properties change.
 
@@ -162,26 +154,14 @@ This is the number one source of confusion for beginners. When the browser repor
 
 **Three coordinate systems at play:**
 
-```text
-Page coordinates (e.pageX, e.pageY)
-┌─────────────────────────────────────────┐
-│ Browser window (may be scrolled)        │
-│                                         │
-│   Client coordinates                    │
-│   (e.clientX, e.clientY)                │
-│   ┌───────────────────────────┐         │
-│   │ Visible viewport          │         │
-│   │                           │         │
-│   │   ┌────────────┐          │         │
-│   │   │ CANVAS     │ ◄── Canvas coords  │
-│   │   │ (0,0)      │          │         │
-│   │   │   · click   │          │         │
-│   │   └────────────┘          │         │
-│   │                           │         │
-│   └───────────────────────────┘         │
-└─────────────────────────────────────────┘
+```figure
+coordinate-systems
+The page holds the visible viewport, and the viewport holds the canvas. Each one measures the same click from its own top-left corner.
+```
 
-To convert from client → canvas:
+To convert from client to canvas:
+
+```js
 canvasX = e.clientX - canvas.getBoundingClientRect().left
 canvasY = e.clientY - canvas.getBoundingClientRect().top
 ```
@@ -237,36 +217,45 @@ On high-DPI screens (Retina displays, modern phones), one CSS pixel might actual
 
 **The DPI scaling problem and solution:**
 
-```text
 Without DPI scaling (blurry on Retina):
-┌───────────────────────┐
-│ canvas.width  = 500   │  CSS size: 500px
-│ canvas.height = 400   │  Pixel buffer: 500x400
-│ Looks blurry on 2x!   │  (half the pixels needed)
-└───────────────────────┘
+
+```js
+canvas.width  = 500
+canvas.height = 400
+```
+
+- CSS size: 500px
+- Pixel buffer: 500x400 (half the pixels needed)
+- Looks blurry on 2x!
 
 With DPI scaling (sharp):
-┌───────────────────────┐
-│ canvas.width  = 1000  │  CSS size: 500px
-│ canvas.height = 800   │  Pixel buffer: 1000x800
-│ ctx.scale(2, 2)       │  (we draw at 500x400 scale,
-│ Sharp on Retina!      │   rendered at 2x resolution)
-└───────────────────────┘
+
+```js
+canvas.width  = 1000
+canvas.height = 800
+ctx.scale(2, 2)
+```
+
+- CSS size: 500px
+- Pixel buffer: 1000x800 (we draw at 500x400 scale, rendered at 2x resolution)
+- Sharp on Retina!
 
 The code:
-  var dpr = window.devicePixelRatio || 1;
-  canvas.width  = desiredWidth  * dpr;
-  canvas.height = desiredHeight * dpr;
-  canvas.style.width  = desiredWidth  + 'px';
-  canvas.style.height = desiredHeight + 'px';
-  ctx.scale(dpr, dpr);
+
+```js
+var dpr = window.devicePixelRatio || 1;
+canvas.width  = desiredWidth  * dpr;
+canvas.height = desiredHeight * dpr;
+canvas.style.width  = desiredWidth  + 'px';
+canvas.style.height = desiredHeight + 'px';
+ctx.scale(dpr, dpr);
 ```
 
 After this setup, you draw using your original coordinates (e.g. 500x400), and the canvas renders at the correct resolution.
 
 When converting mouse coordinates on a DPI-scaled canvas, you must account for the difference between the CSS size and the drawing coordinate space:
 
-```text
+```js
 // Full coordinate conversion formula:
 var rect = canvas.getBoundingClientRect();
 var canvasX = (e.clientX - rect.left) * (logicalWidth / rect.width);
@@ -283,20 +272,20 @@ Mouse events do not fire on phones and tablets. Instead, you get **touch events*
 
 **Touch events vs. mouse events:**
 
-```text
-Mouse events:         Touch events:
-mousedown       →     touchstart
-mousemove       →     touchmove
-mouseup         →     touchend
+| Mouse events | Touch events |
+| --- | --- |
+| `mousedown` | `touchstart` |
+| `mousemove` | `touchmove` |
+| `mouseup` | `touchend` |
 
-Key difference: touch events store positions in
-e.touches[] (active touches) and
-e.changedTouches[] (touches that changed).
+Key difference: touch events store positions in `e.touches[]` (active touches) and `e.changedTouches[]` (touches that changed).
 
 Getting the first touch position:
-  var touch = e.touches[0];
-  var x = touch.clientX;
-  var y = touch.clientY;
+
+```js
+var touch = e.touches[0];
+var x = touch.clientX;
+var y = touch.clientY;
 ```
 
 The demo below works with both mouse and touch. Try it on a phone, or use browser dev tools to simulate touch.
@@ -449,23 +438,15 @@ How do you know if a click landed on a circle? You need the **distance formula**
 
 **The distance formula:**
 
-```text
-                 click point (cx, cy)
-                     ·
-                    /|
-                   / |
-        distance  /  │ dy = cy - circle.y
-                 /   │
-                /    │
-circle center ·──────┘
-(circle.x, circle.y)
-        dx = cx - circle.x
-
-distance = sqrt(dx*dx + dy*dy)   ← Pythagorean theorem!
-
-if (distance <  circle.radius) → HIT!
-if (distance >= circle.radius) → MISS!
+```figure
+distance
+The distance from the circle center to the click point is the long side of a right triangle with sides dx and dy.
 ```
+
+`distance = sqrt(dx*dx + dy*dy)`: Pythagorean theorem!
+
+- `if (distance <  circle.radius)`: HIT!
+- `if (distance >= circle.radius)`: MISS!
 
 ```js canvas title="Click to Change Colors" size=500x350
 // Create some circles to click on
@@ -521,20 +502,13 @@ draw();
 
 What about detecting when two circles overlap (collide)? The idea is the same as click detection: measure the distance between their centers. If that distance is less than the sum of their radii, they are overlapping.
 
-```text
-Circle A (r=30)       Circle B (r=20)
-
-     ┌───┐                ┌──┐
-    ╱  A  ╲              ╱  B ╲
-   │   ·───┼─────────────┼──·  │
-    ╲     ╱   distance    ╲   ╱
-     └───┘                └──┘
-          ◄──────────────►
-                dist
-
-Collision if:    dist <  A.r + B.r  (30 + 20 = 50)
-No collision if: dist >= A.r + B.r
+```figure
+circle-collision
+dist is the distance between the two centers.
 ```
+
+- Collision if: `dist <  A.r + B.r` (30 + 20 = 50)
+- No collision if: `dist >= A.r + B.r`
 
 ```js canvas title="Circle-Circle Collision: Drag the Blue Circle" size=800x500
 // Draggable circle
@@ -659,32 +633,31 @@ AABB stands for "Axis-Aligned Bounding Box," a rectangle that is not rotated. Th
 
 **AABB overlap logic:**
 
-```text
-Two rectangles overlap if and only if they overlap
-on BOTH the X axis AND the Y axis.
+Two rectangles overlap if and only if they overlap on BOTH the X axis AND the Y axis.
 
-Box A                 Box B
-┌─────────┐          ┌─────────┐
-│ Ax, Ay  │          │ Bx, By  │
-│         │          │         │
-│    Ax+Aw┤          │    Bx+Bw┤
-└─────────┘          └─────────┘
-    Ay+Ah                By+Bh
+```figure
+aabb-boxes
+Each box starts at its top-left corner. Its right edge is at x plus width and its bottom edge is at y plus height.
+```
 
 Overlap on X axis:
-  A's left edge  < B's right edge  AND
-  A's right edge > B's left edge
+
+- A's left edge < B's right edge AND
+- A's right edge > B's left edge
 
 Overlap on Y axis:
-  A's top edge    < B's bottom edge  AND
-  A's bottom edge > B's top edge
+
+- A's top edge < B's bottom edge AND
+- A's bottom edge > B's top edge
 
 In code:
-  Ax < Bx + Bw  &&  Ax + Aw > Bx  &&
-  Ay < By + Bh  &&  Ay + Ah > By
 
-If ALL FOUR are true → collision!
+```js
+Ax < Bx + Bw  &&  Ax + Aw > Bx  &&
+Ay < By + Bh  &&  Ay + Ah > By
 ```
+
+If ALL FOUR are true: collision!
 
 ```js canvas title="AABB Collision: Drag the Blue Box" size=500x350
 // Draggable box
@@ -786,21 +759,27 @@ draw();
 
 Dragging combines three events: `mousedown` (start), `mousemove` (update), and `mouseup` (stop). The key trick is storing the **offset**, the distance between the click point and the object's corner, so the object does not "jump" to the cursor.
 
-```text
-Step 1: mousedown
-┌───────────┐
-│ BOX       │  Click happens at (clickX, clickY)
-│   · ◄─────┼── offset = click - box position
-└───────────┘
+**Step 1: mousedown**
 
-Step 2: mousemove
-Mouse moves to (newX, newY)
-box.x = newX - offsetX   ← preserves the grab point
-box.y = newY - offsetY
+Click happens at (clickX, clickY)
 
-Step 3: mouseup
-Stop tracking.
+```figure
+drag-offset
+The offset runs from the box's corner to the click point.
 ```
+
+**Step 2: mousemove**
+
+Mouse moves to (newX, newY)
+
+```js
+box.x = newX - offsetX   // preserves the grab point
+box.y = newY - offsetY
+```
+
+**Step 3: mouseup**
+
+Stop tracking.
 
 ```js canvas title="Drag and Drop" size=500x350
 var boxes = [
@@ -980,16 +959,12 @@ For data visualization or maps, you often need to let users zoom in/out with the
 
 **How zoom and pan work together:**
 
-```text
-Without transform:           With translate + scale:
-┌──────────────┐             ┌──────────────┐
-│ · · · · · ·  │             │              │
-│ · · · · · ·  │   zoom in   │   · · · ·    │
-│ · · · · · ·  │   ───────→  │   · · · ·    │
-│ · · · · · ·  │             │   · · · ·    │
-└──────────────┘             └──────────────┘
-All dots visible            Fewer dots, bigger
+```figure
+zoom-pan
+Zooming in shows fewer dots, and each one is bigger.
+```
 
+```js
 ctx.translate(panX, panY);  // move the "camera"
 ctx.scale(zoom, zoom);      // zoom level
 // then draw everything at normal coordinates
@@ -1578,3 +1553,157 @@ drawToolbar();
 > - Cursor styles: `canvas.style.cursor = 'pointer'`
 > - Zoom/pan: `ctx.translate()` + `ctx.scale()` with wheel events
 > - Canvas can be used to build complete UI elements like buttons and color pickers
+
+## Figures
+
+```html figure=event-listener
+<svg viewBox="0 0 360 172" role="img" aria-label="The browser sends a click event to the listener function in your code, which then knows the user clicked at x=150, y=80">
+  <defs>
+    <marker id="event-listener-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-note" x="85" y="16" text-anchor="middle">Your code</text>
+  <text class="fig-note" x="270" y="16" text-anchor="middle">The browser</text>
+  <rect class="fig-box fig-focus" x="20" y="26" width="130" height="52" rx="3"/>
+  <text class="fig-text" x="85" y="48" text-anchor="middle">listener</text>
+  <text class="fig-text" x="85" y="64" text-anchor="middle">function</text>
+  <rect class="fig-box" x="200" y="26" width="140" height="52" rx="3"/>
+  <text class="fig-text" x="270" y="48" text-anchor="middle">"click" event</text>
+  <text class="fig-text" x="270" y="64" text-anchor="middle">happened!</text>
+  <path class="fig-line" d="M200 52 H152" marker-end="url(#event-listener-arrow)"/>
+  <path class="fig-line" d="M85 78 V104" marker-end="url(#event-listener-arrow)"/>
+  <text class="fig-text" x="85" y="124" text-anchor="middle">"Oh! The user</text>
+  <text class="fig-text" x="85" y="140" text-anchor="middle">clicked at</text>
+  <text class="fig-text" x="85" y="156" text-anchor="middle">x=150, y=80"</text>
+</svg>
+```
+
+```html figure=coordinate-systems
+<svg viewBox="0 0 360 296" role="img" aria-label="Three nested rectangles: the page, measured by e.pageX and e.pageY; inside it the visible viewport, measured by e.clientX and e.clientY; and inside that the canvas, with its own (0,0) at its top-left corner and a click point inside it">
+  <defs>
+    <marker id="coordinate-systems-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="10" y="14" text-anchor="start">Page coordinates (e.pageX, e.pageY)</text>
+  <rect class="fig-line" x="10" y="22" width="340" height="264" rx="3"/>
+  <text class="fig-note" x="20" y="42" text-anchor="start">Browser window (may be scrolled)</text>
+  <text class="fig-text" x="34" y="68" text-anchor="start">Client coordinates</text>
+  <text class="fig-text" x="34" y="83" text-anchor="start">(e.clientX, e.clientY)</text>
+  <rect class="fig-line" x="34" y="92" width="280" height="180" rx="3"/>
+  <text class="fig-note" x="44" y="110" text-anchor="start">Visible viewport</text>
+  <rect class="fig-box fig-focus" x="64" y="124" width="124" height="116"/>
+  <circle class="fig-arrowhead" cx="64" cy="124" r="3"/>
+  <text class="fig-text" x="74" y="144" text-anchor="start">CANVAS</text>
+  <text class="fig-text" x="74" y="160" text-anchor="start">(0,0)</text>
+  <circle class="fig-arrowhead" cx="118" cy="204" r="3"/>
+  <text class="fig-text" x="127" y="208" text-anchor="start">click</text>
+  <path class="fig-line" d="M214 178 H191" marker-end="url(#coordinate-systems-arrow)"/>
+  <text class="fig-text" x="219" y="182" text-anchor="start">Canvas coords</text>
+</svg>
+```
+
+```html figure=distance
+<svg viewBox="0 0 360 204" role="img" aria-label="A right triangle. The sloping side runs from the circle center to the click point and is the distance. The flat side is dx = cx - circle.x and the upright side is dy = cy - circle.y">
+  <path class="fig-line" d="M40 150 H200"/>
+  <path class="fig-line" d="M200 150 V40"/>
+  <path class="fig-line" d="M190 150 V140 H200"/>
+  <path class="fig-line fig-focus" d="M40 150 L200 40" stroke-width="2"/>
+  <circle class="fig-box fig-focus" cx="40" cy="150" r="4"/>
+  <circle class="fig-box fig-focus" cx="200" cy="40" r="4"/>
+  <text class="fig-text" x="200" y="24" text-anchor="middle">click point (cx, cy)</text>
+  <text class="fig-text" x="106" y="86" text-anchor="end">distance</text>
+  <text class="fig-text" x="210" y="100" text-anchor="start">dy = cy - circle.y</text>
+  <text class="fig-text" x="120" y="168" text-anchor="start">dx = cx - circle.x</text>
+  <text class="fig-text" x="10" y="180" text-anchor="start">circle center</text>
+  <text class="fig-text" x="10" y="195" text-anchor="start">(circle.x, circle.y)</text>
+</svg>
+```
+
+```html figure=circle-collision
+<svg viewBox="0 0 360 172" role="img" aria-label="Circle A with radius 30 and circle B with radius 20, apart from each other. A line joins their centers, and its length is dist">
+  <defs>
+    <marker id="circle-collision-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="80" y="16" text-anchor="middle">Circle A (r=30)</text>
+  <text class="fig-text" x="270" y="16" text-anchor="middle">Circle B (r=20)</text>
+  <circle class="fig-box" cx="80" cy="82" r="45"/>
+  <circle class="fig-box" cx="270" cy="82" r="30"/>
+  <path class="fig-line fig-focus" d="M80 82 H270" stroke-width="2"/>
+  <circle class="fig-arrowhead" cx="80" cy="82" r="3"/>
+  <circle class="fig-arrowhead" cx="270" cy="82" r="3"/>
+  <text class="fig-text" x="80" y="68" text-anchor="middle">A</text>
+  <text class="fig-text" x="270" y="68" text-anchor="middle">B</text>
+  <text class="fig-text" x="182" y="74" text-anchor="middle">distance</text>
+  <path class="fig-line" d="M80 82 V146" stroke-dasharray="3 3"/>
+  <path class="fig-line" d="M270 82 V146" stroke-dasharray="3 3"/>
+  <path class="fig-line" d="M83 142 H267" marker-start="url(#circle-collision-arrow)" marker-end="url(#circle-collision-arrow)"/>
+  <text class="fig-text" x="175" y="160" text-anchor="middle">dist</text>
+</svg>
+```
+
+```html figure=aabb-boxes
+<svg viewBox="0 0 360 138" role="img" aria-label="Two rectangles, Box A and Box B. Each has its top-left corner at x, y; its right edge is at x plus width and its bottom edge is at y plus height">
+  <text class="fig-note" x="30" y="16" text-anchor="start">Box A</text>
+  <text class="fig-note" x="200" y="16" text-anchor="start">Box B</text>
+  <rect class="fig-box" x="30" y="26" width="110" height="76"/>
+  <rect class="fig-box" x="200" y="26" width="110" height="76"/>
+  <circle class="fig-arrowhead" cx="30" cy="26" r="3"/>
+  <circle class="fig-arrowhead" cx="200" cy="26" r="3"/>
+  <text class="fig-text" x="40" y="46" text-anchor="start">Ax, Ay</text>
+  <text class="fig-text" x="210" y="46" text-anchor="start">Bx, By</text>
+  <path class="fig-line fig-focus" d="M140 26 V102" stroke-width="2"/>
+  <path class="fig-line fig-focus" d="M310 26 V102" stroke-width="2"/>
+  <text class="fig-text" x="146" y="68" text-anchor="start">Ax+Aw</text>
+  <text class="fig-text" x="316" y="68" text-anchor="start">Bx+Bw</text>
+  <path class="fig-line fig-focus" d="M30 102 H140" stroke-width="2"/>
+  <path class="fig-line fig-focus" d="M200 102 H310" stroke-width="2"/>
+  <text class="fig-text" x="85" y="122" text-anchor="middle">Ay+Ah</text>
+  <text class="fig-text" x="255" y="122" text-anchor="middle">By+Bh</text>
+</svg>
+```
+
+```html figure=drag-offset
+<svg viewBox="0 0 360 164" role="img" aria-label="A box with a click point inside it. A dashed line from the box's top-left corner to the click point is the offset: click minus box position">
+  <defs>
+    <marker id="drag-offset-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <rect class="fig-box" x="40" y="16" width="170" height="100"/>
+  <text class="fig-text" x="200" y="36" text-anchor="end">BOX</text>
+  <path class="fig-line fig-focus" d="M40 16 L130 80" stroke-dasharray="4 3"/>
+  <circle class="fig-arrowhead" cx="40" cy="16" r="3"/>
+  <circle class="fig-arrowhead" cx="130" cy="80" r="4"/>
+  <path class="fig-line" d="M130 138 V88" marker-end="url(#drag-offset-arrow)"/>
+  <text class="fig-text" x="40" y="154" text-anchor="start">offset = click - box position</text>
+</svg>
+```
+
+```html figure=zoom-pan
+<svg viewBox="0 0 360 156" role="img" aria-label="Two views of the same grid of dots. Without a transform all the dots are visible and small. After zooming in with translate and scale, fewer dots fit and each one is bigger">
+  <defs>
+    <marker id="zoom-pan-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-note" x="80" y="16" text-anchor="middle">Without transform:</text>
+  <text class="fig-note" x="280" y="16" text-anchor="middle">With translate + scale:</text>
+  <rect class="fig-box" x="10" y="26" width="140" height="100"/>
+  <rect class="fig-box" x="210" y="26" width="140" height="100"/>
+  <circle class="fig-arrowhead" cx="27" cy="46" r="2.5"/><circle class="fig-arrowhead" cx="48" cy="46" r="2.5"/><circle class="fig-arrowhead" cx="69" cy="46" r="2.5"/><circle class="fig-arrowhead" cx="90" cy="46" r="2.5"/><circle class="fig-arrowhead" cx="111" cy="46" r="2.5"/><circle class="fig-arrowhead" cx="132" cy="46" r="2.5"/>
+  <circle class="fig-arrowhead" cx="27" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="48" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="69" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="90" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="111" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="132" cy="66" r="2.5"/>
+  <circle class="fig-arrowhead" cx="27" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="48" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="69" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="90" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="111" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="132" cy="86" r="2.5"/>
+  <circle class="fig-arrowhead" cx="27" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="48" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="69" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="90" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="111" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="132" cy="106" r="2.5"/>
+  <circle class="fig-arrowhead" cx="235" cy="51" r="5"/><circle class="fig-arrowhead" cx="265" cy="51" r="5"/><circle class="fig-arrowhead" cx="295" cy="51" r="5"/><circle class="fig-arrowhead" cx="325" cy="51" r="5"/>
+  <circle class="fig-arrowhead" cx="235" cy="76" r="5"/><circle class="fig-arrowhead" cx="265" cy="76" r="5"/><circle class="fig-arrowhead" cx="295" cy="76" r="5"/><circle class="fig-arrowhead" cx="325" cy="76" r="5"/>
+  <circle class="fig-arrowhead" cx="235" cy="101" r="5"/><circle class="fig-arrowhead" cx="265" cy="101" r="5"/><circle class="fig-arrowhead" cx="295" cy="101" r="5"/><circle class="fig-arrowhead" cx="325" cy="101" r="5"/>
+  <path class="fig-line" d="M156 76 H203" marker-end="url(#zoom-pan-arrow)"/>
+  <text class="fig-text" x="180" y="66" text-anchor="middle">zoom in</text>
+  <text class="fig-text" x="80" y="146" text-anchor="middle">All dots visible</text>
+  <text class="fig-text" x="280" y="146" text-anchor="middle">Fewer dots, bigger</text>
+</svg>
+```

@@ -16,16 +16,13 @@ Canvas gives you two ways to render text. Think of it like writing on a whiteboa
 
 Both methods place the text starting at (x, y), where y refers to the text **baseline**, the invisible line that letters "sit" on (like ruled paper).
 
-```text
-                     x
-                     │
-y (baseline) ────────┼─── H e l l o ───
-                     │        │
-                Ascenders go up (h, l)
-                Descenders go down (g, p, y)
+```figure
+baseline
+The x,y is where the baseline starts.
+```
 
+```js
 fillText("Hello", x, y)
-     The x,y is where the baseline starts
 ```
 
 ```js canvas title="fillText vs strokeText" size=500x300
@@ -68,17 +65,18 @@ The `ctx.font` property uses CSS font syntax, the same format you'd use in a sty
 
 **Font string format:** `"[style] [weight] size family"`
 
-```text
+```js
 ctx.font = "italic bold 24px serif"
-            │      │    │    │
-            │      │    │    └── family: serif, sans-serif,
-            │      │    │        monospace, system-ui, or
-            │      │    │        any loaded font name
-            │      │    └─────── size: required! px, em, pt
-            │      └──────────── weight: normal, bold, 100-900
-            └─────────────────── style: normal, italic, oblique
+```
+
+- `italic` is the style: normal, italic, oblique
+- `bold` is the weight: normal, bold, 100-900
+- `24px` is the size: required! px, em, pt
+- `serif` is the family: serif, sans-serif, monospace, system-ui, or any loaded font name
 
 Minimum required: size + family
+
+```js
 ctx.font = "24px sans-serif"   // this is enough!
 ```
 
@@ -121,22 +119,19 @@ When you call `fillText("Hello", 250, 100)`, where exactly does "Hello" appear r
 
 **textAlign**: horizontal position relative to the x coordinate:
 
-```text
-"left"       "center"       "right"
- x│Hello      He│llo         Hello│x
- Text         Text is        Text ends
- starts       centered       at x
- at x         on x
+```figure
+text-align
+The same word drawn at the same x with each textAlign value.
 ```
 
 **textBaseline**: vertical position relative to the y coordinate:
 
-```text
-"top"          Text hangs below y  ────
-"middle"       Text centered on y  ────
-"alphabetic"   Baseline sits on y  ──── (default, most common)
-"bottom"       Text sits above y   ────
-```
+| Value | Where the text goes |
+| --- | --- |
+| `"top"` | Text hangs below y |
+| `"middle"` | Text centered on y |
+| `"alphabetic"` | Baseline sits on y (default, most common) |
+| `"bottom"` | Text sits above y |
 
 ```js canvas title="textAlign and textBaseline Visualized" size=500x380
 // === textAlign demo ===
@@ -336,22 +331,21 @@ Here's a surprise for beginners: **Canvas has no built-in text wrapping.** If yo
 
 **The word-wrap algorithm:**
 
-```text
 1. Split text into words
 2. Start with an empty line
 3. For each word:
-   ├─ Measure (current line + word) width
-   ├─ If it fits within maxWidth: add word to current line
-   └─ If it doesn't: draw current line, start new line with this word
+   - Measure (current line + word) width
+   - If it fits within maxWidth: add word to current line
+   - If it doesn't: draw current line, start new line with this word
 4. Don't forget to draw the last line!
 
-"The quick brown fox jumps over the lazy dog"
- maxWidth = 200px
+"The quick brown fox jumps over the lazy dog" with `maxWidth = 200px`:
 
- Line 1: "The quick brown"     (fits in 200px)
- Line 2: "fox jumps over"      (fits in 200px)
- Line 3: "the lazy dog"        (fits in 200px)
-```
+| Line | Text | Result |
+| --- | --- | --- |
+| Line 1 | "The quick brown" | fits in 200px |
+| Line 2 | "fox jumps over" | fits in 200px |
+| Line 3 | "the lazy dog" | fits in 200px |
 
 ```js canvas title="Manual Word Wrapping" size=500x350
 // Word wrap function: you'll reuse this in many projects!
@@ -579,27 +573,15 @@ ctx.textAlign = 'left';
 
 **The three forms of drawImage:**
 
-```text
-3-arg: drawImage(img, dx, dy)
-       Draw at position, original size
-
-5-arg: drawImage(img, dx, dy, dw, dh)
-       Draw at position AND scale to dw x dh
-
-9-arg: drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)
-       Crop a region from source, then draw scaled
+- 3-arg: `drawImage(img, dx, dy)`. Draw at position, original size
+- 5-arg: `drawImage(img, dx, dy, dw, dh)`. Draw at position AND scale to dw x dh
+- 9-arg: `drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)`. Crop a region from source, then draw scaled
 
 9-arg breakdown:
-+──SOURCE IMAGE──+        +──YOUR CANVAS──+
-│                │        │               │
-│  (sx,sy)       │        │  (dx,dy)      │
-│   +──────+     │  ───>  │   +──────+    │
-│   │ sw   │     │        │   │ dw   │    │
-│   │ x sh │     │        │   │ x dh │    │
-│   +──────+     │        │   +──────+    │
-│                │        │               │
-+────────────────+        +───────────────+
- Crop this area            Paste it here
+
+```figure
+draw-image-crop
+Crop this area from the source image, then paste it on your canvas.
 ```
 
 ```js canvas title="drawImage: 3, 5, and 9 Argument Forms" size=500x380
@@ -694,7 +676,7 @@ In real projects, you load images from files or URLs. The critical thing to unde
 
 **The correct pattern:**
 
-```text
+```js
 var img = new Image();
 
 // STEP 1: Set up onload BEFORE setting src
@@ -837,22 +819,21 @@ A **sprite sheet** is a single image file containing many smaller images (sprite
 
 **How sprite sheets work:**
 
-```text
 Sprite Sheet (one PNG file):
-+────+────+────+────+
-│ W1 │ W2 │ W3 │ W4 │  Row 0: Walking animation
-+────+────+────+────+
-│ R1 │ R2 │ R3 │ R4 │  Row 1: Running animation
-+────+────+────+────+
-│ J1 │ J2 │idle│hurt│  Row 2: Jump, idle, hurt
-+────+────+────+────+
-Each cell is 32x32 pixels
+
+```figure
+sprite-sheet
+Each cell is 32x32 pixels.
+```
 
 To get "R2" (running frame 2):
-  row = 1, col = 1
-  sx  = col * 32 = 32
-  sy  = row * 32 = 32
-  drawImage(sheet, 32, 32, 32, 32, dx, dy, 32, 32)
+
+- `row = 1`, `col = 1`
+- `sx = col * 32 = 32`
+- `sy = row * 32 = 32`
+
+```js
+drawImage(sheet, 32, 32, 32, 32, dx, dy, 32, 32)
 ```
 
 ```js canvas title="Sprite Sheet: Grid Extraction and Animation" size=500x400
@@ -997,23 +978,32 @@ Canvas lets you access individual pixels through `ImageData` objects. Each pixel
 
 **How pixel data is stored:**
 
-```text
 ImageData.data is a flat Uint8ClampedArray:
-[ R, G, B, A,  R, G, B, A,  R, G, B, A, ... ]
-  pixel 0       pixel 1       pixel 2
+
+```figure
+pixel-array
+Every pixel takes four numbers in a row: R, G, B, A.
+```
 
 For a 3x2 image (3 wide, 2 tall):
-  Row 0: [pix0] [pix1] [pix2]
-  Row 1: [pix3] [pix4] [pix5]
+
+```figure
+pixel-grid
+The pixels are numbered row by row.
+```
 
 To find pixel at (x, y):
-  index = (y * width + x) * 4
 
-  data[index]     = Red    (0-255)
-  data[index + 1] = Green  (0-255)
-  data[index + 2] = Blue   (0-255)
-  data[index + 3] = Alpha  (0-255)  ← 255 = opaque, 0 = transparent
+```js
+index = (y * width + x) * 4
 ```
+
+| Value | Channel | Range |
+| --- | --- | --- |
+| `data[index]` | Red | 0-255 |
+| `data[index + 1]` | Green | 0-255 |
+| `data[index + 2]` | Blue | 0-255 |
+| `data[index + 3]` | Alpha | 0-255 (255 = opaque, 0 = transparent) |
 
 **createImageData(w, h)** creates blank (all zero/transparent) pixel data.
 
@@ -1265,21 +1255,22 @@ ctx.fillText('Scaled to 160x160 (20x zoom)', 20, 275);
 
 **toDataURL(type, quality)**
 
-```text
+```js
 canvas.toDataURL()                   // PNG (default)
 canvas.toDataURL('image/png')        // PNG explicitly
 canvas.toDataURL('image/jpeg', 0.8)  // JPEG at 80% quality
 canvas.toDataURL('image/webp', 0.9)  // WebP at 90% quality
+```
 
-Returns a string like:
-  "data:image/png;base64,iVBORw0KGgo..."
-  (very long base64-encoded image data)
+Returns a string like `"data:image/png;base64,iVBORw0KGgo..."` (very long base64-encoded image data).
 
 To create a download:
-  var link = document.createElement('a');
-  link.download = 'my-canvas.png';
-  link.href = canvas.toDataURL();
-  link.click();  // triggers download!
+
+```js
+var link = document.createElement('a');
+link.download = 'my-canvas.png';
+link.href = canvas.toDataURL();
+link.click();  // triggers download!
 ```
 
 **Warning:** If you've drawn a cross-origin image (from another domain) without CORS headers, `toDataURL()` will throw a security error. The canvas is "tainted" and you can no longer export it.
@@ -1523,3 +1514,153 @@ addListener(canvas, 'click', function(e) {
 > **Pixel art:** `imageSmoothingEnabled = false` for crisp scaling.
 >
 > **Export:** `canvas.toDataURL()` converts canvas to a downloadable image string.
+
+## Figures
+
+```html figure=baseline
+<svg viewBox="0 0 360 128" role="img" aria-label="A horizontal baseline at y and a vertical line at x. The word Hello starts where they cross and sits on the baseline. Ascenders go up, descenders go down">
+  <path class="fig-line" d="M16 70 H344"/>
+  <path class="fig-line" d="M150 26 V106" stroke-dasharray="4 3"/>
+  <text class="fig-text" x="150" y="18" text-anchor="middle">x</text>
+  <text class="fig-text" x="16" y="62" text-anchor="start">y (baseline)</text>
+  <circle class="fig-box fig-focus" cx="150" cy="70" r="4"/>
+  <text class="fig-text" x="158" y="66" text-anchor="start">H e l l o</text>
+  <text class="fig-note" x="162" y="94" text-anchor="start">Ascenders go up (h, l)</text>
+  <text class="fig-note" x="162" y="110" text-anchor="start">Descenders go down (g, p, y)</text>
+</svg>
+```
+
+```html figure=text-align
+<svg viewBox="0 0 360 124" role="img" aria-label="The word Hello drawn three times against a vertical line at x: with left it starts at x, with center it is centered on x, with right it ends at x">
+  <text class="fig-text" x="60" y="16" text-anchor="middle">&quot;left&quot;</text>
+  <text class="fig-note" x="60" y="34" text-anchor="middle">x</text>
+  <path class="fig-line fig-focus" d="M60 40 V80" stroke-dasharray="4 3"/>
+  <text class="fig-text" x="60" y="64" text-anchor="start">Hello</text>
+  <text class="fig-note" x="60" y="98" text-anchor="middle">Text starts</text>
+  <text class="fig-note" x="60" y="113" text-anchor="middle">at x</text>
+  <text class="fig-text" x="180" y="16" text-anchor="middle">&quot;center&quot;</text>
+  <text class="fig-note" x="180" y="34" text-anchor="middle">x</text>
+  <path class="fig-line fig-focus" d="M180 40 V80" stroke-dasharray="4 3"/>
+  <text class="fig-text" x="180" y="64" text-anchor="middle">Hello</text>
+  <text class="fig-note" x="180" y="98" text-anchor="middle">Text is centered</text>
+  <text class="fig-note" x="180" y="113" text-anchor="middle">on x</text>
+  <text class="fig-text" x="300" y="16" text-anchor="middle">&quot;right&quot;</text>
+  <text class="fig-note" x="300" y="34" text-anchor="middle">x</text>
+  <path class="fig-line fig-focus" d="M300 40 V80" stroke-dasharray="4 3"/>
+  <text class="fig-text" x="300" y="64" text-anchor="end">Hello</text>
+  <text class="fig-note" x="300" y="98" text-anchor="middle">Text ends</text>
+  <text class="fig-note" x="300" y="113" text-anchor="middle">at x</text>
+</svg>
+```
+
+```html figure=draw-image-crop
+<svg viewBox="0 0 360 168" role="img" aria-label="A region of size sw by sh at sx, sy in the source image is cropped and pasted at dx, dy on your canvas at size dw by dh">
+  <defs>
+    <marker id="draw-image-crop-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="82" y="18" text-anchor="middle">SOURCE IMAGE</text>
+  <text class="fig-text" x="278" y="18" text-anchor="middle">YOUR CANVAS</text>
+  <rect class="fig-box" x="12" y="28" width="140" height="112" rx="4"/>
+  <rect class="fig-box" x="208" y="28" width="140" height="112" rx="4"/>
+  <path class="fig-line" d="M158 84 H202" marker-end="url(#draw-image-crop-arrow)"/>
+  <rect class="fig-box fig-focus" x="44" y="70" width="62" height="44"/>
+  <circle class="fig-arrowhead" cx="44" cy="70" r="3"/>
+  <text class="fig-text" x="44" y="61" text-anchor="start">(sx,sy)</text>
+  <text class="fig-text" x="75" y="96" text-anchor="middle">sw x sh</text>
+  <rect class="fig-box fig-focus" x="232" y="60" width="92" height="66"/>
+  <circle class="fig-arrowhead" cx="232" cy="60" r="3"/>
+  <text class="fig-text" x="232" y="51" text-anchor="start">(dx,dy)</text>
+  <text class="fig-text" x="278" y="97" text-anchor="middle">dw x dh</text>
+  <text class="fig-note" x="82" y="158" text-anchor="middle">Crop this area</text>
+  <text class="fig-note" x="278" y="158" text-anchor="middle">Paste it here</text>
+</svg>
+```
+
+```html figure=sprite-sheet
+<svg viewBox="0 0 360 110" role="img" aria-label="A sprite sheet as a grid of four columns and three rows. Row 0 holds the walking frames W1 to W4, row 1 the running frames R1 to R4, row 2 jump, idle and hurt. The cell R2 is outlined">
+  <rect class="fig-box" x="8" y="10" width="42" height="30"/>
+  <text class="fig-text" x="29" y="29" text-anchor="middle">W1</text>
+  <rect class="fig-box" x="50" y="10" width="42" height="30"/>
+  <text class="fig-text" x="71" y="29" text-anchor="middle">W2</text>
+  <rect class="fig-box" x="92" y="10" width="42" height="30"/>
+  <text class="fig-text" x="113" y="29" text-anchor="middle">W3</text>
+  <rect class="fig-box" x="134" y="10" width="42" height="30"/>
+  <text class="fig-text" x="155" y="29" text-anchor="middle">W4</text>
+  <text class="fig-note" x="186" y="29" text-anchor="start">Row 0: Walking animation</text>
+  <rect class="fig-box" x="8" y="40" width="42" height="30"/>
+  <text class="fig-text" x="29" y="59" text-anchor="middle">R1</text>
+  <rect class="fig-box" x="92" y="40" width="42" height="30"/>
+  <text class="fig-text" x="113" y="59" text-anchor="middle">R3</text>
+  <rect class="fig-box" x="134" y="40" width="42" height="30"/>
+  <text class="fig-text" x="155" y="59" text-anchor="middle">R4</text>
+  <text class="fig-note" x="186" y="59" text-anchor="start">Row 1: Running animation</text>
+  <rect class="fig-box" x="8" y="70" width="42" height="30"/>
+  <text class="fig-text" x="29" y="89" text-anchor="middle">J1</text>
+  <rect class="fig-box" x="50" y="70" width="42" height="30"/>
+  <text class="fig-text" x="71" y="89" text-anchor="middle">J2</text>
+  <rect class="fig-box" x="92" y="70" width="42" height="30"/>
+  <text class="fig-text" x="113" y="89" text-anchor="middle">idle</text>
+  <rect class="fig-box" x="134" y="70" width="42" height="30"/>
+  <text class="fig-text" x="155" y="89" text-anchor="middle">hurt</text>
+  <text class="fig-note" x="186" y="89" text-anchor="start">Row 2: Jump, idle, hurt</text>
+  <rect class="fig-box fig-focus" x="50" y="40" width="42" height="30" stroke-width="2"/>
+  <text class="fig-text" x="71" y="59" text-anchor="middle">R2</text>
+</svg>
+```
+
+```html figure=pixel-array
+<svg viewBox="0 0 360 80" role="img" aria-label="A flat row of numbers: R, G, B, A for pixel 0, then R, G, B, A for pixel 1, then R, G, B, A for pixel 2, and so on">
+  <rect class="fig-box" x="14" y="12" width="24" height="28"/>
+  <text class="fig-text" x="26" y="30" text-anchor="middle">R</text>
+  <rect class="fig-box" x="38" y="12" width="24" height="28"/>
+  <text class="fig-text" x="50" y="30" text-anchor="middle">G</text>
+  <rect class="fig-box" x="62" y="12" width="24" height="28"/>
+  <text class="fig-text" x="74" y="30" text-anchor="middle">B</text>
+  <rect class="fig-box" x="86" y="12" width="24" height="28"/>
+  <text class="fig-text" x="98" y="30" text-anchor="middle">A</text>
+  <path class="fig-line" d="M14 46 v6 h96 v-6"/>
+  <text class="fig-note" x="62" y="68" text-anchor="middle">pixel 0</text>
+  <rect class="fig-box" x="120" y="12" width="24" height="28"/>
+  <text class="fig-text" x="132" y="30" text-anchor="middle">R</text>
+  <rect class="fig-box" x="144" y="12" width="24" height="28"/>
+  <text class="fig-text" x="156" y="30" text-anchor="middle">G</text>
+  <rect class="fig-box" x="168" y="12" width="24" height="28"/>
+  <text class="fig-text" x="180" y="30" text-anchor="middle">B</text>
+  <rect class="fig-box" x="192" y="12" width="24" height="28"/>
+  <text class="fig-text" x="204" y="30" text-anchor="middle">A</text>
+  <path class="fig-line" d="M120 46 v6 h96 v-6"/>
+  <text class="fig-note" x="168" y="68" text-anchor="middle">pixel 1</text>
+  <rect class="fig-box" x="226" y="12" width="24" height="28"/>
+  <text class="fig-text" x="238" y="30" text-anchor="middle">R</text>
+  <rect class="fig-box" x="250" y="12" width="24" height="28"/>
+  <text class="fig-text" x="262" y="30" text-anchor="middle">G</text>
+  <rect class="fig-box" x="274" y="12" width="24" height="28"/>
+  <text class="fig-text" x="286" y="30" text-anchor="middle">B</text>
+  <rect class="fig-box" x="298" y="12" width="24" height="28"/>
+  <text class="fig-text" x="310" y="30" text-anchor="middle">A</text>
+  <path class="fig-line" d="M226 46 v6 h96 v-6"/>
+  <text class="fig-note" x="274" y="68" text-anchor="middle">pixel 2</text>
+  <text class="fig-text" x="328" y="30" text-anchor="start">...</text>
+</svg>
+```
+
+```html figure=pixel-grid
+<svg viewBox="0 0 360 88" role="img" aria-label="A grid three pixels wide and two tall. Row 0 holds pix0, pix1, pix2 and row 1 holds pix3, pix4, pix5">
+  <text class="fig-note" x="70" y="31" text-anchor="end">Row 0:</text>
+  <rect class="fig-box" x="80" y="10" width="80" height="34"/>
+  <text class="fig-text" x="120" y="31" text-anchor="middle">pix0</text>
+  <rect class="fig-box" x="160" y="10" width="80" height="34"/>
+  <text class="fig-text" x="200" y="31" text-anchor="middle">pix1</text>
+  <rect class="fig-box" x="240" y="10" width="80" height="34"/>
+  <text class="fig-text" x="280" y="31" text-anchor="middle">pix2</text>
+  <text class="fig-note" x="70" y="65" text-anchor="end">Row 1:</text>
+  <rect class="fig-box" x="80" y="44" width="80" height="34"/>
+  <text class="fig-text" x="120" y="65" text-anchor="middle">pix3</text>
+  <rect class="fig-box" x="160" y="44" width="80" height="34"/>
+  <text class="fig-text" x="200" y="65" text-anchor="middle">pix4</text>
+  <rect class="fig-box" x="240" y="44" width="80" height="34"/>
+  <text class="fig-text" x="280" y="65" text-anchor="middle">pix5</text>
+</svg>
+```

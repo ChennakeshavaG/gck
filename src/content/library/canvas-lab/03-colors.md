@@ -12,15 +12,9 @@ This is called the **RGB color model**. Each channel (Red, Green, Blue) ranges f
 
 **Think of it like stage lighting.** Imagine three spotlights in a dark theater: one red, one green, one blue. Point them all at the same spot on the wall:
 
-```text
-Red only       Green only     Blue only      Red + Green    All three
-+------+       +------+       +------+       +------+       +------+
-| R    |       |    G |       |      |       | R  G |       | R  G |
-|  **  |       |  **  |       |  **  |       |  **  |       |  **  |
-| RED  |       | GRN  |       |   B  |       | YLW  |       |   B  |
-+------+       +------+       +------+       +------+       +------+
-(255,0,0)      (0,255,0)      (0,0,255)     (255,255,0)   (255,255,255)
-                                               = Yellow       = White!
+```figure
+rgb-mixing
+Three spotlights, red, green and blue, pointed at the same spot on the wall.
 ```
 
 Key insight: mixing *light* is **additive**. Adding more light makes things brighter. This is the opposite of mixing paint, where adding more paint makes things darker.
@@ -132,26 +126,13 @@ RGB makes you juggle three numbers to get a color. **HSL (Hue, Saturation, Light
 
 **Lightness**: "How light or dark?" 0% is always black, 100% is always white, and 50% gives you the true color.
 
-```text
-          The Hue Color Wheel (degrees)
-
-                  0/360 = Red
-                     |
-          330       |       30
-     Magenta  \     |     /  Orange
-               \    |    /
-      300 ------+-------+----- 60
-      Violet    |   *   |    Yellow
-               /    |    \
-          270 /     |     \ 90
-     Blue-Violet    |      Yellow-Green
-                    |
-                180 = Cyan
-                 (turquoise)
-
-Saturation: center (gray) ────> edge (vivid)
-Lightness:  separate axis: 0% black, 100% white
+```figure
+hue-wheel
+The Hue Color Wheel (degrees).
 ```
+
+- Saturation: center (gray) to edge (vivid)
+- Lightness: separate axis: 0% black, 100% white
 
 HSL is incredibly useful in code because you can generate harmonious color schemes just by shifting the hue angle, and you can create tints and shades by adjusting lightness.
 
@@ -349,18 +330,9 @@ Transparency lets you see through shapes to whatever is behind them. Canvas give
 
 **Analogy: Glass Windows.** Imagine stacking colored glass windows:
 
-```text
-alpha = 1.0         alpha = 0.5          alpha = 0.0
-(fully opaque)      (semi-transparent)   (invisible)
-+──────────+        +──────────+         +──────────+
-│##########│        │# # # # # │         │          │
-│##########│        │ # # # #  │         │          │
-│## SOLID ##│        │# SEMI  # │         │ NOTHING  │
-│##########│        │ # # # #  │         │          │
-+──────────+        +──────────+         +──────────+
-Like a wall.        Like tinted          Like clear
-Blocks everything   glass. Lets some     glass. Fully
-behind it.          light through.       transparent.
+```figure
+alpha-glass
+Three glass windows, each in front of the same dot.
 ```
 
 **Method 1:** `ctx.globalAlpha = 0.5` affects ALL subsequent draws. Remember to reset it to 1.0!
@@ -457,22 +429,9 @@ A gradient smoothly transitions between two or more colors. A **linear gradient*
 
 `createLinearGradient(x0, y0, x1, y1)` defines the line along which colors change:
 
-```text
-Horizontal:  (0, 100) ─────────> (500, 100)
-             start                end
-             Left to right, same y
-
-Vertical:    (100, 0)
-                │
-                │  Top to bottom, same x
-                v
-             (100, 400)
-
-Diagonal:    (0, 0)
-                \
-                 \  Corner to corner
-                  v
-                 (500, 400)
+```figure
+gradient-directions
+The line along which the colors change, in three directions.
 ```
 
 After creating the gradient, add color stops: `gradient.addColorStop(position, color)`
@@ -587,22 +546,12 @@ A **radial gradient** transitions colors outward from a center point, like rippl
 
 `createRadialGradient(x0, y0, r0, x1, y1, r1)`
 
-```text
-(x0, y0, r0) = inner circle center + radius  (gradient START)
-(x1, y1, r1) = outer circle center + radius  (gradient END)
+- `(x0, y0, r0)` = inner circle center + radius (gradient START)
+- `(x1, y1, r1)` = outer circle center + radius (gradient END)
 
-Centered (same center):        Off-center (spotlight):
-+───────────────────+          +───────────────────+
-│                   │          │                   │
-│     .-"""-.       │          │  .-"""-.          │
-│   /  inner  \     │          │ / inner \  outer  │
-│  │   (r0)   │     │          │ │  (r0)   \  (r1) │
-│   \        /      │          │  \       / ---'   │
-│     '-...-'       │          │   '-...-'         │
-│    outer (r1)     │          │                   │
-+───────────────────+          +───────────────────+
-Colors radiate evenly          Light source is offset
-from center outward            creating a spotlight
+```figure
+radial-circles
+The two circles of a radial gradient, centered and off-center.
 ```
 
 ```js canvas title="Radial Gradient Variations" size=500x380
@@ -768,17 +717,9 @@ ctx.fillText('Tip: patterns are great for backgrounds!', 20, 375);
 
 **"destination"** = what's already on the canvas
 
-```text
-source-over      source-atop      destination-over     xor
-+------+         +------+         +------+             +------+
-|  BB  |         |  .B  |         |  AA  |             |  BA  |
-| AABB |         | AABB |         | AABB |             | AA.BB|
-| AA   |         | AA   |         | AABB |             | AA   |
-+------+         +------+         +------+             +------+
-New on top       New only where   Old on top           Overlap
-of old           old exists       of new               becomes clear
-
-A = existing (destination)     B = new shape (source)
+```figure
+composite-modes
+Four composite operations on the same two overlapping shapes.
 ```
 
 ```js canvas title="Common Composite Operations" size=500x480
@@ -885,23 +826,16 @@ Lines in Canvas aren't just "draw a line." You can control their thickness, how 
 
 **lineCap**: how line endpoints are drawn:
 
-```text
-"butt"       "round"      "square"
----|---      ---O---      --[|]--
-Ends at      Adds a       Adds a
-the exact    semicircle   rectangle
-endpoint     beyond       beyond the
-             the end      endpoint
+```figure
+line-caps
+The three lineCap values. The dashed lines mark the endpoints of the path.
 ```
 
 **lineJoin**: how corners between line segments connect:
 
-```text
-"miter"      "round"      "bevel"
-  /\           /\           /\
- /  \         (  )         /--\
-Sharp        Rounded      Flat
-corner       corner       corner
+```figure
+line-joins
+The three lineJoin values on the same corner.
 ```
 
 ```js canvas title="lineCap, lineJoin, lineWidth" size=500x380
@@ -1082,17 +1016,13 @@ Canvas can add shadows to anything you draw: shapes, text, and images. There are
 
 **shadowOffsetX / shadowOffsetY**: where the shadow falls relative to the shape.
 
-```text
-shadowBlur = 0        shadowBlur = 10       shadowBlur = 30
-+───+                 +───+                 +───+
-│   │x                │   │                 │   │
-+───+x                +───+                 +───+
-  xxxx                . soft .              .........
-Sharp shadow          Moderate blur         Extremely soft
-
-offsetX = 5, offsetY = 5   (shadow cast down-right)
-offsetX = 0, offsetY = 0   (glow effect: shadow all around)
+```figure
+shadow-blur
+The same shadow at three shadowBlur values.
 ```
+
+- `offsetX = 5, offsetY = 5` (shadow cast down-right)
+- `offsetX = 0, offsetY = 0` (glow effect: shadow all around)
 
 **Always reset shadows when done!** Otherwise every subsequent draw gets shadows too.
 
@@ -1350,3 +1280,328 @@ ctx.shadowBlur = 0;
 > Lines: `lineWidth`, `lineCap`, `lineJoin`, `setLineDash`, and animated `lineDashOffset`.
 >
 > Shadows: `shadowColor`, `shadowBlur`, `shadowOffsetX/Y`, used for glow, depth, and drop shadows.
+
+## Figures
+
+```html figure=rgb-mixing
+<svg viewBox="0 0 360 222" role="img" aria-label="Five rows of red, green and blue spotlights. Red only gives red, green only gives green, blue only gives blue, red plus green gives yellow, and all three give white">
+  <defs>
+    <marker id="rgb-mixing-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-note" x="22" y="16" text-anchor="middle">R</text>
+  <text class="fig-note" x="44" y="16" text-anchor="middle">G</text>
+  <text class="fig-note" x="66" y="16" text-anchor="middle">B</text>
+  <circle cx="22" cy="42" r="7" fill="rgb(255,0,0)"/>
+  <circle class="fig-line" cx="22" cy="42" r="7"/>
+  <circle class="fig-line" cx="44" cy="42" r="7"/>
+  <circle class="fig-line" cx="66" cy="42" r="7"/>
+  <path class="fig-line" d="M80 42 H92" marker-end="url(#rgb-mixing-arrow)"/>
+  <circle cx="112" cy="42" r="14" fill="rgb(255,0,0)"/>
+  <circle class="fig-line" cx="112" cy="42" r="14"/>
+  <text class="fig-text" x="138" y="39" text-anchor="start">Red only</text>
+  <text class="fig-note" x="138" y="53" text-anchor="start">(255,0,0)</text>
+  <circle class="fig-line" cx="22" cy="82" r="7"/>
+  <circle cx="44" cy="82" r="7" fill="rgb(0,255,0)"/>
+  <circle class="fig-line" cx="44" cy="82" r="7"/>
+  <circle class="fig-line" cx="66" cy="82" r="7"/>
+  <path class="fig-line" d="M80 82 H92" marker-end="url(#rgb-mixing-arrow)"/>
+  <circle cx="112" cy="82" r="14" fill="rgb(0,255,0)"/>
+  <circle class="fig-line" cx="112" cy="82" r="14"/>
+  <text class="fig-text" x="138" y="79" text-anchor="start">Green only</text>
+  <text class="fig-note" x="138" y="93" text-anchor="start">(0,255,0)</text>
+  <circle class="fig-line" cx="22" cy="122" r="7"/>
+  <circle class="fig-line" cx="44" cy="122" r="7"/>
+  <circle cx="66" cy="122" r="7" fill="rgb(0,0,255)"/>
+  <circle class="fig-line" cx="66" cy="122" r="7"/>
+  <path class="fig-line" d="M80 122 H92" marker-end="url(#rgb-mixing-arrow)"/>
+  <circle cx="112" cy="122" r="14" fill="rgb(0,0,255)"/>
+  <circle class="fig-line" cx="112" cy="122" r="14"/>
+  <text class="fig-text" x="138" y="119" text-anchor="start">Blue only</text>
+  <text class="fig-note" x="138" y="133" text-anchor="start">(0,0,255)</text>
+  <circle cx="22" cy="162" r="7" fill="rgb(255,0,0)"/>
+  <circle class="fig-line" cx="22" cy="162" r="7"/>
+  <circle cx="44" cy="162" r="7" fill="rgb(0,255,0)"/>
+  <circle class="fig-line" cx="44" cy="162" r="7"/>
+  <circle class="fig-line" cx="66" cy="162" r="7"/>
+  <path class="fig-line" d="M80 162 H92" marker-end="url(#rgb-mixing-arrow)"/>
+  <circle cx="112" cy="162" r="14" fill="rgb(255,255,0)"/>
+  <circle class="fig-line" cx="112" cy="162" r="14"/>
+  <text class="fig-text" x="138" y="159" text-anchor="start">Red + Green</text>
+  <text class="fig-note" x="138" y="173" text-anchor="start">(255,255,0) = Yellow</text>
+  <circle cx="22" cy="202" r="7" fill="rgb(255,0,0)"/>
+  <circle class="fig-line" cx="22" cy="202" r="7"/>
+  <circle cx="44" cy="202" r="7" fill="rgb(0,255,0)"/>
+  <circle class="fig-line" cx="44" cy="202" r="7"/>
+  <circle cx="66" cy="202" r="7" fill="rgb(0,0,255)"/>
+  <circle class="fig-line" cx="66" cy="202" r="7"/>
+  <path class="fig-line" d="M80 202 H92" marker-end="url(#rgb-mixing-arrow)"/>
+  <circle cx="112" cy="202" r="14" fill="rgb(255,255,255)"/>
+  <circle class="fig-line" cx="112" cy="202" r="14"/>
+  <text class="fig-text" x="138" y="199" text-anchor="start">All three</text>
+  <text class="fig-note" x="138" y="213" text-anchor="start">(255,255,255) = White!</text>
+</svg>
+```
+
+```html figure=hue-wheel
+<svg viewBox="0 0 360 196" role="img" aria-label="A colour wheel with hue in degrees: 0 or 360 red at the top, 30 orange, 60 yellow, 90 yellow-green, 180 cyan at the bottom, 270 blue-violet, 300 violet, 330 magenta. Colours are gray at the center and vivid at the edge">
+  <path d="M176.2 67.3 A29 29 0 0 1 183.8 67.3 L181.9 82.1 A14 14 0 0 0 178.1 82.1 z" fill="hsl(0, 30%, 50%)"/>
+  <path d="M183.7 67.2 A29 29 0 0 1 191.1 69.2 L185.4 83.1 A14 14 0 0 0 181.8 82.1 z" fill="hsl(15, 30%, 50%)"/>
+  <path d="M191.1 69.2 A29 29 0 0 1 197.7 73.0 L188.5 84.9 A14 14 0 0 0 185.3 83.1 z" fill="hsl(30, 30%, 50%)"/>
+  <path d="M197.6 73.0 A29 29 0 0 1 203.0 78.4 L191.1 87.5 A14 14 0 0 0 188.5 84.9 z" fill="hsl(45, 30%, 50%)"/>
+  <path d="M203.0 78.3 A29 29 0 0 1 206.8 84.9 L192.9 90.7 A14 14 0 0 0 191.1 87.5 z" fill="hsl(60, 30%, 50%)"/>
+  <path d="M206.8 84.9 A29 29 0 0 1 208.8 92.3 L193.9 94.2 A14 14 0 0 0 192.9 90.6 z" fill="hsl(75, 30%, 50%)"/>
+  <path d="M208.7 92.2 A29 29 0 0 1 208.7 99.8 L193.9 97.9 A14 14 0 0 0 193.9 94.1 z" fill="hsl(90, 30%, 50%)"/>
+  <path d="M208.8 99.7 A29 29 0 0 1 206.8 107.1 L192.9 101.4 A14 14 0 0 0 193.9 97.8 z" fill="hsl(105, 30%, 50%)"/>
+  <path d="M206.8 107.1 A29 29 0 0 1 203.0 113.7 L191.1 104.5 A14 14 0 0 0 192.9 101.3 z" fill="hsl(120, 30%, 50%)"/>
+  <path d="M203.0 113.6 A29 29 0 0 1 197.6 119.0 L188.5 107.1 A14 14 0 0 0 191.1 104.5 z" fill="hsl(135, 30%, 50%)"/>
+  <path d="M197.7 119.0 A29 29 0 0 1 191.1 122.8 L185.3 108.9 A14 14 0 0 0 188.5 107.1 z" fill="hsl(150, 30%, 50%)"/>
+  <path d="M191.1 122.8 A29 29 0 0 1 183.7 124.8 L181.8 109.9 A14 14 0 0 0 185.4 108.9 z" fill="hsl(165, 30%, 50%)"/>
+  <path d="M183.8 124.7 A29 29 0 0 1 176.2 124.7 L178.1 109.9 A14 14 0 0 0 181.9 109.9 z" fill="hsl(180, 30%, 50%)"/>
+  <path d="M176.3 124.8 A29 29 0 0 1 168.9 122.8 L174.6 108.9 A14 14 0 0 0 178.2 109.9 z" fill="hsl(195, 30%, 50%)"/>
+  <path d="M168.9 122.8 A29 29 0 0 1 162.3 119.0 L171.5 107.1 A14 14 0 0 0 174.7 108.9 z" fill="hsl(210, 30%, 50%)"/>
+  <path d="M162.4 119.0 A29 29 0 0 1 157.0 113.6 L168.9 104.5 A14 14 0 0 0 171.5 107.1 z" fill="hsl(225, 30%, 50%)"/>
+  <path d="M157.0 113.7 A29 29 0 0 1 153.2 107.1 L167.1 101.3 A14 14 0 0 0 168.9 104.5 z" fill="hsl(240, 30%, 50%)"/>
+  <path d="M153.2 107.1 A29 29 0 0 1 151.2 99.7 L166.1 97.8 A14 14 0 0 0 167.1 101.4 z" fill="hsl(255, 30%, 50%)"/>
+  <path d="M151.3 99.8 A29 29 0 0 1 151.3 92.2 L166.1 94.1 A14 14 0 0 0 166.1 97.9 z" fill="hsl(270, 30%, 50%)"/>
+  <path d="M151.2 92.3 A29 29 0 0 1 153.2 84.9 L167.1 90.6 A14 14 0 0 0 166.1 94.2 z" fill="hsl(285, 30%, 50%)"/>
+  <path d="M153.2 84.9 A29 29 0 0 1 157.0 78.3 L168.9 87.5 A14 14 0 0 0 167.1 90.7 z" fill="hsl(300, 30%, 50%)"/>
+  <path d="M157.0 78.4 A29 29 0 0 1 162.4 73.0 L171.5 84.9 A14 14 0 0 0 168.9 87.5 z" fill="hsl(315, 30%, 50%)"/>
+  <path d="M162.3 73.0 A29 29 0 0 1 168.9 69.2 L174.7 83.1 A14 14 0 0 0 171.5 84.9 z" fill="hsl(330, 30%, 50%)"/>
+  <path d="M168.9 69.2 A29 29 0 0 1 176.3 67.2 L178.2 82.1 A14 14 0 0 0 174.6 83.1 z" fill="hsl(345, 30%, 50%)"/>
+  <path d="M174.2 52.4 A44 44 0 0 1 185.8 52.4 L183.8 67.3 A29 29 0 0 0 176.2 67.3 z" fill="hsl(0, 65%, 50%)"/>
+  <path d="M185.7 52.4 A44 44 0 0 1 196.9 55.4 L191.1 69.2 A29 29 0 0 0 183.7 67.2 z" fill="hsl(15, 65%, 50%)"/>
+  <path d="M196.8 55.3 A44 44 0 0 1 206.8 61.1 L197.7 73.0 A29 29 0 0 0 191.1 69.2 z" fill="hsl(30, 65%, 50%)"/>
+  <path d="M206.7 61.0 A44 44 0 0 1 215.0 69.3 L203.0 78.4 A29 29 0 0 0 197.6 73.0 z" fill="hsl(45, 65%, 50%)"/>
+  <path d="M214.9 69.2 A44 44 0 0 1 220.7 79.2 L206.8 84.9 A29 29 0 0 0 203.0 78.3 z" fill="hsl(60, 65%, 50%)"/>
+  <path d="M220.6 79.1 A44 44 0 0 1 223.6 90.3 L208.8 92.3 A29 29 0 0 0 206.8 84.9 z" fill="hsl(75, 65%, 50%)"/>
+  <path d="M223.6 90.2 A44 44 0 0 1 223.6 101.8 L208.7 99.8 A29 29 0 0 0 208.7 92.2 z" fill="hsl(90, 65%, 50%)"/>
+  <path d="M223.6 101.7 A44 44 0 0 1 220.6 112.9 L206.8 107.1 A29 29 0 0 0 208.8 99.7 z" fill="hsl(105, 65%, 50%)"/>
+  <path d="M220.7 112.8 A44 44 0 0 1 214.9 122.8 L203.0 113.7 A29 29 0 0 0 206.8 107.1 z" fill="hsl(120, 65%, 50%)"/>
+  <path d="M215.0 122.7 A44 44 0 0 1 206.7 131.0 L197.6 119.0 A29 29 0 0 0 203.0 113.6 z" fill="hsl(135, 65%, 50%)"/>
+  <path d="M206.8 130.9 A44 44 0 0 1 196.8 136.7 L191.1 122.8 A29 29 0 0 0 197.7 119.0 z" fill="hsl(150, 65%, 50%)"/>
+  <path d="M196.9 136.6 A44 44 0 0 1 185.7 139.6 L183.7 124.8 A29 29 0 0 0 191.1 122.8 z" fill="hsl(165, 65%, 50%)"/>
+  <path d="M185.8 139.6 A44 44 0 0 1 174.2 139.6 L176.2 124.7 A29 29 0 0 0 183.8 124.7 z" fill="hsl(180, 65%, 50%)"/>
+  <path d="M174.3 139.6 A44 44 0 0 1 163.1 136.6 L168.9 122.8 A29 29 0 0 0 176.3 124.8 z" fill="hsl(195, 65%, 50%)"/>
+  <path d="M163.2 136.7 A44 44 0 0 1 153.2 130.9 L162.3 119.0 A29 29 0 0 0 168.9 122.8 z" fill="hsl(210, 65%, 50%)"/>
+  <path d="M153.3 131.0 A44 44 0 0 1 145.0 122.7 L157.0 113.6 A29 29 0 0 0 162.4 119.0 z" fill="hsl(225, 65%, 50%)"/>
+  <path d="M145.1 122.8 A44 44 0 0 1 139.3 112.8 L153.2 107.1 A29 29 0 0 0 157.0 113.7 z" fill="hsl(240, 65%, 50%)"/>
+  <path d="M139.4 112.9 A44 44 0 0 1 136.4 101.7 L151.2 99.7 A29 29 0 0 0 153.2 107.1 z" fill="hsl(255, 65%, 50%)"/>
+  <path d="M136.4 101.8 A44 44 0 0 1 136.4 90.2 L151.3 92.2 A29 29 0 0 0 151.3 99.8 z" fill="hsl(270, 65%, 50%)"/>
+  <path d="M136.4 90.3 A44 44 0 0 1 139.4 79.1 L153.2 84.9 A29 29 0 0 0 151.2 92.3 z" fill="hsl(285, 65%, 50%)"/>
+  <path d="M139.3 79.2 A44 44 0 0 1 145.1 69.2 L157.0 78.3 A29 29 0 0 0 153.2 84.9 z" fill="hsl(300, 65%, 50%)"/>
+  <path d="M145.0 69.3 A44 44 0 0 1 153.3 61.0 L162.4 73.0 A29 29 0 0 0 157.0 78.4 z" fill="hsl(315, 65%, 50%)"/>
+  <path d="M153.2 61.1 A44 44 0 0 1 163.2 55.3 L168.9 69.2 A29 29 0 0 0 162.3 73.0 z" fill="hsl(330, 65%, 50%)"/>
+  <path d="M163.1 55.4 A44 44 0 0 1 174.3 52.4 L176.3 67.2 A29 29 0 0 0 168.9 69.2 z" fill="hsl(345, 65%, 50%)"/>
+  <path d="M172.3 38.5 A58 58 0 0 1 187.7 38.5 L185.8 52.4 A44 44 0 0 0 174.2 52.4 z" fill="hsl(0, 100%, 50%)"/>
+  <path d="M187.5 38.5 A58 58 0 0 1 202.3 42.5 L196.9 55.4 A44 44 0 0 0 185.7 52.4 z" fill="hsl(15, 100%, 50%)"/>
+  <path d="M202.1 42.4 A58 58 0 0 1 215.4 50.0 L206.8 61.1 A44 44 0 0 0 196.8 55.3 z" fill="hsl(30, 100%, 50%)"/>
+  <path d="M215.2 49.9 A58 58 0 0 1 226.1 60.8 L215.0 69.3 A44 44 0 0 0 206.7 61.0 z" fill="hsl(45, 100%, 50%)"/>
+  <path d="M226.0 60.6 A58 58 0 0 1 233.6 73.9 L220.7 79.2 A44 44 0 0 0 214.9 69.2 z" fill="hsl(60, 100%, 50%)"/>
+  <path d="M233.5 73.7 A58 58 0 0 1 237.5 88.5 L223.6 90.3 A44 44 0 0 0 220.6 79.1 z" fill="hsl(75, 100%, 50%)"/>
+  <path d="M237.5 88.3 A58 58 0 0 1 237.5 103.7 L223.6 101.8 A44 44 0 0 0 223.6 90.2 z" fill="hsl(90, 100%, 50%)"/>
+  <path d="M237.5 103.5 A58 58 0 0 1 233.5 118.3 L220.6 112.9 A44 44 0 0 0 223.6 101.7 z" fill="hsl(105, 100%, 50%)"/>
+  <path d="M233.6 118.1 A58 58 0 0 1 226.0 131.4 L214.9 122.8 A44 44 0 0 0 220.7 112.8 z" fill="hsl(120, 100%, 50%)"/>
+  <path d="M226.1 131.2 A58 58 0 0 1 215.2 142.1 L206.7 131.0 A44 44 0 0 0 215.0 122.7 z" fill="hsl(135, 100%, 50%)"/>
+  <path d="M215.4 142.0 A58 58 0 0 1 202.1 149.6 L196.8 136.7 A44 44 0 0 0 206.8 130.9 z" fill="hsl(150, 100%, 50%)"/>
+  <path d="M202.3 149.5 A58 58 0 0 1 187.5 153.5 L185.7 139.6 A44 44 0 0 0 196.9 136.6 z" fill="hsl(165, 100%, 50%)"/>
+  <path d="M187.7 153.5 A58 58 0 0 1 172.3 153.5 L174.2 139.6 A44 44 0 0 0 185.8 139.6 z" fill="hsl(180, 100%, 50%)"/>
+  <path d="M172.5 153.5 A58 58 0 0 1 157.7 149.5 L163.1 136.6 A44 44 0 0 0 174.3 139.6 z" fill="hsl(195, 100%, 50%)"/>
+  <path d="M157.9 149.6 A58 58 0 0 1 144.6 142.0 L153.2 130.9 A44 44 0 0 0 163.2 136.7 z" fill="hsl(210, 100%, 50%)"/>
+  <path d="M144.8 142.1 A58 58 0 0 1 133.9 131.2 L145.0 122.7 A44 44 0 0 0 153.3 131.0 z" fill="hsl(225, 100%, 50%)"/>
+  <path d="M134.0 131.4 A58 58 0 0 1 126.4 118.1 L139.3 112.8 A44 44 0 0 0 145.1 122.8 z" fill="hsl(240, 100%, 50%)"/>
+  <path d="M126.5 118.3 A58 58 0 0 1 122.5 103.5 L136.4 101.7 A44 44 0 0 0 139.4 112.9 z" fill="hsl(255, 100%, 50%)"/>
+  <path d="M122.5 103.7 A58 58 0 0 1 122.5 88.3 L136.4 90.2 A44 44 0 0 0 136.4 101.8 z" fill="hsl(270, 100%, 50%)"/>
+  <path d="M122.5 88.5 A58 58 0 0 1 126.5 73.7 L139.4 79.1 A44 44 0 0 0 136.4 90.3 z" fill="hsl(285, 100%, 50%)"/>
+  <path d="M126.4 73.9 A58 58 0 0 1 134.0 60.6 L145.1 69.2 A44 44 0 0 0 139.3 79.2 z" fill="hsl(300, 100%, 50%)"/>
+  <path d="M133.9 60.8 A58 58 0 0 1 144.8 49.9 L153.3 61.0 A44 44 0 0 0 145.0 69.3 z" fill="hsl(315, 100%, 50%)"/>
+  <path d="M144.6 50.0 A58 58 0 0 1 157.9 42.4 L163.2 55.3 A44 44 0 0 0 153.2 61.1 z" fill="hsl(330, 100%, 50%)"/>
+  <path d="M157.7 42.5 A58 58 0 0 1 172.5 38.5 L174.3 52.4 A44 44 0 0 0 163.1 55.4 z" fill="hsl(345, 100%, 50%)"/>
+  <circle cx="180" cy="96" r="14.5" fill="hsl(0, 0%, 50%)"/>
+  <circle class="fig-line" cx="180" cy="96" r="58"/>
+  <path class="fig-line" d="M180.0 38.0 L180.0 32.0"/>
+  <path class="fig-line" d="M209.0 45.8 L212.0 40.6"/>
+  <path class="fig-line" d="M230.2 67.0 L235.4 64.0"/>
+  <path class="fig-line" d="M238.0 96.0 L244.0 96.0"/>
+  <path class="fig-line" d="M180.0 154.0 L180.0 160.0"/>
+  <path class="fig-line" d="M122.0 96.0 L116.0 96.0"/>
+  <path class="fig-line" d="M129.8 67.0 L124.6 64.0"/>
+  <path class="fig-line" d="M151.0 45.8 L148.0 40.6"/>
+  <text class="fig-text" x="180" y="24" text-anchor="middle">0/360 = Red</text>
+  <text class="fig-text" x="217" y="40" text-anchor="start">30 Orange</text>
+  <text class="fig-text" x="241" y="67" text-anchor="start">60 Yellow</text>
+  <text class="fig-text" x="250" y="100" text-anchor="start">90 Yellow-Green</text>
+  <text class="fig-text" x="180" y="174" text-anchor="middle">180 = Cyan</text>
+  <text class="fig-note" x="180" y="188" text-anchor="middle">(turquoise)</text>
+  <text class="fig-text" x="110" y="100" text-anchor="end">270 Blue-Violet</text>
+  <text class="fig-text" x="119" y="67" text-anchor="end">300 Violet</text>
+  <text class="fig-text" x="143" y="40" text-anchor="end">330 Magenta</text>
+</svg>
+```
+
+```html figure=alpha-glass
+<svg viewBox="0 0 360 220" role="img" aria-label="Three panes of glass, each in front of the same dot. At alpha 1.0 the pane hides the dot, at alpha 0.5 the dot shows through dimly, at alpha 0.0 the pane cannot be seen and the dot is fully visible">
+  <circle class="fig-arrowhead" cx="30" cy="40" r="13"/>
+  <rect class="fig-box fig-focus" x="30" y="14" width="72" height="52"/>
+  <text class="fig-text" x="73" y="44" text-anchor="middle">SOLID</text>
+  <text class="fig-text" x="118" y="26" text-anchor="start">alpha = 1.0 (fully opaque)</text>
+  <text class="fig-note" x="118" y="44" text-anchor="start">Like a wall. Blocks everything</text>
+  <text class="fig-note" x="118" y="58" text-anchor="start">behind it.</text>
+  <circle class="fig-arrowhead" cx="30" cy="110" r="13"/>
+  <rect class="fig-box fig-focus" x="30" y="84" width="72" height="52" opacity="0.55"/>
+  <text class="fig-text" x="73" y="114" text-anchor="middle">SEMI</text>
+  <text class="fig-text" x="118" y="96" text-anchor="start">alpha = 0.5 (semi-transparent)</text>
+  <text class="fig-note" x="118" y="114" text-anchor="start">Like tinted glass. Lets some</text>
+  <text class="fig-note" x="118" y="128" text-anchor="start">light through.</text>
+  <circle class="fig-arrowhead" cx="30" cy="180" r="13"/>
+  <rect class="fig-line fig-focus" x="30" y="154" width="72" height="52" stroke-dasharray="3 3"/>
+  <text class="fig-text" x="73" y="184" text-anchor="middle">NOTHING</text>
+  <text class="fig-text" x="118" y="166" text-anchor="start">alpha = 0.0 (invisible)</text>
+  <text class="fig-note" x="118" y="184" text-anchor="start">Like clear glass. Fully</text>
+  <text class="fig-note" x="118" y="198" text-anchor="start">transparent.</text>
+</svg>
+```
+
+```html figure=gradient-directions
+<svg viewBox="0 0 360 318" role="img" aria-label="Three gradient lines. Horizontal: from (0, 100) to (500, 100), left to right. Vertical: from (100, 0) down to (100, 400). Diagonal: from (0, 0) to (500, 400), corner to corner">
+  <defs>
+    <marker id="gradient-directions-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <text class="fig-text" x="12" y="44" text-anchor="start">Horizontal:</text>
+  <path class="fig-line fig-focus" d="M106 40 H344" marker-end="url(#gradient-directions-arrow)"/>
+  <circle class="fig-arrowhead" cx="106" cy="40" r="3"/>
+  <text class="fig-text" x="104" y="28" text-anchor="start">(0, 100)</text>
+  <text class="fig-text" x="346" y="28" text-anchor="end">(500, 100)</text>
+  <text class="fig-note" x="104" y="58" text-anchor="start">start</text>
+  <text class="fig-note" x="346" y="58" text-anchor="end">end</text>
+  <text class="fig-note" x="225" y="58" text-anchor="middle">Left to right, same y</text>
+  <text class="fig-text" x="12" y="92" text-anchor="start">Vertical:</text>
+  <text class="fig-text" x="137" y="92" text-anchor="middle">(100, 0)</text>
+  <circle class="fig-arrowhead" cx="137" cy="102" r="3"/>
+  <path class="fig-line fig-focus" d="M137 102 V170" marker-end="url(#gradient-directions-arrow)"/>
+  <text class="fig-text" x="137" y="186" text-anchor="middle">(100, 400)</text>
+  <text class="fig-note" x="152" y="140" text-anchor="start">Top to bottom, same x</text>
+  <text class="fig-text" x="12" y="216" text-anchor="start">Diagonal:</text>
+  <text class="fig-text" x="120" y="216" text-anchor="middle">(0, 0)</text>
+  <circle class="fig-arrowhead" cx="120" cy="226" r="3"/>
+  <path class="fig-line fig-focus" d="M120 226 L200 290" marker-end="url(#gradient-directions-arrow)"/>
+  <text class="fig-text" x="200" y="306" text-anchor="middle">(500, 400)</text>
+  <text class="fig-note" x="200" y="252" text-anchor="start">Corner to corner</text>
+</svg>
+```
+
+```html figure=radial-circles
+<svg viewBox="0 0 360 262" role="img" aria-label="Two pairs of circles. Centered: the small inner circle r0 sits in the middle of the large outer circle r1. Off-center: the inner circle sits toward the upper left inside the outer circle, like a spotlight">
+  <circle class="fig-line" cx="70" cy="62" r="52"/>
+  <circle class="fig-box fig-focus" cx="70" cy="62" r="14"/>
+  <path class="fig-line" d="M84 62 H134" stroke-dasharray="2 3"/>
+  <path class="fig-line" d="M117 84 H134" stroke-dasharray="2 3"/>
+  <text class="fig-text" x="140" y="26" text-anchor="start">Centered (same center):</text>
+  <text class="fig-text" x="140" y="66" text-anchor="start">inner (r0)</text>
+  <text class="fig-text" x="140" y="88" text-anchor="start">outer (r1)</text>
+  <text class="fig-note" x="140" y="108" text-anchor="start">Colors radiate evenly</text>
+  <text class="fig-note" x="140" y="122" text-anchor="start">from center outward</text>
+  <circle class="fig-line" cx="70" cy="192" r="52"/>
+  <circle class="fig-box fig-focus" cx="52" cy="176" r="14"/>
+  <path class="fig-line" d="M66 176 H134" stroke-dasharray="2 3"/>
+  <path class="fig-line" d="M117 214 H134" stroke-dasharray="2 3"/>
+  <text class="fig-text" x="140" y="156" text-anchor="start">Off-center (spotlight):</text>
+  <text class="fig-text" x="140" y="180" text-anchor="start">inner (r0)</text>
+  <text class="fig-text" x="140" y="218" text-anchor="start">outer (r1)</text>
+  <text class="fig-note" x="140" y="238" text-anchor="start">Light source is offset</text>
+  <text class="fig-note" x="140" y="252" text-anchor="start">creating a spotlight</text>
+</svg>
+```
+
+```html figure=composite-modes
+<svg viewBox="0 0 360 304" role="img" aria-label="Four pictures of an existing square A and a new square B that overlap. source-over: B on top of A. source-atop: B drawn only where A exists. destination-over: A on top of B. xor: the overlap becomes clear">
+  <text class="fig-text" x="90" y="16" text-anchor="middle">source-over</text>
+  <rect class="fig-box" x="52" y="44" width="44" height="44"/>
+  <rect class="fig-box fig-focus" x="80" y="26" width="44" height="44"/>
+  <text class="fig-text" x="66" y="78" text-anchor="middle">A</text>
+  <text class="fig-text" x="110" y="44" text-anchor="middle">B</text>
+  <text class="fig-note" x="90" y="106" text-anchor="middle">New on top</text>
+  <text class="fig-note" x="90" y="120" text-anchor="middle">of old</text>
+  <text class="fig-text" x="270" y="16" text-anchor="middle">source-atop</text>
+  <rect class="fig-box" x="232" y="44" width="44" height="44"/>
+  <rect class="fig-line" x="260" y="26" width="44" height="44" stroke-dasharray="2 3" opacity="0.6"/>
+  <rect class="fig-box fig-focus" x="260" y="44" width="16" height="26"/>
+  <text class="fig-text" x="246" y="78" text-anchor="middle">A</text>
+  <text class="fig-text" x="268" y="61" text-anchor="middle">B</text>
+  <text class="fig-note" x="270" y="106" text-anchor="middle">New only where</text>
+  <text class="fig-note" x="270" y="120" text-anchor="middle">old exists</text>
+  <text class="fig-text" x="90" y="150" text-anchor="middle">destination-over</text>
+  <rect class="fig-box fig-focus" x="80" y="160" width="44" height="44"/>
+  <rect class="fig-box" x="52" y="178" width="44" height="44"/>
+  <text class="fig-text" x="66" y="212" text-anchor="middle">A</text>
+  <text class="fig-text" x="110" y="178" text-anchor="middle">B</text>
+  <text class="fig-note" x="90" y="240" text-anchor="middle">Old on top</text>
+  <text class="fig-note" x="90" y="254" text-anchor="middle">of new</text>
+  <text class="fig-text" x="270" y="150" text-anchor="middle">xor</text>
+  <path class="fig-box" d="M232 178 H260 V204 H276 V222 H232 z"/>
+  <path class="fig-box fig-focus" d="M260 160 H304 V204 H276 V178 H260 z"/>
+  <text class="fig-text" x="246" y="212" text-anchor="middle">A</text>
+  <text class="fig-text" x="290" y="178" text-anchor="middle">B</text>
+  <text class="fig-note" x="270" y="240" text-anchor="middle">Overlap</text>
+  <text class="fig-note" x="270" y="254" text-anchor="middle">becomes clear</text>
+  <text class="fig-text" x="180" y="280" text-anchor="middle">A = existing (destination)</text>
+  <text class="fig-text" x="180" y="296" text-anchor="middle">B = new shape (source)</text>
+</svg>
+```
+
+```html figure=line-caps
+<svg viewBox="0 0 360 160" role="img" aria-label="Three thick lines between the same two endpoints, marked by dashed lines. butt ends at the exact endpoint, round adds a semicircle beyond the end, square adds a rectangle beyond the endpoint">
+  <text class="fig-text" x="12" y="36" text-anchor="start">"butt"</text>
+  <path class="fig-line fig-focus" d="M98 32 H178" stroke-width="16" stroke-linecap="butt"/>
+  <text class="fig-note" x="204" y="29" text-anchor="start">Ends at the exact</text>
+  <text class="fig-note" x="204" y="43" text-anchor="start">endpoint</text>
+  <text class="fig-text" x="12" y="84" text-anchor="start">"round"</text>
+  <path class="fig-line fig-focus" d="M98 80 H178" stroke-width="16" stroke-linecap="round"/>
+  <text class="fig-note" x="204" y="77" text-anchor="start">Adds a semicircle</text>
+  <text class="fig-note" x="204" y="91" text-anchor="start">beyond the end</text>
+  <text class="fig-text" x="12" y="132" text-anchor="start">"square"</text>
+  <path class="fig-line fig-focus" d="M98 128 H178" stroke-width="16" stroke-linecap="square"/>
+  <text class="fig-note" x="204" y="125" text-anchor="start">Adds a rectangle</text>
+  <text class="fig-note" x="204" y="139" text-anchor="start">beyond the endpoint</text>
+  <path class="fig-line" d="M98 10 V152" stroke-dasharray="3 3"/>
+  <path class="fig-line" d="M178 10 V152" stroke-dasharray="3 3"/>
+</svg>
+```
+
+```html figure=line-joins
+<svg viewBox="0 0 360 142" role="img" aria-label="The same corner drawn three times with a thick line: miter gives a sharp corner, round a rounded corner, bevel a flat corner">
+  <text class="fig-text" x="60" y="18" text-anchor="middle">"miter"</text>
+  <path class="fig-line fig-focus" d="M30 106 L60 54 L90 106" stroke-width="14" stroke-linejoin="miter"/>
+  <text class="fig-note" x="60" y="132" text-anchor="middle">Sharp corner</text>
+  <text class="fig-text" x="180" y="18" text-anchor="middle">"round"</text>
+  <path class="fig-line fig-focus" d="M150 106 L180 54 L210 106" stroke-width="14" stroke-linejoin="round"/>
+  <text class="fig-note" x="180" y="132" text-anchor="middle">Rounded corner</text>
+  <text class="fig-text" x="300" y="18" text-anchor="middle">"bevel"</text>
+  <path class="fig-line fig-focus" d="M270 106 L300 54 L330 106" stroke-width="14" stroke-linejoin="bevel"/>
+  <text class="fig-note" x="300" y="132" text-anchor="middle">Flat corner</text>
+</svg>
+```
+
+```html figure=shadow-blur
+<svg viewBox="0 0 360 126" role="img" aria-label="Three boxes, each with a shadow down and to the right. With shadowBlur 0 the shadow is sharp, with 10 it has a moderate blur, with 30 it is extremely soft">
+  <defs>
+    <filter id="shadow-blur-10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5"/></filter>
+    <filter id="shadow-blur-30" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+  </defs>
+  <text class="fig-text" x="60" y="16" text-anchor="middle">shadowBlur = 0</text>
+  <rect class="fig-arrowhead" x="42" y="44" width="44" height="34"/>
+  <rect class="fig-box" x="34" y="36" width="44" height="34"/>
+  <text class="fig-note" x="60" y="116" text-anchor="middle">Sharp shadow</text>
+  <text class="fig-text" x="180" y="16" text-anchor="middle">shadowBlur = 10</text>
+  <rect class="fig-arrowhead" x="162" y="44" width="44" height="34" filter="url(#shadow-blur-10)"/>
+  <rect class="fig-box" x="154" y="36" width="44" height="34"/>
+  <text class="fig-note" x="180" y="116" text-anchor="middle">Moderate blur</text>
+  <text class="fig-text" x="300" y="16" text-anchor="middle">shadowBlur = 30</text>
+  <rect class="fig-arrowhead" x="282" y="44" width="44" height="34" filter="url(#shadow-blur-30)"/>
+  <rect class="fig-box" x="274" y="36" width="44" height="34"/>
+  <text class="fig-note" x="300" y="116" text-anchor="middle">Extremely soft</text>
+</svg>
+```
