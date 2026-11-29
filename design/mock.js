@@ -715,7 +715,10 @@
   }
 
   function drawFilePage(file) {
-    var siblings = childrenOf(parentOf(file)).files;
+    // Previous and next exist only for numbered files, among the numbered
+    // files of the same folder.
+    var numbered = !!numberOf(file);
+    var siblings = childrenOf(parentOf(file)).files.filter(function (f) { return numberOf(f); });
     var at = siblings.indexOf(file);
     page.appendChild(labelLine(file));
     page.appendChild(make('h3', null, titleOf(file)));
@@ -732,14 +735,18 @@
       }
       pager.appendChild(slot);
     });
-    page.appendChild(pager);
+    if (numbered && siblings.length > 1) page.appendChild(pager);
 
     var plain = parentsOf(file).filter(function (f) { return !hasIndex(f); }).map(last);
     explain([
       'Parents come from its own path, read right to left: ' + parentsOf(file).map(last).reverse().join(', ') + '.',
       plain.length ? 'In the label line, ' + plain.join(' and ') + ' ' + (plain.length > 1 ? 'are' : 'is') + ' plain words, because ' + (plain.length > 1 ? 'they have' : 'it has') + ' no index.md and so no page to link to. The others are links.' : 'Every parent has an index.md, so every part of the label line is a link.',
       numberOf(file) ? 'Number ' + numberOf(file) + ' comes from the digits at the start of the file name.' : 'The file name starts with no digits, so it has no number.',
-      'Previous and next are its neighbours among the ' + siblings.length + ' files in "' + parentOf(file) + '/", sorted by name.'
+      numbered
+        ? (siblings.length > 1
+            ? 'Previous and next are its neighbours among the ' + siblings.length + ' numbered files in "' + parentOf(file) + '/", in number order.'
+            : 'It is the only numbered file in "' + parentOf(file) + '/", so there is no previous or next.')
+        : 'It has no number, so it stands alone: no previous or next.'
     ]);
   }
 

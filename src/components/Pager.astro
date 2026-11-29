@@ -1,6 +1,7 @@
 ---
-// Previous and next, within the same folder only. A missing side is left
-// empty; a file with no neighbours shows nothing.
+// Previous and next, for numbered files only, within the same folder. A
+// missing side is left empty; a file with no neighbours shows nothing.
+// Nothing is typed in a post to get this: tree.ts works it out.
 import { hrefOf, type Post } from '../lib/tree';
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 }
 
 const { previous, next } = Astro.props;
-const word = (side: string, post: Post) => (post.number ? `${side} · ${post.number}` : side);
+const word = (side: string, post: Post) => `${side} · ${post.number}`;
 ---
 
 {(previous || next) && (

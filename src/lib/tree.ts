@@ -194,9 +194,12 @@ async function build() {
     return steps;
   }
 
-  /** Previous and next within the same folder. The chain never leaves the folder. */
+  /** Previous and next: only for a numbered file, among the numbered files of
+   *  its own folder. A number in the name means "part of a sequence"; a file
+   *  without one stands alone. The chain never leaves the folder. */
   function neighbours(post: Post) {
-    const files = filesIn(post.folder);
+    if (!post.number) return { previous: null, next: null };
+    const files = filesIn(post.folder).filter((file) => file.number);
     const at = files.findIndex((file) => file.path === post.path);
     return { previous: files[at - 1] ?? null, next: files[at + 1] ?? null };
   }
