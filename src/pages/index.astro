@@ -36,7 +36,7 @@ function where(path: string) {
   <h1>Chennakeshava Gudapalli</h1>
   <p class="lede">{intro}</p>
 
-  <span class="label group-label">Latest</span>
+  <h2 class="label group-label">Latest</h2>
   {latest.length === 0 && <p class="lede">Nothing published yet.</p>}
   <ul class="post-list">
     {latest.map((post) => (
@@ -48,7 +48,7 @@ function where(path: string) {
     ))}
   </ul>
 
-  <span class="label group-label">Browse</span>
+  <h2 class="label group-label">Browse</h2>
   <ul class="index-list">
     {SECTIONS.map((section) => (
       <li>

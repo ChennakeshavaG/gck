@@ -429,6 +429,24 @@ mark {
   margin-left: auto;
 }
 
+/* On the narrowest phones the header's words sit closer together, so the name,
+   the three sections and the switch still fit on one line. */
+@media (max-width: 359px) {
+  .site-header nav,
+  .nav-links {
+    gap: 9px;
+  }
+
+  .site-header a,
+  .theme-switch {
+    letter-spacing: 0;
+  }
+
+  .theme-switch {
+    padding-inline: 5px;
+  }
+}
+
 /* The section you are in is shown in text colour instead of muted. */
 .site-header a[aria-current] {
   color: var(--fg);
@@ -495,6 +513,10 @@ mark {
   border-bottom: 1px solid var(--line);
   font-style: italic;
   font-size: calc(0.72em + 2px);
+  /* It is a real heading (so a screen reader can jump to it) that looks like
+     a label, so the heading weight and tight line height are set back. */
+  font-weight: var(--text-weight);
+  line-height: var(--line-height);
 }
 
 /* ── Section index: one row per collection ── */

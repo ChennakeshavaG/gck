@@ -18,7 +18,7 @@ const groups = tree.listing(Astro.props.folder);
   const dated = group.files.filter((file) => !file.number);
   return (
     <>
-      {group.heading && <span class="label group-label">{group.heading}</span>}
+      {group.heading && <h2 class="label group-label">{group.heading}</h2>}
       {numbered.length > 0 && (
         <ol class="lecture-list">
           {numbered.map((file) => (

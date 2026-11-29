@@ -19,7 +19,7 @@ const TITLE = /(?:^|\s)title=(?:"([^"]*)"|'([^']*)')/;
 // Reads the words after the language: canvas, title="...", size=WxH, and flags.
 // ("stack" is accepted because the old site's demos carry it; every demo is
 // stacked now, so it changes nothing.)
-function readDemo(lang, meta) {
+export function readDemo(lang, meta) {
   if (!DEMO_LANGS.has(lang)) return null;
   const title = TITLE.exec(meta);
   const words = meta.replace(TITLE, ' ').split(/\s+/).filter(Boolean);

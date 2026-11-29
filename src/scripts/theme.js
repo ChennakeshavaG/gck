@@ -17,13 +17,24 @@ function label() {
   button.setAttribute('aria-label', `Switch to ${next} theme`);
 }
 
+const device = () => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
 if (button) {
   button.addEventListener('click', () => {
     const next = current() === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
     try {
-      localStorage.setItem('gck-theme', next);
-    } catch (e) {}
+      if (next === device()) {
+        // Back to what the device itself uses: stop overriding, and follow the
+        // device again from here on (including when it changes at night).
+        root.removeAttribute('data-theme');
+        localStorage.removeItem('gck-theme');
+      } else {
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('gck-theme', next);
+      }
+    } catch (e) {
+      root.setAttribute('data-theme', next); // storage refused: still switch for this page
+    }
     label();
   });
   // (An old browser without this method simply does not relabel on a device theme change.)

@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "test": "node --test --test-concurrency=1 tests/"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.4.10",

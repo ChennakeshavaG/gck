@@ -1,96 +1,82 @@
 # CLAUDE.md
 
-Guidance for Claude Code sessions working in this repository.
+Guidance for any session or agent working in this repository. Read this first, then the
+`CLAUDE.md` in the folder you are about to change.
 
-## Read the PRD first
+## What this is
 
-This project is coordinated through one living document:
+gck.sh: a personal blog, rebuilt from scratch. Astro 7, fully static, written in Markdown.
+About 2,200 lines of code. The old site in `~/me` is reference only: never change it.
 
-**gck.sh Blog Rebuild PRD**: https://claude.ai/artifact/G3oafMtBXMTPxGcNHrnYAm
+The owner makes every design decision, reviews on a phone, and wants the simplest thing
+that works. The record of what was decided, and why, is the PRD:
+https://claude.ai/artifact/G3oafMtBXMTPxGcNHrnYAm (a Claude Doc: use the docs tools, not a
+web fetch; sub-agents cannot write to it, so the main session enters their findings).
 
-It has four tabs. The main tab holds the status, plan, principles, decisions log,
-workstreams, open questions and a session log. The Technical tab is the build spec: file
-layout, schema, the folder rules with every edge case, page logic, the playground contract,
-the migration script and a verification checklist. Read it before writing code. The Analysis
-tab holds the reasoning behind the decisions. The Research tab is a verified inventory of the
-old site. It is a Claude Doc: read and edit it with the docs tools,
-never with a web fetch. Sub-agents are blocked from writing to it; have them write to a file
-and enter their findings from the main session.
+The reference for how the site behaves is the site itself: `/atelier/`
+(`src/content/atelier/`). If code and Atelier disagree, one of them is a bug.
 
-Before starting work, read it. Before ending, write your outcome back: decisions into the
-Decisions log, answered questions ticked, the workstream's state updated.
+## Map
 
-## The reference: Atelier
-
-`/atelier/` (the folder `src/content/atelier/`) shows how the site is arranged, written and
-styled, using the real building blocks. It replaced the design mock. To see the mock, the
-sample content and the review screenshots as they were when the design was settled, check
-out the git tag `design-final`.
-
-## Project
-
-Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old site in
-`~/me` is reference only; do not change it as part of this work.
+```text
+src/
+  content/            every page, as Markdown            -> src/content/CLAUDE.md
+    library/ projects/ blog/     the three sections
+    about.md                     a page outside the sections
+    atelier/                     the reference, with a live example folder
+  content.config.ts   one collection, four fields, safe addresses
+  lib/                the rules                          -> src/lib/CLAUDE.md
+    tree.ts           folders and files into pages, lists, counts, previous/next
+    figures.mjs       a figure's code, placed where the post names it
+    mark.mjs          ==words== into the marker
+    shiki-code-bar.mjs  code blocks: language bar, Copy, canvas demos
+  pages/              [...path].astro (every content page), index, search, 404, rss
+  components/         LabelLine, Listing, Pager
+  layouts/Base.astro  the one HTML shell
+  scripts/            theme, copy, search, playground (browser code)
+  styles/             global.css, fonts.css              -> src/styles/CLAUDE.md
+  fonts/              the cut-down font files
+tests/                what must keep working            -> tests/CLAUDE.md
+design/               build-fonts.py, and research on the old site
+```
 
 ## Commands
 
-- `npm run dev`: dev server (use `-- --port 4322` to avoid clashing with the old site)
-- `npm run build`: production build to `./dist/`
-- `npm run deploy`: build, then publish to Cloudflare (Worker `gck`; needs `wrangler login`).
-  This is the only way the site is published.
-- `npm run preview`: preview the production build
+- `npm run dev -- --port 4322`: local site. After changing a file in `src/lib/`, re-save a
+  post to see the effect: the dev server keeps rendered posts.
+- `npm test`: about 15 seconds. Run it after every change to anything under `src/`.
+- `npm run build`: production build to `./dist/`.
+- `npm run deploy`: build and publish to Cloudflare (the Worker `gck`, at
+  https://gck.chennakeshava-g.workers.dev). This is the only way the site is published.
 
-## Decided so far (details in the PRD)
+## How to work here
 
-- Three sections: `library/` (renamed from notes), `projects/`, `blog/`. A file is a page; a folder with `index.md`
-  is a page; a folder without one is a heading on the page above. Folders nest to any depth.
-- Four fields per post: `title`, `date`, optional `description`, optional `edited`. A file
-  name starting with `_` is a draft. No tags, types or groups.
-- A parent never lists its children. Lists, numbers, label lines and previous/next are
-  generated from paths.
-- Text throughout, no icons. Rebuild over reuse: the canvas playground is the only component.
-- Asides are a tinted box for notes only. Diagrams are figures written per post (HTML, SVG,
-  CSS, script if needed) using only the tokens; no diagram library. A figure's code sits at
-  the bottom of the post's own file under `## Figures`, as an `html figure=name` block; the
-  prose marks its place with a small `figure` block (name, then caption).
-- Previous and next appear only on numbered files. Search covers title and description only.
-- Page transitions are native cross-document view transitions plus prefetch, not ClientRouter.
+1. **Ask before deciding.** Anything a reader can see or an author must type is the
+   owner's call. Show it rendered, at phone width, with a recommendation, then wait.
+2. **Test.** `npm test` must pass before a commit. A new rule or a fixed bug gets a test.
+3. **Keep Atelier true.** A change to a rule or a building block updates the matching
+   Atelier page in the same commit.
+4. **Check in a browser** at 375 wide (and 320 for the header), in light and dark. A build
+   that passes is not proof that a page looks right.
+5. **Commit locally per change, then push to GitHub as a backup.** Pushing deploys nothing.
+6. **Deploy by hand, only when the owner wants to see a change live.**
+7. **Record decisions** in the PRD's Decisions log, and each piece of work in its Session log.
 
-## Rules
+## Rules that do not bend
 
-- The owner makes every design decision. Show rendered options with a recommendation, then wait.
-- Judge designs at phone width first, in both light and dark themes.
-- Use tokens from `src/styles/global.css`. Never hardcode a colour, size or font.
-- Keep it simple: one piece at a time, and comment what each piece does.
-- No em dashes or en dashes anywhere: copy, docs, comments, commit messages.
-- Commit locally per change. Push only when asked.
-- Deploy by hand with `npm run deploy`, when the owner wants the site updated. There is no
-  build on push, by the owner's choice.
+- **Four fields per post:** `title`, `date`, optional `description`, optional `edited`.
+  No tags, types, categories or a fifth field.
+- **No file lists another file.** Lists, counts, paths and previous/next come from where
+  files sit.
+- **Tokens only.** No colour, size or font written directly in a style or a figure.
+- **Text throughout.** No icons, no icon fonts.
+- **Rebuild over reuse.** The canvas playground is the only component. No UI framework,
+  client router, diagram library or search library. Ask before adding any dependency.
+- **Every page works without scripts**, and reads correctly in both themes.
+- **Plain words.** No em dashes or en dashes anywhere: copy, comments, commit messages.
+  Explain a term the first time it appears. Comment code so a newcomer can follow it.
 
-## Layout
+## History
 
-- `src/content/`: every page, as Markdown. `library/`, `projects/`, `blog/`, plus `about.md`
-  and the `atelier/` folder.
-  The three sections are empty until the old content is migrated.
-- `src/content.config.ts`: the one collection and its four fields
-- `src/lib/tree.ts`: the folder rules; every list, label line, count and previous/next comes from it
-- `src/lib/shiki-code-bar.mjs`: adds the language label and Copy to code blocks
-- `src/pages/[...path].astro`: every content page (section, folder, post, About)
-- `src/pages/index.astro`, `search.astro`, `404.astro`, `rss.xml.js`
-- `src/components/`: `LabelLine`, `Listing`, `Pager`
-- `src/scripts/`: `theme.js`, `copy.js`, `search.js`
-- `src/styles/global.css`: design tokens, then every style
-- `src/layouts/Base.astro`: the one HTML shell
-- `src/content/atelier/`: the hidden reference at `/atelier/`. Numbered pages (structure,
-  text, colours, blocks, pages) and `example/`, a live folder that shows every structure
-  case. Keep it current when a rule or a building block changes.
-- `design/`: working files, never shipped: `build-fonts.py` and the old-site research
-
-- `src/lib/figures.mjs`: puts each figure's code where the post asks for it
-- `src/scripts/playground.js`: the canvas playground
-- `src/fonts/`, `design/build-fonts.py`: the cut-down heading and label fonts
-
-Not built yet: heading links, the migration script, the 18 redrawn diagrams.
-
-Dev note: after changing `shiki-code-bar.mjs` or `figures.mjs`, re-save a post for the dev
-server to re-render it.
+The git tag `design-final` holds the design mock, the sample content and the review
+screenshots as they were when the design was settled. They were removed afterwards.

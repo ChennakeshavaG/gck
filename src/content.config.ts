@@ -13,9 +13,11 @@ const day = z
 
 const content = defineCollection({
   loader: glob({
-    base: './src/content',
-    // Every Markdown file, except drafts: a file or folder whose name starts with "_".
-    pattern: ['**/*.{md,mdx}', '!**/_*', '!**/_*/**'],
+    // The tests point this at small sample folders; the site always uses src/content.
+    base: process.env.GCK_CONTENT ?? './src/content',
+    // Every Markdown file, except drafts (a file or folder whose name starts
+    // with "_") and the CLAUDE.md notes that guide whoever writes here.
+    pattern: ['**/*.{md,mdx}', '!**/_*', '!**/_*/**', '!**/CLAUDE.md'],
     // The id is the file's path without its extension, made safe to use as an
     // address: lower-cased, and anything that is not a letter, a digit, "_" or
     // "-" becomes a hyphen ("C# notes?.md" gives "c-notes").

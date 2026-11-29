@@ -66,6 +66,15 @@ export function formatDate(date: Date) {
 
 // ── Loading ──
 
+// Today as YYYY-MM-DD, on the machine that builds the site. (Tests set GCK_TODAY
+// so that their results do not depend on the day they are run.)
+function today() {
+  if (process.env.GCK_TODAY) return process.env.GCK_TODAY;
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
 /** Reads every entry once and answers every question a page can ask. */
 async function build() {
   const entries = await getCollection('content');
@@ -81,6 +90,12 @@ async function build() {
     }
     if (!entry.data.date) {
       throw new Error(`${entry.filePath}: a post needs a date. Add "date: YYYY-MM-DD" to the top of the file.`);
+    }
+    // A post dated in the future is held back: it is built and listed only by a
+    // build made on or after its date. While writing (npm run dev) it shows.
+    if (!import.meta.env.DEV && entry.data.date.toISOString().slice(0, 10) > today()) {
+      console.info(`[tree] held back until ${entry.data.date.toISOString().slice(0, 10)}: ${entry.id}`);
+      continue;
     }
     posts.set(entry.id, {
       path: entry.id,

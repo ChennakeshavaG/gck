@@ -1,0 +1,82 @@
+# Writing content
+
+Everything under `src/content/` becomes a page. This file is ignored by the site.
+
+## Where a file goes
+
+- A post belongs in `library/`, `projects/` or `blog/`.
+  - **Library:** what was learned and is worth keeping: lectures, references, write-ups.
+  - **Projects:** things built, each in its own folder.
+  - **Blog:** standalone, dated pieces.
+- A folder with an `index.md` is a page that lists what is in it. A folder without one is
+  only a heading on the page above, shown exactly as the folder is named.
+- `01-name.md`: one to three digits and a hyphen give the number, the order, and Previous
+  and Next. Without a number a file is ordered by date and stands alone.
+- A name starting with `_` (file or folder) is a draft and is never built.
+- A post dated in the future is held back until a build made on or after that date.
+
+The full rules, with a live example, are in `atelier/01-structure.md` and `atelier/example/`.
+
+## The top of every file
+
+```
+---
+title: "Round-robin scheduling"
+date: 2026-11-18
+description: "One line shown under the title and in lists."
+edited: 2026-11-24
+---
+```
+
+`title` is required everywhere. `date` is required on posts and not used in an `index.md`.
+The other two are optional. There are no other fields.
+
+## What can be typed
+
+Ordinary Markdown, plus:
+
+| To get | Type |
+| --- | --- |
+| An aside (tinted box, for notes only) | A quote: lines starting with `>`. A bold first phrase is its label |
+| The marker | `==words==` |
+| A text diagram | A code block marked `text`. Keep lines under 38 characters so a phone does not scroll |
+| Verse | A code block marked `verse` |
+| A live canvas demo | A code block starting `js canvas title="..." size=500x240` |
+| A figure | See below |
+
+## Figures
+
+A diagram is a figure: SVG or HTML written for this post. Its code goes at the bottom of
+the post's own file; the prose only names it.
+
+````
+```figure
+queue
+The caption, in plain words.
+```
+
+(rest of the post)
+
+## Figures
+
+```html figure=queue
+<svg viewBox="0 0 360 170" role="img" aria-label="What the figure shows"> ... </svg>
+```
+````
+
+Rules for a figure's code:
+
+- Colours and fonts only through the tokens: `var(--fg)`, `var(--muted)`, `var(--line)`,
+  `var(--accent)`, `var(--surface)`, `var(--bg)`, `var(--font-mono)`. The shared classes
+  `fig-box`, `fig-focus`, `fig-line`, `fig-arrowhead`, `fig-text`, `fig-note` cover most needs.
+- Ids and class names of its own start with the figure's name (`queue-arrow`).
+- An SVG has a `viewBox` and no fixed width. It must read at 335 pixels wide.
+- It must make sense before any script runs. A `<style>` or `<script>` goes inside the block.
+- A figure appears once. It cannot sit inside a list or a quote.
+
+## Do not
+
+- Do not write a list of a folder's pages by hand. It is generated.
+- Do not put a diagram inside an aside.
+- Do not use an image where a figure or a text diagram would do.
+- Do not edit `atelier/` to describe something that is not built.
