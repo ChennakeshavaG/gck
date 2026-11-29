@@ -485,15 +485,11 @@ mark {
   color: var(--accent);
 }
 
-/* The count after a title. It moves to the next line as one piece when it
-   does not fit beside the title, and never runs past the edge of the page. */
+/* The count sits on its own line under the title, at every screen width, so
+   every row reads the same way: title, count, description. */
 .index-list .label {
-  display: inline-block;
-  margin-right: 0;
-}
-
-.index-list a {
-  margin-right: 8px;
+  display: block;
+  margin-top: 2px;
 }
 
 .index-list p {
