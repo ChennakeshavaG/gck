@@ -21,6 +21,7 @@
     "astro": "^7.4.12"
   },
   "devDependencies": {
+    "shiki": "^4.6.0",
     "wrangler": "^4.169.0"
   }
 }
