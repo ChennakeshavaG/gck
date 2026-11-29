@@ -491,9 +491,15 @@ mark {
   color: var(--accent);
 }
 
+/* The count after a title. It moves to the next line as one piece when it
+   does not fit beside the title, and never runs past the edge of the page. */
 .index-list .label {
-  margin-left: 8px;
-  white-space: nowrap;
+  display: inline-block;
+  margin-right: 0;
+}
+
+.index-list a {
+  margin-right: 8px;
 }
 
 .index-list p {
