@@ -272,6 +272,20 @@ pre {
   border-radius: 6px;
 }
 
+/* Anything that scrolls sideways inside itself (wide code, a wide table, a
+   wide figure) does so by swiping, without drawing a scroll bar under it. */
+pre,
+table,
+.figure {
+  scrollbar-width: none;
+}
+
+pre::-webkit-scrollbar,
+table::-webkit-scrollbar,
+.figure::-webkit-scrollbar {
+  display: none;
+}
+
 pre code {
   font-size: 1em;
   padding: 0;

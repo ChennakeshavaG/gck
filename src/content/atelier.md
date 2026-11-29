@@ -50,11 +50,11 @@ Two equals signs on each side of some words draw the marker over them. This sect
 **In code, a text diagram and verse it is ignored.** The equals signs are shown exactly as typed, because there they are part of the content.
 
 ```js
-const same = a ==b== c; // nothing is marked in code
+a ==b== c; // not marked
 ```
 
 ```text
-queue ==head== tail      nothing is marked in a text diagram
+queue ==head== tail
 ```
 
 ```verse
@@ -97,9 +97,9 @@ function greet(name) {
 A block marked `text` keeps its characters lined up and has no frame.
 
 ```text
-request ──▶ queue ──▶ worker ──▶ response
-               │
-               └──▶ retry
+request ─▶ queue ─▶ worker ─▶ reply
+             │
+             └─▶ retry
 ```
 
 ## Verse
@@ -155,29 +155,71 @@ frame();
 
 ## Structure
 
-Pages are arranged by where their files sit. No file ever lists another file.
+You never write a menu or a list of pages. You put files in folders, and the site works out the rest. Three ideas cover all of it.
 
-1. **A file is a page.** Its path is its address.
-2. **A folder with an `index.md` is a page.** The index holds only that folder's own title and words.
-3. **A folder without an `index.md` is a heading** on the nearest page above it, and its name is shown exactly as written.
-4. **A page lists everything below it**, down to the next folder that has its own `index.md`; that folder becomes a link.
-5. **One to three digits at the start of a file name** give its number and its place in the order.
-6. **Only numbered files get previous and next**, within their own folder.
-7. **A name starting with `_` is a draft** and is never built.
-8. **Four fields per post:** `title`, `date`, and optionally `description` and `edited`.
+### 1. A file is a page
+
+One file, one page. Where the file sits is its address.
 
 ```text
-notes/
-  semester-1/
-    index.md                     a page: "Semester 1"
-    operating-systems/
-      index.md                   a page: "Operating Systems"
-      reading-list.md            a page, listed first
-      lectures/                  no index: the heading "Lectures"
-        07-round-robin.md        a page, number 07, with previous and next
-      webinars/                  no index: the heading "Webinars"
-        2026-11-20-talk.md       a page, no number, stands alone
+You write    blog/logging.md
+You get      the page /blog/logging/
 ```
+
+### 2. A folder is a group
+
+A folder holds related pages. It can be shown in two ways, and you choose by adding one file or not.
+
+**With an `index.md` inside, the folder is a page of its own.** It lists what is in it.
+
+**Without one, the folder is only a heading** on the page above, and its name is shown as you typed it.
+
+Here is one subject, and the page it produces.
+
+```text
+You write
+
+operating-systems/
+  index.md
+  reading-list.md
+  lectures/
+    06-scheduler.md
+    07-round-robin.md
+  webinars/
+    2026-11-20-talk.md
+```
+
+```text
+You get, on the Operating Systems page
+
+Operating Systems
+  Reading list
+
+  LECTURES
+  06  The scheduler's job
+  07  Round-robin
+
+  WEBINARS
+  How the Linux scheduler decides
+```
+
+`operating-systems/` has an `index.md`, so it is a page. `lectures/` and `webinars/` do not, so they are headings on it. Add an `index.md` to `lectures/` and it would become one link, "Lectures", leading to a page of its own.
+
+### 3. A number at the front puts pages in order
+
+Start a file name with a number and a hyphen.
+
+```text
+07-round-robin.md
+```
+
+That file is shown as 07, sits between 06 and 08, and gets Previous and Next links to them. A file with no number is ordered by its date, newest first, and stands alone with no Previous or Next.
+
+### The small print
+
+- A name that starts with `_` is a draft. It is never built.
+- A post has four fields: `title` and `date`, and optionally `description` and `edited`.
+- A count such as "9 lectures" uses the folder's name exactly as typed.
 
 ## Figures
 
