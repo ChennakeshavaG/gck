@@ -65,13 +65,23 @@ ${read('mock.js')}
 writeFileSync(new URL('mock.html', here), page);
 console.log('wrote design/mock.html', (page.length / 1024).toFixed(1) + ' KB');
 
+// The publishing service wraps the page in a document like this one.
+const wrap = (extraHead) =>
+  '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+  extraHead +
+  '</head><body>' + page + '</body></html>';
+
 if (process.argv.includes('--check')) {
-  // The publishing service wraps the page in a document like this one.
-  const wrapped =
-    '<!doctype html><html><head><meta charset="utf-8">' +
-    '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-    '</head><body>' + page + '</body></html>';
   mkdirSync(new URL('../public/', here), { recursive: true });
-  writeFileSync(new URL('../public/mock-check.html', here), wrapped);
+  writeFileSync(new URL('../public/mock-check.html', here), wrap(''));
   console.log('wrote public/mock-check.html');
+}
+
+if (process.argv.includes('--site')) {
+  // Ships the mock with the site at /mock/, so it can be opened on a phone
+  // from the deployed address. Search engines are told not to list it.
+  mkdirSync(new URL('../public/mock/', here), { recursive: true });
+  writeFileSync(new URL('../public/mock/index.html', here), wrap('<meta name="robots" content="noindex">'));
+  console.log('wrote public/mock/index.html');
 }
