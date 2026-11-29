@@ -328,9 +328,18 @@ table {
 th,
 td {
   text-align: left;
-  padding: 6px 16px 6px 0;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--line);
 }
+
+/* The heading row is a tinted band, so a table reads as a table in both
+   themes, even where the row lines are faint. */
+th {
+  background: var(--surface);
+}
+
+th:first-child { border-top-left-radius: 6px; }
+th:last-child { border-top-right-radius: 6px; }
 
 th {
   font-family: var(--font-mono);
