@@ -1,49 +1,48 @@
 ---
-// Search: every post, grouped by the page it is listed on and in the same
-// order as on that page. It is built ahead of time as a normal list; a small
-// script hides the rows and groups that do not match what is typed. Without
-// the script the full list is shown and the browser's own find-in-page works.
+// Search: type words, get the posts whose title or description contain all
+// of them, as cards. Title matches come first. Nothing else is searched: not
+// the body, not the folder names.
+//
+// The cards for every post are built ahead of time and kept hidden; a small
+// script shows the ones that match. With scripts off, every card is shown
+// and the browser's own find-in-page works.
 import Base from '../layouts/Base.astro';
-import { getTree, formatDate, hrefOf, SECTIONS } from '../lib/tree';
+import { getTree, formatDate, hrefOf } from '../lib/tree';
 
 const tree = await getTree();
 
-// One group per page that lists posts: sections first to last, then by path.
-const groups = [...tree.pages]
-  .sort((a, b) => SECTIONS.indexOf(a.split('/')[0]) - SECTIONS.indexOf(b.split('/')[0]) || a.localeCompare(b))
-  .map((folder) => ({
-    folder,
-    // "Notes · Operating Systems": the section, then this page's own title.
-    name: folder.includes('/') ? `${tree.titleOf(folder.split('/')[0])} · ${tree.titleOf(folder)}` : tree.titleOf(folder),
-    files: tree.listing(folder).flatMap((group) => group.files),
-  }))
-  .filter((group) => group.files.length > 0);
+// "Notes · Operating Systems": the section, then the nearest page above the post.
+function where(path: string) {
+  const linked = tree.crumbs(path).filter((crumb) => crumb.href);
+  const parts = [linked[0].text];
+  if (linked.length > 1) parts.push(linked[linked.length - 1].text);
+  return parts.join(' · ');
+}
 ---
 
-<Base title="Search · gck.sh" description="Filter every post on gck.sh by title or description.">
+<Base title="Search · gck.sh" description="Search every post on gck.sh by title or description.">
   <h1>Search</h1>
-  <label class="label" for="search-box">Filter posts by title or description</label>
-  <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type to filter" />
-  <p class="label" id="search-count"></p>
+  <label class="label" for="search-box">Search titles and descriptions</label>
+  <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type a word" />
+  <p class="label" id="search-count">{tree.allPosts.length} posts</p>
   <div id="search-results">
-    {groups.map((group) => (
-      <section class="search-group">
-        <a class="label group-label" href={hrefOf(group.folder)}>{group.name}</a>
-        <ol class="lecture-list search-list">
-          {group.files.map((post) => (
-            <li data-text={`${post.title} ${post.description ?? ''}`.toLowerCase()}>
-              <span class="label">{post.number}</span>
-              <span>
-                <a href={hrefOf(post.path)}>{post.title}</a>
-                {!post.number && <span class="label">{formatDate(post.date)}</span>}
-              </span>
-              {post.description && <p>{post.description}</p>}
-            </li>
-          ))}
-        </ol>
-      </section>
+    {tree.allPosts.map((post) => (
+      <a class="card" href={hrefOf(post.path)} hidden>
+        <span class="card-title">{post.title}</span>
+        {post.description && <span class="card-text">{post.description}</span>}
+        <span class="card-meta">
+          <span class="label">{where(post.path)}</span>
+          <span class="label">{formatDate(post.date)}</span>
+        </span>
+      </a>
     ))}
   </div>
+  <!-- With scripts off, show every card. -->
+  <noscript>
+    <style>
+      .card[hidden] { display: block; }
+    </style>
+  </noscript>
   <script>
     import '../scripts/search.js';
   </script>
