@@ -31,6 +31,38 @@ A paragraph with **bold words**, *italic words*, `inline code`, a [link to the h
 1. A numbered item.
 2. Another numbered item.
 
+## Marker
+
+Two equals signs on each side of some words draw the marker over them. This section shows what happens in every place it could be typed.
+
+**In ordinary text it marks.** A paragraph with ==a marked phrase== in the middle of it.
+
+- In a list it marks: ==the rule of thumb==.
+
+| In a table | it marks |
+| --- | --- |
+| Quantum | ==10 ms== |
+
+**In an aside it marks too.** The aside is the tinted box; the marker is the yellow inside it.
+
+> **Key idea:** the quantum is ==a trade between response time and throughput==.
+
+**In code, a text diagram and verse it is ignored.** The equals signs are shown exactly as typed, because there they are part of the content.
+
+```js
+const same = a ==b== c; // nothing is marked in code
+```
+
+```text
+queue ==head== tail      nothing is marked in a text diagram
+```
+
+```verse
+A line with ==these words== in verse stays as typed.
+```
+
+Inline code is left alone as well: `x ==y== z`.
+
 ## Colours
 
 Every colour on the site is one of these. Nothing uses a colour that is not in this list.
