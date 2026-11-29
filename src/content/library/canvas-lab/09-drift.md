@@ -291,7 +291,9 @@ function loop(now) {
   ctx.lineWidth = 1.2;
   ctx.lineCap = 'round';
 
-  // Debug view: one arrow per cell, length scaled to magnitude.
+  // Debug view: one arrow per cell, length proportional to speed.
+  // At 60 frames a second a kicked cell settles at a speed just under
+  // 500, so 500 maps to the longest arrow that still fits in its cell.
   var cellW = w / NX, cellH = h / NY;
   for (var j = 0; j < NY; j++) {
     for (var i = 0; i < NX; i++) {
@@ -300,7 +302,7 @@ function loop(now) {
       if (mag < 0.01) continue;
       var px = (i + 0.5) * cellW;
       var py = (j + 0.5) * cellH;
-      var len = Math.min(cellW * 0.9, mag * 5);
+      var len = cellW * 0.9 * Math.min(1, mag / 500);
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(px + (u / mag) * len, py + (v / mag) * len);
@@ -417,7 +419,10 @@ function loop(now) {
       if (mag < 0.01) continue;
       var px = (i + 0.5) * cellW;
       var py = (j + 0.5) * cellH;
-      var len = Math.min(cellW * 0.9, mag * 5);
+      // Speeds now run from about 10 to 1000, so arrow length follows
+      // the square root of speed: slow cells stay visible. A speed
+      // of 1000 fills the cell.
+      var len = cellW * 0.9 * Math.min(1, Math.sqrt(mag / 1000));
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(px + (u / mag) * len, py + (v / mag) * len);
@@ -433,6 +438,8 @@ requestAnimationFrame(loop);
 Now the arrows are no longer isolated dots. Diffusion has spread each injection across a small patch of neighbors. The field looks woolly. It is still *not flowing* (the patches do not travel, they just morph and dissolve), but adjacent cells now agree. That agreement is the soil eddies will grow in once we add transport.
 
 We also relaxed the damping factor from `0.98` to `0.995`, and moved it out of `injectForces` into a new `fluidStep` function. With diffusion now bleeding energy sideways every frame, we no longer need to clamp velocities so aggressively to keep them bounded.
+
+One change to the debug view as well. In step 4 every kicked cell ran at nearly the same speed, so a length proportional to speed was fine. Now the kicked cells run near 1000 and the cells between them at anything from 10 to 300, so the arrow length follows the square root of the speed instead. A proportional arrow would shrink the slow cells to dots and hide exactly the spreading we came here to see.
 
 ## Step 6: Reflective Boundaries
 
@@ -543,7 +550,10 @@ function loop(now) {
       if (mag < 0.01) continue;
       var px = (i + 0.5) * cellW;
       var py = (j + 0.5) * cellH;
-      var len = Math.min(cellW * 0.9, mag * 5);
+      // Speeds now run from about 10 to 1000, so arrow length follows
+      // the square root of speed: slow cells stay visible. A speed
+      // of 1000 fills the cell.
+      var len = cellW * 0.9 * Math.min(1, Math.sqrt(mag / 1000));
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(px + (u / mag) * len, py + (v / mag) * len);
@@ -705,7 +715,8 @@ function loop(now) {
       if (mag < 0.01) continue;
       var px = (i + 0.5) * cellW;
       var py = (j + 0.5) * cellH;
-      var len = Math.min(cellW * 0.9, mag * 5);
+      // Square root, as in step 5, so slow and fast cells both show
+      var len = cellW * 0.9 * Math.min(1, Math.sqrt(mag / 20));
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(px + (u / mag) * len, py + (v / mag) * len);
@@ -910,7 +921,8 @@ function loop(now) {
       if (mag < 0.01) continue;
       var px = (i + 0.5) * cellW;
       var py = (j + 0.5) * cellH;
-      var len = Math.min(cellW * 0.9, mag * 60);
+      // Square root, as in step 5, so slow and fast cells both show
+      var len = cellW * 0.9 * Math.min(1, Math.sqrt(mag / 20));
       ctx.beginPath();
       ctx.moveTo(px, py);
       ctx.lineTo(px + (u / mag) * len, py + (v / mag) * len);
@@ -1219,12 +1231,15 @@ var LINE_WIDTH   = 2;
 var EASE         = 1.5;
 
 // Plasma palette: violet → magenta → coral → gold → cyan.
+// Hues keep counting up past 360 (370 is the same hue as 10), so a
+// blend between two stops always takes the short way round the color
+// wheel: magenta reaches coral through red, not back through green.
 var PALETTE = [
   [275, 80, 32],
   [320, 85, 50],
-  [10,  90, 60],
-  [45,  95, 65],
-  [185, 90, 65],
+  [370, 90, 60],
+  [405, 95, 65],
+  [545, 90, 65],
 ];
 
 function paletteColor(t01, alpha) {
@@ -1399,9 +1414,15 @@ function loop(now) {
 
     // Tone blends three signals: velocity magnitude, position
     // (so colors sweep across the canvas), and a slow temporal sine.
+    // Speed sets the place in the palette: still water is violet, a
+    // speed of 12 or more is cyan. (norm would not do here: it hits 1
+    // at a speed of 4, and most of this flow is faster.) Position and
+    // time then shift that by up to 0.15 and 0.1 either way.
+    // paletteColor clamps whatever lands outside 0 to 1.
     var positional = (L.x / w + L.y / h) * 0.5;
     var temporal   = 0.5 + 0.5 * Math.sin(t * 0.12);
-    var targetTone = norm * 0.5 + positional * 0.3 + temporal * 0.2;
+    var targetTone = Math.min(1, mag / 12) +
+      (positional - 0.5) * 0.3 + (temporal - 0.5) * 0.2;
 
     var da = targetAngle - L.angle;
     while (da >  Math.PI) da -= Math.PI * 2;
@@ -1435,13 +1456,15 @@ function loop(now) {
 requestAnimationFrame(loop);
 ```
 
-That is starting to look like a screensaver. Plasma colors sweep across the canvas in slow bands, lines glow where they bunch, dark regions look like deep space. The motion is real fluid motion. There is one annoying problem: when the demo starts, every line is at `angle: 0, len: 0, tone: 0`. For the first second or two you see a parking lot of identical hairs while the field warms up. We fix the warm-up next.
+That is starting to look like a screensaver. Plasma colors sweep across the canvas in slow bands, lines glow where they bunch, dark regions look like deep space. The motion is real fluid motion. There is one annoying problem: when the demo starts, every line is at `angle: 0, len: 0, tone: 0`. For the first second or two you see a parking lot of identical hairs while the field warms up. We fix that next.
 
 ## Step 11: Pre-warming and Wandering Eddies
 
 Two small additions, both invisible if you do them right.
 
 **Pre-warming.** Before the first `requestAnimationFrame`, run 240 fluid steps in a tight synchronous loop. That is four seconds of simulated time. Forces inject, advection carries them, projection sculpts them, the field reaches a steady-state energy where damping balances injection. When the user finally sees the canvas, the flow is already in full swing.
+
+The lines need the same head start, or they would still spend their first second growing out of `len: 0`. So right after the line grid is built, one more loop sets each line's `angle`, `len` and `tone` straight to the values the draw loop would ease it toward: sample the pre-warmed field at the line's anchor, run the same target formulas, and assign instead of easing.
 
 **Drifting noise origin.** If the noise we sample is always evaluated at the same coordinates, eddies form at fixed canvas positions and just morph in place. To get them to *wander*, offset the noise input by a slowly-drifting amount. Two slow sines at incommensurate frequencies will never repeat exactly, so the eddy positions wander aperiodically across the canvas. This is the trick that gives Drift its characteristic gliding motion.
 
@@ -1482,8 +1505,8 @@ var LINE_WIDTH   = 2;
 var EASE         = 1.5;
 
 var PALETTE = [
-  [275, 80, 32], [320, 85, 50], [10,  90, 60],
-  [45,  95, 65], [185, 90, 65],
+  [275, 80, 32], [320, 85, 50], [370, 90, 60],
+  [405, 95, 65], [545, 90, 65],
 ];
 
 function paletteColor(t01, alpha) {
@@ -1644,6 +1667,23 @@ for (var gy = GRID_SPACING / 2; gy < h; gy += GRID_SPACING) {
   }
 }
 
+// Settle the lines too. Each one starts at the angle, length and
+// tone the loop below would ease it toward (same formulas), so the
+// first frame shows the pre-warmed flow at full size instead of
+// lines growing out of nothing.
+for (var i = 0; i < lines.length; i++) {
+  var L = lines[i];
+  var v = sampleVelocity(L.x, L.y);
+  var mag = Math.sqrt(v.x * v.x + v.y * v.y);
+  var norm = Math.min(1, Math.sqrt(mag) * 0.5);
+  var positional = (L.x / w + L.y / h) * 0.5;
+  var temporal   = 0.5 + 0.5 * Math.sin(t * 0.12);
+  L.angle = Math.atan2(v.y, v.x);
+  L.len   = LINE_LENGTH * norm;
+  L.tone  = Math.min(1, mag / 12) +
+    (positional - 0.5) * 0.3 + (temporal - 0.5) * 0.2;
+}
+
 function loop(now) {
   var dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -1670,7 +1710,8 @@ function loop(now) {
 
     var positional = (L.x / w + L.y / h) * 0.5;
     var temporal   = 0.5 + 0.5 * Math.sin(t * 0.12);
-    var targetTone = norm * 0.5 + positional * 0.3 + temporal * 0.2;
+    var targetTone = Math.min(1, mag / 12) +
+      (positional - 0.5) * 0.3 + (temporal - 0.5) * 0.2;
 
     var da = targetAngle - L.angle;
     while (da >  Math.PI) da -= Math.PI * 2;
@@ -1702,7 +1743,7 @@ function loop(now) {
 requestAnimationFrame(loop);
 ```
 
-The field no longer starts from rest: we ran the simulation forward four seconds before drawing, so the flow is fully developed from the first frame. The lines themselves still start at `len: 0` and take about a second to ease in, but they grow straight into the finished flow instead of into a field that is still warming up. And if you let it run, the bright eddies *travel* across the canvas instead of pulsing in place. We are one demo away from Drift.
+The opening frame is no longer a parking lot. It shows an already-flowing field, because we ran the simulation forward four seconds before drawing and started every line at its settled angle, length and tone. And if you let it run, the bright eddies *travel* across the canvas instead of pulsing in place. We are one demo away from Drift.
 
 ## Step 12: The Final Boss
 
@@ -1731,7 +1772,7 @@ Culling:
 if (line.len < MIN_LINE) continue;
 ```
 
-Skips lines too short to see. This flow is strong nearly everywhere, so after the opening frame it almost never fires.
+Skips lines too short to see. This flow is strong nearly everywhere, so it almost never fires.
 
 ```js canvas title="Step 12: The Drift" size=500x400 fluid
 // Final Drift. Same code as the Lesson 8 demo, fully explained now.
@@ -1764,12 +1805,14 @@ var vy0 = new Float32Array(N);
 var pf  = new Float32Array(N);
 var dvg = new Float32Array(N);
 
+// Hues keep counting up past 360 (370 is the same hue as 10), so a
+// blend between two stops takes the short way round the color wheel.
 var PALETTE = [
   [275, 80, 32],   // deep violet
   [320, 85, 50],   // magenta
-  [10,  90, 60],   // coral
-  [45,  95, 65],   // gold
-  [185, 90, 65],   // cyan
+  [370, 90, 60],   // coral
+  [405, 95, 65],   // gold
+  [545, 90, 65],   // cyan
 ];
 
 function paletteColor(t01, alpha) {
@@ -1904,8 +1947,8 @@ function fluidStep(dt) {
   }
 }
 
-// Pre-warm 4 seconds of simulated time so the flow is already
-// fully developed when the first frame draws.
+// Pre-warm 4 seconds of simulated time so the first visible frame
+// already shows a fully developed flow.
 for (var w_ = 0; w_ < 240; w_++) fluidStep(1 / 60);
 
 function sampleVelocity(px, py) {
@@ -1931,6 +1974,21 @@ for (var gy = GRID_SPACING / 2; gy < h; gy += GRID_SPACING) {
   for (var gx = GRID_SPACING / 2; gx < w; gx += GRID_SPACING) {
     lines.push({ x: gx, y: gy, angle: 0, len: 0, tone: 0 });
   }
+}
+
+// Settle the lines too: start each one at the angle, length and tone
+// the loop would ease it toward, so the first frame is the full flow.
+for (var i = 0; i < lines.length; i++) {
+  var L = lines[i];
+  var v = sampleVelocity(L.x, L.y);
+  var mag = Math.sqrt(v.x * v.x + v.y * v.y);
+  var norm = Math.min(1, Math.sqrt(mag) * 0.5);
+  var positional = (L.x / w + L.y / h) * 0.5;
+  var temporal   = 0.5 + 0.5 * Math.sin(t * 0.12);
+  L.angle = Math.atan2(v.y, v.x);
+  L.len   = LINE_LENGTH * norm;
+  L.tone  = Math.min(1, mag / 12) +
+    (positional - 0.5) * 0.3 + (temporal - 0.5) * 0.2;
 }
 
 function loop(now) {
@@ -1959,7 +2017,8 @@ function loop(now) {
 
     var positional = (L.x / w + L.y / h) * 0.5;
     var temporal   = 0.5 + 0.5 * Math.sin(t * 0.12);
-    var targetTone = norm * 0.5 + positional * 0.3 + temporal * 0.2;
+    var targetTone = Math.min(1, mag / 12) +
+      (positional - 0.5) * 0.3 + (temporal - 0.5) * 0.2;
 
     var da = targetAngle - L.angle;
     while (da >  Math.PI) da -= Math.PI * 2;
@@ -1968,7 +2027,7 @@ function loop(now) {
     L.len   += (targetLen  - L.len)  * k;
     L.tone  += (targetTone - L.tone) * k;
 
-    // Cull lines too short to see (calm zones, and the opening frame).
+    // Cull lines too short to see (calm zones).
     if (L.len < MIN_LINE) continue;
 
     var ex = L.x + Math.cos(L.angle) * L.len;

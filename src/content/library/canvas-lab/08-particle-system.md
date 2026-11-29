@@ -1729,12 +1729,14 @@ function sampleVelocity(px, py) {
 
 // Plasma-ish palette: deep violet → magenta → coral → gold → cyan.
 // Each entry is [h, s, l]. We blend along this gradient by field strength.
+// Hues keep counting up past 360 (370 is the same hue as 10), so a
+// blend between two stops takes the short way round the color wheel.
 var PALETTE = [
   [275, 80, 32],   // deep violet
   [320, 85, 50],   // magenta
-  [10,  90, 60],   // coral
-  [45,  95, 65],   // gold
-  [185, 90, 65],   // cyan
+  [370, 90, 60],   // coral
+  [405, 95, 65],   // gold
+  [545, 90, 65],   // cyan
 ];
 
 function paletteColor(t01, alpha) {
@@ -1769,6 +1771,20 @@ function buildGrid() {
 }
 buildGrid();
 
+// Settle the lines: start each one at the angle, length and tone the
+// loop would ease it toward, so the first frame is the full flow.
+for (var i = 0; i < lines.length; i++) {
+  var L = lines[i];
+  var v = sampleVelocity(L.x, L.y);
+  var mag = Math.sqrt(v.x * v.x + v.y * v.y);
+  var norm = Math.min(1, Math.sqrt(mag) * 0.5);
+  var positional = (L.x / w + L.y / h) * 0.5;
+  var temporal   = 0.5 + 0.5 * Math.sin(t * 0.12);
+  L.angle = Math.atan2(v.y, v.x);
+  L.len   = LINE_LENGTH * norm;
+  L.tone  = Math.min(1, mag / 12) +
+    (positional - 0.5) * 0.3 + (temporal - 0.5) * 0.2;
+}
 
 function loop(now) {
   var dt = Math.min(0.05, (now - last) / 1000);
@@ -1802,9 +1818,13 @@ function loop(now) {
     // Tone now blends three signals so colors shift across space and
     // time instead of just tracking velocity. Result: bands of color
     // sweep across the canvas as the fluid carries them.
+    // Speed sets the place in the palette (still = violet, 12 or
+    // faster = cyan); position and time shift it a little either way.
+    // paletteColor clamps whatever lands outside 0 to 1.
     var positional = (L.x / w + L.y / h) * 0.5;        // diagonal gradient
     var temporal   = 0.5 + 0.5 * Math.sin(t * 0.12);   // slow palette breathe
-    var targetTone = (norm * 0.5 + positional * 0.3 + temporal * 0.2);
+    var targetTone = Math.min(1, mag / 12) +
+      (positional - 0.5) * 0.3 + (temporal - 0.5) * 0.2;
 
     var da = targetAngle - L.angle;
     while (da >  Math.PI) da -= Math.PI * 2;
