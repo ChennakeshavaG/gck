@@ -696,8 +696,11 @@ ctx.fillText('setTransform ignores all previous transforms', 50, 265);
 Every beginner hits these. Learn them now so you can spot them immediately.
 
 > **Mistake #1, forgetting save/restore:** Transforms accumulate. If you translate(100, 0) in a loop without restoring, each iteration adds another 100px. Your shapes fly off-screen.
+>
 > **Mistake #2, rotating without translating first:** `rotate()` spins around the origin (0,0), which is the top-left corner by default. If you want to rotate a shape in-place, translate to its center first.
+>
 > **Mistake #3, wrong transform order:** Transforms apply to the *current* coordinate system. If you rotate first, then translate, the translation follows the rotated axes.
+>
 > **Mistake #4, scale affects everything:** `scale(2, 2)` doubles not just shapes, but also line widths, text sizes, and translations. If you `scale(2,2)` then `translate(50, 0)`, you actually move 100 pixels.
 
 ```js canvas title="Common Mistake: Rotate Without Translate" size=500x300

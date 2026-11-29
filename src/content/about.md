@@ -8,7 +8,7 @@ Chennakeshava Gudapalli. Born & brought up in *India*. I love beaches and bike r
 
 I like solving problems and thinking about stuff for the most part. Programming is a means to do both, and I ended up as a software developer. I work at Zoho currently, on Identity & Access Management domain writing enterprise software. Java is my daily language for computers, I can understand other languages as well. With people, I am fluent in English, Telugu, and Tamil. I can pick up any new language if I get some hands on time and a reason to learn, read, and write it.
 
-If you are looking for my socials: [LinkedIn](https://www.linkedin.com/in/chennakeshava-gudapalli-1126251b6/) / [GitHub](https://github.com/ChennakeshavaG)
+If you are looking for my socials -> [LinkedIn](https://www.linkedin.com/in/chennakeshava-gudapalli-1126251b6/) / [GitHub](https://github.com/ChennakeshavaG)
 
 ---
 

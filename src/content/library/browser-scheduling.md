@@ -499,10 +499,10 @@ scheduler.postTask(async () => {
 scheduler.postTask(() => console.log('B'), { priority: 'user-visible' });
 ```
 
-| Step | With `scheduler.yield()` | With `setTimeout(0)` |
+| Step | yield | setTimeout |
 | --- | --- | --- |
-| 1 | Runs the first half of A: logs `A1`. The rest of A is queued as a continuation, one level above B | Runs the first half of A: logs `A1`. The rest of A is queued as a timer, a separate queue from the scheduler |
-| 2 | The continuation outranks B: logs `A2` | B was queued first: logs `B` |
+| 1 | Logs `A1`. The rest of A is queued as a continuation, one level above B | Logs `A1`. The rest of A is queued as a timer, outside the scheduler |
+| 2 | The continuation outranks B (level 3 beats level 2): logs `A2` | B was queued first: logs `B` |
 | 3 | Logs `B` | Logs `A2` |
 | Result | A1, A2, B | A1, B, A2 |
 
@@ -1039,28 +1039,28 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
       <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
     </marker>
   </defs>
-  <rect class="fig-box" x="110" y="8" width="140" height="40" rx="4"/>
+  <rect class="fig-box" x="88" y="8" width="184" height="40" rx="4"/>
   <text class="fig-text" x="180" y="25" text-anchor="middle">Browser process</text>
   <text class="fig-note" x="180" y="39" text-anchor="middle">one per Chrome instance</text>
   <path class="fig-line" d="M180 48 V70"/>
   <path class="fig-line" d="M45 70 H315"/>
   <text class="fig-note" x="188" y="63" text-anchor="start">IPC via Mojo</text>
   <path class="fig-line" d="M45 70 V88" marker-end="url(#processes-arrow)"/>
-  <rect class="fig-box" x="3" y="90" width="84" height="56" rx="4"/>
+  <rect class="fig-box" x="2" y="90" width="86" height="56" rx="4"/>
   <text class="fig-text" x="45" y="108" text-anchor="middle">Renderer</text>
   <text class="fig-note" x="45" y="123" text-anchor="middle">example.com</text>
   <path class="fig-line" d="M135 70 V88" marker-end="url(#processes-arrow)"/>
-  <rect class="fig-box" x="93" y="90" width="84" height="56" rx="4"/>
+  <rect class="fig-box" x="92" y="90" width="86" height="56" rx="4"/>
   <text class="fig-text" x="135" y="108" text-anchor="middle">Renderer</text>
   <text class="fig-note" x="135" y="123" text-anchor="middle">ads.com</text>
   <text class="fig-note" x="135" y="137" text-anchor="middle">(OOPIF)</text>
   <path class="fig-line" d="M225 70 V88" marker-end="url(#processes-arrow)"/>
-  <rect class="fig-box" x="183" y="90" width="84" height="56" rx="4"/>
+  <rect class="fig-box" x="182" y="90" width="86" height="56" rx="4"/>
   <text class="fig-text" x="225" y="108" text-anchor="middle">Renderer</text>
   <text class="fig-note" x="225" y="123" text-anchor="middle">youtube.com</text>
   <text class="fig-note" x="225" y="137" text-anchor="middle">(OOPIF)</text>
   <path class="fig-line" d="M315 70 V88" marker-end="url(#processes-arrow)"/>
-  <rect class="fig-box" x="273" y="90" width="84" height="56" rx="4"/>
+  <rect class="fig-box" x="272" y="90" width="86" height="56" rx="4"/>
   <text class="fig-text" x="315" y="108" text-anchor="middle">GPU / Viz</text>
   <text class="fig-note" x="315" y="123" text-anchor="middle">one shared</text>
 </svg>
@@ -1074,7 +1074,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
     </marker>
   </defs>
   <rect class="fig-box" x="80" y="8" width="260" height="32" rx="4"/>
-  <text class="fig-text" x="210" y="28" text-anchor="middle">1. Pick the oldest runnable task</text>
+  <text class="fig-text" x="210" y="28" text-anchor="middle">1. Pick the oldest task, any queue</text>
   <path class="fig-line" d="M210 40 V56" marker-end="url(#event-loop-arrow)"/>
   <rect class="fig-box" x="80" y="58" width="260" height="32" rx="4"/>
   <text class="fig-text" x="210" y="78" text-anchor="middle">2. Run it to completion</text>
@@ -1084,7 +1084,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="210" y="142" text-anchor="middle">drain the queue until it is empty</text>
   <path class="fig-line" d="M210 154 V170" marker-end="url(#event-loop-arrow)"/>
   <rect class="fig-box fig-focus" x="80" y="172" width="260" height="32" rx="4"/>
-  <text class="fig-text" x="210" y="192" text-anchor="middle">4. Is it time to render?</text>
+  <text class="fig-text" x="210" y="192" text-anchor="middle">4. Rendering opportunity?</text>
   <path class="fig-line" d="M210 204 V236" marker-end="url(#event-loop-arrow)"/>
   <text class="fig-note" x="218" y="224" text-anchor="start">yes</text>
   <rect class="fig-box" x="80" y="238" width="260" height="46" rx="4"/>
@@ -1103,7 +1103,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
       <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
     </marker>
   </defs>
-  <text class="fig-note" x="30" y="14" text-anchor="start">BROWSER PROCESS</text>
+  <text class="fig-note" x="30" y="14" text-anchor="start">BROWSER PROCESS (UI THREAD)</text>
   <rect class="fig-box" x="30" y="20" width="300" height="30" rx="4"/>
   <text class="fig-text" x="180" y="39" text-anchor="middle">Mouse, touch or key event from the OS</text>
   <path class="fig-line" d="M180 50 V64" marker-end="url(#input-path-arrow)"/>
@@ -1125,12 +1125,12 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-text" x="180" y="247" text-anchor="middle">Click, key, touchstart, touchend</text>
   <text class="fig-note" x="180" y="262" text-anchor="middle">posted to the main thread</text>
   <rect class="fig-box" x="30" y="283" width="300" height="44" rx="4"/>
-  <text class="fig-text" x="180" y="301" text-anchor="middle">Area with a non-passive listener</text>
+  <text class="fig-text" x="180" y="301" text-anchor="middle">Non-fast-scrollable region</text>
   <text class="fig-note" x="180" y="316" text-anchor="middle">posted to main, waits for preventDefault</text>
   <path class="fig-line" d="M330 251 H346 V385"/>
   <path class="fig-line" d="M330 305 H346"/>
   <path class="fig-line" d="M346 385 H332" marker-end="url(#input-path-arrow)"/>
-  <text class="fig-note" x="30" y="352" text-anchor="start">MAIN THREAD</text>
+  <text class="fig-note" x="30" y="352" text-anchor="start">MAIN THREAD, VIA MainThreadEventQueue</text>
   <rect class="fig-box" x="30" y="358" width="300" height="50" rx="4"/>
   <text class="fig-text" x="180" y="378" text-anchor="middle">Your event handler runs</text>
   <text class="fig-note" x="180" y="394" text-anchor="middle">then microtasks, and maybe a paint</text>
@@ -1147,7 +1147,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="40" y="14" text-anchor="start">COMPOSITOR THREAD</text>
   <path class="fig-line" d="M40 30 H328"/>
   <circle class="fig-box fig-focus" cx="168" cy="30" r="4"/>
-  <text class="fig-note" x="176" y="24" text-anchor="start">click arrives at 4 ms</text>
+  <text class="fig-note" x="176" y="22" text-anchor="start">click arrives at 4 ms</text>
   <path class="fig-line" d="M168 36 V70" marker-end="url(#click-during-task-arrow)"/>
   <text class="fig-note" x="40" y="66" text-anchor="start">MAIN THREAD</text>
   <rect class="fig-box" x="40" y="72" width="256" height="30" rx="4"/>
@@ -1159,7 +1159,8 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="40" y="166" text-anchor="start">the click waits until the task ends</text>
   <text class="fig-note" x="40" y="184" text-anchor="middle">0</text>
   <text class="fig-note" x="168" y="184" text-anchor="middle">4</text>
-  <text class="fig-note" x="296" y="184" text-anchor="middle">8 ms</text>
+  <text class="fig-note" x="296" y="184" text-anchor="middle">8</text>
+  <text class="fig-note" x="303" y="184" text-anchor="start">ms</text>
 </svg>
 ```
 
@@ -1176,8 +1177,8 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="30" y="106" text-anchor="start">MAIN THREAD</text>
   <rect class="fig-box" x="30" y="112" width="300" height="32" rx="4"/>
   <text class="fig-text" x="180" y="132" text-anchor="middle">a task is running</text>
-  <path class="fig-line" d="M110 112 V54" marker-end="url(#peek-arrow)" stroke-dasharray="4 3"/>
-  <text class="fig-note" x="118" y="86" text-anchor="start">isInputPending()</text>
+  <path class="fig-line" d="M130 112 V54" marker-end="url(#peek-arrow)" stroke-dasharray="4 3"/>
+  <text class="fig-note" x="138" y="86" text-anchor="start">isInputPending()</text>
   <path class="fig-line" d="M260 52 V110" marker-end="url(#peek-arrow)" stroke-dasharray="4 3"/>
   <text class="fig-note" x="268" y="86" text-anchor="start">true</text>
 </svg>
@@ -1192,15 +1193,15 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   </defs>
   <path class="fig-line" d="M20 26 V20 H340 V26"/>
   <text class="fig-note" x="180" y="14" text-anchor="middle">INP: from the click to the next paint</text>
-  <rect class="fig-box" x="20" y="34" width="84" height="34" rx="4"/>
-  <text class="fig-text" x="62" y="55" text-anchor="middle">Input delay</text>
-  <rect class="fig-box" x="104" y="34" width="80" height="34" rx="4"/>
-  <text class="fig-text" x="144" y="55" text-anchor="middle">Processing</text>
-  <rect class="fig-box" x="184" y="34" width="156" height="34" rx="4"/>
-  <text class="fig-text" x="262" y="55" text-anchor="middle">Presentation delay</text>
-  <text class="fig-note" x="62" y="84" text-anchor="middle">waiting</text>
-  <text class="fig-note" x="144" y="84" text-anchor="middle">handlers</text>
-  <text class="fig-note" x="262" y="84" text-anchor="middle">render and paint</text>
+  <rect class="fig-box" x="20" y="34" width="92" height="34" rx="4"/>
+  <text class="fig-text" x="66" y="55" text-anchor="middle">Input delay</text>
+  <rect class="fig-box" x="112" y="34" width="86" height="34" rx="4"/>
+  <text class="fig-text" x="155" y="55" text-anchor="middle">Processing</text>
+  <rect class="fig-box" x="198" y="34" width="142" height="34" rx="4"/>
+  <text class="fig-text" x="269" y="55" text-anchor="middle">Presentation delay</text>
+  <text class="fig-note" x="66" y="84" text-anchor="middle">waiting</text>
+  <text class="fig-note" x="155" y="84" text-anchor="middle">handlers</text>
+  <text class="fig-note" x="269" y="84" text-anchor="middle">render and paint</text>
   <text class="fig-note" x="20" y="102" text-anchor="start">click</text>
   <text class="fig-note" x="340" y="102" text-anchor="end">paint</text>
 </svg>
@@ -1213,8 +1214,8 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
       <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
     </marker>
   </defs>
-  <text class="fig-note" x="130" y="16" text-anchor="middle">await scheduler.yield()</text>
-  <path class="fig-line" d="M130 20 V28"/>
+  <text class="fig-note" x="130" y="12" text-anchor="middle">await scheduler.yield()</text>
+  <path class="fig-line" d="M130 18 V28"/>
   <rect class="fig-box" x="20" y="28" width="110" height="32" rx="4"/>
   <text class="fig-text" x="75" y="48" text-anchor="middle">Task A: part 1</text>
   <rect class="fig-line" x="134" y="28" width="92" height="32" rx="4" stroke-dasharray="4 3"/>
@@ -1262,7 +1263,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="40" y="14" text-anchor="start">COMPOSITOR THREAD</text>
   <path class="fig-line" d="M40 30 H328"/>
   <circle class="fig-box fig-focus" cx="168" cy="30" r="4"/>
-  <text class="fig-note" x="176" y="24" text-anchor="start">click arrives at 4 ms</text>
+  <text class="fig-note" x="176" y="22" text-anchor="start">click arrives at 4 ms</text>
   <path class="fig-line" d="M168 36 V70" marker-end="url(#yield-on-input-only-arrow)"/>
   <text class="fig-note" x="40" y="66" text-anchor="start">MAIN THREAD</text>
   <rect class="fig-box" x="40" y="72" width="256" height="30" rx="4"/>
@@ -1274,7 +1275,8 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="40" y="166" text-anchor="start">at 8 ms: input is pending, so it yields</text>
   <text class="fig-note" x="40" y="184" text-anchor="middle">0</text>
   <text class="fig-note" x="168" y="184" text-anchor="middle">4</text>
-  <text class="fig-note" x="296" y="184" text-anchor="middle">8 ms</text>
+  <text class="fig-note" x="296" y="184" text-anchor="middle">8</text>
+  <text class="fig-note" x="303" y="184" text-anchor="start">ms</text>
 </svg>
 ```
 
@@ -1288,7 +1290,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="40" y="14" text-anchor="start">COMPOSITOR THREAD</text>
   <path class="fig-line" d="M40 30 H328"/>
   <circle class="fig-box fig-focus" cx="168" cy="30" r="4"/>
-  <text class="fig-note" x="176" y="24" text-anchor="start">click arrives at 4 ms</text>
+  <text class="fig-note" x="176" y="22" text-anchor="start">click arrives at 4 ms</text>
   <path class="fig-line" d="M168 36 V70" marker-end="url(#yield-on-budget-arrow)"/>
   <text class="fig-note" x="40" y="66" text-anchor="start">MAIN THREAD</text>
   <rect class="fig-box" x="40" y="72" width="32" height="30" rx="4"/>
@@ -1309,7 +1311,8 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <text class="fig-note" x="40" y="184" text-anchor="middle">0</text>
   <text class="fig-note" x="168" y="184" text-anchor="middle">4</text>
   <text class="fig-note" x="200" y="184" text-anchor="middle">5</text>
-  <text class="fig-note" x="296" y="184" text-anchor="middle">8 ms</text>
+  <text class="fig-note" x="296" y="184" text-anchor="middle">8</text>
+  <text class="fig-note" x="303" y="184" text-anchor="start">ms</text>
 </svg>
 ```
 
@@ -1320,7 +1323,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
       <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
     </marker>
   </defs>
-  <text class="fig-note" x="20" y="16" text-anchor="start">Yield only when input is pending</text>
+  <text class="fig-note" x="20" y="16" text-anchor="start">Anti-pattern: yield only on pending input</text>
   <rect class="fig-box" x="20" y="22" width="72" height="24" rx="4"/>
   <text class="fig-text" x="56" y="38" text-anchor="middle">8 ms+</text>
   <rect class="fig-box" x="95" y="22" width="72" height="24" rx="4"/>
@@ -1334,7 +1337,7 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
   <rect class="fig-box" x="158" y="92" width="135" height="24" rx="4"/>
   <text class="fig-text" x="225" y="108" text-anchor="middle">about 15 ms</text>
   <text class="fig-note" x="20" y="132" text-anchor="start">click waits up to 15 ms; no adapting to load</text>
-  <text class="fig-note" x="20" y="156" text-anchor="start">5 ms budget, or input pending: whichever first</text>
+  <text class="fig-note" x="20" y="156" text-anchor="start">Correct: 5 ms budget, or input pending</text>
   <rect class="fig-box fig-focus" x="20" y="162" width="45" height="24" rx="4"/>
   <text class="fig-text" x="42" y="178" text-anchor="middle">5 ms</text>
   <rect class="fig-box fig-focus" x="68" y="162" width="45" height="24" rx="4"/>
@@ -1360,21 +1363,21 @@ In a Chrome + Firefox MV3 extension (Safari is not a target), Chromium >= 94 cov
       <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
     </marker>
   </defs>
-  <rect class="fig-box" x="30" y="8" width="300" height="28" rx="4"/>
-  <text class="fig-text" x="42" y="26" text-anchor="start">1. Input events</text>
-  <rect class="fig-box" x="30" y="42" width="300" height="28" rx="4"/>
-  <text class="fig-text" x="42" y="60" text-anchor="start">2. requestAnimationFrame callbacks</text>
-  <rect class="fig-box" x="30" y="76" width="300" height="28" rx="4"/>
-  <text class="fig-text" x="42" y="94" text-anchor="start">3. Style and layout</text>
-  <rect class="fig-box" x="30" y="110" width="300" height="28" rx="4"/>
-  <text class="fig-text" x="42" y="128" text-anchor="start">4. Paint and composite</text>
-  <rect class="fig-box fig-focus" x="30" y="144" width="300" height="46" rx="4"/>
-  <text class="fig-text" x="42" y="162" text-anchor="start">5. Idle window: requestIdleCallback</text>
-  <text class="fig-note" x="42" y="178" text-anchor="start">time left = next vsync minus now, max 50 ms</text>
-  <rect class="fig-box" x="30" y="196" width="300" height="28" rx="4"/>
-  <text class="fig-text" x="42" y="214" text-anchor="start">6. Timers (setTimeout), if time remains</text>
-  <rect class="fig-box" x="30" y="230" width="300" height="28" rx="4"/>
-  <text class="fig-text" x="42" y="248" text-anchor="start">7. Microtasks, after every task</text>
-  <text class="fig-note" x="30" y="276" text-anchor="start">top to bottom: the order within one frame</text>
+  <rect class="fig-box" x="20" y="8" width="320" height="28" rx="4"/>
+  <text class="fig-text" x="32" y="26" text-anchor="start">1. Input events</text>
+  <rect class="fig-box" x="20" y="42" width="320" height="28" rx="4"/>
+  <text class="fig-text" x="32" y="60" text-anchor="start">2. requestAnimationFrame callbacks</text>
+  <rect class="fig-box" x="20" y="76" width="320" height="28" rx="4"/>
+  <text class="fig-text" x="32" y="94" text-anchor="start">3. Style and layout</text>
+  <rect class="fig-box" x="20" y="110" width="320" height="28" rx="4"/>
+  <text class="fig-text" x="32" y="128" text-anchor="start">4. Paint and composite</text>
+  <rect class="fig-box fig-focus" x="20" y="144" width="320" height="46" rx="4"/>
+  <text class="fig-text" x="32" y="162" text-anchor="start">5. Idle window: requestIdleCallback</text>
+  <text class="fig-note" x="32" y="178" text-anchor="start">time left = next vsync minus now, max 50 ms</text>
+  <rect class="fig-box" x="20" y="196" width="320" height="28" rx="4"/>
+  <text class="fig-text" x="32" y="214" text-anchor="start">6. Timers (setTimeout), if time remains</text>
+  <rect class="fig-box" x="20" y="230" width="320" height="28" rx="4"/>
+  <text class="fig-text" x="32" y="248" text-anchor="start">Microtasks run after each task above</text>
+  <text class="fig-note" x="20" y="276" text-anchor="start">steps 1 to 6: the order within one frame</text>
 </svg>
 ```

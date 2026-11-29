@@ -2023,6 +2023,7 @@ __raf = requestAnimationFrame(loop);
 ## What You Built
 
 > **You shipped a real-time fluid simulation.** Forces inject; diffusion smooths; pressure projection enforces incompressibility; advection carries the field through itself. On top of that, a static grid of line segments samples the field with bilinear interpolation, eases toward its target angle and length, and renders with a plasma palette and screen blending. Everything in this chapter (every demo from step 1 forward) exists in roughly 200 lines of JavaScript, with no library, no GPU, and no allocations in the hot loop.
+>
 > Real-time fluid simulation was a SIGGRAPH paper in 1999. Twenty-five years later it runs in a browser tab on a budget laptop while you read this. That is the gradient the web has been climbing.
 
 ## Where to Go Next

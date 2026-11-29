@@ -5,6 +5,10 @@ Kept as a record of how it was done; it is not part of the site.
   node design/convert-lessons.mjs      (first: the Canvas Lab lessons)
   python3 design/migrate-diagrams.py   (then this)
 
+NOTE: after this ran, the figures were looked at in a browser and adjusted by
+hand in the Markdown files (box widths, label positions, a few labels). Do not
+run this again: it would undo those fixes. The Markdown files are the truth.
+
 Each old diagram was read and redrawn in the form that explains its idea
 best: fourteen became figures (SVG, palette colours only, 360 units wide so
 they read on a phone) and four became tables.

@@ -81,9 +81,13 @@ ctx.textAlign = 'left';
 Canvas accepts any color format that CSS understands. Let's explore each one so you know your options.
 
 > **Named Colors:** CSS has 140+ built-in color names like `crimson`, `cornflowerblue`, `salmon`. Easy to read, but limited palette.
+>
 > **Hex (#rrggbb):** Each pair of hex digits represents a channel: `#ff0000` = red 255, green 0, blue 0. Compact, widely used.
+>
 > **RGB (r, g, b):** `rgb(255, 0, 0)`, same as hex but easier to read. Values 0-255 per channel.
+>
 > **RGBA (r, g, b, a):** Like RGB but with an alpha (opacity) channel from 0.0 (invisible) to 1.0 (solid).
+>
 > **HSL (h, s%, l%):** Hue (0-360 degrees on a color wheel), Saturation (0-100%), Lightness (0-100%). Often more intuitive; we'll explore this next.
 
 ```js canvas title="All Color Formats Side by Side" size=500x340
@@ -123,7 +127,9 @@ formats.forEach(function(c, i) {
 RGB makes you juggle three numbers to get a color. **HSL (Hue, Saturation, Lightness)** lets you think about color the way you already do: pick a color, decide how bold it should be, then choose how light or dark.
 
 **Hue**: "What color?" Pick a spot on the rainbow. It is a number from 0 to 360, like degrees on a circle. 0 is red, 120 is green, 240 is blue, and 360 wraps back to red.
+
 **Saturation**: "How vivid?" At 100% the color is pure and vibrant. At 0% all the color drains out and you get gray.
+
 **Lightness**: "How light or dark?" 0% is always black, 100% is always white, and 50% gives you the true color.
 
 ```text
@@ -287,7 +293,9 @@ ctx.fillText('hsl(hue, 75%, 55%) where hue = i * 30', 20, 270);
 Every shape you draw on Canvas uses two style properties. Think of them like choosing your art supplies:
 
 > **fillStyle**: the paint color that fills the inside of shapes. Like choosing which paint to pour into a bucket.
+>
 > **strokeStyle**: the pen color for outlines. Like choosing which marker to trace edges with.
+>
 > Both accept any color format. Once set, they stay set until you change them, like picking up a new paintbrush.
 
 ```js canvas title="fillStyle vs strokeStyle" size=500x300
@@ -356,6 +364,7 @@ behind it.          light through.       transparent.
 ```
 
 **Method 1:** `ctx.globalAlpha = 0.5` affects ALL subsequent draws. Remember to reset it to 1.0!
+
 **Method 2:** `rgba(r, g, b, alpha)` or `hsla(h, s%, l%, alpha)` for per-color transparency. More precise control.
 
 ```js canvas title="globalAlpha vs RGBA: Two Approaches" size=500x350
@@ -467,6 +476,7 @@ Diagonal:    (0, 0)
 ```
 
 After creating the gradient, add color stops: `gradient.addColorStop(position, color)`
+
 `position` is 0.0 (start) to 1.0 (end). You can add as many stops as you want!
 
 ```js canvas title="Linear Gradient Directions" size=500x400
@@ -653,8 +663,11 @@ ctx.fillText('metallic button', 270, 360);
 Besides solid colors and gradients, you can fill shapes with a **repeating pattern**. A pattern is like digital wallpaper: you create a small tile, and Canvas repeats it to fill any shape.
 
 > `createPattern(image, repetition)` where:
+>
 > **image** = any image source (Image, Canvas, Video)
+>
 > **repetition** = `"repeat"` (tile both ways), `"repeat-x"` (horizontal only), `"repeat-y"` (vertical only), `"no-repeat"` (once)
+>
 > The easiest way to make patterns is to draw a tile on an offscreen canvas, then use that canvas as the pattern source.
 
 ```js canvas title="createPattern: Repeating Tile Patterns" size=500x380
@@ -750,7 +763,9 @@ ctx.fillText('Tip: patterns are great for backgrounds!', 20, 375);
 `globalCompositeOperation` controls how new shapes interact with existing content on the canvas. The default is `"source-over"`, where new shapes paint on top. But there are 26 different modes that let you multiply, screen, subtract, and more.
 
 **Analogy: Photo editing layers.** If you've used Photoshop or GIMP, composite operations are like blend modes. They control how a new layer combines with layers below it.
+
 **"source"** = the new shape you're drawing
+
 **"destination"** = what's already on the canvas
 
 ```text
@@ -867,6 +882,7 @@ ctx.fillText('destination-out punches holes through existing content', 30, 290);
 Lines in Canvas aren't just "draw a line." You can control their thickness, how their ends look, how corners connect, and whether they're dashed.
 
 **lineWidth**: thickness in pixels. The line is centered on the path, so half the width extends to each side.
+
 **lineCap**: how line endpoints are drawn:
 
 ```text
@@ -1061,7 +1077,9 @@ draw();
 Canvas can add shadows to anything you draw: shapes, text, and images. There are four shadow properties that work together.
 
 **shadowColor**: the shadow's color (use rgba for translucent shadows).
+
 **shadowBlur**: how fuzzy the shadow is (0 = sharp, higher = softer).
+
 **shadowOffsetX / shadowOffsetY**: where the shadow falls relative to the shape.
 
 ```text
@@ -1318,10 +1336,17 @@ ctx.shadowBlur = 0;
 ```
 
 > **Lesson 3 Recap: What you learned.**
+>
 > Colors: RGB (how screens work), HSL (how humans think), and all CSS formats. `fillStyle` for fills, `strokeStyle` for outlines.
+>
 > Transparency: `globalAlpha` (affects everything, so always reset!) vs `rgba()`/`hsla()` (per-color control).
+>
 > Gradients: `createLinearGradient` for straight-line transitions, `createRadialGradient` for circular transitions. Both use `addColorStop()`.
+>
 > Patterns: `createPattern` repeats a tile image to fill shapes.
+>
 > Compositing: `globalCompositeOperation` controls how new shapes blend with existing content (26 modes!).
+>
 > Lines: `lineWidth`, `lineCap`, `lineJoin`, `setLineDash`, and animated `lineDashOffset`.
+>
 > Shadows: `shadowColor`, `shadowBlur`, `shadowOffsetX/Y`, used for glow, depth, and drop shadows.

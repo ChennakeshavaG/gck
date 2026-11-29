@@ -445,6 +445,7 @@ Three lerp levels visible: yellow (Level 1), purple (Level 2), green dot (Level 
 The coefficients in the Bezier formulas aren't arbitrary. They come from a fundamental identity: **(1-t) + t = 1**. Raise both sides to any power and expand:
 
 **The binomial theorem** says: if a + b = 1, then (a + b)^n = 1 for any n.
+
 Here a = (1-t), b = t, so:
 
 ```text

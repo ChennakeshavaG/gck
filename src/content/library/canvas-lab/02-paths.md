@@ -181,6 +181,7 @@ ctx.fillText('with closePath()', 290, 240);
 After building a path, you have two choices for making it visible:
 - `fill()` colors in the entire interior of the shape
 - `stroke()` draws just the outline
+
 You can use both on the same path!
 
 ```js canvas title="fill() vs stroke() vs Both" size=500x300

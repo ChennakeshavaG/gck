@@ -21,6 +21,11 @@
 //   links to /wiki/canvas-lab/...    /library/canvas-lab/.../
 //
 // Anything it does not recognise is left as it was and counted in the report.
+//
+// NOTE: after this ran, its output was checked against the old files line by
+// line and corrected by hand (merged paragraphs, one collapsed blank line in
+// code). The two causes are fixed below, but do not run it again: it would
+// overwrite the checked files. The Markdown files are the truth.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -74,7 +79,8 @@ function blocks(text) {
     .replace(/[ \t]*<(ul|ol)>\s*([\s\S]*?)\s*<\/\1>/g, (_, kind, items) =>
       [...items.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, item], i) => (kind === 'ol' ? `${i + 1}. ` : '- ') + paragraph(item)).join('\n'),
     )
-    .replace(/[ \t]*<p>([\s\S]*?)<\/p>/g, (_, p) => paragraph(p));
+    // Each <p> ends with a blank line, so two in a row stay two paragraphs.
+    .replace(/[ \t]*<p>([\s\S]*?)<\/p>\n?/g, (_, p) => paragraph(p) + '\n\n');
 }
 
 function convert(name, source) {
@@ -155,7 +161,8 @@ function convert(name, source) {
   });
 
   // ── Put the kept blocks back, tidy blank lines ──
-  body = body.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]).replace(/\n{3,}/g, '\n\n').trim();
+  // Blank lines are tidied first, so that blank lines inside code are left alone.
+  body = body.replace(/\n{3,}/g, '\n\n').replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]).trim();
 
   // ── Report what is left over ──
   const outside = body.replace(/^```[\s\S]*?^```[ \t]*$/gm, '').replace(/`[^`\n]*`/g, '');

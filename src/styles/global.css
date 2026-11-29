@@ -276,18 +276,34 @@ pre {
   border-radius: 6px;
 }
 
-/* Anything that scrolls sideways inside itself (wide code, a wide table, a
-   wide figure) does so by swiping, without drawing a scroll bar under it. */
+/* Anything wider than the page (wide code, a wide text diagram, a wide table
+   or figure) scrolls sideways inside itself. A thin bar in the border colour
+   shows that there is more to the right. */
 pre,
 table,
 .figure {
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 pre::-webkit-scrollbar,
 table::-webkit-scrollbar,
 .figure::-webkit-scrollbar {
-  display: none;
+  height: 5px;
+  width: 5px;
+}
+
+pre::-webkit-scrollbar-thumb,
+table::-webkit-scrollbar-thumb,
+.figure::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 3px;
+}
+
+/* A text diagram has no frame, so its bar gets some room: close under the
+   last line it would read as an underline. */
+pre[data-language='text'] {
+  padding-bottom: 10px;
 }
 
 /* A code block can be reached with the Tab key so it can be scrolled. The
@@ -768,20 +784,6 @@ pre[data-language='verse'] {
   border-top: 1px solid var(--line);
   border-radius: 0;
   max-height: 22em;
-  /* Long demo code scrolls up and down inside this box, so here a thin scroll
-     bar is shown: without it the code would simply seem to end. */
-  scrollbar-width: thin;
-}
-
-.demo pre::-webkit-scrollbar {
-  display: block;
-  width: 6px;
-  height: 0;
-}
-
-.demo pre::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: 3px;
 }
 
 /* Shown only while editing (the hidden attribute must keep it out of the way). */

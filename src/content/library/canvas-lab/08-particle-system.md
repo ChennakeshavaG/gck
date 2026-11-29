@@ -18,6 +18,7 @@ You have already seen particle systems everywhere, even if you did not know the 
 > - Smoke rising from a campfire
 > - The cursor trail on a flashy website
 > - Stars streaming past in a space game
+>
 > The magic: each individual particle is **dead simple**, just a dot that moves. But hundreds of simple dots following simple rules create complex, organic-looking effects.
 
 ## The Particle Lifecycle
@@ -1802,6 +1803,7 @@ function buildGrid() {
   }
 }
 buildGrid();
+
 
 function loop(now) {
   var dt = Math.min(0.05, (now - last) / 1000);

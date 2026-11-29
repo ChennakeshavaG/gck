@@ -11,7 +11,9 @@ Most real Canvas projects need more than shapes. Labels on a chart, scores in a 
 Canvas gives you two ways to render text. Think of it like writing on a whiteboard: you can write in solid marker (fill) or trace just the outlines (stroke).
 
 **fillText(text, x, y)** draws solid, filled text. This is what you'll use 90% of the time.
+
 **strokeText(text, x, y)** draws only the outlines of each letter. Great for decorative effects.
+
 Both methods place the text starting at (x, y), where y refers to the text **baseline**, the invisible line that letters "sit" on (like ruled paper).
 
 ```text
@@ -1014,7 +1016,9 @@ To find pixel at (x, y):
 ```
 
 **createImageData(w, h)** creates blank (all zero/transparent) pixel data.
+
 **getImageData(x, y, w, h)** reads pixel data from the canvas.
+
 **putImageData(data, x, y)** writes pixel data back to the canvas.
 
 ```js canvas title="Creating Pixel Art from Scratch" size=500x320
@@ -1505,10 +1509,17 @@ addListener(canvas, 'click', function(e) {
 ```
 
 > **Lesson 4 Recap: What you learned.**
+>
 > **Text:** `fillText`/`strokeText` for rendering. `ctx.font` uses CSS syntax. `textAlign` and `textBaseline` for positioning. `measureText()` for width. `maxWidth` parameter for auto-shrinking.
+>
 > **Text challenges:** Canvas has no built-in word wrap (implement manually with measureText). Newlines are ignored (split and draw line by line). Fonts must be pre-loaded.
+>
 > **Images:** `drawImage` with 3, 5, or 9 arguments. Always use `img.onload` callback. Set `crossOrigin` for external images. Sprite sheets use the 9-arg form to extract frames.
+>
 > **Pixels:** `getImageData`/`putImageData`/`createImageData` for pixel-level access. Each pixel = 4 bytes (RGBA). Index formula: `(y * width + x) * 4`.
+>
 > **Filters:** Grayscale (luminance weighted), invert (255 - value), brightness (add), sepia (matrix), pixelate (block sampling).
+>
 > **Pixel art:** `imageSmoothingEnabled = false` for crisp scaling.
+>
 > **Export:** `canvas.toDataURL()` converts canvas to a downloadable image string.
