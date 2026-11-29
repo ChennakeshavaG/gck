@@ -1,0 +1,52 @@
+---
+// What a folder's page lists, one group per heading:
+//   numbered files     the number, then the title
+//   unnumbered files   the date, the title, the description
+//   links to folders   the title, a count of the files below, the description
+import { getTree, formatDate, hrefOf } from '../lib/tree';
+
+interface Props {
+  folder: string;
+}
+
+const tree = await getTree();
+const groups = tree.listing(Astro.props.folder);
+---
+
+{groups.map((group) => {
+  const numbered = group.files.filter((file) => file.number);
+  const dated = group.files.filter((file) => !file.number);
+  return (
+    <>
+      {group.heading && <span class="label group-label">{group.heading}</span>}
+      {numbered.length > 0 && (
+        <ol class="lecture-list">
+          {numbered.map((file) => (
+            <li><span class="label">{file.number}</span><a href={hrefOf(file.path)}>{file.title}</a></li>
+          ))}
+        </ol>
+      )}
+      {dated.length > 0 && (
+        <ul class="post-list">
+          {dated.map((file) => (
+            <li>
+              <span class="label">{formatDate(file.date)}</span>
+              <a href={hrefOf(file.path)}>{file.title}</a>
+              {file.description && <p>{file.description}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {group.links.length > 0 && (
+        <ul class="index-list">
+          {group.links.map((path) => (
+            <li>
+              <a href={hrefOf(path)}>{tree.titleOf(path)}</a><span class="label">{tree.countOf(path)}</span>
+              {tree.indexes.get(path)?.data.description && <p>{tree.indexes.get(path)?.data.description}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+})}

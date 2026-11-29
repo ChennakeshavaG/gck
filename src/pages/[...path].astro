@@ -1,0 +1,59 @@
+---
+// Every content page comes from this one file. At build time it asks the tree
+// for each address that should exist, then draws one of two shapes:
+//   a folder page (a section, or a folder with an index): title, words, a listing
+//   a post page: label line, title, intro line, the post, previous and next
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import LabelLine from '../components/LabelLine.astro';
+import Listing from '../components/Listing.astro';
+import Pager from '../components/Pager.astro';
+import { getTree, SECTIONS } from '../lib/tree';
+
+export async function getStaticPaths() {
+  const tree = await getTree();
+  return [
+    ...tree.pages.map((path) => ({ params: { path }, props: { kind: 'folder' } })),
+    ...[...tree.posts.keys()].map((path) => ({ params: { path }, props: { kind: 'post' } })),
+  ];
+}
+
+const path = Astro.params.path as string;
+const tree = await getTree();
+const isFolder = Astro.props.kind === 'folder';
+
+// A folder's words come from its index file, if it has one.
+const post = isFolder ? null : tree.posts.get(path)!;
+const index = isFolder ? tree.indexes.get(path) : null;
+const entry = post?.entry ?? index;
+const { Content } = entry ? await render(entry) : { Content: null };
+
+const title = isFolder ? tree.titleOf(path) : post!.title;
+const description = entry?.data.description;
+const crumbs = tree.crumbs(path);
+const around = post ? tree.neighbours(post) : null;
+// A page outside the three sections, such as About, has no label line.
+const standalone = !path.includes('/') && !SECTIONS.includes(path);
+---
+
+<Base title={`${title} · gck.sh`} description={description ?? title}>
+  {isFolder ? (
+    <>
+      {crumbs.length ? <LabelLine crumbs={crumbs} /> : <p class="label">Section</p>}
+      <h1>{title}</h1>
+      {description && <p class="lede">{description}</p>}
+      {Content && <Content />}
+      <Listing folder={path} />
+    </>
+  ) : (
+    <article>
+      <header>
+        {!standalone && <LabelLine crumbs={crumbs} number={post!.number} date={post!.date} edited={post!.edited} />}
+        <h1>{title}</h1>
+        {description && <p class="lede">{description}</p>}
+      </header>
+      {Content && <Content />}
+      {!standalone && <Pager previous={around!.previous} next={around!.next} />}
+    </article>
+  )}
+</Base>

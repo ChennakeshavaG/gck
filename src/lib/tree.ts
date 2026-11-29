@@ -1,0 +1,221 @@
+// The folder rules. Every list, label line, number and previous/next link on the
+// site is worked out here from the paths of the content files. No file ever
+// lists another file.
+//
+//   a file                      is a page (a "post")
+//   a folder with index.md      is a page that lists what is inside it
+//   a folder without index.md   is a heading on the page above
+//   01-name                     one to three digits and a hyphen give a number and a position
+import { getCollection, type CollectionEntry } from 'astro:content';
+
+type Entry = CollectionEntry<'content'>;
+
+/** A file that is a page of its own. */
+export interface Post {
+  path: string; // "notes/semester-1/operating-systems/lectures/07-round-robin"
+  folder: string; // the path of the folder it is in
+  number: string | null; // "07", or null
+  title: string;
+  description?: string;
+  date: Date;
+  edited?: Date;
+  entry: Entry;
+}
+
+/** One heading's worth of a folder page: its files, then links to folders that have their own page. */
+export interface Group {
+  heading: string | null; // null for what sits directly in the folder
+  files: Post[];
+  links: string[]; // folder paths
+}
+
+/** One step of a label line. */
+export interface Crumb {
+  text: string;
+  href: string | null; // null for a folder without a page
+}
+
+/** The three sections, in header order. They always get a page, index file or not. */
+export const SECTIONS = ['notes', 'projects', 'blog'];
+
+// What one file is called when counting, per section: "9 notes", "1 post".
+const NOUN: Record<string, string> = { notes: 'note', projects: 'part', blog: 'post' };
+
+// ── Reading names ──
+
+const last = (path: string) => path.slice(path.lastIndexOf('/') + 1);
+const parentOf = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
+
+/** "07-round-robin" gives "07". Four digits (a year) is not a number. */
+export function numberOf(path: string): string | null {
+  const match = /^(\d{1,3})-/.exec(last(path));
+  return match ? match[1] : null;
+}
+
+/** A folder without an index is shown by its name: "02-guest-talks" gives "Guest talks". */
+export function headingOf(folder: string): string {
+  const words = last(folder).replace(/^\d{1,3}-/, '').replaceAll('-', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+export const hrefOf = (path: string) => `/${path}/`;
+
+export function formatDate(date: Date) {
+  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+// ── Loading ──
+
+/** Reads every entry once and answers every question a page can ask. */
+async function build() {
+  const entries = await getCollection('content');
+
+  const indexes = new Map<string, Entry>(); // folder path, to its index entry
+  const posts = new Map<string, Post>(); // post path, to the post
+
+  for (const entry of entries) {
+    if (entry.id === 'index') continue; // a file at the very top named index is not a page
+    if (entry.id.endsWith('/index')) {
+      indexes.set(entry.id.slice(0, -'/index'.length), entry);
+      continue;
+    }
+    if (!entry.data.date) {
+      throw new Error(`${entry.filePath}: a post needs a date. Add "date: YYYY-MM-DD" to the top of the file.`);
+    }
+    posts.set(entry.id, {
+      path: entry.id,
+      folder: parentOf(entry.id),
+      number: numberOf(entry.id),
+      title: entry.data.title,
+      description: entry.data.description,
+      date: entry.data.date,
+      edited: entry.data.edited,
+      entry,
+    });
+  }
+
+  // foo.md and foo/index.md would both be the page /foo/.
+  for (const [folder, index] of indexes) {
+    const clash = posts.get(folder);
+    if (clash) {
+      throw new Error(`${clash.entry.filePath} and ${index.filePath} both want the address /${folder}/. Rename or remove one.`);
+    }
+  }
+
+  // Every folder that holds a post or an index, at any depth. A folder with
+  // no Markdown in it (images, figure files) never appears here.
+  const folders = new Set<string>(SECTIONS);
+  for (const path of [...posts.keys(), ...indexes.keys()].flatMap((p) => [p, parentOf(p)])) {
+    for (let folder = path; folder; folder = parentOf(folder)) {
+      if (!posts.has(folder)) folders.add(folder);
+    }
+  }
+
+  const hasIndex = (folder: string) => indexes.has(folder);
+  /** A folder has its own page if it has an index, or is one of the three sections. */
+  const hasPage = (folder: string) => hasIndex(folder) || SECTIONS.includes(folder);
+  const titleOf = (folder: string) => indexes.get(folder)?.data.title ?? headingOf(folder);
+
+  // ── Order ──
+
+  // Numbered first, by number; then the rest, newest first.
+  function byOrder(a: Post, b: Post) {
+    if (a.number && b.number) return Number(a.number) - Number(b.number) || a.path.localeCompare(b.path);
+    if (a.number) return -1;
+    if (b.number) return 1;
+    return b.date.valueOf() - a.date.valueOf() || a.path.localeCompare(b.path);
+  }
+
+  // Folders by name; a number at the start of the name is honoured.
+  function byFolderOrder(a: string, b: string) {
+    const na = numberOf(a);
+    const nb = numberOf(b);
+    if (na && nb) return Number(na) - Number(nb) || a.localeCompare(b);
+    if (na) return -1;
+    if (nb) return 1;
+    return a.localeCompare(b);
+  }
+
+  const filesIn = (folder: string) => [...posts.values()].filter((post) => post.folder === folder).sort(byOrder);
+  const foldersIn = (folder: string) => [...folders].filter((f) => parentOf(f) === folder && f !== folder).sort(byFolderOrder);
+  const filesBelow = (folder: string) => [...posts.values()].filter((post) => post.path.startsWith(folder + '/'));
+
+  // Two files with the same number still build, with a warning.
+  for (const folder of folders) {
+    const seen = new Map<string, string>();
+    for (const post of filesIn(folder)) {
+      if (!post.number) continue;
+      const other = seen.get(post.number);
+      if (other) console.warn(`[tree] ${other} and ${post.path} share the number ${post.number}.`);
+      seen.set(post.number, post.path);
+    }
+  }
+
+  // ── What a folder's page lists ──
+
+  // The files directly inside, then links to child folders that have their own
+  // page (the walk stops there), then each child folder without a page as a
+  // heading, followed by the same steps for that folder.
+  function listing(folder: string, heading: string | null = null): Group[] {
+    const children = foldersIn(folder);
+    const own: Group = { heading, files: filesIn(folder), links: children.filter(hasPage) };
+    const groups = own.files.length || own.links.length ? [own] : [];
+    for (const child of children.filter((c) => !hasPage(c))) {
+      groups.push(...listing(child, heading ? `${heading} / ${headingOf(child)}` : headingOf(child)));
+    }
+    return groups;
+  }
+
+  // "9 lectures · 1 webinar": every file below, at any depth, counted by the
+  // heading it sits under on this folder's page; loose files use the section's noun.
+  function countOf(folder: string): string {
+    const plural = (n: number, word: string) => `${n} ${n === 1 ? word : word + 's'}`;
+    const tally = new Map<string, number>();
+    for (const post of filesBelow(folder)) {
+      const child = folder + '/' + post.path.slice(folder.length + 1).split('/')[0];
+      const headed = folders.has(child) && !hasPage(child);
+      const word = headed ? headingOf(child).toLowerCase().replace(/s$/, '') : NOUN[folder.split('/')[0]] ?? 'page';
+      tally.set(word, (tally.get(word) ?? 0) + 1);
+    }
+    // Headed groups first, loose files last: "9 lectures · 1 webinar · 1 note".
+    const loose = NOUN[folder.split('/')[0]] ?? 'page';
+    const parts = [...tally].sort(([a], [b]) => Number(a === loose) - Number(b === loose));
+    return parts.map(([word, n]) => plural(n, word)).join(' · ');
+  }
+
+  // ── Around a page ──
+
+  /** The folders above a path, top first, as label-line steps. */
+  function crumbs(path: string): Crumb[] {
+    const steps: Crumb[] = [];
+    for (let folder = parentOf(path); folder; folder = parentOf(folder)) {
+      steps.unshift({ text: titleOf(folder), href: hasPage(folder) ? hrefOf(folder) : null });
+    }
+    return steps;
+  }
+
+  /** Previous and next within the same folder. The chain never leaves the folder. */
+  function neighbours(post: Post) {
+    const files = filesIn(post.folder);
+    const at = files.findIndex((file) => file.path === post.path);
+    return { previous: files[at - 1] ?? null, next: files[at + 1] ?? null };
+  }
+
+  const inSection = (post: Post) => SECTIONS.includes(post.path.split('/')[0]) && post.path.includes('/');
+  /** Every post in the three sections, newest first. */
+  const allPosts = [...posts.values()].filter(inSection).sort((a, b) => b.date.valueOf() - a.date.valueOf());
+  /** Files outside the sections, such as about.md: pages of their own, listed nowhere. */
+  const standalone = [...posts.values()].filter((post) => !inSection(post));
+  /** Folders that get a page. */
+  const pages = [...folders].filter(hasPage);
+
+  return { posts, indexes, allPosts, standalone, pages, hasPage, titleOf, listing, countOf, crumbs, neighbours };
+}
+
+let cached: ReturnType<typeof build> | undefined;
+
+/** The tree, built once per build (and afresh on each request in dev, so edits show). */
+export function getTree() {
+  if (import.meta.env.DEV) return build();
+  return (cached ??= build());
+}

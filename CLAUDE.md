@@ -69,8 +69,17 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 
 ## Layout
 
-- `src/content/blog/`: posts, one file each (`.md` or `.mdx`)
-- `src/content.config.ts`: the post schema
-- `src/styles/global.css`: design tokens, then element styles
+- `src/content/`: every page, as Markdown. `notes/`, `projects/`, `blog/`, plus `about.md`.
+  What is there now is sample content mirroring the mock; real content replaces it at migration.
+- `src/content.config.ts`: the one collection and its four fields
+- `src/lib/tree.ts`: the folder rules; every list, label line, count and previous/next comes from it
+- `src/lib/shiki-code-bar.mjs`: adds the language label and Copy to code blocks
+- `src/pages/[...path].astro`: every content page (section, folder, post, About)
+- `src/pages/index.astro`, `search.astro`, `404.astro`, `rss.xml.js`
+- `src/components/`: `LabelLine`, `Listing`, `Pager`
+- `src/scripts/`: `theme.js`, `copy.js`, `search.js`
+- `src/styles/global.css`: design tokens, then every style
 - `src/layouts/Base.astro`: the one HTML shell
 - `src/pages/design/`, `design/`: design working files (specimens, tuning page, the mock)
+
+Not built yet: the canvas playground, figures, heading links, the migration script.

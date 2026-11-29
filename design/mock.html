@@ -350,13 +350,11 @@ th {
   color: var(--muted);
 }
 
-/*
-  DRAFT component styles for the blog mock. Nothing here is approved yet.
-  Approved styles live in src/styles/global.css; a draft moves there once the
-  owner picks it. Every value uses the approved tokens.
-*/
+/* ════ Shell, lists and in-post extras ════
+   Moved here from the mock's draft file when the real pages were built, so
+   the mock and the site share one copy. */
 
-/* Yellow marker: open question. Shown once in the lecture so it can be judged in context. */
+/* Yellow marker. The colour is still an open question. */
 :root {
   --mark: #ffe55c;
 }
@@ -555,6 +553,149 @@ mark {
   color: var(--accent);
 }
 
+/* A group label that is also a link (a semester name on the Notes page). */
+a.group-label {
+  text-decoration: none;
+}
+
+a.group-label:hover {
+  color: var(--accent);
+}
+
+/* ── Word buttons: an action shown as a word, no border ── */
+
+.word {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.word:hover {
+  color: var(--accent);
+}
+
+.word:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Code block with a language label and Copy ── */
+
+.code {
+  margin: 0 0 var(--gap);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.code-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 5px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.code pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* ── Text diagram: characters must line up, so one system font draws them all ── */
+
+.text-diagram,
+pre[data-language='text'] {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-variation-settings: normal;
+  line-height: 1.25;
+  white-space: pre;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--fg);
+}
+
+blockquote .text-diagram,
+blockquote pre[data-language='text'] {
+  margin: 0;
+}
+
+/* The highlighter gives every block the code background; these two are not code. */
+pre[data-language='text'],
+pre[data-language='verse'] {
+  --astro-code-background: transparent;
+}
+
+/* The words inside follow the block's own font, not the code font. */
+pre[data-language='text'] code,
+pre[data-language='verse'] code {
+  font-family: inherit;
+  font-variation-settings: inherit;
+}
+
+/* ── Verse ── */
+
+.verse,
+pre[data-language='verse'] {
+  font-family: var(--font-text);
+  font-variation-settings: normal;
+  font-size: 1em;
+  line-height: var(--line-height);
+  white-space: pre-line;
+  border: 0;
+  padding: 0 0 0 1.2em;
+  background: none;
+}
+
+/* ── Search ── */
+
+.search-box {
+  display: block;
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.search-box:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ── Page changes: a short cross-fade, off for readers who ask for less motion ── */
+
+/* Asks the browser to fade between pages on its own. No script involved. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+/*
+  DRAFT component styles for the blog mock. Nothing here is approved yet.
+  Approved styles live in src/styles/global.css; a draft moves there once the
+  owner picks it. Every value uses the approved tokens.
+*/
+
 /* ── Colour tuning dock (mock only, never part of the real site) ── */
 
 .tune {
@@ -640,89 +781,6 @@ mark {
   font-size: 0.72em;
   background: var(--bg);
   user-select: all;
-}
-
-/* A group label that is also a link (a semester name on the Notes page). */
-a.group-label {
-  text-decoration: none;
-}
-
-a.group-label:hover {
-  color: var(--accent);
-}
-
-/* ── Word buttons: an action shown as a word, no border ── */
-
-.word {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-
-.word:hover {
-  color: var(--accent);
-}
-
-.word:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ── Code block with a language label and Copy ── */
-
-.code {
-  margin: 0 0 var(--gap);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.code-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding: 5px 14px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-}
-
-.code pre {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-}
-
-/* ── Text diagram: characters must line up, so one system font draws them all ── */
-
-.text-diagram {
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-  font-variation-settings: normal;
-  line-height: 1.25;
-  white-space: pre;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--fg);
-}
-
-blockquote .text-diagram {
-  margin: 0;
-}
-
-/* ── Verse ── */
-
-.verse {
-  font-family: var(--font-text);
-  font-variation-settings: normal;
-  font-size: 1em;
-  line-height: var(--line-height);
-  white-space: pre-line;
-  border: 0;
-  padding: 0 0 0 1.2em;
-  background: none;
 }
 
 /* ── Canvas playground ── */
@@ -861,39 +919,6 @@ blockquote .text-diagram {
 #rr-status {
   margin: 10px 0 0;
   text-transform: none;
-}
-
-/* ── Search ── */
-
-.search-box {
-  display: block;
-  width: 100%;
-  margin: 6px 0 10px;
-  padding: 8px 10px;
-  font: inherit;
-  color: var(--fg);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.search-box:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-/* ── Page changes: a short cross-fade, off for readers who ask for less motion ── */
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
 }
 
 /* ── Structure explainer (mock only) ── */

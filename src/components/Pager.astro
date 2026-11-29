@@ -1,0 +1,20 @@
+---
+// Previous and next, within the same folder only. A missing side is left
+// empty; a file with no neighbours shows nothing.
+import { hrefOf, type Post } from '../lib/tree';
+
+interface Props {
+  previous: Post | null;
+  next: Post | null;
+}
+
+const { previous, next } = Astro.props;
+const word = (side: string, post: Post) => (post.number ? `${side} · ${post.number}` : side);
+---
+
+{(previous || next) && (
+  <nav class="pager" aria-label="Previous and next">
+    {previous ? <a href={hrefOf(previous.path)}><span class="label">{word('Previous', previous)}</span>{previous.title}</a> : <span />}
+    {next && <a class="next" href={hrefOf(next.path)}><span class="label">{word('Next', next)}</span>{next.title}</a>}
+  </nav>
+)}

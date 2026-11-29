@@ -1,0 +1,41 @@
+---
+title: "Round-robin scheduling and the cost of a context switch"
+date: 2026-11-18
+description: "Why a smaller time slice makes a system feel faster, and why it eventually makes it slower."
+edited: 2026-11-24
+---
+
+A scheduler decides which runnable process gets the CPU next. **Round-robin** is the simplest fair answer: give every process a fixed *quantum* of time, then move it to the back of the queue. Nothing starves, and the worst-case wait is easy to reason about.
+
+## Choosing the quantum
+
+With `n` processes and a quantum of `q` milliseconds, no process waits longer than `(n - 1) * q` before it runs again. At 100 processes and q = 10 ms, that is 990 ms: long enough for a person to notice.
+
+- Too large, and the system degrades into first-come, first-served.
+- Too small, and the CPU spends its time switching instead of working.
+- <mark>The rule of thumb: 80% of CPU bursts should finish within one quantum.</mark>
+
+> **Key idea:** the quantum is a trade between response time and throughput. There is no value that maximises both.
+
+### What a switch costs
+
+The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See [Lecture 05 on virtual memory](/notes/semester-1/operating-systems/lectures/05-virtual-memory/) for why that hurts.
+
+```c
+struct task *pick_next(struct runqueue *rq) {
+    struct task *t = list_first(&rq->ready);
+    list_move_tail(&t->node, &rq->ready);  // back of the line
+    t->slice = QUANTUM_MS;
+    return t;
+}
+```
+
+> Fairness is not the same as speed. Round-robin optimises for the first and pays with the second.
+
+| Quantum | Response  | Overhead |
+| ------- | --------- | -------- |
+| 1 ms    | Excellent | ~10%     |
+| 10 ms   | Good      | ~1%      |
+| 100 ms  | Sluggish  | ~0.1%    |
+
+Next lecture: multilevel feedback queues, which keep round-robin's fairness for interactive work while letting long batch jobs run in bigger slices.
