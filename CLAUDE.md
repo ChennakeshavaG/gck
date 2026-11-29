@@ -30,6 +30,9 @@ component styles) or `design/mock.body.html` (sample pages), run `node design/bu
 then publish `design/mock.html` to that same URL (pass it as the artifact to update). Never
 create a second mock link. Log what you did in the PRD's Session log.
 
+The same mock also ships with the site at `/mock/` (written by the build, not committed).
+Preview deploy: https://gck.chennakeshava-g.workers.dev, updated with `npm run deploy`.
+
 ## Project
 
 Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old site in
@@ -38,7 +41,8 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 ## Commands
 
 - `npm run dev`: dev server (use `-- --port 4322` to avoid clashing with the old site)
-- `npm run build`: production build to `./dist/`
+- `npm run build`: rebuilds the mock into `public/mock/`, then production build to `./dist/`
+- `npm run deploy`: build, then publish to Cloudflare (Worker `gck`; needs `wrangler login`)
 - `npm run preview`: preview the production build
 
 ## Decided so far (details in the PRD)
