@@ -41,7 +41,8 @@ const groups = tree.listing(Astro.props.folder);
         <ul class="index-list">
           {group.links.map((path) => (
             <li>
-              <a href={hrefOf(path)}>{tree.titleOf(path)}</a><span class="label">{tree.countOf(path)}</span>
+              <a href={hrefOf(path)}>{tree.titleOf(path)}</a>
+              {tree.countOf(path) && <span class="label">{tree.countOf(path)}</span>}
               {tree.indexes.get(path)?.data.description && <p>{tree.indexes.get(path)?.data.description}</p>}
             </li>
           ))}

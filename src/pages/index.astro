@@ -37,6 +37,7 @@ function where(path: string) {
   <p class="lede">{intro}</p>
 
   <span class="label group-label">Latest</span>
+  {latest.length === 0 && <p class="lede">Nothing published yet.</p>}
   <ul class="post-list">
     {latest.map((post) => (
       <li>
@@ -51,7 +52,8 @@ function where(path: string) {
   <ul class="index-list">
     {SECTIONS.map((section) => (
       <li>
-        <a href={hrefOf(section)}>{tree.titleOf(section)}</a><span class="label">{tree.countOf(section)}</span>
+        <a href={hrefOf(section)}>{tree.titleOf(section)}</a>
+        {tree.countOf(section) && <span class="label">{tree.countOf(section)}</span>}
         {tree.indexes.get(section)?.data.description && <p>{tree.indexes.get(section)?.data.description}</p>}
       </li>
     ))}

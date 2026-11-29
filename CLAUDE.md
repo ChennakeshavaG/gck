@@ -20,18 +20,12 @@ and enter their findings from the main session.
 Before starting work, read it. Before ending, write your outcome back: decisions into the
 Decisions log, answered questions ticked, the workstream's state updated.
 
-## The live mock
+## The reference: Atelier
 
-One link shows how the whole blog looks and is updated in place:
-https://claude.ai/artifact/VDDnohn6WAywVYbcAorabJ
-
-To change it: edit `src/styles/global.css` (approved tokens), `design/mock.css` (draft
-component styles) or `design/mock.body.html` (sample pages), run `node design/build-mock.mjs`,
-then publish `design/mock.html` to that same URL (pass it as the artifact to update). Never
-create a second mock link. Log what you did in the PRD's Session log.
-
-The same mock also ships with the site at `/mock/` (written by the build, not committed).
-Preview deploy: https://gck.chennakeshava-g.workers.dev, updated with `npm run deploy`.
+`/atelier/` (the folder `src/content/atelier/`) shows how the site is arranged, written and
+styled, using the real building blocks. It replaced the design mock. To see the mock, the
+sample content and the review screenshots as they were when the design was settled, check
+out the git tag `design-final`.
 
 ## Project
 
@@ -41,7 +35,7 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 ## Commands
 
 - `npm run dev`: dev server (use `-- --port 4322` to avoid clashing with the old site)
-- `npm run build`: rebuilds the mock into `public/mock/`, then production build to `./dist/`
+- `npm run build`: production build to `./dist/`
 - `npm run deploy`: build, then publish to Cloudflare (Worker `gck`; needs `wrangler login`).
   This is the only way the site is published.
 - `npm run preview`: preview the production build
@@ -77,7 +71,7 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 
 - `src/content/`: every page, as Markdown. `library/`, `projects/`, `blog/`, plus `about.md`
   and the `atelier/` folder.
-  What is there now is sample content mirroring the mock; real content replaces it at migration.
+  The three sections are empty until the old content is migrated.
 - `src/content.config.ts`: the one collection and its four fields
 - `src/lib/tree.ts`: the folder rules; every list, label line, count and previous/next comes from it
 - `src/lib/shiki-code-bar.mjs`: adds the language label and Copy to code blocks
@@ -90,7 +84,7 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 - `src/content/atelier/`: the hidden reference at `/atelier/`. Numbered pages (structure,
   text, colours, blocks, pages) and `example/`, a live folder that shows every structure
   case. Keep it current when a rule or a building block changes.
-- `design/`: working files, never shipped, except the mock, which the build copies to `/mock/`
+- `design/`: working files, never shipped: `build-fonts.py` and the old-site research
 
 - `src/lib/figures.mjs`: puts each figure's code where the post asks for it
 - `src/scripts/playground.js`: the canvas playground
