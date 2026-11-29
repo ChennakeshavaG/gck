@@ -102,6 +102,7 @@ html {
    fill it. So on a short page the footer sits at the bottom of the screen, and
    on a long page it comes after the content, reached by scrolling. */
 body {
+  min-height: 100vh; /* for browsers that do not know the unit on the next line */
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -112,6 +113,9 @@ body {
   font-size: var(--text-size);
   font-weight: var(--text-weight);
   line-height: var(--line-height);
+  /* A very long word or address breaks onto the next line instead of
+     pushing the page wider than the screen. */
+  overflow-wrap: break-word;
 }
 
 /* One centred column. Header and content share it so their edges line up. */
@@ -286,6 +290,14 @@ table::-webkit-scrollbar,
   display: none;
 }
 
+/* A code block can be reached with the Tab key so it can be scrolled. The
+   focus ring is drawn just inside its edge, where a frame cannot clip it. */
+pre:focus-visible,
+.demo-editor:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 pre code {
   font-size: 1em;
   padding: 0;
@@ -395,9 +407,11 @@ th {
   --mark: #5a5016;
 }
 
+/* Marked words are always in the text colour, even inside grey or blue text,
+   so they stay readable on the marker in both themes. */
 mark {
   background: var(--mark);
-  color: inherit;
+  color: var(--fg);
   padding: 0.05em 0.15em;
   border-radius: 2px;
 }
@@ -732,6 +746,20 @@ pre[data-language='verse'] {
   border-top: 1px solid var(--line);
   border-radius: 0;
   max-height: 22em;
+  /* Long demo code scrolls up and down inside this box, so here a thin scroll
+     bar is shown: without it the code would simply seem to end. */
+  scrollbar-width: thin;
+}
+
+.demo pre::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+  height: 0;
+}
+
+.demo pre::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 3px;
 }
 
 /* Shown only while editing (the hidden attribute must keep it out of the way). */
@@ -751,7 +779,8 @@ pre[data-language='verse'] {
   color: var(--fg);
   font-family: var(--font-mono);
   font-variation-settings: var(--mono-settings);
-  font-size: 0.82em;
+  /* Never under 16px: a phone zooms the whole page in when a smaller text box is tapped. */
+  font-size: max(16px, 0.82em);
   line-height: 1.5;
   resize: vertical;
 }
@@ -840,10 +869,6 @@ pre[data-language='verse'] {
   justify-content: space-between;
   gap: 2px 12px;
   margin-top: 0.6em;
-}
-
-.card-meta .label {
-  white-space: nowrap;
 }
 
 .card[hidden] {

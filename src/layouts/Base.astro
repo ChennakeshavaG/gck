@@ -19,6 +19,8 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+// The not-found page is shown at every unknown address, so it has no address of its own.
+const isNotFound = Astro.url.pathname.startsWith('/404');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // The header link for the section you are in is shown in the text colour.
@@ -45,7 +47,7 @@ const links = [
     <link rel="preload" href={headFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={canonical} />
+    {!isNotFound && <link rel="canonical" href={canonical} />}
     <link rel="alternate" type="application/rss+xml" title="gck.sh" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <!-- Applies a saved light/dark choice before the page paints, so there is no flash. -->
@@ -62,10 +64,26 @@ const links = [
         <a href="/">gck.sh</a>
         <span class="nav-links">
           {links.map((link) => (
-            <a href={`/${link.path}/`} aria-current={section === link.path ? 'page' : undefined}>{link.name}</a>
+            <a
+              href={`/${link.path}/`}
+              aria-current={Astro.url.pathname === `/${link.path}/` ? 'page' : section === link.path ? 'true' : undefined}
+            >
+              {link.name}
+            </a>
           ))}
         </span>
-        <button type="button" class="label theme-switch" id="theme-switch" aria-label="Switch between light and dark">Dark</button>
+        <button type="button" class="label theme-switch" id="theme-switch">Dark</button>
+        <!-- Sets the button's word straight away, before the page paints, so it
+             does not show "Dark" and then flip to "Light" on a dark page. -->
+        <script is:inline>
+          (function () {
+            var forced = document.documentElement.getAttribute('data-theme');
+            var dark = forced ? forced === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            var button = document.getElementById('theme-switch');
+            button.textContent = dark ? 'Light' : 'Dark';
+            button.setAttribute('aria-label', 'Switch to ' + (dark ? 'light' : 'dark') + ' theme');
+          })();
+        </script>
       </nav>
     </header>
     <main>

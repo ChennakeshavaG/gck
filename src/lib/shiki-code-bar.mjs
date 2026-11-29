@@ -11,14 +11,24 @@ const BARE = new Set(['text', 'txt', 'plaintext', 'plain', 'verse', '']);
 const el = (tagName, properties, children) => ({ type: 'element', tagName, properties, children });
 const text = (value) => ({ type: 'text', value });
 
+// Only JavaScript can be a demo: the playground runs the code in the browser.
+const DEMO_LANGS = new Set(['js', 'javascript']);
+// title="..." or title='...'
+const TITLE = /(?:^|\s)title=(?:"([^"]*)"|'([^']*)')/;
+
 // Reads the words after the language: canvas, title="...", size=WxH, and flags.
-function readDemo(meta) {
-  const words = meta.replace(/title="[^"]*"/, '').split(/\s+/).filter(Boolean);
+// ("stack" is accepted because the old site's demos carry it; every demo is
+// stacked now, so it changes nothing.)
+function readDemo(lang, meta) {
+  if (!DEMO_LANGS.has(lang)) return null;
+  const title = TITLE.exec(meta);
+  const words = meta.replace(TITLE, ' ').split(/\s+/).filter(Boolean);
   if (!words.includes('canvas')) return null;
+  const size = /^size=(\d+)x(\d+)$/i.exec(words.find((word) => /^size=/i.test(word)) ?? '');
   return {
-    title: /title="([^"]*)"/.exec(meta)?.[1] ?? 'Demo',
-    size: /size=(\d+x\d+)/.exec(meta)?.[1] ?? '500x300',
-    flags: words.filter((word) => ['stack', 'fluid', 'readonly', 'hide-code'].includes(word)).join(' '),
+    title: title?.[1] ?? title?.[2] ?? 'Demo',
+    size: size ? `${size[1]}x${size[2]}` : '500x300',
+    flags: words.filter((word) => ['fluid', 'readonly', 'hide-code'].includes(word)).join(' '),
   };
 }
 
@@ -27,7 +37,7 @@ export function codeBar() {
     name: 'code-bar',
     root(root) {
       const lang = this.options.lang ?? '';
-      const demo = readDemo(this.options.meta?.__raw ?? '');
+      const demo = readDemo(lang, this.options.meta?.__raw ?? '');
       if (demo) {
         root.children = [
           el('figure', { class: 'demo', 'data-title': demo.title, 'data-size': demo.size, 'data-flags': demo.flags }, root.children),

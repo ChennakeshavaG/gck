@@ -54,4 +54,4 @@ An address with no page shows a short message with links to Search and the three
 
 ## Kept out of sight
 
-The Atelier, and any page outside the three sections such as About, is reachable by its address but is absent from Home, Search, the feed and the sitemap.
+A page outside the three sections, such as About, is reachable by its address but is absent from Home, Search and the feed. The Atelier is also left out of the sitemap that search engines read.

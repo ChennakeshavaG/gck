@@ -21,7 +21,9 @@ function make(tag, className, text) {
 // After an edit the code is coloured again here, in the browser, with the
 // same colour names the site's highlighter uses, so it follows both themes.
 // This is a small reader for JavaScript only: enough for comments, strings,
-// numbers, keywords and function names.
+// numbers, keywords, operators and function names. It is not a full parser:
+// a regular expression that contains "//", or a template string nested in
+// another, is coloured wrongly. The code still runs correctly.
 const KEYWORDS = new Set(
   ('const let var function return if else for while do break continue switch case default new delete typeof ' +
     'instanceof in of class extends super this import export from async await yield try catch finally throw void').split(' '),
@@ -34,6 +36,7 @@ const TOKEN = new RegExp(
     '(\\b\\d[\\d_]*\\.?\\d*(?:e[+-]?\\d+)?\\b|\\b0x[\\da-f]+\\b)', // 3 number
     '([A-Za-z_$][\\w$]*)', // 4 word
     '([{}()\\[\\];,.])', // 5 punctuation
+    '([=+\\-*/%<>!&|?:^~]+)', // 6 operator
   ].join('|'),
   'gi',
 );
@@ -46,13 +49,16 @@ function colour(source) {
   let last = 0;
   for (const match of source.matchAll(TOKEN)) {
     html += escapeHtml(source.slice(last, match.index));
-    const [text, comment, string, number, word, punctuation] = match;
+    const [text, comment, string, number, word, punctuation, operator] = match;
+    // A word straight after a dot is a property (obj.default), never a keyword.
+    const property = word && source[match.index - 1] === '.';
     if (comment) html += paint('comment', text);
     else if (string) html += paint('string', text);
     else if (number) html += paint('constant', text);
     else if (punctuation) html += paint('punctuation', text);
-    else if (KEYWORDS.has(word)) html += paint('keyword', text);
-    else if (CONSTANTS.has(word)) html += paint('constant', text);
+    else if (operator) html += paint('keyword', text); // as the build-time colouring does
+    else if (!property && KEYWORDS.has(word)) html += paint('keyword', text);
+    else if (!property && CONSTANTS.has(word)) html += paint('constant', text);
     // A word followed by "(" is a function being called or defined.
     else if (/^\s*\(/.test(source.slice(match.index + text.length))) html += paint('function', text);
     else html += escapeHtml(text);
@@ -85,6 +91,8 @@ function setUp(demo) {
   bar.appendChild(controls);
 
   const canvas = make('canvas', 'demo-canvas');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', `Demo: ${demo.dataset.title || 'canvas'}`);
   const error = make('p', 'label demo-error');
   error.hidden = true;
   const editor = make('textarea', 'demo-editor');
@@ -108,7 +116,9 @@ function setUp(demo) {
   let listeners = []; // listeners the demo registered, removed on every restart
   let generation = 0; // bumped on restart so callbacks from an old run are ignored
   let paused = true;
-  let pausedByReader = false;
+  // A reader who asked their device for less motion starts with demos paused.
+  let pausedByReader = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let nextId = 1; // never reset, so an id from an old run cannot cancel a new frame
   let started = false;
 
   function fail(e) {
@@ -156,7 +166,6 @@ function setUp(demo) {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const mine = generation;
-    let nextId = 1;
     function raf(fn) {
       if (mine !== generation) return 0;
       const id = nextId++;
@@ -165,6 +174,7 @@ function setUp(demo) {
       return id;
     }
     function caf(id) {
+      if (mine !== generation) return; // a leftover from an earlier run
       frames = frames.filter((frame) => frame.id !== id);
     }
     function addListener(target, type, fn) {
@@ -238,7 +248,8 @@ function setUp(demo) {
   // Run only while on screen: start when the demo comes near, pause when it leaves.
   new IntersectionObserver(
     (entries) => {
-      if (entries[0].isIntersecting) {
+      // Several changes can arrive together; the last one is where things stand now.
+      if (entries[entries.length - 1].isIntersecting) {
         if (!started) start();
         if (!pausedByReader) setPaused(false);
       } else {
@@ -249,4 +260,11 @@ function setUp(demo) {
   ).observe(demo);
 }
 
-document.querySelectorAll('.demo').forEach(setUp);
+// One broken demo must not stop the others on the page from starting.
+document.querySelectorAll('.demo').forEach((demo) => {
+  try {
+    setUp(demo);
+  } catch (e) {
+    console.error('[playground]', e);
+  }
+});

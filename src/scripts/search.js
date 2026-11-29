@@ -42,7 +42,7 @@ function search() {
   found.sort((a, b) => b.score - a.score || a.order - b.order);
   for (const item of found) results.appendChild(item.card);
 
-  if (!typed.length) count.textContent = `${total} posts`;
+  if (!typed.length) count.textContent = total === 1 ? '1 post' : `${total} posts`;
   else if (found.length === 0) count.textContent = 'Nothing found';
   else count.textContent = found.length === 1 ? '1 result' : `${found.length} results`;
 }

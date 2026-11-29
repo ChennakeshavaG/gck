@@ -24,7 +24,7 @@ function where(path: string) {
   <h1>Search</h1>
   <label class="label" for="search-box">Search titles and descriptions</label>
   <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type a word" />
-  <p class="label" id="search-count">{tree.allPosts.length} posts</p>
+  <p class="label" id="search-count" role="status">{tree.allPosts.length === 1 ? '1 post' : `${tree.allPosts.length} posts`}</p>
   <div id="search-results">
     {tree.allPosts.map((post) => (
       <a class="card" href={hrefOf(post.path)} hidden>

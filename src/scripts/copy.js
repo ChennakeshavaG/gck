@@ -1,5 +1,7 @@
 // Copy on code blocks. One listener for the whole page: a tap on a Copy word
 // copies the code in the same block and says so for a moment.
+const timers = new WeakMap(); // one pending "back to Copy" timer per button
+
 document.addEventListener('click', async (event) => {
   const button = event.target.closest('[data-copy]');
   if (!button) return;
@@ -10,7 +12,9 @@ document.addEventListener('click', async (event) => {
     button.textContent = 'Copied';
   } catch (e) {
     // The browser refused (an old browser, or no permission).
-    button.textContent = 'Select the code to copy';
+    button.textContent = 'Select to copy';
   }
-  setTimeout(() => (button.textContent = 'Copy'), 1600);
+  // A second tap restarts the wait instead of being cut short by the first.
+  clearTimeout(timers.get(button));
+  timers.set(button, setTimeout(() => (button.textContent = 'Copy'), 1600));
 });

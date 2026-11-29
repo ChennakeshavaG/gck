@@ -10,9 +10,11 @@ function current() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-// The button names the theme you would switch to.
+// The button names the theme you would switch to, in sight and to a screen reader.
 function label() {
-  button.textContent = current() === 'dark' ? 'Light' : 'Dark';
+  const next = current() === 'dark' ? 'light' : 'dark';
+  button.textContent = next === 'dark' ? 'Dark' : 'Light';
+  button.setAttribute('aria-label', `Switch to ${next} theme`);
 }
 
 if (button) {
@@ -24,6 +26,7 @@ if (button) {
     } catch (e) {}
     label();
   });
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  // (An old browser without this method simply does not relabel on a device theme change.)
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', label);
   label();
 }

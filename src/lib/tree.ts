@@ -101,6 +101,21 @@ async function build() {
       throw new Error(`${clash.entry.filePath} and ${index.filePath} both want the address /${folder}/. Rename or remove one.`);
     }
   }
+  // foo.md beside a folder foo/ (even one with no index) would hide everything
+  // in the folder: the file takes the address and nothing lists the folder.
+  for (const path of [...posts.keys(), ...indexes.keys()]) {
+    for (let above = parentOf(path); above; above = parentOf(above)) {
+      const clash = posts.get(above);
+      if (clash) {
+        throw new Error(`${clash.entry.filePath} has the same name as the folder beside it (${above}/). Rename one, or move the file into the folder as index.md.`);
+      }
+    }
+  }
+  // A file at the top named after a section would fight the section's page.
+  for (const section of SECTIONS) {
+    const clash = posts.get(section);
+    if (clash) throw new Error(`${clash.entry.filePath} has the same name as the ${section} section. Rename it.`);
+  }
 
   // Every folder that holds a post or an index, at any depth. A folder with
   // no Markdown in it (images, figure files) never appears here.
@@ -120,20 +135,20 @@ async function build() {
 
   // Numbered first, by number; then the rest, newest first.
   function byOrder(a: Post, b: Post) {
-    if (a.number && b.number) return Number(a.number) - Number(b.number) || a.path.localeCompare(b.path);
+    if (a.number && b.number) return Number(a.number) - Number(b.number) || a.path.localeCompare(b.path, 'en');
     if (a.number) return -1;
     if (b.number) return 1;
-    return b.date.valueOf() - a.date.valueOf() || a.path.localeCompare(b.path);
+    return b.date.valueOf() - a.date.valueOf() || a.path.localeCompare(b.path, 'en');
   }
 
   // Folders by name; a number at the start of the name is honoured.
   function byFolderOrder(a: string, b: string) {
     const na = numberOf(a);
     const nb = numberOf(b);
-    if (na && nb) return Number(na) - Number(nb) || a.localeCompare(b);
+    if (na && nb) return Number(na) - Number(nb) || a.localeCompare(b, 'en');
     if (na) return -1;
     if (nb) return 1;
-    return a.localeCompare(b);
+    return a.localeCompare(b, 'en');
   }
 
   const filesIn = (folder: string) => [...posts.values()].filter((post) => post.folder === folder).sort(byOrder);
@@ -142,12 +157,12 @@ async function build() {
 
   // Two files with the same number still build, with a warning.
   for (const folder of folders) {
-    const seen = new Map<string, string>();
+    const seen = new Map<number, string>(); // by value, so 01, 1 and 001 count as the same
     for (const post of filesIn(folder)) {
       if (!post.number) continue;
-      const other = seen.get(post.number);
-      if (other) console.warn(`[tree] ${other} and ${post.path} share the number ${post.number}.`);
-      seen.set(post.number, post.path);
+      const other = seen.get(Number(post.number));
+      if (other) console.warn(`[tree] ${other} and ${post.path} share the number ${Number(post.number)}.`);
+      seen.set(Number(post.number), post.path);
     }
   }
 
@@ -212,7 +227,10 @@ async function build() {
 
   const inSection = (post: Post) => SECTIONS.includes(post.path.split('/')[0]) && post.path.includes('/');
   /** Every post in the three sections, newest first. */
-  const allPosts = [...posts.values()].filter(inSection).sort((a, b) => b.date.valueOf() - a.date.valueOf());
+  /** (Posts with the same date keep a fixed order, by path, so a build never shuffles them.) */
+  const allPosts = [...posts.values()]
+    .filter(inSection)
+    .sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.path.localeCompare(b.path, 'en'));
   /** Files outside the sections, such as about.md: pages of their own, listed nowhere. */
   const standalone = [...posts.values()].filter((post) => !inSection(post));
   /** Folders that get a page. */
