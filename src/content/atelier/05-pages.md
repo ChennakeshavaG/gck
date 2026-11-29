@@ -10,7 +10,7 @@ None of this is typed in a post. It is put around your writing when the site is 
 
 - **Header:** the site's name, the three sections, and the light and dark switch. The section you are in is shown in the text colour.
 - **Footer:** About, Search and RSS. On a short page it sits at the bottom of the screen; on a long page it comes after the content.
-- **Light and dark:** the site follows your device. The switch overrides that and remembers your choice on this device.
+- **Light and dark:** the site follows your device. The switch overrides that and remembers your choice on this device. Switching back to your device's own theme ends the override, and the site follows the device again.
 - **Page changes:** a short cross-fade, where the browser supports it. It is switched off for readers who ask their device for less motion.
 
 ## Around a post
@@ -38,7 +38,7 @@ A folder's page lists what is below it in up to three forms.
 | Files with no number | The date, the title, the description |
 | Folders with their own page | The title, a count on the line below, the description |
 
-A heading above a group, such as Lectures, is set in italic capitals.
+A heading above a group, such as Lectures, is set in italic capitals. It is a real heading, so a screen reader can jump to it.
 
 ## Home
 

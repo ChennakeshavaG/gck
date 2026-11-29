@@ -97,8 +97,9 @@ In the path above a title, a folder that has its own page is a link. A folder th
 ## The small print
 
 - A name that starts with `_` is a draft, whether a file or a whole folder. It is never built.
+- A post dated in the future is held back. It appears when the site is next built on or after that date.
 - A post has four fields: `title` and `date`, and optionally `description` and `edited`.
 - A count such as "2 lectures" uses the folder's name exactly as typed. Loose files beside headed groups are counted as "more".
 - The three sections, Library, Projects and Blog, are folders that always have a page.
 - Moving a file changes its address. Nothing redirects.
-- Two things stop the build with a message: a post with no date, and a file and a folder that want the same address.
+- Mistakes stop the build with a message that names the file: a post with no date or a date that is not a date, a file with the same name as the folder beside it, and a file named after a section.
