@@ -91,67 +91,6 @@
   user-select: all;
 }
 
-/* ── Canvas playground ── */
-
-.demo {
-  margin: 0 0 var(--gap);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.demo-controls {
-  display: flex;
-  gap: 12px;
-}
-
-/* Dark in both themes: demos choose their colours for a dark canvas. */
-.demo-canvas {
-  display: block;
-  width: 100%;
-  margin-inline: auto;
-  background: #0a0a0f;
-  touch-action: manipulation;
-}
-
-.demo-error {
-  margin: 0;
-  padding: 6px 14px;
-  text-transform: none;
-  color: var(--accent);
-  border-top: 1px solid var(--line);
-}
-
-.demo pre {
-  margin: 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  max-height: 22em;
-}
-
-/* Shown only while editing (the hidden attribute must keep it out of the way). */
-.demo-editor[hidden] {
-  display: none;
-}
-
-.demo-editor {
-  display: block;
-  width: 100%;
-  height: 22em;
-  margin: 0;
-  padding: 12px 14px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-variation-settings: var(--mono-settings);
-  font-size: 0.82em;
-  line-height: 1.5;
-  resize: vertical;
-}
-
 /* ── Figures ── */
 
 .figure {

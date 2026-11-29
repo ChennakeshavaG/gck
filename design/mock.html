@@ -551,8 +551,19 @@ mark {
   text-decoration: none;
 }
 
-.label a:hover {
+/* A link in a label line is in the link colour, so it reads as something to
+   tap; plain words beside it (a folder with no page, a number) stay muted. */
+.label a.label {
   color: var(--accent);
+}
+
+.label a:hover {
+  text-decoration: underline;
+}
+
+/* The dates under a post's title and intro: when it was written, and edited. */
+.post-dates {
+  margin: 0 0 1.6em;
 }
 
 /* A group label that is also a link (a semester name on the Notes page). */
@@ -652,6 +663,67 @@ pre[data-language='verse'] {
   border: 0;
   padding: 0 0 0 1.2em;
   background: none;
+}
+
+/* ── Canvas playground ── */
+
+.demo {
+  margin: 0 0 var(--gap);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.demo-controls {
+  display: flex;
+  gap: 12px;
+}
+
+/* Dark in both themes: demos choose their colours for a dark canvas. */
+.demo-canvas {
+  display: block;
+  width: 100%;
+  margin-inline: auto;
+  background: #0a0a0f;
+  touch-action: manipulation;
+}
+
+.demo-error {
+  margin: 0;
+  padding: 6px 14px;
+  text-transform: none;
+  color: var(--accent);
+  border-top: 1px solid var(--line);
+}
+
+.demo pre {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  max-height: 22em;
+}
+
+/* Shown only while editing (the hidden attribute must keep it out of the way). */
+.demo-editor[hidden] {
+  display: none;
+}
+
+.demo-editor {
+  display: block;
+  width: 100%;
+  height: 22em;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: 0.82em;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 /* ── Search ── */
@@ -783,67 +855,6 @@ pre[data-language='verse'] {
   font-size: 0.72em;
   background: var(--bg);
   user-select: all;
-}
-
-/* ── Canvas playground ── */
-
-.demo {
-  margin: 0 0 var(--gap);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.demo-controls {
-  display: flex;
-  gap: 12px;
-}
-
-/* Dark in both themes: demos choose their colours for a dark canvas. */
-.demo-canvas {
-  display: block;
-  width: 100%;
-  margin-inline: auto;
-  background: #0a0a0f;
-  touch-action: manipulation;
-}
-
-.demo-error {
-  margin: 0;
-  padding: 6px 14px;
-  text-transform: none;
-  color: var(--accent);
-  border-top: 1px solid var(--line);
-}
-
-.demo pre {
-  margin: 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  border-radius: 0;
-  max-height: 22em;
-}
-
-/* Shown only while editing (the hidden attribute must keep it out of the way). */
-.demo-editor[hidden] {
-  display: none;
-}
-
-.demo-editor {
-  display: block;
-  width: 100%;
-  height: 22em;
-  margin: 0;
-  padding: 12px 14px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--fg);
-  font-family: var(--font-mono);
-  font-variation-settings: var(--mono-settings);
-  font-size: 0.82em;
-  line-height: 1.5;
-  resize: vertical;
 }
 
 /* ── Figures ── */
@@ -1247,9 +1258,10 @@ button.tree-row:hover .tree-name {
   <section data-view="webinar" hidden>
     <article>
       <header>
-        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a> · <a class="label" href="#os">Operating Systems</a> · Webinars · 20 Nov 2026</p>
+        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a> · <a class="label" href="#os">Operating Systems</a> · Webinars</p>
         <h1>How the Linux scheduler really decides</h1>
         <p class="lede">Notes from a guest talk by a kernel engineer.</p>
+        <p class="label post-dates">20 Nov 2026</p>
       </header>
       <p>The talk walked through what happens between a timer interrupt and the next task running. Most of it matched lecture 07; the surprise was how much of the scheduler's work is deciding <em>where</em> a task runs, not when.</p>
       <p>A webinar has no number, so it shows none, and it sits under its own heading on the subject page. Nothing in the file says "webinar": it is simply in the <code>webinars</code> folder.</p>
@@ -1260,9 +1272,10 @@ button.tree-row:hover .tree-name {
   <section data-view="lecture" hidden>
     <article>
       <header>
-        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a> · <a class="label" href="#os">Operating Systems</a> · Lectures 07 · 18 Nov 2026 · Edited 24 Nov 2026</p>
+        <p class="label"><a class="label" href="#notes">Notes</a> · <a class="label" href="#sem1">Semester 1</a> · <a class="label" href="#os">Operating Systems</a> · Lectures 07</p>
         <h1>Round-robin scheduling and the cost of a context switch</h1>
         <p class="lede">Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</p>
+        <p class="label post-dates">18 Nov 2026 · Edited 24 Nov 2026</p>
       </header>
 
       <p>A scheduler decides which runnable process gets the CPU next. <strong>Round-robin</strong> is the simplest fair answer: give every process a fixed <em>quantum</em> of time, then move it to the back of the queue. Nothing starves, and the worst-case wait is easy to reason about.</p>
@@ -1316,9 +1329,10 @@ button.tree-row:hover .tree-name {
   <section data-view="post" hidden>
     <article>
       <header>
-        <p class="label"><a class="label" href="#blog">Blog</a> · 03 Oct 2026</p>
+        <p class="label"><a class="label" href="#blog">Blog</a></p>
         <h1>What a year of on-call taught me about logging</h1>
         <p class="lede">I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p>
+        <p class="label post-dates">03 Oct 2026</p>
       </header>
 
       <p>For most of my first two years as an engineer, I treated logging as a way of talking to myself. I would add a line when I was confused, leave it in when the confusion passed, and move on. The result was a service that produced about 40 GB of text a day, almost none of which anyone could use.</p>
@@ -1590,9 +1604,10 @@ Just like everyone else;</pre>
   <section data-view="lesson" hidden>
     <article>
       <header>
-        <p class="label"><a class="label" href="#projects">Projects</a> · <a class="label" href="#lab">Canvas Lab</a> 02 · 14 May 2026</p>
+        <p class="label"><a class="label" href="#projects">Projects</a> · <a class="label" href="#lab">Canvas Lab</a> 02</p>
         <h1>Paths and shapes</h1>
         <p class="lede">Draw any shape you can imagine using paths, arcs and curves.</p>
+        <p class="label post-dates">14 May 2026</p>
       </header>
 
       <p>Rectangles are useful for prototyping, but real graphics need triangles, circles and freeform shapes. This lesson introduces the <strong>path system</strong>: Canvas's way of describing any shape.</p>

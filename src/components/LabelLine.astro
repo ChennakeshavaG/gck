@@ -1,17 +1,16 @@
 ---
-// The small line above a title: the section and folders above the page, then
-// the number, the date, and "Edited" with a date if the post was edited.
+// The small line above a title: where the page sits. The section and the
+// folders above it, then the post's number if it has one.
 // A folder that has its own page is a link; one without is plain words.
-import { formatDate, type Crumb } from '../lib/tree';
+// Dates are not here: they go under the title, since they cannot be tapped.
+import type { Crumb } from '../lib/tree';
 
 interface Props {
   crumbs: Crumb[];
   number?: string | null;
-  date?: Date;
-  edited?: Date;
 }
 
-const { crumbs, number, date, edited } = Astro.props;
+const { crumbs, number } = Astro.props;
 ---
 
 <p class="label">
@@ -22,6 +21,4 @@ const { crumbs, number, date, edited } = Astro.props;
     </>
   ))}
   {number && ` ${number}`}
-  {date && ` · ${formatDate(date)}`}
-  {edited && ` · Edited ${formatDate(edited)}`}
 </p>

@@ -80,6 +80,8 @@ const links = [
     <script>
       import '../scripts/theme.js';
       import '../scripts/copy.js';
+      // The playground is fetched only on a page that has a demo.
+      if (document.querySelector('.demo')) import('../scripts/playground.js');
     </script>
   </body>
 </html>

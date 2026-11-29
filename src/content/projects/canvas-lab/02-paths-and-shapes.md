@@ -4,7 +4,7 @@ date: 2026-05-14
 description: "Draw any shape you can imagine using paths, arcs and curves."
 ---
 
-Rectangles are useful for prototyping, but real graphics need triangles, circles and freeform shapes. This lesson introduces the **path system**: Canvas's way of describing any shape.
+The [first lesson](/projects/canvas-lab/01-basics/) drew rectangles. Rectangles are useful for prototyping, but real graphics need triangles, circles and freeform shapes. This lesson introduces the **path system**: Canvas's way of describing any shape.
 
 ## The pen metaphor
 
@@ -24,7 +24,7 @@ stroke()       now the ink appears
 
 `beginPath()` starts a new path and throws away the old one. Forgetting it is the most common Canvas bug: the second shape is drawn together with the first.
 
-```js
+```js canvas title="Two triangles" size=500x240
 // Left: outline only. Right: filled.
 function triangle(x, y, size) {
   ctx.beginPath();
@@ -43,3 +43,34 @@ ctx.fillStyle = '#c9a36a';
 triangle(350, 120, 60);
 ctx.fill();
 ```
+
+## A path that moves
+
+The same commands, run once per frame, make an animation. Each frame clears the canvas, moves the ball a little, and draws it again. Tap **Pause**, or tap **Edit** and change the speed.
+
+```js canvas title="Bouncing ball" size=500x240
+let x = 60, y = 60;
+let dx = 3, dy = 2;
+const r = 18;
+
+function frame() {
+  ctx.clearRect(0, 0, w, h);
+
+  x += dx;
+  y += dy;
+  if (x < r || x > w - r) dx = -dx;
+  if (y < r || y > h - r) dy = -dy;
+
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = '#7895d8';
+  ctx.fill();
+
+  requestAnimationFrame(frame);
+}
+
+frame();
+```
+
+Deciding what runs in each frame is a scheduling problem in miniature. The lecture notes on [round-robin scheduling](/notes/semester-1/operating-systems/lectures/07-round-robin/) cover the operating system's version of it.
+

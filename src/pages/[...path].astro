@@ -8,7 +8,7 @@ import Base from '../layouts/Base.astro';
 import LabelLine from '../components/LabelLine.astro';
 import Listing from '../components/Listing.astro';
 import Pager from '../components/Pager.astro';
-import { getTree, SECTIONS } from '../lib/tree';
+import { getTree, formatDate, SECTIONS } from '../lib/tree';
 
 export async function getStaticPaths() {
   const tree = await getTree();
@@ -48,9 +48,15 @@ const standalone = !path.includes('/') && !SECTIONS.includes(path);
   ) : (
     <article>
       <header>
-        {!standalone && <LabelLine crumbs={crumbs} number={post!.number} date={post!.date} edited={post!.edited} />}
+        {!standalone && <LabelLine crumbs={crumbs} number={post!.number} />}
         <h1>{title}</h1>
         {description && <p class="lede">{description}</p>}
+        {!standalone && (
+          <p class="label post-dates">
+            {formatDate(post!.date)}
+            {post!.edited && ` · Edited ${formatDate(post!.edited)}`}
+          </p>
+        )}
       </header>
       {Content && <Content />}
       {!standalone && <Pager previous={around!.previous} next={around!.next} />}
