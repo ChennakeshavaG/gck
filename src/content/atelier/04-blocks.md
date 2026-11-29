@@ -19,16 +19,17 @@ function greet(name) {
 ```
 
 
-## Text diagram
+## Plain text
 
-A block marked `text` keeps its characters lined up and has no frame.
+A block marked `text` keeps its characters lined up and has no frame. It is for a few lines of plain fixed-width text, such as a calculation whose alignment matters.
 
 ```text
-request ─▶ queue ─▶ worker ─▶ reply
-             │
-             └─▶ retry
+lerp(10, 50, 0.3)
+  = 10 + (50 - 10) * 0.3
+  = 22
 ```
 
+Do not draw with it. Line characters and slashes are drawn at a different width from letters on a phone, so a picture made of them falls apart. A drawing is a figure, columns are a table, and steps are a list.
 
 ## Figure
 

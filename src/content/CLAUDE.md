@@ -39,7 +39,7 @@ Ordinary Markdown, plus:
 | --- | --- |
 | An aside (tinted box, for notes only) | A quote: lines starting with `>`. A bold first phrase is its label |
 | The marker | `==words==` |
-| A text diagram | A code block marked `text`. Keep lines under 38 characters so a phone does not scroll |
+| Plain fixed-width text (a short calculation whose alignment matters) | A code block with no language, or marked `text`. Under 38 characters a line, ASCII only |
 | Verse | A code block marked `verse` |
 | A live canvas demo | A code block starting `js canvas title="..." size=500x240` |
 | A figure | See below |
@@ -75,6 +75,11 @@ Rules for a figure's code:
 - A figure appears once. It cannot sit inside a list or a quote.
 
 ## Do not
+
+- Do not draw with characters (`│ └ ─ ●`, slashes, rows of dashes). A phone draws those at a
+  different width from letters, so the picture falls apart, and most are wider than the
+  screen. A drawing is a figure; aligned columns are a table; steps are a list. All 120 such
+  blocks in the old lessons were replaced this way.
 
 - Do not write a list of a folder's pages by hand. It is generated.
 - Do not put a diagram inside an aside.
