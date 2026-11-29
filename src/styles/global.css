@@ -430,7 +430,7 @@ mark {
 }
 
 /* The section you are in is shown in text colour instead of muted. */
-.site-header a[aria-current='page'] {
+.site-header a[aria-current] {
   color: var(--fg);
 }
 
