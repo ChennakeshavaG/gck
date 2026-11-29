@@ -5,7 +5,21 @@ import Base from '../layouts/Base.astro';
 import { getTree, formatDate, hrefOf, SECTIONS } from '../lib/tree';
 
 const tree = await getTree();
-const latest = tree.allPosts.slice(0, 6);
+
+// Latest: the 6 newest posts, but at most 3 from any one page (a subject, a
+// project, the blog), so one busy subject cannot fill the whole list.
+const LATEST = 6;
+const PER_PAGE = 3;
+const taken = new Map<string, number>();
+const latest = [];
+for (const post of tree.allPosts) {
+  const home = tree.crumbs(post.path).filter((crumb) => crumb.href).at(-1)!.href!;
+  const count = taken.get(home) ?? 0;
+  if (count >= PER_PAGE) continue;
+  taken.set(home, count + 1);
+  latest.push(post);
+  if (latest.length === LATEST) break;
+}
 const intro = 'Software engineer. Lecture notes from my M.Tech, side projects, and the occasional write-up.';
 
 // "Notes · Operating Systems": the section, then the nearest folder that has a name of its own.

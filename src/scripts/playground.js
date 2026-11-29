@@ -17,9 +17,54 @@ function make(tag, className, text) {
   return node;
 }
 
+// ── Colouring ──
+// After an edit the code is coloured again here, in the browser, with the
+// same colour names the site's highlighter uses, so it follows both themes.
+// This is a small reader for JavaScript only: enough for comments, strings,
+// numbers, keywords and function names.
+const KEYWORDS = new Set(
+  ('const let var function return if else for while do break continue switch case default new delete typeof ' +
+    'instanceof in of class extends super this import export from async await yield try catch finally throw void').split(' '),
+);
+const CONSTANTS = new Set(['true', 'false', 'null', 'undefined', 'NaN', 'Infinity']);
+const TOKEN = new RegExp(
+  [
+    '(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)', // 1 comment
+    '("(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)', // 2 string
+    '(\\b\\d[\\d_]*\\.?\\d*(?:e[+-]?\\d+)?\\b|\\b0x[\\da-f]+\\b)', // 3 number
+    '([A-Za-z_$][\\w$]*)', // 4 word
+    '([{}()\\[\\];,.])', // 5 punctuation
+  ].join('|'),
+  'gi',
+);
+
+const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const paint = (name, text) => `<span style="color:var(--astro-code-token-${name})">${escapeHtml(text)}</span>`;
+
+function colour(source) {
+  let html = '';
+  let last = 0;
+  for (const match of source.matchAll(TOKEN)) {
+    html += escapeHtml(source.slice(last, match.index));
+    const [text, comment, string, number, word, punctuation] = match;
+    if (comment) html += paint('comment', text);
+    else if (string) html += paint('string', text);
+    else if (number) html += paint('constant', text);
+    else if (punctuation) html += paint('punctuation', text);
+    else if (KEYWORDS.has(word)) html += paint('keyword', text);
+    else if (CONSTANTS.has(word)) html += paint('constant', text);
+    // A word followed by "(" is a function being called or defined.
+    else if (/^\s*\(/.test(source.slice(match.index + text.length))) html += paint('function', text);
+    else html += escapeHtml(text);
+    last = match.index + text.length;
+  }
+  return html + escapeHtml(source.slice(last));
+}
+
 function setUp(demo) {
   const pre = demo.querySelector('pre');
   const original = pre.textContent;
+  const originalHtml = pre.querySelector('code').innerHTML; // as coloured at build time
   const flags = (demo.dataset.flags || '').split(' ');
   let code = original;
   let [w, h] = (demo.dataset.size || '500x300').split('x').map(Number);
@@ -165,13 +210,14 @@ function setUp(demo) {
   resetButton.addEventListener('click', () => {
     code = original;
     editor.value = original;
-    pre.querySelector('code').textContent = original;
+    pre.querySelector('code').innerHTML = originalHtml;
     pausedByReader = false;
     start();
     setPaused(false);
   });
 
-  // Edit swaps the coloured code for a plain text box; Done swaps back and restarts.
+  // Edit swaps the coloured code for a plain text box; Done swaps back,
+  // colours the new code and restarts.
   editButton.addEventListener('click', () => {
     if (editor.hidden) {
       editor.value = code;
@@ -180,7 +226,7 @@ function setUp(demo) {
       editButton.textContent = 'Done';
     } else {
       code = editor.value;
-      pre.querySelector('code').textContent = code;
+      pre.querySelector('code').innerHTML = colour(code);
       editor.hidden = true;
       pre.hidden = flags.includes('hide-code');
       editButton.textContent = 'Edit';

@@ -18,7 +18,7 @@ With `n` processes and a quantum of `q` milliseconds, no process waits longer th
 
 - Too large, and the system degrades into first-come, first-served.
 - Too small, and the CPU spends its time switching instead of working.
-- <mark>The rule of thumb: 80% of CPU bursts should finish within one quantum.</mark>
+- ==The rule of thumb: 80% of CPU bursts should finish within one quantum.==
 
 > **Key idea:** the quantum is a trade between response time and throughput. There is no value that maximises both.
 

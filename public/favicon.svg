@@ -1,0 +1,15 @@
+<!-- The site's mark: its own name, set in a fixed-width face on the page's ink
+     colour. The colours swap when the device is in dark mode. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    rect { fill: #1c1d1f; }
+    text { fill: #fbfbfa; font: 700 12.5px ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #b4b7bc; }
+      text { fill: #17181a; }
+    }
+  </style>
+  <rect width="32" height="32" rx="6"/>
+  <text x="16" y="14" text-anchor="middle">gck</text>
+  <text x="16" y="26" text-anchor="middle">.sh</text>
+</svg>
