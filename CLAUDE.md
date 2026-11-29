@@ -55,7 +55,10 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
   generated from paths.
 - Text throughout, no icons. Rebuild over reuse: the canvas playground is the only component.
 - Asides are a tinted box for notes only. Diagrams are figures written per post (HTML, SVG,
-  CSS, script if needed) using only the tokens; no diagram library.
+  CSS, script if needed) using only the tokens; no diagram library. A figure's code sits at
+  the bottom of the post's own file under `## Figures`, as an `html figure=name` block; the
+  prose marks its place with a small `figure` block (name, then caption).
+- Previous and next appear only on numbered files. Search covers title and description only.
 - Page transitions are native cross-document view transitions plus prefetch, not ClientRouter.
 
 ## Rules
@@ -82,4 +85,11 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 - `src/layouts/Base.astro`: the one HTML shell
 - `src/pages/design/`, `design/`: design working files (specimens, tuning page, the mock)
 
-Not built yet: the canvas playground, figures, heading links, the migration script.
+- `src/lib/figures.mjs`: puts each figure's code where the post asks for it
+- `src/scripts/playground.js`: the canvas playground
+- `src/fonts/`, `design/build-fonts.py`: the cut-down heading and label fonts
+
+Not built yet: heading links, the migration script, the 18 redrawn diagrams.
+
+Dev note: after changing `shiki-code-bar.mjs` or `figures.mjs`, re-save a post for the dev
+server to re-render it.
