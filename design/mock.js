@@ -262,26 +262,48 @@
   });
 })();
 
-// ── Search: filter the list by title and description ──
+// ── Search: cards for the posts whose title or description match ──
+// Same behaviour as the real site's src/scripts/search.js: nothing is shown
+// until something is typed, title matches come first, matched words are marked.
 (function () {
   var box = document.getElementById('search-box');
-  var items = [].slice.call(document.querySelectorAll('#search-list li'));
+  var list = document.getElementById('search-list');
   var count = document.getElementById('search-count');
+  var cards = [].slice.call(list.querySelectorAll('.card')).map(function (card, order) {
+    var title = card.querySelector('.card-title');
+    var text = card.querySelector('.card-text');
+    return { card: card, order: order, title: title, text: text, titleWords: title.textContent, textWords: text.textContent };
+  });
 
-  function filter() {
-    var words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
-    var shown = 0;
-    items.forEach(function (li) {
-      var text = (li.querySelector('a').textContent + ' ' + li.querySelector('p').textContent).toLowerCase();
-      var match = words.every(function (word) { return text.indexOf(word) !== -1; });
-      li.hidden = !match;
-      if (match) shown++;
-    });
-    count.textContent = words.length ? shown + ' of ' + items.length + ' posts' : items.length + ' posts';
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function marked(words, typed) {
+    var pattern = new RegExp('(' + typed.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    return words.split(pattern).map(function (part, i) { return i % 2 ? '<mark>' + esc(part) + '</mark>' : esc(part); }).join('');
   }
 
-  box.addEventListener('input', filter);
-  filter();
+  function search() {
+    var typed = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var found = [];
+    cards.forEach(function (item) {
+      var title = item.titleWords.toLowerCase();
+      var all = title + ' ' + item.textWords.toLowerCase();
+      var match = typed.length > 0 && typed.every(function (w) { return all.indexOf(w) !== -1; });
+      item.card.hidden = !match;
+      if (!match) return;
+      item.score = typed.filter(function (w) { return title.indexOf(w) !== -1; }).length;
+      item.title.innerHTML = marked(item.titleWords, typed);
+      item.text.innerHTML = marked(item.textWords, typed);
+      found.push(item);
+    });
+    found.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+    found.forEach(function (item) { list.appendChild(item.card); });
+    count.textContent = !typed.length ? cards.length + ' posts'
+      : found.length === 0 ? 'Nothing found'
+      : found.length === 1 ? '1 result' : found.length + ' results';
+  }
+
+  box.addEventListener('input', search);
+  search();
 })();
 
 // ── Canvas playground ──

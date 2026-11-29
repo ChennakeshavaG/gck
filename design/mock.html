@@ -1449,18 +1449,18 @@ Just like everyone else;</pre>
   <!-- ── Search ── -->
   <section data-view="search" hidden>
     <h1>Search</h1>
-    <label class="label" for="search-box">Filter posts by title or description</label>
-    <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type to filter">
+    <label class="label" for="search-box">Search titles and descriptions</label>
+    <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type a word">
     <p class="label" id="search-count"></p>
-    <ul class="post-list" id="search-list">
-      <li><span class="label">Notes · Operating Systems · 18 Nov 2026</span><a href="#lecture">Round-robin scheduling and the cost of a context switch</a><p>Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</p></li>
-      <li><span class="label">Notes · Operating Systems · 20 Nov 2026</span><a href="#webinar">How the Linux scheduler really decides</a><p>Notes from a guest talk by a kernel engineer.</p></li>
-      <li><span class="label">Notes · Operating Systems · 11 Nov 2026</span><a href="#lecture">Processes, threads and the scheduler's job</a><p>What the kernel has to remember about a running program.</p></li>
-      <li><span class="label">Notes · Advanced Algorithms · 04 Nov 2026</span><a href="#lecture">Maximum flow</a><p>Augmenting paths, and why the answer equals the smallest cut.</p></li>
-      <li><span class="label">Blog · 03 Oct 2026</span><a href="#post">What a year of on-call taught me about logging</a><p>I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</p></li>
-      <li><span class="label">Blog · 02 Jun 2026</span><a href="#post">Scheduling without jank: from the event loop to scheduler.yield()</a><p>A mental model of how the browser decides what runs next.</p></li>
-      <li><span class="label">Projects · Canvas Lab · 14 May 2026</span><a href="#lesson">Paths and shapes</a><p>Draw any shape you can imagine using paths, arcs and curves.</p></li>
-    </ul>
+    <div id="search-list">
+      <a class="card" href="#lecture" hidden><span class="card-title">Round-robin scheduling and the cost of a context switch</span><span class="card-text">Why a smaller time slice makes a system feel faster, and why it eventually makes it slower.</span><span class="card-meta"><span class="label">Notes · Operating Systems</span><span class="label">18 Nov 2026</span></span></a>
+      <a class="card" href="#webinar" hidden><span class="card-title">How the Linux scheduler really decides</span><span class="card-text">Notes from a guest talk by a kernel engineer.</span><span class="card-meta"><span class="label">Notes · Operating Systems</span><span class="label">20 Nov 2026</span></span></a>
+      <a class="card" href="#lecture" hidden><span class="card-title">Processes, threads and the scheduler's job</span><span class="card-text">What the kernel has to remember about a running program.</span><span class="card-meta"><span class="label">Notes · Operating Systems</span><span class="label">11 Nov 2026</span></span></a>
+      <a class="card" href="#lecture" hidden><span class="card-title">Maximum flow</span><span class="card-text">Augmenting paths, and why the answer equals the smallest cut.</span><span class="card-meta"><span class="label">Notes · Advanced Algorithms</span><span class="label">04 Nov 2026</span></span></a>
+      <a class="card" href="#post" hidden><span class="card-title">What a year of on-call taught me about logging</span><span class="card-text">I used to think good logs were detailed logs. Then I had to read them at 3 a.m.</span><span class="card-meta"><span class="label">Blog</span><span class="label">03 Oct 2026</span></span></a>
+      <a class="card" href="#post" hidden><span class="card-title">Scheduling without jank: from the event loop to scheduler.yield()</span><span class="card-text">A mental model of how the browser decides what runs next.</span><span class="card-meta"><span class="label">Blog</span><span class="label">02 Jun 2026</span></span></a>
+      <a class="card" href="#lesson" hidden><span class="card-title">Paths and shapes</span><span class="card-text">Draw any shape you can imagine using paths, arcs and curves.</span><span class="card-meta"><span class="label">Projects · Canvas Lab</span><span class="label">14 May 2026</span></span></a>
+    </div>
   </section>
 
   <!-- ── Components: every open visual decision, as a working example ── -->
@@ -2009,26 +2009,48 @@ stroke()       now the ink appears</pre>
   });
 })();
 
-// ── Search: filter the list by title and description ──
+// ── Search: cards for the posts whose title or description match ──
+// Same behaviour as the real site's src/scripts/search.js: nothing is shown
+// until something is typed, title matches come first, matched words are marked.
 (function () {
   var box = document.getElementById('search-box');
-  var items = [].slice.call(document.querySelectorAll('#search-list li'));
+  var list = document.getElementById('search-list');
   var count = document.getElementById('search-count');
+  var cards = [].slice.call(list.querySelectorAll('.card')).map(function (card, order) {
+    var title = card.querySelector('.card-title');
+    var text = card.querySelector('.card-text');
+    return { card: card, order: order, title: title, text: text, titleWords: title.textContent, textWords: text.textContent };
+  });
 
-  function filter() {
-    var words = box.value.toLowerCase().split(/\s+/).filter(Boolean);
-    var shown = 0;
-    items.forEach(function (li) {
-      var text = (li.querySelector('a').textContent + ' ' + li.querySelector('p').textContent).toLowerCase();
-      var match = words.every(function (word) { return text.indexOf(word) !== -1; });
-      li.hidden = !match;
-      if (match) shown++;
-    });
-    count.textContent = words.length ? shown + ' of ' + items.length + ' posts' : items.length + ' posts';
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function marked(words, typed) {
+    var pattern = new RegExp('(' + typed.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')', 'gi');
+    return words.split(pattern).map(function (part, i) { return i % 2 ? '<mark>' + esc(part) + '</mark>' : esc(part); }).join('');
   }
 
-  box.addEventListener('input', filter);
-  filter();
+  function search() {
+    var typed = box.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var found = [];
+    cards.forEach(function (item) {
+      var title = item.titleWords.toLowerCase();
+      var all = title + ' ' + item.textWords.toLowerCase();
+      var match = typed.length > 0 && typed.every(function (w) { return all.indexOf(w) !== -1; });
+      item.card.hidden = !match;
+      if (!match) return;
+      item.score = typed.filter(function (w) { return title.indexOf(w) !== -1; }).length;
+      item.title.innerHTML = marked(item.titleWords, typed);
+      item.text.innerHTML = marked(item.textWords, typed);
+      found.push(item);
+    });
+    found.sort(function (a, b) { return b.score - a.score || a.order - b.order; });
+    found.forEach(function (item) { list.appendChild(item.card); });
+    count.textContent = !typed.length ? cards.length + ' posts'
+      : found.length === 0 ? 'Nothing found'
+      : found.length === 1 ? '1 result' : found.length + ' results';
+  }
+
+  box.addEventListener('input', search);
+  search();
 })();
 
 // ── Canvas playground ──
