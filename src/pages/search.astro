@@ -1,12 +1,23 @@
 ---
-// Search: every post as a normal list, built ahead of time. A small script
-// hides the rows that do not match what is typed. Without the script the full
-// list is shown and the browser's own find-in-page works.
+// Search: every post, grouped by the page it is listed on and in the same
+// order as on that page. It is built ahead of time as a normal list; a small
+// script hides the rows and groups that do not match what is typed. Without
+// the script the full list is shown and the browser's own find-in-page works.
 import Base from '../layouts/Base.astro';
-import { getTree, formatDate, hrefOf } from '../lib/tree';
+import { getTree, formatDate, hrefOf, SECTIONS } from '../lib/tree';
 
 const tree = await getTree();
-const where = (path: string) => tree.crumbs(path).filter((c) => c.href).map((c) => c.text).join(' · ');
+
+// One group per page that lists posts: sections first to last, then by path.
+const groups = [...tree.pages]
+  .sort((a, b) => SECTIONS.indexOf(a.split('/')[0]) - SECTIONS.indexOf(b.split('/')[0]) || a.localeCompare(b))
+  .map((folder) => ({
+    folder,
+    // "Notes · Operating Systems": the section, then this page's own title.
+    name: folder.includes('/') ? `${tree.titleOf(folder.split('/')[0])} · ${tree.titleOf(folder)}` : tree.titleOf(folder),
+    files: tree.listing(folder).flatMap((group) => group.files),
+  }))
+  .filter((group) => group.files.length > 0);
 ---
 
 <Base title="Search · gck.sh" description="Filter every post on gck.sh by title or description.">
@@ -14,15 +25,25 @@ const where = (path: string) => tree.crumbs(path).filter((c) => c.href).map((c) 
   <label class="label" for="search-box">Filter posts by title or description</label>
   <input class="search-box" id="search-box" type="search" autocomplete="off" placeholder="Type to filter" />
   <p class="label" id="search-count"></p>
-  <ul class="post-list" id="search-list">
-    {tree.allPosts.map((post) => (
-      <li data-text={`${post.title} ${post.description ?? ''}`.toLowerCase()}>
-        <span class="label">{where(post.path)} · {formatDate(post.date)}</span>
-        <a href={hrefOf(post.path)}>{post.title}</a>
-        {post.description && <p>{post.description}</p>}
-      </li>
+  <div id="search-results">
+    {groups.map((group) => (
+      <section class="search-group">
+        <a class="label group-label" href={hrefOf(group.folder)}>{group.name}</a>
+        <ol class="lecture-list search-list">
+          {group.files.map((post) => (
+            <li data-text={`${post.title} ${post.description ?? ''}`.toLowerCase()}>
+              <span class="label">{post.number}</span>
+              <span>
+                <a href={hrefOf(post.path)}>{post.title}</a>
+                {!post.number && <span class="label">{formatDate(post.date)}</span>}
+              </span>
+              {post.description && <p>{post.description}</p>}
+            </li>
+          ))}
+        </ol>
+      </section>
     ))}
-  </ul>
+  </div>
   <script>
     import '../scripts/search.js';
   </script>
