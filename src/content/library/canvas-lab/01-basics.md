@@ -48,7 +48,7 @@ ctx.font = '12px monospace';
 ctx.fillText('fillRect(50, 50, 200, 100)', 55, 95);
 ```
 
-> **Try this:** Change the first rectangle's color to `'#ff2d7b'` and make its width `300`. Hit Run. Notice how the second rectangle draws on top, and its `rgba` transparency lets the first one show through.
+> **Try this:** Change the first rectangle's color to `'#ff2d7b'` and make its width `300`. Hit Run. Notice how the second rectangle draws on top, and the third one's `rgba` transparency lets the first one show through.
 
 ## fillStyle: Color Formats Explained
 
@@ -177,7 +177,7 @@ Canvas works like painting on paper with opaque paint: the last thing you draw c
 // Draw three overlapping rectangles
 // The ORDER you draw them determines what's on top
 
-// First: red (drawn first = on the bottom)
+// First: pink (drawn first = on the bottom)
 ctx.fillStyle = 'deeppink';
 ctx.fillRect(50, 50, 180, 150);
 
@@ -192,8 +192,8 @@ ctx.fillRect(210, 40, 180, 150);
 // Labels showing draw order
 ctx.fillStyle = 'silver';
 ctx.font = 'bold 14px monospace';
-ctx.fillText('1st', 120, 130);
-ctx.fillText('2nd', 200, 175);
+ctx.fillText('1st', 80, 130);
+ctx.fillText('2nd', 160, 175);
 ctx.fillText('3rd', 280, 125);
 
 // Explanation on the right
@@ -205,7 +205,7 @@ ctx.fillText('Drawn last', 410, 180);
 ctx.fillText('= on top', 410, 198);
 ```
 
-> **Key insight:** Canvas has no "layers" and no "z-index." If you want shape A behind shape B, draw A first. If you want to change the order later, you have to clear the canvas and redraw everything in the new order. This is why animation always follows the pattern: **clear -> draw everything -> repeat**.
+> **Key insight:** Canvas has no "layers" and no "z-index." If you want shape A behind shape B, draw A first. If you want to change the order later, you have to clear the canvas and redraw everything in the new order. This is why animation always follows the pattern: **clear, draw everything, repeat**.
 
 ## Practical Example: Drawing a Robot
 
@@ -352,7 +352,7 @@ stars.forEach(function(s) {
 
 ## Putting It All Together: Night Cityscape
 
-Here's a more complex scene showing how many simple rectangles combine into something impressive. Study the code; it's all `fillRect`, `strokeRect`, and `clearRect`!
+Here's a more complex scene showing how many simple rectangles combine into something impressive. Study the code; it's all `fillRect`, apart from two `arc()` circles for the moon!
 
 ```js canvas title="Night Cityscape: Only Rectangles!" size=500x350
 // Letters spelled out in building windows: C H A O S

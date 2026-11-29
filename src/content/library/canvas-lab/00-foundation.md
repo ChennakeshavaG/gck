@@ -92,7 +92,7 @@ A canvas can only have **one** context at a time. Once you call `getContext('2d'
 
 ## Your First Lines of Code
 
-Now that you know what `ctx` is, let's see it in action. This demo draws a colored rectangle, a circle, and some text -- with annotations explaining each line:
+Now that you know what `ctx` is, let's see it in action. This demo draws a colored rectangle, a circle, and some text, with annotations explaining each line:
 
 ```js canvas title="Hello, Canvas!" size=500x300
 // --- STEP 1: Draw a filled rectangle ---
@@ -113,7 +113,7 @@ ctx.beginPath();
 // 0 to Math.PI*2 means a full circle (360 degrees)
 ctx.arc(350, 90, 60, 0, Math.PI * 2);
 
-// Set fill color to magenta and fill the circle
+// Set fill color to pink and fill the circle
 ctx.fillStyle = 'deeppink';
 ctx.fill();
 
@@ -139,7 +139,7 @@ ctx.fillText('A few lines of code is all it takes!', 100, 250);
 
 > **Try this:** Change the rectangle's fill color to `'deeppink'` and move the circle by editing its center coordinates in the `ctx.arc()` call. Watch how the coordinate system maps to actual positions on canvas.
 
-A handful of drawing commands to put a rectangle, a circle, and text on screen. Do not worry about memorizing these methods yet -- you will learn each one in detail starting in Lesson 1. The point here is to see the pattern: set a style, call a draw method, repeat.
+A handful of drawing commands to put a rectangle, a circle, and text on screen. Do not worry about memorizing these methods yet; you will learn each one in detail starting in Lesson 1. The point here is to see the pattern: set a style, call a draw method, repeat.
 
 ## Canvas Size vs CSS Size (A Huge Beginner Pitfall!)
 
@@ -148,13 +148,13 @@ This trips up almost every beginner, so read carefully. A canvas has **two** ind
 **The two sizes of a canvas:**
 
 1. DRAWING SURFACE (set via HTML attributes): `width="500" height="400"` = 500 x 400 pixels of actual drawing space
-2. DISPLAY SIZE (set via CSS): `style="width: 250px; height: 200px"` = how big it appears on the page
+2. DISPLAY SIZE (set via CSS): `style="width: 500px; height: 200px"` = how big it appears on the page
 
 If these don't match, your drawing gets STRETCHED:
 
 ```figure
 stretched
-Squished to half size!
+Squished to half height!
 ```
 
 RULE: Always set size via width/height attributes, not CSS, unless you know what you're doing.
@@ -558,21 +558,21 @@ You now have the conceptual foundation for everything that follows. Next up: **L
 ```
 
 ```html figure=stretched
-<svg viewBox="0 0 360 158" role="img" aria-label="A drawing surface of 500 by 400 holding a perfect circle, and an arrow to a smaller CSS display of 250 by 200 where the circle has become an oval">
+<svg viewBox="0 0 360 158" role="img" aria-label="A drawing surface of 500 by 400 holding a perfect circle, and an arrow to a CSS display of 500 by 200, the same width but half the height, where the circle has become an oval">
   <defs>
     <marker id="stretched-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
     </marker>
   </defs>
   <text class="fig-text" x="4" y="16" text-anchor="start">Drawing surface: 500x400</text>
-  <rect class="fig-box" x="4" y="26" width="155" height="124" rx="4"/>
-  <circle class="fig-line fig-focus" cx="81" cy="76" r="30" stroke-width="2"/>
-  <text class="fig-note" x="81" y="134" text-anchor="middle">perfect circle</text>
-  <path class="fig-line" d="M165 58 H199" marker-end="url(#stretched-arrow)"/>
-  <text class="fig-text" x="205" y="16" text-anchor="start">CSS display: 250x200</text>
-  <rect class="fig-box" x="205" y="26" width="140" height="64" rx="4"/>
-  <ellipse class="fig-line fig-focus" cx="250" cy="58" rx="34" ry="17" stroke-width="2"/>
-  <text class="fig-note" x="296" y="62" text-anchor="start">oval!</text>
+  <rect class="fig-box" x="4" y="26" width="150" height="120" rx="4"/>
+  <circle class="fig-line fig-focus" cx="79" cy="76" r="30" stroke-width="2"/>
+  <text class="fig-note" x="79" y="134" text-anchor="middle">perfect circle</text>
+  <path class="fig-line" d="M160 56 H198" marker-end="url(#stretched-arrow)"/>
+  <text class="fig-text" x="204" y="16" text-anchor="start">CSS display: 500x200</text>
+  <rect class="fig-box" x="204" y="26" width="150" height="60" rx="4"/>
+  <ellipse class="fig-line fig-focus" cx="279" cy="51" rx="30" ry="15" stroke-width="2"/>
+  <text class="fig-note" x="279" y="80" text-anchor="middle">oval!</text>
 </svg>
 ```
 

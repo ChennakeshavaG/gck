@@ -49,7 +49,7 @@ A particle is just a plain JavaScript object with properties. Here is the anatom
 
 ## Step 1: Your First Particles
 
-Let's start with the simplest possible particle system: spawn particles at a fixed point, give them random velocities, apply gravity, fade them out, and remove dead ones. This is the foundation for everything else in this lesson.
+Let's start with the simplest possible particle system: spawn particles along the top edge, give them random velocities, apply gravity, fade them out, and remove dead ones. This is the foundation for everything else in this lesson.
 
 ```js canvas title="Falling Particles with Gravity" size=500x400
 var particles = [];                // the array holding all particles
@@ -113,17 +113,17 @@ function loop(now) {
 __raf = requestAnimationFrame(loop);
 ```
 
-> **Try this:** Change how many particles spawn each frame: push 3 or 5 instead of 1. Then widen the velocity range to make particles spread further. Small tweaks here create very different visual effects.
+> **Try this:** Change how many particles spawn each frame: push 5 or 10 instead of 3. Then widen the velocity range to make particles spread further. Small tweaks here create very different visual effects.
 
 > **Key takeaways from Step 1:**
 > - `particles` is just a regular array, nothing fancy
 > - Each frame: emit, update, filter dead, draw survivors
 > - `p.life` goes from 1 to 0; we use it for opacity AND size
-> - Delta time (`dt`) makes movement speed-independent
+> - Delta time (`dt`) makes movement frame-rate independent
 
 ## Step 2: Mouse-Driven Emission
 
-Instead of a fixed spawn point, let's emit particles from wherever the mouse is. This instantly makes the effect feel interactive and alive. Notice how we use `Math.cos(angle)` and `Math.sin(angle)` to convert a random angle into horizontal and vertical velocity components; cosine gives the x-direction and sine gives the y-direction for any angle in radians.
+Instead of a fixed spawn edge, let's emit particles from wherever the mouse is. This instantly makes the effect feel interactive and alive. Notice how we use `Math.cos(angle)` and `Math.sin(angle)` to convert a random angle into horizontal and vertical velocity components; cosine gives the x-direction and sine gives the y-direction for any angle in radians.
 
 ```js canvas title="Emit from Mouse Position" size=500x400
 var particles = [];
@@ -399,7 +399,7 @@ function loop(now) {
   if (particles.length > 500) particles.splice(0, particles.length - 500);
 
   particles.forEach(function(p) {
-    ctx.globalAlpha = p.life;
+    ctx.globalAlpha = Math.min(1, p.life);  // life starts at 1.5; alpha above 1 is ignored
     ctx.fillStyle = 'hsl(' + p.hue + ', 70%, 60%)';
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -882,7 +882,7 @@ function loop(now) {
   var dt = Math.min(0.1, (now - last) / 1000);
   last = now;
 
-  // Solid black base every frame so additive blending pops
+  // Dark base every frame so additive blending pops
   ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = 'rgba(8, 6, 10, 0.35)';            // mild trail
   ctx.fillRect(0, 0, 500, 400);
@@ -1494,7 +1494,7 @@ __raf = requestAnimationFrame(loop);
 
 ## Drift (Flow Field, macOS Screensaver Style)
 
-One of the most hypnotic particle effects is a **flow field**. Instead of giving each particle its own velocity, you treat the canvas as an invisible vector field: a grid where every point has a direction. Particles read the direction at their current position and drift along it. The result is smooth, curving, organic trails. macOS's "Drift" screensaver uses this exact technique with a noise-driven field.
+One of the most hypnotic particle effects is a **flow field**. Instead of giving each particle its own velocity, you treat the canvas as an invisible vector field: a grid where every point has a direction. Particles read the direction at their current position and drift along it. The result is smooth, curving, organic trails. macOS's "Drift" screensaver looks like it uses this exact technique with a noise-driven field.
 
 **How a flow field works:**
 
@@ -1518,7 +1518,7 @@ The macOS Catalina "Drift" screensaver looks like moving particles but actually 
 
 And here is the part I missed on my first attempt: that field is not noise. It's a real **fluid simulation**: Jos Stam's "Stable Fluids" algorithm running on a coarse grid. Each frame: noise injects swirling forces at scattered cells, diffusion spreads them, advection has the velocity carry itself (this is what makes a fluid look *fluid*: disturbances flow downstream instead of wiggling in place), and pressure projection enforces incompressibility (no sources, no sinks). Without advection and projection, you get sine-wave wobble. With them, you get currents, eddies, and the unmistakable plasma look.
 
-Lines sample the velocity field bilinearly at their grid position, compute angle from `atan2(vy, vx)` and length from `|v|`, and ease toward those targets so they curl smoothly. The 80-cell-wide fluid grid is small enough that the CPU solver runs comfortably at 60fps in JS.
+Lines sample the velocity field bilinearly at their grid position, compute angle from `atan2(vy, vx)` and length from `|v|`, and ease toward those targets so they curl smoothly. The fluid grid (40 to 96 cells wide, set from the canvas width) is small enough that the CPU solver runs comfortably at 60fps in JS.
 
 ```js canvas title="Drift: Flow Field Trails" size=500x400 fluid
 // Drift's signature look comes from a real fluid simulation: noise
@@ -1656,16 +1656,6 @@ function noise(x, y, t) {
 // the "noise channel" that constantly perturbs the fluid. Force
 // strength is calibrated so the solver reaches steady-state velocity
 // of ~0.5-1.0 cells/frame, which is what gives lines visible length.
-// Inject VORTEX SEEDS instead of single-cell impulses. Each seed is
-// a tiny rotation: the 8 neighbors around (ci, cj) get tangential
-// velocity = perpendicular to their radial vector. This plants actual
-// rotational structure that the solver propagates into long-lived
-// eddies, giving lots of small distinct vortices instead of one
-// chaotic flow.
-// Inject a small number of LARGE vortex seeds. Each is a 5-cell-radius
-// rotation with strength falling off toward the edge (Gaussian-ish).
-// Fewer, bigger seeds = many coherent eddies instead of fragmented
-// chaos. The solver then carries each eddy into long curving streams.
 // Deterministic noise-driven forcing: every frame, every cell gets a
 // small force whose direction comes from a smooth noise function of
 // (position, time). No randomness in the hot loop → no jitter. The
@@ -1853,7 +1843,7 @@ function loop(now) {
 __raf = requestAnimationFrame(loop);
 ```
 
-> **Try this:** Comment out the `project()` calls in `fluidStep` and watch the flow lose its incompressibility: currents stop curling and instead pile up or vanish into nothing, exactly like the visual difference between Drift and a noise-only field. Push the force-injection count from `20` to `60` for a violent, hurricane-y fluid. Drop the damping from `0.995` to `0.999` and disturbances persist much longer, building up into massive vortices. Swap the `PALETTE` for cool blues (`[200, 90, 30]`, `[195, 85, 50]`, `[180, 80, 65]`, `[165, 70, 75]`, `[210, 60, 85]`) for the Poolside theme.
+> **Try this:** Comment out the `project()` calls in `fluidStep` and watch the flow lose its incompressibility: currents stop curling and instead pile up or vanish into nothing, exactly like the visual difference between Drift and a noise-only field. Push the force amplitude `s` from `800` to `2000` for a violent, hurricane-y fluid. Drop the damping from `0.9995` to `0.9999` and disturbances persist much longer, building up into massive vortices. Swap the `PALETTE` for cool blues (`[200, 90, 30]`, `[195, 85, 50]`, `[180, 80, 65]`, `[165, 70, 75]`, `[210, 60, 85]`) for the Poolside theme.
 
 ## Where to Go Next
 
@@ -1916,7 +1906,7 @@ Congratulations. You have built a complete particle system from scratch and lear
 ```
 
 ```html figure=emitters
-<svg viewBox="0 0 360 170" role="img" aria-label="Four emitter shapes side by side. POINT: arrows leave one spot. LINE: arrows leave along a segment. CIRCLE: arrows leave around a ring. CONE: dots spread out from an emitter within an angle range">
+<svg viewBox="0 0 360 170" role="img" aria-label="Four emitter shapes side by side. POINT: arrows leave one spot. LINE: arrows rise from along a segment. CIRCLE: arrows leave around a ring. CONE: dots spread out from an emitter within an angle range">
   <defs>
     <marker id="emitters-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
@@ -1943,13 +1933,13 @@ Congratulations. You have built a complete particle system from scratch and lear
   <path class="fig-line" d="M46 95 L46 74" marker-end="url(#emitters-arrow)"/>
   <path class="fig-line" d="M52.4 97.6 L67.2 82.8" marker-end="url(#emitters-arrow)"/>
   <circle class="fig-box fig-focus" cx="46" cy="104" r="4"/>
-  <path class="fig-line fig-focus" d="M106 84 H166" stroke-width="2"/>
-  <path class="fig-line" d="M111 91 V124" marker-end="url(#emitters-arrow)"/>
-  <path class="fig-line" d="M121 91 V124" marker-end="url(#emitters-arrow)"/>
-  <path class="fig-line" d="M131 91 V124" marker-end="url(#emitters-arrow)"/>
-  <path class="fig-line" d="M141 91 V124" marker-end="url(#emitters-arrow)"/>
-  <path class="fig-line" d="M151 91 V124" marker-end="url(#emitters-arrow)"/>
-  <path class="fig-line" d="M161 91 V124" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line fig-focus" d="M106 124 H166" stroke-width="2"/>
+  <path class="fig-line" d="M111 117 V84" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M121 117 V84" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M131 117 V84" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M141 117 V84" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M151 117 V84" marker-end="url(#emitters-arrow)"/>
+  <path class="fig-line" d="M161 117 V84" marker-end="url(#emitters-arrow)"/>
   <circle class="fig-line fig-focus" cx="226" cy="104" r="16" stroke-width="2"/>
   <path class="fig-line" d="M247 104 L264 104" marker-end="url(#emitters-arrow)"/>
   <path class="fig-line" d="M240.8 118.8 L252.9 130.9" marker-end="url(#emitters-arrow)"/>

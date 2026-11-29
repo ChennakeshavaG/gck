@@ -492,7 +492,7 @@ Three lerp levels visible: yellow (Level 1), purple (Level 2), green dot (Level 
 
 The coefficients in the Bezier formulas aren't arbitrary. They come from a fundamental identity: **(1-t) + t = 1**. Raise both sides to any power and expand:
 
-**The binomial theorem** says: if a + b = 1, then (a + b)^n = 1 for any n.
+**The binomial theorem** says how to expand (a + b)^n. And if a + b = 1, then (a + b)^n = 1 for any n.
 
 Here a = (1-t), b = t, so:
 
@@ -515,7 +515,7 @@ Degree 3 (cubic):
 
 These are the coefficients from the cubic formula!
 
-These weight functions are called **Bernstein polynomials** (named after Sergei Bernstein, a Russian mathematician). Because they always sum to 1, the curve point is always a **weighted average** of the control points. It can never escape the shape formed by connecting the outermost points (the **convex hull**).
+These weight functions are called **Bernstein polynomials** (named after Sergei Bernstein, a Russian mathematician). Because they always sum to 1 (and none is negative while t is between 0 and 1), the curve point is always a **weighted average** of the control points. It can never escape the shape formed by connecting the outermost points (the **convex hull**).
 
 The numbers in front (1, 2, 1 for quadratic; 1, 3, 3, 1 for cubic) are **binomial coefficients**. They come from **Pascal's triangle**, where each number is the sum of the two above it:
 
@@ -566,7 +566,7 @@ Always 2 endpoints (start and end). Everything else is a control point.
 
 ## Why Canvas Stops at Cubic
 
-Higher degrees (4+ control points) are mathematically valid. You could build a degree-10 curve with 11 points. But nobody does, for three reasons:
+Higher degrees (5 or more points) are mathematically valid. You could build a degree-10 curve with 11 points. But nobody does, for three reasons:
 
 1. INSTABILITY: Move one control point slightly and the entire curve wobbles unpredictably.
 2. UNNECESSARY: Any shape can be made by chaining multiple cubics end to end. Fonts, SVG, Figma, and Photoshop all do this.

@@ -15,7 +15,7 @@ coordinates
 The origin (0,0) is at the top-left. x increases to the right and y increases downward.
 ```
 
-Notice two things that are different from math class: (1) the origin `(0,0)` is at the **top-left**, not bottom-left; (2) `y` goes **down**, not up. This is standard for all computer graphics.
+Notice two things that are different from math class: (1) the origin `(0,0)` is at the **top-left**, not bottom-left; (2) `y` goes **down**, not up. This is standard for most 2D computer graphics.
 
 ```js canvas title="The Default Coordinate System" size=500x300
 // Draw a grid to show the coordinate system
@@ -80,8 +80,8 @@ ctx.fillStyle = 'limegreen';
 ctx.font = 'bold 12px monospace';
 ctx.fillText('x increases →', 380, 20);
 ctx.save();
-ctx.translate(15, 250);
-ctx.rotate(-Math.PI / 2);
+ctx.translate(8, 160);
+ctx.rotate(Math.PI / 2);
 ctx.fillText('y increases →', 0, 0);
 ctx.restore();
 ```
@@ -554,7 +554,7 @@ ctx.fillText('origin (0,0)', 10, 20);
 
 // Method 1: Translate THEN Rotate
 ctx.save();
-ctx.translate(130, 150);       // Step 1: move origin
+ctx.translate(300, 80);        // Step 1: move origin
 ctx.rotate(angle);             // Step 2: rotate
 ctx.fillStyle = 'rgba(0, 229, 255, 0.6)';
 ctx.fillRect(-40, -25, 80, 50);
@@ -757,7 +757,7 @@ function loop() {
 
   ctx.restore();
 
-  // Advance every 5 frames for visible rotation
+  // Advance one line every 10 frames for visible rotation
   frame = (frame + 0.1) % numLines;
 
   __raf = requestAnimationFrame(loop);
@@ -1122,7 +1122,7 @@ for (var n = 1; n <= 12; n++) {
 
 // --- Hour hand (pointing to 10 o'clock) ---
 ctx.save();
-ctx.rotate((10 / 12) * Math.PI * 2 - Math.PI / 2);
+ctx.rotate((10 / 12) * Math.PI * 2);
 ctx.fillStyle = 'silver';
 ctx.beginPath();
 ctx.moveTo(-5, 10);
@@ -1134,7 +1134,7 @@ ctx.restore();
 
 // --- Minute hand (pointing to 50 minutes) ---
 ctx.save();
-ctx.rotate((50 / 60) * Math.PI * 2 - Math.PI / 2);
+ctx.rotate((50 / 60) * Math.PI * 2);
 ctx.fillStyle = 'cyan';
 ctx.beginPath();
 ctx.moveTo(-3, 10);
@@ -1146,7 +1146,7 @@ ctx.restore();
 
 // --- Second hand (pointing to 30 seconds) ---
 ctx.save();
-ctx.rotate((30 / 60) * Math.PI * 2 - Math.PI / 2);
+ctx.rotate((30 / 60) * Math.PI * 2);
 ctx.strokeStyle = 'deeppink';
 ctx.lineWidth = 1.5;
 ctx.beginPath();

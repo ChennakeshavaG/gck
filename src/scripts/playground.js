@@ -67,6 +67,96 @@ function colour(source) {
   return html + escapeHtml(source.slice(last));
 }
 
+// ── One coordinate system for demo code ──
+// The canvas is drawn at the screen's real pixel density (2 or 3 times as many
+// pixels on a phone), with everything scaled up to match, so that demo code can
+// think in plain w by h units. A few canvas calls ignore that scaling and work
+// in raw pixels. Left alone, a demo that resets the transform would shrink to
+// half size on a phone, and a hit test would look in the wrong place. So those
+// calls are adjusted here, once per canvas, to speak the same w by h units:
+//   setTransform, resetTransform, getTransform, isPointInPath, isPointInStroke,
+//   getImageData, putImageData
+// With these, a demo that reads a 200 by 200 block of pixels gets 200 by 200
+// values, and one that writes them back sees them land where it asked, at the
+// size it asked, on a laptop and on a phone alike.
+function plainUnits(ctx, ratioOf) {
+  if (ctx.plainUnits) return; // already done for this canvas
+  ctx.plainUnits = true;
+  const set = ctx.setTransform.bind(ctx);
+  const get = ctx.getTransform.bind(ctx);
+  const inPath = ctx.isPointInPath.bind(ctx);
+  const inStroke = ctx.isPointInStroke.bind(ctx);
+
+  ctx.setTransform = (a, b, c, d, e, f) => {
+    const r = ratioOf();
+    if (a === undefined) return set(r, 0, 0, r, 0, 0);
+    if (typeof a === 'object') return set(a.a * r, a.b * r, a.c * r, a.d * r, a.e * r, a.f * r); // a matrix
+    return set(a * r, b * r, c * r, d * r, e * r, f * r);
+  };
+  ctx.resetTransform = () => ctx.setTransform();
+  ctx.getTransform = () => {
+    const r = ratioOf();
+    const m = get();
+    return new DOMMatrix([m.a / r, m.b / r, m.c / r, m.d / r, m.e / r, m.f / r]);
+  };
+  // (x, y), (x, y, rule), (path, x, y) or (path, x, y, rule)
+  const scaled = (args) => {
+    const at = typeof args[0] === 'object' ? 1 : 0;
+    args[at] *= ratioOf();
+    args[at + 1] *= ratioOf();
+    return args;
+  };
+  ctx.isPointInPath = (...args) => inPath(...scaled(args));
+  ctx.isPointInStroke = (...args) => inStroke(...scaled(args));
+
+  const getData = ctx.getImageData.bind(ctx);
+  const putData = ctx.putImageData.bind(ctx);
+
+  // Reading: take the block of real pixels and keep one for each unit square.
+  ctx.getImageData = (x, y, width, height, settings) => {
+    const r = ratioOf();
+    if (r === 1) return getData(x, y, width, height, settings);
+    const real = getData(Math.round(x * r), Math.round(y * r), Math.max(1, Math.round(width * r)), Math.max(1, Math.round(height * r)), settings);
+    const out = new ImageData(Math.max(1, Math.round(width)), Math.max(1, Math.round(height)));
+    for (let j = 0; j < out.height; j++) {
+      const row = Math.min(real.height - 1, Math.floor(j * r)) * real.width;
+      for (let i = 0; i < out.width; i++) {
+        const from = (row + Math.min(real.width - 1, Math.floor(i * r))) * 4;
+        const to = (j * out.width + i) * 4;
+        out.data[to] = real.data[from];
+        out.data[to + 1] = real.data[from + 1];
+        out.data[to + 2] = real.data[from + 2];
+        out.data[to + 3] = real.data[from + 3];
+      }
+    }
+    return out;
+  };
+
+  // Writing: the values go onto a small canvas of their own, which is then
+  // placed at the asked position and enlarged to this screen's density, with
+  // hard edges. As with the real call, the current transform, transparency
+  // and shadow are ignored and the pixels underneath are replaced.
+  let stamp = null;
+  ctx.putImageData = (image, x, y, dirtyX = 0, dirtyY = 0, dirtyWidth = image.width, dirtyHeight = image.height) => {
+    const r = ratioOf();
+    if (r === 1) return putData(image, x, y, dirtyX, dirtyY, dirtyWidth, dirtyHeight);
+    stamp = stamp || document.createElement('canvas');
+    stamp.width = image.width;
+    stamp.height = image.height;
+    stamp.getContext('2d').putImageData(image, 0, 0);
+    ctx.save();
+    set(r, 0, 0, r, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.shadowColor = 'transparent';
+    ctx.filter = 'none';
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(x + dirtyX, y + dirtyY, dirtyWidth, dirtyHeight);
+    ctx.drawImage(stamp, dirtyX, dirtyY, dirtyWidth, dirtyHeight, x + dirtyX, y + dirtyY, dirtyWidth, dirtyHeight);
+    ctx.restore();
+  };
+}
+
 function setUp(demo) {
   const pre = demo.querySelector('pre');
   const original = pre.textContent;
@@ -118,6 +208,7 @@ function setUp(demo) {
   let paused = true;
   // A reader who asked their device for less motion starts with demos paused.
   let pausedByReader = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ratio = 1; // real pixels per unit on this screen, set at each start
   let nextId = 1; // never reset, so an id from an old run cannot cancel a new frame
   let started = false;
 
@@ -159,11 +250,12 @@ function setUp(demo) {
     error.hidden = true;
     started = true;
     // Draw at the screen's real pixel density, so lines are sharp on a phone.
-    const ratio = window.devicePixelRatio || 1;
+    ratio = window.devicePixelRatio || 1;
     canvas.width = w * ratio;
     canvas.height = h * ratio;
     const ctx = canvas.getContext('2d');
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    plainUnits(ctx, () => ratio);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); // the plain w by h units, at this screen's density
 
     const mine = generation;
     function raf(fn) {

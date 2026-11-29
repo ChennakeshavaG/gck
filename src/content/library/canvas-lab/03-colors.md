@@ -239,6 +239,7 @@ for (var h = 0; h < 360; h++) {
   ctx.fillRect(20 + h * 1.3, 35, 2, 40);
 }
 
+ctx.fillStyle = 'silver';
 ctx.fillText('Monochromatic palette: just change lightness:', 20, 105);
 
 // Same hue, different lightness = professional-looking palette
@@ -311,16 +312,16 @@ ctx.fillText('that style until you explicitly change it.', 30, 195);
 
 // Show persistence
 ctx.fillStyle = 'cyan';
-ctx.fillRect(30, 220, 40, 40);  // blue
-ctx.fillRect(80, 220, 40, 40);  // still blue!
-ctx.fillRect(130, 220, 40, 40); // still blue!
+ctx.fillRect(30, 220, 40, 40);  // cyan
+ctx.fillRect(80, 220, 40, 40);  // still cyan!
+ctx.fillRect(130, 220, 40, 40); // still cyan!
 ctx.fillStyle = 'deeppink';      // NOW we change it
 ctx.fillRect(180, 220, 40, 40); // pink
 ctx.fillRect(230, 220, 40, 40); // still pink
 
 ctx.fillStyle = 'gray';
 ctx.font = '11px monospace';
-ctx.fillText('fillStyle = blue', 30, 280);
+ctx.fillText('fillStyle = cyan', 30, 280);
 ctx.fillText('change!', 180, 280);
 ```
 
@@ -450,7 +451,7 @@ ctx.font = '12px monospace';
 ctx.fillText('horizontal: same y, different x', 140, 50);
 
 // === Vertical gradient (top to bottom) ===
-var g2 = ctx.createLinearGradient(0, 95, 0, 175);
+var g2 = ctx.createLinearGradient(0, 95, 0, 155);
 g2.addColorStop(0, 'cyan');
 g2.addColorStop(1, 'deeppink');
 ctx.fillStyle = g2;
@@ -742,10 +743,6 @@ ops.forEach(function(op, i) {
   var x = startX + col * (cellW + 10);
   var y = startY + row * (cellH + 15);
 
-  // Background
-  ctx.fillStyle = 'black';
-  ctx.fillRect(x, y, cellW, cellH);
-
   // Save state for compositing
   ctx.save();
 
@@ -754,7 +751,7 @@ ops.forEach(function(op, i) {
   ctx.rect(x, y, cellW, cellH);
   ctx.clip();
 
-  // Draw destination (blue circle) first
+  // Draw destination (cyan circle) first
   ctx.globalCompositeOperation = 'source-over';
   ctx.fillStyle = 'cyan';
   ctx.beginPath();
@@ -764,11 +761,17 @@ ops.forEach(function(op, i) {
   // Apply the composite operation
   ctx.globalCompositeOperation = op;
 
-  // Draw source (red circle)
+  // Draw source (pink circle)
   ctx.fillStyle = 'deeppink';
   ctx.beginPath();
   ctx.arc(x + 68, y + 45, 28, 0, Math.PI * 2);
   ctx.fill();
+
+  // Background last, painted behind both circles with destination-over.
+  // Painted first, it would be part of the destination and change the result.
+  ctx.globalCompositeOperation = 'destination-over';
+  ctx.fillStyle = 'black';
+  ctx.fillRect(x, y, cellW, cellH);
 
   ctx.restore();
 
@@ -1152,7 +1155,7 @@ ctx.fillText('Neon: multiple shadow layers    |    3D: stacked offset layers', 4
 
 ## Putting It All Together: Night City Scene
 
-Let's combine gradients, patterns, transparency, shadows, and compositing into one scene. Study this example to see how all the techniques work together.
+Let's combine gradients, transparency, dashed lines, and shadows into one scene. Study this example to see how all the techniques work together.
 
 ```js canvas title="Night City: All Color Techniques Combined" size=500x400
 // === Sky gradient ===
@@ -1345,7 +1348,7 @@ ctx.shadowBlur = 0;
 ```
 
 ```html figure=hue-wheel
-<svg viewBox="0 0 360 196" role="img" aria-label="A colour wheel with hue in degrees: 0 or 360 red at the top, 30 orange, 60 yellow, 90 yellow-green, 180 cyan at the bottom, 270 blue-violet, 300 violet, 330 magenta. Colours are gray at the center and vivid at the edge">
+<svg viewBox="0 0 360 196" role="img" aria-label="A colour wheel with hue in degrees: 0 or 360 red at the top, 30 orange, 60 yellow, 90 yellow-green, 180 cyan at the bottom, 270 blue-violet, 300 magenta, 330 rose. Colours are gray at the center and vivid at the edge">
   <path d="M176.2 67.3 A29 29 0 0 1 183.8 67.3 L181.9 82.1 A14 14 0 0 0 178.1 82.1 z" fill="hsl(0, 30%, 50%)"/>
   <path d="M183.7 67.2 A29 29 0 0 1 191.1 69.2 L185.4 83.1 A14 14 0 0 0 181.8 82.1 z" fill="hsl(15, 30%, 50%)"/>
   <path d="M191.1 69.2 A29 29 0 0 1 197.7 73.0 L188.5 84.9 A14 14 0 0 0 185.3 83.1 z" fill="hsl(30, 30%, 50%)"/>
@@ -1435,8 +1438,8 @@ ctx.shadowBlur = 0;
   <text class="fig-text" x="180" y="174" text-anchor="middle">180 = Cyan</text>
   <text class="fig-note" x="180" y="188" text-anchor="middle">(turquoise)</text>
   <text class="fig-text" x="110" y="100" text-anchor="end">270 Blue-Violet</text>
-  <text class="fig-text" x="119" y="67" text-anchor="end">300 Violet</text>
-  <text class="fig-text" x="143" y="40" text-anchor="end">330 Magenta</text>
+  <text class="fig-text" x="119" y="67" text-anchor="end">300 Magenta</text>
+  <text class="fig-text" x="143" y="40" text-anchor="end">330 Rose</text>
 </svg>
 ```
 

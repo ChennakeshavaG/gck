@@ -33,7 +33,7 @@ Every event handler receives an event object packed with useful properties. Here
 | `e.button` | which mouse button (0=left, 1=middle, 2=right) |
 | `e.buttons` | bitmask of currently pressed buttons |
 | `e.shiftKey` | true if Shift is held |
-| `e.ctrlKey` | true if Ctrl/Cmd is held |
+| `e.ctrlKey` | true if Ctrl is held (Cmd on a Mac is `e.metaKey`) |
 | `e.altKey` | true if Alt is held |
 | `e.preventDefault()` | stop the browser default action |
 | `e.target` | the element the event fired on |
@@ -60,7 +60,7 @@ function capture(e) {
   info.clientY = clientY;           // window-relative Y
   info.offsetX = Math.round((clientX - rect.left) * (500 / rect.width));
   info.offsetY = Math.round((clientY - rect.top) * (350 / rect.height));
-  info.button = e.button || '-';    // which button (on click)
+  info.button = e.button === undefined ? '-' : e.button;  // which button (0 = left)
   info.buttons = e.buttons || 0;    // currently pressed buttons
   info.shift = e.shiftKey;          // modifier keys
   info.ctrl = e.ctrlKey;
@@ -116,7 +116,7 @@ function draw() {
   ];
 
   for (var i = 0; i < lines.length; i++) {
-    // Color the value part differently
+    // One property per line
     ctx.fillStyle = 'gray';
     ctx.fillText(lines[i], 30, 65 + i * 24);
   }
@@ -146,7 +146,7 @@ function draw() {
 draw();
 ```
 
-> **Try this:** Hold Shift while moving the mouse to see modifier key detection. Then try changing the circle color from cyan to something based on position, like `'hsl(' + (x / w * 360) + ', 80%, 60%)'`.
+> **Try this:** Hold Shift while moving the mouse to see modifier key detection. Then try changing the circle color from cyan to something based on position, like `'hsl(' + (info.offsetX / w * 360) + ', 80%, 60%)'`.
 
 ## Understanding Coordinate Systems
 
@@ -166,13 +166,13 @@ canvasX = e.clientX - canvas.getBoundingClientRect().left
 canvasY = e.clientY - canvas.getBoundingClientRect().top
 ```
 
-`canvas.getBoundingClientRect()` returns an object with `left`, `top`, `width`, and `height`, representing the canvas's position and size in the viewport. Subtracting `left` and `top` from the mouse's client position gives you the position relative to the canvas's top-left corner.
+`canvas.getBoundingClientRect()` returns an object with `left`, `top`, `width`, and `height`, representing the canvas's position and size in the viewport. Subtracting `left` and `top` from the mouse's client position gives you the position relative to the canvas's top-left corner, measured in CSS pixels. That is the canvas coordinate only while the canvas is shown at the same size as its drawing coordinates; when CSS has stretched or shrunk it (as on a narrow phone screen), you must also scale, which is Step 3 in the demo below.
 
 ```js canvas title="Mouse Position Tracking" size=500x300
 var mx = 0, my = 0;  // canvas-relative mouse position
 
 addListener(canvas, 'mousemove', function(e) {
-  // Step 1: get canvas position on the page
+  // Step 1: get canvas position in the viewport
   var rect = canvas.getBoundingClientRect();
   // Step 2: subtract to get canvas-relative coords
   // Step 3: scale for CSS vs pixel size differences
@@ -225,7 +225,7 @@ canvas.height = 400
 ```
 
 - CSS size: 500px
-- Pixel buffer: 500x400 (half the pixels needed)
+- Pixel buffer: 500x400 (half the pixels needed in each direction)
 - Looks blurry on 2x!
 
 With DPI scaling (sharp):
@@ -268,7 +268,7 @@ var canvasY = (e.clientY - rect.top)  * (logicalHeight / rect.height);
 
 ## Touch Events for Mobile
 
-Mouse events do not fire on phones and tablets. Instead, you get **touch events**. Touch events are similar to mouse events but support multiple simultaneous touches (fingers). The three core touch events are:
+Mouse events do not follow a finger on phones and tablets: a drag fires none, and a tap only produces imitation mouse events after the finger lifts. Instead, you get **touch events**. Touch events are similar to mouse events but support multiple simultaneous touches (fingers). The three core touch events are:
 
 **Touch events vs. mouse events:**
 
@@ -1330,9 +1330,13 @@ function draw() {
   ctx.arc(pickerX, pickerY, 7, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Calculate approximate color from position
-  var sat = Math.round(((pickerX - gradX) / gradW) * 100);
-  var light = Math.round(100 - ((pickerY - gradY) / gradH) * 100);
+  // Calculate the color from position. The square is saturation across
+  // and brightness down (HSV), so convert that to HSL for the color string
+  var sv = (pickerX - gradX) / gradW;          // HSV saturation, 0 to 1
+  var v = 1 - (pickerY - gradY) / gradH;       // HSV brightness, 0 to 1
+  var l = v * (1 - sv / 2);                    // HSL lightness, 0 to 1
+  var sat = Math.round((l === 0 || l === 1) ? 0 : (v - l) / Math.min(l, 1 - l) * 100);
+  var light = Math.round(l * 100);
   var colorStr = 'hsl(' + Math.round(hue) + ', ' + sat + '%, ' + Math.round(light) + '%)';
 
   // Preview swatch
@@ -1373,7 +1377,7 @@ var toolbarH = 50;  // top bar height
 
 // Color palette
 var colors = [
-  'deeppink', 'coral', 'goldenrod', 'limegreen',
+  'crimson', 'coral', 'goldenrod', 'limegreen',
   'cyan', 'mediumpurple', 'deeppink', 'silver',
   'gray', 'black',
 ];
@@ -1542,7 +1546,7 @@ drawToolbar();
 
 > **What you learned in this lesson:**
 > - Browser events deliver information through the event object (`e`)
-> - Convert page/client coordinates to canvas coordinates with `getBoundingClientRect()`
+> - Convert client coordinates to canvas coordinates with `getBoundingClientRect()`
 > - DPI scaling: multiply canvas size by `devicePixelRatio`, then `ctx.scale()`
 > - Touch events mirror mouse events but use `e.touches[0]`
 > - Keyboard input: track pressed keys in an object, check every frame
@@ -1588,7 +1592,7 @@ drawToolbar();
   </defs>
   <text class="fig-text" x="10" y="14" text-anchor="start">Page coordinates (e.pageX, e.pageY)</text>
   <rect class="fig-line" x="10" y="22" width="340" height="264" rx="3"/>
-  <text class="fig-note" x="20" y="42" text-anchor="start">Browser window (may be scrolled)</text>
+  <text class="fig-note" x="20" y="42" text-anchor="start">The whole page (may be scrolled)</text>
   <text class="fig-text" x="34" y="68" text-anchor="start">Client coordinates</text>
   <text class="fig-text" x="34" y="83" text-anchor="start">(e.clientX, e.clientY)</text>
   <rect class="fig-line" x="34" y="92" width="280" height="180" rx="3"/>
@@ -1698,9 +1702,9 @@ drawToolbar();
   <circle class="fig-arrowhead" cx="27" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="48" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="69" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="90" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="111" cy="66" r="2.5"/><circle class="fig-arrowhead" cx="132" cy="66" r="2.5"/>
   <circle class="fig-arrowhead" cx="27" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="48" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="69" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="90" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="111" cy="86" r="2.5"/><circle class="fig-arrowhead" cx="132" cy="86" r="2.5"/>
   <circle class="fig-arrowhead" cx="27" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="48" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="69" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="90" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="111" cy="106" r="2.5"/><circle class="fig-arrowhead" cx="132" cy="106" r="2.5"/>
-  <circle class="fig-arrowhead" cx="235" cy="51" r="5"/><circle class="fig-arrowhead" cx="265" cy="51" r="5"/><circle class="fig-arrowhead" cx="295" cy="51" r="5"/><circle class="fig-arrowhead" cx="325" cy="51" r="5"/>
-  <circle class="fig-arrowhead" cx="235" cy="76" r="5"/><circle class="fig-arrowhead" cx="265" cy="76" r="5"/><circle class="fig-arrowhead" cx="295" cy="76" r="5"/><circle class="fig-arrowhead" cx="325" cy="76" r="5"/>
-  <circle class="fig-arrowhead" cx="235" cy="101" r="5"/><circle class="fig-arrowhead" cx="265" cy="101" r="5"/><circle class="fig-arrowhead" cx="295" cy="101" r="5"/><circle class="fig-arrowhead" cx="325" cy="101" r="5"/>
+  <circle class="fig-arrowhead" cx="233" cy="46" r="3.75"/><circle class="fig-arrowhead" cx="264.5" cy="46" r="3.75"/><circle class="fig-arrowhead" cx="296" cy="46" r="3.75"/><circle class="fig-arrowhead" cx="327.5" cy="46" r="3.75"/>
+  <circle class="fig-arrowhead" cx="233" cy="76" r="3.75"/><circle class="fig-arrowhead" cx="264.5" cy="76" r="3.75"/><circle class="fig-arrowhead" cx="296" cy="76" r="3.75"/><circle class="fig-arrowhead" cx="327.5" cy="76" r="3.75"/>
+  <circle class="fig-arrowhead" cx="233" cy="106" r="3.75"/><circle class="fig-arrowhead" cx="264.5" cy="106" r="3.75"/><circle class="fig-arrowhead" cx="296" cy="106" r="3.75"/><circle class="fig-arrowhead" cx="327.5" cy="106" r="3.75"/>
   <path class="fig-line" d="M156 76 H203" marker-end="url(#zoom-pan-arrow)"/>
   <text class="fig-text" x="180" y="66" text-anchor="middle">zoom in</text>
   <text class="fig-text" x="80" y="146" text-anchor="middle">All dots visible</text>

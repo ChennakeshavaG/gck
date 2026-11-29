@@ -287,7 +287,7 @@ When ball hits floor (`y + radius > floorY`):
 
 ```js
 y  = floorY - radius      // snap to floor surface
-vy = vy * -0.7            // reverse direction, lose 30% energy
+vy = vy * -0.7            // reverse direction, lose 30% speed
                            //  -0.7 = bounce + energy loss
 ```
 
@@ -301,7 +301,7 @@ var ball = {
   radius: 18
 };
 var gravity = 600;       // pixels/sec² (pulls downward)
-var bounceFactor = 0.7;  // how much energy is kept after bounce (0-1)
+var bounceFactor = 0.7;  // how much speed is kept after bounce (0-1)
 var groundFriction = 2;  // horizontal drag while touching the floor (per sec)
 var floorY = 380;        // where the "ground" is
 var lastTime = performance.now();
@@ -904,7 +904,7 @@ Linear motion, moving the same amount every frame, looks robotic. Real objects e
 
 **Common easing functions:**
 
-- `linear(t) = t`: flat line, constant speed
+- `linear(t) = t`: straight line, constant speed
 - `easeInQuad(t) = t * t`: starts slow, ends fast
 - `easeOutQuad(t) = t * (2 - t)`: starts fast, ends slow
 - `easeInOutCubic` = smooth S-curve: slow, then fast, then slow
@@ -957,8 +957,8 @@ var easings = [
 
 var duration = 2000;
 var startTime = performance.now();
-// endX leaves headroom for elastic's ~1.27x overshoot + ball radius
-var startX = 55, endX = 385;
+// endX leaves headroom for elastic's ~1.37x overshoot + ball radius
+var startX = 55, endX = 365;
 var rowH = 55;
 
 function loop(now) {
@@ -1482,7 +1482,7 @@ With these tools you can animate almost anything. The next lesson covers **inter
   <text class="fig-note" x="33" y="106" text-anchor="end">0</text>
   <text class="fig-note" x="150" y="116" text-anchor="middle">1</text>
   <text class="fig-note" x="95" y="116" text-anchor="middle">t</text>
-  <text class="fig-note" x="90" y="137" text-anchor="middle">flat line, constant speed</text>
+  <text class="fig-note" x="90" y="137" text-anchor="middle">straight, constant speed</text>
   <text class="fig-text" x="270" y="14" text-anchor="middle">easeInQuad(t)</text>
   <path class="fig-line" d="M220 48 H330 V102" stroke-dasharray="3 3" opacity="0.6"/>
   <path class="fig-line" d="M220 24 V102 H338"/>

@@ -402,9 +402,9 @@ ctx.fillText('lineHeight: 22px', 320, 76);
 // Show the same text at a different width
 ctx.strokeStyle = '#1a1a2a';
 ctx.strokeRect(320, 100, 160, 230);
-ctx.font = '13px sans-serif';
+ctx.font = '12px sans-serif';
 ctx.fillStyle = 'cyan';
-wrapText(ctx, paragraph, 330, 120, 140, 18);
+wrapText(ctx, paragraph, 330, 120, 140, 16);
 
 ctx.fillStyle = 'gray';
 ctx.font = '11px monospace';
@@ -1215,8 +1215,8 @@ heart.forEach(function(row, y) {
 // === With smoothing (blurry: bad for pixel art) ===
 ctx.fillStyle = 'silver';
 ctx.font = 'bold 13px sans-serif';
-ctx.fillText('imageSmoothingEnabled = true (default)', 20, 20);
-ctx.fillText('Blurry! Bad for pixel art.', 20, 38);
+ctx.fillText('imageSmoothingEnabled = true', 20, 20);
+ctx.fillText('The default. Blurry! Bad for pixel art.', 20, 38);
 
 ctx.imageSmoothingEnabled = true;
 ctx.drawImage(tinyCanvas, 20, 50, 160, 160);
@@ -1333,7 +1333,7 @@ ctx.fillText('(' + dataUrl.length + ' chars total)', 18, 58);
 
 ## Putting It All Together: Mini Image Editor
 
-Let's combine text rendering, image creation, pixel manipulation, and filtering into an interactive mini image editor. Click the buttons below the canvas to apply different filters to the generated image. The `addListener` helper used below is provided by the demo framework to attach event listeners that are automatically cleaned up when the demo is removed.
+Let's combine text rendering, image creation, pixel manipulation, and filtering into an interactive mini image editor. Click the buttons below the picture to apply different filters to the generated image. The `addListener` helper used below is provided by the demo framework to attach event listeners that are automatically cleaned up when the demo is removed.
 
 ```js canvas title="Interactive Mini Image Editor" size=500x400
 // Create a generated "photo" to edit
@@ -1524,7 +1524,7 @@ addListener(canvas, 'click', function(e) {
   <text class="fig-text" x="150" y="18" text-anchor="middle">x</text>
   <text class="fig-text" x="16" y="62" text-anchor="start">y (baseline)</text>
   <circle class="fig-box fig-focus" cx="150" cy="70" r="4"/>
-  <text class="fig-text" x="158" y="66" text-anchor="start">H e l l o</text>
+  <text class="fig-text" x="158" y="70" text-anchor="start">H e l l o</text>
   <text class="fig-note" x="162" y="94" text-anchor="start">Ascenders go up (h, l)</text>
   <text class="fig-note" x="162" y="110" text-anchor="start">Descenders go down (g, p, y)</text>
 </svg>

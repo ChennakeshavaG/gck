@@ -331,7 +331,7 @@ where `a = dt * diffusionRate * (NX-2) * (NY-2)`
 
 Naive Euler would overshoot and explode when `a` is large (the simulation is "stiff"). Stam's trick is the implicit scheme above: solve "what new values would yield the old values under reverse diffusion?" via Gauss-Seidel sweeps.
 
-Four sweeps is enough at our resolution. Each cuts the residual error roughly in half. The system is unconditionally stable: no matter how big `dt` or `diff`, it stays bounded.
+Four sweeps is more than enough here: `a` is tiny, so each sweep cuts the residual error by a factor of a few hundred. The system is unconditionally stable: no matter how big `dt` or `diff`, it stays bounded.
 
 ```js canvas title="Step 5: + Diffusion" size=500x400
 var NX = 40, NY = 32;
@@ -639,8 +639,8 @@ function advect(b, d, d0, vxF, vyF, dt) {
       // was located one timestep ago, in cell-index space.
       var x = i - dtx * vxF[IX(i, j)];
       var y = j - dty * vyF[IX(i, j)];
-      // Clamp to interior so the bilinear sample never reads the
-      // boundary halo (which would be wrong values).
+      // Clamp so the bilinear sample stays inside the grid. It may
+      // reach half a cell into the boundary ring, as in Stam's code.
       if (x < 0.5) x = 0.5; if (x > NX - 1.5) x = NX - 1.5;
       if (y < 0.5) y = 0.5; if (y > NY - 1.5) y = NY - 1.5;
       var i0 = Math.floor(x), i1 = i0 + 1;
@@ -741,7 +741,7 @@ We want only the second part. So we:
 
 What's left is divergence-free. The eddies curl.
 
-The Poisson solve is iterative. Same Gauss-Seidel pattern as diffusion, but you need many more sweeps (18 in our code) because the Poisson operator has no diagonal dominance to make it converge fast. The number 18 was picked by Stam decades ago for a 64-cell grid and still works fine for our scale.
+The Poisson solve is iterative. Same Gauss-Seidel pattern as diffusion, but you need many more sweeps (18 in our code) because the Poisson operator has no diagonal dominance to make it converge fast. The number 18 is close to the 20 sweeps Stam's own code uses, and still works fine for our scale.
 
 **The canonical step order:**
 
@@ -751,9 +751,9 @@ The canonical step order.
 ```
 
 - Skip the second project: breathing returns.
-- Reorder advect/diffuse: instability.
+- Swap advect and diffuse: still stable (Stam's 1999 paper runs them in that order), so this order is a choice, not a requirement.
 
-This is the recipe from Jos Stam's 1999 paper.
+This is the recipe from Jos Stam's 2003 paper, linked at the end of this lesson.
 
 Damping relaxes one more notch, from `0.995` to `0.9995`. Advection and projection together dissipate enough energy on their own that we want the field to retain its eddies between injection bursts; bigger eddies survive longer at lower damping. We also switch from a raw `dt` substep to a fixed `1/220`, which gives the fluid a lazier, more cinematic timescale (the lines you draw on top will still move at full frame rate).
 
@@ -1435,7 +1435,7 @@ function loop(now) {
 __raf = requestAnimationFrame(loop);
 ```
 
-That is starting to look like a screensaver. Plasma colors sweep across the canvas in slow bands, lines glow where they bunch, dark regions look like deep space. The motion is real fluid motion. There is one annoying problem: when the demo starts, every line is at `angle: 0, len: 0, tone: 0`. For the first second or two you see a parking lot of identical hairs while the field warms up. We fix that next.
+That is starting to look like a screensaver. Plasma colors sweep across the canvas in slow bands, lines glow where they bunch, dark regions look like deep space. The motion is real fluid motion. There is one annoying problem: when the demo starts, every line is at `angle: 0, len: 0, tone: 0`. For the first second or two you see a parking lot of identical hairs while the field warms up. We fix the warm-up next.
 
 ## Step 11: Pre-warming and Wandering Eddies
 
@@ -1702,11 +1702,11 @@ function loop(now) {
 __raf = requestAnimationFrame(loop);
 ```
 
-The opening frame is no longer a parking lot. It shows an already-flowing field, because we ran the simulation forward four seconds before drawing. And if you let it run, the bright eddies *travel* across the canvas instead of pulsing in place. We are one demo away from Drift.
+The field no longer starts from rest: we ran the simulation forward four seconds before drawing, so the flow is fully developed from the first frame. The lines themselves still start at `len: 0` and take about a second to ease in, but they grow straight into the finished flow instead of into a field that is still warming up. And if you let it run, the bright eddies *travel* across the canvas instead of pulsing in place. We are one demo away from Drift.
 
 ## Step 12: The Final Boss
 
-Everything pulls together. The last demo scales the grid to the canvas (mobile gets fewer cells, big monitors get more), pools its line objects once at startup so the hot loop allocates nothing, and culls cells where the field is too weak to bother drawing. This is the same code you saw at the end of Lesson 8, finally explained.
+Everything pulls together. The last demo scales the grid to the canvas (mobile gets fewer cells, big monitors get more), pools its line objects once at startup so the hot loop never creates a line, and culls cells where the field is too weak to bother drawing. This is the same code you saw at the end of Lesson 8, finally explained.
 
 **Performance choices:**
 
@@ -1723,7 +1723,7 @@ Object pool:
 
 - Build the `lines[]` array ONCE at startup.
 - Each frame, mutate `{ angle, len, tone }` in place.
-- No `'new'` calls in the loop. No GC.
+- No line objects are created in the loop, so the garbage collector has far less to do.
 
 Culling:
 
@@ -1731,7 +1731,7 @@ Culling:
 if (line.len < MIN_LINE) continue;
 ```
 
-Skips ~half the strokes in calm regions.
+Skips lines too short to see. This flow is strong nearly everywhere, so after the opening frame it almost never fires.
 
 ```js canvas title="Step 12: The Drift" size=500x400 fluid
 // Final Drift. Same code as the Lesson 8 demo, fully explained now.
@@ -1904,8 +1904,8 @@ function fluidStep(dt) {
   }
 }
 
-// Pre-warm 4 seconds of simulated time so the first visible frame
-// already shows a fully-developed flow.
+// Pre-warm 4 seconds of simulated time so the flow is already
+// fully developed when the first frame draws.
 for (var w_ = 0; w_ < 240; w_++) fluidStep(1 / 60);
 
 function sampleVelocity(px, py) {
@@ -1968,7 +1968,7 @@ function loop(now) {
     L.len   += (targetLen  - L.len)  * k;
     L.tone  += (targetTone - L.tone) * k;
 
-    // Cull weak lines. Saves roughly half the strokes in calm zones.
+    // Cull lines too short to see (calm zones, and the opening frame).
     if (L.len < MIN_LINE) continue;
 
     var ex = L.x + Math.cos(L.angle) * L.len;
@@ -1993,11 +1993,11 @@ function loop(now) {
 __raf = requestAnimationFrame(loop);
 ```
 
-> **Try this:** Comment out the second `project()` call in `fluidStep` and watch the flow lose its incompressibility. Eddies pile up or vanish into nothing, exactly the visual difference between Drift and a noise-only field. Push the force amplitude `s` from `800` to `2000` for a hurricane. Drop the damping from `0.9995` to `0.9999` and disturbances persist for much longer, building into massive vortices. Swap the `PALETTE` for cool blues (`[200,90,30], [195,85,50], [180,80,65], [165,70,75], [210,60,85]`) for the Poolside theme.
+> **Try this:** Comment out the second `project()` call in `fluidStep` and watch the flow lose its incompressibility. Eddies pile up or vanish into nothing, exactly the visual difference between Drift and a noise-only field. Push the force amplitude `s` from `800` to `2000` for a hurricane. Drop the damping from `0.9995` to `0.9999` and you will see almost no change: advection and projection already remove far more energy than the damping does. Swap the `PALETTE` for cool blues (`[200,90,30], [195,85,50], [180,80,65], [165,70,75], [210,60,85]`) for the Poolside theme.
 
 ## What You Built
 
-> **You shipped a real-time fluid simulation.** Forces inject; diffusion smooths; pressure projection enforces incompressibility; advection carries the field through itself. On top of that, a static grid of line segments samples the field with bilinear interpolation, eases toward its target angle and length, and renders with a plasma palette and screen blending. Everything in this chapter (every demo from step 1 forward) exists in roughly 200 lines of JavaScript, with no library, no GPU, and no allocations in the hot loop.
+> **You shipped a real-time fluid simulation.** Forces inject; diffusion smooths; pressure projection enforces incompressibility; advection carries the field through itself. On top of that, a static grid of line segments samples the field with bilinear interpolation, eases toward its target angle and length, and renders with a plasma palette and screen blending. Everything in this chapter (every demo from step 1 forward) exists in roughly 200 lines of JavaScript, with no library, no GPU, and no line objects allocated in the hot loop.
 >
 > Real-time fluid simulation was a SIGGRAPH paper in 1999. Twenty-five years later it runs in a browser tab on a budget laptop while you read this. That is the gradient the web has been climbing.
 
@@ -2009,7 +2009,7 @@ This chapter ends the Canvas Lab. Some directions to take what you learned:
 - **MacCormack advection:** Flux uses a second-order advection scheme that loses far less energy than vanilla semi-Lagrangian. The fix is two semi-Lagrangian passes (forward + reverse) blended together.
 - **Move it to WebGL:** port the solver to fragment shaders and you can run a 256×256 grid at 60fps. [sandydoo/flux](https://github.com/sandydoo/flux) is the reference.
 - **Coupling to mouse input:** add a brush that injects velocity along the cursor's motion vector. You now have an interactive fluid toy. (See [Lesson 7](/library/canvas-lab/07-interaction/) for the input handling.)
-- **Stam's paper:** [Real-Time Fluid Dynamics for Games](https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/GDC03.pdf) (GDC 2003). The same algorithm in 8 pages, very readable.
+- **Stam's paper:** [Real-Time Fluid Dynamics for Games](https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/GDC03.pdf) (GDC 2003). The same algorithm in 17 pages, very readable.
 - **GPU Gems Chapter 38:** [Fast Fluid Dynamics Simulation on the GPU](https://developer.nvidia.com/gpugems/gpugems/part-vi-beyond-triangles/chapter-38-fast-fluid-dynamics-simulation-gpu). The GPU port that Flux is built on top of.
 
 > Congratulations. You started with `ctx.fillRect` and finished with a real fluid solver. There is no more Canvas Lab. Go make something.

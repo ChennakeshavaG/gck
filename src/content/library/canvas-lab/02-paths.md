@@ -53,7 +53,7 @@ ctx.closePath();
 ctx.strokeStyle = 'cyan';
 ctx.lineWidth = 2;
 ctx.stroke();
-// BOTH triangles get stroked blue!
+// BOTH triangles get stroked cyan!
 
 // ---- FIX: Always use beginPath() ----
 ctx.fillStyle = 'gray';
@@ -79,7 +79,7 @@ ctx.stroke();
 // Each triangle has its own color, correct!
 ```
 
-> **Try this:** Delete the second `ctx.beginPath()` call and hit Run. Both triangles turn cyan because `stroke()` redraws the entire accumulated path. Add it back to see the fix.
+> **Try this:** Delete the last `ctx.beginPath()` call (the one marked `another fresh start!`) and hit Run. Both triangles on the right turn cyan because `stroke()` redraws the entire accumulated path. Add it back to see the fix.
 
 > **Rule of thumb:** Call `beginPath()` every time you start a new shape. Without it, every shape you've drawn since the last `beginPath()` is still part of the current path, and `fill()` or `stroke()` will apply to ALL of them.
 
@@ -119,16 +119,16 @@ ctx.setLineDash([]);
 
 ## closePath: Connecting Back to Start
 
-`closePath()` draws a straight line from the current pen position back to the very first point of the current path (where you called `moveTo()` initially). It's how you close a shape cleanly.
+`closePath()` draws a straight line from the current pen position back to the point where the current shape started (your most recent `moveTo()`). It's how you close a shape cleanly.
 
 ```js canvas title="With and Without closePath" size=500x300
-// WITHOUT closePath: notice the gap at bottom-left
+// WITHOUT closePath: notice the missing left side
 ctx.beginPath();
 ctx.moveTo(50, 50);
 ctx.lineTo(200, 50);
 ctx.lineTo(200, 200);
 ctx.lineTo(50, 200);
-// no closePath: the bottom-left corner is open!
+// no closePath: the left side is open!
 ctx.strokeStyle = 'deeppink';
 ctx.lineWidth = 3;
 ctx.stroke();
@@ -732,7 +732,8 @@ ctx.fillText('center has a hole!', 278, 293);
 
 nonzero (default):
 
-- Fills everything enclosed by the path
+- Counts ray crossings too, but by direction: +1 one way, -1 the other. A total that is not zero = inside (filled)
+- For a path drawn in one direction, like the star, that fills everything enclosed
 - Use for simple shapes, most of the time
 
 evenodd:
@@ -999,7 +1000,7 @@ shapes.forEach(function(s) {
 
 ## Practical Shape: Gear
 
-A gear combines the polygon idea with alternating inner and outer radii, the same approach as the star in the fill rules demo, but with more teeth.
+A gear combines the polygon idea with alternating inner and outer radii.
 
 ```js canvas title="Gear Shape" size=500x350
 // Draw a gear with n teeth
@@ -1469,8 +1470,9 @@ For example, the letter "S" could be two arcs:
 
 ```js
 ctx.beginPath();
-ctx.arc(x, y1, r, Math.PI, 0);       // top curve
-ctx.arc(x, y2, r, 0, Math.PI);       // bottom curve (reversed)
+// y2 = y1 + 2 * r, so the two curves meet
+ctx.arc(x, y1, r, 0, Math.PI / 2, true);    // top curve (counterclockwise)
+ctx.arc(x, y2, r, -Math.PI / 2, Math.PI);   // bottom curve (clockwise)
 ctx.stroke();
 ```
 
