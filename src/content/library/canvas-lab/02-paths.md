@@ -236,28 +236,22 @@ ctx.fillText('so the stroke appears on top of the fill.', 105, 296);
 
 **Radians cheat sheet:**
 
-```text
-Degrees     Radians            Position on clock
-───────     ─────────────      ──────────────────
-0           0                  3 o'clock (right)
-90          Math.PI / 2        6 o'clock (bottom)
-180         Math.PI            9 o'clock (left)
-270         Math.PI * 1.5      12 o'clock (top)
-360         Math.PI * 2        full circle
+| Degrees | Radians | Position on clock |
+| --- | --- | --- |
+| 0 | `0` | 3 o'clock (right) |
+| 90 | `Math.PI / 2` | 6 o'clock (bottom) |
+| 180 | `Math.PI` | 9 o'clock (left) |
+| 270 | `Math.PI * 1.5` | 12 o'clock (top) |
+| 360 | `Math.PI * 2` | full circle |
 
-Formula: radians = degrees * Math.PI / 180
+Formula: `radians = degrees * Math.PI / 180`
 
-                270 / PI*1.5
-                     │
-                     │
-180 / PI  ───────────●─────────── 0 (start)
-                     │
-                     │
-                90 / PI/2
-
-REMEMBER: 0 radians points RIGHT, not up!
-And angles go CLOCKWISE (Y is flipped in canvas).
+```figure
+angles
+Where each angle points. 0 is on the right, and the angle grows clockwise.
 ```
+
+REMEMBER: 0 radians points RIGHT, not up! And angles go CLOCKWISE (Y is flipped in canvas).
 
 ```js canvas title="arc(): Circles and Partial Arcs" size=500x350
 // Full circle
@@ -1542,4 +1536,25 @@ Key ideas:
 - fill() auto-closes paths; stroke() does not
 - Angles are in RADIANS (PI = 180 degrees)
 - Combine line, arc, and curve calls in one path for complex shapes
+```
+
+## Figures
+
+```html figure=angles
+<svg viewBox="0 0 360 216" role="img" aria-label="Four directions from a centre point: 0 to the right, 90 degrees or PI over 2 at the bottom, 180 degrees or PI on the left, 270 degrees or PI times 1.5 at the top. An arrow shows angles growing clockwise">
+  <defs>
+    <marker id="angles-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
+    </marker>
+  </defs>
+  <path class="fig-line" d="M92 108 H268"/>
+  <path class="fig-line" d="M180 44 V172"/>
+  <circle class="fig-box fig-focus" cx="180" cy="108" r="4"/>
+  <path class="fig-line fig-focus" d="M226 108 A46 46 0 0 1 180 154" marker-end="url(#angles-arrow)"/>
+  <text class="fig-note" x="218" y="150" text-anchor="start">clockwise</text>
+  <text class="fig-text" x="276" y="112" text-anchor="start">0 (start)</text>
+  <text class="fig-text" x="180" y="192" text-anchor="middle">90 / PI/2</text>
+  <text class="fig-text" x="84" y="112" text-anchor="end">180 / PI</text>
+  <text class="fig-text" x="180" y="32" text-anchor="middle">270 / PI*1.5</text>
+</svg>
 ```

@@ -12,22 +12,20 @@ The simplest drawing command is `fillRect(x, y, width, height)`. It fills a rect
 
 **fillRect parameters:**
 
-```text
+```js
 ctx.fillRect(x, y, width, height)
-             │  │    │       │
-             │  │    │       └── how tall (in pixels)
-             │  │    └────────── how wide (in pixels)
-             │  └─────────────── Y of the top-left corner
-             └────────────────── X of the top-left corner
+```
 
-Example: ctx.fillRect(50, 30, 200, 100)
+- `x`: X of the top-left corner
+- `y`: Y of the top-left corner
+- `width`: how wide (in pixels)
+- `height`: how tall (in pixels)
 
-(50,30) ─────────── 200px ──────────┐
-   │                               │
-  100px                            │
-   │                               │
-   └───────────────────────────────┘
-                             (250,130)
+Example: `ctx.fillRect(50, 30, 200, 100)`
+
+```figure
+fillrect-example
+The rectangle drawn by ctx.fillRect(50, 30, 200, 100).
 ```
 
 ```js canvas title="fillRect(x, y, width, height)" size=500x300
@@ -135,19 +133,9 @@ ctx.setLineDash([]);
 
 **How lineWidth works:** The stroke is centered on the edge of the rectangle. A `lineWidth` of 10 means 5 pixels inside the edge and 5 pixels outside. This is why thick outlines can look like they're "growing" the rectangle.
 
-```text
-lineWidth = 10
-
-   5px outside
-──────████████████──────
-      █          █
-      █  inside  █    5px inside
-      █          █
-──────████████████──────
-   5px outside
-
-The stroke sits ON the boundary line,
-half in, half out.
+```figure
+stroke-width
+With lineWidth = 10, the stroke sits ON the boundary line, half in, half out.
 ```
 
 ## clearRect: Erasing Pixels
@@ -176,7 +164,7 @@ ctx.fillText('cleared areas become transparent', 50, 290);
 
 The most common use of `clearRect` is clearing the **entire** canvas before redrawing (for animation):
 
-```text
+```js
 // Clear everything:
 ctx.clearRect(0, 0, canvas.width, canvas.height);
 ```
@@ -463,46 +451,52 @@ Try these exercises to practice what you've learned. You can open your browser's
 
 **Challenge 1: Traffic Light**
 
-```text
 Draw a traffic light:
+
 - A tall dark rectangle for the housing
 - Three circles (red, yellow, green) stacked vertically
 - A pole (thin rectangle) below
 
-Hint: You know fillRect for the housing and pole.
-For circles, use:
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fill();
-(We'll cover arcs fully in Lesson 2!)
+Hint: You know fillRect for the housing and pole. For circles, use:
+
+```js
+ctx.beginPath();
+ctx.arc(x, y, radius, 0, Math.PI * 2);
+ctx.fill();
 ```
+
+(We'll cover arcs fully in Lesson 2!)
 
 **Challenge 2: Checkerboard**
 
-```text
 Draw an 8x8 checkerboard pattern:
+
 - Use a nested for loop (row and column)
 - Alternate colors based on (row + col) % 2
 - Each square should be 40x40 pixels
 
 Hint:
-  for (var row = 0; row < 8; row++) {
-    for (var col = 0; col < 8; col++) {
-      if ((row + col) % 2 === 0) {
-        ctx.fillStyle = '#c8c8d0';
-      } else {
-        ctx.fillStyle = '#1a1a2a';
-      }
-      ctx.fillRect(col * 40, row * 40, 40, 40);
+
+```js
+for (var row = 0; row < 8; row++) {
+  for (var col = 0; col < 8; col++) {
+    if ((row + col) % 2 === 0) {
+      ctx.fillStyle = '#c8c8d0';
+    } else {
+      ctx.fillStyle = '#1a1a2a';
     }
+    ctx.fillRect(col * 40, row * 40, 40, 40);
   }
+}
 ```
 
 **Challenge 3: Bar Chart**
 
-```text
 Draw a bar chart from an array of data:
-  var data = [80, 150, 60, 200, 120];
+
+```js
+var data = [80, 150, 60, 200, 120];
+```
 
 - Each bar is 50px wide with 20px gaps
 - Bar height = the data value
@@ -511,24 +505,46 @@ Draw a bar chart from an array of data:
 - Labels underneath each bar
 
 This is a common real-world use of Canvas!
-```
 
 **What you learned in this lesson:**
 
-```text
-Concept              How to do it
-──────────────────── ───────────────────────────────
-Set fill color       ctx.fillStyle = '#ff0000'
-Set stroke color     ctx.strokeStyle = '#00ff00'
-Fill a rectangle     ctx.fillRect(x, y, w, h)
-Outline a rectangle  ctx.strokeRect(x, y, w, h)
-Erase an area        ctx.clearRect(x, y, w, h)
-Set line thickness   ctx.lineWidth = 5
-Make dashed lines    ctx.setLineDash([dash, gap])
+| Concept | How to do it |
+| --- | --- |
+| Set fill color | `ctx.fillStyle = '#ff0000'` |
+| Set stroke color | `ctx.strokeStyle = '#00ff00'` |
+| Fill a rectangle | `ctx.fillRect(x, y, w, h)` |
+| Outline a rectangle | `ctx.strokeRect(x, y, w, h)` |
+| Erase an area | `ctx.clearRect(x, y, w, h)` |
+| Set line thickness | `ctx.lineWidth = 5` |
+| Make dashed lines | `ctx.setLineDash([dash, gap])` |
 
 Key ideas:
+
 - (0,0) is top-left. Y goes DOWN.
 - Canvas size != CSS size. Use HTML attributes.
 - Later draws cover earlier draws (painter's algorithm).
 - fillStyle/strokeStyle persist until you change them.
+
+## Figures
+
+```html figure=fillrect-example
+<svg viewBox="0 0 360 156" role="img" aria-label="A rectangle whose top-left corner is at 50, 30. It is 200 pixels wide and 100 pixels tall, so its bottom-right corner is at 250, 130">
+  <rect class="fig-box fig-focus" x="80" y="36" width="220" height="92" rx="2"/>
+  <circle class="fig-arrowhead" cx="80" cy="36" r="3"/>
+  <circle class="fig-arrowhead" cx="300" cy="128" r="3"/>
+  <text class="fig-note" x="80" y="26" text-anchor="start">(50,30)</text>
+  <text class="fig-text" x="190" y="26" text-anchor="middle">200px</text>
+  <text class="fig-text" x="70" y="86" text-anchor="end">100px</text>
+  <text class="fig-note" x="300" y="146" text-anchor="end">(250,130)</text>
+</svg>
+```
+
+```html figure=stroke-width
+<svg viewBox="0 0 360 176" role="img" aria-label="A thick stroke drawn along the edge of a shape. The dashed line is the boundary of the shape; half of the stroke lies outside it and half inside">
+  <rect class="fig-line" x="90" y="44" width="180" height="88" stroke-width="20" opacity="0.45"/>
+  <rect class="fig-line fig-focus" x="90" y="44" width="180" height="88" stroke-dasharray="5 4"/>
+  <text class="fig-text" x="180" y="92" text-anchor="middle">inside</text>
+  <text class="fig-note" x="180" y="22" text-anchor="middle">dashed line: the boundary of the shape</text>
+  <text class="fig-note" x="180" y="164" text-anchor="middle">grey band: the stroke, 5px outside and 5px inside</text>
+</svg>
 ```
