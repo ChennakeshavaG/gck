@@ -354,6 +354,12 @@ td {
   border-bottom: 1px solid var(--line);
 }
 
+/* A long piece of code in a cell, such as a call with many arguments, may
+   break anywhere, so the table fits the page instead of scrolling sideways. */
+td code {
+  overflow-wrap: anywhere;
+}
+
 /* The heading row is a tinted band, so a table reads as a table in both
    themes, even where the row lines are faint. */
 th {

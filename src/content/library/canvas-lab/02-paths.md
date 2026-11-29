@@ -14,26 +14,13 @@ Imagine you're holding an invisible pen over a piece of paper:
 
 **Drawing with an invisible pen:**
 
-```text
-1. Pick up the pen and place it somewhere
-   --> moveTo(x, y)         "Move without drawing"
+1. Pick up the pen and place it somewhere: `moveTo(x, y)`, "Move without drawing"
+2. Drag the pen to draw a line: `lineTo(x, y)`, "Draw a straight line to here"
+3. Draw a curve: `arc(x, y, r, startAngle, endAngle)` or `bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, y)`
+4. Go back to where you started: `closePath()`, "Connect back to start"
+5. Fill in the shape or trace its outline: `fill()` or `stroke()`, "Apply the ink"
 
-2. Drag the pen to draw a line
-   --> lineTo(x, y)         "Draw a straight line to here"
-
-3. Draw a curve
-   --> arc(x, y, r, startAngle, endAngle)
-   --> bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, y)
-
-4. Go back to where you started
-   --> closePath()           "Connect back to start"
-
-5. Fill in the shape or trace its outline
-   --> fill() or stroke()   "Apply the ink"
-
-The pen REMEMBERS where it is after each command.
-Every new command starts from where the last one ended.
-```
+The pen REMEMBERS where it is after each command. Every new command starts from where the last one ended.
 
 The key insight: **path commands don't draw anything visible**. They build up an invisible outline. Only when you call `fill()` or `stroke()` does the shape actually appear on the canvas.
 
@@ -456,22 +443,14 @@ ctx.fillText('egg (scaled arc)', 130, 255);
 
 **The rubber band analogy:**
 
-```text
- Imagine a rubber band pinned at START and END.
- The control point is a finger pulling the band sideways.
+Imagine a rubber band pinned at START and END. The control point is a finger pulling the band sideways.
 
- control point (cpx, cpy)
-      ●
-     / \
-    /   \         The curve bends TOWARD
-   /     \        the control point but
-  /       \       never actually touches it
- ●─────────●      (usually).
-START      END
-
- The further the control point is from
- the straight line, the more the curve bends.
+```figure
+quadratic
+The curve bends TOWARD the control point but never actually touches it (usually).
 ```
+
+The further the control point is from the straight line, the more the curve bends.
 
 > **Want the actual math?** The quadratic Bezier formula is `B(t) = (1-t)^2*P0 + 2*(1-t)*t*P1 + t^2*P2`. It's just two levels of lerp (linear interpolation) stacked together. See the [Math Appendix](/library/canvas-lab/10-appendix-bezier-math/) for the full derivation, interactive visualizations, and why it works.
 
@@ -521,29 +500,18 @@ ctx.fillText('(pulls the curve)', cpX - 45, cpY + 20);
 
 **How two control points shape a curve:**
 
-```text
- CP1 controls the      CP2 controls the
- START of the curve    END of the curve
-     ●                     ●
-    ╱                       ╲
-   ╱   The curve leaves      ╲
-  ╱    START heading          ╲
- ●     toward CP1, then   ────●
-START  bends to arrive       END
-       from CP2's direction
+CP1 controls the START of the curve. CP2 controls the END of the curve.
 
- Think of it as: CP1 says "leave this way"
-                 CP2 says "arrive this way"
+```figure
+cubic
+The curve leaves START heading toward CP1, then bends to arrive from CP2's direction.
+```
 
- S-curve (control points on opposite sides):
-  ● CP1
-   ╲
-    ╲    ╱────╲
- ●───╲──╱      ╲──●
-START            END
-               ╱
-              ╱
-             ● CP2
+Think of it as: CP1 says "leave this way", CP2 says "arrive this way".
+
+```figure
+s-curve
+An S-curve: the control points are on opposite sides.
 ```
 
 > **The cubic formula:** `B(t) = (1-t)^3*P0 + 3*(1-t)^2*t*P1 + 3*(1-t)*t^2*P2 + t^3*P3`. Three levels of lerp. The [Math Appendix](/library/canvas-lab/10-appendix-bezier-math/) derives this step by step and shows why the coefficients 1, 3, 3, 1 come from Pascal's triangle.
@@ -762,17 +730,17 @@ ctx.fillText('center has a hole!', 278, 293);
 
 **When to use each:**
 
-```text
 nonzero (default):
+
 - Fills everything enclosed by the path
 - Use for simple shapes, most of the time
 
 evenodd:
+
 - Counts how many times a ray crosses the path
 - Odd crossings = inside (filled)
 - Even crossings = outside (not filled)
 - Use for shapes with holes (donuts, stars, etc.)
-```
 
 ## Practical Shape: Rounded Rectangle
 
@@ -1254,21 +1222,19 @@ draw();
 
 **The gear algorithm:**
 
-```text
-teeth = 12  -->  points = 24
+`teeth = 12` gives `points = 24`.
 
-Point 0  (even) --> outer radius --> tooth TIP
-Point 1  (odd)  --> inner radius --> tooth VALLEY
-Point 2  (even) --> outer radius --> tooth TIP
-Point 3  (odd)  --> inner radius --> tooth VALLEY
-...repeat...
+| Point | Radius | Part of the tooth |
+| --- | --- | --- |
+| 0 (even) | outer radius | tooth TIP |
+| 1 (odd) | inner radius | tooth VALLEY |
+| 2 (even) | outer radius | tooth TIP |
+| 3 (odd) | inner radius | tooth VALLEY |
+| ...repeat... | | |
 
-Each pair (tip + valley) = one tooth.
-Connect all points in order --> gear shape.
+Each pair (tip + valley) = one tooth. Connect all points in order to get the gear shape.
 
-Fewer teeth = bigger teeth (8-tooth vs 12-tooth).
-Gap between radii = tooth height.
-```
+Fewer teeth = bigger teeth (8-tooth vs 12-tooth). Gap between radii = tooth height.
 
 ## Preview: isPointInPath() for Hit Testing
 
@@ -1461,21 +1427,18 @@ birds.forEach(function(b) {
 
 **Challenge 1: Draw a House with Paths**
 
-```text
 Use paths (not fillRect) to draw:
+
 - A triangular roof (moveTo + lineTo + closePath + fill)
 - A rectangular wall (rect or 4 lineTo calls)
 - A circular window (arc)
 - An arched doorway (lineTo + arc)
 
 This practices combining different path types.
-```
 
 **Challenge 2: Draw a Pie Chart**
 
-```text
-Given data like: var data = [30, 20, 25, 15, 10];
-Draw a pie chart:
+Given data like: `var data = [30, 20, 25, 15, 10];` Draw a pie chart:
 
 - Each slice is an arc (use moveTo to center, then arc)
 - Calculate angles: slice / total * Math.PI * 2
@@ -1483,60 +1446,60 @@ Draw a pie chart:
 - Different color per slice
 
 Hint:
-  var total = 100;
-  var startAngle = 0;
-  data.forEach(function(value) {
-    var sliceAngle = (value / total) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
-    ctx.closePath();
-    ctx.fill();
-    startAngle += sliceAngle;
-  });
+
+```js
+var total = 100;
+var startAngle = 0;
+data.forEach(function(value) {
+  var sliceAngle = (value / total) * Math.PI * 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+  ctx.closePath();
+  ctx.fill();
+  startAngle += sliceAngle;
+});
 ```
 
 **Challenge 3: Draw Your Initials**
 
-```text
-Use lineTo and bezierCurveTo to draw your initials
-as custom letter shapes (not ctx.fillText).
+Use lineTo and bezierCurveTo to draw your initials as custom letter shapes (not ctx.fillText).
 
 For example, the letter "S" could be two arcs:
-  ctx.beginPath();
-  ctx.arc(x, y1, r, Math.PI, 0);       // top curve
-  ctx.arc(x, y2, r, 0, Math.PI);       // bottom curve (reversed)
-  ctx.stroke();
 
-For straight letters (L, T, H), use lineTo.
-For curved letters (S, C, O), use arc or bezierCurveTo.
+```js
+ctx.beginPath();
+ctx.arc(x, y1, r, Math.PI, 0);       // top curve
+ctx.arc(x, y2, r, 0, Math.PI);       // bottom curve (reversed)
+ctx.stroke();
 ```
+
+For straight letters (L, T, H), use lineTo. For curved letters (S, C, O), use arc or bezierCurveTo.
 
 **What you learned in this lesson:**
 
-```text
-Concept                How to do it
-────────────────────── ─────────────────────────────────────
-Start a new path       ctx.beginPath()
-Move pen (no drawing)  ctx.moveTo(x, y)
-Straight line          ctx.lineTo(x, y)
-Close the shape        ctx.closePath()
-Fill the shape         ctx.fill()  or  ctx.fill('evenodd')
-Outline the shape      ctx.stroke()
-Circle/arc             ctx.arc(x, y, r, start, end, ccw?)
-Oval                   ctx.ellipse(x, y, rx, ry, rot, s, e)
-Rectangle path         ctx.rect(x, y, w, h)
-Simple curve           ctx.quadraticCurveTo(cpx, cpy, x, y)
-Complex curve          ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x,y)
-Hit testing            ctx.isPointInPath(x, y)
+| Concept | How to do it |
+| --- | --- |
+| Start a new path | `ctx.beginPath()` |
+| Move pen (no drawing) | `ctx.moveTo(x, y)` |
+| Straight line | `ctx.lineTo(x, y)` |
+| Close the shape | `ctx.closePath()` |
+| Fill the shape | `ctx.fill()` or `ctx.fill('evenodd')` |
+| Outline the shape | `ctx.stroke()` |
+| Circle/arc | `ctx.arc(x, y, r, start, end, ccw?)` |
+| Oval | `ctx.ellipse(x, y, rx, ry, rot, s, e)` |
+| Rectangle path | `ctx.rect(x, y, w, h)` |
+| Simple curve | `ctx.quadraticCurveTo(cpx, cpy, x, y)` |
+| Complex curve | `ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x,y)` |
+| Hit testing | `ctx.isPointInPath(x, y)` |
 
 Key ideas:
+
 - ALWAYS call beginPath() before a new shape
 - Path commands are invisible: fill()/stroke() makes them real
 - fill() auto-closes paths; stroke() does not
 - Angles are in RADIANS (PI = 180 degrees)
 - Combine line, arc, and curve calls in one path for complex shapes
-```
 
 ## Figures
 
@@ -1556,5 +1519,43 @@ Key ideas:
   <text class="fig-text" x="180" y="192" text-anchor="middle">90 / PI/2</text>
   <text class="fig-text" x="84" y="112" text-anchor="end">180 / PI</text>
   <text class="fig-text" x="180" y="32" text-anchor="middle">270 / PI*1.5</text>
+</svg>
+```
+
+```html figure=quadratic
+<svg viewBox="0 0 360 172" role="img" aria-label="A curve from START to END that bulges toward a control point above the straight line between them, without reaching it">
+  <path class="fig-line" d="M70 132 H290"/>
+  <path class="fig-line" d="M70 132 L180 34 L290 132" stroke-dasharray="4 3"/>
+  <path class="fig-line fig-focus" d="M70 132 Q180 34 290 132" stroke-width="2"/>
+  <circle class="fig-box" cx="70" cy="132" r="4"/><circle class="fig-box" cx="290" cy="132" r="4"/><circle class="fig-box fig-focus" cx="180" cy="34" r="4"/>
+  <text class="fig-text" x="180" y="20" text-anchor="middle">control point (cpx, cpy)</text>
+  <text class="fig-text" x="70" y="154" text-anchor="middle">START</text>
+  <text class="fig-text" x="290" y="154" text-anchor="middle">END</text>
+</svg>
+```
+
+```html figure=cubic
+<svg viewBox="0 0 360 176" role="img" aria-label="A curve from START to END with two control points. It leaves START in the direction of CP1 and arrives at END from the direction of CP2">
+  <path class="fig-line" d="M50 136 L104 40" stroke-dasharray="4 3"/>
+  <path class="fig-line" d="M310 136 L256 40" stroke-dasharray="4 3"/>
+  <path class="fig-line fig-focus" d="M50 136 C104 40 256 40 310 136" stroke-width="2"/>
+  <circle class="fig-box" cx="50" cy="136" r="4"/><circle class="fig-box" cx="310" cy="136" r="4"/><circle class="fig-box fig-focus" cx="104" cy="40" r="4"/><circle class="fig-box fig-focus" cx="256" cy="40" r="4"/>
+  <text class="fig-text" x="104" y="26" text-anchor="middle">CP1</text>
+  <text class="fig-text" x="256" y="26" text-anchor="middle">CP2</text>
+  <text class="fig-text" x="50" y="158" text-anchor="middle">START</text>
+  <text class="fig-text" x="310" y="158" text-anchor="middle">END</text>
+</svg>
+```
+
+```html figure=s-curve
+<svg viewBox="0 0 360 190" role="img" aria-label="An S-shaped curve from START to END. CP1 is above the line near START and CP2 is below the line near END">
+  <path class="fig-line" d="M40 95 L120 26" stroke-dasharray="4 3"/>
+  <path class="fig-line" d="M320 95 L240 164" stroke-dasharray="4 3"/>
+  <path class="fig-line fig-focus" d="M40 95 C120 26 240 164 320 95" stroke-width="2"/>
+  <circle class="fig-box" cx="40" cy="95" r="4"/><circle class="fig-box" cx="320" cy="95" r="4"/><circle class="fig-box fig-focus" cx="120" cy="26" r="4"/><circle class="fig-box fig-focus" cx="240" cy="164" r="4"/>
+  <text class="fig-text" x="132" y="24" text-anchor="start">CP1</text>
+  <text class="fig-text" x="228" y="172" text-anchor="end">CP2</text>
+  <text class="fig-text" x="40" y="117" text-anchor="middle">START</text>
+  <text class="fig-text" x="320" y="117" text-anchor="middle">END</text>
 </svg>
 ```
