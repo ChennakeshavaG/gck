@@ -46,8 +46,9 @@ design/               build-fonts.py, and research on the old site
   post to see the effect: the dev server keeps rendered posts.
 - `npm test`: about 15 seconds. Run it after every change to anything under `src/`.
 - `npm run build`: production build to `./dist/`.
-- `npm run deploy`: build and publish to Cloudflare (the Worker `gck`, at
-  https://gck.chennakeshava-g.workers.dev). This is the only way the site is published.
+- `npm run deploy`: build and publish to Cloudflare (the Worker `gck`, serving
+  https://gck.sh). This is the only way the site is published, and it goes straight to
+  the public address: there is no staging copy. Check locally first.
 
 ## How to work here
 

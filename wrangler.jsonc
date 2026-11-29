@@ -3,6 +3,14 @@
 	// It gets a preview URL at gck.<account>.workers.dev until a domain is attached.
 	"name": "gck",
 	"compatibility_date": "2026-05-10",
+	// The public address. Cloudflare points gck.sh at this Worker and looks
+	// after its certificate. (It was attached to the old site's Worker, "me".)
+	"routes": [{ "pattern": "gck.sh", "custom_domain": true }],
+	// The site has one address. The workers.dev address used while it was
+	// being built is switched off, so there is no second copy for search
+	// engines to find.
+	"workers_dev": false,
+	"preview_urls": false,
 	// Static assets only: no "main" entry, so no Worker code runs per request.
 	"assets": {
 		"directory": "./dist",
