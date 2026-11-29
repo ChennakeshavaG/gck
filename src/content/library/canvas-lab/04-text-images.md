@@ -220,7 +220,7 @@ var x = 20;
 var y = 80;
 
 words.forEach(function(word, i) {
-  // Font MUST be set before measureText — it uses current ctx.font
+  // Font MUST be set before measureText: it uses current ctx.font
   ctx.font = 'bold 32px sans-serif';
   var metrics = ctx.measureText(word);
   var textWidth = metrics.width;
@@ -700,7 +700,7 @@ img.src = 'path/to/image.png';
 **CORS (Cross-Origin Resource Sharing):** If you load an image from a different domain, you may need to set `img.crossOrigin = "anonymous"` before setting `src`. Without this, `getImageData()` and `toDataURL()` will throw a security error (the canvas becomes "tainted").
 
 ```js canvas title="Image Loading Pattern with Error Handling" size=500x250
-// Real Image loading — onload fires asynchronously.
+// Real Image loading: onload fires asynchronously.
 // We use an SVG data URL so the demo works without a network.
 // Try changing img.src below to a broken URL: onerror will fire.
 
@@ -754,7 +754,7 @@ function render() {
     ctx.fillText(s.detail, s.x + 5, 100);
   });
 
-  // 80x80 preview box — shows current state
+  // 80x80 preview box: shows current state
   var bx = 30, by = 130, bs = 80;
 
   if (state === 'loading') {
@@ -774,7 +774,7 @@ function render() {
     ctx.drawImage(img, bx, by);
     ctx.fillStyle = 'limegreen';
     ctx.font = 'bold 12px monospace';
-    ctx.fillText('onload fired — drawImage works', 130, 170);
+    ctx.fillText('onload fired: drawImage works', 130, 170);
   } else {
     // error placeholder
     ctx.fillStyle = '#2a1010';
@@ -788,12 +788,12 @@ function render() {
     ctx.stroke();
     ctx.fillStyle = 'deeppink';
     ctx.font = 'bold 12px monospace';
-    ctx.fillText('onerror fired — show placeholder', 130, 170);
+    ctx.fillText('onerror fired: show placeholder', 130, 170);
   }
 
   ctx.fillStyle = 'gray';
   ctx.font = '11px monospace';
-  ctx.fillText('Edit img.src to a broken URL —', 130, 200);
+  ctx.fillText('Edit img.src to a broken URL:', 130, 200);
   ctx.fillText('onerror runs instead of onload.', 130, 218);
 }
 

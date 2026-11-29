@@ -759,7 +759,7 @@ __raf = requestAnimationFrame(loop);
 
 ## Animating Colors: Hue Cycling
 
-HSL color mode makes animating colors trivial. The **hue** component goes from 0 to 360 (red -> yellow -> green -> cyan -> blue -> magenta -> red). Just increase the hue over time and you get a smooth rainbow cycle.
+HSL color mode makes animating colors trivial. The **hue** component goes from 0 to 360 (red, yellow, green, cyan, blue, magenta, then red again). Just increase the hue over time and you get a smooth rainbow cycle.
 
 HSL = Hue (0-360), Saturation (0-100%), Lightness (0-100%)
 

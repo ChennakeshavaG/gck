@@ -585,7 +585,7 @@ Now we can finally explain why that anti-pattern is broken.
 ### 7.1 The anti-pattern code
 
 ```js
-// WRONG — yield only when isInputPending() returns true.
+// WRONG: yield only when isInputPending() returns true.
 while (workQueue.length) {
   process(workQueue.shift());
   if (navigator.scheduling.isInputPending()) {

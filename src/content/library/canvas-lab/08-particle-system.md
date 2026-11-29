@@ -1013,7 +1013,7 @@ function drawRain() {
   ctx.fillStyle = 'rgb(8, 10, 18)';
   ctx.fillRect(0, 0, W, H);
 
-  // wind tilt — small constant, so streaks are nearly vertical
+  // wind tilt: small constant, so streaks are nearly vertical
   var tiltX = -2;
 
   ctx.strokeStyle = 'rgba(174, 214, 255, 0.55)';
@@ -1494,7 +1494,7 @@ __raf = requestAnimationFrame(loop);
 
 ## Drift (Flow Field, macOS Screensaver Style)
 
-One of the most hypnotic particle effects is a **flow field**. Instead of giving each particle its own velocity, you treat the canvas as an invisible vector field — a grid where every point has a direction. Particles read the direction at their current position and drift along it. The result is smooth, curving, organic trails. macOS's "Drift" screensaver uses this exact technique with a noise-driven field.
+One of the most hypnotic particle effects is a **flow field**. Instead of giving each particle its own velocity, you treat the canvas as an invisible vector field: a grid where every point has a direction. Particles read the direction at their current position and drift along it. The result is smooth, curving, organic trails. macOS's "Drift" screensaver uses this exact technique with a noise-driven field.
 
 **How a flow field works:**
 
@@ -1514,9 +1514,9 @@ Each frame, for each particle:
 
 The field itself slowly evolves over time, so the curves keep shifting. Particles wrap around edges, giving the illusion of an infinite drifting flow.
 
-The macOS Catalina "Drift" screensaver looks like moving particles but actually isn't — peek at [sandydoo/flux](https://github.com/sandydoo/flux) (the open-source tribute) and you'll see the trick: it's a **fixed grid of lines**, where each line points along a velocity field and stretches based on its magnitude. The grid never moves. Everything you see is the field underneath flowing.
+The macOS Catalina "Drift" screensaver looks like moving particles but actually isn't; peek at [sandydoo/flux](https://github.com/sandydoo/flux) (the open-source tribute) and you'll see the trick: it's a **fixed grid of lines**, where each line points along a velocity field and stretches based on its magnitude. The grid never moves. Everything you see is the field underneath flowing.
 
-And here is the part I missed on my first attempt: that field is not noise. It's a real **fluid simulation** — Jos Stam's "Stable Fluids" algorithm running on a coarse grid. Each frame: noise injects swirling forces at scattered cells, diffusion spreads them, advection has the velocity carry itself (this is what makes a fluid look *fluid*: disturbances flow downstream instead of wiggling in place), and pressure projection enforces incompressibility (no sources, no sinks). Without advection and projection, you get sine-wave wobble. With them, you get currents, eddies, and the unmistakable plasma look.
+And here is the part I missed on my first attempt: that field is not noise. It's a real **fluid simulation**: Jos Stam's "Stable Fluids" algorithm running on a coarse grid. Each frame: noise injects swirling forces at scattered cells, diffusion spreads them, advection has the velocity carry itself (this is what makes a fluid look *fluid*: disturbances flow downstream instead of wiggling in place), and pressure projection enforces incompressibility (no sources, no sinks). Without advection and projection, you get sine-wave wobble. With them, you get currents, eddies, and the unmistakable plasma look.
 
 Lines sample the velocity field bilinearly at their grid position, compute angle from `atan2(vy, vx)` and length from `|v|`, and ease toward those targets so they curl smoothly. The 80-cell-wide fluid grid is small enough that the CPU solver runs comfortably at 60fps in JS.
 
@@ -1853,7 +1853,7 @@ function loop(now) {
 __raf = requestAnimationFrame(loop);
 ```
 
-> **Try this:** Comment out the `project()` calls in `fluidStep` and watch the flow lose its incompressibility — currents stop curling and instead pile up or vanish into nothing, exactly like the visual difference between Drift and a noise-only field. Push the force-injection count from `20` to `60` for a violent, hurricane-y fluid. Drop the damping from `0.995` to `0.999` and disturbances persist much longer, building up into massive vortices. Swap the `PALETTE` for cool blues (`[200, 90, 30]`, `[195, 85, 50]`, `[180, 80, 65]`, `[165, 70, 75]`, `[210, 60, 85]`) for the Poolside theme.
+> **Try this:** Comment out the `project()` calls in `fluidStep` and watch the flow lose its incompressibility: currents stop curling and instead pile up or vanish into nothing, exactly like the visual difference between Drift and a noise-only field. Push the force-injection count from `20` to `60` for a violent, hurricane-y fluid. Drop the damping from `0.995` to `0.999` and disturbances persist much longer, building up into massive vortices. Swap the `PALETTE` for cool blues (`[200, 90, 30]`, `[195, 85, 50]`, `[180, 80, 65]`, `[165, 70, 75]`, `[210, 60, 85]`) for the Poolside theme.
 
 ## Where to Go Next
 
