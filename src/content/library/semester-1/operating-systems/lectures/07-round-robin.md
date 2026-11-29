@@ -24,7 +24,7 @@ With `n` processes and a quantum of `q` milliseconds, no process waits longer th
 
 ### What a switch costs
 
-The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See [Lecture 05 on virtual memory](/notes/semester-1/operating-systems/lectures/05-virtual-memory/) for why that hurts.
+The direct cost is saving and restoring registers. The indirect cost is larger: the new process finds the cache full of someone else's data. See [Lecture 05 on virtual memory](/library/semester-1/operating-systems/lectures/05-virtual-memory/) for why that hurts.
 
 ```c
 struct task *pick_next(struct runqueue *rq) {
@@ -43,7 +43,7 @@ struct task *pick_next(struct runqueue *rq) {
 | 10 ms   | Good      | ~1%      |
 | 100 ms  | Sluggish  | ~0.1%    |
 
-For how Linux does this in practice, see the webinar notes: [How the Linux scheduler really decides](/notes/semester-1/operating-systems/webinars/2026-11-20-linux-scheduler/). For the same idea in a browser, the Canvas Lab lesson on [paths and shapes](/projects/canvas-lab/02-paths-and-shapes/) ends with an animation loop you can edit.
+For how Linux does this in practice, see the webinar notes: [How the Linux scheduler really decides](/library/semester-1/operating-systems/webinars/2026-11-20-linux-scheduler/). For the same idea in a browser, the Canvas Lab lesson on [paths and shapes](/projects/canvas-lab/02-paths-and-shapes/) ends with an animation loop you can edit.
 
 Next lecture: multilevel feedback queues, which keep round-robin's fairness for interactive work while letting long batch jobs run in bigger slices.
 

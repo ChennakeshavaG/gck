@@ -1,0 +1,57 @@
+---
+title: "Pages"
+date: 2026-11-29
+description: "The parts every page is assembled from, and the rules behind them."
+---
+
+None of this is typed in a post. It is put around your writing when the site is built.
+
+## The shell
+
+- **Header:** the site's name, the three sections, and the light and dark switch. The section you are in is shown in the text colour.
+- **Footer:** About, Search and RSS. On a short page it sits at the bottom of the screen; on a long page it comes after the content.
+- **Light and dark:** the site follows your device. The switch overrides that and remembers your choice on this device.
+- **Page changes:** a short cross-fade, where the browser supports it. It is switched off for readers who ask their device for less motion.
+
+## Around a post
+
+```text
+LIBRARY · SEMESTER 1 · LECTURES 07     the path
+Round-robin scheduling                 the title
+Why a smaller time slice...            the intro line
+18 NOV 2026 · EDITED 24 NOV 2026       the dates
+
+(your writing)
+
+PREVIOUS · 06          NEXT · 08       numbered files only
+```
+
+In the path, the parts in the link colour can be tapped and the grey parts cannot. The intro line is the `description` field. "Edited" appears only when the `edited` field is set.
+
+## Lists
+
+A folder's page lists what is below it in up to three forms.
+
+| What is listed | Each row shows |
+| --- | --- |
+| Numbered files | The number, then the title |
+| Files with no number | The date, the title, the description |
+| Folders with their own page | The title, a count on the line below, the description |
+
+A heading above a group, such as Lectures, is set in italic capitals.
+
+## Home
+
+Home shows the 6 newest posts across the three sections, with at most 3 from any one subject, then a way in to each section.
+
+## Search
+
+Search looks only at titles and descriptions. Nothing is listed until you type. Each result is a card; a post with your word in its title comes before one that has it only in its description, and the matched words are marked.
+
+## Not found
+
+An address with no page shows a short message with links to Search and the three sections.
+
+## Kept out of sight
+
+The Atelier, and any page outside the three sections such as About, is reachable by its address but is absent from Home, Search, the feed and the sitemap.

@@ -32,14 +32,14 @@ const title = isFolder ? tree.titleOf(path) : post!.title;
 const description = entry?.data.description;
 const crumbs = tree.crumbs(path);
 const around = post ? tree.neighbours(post) : null;
-// A page outside the three sections, such as About, has no label line.
+// A page at the very top outside the three sections, such as About, has no label line.
 const standalone = !path.includes('/') && !SECTIONS.includes(path);
 ---
 
 <Base title={`${title} · gck.sh`} description={description ?? title}>
   {isFolder ? (
     <>
-      {crumbs.length ? <LabelLine crumbs={crumbs} /> : <p class="label">Section</p>}
+      {crumbs.length ? <LabelLine crumbs={crumbs} /> : SECTIONS.includes(path) && <p class="label">Section</p>}
       <h1>{title}</h1>
       {description && <p class="lede">{description}</p>}
       {Content && <Content />}

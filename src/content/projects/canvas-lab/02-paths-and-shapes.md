@@ -72,5 +72,5 @@ function frame() {
 frame();
 ```
 
-Deciding what runs in each frame is a scheduling problem in miniature. The lecture notes on [round-robin scheduling](/notes/semester-1/operating-systems/lectures/07-round-robin/) cover the operating system's version of it.
+Deciding what runs in each frame is a scheduling problem in miniature. The lecture notes on [round-robin scheduling](/library/semester-1/operating-systems/lectures/07-round-robin/) cover the operating system's version of it.
 

@@ -12,7 +12,7 @@ type Entry = CollectionEntry<'content'>;
 
 /** A file that is a page of its own. */
 export interface Post {
-  path: string; // "notes/semester-1/operating-systems/lectures/07-round-robin"
+  path: string; // "library/semester-1/operating-systems/lectures/07-round-robin"
   folder: string; // the path of the folder it is in
   number: string | null; // "07", or null
   title: string;
@@ -36,10 +36,10 @@ export interface Crumb {
 }
 
 /** The three sections, in header order. They always get a page, index file or not. */
-export const SECTIONS = ['notes', 'projects', 'blog'];
+export const SECTIONS = ['library', 'projects', 'blog'];
 
-// What one file is called when counting, per section: "9 notes", "1 post".
-const NOUN: Record<string, string> = { notes: 'note', projects: 'part', blog: 'post' };
+// What one file is called when counting, per section: "9 pages", "1 post".
+const NOUN: Record<string, string> = { library: 'page', projects: 'part', blog: 'post' };
 
 // ── Reading names ──
 
@@ -171,7 +171,7 @@ async function build() {
   // exactly as written, never adjusted for one or many. Loose files, which
   // have no folder to name them, are "more" when they sit beside headed
   // groups ("9 lectures · 1 more"); when a folder holds nothing but loose
-  // files, they take the section's own word ("4 notes").
+  // files, they take the section's own word ("4 pages").
   function countOf(folder: string): string {
     const LOOSE = ''; // stands for "not under a heading" while counting
     const noun = NOUN[folder.split('/')[0]] ?? 'page';

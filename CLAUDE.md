@@ -48,7 +48,7 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 
 ## Decided so far (details in the PRD)
 
-- Three sections: `notes/`, `projects/`, `blog/`. A file is a page; a folder with `index.md`
+- Three sections: `library/` (renamed from notes), `projects/`, `blog/`. A file is a page; a folder with `index.md`
   is a page; a folder without one is a heading on the page above. Folders nest to any depth.
 - Four fields per post: `title`, `date`, optional `description`, optional `edited`. A file
   name starting with `_` is a draft. No tags, types or groups.
@@ -75,7 +75,8 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 
 ## Layout
 
-- `src/content/`: every page, as Markdown. `notes/`, `projects/`, `blog/`, plus `about.md`.
+- `src/content/`: every page, as Markdown. `library/`, `projects/`, `blog/`, plus `about.md`
+  and the `atelier/` folder.
   What is there now is sample content mirroring the mock; real content replaces it at migration.
 - `src/content.config.ts`: the one collection and its four fields
 - `src/lib/tree.ts`: the folder rules; every list, label line, count and previous/next comes from it
@@ -86,8 +87,9 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 - `src/scripts/`: `theme.js`, `copy.js`, `search.js`
 - `src/styles/global.css`: design tokens, then every style
 - `src/layouts/Base.astro`: the one HTML shell
-- `src/content/atelier.md`: the hidden reference page at `/atelier/` (type, palette, every
-  building block, the structure rules). Keep it current when a building block changes.
+- `src/content/atelier/`: the hidden reference at `/atelier/`. Numbered pages (structure,
+  text, colours, blocks, pages) and `example/`, a live folder that shows every structure
+  case. Keep it current when a rule or a building block changes.
 - `design/`: working files, never shipped, except the mock, which the build copies to `/mock/`
 
 - `src/lib/figures.mjs`: puts each figure's code where the post asks for it
