@@ -98,7 +98,13 @@ html {
   background: var(--bg);
 }
 
+/* The page is at least as tall as the screen, and the main part stretches to
+   fill it. So on a short page the footer sits at the bottom of the screen, and
+   on a long page it comes after the content, reached by scrolling. */
 body {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   background: var(--bg);
   color: var(--fg);
@@ -120,6 +126,7 @@ main {
 }
 
 main {
+  flex: 1;
   padding-block: 24px 80px;
 }
 

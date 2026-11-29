@@ -166,21 +166,23 @@ async function build() {
     return groups;
   }
 
-  // "9 lectures · 1 webinar": every file below, at any depth, counted by the
-  // heading it sits under on this folder's page; loose files use the section's noun.
+  // "9 lectures · 1 webinars": every file below, at any depth, counted by the
+  // heading it sits under on this folder's page. The word is the folder's name
+  // exactly as written, never adjusted for one or many. Loose files, which
+  // have no folder to name them, use the section's own word.
   function countOf(folder: string): string {
-    const plural = (n: number, word: string) => `${n} ${n === 1 ? word : word + 's'}`;
+    const LOOSE = ''; // stands for "not under a heading" while counting
+    const noun = NOUN[folder.split('/')[0]] ?? 'page';
     const tally = new Map<string, number>();
     for (const post of filesBelow(folder)) {
       const child = folder + '/' + post.path.slice(folder.length + 1).split('/')[0];
       const headed = folders.has(child) && !hasPage(child);
-      const word = headed ? headingOf(child).toLowerCase().replace(/s$/, '') : NOUN[folder.split('/')[0]] ?? 'page';
+      const word = headed ? headingOf(child).toLowerCase() : LOOSE;
       tally.set(word, (tally.get(word) ?? 0) + 1);
     }
-    // Headed groups first, loose files last: "9 lectures · 1 webinar · 1 note".
-    const loose = NOUN[folder.split('/')[0]] ?? 'page';
-    const parts = [...tally].sort(([a], [b]) => Number(a === loose) - Number(b === loose));
-    return parts.map(([word, n]) => plural(n, word)).join(' · ');
+    // Headed groups first, loose files last: "9 lectures · 1 webinars · 1 note".
+    const parts = [...tally].sort(([a], [b]) => Number(a === LOOSE) - Number(b === LOOSE));
+    return parts.map(([word, n]) => (word === LOOSE ? `${n} ${n === 1 ? noun : noun + 's'}` : `${n} ${word}`)).join(' · ');
   }
 
   // ── Around a page ──
