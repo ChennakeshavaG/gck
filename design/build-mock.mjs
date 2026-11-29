@@ -15,11 +15,12 @@ import { codeToHtml, createCssVariablesTheme } from 'shiki';
 const here = new URL('.', import.meta.url);
 const read = (path) => readFileSync(new URL(path, here), 'utf8');
 
-// The real site serves its own font files under "... Variable" names. The mock
-// loads the same fonts from Google Fonts, which names them without "Variable".
+// The real site serves its own font files under its own names. The mock loads
+// the same fonts from Google Fonts, under Google's names.
 const approved = read('../src/styles/global.css')
   .replaceAll("'Atkinson Hyperlegible Next Variable'", "'Atkinson Hyperlegible Next'")
-  .replaceAll("'Recursive Variable'", "'Recursive'");
+  .replaceAll("'Recursive Head'", "'Recursive'")
+  .replaceAll("'Recursive Mono'", "'Recursive'");
 
 const fonts =
   'https://fonts.googleapis.com/css2' +

@@ -24,10 +24,12 @@
 
   /* Typefaces */
   --font-text: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
-  --font-head: 'Recursive Variable', system-ui, sans-serif;
-  --font-mono: 'Recursive Variable', ui-monospace, monospace;
+  --font-head: 'Recursive Head', system-ui, sans-serif;
+  --font-mono: 'Recursive Mono', ui-monospace, monospace;
 
-  /* Recursive is one font with dials. These are the two settings we use. */
+  /* Recursive is one font with dials. These are the two settings we use. The
+     site's own font files have them fixed in place (see fonts.css); the mock
+     loads the full font and still needs them. */
   --head-settings: 'MONO' 0, 'CASL' 1; /* proportional, fully casual */
   --mono-settings: 'MONO' 1, 'CASL' 0; /* fixed width, straight */
 

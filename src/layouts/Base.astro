@@ -2,15 +2,16 @@
 // The one HTML shell every page uses: head, header, footer.
 // Fonts are served from this site (no third-party requests):
 //   Atkinson Hyperlegible Next, upright and italic, for text
-//   Recursive with all its dials, for headings and code
+//   Recursive, cut down to the two looks in use, for headings and code
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
-import '@fontsource-variable/recursive/full.css';
+import '../styles/fonts.css';
 import '../styles/global.css';
-// The two font files every page needs straight away. Their addresses are
+// The three font files every page needs straight away. Their addresses are
 // used below to ask the browser for them early, alongside the stylesheet.
 import textFont from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
-import headFont from '@fontsource-variable/recursive/files/recursive-latin-full-normal.woff2?url';
+import headFont from '../fonts/recursive-head-latin.woff2?url';
+import monoFont from '../fonts/recursive-mono-latin.woff2?url';
 
 interface Props {
   title: string;
@@ -38,10 +39,11 @@ const links = [
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <!-- Fetch the text and heading fonts at once, so the first page does not
+    <!-- Fetch the text, heading and label fonts at once, so the first page does not
          show a stand-in font and then swap. -->
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={headFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title="gck.sh" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
