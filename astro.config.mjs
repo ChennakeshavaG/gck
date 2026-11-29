@@ -17,8 +17,8 @@ export default defineConfig({
   // Fetches a linked page just before it is needed (on touch or hover), so it
   // opens without a wait. This is not the client router: pages still load whole.
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  // src/pages/design/ holds working specimens; keep them out of the sitemap.
-  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/design/') })],
+  // The Atelier page is reachable by its address but is not advertised.
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/atelier/') })],
   markdown: {
     // Astro's own Markdown engine, with two additions: figures (src/lib/figures.mjs)
     // and the ==marker== (src/lib/mark.mjs).
