@@ -5,6 +5,8 @@
 	"compatibility_date": "2026-05-10",
 	// Static assets only: no "main" entry, so no Worker code runs per request.
 	"assets": {
-		"directory": "./dist"
+		"directory": "./dist",
+		// An address with no page shows the site's own not-found page (dist/404.html).
+		"not_found_handling": "404-page"
 	}
 }
