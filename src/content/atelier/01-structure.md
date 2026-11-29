@@ -6,15 +6,15 @@ description: "How files and folders become pages. Three ideas cover all of it."
 
 You never write a menu or a list of pages. You put files in folders, and the site works out the rest.
 
-The quickest way to understand it is to look at a real one. [An example folder](/atelier/example/) is set up to show every case on this page. Open it in another tab and compare as you read.
+The examples below are the real [Library](/library/) on this site. Open it in another tab and compare as you read.
 
 ## 1. A file is a page
 
 One file, one page. Where the file sits is its address.
 
 ```text
-You write    blog/logging.md
-You get      the page /blog/logging/
+You write    library/browser-scheduling.md
+You get      the page /library/browser-scheduling/
 ```
 
 ## 2. A folder is a group
@@ -27,59 +27,82 @@ A folder holds related pages. You choose how it is shown by adding one file or n
 
 An `index.md` needs at least a title. It can have no other words.
 
-Here is the example folder, and the page it produces.
+Here is the Library as it is, and the page it produces.
 
 ```text
 You write
 
-example/
+library/
   index.md
-  a-loose-file.md
-  lectures/
-    01-first-lecture.md
-    02-second-lecture.md
-  webinars/
-    a-guest-talk.md
-  a-folder-with-its-own-page/
+  browser-scheduling.md
+  canvas-lab/
     index.md
-    inside.md
+    00-foundation.md
+    01-basics.md
+    (and nine more)
 ```
 
 ```text
-You get, on the example's page
+You get, on the Library page
 
-An example folder
+Library
 (the words from index.md)
 
-  A loose file
+  Scheduling Without Jank
+  2 Jun 2026
 
-  A folder with its own page
-  1 page
+  Canvas Lab
+  11 pages
+```
+
+Reading it line by line:
+
+- `browser-scheduling.md` sits directly in the folder, so it is listed first, with its date.
+- `canvas-lab/` has an `index.md`, so it is one link with a count. Its lessons are listed on [its own page](/library/canvas-lab/), not here.
+
+Now suppose a subject is split into parts, and the parts do not need pages of their own. Leave out their `index.md` and each part becomes a heading.
+
+```text
+You write
+
+operating-systems/
+  index.md
+  reading-list.md
+  lectures/
+    01-what-an-os-is-for.md
+    02-system-calls.md
+  webinars/
+    a-guest-talk.md
+```
+
+```text
+You get, on the Operating Systems page
+
+Operating Systems
+(the words from index.md)
+
+  Reading list
 
   LECTURES
-  01  The first lecture
-  02  The second lecture
+  01  What an operating system is for
+  02  System calls
 
   WEBINARS
   A guest talk
 ```
 
-Reading it line by line:
-
-- `a-loose-file.md` sits directly in the folder, so it is listed first.
-- `a-folder-with-its-own-page/` has an `index.md`, so it is one link. Its file is listed on its own page, not here.
-- `lectures/` and `webinars/` have no `index.md`, so each is a heading, with its files under it.
+`lectures/` and `webinars/` have no `index.md`, so each is a heading with its files under it. Add an `index.md` to `lectures/` and it would become one link, leading to a page of its own.
 
 ## 3. A number at the front puts pages in order
 
 Start a file name with a number and a hyphen.
 
 ```text
-01-first-lecture.md
-02-second-lecture.md
+00-foundation.md
+01-basics.md
 ```
 
-Those files are shown as 01 and 02, in that order, and each gets Previous and Next links to its neighbours. This page is one: its file is `01-structure.md`, and Next at the bottom leads to page 02.
+Those files are shown as 00 and 01, in that order, and each gets Previous and Next links to its neighbours. This page is one: its file is `01-structure.md`, and Next at the bottom leads to page 02. The [Canvas Lab](/library/canvas-lab/) lessons are numbered the same way.
 
 A file with no number is ordered by its date, newest first, and stands alone with no Previous or Next. Blog posts work this way.
 

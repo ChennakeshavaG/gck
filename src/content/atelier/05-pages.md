@@ -16,14 +16,14 @@ None of this is typed in a post. It is put around your writing when the site is 
 ## Around a post
 
 ```text
-LIBRARY · SEMESTER 1 · LECTURES 07     the path
-Round-robin scheduling                 the title
-Why a smaller time slice...            the intro line
-18 NOV 2026 · EDITED 24 NOV 2026       the dates
+LIBRARY · CANVAS LAB 06                the path
+Animation                              the title
+(the description)                      the intro line
+14 MAY 2026                            the dates
 
 (your writing)
 
-PREVIOUS · 06          NEXT · 08       numbered files only
+PREVIOUS · 05          NEXT · 07       numbered files only
 ```
 
 In the path, the parts in the link colour can be tapped and the grey parts cannot. The intro line is the `description` field. "Edited" appears only when the `edited` field is set.
