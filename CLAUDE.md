@@ -42,7 +42,8 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 
 - `npm run dev`: dev server (use `-- --port 4322` to avoid clashing with the old site)
 - `npm run build`: rebuilds the mock into `public/mock/`, then production build to `./dist/`
-- `npm run deploy`: build, then publish to Cloudflare (Worker `gck`; needs `wrangler login`)
+- `npm run deploy`: build, then publish to Cloudflare (Worker `gck`; needs `wrangler login`).
+  This is the only way the site is published.
 - `npm run preview`: preview the production build
 
 ## Decided so far (details in the PRD)
@@ -69,6 +70,8 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 - Keep it simple: one piece at a time, and comment what each piece does.
 - No em dashes or en dashes anywhere: copy, docs, comments, commit messages.
 - Commit locally per change. Push only when asked.
+- Deploy by hand with `npm run deploy`, when the owner wants the site updated. There is no
+  build on push, by the owner's choice.
 
 ## Layout
 
@@ -83,7 +86,9 @@ Personal blog, rebuilt from scratch. Astro 7, fully static, MDX enabled. The old
 - `src/scripts/`: `theme.js`, `copy.js`, `search.js`
 - `src/styles/global.css`: design tokens, then every style
 - `src/layouts/Base.astro`: the one HTML shell
-- `src/pages/design/`, `design/`: design working files (specimens, tuning page, the mock)
+- `src/content/atelier.md`: the hidden reference page at `/atelier/` (type, palette, every
+  building block, the structure rules). Keep it current when a building block changes.
+- `design/`: working files, never shipped, except the mock, which the build copies to `/mock/`
 
 - `src/lib/figures.mjs`: puts each figure's code where the post asks for it
 - `src/scripts/playground.js`: the canvas playground
