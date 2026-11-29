@@ -2,7 +2,9 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { satteri } from '@astrojs/markdown-satteri';
 import { codeBar } from './src/lib/shiki-code-bar.mjs';
+import { figures } from './src/lib/figures.mjs';
 
 export default defineConfig({
   // Final domain. Used for canonical URLs, the sitemap and the RSS feed.
@@ -17,6 +19,8 @@ export default defineConfig({
   // src/pages/design/ holds working specimens; keep them out of the sitemap.
   integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/design/') })],
   markdown: {
+    // Astro's own Markdown engine, with one addition: figures (see src/lib/figures.mjs).
+    processor: satteri({ mdastPlugins: [figures()] }),
     shikiConfig: {
       // Code colours come from CSS variables in global.css instead of a fixed
       // theme, so highlighted code follows the light and dark palettes.

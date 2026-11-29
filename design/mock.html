@@ -730,6 +730,49 @@ pre[data-language='verse'] {
   resize: vertical;
 }
 
+/* ── Figures ── */
+
+.figure {
+  margin: 0 0 var(--gap);
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.figure figcaption {
+  margin-top: 10px;
+  font-size: 0.88em;
+  color: var(--muted);
+}
+
+.fig-box { fill: var(--surface); stroke: var(--line); }
+.fig-focus { stroke: var(--accent); }
+.fig-line { fill: none; stroke: var(--muted); }
+.fig-arrowhead { fill: var(--muted); }
+
+.fig-text,
+.fig-note {
+  font-family: var(--font-mono);
+  font-variation-settings: var(--mono-settings);
+  font-size: 11px;
+  fill: var(--fg);
+}
+
+.fig-note { fill: var(--muted); }
+
+.figure-controls {
+  display: flex;
+  gap: 16px;
+  margin: 10px 0 0;
+}
+
 /* ── Search ── */
 
 /* A card: one result, boxed, tappable anywhere. */
@@ -908,49 +951,6 @@ pre[data-language='verse'] {
   font-size: 0.72em;
   background: var(--bg);
   user-select: all;
-}
-
-/* ── Figures ── */
-
-.figure {
-  margin: 0 0 var(--gap);
-  padding: 14px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  overflow-x: auto;
-}
-
-.figure svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.figure figcaption {
-  margin-top: 10px;
-  font-size: 0.88em;
-  color: var(--muted);
-}
-
-.fig-box { fill: var(--surface); stroke: var(--line); }
-.fig-focus { stroke: var(--accent); }
-.fig-line { fill: none; stroke: var(--muted); }
-.fig-arrowhead { fill: var(--muted); }
-
-.fig-text,
-.fig-note {
-  font-family: var(--font-mono);
-  font-variation-settings: var(--mono-settings);
-  font-size: 11px;
-  fill: var(--fg);
-}
-
-.fig-note { fill: var(--muted); }
-
-.figure-controls {
-  display: flex;
-  gap: 16px;
-  margin: 10px 0 0;
 }
 
 /* The interactive round-robin figure. */
