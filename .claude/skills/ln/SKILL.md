@@ -6,16 +6,24 @@ description: Lecture Notes. Turn one week's lecture (slides, PDFs, raw transcrip
 # ln: Lecture Notes
 
 One week's lecture goes in. Several topic posts come out, in one folder for that week.
-A lecture runs about two hours, so it is too much for one post and too much for one agent:
-the work is split across agents and checked for coverage at the end.
 
-Read `CLAUDE.md` at the repository root, `src/content/CLAUDE.md` and `sources/CLAUDE.md`
-before doing anything. They hold the rules; this file adds what is specific to lectures.
+**The goal is that the owner understands the material and can come back to it.** These
+posts are their study notes for the course, written better than notes taken in a hurry.
+A post has done its job when the owner reads it a month later and the idea clicks again
+without the recording. Everything below serves that. Where a rule here and good teaching
+pull apart, choose good teaching and tell the owner what you did.
+
+A lecture runs about two hours, which is a lot for one post and a lot for one agent. So
+the work is shared between agents, and the coverage is checked at the end.
+
+Start by reading `CLAUDE.md` at the repository root, `src/content/CLAUDE.md` and
+`sources/CLAUDE.md`. They hold the rules of the site; this file adds what is specific to
+lectures.
 
 ## Who the posts are for
 
-The reader is the owner, coming back to these notes later. Write for this person, not for
-a general audience and not for the slowest student in the class.
+The reader is the owner. Write for this one person: a capable engineer who is new to
+this field and keen to understand it properly.
 
 - A software engineer with more than four years of experience, working in Java and on
   distributed systems.
@@ -24,66 +32,84 @@ a general audience and not for the slowest student in the class.
 - Also at home in the browser: JavaScript, the event loop, rendering, and HTML Canvas,
   including animation, particle systems and a little simulation. So vectors, coordinates
   and a loop that updates state a step at a time are familiar ground.
-- New to machine learning. The maths and the vocabulary of the field are not assumed.
-- Learns fastest from a picture, a worked example or an analogy, in that order of effort:
-  reach for one of them before a second paragraph of explanation.
+- New to machine learning. The vocabulary and the maths of the field are being learned
+  here, for the first time.
+- Picks things up quickly from a picture, a worked example or an analogy.
 - Thinks from first principles and asks "why" until the mechanism is clear: why this
-  method and not the obvious alternative, what it costs, where it breaks. Wants the whole
+  method and not the obvious alternative, what it costs, where it breaks. Likes the whole
   picture before the details. The owner's own posts are written this way; match them.
 
-What follows from that:
+How to write for this reader:
 
-- **Do not explain software.** Programming, data structures, complexity, APIs, concurrency,
-  networks, databases and systems ideas need no introduction. Use them freely.
-- **Do explain machine learning.** Every term of the field, every symbol in a formula and
-  every step of a derivation is explained the first time it appears. Do not skip a step in
-  the maths because it is "standard".
-- **Analogies from the reader's own world.** Where an idea has a true counterpart in
-  software, distributed systems, access control or the browser, use it: it should make the reader think "so that is all
-  it is". Aim for ones that are fresh and exact, not the stock ones every tutorial uses.
-  An analogy must earn its place: say in one line where it stops being true, and leave it
-  out if it needs more explaining than the idea itself. At most one per idea.
-- **Show it running.** A worked example uses small real numbers that can be followed by
-  hand. Where code makes an idea plainer than words, a short snippet is welcome; Java is
-  the language the reader thinks in, though Python is fine where the field's tools are the
+- **Build on what they know.** Programming, data structures, complexity, APIs,
+  concurrency, networks, databases and systems ideas are home ground. Mention them, lean
+  on them and compare with them as much as helps: "this is a hash map from word to
+  count", "think of it as a cache with a very odd eviction rule". They do not need a
+  lesson from scratch, but a one-line reminder is welcome wherever the machine learning
+  idea rests on a particular detail of one.
+- **Teach machine learning fully.** Give every term of the field, every symbol in a
+  formula and every step of a derivation its explanation the first time it appears. Walk
+  through the maths one step at a time, including the steps a textbook calls standard.
+  Where it leans on linear algebra, probability or calculus, give a short refresher on the
+  spot.
+- **Use analogies, and enjoy them.** The owner likes them and asked for interesting ones.
+  Look for the counterpart in their own world: software, distributed systems, access
+  control, the browser, a simulation loop. The best ones are exact and a little
+  surprising, and leave the reader thinking "so that is all it is". Add one line on where
+  the analogy stops being true, so it helps without misleading. A second analogy from a
+  different angle is fine when the first only lights up half the idea.
+- **Show it running.** Give worked examples with small real numbers that can be followed
+  by hand. Add a short snippet where code makes an idea plainer than words: Java is the
+  language the reader thinks in, and Python is right where the field's own tools are the
   point.
-- **Depth over coverage of the obvious.** Spend the words on why something works and where
-  it breaks, not on restating what a definition already says.
-- **Answer the why before it is asked.** When a method is introduced, say what problem it
-  solves, what the simpler option would have been, and why that was not enough.
+- **Draw it.** Reach for a figure whenever an idea has a shape: a flow, a structure, a
+  curve, a before and after.
+- **Answer the why.** When a method is introduced, say what problem it solves, what the
+  simpler option would have been, and why that was not enough. Spend the words on why it
+  works and where it breaks.
 - **Whole picture first.** Open each post with where the topic sits and what it is for,
-  before any detail.
+  then go into detail.
+- **Go beyond the lecture where it helps.** If the class skipped a step, left a "why"
+  hanging or moved too fast, fill it in from sound general knowledge. Note these additions
+  in the topic map, so the owner knows what came from the class and what was added.
+- **Help it stick.** A short recap of what to remember, the common ways to get it wrong,
+  or a few questions to test yourself are all welcome at the end of a post when they suit
+  the topic.
 
 ## Questions asked in the lecture
 
-A lecture has many questions from students, of very uneven worth. The reader profile above
-is the filter: keep a question only if this reader would have wanted to ask it.
+Students ask a lot in two hours. Some questions open the topic up; others are about
+logistics or about basics this reader already has. The reader profile is the guide:
+**keep a question when this reader would have been glad it was asked.** When unsure,
+keep it: an extra good question costs a paragraph, a lost one costs an insight.
 
-Keep a question when it:
+Worth keeping, a question that:
 
-- exposes a misunderstanding that a sharp newcomer could also have
+- shows a misunderstanding a sharp newcomer could also have
 - pushes on an edge case, a limit or a trade-off ("what if the data is not...")
-- asks why, and the answer goes deeper than the slide did
-- ties the topic to practice, or to something from an earlier week
+- asks why, and gets an answer that goes deeper than the slide did
+- ties the topic to practice, or to an earlier week
+- is about the maths, even simple maths, when the answer makes a step clearer
 
-Drop a question when it:
+Fine to leave out, a question that:
 
-- is answered by something this reader already knows, such as basic programming or maths
+- is about software basics this reader works with every day
 - repeats what was said a minute earlier
 - is about the course itself: marks, deadlines, recordings, tools not working
-- wanders off the topic, and the answer adds nothing to it
-- got an answer that was wrong, vague or abandoned, unless the right answer can be
-  confirmed and is worth having
+- wanders off the topic, with an answer that adds nothing to it
+- got a wrong, vague or abandoned answer. If the right answer can be confirmed and is
+  worth having, keep the question and give the right answer.
 
 How this runs through the steps:
 
-- **Unpack:** the transcript agent keeps every question and its answer, each marked
-  `[Q]` and `[A]`. It does not judge them.
-- **Topic map:** the main session judges them. Kept questions are listed under the post
-  they belong to; dropped ones go under Left out with a word on why.
-- **Write:** a kept question is folded into the explanation at the point it arises, as
-  the natural next thought ("This raises the case where..."). It is not written as a
-  transcript of who asked what. One that stands well on its own may be an aside.
+- **Unpack:** the transcript agent keeps every question and its answer, marked `[Q]` and
+  `[A]`. It keeps them all; judging comes later.
+- **Topic map:** the main session decides. Kept questions are listed under the post they
+  belong to, and the others under Left out with a word on why, so the owner can bring any
+  of them back.
+- **Write:** a kept question is woven into the explanation where it arises, as the natural
+  next thought ("This raises the case where..."). One that stands well on its own can be
+  an aside.
 
 ## Where everything lives
 
@@ -101,50 +127,51 @@ sources/library/<course>/<semester>/<subject>/
 ```
 
 - The sources folder has the same path as the week folder on the blog. That is how the
-  sources for a page are found, and it is why every week has exactly one set of sources.
-- Sources belong to the week, not to a post. All of a week's topic posts share them.
+  sources for a page are found, and it gives every week exactly one set of sources.
+- Sources belong to the week. All of a week's topic posts share them.
 - Both folders are in git, including `working_folder/`.
 - Week folders are named `week-01`, `week-02`: two digits, so week 10 sorts after week 9.
   The page title is "Week 1".
 - While a week is being written its blog folder is named `_week-01`, which keeps the whole
-  week out of the build. The sources folder never has the underscore. Remove the
-  underscore only when the owner approves the week.
+  week out of the build. The sources folder is always plain `week-01`. The underscore
+  comes off when the owner approves the week.
 
 ## Step 0: ask for the sources
 
 1. Work out the week from what the owner said. If the course, semester, subject or week is
-   not clear, ask.
-2. Create the sources folder for the week if it does not exist, and tell the owner its
+   unclear, ask.
+2. Create the sources folder for the week if it is not there yet, and tell the owner its
    full path.
-3. List what is in it. Expect slides (`.pptx` or `.pdf`), a transcript, and notes (photos
-   or a PDF). If the folder is empty, stop and ask the owner to put the files there. If a
-   kind is missing, say which and ask whether to go on without it.
+3. List what is in it. The usual set is slides (`.pptx` or `.pdf`), a transcript, and
+   notes (photos or a PDF). If the folder is empty, ask the owner to put the files there
+   and wait. If one kind is missing, say which and ask whether to go on without it.
 
-Do not start from files pasted into the chat or kept anywhere else. Ask for them to be
-placed in the sources folder first, so the record is complete.
+Always work from the sources folder. If files arrive in the chat or sit somewhere else,
+ask for them to be placed there first, so the record of the week is complete.
 
 ## Step 1: unpack into the working folder
 
-Raw files are never edited. Everything read out of them is written to `working_folder/`,
-and every later step reads from there, not from the raw files again.
+Raw files stay exactly as shared. Everything read out of them is written to
+`working_folder/`, and later steps work from there. Go back to a raw file whenever the
+working copy leaves a doubt.
 
 One agent per source, run at the same time:
 
 | Source | Writes | What it holds |
 | --- | --- | --- |
-| Slides | `slides.md`, `slides/` | Per slide: its number, title, all its text, speaker notes, and one line on what any picture shows. Pictures are saved in `slides/` named by slide number. A `.pptx` is a zip file: unzip it to reach the slide text and the media. |
-| Handwritten notes | `notes.md` | The notes typed out, page by page, keeping the owner's wording, layout of ideas, underlines and arrows described in words. Anything not read with confidence is marked `[unclear: best guess]`, never silently guessed. |
-| Transcript | `transcript.md` | The whole lecture made readable: timestamps kept, filler and repeats removed, obvious mis-hearings of technical terms corrected and marked. Nothing of substance is dropped. People are "Instructor" and "Student", never named. Roll call, scheduling and small talk are cut. |
+| Slides | `slides.md`, `slides/` | Per slide: its number, title, all its text, speaker notes, and one line on what any picture shows. Pictures are saved in `slides/`, named by slide number. A `.pptx` is a zip file: unzip it to reach the slide text and the media. |
+| Handwritten notes | `notes.md` | The notes typed out, page by page, in the owner's wording, with the layout of ideas, underlines and arrows described in words. Anything hard to read is marked `[unclear: best guess]`, so it can be confirmed. |
+| Transcript | `transcript.md` | The whole lecture made readable: timestamps kept, filler and repeats removed, mis-heard technical terms corrected and marked. Everything of substance stays in. People appear as "Instructor" and "Student", without names. Roll call, scheduling and small talk are cut. |
 
 A two-hour transcript is split into parts of about twenty minutes, one agent per part, cut
-at a pause and not in the middle of an explanation. The main session joins the parts in order.
+at a pause between explanations. The main session joins the parts in order.
 
 Each agent ends its report with a list of what it could not read or was unsure of.
 
 ## Step 2: the topic map
 
-The main session writes `working_folder/topic-map.md`. It does this itself: the split has
-to be made by one mind that has seen all three sources.
+The main session writes `working_folder/topic-map.md` itself: the split is best made by
+one mind that has seen all three sources.
 
 Follow the transcript from start to finish. It is the spine: the order things were taught
 and how they were explained. For each stretch, find the slides shown and the notes taken
@@ -158,12 +185,14 @@ For each post the map gives:
 - the headings, in order
 - what goes where: a figure, a slide picture, a worked example, an analogy, a table, a formula
 - the questions from the lecture that it keeps
+- what will be added beyond the lecture, and why
 - anything that needs the owner: unclear handwriting, a point where sources disagree
 
 The map ends with **Left out** (stretches of the transcript given to no post, and why) and
 **Shared terms** (each term defined once, and the post that introduces it).
 
-Show the map to the owner and wait. Nothing is written until the split is approved.
+Show the map to the owner and wait for their go-ahead. Writing starts once the split is
+approved.
 
 ## Step 3: structure, then words
 
@@ -171,72 +200,76 @@ One writer per post, run at the same time. Each writer is given its part of the 
 shared terms, and the paths of the working files. It works in two passes:
 
 1. **Structure.** Lay out the post: every heading, and under each a line on what it will
-   say and a place held for each figure, picture, example, table or formula.
+   say and a place held for each figure, picture, example, analogy, table or formula.
 2. **Fill.** Write the words, build the figures and examples, and remove the placeholders.
 
-What a writer must hold to:
+What makes a good post here:
 
-- Written for the reader described under "Who the posts are for", in the owner's own
-  voice. It explains the topic. It is not minutes: no "the instructor said", no "in this
-  lecture we".
-- Follow the order of the transcript within its time range. Take definitions and formulas
-  from the slides, and emphasis and phrasing from the owner's notes.
-- Pick the right tool for each idea: a figure for a structure or a flow, a worked example
-  for a method, a table for a comparison, a formula for a rule. Prefer one worked example
-  to a paragraph of description.
-- A picture from a slide may be used where it shows something better than words or a
-  redrawn figure would. Copy it from `working_folder/slides/` into an `images/` folder
-  beside the post, give it a plain name and a real description as its alternative text.
-  This is the one case where a file may be copied out of `sources/`.
-- Explain a term the first time it appears in the post, or link to the post that
-  introduces it. Do not repeat what an earlier post in the week already covers: link to it.
-- Never state as fact something the sources leave unclear. Put it in the list for the owner.
-- Do not name or quote anyone from the transcript. No em dashes or en dashes.
-- `date` is the day the lecture was held. Four fields only.
+- It is written for the reader described under "Who the posts are for", in the owner's
+  own voice, and it explains the topic directly. It reads as an explanation, so the
+  lecture itself stays out of the prose ("the instructor said", "in this lecture we").
+- It follows the order of the transcript within its time range, and may reorder a little
+  where that teaches better. Definitions and formulas come from the slides; emphasis and
+  phrasing come from the owner's notes.
+- Each idea gets the tool that suits it: a figure for a structure or a flow, a worked
+  example for a method, an analogy for an unfamiliar idea, a table for a comparison, a
+  formula for a rule.
+- A picture from a slide is welcome wherever it shows something well. Copy it from
+  `working_folder/slides/` into an `images/` folder beside the post, give it a plain name
+  and a real description as its alternative text. This is the one kind of file copied out
+  of `sources/`.
+- Each term is explained the first time it appears in the post. For something an earlier
+  post in the week covers, give a one-line reminder and a link to that post.
+- It is honest about what is uncertain. Where the sources are unclear or disagree, say so
+  in the list for the owner and keep it out of the post until it is settled.
+- People in the transcript stay anonymous: no names and no direct quotes.
+- Site rules apply as everywhere: `date` is the day the lecture was held, four fields
+  only, and no em dashes or en dashes.
 
 ## Step 4: check
 
-A two-hour lecture is easy to cover badly. Two checks, by agents that did not write:
+Two hours is a lot to cover, so two checks are made by agents that did not write:
 
 - **Per post:** read the post against its transcript range, slides and notes. Report any
-  fact that does not match a source, anything in the range that is missing, any term used
-  before it is explained, and any broken site rule.
+  fact that differs from a source, anything in the range that is missing, any term used
+  before it is explained, anything that would lose this reader, and any broken site rule.
 - **Whole week:** walk the transcript from start to finish and confirm that every stretch
   is either in a post or listed under Left out in the map. Report gaps and repeats.
 
-A checker's report is a claim, not a fact: the main session confirms each finding against
-the source before changing a post.
+Treat a checker's report as a lead to follow: the main session confirms each finding
+against the source, then changes the post.
 
 ## Step 5: the week page and handover
 
 1. Write the week's `index.md`: the title, a short account of what the week covered, and a
-   **To check** list of everything still open for the owner. The list of posts is
-   generated by the site; do not write it by hand.
-2. Run `npm test`. To look at the pages, remove the underscore from the week folder, check
+   **To check** list of everything still open for the owner. The site generates the list
+   of posts by itself.
+2. Run `npm test`. To look at the pages, take the underscore off the week folder, check
    each post at 375 wide in light and dark, and put the underscore back.
-3. Tell the owner what each post covers, what was left out and why, and what needs their
-   eye. Commit locally. Do not push or deploy unless asked.
+3. Tell the owner what each post covers, what was left out and why, what was added beyond
+   the lecture, and what needs their eye. Commit locally. Push and deploy when asked.
 
 ## Picking up unfinished work
 
 The working folder is the memory of the job. Before starting, look at what it already
-holds: if `topic-map.md` exists and is approved, do not unpack or map again; go to the
-first post that is missing or unfinished. Keep a `working_folder/status.md` with one line
-per step and per post (not started, structure, written, checked, approved).
+holds. If `topic-map.md` is there and approved, carry on from the first post that is
+missing or unfinished. Keep a `working_folder/status.md` with one line per step and per
+post (not started, structure, written, checked, approved).
 
 ## Briefing another agent
 
-An agent knows only what its brief says. Every brief gives:
+An agent knows only what its brief says. A good brief gives:
 
 - the full paths of the week's sources folder, working folder and blog folder
 - the three `CLAUDE.md` files to read first
 - for a writer or a checker, the sections "Who the posts are for" and "Questions asked in
   the lecture" from this file, in full
-- exactly which file to write and what it must hold
-- that it must list, apart from its findings, whatever it was unsure of
+- exactly which file to write and what it should hold
+- a request to list, apart from its findings, whatever it was unsure of
 
-Reading, cleaning, writing separate posts and checking are split across agents. The topic
-map and the final decisions are not. Other agents cannot write to the PRD.
+Reading, cleaning, writing separate posts and checking are shared between agents. The
+topic map and the final decisions stay with the main session, which is also the only one
+that can write to the PRD.
 
 ## Adding a course, semester or subject
 
@@ -245,7 +278,8 @@ The words on an index page are the owner's to choose: ask.
 
 ## What we have learned
 
-Add a line here whenever the owner corrects something that would apply to the next week
-too: tone, depth, length, how the lecture is split, how a kind of source is handled.
+Add a line here whenever the owner's feedback would help with the next week too: tone,
+depth, length, how the lecture is split, which analogies landed, how a kind of source is
+handled.
 
 - (nothing yet: week 1 is the first)
