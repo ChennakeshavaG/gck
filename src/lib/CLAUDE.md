@@ -10,6 +10,9 @@ than elsewhere.
   and Next. Pages and components ask it questions; they hold no rules of their own.
 - `figures.mjs`, `mark.mjs`: add-ons to Astro's Markdown engine, Sätteri. This is not
   remark: the plugin interface is in `node_modules/satteri/dist/mdast/mdast-visitor.d.ts`.
+- `math.mjs`: maths. The engine's own "math" feature (switched on in `astro.config.mjs`)
+  finds formulas between dollar signs; this add-on has KaTeX draw each one as HTML while
+  the site is built. KaTeX is the one dependency added for content, with the owner's yes.
 - `shiki-code-bar.mjs`: runs on every highlighted code block.
 
 ## Before changing a rule
@@ -29,4 +32,7 @@ than elsewhere.
 - Add-ons must work in `.mdx` as well as `.md`. Return `{ raw: ... }` or a node with
   `data.hName`, never `{ type: 'html' }`, which `.mdx` refuses.
 - Text an author typed is escaped before it goes into HTML.
+- HTML handed back as `{ raw: ... }` inside a sentence is read as Markdown once more. Any
+  text in it that could be taken for markup must be written as character codes first: see
+  `shield` in `math.mjs`.
 - No new field in `src/content.config.ts`.

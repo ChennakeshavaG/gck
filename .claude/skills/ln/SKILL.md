@@ -80,12 +80,12 @@ How to write for this reader:
   service. Keep the site's ground rules while doing it (tokens for colour and type, both
   themes, and a page that still makes sense before any script runs), and tell the owner
   what was built so a new building block can be added to Atelier.
-- **Give maths its own block.** Every formula stands in a block of its own, set apart
-  like an aside and in a font made for maths, so symbols are clear on a phone. Keep
-  formulas out of the middle of a sentence: name the quantity in the prose and show the
-  formula in the block beneath, followed by what each symbol means. The block is the
-  maths block described in `src/content/CLAUDE.md`. If it is not described there yet, it
-  has not been built: tell the owner before writing a post that needs it.
+- **Set maths properly.** The site draws formulas written in TeX: see "Maths" in
+  `src/content/CLAUDE.md`. A symbol or a short expression sits inside the sentence,
+  between single dollar signs, lightly tinted so it reads as part of the line. Anything
+  tall or long, and every formula the post is really about, stands on its own between
+  `$$` lines, in a box like an aside. Use that for each step of a derivation too, lined up
+  on the equals sign. After a formula, say what each symbol means.
 - **Let length follow depth.** A post is as long as its topic needs. The owner is happy to
   read a long article when the topic is deep, so cover it properly and do not trim an
   explanation to hit a size. Split a post only where the topic itself divides.
@@ -267,7 +267,7 @@ What makes a good post here:
   phrasing come from the owner's notes.
 - Each idea gets the tool that suits it: a figure for a structure or a flow, a live demo
   for something that changes as a value moves, a worked example for a method, an analogy
-  for an unfamiliar idea, a table for a comparison, a formula in its own block for a rule.
+  for an unfamiliar idea, a table for a comparison, a formula for a rule.
 - A picture from a slide is welcome wherever it shows something well. Copy it from
   `working_folder/slides/` into an `images/` folder beside the post, give it a plain name
   and a real description as its alternative text. This is the one kind of file copied out

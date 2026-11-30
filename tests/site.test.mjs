@@ -143,6 +143,7 @@ const MISTAKES = {
   'fail-section-name': /same name as the library section/,
   'fail-figure-in-list': /inside a list or a quote/,
   'fail-figure-missing': /is used, but there is no/,
+  'fail-math': /could not be read/,
 };
 
 for (const [name, message] of Object.entries(MISTAKES)) {

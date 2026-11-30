@@ -71,6 +71,22 @@ Ordinary Markdown, plus:
 | Verse | A code block marked `verse` |
 | A live canvas demo | A code block starting `js canvas title="..." size=500x240` |
 | A figure | See below |
+| A formula inside a sentence | TeX between single dollar signs: `$w^T x + b$`. Shown tinted, on the line |
+| A formula on its own (a box like an aside) | TeX between two lines that hold only `$$` |
+| A price | `\$5`, so that two prices in a sentence are not read as a formula |
+
+## Maths
+
+- Keep a formula inside a sentence short: a symbol, a small expression. Anything tall
+  (a fraction over a fraction, a sum with limits, a matrix) or long goes on its own, where
+  it has room and can scroll if it is wider than the screen.
+- Line up the steps of a derivation with `\begin{aligned} ... \end{aligned}`, one step per
+  line, with `&` before each equals sign.
+- After a formula, say what each symbol means, the first time it appears.
+- A formula that cannot be read stops the build and names the file. So does a pair of
+  dollar signs with a space just inside one of them, which is nearly always two prices.
+- The marker (`==words==`) does not reach across a formula. Mark the words, not the maths.
+- Live examples: `atelier/04-blocks.md`, under Maths.
 
 ## Figures
 

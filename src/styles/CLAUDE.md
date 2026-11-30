@@ -16,6 +16,9 @@ at `/atelier/03-colours/`.
 ## Type
 
 - Text: Atkinson Hyperlegible Next. Headings: Recursive Head. Labels and code: Recursive Mono.
+- Maths: KaTeX's own fonts and stylesheet, loaded in `Base.astro`. They are the one place
+  where shapes and font names come from outside `global.css`. The site's own rules for
+  maths (the tint, the box, `--math-size`) are in the Maths section of `global.css`.
 - The two Recursive files are cut down by `design/build-fonts.py` to the looks in use.
   Rerun it only if `--head-settings` or `--mono-settings` change.
 - A new weight or style needs a font file that has it. Check `fonts.css` first; a browser

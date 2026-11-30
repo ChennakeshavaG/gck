@@ -1,10 +1,10 @@
 ---
 title: "Blocks"
 date: 2026-11-29
-description: "Code, text diagrams, figures and the canvas playground."
+description: "Code, text diagrams, figures, the canvas playground and maths."
 ---
 
-These are the larger things a post can hold. Each is typed as an ordinary code block; the word after the three backticks decides what it becomes.
+These are the larger things a post can hold. Most are typed as an ordinary code block; the word after the three backticks decides what it becomes. Maths has its own way, between dollar signs.
 
 ## Code
 
@@ -69,6 +69,45 @@ frame();
 
 
 After Edit and Done, the code is coloured again. The canvas stays dark in both themes, because demos choose their colours for a dark canvas.
+
+## Maths
+
+A formula is typed in TeX, the usual notation for maths, and is drawn when the site is built.
+
+Inside a sentence, put it between single dollar signs. It is tinted like `code`, and sits on the line with the words: the prediction is $\hat{y} = w^T x + b$, where $w$ holds the weights and $b$ is the bias.
+
+```text
+the prediction is $\hat{y} = w^T x + b$, where $w$ holds the weights
+```
+
+On its own, put it between two lines that hold only `$$`. It becomes a box like an aside, starting in line with the text.
+
+$$
+J(w) = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{y}_i - y_i \right)^2
+$$
+
+```text
+$$
+J(w) = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{y}_i - y_i \right)^2
+$$
+```
+
+A formula too wide for the screen scrolls inside its box. Steps of a derivation line up on the equals sign with `aligned`.
+
+$$
+\begin{aligned}
+\frac{\partial J}{\partial w} &= \frac{2}{n} \sum_{i=1}^{n} \left( \hat{y}_i - y_i \right) x_i \\
+w &\leftarrow w - \alpha \, \frac{\partial J}{\partial w}
+\end{aligned}
+$$
+
+> **In an aside:** a formula works here too, both in the line, $\sigma(z) = \frac{1}{1 + e^{-z}}$, and on its own.
+>
+> $$
+> X = \begin{bmatrix} 1 & x_{11} & x_{12} \\ 1 & x_{21} & x_{22} \end{bmatrix}
+> $$
+
+A price is written `\$5`, so that two of them in a sentence are not read as a formula. A formula that cannot be read stops the build and names the file.
 
 ## Figures
 

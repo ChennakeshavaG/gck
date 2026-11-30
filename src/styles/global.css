@@ -41,6 +41,7 @@
   --head-weight: 600;
   --ratio: 1.18;        /* each heading level is this much bigger than the next */
   --code-size: 0.9em;
+  --math-size: 1.1em;   /* maths is drawn in its own font, which runs small: this evens it with the text */
 
   /* Space */
   --gap: 1em;           /* between paragraphs and other blocks */
@@ -859,6 +860,50 @@ pre[data-language='verse'] {
   display: flex;
   gap: 16px;
   margin: 10px 0 0;
+}
+
+/* ── Maths (src/lib/math.mjs) ── */
+
+/* KaTeX sets its own size; this one sits better beside the text font. Named
+   through its wrapper so that it wins over KaTeX's own rule. */
+.math .katex,
+.math-block .katex {
+  font-size: var(--math-size);
+}
+
+/* A formula inside a sentence. Tinted like inline code, so it reads as one
+   thing set into the line without standing apart from the words around it. */
+.math {
+  padding: 0.1em 0.3em;
+  background: var(--surface);
+  border-radius: 4px;
+}
+
+/* A formula on its own: a tinted box, the same as an aside. The formula starts
+   at the left, in line with the text, and a wide one scrolls inside the box. */
+.math-block {
+  margin: 0 0 var(--gap);
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.math-block .katex-display {
+  margin: 0;
+  text-align: left;
+}
+
+.math-block .katex-display > .katex {
+  text-align: left;
+}
+
+/* Inside an aside the box is already there. */
+blockquote .math,
+blockquote .math-block {
+  padding: 0;
+  background: none;
 }
 
 /* ── Search ── */

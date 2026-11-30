@@ -29,6 +29,7 @@ src/
     tree.ts           folders and files into pages, lists, counts, previous/next
     figures.mjs       a figure's code, placed where the post names it
     mark.mjs          ==words== into the marker
+    math.mjs          formulas between dollar signs, drawn by KaTeX at build time
     shiki-code-bar.mjs  code blocks: language bar, Copy, canvas demos
   pages/              [...path].astro (every content page), index, search, 404, rss
   components/         LabelLine, Listing, Pager

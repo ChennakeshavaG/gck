@@ -3,9 +3,13 @@
 // Fonts are served from this site (no third-party requests):
 //   Atkinson Hyperlegible Next, upright and italic, for text
 //   Recursive, cut down to the two looks in use, for headings and code
+//   KaTeX's own fonts, for maths
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
 import '../styles/fonts.css';
+// The shapes and fonts of typeset maths (src/lib/math.mjs). A font file is
+// only fetched by a page that shows a formula using it.
+import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 // The three font files every page needs straight away. Their addresses are
 // used below to ask the browser for them early, alongside the stylesheet.

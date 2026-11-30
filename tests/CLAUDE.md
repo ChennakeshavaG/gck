@@ -4,7 +4,7 @@
 
 ## What is here
 
-- `markdown.test.mjs`: the marker, figures and demo blocks, checked directly. Instant.
+- `markdown.test.mjs`: the marker, figures, maths and demo blocks, checked directly. Instant.
 - `site.test.mjs`: builds small sample sites from `fixtures/` and reads the result.
   - `fixtures/ok/` holds one of every structure case. The test checks which pages exist,
     what each lists and in what order, counts, the path above a title, Previous and Next,

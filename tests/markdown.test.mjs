@@ -1,4 +1,4 @@
-// Fast checks of the three Markdown add-ons, with no site build.
+// Fast checks of the four Markdown add-ons, with no site build.
 //   node --test tests/markdown.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,6 +6,7 @@ import { markdownToHtml, mdxToJs } from 'satteri';
 import { mark } from '../src/lib/mark.mjs';
 import { figures } from '../src/lib/figures.mjs';
 import { readDemo } from '../src/lib/shiki-code-bar.mjs';
+import { math } from '../src/lib/math.mjs';
 
 const html = (markdown) => markdownToHtml(markdown, { mdastPlugins: [figures(), mark()] }).html.trim();
 
@@ -67,4 +68,47 @@ test('demo block: only js, with title, size and flags read strictly', () => {
   assert.equal(readDemo('js', 'title="a canvas"'), null);
   assert.equal(readDemo('python', 'canvas'), null);
   assert.equal(readDemo('js', ''), null);
+});
+
+// Maths: the engine's "math" feature finds the dollar signs, math() draws the formula.
+const maths = { features: { math: true }, mdastPlugins: [mark(), math()] };
+const mathHtml = (markdown) => markdownToHtml(markdown, maths).html.trim();
+// What a reader sees: the drawn formula's characters, without tags or the MathML copy.
+const shown = (out) => out.replace(/<span class="katex-mathml">.*?<\/math><\/span>/g, '').replace(/<[^>]+>/g, '');
+
+test('maths: a formula in a sentence, and one on its own', () => {
+  const inline = mathHtml('so $w^T x$ is');
+  assert.match(inline, /^<p>so <span class="math"><span class="katex">.*<\/span> is<\/p>$/);
+  const block = mathHtml('$$\n\\frac{a}{b}\n$$');
+  assert.match(block, /^<div class="math-block"><span class="katex-display">.*<\/div>$/);
+  // Read aloud from MathML; the TeX source is not left in the page.
+  assert.match(block, /<math /);
+  assert.doesNotMatch(block, /annotation|\\frac/);
+});
+
+test("maths: a formula's own characters are not read as Markdown", () => {
+  const out = mathHtml('a $x_i * y_i$ and $a_j * [b](c)$ z');
+  assert.doesNotMatch(out, /<em>|<a /);
+  assert.match(shown(out), /\[b\]\(c\)/);
+  // A formula of several lines stays one block, also inside an aside.
+  const aside = mathHtml('> q\n>\n> $$\n> \\begin{aligned} a &= b * c \\\\ d &= e_1 \\end{aligned}\n> $$');
+  assert.match(aside, /<blockquote>\s*<p>q<\/p>\s*<div class="math-block">.*<\/div>\s*<\/blockquote>/);
+});
+
+test('maths: prices and code are left alone', () => {
+  assert.equal(mathHtml('it costs \\$5 or \\$10'), '<p>it costs $5 or $10</p>');
+  assert.equal(mathHtml('run `echo $HOME $PATH`'), '<p>run <code>echo $HOME $PATH</code></p>');
+  assert.match(mathHtml('```js\nconst a = `${b} and ${c}`;\n```'), /\$\{b\} and \$\{c\}/);
+});
+
+test('maths: works in .mdx', () => {
+  const code = mdxToJs('a $x_{i}$ b\n\n$$\n\\frac{a}{b}\n$$', maths).code;
+  assert.match(code, /katex/);
+  assert.match(code, /math-block/);
+});
+
+test('maths: mistakes are errors', () => {
+  assert.throws(() => mathHtml('it costs $5 and $10 today'), /were read as a formula/);
+  assert.throws(() => mathHtml('a $\\frac{1$ b'), /could not be read/);
+  assert.throws(() => mathHtml('$$\n\\nosuchcommand\n$$'), /could not be read/);
 });

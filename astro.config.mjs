@@ -6,6 +6,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import { codeBar } from './src/lib/shiki-code-bar.mjs';
 import { figures } from './src/lib/figures.mjs';
 import { mark } from './src/lib/mark.mjs';
+import { math } from './src/lib/math.mjs';
 
 export default defineConfig({
   // Final domain. Used for canonical URLs, the sitemap and the RSS feed.
@@ -20,9 +21,11 @@ export default defineConfig({
   // The Atelier page is reachable by its address but is not advertised.
   integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/atelier/') })],
   markdown: {
-    // Astro's own Markdown engine, with two additions: figures (src/lib/figures.mjs)
-    // and the ==marker== (src/lib/mark.mjs).
-    processor: satteri({ mdastPlugins: [figures(), mark()] }),
+    // Astro's own Markdown engine, with three additions: figures
+    // (src/lib/figures.mjs), the ==marker== (src/lib/mark.mjs) and maths
+    // (src/lib/math.mjs). The "math" feature makes the engine pick out
+    // formulas written between dollar signs; math() turns them into HTML.
+    processor: satteri({ features: { math: true }, mdastPlugins: [figures(), mark(), math()] }),
     shikiConfig: {
       // Code colours come from CSS variables in global.css instead of a fixed
       // theme, so highlighted code follows the light and dark palettes.
