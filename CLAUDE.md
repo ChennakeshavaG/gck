@@ -37,6 +37,7 @@ src/
   styles/             global.css, fonts.css              -> src/styles/CLAUDE.md
   fonts/              the cut-down font files
 tests/                what must keep working            -> tests/CLAUDE.md
+sources/              raw material posts are written from; never built  -> sources/CLAUDE.md
 design/               build-fonts.py, and research on the old site
 ```
 
