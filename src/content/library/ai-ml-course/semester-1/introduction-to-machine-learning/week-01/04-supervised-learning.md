@@ -385,6 +385,8 @@ The set-up is the same as for classification: n pairs, and a function `f` to lea
 - The answer can be any value on the scale, including values that never appeared in the examples. In classification, the answer is one of a few fixed classes.
 - Regression is judged by how far off the predictions are, because right or wrong does not fit a number. A predicted price of 3,40,000 for a car that sold for 3,50,000 is off by 10,000. [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) works out one such error by hand.
 
+In access control terms, a classifier is like a permission check: given the attributes of a request, it returns one of a fixed set of decisions, such as allow or deny. A regressor is like an estimate of how long the request will take: the answer is a quantity, and it is judged by how close it comes to the real time.
+
 The line has a different job in each kind of problem. In classification, the line runs between the points, to keep two groups apart. In regression, the line runs through the points, to follow them.
 
 ```figure

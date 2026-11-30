@@ -33,6 +33,8 @@ With no answer to predict, a model can only learn from the table itself. Real da
 
 Nobody defines the groups in advance. In classification, which predicts a category and is covered in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), the classes exist before anyone looks at the data, for example "spam" and "not spam". In clustering, the groups are a result of the learning. The algorithm is not told that big spenders exist, and it does not name the groups it finds. It reports only which rows belong together.
 
+Identity and access management has a direct example of clustering, called role mining. Each user's actual permissions form a row of yes and no values. Users whose rows are close are grouped together, and each group is a candidate for a role that nobody designed in advance. A person still has to look at each group and decide whether it matches a real job or is a coincidence.
+
 To group rows, the algorithm needs a way to measure how alike two rows are, and the usual measure is distance.
 
 ### The distance between two rows

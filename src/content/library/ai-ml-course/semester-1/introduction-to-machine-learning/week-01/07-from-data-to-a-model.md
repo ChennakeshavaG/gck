@@ -32,6 +32,8 @@ A full trip through all the training data is called a **pass**; the usual techni
 | New data arrives later | Train again from the start, on old and new together | Train again, or carry on with new pieces | Feed it in; the model keeps learning |
 | Suits | Data that fits in memory and changes slowly | Large data; this is the usual choice for neural networks (models built from many small weighted sums in layers) | Data that never stops arriving, or a situation that keeps changing (prices, fraud patterns) |
 
+These are the same three ways a data pipeline can process records. Batch learning works like a nightly batch job: it waits for all the data and processes it in one run. Mini-batch learning works like micro-batching: it processes a small window of records at a time. Online learning works like stream processing: it handles each record as it arrives and keeps a running state.
+
 Batch learning is the simplest of the three, but its model is out of date until it is trained again. Online learning keeps the model up to date, but it is harder to keep correct. The way the data is cut also affects the result: the size of the pieces and the order in which they arrive change the path that training takes, and can change the model it ends with.
 
 Online learning has a particular cost. A model that keeps learning from live data also learns from bad live data: a broken sensor or a flood of junk records changes the model just as real data would. So an online model needs to be watched, and there must be a way to roll it back to an earlier state.
@@ -106,6 +108,8 @@ double predict(double x) {
   return w0 + w1 * x;   // no rows needed
 }
 ```
+
+In software terms, instance-based learning is like answering each request by querying the stored rows, and model-based learning is like computing a function from the rows ahead of time and keeping only the function.
 
 Instance-based methods are also called lazy learners: like lazy evaluation in programming, they put off all the work until an answer is needed. A model-based method does the work ahead of time and keeps only a summary. The summary keeps the general shape of the data and drops the individual rows. That is what makes the model small and fast, and it is also a risk, because any detail that was in the rows is gone.
 
@@ -552,7 +556,7 @@ split
 - The **training set** is the part the model is built from. With 100 samples, a common choice is 70.
 - The **test set** is the part held back: the other 30. The model never sees these rows while it is being built. When training is finished, the model predicts each of them, and the predictions are compared with the true answers.
 
-The score on the test set is the one to trust, because it is measured on data that the model had no chance to fit itself to. Doing well on unseen data is called **generalization**. It means the model has learned something general about cars. A model that had memorised its 70 training cars would score well on them and badly on new ones.
+The score on the test set is the one to trust, because it is measured on data that the model had no chance to fit itself to. Doing well on unseen data is called **generalization**. It means the model has learned something general about cars. A model that had memorised its 70 training cars would score well on them and badly on new ones. Scoring a model on its training rows is like testing a function only with the cases its author used to write it: every test passes, and the result says nothing about other inputs.
 
 A split of 70 and 30 is common, and 80 and 20 is just as common. More training rows give a better model, and more test rows give a more trustworthy score.
 

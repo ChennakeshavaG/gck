@@ -66,11 +66,12 @@ How to write for this reader:
   Where it leans on calculus, linear algebra, probability or statistics, give a short
   refresher on the spot. A refresher is a reminder of something once known, a few lines
   long. Anything past second-year engineering maths is new and is taught in full.
-- **Use an analogy only where it clearly helps.** A comparison with the reader's own
-  world (software, databases, a simulation loop) can make an unfamiliar idea easier, but
-  most ideas are clearer explained directly. Use at most a few in a post, state each in
-  one or two plain sentences, and say where it differs only if a reader could be misled.
-  Do not add an analogy to every idea.
+- **Use an analogy where it clearly helps.** The owner likes a good one. A close match
+  with their own world (databases, data pipelines, testing, Java, access control) makes an
+  idea faster to grasp. Put it after the plain explanation, in one or two sentences, and
+  add a limit only where it could mislead. A few in a post is plenty; most ideas are
+  clearer explained directly. The "Analogies" section of the plain-writing guide lists the
+  ones that worked in week 1 and the ones that did not.
 - **Show it running.** Give worked examples with small real numbers that can be followed
   by hand. Add a short snippet where code makes an idea plainer than words: Java is the
   language the reader thinks in, and Python is right where the field's own tools are the

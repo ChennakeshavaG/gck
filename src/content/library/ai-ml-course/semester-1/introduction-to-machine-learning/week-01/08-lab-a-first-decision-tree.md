@@ -172,6 +172,8 @@ To get the same split every time, fix the seed with the `random_state` argument.
 
 The tree also has some randomness of its own: when two questions separate the animals equally well, the one it picks can differ between runs. For a fully repeatable result, give the model the same argument: `DecisionTreeClassifier(random_state=42)`. Fix both seeds whenever you need to reproduce a result exactly or compare two models on the same split.
 
+This is the same reason a test that uses random data fixes its seed: a result that cannot be repeated cannot be debugged.
+
 ## Fit and predict
 
 ```python
