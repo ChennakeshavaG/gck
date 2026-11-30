@@ -149,35 +149,17 @@ How this runs through the steps:
 
 ## Where everything lives
 
-```text
-src/content/library/ai-ml-course/
-  semester-1/
-    introduction-to-machine-learning/      one folder per subject
-      week-01/                  the week: a page that lists its topics
-        index.md                what the week covered, and what still needs checking
-        01-<topic>.md           one post per topic, in the order taught
-        02-<topic>.md
-    <another-subject>/
-  semester-2/
+The layout is defined in two places. Read them; they are the reference, and a change to
+the layout is made there.
 
-sources/library/ai-ml-course/
-  terms.md                      the terms of the whole course, and where each is explained
-  semester-1/
-    introduction-to-machine-learning/
-      week-01/                  same path, under sources/ instead of src/content/
-        (the raw files, exactly as the owner shared them)
-        working_folder/         everything derived from the raw files
-```
+- **Posts:** `src/content/CLAUDE.md`, under "The AI / ML course". Semester, subject and
+  week folders, the numbered topic posts, and the `_week-01` name of a week in progress.
+- **Sources:** `sources/CLAUDE.md`, under "Layout". The raw files, `working_folder/` and
+  what each file in it is, and `terms.md` for the whole course.
 
-- The sources folder has the same path as the week folder on the blog. That is how the
-  sources for a page are found, and it gives every week exactly one set of sources.
-- Sources belong to the week. All of a week's topic posts share them.
-- Both folders are in git, including `working_folder/`.
-- Week folders are named `week-01`, `week-02`: two digits, so week 10 sorts after week 9.
-  The page title is "Week 1".
-- While a week is being written its blog folder is named `_week-01`, which keeps the whole
-  week out of the build. The sources folder is always plain `week-01`. The underscore
-  comes off when the owner approves the week.
+The one idea to hold on to: a week's sources are at the same path as its posts, with
+`sources/` in place of `src/content/`. So the sources for any page are found from where
+the page sits, and every week has exactly one set of them, shared by all its topic posts.
 
 ## Step 0: ask for the sources
 

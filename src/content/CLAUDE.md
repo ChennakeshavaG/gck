@@ -17,6 +17,31 @@ Everything under `src/content/` becomes a page. This file is ignored by the site
 
 The full rules, with a live example, are in `atelier/01-structure.md` and `atelier/example/`.
 
+### The AI / ML course
+
+Lecture notes for the two-year course sit in the Library, laid out with the rules above:
+
+```text
+library/ai-ml-course/
+  index.md
+  semester-1/                              one folder per semester, with an index.md
+    index.md
+    introduction-to-machine-learning/      one folder per subject, with an index.md
+      index.md
+      week-01/                             one folder per week, with an index.md
+        index.md                           what the week covered, and what is still to check
+        01-<topic>.md                      one post per topic, in the order taught
+        02-<topic>.md
+        images/                            slide pictures those posts show, if any
+```
+
+- Folder names are lower case with hyphens. The name shown to a reader is the `title` in
+  the folder's `index.md` ("Semester 1", "Week 1").
+- Weeks are `week-01`, `week-02`: two digits, so week 10 sorts after week 9.
+- A week being written is named `_week-01`, which keeps the whole week out of the build.
+- The raw material for a week is under `sources/`, at the same path: see
+  `sources/CLAUDE.md`. How it becomes posts: `.claude/skills/ln/SKILL.md` (`/ln`).
+
 ## The top of every file
 
 ```

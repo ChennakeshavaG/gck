@@ -3,16 +3,42 @@
 Raw material that posts are written from: slides, PDFs, meeting transcripts, photos of
 handwritten notes. It is kept in git as a record, and it is never part of the site.
 
-- A sources folder has the same path as the folder of posts it feeds, under `sources/`
-  instead of `src/content/`. The sources for every post in
-  `src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/`
-  are in `sources/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/`.
-- Raw files sit directly in that folder and stay as they were shared. Do not edit or tidy
-  them, apart from giving a file a plain name when it is added (`slides.pptx`, `notes.pdf`,
-  `transcript.txt`).
-- `working_folder/` inside it holds everything derived from the raw files: slide text and
-  pictures, notes typed out, the transcript made readable, the topic map, the status of the
-  work. It is in git too. Later steps read from here, not from the raw files again.
+## Layout
+
+A sources folder has the same path as the folder of posts it feeds, under `sources/`
+instead of `src/content/`. Swap one for the other to get from posts to sources and back.
+
+```text
+src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/
+    the posts for the week                 -> src/content/CLAUDE.md
+
+sources/library/ai-ml-course/
+  terms.md                                 the terms of the whole course, and the post
+                                           that first explains each
+  semester-1/
+    introduction-to-machine-learning/
+      week-01/                             the same path as the posts
+        slides.pptx  notes.pdf  transcript.txt     raw files, as shared
+        working_folder/                    everything derived from the raw files
+          slides.md  slides/               slide text, and slide pictures
+          notes.md                         handwritten notes, typed out
+          transcript.md                    the transcript, made readable
+          topic-map.md                     how the lecture is split into posts
+          status.md                        how far the work has got
+```
+
+- Sources belong to a folder of posts, not to one post. All of a week's topic posts share
+  one sources folder.
+- A sources folder never has the `_` that marks a draft: it is `week-01` even while the
+  posts are in `_week-01`.
+
+## Rules
+
+- Raw files sit directly in the week's folder and stay as they were shared. Do not edit or
+  tidy them, apart from giving a file a plain name when it is added (`slides.pptx`,
+  `notes.pdf`, `transcript.txt`).
+- `working_folder/` is in git too. Later steps read from it; go back to a raw file when
+  the working copy leaves a doubt.
 - Nothing here is built, linked to or deployed. Only `./dist` is published, and the build
   reads only `src/` and `public/`.
 - These files are reference for writing. A post explains the topic in the owner's own
