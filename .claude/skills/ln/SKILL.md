@@ -189,6 +189,10 @@ the page sits, and every week has exactly one set of them, shared by all its top
    notes (photos or a PDF). If the folder is empty, ask the owner to put the files there
    and wait. If one kind is missing, say which and ask whether to go on without it.
 
+A video recording may be in the folder too. It is kept out of git because of its size,
+and the transcript is what the work is done from. If a week has a recording and no
+transcript, ask the owner for the transcript.
+
 Always work from the sources folder. If files arrive in the chat or sit somewhere else,
 ask for them to be placed there first, so the record of the week is complete.
 

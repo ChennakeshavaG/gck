@@ -5,3 +5,12 @@ dist/
 .DS_Store
 .env
 .env.*
+
+# Lecture recordings under sources/ are too large for git. They stay on the
+# machine for reference and can be downloaded again from Teams.
+sources/**/*.mp4
+sources/**/*.mov
+sources/**/*.mkv
+sources/**/*.webm
+sources/**/*.avi
+sources/**/*.m4v

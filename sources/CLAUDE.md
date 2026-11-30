@@ -35,6 +35,9 @@ sources/library/ai-ml-course/
 - Raw files sit directly in the week's folder and stay as they were shared. Do not edit or
   tidy them, apart from giving a file a plain name when it is added (`slides.pptx`,
   `notes.pdf`, `transcript.txt`).
+- Video recordings (`.mp4` and the like) are not in git: they are too large, and `.gitignore`
+  leaves them out. A recording may still sit in the week's folder on this machine, and
+  the owner can get it again from Teams. The transcript is what the work is done from.
 - `working_folder/` is in git too. Later steps read from it; go back to a raw file when
   the working copy leaves a doubt.
 - Nothing here is built, linked to or deployed. Only `./dist` is published, and the build
