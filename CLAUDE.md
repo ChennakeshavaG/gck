@@ -72,8 +72,18 @@ design/               build-fonts.py, and research on the old site
   files sit.
 - **Tokens only.** No colour, size or font written directly in a style or a figure.
 - **Text throughout.** No icons, no icon fonts.
-- **Rebuild over reuse.** The canvas playground is the only component. No UI framework,
-  client router, diagram library or search library. Ask before adding any dependency.
+- **Rebuild over reuse.** No UI framework, client router, diagram library or search
+  library. Ask before adding any dependency.
+- **The explanation comes first.** The building blocks in Atelier are where to start, not
+  a limit. When a post needs something they cannot show well, build what the idea needs:
+  a one-off interactive piece inside that post, or a new building block for the whole
+  site. Code is in the service of the explanation, not the other way round. What is built
+  must keep to these conditions:
+  - colour, size and font through tokens only;
+  - correct in both themes, and at 375 and 320 wide with no sideways scroll;
+  - the page makes sense before any script runs;
+  - a new building block for the site gets an Atelier entry and a test in the same commit;
+  - the owner is told what was built and why.
 - **Every page works without scripts**, and reads correctly in both themes.
 - **Plain words.** No em dashes or en dashes anywhere: copy, comments, commit messages.
   Explain a term the first time it appears. Comment code so a newcomer can follow it.
