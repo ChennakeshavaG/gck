@@ -48,6 +48,12 @@ this field and keen to understand it properly.
 
 How to write for this reader:
 
+- **Write plainly.** Use the `plain-writing` skill (`~/.claude/skills/plain-writing/`) and
+  read its guide before writing; give its path to every writer and checker. Explain in
+  order, in full sentences that say what a thing is, what it does and why. No slogans,
+  reveals, rhetorical questions, clever metaphors or talk about the post itself. Never
+  "not just X, it's Y". The owner found the first draft of week 1 "quirky" and hard to
+  learn from because it was written to sound smart; the guide shows what that looked like.
 - **Build on what they know.** Programming, data structures, complexity, APIs,
   concurrency, networks, databases and systems ideas are home ground. Mention them, lean
   on them and compare with them as much as helps: "this is a hash map from word to
@@ -60,12 +66,11 @@ How to write for this reader:
   Where it leans on calculus, linear algebra, probability or statistics, give a short
   refresher on the spot. A refresher is a reminder of something once known, a few lines
   long. Anything past second-year engineering maths is new and is taught in full.
-- **Use analogies, and enjoy them.** The owner likes them and asked for interesting ones.
-  Look for the counterpart in their own world: software, distributed systems, access
-  control, the browser, a simulation loop. The best ones are exact and a little
-  surprising, and leave the reader thinking "so that is all it is". Add one line on where
-  the analogy stops being true, so it helps without misleading. A second analogy from a
-  different angle is fine when the first only lights up half the idea.
+- **Use an analogy only where it clearly helps.** A comparison with the reader's own
+  world (software, databases, a simulation loop) can make an unfamiliar idea easier, but
+  most ideas are clearer explained directly. Use at most a few in a post, state each in
+  one or two plain sentences, and say where it differs only if a reader could be misled.
+  Do not add an analogy to every idea.
 - **Show it running.** Give worked examples with small real numbers that can be followed
   by hand. Add a short snippet where code makes an idea plainer than words: Java is the
   language the reader thinks in, and Python is right where the field's own tools are the
@@ -344,4 +349,9 @@ Add a line here whenever the owner's feedback would help with the next week too:
 depth, length, how the lecture is split, which analogies landed, how a kind of source is
 handled. Say which subject it came from when it applies to that subject only.
 
-- (nothing yet: week 1 is the first)
+- Week 1, all subjects: the first draft read as "quirky" and "trying to sound smart":
+  punchy fragments, highlighted slogans, rhetorical questions, clever metaphors, an
+  analogy with a "where it stops" note on almost every idea. The owner wants plain,
+  straightforward explanation in order. See "Write plainly" above.
+- Week 1: the owner merged the two workflow posts, and wanted supervised, unsupervised
+  and reinforcement learning on separate pages with a short introduction page before them.

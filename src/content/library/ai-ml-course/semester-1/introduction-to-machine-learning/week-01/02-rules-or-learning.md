@@ -1,26 +1,26 @@
 ---
 title: "[Draft] Rules, or learning from examples"
 date: 2026-10-24
-description: "One spam filter built twice, by hand and from labelled mail, and how to tell which problems are worth learning."
+description: "A spam filter written as hand-made rules, compared with one learned from emails that people have labelled, and how to decide whether a problem needs machine learning."
 ---
 
-The [first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) gave the idea in one line: in ordinary programming a person writes the program, and in machine learning the program is worked out from data. That is easy to nod along to and hard to feel. This post makes it concrete by solving one problem twice.
+A spam filter can be built in two ways. A person can write it as a set of rules, or a learning algorithm can produce it from mail that people have already marked as spam or not spam. [The first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) described the general difference: in ordinary programming a person writes the program, and in machine learning the program is worked out from data. Building the same spam filter both ways makes that difference concrete.
 
-The problem is a spam filter. First it is written the way any of us would write it at work: as rules. Then the same filter is learned from mail that people have already marked as spam or not spam. Put side by side, the two ways of working turn out to differ in exactly one step. Everything else in this post follows from that one step: why the learned version keeps up with spammers, what it costs, when it is the right tool, and when it is a waste of effort.
+The two ways follow the same cycle of work and differ in only one step: the step where the logic of the filter is produced. That difference explains why a learned filter keeps up with spammers, what learning costs, and how to tell whether a problem needs machine learning at all.
 
 ## A spam filter written by hand
 
-Start as you would with any feature request. Read a few hundred spam mails and look for what gives them away. Some things stand out quickly: "4U", "credit card", "free", "amazing", "lucky draw". So you write a rule for each, test the filter on some mail, and ship it when it catches enough.
+To build a spam filter by hand, you start as you would with any feature request. You read a few hundred spam mails and look for what gives them away. Some signs stand out quickly: "4U", "credit card", "free", "amazing", "lucky draw". You write a rule for each sign, test the filter on some mail, and ship it when it catches enough spam.
 
 The work goes in a cycle:
 
-1. Study the problem: read spam, notice what it has in common.
+1. Study the problem: read spam and notice what it has in common.
 2. Write rules for what you noticed.
-3. Evaluate: run the rules on mail and see how much is caught, and how much good mail is wrongly thrown out.
-4. If that is good enough, launch.
-5. If not, look at the mistakes, and go back to step 1 with what you learned.
+3. Evaluate: run the rules on mail and measure how much spam is caught, and how much good mail is wrongly thrown out.
+4. If the result is good enough, launch.
+5. If not, look at the mistakes and go back to step 1 with what you learned.
 
-The first version looks harmless:
+The first version of the code is short:
 
 ```java
 boolean isSpam(Mail m) {
@@ -32,7 +32,7 @@ boolean isSpam(Mail m) {
 }
 ```
 
-Then real mail arrives. A colleague writes "are you free at four?" and it goes to spam. Spammers notice that "free" is blocked and write "fr3e" and "f r e e". Your bank sends a real statement about your credit card. Each case is fixed with one more line:
+Real mail soon breaks it. A colleague writes "are you free at four?" and the mail goes to spam. Spammers notice that "free" is blocked and write "fr3e" and "f r e e" instead. Your bank sends a real statement about your credit card, and that goes to spam too. Each case is fixed with one more line:
 
 ```java
 boolean isSpam(Mail m) {
@@ -50,24 +50,26 @@ boolean isSpam(Mail m) {
 }
 ```
 
-Nothing here is difficult. The trouble is of a kind every engineer knows: a long list of special cases, where each new line can break an old one, where the order matters, and where the person who wrote line 212 has left the team. Worse, the work never ends. The rules describe last month's spam. The spammer reads the same rules you do, in effect, by seeing what gets through, and changes one character.
+None of these lines is difficult to write, but together they become hard to maintain. The filter turns into a long list of special cases. Each new line can break an old one, the order of the lines matters, and the person who wrote line 212 may have left the team.
 
-> **An analogy from home ground.** Hand-written spam rules are a firewall deny list, or a set of access control rules. They are exact, you can audit them, and you can say which rule fired for any decision. They are also always one step behind, because a rule can only be written after the attack it describes has been seen. Where the analogy stops: an access rule guards something you defined yourself (this role may read this resource), so it can be complete. Spam is defined by other people, who keep changing it.
+The work also never ends, because the rules describe last month's spam. Spammers find out which words are blocked by seeing which of their mails get through, and then they change one character.
+
+Hand-written rules do have strengths. Each rule is exact and can be checked, and for any mail you can say which rule caught it. But a rule can only be written after someone has seen the spam it blocks, so the rules are always one step behind the spammers.
 
 ## The same filter, learned
 
-Now solve it the other way. The first step is the same: study the problem. The second step changes. You do not write the rules. You collect mail that has already been marked, each one as spam or as normal mail (the field's word for mail that is not spam is "ham"), and hand that pile to a learning algorithm. The mark on each mail is called its label, and mail that carries one is labelled data; [post 4](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) is about learning from labels.
+A learned filter starts with the same first step: study the problem. The second step is different. Instead of writing rules, you collect mail that has already been marked, each one as spam or as normal mail, and give that pile of mail to a learning algorithm. Mail that is not spam is called **ham**. The mark on each mail is its label, and mail that carries a label is called **labelled data**. There is more on learning from labels in [post 4](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/).
 
-The algorithm goes through the pile looking for whatever separates the two kinds. In the simplest form it finds words and phrases that turn up unusually often in spam compared with ham. The result of that search is the model: the thing that will judge new mail. Running the search is called training.
+The algorithm searches the pile for whatever separates spam from ham. In the simplest form, it finds the words and phrases that appear much more often in spam than in ham. The result of this search is the model, which judges new mail. Running the search is called training.
 
-After that the cycle is the one you already know. Evaluate the trained model on mail. If it is good enough, launch. If not, look at the mistakes and go round again, which now means fixing the data or the training, not editing rules.
+After training, the cycle continues as before. You evaluate the trained model on mail. If it is good enough, you launch it. If not, you look at its mistakes and go round again. Going round again now means fixing the data or the training, instead of editing rules.
 
 ```figure
 two-ways
-The same cycle twice. Only the second box differs: on the left a person writes the rules, on the right an algorithm is trained on labelled mail.
+Both ways follow the same cycle. Only the second box differs: on the left a person writes the rules, and on the right an algorithm is trained on labelled mail.
 ```
 
-It helps to see what "finding patterns" means with numbers small enough to check by hand. Take a made-up pile of 200 labelled mails, 100 spam and 100 ham, and count how many of each kind contain a given word:
+Finding patterns can be shown with numbers small enough to check by hand. Take a made-up pile of 200 labelled mails, 100 spam and 100 ham, and count how many of each kind contain a given word:
 
 | Word | In spam (of 100) | In ham (of 100) |
 | --- | --- | --- |
@@ -76,36 +78,38 @@ It helps to see what "finding patterns" means with numbers small enough to check
 | meeting | 2 | 40 |
 | the | 95 | 96 |
 
-Read the first row. 65 mails contain "free", and 60 of them are spam. So, going by this pile alone, a mail that contains "free" is spam about 92 times in 100:
+In the first row, 65 mails contain "free", and 60 of them are spam. So, going by this pile alone, a mail that contains "free" is spam about 92 times in 100:
 
 $$
 \frac{60}{60 + 5} \approx 0.92
 $$
 
-"Meeting" points the other way: 2 of 42, about 5 in 100. "The" is in nearly everything, so it tells you nothing: 95 of 191, which is a coin toss. Nobody typed "free is suspicious" or "ignore the word the". Those facts were counted out of the pile. (The division is this simple only because the pile is half spam and half ham. With nine genuine mails for every spam, the same word counts would give a much lower figure, which is one reason a real algorithm is more careful than one division per word.) A real algorithm does more than this, but the idea is the same: the evidence for each rule is measured, not guessed.
+The word "meeting" points the other way: only 2 of the 42 mails that contain it are spam, about 5 in 100. The word "the" is in nearly every mail, so it tells you nothing: 95 of the 191 mails that contain it are spam, which is about half.
 
-That is why the learned program is much shorter than the hand-written one, easier to maintain, and usually more accurate. The length has not vanished; it has moved. The four hundred special cases now live in the data and in the numbers the training produced, not in code that someone must read and edit.
+Nobody typed "free is suspicious" or "ignore the word the". These facts were counted from the pile. A real algorithm does more than one division per word, but it works the same way: the evidence for each pattern is measured from the data instead of guessed. One reason it must do more is that this simple division works only because the pile is half spam and half ham. If there were nine genuine mails for every spam, and each word appeared in the same share of each kind, the figure for "free" would be much lower.
 
-## The loop that can run by itself
+Because the patterns are counted from data, the learned program is much shorter than the hand-written one, easier to maintain, and usually more accurate. The four hundred special cases have not disappeared. They are now in the data and in the numbers that training produced, instead of in code that someone must read and edit.
 
-The real gain shows when spam changes. With rules, a person has to notice "fr3e", write a line for it, test and deploy. With a learned filter, the fix is more data. When readers start pressing "mark as spam" on mails that say "fr3e", those mails join the pile with their label. Train again on the larger pile, and "fr3e" becomes a counted pattern like any other.
+## Keeping up when spam changes
 
-Look at what that cycle needs: new labelled mail, a training run, an evaluation, a launch. None of those steps needs a person to understand the new trick. So the whole cycle can be scheduled, like a nightly build.
+The biggest advantage of a learned filter appears when spam changes. With rules, a person has to notice "fr3e", write a line for it, test it and deploy it. With a learned filter, the fix is more data. When readers press "mark as spam" on mails that say "fr3e", those mails join the pile with their label. When the filter is trained again on the larger pile, "fr3e" becomes a counted pattern like any other.
+
+This cycle has four steps: new labelled mail arrives, the filter is trained, the result is evaluated, and the filter is launched. None of these steps needs a person to understand the new trick, so the whole cycle can be scheduled to run automatically, for example every night.
 
 ```figure
 retrain-loop
-New mail, marked by its readers, joins the labelled pile. The filter is trained again, checked, and put back to work.
+New mail that readers have marked joins the labelled pile. The filter is trained again, evaluated, and put back to work.
 ```
 
-Two cautions keep this honest. "By itself" means nobody rewrites the filter; it does not mean nobody is responsible for it. Someone still designs the loop, chooses what counts as good enough in the evaluate step, and watches that the labels coming in are sound. And the loop is only as good as those labels. If readers mark newsletters they are tired of as spam, the filter will learn that too.
+A loop that runs by itself still has two limits. First, nobody rewrites the filter, but people are still responsible for it. Someone designs the loop, decides what counts as good enough in the evaluate step, and checks that the labels coming in are sound. Second, the loop is only as good as those labels. If readers mark newsletters they are tired of as spam, the filter learns to treat those newsletters as spam too.
 
-## Does machine learning use no rules at all?
+## Learned systems still contain rules
 
-It is tempting to sum up the two flowcharts as "the old way has rules, the new way has none". That is not right, and the reason is worth having.
+The two flowcharts could be summed up as "the hand-written filter has rules, and the learned filter has none". That summary is wrong, because a learned system contains many rules.
 
-A learned system is full of rules. Before training, the mail is prepared with ordinary hand-written code: lower-case the text, split it into words, strip the HTML. And the model that comes out of training can itself be a set of rules. A decision tree, the kind of model built in [the lab post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/), is exactly a nested if / else that nobody typed.
+Some of them are ordinary hand-written code. Before training, the mail is prepared by code that a person wrote: it lower-cases the text, splits it into words, and strips out the HTML. Others come out of training, because the model itself can be a set of rules. A decision tree, the kind of model built in [the lab post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/), is a nested if / else that nobody typed.
 
-So the real difference is ==where the intelligence sits==. In the hand-written filter, the knowledge of what spam looks like is in the rules, and it got there because a person worked it out and typed it. In the learned filter, that knowledge is a mapping from input (a mail) to output (spam or not) that the algorithm worked out from examples. The person supplied the examples and the method. The mapping is the machine's.
+The real difference between the two filters is where the knowledge of what spam looks like comes from. In the hand-written filter, that knowledge is in the rules, and it got there because a person worked it out and typed it in. In the learned filter, the knowledge is a mapping from an input (a mail) to an output (spam or not spam), and the algorithm worked that mapping out from examples. The person supplied the examples and the learning method. The algorithm produced the mapping.
 
 | | Rules, by hand | Learned from examples |
 | --- | --- | --- |
@@ -116,95 +120,103 @@ So the real difference is ==where the intelligence sits==. In the hand-written f
 | What it needs to start | Someone who understands spam | A large pile of correctly labelled mail |
 | How it fails | Misses anything nobody thought of | Misses anything the pile did not contain |
 
-The fourth row is the price. Here the deny list analogy from earlier completes itself: a learned filter is closer to anomaly-based detection, which flags traffic because it does not look like what is normally seen. Such a system catches things no rule was written for, and in exchange, for many kinds of model, there is no rule to point at when you ask why. (A decision tree is the exception: its learned rules can be read.)
+The fourth row, what you can explain afterwards, is the cost of learning. With hand-written rules you can always say which rule caught a mail. With many kinds of learned model there is no rule to point at when you ask why a mail was marked as spam. A decision tree is an exception, because its learned rules can be read. In exchange, a learned filter can catch spam that nobody wrote a rule for.
 
-## One keyword is not enough
+## Judging a mail on many features
 
-A sharp objection to all this: a mail offering "90% off" may be spam, or it may be a real sale at a shop you buy from. The words are the same. Mail providers do tell the two apart most of the time. How, if all they have is data?
+A mail offering "90% off" may be spam, or it may be a real sale from a shop you buy from. The words are the same, yet mail providers tell the two apart most of the time. They can do this because the words are only one of the things a real filter measures.
 
-Because the words are only one of the things measured. Each measurable property of a sample (a row, one mail) is a feature (a column of the table, as [post 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) put it), and a real filter has many of them besides keywords: the address the mail claims to come from, the server that actually sent it, where that server sits on the network, and more of the same kind. The genuine offer and the fake one share a phrase and differ in nearly everything else. A model trained on all the columns can weigh them together, which is just what the growing if / else chain was trying, and failing, to do by hand.
+Each measurable property of a sample is a feature. Here a sample is one mail, a row of the table, and a feature is a column, as in [post 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). A real filter has many features besides keywords: the address the mail claims to come from, the server that actually sent it, where that server sits on the network, and more of the same kind. The real offer and the fake one share a phrase and differ in nearly everything else. A model trained on all the features weighs them together. The growing if / else chain in the hand-written filter was trying to do the same by hand, without success.
 
-Some mail still sits on the fence. Security systems that watch network traffic for attacks have a standard answer for that case: when it is not clear whether something is normal or hostile, it is neither delivered nor destroyed. It is held aside in quarantine, or opened in a sandbox (an isolated environment where it can do no harm), and watched until its behaviour settles the matter.
+Some mail is still hard to judge either way. Security systems that watch network traffic for attacks have a standard way of handling such cases. When they cannot tell whether something is normal or hostile, they hold it aside in quarantine instead of delivering or deleting it, or they open it in a sandbox (an isolated environment where it can do no harm). Then they watch it until its behaviour shows which it is.
 
-That raises the question of who settles it. For the hard cases, a person does: a domain expert, meaning someone who knows the field the data comes from. This holds more widely than spam. Even where a system has been handed over to learned models, an expert is normally kept as the first quality check. Their verdicts are also labels, so each hard case they settle becomes one more example for the next training run.
+A person decides the hard cases: a **domain expert**, meaning someone who knows the field the data comes from. The same is true outside spam filtering. Even where a system has been handed over to learned models, an expert is normally kept as the first quality check. The expert's decisions are also labels, so each hard case they settle becomes one more example for the next training run.
 
-## When to use it, and when not to
+## When to use machine learning, and when not to
 
-Learning is not an upgrade to be applied everywhere. It earns its place in three situations.
+Machine learning is the right tool in three situations.
 
-**Human expertise does not exist.** The standard example is steering a rover across Mars. This one deserves care, because it sounds like a contradiction: if no human has the expertise, where does the machine get its experience from? The answer is that two different things are being mixed up. Expertise is knowing the rules well enough to write them down. Experience, in the sense of [post 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), is just data. Nobody can write, in advance, the rules for crossing ground that nobody has ever seen: what each kind of rock, slope and sand will look like and what to do about it. So a rover that steers itself has to work that out from what its own cameras show it, and the pictures it takes are its experience. People are not out of the story. They design the system, choose how it learns, and can let it practise beforehand in simulated terrain, which is one of the places [reinforcement learning (learning by trial and reward)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/) is used. What they cannot do is supply the rules.
+The first is when no human has the expertise. The standard example is steering a rover across Mars. It can seem that if no person has the expertise, the machine has nothing to learn from. That mixes up expertise and experience. Expertise is knowing the rules well enough to write them down. Experience, in the sense of [post 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), is data. Nobody can write in advance the rules for crossing ground that nobody has ever seen: what each kind of rock, slope and sand will look like, and what to do about it. So a rover that steers itself has to work that out from what its own cameras show it. The pictures it takes are its experience.
 
-**The expertise exists and cannot be explained.** You recognise a friend's face in a crowd at once, and you could not write down how. The same goes for biometrics, where a system must match a fingerprint or a face to a person. The skill is real; it just is not available as rules, even to the person who has it. Examples are the only way to pass it on.
+People still have a part in the rover. They design the system, choose how it learns, and can let it practise beforehand in simulated terrain, which is one of the uses of [reinforcement learning (learning by trial and reward)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/). They cannot supply the rules.
 
-**The model must be customized.** Sometimes one answer for everybody is wrong, and the right answer differs from person to person. Personalized medicine is the usual example: the treatment that suits a patient depends on that patient's own history and body. No team can sit and write a separate rule set for each of a million people. A learning method can be run once per person, or once per group, on their own data, and produce a model fitted to each. Your spam folder is a small case of the same thing: a newsletter that is junk to me may be something you signed up for.
+The second is when the expertise exists but cannot be explained. You recognise a friend's face in a crowd at once, and you could not write down how you do it. Biometrics, where a system must match a fingerprint or a face to a person, is the same. The skill is real, but it cannot be stated as rules, even by the person who has it. Examples are the only way to pass it on.
 
-Three more conditions push the same way. The relationships that matter may be hidden in the data, visible only when many columns are looked at together. The data may be too large for anyone to read, let alone encode by hand, as in medical diagnosis. And new knowledge may keep arriving, as it does with spam, so that anything written once is soon out of date.
+The third is when the model must be customized, because the right answer differs from person to person. Personalized medicine is the usual example: the treatment that suits a patient depends on that patient's own history and body. No team can write a separate set of rules for each of a million people. A learning method can be run once per person, or once per group, on their own data, and produce a model fitted to each. Your spam folder is a small case of the same thing: a newsletter that is junk to me may be one that you signed up for.
 
-**And when not to.** Calculating payroll needs no learning. The rules are known, written down, and exact: so many days, such a rate, this tax slab. There is nothing to discover, and a learned model would only be a slower, vaguer copy of a formula, one that is sometimes wrong. The test is simple: ==if you can write the rules and they stay written, write them==.
+Three more conditions also favour learning. The relationships that matter may be hidden in the data, visible only when many features are looked at together. The data may be too large for anyone to read, let alone encode by hand, as in medical diagnosis. And new knowledge may keep arriving, as it does with spam, so that rules written once are soon out of date.
 
-## What makes a 2?
+Machine learning is the wrong tool when the rules are known and stable. Calculating payroll needs no learning. Its rules are written down and exact: so many days, at such a rate, under this tax slab. There is nothing to discover, and a learned model would only be a slower and less exact copy of the formula, one that is sometimes wrong. If you can write the rules down and they do not keep changing, write them by hand.
 
-One kind of task shows the limit of rules more sharply than spam does: a task that cannot be defined at all, except by pointing at examples.
+## Tasks defined only by examples
 
-Try to write `isTwo(image)` for handwritten digits. A first attempt: a curve at the top, a diagonal stroke down to the left, a flat stroke along the bottom. Now look at how people actually write.
+Some tasks show the limit of rules more clearly than spam does. They cannot be defined at all, except by pointing at examples. Reading handwritten digits is one of them.
+
+Try to write `isTwo(image)` for handwritten digits. A first attempt might describe a curve at the top, a diagonal stroke down to the left, and a flat stroke along the bottom. Real handwriting does not follow that description.
 
 ```figure
 twos
-Five shapes, each written by someone as a 2. No single description of strokes covers all of them, and the middle one could pass for a Z.
+Five shapes, each written by someone as a 2. No single description of strokes covers all of them, and the middle one could be read as a Z.
 ```
 
-One has a loop at the base. One has no curve anywhere and is made of three straight strokes. One has no flat bottom. Some are closer to a 7 or a Z than to the 2 next to them. Every rule you write either leaves out a real 2 or lets in something else. And people do not even agree with each other: shown one badly written shape, one reader says 2 and another says 6.
+One has a loop at the base. One has no curve anywhere and is made of three straight strokes. One has no flat bottom. Some look more like a 7 or a Z than like the 2 next to them. Every rule you write either leaves out a real 2 or lets in something that is not a 2. People do not even agree with each other: shown one badly written shape, one reader says 2 and another says 6.
 
-Yet you read these without effort, and you cannot say how. That is the second situation from the list above (expertise that cannot be explained), in its purest form. "What distinguishes a 2 from a 7?" has no answer that fits in code. The only definition of a 2 that works is a large collection of shapes that people wrote meaning 2. A task like this is not merely easier to learn than to program. Learning is the only way to state it.
+Yet you read these shapes without effort, and you cannot say how. This is the second situation above, expertise that cannot be explained, in its clearest form. Nobody can write in code what distinguishes a 2 from a 7. The only definition of a 2 that works is a large collection of shapes that people wrote meaning 2. So for a task like this, examples are the only way to say what the program should do, and learning is the only way to build it.
 
-## Can the answer be trusted?
+## Checking whether a model can be trusted
 
-This leads to an uncomfortable question. If nobody can say what makes a 2, and the model says a shape is a 2, do we simply have to accept it?
+Nobody can say what makes a 2, so when a model says a shape is a 2, its answer cannot be checked against a rule. It is checked against examples instead, and this check is the most important habit in machine learning.
 
-No, and the reason is the most important habit in the field. Before training, some of the labelled examples are put aside and never shown to the model. This held-back part is the test set. After training, the model is asked about each of them, and its answers are compared with the labels people gave. If it gets 97 of 100 unseen digits right, that number is the measure of how far to trust it on the next digit it has never seen. Trust comes from a score on examples the model has not met, never from the model's own confidence. [Post 7](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) explains the training set and the test set properly.
+Before training, some of the labelled examples are put aside and never shown to the model. This held-back part is the **test set**. After training, the model is asked about each example in the test set, and its answers are compared with the labels that people gave. If it gets 97 of 100 unseen digits right, that score is the measure of how far to trust it on the next digit it has never seen. So you do not have to accept a model's answer on faith. Trust in a model comes from its score on examples it has not seen, never from the model's own confidence. [Post 7](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) explains the training set and the test set in full.
 
-Two things follow. First, the answer for a single shape is never certain. The score says how often the model is right, not whether it is right this time. Second, the score depends on what the training examples covered. If the pile contained most of the ways people write a 2, a new 2 will probably resemble some of them and be read correctly. A way of writing 2 that the pile never contained is likely to be misread. A model knows what its examples showed it, and nothing else.
+This has two consequences. First, the answer for a single shape is never certain. The score says how often the model is right. It does not say whether a particular answer is right. Second, the score depends on what the training examples covered. If they included most of the ways people write a 2, a new 2 will probably resemble some of them and be read correctly. A way of writing 2 that the training examples never included is likely to be misread. A model knows only what its examples showed it.
 
-## Why data matters more than the model
+## Why the data matters more than the model
 
-Put the last few sections together. In the learned filter, the intelligence is whatever training could extract from the examples. So the examples set the ceiling. Wrong labels, missing cases, or mail from only one kind of user will each be learned faithfully.
+In a learned filter, the knowledge of what spam looks like is whatever training could extract from the examples. So the examples set the limit on how good the model can be. Wrong labels, missing cases, or mail from only one kind of user will each be learned as faithfully as everything else.
 
-This is true at every size. A very large model, trained on expensive hardware, is wasted if the data it is given is poor. It is the reverse of how we rank things in ordinary software, where the code is the product and the data passes through it. Here the data is the source, and training is closer to a compiler. (Only closer: a compiler is exact and repeatable, and its output can be traced back to a line of source. Training is neither.)
+This is true at every size. A very large model, trained on expensive hardware, is wasted if the data it is given is poor. In ordinary software the code matters most, and the data only passes through it. In machine learning the data matters most, because the model is built from it.
 
-It is also why the practical work of the field begins with data and not with models: checking it, cleaning it, repairing errors in it, before any training is run.
+For the same reason, practical work in machine learning starts with the data: checking it, cleaning it and repairing errors in it, before any training is run.
 
-## Where it is used
+## Where machine learning is used
 
-A short list, grouped by what the system is asked to do. The same few tasks sit under a great many products.
+Machine learning is used in a great many products, but most of them do one of a few tasks:
 
-- **Say what something is:** objects in a photo or a video frame, a disease from a scan or a set of test results, a fraudulent payment among normal ones, spam among mail.
-- **Predict what comes next:** weather and other forecasts, the price of a flight seat that changes with demand.
-- **Recommend:** shoppers who bought this also bought that; films like the ones you watched.
-- **Understand speech and text:** voice assistants, chatbots for customer support, the feeling (pleased or annoyed) in product reviews.
-- **Plan and control:** finding a route, playing a game, driving a car, steering a robot.
-- **Guard:** spotting intrusions in network traffic, watching video feeds.
+- Saying what something is: objects in a photo or a video frame, a disease from a scan or a set of test results, a fraudulent payment among normal ones, spam among mail.
+- Predicting what comes next: weather and other forecasts, the price of a flight seat that changes with demand.
+- Recommending: shoppers who bought this also bought that; films like the ones you watched.
+- Understanding speech and text: voice assistants, chatbots for customer support, the feeling (pleased or annoyed) in product reviews.
+- Planning and controlling: finding a route, playing a game, driving a car, steering a robot.
+- Guarding: spotting intrusions in network traffic, watching video feeds.
 
-Most items are one of the situations from "When to use it": nobody can write the rules, or the rules differ per person, or they change faster than anyone could type them.
+Most of these fit one of the situations described under when to use machine learning: nobody can write the rules, the rules differ from person to person, or the rules change faster than anyone could write them.
 
 ## What to remember
 
-- Rules and learning share the same cycle: study, build, evaluate, launch, fix. They differ in one step. A person writes the rules, or an algorithm is trained on labelled examples.
-- A learned filter keeps up with change by taking in new labelled mail and training again. That loop can be scheduled. A person still designs it and answers for it.
-- Machine learning is not "no rules". The difference is where the intelligence sits: typed by a person, or learned as a mapping from input to output.
-- Real systems judge on many features at once, not one keyword, and keep a domain expert as the first check on hard cases.
-- Use learning when no one has the expertise, when the expertise cannot be put into words, when the model must differ from case to case, or when the data is too large or changes too fast. Do not use it where the rules are known and stable, as in payroll.
-- Some tasks, like reading a handwritten 2, can only be defined by examples.
-- A model is trusted because of its score on examples it never saw, and it can only know what its examples covered. So the data matters more than the model.
+- Rules and learning follow the same cycle: study the problem, build, evaluate, launch, and fix the mistakes. They differ in one step: either a person writes the rules, or an algorithm is trained on labelled examples.
+- A learned filter keeps up with changes in spam by taking in new labelled mail and training again. This loop can run on a schedule, but a person still designs it and is responsible for it.
+- A learned system still contains rules. The difference is where the knowledge comes from: a person typed it in, or an algorithm learned it from examples as a mapping from input to output.
+- Real filters judge a mail on many features at once, such as the sender and the sending server as well as the words. They keep a domain expert as the first check on hard cases.
+- Use learning when no one has the expertise, when the expertise cannot be put into words, when the model must differ from person to person, or when the data is too large or changes too fast. Do not use it where the rules are known and stable, as in payroll.
+- Some tasks, such as reading a handwritten 2, can only be defined by examples.
+- A model is trusted because of its score on examples it never saw, and it knows only what its examples covered. So the data matters more than the model.
 
 ## Test yourself
 
-1. The two flowcharts differ in one box. Which one, and what goes into it on the learned side?
+1. The two flowcharts differ in one box. Which box, and what goes into it on the learned side?
 2. A team says: "We moved to machine learning, so we have no rules any more." What is wrong with that?
-3. For each, rules or learning: computing income tax from a salary; recognising a spoken word; suggesting the next song for one listener.
+3. For each task, would you use rules or learning: computing income tax from a salary; recognising a spoken word; suggesting the next song for one listener?
 4. Spammers start writing "fr3e". What has to happen in each kind of filter before it is caught?
-5. A model reads a scrawl as a 2. What would make you believe it?
+5. A model reads a badly written shape as a 2. What would make you believe it?
 
-> **Answers.** 1: The second box. "Write rules" becomes "train an algorithm", and labelled mail goes into it. 2: Preparing the data uses hand-written rules, and the learned model may itself be a set of rules, as a decision tree is. What moved is where the knowledge comes from: examples, not a person typing. 3: Rules for tax, since the rules are known and exact. Learning for the spoken word, since people can do it and cannot explain how. Learning for the song, since the model must be customized to one listener. 4: By hand, a person must notice the trick, write a rule, test it and deploy it. Learned, mails with "fr3e" must arrive labelled as spam, and the filter must be trained again. 5: Its score on a test set, meaning labelled digits it was never trained on, together with knowing that the training examples covered many ways of writing a 2.
+> **Answers.**
+>
+> 1. The second box. "Write rules" becomes "train an algorithm", and labelled mail goes into it.
+> 2. Preparing the data uses hand-written rules, and the learned model may itself be a set of rules, as a decision tree is. What changed is where the knowledge comes from: from examples, instead of from a person typing it in.
+> 3. Rules for tax, because the rules are known and exact. Learning for the spoken word, because people can do it and cannot explain how. Learning for the song, because the model must be customized to one listener.
+> 4. In the hand-written filter, a person must notice the trick, write a rule, test it and deploy it. In the learned filter, mails with "fr3e" must arrive labelled as spam, and the filter must be trained again.
+> 5. Its score on a test set, meaning labelled digits it was never trained on, together with knowing that the training examples covered many ways of writing a 2.
 
 ## Figures
 

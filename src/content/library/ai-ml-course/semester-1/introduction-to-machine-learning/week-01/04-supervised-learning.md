@@ -1,27 +1,22 @@
 ---
 title: "[Draft] Supervised learning: classification and regression"
 date: 2026-10-24
-description: "Learning from examples that come with the answer: the input x, the target y, the function between them, and the two questions it can answer: which kind, and how much."
+description: "Learning from examples that include the answer. Classification predicts a category, such as benign or malignant. Regression predicts a number, such as a price."
 ---
 
-[Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) sorted machine learning by the feedback the learner gets. This post takes the first kind, **supervised learning**: every example the learner is shown comes with the right answer attached. It is the kind used most in practice, and most of what follows in these notes is about it.
+**Supervised learning** is machine learning from examples that include the right answer. It is the first of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/), which differ in the feedback the learner gets. It is the kind used most in practice, and most of this course is about it.
 
-What it is for is simple to say. You have a pile of past cases where the answer is already known: emails already marked spam or not, cars already sold at a known price, patients already diagnosed. You want the answer for a new case, where it is not known yet. Supervised learning builds, from the pile, something that gives that answer.
+Supervised learning is used when there are many past cases whose answer is already known, and the answer is wanted for a new case. The past cases might be emails already marked as spam or not spam, cars already sold at a known price, or patients already diagnosed. From those cases, supervised learning builds a model that gives the answer for a new case, where the answer is not known yet.
 
-The whole post in four lines:
-
-- Each example is a pair: the things you know about it (`x`) and the answer (`y`).
-- Learning means finding a function that turns `x` into `y`, good enough to work on cases it has never seen.
-- If `y` is a category, the problem is **classification**.
-- If `y` is a number, the problem is **regression**.
+Each example is a pair: what is known about the case, written `x`, and the answer, written `y`. Learning means finding a function that turns `x` into `y`, well enough that it also works on cases it has never seen. When `y` is a category, such as benign or malignant, the problem is called classification. When `y` is a number, such as a price, the problem is called regression.
 
 ## A data set with an answer column
 
-A reminder from [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a data set is a table. Each row is one **sample** (one case), and each column is one **feature** (one thing measured about every case).
+As in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a data set is a table. Each row is one sample (one case), and each column is one feature (one thing measured about every case).
 
-A data set for supervised learning has one column that is special: the answer. The job-offer table in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) was one: four columns about a student, and a last column saying whether a job was offered. That answer column is called the **label** or the **target**, and a data set that has it is called **labelled**.
+A data set for supervised learning has one column that holds the answer. That column is called the **label** or the **target**, and a data set that has one is called **labelled**. The job-offer table in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) is labelled: four columns describe a student, and the last column says whether the student was offered a job.
 
-Here is another, about used cars. One sample is enough to see the shape, so it is turned on its side here, one column of the original table per line:
+Here is one sample from a labelled data set about used cars. Because there is only one sample, the table is turned on its side: each line is one column of the original table.
 
 | Column | Value for this car | Role |
 | --- | --- | --- |
@@ -33,16 +28,18 @@ Here is another, about used cars. One sample is enough to see the shape, so it i
 | Used as a cab? | No | feature |
 | Price (in rupees) | 3,50,000 | target |
 
-Six features and one target. Nothing about the Price column makes it special as data: it is one more column of the table. It is the target because of the question being asked. Ask "what will this car sell for?" and Price is the target. Ask "was this car a cab?" of the same table, and the cab column becomes the target and Price becomes a feature.
+The car has six features and one target.
+
+Which column is the target depends on the question being asked. As data, the Price column is one more column of the table, like the others. If the question is "what will this car sell for?", Price is the target. If the question asked of the same table is "was this car used as a cab?", the cab column is the target, and Price is one of the features.
 
 ## x, y, and the function to learn
 
-The field has short names for these things, and they are used everywhere from here on.
+Supervised learning uses short names for the input and the answer.
 
-- **x** is the input: the features of one sample, taken together. For the car above, `x` is the whole list (Honda City ZX, 2008, 1100, 10.5, 45000, No). It is one sample's row with the answer column removed.
+- **x** is the input: the features of one sample, taken together. For the car above, `x` is the whole list (Honda City ZX, 2008, 1100, 10.5, 45000, No). It is the sample's row without the answer column.
 - **y** is the label or target of that sample: the value in the answer column. For the car above, `y` is 3,50,000.
 
-A labelled data set of n samples is then n pairs:
+A labelled data set of n samples is then a list of n pairs:
 
 $$
 (x_1, y_1), (x_2, y_2), \ldots, (x_n, y_n)
@@ -52,7 +49,7 @@ $$
 - $n$ is the number of samples.
 - When any one sample is meant, the pair is written $(x_i, y_i)$, or only $(x, y)$.
 
-The assumption underneath is that `y` depends on `x` in some regular way: cars of the same brand, age and distance sell for similar prices. Supervised learning looks for that dependence as a function:
+Supervised learning assumes that `y` depends on `x` in some regular way. For example, cars of the same brand, age and distance travelled sell for similar prices. Supervised learning looks for that dependence as a function:
 
 $$
 y = f(x)
@@ -62,7 +59,7 @@ $$
 - $f$ is the function to learn. Nobody writes it. It is worked out from the n pairs.
 - $y$ is what $f$ returns: its prediction of the target for that $x$.
 
-The learned `f` is what the earlier posts called the **model**, and working it out from the pairs is **training**. In Java terms, a model is an implementation of a small interface, and training is a method that returns one:
+The learned function `f` is the model, and working `f` out from the pairs is training. In Java terms, a model is an implementation of a small interface, and training is a method that returns one:
 
 ```java
 interface Model<X, Y> {
@@ -75,28 +72,28 @@ interface Learner<X, Y> {
 }
 ```
 
-One point decides everything else. The goal is that a record the model has **never seen** gets the right answer as often as possible. Returning the right `y` for the pairs it was trained on is easy: a hash map from `x` to `y` does that perfectly, and is useless for a new car. The function has to capture the pattern, and not the list.
+The aim of training is a model that gives the right answer, as often as possible, for samples it has never seen. Giving the right `y` for the training pairs alone is easy: a program could store every pair and look the answer up, and it would have no answer for a car that is not stored. The model has to capture the pattern that links `x` to `y`, so that the pattern also holds for new samples.
 
-The return type of `predict` is where supervised learning splits in two.
+Supervised learning problems are of two kinds, depending on what `y` is: a category or a number. In the Java interface above, this is the return type `Y` of `predict`.
 
 ## Classification: y is a category
 
-In **classification**, `y` is categorical: it is one of a fixed, small set of named values. Yes or no. Spam or not spam. Benign or malignant. Each of those values is called a **class**, and a model that does classification is a **classifier**.
+In **classification**, `y` is a category: one value from a small, fixed set of named values, such as yes or no, spam or not spam, or benign or malignant. Each of these values is called a **class**, and a model that does classification is called a **classifier**.
 
-The job table above is a classification problem: the target is Yes or No. So are most of the well-known uses: deciding what an image shows, recognising a face, [filtering spam](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/), tagging a document with its topic, flagging a payment as fraud.
+The job-offer table is a classification problem, because its target is Yes or No. Most of the well-known uses of machine learning are classification problems too: deciding what an image shows, recognising a face, [filtering spam](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/), tagging a document with its topic, and flagging a payment as fraud.
 
 ### The smallest classifier: one feature and a threshold
 
-Take the simplest case that still teaches something. A tumour is either benign (harmless) or malignant (cancerous). Suppose only one thing is known about each tumour: its size. So `x` is a single number, and `y` is one of two classes.
+The simplest classifier uses one feature and one cut-off value, as in the following example about tumours. A tumour is either benign (harmless) or malignant (cancerous). In this example, the only thing known about each tumour is its size. So `x` is a single number, and `y` is one of two classes.
 
-Here are eleven tumours with known answers. The numbers are made up.
+The table lists eleven tumours with known answers. The numbers are made up.
 
 | Class | Sizes, in cm |
 | --- | --- |
 | Benign (6) | 1.0, 1.8, 2.2, 3.2, 4.8, 5.8 |
 | Malignant (5) | 4.5, 5.4, 7.0, 8.0, 8.7 |
 
-Small tumours are mostly benign and large ones mostly malignant. That suggests the simplest rule there could be: pick a cut-off size, the **threshold**, and call everything above it malignant.
+Small tumours are mostly benign, and large ones are mostly malignant. That suggests the simplest possible rule: choose a cut-off size, called the **threshold**, and call every tumour above it malignant.
 
 ```text
 if x > T: malignant
@@ -106,7 +103,7 @@ else:     benign
 - `x` is the size of the tumour being classified.
 - `T` is the threshold, a size in cm.
 
-As code, the whole classifier is one line and one constant:
+In Java, the whole classifier is one comparison with one constant:
 
 ```java
 String classify(double sizeCm) {
@@ -114,23 +111,23 @@ String classify(double sizeCm) {
 }
 ```
 
-This shows what "learning" means in the plainest way. The shape of the function was chosen by a person: a single comparison. The only thing left open is the value of `T` (a threshold here, not the T of task from the first post), and that value is taken from the data: try positions, count the mistakes on the eleven known tumours, keep the position with the fewest. Most models in these notes are this idea with more constants. A number that training fills in, like `T`, is called a **parameter**.
+A person chose the form of this function: a single comparison. The only thing left open is the value of `T`, and training takes that value from the data. Training tries many positions for `T`, counts the mistakes on the eleven known tumours at each position, and keeps the position with the fewest mistakes. (This `T` is a threshold. It is unrelated to the T that stands for task in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).) A number that training fills in, like `T`, is called a **parameter**. Most models in this course work the same way, with more parameters.
 
 ```figure
 threshold
-The eleven tumours on one line, with the threshold at 5.1 cm. Everything to the right is called malignant. Two points are on the wrong side: a malignant tumour of 4.5 cm, and a benign one of 5.8 cm.
+The eleven tumours on one line, with the threshold at 5.1 cm. Every tumour to the right of the threshold is called malignant. Two points are on the wrong side: a malignant tumour of 4.5 cm and a benign one of 5.8 cm.
 ```
 
-### Try it: no threshold gets all eleven right
+### Try it: move the threshold
 
-The demo below has the same eleven tumours, with the malignant ones on the upper row and the benign ones on the lower row. Drag the vertical line to move `T` (or focus the canvas and use the left and right arrow keys). A point on the wrong side of the line gets a red ring, and the count at the top follows.
+The demo below shows the same eleven tumours, with the malignant ones on the upper row and the benign ones on the lower row. Drag the vertical line to move `T`, or move to the canvas with the Tab key and press the left and right arrow keys. A tumour on the wrong side of the line gets a red ring, and the count of mistakes at the top changes as the line moves.
 
-What you will find, and what the page says even if the demo does not run:
+Try to find the position of `T` with the fewest mistakes. These are the results:
 
-- At the start, `T` is 2.0 cm and four benign tumours are wrongly called malignant.
-- Far left (everything called malignant) gives 6 wrong. Far right (everything called benign) gives 5 wrong.
-- The count never goes below **2**. No position gets all eleven right.
-- The count is 2 in three stretches, all in or at the edge of the zone where the two classes overlap: from 3.2 to just under 4.5, from 4.8 to just under 5.4, and from 5.8 to just under 7.0.
+- At the start, `T` is 2.0 cm, and four benign tumours are wrongly called malignant.
+- With the line at the far left, every tumour is called malignant, and 6 are wrong. With the line at the far right, every tumour is called benign, and 5 are wrong.
+- The count never goes below 2. No position of `T` gets all eleven tumours right.
+- The count is 2 in three ranges of `T`: from 3.2 to just under 4.5, from 4.8 to just under 5.4, and from 5.8 to just under 7.0. All three ranges are in, or at the edge of, the range of sizes where benign and malignant tumours overlap.
 
 ```js canvas title="Drag the threshold T" size=340x270
 // Eleven made-up tumours: size in cm, grouped by their true class.
@@ -317,32 +314,32 @@ addListener(canvas, 'keydown', function (e) {
 draw();
 ```
 
-### Two wrong is normal, and not a bug
+### Why two mistakes is the minimum
 
-It is tempting to read those two mistakes as a fault: a bad search for `T`, or a sloppy rule. They are neither. Look at the data: there is a malignant tumour of 4.5 cm and a benign one of 4.8 cm. Any cut-off that puts 4.5 on the malignant side also puts 4.8 there. The same holds for the pair 5.4 (malignant) and 5.8 (benign). Each pair costs at least one mistake, so two is the floor.
+Two mistakes is the lowest count that any threshold can reach on this data, however carefully `T` is chosen, because two pairs of tumours each force one mistake. The first pair is a malignant tumour of 4.5 cm and a benign tumour of 4.8 cm. Either the 4.5 cm tumour is called benign, which is a mistake, or it is called malignant, and then the larger 4.8 cm tumour is called malignant too, which is a mistake. The second pair is the malignant tumour of 5.4 cm and the benign tumour of 5.8 cm, and it works the same way. Each pair costs at least one mistake, so no threshold can do better than two.
 
-The cause is in the feature and not in the method: **size alone does not separate the two classes**. Two tumours of nearly the same size can have different answers, so the size does not carry enough information to tell them apart. No amount of tuning `T` adds information that the input does not contain.
+The underlying cause is that size alone does not separate the two classes. Two tumours of nearly the same size can belong to different classes, so size does not carry enough information to tell them apart. Changing `T` cannot add information that the input does not contain.
 
-Three things follow.
+This has three consequences.
 
-1. A classifier is judged by how often it is right, and not by whether it is ever wrong. A count of mistakes that is low but not zero is the ordinary state of affairs. (How that count becomes a score is in the [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/), under accuracy.)
-2. The way to do better is usually more information: a second feature. That is the next heading.
-3. The three best stretches in the demo make different mistakes. With `T` near 4.0, both mistakes are benign tumours flagged as malignant. With `T` near 6.5, both are malignant tumours missed. With `T` near 5.1, there is one of each. The count is 2 every time, yet for a patient a missed cancer and a false alarm are very different things. Which mistakes a model makes, and not only how many, comes back in the lab's confusion matrix.
+1. A classifier is judged by how often it is right. A low count of mistakes that is above zero is normal. The [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/) turns that count into a score called accuracy.
+2. The usual way to make fewer mistakes is to give the model more information, such as a second feature.
+3. The three best ranges of `T` make different mistakes. With `T` near 4.0, both mistakes are benign tumours called malignant. With `T` near 6.5, both are malignant tumours that are missed. With `T` near 5.1, there is one of each. The count is 2 every time, but for a patient a missed cancer and a false alarm are very different things. The lab's confusion matrix is a table that counts each kind of mistake separately.
 
-> **Could a cleverer rule get all eleven right?** Yes, by cheating. A rule with several cut-offs ("malignant if between 4.4 and 4.6, or between 5.3 and 5.5, or above 6") scores eleven out of eleven on these tumours. It has memorised them, like the hash map earlier, and there is no reason to expect a new tumour of 4.7 cm to obey it. Scoring well on the examples you trained on is not the goal.
+> **Getting all eleven right.** A rule with several cut-offs can get all eleven tumours right: "malignant if between 4.4 and 4.6, or between 5.3 and 5.5, or above 6". That rule has memorised these eleven tumours, and there is no reason to expect a new tumour of 4.7 cm to follow it. The goal is a rule that is right for new tumours, and a high score on the training examples does not show that.
 
 ## More than one feature: a line in place of a threshold
 
-Nothing says `x` must be one number. Add the patient's age, and each tumour becomes a point on a plane: size along one axis, age along the other. Now `x` has two parts, and it is said to have two **dimensions**: one dimension per feature.
+`x` does not have to be a single number. If the patient's age is added, each tumour becomes a point on a plane, with size along one axis and age along the other. Then `x` has two parts, and it is said to have two **dimensions**: one dimension per feature.
 
 ```figure
 two-features
-With two features each tumour is a point on a plane. A straight line now does the job the threshold did: one side is called benign, the other malignant. The data is made up.
+With two features, each tumour is a point on a plane. A straight line does the job the threshold did: tumours on one side are called benign, and tumours on the other side malignant. The data is made up.
 ```
 
-In this made-up data, tumours that are small in a young patient are benign, and the larger the tumour and the older the patient, the more often it is malignant. Neither feature alone separates the classes cleanly, but the two together do: a straight line can be drawn with the benign points on one side and the malignant ones on the other.
+In this made-up data, small tumours in young patients are benign, and the larger the tumour and the older the patient, the more often it is malignant. Neither feature alone separates the classes cleanly, but the two together do: a straight line can be drawn with the benign points on one side and the malignant ones on the other.
 
-The line is the threshold, grown by one dimension. On the number line, the rule compared one number with `T`. On the plane, the rule asks which side of a line the point is on, and that is again a single comparison:
+The line does the same job as the threshold, with one more feature. With one feature, the rule compared one number with `T`. With two features, the rule asks which side of the line the point is on, and that is again a single comparison:
 
 ```text
 if w1*size + w2*age + b > 0:
@@ -353,109 +350,100 @@ else:
 
 - `size` and `age` are the two features of the tumour being classified.
 - `w1` and `w2` are numbers that set the tilt of the line: how much each feature counts.
-- `b` is a number that slides the line across the plane.
+- `b` is a number that moves the line across the plane.
 - `w1`, `w2` and `b` are the parameters. Training chooses them, as it chose `T`.
 
-A sum like this, each feature times its own number, is called a **weighted sum**.
+A sum like this, where each feature is multiplied by its own number, is called a **weighted sum**.
 
-Set `w1` to 1, `w2` to 0 and `b` to minus `T`, and this is the threshold rule again. So the earlier classifier was the special case that ignores age.
+With `w1` set to 1, `w2` to 0 and `b` to minus `T`, the sum is the size minus `T`, which is above zero exactly when the size is above `T`. That is the threshold rule again, so the threshold classifier is the special case of this rule that ignores age.
 
-The border between the region called one class and the region called the other is the **decision boundary**. For a rule of this kind, a weighted sum compared with zero, the boundary is straight: with one feature it is a point (`T`), with two a line. With three it is a flat sheet, and beyond three it cannot be drawn but the comparison is the same sum with more terms. Real data sets go well beyond two: a tumour might be described by clump thickness, how uniform the cell sizes are, how uniform the cell shapes are, and more. Every added feature is one more dimension of `x`, and one more chance for the classes to come apart.
+The **decision boundary** is the border between the region called one class and the region called the other. For a rule that compares a weighted sum with zero, the boundary is straight. With one feature it is a point (`T`), and with two features it is a line. With three features it is a flat sheet. With more than three features it cannot be drawn, but the rule is the same sum with more terms.
+
+Real data sets usually have many more than two features. A tumour might be described by clump thickness, how uniform the cell sizes are, how uniform the cell shapes are, and more. Each added feature is one more dimension of `x`, and can make the classes easier to separate.
 
 ## Two classes or many
 
-The tumour problem has two classes. That is **binary classification**: the target has exactly two values, usually written yes and no, or 1 and 0.
+The tumour problem has two classes. When the target has exactly two values, the problem is **binary classification**. The two values are usually written yes and no, or 1 and 0.
 
-When the target has more than two values, it is **multi-class classification**. The same patient records can feed either, depending on what is asked:
+When the target has more than two values, the problem is **multi-class classification**. The same patient records can be used for either, depending on the question:
 
 | The question | Values of y | Kind |
 | --- | --- | --- |
 | Does this patient have a disease? | no (0), yes (1) | binary |
 | Which disease does this patient have? | diabetes (1), hypertension (2), stroke (3) | multi-class |
 
-(Hypertension is high blood pressure.) In the first, the kind of disease does not matter: the only interest is ill or healthy. In the second, the answer names the disease.
+Hypertension means high blood pressure. In the first question, the kind of disease does not matter: the only interest is whether the patient is ill or healthy. In the second, the answer names the disease.
 
-One thing to be careful about: the numbers 1, 2 and 3 here are **names, and not amounts**. Stroke is not three times diabetes, and hypertension is not halfway between the other two. The classes are coded as numbers only because a program needs something to store. They could be 7, 12 and 40 and nothing would change. This is what keeps the problem a classification even though `y` looks like a number: think of `y` as an `enum`, and of the code as its ordinal.
+In the multi-class question, the numbers 1, 2 and 3 only name the classes. They are not amounts: stroke is not three times diabetes, and hypertension is not halfway between the other two. The classes are coded as numbers only because a program needs something to store, and 7, 12 and 40 would work just as well. This is why the problem is still classification, even though `y` looks like a number. In Java terms, `y` is an `enum`, and the number is its ordinal.
 
 ## Regression: y is a number
 
-In **regression**, `y` is a real number, a quantity on a scale: a price, a temperature, a duration. The model that does it is a **regressor**. The used car table is a regression problem, since the target is a price. Predicting the rent of a flat from its locality, its number of rooms and its area is another.
+In **regression**, `y` is a real number: a quantity on a scale, such as a price, a temperature or a duration. A model that does regression is called a **regressor**. The used-car table is a regression problem, because its target is a price. Predicting the rent of a flat from its locality, its number of rooms and its area is another.
 
-The set-up is the same as before: n pairs, and a function `f` to learn from them so that an unseen `x` gets a `y` as close to the truth as possible. Two things change.
+The set-up is the same as for classification: n pairs, and a function `f` to learn from them, so that a new `x` gets a `y` as close to the true value as possible. Two things are different.
 
-- The answer is no longer one of a few boxes. Any value on the scale is possible, including values that never appeared in the examples.
-- "Right or wrong" no longer fits. A predicted price of 3,40,000 for a car that sold at 3,50,000 is not simply wrong: it is off by 10,000. Regression is judged by **how far off** the predictions are. ([From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) works one such error out by hand.)
+- The answer can be any value on the scale, including values that never appeared in the examples. In classification, the answer is one of a few fixed classes.
+- Regression is judged by how far off the predictions are, because right or wrong does not fit a number. A predicted price of 3,40,000 for a car that sold for 3,50,000 is off by 10,000. [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) works out one such error by hand.
 
-The picture changes too. In classification the line ran **between** the points, to keep two groups apart. In regression the line runs **through** the points, to follow them.
+The line has a different job in each kind of problem. In classification, the line runs between the points, to keep two groups apart. In regression, the line runs through the points, to follow them.
 
 ```figure
 fit
-One quantity measured once a year, falling over time (made-up numbers). Two functions fitted to the same points: a straight line, and a curve that bends downward.
+One quantity measured once a year, falling over time (made-up numbers). Two functions are fitted to the same points: a straight line, and a curve that bends downward.
 ```
 
-The figure has one feature (the year) and one target (the measured value). **Fitting** means choosing a line's parameters so that it passes as close to the points as possible. Each fitted line is a candidate `f`: give it a year, and it returns a value, including for a year beyond the last point. A line fitted this way is called a **regression line**.
+The figure has one feature (the year) and one target (the measured value). **Fitting** means choosing a line's parameters so that the line passes as close to the points as possible. Each fitted line is a candidate `f`: given a year, it returns a value, including for a year after the last point. A line fitted this way is called a **regression line**.
 
-Two candidates are drawn. The straight one says the quantity falls by the same amount every year. The curved one says the fall is speeding up. The curve passes closer to the points, so on these examples its errors are smaller.
+The figure shows two fitted functions. The straight line says that the quantity falls by the same amount every year. The curve says that the fall is speeding up. The curve passes closer to the points, so its errors on these examples are smaller.
 
-That raises a question worth holding on to: **is the fit that hugs the points more closely always the better one?** The cheating classifier above already hints that the answer is no. A curve with enough bends can pass through every point exactly, and still be badly wrong about next year. How to choose between a simple fit and a flexible one is a main thread of the coming weeks, and is left open here.
+The fit that is closest to the examples is not always the better model. A curve with enough bends can pass through every point exactly and still be badly wrong about next year, in the same way that the rule with several cut-offs is right for all eleven tumours and gives no reason to trust it on a new one. How to choose between a simple fit and a flexible one is a main topic of the coming weeks.
 
-> **A name that misleads: logistic regression.** Two methods with "regression" in the name come up early. **Linear regression** is a regressor: it predicts a number. **Logistic regression** is a classifier: it predicts a category. It keeps the name because it is built from the same weighted sum as linear regression, with one more step that turns the sum into a class. Sort a method by what its `y` is, and not by its name.
-
-## An analogy: a permission check and an estimate
-
-Both kinds have a familiar counterpart in backend work.
-
-A classifier is a **permission check**. A request arrives with attributes (who, from where, for which resource, at what time), and the check returns one of a fixed set of decisions: allow or deny. That is binary classification. A check that returns allow, deny or ask for a second factor is multi-class.
-
-A regressor is an **estimate**. Given the same request, how many milliseconds will it take? Given a queue, how long is the wait? The answer is a quantity, any value is possible, and the estimate is judged by how close it lands.
-
-Where the analogy stops: an access rule is written by a person and is exact. The same request always gets the same decision, and a wrong decision is a bug to fix. A classifier's rule is worked out from examples, and it is expected to be wrong some of the time, for the reason the tumour demo showed. That is acceptable for sorting mail and not acceptable for granting access, which is one reason access control stays hand-written.
+> **A misleading name: logistic regression.** Two methods with "regression" in their names come up early in the course. Linear regression is a regressor: it predicts a number. Logistic regression is a classifier: it predicts a category. It has the name because it is built from the same weighted sum as linear regression, with one more step that turns the sum into a class. To tell whether a method is a classifier or a regressor, look at what its `y` is, and ignore the name.
 
 ## Training, then predicting
 
-How a supervised model is made and then used has the same two phases whatever the method.
+Every supervised model is made and then used in the same two phases, whatever the method.
 
 ```figure
 workflow
-Top: training. Examples are turned into features, and features plus labels train a model. Bottom: use. A new example goes through the same feature step, and the model returns a prediction.
+Top: training. Examples are turned into features, and the features and labels together train a model. Bottom: predicting. A new example goes through the same feature step, and the model returns a prediction.
 ```
 
-**Training.** Start with labelled examples, for instance pictures of fruit and animals, each with its name. A picture is not a row of a table, so a first step turns each example into its features: the numbers that make up `x`. The features and the labels go into training together, and what comes out is the learned model.
+**Training.** The starting point is a set of labelled examples, such as pictures of fruit and animals, each labelled with its name. A picture is not a row of a table, so a first step turns each example into its features: the numbers that make up `x`. The features and the labels go into training together, and the result is the trained model.
 
-**Predicting.** A new example arrives, with no label. It goes through **the same feature step**, and the resulting `x` is handed to the model, which returns its prediction: apple, pear, or whatever class it finds most fitting.
+**Predicting.** A new example arrives without a label. It goes through the same feature step, and the resulting `x` is given to the model. The model returns its prediction: apple, pear, or whichever class fits best.
 
-Two details matter.
+The feature step must be the same in both phases. A model trained on sizes in centimetres and then given sizes in inches still returns answers as usual, and the answers are wrong. This is the same rule as writing and reading data with one schema.
 
-- The feature step must be identical in both phases. A model trained on sizes in centimetres and then fed inches will answer with full confidence and be wrong. It is the same contract as writing and reading with one schema.
-- The labels are used only in training. At prediction time there is no label: producing it is the model's job.
+Labels are used only in training. When the model predicts, there is no label: producing the label is the model's job.
 
-This second phase is also how a model is checked before it is trusted: keep some labelled examples aside, never train on them, ask the model to predict them, and compare with the known answers. Those held-back examples are the **test set**, and [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) explains it properly.
+The predicting phase is also how a model is checked before it is trusted. Some labelled examples are kept aside and never used in training. The model predicts their labels, and the predictions are compared with the known answers. These held-back examples are called the **test set**, and [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) explains it in full.
 
 ## Names you will meet
 
-These are the supervised methods that later posts cover. None is explained here: one line each, so the names are not strangers when they arrive.
+These are the supervised methods that come up later in the course, with one line on each.
 
-- **Linear regression** (regression): fits a straight line, or its many-feature version, through the points.
+- **Linear regression** (regression): fits a straight line, or its version for many features, through the points.
 - **Logistic regression** (classification, despite the name): a weighted sum of the features, turned into a class.
 - **Naive Bayes classifiers** (classification): use probability, counting how often each feature value appears with each class.
-- **Support vector machines**, SVMs (mostly classification): look for the boundary that keeps the widest possible gap between the classes.
-- **Decision trees and random forests** (both): a tree is a chain of yes or no questions about the features; a forest is many trees that vote. The [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/) builds a first tree.
-- **Neural networks** (both): many simple weighted sums stacked in layers, able to learn very bent boundaries and curves.
+- **Support vector machines**, SVMs (mostly classification): look for the boundary that leaves the widest possible gap between the classes.
+- **Decision trees and random forests** (both): a tree is a chain of yes or no questions about the features, and a forest is many trees that vote. The [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/) builds a first tree.
+- **Neural networks** (both): many simple weighted sums stacked in layers, which can learn boundaries and curves with many bends.
 
 ## What to remember
 
-- Supervised learning learns from pairs `(x, y)`: `x` is the features of a sample, `y` is its label or target.
-- Which column is `y` is decided by the question, and not by the data.
-- The thing learned is a function `f` with `y = f(x)`. It is judged on records it has not seen.
-- `y` is a category: classification. Two classes is binary, more is multi-class. Class numbers are names, and not amounts.
-- `y` is a number: regression. It is judged by how far off it is, and not by right or wrong.
-- A threshold is the smallest classifier. With more features it becomes a line, then a flat sheet: the decision boundary.
-- Some mistakes are built into the data. When the features do not separate the classes, no setting of the model gets everything right.
+- Supervised learning learns from pairs `(x, y)`: `x` is the features of a sample, and `y` is its label or target.
+- The question being asked decides which column is `y`.
+- The thing learned is a function `f`, with `y = f(x)`. It is judged on samples it has not seen.
+- If `y` is a category, the problem is classification. With two classes it is binary classification, and with more it is multi-class. Class numbers only name the classes; they are not amounts.
+- If `y` is a number, the problem is regression. A regressor is judged by how far off its predictions are.
+- A threshold is the simplest classifier. With two features it becomes a line, and with three a flat sheet. This border between the classes is the decision boundary.
+- Some mistakes come from the data. When the features do not separate the classes, no setting of the model gets every example right.
 - Training and predicting must use the same feature step.
 
-## Classification or regression?
+## Test yourself: classification or regression
 
-Decide for each, then check below.
+Decide whether each problem is classification or regression. Answers are below.
 
 1. Will this customer cancel their subscription next month?
 2. How many minutes will this food delivery take?
@@ -466,13 +454,13 @@ Decide for each, then check below.
 7. A film review is to be given a rating of 1 to 5 stars. Which is it?
 
 > **Answers.**
-> 1. Classification, binary: cancels or stays.
-> 2. Regression: a duration.
+> 1. Classification, binary: the customer cancels or stays.
+> 2. Regression: the answer is a duration.
 > 3. Classification, multi-class with ten classes. The digits are names here: a written 8 is not "twice" a written 4, and a guess of 7 for a 1 is no closer than a guess of 5.
-> 4. Regression: an amount of money.
+> 4. Regression: the answer is an amount of money.
 > 5. Classification, binary.
 > 6. Classification, multi-class with four classes.
-> 7. A real borderline case. The stars are categories, but they have an order, and 4 is nearer to 5 than 1 is. It can be treated as multi-class classification (five classes) or as regression (predict a number and round it). The test stays the same: is being off by one better than being off by four? If yes, the target is behaving like a number.
+> 7. Both answers are reasonable. The stars are categories, but they have an order: 4 is nearer to 5 than 1 is. It can be treated as multi-class classification with five classes, or as regression, by predicting a number and rounding it. To decide, ask whether being off by one star is better than being off by four. If it is, the target behaves like a number.
 
 ## Figures
 

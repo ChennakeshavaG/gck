@@ -1,34 +1,34 @@
 ---
 title: "[Draft] Reinforcement learning: learning from rewards"
 date: 2026-10-24
-description: "An agent tries things, gets a score, and adjusts the rule it chooses by. The vocabulary, the loop, and why the score arrives late."
+description: "A system learns by trying actions and receiving rewards or penalties. The terms used (agent, state, action, reward, policy), the learning loop, and why the reward often comes late."
 ---
 
-Machine learning comes in three kinds, told apart by the feedback the learner gets. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) puts them side by side. In short:
+Reinforcement learning is a kind of machine learning in which a system learns by trying actions and receiving a reward or a penalty for each result. It is used for problems where a sequence of decisions leads to a long-term goal.
 
-- **Supervised learning:** every example comes with its correct answer.
-- **Unsupervised learning:** there are no answers at all, only data to find structure in.
-- **Reinforcement learning:** there are no answers either, but there is a score. The learner does something, and is told how well that went.
+The three kinds of machine learning differ in the feedback the learner gets. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) compares them side by side. In short:
 
-This post is about the third. Reinforcement learning is for a particular shape of problem: ==a sequence of decisions with a long-term goal==. Playing a board game is the standard case. No single move wins a game; a few dozen moves in a row do, and the only thing known for certain is who won at the end. Teaching a robot to walk, steering a vehicle and running a game character have the same shape: many small choices, one after another, each changing the situation the next choice is made in.
+- In supervised learning, every example comes with its correct answer.
+- In unsupervised learning, there are no answers at all, only data in which to find structure.
+- In reinforcement learning, there are no answers either, but there is a score. The learner does something and is told how well that went.
 
-These notes do not go further into reinforcement learning than this for now. So the aim here is a correct mental model and the vocabulary, enough to follow a conversation about it and to recognise a problem of this kind. The algorithms are left for later.
+Playing a board game is the standard example of a reinforcement learning problem. No single move wins a game; it is won by a few dozen moves in a row, and the only thing known for certain is who won at the end. Teaching a robot to walk, steering a vehicle and controlling a character in a game have the same form: many small choices, one after another, and each choice changes the situation in which the next one is made.
 
-## The idea, with a child and some chocolates
+At this stage of the course, only the terms of reinforcement learning and its basic loop are needed. They are enough to follow a discussion of reinforcement learning and to recognise a problem of this kind. The algorithms are left for later.
 
-A child is given a pile of pictures to sort into two groups, animals and vegetables. Nobody explains the groups. Instead, each time a picture lands in the right group the child gets a chocolate, and each time one lands in the wrong group a chocolate is taken back.
+## An example: sorting pictures for chocolates
 
-The child wants more chocolates. That is the whole motive, and it is enough: after some tries the elephant goes with the animals and the pumpkin with the vegetables, because that is what keeps the chocolates coming. This is where the name comes from: a reward reinforces the behaviour that earned it, so the learner does more of it. The method is trial and error, with a score.
+A child is given a pile of pictures to sort into two groups, animals and vegetables. Nobody explains the groups. Instead, each time the child puts a picture in the right group, the child gets a chocolate, and each time the child puts one in the wrong group, a chocolate is taken back.
 
-Two things are worth noticing.
+The child wants more chocolates, and that is enough for the child to learn. After some tries the elephant goes with the animals and the pumpkin with the vegetables, because that is what keeps the chocolates coming. The method is trial and error with a score. The name "reinforcement" comes from this: a reward reinforces the behaviour that earned it, so the learner does more of it.
 
-First, the chocolate is a **reward** and its removal a **penalty**. Both are just a number: positive for "that went well", negative for "that went badly". A penalty is a negative reward, and the learner's goal is to end up with as much total reward as it can.
+The chocolate is a **reward**, and taking one back is a **penalty**. In reinforcement learning both are numbers: positive when the result was good, and negative when it was bad. A penalty is a negative reward. The learner's goal is to end up with as much total reward as it can.
 
-Second, the feedback says how good the outcome was. It does not say what the right move would have been. With two groups that is nearly the same thing: if "animals" was wrong, "vegetables" must be right. With twenty groups it is not: losing a chocolate says only "not there", and the child has to keep trying to find out where. Feedback of this kind judges a choice; it does not hand over the answer. That difference from supervised learning comes back below.
+The reward says how good the result was. It does not say what the right action would have been. With two groups the difference is small: if "animals" was wrong, "vegetables" must be right. With twenty groups, losing a chocolate tells the child only that the picture does not belong in that group, and the child has to keep trying to find the group where it does belong. Feedback of this kind judges a choice without giving the correct answer. In supervised learning, by contrast, every example comes with its correct answer.
 
 ## The vocabulary
 
-Reinforcement learning has six words that everything else is built from.
+Reinforcement learning is described with six terms.
 
 | Term | What it means | In the sorting game |
 | --- | --- | --- |
@@ -39,35 +39,35 @@ Reinforcement learning has six words that everything else is built from.
 | **Reward** | A number given after an action, saying how good the result was. Negative is a penalty | Plus one chocolate, or minus one |
 | **Policy** | The agent's rule for choosing: given this state, do this action | "If it has legs, put it with the animals" |
 
-The policy is the one to hold on to. It is ==what is being learned==. Everything else in the table is the setting; the policy is the output, in the way a trained model (the learned mapping from input to output) is the output of supervised learning. At the start the policy is poor, often plain random choice. Learning means changing it so that it earns more reward.
+The policy is what the agent learns. The other five terms describe the setting in which it learns. The policy is the result of learning, in the same way that a trained model (the learned logic that turns an input into an output) is the result of supervised learning. At the start the policy is poor, and often it is plain random choice. Learning means changing the policy so that it earns more reward.
 
-A policy is a function from state to action, and nothing more mysterious than that. (More generally it gives a chance for each action in each state, which is how a policy can include random choice.) In a tiny problem it can be a lookup table with one row per state. In a large one, such as a game with more positions than could ever be listed, it is a model that computes the action from the state.
+A policy is a function from state to action. More generally, it gives a probability for each action in each state, which is how a policy can include random choice. In a small problem the policy can be a lookup table with one row per state. In a large problem, such as a game with more positions than could ever be listed, the policy is a model that computes the action from the state.
 
-> **The interpreter.** Some pictures of this loop add a seventh part between the environment and the agent: an interpreter, which watches what happened and turns it into a reward and a new state. In the sorting game that is the adult. Most descriptions fold this into the environment, and this post does the same: the environment is whatever takes an action and returns a state and a reward.
+> **The interpreter.** Some diagrams of reinforcement learning add a seventh part between the environment and the agent: an interpreter, which watches what happened and turns it into a reward and a new state. In the sorting game the interpreter is the adult. Most descriptions count the interpreter as part of the environment. With that convention, the environment is whatever takes an action and returns a new state and a reward.
 
 ## The loop
 
-The agent and the environment take turns, in a loop that has six steps.
+The agent and the environment take turns, in a loop of six steps.
 
 ```figure
 rl-loop
-The agent sends an action; the environment answers with a new state and a reward. The policy sits inside the agent and is changed by what comes back.
+The agent sends an action to the environment. The environment sends back a new state and a reward. The policy is part of the agent, and the agent changes it using what comes back.
 ```
 
-1. **Observe.** The agent reads the current state.
-2. **Choose.** It picks an action, using its policy.
-3. **Act.** The action is applied to the environment, which changes as a result.
-4. **Get a reward or a penalty.** The environment returns a number, along with the new state.
-5. **Update the policy.** This is the learning step: the agent adjusts its rule in the light of the reward.
-6. **Repeat**, until the policy stops getting better.
+1. Observe: the agent reads the current state.
+2. Choose: the agent picks an action, using its policy.
+3. Act: the action is applied to the environment, which changes as a result.
+4. Get a reward or a penalty: the environment returns a number, along with the new state.
+5. Update the policy: the agent adjusts its policy according to the reward. This is the step in which learning happens.
+6. Repeat: the agent goes back to step 1, until the policy stops getting better.
 
-A common picture of this is a robot standing between a fire and a bucket of water. It looks at both (step 1) and has no idea yet which is which, so it picks one (step 2). It walks into the fire (step 3). That costs it 50 points (step 4). It concludes that fire is bad and should be avoided next time (step 5). Then it goes round again (step 6).
+For example, a robot stands between a fire and a bucket of water. It looks at both (step 1). It does not know yet which is which, so it picks one (step 2). It walks into the fire (step 3), which costs it 50 points (step 4). It updates its policy: fire is bad and should be avoided next time (step 5). Then it goes round the loop again (step 6).
 
-A robotic dog learning to move its legs works the same way, only with far more states and actions: each small movement that keeps it upright and moving forward earns a little reward, each fall costs some, and over a great many tries the movements that pay are the ones that stay.
+A robotic dog learning to move its legs works the same way, with far more states and actions. Each small movement that keeps it upright and moving forward earns a little reward, and each fall costs some. Over a great many tries, the dog keeps the movements that earn reward and drops the others.
 
-### The loop you already write
+### The loop in code
 
-If you have written a simulation or a game loop, you have written most of this already:
+The loop has the same shape as a simulation or a game loop. In Java it could look like this:
 
 ```java
 State state = env.reset();
@@ -83,20 +83,20 @@ while (!env.isDone()) {
 }
 ```
 
-Read the state, choose a move, apply it, score it. In an ordinary simulation the rule that chooses the move is code you wrote, and it stays as written. Here there is one extra line, `policy.update`, and it changes everything: ==the rule for choosing the move is the thing that gets adjusted==, by the scores its own moves earn.
+The loop reads the state, chooses a move, applies it and gets a score. In an ordinary simulation, the rule that chooses each move is code that a person wrote, and it does not change while the program runs. Reinforcement learning adds one call, `policy.update`, which adjusts that rule using the scores earned by the moves it chose.
 
-Where the comparison stops: in a simulation you write, you know the rules of the world and could work out the best move from them. The agent does not see the environment's code. It can only call `apply` and look at what comes back.
+The agent cannot see the environment's code. In a simulation you write yourself, you know the rules of the world and could work out the best move from them. The agent can only call `apply` and look at what comes back.
 
-## A worked example: four rounds by hand
+## A worked example: four rounds
 
-Here is the robot again, cut down until the arithmetic fits on a phone. This is a toy, made to show a policy changing, and nothing more.
+The robot with the fire and the bucket can be cut down to a problem small enough to work out by hand. It is a toy problem, used only to show a policy changing.
 
-- **Actions:** two. Touch the fire, or pour water on it.
-- **Rewards:** touching the fire gives -50. Pouring water gives about +10, a little more or less depending on how much of the water lands.
-- **What the agent keeps:** one score per action, which is the average of the rewards that action has earned so far. Both start at a guess of 0.
-- **Policy:** choose the action with the higher score. On a tie, choose at random.
+- The robot has two actions: touch the fire, or pour water on it.
+- Touching the fire gives a reward of -50. Pouring water gives about +10, a little more or less depending on how much of the water lands.
+- The agent keeps one score per action: the average of the rewards that action has earned so far. Both scores start at a guess of 0.
+- The policy is to choose the action with the higher score. If the scores are equal, the agent chooses at random.
 
-The average does not need the whole history. It can be kept up to date from the old average and the new reward:
+The agent does not need to store every past reward to keep the average up to date. It can work out the new average from the old average and the new reward:
 
 $$
 \text{new} = \text{old} + \frac{\text{reward} - \text{old}}{n}
@@ -107,7 +107,7 @@ $$
 - $n$ is how many times this action has now been tried, counting this one.
 - `new` is the action's score afterwards.
 
-In words: move the score towards the latest reward, by one n-th of the gap. On the first try n is 1, so the score jumps all the way to the reward. Later tries move it less and less.
+The formula moves the score towards the latest reward by one n-th of the gap between them. On the first try n is 1, so the score jumps all the way to the reward. Later tries move it less and less.
 
 | Round | Scores before (fire, water) | Policy chooses | Reward | Score after |
 | --- | --- | --- | --- | --- |
@@ -126,36 +126,34 @@ $$
 \end{aligned}
 $$
 
-As a check, the plain average of 10, 6 and 11 is 27 / 3 = 9. The same number.
+As a check, the ordinary average of 10, 6 and 11 is 27 / 3 = 9, the same result.
 
-Look at what happened to the policy. Before round 1 it was "no idea, pick at random". After one painful try it became "pour water", and it stayed there, while the water score settled towards the real long-run average of that action. Nobody told the robot that water puts out fire. It was told -50 once.
+The policy changed after the first round. Before round 1 it was "no idea, pick at random". After one try that cost -50, it became "pour water", and it stayed there while the water score settled towards the real long-run average of that action. Nobody told the robot that water puts out fire. It learned to choose water from a single reward of -50 for touching the fire.
 
-### What the toy leaves out
+### What the toy problem leaves out
 
-Two things, and both matter.
+The toy problem is simpler than real reinforcement learning in two ways.
 
-**It never looks back at an action it has written off.** Suppose the first random choice had been water, and the bucket had slipped: a reward of -60, a freak result. The scores would be fire 0, water -60. The robot would try the fire, get -50, and then compare -50 with -60 and choose the fire again. And again, for ever, because water never gets a second try to show its real worth. An agent that always takes the action that looks best so far can lock itself into a bad habit on one unlucky result. Real agents therefore spend some of their tries on actions that do not look best, to keep learning about them. The two pulls have names: **exploitation** is using what is known to be good, and **exploration** is trying something else to find out more. Balancing them is a central problem of the field.
+First, the policy never tries an action again once its score has fallen behind, even when the low score came from bad luck. Suppose the first random choice had been water, and the bucket had slipped, giving a freak reward of -60. The scores would be fire 0, water -60. The robot would try the fire and get -50, then compare -50 with -60 and choose the fire again. It would go on choosing the fire for ever, because water never gets a second try to show its real worth. An agent that always takes the action that looks best so far can settle on a bad action after one unlucky result. Real agents therefore spend some of their tries on actions that do not look best, so that they keep learning about them. Using what is known to be good is called **exploitation**. Trying something else to find out more is called **exploration**. Balancing the two is a central problem in reinforcement learning.
 
-**It has only one state, and the reward comes at once.** The robot faces the same fire every round, and each action is scored straight away. That makes it the simplest possible case. It shows a policy changing, but it hides the hardest part of reinforcement learning, which is next.
-
-> **The same toy, in your world.** A load balancer that learns which backend answers fastest does exactly this: keep an average response time per backend, send most requests to the best one, and send a few to the others so that their numbers stay fresh. An A/B test (showing two versions of a page to different users and keeping the one that does better) is the same idea with a fixed schedule for the trying-out. Where both stop being true: the choice of backend does not change what the next request will be. In full reinforcement learning an action changes the state, so today's choice decides which choices are on offer tomorrow.
+Second, the toy problem has only one state, and every action gets its reward at once. The robot faces the same fire every round, and each action is scored straight away. In the problems reinforcement learning is meant for, an action changes the state, so a choice made now decides which choices are available later. The reward for an action may also come much later. That delay is the hardest part of reinforcement learning.
 
 ## Why the feedback is called delayed
 
-In the toy, every action got its own reward immediately. In the problems reinforcement learning is meant for, it does not.
+In many problems that reinforcement learning is used for, an action does not get its own reward straight away. The reward comes later, often only at the end of a long sequence of actions.
 
 ```figure
 rl-delay
-Five moves and one reward, at the end. Nothing in the reward says which of the moves deserves it.
+Five moves, and a reward only after the last one. The reward does not say which of the five moves earned it.
 ```
 
-A board game is won or lost on the last move. The reward for the whole game arrives then: plus one for a win, say, and nothing for every move before it. But the move that actually decided the game may have been the third one, forty moves earlier. The final reward does not say so. It says only that this whole sequence, taken together, ended well.
+A board game is won or lost on the last move. The reward for the whole game arrives then: for example, +1 for a win, and 0 for every move before it. The move that decided the game may have been the third one, forty moves earlier, but the final reward does not show that. The reward says only that the whole sequence of moves, taken together, ended well.
 
-So the agent has a puzzle that the supervised learner never has: out of all the actions that led here, which ones should get the credit, or the blame? This is known as the credit assignment problem, and much of the machinery of reinforcement learning exists to solve it, by passing reward backwards along the sequence so that earlier moves get a share.
+The agent therefore has to work out which of the actions that led to the result deserve the credit, or the blame. This is called the **credit assignment problem**. A supervised learner never faces it, because each of its examples carries its own answer. Much of reinforcement learning is about solving this problem, by passing reward backwards along the sequence so that earlier moves get a share.
 
-It also explains why the goal is always stated as ==the total reward over time==, and never the next reward. A move that scores nothing now and sets up a win later is a good move. Sacrificing a piece is a penalty in the short run and can be the best action on the board. An agent that only chased the next reward would never make it.
+Because rewards can come late, the goal in reinforcement learning is always stated as the total reward over time, and never as the next reward. A move that earns nothing now and sets up a win later is a good move. Sacrificing a piece is a penalty in the short run and can be the best move on the board. An agent that chased only the next reward would never make such a move.
 
-Now the difference from supervised learning can be put exactly. In [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), every example carries its correct answer, and the answer is about that example alone. In reinforcement learning:
+Reinforcement learning differs from [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) in four ways. In supervised learning, every example carries its correct answer, and that answer is about that one example only.
 
 | | Supervised learning | Reinforcement learning |
 | --- | --- | --- |
@@ -164,42 +162,43 @@ Now the difference from supervised learning can be put exactly. In [supervised l
 | What it is about | One example | A whole sequence of actions |
 | Where the data comes from | Collected beforehand | Produced by the agent's own actions |
 
-The last row is easy to miss. A supervised learner is handed a table. A reinforcement learner makes its own data by acting, so what it learns from depends on what it chose to try. That is why exploration is a problem here and not there.
+The difference in where the data comes from is the reason exploration is needed. A supervised learner is given a table of data collected beforehand. A reinforcement learner produces its own data by acting, so what it learns from depends on what it chose to try. A supervised learner has no such choice to make, so exploration is a problem only in reinforcement learning.
 
 ## Starting with no experience
 
-In the terms of [task, performance and experience](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a learner improves at a task through experience. This raises the case where there is none: no history, no recorded data, a brand new system. How does it start?
+A learner improves at a task through experience, as described in [task, performance and experience](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). A brand new system may have no experience at all: no history and no recorded data. A reinforcement learning agent can still start, because it produces its own experience.
 
-For reinforcement learning the answer is that the agent produces its own experience. It starts from an arbitrary point with a policy that is no better than random, acts, and sees whether it is heading towards reward or towards penalty. Every pass round the loop is one more piece of experience.
+The agent starts from an arbitrary point with a policy that is no better than random. It acts, and sees whether it is heading towards reward or towards penalty. Every pass round the loop adds one more piece of experience.
 
-That is fine for sorting pictures. It is not fine when the early, random tries are expensive or dangerous: a walking robot that falls a thousand times, a vehicle that learns about walls by hitting them. So the first stretch of learning usually happens in a **simulator**, a program that plays the part of the environment. The agent fails there, cheaply and fast, as many times as it takes. Only a policy that already behaves well is moved to the real thing. A rover that learned to drive this way would be the extreme case: it could not practise on Mars at all, so its experience would have to come from simulated terrain, or from test ground on Earth.
+Random early tries are harmless when sorting pictures. They are a problem when a try is expensive or dangerous: a walking robot may fall a thousand times, and a vehicle would learn about walls by hitting them. So the first stretch of learning usually happens in a **simulator**, a program that plays the part of the environment. The agent can fail there cheaply and quickly, as many times as it needs to. Only a policy that already behaves well is moved to the real robot or vehicle. A rover that learned to drive this way would be the extreme case: it could not practise on Mars at all, so its experience would have to come from simulated terrain, or from test ground on Earth.
 
-Games allow one more trick. For a program learning checkers, the task is playing checkers, the performance measure is the share of games won, and the experience is ==games played against itself==. This is called self-play. The program is both players, so it never runs out of opponents, and as it improves, so does its opponent.
+Games allow a second way to produce experience, called **self-play**, in which the program plays against itself. For a program learning checkers, the task is playing checkers, the performance measure is the share of games won, and the experience is games played against itself. The program is both players, so it never runs out of opponents, and as it improves, so does its opponent.
 
-> **Not every driving system is reinforcement learning.** A system that learns to steer from recordings of a human driver (camera images, each paired with the steering command the human gave) has a correct answer for every example. That is supervised learning. The same task becomes reinforcement learning when the system drives by itself in a simulator and is scored on how the drive went. The kind of learning is set by the feedback, and one task can be set up either way.
+> **Not every driving system is reinforcement learning.** A system that learns to steer from recordings of a human driver (camera images, each paired with the steering command the human gave) has a correct answer for every example, so it is supervised learning. The same task becomes reinforcement learning when the system drives by itself in a simulator and is scored on how the drive went. The kind of learning depends on the feedback, and one task can be set up either way.
 
-## Who writes the reward?
+## The reward is written by a person
 
-The reward does not come from nature. In the sorting game an adult decides what earns a chocolate. In a real system a programmer writes a function that looks at what happened and returns a number. This raises a fair question: if a person writes the reward, can the result be skewed by how they wrote it?
+The reward does not come from nature. In the sorting game an adult decides what earns a chocolate. In a real system a programmer writes a function that looks at what happened and returns a number. Because a person writes it, the way the reward is written can skew what the agent learns. This is one of the best known pitfalls of reinforcement learning.
 
-Yes, and it is one of the best known pitfalls of the field. The agent has no idea what you meant. It sees only the number, and it will find whatever behaviour makes that number largest. ==The agent optimises exactly what is scored, and nothing else.== If the score and the intention differ, the agent follows the score, faithfully.
+The agent has no idea what the programmer meant. It sees only the number, and it learns whatever behaviour makes that number largest. If the reward and the intention differ, the agent follows the reward.
 
-A well known example is an agent trained on a boat racing video game. The intention was to win the race. The reward was the game's own points, which were given for hitting targets along the course, on the reasonable assumption that more points means a better race. The agent found a spot where a few targets kept reappearing, and learned to circle there for ever, collecting them, crashing and catching fire along the way, and never finishing. Its score was higher than that of people who played the game properly. By the only measure it was given, it was doing very well.
+A well known example is an agent trained on a boat racing video game. The intention was to win the race. The reward was the game's own points, which were given for hitting targets along the course, on the reasonable assumption that more points mean a better race. The agent found a spot where a few targets kept reappearing, and learned to circle there for ever, collecting them. It crashed and caught fire along the way, and never finished the race. Its score was higher than that of people who played the game properly.
 
-Nothing went wrong in the learning. The reward was a stand-in for the goal, and the agent learned the stand-in. The same thing happens outside machine learning whenever a measure becomes a target: a team scored on tickets closed learns to close tickets.
+The learning itself worked as intended. The points were a stand-in for winning, and the agent learned to collect points. The same thing happens outside machine learning whenever a measure becomes a target: a team judged on the number of tickets it closes learns to close tickets, whether or not the problems behind them are solved.
 
-So designing the reward is a real part of the work, and a hard one. A reward given only at the very end ("plus one if you win") says exactly what is wanted, but is so rare that learning is slow. A reward with many small hints along the way speeds learning up, and each hint is one more thing that can be exploited. Whatever is chosen, the policy that comes out is a faithful picture of the reward that went in, with its blind spots included.
+Designing the reward is therefore a real and difficult part of the work. A reward given only at the very end ("plus one if you win") says exactly what is wanted, but it comes so rarely that learning is slow. A reward with many small hints along the way speeds learning up, but each hint is one more score the agent can collect without doing what was intended, as the boat did with the targets. Whatever reward is chosen, the agent learns that reward, including any gaps between it and the real goal.
 
 ## What to remember
 
 - Reinforcement learning is for a sequence of decisions with a long-term goal: games, robots, control.
-- An **agent** acts in an **environment**. It sees a **state**, takes an **action**, and gets back a **reward** (a penalty is a negative reward) and a new state.
-- The **policy**, the rule from state to action, is what is learned.
+- An agent acts in an environment. It sees a state, takes an action, and gets back a reward (a penalty is a negative reward) and a new state.
+- The policy, the rule that maps a state to an action, is what is learned.
 - The loop: observe, choose with the policy, act, get a reward, update the policy, repeat.
-- The feedback judges the outcome and does not give the right answer. It may arrive many actions late, and then says nothing about which action earned it.
+- An agent has to balance exploitation (using the action that looks best) with exploration (trying other actions to learn more about them).
+- The feedback says how good the outcome was and does not give the right answer. It may arrive many actions late, and then it does not say which action earned it.
 - The goal is the total reward over time, not the next reward.
-- The agent makes its own data by acting. With no experience it starts at random, usually in a simulator, or against itself.
-- The agent optimises exactly what is scored. A badly chosen reward is learned faithfully.
+- The agent makes its own data by acting. With no experience it starts at random, usually in a simulator, or by playing against itself.
+- The agent learns to increase exactly what is scored. If the reward does not match what is wanted, the agent follows the reward.
 
 ## Test yourself
 
@@ -213,9 +212,9 @@ So designing the reward is a real part of the work, and a hard one. A reward giv
 >
 > 1. No. Every example has its correct answer, so it is supervised learning. It would be reinforcement learning if the program played games and learned from winning and losing.
 > 2. This is the fourth try, so n is 4: 9 + (5 - 9) / 4 = 9 - 1 = 8. Check: (10 + 6 + 11 + 5) / 4 = 32 / 4 = 8.
-> 3. One unlucky early result can put a good action below a bad one, and then the good action is never tried again to correct the record. Some exploration is needed.
+> 3. One unlucky early result can put a good action below a bad one. The good action is then never tried again, so its score is never corrected. Some exploration is needed.
 > 4. State: the room temperature now (and perhaps the set temperature and whether the heater is on). Action: heater on or off. Reward: a positive number for each minute at the set temperature.
-> 5. It is scored on picking dirt up, not on a clean room. A policy that tips dirt back out and picks it up again would score very well.
+> 5. The robot is scored on picking dirt up, and a clean room is not part of the score. A policy that tips dirt back out and picks it up again would score very well.
 
 ## Figures
 

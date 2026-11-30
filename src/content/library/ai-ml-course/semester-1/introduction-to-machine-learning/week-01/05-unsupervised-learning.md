@@ -1,14 +1,14 @@
 ---
 title: "[Draft] Unsupervised learning: finding structure"
 date: 2026-10-24
-description: "Learning from a table with no answer column: groups, items that go together, fewer columns, and what a handful of labels adds."
+description: "Learning from data that has no answers: grouping similar rows, finding items that are often bought together, and reducing the number of columns. Also what a few labelled rows add."
 ---
 
-This is the second of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/). In [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) every row of the table came with its answer: the input x, and the target y that a model should learn to produce. Unsupervised learning is the case where you have x and nothing else.
+Unsupervised learning, the second of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/), is learning from data that has no answers. In [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), every row of the table has an input x and its answer, the target y that the model should learn to produce. In unsupervised learning there is only x.
 
-## The same table, with the answer column removed
+## A table with no answer column
 
-Take the records of a retailer's customers (made-up rows, simpler than the one in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/)). Each row is one customer (a sample), and each column is something measured about them (a feature). Both words are from [the first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).
+Here are the records of a retailer's customers. The rows are made up, and simpler than the customer table in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/). Each row is one customer, a sample, and each column is one thing measured about every customer, a feature, as in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).
 
 | Customer | Visits a month | Spent a month | Family income a month |
 | --- | --- | --- | --- |
@@ -17,9 +17,9 @@ Take the records of a retailer's customers (made-up rows, simpler than the one i
 | C | 2 | 1,000 | 45,000 |
 | D | 9 | 7,000 | 120,000 |
 
-There is no column that says "big spender" or "will leave next month". Nobody has written an answer beside any row. The word for that written answer is a label, so this is unlabelled data.
+No column says "big spender" or "will leave next month", and nobody has written an answer beside any row. A written answer beside a row is called a label, so data like this is called **unlabelled**.
 
-With no answer to predict, what is left to learn? The table itself. Rows are not scattered evenly: some customers resemble each other, some products are bought together, some columns say nearly the same thing as other columns. ==Unsupervised learning looks for the structure hidden in the x's==, and it comes in three main forms:
+With no answer to predict, a model can only learn from the table itself. Real data has patterns in it: some customers resemble each other, some products are bought together, and some columns say nearly the same thing as other columns. Patterns like these are called the structure of the data, and unsupervised learning looks for them. It has three main forms:
 
 | Form | The question it asks | What it relates |
 | --- | --- | --- |
@@ -27,19 +27,19 @@ With no answer to predict, what is left to learn? The table itself. Rows are not
 | Association | Which items turn up together? | Items (products) |
 | Dimensionality reduction | Can fewer columns say the same thing? | Columns (features) |
 
-The retailer's reason for asking is practical. If the customers fall into big spenders and low spenders, each group can be sent its own offers. This is called market segmentation, and it is the standard first example of clustering.
+## Clustering: grouping similar rows
 
-## Clustering: groups nobody defined
+**Clustering** sorts the rows of a table into groups, called **clusters**, so that the rows in each group are alike. The standard first example is **market segmentation**: a retailer groups its customers, for example into big spenders and low spenders, so that each group can be sent its own offers.
 
-Clustering sorts the rows into groups, called clusters, so that the rows in a group are alike. The point that matters is who defines the groups: nobody. In classification (predicting a category, the subject of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/)) the classes exist before the data is looked at ("spam", "not spam"). In clustering the groups are an output. The algorithm is not told that "big spenders" exist, and it does not name what it finds. It only reports that these rows sit together and those rows sit together.
+Nobody defines the groups in advance. In classification, which predicts a category and is covered in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), the classes exist before anyone looks at the data, for example "spam" and "not spam". In clustering, the groups are a result of the learning. The algorithm is not told that big spenders exist, and it does not name the groups it finds. It reports only which rows belong together.
 
-To do that it needs a way to say how alike two rows are. The usual way is distance.
+To group rows, the algorithm needs a way to measure how alike two rows are, and the usual measure is distance.
 
 ### The distance between two rows
 
-Treat each row as a point, with one coordinate per feature. A customer with two features is a point on a plane, exactly like a position on a canvas. Two customers are alike when their points are close, so "how alike" becomes "how far apart", and that is the straight-line distance from school geometry: Pythagoras.
+Each row can be treated as a point, with one coordinate for each feature. A customer described by two features is a point on a plane. Two customers are alike when their points are close together, so how alike they are is measured by how far apart they are. The distance used is the straight-line distance from school geometry, worked out with Pythagoras' theorem.
 
-Take two customers and two features, visits a month and money spent a month in thousands of rupees. Customer A is (4, 3) and customer B is (8, 6).
+Take two customers and two features: visits a month, and money spent a month in thousands of rupees. Customer A is (4, 3) and customer B is (8, 6).
 
 ```figure
 distance
@@ -52,9 +52,9 @@ $$
 
 - $a$ and $b$ are the two rows.
 - $a_1$ and $b_1$ are their values for the first feature, $a_2$ and $b_2$ for the second.
-- $d(a, b)$ is the distance between them. This straight-line distance has a name: Euclidean distance.
+- $d(a, b)$ is the distance between them. This straight-line distance is called the **Euclidean distance**.
 
-By hand, for A and B:
+For A and B, worked out by hand:
 
 $$
 \begin{aligned}
@@ -64,7 +64,7 @@ d(A, B) &= \sqrt{(4 - 8)^2 + (3 - 6)^2} \\
 \end{aligned}
 $$
 
-With more features nothing changes except the number of terms under the square root: one squared difference per column. A row with 55 features is a point in a space with 55 axes, which cannot be drawn but can be measured in the same loop.
+With more features, the formula gets one more squared difference under the square root for each extra column. A row with 55 features is a point in a space with 55 axes. That space cannot be drawn, but the distance in it is measured with the same loop, whatever the number of features:
 
 ```java
 // Straight-line distance between two rows.
@@ -79,32 +79,26 @@ static double distance(double[] a, double[] b) {
 }
 ```
 
-> **Two things the formula hides.** First, units. I wrote spending in thousands so that both gaps were small numbers. In plain rupees the spending gap would be 3,000 against a visits gap of 4, and the distance would be decided by spending alone. Before distances are measured, features are usually put on comparable scales. Second, the formula needs numbers that mean amounts. A zip code is written in digits, but the gap between two zip codes is not an amount of anything, so it cannot go in as it is.
+> **Two cautions about distance.** The first is units. Spending is written in thousands here so that both gaps are small numbers. In plain rupees, the spending gap would be 3,000 against a visits gap of 4, and the distance would be decided by spending alone. For this reason, features are usually put on comparable scales before distances are measured. The second caution is that the formula needs numbers that measure an amount. A zip code is written in digits, but the gap between two zip codes is not an amount of anything, so a zip code cannot be used in the formula as it is.
 
-### What a good grouping is
+### What makes a good clustering
 
-With distance in hand, the goal of clustering can be said in one sentence: ==distances inside a group should be small, and distances between groups should be large==. The field's words for these are intra-cluster distance (between two points of the same cluster) and inter-cluster distance (between points of different clusters). Tight groups, well apart.
+A good clustering has small distances between rows in the same group and large distances between rows in different groups. The distance between two points in the same cluster is called the **intra-cluster distance**. The distance between points in different clusters is called the **inter-cluster distance**. So the aim of clustering is groups with small intra-cluster distances and large inter-cluster distances.
 
 ```figure
 clusters
-Above: the rows as plain points, with no labels. Below: the same points sorted into three groups. One distance inside a group is marked (small) and one between two groups (large).
+Above: the rows as points, with no labels. Below: the same points sorted into three groups. A short line marks a distance inside one group, and a long line marks a distance between two groups.
 ```
 
-Read the lower half as customers. One group visits rarely and spends little, one visits often and spends little, one visits a middling amount and spends a lot. Those descriptions are mine, made after looking. The algorithm produced three sets of rows and stopped there.
+If the points are customers, the three groups in the lower half are customers who visit rarely and spend little, customers who visit often and spend little, and customers who visit a middling amount and spend a lot. These descriptions were written by a person after looking at the groups. The algorithm only produced three sets of rows. A person has to look at each group and decide whether it means anything useful.
 
-It also did not decide that three was the right number. The same customers could be cut into two groups (big and low spenders), three (big, medium, low) or four. With many methods, the number of groups is something you choose, and there is no answer column to tell you which choice was right. That is the price of having no labels: a supervised model can be marked against known answers, but a clustering can only be judged by how tight and well separated its groups are, and by whether they turn out to be useful.
+The algorithm also did not decide that three is the right number of groups. The same customers could be split into two groups (big and low spenders), three (big, medium and low) or four. In many methods, the person running the method chooses the number of groups, and there is no answer column to show which choice was right. This is the cost of having no labels. A supervised model can be checked against known answers. A clustering can be judged only by how tight and well separated its groups are, and by whether the groups turn out to be useful.
 
-The methods themselves are for later posts. The names to recognise for now are k-means, hierarchical clustering and expectation maximization.
+Three clustering methods are often named: k-means, hierarchical clustering and expectation maximization. How they work is covered in later posts.
 
-### An analogy, and where it stops
+## Association: items bought together
 
-An error tracker receives a million log lines a day and shows you forty groups: "these 3,000 lines are the same problem". Nobody wrote the list of forty problems in advance. The groups came out of the lines themselves, by similarity. In my own area the same thing has a name, role mining: take every user's actual permissions as a row of yes and no values, group the users whose rows are close, and the groups that fall out are candidates for roles that nobody had designed. Clustering is that operation, for any table.
-
-Where it stops: an error tracker usually groups by a rule someone wrote, such as a hash of the stack trace, so two lines either match or they do not. Clustering has no such rule. It works from a graded distance, a line can sit between two groups, and the groups come with no promise that they mean anything. A role found by mining still needs a person to look at it and say whether it is a real job or a coincidence.
-
-## Association: people who buy X tend to buy Y
-
-The second form asks a different question of a different table. The rows are now shopping baskets, and each basket is the set of items bought together:
+**Association** finds items that often occur together. It works on a different kind of table, where each row is a shopping basket: the set of items bought together in one purchase.
 
 | Basket | Items |
 | --- | --- |
@@ -114,43 +108,41 @@ The second form asks a different question of a different table. The rows are now
 | 4 | milk, eggs, tea |
 | 5 | bread, tea |
 
-Four baskets contain milk, and three of those four also contain eggs. That is a pattern worth stating as a rule: people who buy milk tend to buy eggs. Rules can have more than one item on the left: people who buy milk and bread tend to buy cheese. Finding rules like these across millions of baskets is called association, or association rule learning. It is what sits behind "customers who bought this item also bought".
+Four baskets contain milk, and three of those four also contain eggs. That pattern can be stated as a rule: people who buy milk tend to buy eggs. A rule can have more than one item on the left, for example: people who buy milk and bread tend to buy cheese. Finding rules like these across millions of baskets is called association, or **association rule learning**. It is the method behind the "customers who bought this item also bought" lists in online shops.
 
-It is easy to blur this with clustering, since both are about things that go together. The difference is what is being related:
+Association and clustering are easy to confuse, because both are about things that go together. They differ in what they relate:
 
-- Clustering relates **rows**. Its output is groups of customers.
-- Association relates **items**. Its output is rules about products, and it says nothing about which customers are alike.
+- Clustering relates rows. Its output is groups of customers.
+- Association relates items. Its output is rules about products, and it says nothing about which customers are alike.
 
-Two cautions that follow from the counting. A rule has a direction: three of four milk baskets have eggs, and here all three egg baskets have milk, so "milk, then eggs" and "eggs, then milk" are different rules with different strengths. And a rule is a count of what happened together, not a cause.
+A rule needs two cautions, both because it comes from counting. First, a rule has a direction. Three of the four baskets with milk have eggs, but all three baskets with eggs have milk. So "milk, then eggs" and "eggs, then milk" are different rules, with different strengths. Second, a rule only counts what happened together. It does not show that buying one item causes someone to buy the other.
 
-## Fewer columns: dimensionality reduction
+## Dimensionality reduction: fewer columns
 
-The third form works on the columns. The number of features is called the dimensionality of the data, because each feature is one axis of the space the rows sit in. Dimensionality reduction turns a table with many columns into one with fewer, while keeping as much as possible of what the columns said. For example, 55 features brought down to 20.
+The number of features in a table is called its **dimensionality**, because each feature is one axis of the space the rows sit in. **Dimensionality reduction** turns a table with many columns into one with fewer columns, while keeping as much as possible of the information the columns held. For example, 55 features might be brought down to 20.
 
-Why would anyone throw columns away? Three reasons.
+There are three reasons to reduce the number of columns:
 
-- **Cost.** Every column is carried through every calculation: the distance loop above runs once per feature for every pair of rows. Fewer columns means less time, less memory and a simpler model.
-- **Noise.** Some columns carry nothing useful, and some repeat each other: height in centimetres and height in inches, or a monthly spend and a yearly spend. A repeated column counts twice in every distance without adding any information.
-- **Being able to see it.** A plot has two axes, perhaps three. Brought down to two columns, the data can be drawn as points, and groups in it can be seen by eye. This use is called visualization.
+- Fewer columns cost less to compute. Every column is carried through every calculation: the distance loop above runs once per feature for every pair of rows. With fewer columns, a model needs less time and less memory, and the model itself is simpler.
+- Fewer columns can mean less noise. Some columns carry nothing useful, and some repeat each other, such as height in centimetres and height in inches, or a monthly spend and a yearly spend. A repeated column counts twice in every distance without adding any information.
+- Data with two columns can be plotted. A plot has two axes, or perhaps three. Once the data is brought down to two columns, it can be drawn as points, and groups in it can be seen by eye. This use is called visualization.
 
-There are two ways to get fewer columns. The simple one is to drop some. The other is to build new columns, each one a mix of several old ones, so that a few new columns hold most of what the many old ones held. It is lossy compression for a table: smaller, close to the original where it matters, and not reversible.
+There are two ways to get fewer columns. The simple way is to drop some columns. The other way is to build new columns, each a mix of several old ones, so that a few new columns hold most of what the many old ones held. This is like lossy compression of an image: the result is smaller and close to the original where it matters, but the original cannot be recovered from it exactly.
 
-The best known method of the second kind is PCA, principal component analysis. In one line: it builds new features, each a weighted sum of the original ones, ordered by how much of the spread of the data each one captures, and you keep the first few. It gets a post of its own later, and the name is enough for now. Others you may see listed beside it are kernel PCA, LLE (locally linear embedding) and t-SNE.
+The best known method of the second kind is **PCA**, principal component analysis. PCA builds new features, each a weighted sum of the original ones, and orders them by how much of the spread of the data each one captures, and you keep the first few. PCA has a post of its own later. Other methods often listed beside it are kernel PCA, LLE (locally linear embedding) and t-SNE.
 
-## Does unsupervised learning have a test phase?
+## A test phase in unsupervised learning
 
-Supervised learning has two phases: train a model on rows with answers, then give it new rows and see what it predicts ([training and testing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/)). It would be natural to think that unsupervised learning has only the first: hand over the table, get groups, done.
+Supervised learning has two phases. First a model is trained on rows with answers, and then it is given new rows to predict ([training and testing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/)). It might seem that unsupervised learning has only the first phase: you hand over the table and get groups back. In fact it can have the second phase as well, and often does. For clustering, the steps are:
 
-It can have the second as well, and often does. The steps for clustering are:
+1. Start with unlabelled data, for example a pile of photos of cats and dogs with nothing written on them.
+2. Turn each photo into a row of numbers, its features. This step is called **feature extraction**.
+3. Run a clustering algorithm on the rows, and ask for two clusters.
+4. Later, when a new photo arrives, decide which cluster it belongs to.
 
-1. Start with unlabelled data: say, a pile of photos of cats and dogs, with nothing written on them.
-2. Turn each photo into a row of numbers (feature extraction).
-3. Run a clustering algorithm on the rows. Ask for two clusters.
-4. Later, a new photo arrives. Decide which cluster it belongs to.
+Step 4 is the test phase. A simple way to do it uses the centroid of each cluster. The **centroid** is the centre of a cluster: a made-up point whose value for each feature is the average of that feature over the cluster's points. For example, the points (2, 1), (3, 2) and (4, 3) have the centroid (3, 2).
 
-Step 4 is the test phase. The simple way to do it uses the centroid of each cluster. A centroid is the centre of a cluster: a made-up point whose value for each feature is the average of that feature over the cluster's points. The points (2, 1), (3, 2) and (4, 3) have the centroid (3, 2).
-
-A new point joins the cluster whose centroid is closer. Suppose clustering the customers gave two groups, low spenders with centroid (3, 2) and big spenders with centroid (9, 7), and a new customer arrives at (5, 3):
+A new point joins the cluster whose centroid is closest to it. Suppose clustering the customers gave two groups: low spenders with centroid (3, 2), and big spenders with centroid (9, 7). A new customer arrives at (5, 3). The distances from the new customer to the two centroids are:
 
 $$
 \begin{aligned}
@@ -159,54 +151,54 @@ $$
 \end{aligned}
 $$
 
-The new customer is a low spender. So the clusters, once found, behave like a model: they can place rows they have never seen. What is still missing is a mark. With no known answer for the new customer, nothing says whether "low spender" was right.
+The new customer is closer to the low spenders' centroid, so the customer is placed with the low spenders. Once they are found, the clusters work like a model, because they can place rows they have never seen. Their answers still cannot be checked: there is no known answer for the new customer, so nothing says whether "low spender" was right.
 
-## Where spam filters fit
+## Spam filters, supervised and unsupervised
 
-Spam filtering is listed as an application of supervised learning and also of unsupervised learning. Both are true, because it depends on what data you have. With mails that people have marked as spam or not spam, you train a classifier: supervised, as in [the spam filter of the second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/). With no marks at all, you can still group mails by similarity, and a tight cluster of thousands of nearly identical messages sent to unrelated people is suspicious before anyone has labelled a single one. Real filters use both.
+Spam filtering is listed as an application of supervised learning and also of unsupervised learning. Both are correct, and which one applies depends on the data you have. If people have marked mails as spam or not spam, you can train a classifier on them, which is supervised learning, as in [the spam filter of the second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/). If there are no marks at all, you can still group mails by similarity. A tight cluster of thousands of nearly identical messages sent to unrelated people is suspicious before anyone has labelled any of them. Real filters use both methods.
 
-The other applications usually listed for unsupervised learning are recommendation systems, targeted marketing, campaigning, and organising content such as grouping news stories about the same event.
+Other applications usually listed for unsupervised learning are recommendation systems, targeted marketing, campaigning, and organising content, such as grouping news stories about the same event.
 
-## A few labels and many blanks: semi-supervised learning
+## Semi-supervised learning: a few labelled rows
 
-Labels are expensive, because a person has to write each one. Rows without labels are cheap, because they pile up on their own. So the common real situation is in between: of 100 samples, 20 or 30 have a label and the other 70 or 80 do not. Learning from such partly labelled data is called semi-supervised learning, and it works by combining the two kinds: an unsupervised step and a supervised one.
+**Semi-supervised learning** is learning from data in which only some rows have a label. Such data is common, because labels are expensive and unlabelled rows are cheap: a person has to write each label, while rows without labels pile up on their own. In a typical case, 20 or 30 of 100 samples have a label and the other 70 or 80 do not. Semi-supervised learning combines an unsupervised step with a supervised one.
 
-The obvious thing to do with 20 labelled rows is to train on those 20 and throw the rest away. The picture shows what that loses.
+The simplest thing to do with 20 labelled rows is to train on those 20 and ignore the rest. The figure shows what that loses.
 
 ```figure
 semi
-Triangles and squares are the few labelled rows, of two classes. Dots are rows with no label. The cross is a new point to be classed. The labelled row nearest to it is a square, but the cross lies inside the band of dots that the triangles sit in.
+Triangles and squares are the few labelled rows, from two classes. Dots are rows with no label. The cross is a new point to be classified. The labelled row nearest to the cross is a square, but the cross lies in the band of dots where the triangles are.
 ```
 
-Look at it in two passes.
+Read the figure in two steps.
 
-First, ignore the dots, and see only the triangles, the squares and the cross. The nearest labelled point to the cross is a square. A method that goes by the nearest labelled row would answer "square", and with so few labels it has nothing better to go on.
+First, ignore the dots and look only at the triangles, the squares and the cross. The labelled point nearest to the cross is a square. A method that goes by the nearest labelled row would answer "square", and with so few labels it has nothing better to go on.
 
-Now look at the dots. They are not spread evenly: they form two bands with a gap between them. The dots carry no labels, but they show the shape of the two groups. The cross lies in the upper band, and every label in the upper band is a triangle. The far better answer is "triangle".
+Then look at the dots. They are not spread evenly: they form two bands with a gap between them. The dots have no labels, but they show the shape of the two groups. The cross lies in the upper band, and every labelled row in the upper band is a triangle. So "triangle" is the far better answer.
 
-That is the whole idea: ==the unlabelled rows show where the groups are, and the few labels say what each group is called==. A new point is classed by the group it falls in, not only by the labelled point that happens to be nearest. One common way to do it, in steps:
+In semi-supervised learning, the unlabelled rows show where the groups are, and the few labels say which class each group belongs to. A new point gets the class of the group it falls in, even when the labelled point nearest to it belongs to another class. One common way to do this has three steps:
 
-1. Cluster all the rows, ignoring the labels (unsupervised).
+1. Cluster all the rows, ignoring the labels. This step is unsupervised.
 2. Look at the labels inside each cluster, and give the cluster's label to its unlabelled rows.
-3. Now every row has a label, so train a classifier on them all (supervised).
+3. Now every row has a label, so train a classifier on all of them. This step is supervised.
 
-A photo library does exactly this. You upload a few thousand family photos and label none of them. The service clusters the faces: this face appears in photos 3, 8 and 14, that face in photos 4, 8 and 9. That part is clustering, and it needs nothing from you. But it cannot know who anybody is. You type one name under one face, and that single label is applied to the whole cluster. From then on you can search every photo by name.
+A photo library that recognises faces works this way. You upload a few thousand family photos and label none of them. The service clusters the faces: one face appears in photos 3, 8 and 14, another in photos 4, 8 and 9. This clustering needs nothing from you, but it cannot tell who anybody is. You type one name under one face, and that single label is applied to the whole cluster. From then on you can search every photo by that name.
 
-Where it breaks: it rests on the assumption that the groups in the data line up with the classes you care about. If one cluster holds a mix of both classes, spreading a label through it spreads mistakes. In the photo library that is the moment it merges two brothers into one person, and you have to split them by hand.
+The method assumes that the groups in the data line up with the classes you care about. If one cluster holds a mix of both classes, giving the whole cluster one label spreads mistakes through it. In the photo library, this happens when the service merges two brothers into one person, and you have to split them by hand.
 
 ## What to remember
 
-- Unsupervised learning has inputs and no answers. It learns the structure of the table itself.
+- Unsupervised learning uses data that has inputs and no answers. It learns the structure of the table itself.
 - Clustering groups rows. Nobody defines the groups, names them, or says how many there should be.
-- A row is a point, and likeness is distance. Straight-line distance is one squared difference per feature, summed, then a square root.
-- A good clustering has small distances inside a group and large distances between groups.
-- Association relates items, not rows: people who buy X tend to buy Y.
-- Dimensionality reduction makes fewer columns, for cost, for noise and to be able to plot. PCA is the name to know.
-- Clusters can place new rows: assign each to the nearest centroid, the average point of a cluster.
+- For clustering, each row is treated as a point, and how alike two rows are is measured by the distance between them. The straight-line distance is found by squaring the difference for each feature, adding the squares, and taking the square root.
+- A good clustering has small distances inside each group and large distances between groups.
+- Association relates items, not rows. It finds rules such as "people who buy X tend to buy Y".
+- Dimensionality reduction makes fewer columns, to save computing cost, to remove useless or repeated columns, and to be able to plot the data. PCA is the method to know.
+- Clusters can place new rows: each new row joins the cluster with the nearest centroid, which is the average point of the cluster.
 - Semi-supervised learning uses many unlabelled rows to find the groups and a few labels to name them.
-- With no answer column, there is nothing to mark the result against. That is the standing weakness of everything in this post.
+- With no answer column, there is nothing to check the result against. This is the main weakness of unsupervised learning.
 
-The third kind of learning, where the answer arrives late and only as a score, is [reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/).
+In the third kind of learning, [reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/), there are no answers either. The learner acts and then receives a score, which often arrives some time later.
 
 ## Test yourself
 
@@ -218,10 +210,10 @@ The third kind of learning, where the answer arrives late and only as a score, i
 
 > **Answers.**
 > 1. The gaps are 6 and 8. The squares are 36 and 64, the sum is 100, and the distance is 10.
-> 2. Association. The question is about items that are bought together, not about which customers are alike.
-> 3. To (2, 2) the gaps are 5 and 2, so the distance is the square root of 29, about 5.39. To (10, 6) the gaps are 3 and 2, so it is the square root of 13, about 3.61. The customer belongs to the second cluster.
-> 4. Semi-supervised learning. The unlabelled tickets show which tickets group together, so each of the 200 labels can stand for a whole group and not for one ticket.
-> 5. Accurate against what? Accuracy needs known answers to compare with, and clustering has none. Either some labels existed after all, or the number measures something else.
+> 2. Association. The question is about items that are bought together, and not about which customers are alike.
+> 3. To (2, 2) the gaps are 5 and 2, so the distance is the square root of 29, about 5.39. To (10, 6) the gaps are 3 and 2, so the distance is the square root of 13, about 3.61. The customer belongs to the second cluster.
+> 4. Semi-supervised learning. The unlabelled tickets show which tickets group together, so each of the 200 labels can stand for a whole group of tickets instead of one ticket.
+> 5. Ask what the clustering was compared with. Accuracy needs known answers to compare with, and clustering has none. Either some labels existed after all, or the number measures something else.
 
 ## Figures
 

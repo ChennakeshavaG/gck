@@ -1,35 +1,35 @@
 ---
 title: "[Draft] Lab: a first model, start to finish"
 date: 2026-10-24
-description: "One whole machine learning project in about twenty lines of Python: 101 zoo animals, a decision tree, a score, and a bug in the picture of the tree."
+description: "A complete small project in Python: train a decision tree to sort 101 animals into seven classes, measure how often it is right, and find the one animal it gets wrong."
 ---
 
-Everything so far has been ideas. This post runs them once, for real, on a problem small enough to check by hand.
+In this lab you build a complete small machine learning project in Python, from loading the data to measuring the result. The problem is small enough that every result can be checked by hand.
 
-The problem: given a few simple facts about an animal (does it have feathers, does it give milk, how many legs), say which group it belongs to: mammal, bird, fish and so on. The data is a table of 101 zoo animals. The whole project is about twenty lines of Python, and by the end there is a trained model, a picture of what it learned, and a number for how good it is.
+The task is to say which group an animal belongs to, such as mammal, bird or fish, from a few simple facts about it: whether it has feathers, whether it gives milk, how many legs it has. The data is a table of 101 zoo animals. The model is a decision tree, which sorts an animal by asking a chain of yes or no questions about it. The whole project is about twenty lines of Python. At the end you have a trained model, a picture of what it learned, and a number for how often it is right on animals it did not learn from.
 
-## Where this sits
+## What the lab uses from earlier posts
 
-Three earlier posts meet here.
+The lab uses ideas from three earlier posts.
 
 - It is [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/): every animal in the table comes with the right answer, and the model learns from those answers.
-- It is **classification**: the answer is one of a fixed set of groups, not a number on a scale. With seven groups it is **multi-class** classification (more than two classes). Both terms are from the same post.
-- It follows the workflow of [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/), one step after another, in a shortened form: there is no choosing between models here and no search for better settings.
+- It is **classification**: the answer is one of a fixed set of groups, and not a number on a scale. With seven groups it is **multi-class** classification, which means classification with more than two classes. Both terms are explained in the supervised learning post.
+- It follows the workflow of [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/), one step after another, in a shortened form. There is no choosing between models and no search for better settings.
 
-The steps, and the heading that covers each:
+Each step of that workflow, and the heading below that covers it:
 
 | Step | What happens | Here |
 | --- | --- | --- |
 | 1 | Understand the data and the problem | The data |
-| 2 | Prepare the data | The data, Split |
+| 2 | Prepare the data | The data; Splitting the data |
 | 3 | Build the model | Fit and predict |
 | 4 | Look at the model | Reading the tree |
-| 5 | Measure it | How good is it |
+| 5 | Measure it | Measuring the model |
 
-The tools are the two that the field uses every day, which is why the code here is Python and not Java:
+The code is in Python because the two libraries used every day in machine learning are written for Python:
 
-- **pandas**: a library for tables of data. Its table type is called a **DataFrame**: think of a result set held in memory, with named columns.
-- **scikit-learn** (imported as `sklearn`): the standard Python library of ready-made machine learning models.
+- **pandas** is a library for tables of data. Its table type is called a **DataFrame**: a table held in memory, with named columns, much like a database result set.
+- **scikit-learn**, imported as `sklearn`, is the standard Python library of ready-made machine learning models.
 
 ## The data
 
@@ -44,9 +44,9 @@ dataset.shape
 (101, 18)
 ```
 
-`read_csv` reads a comma separated file into a table, taking the first line as the column names. `shape` is the size of the table as (rows, columns): 101 rows and 18 columns.
+`read_csv` reads a comma separated file into a table and takes the first line as the column names. `shape` is the size of the table as (rows, columns). This table has 101 rows and 18 columns.
 
-A reminder from [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a row is a **sample** (one example) and a column is a **feature** (one fact about each example). Here a sample is one animal. The 18 columns are of three kinds:
+As in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a row is a sample (one example) and a column is a feature (one fact about each example). Here a sample is one animal. The 18 columns are of three kinds:
 
 | Columns | How many | What they are |
 | --- | --- | --- |
@@ -54,9 +54,9 @@ A reminder from [What machine learning is](/library/ai-ml-course/semester-1/intr
 | `hair` to `catsize` | 16 | The features. 15 are yes or no (1 or 0); `legs` is a count |
 | `class_type` | 1 | The answer: a whole number from 1 to 7 |
 
-The 16 features, in file order: `hair`, `feathers`, `eggs`, `milk`, `airborne`, `aquatic`, `predator`, `toothed`, `backbone`, `breathes`, `venomous`, `fins`, `legs`, `tail`, `domestic`, `catsize`. Most say what they mean. `airborne` is "can fly", `aquatic` is "lives in water", and `catsize` is "about the size of a cat or larger". There are no blank values anywhere in the file.
+The 16 features, in file order, are `hair`, `feathers`, `eggs`, `milk`, `airborne`, `aquatic`, `predator`, `toothed`, `backbone`, `breathes`, `venomous`, `fins`, `legs`, `tail`, `domestic` and `catsize`. Most of the names are clear. `airborne` means "can fly", `aquatic` means "lives in water", and `catsize` means "about the size of a cat or larger". There are no blank values anywhere in the file.
 
-`dataset.head()` shows the first five rows. Eighteen columns do not fit on a phone, so the table below is turned on its side: ==each column here is one row of the file==, one animal.
+`dataset.head()` shows the first five rows. Eighteen columns are too wide for a phone screen, so the table below is turned on its side: each column of it is one row of the file, that is, one animal.
 
 | Column | aardvark | antelope | bass | bear | boar |
 | --- | --- | --- | --- | --- | --- |
@@ -78,11 +78,11 @@ The 16 features, in file order: `hair`, `feathers`, `eggs`, `milk`, `airborne`, 
 | catsize | 1 | 1 | 0 | 1 | 1 |
 | class_type | 1 | 1 | 4 | 1 | 1 |
 
-So an animal, as far as the model is concerned, is sixteen small numbers. The bass is `0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0` and its answer is 4.
+To the model, an animal is a list of sixteen small numbers. The bass, for example, is `0, 0, 1, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0, 0`, and its answer is 4.
 
 ### The seven classes
 
-The file holds only the numbers 1 to 7. The names are not in it; they come from the description of the dataset, and they match the animals that carry each number.
+The file holds only the class numbers 1 to 7. The names of the classes are not in the file. They come from the description of the dataset, and they fit the animals that carry each number.
 
 | class_type | Name | Animals | Examples |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ The file holds only the numbers 1 to 7. The names are not in it; they come from 
 | 6 | Bug | 8 | flea, gnat, honeybee |
 | 7 | Invertebrate | 10 | clam, crab, octopus |
 
-The classes are very uneven: 41 mammals against 4 amphibians. That matters twice below, in the split and in how far the score can be trusted.
+The classes are very uneven in size: there are 41 mammals and only 4 amphibians. This affects how the data is split and how far the score can be trusted, both explained below.
 
 ### Dropping the name, and naming x and y
 
@@ -108,17 +108,17 @@ Y = dataset['class_type']
 
 - `tolist()` copies the name column into a plain Python list, to keep it for later.
 - `drop('animal_name', axis=1)` returns the table without that column. `axis=1` means "a column"; `axis=0` would mean "a row".
-- `loc[:, condition]` picks all rows (the `:`) and only the columns where the condition is true: every column except `class_type`.
+- `loc[:, condition]` picks all rows (the `:`) and only the columns where the condition is true, which here is every column except `class_type`.
 
-In the words of the supervised learning post, `X` is the **input x** (the 16 feature columns) and `Y` is the **target y** (the `class_type` column, the thing to predict). The model's job is to find a function from x to y.
+In the terms of the supervised learning post, `X` is the input x (the 16 feature columns) and `Y` is the target y (the `class_type` column, the thing to predict). The model's job is to find a function that maps x to y.
 
-Why drop the name? A feature has to be something that carries over to an animal the model has never met. A name does not. In this table a name is very nearly a primary key: 100 distinct names over 101 rows. A model given the key can only learn "aardvark is 1", which is a lookup table, and a lookup table has nothing to say about a new key.
+The name is dropped because a feature has to be something that carries over to an animal the model has never seen, and a name does not. In this table the name is very nearly a primary key: there are 100 distinct names over 101 rows. A model given the names could only learn facts such as "aardvark is 1". That is a lookup table, and a lookup table gives no answer for a name it does not contain.
 
-> **A small trap in the wording.** The dataset's own description says "16 features" and then lists 17 names, because it counts `animal_name` in the list. The count is right and the list is one too long: the features are `hair` to `catsize`.
+> **A mismatch in the dataset's description.** The dataset's own description says "16 features" and then lists 17 names, because it counts `animal_name` in the list. The count is right and the list is one too long: the features are `hair` to `catsize`.
 
-## Split: 70 to learn from, 31 to be tested on
+## Splitting the data: 70 to train on, 31 to test
 
-A model is judged on samples it has not seen. Otherwise a perfect score could only mean it memorised the answers. So the table is cut in two: the **training set**, which the model learns from, and the **test set**, which is kept aside as the exam. (Both are introduced in [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/).)
+A model is judged on samples it has not seen. A high score on the samples it learned from could mean only that it memorised their answers. So the table is cut in two: the **training set**, which the model learns from, and the **test set**, which is kept aside and used only to measure the model. Both are introduced in [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/).
 
 ```python
 from sklearn.model_selection import train_test_split
@@ -127,9 +127,9 @@ from sklearn.model_selection import train_test_split
     X, Y, stratify=Y, test_size=0.3)
 ```
 
-`train_test_split` shuffles the rows at random and cuts them into two parts, keeping each row's features and its answer together. It hands back four pieces: training features, test features, training answers, test answers.
+`train_test_split` shuffles the rows at random and cuts them into two parts, keeping each row's features and its answer together. It returns four pieces: the training features, the test features, the training answers and the test answers.
 
-`test_size=0.3` asks for 30 percent of the rows in the test set. 30 percent of 101 is 30.3, and a third of an animal cannot be tested, so the library rounds the test set up:
+`test_size=0.3` asks for 30 percent of the rows in the test set. 30 percent of 101 is 30.3, and a test set must hold a whole number of rows, so the library rounds the size of the test set up:
 
 $$
 \begin{aligned}
@@ -138,13 +138,13 @@ $$
 \end{aligned}
 $$
 
-The brackets with feet only at the top mean "round up to the next whole number".
+The brackets with a bar only at the top, as in $\lceil 30.3 \rceil$, mean "round up to the next whole number".
 
-### What stratify buys
+### What stratify does
 
-A plain random cut of 101 rows could easily put all four amphibians in the training set. Then the exam never asks about amphibians. Or it could put all four in the test set, and the model is examined on a class it never saw.
+A plain random cut of 101 rows could easily put all four amphibians in the training set. The test set would then contain no amphibians, and the model would never be tested on them. The cut could also put all four in the test set, and the model would be tested on a class it never saw in training.
 
-`stratify=Y` prevents this. A **stratified split** keeps the mix of classes the same in both parts as in the whole table: each class is cut 70 to 30 on its own, as nearly as whole animals allow.
+`stratify=Y` prevents this. A **stratified split** keeps the mix of classes the same in both parts as in the whole table. Each class is cut 70 to 30 on its own, as nearly as whole animals allow.
 
 | Class | All | Train | Test |
 | --- | --- | --- | --- |
@@ -157,22 +157,22 @@ A plain random cut of 101 rows could easily put all four amphibians in the train
 | 7 Invertebrate | 10 | 7 | 3 |
 | Total | 101 | 70 | 31 |
 
-Every class is in both parts. If you have ever load tested a service with traffic that had the same mix of request types as production, and not a random hour that happened to be all health checks, this is the same care.
+Every class is in both parts.
 
-### The split is random, so the numbers move
+### The split is random, so results change between runs
 
-The call above passes no seed for the random shuffle. Every run therefore cuts the animals differently, the model learns from a different 70, and the tree, the score and the table of mistakes all come out a little different. ==The numbers in this post are from one particular run==: run the same code and yours will not match exactly.
+The call above passes no seed (the starting number for the random number generator), so every run shuffles the animals differently. The model then learns from a different 70 animals each time, and the tree, the score and the table of mistakes all come out a little different. The results below come from one particular run, so if you run the same code, your numbers will not match exactly.
 
-To get the same split every time, fix the seed with `random_state`. Any whole number will do; what matters is that it stays the same. The tree has some randomness of its own (when two questions separate the animals equally well, the pick can differ between runs), so for a fully repeatable result the model takes the same argument: `DecisionTreeClassifier(random_state=42)`.
+To get the same split every time, fix the seed with the `random_state` argument. Any whole number will do, as long as it stays the same from run to run.
 
 ```python
 (X_train, X_test, Y_train, Y_test) = train_test_split(
     X, Y, stratify=Y, test_size=0.3, random_state=42)
 ```
 
-It is the same reason a test that uses random data pins its seed: a result you cannot reproduce is one you cannot debug.
+The tree also has some randomness of its own: when two questions separate the animals equally well, the one it picks can differ between runs. For a fully repeatable result, give the model the same argument: `DecisionTreeClassifier(random_state=42)`. Fix both seeds whenever you need to reproduce a result exactly or compare two models on the same split.
 
-## Fit and predict: three lines
+## Fit and predict
 
 ```python
 from sklearn.tree import DecisionTreeClassifier
@@ -182,19 +182,17 @@ model.fit(X_train, Y_train)
 Y_predict = model.predict(X_test)
 ```
 
-That is the whole of the machine learning. Line by line:
+These three lines create the model, train it and use it. Line by line:
 
 1. `DecisionTreeClassifier()` creates an empty model with every setting left at its default. It has learned nothing yet. A **decision tree** is a model that asks a chain of yes or no questions about the features ("does it give milk?") and follows the answers to a class.
 2. `fit(X_train, Y_train)` means "learn from these examples". The tree looks at the 70 training animals with their answers and works out which questions separate the classes. This is the **training**.
-3. `predict(X_test)` means "give me your answer for these rows". The model is handed the features of the 31 test animals and not their answers. It returns 31 class numbers. Predicting does not change the model.
+3. `predict(X_test)` means "give me your answer for these rows". The model is given the features of the 31 test animals, without their answers, and it returns 31 class numbers. Predicting does not change the model.
 
-Every classifier and regressor in scikit-learn is used through these same two calls, `fit` and `predict`. In Java terms they all implement one interface, so swapping the model is a change to one line. That is what makes the exercise at the end so cheap.
+Every model in scikit-learn, for classification or for regression, is used through the same two calls, `fit` and `predict`. In Java terms they all implement one interface, so changing to another model means changing one line. The first of the things to try, at the end, does exactly that.
 
-### Build, then run
+### The learned tree as Java code
 
-For an engineer, the cleanest way to hold this: ==`fit` is the build and `predict` is the run==. The training data plays the part of the source, the fitted model is the artifact that the build produces, and predicting executes that artifact on new input.
-
-And what the build produces here is something very familiar: a nested if / else that nobody typed. This is the tree that came out of this run, written as Java:
+Training produced, in effect, a set of nested if / else statements that nobody typed. Here is the tree from this run, written as Java:
 
 ```java
 static String classify(Animal a) {
@@ -220,41 +218,41 @@ static String classify(Animal a) {
 }
 ```
 
-In [Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/) the choice was between writing such rules by hand and learning them. This is the learned version of exactly that kind of code. Nobody told the model that milk is what makes a mammal. It was given 70 rows and found that question itself.
+In [Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/), the choice was between writing rules like these by hand and learning them from examples. These rules were learned. Nobody told the model that giving milk is what makes a mammal; it found that question in the 70 training rows.
 
-Where the analogy stops: a compiler is exact, and its output does what the source says. `fit` is an estimate from the examples it happened to get. Seventy different animals can give a different set of questions, and nothing guarantees the result is right for an animal outside the table. That is why the next step after a build here is not "ship it" but "measure it".
+The learned rules are an estimate based on the examples the tree happened to get. A different 70 animals can give a different set of questions, and nothing guarantees that the rules are right for an animal outside the table. So after training, the next step is to measure the model on animals it has not seen.
 
 ## Reading the tree
 
-scikit-learn can draw the trained tree (the notebook's code for it is in the section on what is wrong, below). The top of it, redrawn:
+scikit-learn can draw the trained tree. The notebook's code for that is shown below, under "What is wrong in the notebook". The figure redraws the top of the tree.
 
 ```figure
 tree
-The tree learned from the 70 training animals. Each question box shows how many training animals reach it. A box with an accent border is an answer.
+The top of the tree learned from the 70 training animals. The number in each box is how many training animals reach it. A box with a coloured border is an answer.
 ```
 
 How to read it:
 
-- Start at the top box, the **root**. All 70 training animals start there.
+- Start at the top box, called the **root**. All 70 training animals start there.
 - Each box asks one question about one feature. Follow "yes" or "no" to the next box.
-- A box with no question is a **leaf**: an answer. An animal that lands there is given that class.
-- The number in a box is how many training animals reach it. The numbers add up: 70 animals at the root are 28 that give milk and 42 that do not.
+- A box with no question is a **leaf**, which is an answer. An animal that lands there is given that class.
+- The number in a box is how many training animals reach it. The numbers add up: the 70 animals at the root are 28 that give milk and 42 that do not.
 
-Follow the bass from the table above. Milk: no. Feathers: no. Fins: yes. Fish, in three questions, and the other thirteen features were never looked at.
+Take the bass from the table above. It does not give milk, it has no feathers, and it has fins, so the tree answers Fish after three questions. The other thirteen features are never looked at.
 
-The whole tree has 8 questions and 9 leaves. The part not drawn handles the 13 training animals without a backbone: 5 legs or fewer means Invertebrate; with 6 or 8 legs, an animal that does not hunt is a Bug, a hunter that does not fly is an Invertebrate, and a hunter that flies is a Bug.
+The whole tree has 8 questions and 9 leaves. The part not drawn handles the 13 training animals without a backbone. An animal with 5 legs or fewer is an Invertebrate. Among animals with 6 or 8 legs, one that does not hunt is a Bug, a hunter that does not fly is an Invertebrate, and a hunter that flies is a Bug.
 
-Three things worth noticing:
+The tree shows three things:
 
-1. **Every leaf is pure.** Each one holds training animals of a single class. The tree kept asking questions until it had separated the 70 training animals perfectly. Whether that carries over to new animals is a separate matter, and it is what the test set is for.
-2. **One question peels off one whole class.** All 28 training mammals, and nothing else, give milk. All 14 birds, and nothing else, have feathers. Easy classes go first.
-3. **The count feature needed no special handling.** In the library's own picture the root question is written `milk <= 0.5`. For a feature that is only 0 or 1, "at most 0.5" simply means "is 0", so it is a roundabout way of writing "does not give milk". For `legs` the same form gives `legs <= 5.5`, a real threshold on a count. One kind of question covers both kinds of feature.
+1. Every leaf holds training animals of a single class. Such a leaf is called **pure**. The tree kept asking questions until it had separated the 70 training animals perfectly. Whether that carries over to new animals is a separate matter, and the test set is there to measure it.
+2. Some questions separate one whole class from the rest. All 28 training mammals, and nothing else, give milk. All 14 birds, and nothing else, have feathers. The classes that a single question can separate are split off first.
+3. The tree uses the same kind of question for the yes or no features and for the count feature, `legs`. In the library's own drawing, the root question is written `milk <= 0.5`, which means "milk is at most 0.5". For a feature that is only 0 or 1, that is the same as "milk is 0", that is, "does not give milk". For `legs` the same form of question gives `legs <= 5.5`, a real cut-off on a count.
 
-> **Two differences from the library's picture.** There, each question is of the form "feature at most some value", the "true" branch goes left, and each box also carries a number called `gini`, which measures how mixed the classes in the box are: 0 means all one class. The figure above turns each question round into plain words and leaves `gini` out.
+> **How the figure differs from the library's drawing.** In the library's drawing, each question has the form "feature at most some value", the "true" branch goes to the left, and each box also shows a number called `gini`, which measures how mixed the classes in the box are (0 means all one class). The figure above writes each question the other way round, in plain words, and leaves out `gini`.
 
-How the tree chooses its questions, and what `gini` has to do with it, belongs to a later post on decision trees. Here the tree is only read, not grown.
+How the tree chooses its questions, and how `gini` is used to choose them, comes later in the course with decision trees.
 
-## How good is it
+## Measuring the model
 
 ### Accuracy
 
@@ -269,7 +267,7 @@ print(acc * 100, "%")
 96.7741935483871 %
 ```
 
-**Accuracy** is the share of predictions that are right. `accuracy_score` compares the 31 true classes with the 31 predicted ones and returns that share as a number from 0 to 1. The long decimal is nothing mysterious:
+**Accuracy** is the share of predictions that are right. `accuracy_score` compares the 31 true classes with the 31 predicted ones and returns that share as a number from 0 to 1, which the code multiplies by 100 to print a percentage. The long decimal is 30 divided by 31:
 
 $$
 \begin{aligned}
@@ -279,11 +277,11 @@ $$
 \end{aligned}
 $$
 
-The tree got 30 of the 31 test animals right and one wrong. In the terms of the first post, this is the performance measure P, for the task T of classifying animals, after the experience E of 70 examples.
+The tree got 30 of the 31 test animals right and one wrong. In the terms of the first post of the week, this is the performance measure P, for the task T of classifying animals, after the experience E of 70 examples.
 
 ### The confusion matrix
 
-Accuracy says one answer was wrong. It does not say which. The **confusion matrix** does: it is a table that counts, for each true class, how many animals were predicted as each class.
+Accuracy counts the wrong answers but does not say which class was mistaken for which. The **confusion matrix** does. It is a table that counts, for each true class, how many animals were predicted as each class.
 
 ```python
 from sklearn.metrics import confusion_matrix
@@ -302,7 +300,7 @@ print(conf_matrix)
  [ 0  0  0  0  0  0  3]]
 ```
 
-The same output with its headings. ==Each row is a true class; each column is a predicted class==, both in number order 1 to 7.
+Here is the same output with headings added. Each row is a true class and each column is a predicted class, both in number order from 1 to 7.
 
 | True class | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -316,27 +314,27 @@ The same output with its headings. ==Each row is a true class; each column is a 
 
 How to read it:
 
-- **The diagonal is the right answers.** Row 1, column 1: 13 animals that are mammals and were called mammals. Add the diagonal and you get 13 + 6 + 1 + 4 + 1 + 2 + 3 = 30, the top of the accuracy fraction.
-- **Anything off the diagonal is a mistake**, and its position says what kind. The bold 1 sits in row 3, column 5: one animal that is truly a Reptile was predicted to be an Amphibian.
-- **Each row adds up to how many of that class were in the test set**: 13, 6, 2, 4, 1, 2, 3. These are the test column of the stratified split above, and they total 31.
+- The diagonal, from top left to bottom right, holds the right answers. Row 1, column 1 is 13: thirteen animals that are mammals and were predicted to be mammals. The diagonal adds up to 13 + 6 + 1 + 4 + 1 + 2 + 3 = 30, the number of right answers in the accuracy fraction.
+- Every number off the diagonal is a mistake, and its position says what kind of mistake. The bold 1 is in row 3, column 5: one animal that is truly a Reptile was predicted to be an Amphibian.
+- Each row adds up to the number of animals of that class in the test set: 13, 6, 2, 4, 1, 2, 3. These are the test column of the stratified split above, and they total 31.
 
-It is a group-by on the pair (true class, predicted class), with a count. If accuracy is the overall error rate of a service, the confusion matrix is the breakdown by endpoint: it tells you where to look.
+In database terms, the confusion matrix is a count grouped by the pair (true class, predicted class).
 
 ### The one mistake
 
-A reptile was called an amphibian. The tree explains why. In the figure, reptiles and amphibians are told apart by a single question: among animals with a backbone and without milk, feathers or fins, does it live in water? The three training reptiles all lived on land and the three training amphibians all lived in water, so "water" was a perfect rule for the 70 animals the tree saw.
+The one mistake was a reptile predicted to be an amphibian, and the tree shows why it happened. In the figure, reptiles and amphibians are told apart by a single question. For an animal that has a backbone but no milk, feathers or fins, the tree asks whether it lives in water. The three training reptiles all lived on land and the three training amphibians all lived in water, so "lives in water" was a perfect rule for the 70 animals the tree saw.
 
-It is not a perfect rule for the world. In the file exactly one reptile lives in water: the sea snake. It was not among the three training reptiles (they all went down the "no" branch), so it must have been in the test set, and the tree's rule sends it to Amphibian. ==The misjudged animal was almost certainly the sea snake.== This is worked out from the data and the tree; the code never prints which animal it was (one of the things to try below does).
+The rule is wrong for some animals outside the training set. In the file exactly one reptile lives in water: the sea snake. It was not among the three training reptiles, because they all went down the "no" branch. So it must have been in the test set, where the tree's rule sends it to Amphibian. The animal that was misjudged was therefore almost certainly the sea snake. This is worked out from the data and the tree; the code never prints which animal it was. The second of the things to try, below, prints it.
 
-It is a small, complete picture of what the test set is for. The tree made no mistake at all on its training animals, and the rule it learned was still wrong for a case its training data did not contain. The gap between "right on what I saw" and "right on what comes next" is **generalization**, from the workflow post, and here it is one sea snake wide.
+The mistake shows what the test set is for. The tree made no mistakes at all on its training animals, and the rule it learned was still wrong for a kind of animal its training data did not contain. How well a model does on data it has not seen is called **generalization** (see [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/)), and the test set is how it is measured.
 
 ### How far to trust 96.77 percent
 
-Not to the second decimal, and not really to the first digit either. Thirty-one animals is a short exam: each question is worth 1 / 31, about 3.2 points, so the only scores possible near the top are 100, 96.77, 93.55 and so on. One more slip and the model is a "93 percent model". On top of that, the Amphibian class was tested on a single animal and Reptile and Bug on two each, so for those classes the exam says almost nothing. And a different random split would give a different exam. Read the figure as "it gets nearly all of them right on this small table", and no finer.
+The score of 96.77 percent is much less precise than its decimals suggest. With 31 test animals, each animal is worth 1 / 31 of the score, about 3.2 percentage points, so the only possible scores near the top are 100, 96.77, 93.55 and so on. One more mistake would turn it into a 93.55 percent model. Also, the Amphibian class was tested on a single animal, and Reptile and Bug on two each, so the test says almost nothing about how well the model handles those classes. A different random split would give a different test set, and a different score. The fair reading of the score is that the tree gets nearly all the animals right on this small table, and nothing more precise than that.
 
 ## What is wrong in the notebook
 
-The lab's notebook draws the tree like this (trimmed, with the same behaviour):
+The notebook that comes with the lab draws the tree with the code below, shortened but with the same behaviour:
 
 ```python
 class_int = dataset['class_type'].unique().tolist()
@@ -362,19 +360,19 @@ graph = graphviz.Source(dot_data)
 graph
 ```
 
-`export_graphviz` writes the tree out as a description of a drawing (boxes and arrows), and `graphviz`, a separate drawing library, turns that into a picture. The picture it produces has the right shape and the right numbers, and ==six of its seven class labels are wrong==.
+`export_graphviz` writes the tree out as a description of a drawing (boxes and arrows), and `graphviz`, a separate drawing library, turns that description into a picture. The picture has the right shape and the right numbers, but six of its seven class labels are wrong.
 
 ### The symptom
 
-The leaf that holds the 14 animals with feathers is labelled "Fish". The leaf that holds the 9 animals with fins is labelled "Invertebrate". Anyone who reads the questions on the way down can see something is off: feathers do not make a fish.
+The leaf that holds the 14 animals with feathers is labelled "Fish". The leaf that holds the 9 animals with fins is labelled "Invertebrate". Reading the questions on the path down to a leaf shows the problem: an animal with feathers is not a fish.
 
 ### The cause
 
-`unique()` returns the distinct values of a column in the order they first appear in the file. The first rows are aardvark (1), antelope (1), bass (4), and so on, so `class_int` comes out as 1, 4, 2, 7, 6, 5, 3. The list of names was written to line up with that: Mammal for 1, Fish for 4, Bird for 2. Zipped together they make a correct lookup table.
+`unique()` returns the distinct values of a column in the order they first appear in the file. The first rows are aardvark (1), antelope (1), bass (4), and so on, so `class_int` comes out as 1, 4, 2, 7, 6, 5, 3. The list of names was written to line up with that order: Mammal for 1, Fish for 4, Bird for 2. `zip` pairs the two lists item by item, and `dict` turns the pairs into a lookup table, so `dictionary` is correct.
 
-But that lookup table, `dictionary`, is never used. What is passed to the drawing is the bare list `class_names`, and the library does not match names to class numbers by any lookup. It matches by position: the model keeps its classes in sorted order (1, 2, 3, 4, 5, 6, 7), and it takes the first name for the first of those, the second name for the second, and so on.
+The lookup table `dictionary` is never used, though. The drawing is given the plain list `class_names`, and the library matches names to classes by position. The model keeps its classes in sorted order (1, 2, 3, 4, 5, 6, 7), and the library gives the first name to the first of those, the second name to the second, and so on.
 
-So the list is in file order, and it is read in sorted order:
+So the names are written in file order but read in sorted order:
 
 | Position | Real class | Label printed |
 | --- | --- | --- |
@@ -386,11 +384,11 @@ So the list is in file order, and it is read in sorted order:
 | 6th | 6 Bug | Amphibian |
 | 7th | 7 Invertebrate | Reptile |
 
-Only Mammal survives, because class 1 happens to be first in both orders. It is the bug you get from passing two parallel arrays that were sorted differently: nothing fails, every value is a valid name, and the output is quietly wrong.
+Only Mammal is right, because class 1 happens to come first in both orders. Nothing in the code fails and every label is a real class name, so nothing on the screen warns that the labels are wrong.
 
-### Why the score is untouched
+### Why the score is still right
 
-The accuracy and the confusion matrix never see a name. They compare class numbers with class numbers: `Y_test` against `Y_predict`. The model itself was trained on numbers too. The names exist only in the drawing, so only the drawing is wrong. The 96.77 percent stands.
+The accuracy and the confusion matrix never use a name. They compare class numbers with class numbers: `Y_test` against `Y_predict`. The model itself was trained on numbers too. The names exist only in the drawing, so only the drawing is wrong, and the score of 96.77 percent stands.
 
 ### The fix
 
@@ -401,20 +399,20 @@ class_names = ['Mammal', 'Bird', 'Reptile', 'Fish',
                'Amphibian', 'Bug', 'Invertebrate']
 ```
 
-The figure in this post uses these names.
+The tree figure above uses these names.
 
-The lesson reaches past this notebook. A wrong label on a picture gives no error and no warning. The only check is the one that caught it here: read the model and ask whether it makes sense. A tree can be read, which is a large part of why it is the first model to meet.
+A wrong label on a picture gives no error and no warning, in this notebook or anywhere else. The only way to catch it is the way it was caught here: read the model and check that it makes sense. A decision tree can be read by a person, and that is a large part of why it is a good first model.
 
-### Smaller things that teach something
+### Other problems in the notebook
 
-- **Three values are built and never used**: `dictionary`, `class_int` (beyond building the dictionary) and `animal_names`, which was saved "for later" with no later. The unused dictionary is the telling one: the correct pairing was sitting right there.
-- **The feature names are taken as "every column but the last"**, which works only because `class_type` happens to be the last column. `list(X.columns)` says the same thing without leaning on the order.
-- **The frog is in the file twice**, as two rows that differ only in `venomous`. A split can put one frog in training and the other in the test set, and then one exam question is very nearly one the model has already seen the answer to. Duplicates across the two sets make a score look better than it is. Worth checking for in any real table.
-- **"30 percent" is 31 animals**, as worked out above. The notebook's comment says 70 and 30 percent; that is approximate.
+- Three values are built and never used: `dictionary`, `class_int` (except to build the dictionary) and `animal_names`, which was saved "for later" and not used again. The unused dictionary matters most, because it held the correct pairing of names and numbers.
+- The feature names are taken as "every column but the last". That works only because `class_type` happens to be the last column. `list(X.columns)` gives the same names without depending on the order of the columns.
+- The frog is in the file twice, as two rows that differ only in `venomous`. A split can put one frog in the training set and the other in the test set. One test animal is then nearly identical to an animal whose answer the model has already learned. Duplicates across the two sets make a score look better than it is, so check for them in any real table.
+- The notebook's comment says the split is 70 and 30 percent. That is approximate: as worked out above, the test set is 31 animals.
 
 ## Things to try
 
-1. **Another model, same steps.** Pick another model from scikit-learn, run the same steps, and compare the two. Only the line that creates the model changes (and its import). A natural first choice is k-nearest neighbours, the instance-based learner from [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/): it answers by finding the stored animals most like the new one.
+1. Try another model with the same steps. Pick another model from scikit-learn, run the same steps, and compare the two. Only the line that creates the model changes, along with its import. A good first choice is k-nearest neighbours, the instance-based learner from [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/), which answers by finding the stored animals most like the new one.
 
    ```python
    from sklearn.neighbors import KNeighborsClassifier
@@ -422,9 +420,9 @@ The lesson reaches past this notebook. A wrong label on a picture gives no error
    model = KNeighborsClassifier()
    ```
 
-   Keep the split the same for both models (fix `random_state`), or you are comparing two different exams. And remember how coarse the exam is: on 31 animals, a difference of one answer between two models is not evidence that either is better.
+   Use the same split for both models by fixing `random_state`; otherwise the two models are tested on different animals. With only 31 test animals, a difference of one answer between two models is no evidence that either is better.
 
-2. **Name the animal that was missed.** The saved list of names finally earns its keep. The test rows keep their original row numbers, which index straight into it.
+2. Print the name of the animal that was missed, using the saved list `animal_names`. The test rows keep their row numbers from the original table, and those numbers index directly into the list.
 
    ```python
    rows = zip(X_test.index, Y_test, Y_predict)
@@ -433,11 +431,11 @@ The lesson reaches past this notebook. A wrong label on a picture gives no error
            print(animal_names[i], truth, guess)
    ```
 
-   With an unfixed seed your split will differ, so you may see another animal, several, or none.
+   Without a fixed seed your split will be different, so you may see another animal, several animals, or none.
 
-3. **See how much the score moves.** Run the split, fit and score for `random_state` 0 to 19 and write down the twenty accuracies. The spread you see is the honest width of "96.77 percent".
+3. Measure how much the score varies. Run the split, the fit and the scoring for each `random_state` from 0 to 19, and write down the twenty accuracies. Their spread shows how much a single figure such as 96.77 percent can be trusted.
 
-4. **Print the tree as text.** No drawing library needed, and no class names to get wrong:
+4. Print the tree as text. This needs no drawing library and no list of class names, so there are no labels to get wrong:
 
    ```python
    from sklearn.tree import export_text
@@ -445,18 +443,18 @@ The lesson reaches past this notebook. A wrong label on a picture gives no error
    print(export_text(model, feature_names=feature_names))
    ```
 
-5. **Limit the tree.** Create it as `DecisionTreeClassifier(max_depth=3)`, which allows at most three questions in a row. Which classes can it no longer tell apart, and what happens to the confusion matrix?
+5. Limit the tree. Create it as `DecisionTreeClassifier(max_depth=3)`, which allows at most three questions in a row. Find which classes it can no longer tell apart, and look at what happens to the confusion matrix.
 
 ## What to remember
 
-- A whole project is: load the table, separate x from y, split, fit, predict, measure. Here that is about twenty lines.
-- A column that only identifies a row is not a feature. Drop it.
-- Split before training, and judge only on the test set. With small classes, stratify, so that every class is in both parts.
-- A random split gives numbers that move from run to run. Fix `random_state` when you want to reproduce or compare.
-- `fit` is the build, `predict` is the run, and for a decision tree the built thing is an if / else that can be read.
-- Accuracy is right answers over all answers. The confusion matrix says which class was taken for which: rows are the truth, columns are the prediction, the diagonal is correct.
-- A score from 31 samples is a rough figure.
-- Read the model. The wrong labels on the tree gave no error; they were caught by a leaf of feathered animals called Fish.
+- A complete project has six steps: load the table, separate the features x from the target y, split the rows, fit, predict and measure. Here that took about twenty lines of Python.
+- A column that only identifies a row, such as a name, is not a feature. Drop it before training.
+- Split the data before training, and judge the model only on the test set. When some classes are small, use a stratified split so that every class is in both parts.
+- A random split gives different results on every run. Fix `random_state` when you need to reproduce a result or compare two models.
+- `fit` learns from the training rows and `predict` gives answers for new rows. For a decision tree, what `fit` produces is a set of if / else rules that a person can read.
+- Accuracy is the number of right answers divided by the number of all answers. The confusion matrix shows which class was taken for which: rows are the true classes, columns are the predicted classes, and the diagonal holds the right answers.
+- A score measured on 31 samples is only a rough figure.
+- Read the model to check that it makes sense. The wrong labels on the tree gave no error; they were noticed because a leaf of animals with feathers was labelled Fish.
 
 ## Check yourself
 
@@ -470,8 +468,8 @@ The lesson reaches past this notebook. A wrong label on a picture gives no error
 > 1. 29 / 31, which is 93.55 percent.
 > 2. Two animals that are truly Bugs (class 6) were predicted to be Invertebrates (class 7).
 > 3. Class 1 is first in sorted order, and it is also the first class to appear in the file, so the first name in the list is right in both orders.
-> 4. All four could land in the training set, so the exam never asks about them, or all four in the test set, so the model is examined on a class it never saw.
-> 5. Very little. This tree was perfect on its 70 training animals and still missed one of 31 new ones. Only the test set speaks about new animals.
+> 4. All four could land in the training set, so that the test set has no amphibians to check. Or all four could land in the test set, so that the model is tested on a class it never saw in training.
+> 5. Very little. This tree was perfect on its 70 training animals and still missed one of 31 new ones. Only the test set measures how the model does on new animals.
 
 ## Figures
 

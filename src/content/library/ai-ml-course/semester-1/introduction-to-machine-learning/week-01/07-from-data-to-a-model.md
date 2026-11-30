@@ -1,80 +1,70 @@
 ---
 title: "[Draft] From data to a model: feeding the data, and the workflow"
 date: 2026-10-24
-description: "What happens between having a table of data and having a model you can trust: how the data is fed in, whether the examples are kept or summarised, and the steps of the whole job."
+description: "How training data is fed to a model, whether a method keeps the examples or builds a model from them, and the steps from a problem to a tested model, including how to measure how wrong a guess is."
 ---
 
-The earlier posts of this week sorted learning by the kind of feedback the data carries: [supervised, unsupervised or reinforcement](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/). That answers "what is in the table?". This post is about everything that comes after: you have the table, and you want a model you can trust. What happens in between?
+Getting from a table of data to a model you can trust involves two choices and a series of steps. The first choice is how the data is fed into training: all at once, in pieces, or one sample at a time. The second choice is what is kept when training ends: the training samples themselves, or a summary of them. Each choice is a way of sorting learning methods, separate from sorting them by the kind of feedback the data carries (supervised, unsupervised or reinforcement, as in [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/)).
 
-Three questions:
+The series of steps is called the workflow. It runs from deciding whether to use machine learning at all to checking that the model works on data it has never seen, and every model in later weeks goes through it. Part of the workflow is measuring how wrong a model's answers are. You will work this out by hand for a set of guessed car prices, and then look for the guess that makes it smallest. Training a model means making a number like this as small as possible.
 
-1. **How is the data fed in?** All at once, in pieces, or one sample at a time.
-2. **What is left when training ends?** The examples themselves, or a summary of them.
-3. **What are the steps of the whole job?** From "should this be machine learning at all?" to "does it work on data it has never seen?".
-
-The first two are a second and a third way of sorting learning methods, separate from the kind of feedback. The third is the workflow that every later model goes through, one step at a time. Along the way there is a first worked calculation: a guess at a price, and a number that says how wrong the guess is. That one number is the seed of most of what follows.
-
-A reminder of the words used throughout, from [the first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a **sample** is one row of the table, a **feature** is one column, a **model** is the thing that turns a new row into an answer, and **training** is the work of building the model from the rows. A **label** is the answer column, when the table has one, and its values are the **classes** when the answer is a category (both are explained in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/)).
+The words from [the first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) are used throughout. A **sample** is one row of the table, a **feature** is one column, a **model** is the program that turns a new row into an answer, and **training** is the work of building the model from the rows. A **learner** is a particular method of building a model from data. A **label** is the answer column, when the table has one. When the answer is a category, its possible values are called **classes**. Both are explained in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/).
 
 ## All at once, in pieces, or one at a time
 
-Say the table has 100 samples. There are three ways to hand them to the thing that learns.
+Take a table of 100 samples. There are three ways to feed them into training.
 
-- **Batch learning** uses all the available data at once. All 100 samples go in together, and the model is built from the lot.
-- **Mini-batch learning** uses a subset at a time. The 100 samples are cut into, say, ten pieces of ten (each piece is a mini-batch), and the model is trained on one piece after another.
-- **Online learning** (also called incremental learning) uses a single sample at a time. This is the natural fit once a model is deployed and new data keeps arriving: each new sample is fed in as it comes, and the model shifts a little.
+- **Batch learning** uses all the available data at once. All 100 samples go in together, and the model is built from all of them.
+- **Mini-batch learning** uses a part of the data at a time. The 100 samples are cut into pieces, say ten pieces of ten samples each. Each piece is called a mini-batch, and the model is trained on one piece after another.
+- **Online learning**, also called incremental learning, uses one sample at a time. It suits a model that is already in use while new data keeps arriving: each new sample is fed in as it arrives, and the model changes a little.
 
 ```figure
 feed
 The same 100 samples, fed three ways. In the first two rows, each dot marks a moment when the model is adjusted; in the last, the model is adjusted at every sample.
 ```
 
-One word makes the comparison easier: a full trip through all the training data is called a **pass** (the field's own word is epoch). In one pass over 100 samples, batch learning adjusts the model once, mini-batches of ten adjust it ten times, and online learning adjusts it a hundred times.
+A full trip through all the training data is called a **pass**; the usual technical word is epoch. In one pass over 100 samples, batch learning adjusts the model once, mini-batches of ten adjust it ten times, and online learning adjusts it a hundred times.
 
 | | Batch | Mini-batch | Online |
 | --- | --- | --- | --- |
 | Held in memory at once | All the data | One piece | One sample |
 | When the model changes | After seeing everything | After each piece | After each sample |
 | New data arrives later | Train again from the start, on old and new together | Train again, or carry on with new pieces | Feed it in; the model keeps learning |
-| Suits | Data that fits in memory and changes slowly | Large data; this is the everyday choice for neural networks (models built from many small weighted sums in layers) | A stream that never ends, or a world that keeps changing (prices, fraud patterns) |
+| Suits | Data that fits in memory and changes slowly | Large data; this is the usual choice for neural networks (models built from many small weighted sums in layers) | Data that never stops arriving, or a situation that keeps changing (prices, fraud patterns) |
 
-You have built all three already, under other names.
+Batch learning is the simplest of the three, but its model is out of date until it is trained again. Online learning keeps the model up to date, but it is harder to keep correct. The way the data is cut also affects the result: the size of the pieces and the order in which they arrive change the path that training takes, and can change the model it ends with.
 
-> **Analogy:** batch learning is the nightly batch job: wait for the whole day's data, process it in one run, publish the result. Mini-batch learning is micro-batching: collect a small window of records, process it, repeat. Online learning is stream processing: handle each event as it arrives, and keep a running state. The trade is the same one too: the batch job is simple and its result is stale until the next run; the stream is always fresh and much harder to keep correct.
->
-> Where it stops being true: a data pipeline gives the same totals however you cut the input. A model does not. The size of the pieces and the order they arrive in change the path the learning takes, and can change where it ends up.
+Online learning has a particular cost. A model that keeps learning from live data also learns from bad live data: a broken sensor or a flood of junk records changes the model just as real data would. So an online model needs to be watched, and there must be a way to roll it back to an earlier state.
 
-Online learning has a cost that the stream analogy also predicts. A model that keeps learning from live data will also learn from bad live data: a broken sensor or a flood of junk records moves the model just as real data would. So an online model needs watching, and a way to roll back to an earlier state, exactly as a stateful stream job does.
+Feeding the data one piece at a time is also useful when there is no live data. If a data set is too large for the memory of one machine, it can be cut into pieces and fed to an online learner one piece after another, offline. Here all the data exists from the start, and it is fed in pieces only because it is too big to hold in memory at once.
 
-There is one more use for the "one piece at a time" style that has nothing to do with live data. When the data set is too large to fit in the memory of one machine, it can be cut into pieces and fed through an online-style learner piece by piece, offline. The data is not arriving over time; it is just too big to hold at once.
+## Why the data is cut into pieces
 
-## Why cut the data into pieces?
+Cutting the data into mini-batches looks like extra work when all 100 samples are already available. It is done for two reasons.
 
-If all 100 samples are sitting there, why not always use them all at once? Cutting them up looks like extra work. It buys two things.
+The first reason is memory. With 100 samples there is no problem. With 100 million samples, or with samples that are images, the whole set does not fit in memory, so using all the data at once is not possible. A piece of a fixed size always fits.
 
-**Memory.** With 100 samples nothing is at stake. With 100 million, or with samples that are images, the whole set does not fit in memory, and "use all the data at once" is simply not possible. A piece of a fixed size always fits.
+The second reason is that the model gets more corrections from the same amount of data. Many models are trained step by step: look at some data, measure how wrong the model is on it, adjust the model, and repeat. For such a model, each piece of data is a chance to correct it. One pass in batch mode reads 100 samples and makes one correction. One pass with mini-batches of ten reads the same 100 samples and makes ten corrections. Each of those corrections is based on less data, so it is less exact, but ten rough corrections usually get further than one careful one.
 
-**More corrections for the same amount of reading.** Many models are trained step by step: look at some data, measure how wrong the model is on it, adjust, repeat. For such a model, each piece of data is a chance to correct course. One pass in batch mode reads 100 samples and makes one correction. One pass with mini-batches of ten reads the same 100 samples and makes ten. Each correction is based on less data, so it is rougher, but ten rough corrections usually get further than one careful one. It is the difference between steering a car once per kilometre with a perfect map, and steering every hundred metres with a quick glance at the road.
+The cost is that the corrections are rough. A piece of ten samples gives a small and slightly uneven view of the whole table, so the model does not move smoothly towards a good result: it wobbles on the way. In practice the wobble is acceptable, and sometimes it even helps. The method that makes these corrections is called gradient descent; it is taught in a later week, and the wobble is explained properly there.
 
-The roughness is the price. A piece of ten samples is a small, slightly lopsided view of the whole table, so the model's path wobbles instead of moving smoothly. In practice the wobble is tolerable, and sometimes it even helps. This comes back properly when the course reaches the method that does the adjusting (gradient descent, in a later week).
-
-> **Not to be confused with cross-validation.** There is a different technique that also cuts the data into pieces: cross-validation. There, the pieces are used to *check* a model: train on most of the pieces, test on the one left out, rotate which one is left out, and average the scores. Its purpose is a more reliable measure of how good a model is. Mini-batches are about how the training itself is fed. Same knife, different job. Cross-validation is for a later week.
+> **Cross-validation is a different technique.** Cross-validation also cuts the data into pieces, but it uses them to check a model. It trains the model on most of the pieces, tests it on the piece left out, repeats this with a different piece left out each time, and averages the scores. The result is a more reliable measure of how good the model is. Mini-batches are about how the data is fed into training. Cross-validation comes in a later week.
 
 ## Keep the examples, or keep a summary
 
-The second way of sorting asks what the learner holds on to.
+The second way of sorting learning methods is by what is kept when training ends. In the figure below, each sample is drawn as a point, with its two features as its coordinates.
 
-- **Instance-based learning** keeps the training samples themselves (an instance is just another word for a sample). When a new point arrives, it is compared with the stored points, and the answer comes from the ones it most resembles. There is no separate model: the data is the model.
-- **Model-based learning** detects a pattern in the training samples and boils them down into a compact description, the model. When a new point arrives, only the model is consulted. The training samples are no longer needed and could be deleted.
+- **Instance-based learning** keeps the training samples themselves; an instance is another word for a sample. When a new point needs an answer, it is compared with the stored points, and the answer comes from the ones it is most similar to. There is no separate model: the stored data is used directly.
+- **Model-based learning** finds a pattern in the training samples and summarises them in a compact description, which is the model. When a new point needs an answer, only the model is used. The training samples are no longer needed and could be deleted.
 
 ```figure
 neighbours
-The same data, used two ways. Left: the new point asks its three nearest stored examples. Right: the examples have been boiled down into one dividing line, and the new point only asks which side of the line it is on.
+The same data used two ways. Left, instance-based: the new point is compared with its three nearest stored samples. Right, model-based: the samples have been summarised as one dividing line, and the new point is labelled by the side of the line it falls on.
 ```
 
-In short: model-based goes from data to model to prediction; instance-based goes from data straight to prediction.
+Model-based learning goes from the data to a model, and from the model to a prediction. Instance-based learning goes from the data straight to a prediction.
 
-Here is the difference as code. First the instance-based way, where training is nothing more than storing the rows:
+In Java, the instance-based way looks like this. Training only stores the rows, and all the work happens when a question is asked:
 
 ```java
 // Instance-based: training is storing.
@@ -100,7 +90,7 @@ String predict(double[] q, int k) {
 }
 ```
 
-And the model-based way, where training does the work once and leaves a few numbers behind:
+In the model-based way, training does the work once, and what is left afterwards is a few numbers:
 
 ```java
 // Model-based: training is the work.
@@ -117,11 +107,9 @@ double predict(double x) {
 }
 ```
 
-> **Analogy:** instance-based learning is answering a question by querying the stored rows at request time: a scan and a comparison on every call. Model-based learning is compiling the rows into a function ahead of time and shipping only the function. It is also the old trade between lazy and eager evaluation, and the field uses that very word: instance-based methods are called lazy learners.
->
-> Where it stops being true: a compiled function gives exactly the answers the lookup would have given. A model does not. It is a lossy summary: it keeps the general shape of the data and throws the individual rows away, which is the whole point, and also its risk.
+Instance-based methods are also called lazy learners: like lazy evaluation in programming, they put off all the work until an answer is needed. A model-based method does the work ahead of time and keeps only a summary. The summary keeps the general shape of the data and drops the individual rows. That is what makes the model small and fast, and it is also a risk, because any detail that was in the rows is gone.
 
-What each one costs:
+The two approaches cost different things:
 
 | | Instance-based | Model-based |
 | --- | --- | --- |
@@ -131,44 +119,42 @@ What each one costs:
 | Adding new data | Append the rows | Train again, or update the model |
 | Explaining an answer | "Because these stored examples are the closest" | "Because the formula says so" |
 
-So the choice is the usual one between paying at write time and paying at read time. A system that answers millions of requests against a large table wants the cost paid once, up front. A system with little data, or data that changes every hour, may be better off just keeping the rows.
+The choice is between doing the work once, during training, and doing it again for every prediction. A system that answers millions of requests against a large table is better off doing the work once, ahead of time. A system with little data, or with data that changes every hour, may be better off keeping the rows.
 
-## Three neighbours and a vote
+## k-nearest neighbours
 
-The left half of the figure above is a real method, small enough to run in your head. It is called **k-nearest neighbours**: to label a new point, find the k stored points closest to it, and let them vote. The number k is chosen by you; in the picture it is 3.
+The left half of the figure above shows a real method, called **k-nearest neighbours**. To label a new point, it finds the k stored points closest to it, and gives the new point the label that most of them have. You choose the number k; in the figure it is 3.
 
 1. A new point arrives. Its label is unknown.
-2. Measure the distance from it to every stored point. "Distance" is ordinary distance between two points, with the features as coordinates, as worked out in [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
-3. Take the three closest. Here they are two triangles and one square.
-4. Majority wins: two votes to one, so the new point is called a triangle.
+2. Measure the distance from it to every stored point. This is the ordinary distance between two points, with the features as coordinates, as worked out in [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
+3. Take the three closest points. Here they are two triangles and one square.
+4. The majority wins. There are two votes to one, so the new point is labelled a triangle.
 
-That is the entire method. Nothing was learned ahead of time. Notice also what k does: with k = 1 the answer is whatever the single closest point happens to be, even if that point is an oddity; with a larger k, one odd neighbour is outvoted. A k that is too large has the opposite fault: far-away points that have little to do with the new one get a say. An odd k avoids ties when there are two classes.
+The method has no training step: nothing is worked out before a new point arrives. The choice of k matters. With k = 1, the answer is the label of the single closest point, even if that point is unusual. With a larger k, one unusual neighbour is outvoted. A k that is too large has the opposite fault: points far away, which have little to do with the new one, also get a vote. When there are two classes, an odd k avoids ties.
 
-The right half of the figure answers the same question differently. A dividing line was worked out from the training points beforehand. The new point falls on the triangle side, so it is called a triangle. The line is the model; the points it was drawn from are no longer consulted.
+The right half of the figure answers the same question with a model. A dividing line was worked out from the training points beforehand. The new point falls on the triangle side, so it is labelled a triangle. The line is the model, and the points it was worked out from are no longer used.
 
-## Two ways of sorting, not one
+## Instance-based does not mean unsupervised
 
-A natural next thought: is instance-based learning the unsupervised kind, and model-based the supervised kind? After all, the instance-based learner "has no model", and unsupervised learning "has no answers", so they sound related.
+Instance-based learning is sometimes taken to be the unsupervised kind, and model-based learning the supervised kind. The pairs sound related, because an instance-based learner has no model and unsupervised learning has no answers. In fact the two pairs answer separate questions about a method:
 
-==They are not related. They are two independent questions.==
+- **Supervised or unsupervised** is about what is in the data: whether the training samples carry the answer (a label). See [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) and [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
+- **Instance-based or model-based** is about what the learner keeps: the samples, or a summary of them.
 
-- **Supervised or unsupervised** asks what is in the data: do the training samples carry the answer (a label) or not? See [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) and [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
-- **Instance-based or model-based** asks what the learner keeps: the samples, or a summary of them.
+k-nearest neighbours shows the difference. The three neighbours could vote only because each of them carried a label: triangle, triangle, square. Learning from labelled samples to predict a label is what supervised learning means. So k-nearest neighbours, used this way, is both instance-based and supervised.
 
-The vote above settles it. The three neighbours could only vote because each of them carried a label: triangle, triangle, square. Labelled training data and a predicted label is exactly what supervised learning means. So k-nearest neighbours, used this way, is instance-based *and* supervised.
-
-Since the two questions are independent, every combination exists:
+Either answer to one question can go with either answer to the other, so all four combinations exist:
 
 | | Instance-based (keeps the samples) | Model-based (keeps a summary) |
 | --- | --- | --- |
-| **Supervised** (labels given) | k-nearest neighbours: labelled neighbours vote | Linear regression: the samples are boiled down to the numbers of a line |
-| **Unsupervised** (no labels) | Nearest-neighbour search: "find the stored items most like this one", as in a simple recommender | k-means clustering: the samples are boiled down to a few group centres |
+| **Supervised** (labels given) | k-nearest neighbours: labelled neighbours vote | Linear regression: the samples are summarised as the numbers of a line |
+| **Unsupervised** (no labels) | Nearest-neighbour search: find the stored items most like a given one, as in a simple recommender | k-means clustering: the samples are summarised as a few group centres |
 
-Three of the four cells are household names. The lower left one is real but less often named as a category: there is no label to predict, so the stored samples are used directly to answer "what is similar to this?". (k-means, named in [the unsupervised post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/), keeps only the centre, or centroid, of each group, which is why it sits in the model-based column.)
+Three of the four are well-known methods. The lower left one is real, but it is less often named as a category. There is no label to predict, so the stored samples are used directly to find the items most similar to a given one. k-means, named in [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/), keeps only the centre (centroid) of each group, which is why it is in the model-based column.
 
-It is true that most well-known methods are model-based and supervised, so that cell is crowded. That is a fact about which methods are popular, not a link between the two ideas.
+Most well-known methods are model-based and supervised, so that cell has the most entries. This shows which methods are popular. It does not mean that a model-based method has to be supervised.
 
-And the first way of sorting, batch against online, is independent of both. That gives three separate labels for any method:
+The first way of sorting, by how the data is fed in, is independent of both. So any method can be described by three separate choices:
 
 | Question | Choices |
 | --- | --- |
@@ -176,62 +162,62 @@ And the first way of sorting, batch against online, is independent of both. That
 | How is the data fed in? | Batch, mini-batch, online |
 | What is kept? | The samples (instance-based), or a summary (model-based) |
 
-## The whole job starts with: is machine learning needed at all?
+## Deciding whether to use machine learning
 
-How the data is fed in, and what is kept, are choices made inside a larger job: getting from a problem to a model you can trust. That job starts before any data is touched, with a question that can save months: should this be machine learning at all? Three checks.
+How the data is fed in and what is kept are choices made inside a larger job: getting from a problem to a model you can trust. That job starts before any data is touched, by deciding whether machine learning should be used at all. Getting this wrong can waste months of work. There are three checks.
 
-- **Is there a pattern to detect?** If the answer does not depend on the inputs in any regular way (tomorrow's lottery numbers), no method will find one.
-- **Can I solve it analytically?** "Analytically" means with a known formula or a set of rules that can be written down. This check is easy to read backwards. It does not mean that machine learning is for analytical problems. It means the opposite: ==if the problem can be solved analytically, solve it that way, and do not use machine learning.== Whether an access token has expired is a comparison of two timestamps. Nobody should train a model for it.
-- **Do I have data?** Learning from examples needs examples, enough of them, and of the kind the model will meet later.
+- **Is there a pattern to find?** If the answer does not depend on the inputs in any regular way, as with tomorrow's lottery numbers, no method will find one.
+- **Can I solve it analytically?** "Analytically" means with a known formula, or with rules that can be written down. If it can, solve it that way and do not use machine learning. This check is easy to misread as saying that machine learning is for problems that can be solved analytically; it means the reverse. For example, whether an access token has expired is a comparison of two timestamps, and nobody should train a model for it.
+- **Do I have data?** Learning from examples needs examples: enough of them, and of the kind the model will meet later.
 
-Machine learning earns its place only when the answers are yes, no, yes: there is a pattern, nobody can write it down as rules, and there is data that shows it. [The second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/) makes this argument at length: when nobody can write the rules, when the rules differ per person, and when there is nothing to learn, as with payroll.
+Machine learning is the right tool only when the answers are yes, no, yes: there is a pattern, nobody can write it down as rules, and there is data that shows it. The argument is made in detail in [the second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/), with three cases: when nobody can write the rules, when the rules differ from person to person, and when there is nothing to learn, as with payroll.
 
 ## The seven steps
 
-Seen from far away, the job has four stages: data, training, a model, predictions. Seen from close enough to do it, there are seven steps, and the last one sends you back.
+In outline, the job has four stages: data, training, a model, and predictions. In practice it has seven steps, and the last step sends you back to an earlier one.
 
 ```figure
 steps
 The workflow. Step 7 normally sends you back to step 5 to train again, and sometimes all the way back to step 3 to fix the data.
 ```
 
-1. **Should machine learning be used on this problem?** The three checks above.
-2. **Gather and organise the data.** Surveys, logs, past records: wherever the examples live.
-3. **Preprocess, clean, visualise.** Real data has holes, typing errors and oddities. This step fixes what can be fixed and, just as important, looks at the data (plots, counts, averages) before trusting it. It is done whether or not the data is believed to be good.
+1. **Should machine learning be used on this problem?** Apply the three checks above.
+2. **Gather and organise the data.** Surveys, logs, past records: wherever the examples are.
+3. **Preprocess, clean, visualise.** Real data has gaps, typing errors and odd values. This step fixes what can be fixed. It also means looking at the data (plots, counts, averages) before trusting it, which is just as important. The step is done even when the data is believed to be good.
 4. **Choose a model, a loss, regularization.** Decide the form the answer will take, and how "wrong" will be measured.
-5. **Optimization.** The training itself: search for the version of the model that is least wrong on the training data.
+5. **Optimization.** This is the training itself: search for the version of the model that is least wrong on the training data.
 6. **Hyperparameter search.** Try different settings of the method and keep the best.
 7. **Analyse performance and mistakes, and go back.** Look at where the model fails, change something, and train again.
 
-Steps 4 to 6 use four words that each get weeks of their own later. For now, one plain line each is enough to read the list.
+Steps 4 to 6 use four words that later weeks cover in detail. Their meanings, in short:
 
-| Word | In one line |
+| Word | Meaning |
 | --- | --- |
 | Loss | A single number that says how wrong the model is on the data. Smaller is better. Also called a cost function. An objective function is the general name for the number being optimised, whether made smaller or larger |
 | Optimization | The search for the model's numbers that make the loss as small as possible |
-| Regularization | An extra penalty that keeps the model simple, so that it learns the pattern and does not just memorise the training rows |
+| Regularization | An extra penalty that keeps the model simple, so that it learns the general pattern instead of memorising the training rows |
 | Hyperparameter | A setting you choose before training, as opposed to a number the model learns. The k in k-nearest neighbours is one; so is the size of a mini-batch |
 
-The arrow back is the part worth remembering. This is not a pipeline that runs once. It is a loop, and it looks very much like debugging: run, look at what went wrong, change one thing, run again. Most of the time the change is in the training (back to step 5). When the mistakes point at the data itself (a mislabelled column, a missing kind of example), the loop is longer (back to step 3).
+The workflow is a loop: after step 7 you go back and train again. It works much like debugging: run, look at what went wrong, change one thing, and run again. Most of the time the change is in the training, so you go back to step 5. When the mistakes point at the data itself, such as a mislabelled column or a missing kind of example, you go back further, to step 3.
 
 ## A worked case: car price from mileage
 
-To make the steps concrete, take the smallest possible job: predict the price of a car from its mileage. One input, one output.
+Here are the steps applied to a very small job: predicting the price of a car from its mileage. There is one input and one output.
 
 | Step | For the cars |
 | --- | --- |
 | Define the objective | Given a car's mileage, predict its price |
 | Gather the data | A survey, or records of past purchases |
 | Preprocess | Decide how the input feature and the output are represented (one number each), and split the rows into a training set and a test set (explained below) |
-| Explore | Plot price against mileage and look |
+| Explore | Plot price against mileage and look at the plot |
 | Choose the form of the model | Linear regression: a straight line through the points |
 | Decide how performance is measured | An objective function: here, the total error of the predictions |
 | Optimize | Set the line's numbers so that the error is as small as possible |
-| Evaluate on the test set | Does it work on cars it has never seen? That quality is called generalization |
+| Evaluate on the test set | Check that the model works on cars it has never seen. Doing well on unseen data is called generalization |
 
-In the vocabulary of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/): the mileage is the input x, the price is the target y, and because y is a number and not a category, this is regression.
+In the words of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), the mileage is the input x and the price is the target y. Because y is a number and not a category, this is a regression problem.
 
-Here is the data: four cars. The units are not given and do not matter for the method; read the mileage as a measure of how far the car goes on a unit of fuel, and the price as some unit of money.
+The data is four cars. The units are not given, and they do not matter for the method. Read the mileage as how far the car goes on one unit of fuel, and the price as an amount in some unit of money.
 
 | Car | Mileage (x) | Price (y) |
 | --- | --- | --- |
@@ -240,13 +226,13 @@ Here is the data: four cars. The units are not given and do not matter for the m
 | C | 9.5 | 6.95 |
 | D | 10 | 2.51 |
 
-Four rows are far too few to learn anything real from, and these four do not even show a clear pattern (the car with the highest mileage is nearly the cheapest). That is fine. The point of the table is to do the arithmetic of "how wrong is a guess?" by hand, once.
+Four rows are far too few to learn anything real from, and these four do not show a clear pattern: the car with the highest mileage is nearly the cheapest. The table is used only to work out by hand, once, how wrong a guess is.
 
 ## A guess, and how wrong it is
 
-Before any learning, make a guess at each price. In this field a candidate answer is called a **hypothesis**, written h: it is a proposed stand-in for the true relation between x and y, a candidate for the function $f$ in $y = f(x)$ of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/). The very first one, made before looking hard at the data, is written here as H0, hypothesis number zero (not the null hypothesis of statistics, which shares the name). A first hypothesis does not have to be clever. Say it is: 9 for cars A, C and D, and 8 for car B.
+Start with a guess at each price, made before any learning. A guess of this kind is called a **hypothesis**, written h. It is a proposed stand-in for the true relation between x and y: a candidate for the function $f$ in $y = f(x)$ of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/). The first hypothesis, made before looking closely at the data, is written H0, hypothesis number zero. This H0 is different from the null hypothesis of statistics, which has the same name. A first hypothesis does not have to be good. Here it is 9 for cars A, C and D, and 8 for car B.
 
-How wrong is it? For one car, the obvious measure is the distance between the true price and the guess, ignoring which of the two is larger:
+To measure how wrong the guess is for one car, take the distance between the true price and the guess, ignoring which of the two is larger:
 
 $$
 \text{error} = \lvert y - h \rvert
@@ -256,9 +242,9 @@ $$
 - $h$ is the guessed price for that car.
 - The bars mean absolute value: drop the sign. 3 too high and 3 too low both count as 3.
 
-This is called the **absolute error**. Its other name is the L1 error, which is only a label for "add up absolute differences" (there is an L2 as well, which squares the differences instead; it arrives with linear regression).
+This is called the **absolute error**. It is also called the L1 error, a name for adding up absolute differences. There is also an L2 error, which squares the differences instead; it comes with linear regression.
 
-Worked for the four cars:
+For the four cars:
 
 $$
 \begin{aligned}
@@ -276,8 +262,7 @@ $$
 | C | 6.95 | 9 | 2.05 |
 | D | 2.51 | 9 | 6.49 |
 
-
-One number per car is still four numbers, and a model has to be judged by one. So add them up:
+That gives four numbers, one per car. To judge the hypothesis by a single number, add them up:
 
 $$
 \begin{aligned}
@@ -290,20 +275,20 @@ $$
 - $e_1$ to $e_4$ are the absolute errors of the four cars.
 - `total` is the total absolute error of the hypothesis: one number for the whole guess.
 
-That total is a first **objective function**: a single number computed from the data and the hypothesis, which says how good the hypothesis is. Here smaller is better, and 0 would mean every guess was exact. Once such a number exists, "find a good model" turns into a precise job: ==choose the hypothesis that makes the number smallest.== That search is what **optimization** means.
+This total is an example of an **objective function**: a single number, worked out from the data and the hypothesis, that says how good the hypothesis is. Here smaller is better, and 0 would mean that every guess was exact. With such a number, finding a good model becomes a precise task: find the hypothesis that makes the number as small as possible. This search is called **optimization**.
 
 ## Try it: find the best single guess
 
-To feel what optimization is, shrink the hypothesis to the simplest possible thing: one number, the same guessed price for every car, whatever its mileage. On a plot of price against mileage that is one horizontal line. Each car's error is then the vertical gap between its point and the line.
+To see optimization at work, use the simplest possible hypothesis: one number, the same guessed price for every car, whatever its mileage. On a plot of price against mileage, this hypothesis is a horizontal line. Each car's error is the vertical gap between its point and the line.
 
 ```figure
 cars
 The four cars and one guessed price for all of them, here 9. Each car's absolute error is the length of its vertical gap to the line. The four gaps add up to 17.27.
 ```
 
-With the guess at 9 the gaps are 1.48, 7.25, 2.05 and 6.49, which total 17.27 (not 16.27 as before, because car B is now guessed at 9 instead of 8). Is there a better line?
+With the guess at 9, the gaps are 1.48, 7.25, 2.05 and 6.49, which add up to 17.27. This is more than the 16.27 above, because car B is now guessed at 9 instead of 8.
 
-In the demo below, drag the line up and down (or tap the words "lower" and "higher" for small steps) and watch the total. Try to make it as small as you can. Then see what happens when you keep moving the line after you have found the smallest value.
+The demo below shows the four cars and a guessed price that you can move. Each car's error is drawn as a vertical gap, with its length beside it. At the top, the demo shows the total error for the current guess and the smallest total you have found so far. Drag the line up and down, or tap "lower" and "higher" to move it in steps of 0.05, and try to make the total as small as you can. When you have found the smallest total, keep moving the line in the same direction and watch what the total does.
 
 ```js canvas title="One guessed price for all four cars" size=340x340
 // The four cars: mileage (x) and price (y).
@@ -511,7 +496,7 @@ function draw() {
 draw();
 ```
 
-What you find, and what the page says if the demo is not running (the demo moves in steps of 0.05, so it shows 2.50 and 2.55 where the table has 2.51):
+The table gives the totals for a few guesses, in case the demo is not running. The demo moves in steps of 0.05, so it shows 2.50 and 2.55 where the table has 2.51.
 
 | Guess | Gaps (cars B, C, A, D) | Total |
 | --- | --- | --- |
@@ -522,23 +507,25 @@ What you find, and what the page says if the demo is not running (the demo moves
 | 2.51 | 0.76, 4.44, 7.97, 0.00 | 13.17 |
 | 1 | 0.75, 5.95, 9.48, 1.51 | 17.69 |
 
-The smallest total is 13.17, and the surprise is that it is not reached at one guess. ==Every guess from 2.51 to 6.95 gives the same total, 13.17.== The bottom of the valley is flat.
+The smallest total is 13.17, and more than one guess reaches it: every guess from 2.51 to 6.95 gives the same total, 13.17.
 
-The reason is a tug of war, and it needs no formula. Move the line up by a small amount. Every car above the line gets that much closer, and every car below it gets that much further away. So what matters is only the head count on each side:
+The total stays the same over that stretch because of how many cars are on each side of the line. Move the line up by a small amount, small enough that no car crosses it. Each car above the line gets closer to it by that amount, so its error falls. Each car below the line gets further from it by the same amount, so its error rises. Whether the total goes up or down depends only on how many cars are above the line and how many are below:
 
-- Line between 6.95 and 10.48: one car above, three below. Moving up helps one and hurts three, so the total rises. Moving down lowers it.
-- Line between 2.51 and 6.95: two above, two below. Whatever one pair gains, the other pair loses. The total does not change.
-- Line between 1.75 and 2.51: three above, one below. Moving down hurts three and helps one, so the total rises again.
+- With the line between 6.95 and 10.48, one car is above and three are below. Moving the line up lowers one error and raises three, so the total rises. Moving it down lowers the total.
+- With the line between 2.51 and 6.95, two cars are above and two are below. Moving the line helps the cars on one side exactly as much as it hurts the cars on the other, so the total does not change.
+- With the line between 1.75 and 2.51, three cars are above and one is below. Moving the line down raises three errors and lowers one, so the total rises again.
 
-The total is smallest where the two sides balance, with as many points above as below. That is the definition of the **median**, the middle value of a list. With four values the middle is the whole stretch between the second and the third, here 2.51 to 6.95. So the best single guess under absolute error is the median of the prices. (Under squared error, the L2 mentioned above, the best single guess turns out to be the ordinary average instead, which here is 5.42. Different ways of measuring "wrong" pick different winners. That is why step 4 of the workflow lists the loss as something you choose.)
+So the total is smallest where there are as many cars above the line as below it. A value with as many values above it as below it is the **median**, the middle value of a list. With four values, the middle is the whole stretch between the second and the third value, here from 2.51 to 6.95. So under absolute error, the best single guess is the median of the prices.
 
-What you just did by hand has three parts, and they are the three parts of training any model:
+Under squared error, the L2 error mentioned above, the best single guess is the ordinary average instead, which here is 5.42. Different ways of measuring how wrong a guess is give different best guesses. This is why step 4 of the workflow lists the loss as something you choose.
 
-1. A **hypothesis with a knob**: one number, the guessed price.
-2. An **objective**: the total error, one number that says how bad the current setting is.
-3. A **search**: move the knob in the direction that lowers the objective, and stop when no move helps.
+Finding the best guess by hand used the same three parts as training any model:
 
-A real model differs only in size. The straight line of linear regression has two knobs instead of one: a height and a tilt.
+1. A hypothesis with a number that can be adjusted: here, the guessed price.
+2. An objective: the total error, one number that says how bad the current guess is.
+3. A search: change the number in the direction that lowers the objective, and stop when no change helps.
+
+A real model has more numbers to adjust. The straight line of linear regression has two: a height and a tilt.
 
 $$
 h(x) = w_0 + w_1 x
@@ -549,13 +536,13 @@ $$
 - $w_0$ is the height of the line where $x$ is 0.
 - $w_1$ is the tilt: how much the price changes when $x$ grows by 1.
 
-The demo is this formula with $w_1$ fixed at 0, so only $w_0$ is left to move. The numbers a model learns, here $w_0$ and $w_1$, are its parameters, as in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), which wrote the height as $b$; both names are common. A large neural network has millions of them, far too many to drag by hand, so the search is done by a method that works out which way is downhill. That is where the maths comes in, further down.
+The demo is this formula with $w_1$ fixed at 0, so only $w_0$ can move. The numbers a model learns, here $w_0$ and $w_1$, are its parameters, as in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), which wrote the height as $b$; both names are common. A large neural network has millions of parameters, far too many to adjust by hand. Instead, the search is done by a method that works out which way is downhill: in which direction each parameter should change to make the error smaller. That method uses calculus.
 
 ## Training set and test set
 
-The total error above was measured on the same four cars the guess was tuned to. That makes it a flattering number. Nobody needs a model to tell them the price of a car that is already in the table. The model is wanted for the next car, the one it has not seen.
+The total error above was measured on the same four cars that the guess was tuned to, so it makes the guess look better than it is. Nobody needs a model to give the price of a car that is already in the table. The model is needed for the next car, one it has not seen.
 
-So before training, the rows are split in two.
+So before training, the rows are split into two parts.
 
 ```figure
 split
@@ -565,52 +552,58 @@ split
 - The **training set** is the part the model is built from. With 100 samples, a common choice is 70.
 - The **test set** is the part held back: the other 30. The model never sees these rows while it is being built. When training is finished, the model predicts each of them, and the predictions are compared with the true answers.
 
-The score on the test set is the honest one, because it is measured on data the model had no chance to fit itself to. Doing well on unseen data is called **generalization**: the model has learned something general about cars, and has not merely memorised 70 of them.
+The score on the test set is the one to trust, because it is measured on data that the model had no chance to fit itself to. Doing well on unseen data is called **generalization**. It means the model has learned something general about cars. A model that had memorised its 70 training cars would score well on them and badly on new ones.
 
-70 and 30 is a habit, not a law; 80 and 20 is just as common. The trade is simple: more training rows make a better model, more test rows make a more trustworthy score.
+A split of 70 and 30 is common, and 80 and 20 is just as common. More training rows give a better model, and more test rows give a more trustworthy score.
 
-> **Analogy:** the test set is the integration test that the code has never seen. Scoring a model on its own training set is like testing a function only with the exact cases it was written from: everything passes, and you have learned nothing about the next input. A model that scores well on training rows and badly on test rows has done the equivalent of hard-coding the expected outputs.
->
-> Where it stops being true: a test in software passes or fails. A model's test gives a rate (so many right out of 30, or an average error), and it is never expected to be perfect. And one way in which it stays true longer than is comfortable: if you keep changing the model until the test score looks good, the test set has quietly become part of training, just as code tweaked until one particular test goes green has been fitted to that test. The test set is for the end.
+The test score is a rate, such as the number right out of 30 or an average error, and it is never expected to be perfect. The test set must be used only at the end. If you keep changing the model until the test score looks good, the model has been fitted to the test set as well, and the test score no longer shows how the model will do on new data.
 
-The split is also what makes step 7 of the workflow possible. "Analyse performance and mistakes" means: look at the rows the model got wrong on data it was not trained on, and ask why.
+The split also makes step 7 of the workflow possible. Analysing performance and mistakes means looking at the rows the model got wrong in data it was not trained on, and working out why.
 
 ## Easy to read, or accurate
 
-Step 4 says "choose a model". One of the things being chosen is where to stand between two qualities that tend to pull against each other.
+Choosing a model in step 4 also means choosing a balance between two qualities that tend to work against each other: accuracy and interpretability.
 
-**Accuracy** here is meant loosely: how often, or how closely, the model's answers match the truth. As a measure with a formula, accuracy is the share of answers that are right, and [the lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/) works one out. **Interpretability** is how easily a person can read why the model gave a particular answer. A straight line is fully readable: the price rises by `w1` for each unit of mileage, and that is the whole story. A small decision tree is readable too: follow the questions from the top. A neural network with millions of parameters gives an answer and no reason that a person can follow.
+**Accuracy** is used loosely here, to mean how often, or how closely, the model's answers match the truth. As a measure with a formula, accuracy is the share of answers that are right, and you work one out in [the lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/). **Interpretability** is how easily a person can see why the model gave a particular answer. A straight line is fully readable: the price rises by `w1` for each unit of mileage. A small decision tree is readable too: you follow its questions from the top. A neural network with millions of parameters gives an answer, but no reason that a person can follow.
 
 ```figure
 tradeoff
-A rough placing of five methods. This is opinion, not measurement: the positions are a general impression, and on any one data set the order can be different.
+A rough placing of five methods. The positions are an opinion, not a measurement, and on any one data set the order can be different.
 ```
 
-The general run is from the top left to the bottom right: the methods that are easiest to read tend to be the less accurate ones on hard problems, and the most accurate tend to be the hardest to read. Two cautions belong with this picture.
+The methods run from the top left to the bottom right. On hard problems, the methods that are easiest to read tend to be less accurate, and the most accurate methods tend to be the hardest to read. Two warnings go with this picture.
 
-- It is an impression that practitioners share, not the result of an experiment. No axis has units. On a small, simple table, a straight line can match or beat anything fancier.
-- Most of the names on it have not been taught yet. It is a map to come back to as each method arrives, not something to memorise now.
+- It is a general impression shared by people who use these methods, and no experiment produced it. Neither axis has units. On a small, simple table, a straight line can do as well as a more complex method, or better.
+- Most of the methods on it are taught in later weeks. Come back to the picture as each one is taught; there is no need to memorise it now.
 
-Why would anyone give up accuracy? Because in many jobs the reason is part of the answer. A system that refuses a loan, flags a sign-in as suspicious or suggests a diagnosis will be asked "why?", by a customer, an auditor or a regulator. A slightly less accurate model whose answers can be explained is often the right choice there.
+Accuracy is sometimes given up because, in many jobs, the reason for an answer is part of the answer. A system that refuses a loan, flags a sign-in as suspicious or suggests a diagnosis will be asked why, by a customer, an auditor or a regulator. There, a slightly less accurate model whose answers can be explained is often the right choice.
 
 ## Where the maths comes in
 
-Machine learning leans on statistics, linear algebra (vectors and matrices) and calculus (derivatives). It is fair to ask where each one is actually used. The short answer follows the workflow:
+Machine learning uses statistics, linear algebra (vectors and matrices) and calculus (derivatives). Each is used at a particular point in the workflow:
 
-- **Statistics** does its work in steps 2 and 3: understanding and cleaning the data. Averages, spread, counts, how two columns move together, which values are suspiciously far from the rest.
-- **Vectors, matrices and derivatives** do their work in steps 4 to 6, inside what is called the learning phase of a model: there is an error to make small, and a way of moving towards smaller.
+- **Statistics** is used in steps 2 and 3, to understand and clean the data: averages, spread, counts, how two columns move together, and which values are suspiciously far from the rest.
+- **Vectors, matrices and derivatives** are used in steps 4 to 6, in what is called the learning phase of a model. There is an error to make small, and a way of moving towards a smaller error.
 
-That is true, and too general to be satisfying. So here is one model traced from end to end, with each piece of maths named at the point where it enters. No derivation: this is the map, and the later weeks walk the road.
+Here is one model, a house-price predictor, followed from start to end, with each piece of maths named where it is used. The derivations come in later weeks.
 
-Take house prices. It begins as a **table**: one row per house, with columns for area, number of bedrooms, age, and the price it sold for. **Statistics** comes first: the average and the spread of each column show what is typical; a house listed with 40 bedrooms stands out as a probable typing error; a missing age is filled with a sensible value such as the median; and the columns are brought to comparable scales so that area, measured in thousands, does not drown out bedrooms, measured in units.
+The data starts as a table: one row per house, with columns for area, number of bedrooms, age, and the price the house sold for.
 
-Then the table changes its clothes: each house becomes a **vector** (its list of feature values), the whole table of features becomes a **matrix** X with one row per house, and the prices become one more vector y. The model is a list of weights, one per feature, also a vector, w: the predicted price of a house is each feature times its weight, added up, and the predictions for all the houses at once are a single **matrix multiplication**, X times w.
+Statistics comes first. The average and the spread of each column show what is typical. A house listed with 40 bedrooms stands out as a probable typing error. A missing age is filled in with a sensible value, such as the median. The columns are brought to comparable scales, so that area, which runs into thousands, does not outweigh the number of bedrooms, which is a small number.
 
-Comparing those predictions with y gives the **error**: one number for the whole table, like the total in the car example.
+Next, the table is written in the terms of linear algebra. Each house becomes a **vector**: its list of feature values. The features of all the houses together form a **matrix** X, with one row per house. The prices form one more vector, y.
 
-Now the question is which way to change each weight to make that number smaller, and that is exactly what a **derivative** answers: the derivative of the error with respect to one weight is the slope of the error as that weight moves, so its sign says which direction is downhill and its size says how steep. Collect the slopes for all the weights into one vector (it is called the gradient), take a small step downhill on every weight at once, and repeat until the error stops falling. These steps are the corrections of the mini-batch section: with mini-batches, the slopes are measured on one piece of the data at a time, and a step is taken after each piece. That loop is **gradient descent**, and it is the demo above with more knobs and with the dragging done by calculus.
+The model is a list of weights, one per feature, so it is also a vector, w. The predicted price of a house is each feature times its weight, added up. The predictions for all the houses at once are a single matrix multiplication, X times w.
 
-Finally, **probability** enters when the question is no longer "what is the price?" but "how sure are we?".
+Comparing those predictions with y gives the error: one number for the whole table, like the total in the car example.
+
+The next question is which way to change each weight to make the error smaller, and a **derivative** answers it. The derivative of the error with respect to one weight is the slope of the error as that weight changes. Its sign says which direction is downhill, and its size says how steep the slope is.
+
+The slopes for all the weights, collected into one vector, are called the **gradient**. Training takes a small step downhill on every weight at once, and repeats this until the error stops falling. This loop is called **gradient descent**. It is the demo above with more numbers to adjust, and with calculus choosing the direction instead of your hand.
+
+Each of these steps is one correction, in the sense used for mini-batches above. With mini-batches, the slopes are measured on one piece of the data at a time, and a step is taken after each piece.
+
+Finally, probability is used when the model must also say how sure it is: a likely range for the price, or the chance of each class.
 
 | Stage | What is happening | The maths |
 | --- | --- | --- |
@@ -621,40 +614,38 @@ Finally, **probability** enters when the question is no longer "what is the pric
 | Improve | Which way to move each weight, and how far | Derivatives |
 | Say how sure | Likely ranges, chances of each class | Probability |
 
-So the three subjects are not three hurdles in front of machine learning. They are the three tools used inside one loop: describe the data, compute the predictions, find the way downhill.
+The three subjects are used together inside one loop: statistics describes the data, linear algebra computes the predictions, and calculus finds the direction that makes the error smaller.
 
-## Is the list of models fixed?
+## Whether the list of models is fixed
 
-Another fair question at this point: is there a definite set of models to learn, or can anyone make up a new one?
-
-For the purposes of learning the field, there is a known family of basic methods (the field calls them learners): linear regression, logistic regression, decision trees, nearest neighbours, a few more. It is a finite list, and a first course goes through it one by one. What is not fixed is everything around them. Each learner comes with settings to tune (its hyperparameters) and numbers to fit (its parameters), and basic learners can be combined into larger ones. Most practical work is choosing a known learner and tuning it well, which is steps 4 to 6 of the workflow. New kinds of model do get invented, but that is research, and it starts from knowing the basic ones cold.
+For someone learning the field, there is a known set of basic learners: linear regression, logistic regression, decision trees, nearest neighbours and a few more. The list is finite, and a first course goes through it one method at a time. What is not fixed is everything around them. Each learner has settings to tune (its hyperparameters) and numbers to fit (its parameters), and basic learners can be combined into larger ones. Most practical work is choosing a known learner and tuning it well, which is steps 4 to 6 of the workflow. New kinds of model do get invented, but that is research, and it starts from knowing the basic ones thoroughly.
 
 ## Tools
 
-Nobody writes these methods from scratch in practice. The open source libraries are good, and a handful cover almost everything.
+In practice these methods are rarely written from scratch. There are good open source libraries, and a few of them cover almost everything.
 
 | Tool | Language | What it is for |
 | --- | --- | --- |
 | scikit-learn | Python | The classic methods: classification, regression, clustering, preprocessing, choosing between models |
 | PyTorch, TensorFlow | Python | Neural networks, including the machinery that computes the derivatives for you |
-| Weka | Java | The classic methods again, with a visual workbench; a reminder that this can be done on the JVM |
+| Weka | Java | The classic methods again, with a visual workbench; it shows that this work can be done on the JVM |
 | Colab | A hosted notebook | Python notebooks in the browser, with the libraries above already installed |
 
-The labs here use scikit-learn. [The lab of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/) runs a shortened form of the workflow with it on a small table of animals, split into a training set and a test set exactly as above.
+The labs in this course use scikit-learn. In [the lab of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/), you run a shortened form of the workflow with it, on a small table of animals that is split into a training set and a test set in the same way as above.
 
 ## What to remember
 
-- Data can be fed to a learner all at once (**batch**), in pieces (**mini-batch**) or one sample at a time (**online**). Pieces are used because the data may not fit in memory, and because a model trained step by step gets many small corrections per pass instead of one.
-- Cross-validation also cuts data into pieces, but to check a model, not to feed it. It is a different thing.
-- A learner either keeps the examples and compares new points with them at prediction time (**instance-based**), or boils the examples down into a model ahead of time (**model-based**). The first pays in memory and time per answer; the second pays in training time.
-- **k-nearest neighbours**: find the k closest stored points and take a majority vote. It is instance-based and, because the neighbours carry labels, supervised.
-- "Supervised or unsupervised", "batch or online" and "instance-based or model-based" are three independent questions about a method.
-- The workflow starts with "should this be machine learning at all?": is there a pattern, can it be solved analytically (if yes, do that), is there data. Then: gather, clean and look, choose model and loss, optimize, search the settings, analyse the mistakes and go back.
-- A **hypothesis** is a candidate answer. The **absolute error** of one guess is the distance between truth and guess, sign dropped. Added up over the rows it becomes an **objective**, one number, and **optimization** is the search for the hypothesis that makes it smallest.
-- For one guessed number and absolute error, the best guess is the median: the point where as many values lie above as below.
-- The model is built on the **training set** and judged on the **test set**, which it has never seen. Doing well there is **generalization**.
-- Models that are easy to read tend to be less accurate on hard problems, and the reverse. That picture is an opinion, and the choice depends on whether someone will ask "why?".
-- Statistics is for understanding and cleaning the data. Matrices do the predicting. Derivatives say which way is downhill.
+- Data can be fed into training all at once (batch), in pieces (mini-batch) or one sample at a time (online). Pieces are used because the data may not fit in memory, and because a model trained step by step then gets many small corrections per pass instead of one.
+- Cross-validation also cuts the data into pieces, but it uses them to check a model. Mini-batches are used to train one.
+- A learner either keeps the examples and compares new points with them at prediction time (instance-based), or summarises the examples in a model ahead of time (model-based). The first costs memory and time on every prediction; the second costs training time.
+- k-nearest neighbours finds the k closest stored points and takes a majority vote. It is instance-based, and because the neighbours carry labels, it is supervised.
+- Supervised or unsupervised, batch or online, and instance-based or model-based are three independent questions about a method.
+- The workflow starts by deciding whether to use machine learning at all: is there a pattern, can the problem be solved analytically (if so, solve it that way), and is there data. Then you gather the data, clean it and look at it, choose the model and the loss, optimize, search the settings, analyse the mistakes, and go back.
+- A hypothesis is a candidate answer. The absolute error of one guess is the distance between the true value and the guess, with the sign dropped. Added up over the rows, it becomes an objective, a single number, and optimization is the search for the hypothesis that makes it smallest.
+- For one guessed number and absolute error, the best guess is the median: the point with as many values above it as below.
+- The model is built on the training set and judged on the test set, which it has never seen. Doing well on the test set is called generalization.
+- Models that are easy to read tend to be less accurate on hard problems, and the reverse. That picture is an opinion, and the right choice depends on whether someone will ask why the model gave its answer.
+- Statistics is used to understand and clean the data. Matrices compute the predictions. Derivatives say which way is downhill.
 
 ## Test yourself
 
@@ -663,17 +654,17 @@ The labs here use scikit-learn. [The lab of this week](/library/ai-ml-course/sem
 3. Someone says "k-nearest neighbours has no model, so it is unsupervised". What is wrong with that?
 4. k-means keeps only the centre of each group once it is done. Is it instance-based or model-based? Supervised or unsupervised?
 5. The true prices are 4, 7 and 12, and the hypothesis guesses 6 for every one. What is the total absolute error? Which single guess makes it smallest?
-6. A model gets 99 out of 100 right on its training set and 60 out of 100 on its test set. What has happened, in the words of this post?
-7. You are asked to build a model that decides whether a password meets the rule "at least 12 characters and one digit". Which of the three opening checks stops you?
+6. A model gets 99 out of 100 right on its training set and 60 out of 100 on its test set. What has happened?
+7. You are asked to build a model that decides whether a password meets the rule "at least 12 characters and one digit". Which of the three checks for whether to use machine learning stops you?
 
 > **Answers.**
-> 1. 1,000 divided by 50 is 20 adjustments with mini-batches. Batch mode: 1. Online mode: 1,000.
-> 2. Square, three votes to two. Yes: with k = 1 the answer is the label of the single closest point, which could be one of the triangles.
-> 3. It mixes two independent questions. Having no model makes it instance-based. Supervised or not depends on whether the stored points carry labels, and for the vote to work they must. So it is supervised.
-> 4. Model-based (the centres are a summary; the samples are not needed afterwards) and unsupervised (no labels were used).
+> 1. 1,000 divided by 50 is 20, so the model is adjusted 20 times with mini-batches. Batch mode: once. Online mode: 1,000 times.
+> 2. Square, by three votes to two. Yes: with k = 1 the answer is the label of the single closest point, which could be one of the triangles.
+> 3. It mixes up two independent questions. Having no model makes the method instance-based. Whether it is supervised depends on whether the stored points carry labels, and for the vote to work they must. So it is supervised.
+> 4. Model-based, because the centres are a summary and the samples are not needed afterwards. Unsupervised, because no labels were used.
 > 5. The errors are 2, 1 and 6, so the total is 9. The best single guess is the median, 7, which gives 3 + 0 + 5 = 8.
-> 6. It fits the rows it was built from and does not generalize: it has memorised the training set more than it has learned the pattern.
-> 7. "Can I solve it analytically?" Yes: the rule can be written down exactly, in two lines of code. So machine learning is not needed.
+> 6. The model fits the rows it was built from and does not generalize: it has memorised the training set more than it has learned the pattern.
+> 7. "Can I solve it analytically?" Yes: the rule can be written down exactly, in two lines of code, so machine learning is not needed.
 
 ## Figures
 

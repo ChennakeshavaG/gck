@@ -1,16 +1,12 @@
 ---
 title: "[Draft] Three kinds of learning"
 date: 2026-10-24
-description: "Supervised, unsupervised and reinforcement learning differ in one thing: what feedback the learner gets. A short map before the three pages that follow."
+description: "Supervised learning learns from examples that include the answer, unsupervised learning from examples without one, and reinforcement learning from scores it receives after acting."
 ---
 
-## Where this sits
+Machine learning is usually divided into three kinds, which differ in the feedback the learner gets. In **supervised learning**, every example in the data comes with the right answer. In **unsupervised learning**, the examples come with no answers, and the learner has to find structure in them by itself. In **reinforcement learning**, there are no examples at the start: the learner acts, and after acting it receives a score that says how well it did.
 
-The first two posts settled what machine learning is: a model (the learned program) gets better at a task by using experience, which in practice means data. [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) gave the three parts (task, performance, experience), and [Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/) said when learning beats writing the rules by hand.
-
-That leaves an open question. Experience is not all of one kind. Sometimes every example comes with the right answer attached. Sometimes there are no answers at all. Sometimes the learner has to act first and only then finds out how well it did.
-
-The field splits along exactly this line: ==what feedback does the experience carry?== There are three answers, and each gives one kind of learning.
+The data a system learns from is called its experience ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). Learning from experience is the better choice when the rules for a task are too hard to write by hand ([Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/)). The three kinds of learning differ in what that experience tells the learner:
 
 | Feedback | Kind of learning | Its own page |
 | --- | --- | --- |
@@ -18,40 +14,28 @@ The field splits along exactly this line: ==what feedback does the experience ca
 | No answer is given | Unsupervised | [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/) |
 | A score arrives after acting | Reinforcement | [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/) |
 
-This page only places the three. How each one works is on its own page.
-
 ## Three kinds of feedback
 
-One small job, done three ways, shows the difference: sorting a pile of toy pieces.
+Sorting a pile of coloured toy pieces shows the difference between the three kinds.
 
-**Supervised: the answer is given.** There is a tray of cups, and each cup is marked: this one for red, this one for orange, this one for green. A red piece belongs in the red cup. Put it in the orange cup and someone says so at once. (The figure below marks the cups with shapes where the toy uses colours.) The categories exist before the sorting starts, and every piece used for practice has a known right place. "Supervised" means just this: something plays the part of a supervisor who knows the answer for every practice example.
+In supervised learning, the right answer is known for every example the learner practises on. For the toy pieces, there is a row of cups, and each cup is marked with a colour: one for red, one for orange, one for green. A red piece belongs in the red cup. If it is put in the orange cup, someone says at once that it is wrong. The groups are fixed before the sorting starts, and every practice piece has a known right place. The name "supervised" comes from this: something acts as a supervisor that knows the right answer for every practice example.
 
-**Unsupervised: no answer is given.** The same pile, and no cups. Nobody says what the groups are, how many there should be, or whether a finished arrangement is right. The only thing to go on is the pieces themselves: these look alike in colour, those in shape. Grouping by colour and grouping by shape are both reasonable, and nothing in the pile says which was wanted.
+In unsupervised learning, no answers are given. There is the same pile of pieces and no cups. Nobody says what the groups should be, how many there should be, or whether a finished grouping is right. The learner can only go by the pieces themselves: some are alike in colour, and others are alike in shape. Grouping by colour and grouping by shape are both reasonable, and nothing in the pile says which one was wanted.
 
-**Reinforcement: a score arrives after acting.** A child sorts picture cards into animals and vegetables. Each time a card lands in the right pile she gets a chocolate. Each time a card lands in the wrong pile, a chocolate is taken back. Nobody tells her the rule. She acts, a reward or a penalty follows, and she works out what to do next time. Her aim is simple: end up with as many chocolates as possible.
+In reinforcement learning, the learner acts first and then receives a reward or a penalty. The example here is a child sorting picture cards into animals and vegetables. Each time she puts a card in the right pile, she is given a chocolate, which is a reward. Each time she puts a card in the wrong pile, a chocolate is taken back, which is a penalty. Nobody tells her the rule for sorting. She acts, a reward or a penalty follows, and she uses it to decide what to do next time. Her aim is to end up with as many chocolates as possible.
 
 ```figure
 feedback
-The same sorting job with three kinds of feedback: a marked place for every piece, no marks at all, and a score that comes after acting.
+The same sorting job with three kinds of feedback: every cup is marked, there are no cups at all, and a score comes after the actions. Shapes stand in for the colours of the toy pieces.
 ```
 
-Note what the chocolate is: a score, not the answer. It says "that was bad", not "it goes there", and it can arrive long after the move that earned it, which is why this feedback is called delayed. [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/) takes both points further.
+A reward or a penalty is a score. It tells the learner whether an action was good or bad, but it does not say what the right action would have been. When a chocolate is taken back, the child learns that she made a mistake, but nobody tells her the rule she should have followed. A score can also arrive long after the action that earned it. In a board game, for example, the only score may be the result at the end, many moves after the move that decided the game. For this reason the feedback in reinforcement learning is called **delayed**. Both points are explained further in [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/).
 
-### The same three, in a working week
+## Tables with and without an answer column
 
-For someone who writes software, the three kinds already have familiar counterparts.
+The data for supervised and unsupervised learning is usually a table. Each row is a sample (one case), and each column is a feature (one thing recorded about every case). To tell supervised from unsupervised learning, look for a column that holds the answer to the question being asked. If the table has one, the learning is supervised. If it has none, the learning is unsupervised.
 
-- **Supervised** is a code review where the reviewer marks every line: this is right, this is wrong, this is what it should be. Enough of those reviews and you write the way the reviewer wants.
-- **Unsupervised** is opening a codebase nobody has documented and sorting the files into groups yourself: these look like handlers, these look like data access. Nobody confirms the grouping. It is useful if it helps you find your way.
-- **Reinforcement** is shipping a change and seeing only the metrics a week later. One number went up or down. Which of the twenty things in the release caused it is yours to work out.
-
-Where this stops being true: a human reviewer explains why, and you can ask questions. A learning algorithm gets none of that. In supervised learning it gets the answer and no reason. In reinforcement learning it gets the number and nothing else.
-
-## The same kind of table, with and without an answer column
-
-Data for these problems is usually a table. As in the first post, each row is a sample (one case) and each column is a feature (one measured property of the case). The most practical way to tell supervised from unsupervised is to look at the table and ask: is one column the answer to the question being asked?
-
-**Will this student be offered a job?**
+The first table is for predicting whether a student will be offered a job. Each row is a past student.
 
 | CGPA | Communication | Aptitude | Programming | Job offered? |
 | --- | --- | --- | --- | --- |
@@ -61,33 +45,33 @@ Data for these problems is usually a table. As in the first post, each row is a 
 | 7.1 | Average | Good | Average | No |
 | 8.2 | Good | Excellent | Excellent | No |
 
-(CGPA is a grade average, here out of 10.) Four columns describe the student. The last column is different: it is what we want to be able to predict for a new student, and for these past students it is already filled in. That filled-in answer is called the **label**, or the **target**. A table that has one is called labelled data, and learning from it is supervised.
+CGPA is a grade average, here out of 10. The first four columns are features that describe the student. The last column is the answer: it is what should be predicted for a new student, and for these past students it is already known. The answer column is called the **label** or the **target**. Data that has a label is called **labelled data**, and learning from labelled data is supervised learning.
 
-**What is this used car worth?**
+The second table is for predicting the price of a used car. Only one car is shown.
 
 | Brand | Year made | Engine capacity | Mileage | Distance travelled | Cab? | Price (Rs.) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Honda City ZX | 2008 | 1100 | 10.5 | 45000 | N | 3,50,000 |
 
-Six feature columns and, again, an answer column: the price the car sold for. So this is supervised too. The only difference from the first table is the type of the answer. "Yes or No" is a category; a price is a number. That difference splits supervised learning into classification and regression, which is the subject of [the supervised learning page](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/).
+This table has six features and an answer column, the price the car sold for, so predicting the price is also supervised learning. The difference from the job table is the type of the answer. "Yes" or "No" is a category, and a price is a number. This difference divides supervised problems into two types: **classification**, where the answer is a category, and **regression**, where the answer is a number. Both are explained in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/).
 
-**What kinds of customer does this shop have?**
+The third table is for finding out what kinds of customer a shop has.
 
 | Zip code | Family income | Visits in a month | Average spent in a month |
 | --- | --- | --- | --- |
 | 500078 | 11,50,000 | 4 | 8,000 |
 
-Every column describes the customer. No column says "big spender" or "low spender", and nobody has decided whether there are two groups, three or four. The job is to find the groups in the data, so that each group can be sent offers that suit it. With no answer column the data is unlabelled, and the learning is unsupervised.
+Every column is a feature that describes the customer. No column says whether a customer is a big spender or a low spender, and nobody has decided whether there are two groups, three or four. The task is to find the groups in the data, so that each group can be sent offers that suit it. With no answer column, the data is **unlabelled**, and learning from it is unsupervised learning.
 
-Reinforcement learning does not fit this picture at all, and that is itself the way to recognise it. There is no table collected in advance. The learner produces its own experience by acting, one step at a time, and a reward or a penalty comes back, sometimes at every step and sometimes only at the end.
+Reinforcement learning has no such table, and that is how to recognise it. No data is collected in advance. The learner produces its own experience by acting, one step at a time, and after acting it receives a reward or a penalty, sometimes at every step and sometimes only at the end.
 
-> **The kind depends on whether the data holds the answer to the question you are asking.** If someone went through the customer table and wrote "big spender" or "low spender" against each of a thousand customers, the same table would have an answer column, and predicting the group of a new customer would be supervised learning.
+> **The same table, with labels added.** The kind of learning depends on whether the data holds the answer to the question being asked. If someone went through the customer table and wrote "big spender" or "low spender" against each of a thousand customers, the table would have an answer column. Predicting the group of a new customer would then be supervised learning.
 
-## In between: semi-supervised learning
+## Semi-supervised learning
 
-A label usually costs a person's time. So a common real case is a table where a few rows have the answer and most do not: say 100 samples, of which 20 or 30 are labelled. Learning from such a table is called semi-supervised learning. It mixes the two ideas: the unlabelled rows show which samples sit close together, and the few labels are then spread to their neighbours. It is covered with [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
+**Semi-supervised learning** is learning from a table in which a few rows have the answer and most do not: for example 100 samples, of which 20 or 30 are labelled. This case is common, because writing a label usually costs a person's time. The method uses both kinds of row. The unlabelled rows show which samples are close together, and each label is then passed on to the samples close to it. Semi-supervised learning is explained further in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
 
-## Side by side
+## The three kinds side by side
 
 | | Supervised | Unsupervised | Reinforcement |
 | --- | --- | --- | --- |
@@ -98,19 +82,19 @@ A label usually costs a person's time. So a common real case is a table where a 
 | Kinds of problem | Classification, regression | Clustering, association, dimensionality reduction | Control, games |
 | Example | Job offered or not; price of a used car | Segments of customers | A program learning a board game; a robot learning to walk in a simulator |
 
-The names in the "kinds of problem" row are explained on the three pages that follow. Most of what follows in these notes is about the first two columns, supervised and unsupervised learning.
+Classification and regression are described above. Clustering sorts the samples into groups of similar ones. Association finds items that often turn up together, such as products that are bought together. Dimensionality reduction turns a table with many columns into one with fewer. All three are explained in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/). Control and games are problems in which the learner makes a sequence of decisions, such as the moves of a robot or of a player. Most of this course is about supervised and unsupervised learning.
 
 ## What to remember
 
-- The three kinds differ in the feedback, not in the algorithm or the size of the data.
-- Supervised: the answer is given for every practice example. Look for an answer column (the label, or target).
-- Unsupervised: features only. The learner looks for structure, and nothing says whether the structure it found is the one you hoped for.
-- Reinforcement: no table. The learner acts and gets a reward or a penalty afterwards, sometimes much later, and the reward is a score, not the right answer.
-- Semi-supervised: a few labelled rows and many unlabelled ones.
+- The three kinds of learning differ in the feedback the learner gets. The algorithm and the size of the data do not decide the kind.
+- In supervised learning, every example in the data has its answer. The answer column is called the label or the target.
+- In unsupervised learning, the data has features and no label. The learner looks for structure, such as groups, and nothing tells it whether the structure it found is the one that was wanted.
+- In reinforcement learning, there is no table collected in advance. The learner acts and then gets a reward or a penalty, sometimes much later. The reward is a score: it does not tell the learner what the right action was.
+- In semi-supervised learning, a few rows are labelled and many are not.
 
-## Which kind is it?
+## Try it
 
-Decide for each case before reading the answers.
+Decide which kind of learning each case needs. Answers are below.
 
 1. Fifty thousand emails, each one marked by its reader as spam or not spam. A filter is to be built for new mail.
 2. A year of supermarket bills. The shop wants to know which kinds of shopper it has.
@@ -121,11 +105,11 @@ Decide for each case before reading the answers.
 
 > **Answers.**
 > 1. Supervised. "Spam or not" is the answer column.
-> 2. Unsupervised. No column names the kinds, or says how many there are.
-> 3. Reinforcement. No move is ever marked right or wrong; one result arrives after the whole game.
-> 4. Supervised. The answer is a number this time, and it is still an answer column.
-> 5. Semi-supervised. A few labels, many samples without one.
-> 6. Supervised. The data now has an answer column, so the same bills give a different kind of learning.
+> 2. Unsupervised. No column names the kinds of shopper, or says how many there are.
+> 3. Reinforcement. No move is ever marked right or wrong. One result arrives after the whole game.
+> 4. Supervised. The price paid is the answer column. The answer is a number, so this is regression.
+> 5. Semi-supervised. A few photos have labels (the names), and most have none.
+> 6. Supervised. The analyst's notes are an answer column, so the same bills now give supervised learning.
 
 ## Figures
 
