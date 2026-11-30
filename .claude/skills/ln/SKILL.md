@@ -12,6 +12,67 @@ the work is split across agents and checked for coverage at the end.
 Read `CLAUDE.md` at the repository root, `src/content/CLAUDE.md` and `sources/CLAUDE.md`
 before doing anything. They hold the rules; this file adds what is specific to lectures.
 
+## Who the posts are for
+
+The reader is the owner, coming back to these notes later. Write for this person, not for
+a general audience and not for the slowest student in the class.
+
+- A software engineer with more than four years of experience, working in Java and on
+  distributed systems.
+- New to machine learning. The maths and the vocabulary of the field are not assumed.
+- Learns fastest from a picture, a worked example or an analogy, in that order of effort:
+  reach for one of them before a second paragraph of explanation.
+
+What follows from that:
+
+- **Do not explain software.** Programming, data structures, complexity, APIs, concurrency,
+  networks, databases and systems ideas need no introduction. Use them freely.
+- **Do explain machine learning.** Every term of the field, every symbol in a formula and
+  every step of a derivation is explained the first time it appears. Do not skip a step in
+  the maths because it is "standard".
+- **Analogies from the reader's own world.** Where an idea has a true counterpart in
+  software or distributed systems, use it: it should make the reader think "so that is all
+  it is". Aim for ones that are fresh and exact, not the stock ones every tutorial uses.
+  An analogy must earn its place: say in one line where it stops being true, and leave it
+  out if it needs more explaining than the idea itself. At most one per idea.
+- **Show it running.** A worked example uses small real numbers that can be followed by
+  hand. Where code makes an idea plainer than words, a short snippet is welcome; Java is
+  the language the reader thinks in, though Python is fine where the field's tools are the
+  point.
+- **Depth over coverage of the obvious.** Spend the words on why something works and where
+  it breaks, not on restating what a definition already says.
+
+## Questions asked in the lecture
+
+A lecture has many questions from students, of very uneven worth. The reader profile above
+is the filter: keep a question only if this reader would have wanted to ask it.
+
+Keep a question when it:
+
+- exposes a misunderstanding that a sharp newcomer could also have
+- pushes on an edge case, a limit or a trade-off ("what if the data is not...")
+- asks why, and the answer goes deeper than the slide did
+- ties the topic to practice, or to something from an earlier week
+
+Drop a question when it:
+
+- is answered by something this reader already knows, such as basic programming or maths
+- repeats what was said a minute earlier
+- is about the course itself: marks, deadlines, recordings, tools not working
+- wanders off the topic, and the answer adds nothing to it
+- got an answer that was wrong, vague or abandoned, unless the right answer can be
+  confirmed and is worth having
+
+How this runs through the steps:
+
+- **Unpack:** the transcript agent keeps every question and its answer, each marked
+  `[Q]` and `[A]`. It does not judge them.
+- **Topic map:** the main session judges them. Kept questions are listed under the post
+  they belong to; dropped ones go under Left out with a word on why.
+- **Write:** a kept question is folded into the explanation at the point it arises, as
+  the natural next thought ("This raises the case where..."). It is not written as a
+  transcript of who asked what. One that stands well on its own may be an aside.
+
 ## Where everything lives
 
 ```text
@@ -83,7 +144,8 @@ For each post the map gives:
 - the transcript time range it covers
 - the slides and the notes pages it draws on
 - the headings, in order
-- what goes where: a figure, a slide picture, a worked example, a table, a formula
+- what goes where: a figure, a slide picture, a worked example, an analogy, a table, a formula
+- the questions from the lecture that it keeps
 - anything that needs the owner: unclear handwriting, a point where sources disagree
 
 The map ends with **Left out** (stretches of the transcript given to no post, and why) and
@@ -102,8 +164,9 @@ shared terms, and the paths of the working files. It works in two passes:
 
 What a writer must hold to:
 
-- Written by the owner, for a reader who was not in the class. It explains the topic. It
-  is not minutes: no "the instructor said", no "in this lecture we".
+- Written for the reader described under "Who the posts are for", in the owner's own
+  voice. It explains the topic. It is not minutes: no "the instructor said", no "in this
+  lecture we".
 - Follow the order of the transcript within its time range. Take definitions and formulas
   from the slides, and emphasis and phrasing from the owner's notes.
 - Pick the right tool for each idea: a figure for a structure or a flow, a worked example
@@ -155,6 +218,8 @@ An agent knows only what its brief says. Every brief gives:
 
 - the full paths of the week's sources folder, working folder and blog folder
 - the three `CLAUDE.md` files to read first
+- for a writer or a checker, the sections "Who the posts are for" and "Questions asked in
+  the lecture" from this file, in full
 - exactly which file to write and what it must hold
 - that it must list, apart from its findings, whatever it was unsure of
 
