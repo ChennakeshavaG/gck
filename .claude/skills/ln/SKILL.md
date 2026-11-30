@@ -30,7 +30,7 @@ this field and keen to understand it properly.
 - A software engineer with more than four years of experience, working in Java and on
   distributed systems.
 - Day to day: identity and access management (sign-in, sessions, tokens, permissions) in a
-  large Java enterprise codebase. Reads logs, debugs production issues and reviews code.
+  large Java enterprise codebase.
 - Also at home in the browser: JavaScript, the event loop, rendering, and HTML Canvas,
   including animation, particle systems and a little simulation. So vectors, coordinates
   and a loop that updates state a step at a time are familiar ground.
@@ -72,6 +72,23 @@ How to write for this reader:
   point.
 - **Draw it.** Reach for a figure whenever an idea has a shape: a flow, a structure, a
   curve, a before and after.
+- **Let it be played with.** Some ideas are best understood by moving a slider and
+  watching what happens: a learning rate, a decision boundary, a curve fitting its points.
+  Use the site's live canvas demo for these. If the existing blocks cannot show an idea
+  well, build what the idea needs: a new interactive piece for that post, or a new
+  building block for the site. The aim is the better explanation, and code is in its
+  service. Keep the site's ground rules while doing it (tokens for colour and type, both
+  themes, and a page that still makes sense before any script runs), and tell the owner
+  what was built so a new building block can be added to Atelier.
+- **Give maths its own block.** Every formula stands in a block of its own, set apart
+  like an aside and in a font made for maths, so symbols are clear on a phone. Keep
+  formulas out of the middle of a sentence: name the quantity in the prose and show the
+  formula in the block beneath, followed by what each symbol means. The block is the
+  maths block described in `src/content/CLAUDE.md`. If it is not described there yet, it
+  has not been built: tell the owner before writing a post that needs it.
+- **Let length follow depth.** A post is as long as its topic needs. The owner is happy to
+  read a long article when the topic is deep, so cover it properly and do not trim an
+  explanation to hit a size. Split a post only where the topic itself divides.
 - **Answer the why.** When a method is introduced, say what problem it solves, what the
   simpler option would have been, and why that was not enough. Spend the words on why it
   works and where it breaks.
@@ -153,7 +170,7 @@ The layout is defined in two places. Read them; they are the reference, and a ch
 the layout is made there.
 
 - **Posts:** `src/content/CLAUDE.md`, under "The AI / ML course". Semester, subject and
-  week folders, the numbered topic posts, and the `_week-01` name of a week in progress.
+  week folders, the numbered topic posts, and how a post still in draft is marked.
 - **Sources:** `sources/CLAUDE.md`, under "Layout". The raw files, `working_folder/` and
   what each file in it is, and `terms.md` for the whole course.
 
@@ -208,7 +225,8 @@ at that point. Then divide the lecture into topics, each one a post that stands 
 
 For each post the map gives:
 
-- its number, file name and working title
+- its number, file name and working title. The file name is settled here, so that posts
+  written at the same time can link to each other by it.
 - the transcript time range it covers
 - the slides and the notes pages it draws on
 - the headings, in order
@@ -227,11 +245,13 @@ approved.
 ## Step 3: structure, then words
 
 One writer per post, run at the same time. Each writer is given its part of the map, the
-shared terms, and the paths of the working files. It works in two passes:
+whole list of posts with their file names, the shared terms, and the paths of the working
+files.
 
-1. **Structure.** Lay out the post: every heading, and under each a line on what it will
-   say and a place held for each figure, picture, example, analogy, table or formula.
-2. **Fill.** Write the words, build the figures and examples, and remove the placeholders.
+How a writer goes about it is its own choice, made to suit the content. For a long or
+tangled topic it often helps to lay out the structure first (every heading, a line on
+what it will say, and a place held for each figure, demo, example, analogy, table or
+formula) and then fill it in. A short, clear topic can simply be written.
 
 What makes a good post here:
 
@@ -241,15 +261,19 @@ What makes a good post here:
 - It follows the order of the transcript within its time range, and may reorder a little
   where that teaches better. Definitions and formulas come from the slides; emphasis and
   phrasing come from the owner's notes.
-- Each idea gets the tool that suits it: a figure for a structure or a flow, a worked
-  example for a method, an analogy for an unfamiliar idea, a table for a comparison, a
-  formula for a rule.
+- Each idea gets the tool that suits it: a figure for a structure or a flow, a live demo
+  for something that changes as a value moves, a worked example for a method, an analogy
+  for an unfamiliar idea, a table for a comparison, a formula in its own block for a rule.
 - A picture from a slide is welcome wherever it shows something well. Copy it from
   `working_folder/slides/` into an `images/` folder beside the post, give it a plain name
   and a real description as its alternative text. This is the one kind of file copied out
   of `sources/`.
-- Each term is explained the first time it appears in the post. For something an earlier
-  post in the week covers, give a one-line reminder and a link to that post.
+- Each term is explained the first time it appears in the post. For something another
+  post in the week covers, give a one-line reminder and a link to that post, using its
+  file name from the map: the other posts are being written at the same time.
+- Its title starts with `[Draft] ` (`title: "[Draft] Gradient descent"`). The post is
+  built and listed like any other, so the owner can read it on a phone, and the title
+  shows at a glance that it is not yet approved.
 - It is honest about what is uncertain. Where the sources are unclear or disagree, say so
   in the list for the owner and keep it out of the post until it is settled.
 - People in the transcript stay anonymous: no names and no direct quotes.
@@ -274,11 +298,12 @@ against the source, then changes the post.
 1. Write the week's `index.md`: the title, a short account of what the week covered, and a
    **To check** list of everything still open for the owner. The site generates the list
    of posts by itself.
-2. Run `npm test`. To look at the pages, take the underscore off the week folder, check
-   each post at 375 wide in light and dark, and put the underscore back.
+2. Run `npm test`, then check each post at 375 wide in light and dark.
 3. Add the week's new terms to `sources/library/ai-ml-course/terms.md`.
 4. Tell the owner what each post covers, what was left out and why, what was added beyond
    the lecture, and what needs their eye. Commit locally. Push and deploy when asked.
+5. When the owner approves a post, take `[Draft] ` off its title. Approval is per post, so
+   a week can be part draft and part done.
 
 ## Picking up unfinished work
 

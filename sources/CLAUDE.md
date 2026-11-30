@@ -29,8 +29,6 @@ sources/library/ai-ml-course/
 
 - Sources belong to a folder of posts, not to one post. All of a week's topic posts share
   one sources folder.
-- A sources folder never has the `_` that marks a draft: it is `week-01` even while the
-  posts are in `_week-01`.
 
 ## Rules
 
