@@ -1,11 +1,13 @@
 ---
 name: ln
-description: Lecture Notes. Turn one week's lecture (slides, PDFs, raw transcript, photos of handwritten notes) into a set of topic posts in the Library on gck.sh. Use for /ln, when the owner shares lecture material, names a week such as "week-01", or asks to add a course, semester, subject or week to the Library.
+description: Lecture Notes for the owner's two-year AI / ML course, across every semester and subject. Turns one week's lecture in any subject (slides, PDFs, raw transcript, photos of handwritten notes) into a set of topic posts in the Library on gck.sh. Use for /ln, when the owner shares lecture material, names a subject or a week such as "week-01", or asks to add a semester, subject or week to the Library.
 ---
 
 # ln: Lecture Notes
 
-One week's lecture goes in. Several topic posts come out, in one folder for that week.
+This skill serves the whole of the owner's two-year AI / ML course: every semester, and
+every subject in it. It is used the same way each time. One week's lecture in one subject
+goes in. Several topic posts come out, in one folder for that week.
 
 **The goal is that the owner understands the material and can come back to it.** These
 posts are their study notes for the course, written better than notes taken in a hurry.
@@ -32,8 +34,13 @@ this field and keen to understand it properly.
 - Also at home in the browser: JavaScript, the event loop, rendering, and HTML Canvas,
   including animation, particle systems and a little simulation. So vectors, coordinates
   and a loop that updates state a step at a time are familiar ground.
-- New to machine learning. The vocabulary and the maths of the field are being learned
-  here, for the first time.
+- New to machine learning when the course began (October 2026). The vocabulary and the
+  ideas of the field are being learned here, for the first time. This grows week by week:
+  see "One course, many subjects" below.
+- Maths: comfortable with school maths to twelfth standard and the maths of the first two
+  years of an engineering degree, so the basics of calculus, linear algebra, probability
+  and statistics have been met before. It has been a while, so a brief refresher at the
+  point of use helps: the definition, what it means in plain words, and a small example.
 - Picks things up quickly from a picture, a worked example or an analogy.
 - Thinks from first principles and asks "why" until the mechanism is clear: why this
   method and not the obvious alternative, what it costs, where it breaks. Likes the whole
@@ -50,8 +57,9 @@ How to write for this reader:
 - **Teach machine learning fully.** Give every term of the field, every symbol in a
   formula and every step of a derivation its explanation the first time it appears. Walk
   through the maths one step at a time, including the steps a textbook calls standard.
-  Where it leans on linear algebra, probability or calculus, give a short refresher on the
-  spot.
+  Where it leans on calculus, linear algebra, probability or statistics, give a short
+  refresher on the spot. A refresher is a reminder of something once known, a few lines
+  long. Anything past second-year engineering maths is new and is taught in full.
 - **Use analogies, and enjoy them.** The owner likes them and asked for interesting ones.
   Look for the counterpart in their own world: software, distributed systems, access
   control, the browser, a simulation loop. The best ones are exact and a little
@@ -75,6 +83,34 @@ How to write for this reader:
 - **Help it stick.** A short recap of what to remember, the common ways to get it wrong,
   or a few questions to test yourself are all welcome at the end of a post when they suit
   the topic.
+
+## One course, many subjects
+
+The course runs for two years, in semesters, and each semester has several subjects. All
+of it lives under `library/ai-ml-course/`, one folder per semester and one per subject.
+
+- **The Library is the record of what the reader already knows.** Before mapping a week,
+  look at what is already published: the earlier weeks of this subject, and the other
+  subjects of this and earlier semesters. What they cover has been learned. Build on it
+  with a one-line reminder and a link, and spend the new post on what is new.
+- **Link across subjects.** Ideas return: the probability from one subject is the
+  footing for a model in another. When a post meets an idea that another subject taught,
+  link to it and say how the two connect. These connections are some of the most useful
+  things the notes can hold.
+- **Keep terms consistent across the course.** `sources/library/ai-ml-course/terms.md`
+  lists each term of the field, its one-line meaning, and the post that first explains it.
+  Read it before writing, use the same word and the same symbol for the same thing, and
+  add the week's new terms to it at handover.
+- **Subjects differ, so the mix of tools differs.** A maths-heavy subject wants
+  derivations and worked numbers. A programming or lab subject wants code that runs and
+  what its output means. A theory subject wants figures, comparisons and the reasons
+  behind a design. Choose what teaches that subject best.
+- **Sources differ too.** Besides slides, a transcript and notes, a week may bring a
+  notebook, code, an assignment or a reading. Unpack each into the working folder in the
+  same way and use it.
+- **The reader moves forward.** The profile above describes the starting point. By the
+  second semester the first semester's ideas are familiar ground, to be used as freely as
+  software ideas are.
 
 ## Questions asked in the lecture
 
@@ -114,16 +150,23 @@ How this runs through the steps:
 ## Where everything lives
 
 ```text
-src/content/library/<course>/<semester>/<subject>/
-  week-01/                  the week: a page that lists its topics
-    index.md                what the week covered, and what still needs checking
-    01-<topic>.md           one post per topic, in the order taught
-    02-<topic>.md
+src/content/library/ai-ml-course/
+  semester-1/
+    introduction-to-machine-learning/      one folder per subject
+      week-01/                  the week: a page that lists its topics
+        index.md                what the week covered, and what still needs checking
+        01-<topic>.md           one post per topic, in the order taught
+        02-<topic>.md
+    <another-subject>/
+  semester-2/
 
-sources/library/<course>/<semester>/<subject>/
-  week-01/                  same path, under sources/ instead of src/content/
-    (the raw files, exactly as the owner shared them)
-    working_folder/         everything derived from the raw files
+sources/library/ai-ml-course/
+  terms.md                      the terms of the whole course, and where each is explained
+  semester-1/
+    introduction-to-machine-learning/
+      week-01/                  same path, under sources/ instead of src/content/
+        (the raw files, exactly as the owner shared them)
+        working_folder/         everything derived from the raw files
 ```
 
 - The sources folder has the same path as the week folder on the blog. That is how the
@@ -138,8 +181,9 @@ sources/library/<course>/<semester>/<subject>/
 
 ## Step 0: ask for the sources
 
-1. Work out the week from what the owner said. If the course, semester, subject or week is
-   unclear, ask.
+1. Work out the semester, subject and week from what the owner said. If any of them is
+   unclear, ask. A subject or semester that is new is added first: see "Adding a
+   semester or subject".
 2. Create the sources folder for the week if it is not there yet, and tell the owner its
    full path.
 3. List what is in it. The usual set is slides (`.pptx` or `.pdf`), a transcript, and
@@ -173,6 +217,9 @@ Each agent ends its report with a list of what it could not read or was unsure o
 The main session writes `working_folder/topic-map.md` itself: the split is best made by
 one mind that has seen all three sources.
 
+First read `terms.md` and skim what the Library already holds for the course, so the map
+builds on earlier weeks and subjects.
+
 Follow the transcript from start to finish. It is the spine: the order things were taught
 and how they were explained. For each stretch, find the slides shown and the notes taken
 at that point. Then divide the lecture into topics, each one a post that stands on its own.
@@ -186,6 +233,7 @@ For each post the map gives:
 - what goes where: a figure, a slide picture, a worked example, an analogy, a table, a formula
 - the questions from the lecture that it keeps
 - what will be added beyond the lecture, and why
+- the earlier posts it builds on or links to, in this subject and in others
 - anything that needs the owner: unclear handwriting, a point where sources disagree
 
 The map ends with **Left out** (stretches of the transcript given to no post, and why) and
@@ -246,7 +294,8 @@ against the source, then changes the post.
    of posts by itself.
 2. Run `npm test`. To look at the pages, take the underscore off the week folder, check
    each post at 375 wide in light and dark, and put the underscore back.
-3. Tell the owner what each post covers, what was left out and why, what was added beyond
+3. Add the week's new terms to `sources/library/ai-ml-course/terms.md`.
+4. Tell the owner what each post covers, what was left out and why, what was added beyond
    the lecture, and what needs their eye. Commit locally. Push and deploy when asked.
 
 ## Picking up unfinished work
@@ -271,15 +320,17 @@ Reading, cleaning, writing separate posts and checking are shared between agents
 topic map and the final decisions stay with the main session, which is also the only one
 that can write to the PRD.
 
-## Adding a course, semester or subject
+## Adding a semester or subject
 
-Create the folder with an `index.md` holding only a `title` under `src/content/library/`.
-The words on an index page are the owner's to choose: ask.
+Create the folder with an `index.md` holding only a `title` under
+`src/content/library/ai-ml-course/`, named in lower case with hyphens (`semester-2`,
+`deep-learning`). The title, and any words on an index page, are the owner's to choose:
+ask. The matching folder under `sources/` appears with the first week's files.
 
 ## What we have learned
 
 Add a line here whenever the owner's feedback would help with the next week too: tone,
 depth, length, how the lecture is split, which analogies landed, how a kind of source is
-handled.
+handled. Say which subject it came from when it applies to that subject only.
 
 - (nothing yet: week 1 is the first)
