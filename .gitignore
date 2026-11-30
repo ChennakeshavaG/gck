@@ -14,3 +14,7 @@ sources/**/*.mkv
 sources/**/*.webm
 sources/**/*.avi
 sources/**/*.m4v
+
+# Raw meeting transcripts carry the full names of everyone on the call. The
+# readable copy in working_folder/transcript.md has no names and is kept.
+sources/**/*.vtt
