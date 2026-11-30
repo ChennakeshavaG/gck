@@ -19,9 +19,17 @@ a general audience and not for the slowest student in the class.
 
 - A software engineer with more than four years of experience, working in Java and on
   distributed systems.
+- Day to day: identity and access management (sign-in, sessions, tokens, permissions) in a
+  large Java enterprise codebase. Reads logs, debugs production issues and reviews code.
+- Also at home in the browser: JavaScript, the event loop, rendering, and HTML Canvas,
+  including animation, particle systems and a little simulation. So vectors, coordinates
+  and a loop that updates state a step at a time are familiar ground.
 - New to machine learning. The maths and the vocabulary of the field are not assumed.
 - Learns fastest from a picture, a worked example or an analogy, in that order of effort:
   reach for one of them before a second paragraph of explanation.
+- Thinks from first principles and asks "why" until the mechanism is clear: why this
+  method and not the obvious alternative, what it costs, where it breaks. Wants the whole
+  picture before the details. The owner's own posts are written this way; match them.
 
 What follows from that:
 
@@ -31,7 +39,7 @@ What follows from that:
   every step of a derivation is explained the first time it appears. Do not skip a step in
   the maths because it is "standard".
 - **Analogies from the reader's own world.** Where an idea has a true counterpart in
-  software or distributed systems, use it: it should make the reader think "so that is all
+  software, distributed systems, access control or the browser, use it: it should make the reader think "so that is all
   it is". Aim for ones that are fresh and exact, not the stock ones every tutorial uses.
   An analogy must earn its place: say in one line where it stops being true, and leave it
   out if it needs more explaining than the idea itself. At most one per idea.
@@ -41,6 +49,10 @@ What follows from that:
   point.
 - **Depth over coverage of the obvious.** Spend the words on why something works and where
   it breaks, not on restating what a definition already says.
+- **Answer the why before it is asked.** When a method is introduced, say what problem it
+  solves, what the simpler option would have been, and why that was not enough.
+- **Whole picture first.** Open each post with where the topic sits and what it is for,
+  before any detail.
 
 ## Questions asked in the lecture
 
