@@ -55,6 +55,7 @@ and are written as `ml/week-01/<file>`.
 | batch, mini-batch, online learning | Training on all the data at once; on pieces; one sample at a time | | ml/week-01/07-from-data-to-a-model |
 | pass (epoch) | One reading of the whole training data | | ml/week-01/07-from-data-to-a-model |
 | instance-based, model-based learning | Keeping the examples and comparing at prediction time; boiling them into a model | | ml/week-01/07-from-data-to-a-model |
+| learner, lazy learner | A method of building a model from data; one that does its work only when asked for an answer (instance-based) | | ml/week-01/07-from-data-to-a-model |
 | k-nearest neighbours | Answer by a vote of the k stored samples closest to the new one | k | ml/week-01/07-from-data-to-a-model |
 | hypothesis | A candidate for the true relation between x and y | h, H0 | ml/week-01/07-from-data-to-a-model |
 | absolute (L1) error | How far a guess is from the true value, ignoring the sign | | ml/week-01/07-from-data-to-a-model |

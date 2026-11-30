@@ -208,6 +208,17 @@ Raw files stay exactly as shared. Everything read out of them is written to
 `working_folder/`, and later steps work from there. Go back to a raw file whenever the
 working copy leaves a doubt.
 
+Two scripts in `.claude/skills/ln/scripts/` do the mechanical part first, so the agents
+start from clean input:
+
+- `transcript.py TRANSCRIPT.vtt OUTDIR [--minutes 20]` merges a Teams transcript into
+  speaker turns labelled "Instructor" and "Student N" (no names in the labels) and cuts it
+  into parts at pauses, one part per cleaning agent. Names spoken aloud stay in the text;
+  the cleaning agents remove them.
+- `swift pdf-pages.swift SLIDES.pdf OUTDIR 1600` renders every page of a PDF to
+  `slide-NN.png` and prints the embedded text page by page. Use it when the Read tool
+  cannot open the PDF (no poppler on this machine).
+
 One agent per source, run at the same time:
 
 | Source | Writes | What it holds |
