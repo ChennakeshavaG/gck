@@ -1,6 +1,6 @@
 # Transcript: Machine Learning, week 1 (lecturer B)
 
-Lecture held 2026-10-24, "Module 1 - Introduction", 00:00:03 to 02:09:18. Made readable from `../transcript.vtt` in six parts, each cleaned by its own agent, and joined in order. Marks: `[Q]` / `[A]` a student question and its answer, `[Instructor asks]` / `[Class]` a question put to the class, `[heard: ...]` a corrected mis-hearing, `[unclear: ...]` a best guess. People are not named. Slide numbers refer to `slides.md` (the module 1 deck).
+Lecture held 2026-10-24, "Module 1 - Introduction", 00:00:03 to 02:09:18. Made readable from `../transcript.vtt` in six parts, each cleaned by its own agent, and joined in order. Marks: `[Q]` / `[A]` a student question and its answer, `[Instructor asks]` / `[Class]` a question put to the class, `[heard: ...]` a corrected mis-hearing, `[unclear: ...]` a best guess. People are not named. Slide numbers refer to `slides.md`, lecturer B's copy of the module 1 deck; its last table maps them to lecturer A's numbering.
 
 
 ---
@@ -131,7 +131,7 @@ The session opens. The instructor greets the class, asks what students expect fr
 
 ## Part 2 of 6 (00:22:48 to 00:43:48)
 
-This part finishes the course logistics, then the instructor introduces herself and goes through the course objectives, the kind of data the course works with, the textbook, the evaluation, the prerequisites and the lab plan (slides 3 to 7). The teaching then begins: how machine learning, AI and data science differ, with examples of each; the agenda for the session (slide 8); supervised and unsupervised learning, shown on a table of student marks; the other names for the class label, the features and the rows; and common uses of machine learning on smartphones (slide 18). The part begins in the middle of a student's question. For the comparison of machine learning, AI and data science, the instructor talked over a picture (machine learning inside AI, data science as a larger bubble) that is not in the slide deck, so no slide number is given there.
+This part finishes the course logistics, then the instructor introduces herself and goes through the course objectives, the kind of data the course works with, the textbook, the evaluation, the prerequisites and the lab plan (slides 3 to 7). The teaching then begins: how machine learning, AI and data science differ, with examples of each; the agenda for the session (slide 9); supervised and unsupervised learning, shown on a table of student marks; the other names for the class label, the features and the rows; and common uses of machine learning on smartphones (slide 10). The part begins in the middle of a student's question. For the comparison of machine learning, AI and data science, the instructor talked over a picture (machine learning inside AI, data science as a larger bubble) that is slide 8 of her deck (lecturer A's deck does not have it).
 
 ### Quizzes and assignments across sections
 
@@ -209,7 +209,7 @@ This part finishes the course logistics, then the instructor introduces herself 
 
 [Instructor asks] [00:37:26] The instructor asks a student what their chat message about money laundering meant. No answer is heard (see also 00:43:22).
 
-### Agenda for today (slide 8)
+### Agenda for today (slide 9)
 
 [00:37:26] Today's class covers what machine learning is, why it is important, the types of machine learning, application areas, a few issues, and a small demo case study at the end.
 
@@ -235,7 +235,7 @@ This part finishes the course logistics, then the instructor introduces herself 
 
 [00:41:48] The point is that observations, records, samples and inputs all mean the rows of the data. Different writers use different words, and that should not confuse anyone. The instructor first listed X variables among the names for rows, then corrected herself: X is used for features, which are columns. Whenever a text says observations, records or samples, it means rows; otherwise it is talking about columns. This will be taught properly in module 2; it is introduced now because these words will be used today.
 
-### Common uses of machine learning: smartphones (slide 18)
+### Common uses of machine learning: smartphones (slide 10)
 
 [Instructor asks] [00:41:48] What are some common uses of machine learning in smartphones?
 
@@ -257,9 +257,9 @@ The part is cut here, just after this question; the class's answers begin in par
 
 ## Part 3 of 6 (00:44:28 to 01:04:11)
 
-Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part begins mid-lecture, in the middle of the common use cases of machine learning (slide 18). The instructor goes through the slide's headings one by one and asks the class for examples under each: transportation, web services, sales and marketing, security and the financial domain. A student who works in a bank's risk team explains anti-money laundering. The instructor then goes through the security and transaction domain (slide 19): self-driving cars and their ethical dilemma, fraud detection, rules for spam filtering, and sentiment analysis. The part ends with customer support systems (slide 20) and recommendation engines (slide 21).
+Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part begins mid-lecture, in the middle of the common use cases of machine learning (slide 10). The instructor goes through the slide's headings one by one and asks the class for examples under each: transportation, web services, sales and marketing, security and the financial domain. A student who works in a bank's risk team explains anti-money laundering. The instructor then goes through the security and transaction domain (slide 11): self-driving cars and their ethical dilemma, fraud detection, rules for spam filtering, and sentiment analysis. The part ends with customer support systems (slide 12) and recommendation engines (slide 13).
 
-### Transportation optimization (slide 18)
+### Transportation optimization (slide 10)
 
 [Class] [00:44:28] Answering the instructor's question at the end of the previous part, on ML applications in transportation optimization, a student said: finding the best route depending on time.
 
@@ -267,7 +267,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [00:44:31] Dynamic pricing is also transport optimization. In the low season, flight, bus and train fares are lower than when more people are travelling. [00:45:22] An ML model can be used to decide this price. The instructor's example of dynamic pricing: Uber fares for the same trip, from the same source to the same destination, vary between bookings made on an iPhone and on an Android phone. A student agreed.
 
-### Popular web services (slide 18)
+### Popular web services (slide 10)
 
 [Instructor asks] [00:45:46] Any more applications in popular web services?
 
@@ -281,7 +281,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [A] [00:46:39] The instructor answers that language translation is a problem on unstructured data.
 
-### Sales and marketing (slide 18)
+### Sales and marketing (slide 10)
 
 [Instructor asks] [00:46:46] Anything else in web services? And what comes under sales and marketing?
 
@@ -293,7 +293,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [00:47:24] The instructor: that is a prediction problem in marketing. Then there is customer segmentation. When it comes to segmentation (of customers, of patients, of a market), many things come into the picture. Segmentation does not come alone: it comes along with either a prediction problem or a recommendation model.
 
-### Security (slide 18)
+### Security (slide 10)
 
 [Instructor asks] [00:47:24] What applications come under security?
 
@@ -303,7 +303,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [00:47:51] How precise a prediction must be depends on where it is used. Biometrics in airports has to be very precise, and so do the radars used by the military. In credit card fraud detection, the instructor is fine with one in 10,000 records being wrongly flagged as fraud, or a fraud not being detected. In radars, security systems or airports, she cannot accept a mistake even once in 100 million times, because that mistake would cost heavily. These must be highly precise predictions.
 
-### Financial domain, and a student's account of anti-money laundering (slide 18)
+### Financial domain, and a student's account of anti-money laundering (slide 10)
 
 [Instructor asks] [00:48:52] What applications come under the financial domain?
 
@@ -333,7 +333,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [00:52:56] That is why banks pay special attention, and human intervention and further investigation are a must before they take any action. The most a bank can do at first is send an SMS or WhatsApp message saying that it observed abnormal behaviour in a transaction, and asking the customer to say so if it was not them. It cannot block the card straight away. For as long as the instructor has known the fraud detection problem, it has always ended in investigation and human intervention.
 
-### Self-driving cars and their ethical dilemma (slide 19)
+### Self-driving cars and their ethical dilemma (slide 11)
 
 [00:53:36] The slide lists a few use cases in the security and transaction domain. The first is self-driving cars. They are called self-driving because they follow self-* properties [heard: "self-start properties"; later in the turn the instructor says "self star", meaning self-* properties].
 
@@ -351,7 +351,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [00:56:42] No answer to every version of these dilemmas is accepted by everyone. In the end it was handled by bringing in rules, such as a safety-first rule, a rule-compliant approach [heard: "rule complaint approach"], or following the passenger in the car [unclear: heard "follow the passenger in the car"; perhaps "protect the passenger"]. Still, any decision in such a dilemma is a wrong one, and so self-driving cars were problematic. Otherwise they are good for the transportation domain.
 
-### Email filtering (slide 19)
+### Email filtering (slide 11)
 
 [00:56:42] Fraud detection in banking, the next item on the slide, has already been discussed at length.
 
@@ -369,7 +369,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [00:58:42] A set of rules can be written for spam and not spam. Beyond that, pattern mining is a must: only by understanding the right patterns can spam emails be flagged correctly. And the better pattern mining gets, the more new techniques spammers come up with. [00:59:05] It is the same in fraud detection. That is why some non-spam emails also end up in the spam folder.
 
-### Derived applications and sentiment analysis (slide 19)
+### Derived applications and sentiment analysis (slide 11)
 
 [00:59:05] Dynamic pricing in travel was covered already. The derived applications on the slide are cyber security, video surveillance and object detection. Sentiment analysis is, in the instructor's view, one of the best things ML can solve.
 
@@ -377,11 +377,11 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [01:00:06] This matters most when influential people drive what everyone else thinks. When a very popular person [a public figure's name, removed] says something, at least half of his followers blindly follow his opinion, even when what he says is rubbish, and the post may be very short. Still, identifying the sentiment, and what drives that sentiment, is very necessary. These are text mining problems, which are unstructured data problems.
 
-### Customer support systems (slide 20)
+### Customer support systems (slide 12)
 
 [01:01:22] The slide lists both AI and ML products, such as Siri and Alexa. The derived applications are customer support queries, voice to text translation, chatbots and so on. Most of the applications here are AI applications. On top of these there are applications of LLMs (large language models), of customised LLMs and of agents, which are not on the slide.
 
-### Recommendation engines (slide 21)
+### Recommendation engines (slide 13)
 
 [01:01:22] Recommendation engines are on all e-commerce sites, including Amazon, Netflix, Hotstar and Flipkart, and on book sites, film sites and many more. [01:02:23] They are purely for personalised marketing, where marketing content recommendations are used to offer each individual user-based recommendations. User-based means based on the user's behaviour, preferences, characteristics and so on.
 
@@ -389,9 +389,9 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [01:02:23] How they work is simple. They build networks, such as a friendship network. The "friends" in it are people with similar buying patterns, who need not know each other. In the instructor's example, two other customers, the instructor and her son form one such network [the two customers' example names are left out]. [01:03:25] The network is formed after observing certain buying patterns. If someone in the network buys a new product, that product is recommended to all the others in it. Unlike in fraud detection, there is no harm in recommending. These similar-user-based recommendation models work beautifully, like magic, on e-commerce websites, perhaps because the patterns mined to build the network are so good.
 
-[01:03:25] That is all on recommendation engines. The instructor then names the next topic: what ML is, when it is used and where [probably the title of slide 9, "ML - What, When, Where ?"].
+[01:03:25] That is all on recommendation engines. The instructor then names the next topic: what ML is, when it is used and where [probably the title of slide 14, "ML - What, When, Where ?"].
 
-[Class] [01:03:25] A student added LinkedIn as another example (slide 21 shows a "People You May Know" panel from a professional network), and the instructor agreed. [01:04:11] Another student said LinkedIn too.
+[Class] [01:03:25] A student added LinkedIn as another example (slide 13 shows a "People You May Know" panel from a professional network), and the instructor agreed. [01:04:11] Another student said LinkedIn too.
 
 The part ends mid-sentence: the instructor had begun a further remark on recommendation models ("And again,"), which continues in part 4.
 
@@ -399,23 +399,23 @@ The part ends mid-sentence: the instructor had begun a further remark on recomme
 
 ## Part 4 of 6 (01:04:15 to 01:22:56)
 
-Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part begins mid-sentence, at the end of the recommendation engines slide (slide 21). The instructor then goes back to the deck's "What, When, Where" section (slides 9 to 17). The topics are what machine learning is and how it differs from traditional programming. Next come the definition by task, performance and experience with its examples, and a long exchange on biased and imbalanced data. Then the spam filter is built both ways, followed by the applications that need machine learning. The part ends on why machine learning is used (slide 22). The instructor did not follow the deck's order: the common use cases (slides 18 to 21) were covered before slide 9.
+Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part begins mid-sentence, at the end of the recommendation engines slide (slide 13). The instructor then moves on to the deck's "What, When, Where" section (slides 14 to 22). The topics are what machine learning is and how it differs from traditional programming. Next come the definition by task, performance and experience with its examples, and a long exchange on biased and imbalanced data. Then the spam filter is built both ways, followed by the applications that need machine learning. The part ends on why machine learning is used (slide 23). This follows the order of her deck, in which the common use cases (slides 10 to 13) come before slide 14.
 
-### Recommendation models, continued (slide 21)
+### Recommendation models, continued (slide 13)
 
 [01:04:15] The instructor speaks of networks and recommending, but no single model solves every problem in a recommendation system. Companies use a combination of models together (the instructor's words: a "club of models"). The models give a score between people, and the people with high scores form a network.
 
-### What machine learning is (slides 9 and 10)
+### What machine learning is (slides 14 and 15)
 
 [01:04:15] The next section asks what machine learning (ML) is, when to use it and where to use it. The textbook definition is that ML is the science of programming computers to learn from data. ML needs no human intervention: we provide the data and an approach, and the approach is choosing the right model. The example given is prescribing medicine to a cancer patient. If there is a model that can do that, then the moment the patient's data is given to the model, it gives the right prescription.
 
-### Traditional programming: filter, funnel, focus (slide 10)
+### Traditional programming: filter, funnel, focus (slide 15)
 
 [01:05:16] The traditional programming approach works like what the instructor calls a filter, funnel, focus model [heard: "philtre"]. Filter means identifying and prioritising the tasks. Funnel means narrowing the task down. Focus is the result: concentrating on the one task that is important to solve. The instructor said this is one way to describe it, and it can be described in other ways. Applied to data: there is a lot of data, it has to be filtered, and the programmer focuses on the right features of the data and works on those features.
 
 [01:06:16] The traditional approach is deterministic: the programmer defines the set of rules or the logic. In the spam or not spam example from earlier, the rules were things like words that create distress, words that create urgency, and abnormal URLs [unclear: heard "the rate terminology are abnormal URL"]. The rules are defined, or the logic is worked out, and the program is written to match. The developer gives the input data to the program. While it runs, the predefined logic or rules are applied, and the output comes out. The instructor called this a human-centric approach. Traditional software development is very straightforward.
 
-### Machine learning: data and expected output in, program out (slide 10)
+### Machine learning: data and expected output in, program out (slide 15)
 
 [01:07:16] Traditional software development is writing a program that acts on data and produces an output. Machine learning, at least supervised machine learning, is different. The data is given, the expected output is given too, and the system generates the code or program. The expected output is simply the class label. Both go to the model, and the model is expected to generate the code that makes predictions or decisions on new, unseen data. The textbook definition, from the course's main textbook (T1 on slide 5), is: an algorithm that improves its performance P on some task T with experience E.
 
@@ -439,11 +439,11 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [A] [01:11:29] Engineers use the existing models now. Creating a new model or algorithm is possible, but the instructor has not seen anyone write a new algorithm recently. People use existing algorithms, make small changes to suit their problem, and tune the hyperparameters. What hyperparameters are comes later in the course.
 
-### Task, performance and experience, with examples (slides 11 and 12)
+### Task, performance and experience, with examples (slides 16 and 17)
 
 [01:11:57] The textbook definition again: an algorithm that improves its performance P on some task T with experience E. The instructor matched the letters to the parts just described: experience is the class label, the task is the unknown data [heard: "task P"], and performance is the output.
 
-[01:11:57] The first example is handwritten data (slide 11). The task T is recognising handwritten words. Looking at one of the digits on the slide, nobody can say whether it is a 2 or a 7. The performance P is the percentage of words that are correctly classified. Classifying every word correctly is not possible, because a person is not doing the work by hand: a machine learning model is trained to do it.
+[01:11:57] The first example is handwritten data (slide 16). The task T is recognising handwritten words. Looking at one of the digits on the slide, nobody can say whether it is a 2 or a 7. The performance P is the percentage of words that are correctly classified. Classifying every word correctly is not possible, because a person is not doing the work by hand: a machine learning model is trained to do it.
 
 [01:12:58] The experience E is a database of human-labelled images of handwritten words. Images labelled by people are called annotated images (the annotations the instructor mentioned earlier). At least some of the data, some of the digits, must be given the right value. Only then can the machine learn the class label. Experience is the class label.
 
@@ -451,7 +451,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [01:14:00] Traditional methods did not need this labelled experience, but machine learning must have it. Traditional methods do not scale, which is why the field moved to machine learning models. Supervised models, at least, must have this experience available before they can learn.
 
-[01:14:00] Slide 12 has two more examples, one of them playing checkers. The instructor mentioned a checkers app but could not recall its name. Each example can be broken into T, P and E the same way: for a given task, what the performance measure is, with the experience available. (The other example on slide 12, driving on highways with vision sensors, was not discussed.)
+[01:14:00] Slide 17 has two more examples, one of them playing checkers. The instructor mentioned a checkers app but could not recall its name. Each example can be broken into T, P and E the same way: for a given task, what the performance measure is, with the experience available. (The other example on slide 17, driving on highways with vision sensors, was not discussed.)
 
 ### When the data is biased or wrong
 
@@ -471,15 +471,15 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [01:18:39] The student suggested coming back to this later. The instructor agreed: the next class and module 2 (machine learning workflow, slide 4) cover it a lot.
 
-### Spam filtering: the traditional and the machine learning approach (slides 13 and 14)
+### Spam filtering: the traditional and the machine learning approach (slides 18 and 19)
 
 [01:18:48] In the traditional approach, certain distress words are treated as rules. Examples are "urgent", "quick" and "grab" [unclear: heard "agenda of a quick grab"], and also "immediate", "expensive", "free" and "amazing". The problem in hand is to identify spam or not spam. The rules are written, the model is evaluated, and finally it is launched. The machine learning approach uses the same pipeline. The only change is that a machine learning algorithm takes the place of the rules. ML model, ML system and ML algorithm all mean the same here: a machine learning model trained on existing data. Then the results are analysed, the model is fine-tuned, and finally the model is launched for prediction. This is the only difference between the traditional model and ML models.
 
-### Automating the process (slide 15)
+### Automating the process (slide 20)
 
 [01:19:50] The whole process can also be automated. ML learns new patterns automatically, without human intervention, and that is its benefit.
 
-### When to use ML: object categorisation and other complex tasks (slide 16)
+### When to use ML: object categorisation and other complex tasks (slide 21)
 
 [01:19:50] Next come more applications, under the heading of when to use ML. The first is object categorisation: a picture holds many objects, and they have to be categorised or segmented. For only one image, the traditional approach works like a charm. But there is never only one image. Suppose pictures are taken in a kindergarten school every day, every minute, and object categorisation has to be done on all of them.
 
@@ -487,7 +487,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [01:21:56] Sequence prediction is another group: DNA sequence prediction, forecasting, medical research, and recommendation systems, which the class has already seen. None of these is possible with the traditional approach; they need ML.
 
-### Planning and problem solving (slide 17)
+### Planning and problem solving (slide 22)
 
 [01:21:56] Planning, as seen earlier, covers transportation and optimising paths, such as finding the shortest path or the heavily and lightly used paths. In gaming, ML is used to learn the patterns of players, such as a player's next move, usually in a board game [unclear: heard "cheque game"; chess or checkers].
 
@@ -495,7 +495,7 @@ Machine Learning, week 1, "Module 1 - Introduction", held 2026-10-24. This part 
 
 [01:22:56] She was napping on the floor, and the robot vacuum mistook her hair for debris and pulled off her hair. It was a big case at the time. Robots and automatic vacuum cleaners also have ML inside them: pattern recognition, optimisation and so on.
 
-### Why ML (slide 22)
+### Why ML (slide 23)
 
 [01:22:56] The instructor turns to why ML is used. The first reason is to get efficient results. Real-world data keeps evolving and has underlying signatures and patterns [heard: "underlined signature"] that humans cannot manage everywhere. So ML is used, and also to automate tasks and reduce human effort.
 
@@ -505,21 +505,21 @@ The part ends here, partway through the instructor's reasons for using ML; the n
 
 ## Part 5 of 6 (01:24:05 to 01:43:20)
 
-Machine Learning, week 1, lecturer B, "Module 1 - Introduction", held 2026-10-24. Cleaned from machine-made speech-to-text. The part begins mid-sentence and runs from slide 23 to slide 33; slide 30 (market segmentation) is not discussed. The instructor explains when and why to use machine learning, tells two stories about patterns found in data, introduces the three types of machine learning with three examples of reinforcement learning, uses the employability and used car examples to show features, samples, redundant features and the difference between classification and regression, shows why a single threshold on tumour size fails, and describes how biased training data made image classification fail.
+Machine Learning, week 1, lecturer B, "Module 1 - Introduction", held 2026-10-24. Cleaned from machine-made speech-to-text. The part begins mid-sentence and runs from slide 24 to slide 33; slide 40 (market segmentation) is not discussed. The instructor explains when and why to use machine learning, tells two stories about patterns found in data, introduces the three types of machine learning with three examples of reinforcement learning, uses the employability and used car examples to show features, samples, redundant features and the difference between classification and regression, shows why a single threshold on tumour size fails, and describes how biased training data made image classification fail.
 
-### When to use machine learning (slide 23)
+### When to use machine learning (slide 24)
 
 [01:24:05] The part opens mid-sentence, at the end of a list of reasons for using machine learning: "... to identify patterns, and many more".
 
 [01:24:05] Machine learning is used when human expertise is not enough. For example, studying a rover's movement on Mars cannot be done with the naked eye, because there are hundreds and thousands of images. The instructor then names human biometrics (the slide's case where humans cannot explain their expertise) and the case where models must be customised, such as personalised medicine or precision medicine: treatment tailored to patients whose previous history and lines of therapy are known. In those places machine learning can be used.
 
-### Why only machine learning: telling a 2 from a 7 (slides 24 and 25)
+### Why only machine learning: telling a 2 from a 7 (slides 25 and 26)
 
 [Instructor asks] [01:24:05] Back on the picture of handwritten digits: is this digit a 7 or a 2?
 
 [01:25:06] Even with the traditional approach (rules written by hand), it is not possible to work this out. In such cases machine learning works better, because it finds the patterns and learns from many different writing styles. A 100% success rate cannot be guaranteed, but neither a human nor the traditional approach can be 100% successful here either. Pattern recognition, such as recognising handwritten numbers, is one of these difficult problems.
 
-### Hidden relationships: correlation is not causation (slide 24)
+### Hidden relationships: correlation is not causation (slide 25)
 
 [01:25:06] The slide's point about hidden relationships in data reminds the instructor of a claim: countries that consume more chocolate win more Nobel Prizes.
 
@@ -547,13 +547,13 @@ Machine Learning, week 1, lecturer B, "Module 1 - Introduction", held 2026-10-24
 
 [01:28:28] A student remarks that this is a kind of correlation. The instructor agrees that such items can be highly associated: diapers and wine is a weird association, but it is a correct association pattern.
 
-### Types of machine learning (slides 26 and 27)
+### Types of machine learning (slides 27 and 28)
 
 [01:28:38] There are supervised models, unsupervised models and reinforcement models. There is also semi-supervised learning [heard: "Am I supervised"], which this course will not cover much. The course mainly looks at supervised and unsupervised models.
 
 [01:28:42] The picture on the slide shows the difference. In supervised learning there are class labels: the tray already has its colours, and all that has to be done is to pick up each button and put it in the cup of the right colour. In unsupervised learning there are no class labels: there is only a heap of buttons, and someone has to sit and separate them by colour. Remembering this picture makes it easy to recall which is supervised and which is unsupervised.
 
-### Reinforcement learning (slide 27)
+### Reinforcement learning (slide 28)
 
 [01:28:42] In reinforcement learning, an agent, or an algorithm, learns by trial and error [heard: "trail and error"].
 
@@ -569,9 +569,9 @@ Machine Learning, week 1, lecturer B, "Module 1 - Introduction", held 2026-10-24
 
 [01:31:53] In this picture the agent is the child. The environment is the space around her, including the shape cards, the coloured objects and the feedback she follows. The action is to choose a shape and place it on a mat: a red circle goes on the circle mat, and a blue circle also goes on the circle mat, because she sorts by shape and not by colour. The reward is that she is happy because the teacher next to her says "good job". The penalty is that the teacher comes and corrects her. The goal is to sort all the shapes correctly and so maximise the positive outcomes, for example by collecting more "good job" tickets.
 
-[01:32:53] The course will not go fully into reinforcement learning, but the instructor wants the class to know at least this terminology. (The handwritten letters at the bottom right of slide 27, which look like "E", "A", "T" and "R/P", probably stand for some of these terms: environment, agent, reward or penalty.)
+[01:32:53] The course will not go fully into reinforcement learning, but the instructor wants the class to know at least this terminology. (The handwritten letters at the bottom right of slide 28, which look like "E", "A", "T" and "R/P", probably stand for some of these terms: environment, agent, reward or penalty.)
 
-### Example: employability prediction (slide 28)
+### Example: employability prediction (slide 29)
 
 [Instructor asks] [01:32:53] Here is a tiny machine learning example. Is it a supervised or an unsupervised problem?
 
@@ -593,7 +593,7 @@ Machine Learning, week 1, lecturer B, "Module 1 - Introduction", held 2026-10-24
 
 [01:34:26] The class is right. Observations, samples and records all mean the rows. Features, the inputs, are the columns.
 
-### Improving a classifier: redundant features (slide 28)
+### Improving a classifier: redundant features (slide 29)
 
 [01:34:30] The task here is to improve the performance of the classifier. To do that, add more observations and features, and remove redundant features.
 
@@ -615,7 +615,7 @@ Machine Learning, week 1, lecturer B, "Module 1 - Introduction", held 2026-10-24
 
 [01:36:44] Back in the employability example, programming skills cannot be treated as a non-redundant feature: the person in the last row has excellent aptitude and excellent programming skills, and still no job is offered, because CGPA plays the major role.
 
-### Example: used car price, and classification against regression (slide 29)
+### Example: used car price, and classification against regression (slide 30)
 
 [Instructor asks] [01:36:44] Another example: is this problem supervised or unsupervised?
 
@@ -687,7 +687,7 @@ Machine Learning, week 1, lecturer B, "Module 1 - Introduction", held 2026-10-24
 
 ## Part 6 of 6 (01:44:22 to 02:09:18)
 
-This part opens in the middle of the instructor's examples of classification systems that failed because of biased training data (slide 33). After that come classification with more than one feature, the supervised learning workflow worked through with a fruit and animal example, regression, clustering and why a person must name the clusters, hard and soft clustering, and how many clusters to make (slides 34 to 41). The part ends with the questions students asked after the lecture, among them how the result of a clustering is measured.
+This part opens in the middle of the instructor's examples of classification systems that failed because of biased training data (slide 33). After that come classification with more than one feature, the supervised learning workflow worked through with a fruit and animal example, regression, clustering and why a person must name the clusters, hard and soft clustering, and how many clusters to make (slides 34 to 42). The part ends with the questions students asked after the lecture, among them how the result of a clustering is measured.
 
 ### Classification gone wrong: biased training data (slide 33)
 
@@ -750,13 +750,13 @@ This part opens in the middle of the instructor's examples of classification sys
 
 [01:52:05] Supervised learning therefore has two kinds of problem, classification and regression. Predicting a class label or category is classification. Predicting a value is prediction, that is, regression.
 
-### Unsupervised learning: clustering and its aim (slide 39)
+### Unsupervised learning: clustering and its aim (slide 38)
 
 [01:52:05] In unsupervised learning there is no class label at all. Given data like that on the slide, the aim is to separate it into clusters.
 
 [01:53:05] The class labels are not known, so there is no direct way to check whether the separation is correct. The only guide when separating these points into three clusters is that points within a cluster should be close together and the clusters should be far apart: low intra-cluster distance, high inter-cluster distance. Whatever unsupervised algorithm is used for clustering, its only objective is to keep intra-cluster distance low and inter-cluster distance high.
 
-### Naming the clusters needs a person (slide 39)
+### Naming the clusters needs a person (slide 38)
 
 [01:53:05] Even when the clustering is right, the algorithm alone cannot show that. Human intervention is needed.
 
@@ -783,9 +783,9 @@ This part opens in the middle of the instructor's examples of classification sys
 [Q] [01:59:36] A student says that with only five data points they can see when to use soft clustering and when to use hard. With millions or billions of values, how would they know? Should both be applied, or only one?
 [A] In machine learning and AI you never land directly on one model and one solution. It takes many iterations, trial and error, and the skills of subject matter experts (SMEs). The better you know your data, the better the model you choose and the better your interpretation of the results. The answer depends on the problem being solved and on what you know about your data. This is why pre-processing is a very important step: in research, at least 60 to 70 percent of the time goes into knowing the data. Otherwise it is garbage in, garbage out. There is no single rule.
 
-### Unsupervised learning: customer segmentation and association rules (slide 38)
+### Unsupervised learning: customer segmentation and association rules (slide 39)
 
-[02:00:40] In an unsupervised model, customer segmentation looks like the picture on the slide (apparently slide 38). Association rule mining, mentioned earlier in the lecture, also comes under unsupervised modelling: people who buy X also buy Y, such as diapers and wine [unclear: heard "wine"; the well-known example is diapers and beer], or milk with butter and bread.
+[02:00:40] In an unsupervised model, customer segmentation looks like the picture on the slide (apparently slide 39). Association rule mining, mentioned earlier in the lecture, also comes under unsupervised modelling: people who buy X also buy Y, such as diapers and wine [unclear: heard "wine"; the well-known example is diapers and beer], or milk with butter and bread.
 
 ### How many clusters: market segmentation and brain regions
 
@@ -795,13 +795,13 @@ This part opens in the middle of the instructor's examples of classification sys
 
 [02:02:43] Seeing the brain as five groups or as 50 groups is not wrong: each is a correct segmentation. The choice depends on the problem being solved from the data, whether five regions are enough or each region needs to be examined in detail, and likewise whether two, three or four groups of spenders are wanted. How many clusters to make from the data is a major problem in unsupervised learning.
 
-### Unsupervised learning applications and techniques (slides 40 and 41)
+### Unsupervised learning applications and techniques (slides 41 and 42)
 
 [02:02:43] The slide lists more applications of unsupervised models: personalised recommendation, targeted marketing and others.
 
 [02:02:43] This course covers the clustering methods on the slide (k-means, hierarchical cluster analysis, expectation maximization). The dimensionality reduction methods for visualisation are not covered in this course, but for EDA (exploratory data analysis) t-SNE plots [heard: "TSNA"] and similar plots can be used to visualise data.
 
-[02:02:43] The lecture stops here, and the next class picks up from this slide (slide 41, or possibly 42; the unsupervised workflow on slide 42 was not discussed).
+[02:02:43] The lecture stops here, and the next class picks up from this slide (slide 42, or possibly 42; the unsupervised workflow on slide 43 was not discussed).
 
 ### Questions after the lecture
 

@@ -1,3 +1,5 @@
+> Slide numbers in this file follow lecturer A's deck (`week-01-draft/working_folder/slides.md`). Lecturer B's numbering, used in `transcript.md` and `slides.md`, is mapped in the last table of week 1's `slides.md`.
+
 ## Summary
 
 - **Topics:** 36 content topics. 12 are fully covered by the posts, 16 partly, and 8 are new to the notes.

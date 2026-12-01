@@ -1,3 +1,5 @@
+> Slide numbers in this file follow lecturer A's deck (`week-01-draft/working_folder/slides.md`). Lecturer B's numbering, used in `transcript.md` and `slides.md`, is mapped in the last table of week 1's `slides.md`.
+
 # Lecture B, week 1 (held 2026-10-24): gaps against the current posts
 
 Sources read: B's transcript (`lecture-b/week-01/merged.txt`, 00:00:03 to 02:09:18), the eight week 1 posts and the week page, A's topic map (final split), and A's slide text. People are not named here. Timestamps are B's.

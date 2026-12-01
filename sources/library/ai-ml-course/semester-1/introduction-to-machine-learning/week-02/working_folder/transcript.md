@@ -7,7 +7,7 @@ Lecture held 2026-10-31, the rest of module 1, then the start of module 2 on dat
 
 ## Part 1 of 6 (00:00:18 to 00:19:19)
 
-Machine Learning, week 2, lecturer B, held 2026-10-31; the module is not known yet. This part is a recap of week 1 that becomes a longer look at unsupervised learning. The instructor goes back over supervised learning, then the goal of clustering, why every set of clusters needs a person to check and label it, and the difference between hard and soft clustering. Student questions lead to two brain-region examples: one on when hard or soft clustering fits, one on why the number of clusters has to be decided before clustering starts. She then repeats the week 1 examples (market segmentation, association rules) and goes through applications and techniques of unsupervised learning. She is on the week 1 deck throughout, around slides 33 to 41. The greetings at the start are left out.
+Machine Learning, week 2, lecturer B, held 2026-10-31; the module is not known yet. This part is a recap of week 1 that becomes a longer look at unsupervised learning. The instructor goes back over supervised learning, then the goal of clustering, why every set of clusters needs a person to check and label it, and the difference between hard and soft clustering. Student questions lead to two brain-region examples: one on when hard or soft clustering fits, one on why the number of clusters has to be decided before clustering starts. She then repeats the week 1 examples (market segmentation, association rules) and goes through applications and techniques of unsupervised learning. She is on the week 1 deck throughout, around slides 33 to 42. The greetings at the start are left out.
 
 ### Recap of the last session
 
@@ -17,11 +17,11 @@ Machine Learning, week 2, lecturer B, held 2026-10-31; the module is not known y
 
 [00:01:56] The instructor agreed. The last session covered what ML is, when and where it is used, and its types. For supervised learning, the class saw what it is, when to use it, and that whether there is a class label depends on the problem being solved; without a class label, the model is unsupervised. Within supervised learning, a model that predicts the label of a class is a classification model, and a model that predicts a numerical (real) value from the data is a regression model. The class also saw a few applications of supervised learning (probably slide 33, classification applications).
 
-### Unsupervised learning: the goal of clustering (slide 39)
+### Unsupervised learning: the goal of clustering (slide 38)
 
 [00:02:59] In unsupervised learning there is no label known in advance for the data. The data points are collected and grouped ("clubbed") into clusters. When grouping them, the aim is for the intra-cluster distance (between points in the same cluster) to be small and the inter-cluster distance (between different clusters) to be large. That way similar data objects come close together and dissimilar ones [unclear: she said "similar" both times; the second must mean dissimilar] move away from each other in the Euclidean space. The slide shows this in two dimensions. (She also paired "density" with distance here, saying intra-cluster density should be less and inter-cluster density more. As stated that reads as a slip: points inside a good cluster are packed densely.)
 
-[00:04:02] Only when this holds can the right clusters be found. Otherwise the clusters overlap and there are problems assigning points to clusters. Even when intra-cluster distance is small and inter-cluster distance large, there are no class labels, so someone still has to look at the clusters, monitor them and give them the right labels. Sometimes, as in the example on screen (probably the clusters on slide 39), two clusters found by the method may have to be merged into one. So the clusters from unsupervised learning always need further investigation before the final cluster assignment can be made.
+[00:04:02] Only when this holds can the right clusters be found. Otherwise the clusters overlap and there are problems assigning points to clusters. Even when intra-cluster distance is small and inter-cluster distance large, there are no class labels, so someone still has to look at the clusters, monitor them and give them the right labels. Sometimes, as in the example on screen (probably the clusters on slide 38), two clusters found by the method may have to be merged into one. So the clusters from unsupervised learning always need further investigation before the final cluster assignment can be made.
 
 ### Hard clustering and soft clustering
 
@@ -57,11 +57,11 @@ Machine Learning, week 2, lecturer B, held 2026-10-31; the module is not known y
 
 [00:12:09] So for clustering, the number of clusters has to be known already. A supervised model does not have this problem, because the number of categories in the class label gives the classes. For an unsupervised model, the number has to come from the problem being solved. (The student who wrote in the chat seems to have agreed, and she thanked them.)
 
-### Customer segmentation and association rule mining (slide 38)
+### Customer segmentation and association rule mining (slide 39)
 
 [00:12:09] The examples of unsupervised learning from the last session were customer segmentation and association rule mining. Association rules are patterns such as: people who buy bananas also buy milk, or people who buy milk and bread always buy cheese. Another was from the last class: on Friday evenings, young couples who buy diapers also buy wine. All of these are association rule mining, which comes under unsupervised learning.
 
-### Market segmentation and the number of groups (slide 30)
+### Market segmentation and the number of groups (slide 40)
 
 [00:13:09] The next example is the one where the question of K came up: how many groups to form from the data, and what the right number is. Whether two, three or four groups is right is not known in advance. It depends on the level at which one wants to see the clusters in the data. Unsupervised learning always comes with investigation afterwards: getting the clusters does not mean the work is done, and the clusters have to be examined further.
 
@@ -69,7 +69,7 @@ Machine Learning, week 2, lecturer B, held 2026-10-31; the module is not known y
 
 [00:15:12] The market is segmented on income, number of visits [unclear: she also said "number of tours in a month", probably the same visits] and average money spent in a month. This is an unsupervised learning example.
 
-### Applications of unsupervised learning (slide 40)
+### Applications of unsupervised learning (slide 41)
 
 [00:15:12] Personalized recommendation: recommendations based on user behaviour and personal preferences, such as what people like and dislike.
 
@@ -81,7 +81,7 @@ Machine Learning, week 2, lecturer B, held 2026-10-31; the module is not known y
 
 [00:18:16] Content management, with Google News as one big example. Google News is very well organised and uses a tree-based visualization: blocks laid out in rectangles, and clicking a block opens several subsections of the same class. (She ran on into "campaigning", the slide's next item, without explaining it.) All of these are applications where data points are grouped when there is no class label, and that is called an unsupervised model [heard: "supervised model"].
 
-### Unsupervised learning techniques (slide 41)
+### Unsupervised learning techniques (slide 42)
 
 [00:18:16] Examples of methods are k-means clustering, DBSCAN [heard: "DB scan"], spectral clustering, hierarchical clustering, expectation maximization and so on. The class will learn a few of these in this course. (The slide lists k-means, hierarchical clustering and expectation maximization; DBSCAN and spectral clustering were added in speech.)
 
@@ -95,9 +95,9 @@ Machine Learning, week 2, lecturer B, held 2026-10-31; the module is not known y
 
 ## Part 2 of 6 (00:20:06 to 00:41:48)
 
-Machine Learning, week 2, lecturer B, held 2026-10-31. This part begins in the middle of a discussion on whether spam filtering is supervised or unsupervised: at the end of part 1 a student wrote in the chat that they would not take an unsupervised approach to spam, and the instructor asked them to explain. The instructor is still on the week 1 deck ("M1: Introduction"), slides 40 to 49. The part covers spam filtering done both ways, why spam filters sometimes fail, dimensionality reduction, the unsupervised learning workflow with cats and dogs, reinforcement learning with its terms and three examples, the summary and comparison of the types of learning, and the start of semi-supervised learning with an MRI example.
+Machine Learning, week 2, lecturer B, held 2026-10-31. This part begins in the middle of a discussion on whether spam filtering is supervised or unsupervised: at the end of part 1 a student wrote in the chat that they would not take an unsupervised approach to spam, and the instructor asked them to explain. The instructor is still on the week 1 deck ("M1: Introduction"), slides 41 to 50. The part covers spam filtering done both ways, why spam filters sometimes fail, dimensionality reduction, the unsupervised learning workflow with cats and dogs, reinforcement learning with its terms and three examples, the summary and comparison of the types of learning, and the start of semi-supervised learning with an MRI example.
 
-### Spam filtering as a supervised and as an unsupervised problem (slide 40)
+### Spam filtering as a supervised and as an unsupervised problem (slide 41)
 
 [Q] [00:20:06] The student who raised it in the chat says the spam filtering example confused them, because spam or not spam is the label that has to be derived.
 
@@ -115,19 +115,19 @@ Machine Learning, week 2, lecturer B, held 2026-10-31. This part begins in the m
 
 [Q] [00:24:21] A student comments in the chat that Gmail's spam model is sometimes bad.
 
-[A] [00:24:21] Spammers are very clever, as fraudsters are. The model learns some pattern, and before it relearns, the spammers come up with new tricks. Eventually the model converges again, as students may have noticed. Today's session shows how it converges, through the different types of learning: batch learning, mini-batch learning and online learning (slide 50).
+[A] [00:24:21] Spammers are very clever, as fraudsters are. The model learns some pattern, and before it relearns, the spammers come up with new tricks. Eventually the model converges again, as students may have noticed. Today's session shows how it converges, through the different types of learning: batch learning, mini-batch learning and online learning (slide 51).
 
 [Q] [00:24:21] A question from the chat: can the model be taught without sample emails?
 
 [A] [00:24:21] No. Without seeing the patterns, no model can learn anything. In online learning the model learns progressively, one record at a time, but it still has to see the data and learn from it. This comes later in today's session.
 
-### Dimensionality reduction (slide 41)
+### Dimensionality reduction (slide 42)
 
 [00:25:23] Back to dimensionality reduction: for visualisation and exploratory data analysis there are methods such as PCA (principal component analysis). PCA is not taught in this course, but students should know such methods exist. Real-world data comes with a huge number of dimensions, and not all of it can be used. Gene data is one example: each human has about 22,000 genes. If humans are the rows and genes are the columns (the features), that is a lot of dimensions, for example 500 humans and 22,000 genes. In such cases the dimensions of the data have to be reduced. This is not done at random: it has to be a careful decision.
 
 [00:26:24] Methods such as PCA and t-SNE [heard: "DNS"] help reduce the dimensions and also help visualise the data, so that one can judge rationally whether the reduction applied makes sense.
 
-### The unsupervised learning workflow: cats and dogs (slide 42)
+### The unsupervised learning workflow: cats and dogs (slide 43)
 
 [00:26:24] The picture of unsupervised learning works the same way as the one for supervised learning. Supervised learning starts from labelled data; unsupervised learning starts from unlabelled data. Features have to be extracted from the data. Here the data is pictures of cats and dogs, so the features could be colour, face dimensions, the distance from nose to eyes, eye colour and height.
 
@@ -137,21 +137,21 @@ Machine Learning, week 2, lecturer B, held 2026-10-31. This part begins in the m
 
 [00:27:55] Domain experts could name a few more. The point is that the image data cannot be used as it is, so features are extracted, as in the supervised model. Once the features are known, the next step is to apply the right model: an unsupervised model, a clustering algorithm. It gives two clusters. One cluster is all cats, so it is called the cat cluster. In the other, most of the data points are dogs, so it is called the dog cluster. Unsupervised learning also has a test phase. Learning from the existing data is the training phase [heard: "test phase", probably a slip]. Given a new cat or dog image, the model has to assign it to the right cluster: given a cat, it should not answer cluster 2.
 
-[00:28:56] It does this with centroid-based measures, which the course covers later. A centroid is simply the centre of a cluster: for a group of data points, it is the point that all of them lie close to. [on screen: she appears to sketch a group of points and its centre] (Slide 42 says the new image is assigned to the cluster whose centroid is closer.)
+[00:28:56] It does this with centroid-based measures, which the course covers later. A centroid is simply the centre of a cluster: for a group of data points, it is the point that all of them lie close to. [on screen: she appears to sketch a group of points and its centre] (Slide 43 says the new image is assigned to the cluster whose centroid is closer.)
 
-### Reinforcement learning: agent, environment, action, reward (slides 43 and 44)
+### Reinforcement learning: agent, environment, action, reward (slides 44 and 45)
 
-[00:28:56] Reinforcement learning was discussed a little more in the last session, with the example of a rat running in a wheel, and of a girl sorting buttons by colour and shape. The same idea applies here. [unclear: the captions have her say twice that reinforcement learning "is done on label data" with "some ground truth" available, and then that the agent does not learn by using labelled data but step by step; slide 43 says the agent learns without any labelled data.]
+[00:28:56] Reinforcement learning was discussed a little more in the last session, with the example of a rat running in a wheel, and of a girl sorting buttons by colour and shape. The same idea applies here. [unclear: the captions have her say twice that reinforcement learning "is done on label data" with "some ground truth" available, and then that the agent does not learn by using labelled data but step by step; slide 44 says the agent learns without any labelled data.]
 
 [00:29:58] An agent, or algorithm, has to learn by trial and error. It learns step by step, the way babies learn: they fail, try the same thing again, and learn. In the same way the lab rat got its incentive when it did the right thing. Reinforcement learning models work on simple appreciations (rewards) and penalties: if the agent does the right thing it gets an appreciation, otherwise a penalty. The terms to know are the agent, the environment it works in, the action, the reward, and how to maximise the reward.
 
 [00:31:02] In the self-driving car example, the agent is the car and the road it drives on is its environment. The action is to follow the instructions: if the signal is green, go straight; if it is red [heard: "ready"], stop. If the car follows the instruction it might get, say, 20 points; otherwise a penalty of minus 100. The overall goal of the self-driving car is to maximise its total reward. Reinforcement learning is all about this.
 
-### Reinforcement learning example: a dog fetching a ball (slide 45)
+### Reinforcement learning example: a dog fetching a ball (slide 46)
 
 [Instructor asks] [00:31:02] What is the agent in this example?
 
-[Class] [00:31:56] A student answers that the dog is the agent. It is being taught to fetch the ball. If it fetches the ball it gets a reward [unclear: heard "which is a won", probably "a bone", as on slide 45]; if it fails, the penalty is that it does not get the reward. The instructor agrees.
+[Class] [00:31:56] A student answers that the dog is the agent. It is being taught to fetch the ball. If it fetches the ball it gets a reward [unclear: heard "which is a won", probably "a bone", as on slide 46]; if it fails, the penalty is that it does not get the reward. The instructor agrees.
 
 [Instructor asks] [00:32:12] What is the goal here?
 
@@ -171,23 +171,23 @@ Machine Learning, week 2, lecturer B, held 2026-10-31. This part begins in the m
 
 [A] [00:34:20] To her knowledge, yes, it is the same. She checks that the student means agents, and the student says yes, jobs where people teach the agent. She confirms that this is all reinforcement learning.
 
-### Reinforcement learning example: the robot, the fire and the water (slide 46)
+### Reinforcement learning example: the robot, the fire and the water (slide 47)
 
 [00:34:39] This example is the same idea in pictures. A robot is being trained. Its objective, for the best performance, is to reach the water and not the fire. If it reaches the fire it gets minus 50 points; otherwise it might get plus 50 or plus 100 points. Students can remember this example or the self-driving car, whichever is easier. The core of reinforcement learning is the same in both: maximise the reward.
 
-### Summary of the types of learning (slide 47)
+### Summary of the types of learning (slide 48)
 
 [00:34:39] The summary picture, a tree, shows the categories again. The class has not gone deep into any learning model yet: so far it has only seen the categories and the possible ways of solving problems. In supervised learning, predicting a continuous target variable is called regression, and predicting a category is called classification.
 
-[00:35:39] In unsupervised learning the target class label is unknown, and the data points can still be grouped. This is clustering, and its objective is a low intra-cluster distance (points in the same cluster are close together) and a high inter-cluster distance (different clusters are far apart). She said "density or distances"; slide 39 says intra-cluster distances are minimised and inter-cluster distances maximised. Association mining is also part of unsupervised learning. It is used for market analysis or transaction analysis, for market or customer segmentation, with association rule mining procedures such as the FP-growth [heard: "Fp growth", later "fdfde growth"] and Apriori [heard: "a priori"] algorithms. Association rule mining is not part of this course, but students should at least know the names. These two are the textbook algorithms, and many improvements have been built on top of them.
+[00:35:39] In unsupervised learning the target class label is unknown, and the data points can still be grouped. This is clustering, and its objective is a low intra-cluster distance (points in the same cluster are close together) and a high inter-cluster distance (different clusters are far apart). She said "density or distances"; slide 38 says intra-cluster distances are minimised and inter-cluster distances maximised. Association mining is also part of unsupervised learning. It is used for market analysis or transaction analysis, for market or customer segmentation, with association rule mining procedures such as the FP-growth [heard: "Fp growth", later "fdfde growth"] and Apriori [heard: "a priori"] algorithms. Association rule mining is not part of this course, but students should at least know the names. These two are the textbook algorithms, and many improvements have been built on top of them.
 
 [00:36:40] Semi-supervised learning, also on this slide, has not been discussed yet. It is not taught in depth in this course, but she will quickly show one example today. Reinforcement learning, the last branch, has had enough examples: it works by optimising, or maximising, the goal.
 
-### Comparison of supervised, unsupervised and reinforcement learning (slide 48)
+### Comparison of supervised, unsupervised and reinforcement learning (slide 49)
 
-[00:36:40] The same material is set out as a table [heard: "Tableau format"]: when something is called supervised learning, the types of problem solved by supervised, unsupervised and reinforcement learning, the type of data, and training. There is no training for unsupervised and reinforcement learning: in reinforcement learning, the agent learns as it keeps working. Training in advance is needed only for supervised learning approaches. (Slide 48's training row reads "External supervision" for supervised learning and "No supervision" for the other two.) The table is a summary for reference.
+[00:36:40] The same material is set out as a table [heard: "Tableau format"]: when something is called supervised learning, the types of problem solved by supervised, unsupervised and reinforcement learning, the type of data, and training. There is no training for unsupervised and reinforcement learning: in reinforcement learning, the agent learns as it keeps working. Training in advance is needed only for supervised learning approaches. (Slide 49's training row reads "External supervision" for supervised learning and "No supervision" for the other two.) The table is a summary for reference.
 
-### Semi-supervised learning: costly labels, and an MRI example (slide 49)
+### Semi-supervised learning: costly labels, and an MRI example (slide 50)
 
 [00:37:41] In many practical cases, getting the label for a data point is very costly. She gives the example of MRI images, though she does not remember whether she gave it before. MRI images of the human body, the brain or any other part are taken from left to right, top to bottom and side to side. Picture a thin scanning machine passing from one side of the head to the other, from the top of the head to the bottom, or from the front to the back.
 
@@ -227,7 +227,7 @@ detection. The part ends mid-answer.
 
 [00:44:36] Data always comes with new nuances. Saying every day may be an exaggeration, but every year or so the data brings new learnings and new patterns.
 
-### Semi-supervised learning: classifying one new point (slide 49)
+### Semi-supervised learning: classifying one new point (slide 50)
 
 [00:44:56] Back to semi-supervised learning. The bottom line is that some data points have labels and some do not. How is semi-supervised learning done? The instructor does not bother much about the data points without labels. She keeps everything ready and waits. Suppose she wants to classify one data point, to know which class it belongs to. Then she applies some model. For ease of understanding she uses K nearest neighbours, with three nearest neighbours. She computes the distance from this point to every other point. If two of the three neighbours say the point belongs to the square class, she assigns it to the square class.
 
@@ -239,7 +239,7 @@ detection. The part ends mid-answer.
 
 [A] [00:47:34] It is neither clustering nor classification. She could not call it classification, because labels do not exist for all the data points. [unclear: heard "I could now call it classification"; from the reason she gives, she means "could not"]
 
-### Types of learning by how training data is used: batch learning (slides 50 and 51)
+### Types of learning by how training data is used: batch learning (slides 51 and 52)
 
 [00:47:50] There are a few types of machine learning model based on how the training data is used. A machine learning model always comes with some training data: existing data is needed to learn from. When all the available data points are used to train the model, it is called batch learning. No data is held back. As said earlier, the moment data is available it is cut into training and testing data. For now testing data is set aside, and only training data is discussed. Using all of the training data, with nothing kept aside, is batch learning.
 
@@ -315,9 +315,9 @@ detection. The part ends mid-answer.
 
 ## Part 4 of 6 (00:59:23 to 01:19:01)
 
-This part continues the talk on batch, mini batch and online learning for fraud detection (week 1 deck, slides 50 and 51). It then covers instance-based (lazy) and model-based (eager) learning, with k nearest neighbours and decision boundaries (slide 52), and the open source tools (slide 53). A long exchange follows on lab access (LabWare and Prayog Shala) and textbooks. The part ends at the start of the accuracy versus interpretability trade-off (slide 55), as the instructor asks the class the accuracy of a model that calls every animal a cat.
+This part continues the talk on batch, mini batch and online learning for fraud detection (week 1 deck, slides 51 and 52). It then covers instance-based (lazy) and model-based (eager) learning, with k nearest neighbours and decision boundaries (slide 53), and the open source tools (slide 54). A long exchange follows on lab access (LabWare and Prayog Shala) and textbooks. The part ends at the start of the accuracy versus interpretability trade-off (slide 56), as the instructor asks the class the accuracy of a model that calls every animal a cat.
 
-### Online learning for fraud detection, continued (slides 50 and 51)
+### Online learning for fraud detection, continued (slides 51 and 52)
 
 [00:59:23] The part opens mid-sentence. At the end of part 3 a student asked whether an online model could put a new kind of fraud into a new category C. The instructor answers by explaining why she chose online learning for fraud detection; the category question itself is not answered directly. Fraud detection is closely tailored to each vendor: the detection algorithm one company or one network security team uses is not used the same way by another. For such teams, one flagged email, one red flag, is enough reason to recheck the whole model. Frauds are not frequent, as the student rightly said: in credit card fraud there might be one fraud in 50,000 transactions. But for software companies and computer network people a fraud is a very expensive loss, so even one red flag, even a false positive, is acceptable to them. [01:00:24] That is where online learning makes sense to her.
 
@@ -327,9 +327,9 @@ This part continues the talk on batch, mini batch and online learning for fraud 
 
 [01:01:25] For batch learning the same question arises that she raised before: how many pieces, how many data points per batch. [01:02:27] In one article she saw 32 data points used as a batch.
 
-### Instance-based and model-based learning (slide 52)
+### Instance-based and model-based learning (slide 53)
 
-[01:02:27] The next way of dividing ML models is by how the training data is used. There are two types: instance-based learning and model-based learning. In instance-based learning nothing is trained: the data is simply collected and stored in main memory, and no machine learning model is trained at all. When a new instance has to be classified, it is classified from the most related data points in the training data. She likens this to the semi-supervised learning she explained earlier (slide 49 also shows a new point marked "Class?"). In the picture, the data and the class labels of all its points are already known. Until a new instance arrives, instance-based learning does nothing except gather and save the data.
+[01:02:27] The next way of dividing ML models is by how the training data is used. There are two types: instance-based learning and model-based learning. In instance-based learning nothing is trained: the data is simply collected and stored in main memory, and no machine learning model is trained at all. When a new instance has to be classified, it is classified from the most related data points in the training data. She likens this to the semi-supervised learning she explained earlier (slide 50 also shows a new point marked "Class?"). In the picture, the data and the class labels of all its points are already known. Until a new instance arrives, instance-based learning does nothing except gather and save the data.
 
 [01:03:28] There are only two classes, so the data is easy to show in Euclidean space, as on the slide. A new sample enters whose label is unknown. The method looks at its nearest neighbours, and whichever label the majority of them have is given to the unknown point. The example is k nearest neighbours with majority voting. As the name says, it looks for neighbours; here it looks for three. The three nearest neighbours of the unknown point are triangle, triangle and square, so majority voting gives it the label triangle. That is instance-based learning. Nothing in it counts as machine learning: no fine tuning, no generalization. [01:04:30] The data is saved, and tapped only when the label of a new sample is wanted.
 
@@ -349,7 +349,7 @@ This part continues the talk on batch, mini batch and online learning for fraud 
 
 [A] [01:08:04] It is an equation. If regression is applied, the plane is simply an equation, something like ax squared plus by plus c. Learning the plane means predicting this equation, because once the equation is known the data points can be separated. The class will learn it later.
 
-### Open source ML tools (slide 53)
+### Open source ML tools (slide 54)
 
 [01:08:15] The class is almost at the end of the first deck [she says "the first session"]. The slide lists libraries for self-practice: scikit-learn [heard: "Scikit"], PyTorch [heard: "PyTouch"], which she first credits to Google and then corrects to Facebook, TensorFlow by Google, and Weka. She advises against Weka: it is simply a plug and play application. With the AI tools available now, hands-on work with the rest is easy, and she asks the class to practise. There is also a lab on another eLearn portal [unclear: heard "Lab there", probably LabWare].
 
@@ -367,7 +367,7 @@ This part continues the talk on batch, mini batch and online learning for fraud 
 
 [Q] [01:10:37] A student asks which textbooks support the theory of this module.
 
-[A] [01:10:50] Every slide deck ends with references (slide 59 for this one). Mostly textbook T1 (slide 5; she refers to it by its author's name) plus a little help from the internet is enough. Otherwise, follow the classroom sessions carefully, and where there are gaps, read a little more on those points.
+[A] [01:10:50] Every slide deck ends with references (slide 60 for this one). Mostly textbook T1 (slide 5; she refers to it by its author's name) plus a little help from the internet is enough. Otherwise, follow the classroom sessions carefully, and where there are gaps, read a little more on those points.
 
 [Q] [01:11:17] A student says the lab is not available to the class yet.
 
@@ -413,7 +413,7 @@ This part continues the talk on batch, mini batch and online learning for fraud 
 
 [A] [01:16:41] Linear regression starts very soon; she asks them to wait for it. She says she likes the interest.
 
-### The ML algorithmic trade-off: accuracy and interpretability (slide 55)
+### The ML algorithmic trade-off: accuracy and interpretability (slide 56)
 
 [01:16:54] There is a trade-off between the many ML algorithms on the market: black box models such as neural networks, and also Gaussian mixture models, probability-based models and so on. There is no one size fits all answer to which model to use and which not to use. The greatest effort goes into working out what one wants to get from the data. The question asked of the data is the most important thing; once it is known, the choice of model and everything else follows from it. The chart on the slide [heard: "animation"] is not a very scientific way to compare models; it places them by accuracy. For both high accuracy and high interpretability, choose the models in the quarter of the chart that is high on both axes [she calls it "this fourth quadrant"]. Otherwise there is a trade-off.
 
@@ -427,9 +427,9 @@ This part continues the talk on batch, mini batch and online learning for fraud 
 
 ## Part 5 of 6 (01:19:09 to 01:37:57)
 
-Machine Learning, week 2, lecturer B, held 2026-10-31. This part opens with the class answering the instructor's question, from the end of part 4, about the accuracy of a model that labels every animal a cat. The instructor then finishes week 1's deck (slides 55 to 59: accuracy against interpretability, the ML workflow, the car price case study, the references) and starts a new deck on data, which is not in the week 1 slide file. From that deck she covers the three components of every ML problem, why data must be IID (independent and identically distributed), the many types of data with examples, and the names used for the columns and rows of structured data. No student asks a question of their own in this part; all the exchanges are the instructor asking the class.
+Machine Learning, week 2, lecturer B, held 2026-10-31. This part opens with the class answering the instructor's question, from the end of part 4, about the accuracy of a model that labels every animal a cat. The instructor then finishes week 1's deck (slides 56 to 60: accuracy against interpretability, the ML workflow, the car price case study, the references) and starts a new deck on data, which is not in the week 1 slide file. From that deck she covers the three components of every ML problem, why data must be IID (independent and identically distributed), the many types of data with examples, and the names used for the columns and rows of structured data. No student asks a question of their own in this part; all the exchanges are the instructor asking the class.
 
-### Why accuracy alone can deceive (slide 55)
+### Why accuracy alone can deceive (slide 56)
 
 [Class] [01:19:09] One student guessed the accuracy would be lower. (At the end of part 4 the instructor described a sample of 50 animals, 45 cats and 5 dogs, and a model that classifies all 50 as cats, and asked the class for its accuracy.)
 
@@ -443,23 +443,23 @@ Machine Learning, week 2, lecturer B, held 2026-10-31. This part opens with the 
 
 [Class] [01:19:38] No, it is biased.
 
-[01:19:39] The model is not predicting anything for each data point: it labels every one as a cat. Even a model that had labelled 49 as cats and one as a dog would have made the instructor happier. So accuracy deceives. That is why she says the trade-off chart on slide 55 is not ground truth, only a quick way of seeing how models differ in accuracy and interpretability.
+[01:19:39] The model is not predicting anything for each data point: it labels every one as a cat. Even a model that had labelled 49 as cats and one as a dog would have made the instructor happier. So accuracy deceives. That is why she says the trade-off chart on slide 56 is not ground truth, only a quick way of seeing how models differ in accuracy and interpretability.
 
-### Interpretability against accuracy (slide 55)
+### Interpretability against accuracy (slide 56)
 
 [01:19:39] Interpretability is about how easily the model and its results can be interpreted. Lasso and the regression models are very easy to interpret. Black box models, such as neural networks and deep learning models, cannot be interpreted well. They may give high accuracy, but because one cannot see why and how the accuracy is high, one cannot use the model with confidence. What if the deep learning model is overfitting [unclear: she said "overfitting like this", probably pointing at something on screen]?
 
 [01:20:43] So a black box model may give high accuracy while its workings and results cannot be interpreted. One has to weigh the trade-off between the models and their accuracy. On the chart's x-axis, accuracy could be replaced by precision, recall, F1 score [heard: "FN score"] or other measures the class will learn later. How much one wants to interpret, set against how well the model performs, decides the model.
 
-### The ML workflow (slides 56 and 57)
+### The ML workflow (slides 57 and 58)
 
-[01:21:00] The instructor passes over the simple workflow picture (slide 56) and goes through the steps on slide 57. The first step is to decide, before applying any ML model, whether ML should be used on the problem at all. This means asking whether there is a pattern, or signature, underlying the data, and whether the problem can be solved analytically or is a simple filtration problem [unclear: "filtration", perhaps "filtering"].
+[01:21:00] The instructor passes over the simple workflow picture (slide 57) and goes through the steps on slide 58. The first step is to decide, before applying any ML model, whether ML should be used on the problem at all. This means asking whether there is a pattern, or signature, underlying the data, and whether the problem can be solved analytically or is a simple filtration problem [unclear: "filtration", perhaps "filtering"].
 
 [01:21:00] The next steps are capturing the data and organizing it. The instructor says organizing and pre-processing (steps 2 and 3) come together: organizing here also means pre-processing the data and making it ready for ML models.
 
 [01:22:01] Then comes choosing a model. As she said before, the level of interpretability needed and the level of performance seen decide which model to choose. Then optimization; along with optimization, generalization of the model can be added. Then parameter tuning, and then analysing the performance. All of these are part of a machine learning workflow. If the performance is good, the model can go on to be applied to unseen data. If not, go back: to the third step if the data is not clean and needs more cleaning, or, if the data is clean but the parameters or the optimization were not done well, to the fifth step, and redo the work from there. The instructor tells the class not to worry if this is confusing; it will become clear as the course goes on.
 
-### Demo case study: car price from mileage (slide 58)
+### Demo case study: car price from mileage (slide 59)
 
 [01:22:01] The example is predicting the price of a car.
 
@@ -469,13 +469,13 @@ Machine Learning, week 2, lecturer B, held 2026-10-31. This part opens with the 
 
 [01:23:13] The instructor agrees: it is regression, which is supervised; a supervised prediction model.
 
-[01:23:19] All there is to start with is data. First the objective of the problem is identified. Then the data is gathered: car mileage data, car price data, and some other columns that are not needed. Those two are discarded, and the two features, mileage and price, are used [unclear: which two columns are discarded; the table on slide 58 also has columns H0 and Error L1]. Predicting the price from mileage alone looks funny: it is a tiny toy example, and the class should not read too much into it. Next the data is cut into training samples and test samples. Then the data is analysed, the model is applied, the function is optimized, and finally the model is generalized so that it can be applied to unseen data.
+[01:23:19] All there is to start with is data. First the objective of the problem is identified. Then the data is gathered: car mileage data, car price data, and some other columns that are not needed. Those two are discarded, and the two features, mileage and price, are used [unclear: which two columns are discarded; the table on slide 59 also has columns H0 and Error L1]. Predicting the price from mileage alone looks funny: it is a tiny toy example, and the class should not read too much into it. Next the data is cut into training samples and test samples. Then the data is analysed, the model is applied, the function is optimized, and finally the model is generalized so that it can be applied to unseen data.
 
 [01:23:19] The next two sessions at least will cover regression thoroughly: how parameter initialization happens, how optimization happens, and the rest. This example only shows how a machine learning model is meant to be used.
 
-### References, and the break (slide 59)
+### References, and the break (slide 60)
 
-[01:24:20] Slide 59 lists the references for study. Logistics: the class had asked for a break, but with only half an hour left they chose to carry on.
+[01:24:20] Slide 60 lists the references for study. Logistics: the class had asked for a break, but with only half an hour left they chose to carry on.
 
 [01:24:36] The instructor says she is covering the syllabus slowly, and moves on to the next session's material.
 
