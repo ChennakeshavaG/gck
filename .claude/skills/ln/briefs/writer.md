@@ -46,7 +46,8 @@ Folder: `{WORKING FOLDER}`
 
 `{BLOG FOLDER}/<your file>`
 
-Write only that one file (and, if it shows slide pictures, an `images/` folder beside it).
+Write only that one file (and, if the owner approved a slide picture for it, an `images/`
+folder beside it).
 Do not touch any other file, do not run git, do not start a dev server.
 
 ## The posts of the week, for links
@@ -98,8 +99,10 @@ the reader will understand, not a list of what the post contains.
 
 ## Decisions the owner has made for this week
 
-{FILL IN: for example which posts get a live demo, whether slide pictures may be copied,
+{FILL IN: for example which posts get a live demo, any slide picture the owner approved,
 anything the owner corrected in the topic map}
+
+By default no slide picture is copied: what a slide shows is redrawn as a figure.
 
 ## Rules that do not bend
 

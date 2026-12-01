@@ -38,12 +38,16 @@ sources/library/ai-ml-course/
 - Video recordings (`.mp4` and the like) are not in git: they are too large, and `.gitignore`
   leaves them out. A recording may still sit in the week's folder on this machine, and
   the owner can get it again from Teams. The transcript is what the work is done from.
+- Raw meeting transcripts (`.vtt`) are not in git either: they hold the full names of
+  everyone on the call. `.gitignore` leaves them out. The readable copy in
+  `working_folder/transcript.md`, with no names, is the record in git.
 - `working_folder/` is in git too. Later steps read from it; go back to a raw file when
   the working copy leaves a doubt.
 - Nothing here is built, linked to or deployed. Only `./dist` is published, and the build
   reads only `src/` and `public/`.
 - These files are reference for writing. A post explains the topic in the owner's own
-  words; it does not paste a stretch of transcript. The one file that may be copied out is
-  a slide picture a post actually shows, placed in an `images/` folder beside that post.
+  words; it does not paste a stretch of transcript. What a slide shows is redrawn as a
+  figure. A slide picture is copied out only when the owner approves that one picture; it
+  then goes in an `images/` folder beside the post that shows it.
 
 How a week's sources become posts: `.claude/skills/ln/SKILL.md` (called as `/ln`).

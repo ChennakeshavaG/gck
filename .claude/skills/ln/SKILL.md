@@ -197,7 +197,8 @@ the page sits, and every week has exactly one set of them, shared by all its top
 
 A video recording may be in the folder too. It is kept out of git because of its size,
 and the transcript is what the work is done from. If a week has a recording and no
-transcript, ask the owner for the transcript.
+transcript, ask the owner for the transcript. The raw transcript (`.vtt`) is kept out of
+git as well, because it holds everyone's names; the cleaned copy is the record.
 
 Always work from the sources folder. If files arrive in the chat or sit somewhere else,
 ask for them to be placed there first, so the record of the week is complete.
@@ -251,7 +252,8 @@ For each post the map gives:
 - the transcript time range it covers
 - the slides and the notes pages it draws on
 - the headings, in order
-- what goes where: a figure, a slide picture, a worked example, an analogy, a table, a formula
+- what goes where: a figure, a worked example, an analogy, a table, a formula, and any
+  slide picture proposed for the owner's approval
 - the questions from the lecture that it keeps
 - what will be added beyond the lecture, and why
 - the earlier posts it builds on or links to, in this subject and in others
@@ -302,16 +304,18 @@ What makes a good post here:
 - Each idea gets the tool that suits it: a figure for a structure or a flow, a live demo
   for something that changes as a value moves, a worked example for a method, an analogy
   for an unfamiliar idea, a table for a comparison, a formula for a rule.
-- A picture from a slide is welcome wherever it shows something well. Copy it from
-  `working_folder/slides/` into an `images/` folder beside the post, give it a plain name
-  and a real description as its alternative text. This is the one kind of file copied out
-  of `sources/`.
+- What a slide shows is redrawn as a figure of the site, with made-up data of the same
+  shape where the slide plotted real data. Slides are often figures from published books
+  and carry the institute's header and the lecturer's handwriting. A slide picture is used
+  only when the owner approves that one picture: then copy it from
+  `working_folder/slides/` into an `images/` folder beside the post, with a plain name and
+  a real description as its alternative text.
 - Each term is explained the first time it appears in the post. For something another
   post in the week covers, give a one-line reminder and a link to that post, using its
   file name from the map: the other posts are being written at the same time.
 - Its title starts with `[Draft] ` (`title: "[Draft] Gradient descent"`). The post is
-  built and listed like any other, so the owner can read it on a phone, and the title
-  shows at a glance that it is not yet approved.
+  built and listed in its week and in Search, so the owner can read it on a phone, but
+  Home and the feed leave it out until the mark comes off.
 - It is honest about what is uncertain. Where the sources are unclear or disagree, say so
   in the list for the owner and keep it out of the post until it is settled.
 - People in the transcript stay anonymous: no names and no direct quotes.

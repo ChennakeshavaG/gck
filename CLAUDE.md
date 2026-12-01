@@ -61,7 +61,8 @@ design/               build-fonts.py, and research on the old site
    Atelier page in the same commit.
 4. **Check in a browser** at 375 wide (and 320 for the header), in light and dark. A build
    that passes is not proof that a page looks right.
-5. **Commit locally per change, then push to GitHub as a backup.** Pushing deploys nothing.
+5. **Commit locally per change. Push to GitHub only when the owner asks.** Pushing deploys
+   nothing.
 6. **Deploy by hand, only when the owner wants to see a change live.**
 7. **Record decisions** in the PRD's Decisions log, and each piece of work in its Session log.
 
