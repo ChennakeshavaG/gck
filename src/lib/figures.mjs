@@ -22,7 +22,13 @@
 // the end of the page.
 //
 // Mistakes stop the build with the file's name: a figure that is used but not
-// written, used twice, written twice, or placed inside a list or a quote.
+// written, used twice, written twice, placed inside a list or a quote, or with
+// a blank line in its code.
+//
+// Why a blank line matters: the figure's code is handed back to the Markdown
+// engine as HTML, and Markdown ends a block of HTML at the first blank line.
+// Everything after it is read as Markdown again, so an indented SVG line turns
+// into a code block and a script shows as text. Nothing else would notice.
 import { fileURLToPath } from 'node:url';
 
 const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -44,6 +50,13 @@ export function figures() {
       for (const source of sources) {
         const name = nameOf(source.meta);
         if (code.has(name)) throw new Error(`${file}: the figure "${name}" is written twice. Give each \`\`\`html figure=... block its own name.`);
+        const blank = source.value.split('\n').findIndex((line) => line.trim() === '');
+        if (blank !== -1) {
+          throw new Error(
+            `${file}: the figure "${name}" has a blank line in its code (line ${blank + 1} of the block). ` +
+              'Remove it, or put a comment on that line: a blank line ends the figure early, and the rest shows as text.',
+          );
+        }
         code.set(name, source.value);
       }
 

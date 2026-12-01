@@ -47,6 +47,13 @@ test('figure: works in .mdx', () => {
   assert.match(mdxToJs(FIGURE, { mdastPlugins: [figures()] }).code, /fig-q/);
 });
 
+test('figure: a blank line in its code is an error, naming the line', () => {
+  const source = '```figure\nq\n```\n\n## Figures\n\n```html figure=q\n<svg>\n  <rect/>\n\n  <circle/>\n</svg>\n```';
+  assert.throws(() => html(source), /the figure "q" has a blank line in its code \(line 3 of the block\)/);
+  // A line of spaces counts as blank too.
+  assert.throws(() => html(source.replace('\n\n  <circle', '\n   \n  <circle')), /blank line/);
+});
+
 test('figure: mistakes are errors', () => {
   const source = '\n\n## Figures\n\n```html figure=q\n<svg/>\n```';
   assert.throws(() => html('```figure\nq\n```'), /is used, but there is no/);

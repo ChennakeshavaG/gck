@@ -35,6 +35,8 @@ Do not draw with it. Line characters and slashes are drawn at a different width 
 
 A figure is drawn for one post, in SVG or HTML, using only the palette. Its code sits at the bottom of the post's own file, under a `## Figures` heading, as a block that starts `html figure=queue`. The post marks the place with a small `figure` block: the name on the first line, the caption after it.
 
+The figure's code has no blank lines, not even inside a script. A blank line would end the figure there and show the rest as text, so the build stops and names the line.
+
 ```figure
 queue
 The life of a process under round-robin.

@@ -117,6 +117,9 @@ Rules for a figure's code:
 - An SVG has a `viewBox` and no fixed width. It must read at 335 pixels wide.
 - It must make sense before any script runs. A `<style>` or `<script>` goes inside the block.
 - A figure appears once. It cannot sit inside a list or a quote.
+- No blank lines inside the block, not even inside a `<script>` or `<style>`. Markdown ends
+  the figure at the first blank line and shows the rest as text, so the build stops and
+  names the line. Close a gap with a comment line, or take the empty line out.
 
 ## Do not
 

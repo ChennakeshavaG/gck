@@ -144,6 +144,7 @@ const MISTAKES = {
   'fail-figure-in-list': /inside a list or a quote/,
   'fail-figure-missing': /is used, but there is no/,
   'fail-math': /could not be read/,
+  'fail-figure-blank-line': /has a blank line in its code/,
 };
 
 for (const [name, message] of Object.entries(MISTAKES)) {
