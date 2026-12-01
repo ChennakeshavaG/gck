@@ -116,6 +116,12 @@ test('structure: one of every case', (t) => {
     assert.doesNotMatch(text, /Hidden page/, `${path} must not list a page outside the sections`);
     assert.doesNotMatch(text, /Future lecture|Draft lecture/, `${path} must not list held-back posts`);
   }
+  // A "[Draft]" post is built and listed in its folder and in Search, but not on Home or in the feed.
+  assert.ok(has('blog/post-c/index.html'), 'a [Draft] post is built');
+  assert.match(site.read('blog/index.html'), /\[Draft\] Post C/);
+  assert.match(site.read('search/index.html'), /\[Draft\] Post C/);
+  assert.doesNotMatch(site.read('index.html'), /Post C/, 'Home leaves out drafts');
+  assert.doesNotMatch(site.read('rss.xml'), /Post C/, 'the feed leaves out drafts');
   // Home: newest first, and at most 3 from one subject.
   const home = site.read('index.html');
   assert.ok(ascending(order(home, '>Mixed<', '>Post B<', '>Post A<')), 'newest first');

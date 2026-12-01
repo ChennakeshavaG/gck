@@ -120,6 +120,7 @@ In the path above a title, a folder that has its own page is a link. A folder th
 ## The small print
 
 - A name that starts with `_` is a draft, whether a file or a whole folder. It is never built.
+- A title that starts with `[Draft]` marks a post waiting for approval. It is built and listed in its folder and in Search, but Home and the feed leave it out until the mark comes off.
 - A post dated in the future is held back. It appears when the site is next built on or after that date.
 - A post has four fields: `title` and `date`, and optionally `description` and `edited`.
 - A count such as "2 lectures" uses the folder's name exactly as typed. Loose files beside headed groups are counted as "more".

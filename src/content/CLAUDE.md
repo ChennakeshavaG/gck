@@ -39,8 +39,9 @@ library/ai-ml-course/
   the folder's `index.md` ("Semester 1", "Week 1").
 - Weeks are `week-01`, `week-02`: two digits, so week 10 sorts after week 9.
 - A lecture post that the owner has not yet approved has a title starting with `[Draft] `
-  (`title: "[Draft] Gradient descent"`). It is built and listed like any other post, so it
-  can be read on a phone; the mark comes off when the owner approves it. This is for
+  (`title: "[Draft] Gradient descent"`). It is built and listed in its folder and in
+  Search, so it can be read on a phone, but Home and the feed leave it out. The mark comes
+  off when the owner approves it. This is for
   lecture posts only. Elsewhere a draft is a name starting with `_`, which is never built.
 - The raw material for a week is under `sources/`, at the same path: see
   `sources/CLAUDE.md`. How it becomes posts: `.claude/skills/ln/SKILL.md` (`/ln`).

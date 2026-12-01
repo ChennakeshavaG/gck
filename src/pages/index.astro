@@ -7,12 +7,13 @@ import { getTree, formatDate, hrefOf, SECTIONS } from '../lib/tree';
 const tree = await getTree();
 
 // Latest: the 6 newest posts, but at most 3 from any one page (a subject, a
-// project, the blog), so one busy subject cannot fill the whole list.
+// project, the blog), so one busy subject cannot fill the whole list. Drafts
+// ("[Draft]" titles) are left out until they are approved.
 const LATEST = 6;
 const PER_PAGE = 3;
 const taken = new Map<string, number>();
 const latest = [];
-for (const post of tree.allPosts) {
+for (const post of tree.approved) {
   const home = tree.crumbs(post.path).filter((crumb) => crumb.href).at(-1)!.href!;
   const count = taken.get(home) ?? 0;
   if (count >= PER_PAGE) continue;

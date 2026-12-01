@@ -19,6 +19,7 @@ export interface Post {
   description?: string;
   date: Date;
   edited?: Date;
+  draft: boolean; // its title starts with "[Draft]": built, but not on Home or in the feed
   entry: Entry;
 }
 
@@ -42,6 +43,11 @@ export const SECTIONS = ['library', 'projects', 'blog'];
 const NOUN: Record<string, string> = { library: 'page', projects: 'part', blog: 'post' };
 
 // ── Reading names ──
+
+// A post waiting for the owner's approval has a title that starts with "[Draft]".
+// It is built, and listed in its folder and in Search, so it can be read on a
+// phone; Home and the feed leave it out until the mark comes off.
+const DRAFT = /^\[Draft\]/;
 
 const last = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 const parentOf = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '');
@@ -105,6 +111,7 @@ async function build() {
       description: entry.data.description,
       date: entry.data.date,
       edited: entry.data.edited,
+      draft: DRAFT.test(entry.data.title),
       entry,
     });
   }
@@ -246,12 +253,14 @@ async function build() {
   const allPosts = [...posts.values()]
     .filter(inSection)
     .sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.path.localeCompare(b.path, 'en'));
+  /** The same, without drafts: what Home and the feed show. */
+  const approved = allPosts.filter((post) => !post.draft);
   /** Files outside the sections, such as about.md: pages of their own, listed nowhere. */
   const standalone = [...posts.values()].filter((post) => !inSection(post));
   /** Folders that get a page. */
   const pages = [...folders].filter(hasPage);
 
-  return { posts, indexes, allPosts, standalone, pages, hasPage, titleOf, listing, countOf, crumbs, neighbours };
+  return { posts, indexes, allPosts, approved, standalone, pages, hasPage, titleOf, listing, countOf, crumbs, neighbours };
 }
 
 let cached: ReturnType<typeof build> | undefined;
