@@ -78,10 +78,6 @@ A formula is typed in TeX, the usual notation for maths, and is drawn when the s
 
 Inside a sentence, put it between single dollar signs. It sits on the line with the words, tinted like `code`, and is never split over two lines: the prediction is $\hat{y} = w^T x + b$, where $w$ holds the weights and $b$ is the bias.
 
-```latex
-Predict $\hat{y} = w^T x + b$.
-```
-
 Keep a formula in a sentence short: a symbol or a small expression. Anything tall, such as a fraction or a sum, goes on its own.
 
 On its own, put it between two lines that hold only `$$`. It becomes a box like an aside, with the formula in the middle.
@@ -89,14 +85,6 @@ On its own, put it between two lines that hold only `$$`. It becomes a box like 
 $$
 J(w) = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2
 $$
-
-```md
-$$
-J(w) = \frac{1}{n}
-  \sum_{i=1}^{n}
-  (\hat{y}_i - y_i)^2
-$$
-```
 
 Line breaks inside the `$$` lines are ignored, so a long formula can be typed over several lines. One too wide for the screen scrolls inside its box.
 
