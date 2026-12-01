@@ -76,25 +76,31 @@ After Edit and Done, the code is coloured again. The canvas stays dark in both t
 
 A formula is typed in TeX, the usual notation for maths, and is drawn when the site is built.
 
-Inside a sentence, put it between single dollar signs. It is tinted like `code`, and sits on the line with the words: the prediction is $\hat{y} = w^T x + b$, where $w$ holds the weights and $b$ is the bias.
+Inside a sentence, put it between single dollar signs. It sits on the line with the words, tinted like `code`, and is never split over two lines: the prediction is $\hat{y} = w^T x + b$, where $w$ holds the weights and $b$ is the bias.
 
-```text
-the prediction is $\hat{y} = w^T x + b$, where $w$ holds the weights
+```md
+Predict $\hat{y} = w^T x + b$.
 ```
 
-On its own, put it between two lines that hold only `$$`. It becomes a box like an aside, starting in line with the text.
+Keep a formula in a sentence short: a symbol or a small expression. Anything tall, such as a fraction or a sum, goes on its own.
+
+On its own, put it between two lines that hold only `$$`. It becomes a box like an aside, with the formula in the middle.
 
 $$
-J(w) = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{y}_i - y_i \right)^2
+J(w) = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2
 $$
 
-```text
+```md
 $$
-J(w) = \frac{1}{n} \sum_{i=1}^{n} \left( \hat{y}_i - y_i \right)^2
+J(w) = \frac{1}{n}
+  \sum_{i=1}^{n}
+  (\hat{y}_i - y_i)^2
 $$
 ```
 
-A formula too wide for the screen scrolls inside its box. Steps of a derivation line up on the equals sign with `aligned`.
+Line breaks inside the `$$` lines are ignored, so a long formula can be typed over several lines. One too wide for the screen scrolls inside its box.
+
+Steps of a derivation line up on the equals sign with `aligned`: an `&` goes before each equals sign, and `\\` ends each step.
 
 $$
 \begin{aligned}
@@ -103,10 +109,10 @@ w &\leftarrow w - \alpha \, \frac{\partial J}{\partial w}
 \end{aligned}
 $$
 
-> **In an aside:** a formula works here too, both in the line, $\sigma(z) = \frac{1}{1 + e^{-z}}$, and on its own.
+> **In an aside:** both kinds work here too. In the line, $\sigma(z)$ is the sigmoid of $z$, and on its own:
 >
 > $$
-> X = \begin{bmatrix} 1 & x_{11} & x_{12} \\ 1 & x_{21} & x_{22} \end{bmatrix}
+> \sigma(z) = \frac{1}{1 + e^{-z}}
 > $$
 
 A price is written `\$5`, so that two of them in a sentence are not read as a formula. A formula that cannot be read stops the build and names the file.

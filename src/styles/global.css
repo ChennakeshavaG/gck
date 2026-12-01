@@ -872,15 +872,18 @@ pre[data-language='verse'] {
 }
 
 /* A formula inside a sentence. Tinted like inline code, so it reads as one
-   thing set into the line without standing apart from the words around it. */
+   thing set into the line without standing apart from the words around it.
+   It is never split over two lines: KaTeX would otherwise break it after a
+   "+" or "=", leaving half a formula, and half the tint, on each line. */
 .math {
   padding: 0.1em 0.3em;
   background: var(--surface);
   border-radius: 4px;
+  white-space: nowrap;
 }
 
-/* A formula on its own: a tinted box, the same as an aside. The formula starts
-   at the left, in line with the text, and a wide one scrolls inside the box. */
+/* A formula on its own: a tinted box, the same as an aside, with the formula
+   centred. A formula wider than the box starts at the left and scrolls. */
 .math-block {
   margin: 0 0 var(--gap);
   padding: 12px 14px;
@@ -892,11 +895,6 @@ pre[data-language='verse'] {
 
 .math-block .katex-display {
   margin: 0;
-  text-align: left;
-}
-
-.math-block .katex-display > .katex {
-  text-align: left;
 }
 
 /* Inside an aside the box is already there. */
