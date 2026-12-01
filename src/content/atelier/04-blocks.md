@@ -78,7 +78,7 @@ A formula is typed in TeX, the usual notation for maths, and is drawn when the s
 
 Inside a sentence, put it between single dollar signs. It sits on the line with the words, tinted like `code`, and is never split over two lines: the prediction is $\hat{y} = w^T x + b$, where $w$ holds the weights and $b$ is the bias.
 
-```md
+```latex
 Predict $\hat{y} = w^T x + b$.
 ```
 
@@ -90,7 +90,7 @@ $$
 J(w) = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2
 $$
 
-```md
+```latex
 $$
 J(w) = \frac{1}{n}
   \sum_{i=1}^{n}

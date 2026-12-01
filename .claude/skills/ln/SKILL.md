@@ -187,7 +187,8 @@ the page sits, and every week has exactly one set of them, shared by all its top
 ## Step 0: ask for the sources
 
 1. Work out the semester, subject and week from what the owner said. If any of them is
-   unclear, ask. A subject or semester that is new is added first: see "Adding a
+   unclear, ask. When a subject is taught by more than one lecturer, a week's sources
+   are those of the lecturer the owner follows; ask if it is not clear which one. A subject or semester that is new is added first: see "Adding a
    semester or subject".
 2. Create the sources folder for the week if it is not there yet, and tell the owner its
    full path.
