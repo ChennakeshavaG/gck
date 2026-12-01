@@ -4,11 +4,11 @@ date: 2026-10-24
 description: "Learning from data that has no answers: grouping similar rows, finding items that are often bought together, and reducing the number of columns. Also what a few labelled rows add."
 ---
 
-Unsupervised learning, the second of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/), is learning from data that has no answers. In [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), every row of the table has an input x and its answer, the target y that the model should learn to produce. In unsupervised learning there is only x.
+Unsupervised learning, the second of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/03-kinds-of-learning/), is learning from data that has no answers. In [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/), every row of the table has an input x and its answer, the target y that the model should learn to produce. In unsupervised learning there is only x.
 
 ## A table with no answer column
 
-Here are the records of a retailer's customers. The rows are made up, and simpler than the customer table in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/). Each row is one customer, a sample, and each column is one thing measured about every customer, a feature, as in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).
+Here are the records of a retailer's customers. The rows are made up, and simpler than the customer table in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/03-kinds-of-learning/). Each row is one customer, a sample, and each column is one thing measured about every customer, a feature, as in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is/).
 
 | Customer | Visits a month | Spent a month | Family income a month |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ With no answer to predict, a model can only learn from the table itself. Real da
 
 **Clustering** sorts the rows of a table into groups, called **clusters**, so that the rows in each group are alike. The standard first example is **market segmentation**: a retailer groups its customers, for example into big spenders and low spenders, so that each group can be sent its own offers.
 
-Nobody defines the groups in advance. In classification, which predicts a category and is covered in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), the classes exist before anyone looks at the data, for example "spam" and "not spam". In clustering, the groups are a result of the learning. The algorithm is not told that big spenders exist, and it does not name the groups it finds. It reports only which rows belong together.
+Nobody defines the groups in advance. In classification, which predicts a category and is covered in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/), the classes exist before anyone looks at the data, for example "spam" and "not spam". In clustering, the groups are a result of the learning. The algorithm is not told that big spenders exist, and it does not name the groups it finds. It reports only which rows belong together.
 
 Identity and access management has a direct example of clustering, called role mining. Each user's actual permissions form a row of yes and no values. Users whose rows are close are grouped together, and each group is a candidate for a role that nobody designed in advance. A person still has to look at each group and decide whether it matches a real job or is a coincidence.
 
@@ -135,7 +135,7 @@ The best known method of the second kind is **PCA**, principal component analysi
 
 ## A test phase in unsupervised learning
 
-Supervised learning has two phases. First a model is trained on rows with answers, and then it is given new rows to predict ([training and testing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/)). It might seem that unsupervised learning has only the first phase: you hand over the table and get groups back. In fact it can have the second phase as well, and often does. For clustering, the steps are:
+Supervised learning has two phases. First a model is trained on rows with answers, and then it is given new rows to predict ([training and testing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/)). It might seem that unsupervised learning has only the first phase: you hand over the table and get groups back. In fact it can have the second phase as well, and often does. For clustering, the steps are:
 
 1. Start with unlabelled data, for example a pile of photos of cats and dogs with nothing written on them.
 2. Turn each photo into a row of numbers, its features. This step is called **feature extraction**.
@@ -157,7 +157,7 @@ The new customer is closer to the low spenders' centroid, so the customer is pla
 
 ## Spam filters, supervised and unsupervised
 
-Spam filtering is listed as an application of supervised learning and also of unsupervised learning. Both are correct, and which one applies depends on the data you have. If people have marked mails as spam or not spam, you can train a classifier on them, which is supervised learning, as in [the spam filter of the second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/). If there are no marks at all, you can still group mails by similarity. A tight cluster of thousands of nearly identical messages sent to unrelated people is suspicious before anyone has labelled any of them. Real filters use both methods.
+Spam filtering is listed as an application of supervised learning and also of unsupervised learning. Both are correct, and which one applies depends on the data you have. If people have marked mails as spam or not spam, you can train a classifier on them, which is supervised learning, as in [the spam filter of the second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/02-rules-or-learning/). If there are no marks at all, you can still group mails by similarity. A tight cluster of thousands of nearly identical messages sent to unrelated people is suspicious before anyone has labelled any of them. Real filters use both methods.
 
 Other applications usually listed for unsupervised learning are recommendation systems, targeted marketing, campaigning, and organising content, such as grouping news stories about the same event.
 
@@ -200,7 +200,7 @@ The method assumes that the groups in the data line up with the classes you care
 - Semi-supervised learning uses many unlabelled rows to find the groups and a few labels to name them.
 - With no answer column, there is nothing to check the result against. This is the main weakness of unsupervised learning.
 
-In the third kind of learning, [reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/), there are no answers either. The learner acts and then receives a score, which often arrives some time later.
+In the third kind of learning, [reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/06-reinforcement-learning/), there are no answers either. The learner acts and then receives a score, which often arrives some time later.
 
 ## Test yourself
 

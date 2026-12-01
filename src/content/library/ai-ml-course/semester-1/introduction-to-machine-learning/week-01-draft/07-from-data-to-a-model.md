@@ -4,11 +4,11 @@ date: 2026-10-24
 description: "How training data is fed to a model, whether a method keeps the examples or builds a model from them, and the steps from a problem to a tested model, including how to measure how wrong a guess is."
 ---
 
-Getting from a table of data to a model you can trust involves two choices and a series of steps. The first choice is how the data is fed into training: all at once, in pieces, or one sample at a time. The second choice is what is kept when training ends: the training samples themselves, or a summary of them. Each choice is a way of sorting learning methods, separate from sorting them by the kind of feedback the data carries (supervised, unsupervised or reinforcement, as in [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/)).
+Getting from a table of data to a model you can trust involves two choices and a series of steps. The first choice is how the data is fed into training: all at once, in pieces, or one sample at a time. The second choice is what is kept when training ends: the training samples themselves, or a summary of them. Each choice is a way of sorting learning methods, separate from sorting them by the kind of feedback the data carries (supervised, unsupervised or reinforcement, as in [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/03-kinds-of-learning/)).
 
 The series of steps is called the workflow. It runs from deciding whether to use machine learning at all to checking that the model works on data it has never seen, and every model in later weeks goes through it. Part of the workflow is measuring how wrong a model's answers are. You will work this out by hand for a set of guessed car prices, and then look for the guess that makes it smallest. Training a model means making a number like this as small as possible.
 
-The words from [the first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) are used throughout. A **sample** is one row of the table, a **feature** is one column, a **model** is the program that turns a new row into an answer, and **training** is the work of building the model from the rows. A **learner** is a particular method of building a model from data. A **label** is the answer column, when the table has one. When the answer is a category, its possible values are called **classes**. Both are explained in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/).
+The words from [the first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is/) are used throughout. A **sample** is one row of the table, a **feature** is one column, a **model** is the program that turns a new row into an answer, and **training** is the work of building the model from the rows. A **learner** is a particular method of building a model from data. A **label** is the answer column, when the table has one. When the answer is a category, its possible values are called **classes**. Both are explained in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/).
 
 ## All at once, in pieces, or one at a time
 
@@ -130,7 +130,7 @@ The choice is between doing the work once, during training, and doing it again f
 The left half of the figure above shows a real method, called **k-nearest neighbours**. To label a new point, it finds the k stored points closest to it, and gives the new point the label that most of them have. You choose the number k; in the figure it is 3.
 
 1. A new point arrives. Its label is unknown.
-2. Measure the distance from it to every stored point. This is the ordinary distance between two points, with the features as coordinates, as worked out in [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
+2. Measure the distance from it to every stored point. This is the ordinary distance between two points, with the features as coordinates, as worked out in [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/05-unsupervised-learning/).
 3. Take the three closest points. Here they are two triangles and one square.
 4. The majority wins. There are two votes to one, so the new point is labelled a triangle.
 
@@ -142,7 +142,7 @@ The right half of the figure answers the same question with a model. A dividing 
 
 Instance-based learning is sometimes taken to be the unsupervised kind, and model-based learning the supervised kind. The pairs sound related, because an instance-based learner has no model and unsupervised learning has no answers. In fact the two pairs answer separate questions about a method:
 
-- **Supervised or unsupervised** is about what is in the data: whether the training samples carry the answer (a label). See [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) and [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
+- **Supervised or unsupervised** is about what is in the data: whether the training samples carry the answer (a label). See [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/) and [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/05-unsupervised-learning/).
 - **Instance-based or model-based** is about what the learner keeps: the samples, or a summary of them.
 
 k-nearest neighbours shows the difference. The three neighbours could vote only because each of them carried a label: triangle, triangle, square. Learning from labelled samples to predict a label is what supervised learning means. So k-nearest neighbours, used this way, is both instance-based and supervised.
@@ -154,7 +154,7 @@ Either answer to one question can go with either answer to the other, so all fou
 | **Supervised** (labels given) | k-nearest neighbours: labelled neighbours vote | Linear regression: the samples are summarised as the numbers of a line |
 | **Unsupervised** (no labels) | Nearest-neighbour search: find the stored items most like a given one, as in a simple recommender | k-means clustering: the samples are summarised as a few group centres |
 
-Three of the four are well-known methods. The lower left one is real, but it is less often named as a category. There is no label to predict, so the stored samples are used directly to find the items most similar to a given one. k-means, named in [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/), keeps only the centre (centroid) of each group, which is why it is in the model-based column.
+Three of the four are well-known methods. The lower left one is real, but it is less often named as a category. There is no label to predict, so the stored samples are used directly to find the items most similar to a given one. k-means, named in [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/05-unsupervised-learning/), keeps only the centre (centroid) of each group, which is why it is in the model-based column.
 
 Most well-known methods are model-based and supervised, so that cell has the most entries. This shows which methods are popular. It does not mean that a model-based method has to be supervised.
 
@@ -174,7 +174,7 @@ How the data is fed in and what is kept are choices made inside a larger job: ge
 - **Can I solve it analytically?** "Analytically" means with a known formula, or with rules that can be written down. If it can, solve it that way and do not use machine learning. This check is easy to misread as saying that machine learning is for problems that can be solved analytically; it means the reverse. For example, whether an access token has expired is a comparison of two timestamps, and nobody should train a model for it.
 - **Do I have data?** Learning from examples needs examples: enough of them, and of the kind the model will meet later.
 
-Machine learning is the right tool only when the answers are yes, no, yes: there is a pattern, nobody can write it down as rules, and there is data that shows it. The argument is made in detail in [the second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/), with three cases: when nobody can write the rules, when the rules differ from person to person, and when there is nothing to learn, as with payroll.
+Machine learning is the right tool only when the answers are yes, no, yes: there is a pattern, nobody can write it down as rules, and there is data that shows it. The argument is made in detail in [the second post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/02-rules-or-learning/), with three cases: when nobody can write the rules, when the rules differ from person to person, and when there is nothing to learn, as with payroll.
 
 ## The seven steps
 
@@ -219,7 +219,7 @@ Here are the steps applied to a very small job: predicting the price of a car fr
 | Optimize | Set the line's numbers so that the error is as small as possible |
 | Evaluate on the test set | Check that the model works on cars it has never seen. Doing well on unseen data is called generalization |
 
-In the words of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), the mileage is the input x and the price is the target y. Because y is a number and not a category, this is a regression problem.
+In the words of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/), the mileage is the input x and the price is the target y. Because y is a number and not a category, this is a regression problem.
 
 The data is four cars. The units are not given, and they do not matter for the method. Read the mileage as how far the car goes on one unit of fuel, and the price as an amount in some unit of money.
 
@@ -234,7 +234,7 @@ Four rows are far too few to learn anything real from, and these four do not sho
 
 ## A guess, and how wrong it is
 
-Start with a guess at each price, made before any learning. A guess of this kind is called a **hypothesis**, written h. It is a proposed stand-in for the true relation between x and y: a candidate for the function $f$ in $y = f(x)$ of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/). The first hypothesis, made before looking closely at the data, is written H0, hypothesis number zero. This H0 is different from the null hypothesis of statistics, which has the same name. A first hypothesis does not have to be good. Here it is 9 for cars A, C and D, and 8 for car B.
+Start with a guess at each price, made before any learning. A guess of this kind is called a **hypothesis**, written h. It is a proposed stand-in for the true relation between x and y: a candidate for the function $f$ in $y = f(x)$ of [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/). The first hypothesis, made before looking closely at the data, is written H0, hypothesis number zero. This H0 is different from the null hypothesis of statistics, which has the same name. A first hypothesis does not have to be good. Here it is 9 for cars A, C and D, and 8 for car B.
 
 To measure how wrong the guess is for one car, take the distance between the true price and the guess, ignoring which of the two is larger:
 
@@ -540,7 +540,7 @@ $$
 - $w_0$ is the height of the line where $x$ is 0.
 - $w_1$ is the tilt: how much the price changes when $x$ grows by 1.
 
-The demo is this formula with $w_1$ fixed at 0, so only $w_0$ can move. The numbers a model learns, here $w_0$ and $w_1$, are its parameters, as in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/), which wrote the height as $b$; both names are common. A large neural network has millions of parameters, far too many to adjust by hand. Instead, the search is done by a method that works out which way is downhill: in which direction each parameter should change to make the error smaller. That method uses calculus.
+The demo is this formula with $w_1$ fixed at 0, so only $w_0$ can move. The numbers a model learns, here $w_0$ and $w_1$, are its parameters, as in [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/), which wrote the height as $b$; both names are common. A large neural network has millions of parameters, far too many to adjust by hand. Instead, the search is done by a method that works out which way is downhill: in which direction each parameter should change to make the error smaller. That method uses calculus.
 
 ## Training set and test set
 
@@ -568,7 +568,7 @@ The split also makes step 7 of the workflow possible. Analysing performance and 
 
 Choosing a model in step 4 also means choosing a balance between two qualities that tend to work against each other: accuracy and interpretability.
 
-**Accuracy** is used loosely here, to mean how often, or how closely, the model's answers match the truth. As a measure with a formula, accuracy is the share of answers that are right, and you work one out in [the lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/). **Interpretability** is how easily a person can see why the model gave a particular answer. A straight line is fully readable: the price rises by `w1` for each unit of mileage. A small decision tree is readable too: you follow its questions from the top. A neural network with millions of parameters gives an answer, but no reason that a person can follow.
+**Accuracy** is used loosely here, to mean how often, or how closely, the model's answers match the truth. As a measure with a formula, accuracy is the share of answers that are right, and you work one out in [the lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/08-lab-a-first-decision-tree/). **Interpretability** is how easily a person can see why the model gave a particular answer. A straight line is fully readable: the price rises by `w1` for each unit of mileage. A small decision tree is readable too: you follow its questions from the top. A neural network with millions of parameters gives an answer, but no reason that a person can follow.
 
 ```figure
 tradeoff
@@ -635,7 +635,7 @@ In practice these methods are rarely written from scratch. There are good open s
 | Weka | Java | The classic methods again, with a visual workbench; it shows that this work can be done on the JVM |
 | Colab | A hosted notebook | Python notebooks in the browser, with the libraries above already installed |
 
-The labs in this course use scikit-learn. In [the lab of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/), you run a shortened form of the workflow with it, on a small table of animals that is split into a training set and a test set in the same way as above.
+The labs in this course use scikit-learn. In [the lab of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/08-lab-a-first-decision-tree/), you run a shortened form of the workflow with it, on a small table of animals that is split into a training set and a test set in the same way as above.
 
 ## What to remember
 

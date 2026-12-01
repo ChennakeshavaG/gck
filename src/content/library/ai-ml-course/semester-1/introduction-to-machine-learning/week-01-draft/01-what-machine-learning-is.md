@@ -53,7 +53,7 @@ boolean isSpam(String mail) {
 }
 ```
 
-Each word has a weight. Training sets the weights from thousands of emails that people have already marked as spam or not spam. For example, training might give "free" a weight of 2.3 and "meeting" a weight of minus 1.1. If the training emails change, training produces different weights, and the check behaves differently without any code being edited. The [next post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/) compares the two approaches to spam filtering in detail.
+Each word has a weight. Training sets the weights from thousands of emails that people have already marked as spam or not spam. For example, training might give "free" a weight of 2.3 and "meeting" a weight of minus 1.1. If the training emails change, training produces different weights, and the check behaves differently without any code being edited. The [next post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/02-rules-or-learning/) compares the two approaches to spam filtering in detail.
 
 A learned model can give wrong answers. It is tested on examples and judged by how often it gets them right.
 
@@ -111,7 +111,7 @@ The patient number is not a feature. It only identifies the row, and the model l
 
 In database terms, a sample is a record and a feature is a field. In Java terms, a sample is an object and the features are its fields.
 
-The last column, Diabetic, is the answer that the model is trained to give. It is called the **label** or the **target**. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) explains labels and targets, and [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) explains the difference between an answer with two possible values, as here, and an answer with several, such as which of three diseases a patient has.
+The last column, Diabetic, is the answer that the model is trained to give. It is called the **label** or the **target**. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/03-kinds-of-learning/) explains labels and targets, and [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/) explains the difference between an answer with two possible values, as here, and an answer with several, such as which of three diseases a patient has.
 
 With this table, the diabetes problem can be stated in full:
 
@@ -147,7 +147,7 @@ The performance measure is chosen to reflect what is really wanted, which is saf
 
 Machine learning always needs data. If there is no recorded data at the start, there are two ways to get some.
 
-**The system can produce its own data in a simulator.** A simulator is a program that imitates the real setting, so that the system can try actions without real cost or risk. The system takes an action, sees whether it led towards a reward or a penalty, and keeps a record of its attempts. That record is its experience. The checkers system that plays against itself works this way. Learning by trying actions and receiving rewards or penalties is called reinforcement learning, and [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/) covers simulators and self-play. The driving example in the table is different: it learns from recordings of a person driving.
+**The system can produce its own data in a simulator.** A simulator is a program that imitates the real setting, so that the system can try actions without real cost or risk. The system takes an action, sees whether it led towards a reward or a penalty, and keeps a record of its attempts. That record is its experience. The checkers system that plays against itself works this way. Learning by trying actions and receiving rewards or penalties is called reinforcement learning, and [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/06-reinforcement-learning/) covers simulators and self-play. The driving example in the table is different: it learns from recordings of a person driving.
 
 **More data can be generated from a small real data set.** Usually there is some real data to start with, such as a small data set or data from a similar problem. When there is not enough, more data can be generated that resembles it.
 

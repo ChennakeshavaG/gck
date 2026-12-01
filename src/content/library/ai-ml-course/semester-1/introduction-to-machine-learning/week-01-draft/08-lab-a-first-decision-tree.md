@@ -12,9 +12,9 @@ The task is to say which group an animal belongs to, such as mammal, bird or fis
 
 The lab uses ideas from three earlier posts.
 
-- It is [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/): every animal in the table comes with the right answer, and the model learns from those answers.
+- It is [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/): every animal in the table comes with the right answer, and the model learns from those answers.
 - It is **classification**: the answer is one of a fixed set of groups, and not a number on a scale. With seven groups it is **multi-class** classification, which means classification with more than two classes. Both terms are explained in the supervised learning post.
-- It follows the workflow of [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/), one step after another, in a shortened form. There is no choosing between models and no search for better settings.
+- It follows the workflow of [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/07-from-data-to-a-model/), one step after another, in a shortened form. There is no choosing between models and no search for better settings.
 
 Each step of that workflow, and the heading below that covers it:
 
@@ -46,7 +46,7 @@ dataset.shape
 
 `read_csv` reads a comma separated file into a table and takes the first line as the column names. `shape` is the size of the table as (rows, columns). This table has 101 rows and 18 columns.
 
-As in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a row is a sample (one example) and a column is a feature (one fact about each example). Here a sample is one animal. The 18 columns are of three kinds:
+As in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is/), a row is a sample (one example) and a column is a feature (one fact about each example). Here a sample is one animal. The 18 columns are of three kinds:
 
 | Columns | How many | What they are |
 | --- | --- | --- |
@@ -118,7 +118,7 @@ The name is dropped because a feature has to be something that carries over to a
 
 ## Splitting the data: 70 to train on, 31 to test
 
-A model is judged on samples it has not seen. A high score on the samples it learned from could mean only that it memorised their answers. So the table is cut in two: the **training set**, which the model learns from, and the **test set**, which is kept aside and used only to measure the model. Both are introduced in [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/).
+A model is judged on samples it has not seen. A high score on the samples it learned from could mean only that it memorised their answers. So the table is cut in two: the **training set**, which the model learns from, and the **test set**, which is kept aside and used only to measure the model. Both are introduced in [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/07-from-data-to-a-model/).
 
 ```python
 from sklearn.model_selection import train_test_split
@@ -220,7 +220,7 @@ static String classify(Animal a) {
 }
 ```
 
-In [Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/), the choice was between writing rules like these by hand and learning them from examples. These rules were learned. Nobody told the model that giving milk is what makes a mammal; it found that question in the 70 training rows.
+In [Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/02-rules-or-learning/), the choice was between writing rules like these by hand and learning them from examples. These rules were learned. Nobody told the model that giving milk is what makes a mammal; it found that question in the 70 training rows.
 
 The learned rules are an estimate based on the examples the tree happened to get. A different 70 animals can give a different set of questions, and nothing guarantees that the rules are right for an animal outside the table. So after training, the next step is to measure the model on animals it has not seen.
 
@@ -328,7 +328,7 @@ The one mistake was a reptile predicted to be an amphibian, and the tree shows w
 
 The rule is wrong for some animals outside the training set. In the file exactly one reptile lives in water: the sea snake. It was not among the three training reptiles, because they all went down the "no" branch. So it must have been in the test set, where the tree's rule sends it to Amphibian. The animal that was misjudged was therefore almost certainly the sea snake. This is worked out from the data and the tree; the code never prints which animal it was. The second of the things to try, below, prints it.
 
-The mistake shows what the test set is for. The tree made no mistakes at all on its training animals, and the rule it learned was still wrong for a kind of animal its training data did not contain. How well a model does on data it has not seen is called **generalization** (see [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/)), and the test set is how it is measured.
+The mistake shows what the test set is for. The tree made no mistakes at all on its training animals, and the rule it learned was still wrong for a kind of animal its training data did not contain. How well a model does on data it has not seen is called **generalization** (see [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/07-from-data-to-a-model/)), and the test set is how it is measured.
 
 ### How far to trust 96.77 percent
 
@@ -414,7 +414,7 @@ A wrong label on a picture gives no error and no warning, in this notebook or an
 
 ## Things to try
 
-1. Try another model with the same steps. Pick another model from scikit-learn, run the same steps, and compare the two. Only the line that creates the model changes, along with its import. A good first choice is k-nearest neighbours, the instance-based learner from [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/), which answers by finding the stored animals most like the new one.
+1. Try another model with the same steps. Pick another model from scikit-learn, run the same steps, and compare the two. Only the line that creates the model changes, along with its import. A good first choice is k-nearest neighbours, the instance-based learner from [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/07-from-data-to-a-model/), which answers by finding the stored animals most like the new one.
 
    ```python
    from sklearn.neighbors import KNeighborsClassifier

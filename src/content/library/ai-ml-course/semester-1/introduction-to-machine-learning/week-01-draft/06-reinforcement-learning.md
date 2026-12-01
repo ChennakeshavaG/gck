@@ -6,7 +6,7 @@ description: "A system learns by trying actions and receiving rewards or penalti
 
 Reinforcement learning is a kind of machine learning in which a system learns by trying actions and receiving a reward or a penalty for each result. It is used for problems where a sequence of decisions leads to a long-term goal.
 
-The three kinds of machine learning differ in the feedback the learner gets. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) compares them side by side. In short:
+The three kinds of machine learning differ in the feedback the learner gets. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/03-kinds-of-learning/) compares them side by side. In short:
 
 - In supervised learning, every example comes with its correct answer.
 - In unsupervised learning, there are no answers at all, only data in which to find structure.
@@ -153,7 +153,7 @@ The agent therefore has to work out which of the actions that led to the result 
 
 Because rewards can come late, the goal in reinforcement learning is always stated as the total reward over time, and never as the next reward. A move that earns nothing now and sets up a win later is a good move. Sacrificing a piece is a penalty in the short run and can be the best move on the board. An agent that chased only the next reward would never make such a move.
 
-Reinforcement learning differs from [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) in four ways. In supervised learning, every example carries its correct answer, and that answer is about that one example only.
+Reinforcement learning differs from [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/) in four ways. In supervised learning, every example carries its correct answer, and that answer is about that one example only.
 
 | | Supervised learning | Reinforcement learning |
 | --- | --- | --- |
@@ -166,7 +166,7 @@ The difference in where the data comes from is the reason exploration is needed.
 
 ## Starting with no experience
 
-A learner improves at a task through experience, as described in [task, performance and experience](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). A brand new system may have no experience at all: no history and no recorded data. A reinforcement learning agent can still start, because it produces its own experience.
+A learner improves at a task through experience, as described in [task, performance and experience](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is/). A brand new system may have no experience at all: no history and no recorded data. A reinforcement learning agent can still start, because it produces its own experience.
 
 The agent starts from an arbitrary point with a policy that is no better than random. It acts, and sees whether it is heading towards reward or towards penalty. Every pass round the loop adds one more piece of experience.
 

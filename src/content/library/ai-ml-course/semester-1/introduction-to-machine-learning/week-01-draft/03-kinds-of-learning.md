@@ -6,13 +6,13 @@ description: "Supervised learning learns from examples that include the answer, 
 
 Machine learning is usually divided into three kinds, which differ in the feedback the learner gets. In **supervised learning**, every example in the data comes with the right answer. In **unsupervised learning**, the examples come with no answers, and the learner has to find structure in them by itself. In **reinforcement learning**, there are no examples at the start: the learner acts, and after acting it receives a score that says how well it did.
 
-The data a system learns from is called its experience ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). Learning from experience is the better choice when the rules for a task are too hard to write by hand ([Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/)). The three kinds of learning differ in what that experience tells the learner:
+The data a system learns from is called its experience ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is/)). Learning from experience is the better choice when the rules for a task are too hard to write by hand ([Rules, or learning from examples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/02-rules-or-learning/)). The three kinds of learning differ in what that experience tells the learner:
 
 | Feedback | Kind of learning | Its own page |
 | --- | --- | --- |
-| The answer is given | Supervised | [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/) |
-| No answer is given | Unsupervised | [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/) |
-| A score arrives after acting | Reinforcement | [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/) |
+| The answer is given | Supervised | [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/) |
+| No answer is given | Unsupervised | [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/05-unsupervised-learning/) |
+| A score arrives after acting | Reinforcement | [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/06-reinforcement-learning/) |
 
 ## Three kinds of feedback
 
@@ -29,7 +29,7 @@ feedback
 The same sorting job with three kinds of feedback: every cup is marked, there are no cups at all, and a score comes after the actions. Shapes stand in for the colours of the toy pieces.
 ```
 
-A reward or a penalty is a score. It tells the learner whether an action was good or bad, but it does not say what the right action would have been. When a chocolate is taken back, the child learns that she made a mistake, but nobody tells her the rule she should have followed. A score can also arrive long after the action that earned it. In a board game, for example, the only score may be the result at the end, many moves after the move that decided the game. For this reason the feedback in reinforcement learning is called **delayed**. Both points are explained further in [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-reinforcement-learning/).
+A reward or a penalty is a score. It tells the learner whether an action was good or bad, but it does not say what the right action would have been. When a chocolate is taken back, the child learns that she made a mistake, but nobody tells her the rule she should have followed. A score can also arrive long after the action that earned it. In a board game, for example, the only score may be the result at the end, many moves after the move that decided the game. For this reason the feedback in reinforcement learning is called **delayed**. Both points are explained further in [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/06-reinforcement-learning/).
 
 ## Tables with and without an answer column
 
@@ -53,7 +53,7 @@ The second table is for predicting the price of a used car. Only one car is show
 | --- | --- | --- | --- | --- | --- | --- |
 | Honda City ZX | 2008 | 1100 | 10.5 | 45000 | N | 3,50,000 |
 
-This table has six features and an answer column, the price the car sold for, so predicting the price is also supervised learning. The difference from the job table is the type of the answer. "Yes" or "No" is a category, and a price is a number. This difference divides supervised problems into two types: **classification**, where the answer is a category, and **regression**, where the answer is a number. Both are explained in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-supervised-learning/).
+This table has six features and an answer column, the price the car sold for, so predicting the price is also supervised learning. The difference from the job table is the type of the answer. "Yes" or "No" is a category, and a price is a number. This difference divides supervised problems into two types: **classification**, where the answer is a category, and **regression**, where the answer is a number. Both are explained in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/04-supervised-learning/).
 
 The third table is for finding out what kinds of customer a shop has.
 
@@ -69,7 +69,7 @@ Reinforcement learning has no such table, and that is how to recognise it. No da
 
 ## Semi-supervised learning
 
-**Semi-supervised learning** is learning from a table in which a few rows have the answer and most do not: for example 100 samples, of which 20 or 30 are labelled. This case is common, because writing a label usually costs a person's time. The method uses both kinds of row. The unlabelled rows show which samples are close together, and each label is then passed on to the samples close to it. Semi-supervised learning is explained further in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/).
+**Semi-supervised learning** is learning from a table in which a few rows have the answer and most do not: for example 100 samples, of which 20 or 30 are labelled. This case is common, because writing a label usually costs a person's time. The method uses both kinds of row. The unlabelled rows show which samples are close together, and each label is then passed on to the samples close to it. Semi-supervised learning is explained further in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/05-unsupervised-learning/).
 
 ## The three kinds side by side
 
@@ -82,7 +82,7 @@ Reinforcement learning has no such table, and that is how to recognise it. No da
 | Kinds of problem | Classification, regression | Clustering, association, dimensionality reduction | Control, games |
 | Example | Job offered or not; price of a used car | Segments of customers | A program learning a board game; a robot learning to walk in a simulator |
 
-Classification and regression are described above. Clustering sorts the samples into groups of similar ones. Association finds items that often turn up together, such as products that are bought together. Dimensionality reduction turns a table with many columns into one with fewer. All three are explained in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-unsupervised-learning/). Control and games are problems in which the learner makes a sequence of decisions, such as the moves of a robot or of a player. Most of this course is about supervised and unsupervised learning.
+Classification and regression are described above. Clustering sorts the samples into groups of similar ones. Association finds items that often turn up together, such as products that are bought together. Dimensionality reduction turns a table with many columns into one with fewer. All three are explained in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/05-unsupervised-learning/). Control and games are problems in which the learner makes a sequence of decisions, such as the moves of a robot or of a player. Most of this course is about supervised and unsupervised learning.
 
 ## What to remember
 

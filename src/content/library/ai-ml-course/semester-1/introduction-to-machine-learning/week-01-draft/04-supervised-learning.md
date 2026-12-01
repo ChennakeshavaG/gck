@@ -4,7 +4,7 @@ date: 2026-10-24
 description: "Learning from examples that include the answer. Classification predicts a category, such as benign or malignant. Regression predicts a number, such as a price."
 ---
 
-**Supervised learning** is machine learning from examples that include the right answer. It is the first of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/), which differ in the feedback the learner gets. It is the kind used most in practice, and most of this course is about it.
+**Supervised learning** is machine learning from examples that include the right answer. It is the first of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/03-kinds-of-learning/), which differ in the feedback the learner gets. It is the kind used most in practice, and most of this course is about it.
 
 Supervised learning is used when there are many past cases whose answer is already known, and the answer is wanted for a new case. The past cases might be emails already marked as spam or not spam, cars already sold at a known price, or patients already diagnosed. From those cases, supervised learning builds a model that gives the answer for a new case, where the answer is not known yet.
 
@@ -12,9 +12,9 @@ Each example is a pair: what is known about the case, written `x`, and the answe
 
 ## A data set with an answer column
 
-As in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a data set is a table. Each row is one sample (one case), and each column is one feature (one thing measured about every case).
+As in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is/), a data set is a table. Each row is one sample (one case), and each column is one feature (one thing measured about every case).
 
-A data set for supervised learning has one column that holds the answer. That column is called the **label** or the **target**, and a data set that has one is called **labelled**. The job-offer table in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-kinds-of-learning/) is labelled: four columns describe a student, and the last column says whether the student was offered a job.
+A data set for supervised learning has one column that holds the answer. That column is called the **label** or the **target**, and a data set that has one is called **labelled**. The job-offer table in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/03-kinds-of-learning/) is labelled: four columns describe a student, and the last column says whether the student was offered a job.
 
 Here is one sample from a labelled data set about used cars. Because there is only one sample, the table is turned on its side: each line is one column of the original table.
 
@@ -80,7 +80,7 @@ Supervised learning problems are of two kinds, depending on what `y` is: a categ
 
 In **classification**, `y` is a category: one value from a small, fixed set of named values, such as yes or no, spam or not spam, or benign or malignant. Each of these values is called a **class**, and a model that does classification is called a **classifier**.
 
-The job-offer table is a classification problem, because its target is Yes or No. Most of the well-known uses of machine learning are classification problems too: deciding what an image shows, recognising a face, [filtering spam](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-rules-or-learning/), tagging a document with its topic, and flagging a payment as fraud.
+The job-offer table is a classification problem, because its target is Yes or No. Most of the well-known uses of machine learning are classification problems too: deciding what an image shows, recognising a face, [filtering spam](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/02-rules-or-learning/), tagging a document with its topic, and flagging a payment as fraud.
 
 ### The smallest classifier: one feature and a threshold
 
@@ -111,7 +111,7 @@ String classify(double sizeCm) {
 }
 ```
 
-A person chose the form of this function: a single comparison. The only thing left open is the value of `T`, and training takes that value from the data. Training tries many positions for `T`, counts the mistakes on the eleven known tumours at each position, and keeps the position with the fewest mistakes. (This `T` is a threshold. It is unrelated to the T that stands for task in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).) A number that training fills in, like `T`, is called a **parameter**. Most models in this course work the same way, with more parameters.
+A person chose the form of this function: a single comparison. The only thing left open is the value of `T`, and training takes that value from the data. Training tries many positions for `T`, counts the mistakes on the eleven known tumours at each position, and keeps the position with the fewest mistakes. (This `T` is a threshold. It is unrelated to the T that stands for task in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is/).) A number that training fills in, like `T`, is called a **parameter**. Most models in this course work the same way, with more parameters.
 
 ```figure
 threshold
@@ -322,7 +322,7 @@ The underlying cause is that size alone does not separate the two classes. Two t
 
 This has three consequences.
 
-1. A classifier is judged by how often it is right. A low count of mistakes that is above zero is normal. The [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/) turns that count into a score called accuracy.
+1. A classifier is judged by how often it is right. A low count of mistakes that is above zero is normal. The [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/08-lab-a-first-decision-tree/) turns that count into a score called accuracy.
 2. The usual way to make fewer mistakes is to give the model more information, such as a second feature.
 3. The three best ranges of `T` make different mistakes. With `T` near 4.0, both mistakes are benign tumours called malignant. With `T` near 6.5, both are malignant tumours that are missed. With `T` near 5.1, there is one of each. The count is 2 every time, but for a patient a missed cancer and a false alarm are very different things. The lab's confusion matrix is a table that counts each kind of mistake separately.
 
@@ -383,7 +383,7 @@ In **regression**, `y` is a real number: a quantity on a scale, such as a price,
 The set-up is the same as for classification: n pairs, and a function `f` to learn from them, so that a new `x` gets a `y` as close to the true value as possible. Two things are different.
 
 - The answer can be any value on the scale, including values that never appeared in the examples. In classification, the answer is one of a few fixed classes.
-- Regression is judged by how far off the predictions are, because right or wrong does not fit a number. A predicted price of 3,40,000 for a car that sold for 3,50,000 is off by 10,000. [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) works out one such error by hand.
+- Regression is judged by how far off the predictions are, because right or wrong does not fit a number. A predicted price of 3,40,000 for a car that sold for 3,50,000 is off by 10,000. [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/07-from-data-to-a-model/) works out one such error by hand.
 
 In access control terms, a classifier is like a permission check: given the attributes of a request, it returns one of a fixed set of decisions, such as allow or deny. A regressor is like an estimate of how long the request will take: the answer is a quantity, and it is judged by how close it comes to the real time.
 
@@ -419,7 +419,7 @@ The feature step must be the same in both phases. A model trained on sizes in ce
 
 Labels are used only in training. When the model predicts, there is no label: producing the label is the model's job.
 
-The predicting phase is also how a model is checked before it is trusted. Some labelled examples are kept aside and never used in training. The model predicts their labels, and the predictions are compared with the known answers. These held-back examples are called the **test set**, and [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/07-from-data-to-a-model/) explains it in full.
+The predicting phase is also how a model is checked before it is trusted. Some labelled examples are kept aside and never used in training. The model predicts their labels, and the predictions are compared with the known answers. These held-back examples are called the **test set**, and [From data to a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/07-from-data-to-a-model/) explains it in full.
 
 ## Names you will meet
 
@@ -429,7 +429,7 @@ These are the supervised methods that come up later in the course, with one line
 - **Logistic regression** (classification, despite the name): a weighted sum of the features, turned into a class.
 - **Naive Bayes classifiers** (classification): use probability, counting how often each feature value appears with each class.
 - **Support vector machines**, SVMs (mostly classification): look for the boundary that leaves the widest possible gap between the classes.
-- **Decision trees and random forests** (both): a tree is a chain of yes or no questions about the features, and a forest is many trees that vote. The [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/08-lab-a-first-decision-tree/) builds a first tree.
+- **Decision trees and random forests** (both): a tree is a chain of yes or no questions about the features, and a forest is many trees that vote. The [lab](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/08-lab-a-first-decision-tree/) builds a first tree.
 - **Neural networks** (both): many simple weighted sums stacked in layers, which can learn boundaries and curves with many bends.
 
 ## What to remember
