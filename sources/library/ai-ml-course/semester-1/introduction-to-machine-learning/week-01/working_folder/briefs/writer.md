@@ -9,14 +9,9 @@ the other posts of the week; yours is named in your own prompt.
 1. `/Users/keshava-13944/.claude/skills/plain-writing/signs-of-ai-writing.md`, all of it.
    This is the style guide. The owner wants plain, straightforward explanation: what a
    thing is, what it does, how it works, an example, where it fails.
-2. The voice reference:
-   - If your prompt names an approved sample post, read it: it is the target voice. Match how
-     it explains, how plain it is, how many analogies it uses.
-   - If you are writing the sample itself, there is no approved sample yet. The closest to the
-     voice the owner asked for is the earlier draft of the same topic,
-     `/Users/keshava-13944/gck/src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/01-what-machine-learning-is.md`
-     (written from another lecturer, rewritten plainly after the owner's feedback, not yet
-     approved). Match its plainness. Do not copy its scope: follow the topic map.
+2. `/Users/keshava-13944/gck/src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is.md`: the sample post of these two weeks,
+   approved by the owner. It is the target voice. Match how it explains, how plain it is,
+   how many analogies it uses, and how it weaves in questions and corrections.
 3. `/Users/keshava-13944/gck/CLAUDE.md` (rules of the repository).
 4. `/Users/keshava-13944/gck/src/content/CLAUDE.md` (how a post is typed: front matter,
    asides, the marker, plain text blocks, maths, figures, live canvas demos).
@@ -67,7 +62,26 @@ Link to another post of week 1 as
 - `06-unsupervised-learning`: clustering, hard and soft clustering, number of clusters,
   association rules, sum of squared errors
 
-Week 2 posts are not written yet: mention week 2 in words where useful, but do not link to it.
+Week 2's posts are being written at the same time. Link to one as
+`/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/<file name without .md>/`
+
+- `01-choosing-a-clustering`: choosing the number of clusters, the same data clustered two ways,
+  spam clustered, the unsupervised workflow and centroids, dimensionality reduction
+- `02-reinforcement-learning`: rewards and penalties, three examples, who sets the reward, the
+  three kinds side by side
+- `03-semi-supervised-learning`: costly labels, old labelled and new unlabelled data, labelling
+  a new point from its neighbours
+- `04-batch-mini-batch-and-online-learning`: training once, retraining regularly, learning
+  continuously, concept drift
+- `05-instance-based-and-model-based-learning`: k-nearest neighbours, lazy and eager learning,
+  decision boundaries, overfitting
+- `06-judging-a-model-and-the-workflow`: accuracy against interpretability, 45 cats and 5 dogs,
+  the workflow, validation
+- `07-data-and-iid`: why the data matters, IID, kinds of data, more names for rows and columns
+- `08-types-of-attribute`: nominal, ordinal, discrete, continuous, interval, ratio, binary
+  attributes
+- `09-what-real-data-looks-like`: many columns, sparse data, resolution, small n large p,
+  turning other data into tables
 
 A term that another post introduces: give a one-line reminder and a link to that post. A
 term your post introduces (see "Shared terms" in the topic map): explain it in full. Use
@@ -122,8 +136,7 @@ the reader will understand, not a list of what the post contains.
   after checking it against B's transcript and slides. Say in your report what you reused.
 - Where B was wrong, the post gives the correct version and does not mention that anyone was
   wrong.
-- Post 01 is the sample post. It is written first, alone, and shown to the owner before the
-  other posts are written.
+- Post 01 is the sample post, approved by the owner on 2026-12-01. Do not edit it.
 - Post 01 already explains: why a few rows fit many rules and many rows are needed (the student
   marks example), the normal-distribution assumption with its bell-curve refresher, and the
   words "model" (what training produces) and "learning algorithm" (the procedure training
