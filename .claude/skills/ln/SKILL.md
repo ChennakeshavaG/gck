@@ -263,11 +263,28 @@ The map ends with **Left out** (stretches of the transcript given to no post, an
 Show the map to the owner and wait for their go-ahead. Writing starts once the split is
 approved.
 
+**When the owner changes the split, rewrite the map.** Give every post its new number,
+file name and section, move each heading and kept question to the post that now holds it,
+and reassign every row of "Shared terms" so each term is defined in exactly one post. Do
+not add a table that maps old numbers to new ones: writers read the sections, and a
+section with an old number sends them to the wrong place. In week 1 a mapping table left
+two posts defining the same terms.
+
 ## Step 3: structure, then words
 
-One writer per post, run at the same time. Each writer is given its part of the map, the
-whole list of posts with their file names, the shared terms, and the paths of the working
-files.
+**First, one sample post.** Write one post on its own, before any other writer starts.
+Pick the post that shows the most of the week's voice: usually the first, unless it is very
+short. Check it as in Step 4, show it to the owner at phone width, and wait. The owner
+approves the voice (how it explains, how plain it is, how many analogies, how long) or
+says what to change. Change it until they approve. In week 1 all eight posts were written
+at once, the owner did not like the voice, and all eight had to be rewritten.
+
+The approved sample is then the voice reference: every writer's brief names its path and
+says to match it.
+
+**Then the rest, one writer per post, run at the same time.** Each writer is given its
+part of the map, the whole list of posts with their file names, the shared terms, the
+path of the sample post, and the paths of the working files.
 
 How a writer goes about it is its own choice, made to suit the content. For a long or
 tangled topic it often helps to lay out the structure first (every heading, a line on
@@ -303,6 +320,17 @@ What makes a good post here:
 
 ## Step 4: check
 
+**Mechanical checks first.** They are cheap and certain, so run them before any checking
+agent, and fix what they find:
+
+- `python3 -I ~/.claude/skills/plain-writing/scripts/check.py POST.md` on every post. Read
+  each hit: a hit is a sentence to look at, not an automatic error.
+- `npm test`, which builds the real site: a formula that cannot be read, a broken figure or
+  a broken link stops it and names the file.
+- A search for em and en dashes in the week's files.
+
+Checking agents then spend their time on what only a reader can judge.
+
 Two hours is a lot to cover, so two checks are made by agents that did not write:
 
 - **Per post:** read the post against its transcript range, slides and notes. Report any
@@ -316,9 +344,11 @@ against the source, then changes the post.
 
 ## Step 5: the week page and handover
 
-1. Write the week's `index.md`: the title, a short account of what the week covered, and a
-   **To check** list of everything still open for the owner. The site generates the list
-   of posts by itself.
+1. Write the week's `index.md`. It says who the notes are for, then what the reader will
+   understand or be able to do by the end of the week, as a short list of outcomes. It does
+   not list or summarise the posts one by one: the site shows that list under the page. It
+   ends with a **To check** list of everything still open for the owner. The week 1 page is
+   the model.
 2. Run `npm test`, then check each post at 375 wide in light and dark.
 3. Add the week's new terms to `sources/library/ai-ml-course/terms.md`.
 4. Tell the owner what each post covers, what was left out and why, what was added beyond
@@ -331,16 +361,34 @@ against the source, then changes the post.
 The working folder is the memory of the job. Before starting, look at what it already
 holds. If `topic-map.md` is there and approved, carry on from the first post that is
 missing or unfinished. Keep a `working_folder/status.md` with one line per step and per
-post (not started, structure, written, checked, approved).
+post (not started, structure, written, checked, approved), and one line for the sample
+post's voice (waiting, approved).
 
 ## Briefing another agent
+
+Start from the templates in `.claude/skills/ln/briefs/`, written from what worked in
+week 1:
+
+- `writer.md`: one post, from the approved topic map and the sample post.
+- `checker.md`: one post, read against its sources, report only.
+- `revise.md`: one post rewritten after the owner's feedback, with every fact kept.
+
+Copy a template into the week's `working_folder/briefs/`, fill in the parts in curly
+brackets, and add the owner's decisions for that week. Keep the filled briefs there: they
+are the record of what each agent was told.
+
+**Models.** Helper agents (unpacking, writing, checking, revising) run on Opus
+(`model: "opus"`) unless the owner asks for another. In week 1 Opus rewrote the posts for
+about 60 percent of what Fable cost for the first draft. The main session runs on whatever
+model the owner chose for it.
 
 An agent knows only what its brief says. A good brief gives:
 
 - the full paths of the week's sources folder, working folder and blog folder
 - the three `CLAUDE.md` files to read first
 - for a writer or a checker, the sections "Who the posts are for" and "Questions asked in
-  the lecture" from this file, in full
+  the lecture" from this file, in full, and the path of the plain-writing guide
+- for a writer, the path of the approved sample post
 - exactly which file to write and what it should hold
 - a request to list, apart from its findings, whatever it was unsure of
 
