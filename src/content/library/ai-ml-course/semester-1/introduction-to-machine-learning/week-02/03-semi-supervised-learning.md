@@ -4,13 +4,13 @@ date: 2026-10-31
 description: "Semi-supervised learning trains a model on a few labelled rows and many unlabelled ones. Labels usually need an expert's time, and the unlabelled rows still help, because they show where the groups in the data lie."
 ---
 
-**Semi-supervised learning** is learning from data in which only some of the rows have a label, a value in the answer column. It sits between supervised learning, in which every row has its label, and unsupervised learning, in which no row has one. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) gave a first look at both. Data of this mixed kind is common, because rows usually cost little to collect, while each label needs a person, often an expert, to decide it. Semi-supervised learning trains on the few labelled rows and the many unlabelled ones together. It is most often used for classification: giving each new row one of a few classes.
+**Semi-supervised learning** is learning from data in which only some of the rows have a label (a value in the answer column), using the unlabelled rows as well as the labelled ones. It sits between supervised learning, in which every row has its label, and unsupervised learning, in which no row has one. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) gave a first look at both. Data of this mixed kind is common, because rows usually cost little to collect, while each label needs a person, often an expert, to decide it. Semi-supervised learning is most often used for [classification](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): giving each new row one of a few classes.
 
 ## Labels cost an expert's time
 
 A label has to be decided by a person who knows the subject, called a subject matter expert, and that person's time is often the largest cost of a data set. Brain scans show how large it can be.
 
-MRI (magnetic resonance imaging) is a way of taking pictures of the inside of the body, as a stack of thin slices. A brain scan takes slices in three directions. Sagittal slices are taken from one side of the head to the other, coronal slices from the front to the back, and axial slices from the top to the bottom. Each slice is one image. Thinner slices show more exactly where a tumour begins and ends and how deep and wide it is, so a scan is made of many of them.
+MRI (magnetic resonance imaging) is a way of taking pictures of the inside of the body, as a stack of thin slices. A brain scan takes slices in three directions. Each sagittal slice divides the head into a left and a right part, and the slices follow one another from one side of the head to the other. Coronal slices divide front from back and run from the front to the back, and axial slices divide top from bottom and run from the top to the bottom. Each slice is one image. Thinner slices show more exactly where a tumour begins and ends and how deep and wide it is, so a scan is made of many of them.
 
 With 100 slices in each direction, one patient's scan is 300 images. A label for it has to come from an expert, usually a radiologist (a doctor trained to read medical images), who looks through the images and records what they show. At about \$20 per patient, labelling the scans of 3,000 patients costs \$60,000, and someone has to look through 900,000 images.
 
@@ -20,18 +20,18 @@ Partly labelled data often builds up over time. A radiology centre may have a se
 
 The two simple ways of dealing with this both waste something. Training only on the old labelled scans throws away the 3,000 newer patients, who may include kinds of case that the old set lacks. Paying an expert to label every new scan costs \$60,000 in this example, and the same again each time another 3,000 patients have been scanned. Semi-supervised learning keeps both sets: it trains on the old labelled rows and the new unlabelled rows together.
 
-Dropping the new data does the most harm for conditions such as ADHD or illnesses related to stress, whose causes and patterns can change within a few years. There, the recent patients are the ones most likely to show what the old data does not.
+The new scans are most useful for illnesses related to stress, whose causes changed after the COVID pandemic. For those, the recent patients are the ones most likely to show what the old data does not.
 
 ## How long old labels stay useful
 
 Old labels can still be trusted for the cases they describe. Experts made them and they were checked, so they are what [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) calls the gold standard: labels trusted to be correct. A model trained on them learns the patterns of those patients well.
 
-Old labels cannot show a pattern that did not exist when they were made. Stress after the COVID pandemic, for example, had causes that data collected before it could not contain. A model trained only on old data can be right about the old kinds of case and wrong about the new ones. A change over time in how the features relate to the answer is called concept drift, and [Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/) explains it.
+Old labels cannot show a pattern that did not exist when they were made. The stress example shows this: data collected before the pandemic cannot contain the causes of stress that came with it. A model trained only on old data can be right about the old kinds of case and wrong about the new ones. A change over time in how the features relate to the answer is called concept drift, and [Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/) explains it.
 
 So some new labels are still needed, though far fewer than one for every new row. Three things are usually done together:
 
 - Label a small, fresh sample of recent cases, and test the model on it, to find out whether it still works on today's data.
-- Choose the other cases to label with care. The cases the model is least sure about teach it the most, so they are labelled first. Choosing which rows to label in this way is called **active learning**.
+- Choose the other cases to label with care. The cases the model is least sure about usually teach it the most, so they are labelled first. Choosing which rows to label in this way is called **active learning**.
 - Use all the remaining new rows without labels, through semi-supervised learning.
 
 Unlabelled rows have a limit here. They can show that a new group of cases has appeared, as a group of rows unlike the old ones, but they cannot say what the group is. A model can give only the classes it has seen labelled examples of, so a new kind of case needs at least a few expert labels before any model can name it.
@@ -51,7 +51,7 @@ The three labelled points nearest to the cross are a square, a triangle and anot
 
 The dots show something that the labels alone do not. They are not spread evenly: they lie in two bands with a gap between them, one running from the top left towards the middle, and one along the bottom and up the right side. The cross lies inside the upper band, and every labelled point in the upper band is a triangle. The nearest square is across the gap, in the lower band. So triangle is the far better answer. The unlabelled dots show this, although none of them has a label.
 
-Semi-supervised learning is the set of methods that use this information. The name describes the data: supervision, in the form of labels, is given for only part of the rows. A semi-supervised method uses every label there is, and the unlabelled rows as well.
+Semi-supervised learning is the set of methods that use this information. The name comes from the data: supervision, in the form of labels, is given for only part of the rows. A method counts as semi-supervised learning only when it also uses the unlabelled rows, together with every label there is. The vote above, run on the same partly labelled data, is still supervised learning.
 
 ## Two common methods
 
@@ -59,18 +59,18 @@ Two simple methods put the unlabelled rows to use. Both start from the few label
 
 ### Self-training
 
-**Self-training** lets a classifier label the unlabelled rows it is most sure of, and then learn from those rows too. A classifier is a model that gives each row a class, as in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). The steps are:
+**Self-training** lets a classifier label the unlabelled rows it is most sure of, and then learn from those rows too. A classifier is a model that gives each row a class. The steps are:
 
 1. Train a classifier on the labelled rows.
 2. Use it to predict a class for every unlabelled row, and pick the predictions it is most sure of.
 3. Add those rows to the labelled rows, with the predicted class as their label. A label given in this way is called a **pseudo-label**.
 4. Train again on the larger set, and repeat from step 2 until every row has a label, or until no prediction is sure enough to keep.
 
-In the demo below, the classifier is as simple as it can be: a row gets the class of its nearest labelled point. The prediction it is most sure of is the one for the unlabelled dot that lies closest to any labelled point. Each round gives that one dot a label, drawn in its class colour (orange for triangles, blue for squares), with a faint line to the point it took its label from. The points are the same as in the figure.
+In the demo below, the classifier is as simple as it can be: a row gets the class of its nearest labelled point. The prediction it is most sure of is the one for the unlabelled dot that lies closest to any labelled point. Each round gives that one dot a label, drawn in its class colour (blue for triangles, orange for squares), with a faint line to the point it took its label from. The points are the same as in the figure.
 
 The labels spread out from the seven labelled points, a dot at a time, along each band. The gap between the bands is wider than the spaces between neighbouring dots inside a band, so no label crosses it: every dot in the upper band ends as a triangle, and every dot in the lower band as a square.
 
-Below the round counter at the top, two lines give the new point's class in two ways: from the seven original labels alone, and from all the labels given so far. While the new point stays where it starts, the first says square throughout. The second changes to triangle about halfway through, once the labels from the triangles reach the dots around the new point. Tap anywhere on the plot to move the new point and compare the two answers there, or move to the canvas with the Tab key and use the arrow keys. Reset starts the rounds again.
+Below the round counter at the top, two lines give the new point's class in two ways: from the nearest of the seven original labels, and from the nearest of all the labels given so far. Both use one neighbour, unlike the vote of three in the figure. While the new point stays where it starts, the first says square throughout. The second changes to triangle about halfway through, once a dot labelled triangle is nearer to the new point than the square across the gap. Tap anywhere on the plot to move the new point and compare the two answers there, or move to the canvas with the Tab key and use the arrow keys. Reset starts the rounds again.
 
 ```js canvas title="Self-training, one dot per round" size=340x292
 // The points of the figure above, in plot units: x runs from 0 to 320
@@ -97,7 +97,7 @@ var newPoint = [162, 100];   // the cross
 var X0 = 10, Y0 = 64;        // where the plot's top left corner sits on the canvas
 
 // Colours for a dark canvas.
-var ORANGE = '#ff9f6b', BLUE = '#6cb6ff', GREY = '#8a8a99', TEXT = '#e6e6e6';
+var BLUE = '#7895d8', ORANGE = '#f2a65a', GREY = '#8a8a99', TEXT = '#e6e6e6';
 
 var labelled;   // every labelled point: x, y, class, and the point it took its label from
 var done;       // done[i] is true once dot i has a label
@@ -141,7 +141,7 @@ function nearest(p, n) {
   return best;
 }
 
-function colourOf(c) { return c === TRIANGLE ? ORANGE : BLUE; }
+function colourOf(c) { return c === TRIANGLE ? BLUE : ORANGE; }
 function nameOf(c) { return c === TRIANGLE ? 'triangle' : 'square'; }
 
 function dot(p, r, colour) {
@@ -304,11 +304,9 @@ requestAnimationFrame(frame);
 2. In each cluster, look at the labelled rows, and give their class to every row of the cluster.
 3. Every row now has a label, so train a classifier on all of them.
 
-In the figure, a clustering that finds the two bands puts all three triangles in the upper cluster and all four squares in the lower one. Every dot in the upper band becomes a triangle, and the cross, inside that band, is classed as a triangle too.
+Step 1 is unsupervised and step 3 is supervised, so cluster-then-label is exactly what is meant when semi-supervised learning is said to combine unsupervised and supervised learning. In the figure, a clustering that finds the two bands puts all three triangles in the upper cluster and all four squares in the lower one, so the cross, inside the upper band, is classed as a triangle. Naming a whole cluster from a few of its rows is the role mining idea from [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/).
 
-Cluster-then-label works like role mining in access management. Users are grouped by the permissions they hold; an administrator looks at one group, recognises it as the finance clerks, and that one decision gives the role to every user in the group. The few labelled rows do the administrator's part: they say what each group is.
-
-Photo services such as Google Photos name faces in a similar way. The service groups similar faces across the whole photo library before anyone has typed a name. When you name a person in one or two photos, the name goes to the whole group, and a photo added later joins the group whose faces it matches, so it gets the name as well. Every unnamed photo has helped to form the groups.
+Photo services such as Google Photos name faces in a similar way. The service groups similar faces across the whole library before anyone has typed a name. When you name a person in one or two photos, the name goes to the whole group, and a photo added later joins the group whose faces it matches.
 
 ### When the methods go wrong
 
@@ -320,22 +318,22 @@ For this reason a semi-supervised model is checked like any other model: on labe
 
 Semi-supervised learning is usually classification. The two words answer different questions about a problem:
 
-- Supervised, unsupervised and semi-supervised describe the training data: whether every row has a label, no row has one, or some rows have one.
+- Supervised, unsupervised and semi-supervised describe the training data: whether every row has a label, no row has one, or some rows have one. With partly labelled data, a method counts as semi-supervised learning only when it also uses the unlabelled rows.
 - Classification, regression and clustering describe the task: whether the model gives each row a class, gives it a number, or sorts the rows into groups.
 
-A problem has an answer to each question. Diagnosing new brain scans from a partly labelled set is classification, done with semi-supervised data, and so is naming the people in photos. Sorting documents by topic, when only some documents have a topic attached, is another case. Semi-supervised learning can also serve clustering. When a few pairs of rows are known to belong to the same group, or to different groups, those hints can steer the clustering. Finding the lanes of a road from the GPS positions of many cars is an example, listed in the table of kinds and tasks in [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/).
+A problem has an answer to each question. Diagnosing new brain scans from a partly labelled set is classification, done with semi-supervised data, and so is naming the people in photos. Sorting documents by topic, when only some documents have a topic attached, is another case. Semi-supervised learning can also serve clustering, guided by a few hints about which rows belong together, as in the lane-finding row of the table in [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/).
 
 ## What to remember
 
-- Semi-supervised learning trains on data in which only some rows have a label. Such data is common, because each label needs an expert's time while rows are cheap.
-- One brain scan is 300 images. At about \$20 per patient, labelling 3,000 new patients costs \$60,000.
+- Semi-supervised learning trains on data in which only some rows have a label, and uses the unlabelled rows as well as the labelled ones. Such data is common, because each label needs an expert's time while rows are cheap.
+- In the example, one brain scan is 300 images (100 slices in each of three directions). At about \$20 per patient, labelling 3,000 new patients costs \$60,000.
 - A common case is an old labelled set and a newer, larger unlabelled one. Semi-supervised learning uses both.
 - Old labels stay correct for the cases they describe, but they cannot show patterns that appeared later. A few fresh labels are still needed, to test the model and for any new kind of case.
 - A vote of the nearest labelled points uses only the labelled rows. That is supervised k-nearest neighbours, and the unlabelled rows play no part in it.
 - The unlabelled rows show where the groups in the data lie. Semi-supervised methods use them, together with every label there is.
 - Self-training: train, label the rows the model is most sure of, train again, repeat. Cluster-then-label: cluster all the rows, give each cluster the class of its labelled rows, then train.
 - Both methods assume that rows close together share a class. Where they do not, the methods spread mistakes, so compare the result with a model trained on the labelled rows alone.
-- "Semi-supervised" describes the data, and "classification" describes the task. Semi-supervised learning is usually classification.
+- "Semi-supervised" describes the data and how it is used: some rows are labelled, and the method uses the unlabelled rows too. "Classification" describes the task. Semi-supervised learning is usually classification.
 
 ## Test yourself
 
@@ -348,9 +346,9 @@ A problem has an answer to each question. Diagnosing new brain scans from a part
 > **Answers.**
 >
 > 1. Semi-supervised learning. The unlabelled X-rays show which X-rays are alike and where the groups lie, so each of the 500 labels can be passed on to the unlabelled X-rays in its group.
-> 2. It is k-nearest neighbours on the labelled points, which is supervised learning. The unlabelled rows take no part in the vote. A method is semi-supervised when it uses the unlabelled rows, and having many of them is not enough.
+> 2. It is k-nearest neighbours on the labelled points, which is supervised learning. The unlabelled rows take no part in the vote. A method counts as semi-supervised learning only when it also uses the unlabelled rows; having many of them in the data is not enough.
 > 3. The wrong label joins the training data. The next classifier learns from it, so the rows near that row may be labelled wrongly too, and the mistake spreads. This is why only very sure predictions are kept, and why the result is tested on labelled rows kept apart from training.
-> 4. Both. The task is classification (spam or not spam), and the data is semi-supervised (only some mails are labelled). It is semi-supervised classification.
+> 4. The task is classification (spam or not spam). If the 200,000 unmarked mails are used in training, it is semi-supervised classification. If only the 2,000 marked mails are used, it is ordinary supervised classification.
 > 5. No. The new scans may show a group of patients unlike the old ones, but no label says what that group is, and a model can give only the classes it has seen labelled examples of. Experts have to label at least a few of the new cases first.
 
 ## Figures
@@ -361,6 +359,7 @@ A problem has an answer to each question. Diagnosing new brain scans from a part
     .semi-bands-dot { fill: var(--muted); }
     .semi-bands-tri { fill: var(--accent); }
     .semi-bands-sq { fill: var(--fg); }
+    .semi-bands-cross { fill: none; stroke: var(--fg); }
   </style>
   <path class="fig-line" d="M30 16 V216 H350"/>
   <text class="fig-note" x="36" y="12">feature 2</text>
@@ -397,7 +396,7 @@ A problem has an answer to each question. Diagnosing new brain scans from a part
     <rect x="300" y="200" width="10" height="10"/>
   </g>
   <!-- The new point -->
-  <path class="fig-line fig-focus" stroke-width="2" d="M185 109 L199 123 M199 109 L185 123"/>
+  <path class="semi-bands-cross" stroke-width="2" d="M185 109 L199 123 M199 109 L185 123"/>
   <text class="fig-note" x="214" y="146">new point</text>
 </svg>
 ```

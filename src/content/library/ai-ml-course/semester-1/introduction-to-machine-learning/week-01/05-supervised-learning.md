@@ -42,7 +42,7 @@ The second table is for a different question: what price a used car will sell fo
 | Cab? | N | feature |
 | Price (in Rs.) | 3,50,000 | label |
 
-Year (Mfg) is the year the car was made, Mileage here means fuel economy (kilometres per litre), and Cab? says whether the car was used as a taxi. A real table would have one such row for every car in the records, each with its price.
+Brand holds the maker and the model together, here the City ZX made by Honda. Year (Mfg) is the year the car was made, Mileage here means fuel economy (kilometres per litre), and Cab? says whether the car was used as a taxi. A real table would have one such row for every car in the records, each with its price.
 
 Both tables are for supervised learning: each has a column that holds the known answer, and the task is to give that answer for a new row. The difference is the kind of answer. Job offered? takes one of two values, yes or no. Price is an amount, and it can be any value in a range.
 
@@ -56,7 +56,7 @@ Regression is sometimes called a "prediction problem", to set it apart from clas
 
 In access control terms, a classifier is like a permission check: given the attributes of a request, it returns one of a fixed set of decisions, such as allow or deny. A regressor is like an estimate of how long the request will take: the answer is a quantity, and it is judged by how close it comes to the real time.
 
-Which column is the label depends on the question being asked, and the same table can serve more than one question. Suppose the question about the cars is which brand a car is, given its year, engine capacity, mileage, distance travelled, cab use and price. Then Brand is the label, Price becomes one of the features, and the problem is classification: each brand, such as Honda or Volkswagen, is a class. The rows have not changed. The question changed which column is the answer, and with it the kind of problem.
+Which column is the label depends on the question being asked, and the same table can serve more than one question. Suppose the question about the cars is which brand and model a car is, given its year, engine capacity, mileage, distance travelled, cab use and price. Then Brand is the label, Price becomes one of the features, and the problem is classification: each value of Brand, such as Honda City or Volkswagen Polo, is a class. The rows have not changed. The question changed which column is the answer, and with it the kind of problem.
 
 ## Improving a classifier
 
@@ -84,9 +84,7 @@ The job table raises the question of whether any of its features are redundant. 
 
 Even so, the other three features are not redundant, because none of them can be worked out from CGPA. A student's communication skills cannot be computed from their grades. In these five rows the three features happen to add nothing, and that says little, because five rows say little.
 
-The CGPA rule cannot be trusted either, because many rules fit five rows. The cut-off could be anywhere between 8.3 and 8.4, and the rows do not say what happens to a student with 8.35. A quite different rule also fits all five: "offer when aptitude is Good and programming skills are Good or Excellent". Rows 1 and 2 meet it and got offers. Row 3 has Average aptitude, row 4 has Average programming skills, and row 5 has Excellent aptitude, so none of them meets it, and none got an offer. The rule never looks at CGPA, and it turns down a student for having excellent aptitude, which makes no sense. The five rows still cannot rule it out.
-
-The two rules disagree about new students. A student with a CGPA of 9.0, Good aptitude and Average programming skills gets an offer under the first rule and none under the second. A rule read off five rows describes those five rows. Whether it holds for the next student cannot be known until it has been checked on many more.
+The CGPA rule cannot be trusted either. The cut-off could be anywhere between 8.3 and 8.4, and the rows do not say what happens to a student with 8.35. Other rules fit all five rows just as well, some of them without looking at CGPA at all, for the reason that [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) shows with its table of marks: a few rows fit many rules.
 
 ## One feature and a threshold
 
@@ -118,7 +116,7 @@ $$
 y = f(x)
 $$
 
-$f$ is the **function to learn**. Given the features $x$ of any sample, it returns $y$, the label it predicts. Nobody writes $f$ by hand: the learning algorithm works it out from the pairs, and the $f$ it finds is the model. The aim is a function that gives the right $y$, as often as possible, for samples that were not among the $n$ pairs. In classification $y$ is a category, and in regression it is a number. Everything else in the set-up is the same.
+$f$ is the **function to learn**. Given the features $x$ of any sample, it returns $y$, the label it predicts. Nobody writes $f$ by hand: the learning algorithm works it out from the pairs, and the $f$ it finds is the model. The aim is a function that gives the right $y$ as often as possible, or, for a number, as close as possible, for samples that were not among the $n$ pairs. In classification $y$ is a category, and in regression it is a number. Everything else in the set-up is the same.
 
 With one feature, the simplest function is a cut-off. The cut-off value is called the **threshold**, written $T$, and the function is:
 
@@ -130,22 +128,22 @@ Here $x$ is the size of the tumour in millimetres, and $T$ is the threshold in m
 
 A person chose the form of this function, a single comparison. The one thing left open is the value of $T$, and training finds it from the data. A number that training chooses, as it chooses $T$ here, is called a parameter of the model; [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) says more about parameters.
 
-The learning algorithm for this model fits in a few lines. It tries cut-offs from 0 to 40 mm in steps of half a millimetre, counts the mistakes each one makes on the known tumours, and keeps the cut-off with the fewest:
+The learning algorithm for this model fits in a few lines. It tries thresholds from 0 to 40 mm in steps of half a millimetre, counts the mistakes each one makes on the known tumours, and keeps the threshold with the fewest:
 
 ```java
-// The learning algorithm: try each cut-off, keep the one with the fewest mistakes.
+// The learning algorithm: try each threshold, keep the one with the fewest mistakes.
 static double train(double[] sizes, boolean[] malignant) {
   double bestT = 0;
   int fewest = Integer.MAX_VALUE;
   for (double t = 0; t <= 40; t += 0.5) {
     int mistakes = 0;
     for (int i = 0; i < sizes.length; i++) {
-      boolean saysMalignant = sizes[i] > t; // the model's answer with this cut-off
+      boolean saysMalignant = sizes[i] > t; // the model's answer with this threshold
       if (saysMalignant != malignant[i]) {
         mistakes++;
       }
     }
-    if (mistakes < fewest) { // only a strictly better cut-off replaces the best so far
+    if (mistakes < fewest) { // only a strictly better threshold replaces the best so far
       fewest = mistakes;
       bestT = t;
     }
@@ -153,13 +151,13 @@ static double train(double[] sizes, boolean[] malignant) {
   return bestT;
 }
 
-// The model: one comparison with the learned cut-off.
+// The model: one comparison with the learned threshold.
 static String classify(double size, double t) {
   return size > t ? "malignant" : "benign";
 }
 ```
 
-On the eleven tumours, `train` returns 12 mm, with two mistakes. Every cut-off from 12 mm up to just under 16 mm makes the same two mistakes, 15.5 mm among them, and the loop keeps the first one it reaches. Real learning algorithms search far more cleverly than this loop, but the idea is the same: a model of a fixed form, with numbers in it chosen to fit the known examples.
+On the eleven tumours, `train` returns 12 mm, with two mistakes. Every threshold from 12 mm up to just under 16 mm makes the same two mistakes, 15.5 mm among them, and the loop keeps the first one it reaches. Real learning algorithms search far more cleverly than this loop, but the idea is the same: a model of a fixed form, with numbers in it chosen to fit the known examples.
 
 ### Try it: move the threshold
 
@@ -277,11 +275,12 @@ function draw() {
   for (i = 0; i < malignant.length; i++) dot(malignant[i], ROW_M, true);
   for (i = 0; i < benign.length; i++) dot(benign[i], ROW_B, false);
 
-  // The threshold: a line, and a round handle big enough for a finger.
+  // The threshold: a line that stops at the axis, so it does not cross the
+  // numbers, and below them a round handle big enough for a finger.
   ctx.strokeStyle = TEXT;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(xT, 74); ctx.lineTo(xT, KNOB - 12);
+  ctx.moveTo(xT, 74); ctx.lineTo(xT, AXIS);
   ctx.stroke();
   ctx.fillStyle = TEXT;
   ctx.beginPath();
@@ -358,11 +357,11 @@ draw();
 
 ### Why two mistakes is the least
 
-Two mistakes is the lowest count that any cut-off can reach on this data, because two pairs of tumours each force one mistake. The first pair is the malignant tumour of 16 mm and the benign tumour of 18 mm. If the 16 mm tumour is called benign, that is a mistake. If it is called malignant, the cut-off is below 16 mm, so the larger 18 mm tumour is called malignant too, and that is a mistake. The second pair, the malignant tumour of 21 mm and the benign one of 23 mm, works the same way. Each pair costs at least one mistake, so no cut-off can do better than two.
+Two mistakes is the lowest count that any threshold can reach on this data, because two pairs of tumours each force one mistake. The first pair is the malignant tumour of 16 mm and the benign tumour of 18 mm. If the 16 mm tumour is called benign, that is a mistake. If it is called malignant, the threshold is below 16 mm, so the larger 18 mm tumour is called malignant too, and that is a mistake. The second pair, the malignant tumour of 21 mm and the benign one of 23 mm, works the same way. Each pair costs at least one mistake, so no threshold can do better than two.
 
-The cause is in the data, and no choice of $T$ can remove it. Two tumours of nearly the same size can belong to different classes, so size does not carry enough information to tell them apart, and moving the cut-off cannot add information that the feature does not hold. The usual remedy is to give the model more information: a second feature.
+The cause is in the data, and no choice of $T$ can remove it. Two tumours of nearly the same size can belong to different classes, so size does not carry enough information to tell them apart, and moving the threshold cannot add information that the feature does not hold. The usual remedy is to give the model more information: a second feature.
 
-The three best ranges of $T$ also make different mistakes. Near 14 mm, both mistakes are benign tumours called malignant. Near 25 mm, both are cancers that are missed. Near 19 mm there is one of each. The count is 2 every time, but for a patient a missed cancer and a false alarm are very different things. [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) shows why each kind of mistake has to be counted on its own.
+The three best ranges of $T$ also make different mistakes. Near 14 mm, both mistakes are benign tumours called malignant. Near 25 mm, both are cancers that are missed. Near 19 mm there is one of each. The count is 2 every time, but for a patient a missed cancer and a false alarm are very different things. A benign tumour called malignant is a false positive, and a missed cancer is a false negative. [Where machine learning is used, and when to use it](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) explains why the two kinds are counted separately, and how a system can be set to flag more cases or fewer, which is what moving $T$ does.
 
 ## A second feature: the decision boundary
 
@@ -370,12 +369,12 @@ $x$ does not have to be a single number. If the patient's age is recorded as wel
 
 ```figure
 twofeatures
-The same eleven tumours, each now with the patient's age. A straight line separates the benign tumours from the malignant ones. The 16 mm and 18 mm tumours, which no cut-off on size could tell apart, are far apart on the plane. The data is made up.
+The same eleven tumours, each now with the patient's age. A straight line separates the benign tumours from the malignant ones. The 16 mm and 18 mm tumours, which no threshold on size could tell apart, are far apart on the plane. The data is made up.
 ```
 
-In this made-up data the eleven tumours have the same sizes as before. The benign ones are small, or in younger patients, and the malignant ones are larger, or in older patients. A straight line now separates the two classes completely: every benign tumour lies on one side of it and every malignant tumour on the other. The two tumours that no cut-off could tell apart, of 16 mm and 18 mm, are far apart on the plane, because one patient is 70 and the other 28.
+In this made-up data the eleven tumours have the same sizes as before. The benign ones are small, or in younger patients, and the malignant ones are larger, or in older patients. A straight line now separates the two classes completely: every benign tumour lies on one side of it and every malignant tumour on the other. The two tumours that no threshold could tell apart, of 16 mm and 18 mm, are far apart on the plane, because one patient is 70 and the other 28.
 
-The line is the classifier. A new tumour is placed at its size and age, and the side of the line it falls on gives its class. The border between the region a classifier calls one class and the region it calls the other is the **decision boundary**. The threshold was a decision boundary too: with one feature, the boundary is a single point on the line of sizes. With two features it is a line, and with three it is a flat sheet in space. With more than three features it cannot be drawn, but the idea is the same.
+The line is the classifier. A new tumour is placed at its size and age, and the side of the line it falls on gives its class. The border between the region a classifier calls one class and the region it calls the other is the **decision boundary**. A straight boundary is a point when there is one feature, a line when there are two, and a flat sheet in space when there are three. The threshold was a boundary of this kind: a single point on the line of sizes. With more than three features a straight boundary cannot be drawn, but the idea is the same.
 
 The learning algorithm chooses where the line goes, as it chose $T$ before. A straight line on this plane can be written as an equation with three numbers in it, and training looks for the numbers that put the two classes on opposite sides. [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) comes back to decision boundaries and their equations.
 
@@ -393,7 +392,7 @@ The supervised methods in this subject are listed below. Each one gets its own w
 | Logistic regression | a class | Combines the features into one score and turns the score into a class |
 | Naive Bayes classifiers | a class | Uses probability: how often each feature value appears with each class |
 | Support vector machines (SVMs) | mostly a class | Looks for the boundary that leaves the widest gap between the classes |
-| Decision trees and random forests | either | A tree is a learned chain of yes or no questions; a forest is many trees that vote |
+| Decision trees and random forests | either | A tree is a learned chain of yes or no questions; a forest is many trees that vote, or average for a number |
 | Neural networks | either | Many simple, connected units in layers |
 
 All of them except neural networks are taught in this subject. Neural networks, and deep learning, which is built on them, belong to later subjects of the course.
@@ -420,7 +419,7 @@ A person decides which features to extract, and the question being asked guides 
 - number of legs: a fruit has none
 - shape of the tail: a fruit has no tail
 
-A few rows of the resulting table might look like this:
+A few rows of the resulting table, with some of its columns, might look like this:
 
 | Image | Colour | Shape | Weight (kg) | Legs | Label |
 | --- | --- | --- | --- | --- | --- |
@@ -434,17 +433,17 @@ The choice of label changes which features are enough. Rows 1 and 2 above are an
 
 The category is the label, so it cannot also be one of the features. When the model is used on a new image, the category is exactly what is not known, so it cannot be an input.
 
-With the six features as $x$ and the category as $y$, the pairs go to the learning algorithm, and training produces the model. Before the model is used, it is checked: some labelled images are kept out of training, the model predicts their labels, and the predictions are compared with the known answers. [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) explains that check.
+With the six features as $x$ and the category as $y$, the pairs go to the learning algorithm, and training produces the model. Here a subscript on $x$, as in the pairs earlier, counts samples: $x_i$ is the whole list of features of the $i$-th sample. Elsewhere a subscript often counts features instead: [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) writes $x_1$ and $x_2$ for the first and second features of one sample. Before the model is used, it is checked: some labelled images are kept out of training, the model predicts their labels, and the predictions are compared with the known answers. [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) explains that check.
 
 When a new image arrives, such as a photo of an apple, it has no label. It goes through the same feature extraction as the training images: the same six features, measured in the same way and in the same units. The model is given the resulting $x$ and returns its prediction: apple, or fruit if the label has two classes.
 
-The feature step must be the same in both phases, because the model has learned only what its training features look like. A model trained on weights in kilograms and then given weights in grams still returns answers, and they are wrong: an apple of 0.15 kg arrives as 150, the weight of a large animal. It is the same as one service writing records in one schema and another reading them in a different one: the reader does not fail, it puts the values in the wrong fields.
+The feature step must be the same in both phases, because the model has learned only what its training features look like. A model trained on weights in kilograms and then given weights in grams still returns answers, and they are wrong: an apple of 0.15 kg arrives as 150, the weight of a large animal. It is like a producer that starts sending a field in grams while its readers still assume kilograms: nothing fails, the numbers are just wrong.
 
 ## Regression: fitting a line
 
 Regression has the same set-up as classification: pairs $(x_i, y_i)$, and a function $f$ to learn from them. The difference is that $y$ is a number, so the answer can be any value on a scale, including values that no example had.
 
-A well-known small example has one feature and a numeric label. The feature is the year, and the label is the extent of Arctic sea ice in September: the area of sea covered by ice at the end of the summer melt. From 1979 to 2012 it fell from about 7 or 8 million square kilometres to under 4 million, unevenly from year to year. Given the past years, the question is what the extent will be in a later year.
+A well-known small example has one feature and a numeric label. The feature is the year, and the label is the extent of Arctic sea ice in September, at the end of the summer melt: the area of sea with ice on it (by the usual measure, sea where ice covers at least 15 percent of the surface). From 1979 to 2012 it fell from about 7 or 8 million square kilometres to under 4 million, unevenly from year to year. Given the past years, the question is what the extent will be in a later year.
 
 ```figure
 fit
@@ -453,11 +452,11 @@ Points of the same shape as the sea ice record, with made-up numbers: nearly lev
 
 In classification the decision boundary runs between the points, to keep the classes apart. In regression the line runs through the points, to follow them.
 
-**Fitting** means choosing the numbers in a function so that it passes as close to the points as possible. A straight line has two such numbers, its slope and its height, and fitting a line chooses both. A straight line fitted this way is called a **regression line**. Each fitted function is a candidate for $f$: given a year, it returns an extent, including for a year after the last point.
+**Fitting** means choosing the numbers in a function so that it passes as close to the points as possible. A straight line has two such numbers, its slope and its intercept, where it crosses the vertical axis, and fitting a line chooses both. A straight line fitted this way is called a **regression line**. Each fitted function is a candidate for $f$: given a year, it returns an extent, including for a year after the last point.
 
 The two fits in the figure describe the data differently. The straight line says that the ice shrinks by the same amount every year. The curve says that the shrinking speeds up. Both pass close to the points that were measured, yet they give quite different answers for a year past the end of the data, such as 2025. A prediction outside the range of the training data is less safe than one inside it, because nothing in the data shows how the quantity behaves there.
 
-The fit that comes closest to the points is not always the better model. A curve with enough bends can pass through every point exactly and still be badly wrong about the next year: the same overfitting as a boundary that bends round every training point. How to choose between a simple fit and a flexible one comes up again in later weeks.
+A fit that comes closer to the points is not always the better model, because of the overfitting that [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) describes.
 
 A regressor is judged by how far its predictions are from the true values, because right or wrong does not fit a number. A predicted price of 3,40,000 rupees for a car that sold for 3,50,000 is off by 10,000, which is close. A prediction of 5,00,000 is off by 1,50,000. Predicting the price of a house from its area and location, or the price of a used car from the table near the top, are regression problems of the same kind with more features.
 
@@ -469,7 +468,7 @@ A regressor is judged by how far its predictions are from the true values, becau
 - What is learned is a function $f$, with $y = f(x)$. It is judged on samples it has not seen.
 - More samples and more informative features improve a classifier. A redundant feature can be worked out from other features and adds nothing.
 - A rule read off a few rows describes those rows. Many other rules fit them too.
-- The decision boundary separates the classes. With one feature it is a threshold, with two a line, with three a flat sheet. When the features do not separate the classes, no boundary gets every example right.
+- The decision boundary separates the classes. A straight boundary is a threshold with one feature, a line with two and a flat sheet with three; a boundary can also curve. When the features do not separate the classes, no boundary gets every example right.
 - Feature extraction turns raw data into features. A new item must go through exactly the same feature extraction as the training data.
 - A regression line follows the points. A fit can agree with the data and still be wrong outside its range.
 
@@ -502,19 +501,19 @@ A regressor is judged by how far its predictions are from the true values, becau
   <path class="fig-line fig-focus" d="M144 22 V128" stroke-width="2"/>
   <text class="fig-text" x="20" y="64" text-anchor="start">malignant</text>
   <text class="fig-text" x="340" y="104" text-anchor="end">benign</text>
-  <circle class="cutoff-malignant" cx="148" cy="60" r="4.5"/>
-  <circle class="cutoff-malignant" cx="188" cy="60" r="4.5"/>
-  <circle class="cutoff-malignant" cx="236" cy="60" r="4.5"/>
-  <circle class="cutoff-malignant" cx="268" cy="60" r="4.5"/>
-  <circle class="cutoff-malignant" cx="292" cy="60" r="4.5"/>
-  <circle class="cutoff-benign" cx="52" cy="100" r="4.5"/>
-  <circle class="cutoff-benign" cx="76" cy="100" r="4.5"/>
-  <circle class="cutoff-benign" cx="92" cy="100" r="4.5"/>
-  <circle class="cutoff-benign" cx="116" cy="100" r="4.5"/>
-  <circle class="cutoff-benign" cx="164" cy="100" r="4.5"/>
-  <circle class="cutoff-benign" cx="204" cy="100" r="4.5"/>
-  <circle class="cutoff-wrong" cx="164" cy="100" r="8.5"/>
-  <circle class="cutoff-wrong" cx="204" cy="100" r="8.5"/>
+  <circle class="cutoff-malignant" cx="148" cy="60" r="3.5"/>
+  <circle class="cutoff-malignant" cx="188" cy="60" r="3.5"/>
+  <circle class="cutoff-malignant" cx="236" cy="60" r="3.5"/>
+  <circle class="cutoff-malignant" cx="268" cy="60" r="3.5"/>
+  <circle class="cutoff-malignant" cx="292" cy="60" r="3.5"/>
+  <circle class="cutoff-benign" cx="52" cy="100" r="3.5"/>
+  <circle class="cutoff-benign" cx="76" cy="100" r="3.5"/>
+  <circle class="cutoff-benign" cx="92" cy="100" r="3.5"/>
+  <circle class="cutoff-benign" cx="116" cy="100" r="3.5"/>
+  <circle class="cutoff-benign" cx="164" cy="100" r="3.5"/>
+  <circle class="cutoff-benign" cx="204" cy="100" r="3.5"/>
+  <circle class="cutoff-wrong" cx="164" cy="100" r="7"/>
+  <circle class="cutoff-wrong" cx="204" cy="100" r="7"/>
   <path class="fig-line" d="M20 120 H340"/>
   <path class="fig-line" d="M20 120 V125 M100 120 V125 M180 120 V125 M260 120 V125 M340 120 V125"/>
   <text class="fig-note" x="20" y="138" text-anchor="middle">0</text>
@@ -523,8 +522,8 @@ A regressor is judged by how far its predictions are from the true values, becau
   <text class="fig-note" x="260" y="138" text-anchor="middle">30</text>
   <text class="fig-note" x="340" y="138" text-anchor="end">40</text>
   <text class="fig-note" x="180" y="153" text-anchor="middle">tumour size (mm)</text>
-  <circle class="cutoff-benign" cx="26" cy="170" r="4.5"/>
-  <circle class="cutoff-wrong" cx="26" cy="170" r="8.5"/>
+  <circle class="cutoff-benign" cx="26" cy="170" r="3.5"/>
+  <circle class="cutoff-wrong" cx="26" cy="170" r="7"/>
   <text class="fig-text" x="42" y="174" text-anchor="start">benign, but called malignant</text>
 </svg>
 ```

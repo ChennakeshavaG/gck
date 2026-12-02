@@ -25,7 +25,7 @@ neighbours
 k-nearest neighbours with k = 3. The three stored samples nearest the new one, inside the dashed circle, are B, D and C: two triangles and a square.
 ```
 
-The figure shows six stored samples, each with two features, drawn as points with the two features as coordinates. In formulas, feature 1 is written $x_1$ and feature 2 is written $x_2$. Every stored sample carries its label. The new sample, at (4, 4), has none yet. k-nearest neighbours labels it in three steps:
+The figure shows six stored samples, each with two features, drawn as points with the two features as coordinates. In formulas, feature 1 is written $x_1$ and feature 2 is written $x_2$; here the small number counts features, not samples as in the pairs $(x_i, y_i)$ of [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). Every stored sample carries its label. The new sample, at (4, 4), has none yet. k-nearest neighbours labels it in three steps:
 
 1. Measure the distance from the new sample to every stored sample.
 2. Take the three nearest.
@@ -83,15 +83,15 @@ Each answer compares the new sample with every stored sample. So every stored sa
 
 k-nearest neighbours is still machine learning. Its answers come from labelled examples, not from a rule a person wrote, and it gives answers for samples it has never seen. What it does not have is a training step that turns the samples into something smaller: the stored samples and the voting rule are all it has.
 
-The number k is a hyperparameter: a setting chosen by a person, which is not learned from the data. [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) introduced the word, and [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) shows how such settings are chosen. How to pick a good k is left for a later week.
+The number k is a hyperparameter, a setting chosen by a person and not learned from the data. [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) shows k being chosen by scoring a few values on held-back samples. How the answers change as k grows is left for a later week.
 
-Labelling a new point from its nearest labelled neighbours also appears in [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/). That step uses only the samples that carry labels, so on its own it is k-nearest neighbours, a supervised method. A semi-supervised method also makes use of the unlabelled samples. Instance-based or model-based is a different question from supervised or unsupervised. The first is about what a method keeps; the second is about whether its training samples carry labels. k-nearest neighbours, as used here, is both instance-based and supervised: the vote counts labels, so every stored sample must have one.
+Labelling a new point from its nearest labelled neighbours, as in [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/), uses only the samples that carry labels, so on its own it is k-nearest neighbours. k-nearest neighbours is both instance-based and supervised: instance-based is about what a method keeps, and supervised means that its training samples carry labels.
 
 ## Model-based learning: build a model first
 
 **Model-based learning** uses the training samples ahead of time. The learning algorithm finds a pattern in them and records it as a model. From then on, each new sample is answered from the model alone, and the training samples are not needed to give an answer. Model-based learning is also called **eager learning**, because it does its work as soon as the training data is there, before any question is asked.
 
-Decision trees, support vector machines (SVMs), regression models and neural networks all learn this way. A decision tree is a learned set of nested yes or no questions. A support vector machine draws a boundary between two classes with as wide a gap as it can find between the boundary and the nearest samples on each side.
+Decision trees, support vector machines (SVMs) and regression models, methods listed in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), all learn this way, and so do neural networks. A decision tree is a learned set of nested yes or no questions. A support vector machine draws a boundary between two classes with as wide a gap as it can find between the boundary and the nearest samples on each side.
 
 For a classification problem, the model is often a decision boundary. As [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) explains, a decision boundary is the line or curve that separates the region a model labels as one class from the region it labels as another.
 
@@ -253,7 +253,6 @@ function draw() {
   ctx.fillText('boundary: ' + NAME[line] + ' side', L, 58);
   if (vote !== line) {
     ctx.textAlign = 'right';
-    ctx.fillStyle = SQ;
     ctx.fillText('they differ', R, 58);
   }
 
@@ -270,7 +269,7 @@ function draw() {
   ctx.fillText('tap the plot, or drag the cross', L, B + 16);
   ctx.textAlign = 'right';
   ctx.fillText('feature 1', R, B + 16);
-  ctx.fillText('boundary', R, T - 6);
+  ctx.fillText('boundary', R - 18, T + 12);   // beside the top end of the line
 
   // The boundary line, from (1, 0) to (10, 9).
   ctx.setLineDash([6, 4]);
@@ -351,7 +350,7 @@ Both boundaries in the figure were drawn for the same training samples. The stra
 
 The aim of training is a model that gives good answers on new data. A model's score on its own training data cannot show that, because an overfitted model can score perfectly there. The usual check is to keep some labelled samples back from training and score the model on them. A model that does much better on its training samples than on the held-back ones is overfitting. [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) describes how the data is split for this.
 
-It is like a method written to pass a fixed set of unit tests by returning the expected value for each test input. Every one of those tests passes, and the method is wrong for any other input. Tests that the code was not written from catch the problem, and held-back samples do the same for a model.
+It is like a method written to pass a fixed set of unit tests by returning the expected value for each test input. Every one of those tests passes, and the method is wrong for any other input.
 
 [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) shows with a table of student marks that a few rows fit many different rules. A boundary that bends round every training sample is one more rule that fits every row, and nothing in the rows shows that it is right for new ones.
 
@@ -367,7 +366,7 @@ $$
 - $w_1$ and $w_2$ set how much each feature counts, and so which way the line slopes. They are usually called weights.
 - $b$ moves the line without turning it. It is usually called the bias.
 
-The points where the left side equals 0 make up the line. For any other point the left side is positive on one side of the line and negative on the other, so its sign gives the class.
+The points where the left side equals 0 make up the line. With a third feature and a third weight, the same kind of equation gives a flat plane, as in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). For any other point the left side is positive on one side of the line and negative on the other, so its sign gives the class.
 
 The boundary in the second figure and in the demo has $w_1 = -1$, $w_2 = 1$ and $b = 1$:
 
@@ -400,7 +399,7 @@ $$
 
 The extra term $x_1^2$, with its own parameter $w_3$, lets the line bend: this equation draws a parabola. A boundary with many bends needs many terms, and so many parameters. That is how a model gets the freedom to bend round single training samples, as the overfitted boundary did.
 
-Parameters are learned in training. A hyperparameter, such as k in k-nearest neighbours, is chosen by a person. k-nearest neighbours learns no parameters at all: it keeps the samples instead.
+Parameters are learned in training. k-nearest neighbours learns no parameters at all: it keeps the samples instead.
 
 ## What to remember
 

@@ -6,11 +6,11 @@ description: "A model can be trained once and then left unchanged, updated on a 
 
 A model is trained on the data available at one moment, but in most systems new data keeps arriving after that: new emails, new card payments, new share prices. Batch, mini-batch and online learning are three ways of using training data over time, and so three ways of handling that new data. In batch learning, the model is trained once on all the data available and then left unchanged. In mini-batch learning, it is updated at regular intervals with the data gathered since the last update. In online learning, it is updated with each new record as it arrives.
 
-How a method uses its training data over time is one way of sorting learning methods. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) sorts them another way, by what the data holds: answers, no answers, or rewards. The two ways of sorting are independent, so a supervised model can be trained in any of the three ways described here. [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) gives a third way of sorting.
+How a method uses its training data over time is one way of sorting learning methods. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) sorts them another way, by what the data holds: answers, no answers, or rewards. The two ways of sorting are independent, so most supervised models can be trained in any of the three ways described here. [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) gives a third way of sorting.
 
 ## Batch learning: train once, then freeze
 
-In **batch learning**, the model is trained on all the training data available at once. Before training starts, the data is split into a training set and a test set. The model learns from the training set, and the test set is kept back to check it at the end; [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) explains why. "All the data" here means all of the training set, with nothing in it held back.
+In **batch learning**, the model is trained on all the training data available at once. Before training starts, the data is split into sets for training and for checking; [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) explains the training, validation and test sets. The model learns from the training set. "All the data" here means all of the training set, with nothing in it held back.
 
 Training is seldom done only once. The first model is rarely the best one, so a person changes the settings that are chosen before training (the hyperparameters, which the same post explains), trains the model again, checks the result, and repeats until the results are good enough. Each of these runs reads all the training data again. Suppose there is 50 GB of training data and one run takes three hours: trying twenty settings then takes 60 hours of computing. Every later change, even a small one, means another full run over all the data.
 
@@ -24,7 +24,7 @@ Batch learning suits problems whose pattern stays the same over time. A model th
 
 When data flows in all the time and the patterns in it change, the model has to keep learning after it is launched. There are two ways to do that.
 
-In **mini-batch learning**, new data is collected for a period, such as a day, a week or a fortnight. At the end of the period, all the records collected are treated as one batch, and the model is updated with that batch. Then collection starts again. The length of the period is the designer's choice. No fixed amount of data makes a mini-batch: the period is chosen from how fast the pattern changes and how much data a period brings in.
+In **mini-batch learning**, new data is collected for a period, such as a day, a week or a fortnight. At the end of the period, all the records collected are treated as one batch, and the model is updated with that batch. Then collection starts again. The length of the period is the designer's choice. No fixed amount of data makes a mini-batch: the period is chosen from how fast the pattern changes and how much data a period brings in. A batch model retrained on a schedule learns again from all the data each time; a mini-batch update uses only the records of the latest period.
 
 In **online learning**, also called **incremental learning**, each new record is fed to the model as it arrives, and the model changes a little with each one. Learning becomes a continuous process.
 
@@ -37,24 +37,16 @@ Three ways to handle new data after the first training run. Small dots are new r
 
 The three work like three ways of processing records in a data pipeline. Batch learning is like a batch job that reads the whole table each time it runs. Mini-batch learning is like a scheduled job that picks up only the records added since its last run. Online learning is like a stream processor that handles each record as it arrives and keeps a running state; here the running state is the model.
 
-Every timeline in the figure starts in the same way, with a first model trained on historical data. A fraud detection model has to be trained on past transactions before it can judge the first new one, and that is as true of an online model as of a batch one. The first model is always trained on the data already held, usually by batch training. Only after launch does it carry on as a batch, mini-batch or online model. The three names describe what happens after that first training run.
+Every timeline in the figure starts in the same way, with a first model trained on historical data. In practice the first model is trained on data already held, usually by batch training; an online model could start blank, but its first answers would be guesses, which a fraud system cannot afford. So a fraud detection model is trained on past transactions before it judges the first new one, even if it is updated online after launch. The three names describe what happens after that first training run.
 
 ## Two meanings of "mini-batch"
 
-The word "mini-batch" is used in two senses. When later weeks train models step by step, they use the second.
-
-The first sense is an update schedule for a model in use, as described so far. A batch is the data of one period, and its size is however many records arrived in that period.
-
-The second sense is about a single training run. Many models are trained step by step: the learning algorithm looks at some of the training data, adjusts the model a little, and repeats. In this sense, batch learning adjusts the model once, after reading all the training data. Mini-batch learning cuts the training data into small pieces and adjusts the model after each piece. Online learning adjusts it after every single record. A common default size for a piece is 32 records. That is only a default: pieces from a few records to many thousands are used.
+The word "mini-batch" is used in two senses. The first is the update schedule described so far, in which a batch is the records of one period. The second is about a single training run, and later weeks use the word this way when they train models step by step. In this sense the training data is cut into small pieces, often of 32 records, and the model is adjusted a little after each piece; batch learning adjusts the model once each time it has read all the training data, and online learning adjusts it after every single record. Cutting the data into pieces also lets a model learn from a data set too large for the memory of one machine, if its learning algorithm can learn piece by piece. A period of time, such as "every week", points to the first sense; a number of records, such as "32 per batch", points to the second.
 
 ```figure
 pieces
-The second sense: the same 100 records fed through one training run in three ways. Each highlighted mark is a moment when the model is adjusted.
+The second sense: the same 100 records fed in three ways, in one pass through the training data; training repeats the pass many times. Each highlighted mark is a moment when the model is adjusted.
 ```
-
-Cutting the training data into pieces also lets a model learn from a data set too large for the memory of one machine. The data is chopped into pieces, and the pieces are fed to the learning algorithm one after another, offline. All the data exists from the start; it is fed in pieces only because it does not fit in memory at once.
-
-The short definition often given for the three terms fits both senses: batch learning uses all the available data at a time during training, mini-batch learning uses a subset of it at a time, and online learning uses a single record at a time. Which sense is meant has to be read from the context. A period of time, such as "every week", points to the first; a number of records, such as "32 per batch", points to the second.
 
 | | First sense: an update schedule | Second sense: inside one training run |
 | --- | --- | --- |
@@ -68,7 +60,7 @@ The short definition often given for the three terms fits both senses: batch lea
 New data arrives in almost every system, so "the data keeps changing" needs pinning down. Three different things can change, and each calls for a different response.
 
 1. New records arrive that follow the same pattern as the old ones. The handwritten digits are like this. A frozen model keeps working, and more data only refines it.
-2. The pattern changes while the features stay the same. The model sees the same columns as before, but the relation between those columns and the right answer has moved. This is the case that mini-batch and online learning are for.
+2. The pattern changes while the features stay the same. The model sees the same columns as before, but the relation between those columns and the right answer has moved. This is the main case that mini-batch and online learning are for.
 3. The features themselves change: a new column is added, or one stops being recorded. The model was built for the old set of columns, so a new model has to be built and trained, whatever the update schedule.
 
 **Concept drift** is the name for the second case: a change over time in the relation between the features and the answer. A model trained before the drift keeps giving the answers that were right before it, so its results get worse although every new record has the same columns as the old ones.
@@ -81,7 +73,7 @@ How fast the data changes is a rough guide to the approach. Reference data that 
 
 The demo below shows concept drift and the three ways of handling it, on made-up data. Each record has one feature, $x$, between 0 and 100, and belongs to one of two classes: the upper class when $x$ is above a cut-off, and the lower class otherwise. A cut-off on one feature is the simplest kind of classifier, and [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) calls it a threshold. Each day 400 records arrive, for 120 days, and the true cut-off moves at the speed you choose.
 
-On day 0, three models start from the same first model, trained on 30 days of earlier records. The batch model is never changed. The mini-batch model is fitted again to the records gathered since its last update, every 7, 14 or 30 days. The online model moves its cut-off a small step towards each record it gets wrong. The strip at the top shows some of the day's records (filled dots for the upper class, rings for the lower), the true cut-off as a dashed line, and each model's cut-off as a mark below. The chart shows, for each day, the share of that day's records each model got right, which is its accuracy.
+On day 0, three models start from the same first model, trained on 30 days of earlier records. The batch model is never changed. Every 7, 14 or 30 days, the mini-batch model refits its cut-off to the records gathered since its last update, and to those alone. The online model moves its cut-off a small step towards each record it gets wrong. The strip at the top shows some of the day's records (filled dots for the upper class, rings for the lower), the true cut-off as a dashed line, and each model's cut-off as a mark below. The chart shows, for each day, the share of that day's records each model got right, which is its accuracy.
 
 The demo starts with fast drift. The batch model falls further behind every day. The mini-batch model drops between updates and jumps back at each one. The online model follows the cut-off closely. Tap "30 days" and the mini-batch model's drops grow deeper; tap "7 days" and they shrink. Tap "none" and the true cut-off stays still: the three models stay level near 100 percent, because with no drift a model trained once keeps working.
 
@@ -375,8 +367,8 @@ Most problems can be handled with any of the three approaches, and the right cho
 >
 > 1. Online. Prices change by the second, and the pattern behind them shifts quickly, for example after a public statement. The right answer for each prediction, the actual next price, arrives moments later, so the model can learn from every record as it comes.
 > 2. Mini-batch, with an update every day or so; batch training repeated on a schedule also works. Spammers change their wording to get past filters, so the pattern drifts, but slowly, over days. New labels come from users marking mail as spam. [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) describes why a spam filter lags behind new tricks.
-> 3. Mostly mini-batch, with online updates where the recommendations must react at once. The word "streaming" in "streaming service" describes how the video is delivered, and says nothing about how the model learns. A viewer's tastes change slowly, so a model updated on a schedule covers most of the need. Reacting within minutes to what someone has just watched needs online updates.
-> 4. Mini-batch at least, and online where the cost of a missed fraud justifies it. Fraud patterns change as fraudsters adapt. The next section goes into the details.
+> 3. Mostly mini-batch. The word "streaming" in "streaming service" describes how the video is delivered, and says nothing about how the model learns. A viewer's tastes change slowly, so a model updated on a schedule covers most of the need. Reacting at once to what someone has just watched is usually done by giving the model that viewing as input when it recommends, with no change to the model; online updates are used where the model itself must change quickly.
+> 4. Mini-batch at least, and online where the cost of a missed fraud justifies it. Fraud patterns change as fraudsters adapt.
 > 5. It depends on what is recommended. Tastes in films and books change slowly, so batch or mini-batch learning is enough. Share prices change quickly, so share recommendations need mini-batch or online learning.
 
 ## Fraud detection, and a new kind of fraud
@@ -402,9 +394,9 @@ Until then, a new kind of fraud is often caught by anomaly detection: a method t
 
 - Batch learning trains on all the training data at once, offline, and the launched model does not learn after that. Taking in new data means another full training run.
 - Mini-batch learning, in the update sense, updates a launched model at regular intervals with the data gathered since the last update. Online (incremental) learning updates it with every new record.
-- All three start from a first model trained on historical data.
+- In practice, all three start from a first model trained on historical data.
 - "Mini-batch" also means a small piece of the training data inside one training run, often 32 records. Later weeks use this sense.
-- Concept drift is a change over time in the relation between the features and the answer. It is the reason for mini-batch and online learning. New records that follow the old pattern need no update, and new features need a new model.
+- Concept drift is a change over time in the relation between the features and the answer. It is the main reason for mini-batch and online learning. New records that follow the old pattern need no update, and new features need a new model.
 - The choice depends on how fast the pattern drifts, how often labelled data arrives, what an update costs, and what a stale model costs.
 - Updates move a classifier's decision boundary. They cannot add a new class.
 
