@@ -1,7 +1,6 @@
 # Topic map: Machine Learning, weeks 1 and 2 (lecturer B)
 
-One map for both weeks, because they are redone together at lecturer B's pace. Status: **draft,
-waiting for the owner's go-ahead.**
+One map for both weeks, because they are redone together at lecturer B's pace. Status: **approved by the owner on 2026-12-01**; Left out and Shared terms updated after the whole-week check.
 
 Sources: `week-01/working_folder/transcript.md` (B, 2026-10-24) and
 `week-02/working_folder/transcript.md` (B, 2026-10-31); slides are B's decks, numbered as in
@@ -437,6 +436,8 @@ week 2.
 | --- | --- | --- | --- |
 | 1 | 00:00:03 to 00:02:52, 00:03:55 to 00:24:24 | Greetings, materials, portal, sections, evaluation, labs, webinars, Python setup, instructor background | Course logistics |
 | 1 | 00:28:37 to 00:30:46 | Modules, textbook, evaluation, prerequisites, lab plan (slides 4 to 7) | Logistics; prerequisites go on the week page in one line |
+| 1 | 00:53:36 to 00:54:36 | "Self-driving" named after the self-* properties of living cells | A doubtful aside, not confirmed |
+| 1 | 01:05:16 to 01:06:16 | Ordinary programming as "filter, funnel, focus" | The lecturer's own framing; post 01 explains ordinary programming without it |
 | 1 | 01:21:56 to 01:22:56 | The robot vacuum lawsuit | An unverified story (owner may bring it back) |
 | 1 | 02:03:50 to 02:04:28 | Questions on revision, recordings, slides, optimisation reading | Logistics, off topic |
 | 2 | 00:09:08 to 00:10:03 | Generative against decision models | Off topic |
@@ -444,7 +445,7 @@ week 2.
 | 2 | 01:24:20 to 01:24:36 | References, the break | Logistics |
 | 2 | 02:05:31 to 02:07:45 | Next class, holiday, slide deck, class timings | Logistics |
 
-Student questions not kept (all logistics or repeats): week 1 Q1 to Q6, Q8, Q10, Q18, Q22 to Q24;
+Student questions not kept (all logistics or repeats): week 1 Q1 to Q8, Q10, Q18, Q22 to Q24;
 week 2 the lab and textbook questions between 01:09:04 and 01:16:16.
 
 ## Left for later weeks (in A's draft, beyond B's pace)
@@ -469,6 +470,7 @@ Each term is explained once, in the post named; other posts give a one-line remi
 | false positive | W1 02 |
 | correlation, causation | W1 02 |
 | class imbalance, biased sample, exploratory data analysis (EDA) | W1 03 |
+| accuracy, confusion matrix, recall | W1 03 |
 | supervised, unsupervised, reinforcement learning | W1 04 |
 | agent, environment, action, reward, penalty, goal | W1 04 |
 | semi-supervised learning (first mention) | W1 04 |
@@ -484,7 +486,7 @@ Each term is explained once, in the post named; other posts give a one-line remi
 | batch, mini-batch, online learning; concept drift | W2 04 |
 | k-nearest neighbours, instance-based (lazy), model-based (eager) | W2 05 |
 | overfitting, parameter | W2 05 |
-| interpretability, accuracy | W2 06 |
+| interpretability, precision, F1, majority-class baseline | W2 06 |
 | validation set, test set, hyperparameter | W2 06 |
 | IID | W2 07 |
 | nominal, ordinal, discrete, continuous, interval, ratio, symmetric and asymmetric binary | W2 08 |

@@ -10,8 +10,9 @@ brought together with this one at the end.
 | Comparison with A's draft | done: `compare-with-draft.md` |
 | 2. Topic map | approved by the owner, 2026-12-01 (one map for weeks 1 and 2, in this folder) |
 | Sample post voice | approved by the owner, 2026-12-01 (post 01) |
-| Posts | 01 written and checked (sample); 02 to 06 are placeholders |
+| Posts | 01 to 06 written, checked by a separate agent, fixed; drafts until approved |
 
-## Where the work stopped (2026-12-01, usage limit)
-
-All 15 posts of weeks 1 and 2 are written. Checked and fixed: week 1 posts 01 (sample), 02, 03, 04, 06; week 2 posts 01, 02, 06, 07, 08. Fixes being applied: week 2 posts 04 and 09. Checks still to read and act on: week 1 post 05, week 2 posts 03 and 05 (week 2 post 05: change "how to pick a good k is left for later" to "what a small or large k does is left for a later week"). Not done: the two whole-week checks (brief in briefs/whole-week-checker.md), the week pages, terms.md, the browser check at 375 and 320, the PRD session log.
+| 4. Whole-week check | running (brief in week-01/working_folder/briefs/whole-week-checker.md) |
+| 5. Week page | written (outcomes, demos, To check) |
+| Browser | all pages checked at 375 wide: no sideways scroll, all figures, formulas and demos draw; demos spot-checked in light and dark |
+| terms.md | updated for weeks 1 and 2 |

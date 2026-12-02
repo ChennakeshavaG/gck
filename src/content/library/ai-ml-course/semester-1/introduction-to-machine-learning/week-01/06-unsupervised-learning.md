@@ -8,16 +8,7 @@ Unsupervised learning is learning from data that has no answer column. Each row 
 
 ## Rows with no answer column
 
-The four customers in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) are rows of this kind. Amounts are in rupees:
-
-| Family income a year | Visits a month | Spent a month | Zip code |
-| --- | --- | --- | --- |
-| 11,50,000 | 4 | 8,000 | 500078 |
-| 6,00,000 | 2 | 1,500 | 500032 |
-| 24,00,000 | 9 | 21,000 | 500081 |
-| 9,00,000 | 8 | 3,000 | 500078 |
-
-Each row is a sample, one customer, and each column is a feature, as in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). No column says "big spender" or "low spender", and nobody has written such an answer beside any row. (An aside in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) shows how adding one would make this a supervised problem.) Without a label, the question the retailer can ask is which customers resemble each other. By spending alone, the four fall into two groups: the first and third customers spend 8,000 and 21,000 a month, and the second and fourth spend 1,500 and 3,000. A clustering method finds groups like these using all the features at once, across thousands of rows.
+The four customers in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) are rows of this kind: each row holds one customer's family income, visits a month, money spent a month and zip code, and no column says what kind of customer each one is. A clustering method finds groups among such rows, like the two spending groups found there, using all the features at once and across thousands of rows.
 
 In general terms, an unsupervised method is given $n$ rows $x_1, x_2, \dots, x_n$ with no labels, and it outputs structure that is hidden in those rows. Here $x_i$ stands for all the features of row $i$ together, and $n$ is the number of rows. For clustering, the structure is a set of groups.
 
@@ -69,7 +60,7 @@ static double distance(double[] a, double[] b) {
 }
 ```
 
-> **Two cautions about distance.** The first is units. Spending is written in thousands here so that both gaps are small numbers. In plain rupees, the spending gap between A and B would be 3,000 against a visits gap of 4, and the distance would be decided by spending alone. For this reason, features are usually put on comparable scales before distances are measured. The second caution is that the formula needs numbers that measure an amount. A zip code is written in digits, but the gap between two zip codes is not an amount of anything. In the customer table above, the zip code would have to be turned into an amount, such as the distance from the customer's area to the shop, or left out of the distance.
+> **Two cautions about distance.** The first is units. Spending is written in thousands here so that both gaps are small numbers. In plain rupees, the spending gap between A and B would be 3,000 against a visits gap of 4, and the distance would be decided by spending alone. For this reason, features are usually put on comparable scales before distances are measured. The second caution is that the formula needs numbers that measure an amount. A zip code is written in digits, but the gap between two zip codes is not an amount of anything. A zip code column, like the one in the customer table of [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), would have to be turned into an amount, such as the distance from the customer's area to the shop, or left out of the distance.
 
 ## The aim: close inside a cluster, far between clusters
 
