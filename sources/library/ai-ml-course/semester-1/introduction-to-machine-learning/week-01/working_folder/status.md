@@ -12,7 +12,7 @@ brought together with this one at the end.
 | Sample post voice | approved by the owner, 2026-12-01 (post 01) |
 | Posts | 01 to 06 written, checked by a separate agent, fixed; drafts until approved |
 
-| 4. Whole-week check | running (brief in week-01/working_folder/briefs/whole-week-checker.md) |
+| 4. Whole-week check | done (report in checks/whole-week.md); repeats and contradictions fixed; pace trims are the owner's call |
 | 5. Week page | written (outcomes, demos, To check) |
 | Browser | all pages checked at 375 wide: no sideways scroll, all figures, formulas and demos draw; demos spot-checked in light and dark |
 | terms.md | updated for weeks 1 and 2 |

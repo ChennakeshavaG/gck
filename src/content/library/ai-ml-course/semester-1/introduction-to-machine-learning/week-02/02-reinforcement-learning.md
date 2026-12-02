@@ -4,17 +4,11 @@ date: 2026-10-31
 description: "In reinforcement learning a system learns by trial and error, from rewards and penalties that follow its own actions, instead of from examples with answers. A person decides what earns a reward, and the system learns to make the total as large as it can."
 ---
 
-Reinforcement learning is the kind of machine learning in which a system learns by trial and error. It tries an action, receives a reward when the result is good or a penalty when it is bad, and over many tries does more of what earned rewards. Nobody gives it examples with the right answers attached. It is used for problems in which a series of decisions leads to a goal, such as playing a game, moving a robot or driving a car. A first look at it, beside supervised and unsupervised learning, is in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/).
+Reinforcement learning is the kind of machine learning in which a system learns by trial and error. It tries an action and receives a reward: a number, positive for a good result. A negative reward, for a bad result, is called a penalty. Over many tries it does more of what earned high rewards. Nobody gives it examples with the right answers attached. It is used for problems in which a series of decisions leads to a goal, such as playing a game, moving a robot or driving a car. A first look at it, beside supervised and unsupervised learning, is in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/).
 
 ## Learning from rewards and penalties
 
-A reinforcement learning system learns step by step, the way a child learns to walk: it tries, fails, tries again, and keeps what works. These terms from [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) describe the setting:
-
-- The agent is the learner: the system that chooses and takes actions.
-- The environment is everything the agent acts on, and it is what responds to each action.
-- An action is one thing the agent can do.
-- A reward is a positive number the agent receives after an action whose result was good. A penalty is a negative number, for a result that was bad.
-- The goal is to make the total reward over all the agent's actions as large as possible.
+A reinforcement learning system learns step by step, the way a child learns to walk: it tries, fails, tries again, and keeps what works. As [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) explains, an agent takes actions in an environment and receives a reward after each one: a number, positive for a good result, with a penalty being a negative reward. Its goal is the largest total reward, and the name of the method comes from the way a reward reinforces the behaviour that earned it.
 
 The total reward is a plain sum:
 
@@ -22,9 +16,7 @@ $$
 \text{total reward} = r_1 + r_2 + \cdots + r_n
 $$
 
-Here $r_1$ is the reward received after the first action, $r_2$ the reward after the second, and so on up to $r_n$ after the last, where $n$ is the number of actions. A penalty is counted as a negative reward, so it lowers the total.
-
-As [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) explains, the name comes from what a reward does: it reinforces the behaviour that earned it.
+Here $r_1$ is the reward received after the first action, $r_2$ the reward after the second, and so on up to $r_n$ after the last, where $n$ is the number of actions. A penalty is a negative reward, so it lowers the total.
 
 The agent and the environment take turns in a loop.
 
@@ -123,7 +115,7 @@ The three kinds of learning differ in what the learner is given to learn from:
 - In [unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), the learner is given a table of examples with no answers. Its goal is to find structure in them, such as groups of similar rows.
 - In reinforcement learning, there is no table prepared in advance and no label column. The agent produces its own experience by acting, and the only feedback is a reward or a penalty. Its goal is the largest total reward.
 
-The feedback in reinforcement learning says how good a result was. It does not say what the right action would have been. A supervised learner shown a picture of a handwritten 7 is told "7". The robot that walked into the fire is told "-50", and has to work out for itself that the other way would have been better. With two choices that is easy to work out. With twenty choices, a penalty rules out only the one that was tried.
+As [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) explains, a reward says how good a result was, without saying what the right action would have been. The robot that walked into the fire learns only that the fire was wrong: with two choices that leaves the water, but with twenty choices a penalty rules out only the one that was tried.
 
 All three kinds train on data. A supervised learner fits a model to its labelled rows. A clustering method fits its clusters to the unlabelled rows, and that fitting is its training. An agent trains as it acts, improving its choices as the rewards come in. What only supervised learning has is supervision: a right answer for each example, supplied with the data.
 
@@ -147,9 +139,9 @@ The kinds of learning can be set out by the target (the answer column, also call
 ## What to remember
 
 - In reinforcement learning an agent learns by trial and error, from rewards and penalties that follow its own actions. It is given no labelled data.
-- The agent acts on the environment; each action brings a reward (positive) or a penalty (negative). The goal is the largest total reward over all the actions.
+- The agent acts on the environment, and each action brings a reward: a number, positive for a good result. The goal is the largest total reward over all the actions.
 - It suits a series of decisions with a goal over the whole series: games, robots, driving.
-- A penalty is a negative reward. Getting nothing is a reward of zero. An agent can learn from rewards alone, as long as the wanted action earns more than the others.
+- Getting nothing is a reward of zero, and a penalty is a negative reward. An agent can learn from rewards alone, as long as the wanted action earns more than the others.
 - A person writes the reward function. The agent learns to make exactly that number large, so the reward has to score what is really wanted.
 - The feedback says how good a result was, and does not say what the right action was.
 - All three kinds of learning train on data. Only supervised learning has supervision: a right answer for every example.
@@ -167,7 +159,7 @@ The kinds of learning can be set out by the target (the answer column, also call
 >
 > 1. No. Every position carries its right answer, so it is supervised learning. It would be reinforcement learning if the program played games and learned from winning and losing.
 > 2. It follows seven and breaks one: $7 \times 20 - 100 = 40$. Following all eight earns $8 \times 20 = 160$, which is 120 more.
-> 3. The agent is the thermostat's controller. The environment is the room, with its heater and the weather outside. The actions are switching the heater on and off. The reward is a positive number for each minute the room is at the set temperature.
+> 3. The agent is the thermostat's controller. The environment is the room, with its heater and the weather outside. The actions are switching the heater on and off. The reward is a number for each minute, positive when the room is at the set temperature.
 > 4. It is scored on picking dirt up, and a clean room is not part of the score. Tipping dirt back out and picking it up again would earn a high total. A better reward would score how clean the room is.
 > 5. Yes. It fits its clusters to the rows, and that is training. What it lacks is supervision: no right answers are given.
 

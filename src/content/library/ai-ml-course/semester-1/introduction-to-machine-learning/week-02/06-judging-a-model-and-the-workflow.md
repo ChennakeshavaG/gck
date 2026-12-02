@@ -40,42 +40,13 @@ So choosing a model means weighing how much its answers must be explained agains
 
 ## When accuracy misleads
 
-Accuracy can make a model that has learned nothing look good. Data in which one class of the label is far more common than another has class imbalance, and [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) shows the trap it sets with 9,900 positive and 100 negative reviews. Here it is again with 50 animals, 45 cats and 5 dogs, and a model that calls every one of them a cat. The model is right about all 45 cats and wrong about all 5 dogs, so its accuracy is $45 / 50 = 0.9$, or 90 percent. It has a high score and has not found a single dog.
+Accuracy can make a model that has learned nothing look good. Data in which one class of the label is far more common than another has class imbalance, and [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) shows the trap it sets with 9,900 positive and 100 negative reviews. Here it is again with 50 animals, 45 cats and 5 dogs, and a model that calls every one of them a cat. The model is right about all 45 cats and wrong about all 5 dogs, so its accuracy is $45 / 50 = 0.9$, or 90 percent. It has a high score, it never looks at an animal's features, and it has not found a single dog.
 
-Written as code, the model is one line:
-
-```java
-// Scores 90 percent on 45 cats and 5 dogs.
-static String predict(double[] features) {
-  return "cat"; // the features are never read
-}
-```
-
-Such a model predicts nothing about any animal: it gives the same answer whatever it is shown. A rule that always gives the most common class is called a **majority-class baseline**, and it scores exactly that class's share of the rows. On this data the baseline already scores 90 percent, so a real model has to do well above 90 percent before its accuracy alone shows that it has learned anything.
+A rule that always gives the most common class is called a **majority-class baseline**, and it scores exactly that class's share of the rows. On this data the baseline already scores 90 percent, so a real model has to do well above 90 percent before its accuracy alone shows that it has learned anything. A model that calls 49 animals cats and one animal a dog, and is right about that dog, scores 92 percent: two points more for finding one dog, while it still misses the other four.
 
 The gap grows as the rare class gets rarer. If one card payment in 50,000 is fraud, a model that never says "fraud" is right about 49,999 payments in 50,000. That is 99.998 percent accuracy, and it catches no fraud at all.
 
-Counting the answers for each class shows the problem. A confusion matrix, as in [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), counts for each actual class how many rows the model put in each class. For the model that always says cat:
-
-| Actual class | Model says cat | Model says dog |
-| --- | --- | --- |
-| Cat | 45 | 0 |
-| Dog | 5 | 0 |
-
-The whole "Model says dog" column is empty: the model never gives the rare class. Its recall for dogs, the share of the dogs that it labels correctly, is $0 / 5 = 0$. Compare it with a model that calls 49 animals cats and one animal a dog, and is right about that dog:
-
-| | Always says cat | 49 cats and one dog |
-| --- | --- | --- |
-| Cats labelled correctly | 45 of 45 | 45 of 45 |
-| Dogs labelled correctly | 0 of 5 | 1 of 5 |
-| Accuracy | 90 percent | 92 percent |
-| Recall for dogs | 0 | 0.2 |
-
-The second model at least finds a dog, yet its accuracy rises only from 90 to 92 percent. Its recall for dogs, 0.2, shows that it still misses four dogs in five.
-
-Recall looks only at the real dogs. A second measure, **precision** for dogs, is the share of the animals called dogs that really are dogs, so it falls when cats are wrongly called dogs: false positives, in the words of [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). Later weeks teach both properly, together with the **F1 score**, which combines them into one number.
-
-Recall, precision or the F1 score could take the place of accuracy on the horizontal axis of the chart above.
+Counting the answers for each class shows what accuracy hides, and [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) does this with a confusion matrix and the recall for each class. A further measure, **precision** for dogs, is the share of the animals called dogs that really are dogs. It falls when cats are wrongly called dogs, which are false positives in the words of [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). Later weeks teach precision properly, together with the **F1 score**, which combines precision and recall into one number. Recall, precision or the F1 score could take the place of accuracy on the horizontal axis of the chart above.
 
 ## The workflow
 
@@ -201,8 +172,8 @@ These methods are rarely written from scratch, because open source libraries pro
 
 - Accuracy is the share of predictions that are correct. Interpretability is how easily a person can see why a model gave an answer. On hard problems the two tend to trade against each other, and the chart that shows this is an opinion.
 - A black box can be right for the wrong reason, and it cannot explain an answer to someone who asks why.
-- When one class is rare, accuracy misleads: a model that calls all 50 animals cats scores 90 percent on 45 cats and 5 dogs, and finds no dog. Compare any accuracy with the majority-class baseline, and count the answers for each class in a confusion matrix.
-- Recall for dogs is the share of the dogs labelled correctly. Precision for dogs is the share of the animals called dogs that really are dogs. The F1 score combines the two; later weeks teach all three.
+- When one class is rare, accuracy misleads: a model that calls all 50 animals cats scores 90 percent on 45 cats and 5 dogs, and finds no dog. Compare any accuracy with the majority-class baseline, and count the answers for each class.
+- Precision for dogs is the share of the animals called dogs that really are dogs. Precision and the F1 score come in later weeks.
 - The workflow: decide whether to use machine learning, gather the data, clean it and look at it, choose the model, train it (optimization), search the hyperparameters, and analyse the mistakes. Then go back to step 5 or step 3, or put the model to use.
 - Parameters are learned in training. Hyperparameters are set before it, and searching them means training many times.
 - The training set fits the parameters, the validation set compares settings, and the test set gives one final score. A test set that has been used for choosing no longer measures generalization.

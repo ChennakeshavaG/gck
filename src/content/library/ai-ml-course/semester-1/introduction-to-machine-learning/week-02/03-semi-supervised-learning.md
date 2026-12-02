@@ -304,7 +304,7 @@ requestAnimationFrame(frame);
 2. In each cluster, look at the labelled rows, and give their class to every row of the cluster.
 3. Every row now has a label, so train a classifier on all of them.
 
-Step 1 is unsupervised and step 3 is supervised, so cluster-then-label is exactly what is meant when semi-supervised learning is said to combine unsupervised and supervised learning. In the figure, a clustering that finds the two bands puts all three triangles in the upper cluster and all four squares in the lower one, so the cross, inside the upper band, is classed as a triangle. Naming a whole cluster from a few of its rows is the role mining idea from [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/).
+Step 1 is unsupervised and step 3 is supervised, so cluster-then-label is exactly what is meant when semi-supervised learning is said to combine unsupervised and supervised learning. In the figure, a clustering that finds the two bands puts all three triangles in the upper cluster and all four squares in the lower one, so the cross, inside the upper band, is classed as a triangle. Step 2 is like an administrator naming the groups found by role mining, as in [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), with the labelled rows in each cluster supplying the name.
 
 Photo services such as Google Photos name faces in a similar way. The service groups similar faces across the whole library before anyone has typed a name. When you name a person in one or two photos, the name goes to the whole group, and a photo added later joins the group whose faces it matches.
 

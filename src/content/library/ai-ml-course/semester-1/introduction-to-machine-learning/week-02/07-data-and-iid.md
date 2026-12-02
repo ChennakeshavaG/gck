@@ -186,7 +186,7 @@ A column is also described by the kind of value it holds: a category, a count or
 - A test score says how a model will do on new rows when the test rows come from the same distribution as the new rows and are independent of the training rows and of each other, or when the split is chosen so that test rows relate to training rows the way new rows will.
 - IID is commonly broken by rows in time order, many rows from one patient or customer, and rows from another place or another time. Split by time, by group or by place, to match how the model will be used.
 - Identically distributed means the same distribution, which can have any shape. It does not mean the rows have similar values, and it says nothing about the scale of the columns.
-- Two columns that rise and fall together are correlated, and one of them is usually redundant. That is a question about the columns. IID is a question about the rows.
+- Two columns that rise and fall together closely are correlated, and one can usually be dropped with little loss. That is a question about the columns. IID is a question about the rows.
 - Data comes as text, images, audio, video, time series, sequences, graphs, spatial data and tables. This subject uses tables.
 - A column is also called an attribute, variable, field, dimension or measurement. A row is also called a record, observation, tuple, entity, object, instance or data point.
 

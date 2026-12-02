@@ -388,7 +388,7 @@ A model trained on historical data sorts payments into the classes it was traine
 - If the new kind of fraud only needs to be caught as fraud, updates can teach the existing model to call it B, once labelled examples of it arrive.
 - If it must be told apart as a class of its own, labelled examples of C have to be collected, and a new model trained with three classes.
 
-Until then, a new kind of fraud is often caught by anomaly detection: a method that, without labels, flags payments unlike anything seen before. It is a kind of unsupervised learning, which [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) introduces. A person reviews the flagged payments, and those confirmed as fraud become the labelled examples that the classifier needs.
+Until then, a new kind of fraud is often caught by anomaly detection, finding payments that do not fit the usual pattern, which [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) explains. A person reviews the flagged payments, and those confirmed as fraud become the labelled examples that the classifier needs.
 
 ## What to remember
 

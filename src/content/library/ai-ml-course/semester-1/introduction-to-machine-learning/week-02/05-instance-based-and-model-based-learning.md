@@ -83,7 +83,7 @@ Each answer compares the new sample with every stored sample. So every stored sa
 
 k-nearest neighbours is still machine learning. Its answers come from labelled examples, not from a rule a person wrote, and it gives answers for samples it has never seen. What it does not have is a training step that turns the samples into something smaller: the stored samples and the voting rule are all it has.
 
-The number k is a hyperparameter, a setting chosen by a person and not learned from the data. [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) shows k being chosen by scoring a few values on held-back samples. How the answers change as k grows is left for a later week.
+The number k is a hyperparameter, a setting chosen by a person and not learned from the data. [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) shows k being chosen by scoring a few values on held-back samples.
 
 Labelling a new point from its nearest labelled neighbours, as in [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/), uses only the samples that carry labels, so on its own it is k-nearest neighbours. k-nearest neighbours is both instance-based and supervised: instance-based is about what a method keeps, and supervised means that its training samples carry labels.
 
