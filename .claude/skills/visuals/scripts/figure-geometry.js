@@ -34,8 +34,9 @@
   await document.fonts.ready;
   // Labels scale with the drawing, so the floor depends on the screen: about 11 px on an
   // ordinary phone (a 300-unit figure gives 11.2 px at 375 wide), and 9 px on a 320 px
-  // phone, where the same figure gives 9.2 px. The ceiling is for laptops.
-  const TOL = 0.5, MIN_PX = innerWidth < 360 ? 9 : 10.5, MAX_PX = 14, MIN_STROKE = 0.75;
+  // phone, where the same figure gives 9.2 px. The ceiling applies on phones only: on a
+  // laptop figures grow with the column, as the owner chose (no cap).
+  const TOL = 0.5, MIN_PX = innerWidth < 360 ? 9 : 10.5, MAX_PX = innerWidth < 600 ? 14 : Infinity, MIN_STROKE = 0.75;
   const out = [];
   const area = (r) => Math.max(0, r.width) * Math.max(0, r.height);
   const inside = (r, box, pad = TOL) =>

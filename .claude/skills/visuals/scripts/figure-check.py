@@ -24,11 +24,10 @@ FONTS_CSS = Path(__file__).resolve().parents[4] / "src" / "styles" / "fonts.css"
 
 # How wide the drawing is on screen. The figure box has 14 px padding and a 1 px border
 # inside the text column, so on a 375 px phone the drawing is 305 px wide, at 320 px it is
-# 250 px, and on a laptop the column makes it 609 px unless the site caps it.
+# 250 px, and on a laptop the column makes it 609 px (the owner chose no cap).
 DRAWN_PHONE = 305
 DRAWN_SMALL_PHONE = 250
 DRAWN_LAPTOP = 609
-CAP = 360          # proposed cap on the drawn width (see the skill, "Site settings")
 LABEL_UNITS = 11   # .fig-text and .fig-note are 11 user units in global.css
 
 NEW_VIEWBOX_WIDTH = 300   # new figures are drawn 300 units wide
@@ -117,10 +116,9 @@ def check_figure(name, code):
     phone = label_px(w, DRAWN_PHONE)
     small = label_px(w, DRAWN_SMALL_PHONE)
     laptop_now = label_px(w, DRAWN_LAPTOP)
-    laptop_cap = label_px(w, min(CAP, DRAWN_LAPTOP))
     out.append(f"  {name}: viewBox {w:g}x{h:g}, {len(word_labels)} word labels ({len(strong)} strong, "
                f"{len(notes)} muted) and {len(texts) - len(word_labels)} table cells, {words} words; labels render {phone:.1f}px at 375, "
-               f"{small:.1f}px at 320, {laptop_now:.1f}px on a laptop ({laptop_cap:.1f}px with the cap)")
+               f"{small:.1f}px at 320, {laptop_now:.1f}px on a laptop")
     if w != NEW_VIEWBOX_WIDTH:
         out.append(f"    ? viewBox is {w:g} units wide; new figures use {NEW_VIEWBOX_WIDTH} so labels come out about 11px on a phone")
     if len(word_labels) > MAX_TEXTS:

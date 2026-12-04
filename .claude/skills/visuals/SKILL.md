@@ -135,21 +135,19 @@ These are measured and sourced in `research/figure-text-and-equivalence.md`.
   balance is fixed when the figure is drawn. What changes from phone to laptop is the size
   of the whole figure against the page: body text stays 17 px while the drawing grows with
   the column, from 250 px wide on a 320 px phone to 609 px on a laptop. Labels grow with it,
-  from small on a phone to as large as the body text on a laptop. This is what made the
-  sample's text look too big. Two settings fix it: the width the figure is drawn at, and a
-  cap on how wide it is shown.
+  from small on a phone to as large as the body text on a laptop. The width the figure is
+  drawn at sets the label size on a phone, which is where the posts are read.
 - **Draw new figures 300 units wide** (`viewBox="0 0 300 H"`). The site sizes figure text at
   11 units (`.fig-text`, `.fig-note`). A 300-wide drawing shown 305 px wide on a 375 px phone
   gives labels of about 11 px, which is the floor the research supports (Apple's minimum;
   label text sits at 0.65 to 0.8 of body text, and body text here is 17 px). The same figure
   gives 9.2 px on a 320 px phone, the smallest screen the site supports. The older 360-wide
   figures give 9.3 px on an ordinary phone, which is too small.
-- **On a laptop** an uncapped 300-wide figure gives labels of 22 px, larger than an h3
-  heading and 1.3 times the body text, and the figure is twice as tall as on a phone, so
-  the sentence that explains it falls off the screen. The 300-unit width is only right
-  together with a cap on the drawn width: at 360 px labels are 13.2 px, at 380 px 13.9 px,
-  both below the 15 px caption. Until the owner approves a cap, new figures look larger
-  on a laptop than the old ones. See "Site settings".
+- **On a laptop** a 300-wide figure gives labels of 22 px and is twice as tall as on a
+  phone. A cap on the drawn width (360 px gives 13 px labels) was offered, and the owner
+  chose no cap: the phone is where the posts are read, and a bigger image on a laptop is
+  fine. Keep a figure and its explaining sentence close, since on a laptop the figure
+  takes most of the screen.
 - **At 320 wide** labels are 9.2 px. Keeping them at 10 px would need less figure padding on
   narrow screens (6 px padding gives 9.8 px); that is the owner's call.
 - **Two levels of text only:** `.fig-text` (full contrast) for the one to four labels that
@@ -377,12 +375,10 @@ The template is `templates/knowledge-points.md`.
 These change how every figure on the site looks, so each needs the owner's yes, an Atelier
 note and a test. Status as of 2026-12-04:
 
-- **Bound the scaling of figures.** Figures scale with the column up to a cap and no
-  further: `.figure svg { max-width: 360px; margin-inline: auto }` gives 13.2 px labels on a
-  laptop, 380 px gives 13.9 px. Also to decide: whether the bordered figure box shrinks to
-  the drawing, or stays full width with the drawing centred. A figure that needs more width
-  (two panels compared) would become separate panels side by side on wide screens: a new
-  building block. Proposed, waiting for the owner.
+- **No cap on the drawn width of figures.** Decided by the owner on 2026-12-04, after seeing
+  week 2 post 09 on a phone and a laptop: an easy read on a phone and a bigger image on a
+  laptop is fine. Figures scale with the column; a 300-unit figure gives 11 px labels on a
+  375 px phone and about 22 px on a laptop.
 - **Less figure padding below 360 px wide,** so labels stay near 10 px at 320. Proposed.
 - **A heavier stroke for the highlight** (`.fig-focus` about twice as thick as context
   lines), so the subject differs from the context by weight as well as colour. Proposed.
