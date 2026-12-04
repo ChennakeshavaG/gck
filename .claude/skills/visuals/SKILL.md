@@ -12,8 +12,10 @@ text used to teach is lost.
 The evidence behind every rule is in `research/`, gathered on 2026-12-04 with sources:
 `teaching-visuals.md` (what helps people learn from pictures, and which visual suits which
 idea), `figure-text-and-equivalence.md` (text sizes, and how to check that pictures teach
-what the text did) and `ai-figure-mistakes.md` (the faults agents make in SVG, and how to
-catch them). Read them when a rule needs its reason or a case is not covered here.
+what the text did), `ai-figure-mistakes.md` (the faults agents make in SVG, and how to
+catch them) and `gap-review.md` (a second pass: testing yourself, questions before the
+answer, aligned comparisons, step panels, colour, touch, responsive figures, and checks of
+the first reports' claims). Read them when a rule needs its reason or a case is not covered here.
 
 ## What the owner asked for
 
@@ -37,25 +39,61 @@ and pictures together than from either alone. The words move onto and beside the
 
 ## The shape of a picture-first post
 
-- **Each section opens with a visual,** then one to four short sentences that say what to
-  see in it and why it matters. The text explains the picture; the picture is not
-  decoration for the text.
-- **One figure, one idea, one highlight.** The thing the sentence is about is drawn in the
-  accent colour; everything else is quiet context.
-- **Label, caption and body each carry different words.** If the figure shows it, the
-  paragraph does not describe it again; the paragraph gives the reason, the condition or
-  the consequence.
+- **Start with the question the idea answers,** not with a definition: the problem, the
+  puzzle or the case that needs it.
+- **Each section opens with a visual when its idea has a shape** (a process, a structure, a
+  comparison, a quantity), then one to four short sentences that say what to see in it and
+  why it matters. If the picture can only be read with names the reader has not met, give
+  those names first, in one sentence or a labelled parts figure. A section about a
+  condition, a reason or a definition may open with a sentence and a labelled example.
+- **One figure, one idea, one highlight.** The thing the sentence is about is the
+  highlight; everything else is quiet context.
+- **Label, caption and body use the same names for the same things, and each says
+  something different:** the label names, the caption says what to notice, and the body
+  gives the reason, the condition or the consequence. If the figure shows it, the paragraph
+  does not describe it again.
 - **Order:** name the parts first (a labelled "parts" figure before a process), then the
   simple case, then the general one. Concrete before abstract.
-- **Small steps:** a process becomes numbered panels, one step each, the new element
-  highlighted and the earlier ones greyed.
-- **Something to do:** one short question or prediction under a figure or before a demo
-  ("Which point moves most?") gives the reader a reason to look.
-- **Length:** about 2,000 to 2,500 words of prose for a topic that took 4,000 to 6,000 in text,
-  with roughly one visual per 100 to 200 words. The words that remain are the ones a
-  picture cannot carry (see "Keep in words").
+- **Small steps:** a process becomes numbered panels, one change per panel. Keep the frame
+  fixed (same scale, same positions, same parts), so the step is the only difference
+  between two panels. Make each change small enough that the reader sees how one panel
+  leads to the next; if they would have to guess, add the missing panel. Label each panel
+  with the change it shows ("assign", "move centroids"). Highlight what is new, grey what
+  came before, and keep one reading order (top to bottom on a phone). If the process starts
+  at random, show two or three runs.
+- **Something to do:** ask the question before the reader can see the answer. Put it above
+  the figure, before the last panel of a step series, or before a demo; then show or state
+  the answer. Answering first helps even when the first answer is wrong. A question under a
+  static figure whose answer is already on screen gives the reader nothing to do.
+- **Length:** about 2,000 to 2,500 words of prose for a topic that took 4,000 to 6,000 in
+  text. Most sections need one figure; some need two, some none. Every idea with a shape
+  gets a figure, every figure has one job its caption can name, and no figure is added
+  only to break up text. The words that remain are the ones a picture cannot carry (see
+  "Keep in words").
+- **A picture-first post feels easier than it is.** Readers judge that pictures taught them
+  more, even when the pictures added nothing. Keep "Test yourself" at full strength, and
+  never drop a question because a figure seems to show the answer.
+- **Across the series:** later posts may drop labels for parts taught in earlier weeks, with
+  a link back to where they were taught. A small map of how a week's ideas connect, at the
+  start or end of the week, helps them hang together.
 - Plain writing still applies (`~/.claude/skills/plain-writing/`). Short does not mean
   punchy: no slogans, fragments, reveals or rhetorical questions.
+
+## Test yourself
+
+Practice at recalling is the study method with the strongest evidence; rereading helps
+little. So the questions at the end of a post do real work.
+
+- **Three to six questions that make the reader produce an answer:** a number, a sentence, a
+  sketch. Avoid multiple choice.
+- **The answers stay hidden until the reader has tried.** The proposal is a closed
+  `<details>` block under the questions (it works without script). It changes every post,
+  so it waits for the owner's yes (see "Site settings"); until then, keep the answers
+  below the questions as now.
+- **One or two questions from earlier posts or weeks,** so ideas come back after some days.
+- **One "which fits" question:** a new case, and the reader picks between ideas that are
+  easy to confuse (which kind of attribute, which kind of learning).
+- **One "draw it" question:** sketch or label a figure of the post from memory.
 
 ## Choose the visual by the kind of idea
 
@@ -69,7 +107,9 @@ Name the kind of idea first, then pick from its row.
 | A quantity or distribution | A dot or strip plot, a histogram; counts as "3 out of 10" rather than percentages | class imbalance, distances bunching up |
 | A change over time or over iterations | A line chart; small multiples of chosen moments | loss over epochs |
 | A relationship or cause | A scatterplot with the point annotated; a cause diagram with arrows | a feature against the target, a confounder |
-| A calculation | A worked example drawn step by step, the numbers written on the drawing, each step labelled with its purpose; then a partly worked one for the reader | mean squared error on four points |
+| A calculation | A correct worked example drawn step by step, the numbers written on the drawing, each step labelled with its purpose; then a partly worked one for the reader to finish. Through a network or graph, write each node's value on the node (and its gradient, for backpropagation) | mean squared error on four points |
+| Which method fits | The same data solved two ways, with what decided it | one table as classification and as regression |
+| An analogy | The familiar case and the new idea side by side, matching parts aligned and labelled with the same words; one sentence on where the match fails | a ball rolling downhill, without momentum |
 | A definition | One concrete labelled case next to a non-example, plus one plain sentence | feature, label, overfitting |
 | A setting whose effect matters | Small multiples at three to five telling values; then an optional slider demo | k in k-NN, learning rate |
 | Randomness | Many sampled outcomes drawn at once, or a demo that draws again | random splits, noise |
@@ -78,6 +118,10 @@ Two forms suit this blog especially well:
 
 - **Small multiples:** the same small picture repeated with one thing changed, on the same
   scale, stacked or in a 2 by 2 grid so the panels to compare fit in one phone screen.
+  Place compared panels so matching parts line up: stack panels whose structure runs left
+  to right (a number line, a time axis, a row of boxes), with the same x positions; put
+  panels whose structure runs top to bottom (a tree, a stack of layers) side by side.
+  Phones stack panels, so where there is a choice, draw comparisons that run left to right.
 - **The ladder:** one concrete case first, then a strip of small multiples across a setting,
   then a sentence that says what the pattern means.
 
@@ -100,8 +144,14 @@ These are measured and sourced in `research/figure-text-and-equivalence.md`.
   label text sits at 0.65 to 0.8 of body text, and body text here is 17 px). The same figure
   gives 9.2 px on a 320 px phone, the smallest screen the site supports. The older 360-wide
   figures give 9.3 px on an ordinary phone, which is too small.
-- **On a laptop** an uncapped 300-wide figure gives labels of 22 px, larger than the body
-  text. With the proposed cap of 360 px they stay at 13 px. See "Site settings".
+- **On a laptop** an uncapped 300-wide figure gives labels of 22 px, larger than an h3
+  heading and 1.3 times the body text, and the figure is twice as tall as on a phone, so
+  the sentence that explains it falls off the screen. The 300-unit width is only right
+  together with a cap on the drawn width: at 360 px labels are 13.2 px, at 380 px 13.9 px,
+  both below the 15 px caption. Until the owner approves a cap, new figures look larger
+  on a laptop than the old ones. See "Site settings".
+- **At 320 wide** labels are 9.2 px. Keeping them at 10 px would need less figure padding on
+  narrow screens (6 px padding gives 9.8 px); that is the owner's call.
 - **Two levels of text only:** `.fig-text` (full contrast) for the one to four labels that
   carry the point; `.fig-note` (muted) for everything else. Make text quieter, not smaller.
 - **Never shrink text to fit.** Shorten it, drop the least important labels, move words to the
@@ -111,32 +161,72 @@ These are measured and sourced in `research/figure-text-and-equivalence.md`.
 
 - **A label on a mark:** one to three words, 16 characters or fewer.
 - **A note:** one line of 32 characters or fewer, two lines at most. Anything longer goes in
-  the caption.
+  the caption. (A 300-wide figure holds about 45 characters across; 32 leaves room for
+  the mark the note sits beside.)
 - **No more than about 14 word labels** in one figure (numbers in a drawn table do not count).
-  More than that means two figures, or a table in the text.
+  More than that means two figures, or a table in the text. This is a house limit, set
+  after the first sample averaged 27 labels a figure and the owner found it too much
+  text; it can bend for a figure whose labels are single words.
 - **Label directly** on or next to the thing. No legends or letter keys.
 - **Put the explaining sentence right above or below the figure,** not two paragraphs away.
 - **The caption:** one or two sentences saying what to notice. Its subject must be the most
   visible thing in the figure, or readers take away the visible thing instead.
-- **The aria-label** states what the figure shows and the numbers that matter ("Error falls
-  from 9 to 1 over five steps"), not "a chart with a blue line". Nothing the reader needs
-  may live only in the aria-label.
+- **`role="img"` and an aria-label** on every figure's `svg` (some screen readers ignore the
+  label without the role). The aria-label states what the figure shows and the numbers
+  that matter ("Error falls from 9 to 1 over five steps"), not "a chart with a blue line".
+  Nothing the reader needs may live only in the aria-label; the caption and the text
+  around the figure are its long description.
 
 ### Marks, colour and arrows
 
 - **Grey context, one accent:** `--muted` and `--line` for context, `--accent` (`.fig-focus`)
-  for the subject, `--fg` for text that must be read.
-- **Arrows only mean "flows to" or "causes".** Draw structure without arrows, and say what an
-  arrow means the first time it appears.
-- **Dots are rows (samples), boxes group or contain, lines connect.** Keep these meanings in
-  every post.
+  for the subject, `--fg` for text that must be read. Bright colour goes on small
+  important marks, never on large areas.
+- **The highlight differs from the context in two ways, not by colour alone.** `--accent` and
+  `--muted` are almost equally bright (1.05 to 1 in light, 1.19 to 1 in dark, measured), so
+  in greyscale, in glare, or for a reader with a blue-yellow colour deficiency they look the
+  same. Also fill the subject where the context is outlined, give it a different shape, or
+  label it. (A heavier stroke for `.fig-focus` would do it everywhere; that is a site
+  setting waiting for the owner.)
+- **A shade that means "more"** (a heat map, a confusion matrix): the shade with the most
+  contrast against the background means more, so the ramp runs the other way in dark mode.
+  Write the values in the cells as well.
+- **Arrows:** an arrow with one head means "flows to" or "causes". A distance (a margin, a
+  residual, a gap) is a line with end ticks, the quantity written on it. A label joins its
+  mark by a plain line with no head. Draw structure without arrows, and say what each kind
+  of line means the first time it appears in a post.
+- **Dots are rows (samples), boxes group or contain, lines connect.** A point the method
+  computes (a centroid, a mean, a prototype) is a cross or a ring, never a dot. Keep these
+  meanings in every post; the table under "Visual language" holds them.
 - **Position for amounts:** put the quantity that matters on an axis. Colour is for
   categories and highlighting, never for exact amounts.
 - **Colour is never the only cue:** pair it with a label, a shape or a line style. Marks need
   3:1 contrast against what is next to them; `--line` on `--bg` is only 1.3:1, so a box edge
   in `--line` must never carry meaning on its own.
-- **Demos and figures share the course's class colours:** triangles blue `#7895d8`, squares
-  orange `#f2a65a` in canvas demos; in figures the accent for the class being discussed.
+- **Each class keeps one shape in every figure and demo:** triangles and squares. In canvas
+  demos they are also blue `#7895d8` and orange `#f2a65a`. In figures the accent marks the
+  focus, not a class, so show a class by its shape. Giving figures the class colours too
+  needs new tokens: the owner's call.
+- **Colour-linked words** (a word in the text shown in the colour of the part it names)
+  help readers match text to figure. They need a site class for coloured words and formula
+  terms, so they wait for the owner.
+
+### Visual language
+
+The same mark means the same thing in every post of the course. Add a row the first time a
+new kind of object is drawn.
+
+| Object | Mark |
+| --- | --- |
+| A row, sample or data point | a dot (a filled circle) |
+| A class | a shape: triangle or square |
+| A point the method computes (centroid, mean, prototype) | a cross or a ring |
+| A feature or column | a column of a drawn table, or an axis |
+| A group, cluster or container | a box, or an outline around its dots |
+| The subject of the figure | the accent, plus a fill, shape or label |
+| Flows to, causes | a line with one arrowhead |
+| A distance or error | a line with end ticks, its value written on it |
+| A label's link to its mark | a plain line, no head |
 
 ### Site rules that apply to every figure
 
@@ -194,15 +284,25 @@ when the reader should test a prediction, or when randomness is the point. Use s
 figures for a process with steps, a comparison, a single takeaway, and anything met for
 the first time.
 
-- **The static version comes first.** Many readers never touch a demo, and the page must
-  teach before any script runs: a figure or a sentence states what the demo shows.
+- **The static version comes first.** Assume most readers never touch a demo: at the New
+  York Times about 15 percent clicked a prominent button. The page must teach before any
+  script runs, so a figure or a sentence states what the demo shows.
 - **One job, one question:** "find a learning rate that makes the loss grow", "predict where
-  the centroid moves, then press Step".
+  the centroid moves, then press Step". Build the static figure first, add one control at
+  a time, and stop when the demo answers its question.
 - **One or two controls,** an interesting default, immediate feedback, a Reset.
+- **Controls sit below the canvas,** so a finger on them does not hide the picture, and a
+  control is coloured like the thing it changes.
 - **Nothing plays by itself.** Moving things get Step and Back; anything that moves can be
   paused, and motion stops under `prefers-reduced-motion`.
-- **Touch:** controls at least 24 by 24 px (34 px tall is used in this course); a touch only
-  blocks page scrolling when it starts on a control or a handle.
+- **Touch:** every control has a hit area of at least 44 by 44 px (the visible part can be
+  smaller; a small draggable handle gets a larger invisible hit area). Anything the reader
+  can drag can also be done by tapping (tap to place a point) or with buttons (WCAG 2.5.7).
+  Use a native `<input type="range">` for a slider, since tapping its track moves it. A
+  touch blocks page scrolling only when it starts on a control or a handle. The demo bar's
+  buttons are 34 px tall today; raising them is a site setting.
+- **Text on a canvas** is at least 12 px in the demo's own units and drawn at the screen's
+  pixel density (the site's demo block does this), so it is sharp on a phone.
 - **Colours:** canvas demos choose colours for the dark canvas, as the Atelier says.
 - **Code:** `hide-code` on the `js canvas` line shows the canvas without its code. Whether to
   use it in every post is the owner's call (see "Site settings").
@@ -244,9 +344,10 @@ The template is `templates/knowledge-points.md`.
 6. **Check the other direction:** does any size, gap, order or colour suggest something the
    text never said? Is each arrow's meaning stated?
 7. **Run the blind test:** an agent that has not seen the old version reads the new post and
-   answers the questions (`templates/blind-test-brief.md`). It marks each answer as
-   answerable from the figures and captions alone, needing the prose, or not answerable.
-   Every "not answerable" is a gap to fix and test again.
+   answers the questions (`templates/blind-test-brief.md`), first from the figures and
+   captions alone, then from the whole post. It quotes what carries each answer, so it
+   cannot pass the post on what it already knows. Every "not answerable", and every answer
+   it could give only from its own knowledge, is a gap to fix and test again.
 8. **Record** rows dropped on purpose (with the reason, usually "beyond the lecture's pace"),
    rows moved, and rows still open.
 
@@ -273,7 +374,19 @@ The template is `templates/knowledge-points.md`.
 These change how every figure on the site looks, so each needs the owner's yes, an Atelier
 note and a test. Status as of 2026-12-04:
 
-- **Cap the drawn width of figures** (`.figure svg { max-width: 360px; margin-inline: auto }`)
-  so labels never grow past 11 to 13 px on a laptop. Proposed, waiting for the owner.
+- **Bound the scaling of figures.** Figures scale with the column up to a cap and no
+  further: `.figure svg { max-width: 360px; margin-inline: auto }` gives 13.2 px labels on a
+  laptop, 380 px gives 13.9 px. Also to decide: whether the bordered figure box shrinks to
+  the drawing, or stays full width with the drawing centred. A figure that needs more width
+  (two panels compared) would become separate panels side by side on wide screens: a new
+  building block. Proposed, waiting for the owner.
+- **Less figure padding below 360 px wide,** so labels stay near 10 px at 320. Proposed.
+- **A heavier stroke for the highlight** (`.fig-focus` about twice as thick as context
+  lines), so the subject differs from the context by weight as well as colour. Proposed.
+- **Answers to "Test yourself" in a closed `<details>` block,** so the reader tries before
+  reading them. Proposed.
 - **Hide demo code by default** in picture-first posts (`hide-code`). Used in the sample;
   waiting for the owner.
+- **Demo bar buttons with a 44 px hit area,** from 34 px today. Proposed.
+- **Class colours in figures, and colour-linked words,** both need new tokens or classes.
+  Proposed.

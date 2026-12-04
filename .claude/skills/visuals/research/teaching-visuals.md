@@ -2,6 +2,14 @@
 
 The evidence behind `../SKILL.md`. Kept as gathered; the skill holds the rules.
 
+Corrections from the second pass (`gap-review.md`, section 2): Mayer's median effect sizes
+come mostly from his own lab, and independent meta-analyses usually find effects about half
+as large (signaling d = 0.38 against Mayer's 0.70; spatial contiguity g = 0.63 against
+0.82). The direction holds. Noetel 2022's abstract also lists animation among the
+principles with robust positive effects, so static panels are preferred for abstract
+diagrams, not because animation never helps. The New York Times figure below came from
+Gregor Aisch: about 15 percent of readers clicked a prominent button.
+
 Research report: evidence-based design of visuals that teach technical ideas
 
 How to read this. Each point gives the finding, how strong the evidence is, one line of practical guidance for the blog, and the source. "Strong" means several independent meta-analyses agree. "Moderate" means one meta-analysis or many studies from one lab. "Weak or mixed" means few studies or conflicting results. Effect sizes: d or g of 0.2 is small, 0.5 medium, 0.8 large. Mayer treats d above 0.40 as educationally important. No file was edited.
