@@ -295,8 +295,11 @@ Totals: 191 rows. 79 carried, 66 words only, 15 gap, 31 dropped.
 
 ## Blind test result
 
-| Question | Answerable from figures and captions alone / needs the prose / not answerable | Note |
-| --- | --- | --- |
+After the redraw (commit 14f3f80), 96 questions: 25 answered from figures and captions
+alone, 70 needed the prose, 1 not answerable (a slip in the question list, not the post).
+Seven figures suggested something wrong (temps, dna, placetime, boxes, traits, chance, and
+the opening list of forms). Full report: `09-blind-test.md`. All seven were sent back for
+fixing.
 
 ## Outcome
 

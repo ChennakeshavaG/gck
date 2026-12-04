@@ -17,3 +17,12 @@
 ## Lecturer A's draft removed (2026-12-04)
 
 The owner chose lecturer B as the course's basis. Lecturer A's week 1 (posts and sources) is removed from the site and from this tree; it is kept in the git tag `ml-week-01-lecturer-a`. Paths to `week-01-draft` in this working folder (briefs, topic map, compare-with-draft.md) are a record of how the work was done.
+
+## Post 09, picture first (2026-12-04)
+
+| Step | State |
+| --- | --- |
+| first sample (a2dc343) | owner: interesting, needs refinement, text too big |
+| knowledge points of the text version | `checks/09-knowledge-points.md`: 191 rows, 15 gaps, 31 dropped |
+| redraw with the visuals skill (14f3f80) | 300-unit figures, gaps carried, dropped ideas back |
+| blind test | `checks/09-blind-test.md`: 95 of 96 answerable; seven figure faults sent back |
