@@ -15,6 +15,12 @@ has to be looked at in a browser (see "Check before showing" in the skill).
 """
 import re
 import sys
+from pathlib import Path
+
+# The site's fonts are cut down to the characters listed in fonts.css. A character outside
+# them is drawn in some other font on the reader's device, which looks out of place and
+# may be missing. Figure text uses the mono font; every family here shares the same ranges.
+FONTS_CSS = Path(__file__).resolve().parents[4] / "src" / "styles" / "fonts.css"
 
 # How wide the drawing is on screen. The figure box has 14 px padding and a 1 px border
 # inside the text column, so on a 375 px phone the drawing is 305 px wide, at 320 px it is
@@ -64,6 +70,30 @@ def figures(text):
         yield m.group(1), m.group(2)
 
 
+def font_ranges():
+    """Return the code point ranges the site's fonts cover, from fonts.css."""
+    if not FONTS_CSS.exists():
+        return []
+    ranges = []
+    for spec in re.findall(r"unicode-range:([^;]+);", FONTS_CSS.read_text(encoding="utf-8")):
+        for part in spec.split(","):
+            m = re.match(r"\s*U\+([0-9A-Fa-f]+)(?:-([0-9A-Fa-f]+))?", part)
+            if m:
+                lo = int(m.group(1), 16)
+                ranges.append((lo, int(m.group(2) or m.group(1), 16)))
+    return ranges
+
+
+RANGES = font_ranges()
+
+
+def missing_glyphs(text):
+    """Characters in text that the site's fonts do not have."""
+    if not RANGES:
+        return set()
+    return {ch for ch in text if not any(lo <= ord(ch) <= hi for lo, hi in RANGES)}
+
+
 def label_px(vb_width, drawn):
     return LABEL_UNITS * drawn / vb_width
 
@@ -103,6 +133,10 @@ def check_figure(name, code):
     for t in notes:
         if len(t.strip()) > MAX_NOTE_CHARS:
             out.append(f'    ? note "{t.strip()}" is {len(t.strip())} characters (aim for {MAX_NOTE_CHARS} or fewer; longer belongs in the caption)')
+    shown = "".join(re.sub(r"<[^>]+>", "", t) for _, t in texts)
+    shown = re.sub(r"&[a-z]+;|&#x?[0-9a-fA-F]+;", "", shown)   # entities are checked as typed characters only
+    for ch in sorted(missing_glyphs(shown)):
+        out.append(f'    ! "{ch}" (U+{ord(ch):04X}) is not in the site\'s fonts; write it in words or draw it')
     if other:
         out.append(f"    ? {len(other)} text elements use their own class; check they are sized by the site's classes")
     if re.search(r"font-size|font-family|#[0-9a-fA-F]{3,6}\b|rgb\(|hsl\(", code):

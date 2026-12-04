@@ -9,8 +9,11 @@ The owner learns best from pictures that the words make clearer. This skill is h
 is built so that each idea is seen first and read second, and how to be sure nothing the
 text used to teach is lost.
 
-The evidence behind every rule is in `research/` (two reports gathered on 2026-12-04, with
-sources). Read them when a rule needs its reason or a case is not covered here.
+The evidence behind every rule is in `research/`, gathered on 2026-12-04 with sources:
+`teaching-visuals.md` (what helps people learn from pictures, and which visual suits which
+idea), `figure-text-and-equivalence.md` (text sizes, and how to check that pictures teach
+what the text did) and `ai-figure-mistakes.md` (the faults agents make in SVG, and how to
+catch them). Read them when a rule needs its reason or a case is not covered here.
 
 ## What the owner asked for
 
@@ -84,14 +87,21 @@ These are measured and sourced in `research/figure-text-and-equivalence.md`.
 
 ### Size of the drawing and its text
 
+- **Why size goes wrong.** Inside a figure, text and drawing scale together, so their
+  balance is fixed when the figure is drawn. What changes from phone to laptop is the size
+  of the whole figure against the page: body text stays 17 px while the drawing grows with
+  the column, from 250 px wide on a 320 px phone to 609 px on a laptop. Labels grow with it,
+  from small on a phone to as large as the body text on a laptop. This is what made the
+  sample's text look too big. Two settings fix it: the width the figure is drawn at, and a
+  cap on how wide it is shown.
 - **Draw new figures 300 units wide** (`viewBox="0 0 300 H"`). The site sizes figure text at
   11 units (`.fig-text`, `.fig-note`). A 300-wide drawing shown 305 px wide on a 375 px phone
   gives labels of about 11 px, which is the floor the research supports (Apple's minimum;
-  label text sits at 0.65 to 0.8 of body text, and body text here is 17 px). The older
-  360-wide figures give 9.3 px on a phone, which is too small.
-- **On a laptop** the drawing grows with the column, and an uncapped figure's labels come out
-  as large as the body text (18.6 px). This is what made the sample's text look too big. See
-  "Site settings" for the proposed cap.
+  label text sits at 0.65 to 0.8 of body text, and body text here is 17 px). The same figure
+  gives 9.2 px on a 320 px phone, the smallest screen the site supports. The older 360-wide
+  figures give 9.3 px on an ordinary phone, which is too small.
+- **On a laptop** an uncapped 300-wide figure gives labels of 22 px, larger than the body
+  text. With the proposed cap of 360 px they stay at 13 px. See "Site settings".
 - **Two levels of text only:** `.fig-text` (full contrast) for the one to four labels that
   carry the point; `.fig-note` (muted) for everything else. Make text quieter, not smaller.
 - **Never shrink text to fit.** Shorten it, drop the least important labels, move words to the
@@ -135,6 +145,47 @@ These are measured and sourced in `research/figure-text-and-equivalence.md`.
 - Tokens only: no colour, size or font written in a figure. Ids and classes start with the
   figure's name (or are the site's `fig-` classes).
 - Correct in light and dark, and at 375 and 320 wide with no sideways scroll.
+
+## Drawing a figure that comes out right
+
+Agents writing SVG by hand make the same faults again and again: labels that overlap or
+spill out of their boxes, text past the edge of the drawing, arrows that stop short or run
+into a box, wrong counts (a 5 by 5 grid with 24 cells), bars out of proportion to their
+numbers, and a figure that says something the text does not. They happen because the agent
+cannot see what it draws and guesses how wide text is. Looking at a screenshot does not
+catch them reliably either: models judge overlap and counts badly from pictures. What
+works is to plan, compute, measure and repair. The evidence is in
+`research/ai-figure-mistakes.md`.
+
+1. **Plan the layout as boxes before writing SVG.** List each element with its left, top,
+   width and height on a 4-unit grid, and the text it holds. Size boxes from the text:
+   figure text is 6.6 units per character and about 14 units per line (measured), so a
+   16-character label is about 106 units wide, and a 300-wide figure holds about 42
+   characters across.
+2. **Compute coordinates from the data; do not type them by hand.** Write a few lines of
+   code in the scratchpad that turn values into bar lengths, a number n into n cells, and a
+   row of boxes into even gaps, then paste what it prints. Bars on a linear scale start at
+   zero. Panels meant to be compared share one scale.
+3. **Leave room.** At least 6 units between a label and the edge of its box, and 8 units of
+   margin inside the viewBox so strokes and arrowheads are not cut off.
+4. **One style per figure:** one line width (plus at most one heavier for emphasis), one
+   corner radius, one arrowhead, and the two text levels. The same thing looks the same in
+   every figure of a post.
+5. **Arrows end at the edge of their target,** with the marker's `refX` at its tip, so the
+   tip touches the box without entering it.
+6. **Labels sit clear of lines.** Put a label beside a line, not on it; a line drawn
+   to the centre of a filled circle is fine, since the circle hides it.
+7. **Only characters the site's fonts have.** Draw arrows and ticks as shapes, or write them
+   as words; `figure-check.py` reports characters the fonts lack.
+8. **Mark what a script can check:** `data-value="30" data-dim="h"` on a mark whose height
+   stands for 30 (`w` for width), `data-count="20"` on a group whose 20 marks each carry
+   `data-item`, and `data-to="NAME-box"` on an arrow that must reach `#NAME-box`.
+9. **Measure and repair.** Render the page and run `scripts/figure-geometry.js` at 375 and
+   320 wide (see "Check before showing"). Fix every "!" line and run it again. Stop after
+   three rounds: if faults remain, simplify the figure (fewer labels, or split it in two):
+   more nudging of coordinates seldom helps. Then look at each figure once yourself, zoomed
+   in, in both themes. The script finds geometry faults; it cannot say whether the figure
+   teaches.
 
 ## Demos
 
@@ -207,10 +258,15 @@ The template is `templates/knowledge-points.md`.
    with no visual.
 2. `python3 -I ~/.claude/skills/plain-writing/scripts/check.py POST.md`.
 3. `npm test`.
-4. In the browser at 375 and 320 wide, light and dark: no sideways scroll, and zoom in on
-   every figure to check that nothing overlaps or touches a border. Also look once at
-   laptop width.
-5. Try each demo by touch (or simulated touch) at 375 wide.
+4. In the browser at 375 and 320 wide, run `scripts/figure-geometry.js` on the page and read
+   every line. In the in-app browser, paste the file into the JavaScript tool with `await`
+   in front of it; with Playwright, pass the file's text to `page.evaluate`. It reports
+   label sizes, labels outside the drawing, colliding or covered labels, lines through
+   labels, faint lines, too many styles, marks out of proportion, wrong counts, arrows that
+   miss, sideways scroll, and blurred demos. Keep the browser pane visible: demos in a
+   background tab never start, and the script then says so.
+5. Look at every figure, zoomed in, at 375 wide in light and dark, and once at laptop width.
+6. Try each demo by touch (or simulated touch) at 375 wide.
 
 ## Site settings this relies on
 
