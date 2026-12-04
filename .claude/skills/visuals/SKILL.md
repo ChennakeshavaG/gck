@@ -360,8 +360,11 @@ The template is `templates/knowledge-points.md`.
 2. `python3 -I ~/.claude/skills/plain-writing/scripts/check.py POST.md`.
 3. `npm test`.
 4. In the browser at 375 and 320 wide, run `scripts/figure-geometry.js` on the page and read
-   every line. In the in-app browser, paste the file into the JavaScript tool with `await`
-   in front of it; with Playwright, pass the file's text to `page.evaluate`. It reports
+   every line. On the dev server, one line in the JavaScript tool loads and runs it:
+   `await eval((await import('/@fs/Users/keshava-13944/gck/.claude/skills/visuals/scripts/figure-geometry.js?raw&t=' + Date.now())).default)`.
+   For dark, set `document.documentElement.setAttribute('data-theme', 'dark')` first and
+   remove the attribute afterwards. Elsewhere, paste the file's text with `await` in
+   front of it. It reports
    label sizes, labels outside the drawing, colliding or covered labels, lines through
    labels, faint lines, too many styles, marks out of proportion, wrong counts, arrows that
    miss, sideways scroll, and blurred demos. Keep the browser pane visible: demos in a

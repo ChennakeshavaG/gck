@@ -4,59 +4,80 @@ date: 2026-10-31
 description: "Data from the real world often has thousands of columns, mostly zero cells and far fewer rows than columns, and much of it has to be turned into a table before a model can use it. Each of these traits limits what a model can learn."
 ---
 
+The tables used to teach machine learning are small and tidy: a few rows, a handful of columns, and a value that means something in every cell. Real data often differs from them in one or more of four ways.
+
 ```figure
 traits
-Four ways real data often differs from the small tables used to teach machine learning.
+Four traits of real data. In the last panel the real table, 200 rows by 20,000 columns, is a strip 100 times wider than it is tall.
 ```
 
-Real data often differs from teaching tables in one or more of these four ways, and each one limits what a model can learn. Much of it also arrives as lists, text, networks or long strings of letters, which have to become a table before the models in this subject can use it. A new data set is checked for all of this before a learning algorithm is chosen.
+Each trait limits what a model can learn, so a new data set is checked for all four before a learning algorithm is chosen. Much data also arrives as lists, text, networks or long strings of letters, which have to become a table before the models in this subject can use it.
 
 ## Many columns
 
+A table's number of columns is its dimensionality ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)), and "dimension" is another name for a column. A table with many columns is called **high-dimensional**. A gene is a stretch of DNA that holds the instructions for one product of the cell, usually a protein, and its expression level says how much the cell is using those instructions.
+
 ```figure
 wide
-A lung cancer study: 200 patients and the expression level of each of about 20,000 genes, drawn to scale. The enlarged corner holds one number per patient and gene.
+A lung cancer study measures about 20,000 genes in tumour samples from 200 patients. Drawn to scale, the table is a thin strip. The enlarged corner holds one real number per patient and gene.
 ```
-
-A gene is a stretch of DNA that holds the instructions for one product of the cell, and its expression level says how much the cell is using it. With one row per patient and one column per gene, the table is a thin strip. Its number of columns is its dimensionality ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)), and a table like this is called **high-dimensional**. [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) lists "dimension" as another name for a column.
 
 ```figure
 axes
-Each feature is one axis. Rows can be drawn as points for up to three features, and not for 20,000.
+Each feature is one axis, so a row with p features is a point in a space of p dimensions. Rows can be drawn as points for up to three features, and not for 20,000.
 ```
 
-The rows of a high-dimensional table cannot be drawn all at once, so looking at the data before training, called [exploratory data analysis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), is done a few columns at a time. A model also has so many columns to choose from that some fit the training rows by pure chance. Removing redundant features ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)) and dimensionality reduction ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)) bring the number of columns down.
+A fourth feature can be shown as colour or size, but past that the rows cannot be drawn at all. So looking at the data before training, called [exploratory data analysis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), is done a few columns at a time.
+
+Many columns also give a model too much to choose from: each column is one more thing it can use to tell the rows apart. With 20,000 genes and few patients, some genes separate the patients by pure chance. Find the gene below that matches the disease column, row for row.
+
+```figure
+chance
+Gene 6 matches the disease column exactly, by chance, and is wrong for a new patient, P7. A filled square is a 1.
+```
+
+Here a 1 means that the gene's level is above its middle level across many people, so each cell is 1 about half the time. If each cell is 1 or 0 at random, like a coin toss, a gene matches the disease pattern of six patients one time in $2^6 = 64$. Among 20,000 genes, about 300 would then match perfectly with no link to the disease, and a model that relies on one of them fails on the next patient.
+
+Fewer columns help. A **redundant feature** is one that can be worked out from the others, and it can be removed ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)): of two genes whose levels always rise and fall together, one is enough. **Dimensionality reduction** turns many columns into a few new ones that keep most of the information.
 
 ## Mostly zeros: sparse data
 
+**Sparse data** is data in which most of the values are zero. A corner shop that sells about 60 items is an example. Its sales form a table with one row per transaction (one purchase) and one column per item ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). A basket holds two to four items, so each row has 56 to 58 zeros.
+
 ```figure
 sparse
-Ten transactions at a shop that sells 20 items. A filled square is a 1 (the item was bought) and an empty square is a 0.
+Ten transactions at the 60-item shop. A filled cell is a 1, and 28 of the 600 cells are filled: about 5 percent.
 ```
 
-**Sparse data** is data in which most of the values are zero. A corner shop sells perhaps 60 items and a basket holds two to four, so each row of its table ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)) has 56 to 58 zeros. In a supermarket with 30,000 items and 30 in a basket, one cell in a thousand is a 1. The 1s are what the analysis looks for: association rules such as "people who buy milk tend to buy bread" ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)) are found in tables like this.
+A supermarket with 30,000 items and 30 in a basket fills one cell in a thousand.
+
+> **Sparse is a count.** It is the share of cells that are zero, read off the table, so no expert has to judge it. Data in which little is relevant, such as the few hundred of 20,000 genes that matter for lung cancer, is sometimes also called sparse. That is a separate property: a table full of non-zero numbers can still have mostly irrelevant columns, and judging relevance needs knowledge of the field or a careful analysis.
+
+In a basket table the 1s and 0s are the data itself. Other data becomes 1s and 0s only by a choice, called **binarising**: a cut-off turns each number into 1 or 0.
 
 ```figure
 binarise
-Gene levels, where healthy tissue is about 1, turned into 1s and 0s with a cut-off of 4.
+Gene levels above a cut-off of 4 become 1, and the rest 0. Healthy lung tissue has a level of about 1.
 ```
 
-Each cell of a basket table is a yes or no by nature. Other data, such as gene levels, becomes 1s and 0s only by **binarising**: a cut-off turns each number into 1 or 0, and the detail on either side of it is lost. Marked this way, a patient's 20,000 genes give perhaps a few hundred 1s, so gene data is both high-dimensional and sparse.
+Here a 1 means the gene is far more active in the tumour than in healthy tissue. That gives perhaps a few hundred 1s among a patient's 20,000 genes, so gene data marked this way is both high-dimensional and sparse, unlike the half-and-half marking of the gene 6 table. Binarising loses the detail on either side of the cut-off, so it is done only where presence is what counts.
 
-> **Sparse is a count.** It is the share of cells that are zero, read straight off the table, so no expert has to judge it. Having only a little relevant information, such as the few hundred genes out of 20,000 that matter for lung cancer, is a different property: a table can be full of non-zero numbers and still have most of its columns irrelevant.
+The zeros do not make the data useless: the few 1s are what the analysis is after. Rows are compared with Jaccard similarity, which looks only at the items present. Simple matching also counts the zeros two rows share, which makes almost any two baskets look alike ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). Association rules such as "people who buy milk tend to buy bread" are found directly in basket tables.
 
-Rows of a sparse table are compared with Jaccard similarity, which looks only at the items present, because simple matching also counts the zeros two rows share and so makes almost any two baskets look alike ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)).
+Software libraries store only the cells that are not zero, each with its row and column, as a Java program might keep a mostly empty array as a map from index to value. A million supermarket baskets make 30 billion cells but only 30 million 1s, a thousand times fewer to store.
 
 ## Resolution
 
+**Resolution** is how fine the detail in data is: how often a reading is taken, how many pixels an image has, or how large an area one value of a map covers. The patterns that can be found depend on it.
+
 ```figure
 temps
-One temperature, recorded at three resolutions. Each shows a different pattern.
+One temperature at three resolutions. The top line is drawn 20 times larger than the others: its scale bar is half a degree, theirs 10 degrees.
 ```
 
-**Resolution** is the scale at which data is measured: how often a reading is taken, or how much of a picture one pixel covers. Hourly readings show the daily cycle. Monthly averages hide it and show the seasons, and readings every second show mostly the sensor's own small errors, which are noise ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Too coarse a resolution loses a pattern, too fine a one can bury it in noise, and the right one matches the scale of the pattern being looked for.
+Read every second, the change from one reading to the next is mostly the sensor's own small error, called noise ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Over many hours the same readings still show the daily cycle, warm in the afternoon and cool at night, but within five minutes the cycle moves the temperature less than the error does. Too coarse a resolution loses a pattern, too fine a one can bury it in noise, and the right one matches the scale of the pattern being looked for.
 
-The demo below is a made-up scan of an organ with a small, bright tumour. Tap "finer" and "coarser" to change the number of pixels, and "noise" to add random error to every pixel.
+In medical images the usual problem is detail that is too coarse. A CT scan is a set of cross-section images of the body, and the demo below shows a made-up scan of an organ with a small, bright tumour. Guess the coarsest image in which the tumour still shows, then tap "finer" and "coarser" to change the number of pixels, and "noise" to add random error to every pixel.
 
 ```js canvas title="One scan at six resolutions" size=340x300 hide-code
 // A made-up scan: an organ with a small bright tumour. Each pixel shows
@@ -201,44 +222,60 @@ function draw() {
 draw();
 ```
 
-At 32 by 32 pixels the tumour is clear. At 8 by 8 it is averaged into the tissue around it, and at 4 by 4 it is gone. A model cannot learn a pattern that the pixels do not contain, so studies like this use sharp scans, such as CT. The count at the top is the number of columns if each pixel is one feature, so finer images also make wider tables.
+At 32 by 32 pixels the tumour is clear, at 8 by 8 it is averaged into the tissue around it, and at 4 by 4 it is gone. With noise on, it can merge into the tissue even in a sharp image. A model cannot learn a pattern that the pixels do not contain, so such scans are made fine enough to show the smallest thing that counts, with as little noise as possible.
 
-> **Resolution is not colour.** A colour pixel stores three numbers, its red, green and blue levels (its RGB values), each from 0 to 255, and a CT pixel stores one. Either kind of image can be coarse or fine. Noise is separate again: with "noise" on, even the finest image is noisy.
+> **Resolution is not colour, and not noise.** A colour pixel stores three numbers, its red, green and blue levels (RGB), each usually from 0 to 255. A CT pixel stores one, and either kind of image can be coarse or fine. A sharp image can still be noisy, so the two are checked separately.
+
+Resolution also adds columns. With one feature per pixel, the count at the top of the demo is the number of columns: a 512 by 512 image is a row of 262,144 values, and doubling the resolution in each direction makes four times as many.
 
 ## Size: far more columns than rows
 
+Size covers how much data there is, and how the number of rows compares with the number of columns. The amount decides which methods can be used at all. Comparing every row with every other row takes about $n^2/2$ comparisons for $n$ rows: half a million for 1,000 rows, and 50 trillion for ten million. Some methods suit only small data, and others need a great deal of it.
+
+Rows against columns is the harder problem. With $n$ rows and $p$ columns, the gene table has $n = 200$ and $p = 20{,}000$, written $n \ll p$ and read "$n$ much smaller than $p$". This is the **small $n$, large $p$** problem. It is common where each case is costly to collect and cheap to measure in detail: a medical study can measure thousands of things about each patient but enrol only so many patients. The word "imbalanced" means something else: classes of very unequal size, such as 9,900 positive and 100 negative records ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)).
+
+With more columns than rows, a model can usually fit every training row exactly, and in many ways. Take a model that multiplies each gene's level by a weight and adds the results:
+
+$$
+\hat{y} = w_1 x_1 + w_2 x_2 + w_3 x_3
+$$
+
+Here $x_1$, $x_2$ and $x_3$ are a patient's levels of three genes, and training chooses the weights $w_1$, $w_2$ and $w_3$. The answer $\hat{y}$ should match $y$, the measured size of the tumour in centimetres. A new patient C has levels 1, 1 and 0. Work out C's answer with each set of weights below before reading the last row.
+
 ```figure
-chance
-Six patients, a disease column, and eight genes, filled where the gene is highly active. Gene 6 matches the disease column exactly, by chance, and is wrong for a new patient, P7.
+weights
+Both sets of weights give A and B exactly their y, and they disagree on the new patient C: 4 against 1.
 ```
 
-Size covers how much data there is, and how the number of rows $n$ compares with the number of columns $p$. The gene table has $n = 200$ and $p = 20{,}000$, written $n \ll p$: this is the **small $n$, large $p$** problem. With six rows, a column of random 1s and 0s matches the disease column exactly one time in $2^6 = 64$, so among 20,000 genes about 300 would match perfectly by chance. A model built on one of them fits every training patient and fails on new ones, which is overfitting ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)).
+Infinitely many sets of weights fit A and B, because two rows give two conditions for three unknown weights, and the training data cannot choose between them. It is like a test suite of two tests: many implementations pass both, and only more tests tell them apart.
 
-More rows, fewer columns and simpler models all help, and a model is scored on rows kept out of training ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). The word "imbalanced" means something else in machine learning: classes of very unequal size ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)).
+With 200 rows and 20,000 columns the same happens on a large scale: a model can fit all 200 patients and still be wrong about the next one, which is overfitting ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). More rows help, where they can be collected. So do fewer columns, and learning methods that prefer simpler models among those that fit. A score on the training rows says almost nothing, because many models score perfectly there, so the model is scored on rows kept out of training ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
 
 ## The curse of dimensionality
 
+The **curse of dimensionality** is a group of problems that grow as columns are added: the rows cover the space more and more thinly, and the distances between them become alike. Small $n$, large $p$ is the shape of one table. The curse affects any data as columns are added, even with many rows, and it is felt most when $n \ll p$.
+
 ```figure
 boxes
-Twenty rows spread over a grid with 10 boxes per feature. Each added feature multiplies the number of boxes by 10.
+Twenty rows on a grid that splits each feature into 10 parts. Each added feature multiplies the number of boxes by 10, so the same rows leave more and more of them empty.
 ```
 
-Small $n$, large $p$ is the shape of one table. The **curse of dimensionality** is what happens to any data as columns are added, even with many rows: the rows cover the space more and more thinly, and the distances between them become alike. Twenty rows put about 2 in each of 10 boxes, but leave at least 80 of 100 boxes empty, and at least 980 of 1,000. With $p$ features there are $10^p$ boxes, so a new row usually lands where no training row has been.
+With $p$ features there are $10^p$ boxes. With 20,000 features nearly every box is empty, so a new row almost always lands where no training row has been. The model has to guess there, because no training row says what happens.
 
-```figure
-bunching
-Distances from one random row to the 199 others, on an axis from 0 to the farthest. The larger dot is the nearest row.
-```
-
-Clustering and k-nearest neighbours compare rows by their straight-line distance, whose formula [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) gives:
+The second problem hits methods that compare rows by distance, such as clustering and k-nearest neighbours, which labels a new row by the rows closest to it ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Both use the straight-line (Euclidean) distance ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)), where $a_j$ and $b_j$ are the values of feature $j$ in rows $a$ and $b$:
 
 $$
 d(a, b) = \sqrt{\sum_{j=1}^{p} (a_j - b_j)^2}
 $$
 
-Here $a_j$ and $b_j$ are the values of feature $j$ in rows $a$ and $b$, and the sum runs over all $p$ features. Each feature adds one more squared difference to every distance, so with many features all distances grow alike. With 1,000 random features the nearest row is 90 percent as far away as the farthest, and being nearest says little about being alike.
+Each added feature adds one more squared difference under the root. Suppose each feature is a random number spread evenly between 0 and 1. Its variance, the average squared distance from its own average, is $1/12$. For two independent such numbers, the average squared difference is the sum of their variances, $1/12 + 1/12 = 1/6$, so a squared distance over $p$ features averages $p/6$. A sum of many random terms varies little compared with its size, as the average of many dice rolls stays close to 3.5. So almost every distance is close to $\sqrt{p/6}$.
 
-The demo below uses the same 200 rows. Tap "more" and "fewer" to step from 1 to 1,000 features, and watch the dots gather at the right-hand end.
+```figure
+bunching
+Distances from one random row to the 199 others, on one axis for all four strips. Each line runs from the nearest to the farthest and stays about 1 long while it moves right, so the nearest row ends up almost as far away as the farthest. The ratio is nearest over farthest.
+```
+
+With 1,000 features the distances sit close to $\sqrt{1000/6} \approx 12.9$, and being nearest says little about being alike. The demo below draws the same 200 rows as dots, on an axis from 0 to the farthest distance; the height of a dot means nothing and only keeps the dots apart. Tap "more" and "fewer" to step from 1 to 1,000 features.
 
 ```js canvas title="Distances as features are added" size=340x300 hide-code
 // 200 rows, each with up to 1,000 features. Every feature is a random
@@ -401,16 +438,18 @@ function draw() {
 draw();
 ```
 
-Real data is less extreme than random numbers, because its columns are related and its rows form groups, but the effect is still there. It is one more reason to remove columns that carry no information before using a method based on distance.
+Real data is less extreme than random numbers. Its columns are related, so its rows lie near a space of far fewer dimensions and form groups, and distances keep more of their meaning. The effect is still there, which is one more reason to remove columns that carry no information before using a method based on distance.
 
 ## Turning other data into a table
 
+The models in this subject need the same columns in every row. Choosing which measurable properties become the columns is feature extraction ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), done by a person who understands the data. Relational data, the rows of a database table, already has its columns; the forms below do not.
+
 ```figure
 basket
-Purchases as a till records them, then with one column per item.
+A till records each purchase as a list of any length. The table gives every purchase the same columns, one per item.
 ```
 
-The models in this subject need the same columns in every row, but a till records each purchase as a list of any length. Giving each item its own column, a pivot in database terms, makes every purchase the same shape, though the counts are lost: milk bought twice is still a 1. Libraries store a sparse table much like the top panel, as only the items present. Choosing what becomes a column is feature extraction ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)); relational data, the rows of a database table, already has its columns ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)).
+Each purchase becomes its own row, called a transaction (T1 to T4), and each item a column, holding 1 if the transaction included it. In database terms this is a pivot: the item names, which were values inside the lists, become column names. The table can then be searched for patterns across all customers, such as association rules, or for one customer's habits in that customer's rows. It loses quantities, since milk bought twice is still a 1; where quantities count, a cell can hold the count instead. With all the items of a real shop as columns, this is the sparse table from earlier.
 
 ### Documents
 
@@ -419,1426 +458,1085 @@ terms
 Four short documents turned into a table of word counts.
 ```
 
-Each document is split into **tokens**, usually words. Each distinct token, called a term, becomes a column, and a cell counts how often the term appears in the document. The result is a **document-term matrix**. Word order is lost, as D3 and D4 show, but which words appear is often enough, for example to sort documents by topic. A real collection of documents has tens of thousands of terms and each document uses a few hundred, so the table is high-dimensional and sparse.
+Text is turned into a table by counting words. A collection of documents, called a corpus, gets one row per document. Each document is split into **tokens**, the units the text is cut into, usually words. Each distinct token, called a term, becomes a column, and a cell counts how often the term appears in the document. The result is a **document-term matrix**. Word order is lost, as D3 and D4 show, but for tasks such as sorting documents by topic or telling spam from ordinary mail, which words appear and how often is enough. A real corpus has tens of thousands of terms and a document uses a few hundred, so the matrix is high-dimensional and sparse. Text with its word order kept comes in later subjects of the course.
 
 ### People and their connections
 
+**Network data**, also called graph data, records things and the links between them: people and who knows whom, or web pages and the links between them. Each thing is called a node, and each link an edge.
+
 ```figure
 network
-Four people, and the same links written as rows.
+Four people and their links, then the same links written as rows, one per person. The count of links shows at once that A knows everyone and D knows one person.
 ```
 
-**Network data**, also called graph data, records things, called nodes, and the links between them, called edges. Written as rows, each person gets a 1 for every person they are linked to, the same form as a basket, and the count of links shows the pattern at once: A knows everyone, and D knows one person. Columns about each person, such as field of work, sit beside these as nominal attributes ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)), chosen to suit the question.
+Who is linked to whom becomes one column per person, the same form as a basket table. In a large network, where each person knows a tiny share of everyone, that table is just as sparse. Columns that describe the person, such as field of work, are nominal attributes, categories with no order ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). The network does not say which properties are worth turning into columns: they are chosen to suit the question.
 
 ### Places and times
 
 ```figure
 placetime
-Two kinds of data in which position carries meaning: a place, and a time.
+Two kinds of data in which position carries meaning: where a call was made, and when a figure was recorded. Profit is in percent.
 ```
 
-**Spatial data** records where something happened, usually as a latitude and a longitude; with a time as well, it is spatio-temporal. A **time series** is the same measurements taken at successive times. Share prices, a patient's heart rate and an ECG (the heart's electrical activity, measured hundreds of times a second) are all time series. Rows close in place or time tend to be alike, so they are not independent, and independent rows are one of the two conditions of IID ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)).
+**Spatial data** records where something happened, usually as a latitude and a longitude, as in a phone network's call records. These are two numeric columns like any others, and with a time as well, the data is spatio-temporal. A **time series** is the same measurements taken at successive times, such as a company's profit each quarter. Its order carries meaning: each value depends on the ones before it, and a good quarter is usually followed by a fairly good one. Share prices, a patient's heart rate read every second and an ECG (the heart's electrical activity, read hundreds of times a second) are time series too.
+
+Rows close in place or time tend to be alike, so they are not independent, and independent rows are one of the two conditions of IID ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). A model that treats a time series as unrelated rows misses the information in its order.
 
 ### Sequences such as DNA
 
+**Sequence data** is an ordered list of symbols with no times attached, such as the letters of DNA or the words of a sentence. Like a time series, its order carries meaning, and the name is sometimes used for both. DNA is a chain of four kinds of building block, called bases (adenine, cytosine, guanine and thymine, written A, C, G and T), in two strands whose bases pair up, so one strand fixes the other.
+
 ```figure
 dna
-From a patient's DNA to one number per gene, in three steps.
+From a patient's DNA to one number per gene, in three steps. The bars in step 2 are drawn to scale.
 ```
 
-**Sequence data** is an ordered list of symbols with no times attached, such as the bases of DNA or the words of a sentence. Like a time series, its order carries meaning, and the name is sometimes used for both. A human genome is about three billion bases long, too long to be a row. A common way to get a table is to count how much each gene is being used, from the RNA copies the cell makes of it, which gives a table of patients by genes like the one at the top.
+Reading the bases in order, called sequencing, gives about three billion letters for one human genome, a full copy of a person's DNA. That is far too long to be a row, so instead each gene's activity is measured. A map of the genome marks where each gene starts and ends. A cell that uses a gene makes working copies of it in RNA, more copies the more it is used. RNA sequencing reads millions of short pieces of these copies, and a program matches each piece to its gene by the map and counts the pieces for each gene. The counts are divided by the sample's total, so that samples read to different depths can be compared. One row per patient and one column per gene then gives the table of 200 patients by 20,000 genes.
 
 ## What to remember
 
 - Real data can have thousands of columns. It cannot be drawn whole, and some columns fit the training rows by chance.
-- Sparse data has mostly zeros, a share counted off the table. The 1s carry the information.
+- Sparse data has mostly zeros, a share counted off the table. The 1s carry the information, so rows are compared by the items present, and only the non-zero cells are stored.
 - Resolution is the scale of measurement. Too coarse loses a pattern, and too fine can bury it in noise.
-- Small $n$, large $p$ means far fewer rows than columns. Many models then fit the training rows and fail on new ones.
+- Small $n$, large $p$ means far fewer rows than columns. Many models then fit the training rows exactly and disagree on new ones.
 - The curse of dimensionality: with more columns, the rows cover the space thinly and the distances between them become alike.
-- Purchases, documents, networks and DNA are turned into tables first. Rows close in place or time are not independent.
+- Purchases become 1s and 0s, documents word counts, networks rows of people with columns from their links, and DNA one level per gene. Rows close in place or time are not independent.
+- Check every new data set for these four traits before choosing a model.
 
 ## Test yourself
 
-1. A music service has 5 million users and 2 million songs, and a typical user has played 300 songs. In a table of users by songs, with 1 for a song played, what share of the cells is 1? Is the table small $n$, large $p$?
+1. A music service has 5 million users and 2 million songs, and a typical user has played 300 songs. In a table of users by songs, with 1 for each song a user has played, what share of the cells is 1? Is the table small $n$, large $p$? Which similarity from [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) should compare two users?
 2. Write the document-term matrix for D1 "red fish blue fish" and D2 "one red car".
 3. With 5 features, each split into 10 parts, how many boxes are there, and at most what share of them can 1,000 rows fill?
-4. A watch records its wearer's heart rate every second. Is that a time series or sequence data?
+4. A model trained on 50 patients, with 5,000 measurements each, gets all 50 right. Why does that not show that it works, and what would?
+5. A watch records heart rate every second, and a lab writes a protein as a string of letters. Which is a time series and which is sequence data?
+6. Draw from memory two patients, two sets of weights that both fit them exactly, and a new patient on whom the sets disagree.
 
 > **Answers.**
 >
-> 1. 300 in 2 million is 0.015 percent, so the table is very sparse. It is not small $n$, large $p$: it has 5 million rows and 2 million columns.
+> 1. 300 in 2 million is 0.015 percent: very sparse, and high-dimensional. It is not small $n$, large $p$, since it has more rows than columns. Jaccard, because simple matching would count the millions of songs neither user has played.
 > 2. The terms are blue, car, fish, one and red. D1 is 1, 0, 2, 0, 1 and D2 is 0, 1, 0, 1, 1.
-> 3. There are $10^5$ boxes, which is 100,000, and 1,000 rows fill at most 1 percent of them.
-> 4. A time series. Each value is taken at a known moment, and neighbouring readings depend on each other.
+> 3. $10^5$, which is 100,000 boxes. 1,000 rows fill at most 1 percent of them.
+> 4. With 5,000 columns and 50 rows, many models fit all 50 exactly and give different answers for a new patient. Only a score on patients kept out of training shows whether it works.
+> 5. The heart rate is a time series: values taken at known moments, in time order, each depending on the last. The protein is sequence data: ordered symbols with no times.
+> 6. For example A (1, 0, 2, $y = 4$) and B (0, 1, 1, $y = 3$), fitted by the weights 2, 2, 1 and 0, 1, 2. A new patient (1, 1, 0) gets 4 from one and 1 from the other.
 
 ## Figures
 
 ```html figure=traits
-<svg viewBox="0 0 360 250" role="img" aria-label="Four small panels. Many columns: a long thin grid. Mostly zeros: a grid with a few filled cells. Resolution: the same picture coarse, in four by four blocks, and fine, where a small bright spot shows. Rows against columns: a tall narrow table beside a short wide one, the wide one marked.">
-  <style>.traits-px { fill: var(--fg); } .traits-one { fill: var(--accent); }</style>
-  <rect class="fig-box" x="0.5" y="0.5" width="174" height="120" rx="4"/>
-  <text class="fig-text" x="10" y="18">Many columns</text>
-  <text class="fig-note" x="10" y="110">thousands of features</text>
-  <rect class="fig-box" x="185.5" y="0.5" width="174" height="120" rx="4"/>
-  <text class="fig-text" x="195" y="18">Mostly zeros</text>
-  <text class="fig-note" x="195" y="110">few 1s among the 0s</text>
-  <rect class="fig-box" x="0.5" y="128.5" width="174" height="120" rx="4"/>
-  <text class="fig-text" x="10" y="146">Resolution</text>
-  <text class="fig-note" x="10" y="238">detail depends on scale</text>
-  <rect class="fig-box" x="185.5" y="128.5" width="174" height="120" rx="4"/>
-  <text class="fig-text" x="195" y="146">Rows against columns</text>
-  <text class="fig-note" x="195" y="238">few rows, many columns</text>
-  <rect class="fig-box" x="12" y="44" width="156" height="30"/>
-  <path class="fig-line" d="M18 44 V74 M24 44 V74 M30 44 V74 M36 44 V74 M42 44 V74 M48 44 V74 M54 44 V74 M60 44 V74 M66 44 V74 M72 44 V74 M78 44 V74 M84 44 V74 M90 44 V74 M96 44 V74 M102 44 V74 M108 44 V74 M114 44 V74 M120 44 V74 M126 44 V74 M132 44 V74 M138 44 V74 M144 44 V74 M150 44 V74 M156 44 V74 M162 44 V74 M12 54 H168 M12 64 H168"/>
-  <text class="fig-note" x="90" y="90" text-anchor="middle">20,000 columns</text>
-  <rect class="fig-box" x="197" y="30" width="140" height="60"/>
-  <path class="fig-line" d="M207 30 V90 M217 30 V90 M227 30 V90 M237 30 V90 M247 30 V90 M257 30 V90 M267 30 V90 M277 30 V90 M287 30 V90 M297 30 V90 M307 30 V90 M317 30 V90 M327 30 V90 M197 42 H337 M197 54 H337 M197 66 H337 M197 78 H337"/>
-  <rect class="traits-one" x="218.5" y="31.5" width="7" height="9"/>
-  <rect class="traits-one" x="288.5" y="31.5" width="7" height="9"/>
-  <rect class="traits-one" x="248.5" y="43.5" width="7" height="9"/>
-  <rect class="traits-one" x="288.5" y="55.5" width="7" height="9"/>
-  <rect class="traits-one" x="318.5" y="55.5" width="7" height="9"/>
-  <rect class="traits-one" x="198.5" y="67.5" width="7" height="9"/>
-  <rect class="traits-one" x="258.5" y="79.5" width="7" height="9"/>
-  <rect class="traits-one" x="288.5" y="79.5" width="7" height="9"/>
-  <rect class="traits-px" x="20.00" y="154.00" width="13.30" height="13.30" fill-opacity="0.16"/>
-  <rect class="traits-px" x="33.00" y="154.00" width="13.30" height="13.30" fill-opacity="0.25"/>
-  <rect class="traits-px" x="46.00" y="154.00" width="13.30" height="13.30" fill-opacity="0.25"/>
-  <rect class="traits-px" x="59.00" y="154.00" width="13.30" height="13.30" fill-opacity="0.16"/>
-  <rect class="traits-px" x="20.00" y="167.00" width="13.30" height="13.30" fill-opacity="0.31"/>
-  <rect class="traits-px" x="33.00" y="167.00" width="13.30" height="13.30" fill-opacity="0.45"/>
-  <rect class="traits-px" x="46.00" y="167.00" width="13.30" height="13.30" fill-opacity="0.52"/>
-  <rect class="traits-px" x="59.00" y="167.00" width="13.30" height="13.30" fill-opacity="0.31"/>
-  <rect class="traits-px" x="20.00" y="180.00" width="13.30" height="13.30" fill-opacity="0.31"/>
-  <rect class="traits-px" x="33.00" y="180.00" width="13.30" height="13.30" fill-opacity="0.45"/>
-  <rect class="traits-px" x="46.00" y="180.00" width="13.30" height="13.30" fill-opacity="0.45"/>
-  <rect class="traits-px" x="59.00" y="180.00" width="13.30" height="13.30" fill-opacity="0.31"/>
-  <rect class="traits-px" x="20.00" y="193.00" width="13.30" height="13.30" fill-opacity="0.16"/>
-  <rect class="traits-px" x="33.00" y="193.00" width="13.30" height="13.30" fill-opacity="0.25"/>
-  <rect class="traits-px" x="46.00" y="193.00" width="13.30" height="13.30" fill-opacity="0.25"/>
-  <rect class="traits-px" x="59.00" y="193.00" width="13.30" height="13.30" fill-opacity="0.16"/>
-  <rect class="fig-line" x="20" y="154" width="52" height="52"/>
-  <text class="fig-note" x="46.0" y="218" text-anchor="middle">coarse</text>
-  <rect class="traits-px" x="100.00" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="108.67" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="113.00" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="117.33" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="121.67" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="126.00" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="130.33" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="134.67" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="139.00" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="143.33" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="147.67" y="154.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="108.67" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="113.00" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="117.33" y="158.33" width="4.63" height="4.63" fill-opacity="0.19"/>
-  <rect class="traits-px" x="121.67" y="158.33" width="4.63" height="4.63" fill-opacity="0.24"/>
-  <rect class="traits-px" x="126.00" y="158.33" width="4.63" height="4.63" fill-opacity="0.24"/>
-  <rect class="traits-px" x="130.33" y="158.33" width="4.63" height="4.63" fill-opacity="0.19"/>
-  <rect class="traits-px" x="134.67" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="139.00" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="143.33" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="147.67" y="158.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="162.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="162.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="108.67" y="162.67" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="113.00" y="162.67" width="4.63" height="4.63" fill-opacity="0.37"/>
-  <rect class="traits-px" x="117.33" y="162.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="162.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="162.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="162.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="134.67" y="162.67" width="4.63" height="4.63" fill-opacity="0.37"/>
-  <rect class="traits-px" x="139.00" y="162.67" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="143.33" y="162.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="147.67" y="162.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="167.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="167.00" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="108.67" y="167.00" width="4.63" height="4.63" fill-opacity="0.43"/>
-  <rect class="traits-px" x="113.00" y="167.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="117.33" y="167.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="167.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="167.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="167.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="134.67" y="167.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="139.00" y="167.00" width="4.63" height="4.63" fill-opacity="0.43"/>
-  <rect class="traits-px" x="143.33" y="167.00" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="147.67" y="167.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="171.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="171.33" width="4.63" height="4.63" fill-opacity="0.36"/>
-  <rect class="traits-px" x="108.67" y="171.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="113.00" y="171.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="117.33" y="171.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="171.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="171.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="171.33" width="4.63" height="4.63" fill-opacity="0.69"/>
-  <rect class="traits-px" x="134.67" y="171.33" width="4.63" height="4.63" fill-opacity="0.50"/>
-  <rect class="traits-px" x="139.00" y="171.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="143.33" y="171.33" width="4.63" height="4.63" fill-opacity="0.36"/>
-  <rect class="traits-px" x="147.67" y="171.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="175.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="175.67" width="4.63" height="4.63" fill-opacity="0.44"/>
-  <rect class="traits-px" x="108.67" y="175.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="113.00" y="175.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="117.33" y="175.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="175.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="175.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="175.67" width="4.63" height="4.63" fill-opacity="0.73"/>
-  <rect class="traits-px" x="134.67" y="175.67" width="4.63" height="4.63" fill-opacity="0.51"/>
-  <rect class="traits-px" x="139.00" y="175.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="143.33" y="175.67" width="4.63" height="4.63" fill-opacity="0.44"/>
-  <rect class="traits-px" x="147.67" y="175.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="180.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="180.00" width="4.63" height="4.63" fill-opacity="0.44"/>
-  <rect class="traits-px" x="108.67" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="113.00" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="117.33" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="134.67" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="139.00" y="180.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="143.33" y="180.00" width="4.63" height="4.63" fill-opacity="0.44"/>
-  <rect class="traits-px" x="147.67" y="180.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="184.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="184.33" width="4.63" height="4.63" fill-opacity="0.36"/>
-  <rect class="traits-px" x="108.67" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="113.00" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="117.33" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="134.67" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="139.00" y="184.33" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="143.33" y="184.33" width="4.63" height="4.63" fill-opacity="0.36"/>
-  <rect class="traits-px" x="147.67" y="184.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="188.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="188.67" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="108.67" y="188.67" width="4.63" height="4.63" fill-opacity="0.43"/>
-  <rect class="traits-px" x="113.00" y="188.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="117.33" y="188.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="188.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="188.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="188.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="134.67" y="188.67" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="139.00" y="188.67" width="4.63" height="4.63" fill-opacity="0.43"/>
-  <rect class="traits-px" x="143.33" y="188.67" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="147.67" y="188.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="193.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="193.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="108.67" y="193.00" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="113.00" y="193.00" width="4.63" height="4.63" fill-opacity="0.37"/>
-  <rect class="traits-px" x="117.33" y="193.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="121.67" y="193.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="126.00" y="193.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="130.33" y="193.00" width="4.63" height="4.63" fill-opacity="0.45"/>
-  <rect class="traits-px" x="134.67" y="193.00" width="4.63" height="4.63" fill-opacity="0.37"/>
-  <rect class="traits-px" x="139.00" y="193.00" width="4.63" height="4.63" fill-opacity="0.20"/>
-  <rect class="traits-px" x="143.33" y="193.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="147.67" y="193.00" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="108.67" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="113.00" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="117.33" y="197.33" width="4.63" height="4.63" fill-opacity="0.19"/>
-  <rect class="traits-px" x="121.67" y="197.33" width="4.63" height="4.63" fill-opacity="0.24"/>
-  <rect class="traits-px" x="126.00" y="197.33" width="4.63" height="4.63" fill-opacity="0.24"/>
-  <rect class="traits-px" x="130.33" y="197.33" width="4.63" height="4.63" fill-opacity="0.19"/>
-  <rect class="traits-px" x="134.67" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="139.00" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="143.33" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="147.67" y="197.33" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="100.00" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="104.33" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="108.67" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="113.00" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="117.33" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="121.67" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="126.00" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="130.33" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="134.67" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="139.00" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="143.33" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="traits-px" x="147.67" y="201.67" width="4.63" height="4.63" fill-opacity="0.15"/>
-  <rect class="fig-line" x="100" y="154" width="52" height="52"/>
-  <text class="fig-note" x="126.0" y="218" text-anchor="middle">fine</text>
-  <rect class="fig-box" x="200" y="146" width="16" height="60"/>
-  <text class="fig-note" x="208" y="220" text-anchor="middle">usual</text>
-  <rect class="fig-box fig-focus" x="236" y="168" width="114" height="10"/>
-  <text class="fig-note" x="236" y="194">200 rows,</text>
-  <text class="fig-note" x="236" y="206">20,000 columns</text>
+<svg viewBox="0 0 300 248" role="img" aria-label="Four small panels. Many columns: a grid of many narrow columns, 20,000 columns. Mostly zeros: a grid of 70 cells with 8 filled. Resolution: one scan drawn coarse, 4 by 4 pixels, where no spot shows, and fine, 12 by 12, where a small bright spot shows. Size: a teaching table taller than it is wide beside the real table of 200 rows by 20,000 columns, a strip 100 times wider than tall.">
+  <style>.traits-grid { fill: none; stroke: var(--muted); stroke-opacity: 0.45; } .traits-one { fill: var(--accent); } .traits-px { fill: var(--fg); }</style>
+  <rect class="fig-box" x="8.5" y="8.5" width="137" height="111" rx="4"/>
+  <text class="fig-text" x="16" y="24">Many columns</text>
+  <text class="fig-note" x="16" y="110">20,000 columns</text>
+  <rect class="fig-box" x="154.5" y="8.5" width="137" height="111" rx="4"/>
+  <text class="fig-text" x="162" y="24">Mostly zeros</text>
+  <text class="fig-note" x="162" y="110">few 1s among 0s</text>
+  <rect class="fig-box" x="8.5" y="128.5" width="137" height="111" rx="4"/>
+  <text class="fig-text" x="16" y="144">Resolution</text>
+  <text class="fig-note" x="16" y="230">scale sets detail</text>
+  <rect class="fig-box" x="154.5" y="128.5" width="137" height="111" rx="4"/>
+  <text class="fig-text" x="162" y="144">Size</text>
+  <text class="fig-note" x="162" y="230">far fewer rows</text>
+  <rect class="traits-grid" x="16" y="50" width="121.5" height="30"/>
+  <path class="traits-grid" d="M20.5 50 V80 M25 50 V80 M29.5 50 V80 M34 50 V80 M38.5 50 V80 M43 50 V80 M47.5 50 V80 M52 50 V80 M56.5 50 V80 M61 50 V80 M65.5 50 V80 M70 50 V80 M74.5 50 V80 M79 50 V80 M83.5 50 V80 M88 50 V80 M92.5 50 V80 M97 50 V80 M101.5 50 V80 M106 50 V80 M110.5 50 V80 M115 50 V80 M119.5 50 V80 M124 50 V80 M128.5 50 V80 M133 50 V80 M16 60 H137.5 M16 70 H137.5"/>
+  <rect class="traits-grid" x="162" y="36.5" width="120.4" height="43"/>
+  <path class="traits-grid" d="M170.6 36.5 V79.5 M179.2 36.5 V79.5 M187.8 36.5 V79.5 M196.4 36.5 V79.5 M205 36.5 V79.5 M213.6 36.5 V79.5 M222.2 36.5 V79.5 M230.8 36.5 V79.5 M239.4 36.5 V79.5 M248 36.5 V79.5 M256.6 36.5 V79.5 M265.2 36.5 V79.5 M273.8 36.5 V79.5 M162 45.1 H282.4 M162 53.7 H282.4 M162 62.3 H282.4 M162 70.9 H282.4"/>
+  <g data-count="8">
+    <rect class="traits-one" x="180.2" y="37.5" width="6.6" height="6.6" data-item/>
+    <rect class="traits-one" x="240.4" y="37.5" width="6.6" height="6.6" data-item/>
+    <rect class="traits-one" x="206" y="46.1" width="6.6" height="6.6" data-item/>
+    <rect class="traits-one" x="266.2" y="54.7" width="6.6" height="6.6" data-item/>
+    <rect class="traits-one" x="163" y="63.3" width="6.6" height="6.6" data-item/>
+    <rect class="traits-one" x="223.2" y="63.3" width="6.6" height="6.6" data-item/>
+    <rect class="traits-one" x="188.8" y="71.9" width="6.6" height="6.6" data-item/>
+    <rect class="traits-one" x="249" y="71.9" width="6.6" height="6.6" data-item/>
+  </g>
+  <rect class="traits-px" x="23" y="150" width="12.3" height="12.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="35" y="150" width="12.3" height="12.3" fill-opacity="0.18"/>
+  <rect class="traits-px" x="47" y="150" width="12.3" height="12.3" fill-opacity="0.18"/>
+  <rect class="traits-px" x="59" y="150" width="12.3" height="12.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="23" y="162" width="12.3" height="12.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="35" y="162" width="12.3" height="12.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="47" y="162" width="12.3" height="12.3" fill-opacity="0.43"/>
+  <rect class="traits-px" x="59" y="162" width="12.3" height="12.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="23" y="174" width="12.3" height="12.3" fill-opacity="0.25"/>
+  <rect class="traits-px" x="35" y="174" width="12.3" height="12.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="47" y="174" width="12.3" height="12.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="59" y="174" width="12.3" height="12.3" fill-opacity="0.25"/>
+  <rect class="traits-px" x="23" y="186" width="12.3" height="12.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="35" y="186" width="12.3" height="12.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="47" y="186" width="12.3" height="12.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="59" y="186" width="12.3" height="12.3" fill-opacity="0.14"/>
+  <rect class="fig-line" x="23" y="150" width="48" height="48"/>
+  <rect class="traits-px" x="87" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="95" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="99" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="103" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="107" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="111" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="115" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="119" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="123" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="131" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="95" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="99" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="103" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="107" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="111" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="115" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="119" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="123" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="131" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="95" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="99" y="158" width="4.3" height="4.3" fill-opacity="0.20"/>
+  <rect class="traits-px" x="103" y="158" width="4.3" height="4.3" fill-opacity="0.29"/>
+  <rect class="traits-px" x="107" y="158" width="4.3" height="4.3" fill-opacity="0.33"/>
+  <rect class="traits-px" x="111" y="158" width="4.3" height="4.3" fill-opacity="0.33"/>
+  <rect class="traits-px" x="115" y="158" width="4.3" height="4.3" fill-opacity="0.29"/>
+  <rect class="traits-px" x="119" y="158" width="4.3" height="4.3" fill-opacity="0.20"/>
+  <rect class="traits-px" x="123" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="131" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="95" y="162" width="4.3" height="4.3" fill-opacity="0.26"/>
+  <rect class="traits-px" x="99" y="162" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="103" y="162" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107" y="162" width="4.3" height="4.3" fill-opacity="0.40"/>
+  <rect class="traits-px" x="111" y="162" width="4.3" height="4.3" fill-opacity="0.40"/>
+  <rect class="traits-px" x="115" y="162" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="119" y="162" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="123" y="162" width="4.3" height="4.3" fill-opacity="0.26"/>
+  <rect class="traits-px" x="127" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="131" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="166" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="166" width="4.3" height="4.3" fill-opacity="0.20"/>
+  <rect class="traits-px" x="95" y="166" width="4.3" height="4.3" fill-opacity="0.35"/>
+  <rect class="traits-px" x="99" y="166" width="4.3" height="4.3" fill-opacity="0.36"/>
+  <rect class="traits-px" x="103" y="166" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107" y="166" width="4.3" height="4.3" fill-opacity="0.41"/>
+  <rect class="traits-px" x="111" y="166" width="4.3" height="4.3" fill-opacity="0.42"/>
+  <rect class="traits-px" x="115" y="166" width="4.3" height="4.3" fill-opacity="0.40"/>
+  <rect class="traits-px" x="119" y="166" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="123" y="166" width="4.3" height="4.3" fill-opacity="0.36"/>
+  <rect class="traits-px" x="127" y="166" width="4.3" height="4.3" fill-opacity="0.20"/>
+  <rect class="traits-px" x="131" y="166" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="170" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="170" width="4.3" height="4.3" fill-opacity="0.28"/>
+  <rect class="traits-px" x="95" y="170" width="4.3" height="4.3" fill-opacity="0.34"/>
+  <rect class="traits-px" x="99" y="170" width="4.3" height="4.3" fill-opacity="0.36"/>
+  <rect class="traits-px" x="103" y="170" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107" y="170" width="4.3" height="4.3" fill-opacity="0.42"/>
+  <rect class="traits-px" x="111" y="170" width="4.3" height="4.3" fill-opacity="0.42"/>
+  <rect class="traits-px" x="115" y="170" width="4.3" height="4.3" fill-opacity="0.73"/>
+  <rect class="traits-px" x="119" y="170" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="123" y="170" width="4.3" height="4.3" fill-opacity="0.35"/>
+  <rect class="traits-px" x="127" y="170" width="4.3" height="4.3" fill-opacity="0.28"/>
+  <rect class="traits-px" x="131" y="170" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="174" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="174" width="4.3" height="4.3" fill-opacity="0.30"/>
+  <rect class="traits-px" x="95" y="174" width="4.3" height="4.3" fill-opacity="0.35"/>
+  <rect class="traits-px" x="99" y="174" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="103" y="174" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107" y="174" width="4.3" height="4.3" fill-opacity="0.41"/>
+  <rect class="traits-px" x="111" y="174" width="4.3" height="4.3" fill-opacity="0.42"/>
+  <rect class="traits-px" x="115" y="174" width="4.3" height="4.3" fill-opacity="0.40"/>
+  <rect class="traits-px" x="119" y="174" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="123" y="174" width="4.3" height="4.3" fill-opacity="0.36"/>
+  <rect class="traits-px" x="127" y="174" width="4.3" height="4.3" fill-opacity="0.30"/>
+  <rect class="traits-px" x="131" y="174" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="178" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="178" width="4.3" height="4.3" fill-opacity="0.26"/>
+  <rect class="traits-px" x="95" y="178" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="99" y="178" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="103" y="178" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107" y="178" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="111" y="178" width="4.3" height="4.3" fill-opacity="0.40"/>
+  <rect class="traits-px" x="115" y="178" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="119" y="178" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="123" y="178" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="127" y="178" width="4.3" height="4.3" fill-opacity="0.26"/>
+  <rect class="traits-px" x="131" y="178" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="182" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="182" width="4.3" height="4.3" fill-opacity="0.16"/>
+  <rect class="traits-px" x="95" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="99" y="182" width="4.3" height="4.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="103" y="182" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="107" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="111" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="115" y="182" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="119" y="182" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="123" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
+  <rect class="traits-px" x="127" y="182" width="4.3" height="4.3" fill-opacity="0.16"/>
+  <rect class="traits-px" x="131" y="182" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="95" y="186" width="4.3" height="4.3" fill-opacity="0.17"/>
+  <rect class="traits-px" x="99" y="186" width="4.3" height="4.3" fill-opacity="0.32"/>
+  <rect class="traits-px" x="103" y="186" width="4.3" height="4.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="107" y="186" width="4.3" height="4.3" fill-opacity="0.36"/>
+  <rect class="traits-px" x="111" y="186" width="4.3" height="4.3" fill-opacity="0.35"/>
+  <rect class="traits-px" x="115" y="186" width="4.3" height="4.3" fill-opacity="0.36"/>
+  <rect class="traits-px" x="119" y="186" width="4.3" height="4.3" fill-opacity="0.31"/>
+  <rect class="traits-px" x="123" y="186" width="4.3" height="4.3" fill-opacity="0.17"/>
+  <rect class="traits-px" x="127" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="131" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="95" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="99" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="103" y="190" width="4.3" height="4.3" fill-opacity="0.16"/>
+  <rect class="traits-px" x="107" y="190" width="4.3" height="4.3" fill-opacity="0.20"/>
+  <rect class="traits-px" x="111" y="190" width="4.3" height="4.3" fill-opacity="0.20"/>
+  <rect class="traits-px" x="115" y="190" width="4.3" height="4.3" fill-opacity="0.16"/>
+  <rect class="traits-px" x="119" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="123" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="131" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="87" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="95" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="99" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="103" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="107" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="111" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="115" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="119" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="123" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="131" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
+  <rect class="fig-line" x="87" y="150" width="48" height="48"/>
+  <text class="fig-note" x="47" y="212" text-anchor="middle">coarse</text>
+  <text class="fig-note" x="111" y="212" text-anchor="middle">fine</text>
+  <rect class="traits-grid" x="166" y="152" width="12" height="30"/>
+  <path class="traits-grid" d="M169 152 V182 M172 152 V182 M175 152 V182 M166 155 H178 M166 158 H178 M166 161 H178 M166 164 H178 M166 167 H178 M166 170 H178 M166 173 H178 M166 176 H178 M166 179 H178"/>
+  <text class="fig-note" x="186" y="171">teaching</text>
+  <rect class="fig-box fig-focus" x="166" y="194" width="120" height="1.2"/>
+  <text class="fig-note" x="166" y="212">200 by 20,000</text>
 </svg>
 ```
 
 ```html figure=wide
-<svg viewBox="0 0 360 178" role="img" aria-label="A thin strip, 340 units wide and 3.4 tall: the table of 200 patients by 20,000 genes drawn to scale. A small square at its left end is enlarged below into a table: patients P1 to P3 as rows, genes 1 to 3 as columns, with expression levels such as 0.85 and 0.007.">
-  <text class="fig-note" x="10" y="14">200 rows by 20,000 columns, to scale</text>
-  <rect class="fig-box fig-focus" x="10" y="24" width="340" height="3.4"/>
-  <text class="fig-note" x="350" y="44" text-anchor="end">20,000 genes across</text>
-  <rect class="fig-line fig-focus" x="9" y="21" width="12" height="9"/>
-  <path class="fig-line" stroke-dasharray="3 3" d="M9 30 L30 68 M21 30 L330 68"/>
-  <rect class="fig-box" x="30" y="68" width="300" height="96"/>
-  <path class="fig-line" d="M30 92 H330 M30 116 H330 M30 140 H330 M80 68 V164 M140 68 V164 M200 68 V164 M260 68 V164"/>
-  <text class="fig-text" x="110" y="84" text-anchor="middle">Gene 1</text>
-  <text class="fig-text" x="170" y="84" text-anchor="middle">Gene 2</text>
-  <text class="fig-text" x="230" y="84" text-anchor="middle">Gene 3</text>
-  <text class="fig-text" x="295" y="84" text-anchor="middle">...</text>
-  <text class="fig-text" x="55" y="108" text-anchor="middle">P1</text>
-  <text class="fig-text" x="110" y="108" text-anchor="middle">0.85</text>
-  <text class="fig-text" x="170" y="108" text-anchor="middle">0.007</text>
-  <text class="fig-text" x="230" y="108" text-anchor="middle">1.20</text>
-  <text class="fig-text" x="295" y="108" text-anchor="middle">...</text>
-  <text class="fig-text" x="55" y="132" text-anchor="middle">P2</text>
-  <text class="fig-text" x="110" y="132" text-anchor="middle">0.02</text>
-  <text class="fig-text" x="170" y="132" text-anchor="middle">0.010</text>
-  <text class="fig-text" x="230" y="132" text-anchor="middle">0.95</text>
-  <text class="fig-text" x="295" y="132" text-anchor="middle">...</text>
-  <text class="fig-text" x="55" y="156" text-anchor="middle">P3</text>
-  <text class="fig-text" x="110" y="156" text-anchor="middle">0.64</text>
-  <text class="fig-text" x="170" y="156" text-anchor="middle">0.004</text>
-  <text class="fig-text" x="230" y="156" text-anchor="middle">1.05</text>
-  <text class="fig-text" x="295" y="156" text-anchor="middle">...</text>
+<svg viewBox="0 0 300 168" role="img" aria-label="A thin strip 284 units wide and 2.84 tall: the table of 200 patients by 20,000 genes drawn to scale, 100 times wider than tall. A small box at its left end is enlarged below into a table: patients P1 to P3 as rows, genes 1 to 3 as columns, with expression levels such as 0.85 and 0.007.">
+  <text class="fig-note" x="8" y="14">200 patients by 20,000 genes</text>
+  <rect class="fig-box fig-focus" x="8" y="24" width="284" height="2.84"/>
+  <rect class="fig-line fig-focus" x="6" y="21" width="12" height="9"/>
+  <path class="fig-line" d="M6 30 L28 64 M18 30 L272 64" stroke-dasharray="3 3"/>
+  <rect class="fig-box" x="28" y="64" width="244" height="96"/>
+  <path class="fig-line" d="M28 88 H272 M28 112 H272 M28 136 H272 M64 64 V160 M116 64 V160 M168 64 V160 M220 64 V160"/>
+  <text class="fig-note" x="90" y="80" text-anchor="middle">gene 1</text>
+  <text class="fig-note" x="142" y="80" text-anchor="middle">gene 2</text>
+  <text class="fig-note" x="194" y="80" text-anchor="middle">gene 3</text>
+  <text class="fig-note" x="246" y="80" text-anchor="middle">...</text>
+  <text class="fig-note" x="46" y="104" text-anchor="middle">P1</text>
+  <text class="fig-text" x="90" y="104" text-anchor="middle">0.85</text>
+  <text class="fig-text" x="142" y="104" text-anchor="middle">0.007</text>
+  <text class="fig-text" x="194" y="104" text-anchor="middle">1.20</text>
+  <text class="fig-text" x="246" y="104" text-anchor="middle">...</text>
+  <text class="fig-note" x="46" y="128" text-anchor="middle">P2</text>
+  <text class="fig-text" x="90" y="128" text-anchor="middle">0.02</text>
+  <text class="fig-text" x="142" y="128" text-anchor="middle">0.010</text>
+  <text class="fig-text" x="194" y="128" text-anchor="middle">0.95</text>
+  <text class="fig-text" x="246" y="128" text-anchor="middle">...</text>
+  <text class="fig-note" x="46" y="152" text-anchor="middle">P3</text>
+  <text class="fig-text" x="90" y="152" text-anchor="middle">0.64</text>
+  <text class="fig-text" x="142" y="152" text-anchor="middle">0.004</text>
+  <text class="fig-text" x="194" y="152" text-anchor="middle">1.05</text>
+  <text class="fig-text" x="246" y="152" text-anchor="middle">...</text>
 </svg>
 ```
 
 ```html figure=axes
-<svg viewBox="0 0 360 130" role="img" aria-label="Four small drawings. One feature: dots on a line. Two features: dots on a plane with two axes. Three features: dots among three axes drawn in perspective. 20,000 features: many lines from one point, which cannot be read as axes.">
-  <style>.axes-dot { fill: var(--accent); }</style>
-  <path class="fig-line" d="M8 60 H82"/>
-  <circle class="axes-dot" cx="14" cy="60" r="3"/>
-  <circle class="axes-dot" cx="27" cy="60" r="3"/>
-  <circle class="axes-dot" cx="33" cy="60" r="3"/>
-  <circle class="axes-dot" cx="48" cy="60" r="3"/>
-  <circle class="axes-dot" cx="61" cy="60" r="3"/>
-  <circle class="axes-dot" cx="74" cy="60" r="3"/>
-  <path class="fig-line" d="M100 20 V90 H170"/>
-  <circle class="axes-dot" cx="112" cy="70" r="3"/>
-  <circle class="axes-dot" cx="122" cy="40" r="3"/>
-  <circle class="axes-dot" cx="135" cy="58" r="3"/>
-  <circle class="axes-dot" cx="146" cy="30" r="3"/>
-  <circle class="axes-dot" cx="158" cy="76" r="3"/>
-  <circle class="axes-dot" cx="128" cy="82" r="3"/>
-  <circle class="axes-dot" cx="150" cy="50" r="3"/>
-  <path class="fig-line" d="M210 90 V20 M210 90 H268 M210 90 L190 108"/>
-  <circle class="axes-dot" cx="222" cy="60" r="3"/>
-  <circle class="axes-dot" cx="236" cy="44" r="3"/>
-  <circle class="axes-dot" cx="248" cy="72" r="3"/>
-  <circle class="axes-dot" cx="228" cy="84" r="3"/>
-  <circle class="axes-dot" cx="256" cy="54" r="3"/>
-  <circle class="axes-dot" cx="216" cy="98" r="3"/>
-  <circle class="axes-dot" cx="240" cy="96" r="3"/>
-  <path class="fig-line" d="M312 58 L352.0 58.0 M312 58 L351.4 64.9 M312 58 L349.6 71.7 M312 58 L346.6 78.0 M312 58 L342.6 83.7 M312 58 L337.7 88.6 M312 58 L332.0 92.6 M312 58 L325.7 95.6 M312 58 L318.9 97.4 M312 58 L312.0 98.0 M312 58 L305.1 97.4 M312 58 L298.3 95.6 M312 58 L292.0 92.6 M312 58 L286.3 88.6 M312 58 L281.4 83.7 M312 58 L277.4 78.0 M312 58 L274.4 71.7 M312 58 L272.6 64.9 M312 58 L272.0 58.0 M312 58 L272.6 51.1 M312 58 L274.4 44.3 M312 58 L277.4 38.0 M312 58 L281.4 32.3 M312 58 L286.3 27.4 M312 58 L292.0 23.4 M312 58 L298.3 20.4 M312 58 L305.1 18.6 M312 58 L312.0 18.0 M312 58 L318.9 18.6 M312 58 L325.7 20.4 M312 58 L332.0 23.4 M312 58 L337.7 27.4 M312 58 L342.6 32.3 M312 58 L346.6 38.0 M312 58 L349.6 44.3 M312 58 L351.4 51.1"/>
-  <text class="fig-text" x="45" y="114" text-anchor="middle">1</text>
-  <text class="fig-note" x="45" y="126" text-anchor="middle">feature</text>
-  <text class="fig-text" x="135" y="114" text-anchor="middle">2</text>
-  <text class="fig-note" x="135" y="126" text-anchor="middle">features</text>
-  <text class="fig-text" x="225" y="114" text-anchor="middle">3</text>
-  <text class="fig-note" x="225" y="126" text-anchor="middle">features</text>
-  <text class="fig-text" x="312" y="114" text-anchor="middle">20,000</text>
-  <text class="fig-note" x="312" y="126" text-anchor="middle">features</text>
-</svg>
-```
-
-```html figure=sparse
-<svg viewBox="0 0 360 216" role="img" aria-label="A grid of 10 rows, one per transaction, and 20 columns, one per item. Each row has two to four filled squares, the items bought; every other square is empty. 29 of the 200 squares are filled.">
-  <style>.sparse-grid { fill: none; stroke: var(--line); } .sparse-one { fill: var(--accent); }</style>
-  <text class="fig-note" x="186" y="16" text-anchor="middle">20 items, one column each</text>
-  <rect class="fig-box" x="46" y="26" width="280" height="140"/>
-  <path class="sparse-grid" d="M60 26 V166 M74 26 V166 M88 26 V166 M102 26 V166 M116 26 V166 M130 26 V166 M144 26 V166 M158 26 V166 M172 26 V166 M186 26 V166 M200 26 V166 M214 26 V166 M228 26 V166 M242 26 V166 M256 26 V166 M270 26 V166 M284 26 V166 M298 26 V166 M312 26 V166 M46 40 H326 M46 54 H326 M46 68 H326 M46 82 H326 M46 96 H326 M46 110 H326 M46 124 H326 M46 138 H326 M46 152 H326"/>
-  <text class="fig-text" x="40" y="37" text-anchor="end">T1</text>
-  <rect class="sparse-one" x="76" y="28" width="10" height="10"/>
-  <rect class="sparse-one" x="174" y="28" width="10" height="10"/>
-  <rect class="sparse-one" x="258" y="28" width="10" height="10"/>
-  <text class="fig-text" x="40" y="51" text-anchor="end">T2</text>
-  <rect class="sparse-one" x="48" y="42" width="10" height="10"/>
-  <rect class="sparse-one" x="118" y="42" width="10" height="10"/>
-  <text class="fig-text" x="40" y="65" text-anchor="end">T3</text>
-  <rect class="sparse-one" x="174" y="56" width="10" height="10"/>
-  <rect class="sparse-one" x="230" y="56" width="10" height="10"/>
-  <rect class="sparse-one" x="286" y="56" width="10" height="10"/>
-  <rect class="sparse-one" x="314" y="56" width="10" height="10"/>
-  <text class="fig-text" x="40" y="79" text-anchor="end">T4</text>
-  <rect class="sparse-one" x="90" y="70" width="10" height="10"/>
-  <rect class="sparse-one" x="258" y="70" width="10" height="10"/>
-  <text class="fig-text" x="40" y="93" text-anchor="end">T5</text>
-  <rect class="sparse-one" x="62" y="84" width="10" height="10"/>
-  <rect class="sparse-one" x="174" y="84" width="10" height="10"/>
-  <rect class="sparse-one" x="216" y="84" width="10" height="10"/>
-  <text class="fig-text" x="40" y="107" text-anchor="end">T6</text>
-  <rect class="sparse-one" x="132" y="98" width="10" height="10"/>
-  <rect class="sparse-one" x="202" y="98" width="10" height="10"/>
-  <rect class="sparse-one" x="258" y="98" width="10" height="10"/>
-  <rect class="sparse-one" x="300" y="98" width="10" height="10"/>
-  <text class="fig-text" x="40" y="121" text-anchor="end">T7</text>
-  <rect class="sparse-one" x="104" y="112" width="10" height="10"/>
-  <rect class="sparse-one" x="272" y="112" width="10" height="10"/>
-  <text class="fig-text" x="40" y="135" text-anchor="end">T8</text>
-  <rect class="sparse-one" x="48" y="126" width="10" height="10"/>
-  <rect class="sparse-one" x="174" y="126" width="10" height="10"/>
-  <rect class="sparse-one" x="244" y="126" width="10" height="10"/>
-  <text class="fig-text" x="40" y="149" text-anchor="end">T9</text>
-  <rect class="sparse-one" x="146" y="140" width="10" height="10"/>
-  <rect class="sparse-one" x="216" y="140" width="10" height="10"/>
-  <rect class="sparse-one" x="314" y="140" width="10" height="10"/>
-  <text class="fig-text" x="40" y="163" text-anchor="end">T10</text>
-  <rect class="sparse-one" x="76" y="154" width="10" height="10"/>
-  <rect class="sparse-one" x="258" y="154" width="10" height="10"/>
-  <rect class="sparse-one" x="286" y="154" width="10" height="10"/>
-  <rect class="sparse-one" x="46" y="179" width="10" height="10"/>
-  <text class="fig-note" x="62" y="188">1: bought</text>
-  <rect class="fig-box" x="156" y="179" width="10" height="10"/>
-  <text class="fig-note" x="172" y="188">0: not bought</text>
-  <text class="fig-note" x="46" y="206">29 of 200 cells are 1</text>
-</svg>
-```
-
-```html figure=binarise
-<svg viewBox="0 0 360 140" role="img" aria-label="Two small tables side by side. Left: expression levels of six genes for three patients, where healthy tissue is about 1; most values are near 1 and four are above 4 (6.1, 5.2, 7.4 and 4.6). Right: the same table after the cut-off, 1 where the level is above 4 and 0 elsewhere, so only four cells hold 1.">
-  <style>.binarise-one { fill: var(--accent); }</style>
-  <text class="fig-note" x="22" y="14">level (healthy about 1)</text>
-  <text class="fig-note" x="202" y="14">1 if above 4</text>
-  <rect class="fig-box" x="22" y="40" width="144" height="54"/>
-  <path class="fig-line" d="M22 58 H166 M22 76 H166 M46 40 V94 M70 40 V94 M94 40 V94 M118 40 V94 M142 40 V94"/>
-  <text class="fig-note" x="34" y="34" text-anchor="middle">G1</text>
-  <text class="fig-note" x="58" y="34" text-anchor="middle">G2</text>
-  <text class="fig-note" x="82" y="34" text-anchor="middle">G3</text>
-  <text class="fig-note" x="106" y="34" text-anchor="middle">G4</text>
-  <text class="fig-note" x="130" y="34" text-anchor="middle">G5</text>
-  <text class="fig-note" x="154" y="34" text-anchor="middle">G6</text>
-  <text class="fig-text" x="34" y="53" text-anchor="middle">0.8</text>
-  <text class="fig-text binarise-one" x="58" y="53" text-anchor="middle">6.1</text>
-  <text class="fig-text" x="82" y="53" text-anchor="middle">1.2</text>
-  <text class="fig-text" x="106" y="53" text-anchor="middle">0.3</text>
-  <text class="fig-text" x="130" y="53" text-anchor="middle">1.0</text>
-  <text class="fig-text" x="154" y="53" text-anchor="middle">0.9</text>
-  <text class="fig-text" x="34" y="71" text-anchor="middle">1.1</text>
-  <text class="fig-text" x="58" y="71" text-anchor="middle">0.7</text>
-  <text class="fig-text" x="82" y="71" text-anchor="middle">0.9</text>
-  <text class="fig-text binarise-one" x="106" y="71" text-anchor="middle">5.2</text>
-  <text class="fig-text" x="130" y="71" text-anchor="middle">1.3</text>
-  <text class="fig-text" x="154" y="71" text-anchor="middle">0.6</text>
-  <text class="fig-text" x="34" y="89" text-anchor="middle">0.9</text>
-  <text class="fig-text binarise-one" x="58" y="89" text-anchor="middle">7.4</text>
-  <text class="fig-text" x="82" y="89" text-anchor="middle">1.0</text>
-  <text class="fig-text" x="106" y="89" text-anchor="middle">1.1</text>
-  <text class="fig-text" x="130" y="89" text-anchor="middle">0.8</text>
-  <text class="fig-text binarise-one" x="154" y="89" text-anchor="middle">4.6</text>
-  <rect class="fig-box" x="202" y="40" width="144" height="54"/>
-  <path class="fig-line" d="M202 58 H346 M202 76 H346 M226 40 V94 M250 40 V94 M274 40 V94 M298 40 V94 M322 40 V94"/>
-  <text class="fig-note" x="214" y="34" text-anchor="middle">G1</text>
-  <text class="fig-note" x="238" y="34" text-anchor="middle">G2</text>
-  <text class="fig-note" x="262" y="34" text-anchor="middle">G3</text>
-  <text class="fig-note" x="286" y="34" text-anchor="middle">G4</text>
-  <text class="fig-note" x="310" y="34" text-anchor="middle">G5</text>
-  <text class="fig-note" x="334" y="34" text-anchor="middle">G6</text>
-  <text class="fig-text" x="214" y="53" text-anchor="middle">0</text>
-  <text class="fig-text binarise-one" x="238" y="53" text-anchor="middle">1</text>
-  <text class="fig-text" x="262" y="53" text-anchor="middle">0</text>
-  <text class="fig-text" x="286" y="53" text-anchor="middle">0</text>
-  <text class="fig-text" x="310" y="53" text-anchor="middle">0</text>
-  <text class="fig-text" x="334" y="53" text-anchor="middle">0</text>
-  <text class="fig-text" x="214" y="71" text-anchor="middle">0</text>
-  <text class="fig-text" x="238" y="71" text-anchor="middle">0</text>
-  <text class="fig-text" x="262" y="71" text-anchor="middle">0</text>
-  <text class="fig-text binarise-one" x="286" y="71" text-anchor="middle">1</text>
-  <text class="fig-text" x="310" y="71" text-anchor="middle">0</text>
-  <text class="fig-text" x="334" y="71" text-anchor="middle">0</text>
-  <text class="fig-text" x="214" y="89" text-anchor="middle">0</text>
-  <text class="fig-text binarise-one" x="238" y="89" text-anchor="middle">1</text>
-  <text class="fig-text" x="262" y="89" text-anchor="middle">0</text>
-  <text class="fig-text" x="286" y="89" text-anchor="middle">0</text>
-  <text class="fig-text" x="310" y="89" text-anchor="middle">0</text>
-  <text class="fig-text binarise-one" x="334" y="89" text-anchor="middle">1</text>
-  <text class="fig-note" x="18" y="53" text-anchor="end">P1</text>
-  <text class="fig-note" x="18" y="71" text-anchor="end">P2</text>
-  <text class="fig-note" x="18" y="89" text-anchor="end">P3</text>
-  <defs><marker id="binarise-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-  <path class="fig-line" d="M170 67 H198" marker-end="url(#binarise-arrow)"/>
-  <text class="fig-note" x="22" y="118">with 20,000 genes: a few hundred 1s per patient</text>
-</svg>
-```
-
-```html figure=temps
-<svg viewBox="0 0 360 270" role="img" aria-label="Three line charts of one temperature. Top, readings every second for five minutes: a flat line with small random jumps. Middle, readings every hour for three days: three clear daily waves. Bottom, monthly averages for two years: two slow yearly waves, with no daily wave.">
-  <text class="fig-text" x="10" y="12">Every second, 5 minutes</text>
-  <text class="fig-note" x="350" y="12" text-anchor="end">sensor noise only</text>
-  <path class="fig-line" d="M10 76 H350"/>
-  <polyline class="fig-line fig-focus" points="10.0,41.3 12.3,32.3 14.6,49.3 16.8,34.3 19.1,44.0 21.4,44.1 23.7,27.3 26.0,40.8 28.3,42.4 30.5,36.4 32.8,33.3 35.1,42.3 37.4,37.5 39.7,49.6 41.9,44.9 44.2,45.4 46.5,52.4 48.8,53.7 51.1,54.6 53.4,43.9 55.6,43.4 57.9,44.5 60.2,41.5 62.5,52.4 64.8,42.6 67.0,40.2 69.3,36.2 71.6,48.6 73.9,45.1 76.2,57.7 78.5,45.9 80.7,59.1 83.0,53.0 85.3,33.5 87.6,59.1 89.9,35.8 92.1,39.5 94.4,44.5 96.7,38.5 99.0,37.9 101.3,33.9 103.6,43.8 105.8,46.6 108.1,46.7 110.4,49.7 112.7,42.4 115.0,48.1 117.2,33.7 119.5,56.5 121.8,50.5 124.1,49.4 126.4,58.3 128.7,27.3 130.9,60.7 133.2,44.2 135.5,46.1 137.8,29.2 140.1,57.4 142.3,33.7 144.6,47.7 146.9,43.2 149.2,47.2 151.5,37.1 153.8,50.9 156.0,42.6 158.3,39.3 160.6,27.8 162.9,60.7 165.2,30.2 167.4,34.7 169.7,45.8 172.0,39.7 174.3,45.6 176.6,29.3 178.9,40.4 181.1,43.7 183.4,43.8 185.7,43.6 188.0,43.4 190.3,48.8 192.6,26.1 194.8,56.9 197.1,70.0 199.4,43.0 201.7,43.2 204.0,39.1 206.2,43.6 208.5,43.2 210.8,39.4 213.1,34.5 215.4,45.5 217.7,44.9 219.9,27.0 222.2,37.9 224.5,49.7 226.8,24.0 229.1,36.0 231.3,46.6 233.6,51.1 235.9,39.7 238.2,48.5 240.5,50.2 242.8,52.1 245.0,46.0 247.3,33.4 249.6,45.4 251.9,53.3 254.2,36.8 256.4,41.5 258.7,35.5 261.0,32.7 263.3,43.3 265.6,43.2 267.9,42.4 270.1,50.8 272.4,36.8 274.7,31.4 277.0,40.7 279.3,43.9 281.5,44.0 283.8,48.1 286.1,48.3 288.4,45.1 290.7,48.6 293.0,45.4 295.2,54.3 297.5,39.3 299.8,41.6 302.1,51.0 304.4,59.9 306.6,42.1 308.9,33.5 311.2,47.7 313.5,45.8 315.8,46.4 318.1,37.0 320.3,49.1 322.6,34.4 324.9,44.4 327.2,34.9 329.5,41.8 331.7,43.8 334.0,53.5 336.3,47.4 338.6,44.1 340.9,36.9 343.2,40.1 345.4,47.4 347.7,38.8 350.0,34.4"/>
-  <text class="fig-text" x="10" y="104">Every hour, 3 days</text>
-  <text class="fig-note" x="350" y="104" text-anchor="end">the daily cycle</text>
-  <path class="fig-line" d="M10 168 H350"/>
-  <polyline class="fig-line fig-focus" points="10.0,154.6 14.8,158.6 19.6,160.6 24.4,159.3 29.2,159.0 33.9,159.4 38.7,153.7 43.5,150.8 48.3,146.0 53.1,137.1 57.9,132.2 62.7,129.7 67.5,123.8 72.3,119.7 77.0,119.5 81.8,117.9 86.6,117.3 91.4,123.6 96.2,123.4 101.0,127.2 105.8,132.8 110.6,141.5 115.4,144.2 120.1,151.4 124.9,153.4 129.7,156.8 134.5,159.6 139.3,162.0 144.1,161.0 148.9,156.3 153.7,155.9 158.5,149.1 163.2,143.9 168.0,139.7 172.8,129.5 177.6,128.3 182.4,120.3 187.2,124.0 192.0,122.3 196.8,116.0 201.5,117.3 206.3,121.1 211.1,124.1 215.9,131.7 220.7,134.7 225.5,141.0 230.3,145.1 235.1,148.4 239.9,154.3 244.6,157.2 249.4,161.2 254.2,161.4 259.0,159.8 263.8,158.3 268.6,152.2 273.4,151.4 278.2,141.5 283.0,140.9 287.7,131.8 292.5,129.8 297.3,121.2 302.1,120.3 306.9,117.7 311.7,116.4 316.5,119.5 321.3,122.4 326.1,127.5 330.8,126.3 335.6,134.8 340.4,140.2 345.2,144.8 350.0,146.5"/>
-  <text class="fig-text" x="10" y="196">Monthly average, 2 years</text>
-  <text class="fig-note" x="350" y="196" text-anchor="end">the seasons</text>
-  <path class="fig-line" d="M10 260 H350"/>
-  <polyline class="fig-line fig-focus" points="10.0,254.0 24.8,250.9 39.6,242.5 54.3,231.0 69.1,219.5 83.9,211.1 98.7,208.0 113.5,211.1 128.3,219.5 143.0,231.0 157.8,242.5 172.6,250.9 187.4,254.0 202.2,250.9 217.0,242.5 231.7,231.0 246.5,219.5 261.3,211.1 276.1,208.0 290.9,211.1 305.7,219.5 320.4,231.0 335.2,242.5 350.0,250.9"/>
+<svg viewBox="0 0 300 128" role="img" aria-label="Four small drawings. One feature: dots on a line. Two features: dots on a plane with two axes. Three features: dots among three axes drawn in perspective. 20,000 features: many lines from one point, which cannot be read as axes, and no dots.">
+  <style>.axes-dot { fill: var(--fg); }</style>
+  <path class="fig-line" d="M10 56 H78"/>
+  <path class="fig-line" d="M88 16 V88 H146"/>
+  <path class="fig-line" d="M166 88 V16 M166 88 H216 M166 88 L148 104"/>
+  <circle class="axes-dot" cx="16" cy="56" r="3"/>
+  <circle class="axes-dot" cx="26" cy="56" r="3"/>
+  <circle class="axes-dot" cx="36" cy="56" r="3"/>
+  <circle class="axes-dot" cx="49" cy="56" r="3"/>
+  <circle class="axes-dot" cx="60" cy="56" r="3"/>
+  <circle class="axes-dot" cx="72" cy="56" r="3"/>
+  <circle class="axes-dot" cx="98" cy="70" r="3"/>
+  <circle class="axes-dot" cx="108" cy="40" r="3"/>
+  <circle class="axes-dot" cx="119" cy="58" r="3"/>
+  <circle class="axes-dot" cx="128" cy="30" r="3"/>
+  <circle class="axes-dot" cx="138" cy="76" r="3"/>
+  <circle class="axes-dot" cx="114" cy="80" r="3"/>
+  <circle class="axes-dot" cx="132" cy="50" r="3"/>
+  <circle class="axes-dot" cx="176" cy="60" r="3"/>
+  <circle class="axes-dot" cx="188" cy="44" r="3"/>
+  <circle class="axes-dot" cx="200" cy="72" r="3"/>
+  <circle class="axes-dot" cx="180" cy="80" r="3"/>
+  <circle class="axes-dot" cx="208" cy="52" r="3"/>
+  <circle class="axes-dot" cx="196" cy="62" r="3"/>
+  <circle class="axes-dot" cx="176" cy="34" r="3"/>
+  <path class="fig-line fig-focus" d="M257 52 L291 52 M257 52 L290.48 57.9 M257 52 L288.95 63.63 M257 52 L286.44 69 M257 52 L283.05 73.85 M257 52 L278.85 78.05 M257 52 L274 81.44 M257 52 L268.63 83.95 M257 52 L262.9 85.48 M257 52 L257 86 M257 52 L251.1 85.48 M257 52 L245.37 83.95 M257 52 L240 81.44 M257 52 L235.15 78.05 M257 52 L230.95 73.85 M257 52 L227.56 69 M257 52 L225.05 63.63 M257 52 L223.52 57.9 M257 52 L223 52 M257 52 L223.52 46.1 M257 52 L225.05 40.37 M257 52 L227.56 35 M257 52 L230.95 30.15 M257 52 L235.15 25.95 M257 52 L240 22.56 M257 52 L245.37 20.05 M257 52 L251.1 18.52 M257 52 L257 18 M257 52 L262.9 18.52 M257 52 L268.63 20.05 M257 52 L274 22.56 M257 52 L278.85 25.95 M257 52 L283.05 30.15 M257 52 L286.44 35 M257 52 L288.95 40.37 M257 52 L290.48 46.1"/>
+  <text class="fig-text" x="44" y="108" text-anchor="middle">1</text>
+  <text class="fig-note" x="44" y="121" text-anchor="middle">feature</text>
+  <text class="fig-text" x="117" y="108" text-anchor="middle">2</text>
+  <text class="fig-note" x="117" y="121" text-anchor="middle">features</text>
+  <text class="fig-text" x="186" y="108" text-anchor="middle">3</text>
+  <text class="fig-note" x="186" y="121" text-anchor="middle">features</text>
+  <text class="fig-text" x="257" y="108" text-anchor="middle">20,000</text>
+  <text class="fig-note" x="257" y="121" text-anchor="middle">features</text>
 </svg>
 ```
 
 ```html figure=chance
-<svg viewBox="0 0 360 214" role="img" aria-label="A table of six patients with a disease column (yes, no, yes, yes, no, no) and eight gene columns of filled and empty squares. Gene 6 is outlined: its filled squares match the yes rows exactly. Below a line, a new patient P7 has no disease, but gene 6 is filled, so gene 6 is wrong for P7.">
+<svg viewBox="0 0 300 216" role="img" aria-label="A table of six patients, P1 to P6, with a disease column and eight gene columns of filled and empty squares; a filled square is 1. The disease column is filled for P1, P3 and P4. Gene 6 is filled for exactly the same patients, and both columns are outlined. Below a line, a new patient P7 has no disease, but gene 6 is filled, so gene 6 is wrong for P7.">
   <style>.chance-one { fill: var(--fg); } .chance-wrong { fill: var(--accent); }</style>
-  <text class="fig-note" x="68" y="16" text-anchor="middle">disease</text>
-  <text class="fig-note" x="119" y="16" text-anchor="middle">G1</text>
-  <text class="fig-note" x="149" y="16" text-anchor="middle">G2</text>
-  <text class="fig-note" x="179" y="16" text-anchor="middle">G3</text>
-  <text class="fig-note" x="209" y="16" text-anchor="middle">G4</text>
-  <text class="fig-note" x="239" y="16" text-anchor="middle">G5</text>
-  <text class="fig-note" x="269" y="16" text-anchor="middle">G6</text>
-  <text class="fig-note" x="299" y="16" text-anchor="middle">G7</text>
-  <text class="fig-note" x="329" y="16" text-anchor="middle">G8</text>
-  <text class="fig-text" x="10" y="38">P1</text>
-  <text class="fig-text" x="68" y="38" text-anchor="middle">yes</text>
-  <rect class="fig-box" x="112" y="27" width="14" height="14"/>
-  <rect class="chance-one" x="114" y="29" width="10" height="10"/>
-  <rect class="fig-box" x="142" y="27" width="14" height="14"/>
-  <rect class="fig-box" x="172" y="27" width="14" height="14"/>
-  <rect class="chance-one" x="174" y="29" width="10" height="10"/>
-  <rect class="fig-box" x="202" y="27" width="14" height="14"/>
-  <rect class="fig-box" x="232" y="27" width="14" height="14"/>
-  <rect class="chance-one" x="234" y="29" width="10" height="10"/>
-  <rect class="fig-box" x="262" y="27" width="14" height="14"/>
-  <rect class="chance-one" x="264" y="29" width="10" height="10"/>
-  <rect class="fig-box" x="292" y="27" width="14" height="14"/>
-  <rect class="fig-box" x="322" y="27" width="14" height="14"/>
-  <rect class="chance-one" x="324" y="29" width="10" height="10"/>
-  <text class="fig-text" x="10" y="60">P2</text>
-  <text class="fig-text" x="68" y="60" text-anchor="middle">no</text>
-  <rect class="fig-box" x="112" y="49" width="14" height="14"/>
-  <rect class="chance-one" x="114" y="51" width="10" height="10"/>
-  <rect class="fig-box" x="142" y="49" width="14" height="14"/>
-  <rect class="fig-box" x="172" y="49" width="14" height="14"/>
-  <rect class="fig-box" x="202" y="49" width="14" height="14"/>
-  <rect class="chance-one" x="204" y="51" width="10" height="10"/>
-  <rect class="fig-box" x="232" y="49" width="14" height="14"/>
-  <rect class="fig-box" x="262" y="49" width="14" height="14"/>
-  <rect class="fig-box" x="292" y="49" width="14" height="14"/>
-  <rect class="chance-one" x="294" y="51" width="10" height="10"/>
-  <rect class="fig-box" x="322" y="49" width="14" height="14"/>
-  <text class="fig-text" x="10" y="82">P3</text>
-  <text class="fig-text" x="68" y="82" text-anchor="middle">yes</text>
-  <rect class="fig-box" x="112" y="71" width="14" height="14"/>
-  <rect class="fig-box" x="142" y="71" width="14" height="14"/>
-  <rect class="chance-one" x="144" y="73" width="10" height="10"/>
-  <rect class="fig-box" x="172" y="71" width="14" height="14"/>
-  <rect class="fig-box" x="202" y="71" width="14" height="14"/>
-  <rect class="chance-one" x="204" y="73" width="10" height="10"/>
-  <rect class="fig-box" x="232" y="71" width="14" height="14"/>
-  <rect class="chance-one" x="234" y="73" width="10" height="10"/>
-  <rect class="fig-box" x="262" y="71" width="14" height="14"/>
-  <rect class="chance-one" x="264" y="73" width="10" height="10"/>
-  <rect class="fig-box" x="292" y="71" width="14" height="14"/>
-  <rect class="fig-box" x="322" y="71" width="14" height="14"/>
-  <rect class="chance-one" x="324" y="73" width="10" height="10"/>
-  <text class="fig-text" x="10" y="104">P4</text>
-  <text class="fig-text" x="68" y="104" text-anchor="middle">yes</text>
-  <rect class="fig-box" x="112" y="93" width="14" height="14"/>
-  <rect class="chance-one" x="114" y="95" width="10" height="10"/>
-  <rect class="fig-box" x="142" y="93" width="14" height="14"/>
-  <rect class="chance-one" x="144" y="95" width="10" height="10"/>
-  <rect class="fig-box" x="172" y="93" width="14" height="14"/>
-  <rect class="chance-one" x="174" y="95" width="10" height="10"/>
-  <rect class="fig-box" x="202" y="93" width="14" height="14"/>
-  <rect class="fig-box" x="232" y="93" width="14" height="14"/>
-  <rect class="fig-box" x="262" y="93" width="14" height="14"/>
-  <rect class="chance-one" x="264" y="95" width="10" height="10"/>
-  <rect class="fig-box" x="292" y="93" width="14" height="14"/>
-  <rect class="chance-one" x="294" y="95" width="10" height="10"/>
-  <rect class="fig-box" x="322" y="93" width="14" height="14"/>
-  <rect class="chance-one" x="324" y="95" width="10" height="10"/>
-  <text class="fig-text" x="10" y="126">P5</text>
-  <text class="fig-text" x="68" y="126" text-anchor="middle">no</text>
-  <rect class="fig-box" x="112" y="115" width="14" height="14"/>
-  <rect class="fig-box" x="142" y="115" width="14" height="14"/>
-  <rect class="chance-one" x="144" y="117" width="10" height="10"/>
-  <rect class="fig-box" x="172" y="115" width="14" height="14"/>
-  <rect class="fig-box" x="202" y="115" width="14" height="14"/>
-  <rect class="fig-box" x="232" y="115" width="14" height="14"/>
-  <rect class="chance-one" x="234" y="117" width="10" height="10"/>
-  <rect class="fig-box" x="262" y="115" width="14" height="14"/>
-  <rect class="fig-box" x="292" y="115" width="14" height="14"/>
-  <rect class="chance-one" x="294" y="117" width="10" height="10"/>
-  <rect class="fig-box" x="322" y="115" width="14" height="14"/>
-  <rect class="chance-one" x="324" y="117" width="10" height="10"/>
-  <text class="fig-text" x="10" y="148">P6</text>
-  <text class="fig-text" x="68" y="148" text-anchor="middle">no</text>
-  <rect class="fig-box" x="112" y="137" width="14" height="14"/>
-  <rect class="chance-one" x="114" y="139" width="10" height="10"/>
-  <rect class="fig-box" x="142" y="137" width="14" height="14"/>
-  <rect class="fig-box" x="172" y="137" width="14" height="14"/>
-  <rect class="chance-one" x="174" y="139" width="10" height="10"/>
-  <rect class="fig-box" x="202" y="137" width="14" height="14"/>
-  <rect class="chance-one" x="204" y="139" width="10" height="10"/>
-  <rect class="fig-box" x="232" y="137" width="14" height="14"/>
-  <rect class="fig-box" x="262" y="137" width="14" height="14"/>
-  <rect class="fig-box" x="292" y="137" width="14" height="14"/>
-  <rect class="chance-one" x="294" y="139" width="10" height="10"/>
-  <rect class="fig-box" x="322" y="137" width="14" height="14"/>
-  <path class="fig-line" d="M8 162 H350"/>
-  <text class="fig-text" x="10" y="184">P7</text>
-  <text class="fig-text" x="68" y="184" text-anchor="middle">no</text>
-  <rect class="fig-box" x="112" y="173" width="14" height="14"/>
-  <rect class="fig-box" x="142" y="173" width="14" height="14"/>
-  <rect class="chance-one" x="144" y="175" width="10" height="10"/>
-  <rect class="fig-box" x="172" y="173" width="14" height="14"/>
-  <rect class="chance-one" x="174" y="175" width="10" height="10"/>
-  <rect class="fig-box" x="202" y="173" width="14" height="14"/>
-  <rect class="fig-box" x="232" y="173" width="14" height="14"/>
-  <rect class="chance-one" x="234" y="175" width="10" height="10"/>
-  <rect class="fig-box" x="262" y="173" width="14" height="14"/>
-  <rect class="chance-wrong" x="264" y="175" width="10" height="10"/>
-  <rect class="fig-box" x="292" y="173" width="14" height="14"/>
-  <rect class="chance-one" x="294" y="175" width="10" height="10"/>
-  <rect class="fig-box" x="322" y="173" width="14" height="14"/>
-  <rect class="fig-line fig-focus" x="256" y="22" width="26" height="136" rx="3"/>
-  <text class="fig-note" x="10" y="206">new patient: G6 says yes, P7 is healthy</text>
+  <text class="fig-text" x="48" y="16" text-anchor="middle">disease</text>
+  <text class="fig-note" x="86" y="16" text-anchor="middle">G1</text>
+  <text class="fig-note" x="112" y="16" text-anchor="middle">G2</text>
+  <text class="fig-note" x="138" y="16" text-anchor="middle">G3</text>
+  <text class="fig-note" x="164" y="16" text-anchor="middle">G4</text>
+  <text class="fig-note" x="190" y="16" text-anchor="middle">G5</text>
+  <text class="fig-text" x="216" y="16" text-anchor="middle">G6</text>
+  <text class="fig-note" x="242" y="16" text-anchor="middle">G7</text>
+  <text class="fig-note" x="268" y="16" text-anchor="middle">G8</text>
+  <text class="fig-note" x="8" y="38">P1</text>
+  <rect class="fig-box" x="41" y="27" width="14" height="14"/>
+  <rect class="chance-one" x="43" y="29" width="10" height="10"/>
+  <rect class="fig-box" x="79" y="27" width="14" height="14"/>
+  <rect class="chance-one" x="81" y="29" width="10" height="10"/>
+  <rect class="fig-box" x="105" y="27" width="14" height="14"/>
+  <rect class="fig-box" x="131" y="27" width="14" height="14"/>
+  <rect class="chance-one" x="133" y="29" width="10" height="10"/>
+  <rect class="fig-box" x="157" y="27" width="14" height="14"/>
+  <rect class="fig-box" x="183" y="27" width="14" height="14"/>
+  <rect class="chance-one" x="185" y="29" width="10" height="10"/>
+  <rect class="fig-box" x="209" y="27" width="14" height="14"/>
+  <rect class="chance-one" x="211" y="29" width="10" height="10"/>
+  <rect class="fig-box" x="235" y="27" width="14" height="14"/>
+  <rect class="fig-box" x="261" y="27" width="14" height="14"/>
+  <rect class="chance-one" x="263" y="29" width="10" height="10"/>
+  <text class="fig-note" x="8" y="60">P2</text>
+  <rect class="fig-box" x="41" y="49" width="14" height="14"/>
+  <rect class="fig-box" x="79" y="49" width="14" height="14"/>
+  <rect class="chance-one" x="81" y="51" width="10" height="10"/>
+  <rect class="fig-box" x="105" y="49" width="14" height="14"/>
+  <rect class="fig-box" x="131" y="49" width="14" height="14"/>
+  <rect class="fig-box" x="157" y="49" width="14" height="14"/>
+  <rect class="chance-one" x="159" y="51" width="10" height="10"/>
+  <rect class="fig-box" x="183" y="49" width="14" height="14"/>
+  <rect class="fig-box" x="209" y="49" width="14" height="14"/>
+  <rect class="fig-box" x="235" y="49" width="14" height="14"/>
+  <rect class="chance-one" x="237" y="51" width="10" height="10"/>
+  <rect class="fig-box" x="261" y="49" width="14" height="14"/>
+  <text class="fig-note" x="8" y="82">P3</text>
+  <rect class="fig-box" x="41" y="71" width="14" height="14"/>
+  <rect class="chance-one" x="43" y="73" width="10" height="10"/>
+  <rect class="fig-box" x="79" y="71" width="14" height="14"/>
+  <rect class="fig-box" x="105" y="71" width="14" height="14"/>
+  <rect class="chance-one" x="107" y="73" width="10" height="10"/>
+  <rect class="fig-box" x="131" y="71" width="14" height="14"/>
+  <rect class="fig-box" x="157" y="71" width="14" height="14"/>
+  <rect class="chance-one" x="159" y="73" width="10" height="10"/>
+  <rect class="fig-box" x="183" y="71" width="14" height="14"/>
+  <rect class="chance-one" x="185" y="73" width="10" height="10"/>
+  <rect class="fig-box" x="209" y="71" width="14" height="14"/>
+  <rect class="chance-one" x="211" y="73" width="10" height="10"/>
+  <rect class="fig-box" x="235" y="71" width="14" height="14"/>
+  <rect class="fig-box" x="261" y="71" width="14" height="14"/>
+  <rect class="chance-one" x="263" y="73" width="10" height="10"/>
+  <text class="fig-note" x="8" y="104">P4</text>
+  <rect class="fig-box" x="41" y="93" width="14" height="14"/>
+  <rect class="chance-one" x="43" y="95" width="10" height="10"/>
+  <rect class="fig-box" x="79" y="93" width="14" height="14"/>
+  <rect class="chance-one" x="81" y="95" width="10" height="10"/>
+  <rect class="fig-box" x="105" y="93" width="14" height="14"/>
+  <rect class="chance-one" x="107" y="95" width="10" height="10"/>
+  <rect class="fig-box" x="131" y="93" width="14" height="14"/>
+  <rect class="chance-one" x="133" y="95" width="10" height="10"/>
+  <rect class="fig-box" x="157" y="93" width="14" height="14"/>
+  <rect class="fig-box" x="183" y="93" width="14" height="14"/>
+  <rect class="fig-box" x="209" y="93" width="14" height="14"/>
+  <rect class="chance-one" x="211" y="95" width="10" height="10"/>
+  <rect class="fig-box" x="235" y="93" width="14" height="14"/>
+  <rect class="chance-one" x="237" y="95" width="10" height="10"/>
+  <rect class="fig-box" x="261" y="93" width="14" height="14"/>
+  <rect class="chance-one" x="263" y="95" width="10" height="10"/>
+  <text class="fig-note" x="8" y="126">P5</text>
+  <rect class="fig-box" x="41" y="115" width="14" height="14"/>
+  <rect class="fig-box" x="79" y="115" width="14" height="14"/>
+  <rect class="fig-box" x="105" y="115" width="14" height="14"/>
+  <rect class="chance-one" x="107" y="117" width="10" height="10"/>
+  <rect class="fig-box" x="131" y="115" width="14" height="14"/>
+  <rect class="fig-box" x="157" y="115" width="14" height="14"/>
+  <rect class="fig-box" x="183" y="115" width="14" height="14"/>
+  <rect class="chance-one" x="185" y="117" width="10" height="10"/>
+  <rect class="fig-box" x="209" y="115" width="14" height="14"/>
+  <rect class="fig-box" x="235" y="115" width="14" height="14"/>
+  <rect class="chance-one" x="237" y="117" width="10" height="10"/>
+  <rect class="fig-box" x="261" y="115" width="14" height="14"/>
+  <rect class="chance-one" x="263" y="117" width="10" height="10"/>
+  <text class="fig-note" x="8" y="148">P6</text>
+  <rect class="fig-box" x="41" y="137" width="14" height="14"/>
+  <rect class="fig-box" x="79" y="137" width="14" height="14"/>
+  <rect class="chance-one" x="81" y="139" width="10" height="10"/>
+  <rect class="fig-box" x="105" y="137" width="14" height="14"/>
+  <rect class="fig-box" x="131" y="137" width="14" height="14"/>
+  <rect class="chance-one" x="133" y="139" width="10" height="10"/>
+  <rect class="fig-box" x="157" y="137" width="14" height="14"/>
+  <rect class="chance-one" x="159" y="139" width="10" height="10"/>
+  <rect class="fig-box" x="183" y="137" width="14" height="14"/>
+  <rect class="fig-box" x="209" y="137" width="14" height="14"/>
+  <rect class="fig-box" x="235" y="137" width="14" height="14"/>
+  <rect class="chance-one" x="237" y="139" width="10" height="10"/>
+  <rect class="fig-box" x="261" y="137" width="14" height="14"/>
+  <rect class="fig-line fig-focus" x="37" y="24" width="22" height="130" rx="3"/>
+  <rect class="fig-line fig-focus" x="205" y="24" width="22" height="130" rx="3"/>
+  <path class="fig-line" d="M8 162 H292"/>
+  <text class="fig-note" x="8" y="184">P7</text>
+  <rect class="fig-box" x="41" y="173" width="14" height="14"/>
+  <rect class="fig-box" x="79" y="173" width="14" height="14"/>
+  <rect class="fig-box" x="105" y="173" width="14" height="14"/>
+  <rect class="chance-one" x="107" y="175" width="10" height="10"/>
+  <rect class="fig-box" x="131" y="173" width="14" height="14"/>
+  <rect class="chance-one" x="133" y="175" width="10" height="10"/>
+  <rect class="fig-box" x="157" y="173" width="14" height="14"/>
+  <rect class="fig-box" x="183" y="173" width="14" height="14"/>
+  <rect class="chance-one" x="185" y="175" width="10" height="10"/>
+  <rect class="fig-box" x="209" y="173" width="14" height="14"/>
+  <rect class="chance-wrong" x="211" y="175" width="10" height="10"/>
+  <rect class="fig-box" x="235" y="173" width="14" height="14"/>
+  <rect class="chance-one" x="237" y="175" width="10" height="10"/>
+  <rect class="fig-box" x="261" y="173" width="14" height="14"/>
+  <rect class="fig-line fig-focus" x="205" y="169" width="22" height="22" rx="3"/>
+  <text class="fig-note" x="8" y="208">new patient P7: G6 is wrong</text>
+</svg>
+```
+
+```html figure=sparse
+<svg viewBox="0 0 300 210" role="img" aria-label="A grid of 10 rows, transactions T1 to T10, and 60 columns, one per item. Each row has two to four filled cells, the items bought; every other cell is empty. 28 of the 600 cells are filled, about 5 percent.">
+  <style>.sparse-grid { fill: none; stroke: var(--line); } .sparse-one { fill: var(--accent); }</style>
+  <text class="fig-note" x="161" y="14" text-anchor="middle">60 items, one column each</text>
+  <path class="sparse-grid" d="M36.3 22 V162 M40.6 22 V162 M44.9 22 V162 M49.2 22 V162 M53.5 22 V162 M57.8 22 V162 M62.1 22 V162 M66.4 22 V162 M70.7 22 V162 M75 22 V162 M79.3 22 V162 M83.6 22 V162 M87.9 22 V162 M92.2 22 V162 M96.5 22 V162 M100.8 22 V162 M105.1 22 V162 M109.4 22 V162 M113.7 22 V162 M118 22 V162 M122.3 22 V162 M126.6 22 V162 M130.9 22 V162 M135.2 22 V162 M139.5 22 V162 M143.8 22 V162 M148.1 22 V162 M152.4 22 V162 M156.7 22 V162 M161 22 V162 M165.3 22 V162 M169.6 22 V162 M173.9 22 V162 M178.2 22 V162 M182.5 22 V162 M186.8 22 V162 M191.1 22 V162 M195.4 22 V162 M199.7 22 V162 M204 22 V162 M208.3 22 V162 M212.6 22 V162 M216.9 22 V162 M221.2 22 V162 M225.5 22 V162 M229.8 22 V162 M234.1 22 V162 M238.4 22 V162 M242.7 22 V162 M247 22 V162 M251.3 22 V162 M255.6 22 V162 M259.9 22 V162 M264.2 22 V162 M268.5 22 V162 M272.8 22 V162 M277.1 22 V162 M281.4 22 V162 M285.7 22 V162 M32 36 H290 M32 50 H290 M32 64 H290 M32 78 H290 M32 92 H290 M32 106 H290 M32 120 H290 M32 134 H290 M32 148 H290"/>
+  <rect class="fig-line" x="32" y="22" width="258" height="140"/>
+  <text class="fig-note" x="28" y="33" text-anchor="end">T1</text>
+  <text class="fig-note" x="28" y="47" text-anchor="end">T2</text>
+  <text class="fig-note" x="28" y="61" text-anchor="end">T3</text>
+  <text class="fig-note" x="28" y="75" text-anchor="end">T4</text>
+  <text class="fig-note" x="28" y="89" text-anchor="end">T5</text>
+  <text class="fig-note" x="28" y="103" text-anchor="end">T6</text>
+  <text class="fig-note" x="28" y="117" text-anchor="end">T7</text>
+  <text class="fig-note" x="28" y="131" text-anchor="end">T8</text>
+  <text class="fig-note" x="28" y="145" text-anchor="end">T9</text>
+  <text class="fig-note" x="28" y="159" text-anchor="end">T10</text>
+  <g data-count="28">
+    <rect class="sparse-one" x="67" y="24" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="105.7" y="24" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="165.9" y="24" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="62.7" y="38" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="122.9" y="38" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="62.7" y="52" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="122.9" y="52" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="183.1" y="52" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="286.3" y="52" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="41.2" y="66" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="230.4" y="66" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="148.7" y="80" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="226.1" y="80" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="230.4" y="80" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="45.5" y="94" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="62.7" y="94" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="127.2" y="94" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="62.7" y="108" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="243.3" y="108" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="58.4" y="122" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="234.7" y="122" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="247.6" y="122" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="273.4" y="122" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="88.5" y="136" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="217.5" y="136" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="54.1" y="150" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="226.1" y="150" width="3.1" height="10" data-item/>
+    <rect class="sparse-one" x="273.4" y="150" width="3.1" height="10" data-item/>
+  </g>
+  <path class="fig-line" d="M55.65 163 V171 M133.05 163 V171"/>
+  <text class="fig-note" x="52.65" y="182">1: bought</text>
+  <text class="fig-note" x="130.05" y="182">0: not bought</text>
+  <text class="fig-note" x="8" y="202">28 of 600 cells are 1</text>
+</svg>
+```
+
+```html figure=binarise
+<svg viewBox="0 0 300 202" role="img" aria-label="Two tables of three patients by six genes, one above the other, with the same columns. Top: expression levels, most near 1, four above 4 (6.1, 5.2, 7.4 and 4.6), each ringed. An arrow labelled 1 if above 4 leads to the bottom table, which holds 1 in those four ringed cells and 0 everywhere else.">
+  <text class="fig-note" x="8" y="14">level (healthy tissue about 1)</text>
+  <text class="fig-note" x="52" y="32" text-anchor="middle">G1</text>
+  <text class="fig-note" x="92" y="32" text-anchor="middle">G2</text>
+  <text class="fig-note" x="132" y="32" text-anchor="middle">G3</text>
+  <text class="fig-note" x="172" y="32" text-anchor="middle">G4</text>
+  <text class="fig-note" x="212" y="32" text-anchor="middle">G5</text>
+  <text class="fig-note" x="252" y="32" text-anchor="middle">G6</text>
+  <rect class="fig-line fig-focus" x="76" y="42.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line fig-focus" x="156" y="60.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line fig-focus" x="76" y="78.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line fig-focus" x="236" y="78.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line" x="32" y="40" width="240" height="54" id="binarise-high"/>
+  <path class="fig-line" d="M32 58 H272 M32 76 H272 M72 40 V94 M112 40 V94 M152 40 V94 M192 40 V94 M232 40 V94"/>
+  <text class="fig-note" x="8" y="53">P1</text>
+  <text class="fig-text" x="52" y="53" text-anchor="middle">0.8</text>
+  <text class="fig-text" x="92" y="53" text-anchor="middle">6.1</text>
+  <text class="fig-text" x="132" y="53" text-anchor="middle">1.2</text>
+  <text class="fig-text" x="172" y="53" text-anchor="middle">0.3</text>
+  <text class="fig-text" x="212" y="53" text-anchor="middle">1.0</text>
+  <text class="fig-text" x="252" y="53" text-anchor="middle">0.9</text>
+  <text class="fig-note" x="8" y="71">P2</text>
+  <text class="fig-text" x="52" y="71" text-anchor="middle">1.1</text>
+  <text class="fig-text" x="92" y="71" text-anchor="middle">0.7</text>
+  <text class="fig-text" x="132" y="71" text-anchor="middle">0.9</text>
+  <text class="fig-text" x="172" y="71" text-anchor="middle">5.2</text>
+  <text class="fig-text" x="212" y="71" text-anchor="middle">1.3</text>
+  <text class="fig-text" x="252" y="71" text-anchor="middle">0.6</text>
+  <text class="fig-note" x="8" y="89">P3</text>
+  <text class="fig-text" x="52" y="89" text-anchor="middle">0.9</text>
+  <text class="fig-text" x="92" y="89" text-anchor="middle">7.4</text>
+  <text class="fig-text" x="132" y="89" text-anchor="middle">1.0</text>
+  <text class="fig-text" x="172" y="89" text-anchor="middle">1.1</text>
+  <text class="fig-text" x="212" y="89" text-anchor="middle">0.8</text>
+  <text class="fig-text" x="252" y="89" text-anchor="middle">4.6</text>
+  <defs><marker id="binarise-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <path class="fig-line" d="M132 100 V120" marker-end="url(#binarise-arrow)" data-to="binarise-low"/>
+  <text class="fig-note" x="140" y="114">1 if above 4</text>
+  <rect class="fig-line fig-focus" x="76" y="122.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line fig-focus" x="156" y="140.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line fig-focus" x="76" y="158.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line fig-focus" x="236" y="158.5" width="32" height="13" rx="3"/>
+  <rect class="fig-line" x="32" y="120" width="240" height="54" id="binarise-low"/>
+  <path class="fig-line" d="M32 138 H272 M32 156 H272 M72 120 V174 M112 120 V174 M152 120 V174 M192 120 V174 M232 120 V174"/>
+  <text class="fig-note" x="8" y="133">P1</text>
+  <text class="fig-note" x="52" y="133" text-anchor="middle">0</text>
+  <text class="fig-text" x="92" y="133" text-anchor="middle">1</text>
+  <text class="fig-note" x="132" y="133" text-anchor="middle">0</text>
+  <text class="fig-note" x="172" y="133" text-anchor="middle">0</text>
+  <text class="fig-note" x="212" y="133" text-anchor="middle">0</text>
+  <text class="fig-note" x="252" y="133" text-anchor="middle">0</text>
+  <text class="fig-note" x="8" y="151">P2</text>
+  <text class="fig-note" x="52" y="151" text-anchor="middle">0</text>
+  <text class="fig-note" x="92" y="151" text-anchor="middle">0</text>
+  <text class="fig-note" x="132" y="151" text-anchor="middle">0</text>
+  <text class="fig-text" x="172" y="151" text-anchor="middle">1</text>
+  <text class="fig-note" x="212" y="151" text-anchor="middle">0</text>
+  <text class="fig-note" x="252" y="151" text-anchor="middle">0</text>
+  <text class="fig-note" x="8" y="169">P3</text>
+  <text class="fig-note" x="52" y="169" text-anchor="middle">0</text>
+  <text class="fig-text" x="92" y="169" text-anchor="middle">1</text>
+  <text class="fig-note" x="132" y="169" text-anchor="middle">0</text>
+  <text class="fig-note" x="172" y="169" text-anchor="middle">0</text>
+  <text class="fig-note" x="212" y="169" text-anchor="middle">0</text>
+  <text class="fig-text" x="252" y="169" text-anchor="middle">1</text>
+  <text class="fig-note" x="8" y="194">7.4 and 4.6 both become 1</text>
+</svg>
+```
+
+```html figure=temps
+<svg viewBox="0 0 300 284" role="img" aria-label="Three line charts of one temperature. Top, every second for 5 minutes: a jagged line whose scale bar is 0.5 degrees, mostly sensor noise. Middle, every hour for 3 days: three daily waves about 8 degrees high, scale bar 10 degrees. Bottom, monthly averages for 2 years: two yearly waves about 10 degrees high, with no daily wave, scale bar 10 degrees.">
+  <text class="fig-text" x="8" y="19">Every second</text>
+  <text class="fig-note" x="292" y="19" text-anchor="end">over 5 minutes</text>
+  <polyline class="fig-line fig-focus" points="8,56.54 9.49,54.12 10.99,59.26 12.48,54.66 13.97,51.41 15.47,54.25 16.96,47.76 18.45,61.42 19.95,56.05 21.44,60.33 22.93,60.73 24.43,57.33 25.92,55.01 27.41,53.86 28.91,53.32 30.4,43.62 31.89,51.25 33.39,64.97 34.88,54.85 36.37,59.44 37.87,58.8 39.36,48.55 40.85,57.07 42.35,66.71 43.84,54 45.33,57.33 46.83,62.23 48.32,60.77 49.81,59.07 51.31,55.66 52.8,57.87 54.29,55.04 55.79,45.12 57.28,59.84 58.77,59.84 60.27,56.67 61.76,49.09 63.25,59.14 64.75,47.11 66.24,62.43 67.73,60.84 69.23,55.32 70.72,59.81 72.21,58.39 73.71,52.36 75.2,50.79 76.69,54.16 78.19,56.3 79.68,47.19 81.17,52.42 82.67,55.95 84.16,47.79 85.65,59.59 87.15,53.58 88.64,50.77 90.13,54.48 91.63,57.59 93.12,52.37 94.61,57.32 96.11,57.58 97.6,59.93 99.09,46.86 100.59,57.2 102.08,47.61 103.57,51.9 105.07,55.45 106.56,50.21 108.05,52.38 109.55,53.13 111.04,61.53 112.53,53.38 114.03,48.73 115.52,50.96 117.01,48.08 118.51,45.26 120,51.26 121.49,42.46 122.99,61.96 124.48,54.78 125.97,67.53 127.47,48.76 128.96,52.78 130.45,43.81 131.95,55.27 133.44,64.53 134.93,45.98 136.43,60.61 137.92,60.15 139.41,53.99 140.91,49.45 142.4,55.77 143.89,51.84 145.39,63.37 146.88,43.11 148.37,53.13 149.87,52.04 151.36,49.39 152.85,51.68 154.35,51.47 155.84,57.74 157.33,53.13 158.83,50.01 160.32,46.57 161.81,53.04 163.31,51.82 164.8,50.39 166.29,49.04 167.79,51.04 169.28,53.57 170.77,54.97 172.27,45.78 173.76,50.38 175.25,51.87 176.75,32.47 178.24,46.96 179.73,47.08 181.23,50.96 182.72,57.46 184.21,45.37 185.71,52.18 187.2,51.35 188.69,45.85 190.19,45.86 191.68,50.17 193.17,51.37 194.67,39.68 196.16,48.18 197.65,57.09 199.15,47.1 200.64,50.41 202.13,51.04 203.63,47.36 205.12,49.82 206.61,39.86 208.11,49.9 209.6,49.59 211.09,44.46 212.59,54.08 214.08,45.2 215.57,51.17 217.07,44.16 218.56,55.5 220.05,48.36 221.55,59.61 223.04,53.09 224.53,50.49 226.03,47.77 227.52,39.44 229.01,40.16 230.51,57.91 232,54.6"/>
+  <path class="fig-line" d="M286 30 H294 M290 30 V70 M286 70 H294"/>
+  <text class="fig-note" x="282" y="54" text-anchor="end">0.5 °C</text>
+  <text class="fig-note" x="8" y="88">mostly sensor noise</text>
+  <text class="fig-text" x="8" y="111">Every hour</text>
+  <text class="fig-note" x="292" y="111" text-anchor="end">over 3 days</text>
+  <polyline class="fig-line fig-focus" points="8,152.07 11.11,155.59 14.22,159.35 17.33,157.67 20.44,159.06 23.56,157.14 26.67,155.08 29.78,150.57 32.89,143.7 36,141.8 39.11,138.24 42.22,131.24 45.33,131.5 48.44,128.58 51.56,127.12 54.67,125.75 57.78,127.17 60.89,126.66 64,131.29 67.11,133.58 70.22,137.85 73.33,143.29 76.44,147.57 79.56,150.32 82.67,156.32 85.78,156.09 88.89,157.62 92,158.09 95.11,157.8 98.22,155.69 101.33,153.99 104.44,149.49 107.56,148.35 110.67,141.16 113.78,139.17 116.89,133.67 120,131.5 123.11,128.91 126.22,127.75 129.33,124.65 132.44,128.1 135.56,129.84 138.67,130.68 141.78,133.95 144.89,138.06 148,143.41 151.11,147.18 154.22,149.17 157.33,154.81 160.44,155.38 163.56,156.84 166.67,158.1 169.78,159.16 172.89,153.83 176,153.42 179.11,150.02 182.22,146.85 185.33,143.39 188.44,138.43 191.56,134.02 194.67,131.95 197.78,128.26 200.89,125.42 204,125.73 207.11,126.92 210.22,127.14 213.33,129.84 216.44,133.18 219.56,139.07 222.67,144.43 225.78,145.44 228.89,150.18 232,154.01"/>
+  <path class="fig-line" d="M286 122 H294 M290 122 V162 M286 162 H294"/>
+  <text class="fig-note" x="282" y="146" text-anchor="end">10 °C</text>
+  <text class="fig-note" x="8" y="180">the daily cycle</text>
+  <text class="fig-text" x="8" y="203">Monthly average</text>
+  <text class="fig-note" x="292" y="203" text-anchor="end">over 2 years</text>
+  <polyline class="fig-line fig-focus" points="8,252.67 17.74,253.61 27.48,248.6 37.22,237.21 46.96,230.24 56.7,218.86 66.43,213.51 76.17,212.75 85.91,219.44 95.65,228.15 105.39,239.92 115.13,247.95 124.87,255.25 134.61,253.72 144.35,248.01 154.09,239.12 163.83,229.14 173.57,218.54 183.3,216.1 193.04,214.39 202.78,220.09 212.52,228.62 222.26,238.96 232,246.04"/>
+  <path class="fig-line" d="M286 214 H294 M290 214 V254 M286 254 H294"/>
+  <text class="fig-note" x="282" y="238" text-anchor="end">10 °C</text>
+  <text class="fig-note" x="8" y="272">the seasons</text>
+</svg>
+```
+
+```html figure=weights
+<svg viewBox="0 0 300 158" role="img" aria-label="A table. Patient A has gene levels 1, 0, 2 and tumour size y = 4; patient B has 0, 1, 1 and y = 3. The weights 2, 2, 1 give A 4 and B 3, and the weights 0, 1, 2 also give A 4 and B 3: both fit exactly. Below a line, a new patient C with levels 1, 1, 0 gets 4 from the first weights and 1 from the second.">
+  <style>.fig-text.weights-new { fill: var(--accent); }</style>
+  <text class="fig-note" x="200" y="14" text-anchor="middle">weights</text>
+  <text class="fig-note" x="262" y="14" text-anchor="middle">weights</text>
+  <text class="fig-note" x="50" y="28" text-anchor="middle">x1</text>
+  <text class="fig-note" x="78" y="28" text-anchor="middle">x2</text>
+  <text class="fig-note" x="106" y="28" text-anchor="middle">x3</text>
+  <text class="fig-note" x="140" y="28" text-anchor="middle">y</text>
+  <text class="fig-text" x="200" y="28" text-anchor="middle">2, 2, 1</text>
+  <text class="fig-text" x="262" y="28" text-anchor="middle">0, 1, 2</text>
+  <path class="fig-line" d="M8 36 H292 M166 6 V114 M8 86 H292"/>
+  <text class="fig-text" x="8" y="54">A</text>
+  <text class="fig-text" x="50" y="54" text-anchor="middle">1</text>
+  <text class="fig-text" x="78" y="54" text-anchor="middle">0</text>
+  <text class="fig-text" x="106" y="54" text-anchor="middle">2</text>
+  <text class="fig-text" x="140" y="54" text-anchor="middle">4</text>
+  <text class="fig-text" x="200" y="54" text-anchor="middle">4</text>
+  <text class="fig-text" x="262" y="54" text-anchor="middle">4</text>
+  <text class="fig-text" x="8" y="76">B</text>
+  <text class="fig-text" x="50" y="76" text-anchor="middle">0</text>
+  <text class="fig-text" x="78" y="76" text-anchor="middle">1</text>
+  <text class="fig-text" x="106" y="76" text-anchor="middle">1</text>
+  <text class="fig-text" x="140" y="76" text-anchor="middle">3</text>
+  <text class="fig-text" x="200" y="76" text-anchor="middle">3</text>
+  <text class="fig-text" x="262" y="76" text-anchor="middle">3</text>
+  <text class="fig-text" x="8" y="104">C</text>
+  <text class="fig-text" x="50" y="104" text-anchor="middle">1</text>
+  <text class="fig-text" x="78" y="104" text-anchor="middle">1</text>
+  <text class="fig-text" x="106" y="104" text-anchor="middle">0</text>
+  <text class="fig-note" x="140" y="104" text-anchor="middle">?</text>
+  <text class="fig-text weights-new" x="200" y="104" text-anchor="middle">4</text>
+  <text class="fig-text weights-new" x="262" y="104" text-anchor="middle">1</text>
+  <rect class="fig-line fig-focus" x="176" y="92" width="110" height="18" rx="3"/>
+  <text class="fig-note" x="8" y="134">C: 2·1 + 2·1 + 1·0 = 4</text>
+  <text class="fig-note" x="8" y="150">C: 0·1 + 1·1 + 2·0 = 1</text>
 </svg>
 ```
 
 ```html figure=boxes
-<svg viewBox="0 0 360 178" role="img" aria-label="Twenty rows drawn three ways. One feature: a strip of 10 boxes, every box holding some dots. Two features: a grid of 100 boxes, with the few boxes that hold a dot shaded and most empty. Three features: a cube of 1,000 boxes with twenty dots spread thinly inside.">
+<svg viewBox="0 0 300 258" role="img" aria-label="Twenty rows drawn three ways. One feature: a strip of 10 boxes, each holding one to three dots, 2 on average. Two features: a 10 by 10 grid of 100 boxes; the 20 boxes that hold a dot are shaded and 80 are empty. Three features: a cube of 1,000 boxes with the twenty dots spread thinly inside, so at least 980 boxes are empty.">
   <style>.boxes-dot { fill: var(--accent); } .boxes-hit { fill: var(--accent); fill-opacity: 0.18; }</style>
-  <text class="fig-text" x="60" y="14" text-anchor="middle">1 feature</text>
-  <text class="fig-text" x="180" y="14" text-anchor="middle">2 features</text>
-  <text class="fig-text" x="300" y="14" text-anchor="middle">3 features</text>
-  <rect class="fig-box" x="10" y="60" width="100" height="26"/>
-  <path class="fig-line" d="M20 60 V86 M30 60 V86 M40 60 V86 M50 60 V86 M60 60 V86 M70 60 V86 M80 60 V86 M90 60 V86 M100 60 V86"/>
-  <circle class="boxes-dot" cx="19.3" cy="64.4" r="2"/>
-  <circle class="boxes-dot" cx="40.5" cy="69.5" r="2"/>
-  <circle class="boxes-dot" cx="61.2" cy="82.1" r="2"/>
-  <circle class="boxes-dot" cx="10.9" cy="77.2" r="2"/>
-  <circle class="boxes-dot" cx="18.6" cy="82.7" r="2"/>
-  <circle class="boxes-dot" cx="57.2" cy="77.8" r="2"/>
-  <circle class="boxes-dot" cx="55.2" cy="76.1" r="2"/>
-  <circle class="boxes-dot" cx="31.3" cy="79.9" r="2"/>
-  <circle class="boxes-dot" cx="29.1" cy="78.7" r="2"/>
-  <circle class="boxes-dot" cx="81.5" cy="70.4" r="2"/>
-  <circle class="boxes-dot" cx="104.6" cy="78.3" r="2"/>
-  <circle class="boxes-dot" cx="101.3" cy="75.9" r="2"/>
-  <circle class="boxes-dot" cx="80.9" cy="67.3" r="2"/>
-  <circle class="boxes-dot" cx="61.7" cy="80.9" r="2"/>
-  <circle class="boxes-dot" cx="91.0" cy="75.9" r="2"/>
-  <circle class="boxes-dot" cx="100.7" cy="67.1" r="2"/>
-  <circle class="boxes-dot" cx="90.2" cy="66.2" r="2"/>
-  <circle class="boxes-dot" cx="99.6" cy="78.5" r="2"/>
-  <circle class="boxes-dot" cx="68.2" cy="73.6" r="2"/>
-  <circle class="boxes-dot" cx="46.2" cy="68.9" r="2"/>
-  <rect class="boxes-hit" x="130" y="116" width="10" height="10"/>
-  <rect class="boxes-hit" x="130" y="46" width="10" height="10"/>
-  <rect class="boxes-hit" x="130" y="26" width="10" height="10"/>
-  <rect class="boxes-hit" x="140" y="46" width="10" height="10"/>
-  <rect class="boxes-hit" x="150" y="36" width="10" height="10"/>
-  <rect class="boxes-hit" x="160" y="96" width="10" height="10"/>
-  <rect class="boxes-hit" x="160" y="86" width="10" height="10"/>
-  <rect class="boxes-hit" x="170" y="56" width="10" height="10"/>
-  <rect class="boxes-hit" x="170" y="46" width="10" height="10"/>
-  <rect class="boxes-hit" x="180" y="66" width="10" height="10"/>
-  <rect class="boxes-hit" x="180" y="36" width="10" height="10"/>
-  <rect class="boxes-hit" x="180" y="26" width="10" height="10"/>
-  <rect class="boxes-hit" x="200" y="96" width="10" height="10"/>
-  <rect class="boxes-hit" x="200" y="86" width="10" height="10"/>
-  <rect class="boxes-hit" x="210" y="106" width="10" height="10"/>
-  <rect class="boxes-hit" x="210" y="56" width="10" height="10"/>
-  <rect class="boxes-hit" x="210" y="46" width="10" height="10"/>
-  <rect class="boxes-hit" x="220" y="96" width="10" height="10"/>
-  <rect class="boxes-hit" x="220" y="56" width="10" height="10"/>
-  <rect class="boxes-hit" x="220" y="46" width="10" height="10"/>
-  <rect class="fig-line" x="130" y="26" width="100" height="100"/>
-  <path class="fig-line" stroke-opacity="0.45" d="M140 26 V126 M130 36 H230 M150 26 V126 M130 46 H230 M160 26 V126 M130 56 H230 M170 26 V126 M130 66 H230 M180 26 V126 M130 76 H230 M190 26 V126 M130 86 H230 M200 26 V126 M130 96 H230 M210 26 V126 M130 106 H230 M220 26 V126 M130 116 H230"/>
-  <circle class="boxes-dot" cx="139.3" cy="119.2" r="2"/>
-  <circle class="boxes-dot" cx="160.5" cy="93.6" r="2"/>
-  <circle class="boxes-dot" cx="181.2" cy="30.7" r="2"/>
-  <circle class="boxes-dot" cx="130.9" cy="55.1" r="2"/>
-  <circle class="boxes-dot" cx="138.6" cy="27.5" r="2"/>
-  <circle class="boxes-dot" cx="177.2" cy="51.9" r="2"/>
-  <circle class="boxes-dot" cx="175.2" cy="60.5" r="2"/>
-  <circle class="boxes-dot" cx="151.3" cy="41.4" r="2"/>
-  <circle class="boxes-dot" cx="149.1" cy="47.7" r="2"/>
-  <circle class="boxes-dot" cx="201.5" cy="88.9" r="2"/>
-  <circle class="boxes-dot" cx="224.6" cy="49.5" r="2"/>
-  <circle class="boxes-dot" cx="221.3" cy="61.4" r="2"/>
-  <circle class="boxes-dot" cx="200.9" cy="104.3" r="2"/>
-  <circle class="boxes-dot" cx="181.7" cy="36.4" r="2"/>
-  <circle class="boxes-dot" cx="211.0" cy="61.5" r="2"/>
-  <circle class="boxes-dot" cx="220.7" cy="105.6" r="2"/>
-  <circle class="boxes-dot" cx="210.2" cy="109.9" r="2"/>
-  <circle class="boxes-dot" cx="219.6" cy="48.4" r="2"/>
-  <circle class="boxes-dot" cx="188.2" cy="73.0" r="2"/>
-  <circle class="boxes-dot" cx="166.2" cy="96.7" r="2"/>
-  <path class="fig-line" d="M252.0 122.0 L324.0 122.0 M252.0 122.0 L252.0 50.0 M324.0 122.0 L324.0 50.0 M252.0 50.0 L324.0 50.0 M278.0 100.0 L350.0 100.0 M278.0 100.0 L278.0 28.0 M350.0 100.0 L350.0 28.0 M278.0 28.0 L350.0 28.0 M252.0 122.0 L278.0 100.0 M324.0 122.0 L350.0 100.0 M252.0 50.0 L278.0 28.0 M324.0 50.0 L350.0 28.0"/>
-  <path class="fig-line" d="M259.2 122.0 l0 3 M252.0 114.8 l-3 0 M326.6 119.8 l3 0 M266.4 122.0 l0 3 M252.0 107.6 l-3 0 M329.2 117.6 l3 0 M273.6 122.0 l0 3 M252.0 100.4 l-3 0 M331.8 115.4 l3 0 M280.8 122.0 l0 3 M252.0 93.2 l-3 0 M334.4 113.2 l3 0 M288.0 122.0 l0 3 M252.0 86.0 l-3 0 M337.0 111.0 l3 0 M295.2 122.0 l0 3 M252.0 78.8 l-3 0 M339.6 108.8 l3 0 M302.4 122.0 l0 3 M252.0 71.6 l-3 0 M342.2 106.6 l3 0 M309.6 122.0 l0 3 M252.0 64.4 l-3 0 M344.8 104.4 l3 0 M316.8 122.0 l0 3 M252.0 57.2 l-3 0 M347.4 102.2 l3 0"/>
-  <circle class="boxes-dot" cx="275.1" cy="103.2" r="2"/>
-  <circle class="boxes-dot" cx="279.6" cy="94.0" r="2"/>
-  <circle class="boxes-dot" cx="310.3" cy="35.2" r="2"/>
-  <circle class="boxes-dot" cx="258.1" cy="66.4" r="2"/>
-  <circle class="boxes-dot" cx="280.0" cy="32.6" r="2"/>
-  <circle class="boxes-dot" cx="287.4" cy="67.4" r="2"/>
-  <circle class="boxes-dot" cx="310.2" cy="53.1" r="2"/>
-  <circle class="boxes-dot" cx="273.3" cy="56.0" r="2"/>
-  <circle class="boxes-dot" cx="269.8" cy="62.2" r="2"/>
-  <circle class="boxes-dot" cx="316.7" cy="84.1" r="2"/>
-  <circle class="boxes-dot" cx="343.4" cy="47.2" r="2"/>
-  <circle class="boxes-dot" cx="338.8" cy="57.7" r="2"/>
-  <circle class="boxes-dot" cx="311.1" cy="99.5" r="2"/>
-  <circle class="boxes-dot" cx="314.0" cy="36.6" r="2"/>
-  <circle class="boxes-dot" cx="318.6" cy="68.5" r="2"/>
-  <circle class="boxes-dot" cx="327.6" cy="98.7" r="2"/>
-  <circle class="boxes-dot" cx="327.4" cy="95.4" r="2"/>
-  <circle class="boxes-dot" cx="316.7" cy="66.0" r="2"/>
-  <circle class="boxes-dot" cx="313.4" cy="67.3" r="2"/>
-  <circle class="boxes-dot" cx="279.4" cy="99.8" r="2"/>
-  <text class="fig-text" x="60" y="156" text-anchor="middle">10 boxes</text>
-  <text class="fig-note" x="60" y="170" text-anchor="middle">about 2 in each</text>
-  <text class="fig-text" x="180" y="156" text-anchor="middle">100 boxes</text>
-  <text class="fig-note" x="180" y="170" text-anchor="middle">80 empty</text>
-  <text class="fig-text" x="300" y="156" text-anchor="middle">1,000 boxes</text>
-  <text class="fig-note" x="300" y="170" text-anchor="middle">980 or more empty</text>
+  <rect class="fig-line" x="8" y="14" width="90" height="22"/>
+  <path class="fig-line" d="M17 14 V36 M26 14 V36 M35 14 V36 M44 14 V36 M53 14 V36 M62 14 V36 M71 14 V36 M80 14 V36 M89 14 V36"/>
+  <g data-count="20">
+    <circle class="boxes-dot" cx="12.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="12.5" cy="27.6" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="21.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="21.5" cy="27.6" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="30.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="30.5" cy="27.6" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="39.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="48.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="48.5" cy="27.6" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="57.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="57.5" cy="27.6" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="57.5" cy="23.2" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="66.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="75.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="84.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="84.5" cy="27.6" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="84.5" cy="23.2" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="93.5" cy="32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="93.5" cy="27.6" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="93.5" cy="23.2" r="1.6" data-item/>
+  </g>
+  <g data-count="20">
+    <rect class="boxes-hit" x="8" y="78" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="8" y="60" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="17" y="132" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="17" y="96" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="26" y="123" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="26" y="114" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="35" y="78" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="44" y="141" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="44" y="87" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="53" y="141" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="53" y="69" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="53" y="60" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="62" y="105" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="71" y="123" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="80" y="141" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="80" y="123" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="80" y="78" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="89" y="123" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="89" y="114" width="9" height="9" data-item/>
+    <rect class="boxes-hit" x="89" y="78" width="9" height="9" data-item/>
+  </g>
+  <rect class="fig-line" x="8" y="60" width="90" height="90"/>
+  <path class="fig-line" d="M17 60 V150 M8 69 H98 M26 60 V150 M8 78 H98 M35 60 V150 M8 87 H98 M44 60 V150 M8 96 H98 M53 60 V150 M8 105 H98 M62 60 V150 M8 114 H98 M71 60 V150 M8 123 H98 M80 60 V150 M8 132 H98 M89 60 V150 M8 141 H98" stroke-opacity="0.4"/>
+  <g data-count="20">
+    <circle class="boxes-dot" cx="9.98" cy="65.48" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="20.79" cy="99.1" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="29.85" cy="125.88" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="40.59" cy="80.22" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="46.31" cy="146.06" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="55.21" cy="143.42" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="67.06" cy="110.23" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="73.89" cy="126.14" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="83.87" cy="144.31" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="91.61" cy="129.29" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="23.65" cy="138.52" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="93.6" cy="80.15" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="14.86" cy="81.98" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="56.08" cy="72.43" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="48.4" cy="93.83" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="96.03" cy="120.53" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="56.46" cy="62.07" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="30.65" cy="120.7" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="82.85" cy="129.87" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="82.08" cy="82.99" r="1.6" data-item/>
+  </g>
+  <path class="fig-line" d="M8 250 L34 228 M8 250 L8 186 M8 250 L72 250 M34 228 L34 164 M34 228 L98 228 M8 186 L34 164 M8 186 L72 186 M34 164 L98 164 M72 250 L98 228 M72 250 L72 186 M98 228 L98 164 M72 186 L98 164"/>
+  <path class="fig-line" d="M14.4 250 v3 M8 243.6 h-3 M74.6 247.8 h3 M20.8 250 v3 M8 237.2 h-3 M77.2 245.6 h3 M27.2 250 v3 M8 230.8 h-3 M79.8 243.4 h3 M33.6 250 v3 M8 224.4 h-3 M82.4 241.2 h3 M40 250 v3 M8 218 h-3 M85 239 h3 M46.4 250 v3 M8 211.6 h-3 M87.6 236.8 h3 M52.8 250 v3 M8 205.2 h-3 M90.2 234.6 h3 M59.2 250 v3 M8 198.8 h-3 M92.8 232.4 h3 M65.6 250 v3 M8 192.4 h-3 M95.4 230.2 h3"/>
+  <g data-count="20">
+    <circle class="boxes-dot" cx="31.37" cy="171.31" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="30.91" cy="202.11" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="30.55" cy="226.91" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="55.93" cy="179.43" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="52.82" cy="232.33" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="44.87" cy="242.52" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="64.18" cy="209.71" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="66.86" cy="222.88" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="78.19" cy="232.22" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="86.66" cy="219.03" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="43.26" cy="221.42" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="86.13" cy="185.72" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="37.17" cy="181.07" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="53.64" cy="185.15" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="48.98" cy="199.69" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="92.55" cy="210.47" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="65.1" cy="168.32" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="41.29" cy="214.63" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="62.85" cy="234.31" r="1.6" data-item/>
+    <circle class="boxes-dot" cx="72.13" cy="192.66" r="1.6" data-item/>
+  </g>
+  <text class="fig-note" x="116" y="18">1 feature</text>
+  <text class="fig-text" x="116" y="32">10 boxes</text>
+  <text class="fig-note" x="116" y="46">2 per box, on average</text>
+  <text class="fig-note" x="116" y="92">2 features</text>
+  <text class="fig-text" x="116" y="106">100 boxes</text>
+  <text class="fig-note" x="116" y="120">80 empty</text>
+  <text class="fig-note" x="116" y="194">3 features</text>
+  <text class="fig-text" x="116" y="208">1,000 boxes</text>
+  <text class="fig-note" x="116" y="222">980 or more empty</text>
 </svg>
 ```
 
 ```html figure=bunching
-<svg viewBox="0 0 360 172" role="img" aria-label="Two strips of 199 dots, each dot placed by its distance from one chosen row, on an axis from 0 to the farthest distance. With 2 features the dots spread across the whole axis and the nearest is close to 0. With 1,000 features all dots crowd into a narrow band near the right end, and the nearest is almost as far as the farthest.">
-  <style>.bunching-dot { fill: var(--muted); } .bunching-near { fill: var(--accent); }</style>
-  <text class="fig-text" x="10" y="14">2 features: nearest 0.007, farthest 1.33</text>
-  <circle class="bunching-dot" cx="185.9" cy="43.1" r="1.8"/>
-  <circle class="bunching-dot" cx="235.8" cy="45.9" r="1.8"/>
-  <circle class="bunching-dot" cx="296.9" cy="45.2" r="1.8"/>
-  <circle class="bunching-dot" cx="149.8" cy="54.6" r="1.8"/>
-  <circle class="bunching-dot" cx="67.2" cy="43.4" r="1.8"/>
-  <circle class="bunching-dot" cx="244.0" cy="26.9" r="1.8"/>
-  <circle class="bunching-dot" cx="47.1" cy="43.1" r="1.8"/>
-  <circle class="bunching-dot" cx="92.4" cy="45.9" r="1.8"/>
-  <circle class="bunching-dot" cx="58.6" cy="40.2" r="1.8"/>
-  <circle class="bunching-dot" cx="172.5" cy="41.3" r="1.8"/>
-  <circle class="bunching-dot" cx="233.5" cy="54.4" r="1.8"/>
-  <circle class="bunching-dot" cx="221.7" cy="39.1" r="1.8"/>
-  <circle class="bunching-dot" cx="252.4" cy="48.1" r="1.8"/>
-  <circle class="bunching-dot" cx="144.7" cy="48.5" r="1.8"/>
-  <circle class="bunching-dot" cx="190.5" cy="29.8" r="1.8"/>
-  <circle class="bunching-dot" cx="230.5" cy="30.4" r="1.8"/>
-  <circle class="bunching-dot" cx="239.4" cy="33.9" r="1.8"/>
-  <circle class="bunching-dot" cx="184.7" cy="38.3" r="1.8"/>
-  <circle class="bunching-dot" cx="128.6" cy="37.6" r="1.8"/>
-  <circle class="bunching-dot" cx="120.6" cy="45.0" r="1.8"/>
-  <circle class="bunching-dot" cx="202.0" cy="28.6" r="1.8"/>
-  <circle class="bunching-dot" cx="91.2" cy="45.5" r="1.8"/>
-  <circle class="bunching-dot" cx="144.0" cy="44.8" r="1.8"/>
-  <circle class="bunching-dot" cx="246.0" cy="39.1" r="1.8"/>
-  <circle class="bunching-dot" cx="179.2" cy="53.0" r="1.8"/>
-  <circle class="bunching-dot" cx="317.2" cy="51.7" r="1.8"/>
-  <circle class="bunching-dot" cx="278.5" cy="35.4" r="1.8"/>
-  <circle class="bunching-dot" cx="180.4" cy="46.4" r="1.8"/>
-  <circle class="bunching-dot" cx="37.7" cy="33.1" r="1.8"/>
-  <circle class="bunching-dot" cx="223.2" cy="26.0" r="1.8"/>
-  <circle class="bunching-dot" cx="218.5" cy="50.7" r="1.8"/>
-  <circle class="bunching-dot" cx="104.3" cy="59.2" r="1.8"/>
-  <circle class="bunching-dot" cx="263.5" cy="34.7" r="1.8"/>
-  <circle class="bunching-dot" cx="137.5" cy="29.3" r="1.8"/>
-  <circle class="bunching-dot" cx="237.1" cy="50.8" r="1.8"/>
-  <circle class="bunching-dot" cx="144.1" cy="36.5" r="1.8"/>
-  <circle class="bunching-dot" cx="146.5" cy="43.9" r="1.8"/>
-  <circle class="bunching-dot" cx="34.2" cy="44.8" r="1.8"/>
-  <circle class="bunching-dot" cx="179.2" cy="54.4" r="1.8"/>
-  <circle class="bunching-dot" cx="247.1" cy="29.2" r="1.8"/>
-  <circle class="bunching-dot" cx="285.2" cy="54.6" r="1.8"/>
-  <circle class="bunching-dot" cx="261.2" cy="53.5" r="1.8"/>
-  <circle class="bunching-dot" cx="220.5" cy="37.8" r="1.8"/>
-  <circle class="bunching-dot" cx="37.7" cy="24.9" r="1.8"/>
-  <circle class="bunching-dot" cx="261.3" cy="26.8" r="1.8"/>
-  <circle class="bunching-dot" cx="61.4" cy="54.3" r="1.8"/>
-  <circle class="bunching-dot" cx="192.9" cy="41.9" r="1.8"/>
-  <circle class="bunching-dot" cx="113.3" cy="42.9" r="1.8"/>
-  <circle class="bunching-dot" cx="249.7" cy="33.7" r="1.8"/>
-  <circle class="bunching-dot" cx="166.7" cy="42.1" r="1.8"/>
-  <circle class="bunching-dot" cx="147.4" cy="50.4" r="1.8"/>
-  <circle class="bunching-dot" cx="203.0" cy="27.2" r="1.8"/>
-  <circle class="bunching-dot" cx="215.9" cy="47.2" r="1.8"/>
-  <circle class="bunching-dot" cx="185.4" cy="25.6" r="1.8"/>
-  <circle class="bunching-dot" cx="299.1" cy="40.0" r="1.8"/>
-  <circle class="bunching-dot" cx="246.8" cy="46.9" r="1.8"/>
-  <circle class="bunching-dot" cx="164.8" cy="59.4" r="1.8"/>
-  <circle class="bunching-dot" cx="223.2" cy="39.4" r="1.8"/>
-  <circle class="bunching-dot" cx="87.1" cy="40.8" r="1.8"/>
-  <circle class="bunching-dot" cx="193.3" cy="36.7" r="1.8"/>
-  <circle class="bunching-dot" cx="53.0" cy="25.7" r="1.8"/>
-  <circle class="bunching-dot" cx="194.6" cy="50.4" r="1.8"/>
-  <circle class="bunching-dot" cx="193.1" cy="39.1" r="1.8"/>
-  <circle class="bunching-dot" cx="136.4" cy="51.3" r="1.8"/>
-  <circle class="bunching-dot" cx="285.0" cy="34.8" r="1.8"/>
-  <circle class="bunching-dot" cx="214.6" cy="44.0" r="1.8"/>
-  <circle class="bunching-dot" cx="204.6" cy="36.5" r="1.8"/>
-  <circle class="bunching-dot" cx="334.9" cy="54.3" r="1.8"/>
-  <circle class="bunching-dot" cx="244.4" cy="29.8" r="1.8"/>
-  <circle class="bunching-dot" cx="167.6" cy="28.3" r="1.8"/>
-  <circle class="bunching-dot" cx="120.1" cy="46.7" r="1.8"/>
-  <circle class="bunching-dot" cx="255.7" cy="46.5" r="1.8"/>
-  <circle class="bunching-dot" cx="171.0" cy="28.5" r="1.8"/>
-  <circle class="bunching-dot" cx="184.9" cy="37.3" r="1.8"/>
-  <circle class="bunching-dot" cx="272.6" cy="37.6" r="1.8"/>
-  <circle class="bunching-dot" cx="110.2" cy="57.7" r="1.8"/>
-  <circle class="bunching-dot" cx="276.1" cy="54.7" r="1.8"/>
-  <circle class="bunching-dot" cx="138.9" cy="46.7" r="1.8"/>
-  <circle class="bunching-dot" cx="145.5" cy="38.8" r="1.8"/>
-  <circle class="bunching-dot" cx="159.8" cy="57.1" r="1.8"/>
-  <circle class="bunching-dot" cx="339.1" cy="45.1" r="1.8"/>
-  <circle class="bunching-dot" cx="251.9" cy="39.7" r="1.8"/>
-  <circle class="bunching-dot" cx="196.0" cy="35.1" r="1.8"/>
-  <circle class="bunching-dot" cx="73.6" cy="42.5" r="1.8"/>
-  <circle class="bunching-dot" cx="310.2" cy="24.3" r="1.8"/>
-  <circle class="bunching-dot" cx="75.9" cy="55.7" r="1.8"/>
-  <circle class="bunching-dot" cx="25.2" cy="34.9" r="1.8"/>
-  <circle class="bunching-dot" cx="236.2" cy="38.7" r="1.8"/>
-  <circle class="bunching-dot" cx="230.1" cy="28.4" r="1.8"/>
-  <circle class="bunching-dot" cx="243.4" cy="26.9" r="1.8"/>
-  <circle class="bunching-dot" cx="214.0" cy="50.8" r="1.8"/>
-  <circle class="bunching-dot" cx="218.8" cy="43.6" r="1.8"/>
-  <circle class="bunching-dot" cx="271.5" cy="42.5" r="1.8"/>
-  <circle class="bunching-dot" cx="83.8" cy="27.7" r="1.8"/>
-  <circle class="bunching-dot" cx="322.5" cy="44.1" r="1.8"/>
-  <circle class="bunching-dot" cx="60.3" cy="46.4" r="1.8"/>
-  <circle class="bunching-dot" cx="243.3" cy="55.8" r="1.8"/>
-  <circle class="bunching-dot" cx="315.0" cy="58.6" r="1.8"/>
-  <circle class="bunching-dot" cx="183.4" cy="45.5" r="1.8"/>
-  <circle class="bunching-dot" cx="131.0" cy="45.7" r="1.8"/>
-  <circle class="bunching-dot" cx="253.6" cy="44.6" r="1.8"/>
-  <circle class="bunching-dot" cx="156.6" cy="41.5" r="1.8"/>
-  <circle class="bunching-dot" cx="228.6" cy="27.4" r="1.8"/>
-  <circle class="bunching-dot" cx="222.7" cy="47.5" r="1.8"/>
-  <circle class="bunching-dot" cx="128.2" cy="47.4" r="1.8"/>
-  <circle class="bunching-dot" cx="145.4" cy="59.8" r="1.8"/>
-  <circle class="bunching-dot" cx="97.1" cy="49.6" r="1.8"/>
-  <circle class="bunching-dot" cx="54.2" cy="28.9" r="1.8"/>
-  <circle class="bunching-dot" cx="269.9" cy="29.0" r="1.8"/>
-  <circle class="bunching-dot" cx="225.3" cy="47.3" r="1.8"/>
-  <circle class="bunching-dot" cx="34.1" cy="59.0" r="1.8"/>
-  <circle class="bunching-dot" cx="324.6" cy="36.4" r="1.8"/>
-  <circle class="bunching-dot" cx="276.3" cy="57.3" r="1.8"/>
-  <circle class="bunching-dot" cx="186.1" cy="37.6" r="1.8"/>
-  <circle class="bunching-dot" cx="239.8" cy="51.4" r="1.8"/>
-  <circle class="bunching-dot" cx="174.8" cy="47.5" r="1.8"/>
-  <circle class="bunching-dot" cx="232.9" cy="26.6" r="1.8"/>
-  <circle class="bunching-dot" cx="88.8" cy="34.3" r="1.8"/>
-  <circle class="bunching-dot" cx="245.0" cy="47.9" r="1.8"/>
-  <circle class="bunching-dot" cx="180.4" cy="41.7" r="1.8"/>
-  <circle class="bunching-dot" cx="158.7" cy="46.6" r="1.8"/>
-  <circle class="bunching-dot" cx="256.7" cy="32.1" r="1.8"/>
-  <circle class="bunching-dot" cx="172.0" cy="49.9" r="1.8"/>
-  <circle class="bunching-dot" cx="284.2" cy="35.3" r="1.8"/>
-  <circle class="bunching-dot" cx="61.9" cy="27.3" r="1.8"/>
-  <circle class="bunching-dot" cx="144.8" cy="43.9" r="1.8"/>
-  <circle class="bunching-dot" cx="279.0" cy="37.7" r="1.8"/>
-  <circle class="bunching-dot" cx="195.0" cy="30.5" r="1.8"/>
-  <circle class="bunching-dot" cx="221.4" cy="53.4" r="1.8"/>
-  <circle class="bunching-dot" cx="93.5" cy="57.7" r="1.8"/>
-  <circle class="bunching-dot" cx="141.5" cy="51.0" r="1.8"/>
-  <circle class="bunching-dot" cx="337.5" cy="24.2" r="1.8"/>
-  <circle class="bunching-dot" cx="160.2" cy="39.6" r="1.8"/>
-  <circle class="bunching-dot" cx="143.8" cy="54.6" r="1.8"/>
-  <circle class="bunching-dot" cx="244.2" cy="44.5" r="1.8"/>
-  <circle class="bunching-dot" cx="145.5" cy="49.2" r="1.8"/>
-  <circle class="bunching-dot" cx="137.1" cy="46.6" r="1.8"/>
-  <circle class="bunching-dot" cx="242.5" cy="24.0" r="1.8"/>
-  <circle class="bunching-dot" cx="102.8" cy="41.9" r="1.8"/>
-  <circle class="bunching-dot" cx="211.5" cy="41.7" r="1.8"/>
-  <circle class="bunching-dot" cx="230.3" cy="29.9" r="1.8"/>
-  <circle class="bunching-dot" cx="101.3" cy="53.1" r="1.8"/>
-  <circle class="bunching-dot" cx="251.5" cy="26.3" r="1.8"/>
-  <circle class="bunching-dot" cx="160.6" cy="27.1" r="1.8"/>
-  <circle class="bunching-dot" cx="267.8" cy="59.9" r="1.8"/>
-  <circle class="bunching-dot" cx="239.6" cy="46.1" r="1.8"/>
-  <circle class="bunching-dot" cx="150.1" cy="49.3" r="1.8"/>
-  <circle class="bunching-dot" cx="285.7" cy="54.1" r="1.8"/>
-  <circle class="bunching-dot" cx="139.5" cy="57.1" r="1.8"/>
-  <circle class="bunching-dot" cx="236.8" cy="59.4" r="1.8"/>
-  <circle class="bunching-dot" cx="293.5" cy="25.8" r="1.8"/>
-  <circle class="bunching-dot" cx="236.9" cy="30.1" r="1.8"/>
-  <circle class="bunching-dot" cx="119.0" cy="45.5" r="1.8"/>
-  <circle class="bunching-dot" cx="262.7" cy="38.2" r="1.8"/>
-  <circle class="bunching-dot" cx="209.6" cy="39.0" r="1.8"/>
-  <circle class="bunching-dot" cx="73.2" cy="43.2" r="1.8"/>
-  <circle class="bunching-dot" cx="150.9" cy="25.8" r="1.8"/>
-  <circle class="bunching-dot" cx="126.9" cy="26.2" r="1.8"/>
-  <circle class="bunching-dot" cx="182.0" cy="40.7" r="1.8"/>
-  <circle class="bunching-dot" cx="229.6" cy="33.7" r="1.8"/>
-  <circle class="bunching-dot" cx="77.1" cy="39.0" r="1.8"/>
-  <circle class="bunching-dot" cx="173.5" cy="50.1" r="1.8"/>
-  <circle class="bunching-dot" cx="56.3" cy="38.9" r="1.8"/>
-  <circle class="bunching-dot" cx="243.1" cy="36.2" r="1.8"/>
-  <circle class="bunching-dot" cx="81.5" cy="45.2" r="1.8"/>
-  <circle class="bunching-dot" cx="245.4" cy="37.4" r="1.8"/>
-  <circle class="bunching-dot" cx="199.9" cy="59.1" r="1.8"/>
-  <circle class="bunching-dot" cx="224.7" cy="34.7" r="1.8"/>
-  <circle class="bunching-dot" cx="140.0" cy="40.0" r="1.8"/>
-  <circle class="bunching-dot" cx="132.8" cy="32.8" r="1.8"/>
-  <circle class="bunching-dot" cx="126.8" cy="48.6" r="1.8"/>
-  <circle class="bunching-dot" cx="155.6" cy="35.4" r="1.8"/>
-  <circle class="bunching-dot" cx="350.0" cy="44.2" r="1.8"/>
-  <circle class="bunching-dot" cx="222.9" cy="47.2" r="1.8"/>
-  <circle class="bunching-dot" cx="238.6" cy="24.1" r="1.8"/>
-  <circle class="bunching-dot" cx="208.5" cy="28.7" r="1.8"/>
-  <circle class="bunching-dot" cx="182.1" cy="29.9" r="1.8"/>
-  <circle class="bunching-dot" cx="191.3" cy="53.6" r="1.8"/>
-  <circle class="bunching-dot" cx="237.5" cy="28.9" r="1.8"/>
-  <circle class="bunching-dot" cx="116.6" cy="53.4" r="1.8"/>
-  <circle class="bunching-dot" cx="211.2" cy="31.0" r="1.8"/>
-  <circle class="bunching-dot" cx="157.5" cy="46.8" r="1.8"/>
-  <circle class="bunching-dot" cx="96.5" cy="53.7" r="1.8"/>
-  <circle class="bunching-dot" cx="267.9" cy="50.6" r="1.8"/>
-  <circle class="bunching-dot" cx="162.8" cy="53.2" r="1.8"/>
-  <circle class="bunching-dot" cx="162.7" cy="27.6" r="1.8"/>
-  <circle class="bunching-dot" cx="232.9" cy="27.2" r="1.8"/>
-  <circle class="bunching-dot" cx="221.2" cy="50.8" r="1.8"/>
-  <circle class="bunching-dot" cx="151.0" cy="31.8" r="1.8"/>
-  <circle class="bunching-dot" cx="296.3" cy="28.1" r="1.8"/>
-  <circle class="bunching-dot" cx="70.9" cy="36.3" r="1.8"/>
-  <circle class="bunching-dot" cx="97.7" cy="27.5" r="1.8"/>
-  <circle class="bunching-dot" cx="228.1" cy="55.8" r="1.8"/>
-  <circle class="bunching-dot" cx="144.0" cy="47.0" r="1.8"/>
-  <circle class="bunching-dot" cx="126.0" cy="49.9" r="1.8"/>
-  <circle class="bunching-dot" cx="167.9" cy="44.8" r="1.8"/>
-  <circle class="bunching-dot" cx="260.8" cy="51.2" r="1.8"/>
-  <circle class="bunching-dot" cx="223.0" cy="49.4" r="1.8"/>
-  <circle class="bunching-near" cx="11.7" cy="54.4" r="4"/>
-  <path class="fig-line" d="M10 66 H350"/>
-  <text class="fig-note" x="10" y="79">0</text>
-  <text class="fig-note" x="350" y="79" text-anchor="end">1.33</text>
-  <text class="fig-text" x="10" y="102">1,000 features: nearest 12.26, farthest 13.57</text>
-  <circle class="bunching-dot" cx="327.3" cy="131.1" r="1.8"/>
-  <circle class="bunching-dot" cx="326.5" cy="133.9" r="1.8"/>
-  <circle class="bunching-dot" cx="334.0" cy="133.2" r="1.8"/>
-  <circle class="bunching-dot" cx="336.6" cy="142.6" r="1.8"/>
-  <circle class="bunching-dot" cx="330.0" cy="131.4" r="1.8"/>
-  <circle class="bunching-dot" cx="335.6" cy="114.9" r="1.8"/>
-  <circle class="bunching-dot" cx="336.8" cy="131.1" r="1.8"/>
-  <circle class="bunching-dot" cx="322.3" cy="133.9" r="1.8"/>
-  <circle class="bunching-dot" cx="325.1" cy="128.2" r="1.8"/>
-  <circle class="bunching-dot" cx="334.8" cy="129.3" r="1.8"/>
-  <circle class="bunching-dot" cx="322.7" cy="142.4" r="1.8"/>
-  <circle class="bunching-dot" cx="337.2" cy="127.1" r="1.8"/>
-  <circle class="bunching-dot" cx="330.3" cy="136.1" r="1.8"/>
-  <circle class="bunching-dot" cx="319.1" cy="136.5" r="1.8"/>
-  <circle class="bunching-dot" cx="324.0" cy="117.8" r="1.8"/>
-  <circle class="bunching-dot" cx="325.7" cy="118.4" r="1.8"/>
-  <circle class="bunching-dot" cx="336.2" cy="121.9" r="1.8"/>
-  <circle class="bunching-dot" cx="333.5" cy="126.3" r="1.8"/>
-  <circle class="bunching-dot" cx="334.8" cy="125.6" r="1.8"/>
-  <circle class="bunching-dot" cx="335.4" cy="133.0" r="1.8"/>
-  <circle class="bunching-dot" cx="328.4" cy="116.6" r="1.8"/>
-  <circle class="bunching-dot" cx="331.0" cy="133.5" r="1.8"/>
-  <circle class="bunching-dot" cx="332.2" cy="132.8" r="1.8"/>
-  <circle class="bunching-dot" cx="335.3" cy="127.1" r="1.8"/>
-  <circle class="bunching-dot" cx="335.2" cy="142.4" r="1.8"/>
-  <circle class="bunching-dot" cx="329.9" cy="141.0" r="1.8"/>
-  <circle class="bunching-dot" cx="333.5" cy="139.7" r="1.8"/>
-  <circle class="bunching-dot" cx="330.1" cy="123.4" r="1.8"/>
-  <circle class="bunching-dot" cx="332.9" cy="134.4" r="1.8"/>
-  <circle class="bunching-dot" cx="327.0" cy="121.1" r="1.8"/>
-  <circle class="bunching-dot" cx="320.0" cy="114.0" r="1.8"/>
-  <circle class="bunching-dot" cx="337.0" cy="138.7" r="1.8"/>
-  <circle class="bunching-dot" cx="331.0" cy="147.2" r="1.8"/>
-  <circle class="bunching-dot" cx="338.6" cy="122.7" r="1.8"/>
-  <circle class="bunching-dot" cx="328.5" cy="117.3" r="1.8"/>
-  <circle class="bunching-dot" cx="325.9" cy="138.8" r="1.8"/>
-  <circle class="bunching-dot" cx="330.4" cy="124.5" r="1.8"/>
-  <circle class="bunching-dot" cx="332.3" cy="131.9" r="1.8"/>
-  <circle class="bunching-dot" cx="330.5" cy="132.8" r="1.8"/>
-  <circle class="bunching-dot" cx="331.0" cy="142.4" r="1.8"/>
-  <circle class="bunching-dot" cx="331.7" cy="117.2" r="1.8"/>
-  <circle class="bunching-dot" cx="333.0" cy="142.6" r="1.8"/>
-  <circle class="bunching-dot" cx="331.2" cy="141.5" r="1.8"/>
-  <circle class="bunching-dot" cx="324.5" cy="125.8" r="1.8"/>
-  <circle class="bunching-dot" cx="338.9" cy="112.9" r="1.8"/>
-  <circle class="bunching-dot" cx="328.6" cy="114.8" r="1.8"/>
-  <circle class="bunching-dot" cx="330.7" cy="142.3" r="1.8"/>
-  <circle class="bunching-dot" cx="339.4" cy="129.9" r="1.8"/>
-  <circle class="bunching-dot" cx="342.3" cy="130.9" r="1.8"/>
-  <circle class="bunching-dot" cx="333.0" cy="121.7" r="1.8"/>
-  <circle class="bunching-dot" cx="325.7" cy="130.1" r="1.8"/>
-  <circle class="bunching-dot" cx="339.9" cy="138.4" r="1.8"/>
-  <circle class="bunching-dot" cx="337.0" cy="115.2" r="1.8"/>
-  <circle class="bunching-dot" cx="335.9" cy="135.2" r="1.8"/>
-  <circle class="bunching-dot" cx="330.1" cy="113.6" r="1.8"/>
-  <circle class="bunching-dot" cx="337.8" cy="128.0" r="1.8"/>
-  <circle class="bunching-dot" cx="332.9" cy="134.9" r="1.8"/>
-  <circle class="bunching-dot" cx="329.2" cy="147.4" r="1.8"/>
-  <circle class="bunching-dot" cx="327.7" cy="127.4" r="1.8"/>
-  <circle class="bunching-dot" cx="325.6" cy="128.8" r="1.8"/>
-  <circle class="bunching-dot" cx="331.2" cy="124.7" r="1.8"/>
-  <circle class="bunching-dot" cx="335.0" cy="113.7" r="1.8"/>
-  <circle class="bunching-dot" cx="339.6" cy="138.4" r="1.8"/>
-  <circle class="bunching-dot" cx="328.8" cy="127.1" r="1.8"/>
-  <circle class="bunching-dot" cx="335.9" cy="139.3" r="1.8"/>
-  <circle class="bunching-dot" cx="337.9" cy="122.8" r="1.8"/>
-  <circle class="bunching-dot" cx="328.6" cy="132.0" r="1.8"/>
-  <circle class="bunching-dot" cx="334.0" cy="124.5" r="1.8"/>
-  <circle class="bunching-dot" cx="341.7" cy="142.3" r="1.8"/>
-  <circle class="bunching-dot" cx="323.4" cy="117.8" r="1.8"/>
-  <circle class="bunching-dot" cx="330.8" cy="116.3" r="1.8"/>
-  <circle class="bunching-dot" cx="329.5" cy="134.7" r="1.8"/>
-  <circle class="bunching-dot" cx="326.0" cy="134.5" r="1.8"/>
-  <circle class="bunching-dot" cx="332.4" cy="116.5" r="1.8"/>
-  <circle class="bunching-dot" cx="339.6" cy="125.3" r="1.8"/>
-  <circle class="bunching-dot" cx="323.4" cy="145.7" r="1.8"/>
-  <circle class="bunching-dot" cx="325.0" cy="142.7" r="1.8"/>
-  <circle class="bunching-dot" cx="338.5" cy="134.7" r="1.8"/>
-  <circle class="bunching-dot" cx="326.4" cy="126.8" r="1.8"/>
-  <circle class="bunching-dot" cx="339.4" cy="145.1" r="1.8"/>
-  <circle class="bunching-dot" cx="324.6" cy="133.1" r="1.8"/>
-  <circle class="bunching-dot" cx="338.4" cy="127.7" r="1.8"/>
-  <circle class="bunching-dot" cx="334.2" cy="123.1" r="1.8"/>
-  <circle class="bunching-dot" cx="335.4" cy="130.5" r="1.8"/>
-  <circle class="bunching-dot" cx="348.5" cy="112.3" r="1.8"/>
-  <circle class="bunching-dot" cx="327.5" cy="143.7" r="1.8"/>
-  <circle class="bunching-dot" cx="322.3" cy="122.9" r="1.8"/>
-  <circle class="bunching-dot" cx="326.1" cy="126.7" r="1.8"/>
-  <circle class="bunching-dot" cx="335.2" cy="116.4" r="1.8"/>
-  <circle class="bunching-dot" cx="339.4" cy="114.9" r="1.8"/>
-  <circle class="bunching-dot" cx="325.7" cy="138.8" r="1.8"/>
-  <circle class="bunching-dot" cx="331.1" cy="131.6" r="1.8"/>
-  <circle class="bunching-dot" cx="339.0" cy="130.5" r="1.8"/>
-  <circle class="bunching-dot" cx="332.0" cy="115.7" r="1.8"/>
-  <circle class="bunching-dot" cx="324.4" cy="132.1" r="1.8"/>
-  <circle class="bunching-dot" cx="328.3" cy="134.4" r="1.8"/>
-  <circle class="bunching-dot" cx="340.1" cy="143.8" r="1.8"/>
-  <circle class="bunching-dot" cx="338.6" cy="146.6" r="1.8"/>
-  <circle class="bunching-dot" cx="335.6" cy="133.5" r="1.8"/>
-  <circle class="bunching-dot" cx="334.7" cy="133.7" r="1.8"/>
-  <circle class="bunching-dot" cx="318.5" cy="132.6" r="1.8"/>
-  <circle class="bunching-dot" cx="339.2" cy="129.5" r="1.8"/>
-  <circle class="bunching-dot" cx="337.8" cy="115.4" r="1.8"/>
-  <circle class="bunching-dot" cx="332.6" cy="135.5" r="1.8"/>
-  <circle class="bunching-dot" cx="328.9" cy="135.4" r="1.8"/>
-  <circle class="bunching-dot" cx="323.6" cy="147.8" r="1.8"/>
-  <circle class="bunching-dot" cx="331.4" cy="137.6" r="1.8"/>
-  <circle class="bunching-dot" cx="327.0" cy="116.9" r="1.8"/>
-  <circle class="bunching-dot" cx="335.6" cy="117.0" r="1.8"/>
-  <circle class="bunching-dot" cx="333.9" cy="135.3" r="1.8"/>
-  <circle class="bunching-dot" cx="330.9" cy="147.0" r="1.8"/>
-  <circle class="bunching-dot" cx="341.4" cy="124.4" r="1.8"/>
-  <circle class="bunching-dot" cx="333.1" cy="145.3" r="1.8"/>
-  <circle class="bunching-dot" cx="328.8" cy="125.6" r="1.8"/>
-  <circle class="bunching-dot" cx="338.6" cy="139.4" r="1.8"/>
-  <circle class="bunching-dot" cx="339.7" cy="135.5" r="1.8"/>
-  <circle class="bunching-dot" cx="322.4" cy="114.6" r="1.8"/>
-  <circle class="bunching-dot" cx="334.8" cy="122.3" r="1.8"/>
-  <circle class="bunching-dot" cx="330.5" cy="135.9" r="1.8"/>
-  <circle class="bunching-dot" cx="328.2" cy="129.7" r="1.8"/>
-  <circle class="bunching-dot" cx="330.5" cy="134.6" r="1.8"/>
-  <circle class="bunching-dot" cx="336.1" cy="120.1" r="1.8"/>
-  <circle class="bunching-dot" cx="339.0" cy="137.9" r="1.8"/>
-  <circle class="bunching-dot" cx="339.5" cy="123.3" r="1.8"/>
-  <circle class="bunching-dot" cx="318.9" cy="115.3" r="1.8"/>
-  <circle class="bunching-dot" cx="336.9" cy="131.9" r="1.8"/>
-  <circle class="bunching-dot" cx="335.4" cy="125.7" r="1.8"/>
-  <circle class="bunching-dot" cx="333.9" cy="118.5" r="1.8"/>
-  <circle class="bunching-dot" cx="328.2" cy="141.4" r="1.8"/>
-  <circle class="bunching-dot" cx="331.5" cy="145.7" r="1.8"/>
-  <circle class="bunching-dot" cx="343.5" cy="139.0" r="1.8"/>
-  <circle class="bunching-dot" cx="329.3" cy="112.2" r="1.8"/>
-  <circle class="bunching-dot" cx="334.6" cy="127.6" r="1.8"/>
-  <circle class="bunching-dot" cx="324.3" cy="142.6" r="1.8"/>
-  <circle class="bunching-dot" cx="337.2" cy="132.5" r="1.8"/>
-  <circle class="bunching-dot" cx="329.1" cy="137.2" r="1.8"/>
-  <circle class="bunching-dot" cx="343.8" cy="134.6" r="1.8"/>
-  <circle class="bunching-dot" cx="334.3" cy="112.0" r="1.8"/>
-  <circle class="bunching-dot" cx="330.6" cy="129.9" r="1.8"/>
-  <circle class="bunching-dot" cx="330.3" cy="129.7" r="1.8"/>
-  <circle class="bunching-dot" cx="341.8" cy="117.9" r="1.8"/>
-  <circle class="bunching-dot" cx="325.5" cy="141.1" r="1.8"/>
-  <circle class="bunching-dot" cx="329.0" cy="114.3" r="1.8"/>
-  <circle class="bunching-dot" cx="350.0" cy="115.1" r="1.8"/>
-  <circle class="bunching-dot" cx="329.0" cy="147.9" r="1.8"/>
-  <circle class="bunching-dot" cx="325.2" cy="134.1" r="1.8"/>
-  <circle class="bunching-dot" cx="327.7" cy="137.3" r="1.8"/>
-  <circle class="bunching-dot" cx="331.9" cy="142.1" r="1.8"/>
-  <circle class="bunching-dot" cx="337.0" cy="145.1" r="1.8"/>
-  <circle class="bunching-dot" cx="337.4" cy="147.4" r="1.8"/>
-  <circle class="bunching-dot" cx="328.0" cy="113.8" r="1.8"/>
-  <circle class="bunching-dot" cx="326.8" cy="118.1" r="1.8"/>
-  <circle class="bunching-dot" cx="337.4" cy="133.5" r="1.8"/>
-  <circle class="bunching-dot" cx="341.1" cy="126.2" r="1.8"/>
-  <circle class="bunching-dot" cx="336.9" cy="127.0" r="1.8"/>
-  <circle class="bunching-dot" cx="332.2" cy="131.2" r="1.8"/>
-  <circle class="bunching-dot" cx="330.4" cy="113.8" r="1.8"/>
-  <circle class="bunching-dot" cx="325.8" cy="114.2" r="1.8"/>
-  <circle class="bunching-dot" cx="333.6" cy="128.7" r="1.8"/>
-  <circle class="bunching-dot" cx="334.6" cy="121.7" r="1.8"/>
-  <circle class="bunching-dot" cx="331.5" cy="127.0" r="1.8"/>
-  <circle class="bunching-dot" cx="324.7" cy="138.1" r="1.8"/>
-  <circle class="bunching-dot" cx="324.8" cy="126.9" r="1.8"/>
-  <circle class="bunching-dot" cx="329.9" cy="124.2" r="1.8"/>
-  <circle class="bunching-dot" cx="341.7" cy="133.2" r="1.8"/>
-  <circle class="bunching-dot" cx="334.5" cy="125.4" r="1.8"/>
-  <circle class="bunching-dot" cx="332.1" cy="147.1" r="1.8"/>
-  <circle class="bunching-dot" cx="337.1" cy="122.7" r="1.8"/>
-  <circle class="bunching-dot" cx="335.3" cy="128.0" r="1.8"/>
-  <circle class="bunching-dot" cx="328.3" cy="120.8" r="1.8"/>
-  <circle class="bunching-dot" cx="322.1" cy="136.6" r="1.8"/>
-  <circle class="bunching-dot" cx="334.1" cy="123.4" r="1.8"/>
-  <circle class="bunching-dot" cx="337.1" cy="132.2" r="1.8"/>
-  <circle class="bunching-dot" cx="332.5" cy="135.2" r="1.8"/>
-  <circle class="bunching-dot" cx="337.1" cy="112.1" r="1.8"/>
-  <circle class="bunching-dot" cx="336.5" cy="116.7" r="1.8"/>
-  <circle class="bunching-dot" cx="335.6" cy="117.9" r="1.8"/>
-  <circle class="bunching-dot" cx="336.8" cy="141.6" r="1.8"/>
-  <circle class="bunching-dot" cx="334.3" cy="116.9" r="1.8"/>
-  <circle class="bunching-dot" cx="325.8" cy="141.4" r="1.8"/>
-  <circle class="bunching-dot" cx="334.3" cy="119.0" r="1.8"/>
-  <circle class="bunching-dot" cx="333.8" cy="134.8" r="1.8"/>
-  <circle class="bunching-dot" cx="320.2" cy="141.7" r="1.8"/>
-  <circle class="bunching-dot" cx="328.4" cy="138.6" r="1.8"/>
-  <circle class="bunching-dot" cx="332.7" cy="141.2" r="1.8"/>
-  <circle class="bunching-dot" cx="334.5" cy="115.6" r="1.8"/>
-  <circle class="bunching-dot" cx="343.3" cy="115.2" r="1.8"/>
-  <circle class="bunching-dot" cx="336.8" cy="138.8" r="1.8"/>
-  <circle class="bunching-dot" cx="329.3" cy="119.8" r="1.8"/>
-  <circle class="bunching-dot" cx="341.2" cy="116.1" r="1.8"/>
-  <circle class="bunching-dot" cx="323.0" cy="124.3" r="1.8"/>
-  <circle class="bunching-dot" cx="331.7" cy="115.5" r="1.8"/>
-  <circle class="bunching-dot" cx="331.2" cy="143.8" r="1.8"/>
-  <circle class="bunching-dot" cx="332.2" cy="135.0" r="1.8"/>
-  <circle class="bunching-dot" cx="338.4" cy="137.9" r="1.8"/>
-  <circle class="bunching-dot" cx="325.2" cy="132.8" r="1.8"/>
-  <circle class="bunching-dot" cx="327.3" cy="139.2" r="1.8"/>
-  <circle class="bunching-dot" cx="319.9" cy="137.4" r="1.8"/>
-  <circle class="bunching-near" cx="317.1" cy="125.6" r="4"/>
-  <path class="fig-line" d="M10 154 H350"/>
-  <text class="fig-note" x="10" y="167">0</text>
-  <text class="fig-note" x="350" y="167" text-anchor="end">13.57</text>
+<svg viewBox="0 0 300 232" role="img" aria-label="Four lines on one shared axis from 0 to 14, each running from the nearest to the farthest of 199 distances from a chosen row, with a dot at the nearest end. 1 feature: 0.00 to 0.98, ratio of nearest to farthest 0.00. 10 features: 0.66 to 1.78, ratio 0.37. 100 features: 3.61 to 4.80, ratio 0.75. 1,000 features: 12.26 to 13.57, ratio 0.90. Each line is about 1 long and moves right as features are added.">
+  <style>.bunching-near { fill: var(--accent); }</style>
+  <text class="fig-note" x="268" y="14" text-anchor="middle">ratio</text>
+  <text class="fig-note" x="8" y="32">1 feature</text>
+  <path class="fig-line" d="M62 46 H74.75 M62 42 v8 M74.75 42 v8" data-value="0.9806" data-dim="w"/>
+  <circle class="bunching-near" cx="62" cy="46" r="3"/>
+  <text class="fig-note" x="80.75" y="50">0.00 to 0.98</text>
+  <text class="fig-note" x="54" y="50" text-anchor="end">nearest</text>
+  <text class="fig-text" x="268" y="50" text-anchor="middle">0.00</text>
+  <text class="fig-note" x="8" y="76">10 features</text>
+  <path class="fig-line" d="M70.6 90 H85.1 M70.6 86 v8 M85.1 86 v8" data-value="1.1159" data-dim="w"/>
+  <circle class="bunching-near" cx="70.6" cy="90" r="3"/>
+  <text class="fig-note" x="91.1" y="94">0.66 to 1.78</text>
+  <text class="fig-text" x="268" y="94" text-anchor="middle">0.37</text>
+  <text class="fig-note" x="8" y="120">100 features</text>
+  <path class="fig-line" d="M108.96 134 H124.36 M108.96 130 v8 M124.36 130 v8" data-value="1.1846" data-dim="w"/>
+  <circle class="bunching-near" cx="108.96" cy="134" r="3"/>
+  <text class="fig-note" x="130.36" y="138">3.61 to 4.80</text>
+  <text class="fig-text" x="268" y="138" text-anchor="middle">0.75</text>
+  <text class="fig-note" x="8" y="164">1,000 features</text>
+  <path class="fig-line" d="M221.33 178 H238.41 M221.33 174 v8 M238.41 174 v8" data-value="1.3136" data-dim="w"/>
+  <circle class="bunching-near" cx="221.33" cy="178" r="3"/>
+  <text class="fig-note" x="215.33" y="182" text-anchor="end">12.26 to 13.57</text>
+  <text class="fig-text" x="268" y="182" text-anchor="middle">0.90</text>
+  <path class="fig-line" d="M62 192 H244 M62 192 v4 M114 192 v4 M166 192 v4 M218 192 v4"/>
+  <text class="fig-note" x="62" y="208" text-anchor="middle">0</text>
+  <text class="fig-note" x="114" y="208" text-anchor="middle">4</text>
+  <text class="fig-note" x="166" y="208" text-anchor="middle">8</text>
+  <text class="fig-note" x="218" y="208" text-anchor="middle">12</text>
+  <text class="fig-note" x="62" y="224">distance from the chosen row</text>
 </svg>
 ```
 
 ```html figure=basket
-<svg viewBox="0 0 360 244" role="img" aria-label="Top: four purchases written as lists of different lengths: T1 by customer A, pen, ink, tea; T2 by A, milk, bread, eggs, milk; T3 by B, rice, milk; T4 by B, bread, jam. An arrow leads down to a table with one row per purchase and one column per item: pen, ink, tea, milk, bread, eggs, rice, jam, holding 1 where the item was bought. The T2 milk cell is marked: milk was bought twice and the cell holds 1.">
-  <style>.basket-one { fill: var(--accent); }</style>
-  <text class="fig-note" x="10" y="14">as recorded: one list per purchase</text>
-  <text class="fig-text" x="10" y="34">T1</text>
-  <text class="fig-note" x="34" y="34">A</text>
-  <text class="fig-text" x="52" y="34">pen, ink, tea</text>
-  <text class="fig-text" x="10" y="50">T2</text>
-  <text class="fig-note" x="34" y="50">A</text>
-  <text class="fig-text" x="52" y="50">milk, bread, eggs, milk</text>
-  <text class="fig-text" x="10" y="66">T3</text>
-  <text class="fig-note" x="34" y="66">B</text>
-  <text class="fig-text" x="52" y="66">rice, milk</text>
-  <text class="fig-text" x="10" y="82">T4</text>
-  <text class="fig-note" x="34" y="82">B</text>
-  <text class="fig-text" x="52" y="82">bread, jam</text>
-  <defs><marker id="basket-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-  <path class="fig-line" d="M180 96 V120" marker-end="url(#basket-arrow)"/>
-  <text class="fig-note" x="192" y="112">one column per item</text>
-  <rect class="fig-box" x="48" y="128" width="296" height="100"/>
-  <path class="fig-line" d="M48 148 H344 M48 168 H344 M48 188 H344 M48 208 H344 M85 128 V228 M122 128 V228 M159 128 V228 M196 128 V228 M233 128 V228 M270 128 V228 M307 128 V228"/>
-  <text class="fig-text" x="66.5" y="142" text-anchor="middle">pen</text>
-  <text class="fig-text" x="103.5" y="142" text-anchor="middle">ink</text>
-  <text class="fig-text" x="140.5" y="142" text-anchor="middle">tea</text>
-  <text class="fig-text" x="177.5" y="142" text-anchor="middle">milk</text>
-  <text class="fig-text" x="214.5" y="142" text-anchor="middle">bread</text>
-  <text class="fig-text" x="251.5" y="142" text-anchor="middle">eggs</text>
-  <text class="fig-text" x="288.5" y="142" text-anchor="middle">rice</text>
-  <text class="fig-text" x="325.5" y="142" text-anchor="middle">jam</text>
-  <text class="fig-text" x="40" y="162" text-anchor="end">T1</text>
-  <text class="fig-text basket-one" x="66.5" y="162" text-anchor="middle">1</text>
-  <text class="fig-text basket-one" x="103.5" y="162" text-anchor="middle">1</text>
-  <text class="fig-text basket-one" x="140.5" y="162" text-anchor="middle">1</text>
-  <text class="fig-note" x="177.5" y="162" text-anchor="middle">0</text>
-  <text class="fig-note" x="214.5" y="162" text-anchor="middle">0</text>
-  <text class="fig-note" x="251.5" y="162" text-anchor="middle">0</text>
-  <text class="fig-note" x="288.5" y="162" text-anchor="middle">0</text>
-  <text class="fig-note" x="325.5" y="162" text-anchor="middle">0</text>
-  <text class="fig-text" x="40" y="182" text-anchor="end">T2</text>
-  <text class="fig-note" x="66.5" y="182" text-anchor="middle">0</text>
-  <text class="fig-note" x="103.5" y="182" text-anchor="middle">0</text>
-  <text class="fig-note" x="140.5" y="182" text-anchor="middle">0</text>
-  <text class="fig-text basket-one" x="177.5" y="182" text-anchor="middle">1</text>
-  <text class="fig-text basket-one" x="214.5" y="182" text-anchor="middle">1</text>
-  <text class="fig-text basket-one" x="251.5" y="182" text-anchor="middle">1</text>
-  <text class="fig-note" x="288.5" y="182" text-anchor="middle">0</text>
-  <text class="fig-note" x="325.5" y="182" text-anchor="middle">0</text>
-  <text class="fig-text" x="40" y="202" text-anchor="end">T3</text>
-  <text class="fig-note" x="66.5" y="202" text-anchor="middle">0</text>
-  <text class="fig-note" x="103.5" y="202" text-anchor="middle">0</text>
-  <text class="fig-note" x="140.5" y="202" text-anchor="middle">0</text>
-  <text class="fig-text basket-one" x="177.5" y="202" text-anchor="middle">1</text>
-  <text class="fig-note" x="214.5" y="202" text-anchor="middle">0</text>
-  <text class="fig-note" x="251.5" y="202" text-anchor="middle">0</text>
-  <text class="fig-text basket-one" x="288.5" y="202" text-anchor="middle">1</text>
-  <text class="fig-note" x="325.5" y="202" text-anchor="middle">0</text>
-  <text class="fig-text" x="40" y="222" text-anchor="end">T4</text>
-  <text class="fig-note" x="66.5" y="222" text-anchor="middle">0</text>
-  <text class="fig-note" x="103.5" y="222" text-anchor="middle">0</text>
-  <text class="fig-note" x="140.5" y="222" text-anchor="middle">0</text>
-  <text class="fig-note" x="177.5" y="222" text-anchor="middle">0</text>
-  <text class="fig-text basket-one" x="214.5" y="222" text-anchor="middle">1</text>
-  <text class="fig-note" x="251.5" y="222" text-anchor="middle">0</text>
-  <text class="fig-note" x="288.5" y="222" text-anchor="middle">0</text>
-  <text class="fig-text basket-one" x="325.5" y="222" text-anchor="middle">1</text>
-  <rect class="fig-line fig-focus" x="159" y="168" width="37" height="20"/>
-  <text class="fig-note" x="48" y="244">milk twice in T2: the cell still holds 1</text>
+<svg viewBox="0 0 300 242" role="img" aria-label="Top: four purchases as lists of different lengths. Customer A: pen, tea, jam; then milk, bread, tea, milk. Customer B: rice, milk; then bread, jam. An arrow leads down to a table with one row per purchase, T1 to T4, grouped by customer, and one column per item: pen, tea, milk, bread, rice, jam, holding 1 where the item was bought. The T2 milk cell is outlined: milk was bought twice and the cell holds 1.">
+  <style>.fig-text.basket-one { fill: var(--accent); }</style>
+  <text class="fig-note" x="8" y="14">as the till records them</text>
+  <text class="fig-note" x="8" y="32">A</text>
+  <text class="fig-note" x="24" y="32">pen, tea, jam</text>
+  <text class="fig-note" x="8" y="48">A</text>
+  <text class="fig-note" x="24" y="48">milk, bread, tea, milk</text>
+  <text class="fig-note" x="8" y="64">B</text>
+  <text class="fig-note" x="24" y="64">rice, milk</text>
+  <text class="fig-note" x="8" y="80">B</text>
+  <text class="fig-note" x="24" y="80">bread, jam</text>
+  <defs><marker id="basket-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <path class="fig-line" d="M150 90 V118" marker-end="url(#basket-arrow)" data-to="basket-table"/>
+  <text class="fig-note" x="158" y="108">a row per purchase</text>
+  <rect class="fig-box" x="40" y="118" width="252" height="98" id="basket-table"/>
+  <path class="fig-line" d="M40 136 H292 M40 156 H292 M40 176 H292 M40 196 H292 M82 136 V216 M124 136 V216 M166 136 V216 M208 136 V216 M250 136 V216"/>
+  <text class="fig-note" x="61" y="131" text-anchor="middle">pen</text>
+  <text class="fig-note" x="103" y="131" text-anchor="middle">tea</text>
+  <text class="fig-note" x="145" y="131" text-anchor="middle">milk</text>
+  <text class="fig-note" x="187" y="131" text-anchor="middle">bread</text>
+  <text class="fig-note" x="229" y="131" text-anchor="middle">rice</text>
+  <text class="fig-note" x="271" y="131" text-anchor="middle">jam</text>
+  <text class="fig-text" x="24" y="150">T1</text>
+  <text class="fig-text basket-one" x="61" y="150" text-anchor="middle">1</text>
+  <text class="fig-text basket-one" x="103" y="150" text-anchor="middle">1</text>
+  <text class="fig-note" x="145" y="150" text-anchor="middle">0</text>
+  <text class="fig-note" x="187" y="150" text-anchor="middle">0</text>
+  <text class="fig-note" x="229" y="150" text-anchor="middle">0</text>
+  <text class="fig-text basket-one" x="271" y="150" text-anchor="middle">1</text>
+  <text class="fig-text" x="24" y="170">T2</text>
+  <text class="fig-note" x="61" y="170" text-anchor="middle">0</text>
+  <text class="fig-text basket-one" x="103" y="170" text-anchor="middle">1</text>
+  <text class="fig-text basket-one" x="145" y="170" text-anchor="middle">1</text>
+  <text class="fig-text basket-one" x="187" y="170" text-anchor="middle">1</text>
+  <text class="fig-note" x="229" y="170" text-anchor="middle">0</text>
+  <text class="fig-note" x="271" y="170" text-anchor="middle">0</text>
+  <text class="fig-text" x="24" y="190">T3</text>
+  <text class="fig-note" x="61" y="190" text-anchor="middle">0</text>
+  <text class="fig-note" x="103" y="190" text-anchor="middle">0</text>
+  <text class="fig-text basket-one" x="145" y="190" text-anchor="middle">1</text>
+  <text class="fig-note" x="187" y="190" text-anchor="middle">0</text>
+  <text class="fig-text basket-one" x="229" y="190" text-anchor="middle">1</text>
+  <text class="fig-note" x="271" y="190" text-anchor="middle">0</text>
+  <text class="fig-text" x="24" y="210">T4</text>
+  <text class="fig-note" x="61" y="210" text-anchor="middle">0</text>
+  <text class="fig-note" x="103" y="210" text-anchor="middle">0</text>
+  <text class="fig-note" x="145" y="210" text-anchor="middle">0</text>
+  <text class="fig-text basket-one" x="187" y="210" text-anchor="middle">1</text>
+  <text class="fig-note" x="229" y="210" text-anchor="middle">0</text>
+  <text class="fig-text basket-one" x="271" y="210" text-anchor="middle">1</text>
+  <path class="fig-line" d="M21 139 H17 V173 H21 M21 179 H17 V213 H21"/>
+  <text class="fig-note" x="8" y="160">A</text>
+  <text class="fig-note" x="8" y="200">B</text>
+  <rect class="fig-line fig-focus" x="124" y="156" width="42" height="20"/>
+  <text class="fig-note" x="40" y="234">milk twice in T2: still 1</text>
 </svg>
 ```
 
 ```html figure=terms
-<svg viewBox="0 0 360 256" role="img" aria-label="Four short documents above a table. D1: the cat sat on the mat. D2: the dog sat. D3: the cat saw the dog. D4: the dog saw the cat. An arrow leads to a table with one row per document and one column per distinct word: cat, dog, mat, on, sat, saw, the. D1 has the word the twice, so its cell holds 2. The rows for D3 and D4 are outlined: they hold the same counts, cat 1, dog 1, saw 1, the 2.">
-  <defs><marker id="terms-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+<svg viewBox="0 0 300 234" role="img" aria-label="Four short documents above a table. D1: the cat sat on the mat. D2: the dog sat. D3: the cat saw the dog. D4: the dog saw the cat. An arrow labelled count each word leads to a table with one row per document and one column per distinct word: cat, dog, mat, on, sat, saw, the. D1 has the word the twice, so its cell holds 2. The rows for D3 and D4 are outlined: they hold the same counts.">
   <style>.terms-hit, .fig-text.terms-hit { fill: var(--accent); }</style>
-  <text class="fig-note" x="20" y="16">D1</text>
-  <text class="fig-text" x="48" y="16"><tspan class="terms-hit">the</tspan> cat sat on <tspan class="terms-hit">the</tspan> mat</text>
-  <text class="fig-note" x="20" y="32">D2</text>
-  <text class="fig-text" x="48" y="32">the dog sat</text>
-  <text class="fig-note" x="20" y="48">D3</text>
-  <text class="fig-text" x="48" y="48">the cat saw the dog</text>
-  <text class="fig-note" x="20" y="64">D4</text>
-  <text class="fig-text" x="48" y="64">the dog saw the cat</text>
-  <path class="fig-line" d="M180 74 V96" marker-end="url(#terms-arrow)"/>
-  <text class="fig-note" x="192" y="90">count each word</text>
-  <rect class="fig-box" x="20" y="104" width="324" height="120"/>
-  <path class="fig-line" d="M20 128 H344 M20 152 H344 M20 176 H344 M20 200 H344 M64 104 V224 M104 104 V224 M144 104 V224 M184 104 V224 M224 104 V224 M264 104 V224 M304 104 V224"/>
-  <text class="fig-text" x="84" y="120" text-anchor="middle">cat</text>
-  <text class="fig-text" x="124" y="120" text-anchor="middle">dog</text>
-  <text class="fig-text" x="164" y="120" text-anchor="middle">mat</text>
-  <text class="fig-text" x="204" y="120" text-anchor="middle">on</text>
-  <text class="fig-text" x="244" y="120" text-anchor="middle">sat</text>
-  <text class="fig-text" x="284" y="120" text-anchor="middle">saw</text>
-  <text class="fig-text" x="324" y="120" text-anchor="middle">the</text>
-  <text class="fig-text" x="42" y="144" text-anchor="middle">D1</text>
-  <text class="fig-text" x="84" y="144" text-anchor="middle">1</text>
-  <text class="fig-text" x="124" y="144" text-anchor="middle">0</text>
-  <text class="fig-text" x="164" y="144" text-anchor="middle">1</text>
-  <text class="fig-text" x="204" y="144" text-anchor="middle">1</text>
-  <text class="fig-text" x="244" y="144" text-anchor="middle">1</text>
-  <text class="fig-text" x="284" y="144" text-anchor="middle">0</text>
-  <text class="fig-text terms-hit" x="324" y="144" text-anchor="middle">2</text>
-  <text class="fig-text" x="42" y="168" text-anchor="middle">D2</text>
-  <text class="fig-text" x="84" y="168" text-anchor="middle">0</text>
-  <text class="fig-text" x="124" y="168" text-anchor="middle">1</text>
-  <text class="fig-text" x="164" y="168" text-anchor="middle">0</text>
-  <text class="fig-text" x="204" y="168" text-anchor="middle">0</text>
-  <text class="fig-text" x="244" y="168" text-anchor="middle">1</text>
-  <text class="fig-text" x="284" y="168" text-anchor="middle">0</text>
-  <text class="fig-text" x="324" y="168" text-anchor="middle">1</text>
-  <text class="fig-text" x="42" y="192" text-anchor="middle">D3</text>
-  <text class="fig-text" x="84" y="192" text-anchor="middle">1</text>
-  <text class="fig-text" x="124" y="192" text-anchor="middle">1</text>
-  <text class="fig-text" x="164" y="192" text-anchor="middle">0</text>
-  <text class="fig-text" x="204" y="192" text-anchor="middle">0</text>
-  <text class="fig-text" x="244" y="192" text-anchor="middle">0</text>
-  <text class="fig-text" x="284" y="192" text-anchor="middle">1</text>
-  <text class="fig-text" x="324" y="192" text-anchor="middle">2</text>
-  <text class="fig-text" x="42" y="216" text-anchor="middle">D4</text>
-  <text class="fig-text" x="84" y="216" text-anchor="middle">1</text>
-  <text class="fig-text" x="124" y="216" text-anchor="middle">1</text>
-  <text class="fig-text" x="164" y="216" text-anchor="middle">0</text>
-  <text class="fig-text" x="204" y="216" text-anchor="middle">0</text>
-  <text class="fig-text" x="244" y="216" text-anchor="middle">0</text>
-  <text class="fig-text" x="284" y="216" text-anchor="middle">1</text>
-  <text class="fig-text" x="324" y="216" text-anchor="middle">2</text>
-  <rect class="fig-line fig-focus" x="304" y="128" width="40" height="24"/>
-  <rect class="fig-line fig-focus" x="20" y="176" width="324" height="48"/>
-  <text class="fig-note" x="20" y="242">D3 and D4: the same row, opposite meanings</text>
+  <text class="fig-note" x="8" y="16">D1</text>
+  <text class="fig-note" x="30" y="16"><tspan class="terms-hit">the</tspan> cat sat on <tspan class="terms-hit">the</tspan> mat</text>
+  <text class="fig-note" x="8" y="32">D2</text>
+  <text class="fig-note" x="30" y="32">the dog sat</text>
+  <text class="fig-note" x="8" y="48">D3</text>
+  <text class="fig-note" x="30" y="48">the cat saw the dog</text>
+  <text class="fig-note" x="8" y="64">D4</text>
+  <text class="fig-note" x="30" y="64">the dog saw the cat</text>
+  <defs><marker id="terms-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <path class="fig-line" d="M150 74 V96" marker-end="url(#terms-arrow)" data-to="terms-table"/>
+  <text class="fig-note" x="158" y="89">count each word</text>
+  <rect class="fig-box" x="40" y="96" width="252" height="114" id="terms-table"/>
+  <path class="fig-line" d="M40 114 H292 M40 138 H292 M40 162 H292 M40 186 H292 M76 114 V210 M112 114 V210 M148 114 V210 M184 114 V210 M220 114 V210 M256 114 V210"/>
+  <text class="fig-note" x="58" y="109" text-anchor="middle">cat</text>
+  <text class="fig-note" x="94" y="109" text-anchor="middle">dog</text>
+  <text class="fig-note" x="130" y="109" text-anchor="middle">mat</text>
+  <text class="fig-note" x="166" y="109" text-anchor="middle">on</text>
+  <text class="fig-note" x="202" y="109" text-anchor="middle">sat</text>
+  <text class="fig-note" x="238" y="109" text-anchor="middle">saw</text>
+  <text class="fig-note" x="274" y="109" text-anchor="middle">the</text>
+  <text class="fig-text" x="16" y="130">D1</text>
+  <text class="fig-text" x="58" y="130" text-anchor="middle">1</text>
+  <text class="fig-note" x="94" y="130" text-anchor="middle">0</text>
+  <text class="fig-text" x="130" y="130" text-anchor="middle">1</text>
+  <text class="fig-text" x="166" y="130" text-anchor="middle">1</text>
+  <text class="fig-text" x="202" y="130" text-anchor="middle">1</text>
+  <text class="fig-note" x="238" y="130" text-anchor="middle">0</text>
+  <text class="fig-text terms-hit" x="274" y="130" text-anchor="middle">2</text>
+  <text class="fig-text" x="16" y="154">D2</text>
+  <text class="fig-note" x="58" y="154" text-anchor="middle">0</text>
+  <text class="fig-text" x="94" y="154" text-anchor="middle">1</text>
+  <text class="fig-note" x="130" y="154" text-anchor="middle">0</text>
+  <text class="fig-note" x="166" y="154" text-anchor="middle">0</text>
+  <text class="fig-text" x="202" y="154" text-anchor="middle">1</text>
+  <text class="fig-note" x="238" y="154" text-anchor="middle">0</text>
+  <text class="fig-text" x="274" y="154" text-anchor="middle">1</text>
+  <text class="fig-text" x="16" y="178">D3</text>
+  <text class="fig-text" x="58" y="178" text-anchor="middle">1</text>
+  <text class="fig-text" x="94" y="178" text-anchor="middle">1</text>
+  <text class="fig-note" x="130" y="178" text-anchor="middle">0</text>
+  <text class="fig-note" x="166" y="178" text-anchor="middle">0</text>
+  <text class="fig-note" x="202" y="178" text-anchor="middle">0</text>
+  <text class="fig-text" x="238" y="178" text-anchor="middle">1</text>
+  <text class="fig-text" x="274" y="178" text-anchor="middle">2</text>
+  <text class="fig-text" x="16" y="202">D4</text>
+  <text class="fig-text" x="58" y="202" text-anchor="middle">1</text>
+  <text class="fig-text" x="94" y="202" text-anchor="middle">1</text>
+  <text class="fig-note" x="130" y="202" text-anchor="middle">0</text>
+  <text class="fig-note" x="166" y="202" text-anchor="middle">0</text>
+  <text class="fig-note" x="202" y="202" text-anchor="middle">0</text>
+  <text class="fig-text" x="238" y="202" text-anchor="middle">1</text>
+  <text class="fig-text" x="274" y="202" text-anchor="middle">2</text>
+  <rect class="fig-line fig-focus" x="256" y="114" width="36" height="24"/>
+  <rect class="fig-line fig-focus" x="40" y="162" width="252" height="48"/>
+  <text class="fig-note" x="40" y="226">D3 and D4: one row, two meanings</text>
 </svg>
 ```
 
 ```html figure=network
-<svg viewBox="0 0 360 170" role="img" aria-label="Left: four people, A, B, C and D, as circles joined by lines: A to B, A to C, A to D, and B to C. Right: the same links as a table with one row and one column per person, 1 where two people are linked, and a links column: A 3, B 2, C 2, D 1. A row is outlined: A is linked to everyone.">
-  <style>.network-one { fill: var(--accent); }</style>
-  <path class="fig-line" d="M82 84 L140 36 M82 84 L140 132 M82 84 L24 132 M140 36 L140 132"/>
-  <circle class="fig-box fig-focus" cx="82" cy="84" r="16"/>
-  <text class="fig-text" x="82" y="88" text-anchor="middle">A</text>
-  <circle class="fig-box" cx="140" cy="36" r="16"/>
-  <text class="fig-text" x="140" y="40" text-anchor="middle">B</text>
-  <circle class="fig-box" cx="140" cy="132" r="16"/>
-  <text class="fig-text" x="140" y="136" text-anchor="middle">C</text>
-  <circle class="fig-box" cx="24" cy="132" r="16"/>
+<svg viewBox="0 0 300 170" role="img" aria-label="Left: four people, A, B, C and D, as circles joined by lines: A to B, A to C, A to D, and B to C. A circle is labelled node and a line edge. Right: the same links as a table with one row and one column per person, 1 where two people are linked, and a links column: A 3, B 2, C 2, D 1. Row A is outlined: A is linked to everyone.">
+  <style>.fig-text.network-one { fill: var(--accent); }</style>
+  <path class="fig-line" d="M70 84 L122 36 M70 84 L122 132 M70 84 L24 132 M122 36 L122 132"/>
+  <circle class="fig-box fig-focus" cx="70" cy="84" r="14"/>
+  <text class="fig-text" x="70" y="88" text-anchor="middle">A</text>
+  <circle class="fig-box" cx="122" cy="36" r="14"/>
+  <text class="fig-text" x="122" y="40" text-anchor="middle">B</text>
+  <circle class="fig-box" cx="122" cy="132" r="14"/>
+  <text class="fig-text" x="122" y="136" text-anchor="middle">C</text>
+  <circle class="fig-box" cx="24" cy="132" r="14"/>
   <text class="fig-text" x="24" y="136" text-anchor="middle">D</text>
-  <rect class="fig-box" x="200" y="38" width="140" height="96"/>
-  <path class="fig-line" d="M200 62 H340 M200 86 H340 M200 110 H340 M224 38 V134 M248 38 V134 M272 38 V134 M296 38 V134"/>
-  <text class="fig-text" x="212" y="30" text-anchor="middle">A</text>
-  <text class="fig-text" x="236" y="30" text-anchor="middle">B</text>
-  <text class="fig-text" x="260" y="30" text-anchor="middle">C</text>
-  <text class="fig-text" x="284" y="30" text-anchor="middle">D</text>
-  <text class="fig-note" x="318" y="30" text-anchor="middle">links</text>
-  <text class="fig-text" x="192" y="54" text-anchor="end">A</text>
-  <text class="fig-note" x="212" y="54" text-anchor="middle">0</text>
-  <text class="fig-text network-one" x="236" y="54" text-anchor="middle">1</text>
-  <text class="fig-text network-one" x="260" y="54" text-anchor="middle">1</text>
-  <text class="fig-text network-one" x="284" y="54" text-anchor="middle">1</text>
-  <text class="fig-text" x="318" y="54" text-anchor="middle">3</text>
-  <text class="fig-text" x="192" y="78" text-anchor="end">B</text>
-  <text class="fig-text network-one" x="212" y="78" text-anchor="middle">1</text>
-  <text class="fig-note" x="236" y="78" text-anchor="middle">0</text>
-  <text class="fig-text network-one" x="260" y="78" text-anchor="middle">1</text>
-  <text class="fig-note" x="284" y="78" text-anchor="middle">0</text>
-  <text class="fig-text" x="318" y="78" text-anchor="middle">2</text>
-  <text class="fig-text" x="192" y="102" text-anchor="end">C</text>
-  <text class="fig-text network-one" x="212" y="102" text-anchor="middle">1</text>
-  <text class="fig-text network-one" x="236" y="102" text-anchor="middle">1</text>
-  <text class="fig-note" x="260" y="102" text-anchor="middle">0</text>
-  <text class="fig-note" x="284" y="102" text-anchor="middle">0</text>
-  <text class="fig-text" x="318" y="102" text-anchor="middle">2</text>
-  <text class="fig-text" x="192" y="126" text-anchor="end">D</text>
-  <text class="fig-text network-one" x="212" y="126" text-anchor="middle">1</text>
-  <text class="fig-note" x="236" y="126" text-anchor="middle">0</text>
-  <text class="fig-note" x="260" y="126" text-anchor="middle">0</text>
-  <text class="fig-note" x="284" y="126" text-anchor="middle">0</text>
-  <text class="fig-text" x="318" y="126" text-anchor="middle">1</text>
-  <rect class="fig-line fig-focus" x="200" y="38" width="140" height="24"/>
-  <text class="fig-note" x="200" y="152">one row per person</text>
+  <text class="fig-note" x="24" y="162" text-anchor="middle">node</text>
+  <text class="fig-note" x="92" y="56" text-anchor="end">edge</text>
+  <rect class="fig-box" x="164" y="48" width="128" height="96"/>
+  <path class="fig-line" d="M164 72 H292 M164 96 H292 M164 120 H292 M186 48 V144 M208 48 V144 M230 48 V144 M252 48 V144"/>
+  <text class="fig-text" x="175" y="40" text-anchor="middle">A</text>
+  <text class="fig-text" x="197" y="40" text-anchor="middle">B</text>
+  <text class="fig-text" x="219" y="40" text-anchor="middle">C</text>
+  <text class="fig-text" x="241" y="40" text-anchor="middle">D</text>
+  <text class="fig-note" x="272" y="40" text-anchor="middle">links</text>
+  <text class="fig-text" x="156" y="64" text-anchor="end">A</text>
+  <text class="fig-note" x="175" y="64" text-anchor="middle">0</text>
+  <text class="fig-text network-one" x="197" y="64" text-anchor="middle">1</text>
+  <text class="fig-text network-one" x="219" y="64" text-anchor="middle">1</text>
+  <text class="fig-text network-one" x="241" y="64" text-anchor="middle">1</text>
+  <text class="fig-text" x="272" y="64" text-anchor="middle">3</text>
+  <text class="fig-text" x="156" y="88" text-anchor="end">B</text>
+  <text class="fig-text network-one" x="175" y="88" text-anchor="middle">1</text>
+  <text class="fig-note" x="197" y="88" text-anchor="middle">0</text>
+  <text class="fig-text network-one" x="219" y="88" text-anchor="middle">1</text>
+  <text class="fig-note" x="241" y="88" text-anchor="middle">0</text>
+  <text class="fig-text" x="272" y="88" text-anchor="middle">2</text>
+  <text class="fig-text" x="156" y="112" text-anchor="end">C</text>
+  <text class="fig-text network-one" x="175" y="112" text-anchor="middle">1</text>
+  <text class="fig-text network-one" x="197" y="112" text-anchor="middle">1</text>
+  <text class="fig-note" x="219" y="112" text-anchor="middle">0</text>
+  <text class="fig-note" x="241" y="112" text-anchor="middle">0</text>
+  <text class="fig-text" x="272" y="112" text-anchor="middle">2</text>
+  <text class="fig-text" x="156" y="136" text-anchor="end">D</text>
+  <text class="fig-text network-one" x="175" y="136" text-anchor="middle">1</text>
+  <text class="fig-note" x="197" y="136" text-anchor="middle">0</text>
+  <text class="fig-note" x="219" y="136" text-anchor="middle">0</text>
+  <text class="fig-note" x="241" y="136" text-anchor="middle">0</text>
+  <text class="fig-text" x="272" y="136" text-anchor="middle">1</text>
+  <rect class="fig-line fig-focus" x="164" y="48" width="128" height="24"/>
+  <text class="fig-note" x="164" y="162">one row per person</text>
 </svg>
 ```
 
 ```html figure=placetime
-<svg viewBox="0 0 360 290" role="img" aria-label="Top: calls plotted by longitude and latitude, in two clusters around two places; one cluster is circled with the note that calls near one tower tend to be alike. Bottom: a company's profit for eight quarters as a line rising from 28 to 74 percent with one dip near the end; each point follows on from the one before.">
-  <style>.placetime-dot { fill: var(--accent); }</style>
-  <text class="fig-text" x="10" y="14">Spatial: where each call was made</text>
-  <path class="fig-line" d="M40 24 V122 H350"/>
-  <text class="fig-note" x="350" y="136" text-anchor="end">longitude</text>
-  <text class="fig-note" x="44" y="32">latitude</text>
-  <circle class="placetime-dot" cx="114.5" cy="86.8" r="3"/>
-  <circle class="placetime-dot" cx="123.1" cy="74.0" r="3"/>
-  <circle class="placetime-dot" cx="117.8" cy="67.5" r="3"/>
-  <circle class="placetime-dot" cx="118.2" cy="64.0" r="3"/>
-  <circle class="placetime-dot" cx="101.6" cy="56.2" r="3"/>
-  <circle class="placetime-dot" cx="96.6" cy="67.1" r="3"/>
-  <circle class="placetime-dot" cx="118.0" cy="79.9" r="3"/>
-  <circle class="placetime-dot" cx="117.4" cy="67.5" r="3"/>
-  <circle class="placetime-dot" cx="119.4" cy="64.9" r="3"/>
-  <circle class="placetime-dot" cx="240.4" cy="104.3" r="3"/>
-  <circle class="placetime-dot" cx="257.7" cy="98.4" r="3"/>
-  <circle class="placetime-dot" cx="260.1" cy="117.6" r="3"/>
-  <circle class="placetime-dot" cx="277.4" cy="99.8" r="3"/>
-  <circle class="placetime-dot" cx="249.4" cy="103.2" r="3"/>
-  <circle class="placetime-dot" cx="252.3" cy="105.1" r="3"/>
-  <circle class="placetime-dot" cx="190.0" cy="48.0" r="3"/>
-  <circle class="placetime-dot" cx="320.0" cy="40.0" r="3"/>
-  <ellipse class="fig-line" stroke-dasharray="3 3" cx="110" cy="64" rx="40" ry="28"/>
-  <text class="fig-note" x="156" y="80">calls near one tower</text>
-  <text class="fig-text" x="10" y="174">Time series: profit each quarter (%)</text>
-  <path class="fig-line" d="M40 184 V266 H350"/>
-  <polyline class="fig-line fig-focus" points="56,250.8 96,239.6 136,224.2 176,218.6 216,203.2 256,197.6 296,186.4 336,190.6"/>
-  <circle class="placetime-dot" cx="56" cy="250.8" r="3"/>
-  <text class="fig-note" x="56" y="243.8" text-anchor="middle">28</text>
-  <circle class="placetime-dot" cx="96" cy="239.6" r="3"/>
-  <text class="fig-note" x="96" y="232.6" text-anchor="middle">36</text>
-  <circle class="placetime-dot" cx="136" cy="224.2" r="3"/>
-  <text class="fig-note" x="136" y="217.2" text-anchor="middle">47</text>
-  <circle class="placetime-dot" cx="176" cy="218.6" r="3"/>
-  <text class="fig-note" x="176" y="211.6" text-anchor="middle">51</text>
-  <circle class="placetime-dot" cx="216" cy="203.2" r="3"/>
-  <text class="fig-note" x="216" y="196.2" text-anchor="middle">62</text>
-  <circle class="placetime-dot" cx="256" cy="197.6" r="3"/>
-  <text class="fig-note" x="256" y="190.6" text-anchor="middle">66</text>
-  <circle class="placetime-dot" cx="296" cy="186.4" r="3"/>
-  <text class="fig-note" x="296" y="179.4" text-anchor="middle">74</text>
-  <circle class="placetime-dot" cx="336" cy="190.6" r="3"/>
-  <text class="fig-note" x="336" y="183.6" text-anchor="middle">71</text>
-  <text class="fig-note" x="56" y="280" text-anchor="middle">2024 Q1</text>
-  <text class="fig-note" x="336" y="280" text-anchor="middle">2025 Q4</text>
-  <text class="fig-note" x="196" y="280" text-anchor="middle">each value follows from the last</text>
+<svg viewBox="0 0 300 274" role="img" aria-label="Top: calls plotted by longitude and latitude in two groups. In the left group nearly every call is a voice call, drawn as a triangle; in the right group nearly every call is a text, drawn as a square: calls made close together tend to be alike. Bottom: a company's profit for eight quarters, from 2024 Q1 to 2025 Q4, as a line rising from 28 to 74 percent and then 71; each value is close to the one before.">
+  <style>.placetime-call, .placetime-dot { fill: var(--accent); }</style>
+  <text class="fig-text" x="8" y="12">Calls by place</text>
+  <text class="fig-note" x="292" y="12" text-anchor="end">nearby calls are alike</text>
+  <path class="fig-line" d="M36 22 V120 H292"/>
+  <text class="fig-note" x="40" y="34">latitude</text>
+  <text class="fig-note" x="292" y="134" text-anchor="end">longitude</text>
+  <rect class="placetime-call" x="124.97" y="80.98" width="7" height="7"/>
+  <path class="placetime-call" d="M103.92 56.08 L108.42 64.08 L99.42 64.08 Z"/>
+  <path class="placetime-call" d="M122.82 53.18 L127.32 61.18 L118.32 61.18 Z"/>
+  <path class="placetime-call" d="M131.41 65.71 L135.91 73.71 L126.91 73.71 Z"/>
+  <path class="placetime-call" d="M116.51 68.72 L121.01 76.72 L112.01 76.72 Z"/>
+  <path class="placetime-call" d="M141.97 83.33 L146.47 91.33 L137.47 91.33 Z"/>
+  <path class="placetime-call" d="M96.6 69.55 L101.1 77.55 L92.1 77.55 Z"/>
+  <path class="placetime-call" d="M149.25 60.96 L153.75 68.96 L144.75 68.96 Z"/>
+  <path class="placetime-call" d="M224.77 72.24 L229.27 80.24 L220.27 80.24 Z"/>
+  <rect class="placetime-call" x="199.29" y="81.42" width="7" height="7"/>
+  <rect class="placetime-call" x="232.75" y="95.62" width="7" height="7"/>
+  <rect class="placetime-call" x="248.28" y="79.77" width="7" height="7"/>
+  <rect class="placetime-call" x="208.44" y="93.12" width="7" height="7"/>
+  <rect class="placetime-call" x="211.11" y="60.79" width="7" height="7"/>
+  <text class="fig-note" x="87.6" y="78.05" text-anchor="end">voice</text>
+  <text class="fig-note" x="259.78" y="87.27">text</text>
+  <text class="fig-text" x="8" y="160">Quarterly profit</text>
+  <text class="fig-note" x="292" y="160" text-anchor="end">each value near the last</text>
+  <path class="fig-line" d="M36 170 V252 H292"/>
+  <polyline class="fig-line fig-focus" points="52,242.4 84,232.8 116,219.6 148,214.8 180,201.6 212,196.8 244,187.2 276,190.8"/>
+  <circle class="placetime-dot" cx="52" cy="242.4" r="3"/>
+  <text class="fig-note" x="52" y="235.4" text-anchor="middle">28</text>
+  <circle class="placetime-dot" cx="84" cy="232.8" r="3"/>
+  <text class="fig-note" x="84" y="225.8" text-anchor="middle">36</text>
+  <circle class="placetime-dot" cx="116" cy="219.6" r="3"/>
+  <text class="fig-note" x="116" y="212.6" text-anchor="middle">47</text>
+  <circle class="placetime-dot" cx="148" cy="214.8" r="3"/>
+  <text class="fig-note" x="148" y="207.8" text-anchor="middle">51</text>
+  <circle class="placetime-dot" cx="180" cy="201.6" r="3"/>
+  <text class="fig-note" x="180" y="194.6" text-anchor="middle">62</text>
+  <circle class="placetime-dot" cx="212" cy="196.8" r="3"/>
+  <text class="fig-note" x="212" y="189.8" text-anchor="middle">66</text>
+  <circle class="placetime-dot" cx="244" cy="187.2" r="3"/>
+  <text class="fig-note" x="244" y="180.2" text-anchor="middle">74</text>
+  <circle class="placetime-dot" cx="276" cy="190.8" r="3"/>
+  <text class="fig-note" x="276" y="183.8" text-anchor="middle">71</text>
+  <text class="fig-note" x="52" y="266" text-anchor="middle">2024 Q1</text>
+  <text class="fig-note" x="292" y="266" text-anchor="end">2025 Q4</text>
 </svg>
 ```
 
 ```html figure=dna
-<svg viewBox="0 0 360 342" role="img" aria-label="Three panels. One: two strands of DNA letters, ATCGGCATTAGCCTAAGT above and its partner TAGCCGTAATCGGATTCA below, A paired with T and C with G, with two stretches marked gene 1 and gene 2. Two: many short RNA copies stacked above gene 1 and one above gene 2; counting the pieces read gives 850 for gene 1 and 7 for gene 2, scaled to levels 0.85 and 0.007. Three: a table with one row per patient and one column per gene, P1 holding 0.85 and 0.007.">
-  <style>.dna-copy { fill: var(--accent); }</style>
-  <rect class="fig-box" x="0.5" y="0.5" width="359" height="102" rx="4"/>
-  <text class="fig-text" x="10" y="18">1. DNA: two strands of paired bases</text>
-  <path class="fig-line fig-focus" d="M50 40 V34 H158 V40"/>
-  <text class="fig-note" x="104" y="30" text-anchor="middle">gene 1</text>
-  <path class="fig-line fig-focus" d="M194 40 V34 H286 V40"/>
-  <text class="fig-note" x="240" y="30" text-anchor="middle">gene 2</text>
-  <text class="fig-text" x="40" y="56" text-anchor="middle">A</text>
-  <path class="fig-line" d="M40 60 V66"/>
-  <text class="fig-text" x="40" y="78" text-anchor="middle">T</text>
-  <text class="fig-text" x="56" y="56" text-anchor="middle">T</text>
-  <path class="fig-line" d="M56 60 V66"/>
-  <text class="fig-text" x="56" y="78" text-anchor="middle">A</text>
-  <text class="fig-text" x="72" y="56" text-anchor="middle">C</text>
-  <path class="fig-line" d="M72 60 V66"/>
-  <text class="fig-text" x="72" y="78" text-anchor="middle">G</text>
-  <text class="fig-text" x="88" y="56" text-anchor="middle">G</text>
-  <path class="fig-line" d="M88 60 V66"/>
-  <text class="fig-text" x="88" y="78" text-anchor="middle">C</text>
-  <text class="fig-text" x="104" y="56" text-anchor="middle">G</text>
-  <path class="fig-line" d="M104 60 V66"/>
-  <text class="fig-text" x="104" y="78" text-anchor="middle">C</text>
-  <text class="fig-text" x="120" y="56" text-anchor="middle">C</text>
-  <path class="fig-line" d="M120 60 V66"/>
-  <text class="fig-text" x="120" y="78" text-anchor="middle">G</text>
-  <text class="fig-text" x="136" y="56" text-anchor="middle">A</text>
-  <path class="fig-line" d="M136 60 V66"/>
-  <text class="fig-text" x="136" y="78" text-anchor="middle">T</text>
-  <text class="fig-text" x="152" y="56" text-anchor="middle">T</text>
-  <path class="fig-line" d="M152 60 V66"/>
-  <text class="fig-text" x="152" y="78" text-anchor="middle">A</text>
-  <text class="fig-text" x="168" y="56" text-anchor="middle">T</text>
-  <path class="fig-line" d="M168 60 V66"/>
-  <text class="fig-text" x="168" y="78" text-anchor="middle">A</text>
-  <text class="fig-text" x="184" y="56" text-anchor="middle">A</text>
-  <path class="fig-line" d="M184 60 V66"/>
-  <text class="fig-text" x="184" y="78" text-anchor="middle">T</text>
-  <text class="fig-text" x="200" y="56" text-anchor="middle">G</text>
-  <path class="fig-line" d="M200 60 V66"/>
-  <text class="fig-text" x="200" y="78" text-anchor="middle">C</text>
-  <text class="fig-text" x="216" y="56" text-anchor="middle">C</text>
-  <path class="fig-line" d="M216 60 V66"/>
-  <text class="fig-text" x="216" y="78" text-anchor="middle">G</text>
-  <text class="fig-text" x="232" y="56" text-anchor="middle">C</text>
-  <path class="fig-line" d="M232 60 V66"/>
-  <text class="fig-text" x="232" y="78" text-anchor="middle">G</text>
-  <text class="fig-text" x="248" y="56" text-anchor="middle">T</text>
-  <path class="fig-line" d="M248 60 V66"/>
-  <text class="fig-text" x="248" y="78" text-anchor="middle">A</text>
-  <text class="fig-text" x="264" y="56" text-anchor="middle">A</text>
-  <path class="fig-line" d="M264 60 V66"/>
-  <text class="fig-text" x="264" y="78" text-anchor="middle">T</text>
-  <text class="fig-text" x="280" y="56" text-anchor="middle">A</text>
-  <path class="fig-line" d="M280 60 V66"/>
-  <text class="fig-text" x="280" y="78" text-anchor="middle">T</text>
-  <text class="fig-text" x="296" y="56" text-anchor="middle">G</text>
-  <path class="fig-line" d="M296 60 V66"/>
-  <text class="fig-text" x="296" y="78" text-anchor="middle">C</text>
-  <text class="fig-text" x="312" y="56" text-anchor="middle">T</text>
-  <path class="fig-line" d="M312 60 V66"/>
-  <text class="fig-text" x="312" y="78" text-anchor="middle">A</text>
-  <text class="fig-note" x="10" y="96">A pairs with T, C with G. A map marks each gene.</text>
-  <rect class="fig-box" x="0.5" y="112.5" width="359" height="116" rx="4"/>
-  <text class="fig-text" x="10" y="130">2. RNA copies of each gene, read and counted</text>
-  <rect class="dna-copy" x="52" y="176" width="96" height="3"/>
-  <rect class="dna-copy" x="60" y="170" width="96" height="3"/>
-  <rect class="dna-copy" x="52" y="164" width="96" height="3"/>
-  <rect class="dna-copy" x="60" y="158" width="96" height="3"/>
-  <rect class="dna-copy" x="52" y="152" width="96" height="3"/>
-  <rect class="dna-copy" x="60" y="146" width="96" height="3"/>
-  <rect class="dna-copy" x="52" y="140" width="96" height="3"/>
-  <rect class="dna-copy" x="196" y="176" width="80" height="3"/>
-  <path class="fig-line" d="M50 184 H158 M194 184 H286"/>
-  <text class="fig-text" x="104" y="198" text-anchor="middle">850 read</text>
-  <text class="fig-text" x="104" y="210" text-anchor="middle">level 0.85</text>
-  <text class="fig-text" x="240" y="198" text-anchor="middle">7 read</text>
-  <text class="fig-text" x="240" y="210" text-anchor="middle">level 0.007</text>
-  <text class="fig-note" x="10" y="223">active gene, many copies; quiet gene, few</text>
-  <rect class="fig-box" x="0.5" y="238.5" width="359" height="103" rx="4"/>
-  <text class="fig-text" x="10" y="256">3. One row per patient, one column per gene</text>
-  <rect class="fig-line" x="20" y="266" width="320" height="66"/>
-  <path class="fig-line" d="M20 288 H340 M20 310 H340 M60 266 V332 M130 266 V332 M200 266 V332 M250 266 V332"/>
-  <text class="fig-text" x="95" y="281" text-anchor="middle">gene 1</text>
-  <text class="fig-text" x="165" y="281" text-anchor="middle">gene 2</text>
-  <text class="fig-text" x="225" y="281" text-anchor="middle">...</text>
-  <text class="fig-text" x="295" y="281" text-anchor="middle">gene 20,000</text>
-  <text class="fig-text" x="40" y="303" text-anchor="middle">P1</text>
-  <text class="fig-text" x="95" y="303" text-anchor="middle">0.85</text>
-  <text class="fig-text" x="165" y="303" text-anchor="middle">0.007</text>
-  <text class="fig-text" x="225" y="303" text-anchor="middle">...</text>
-  <text class="fig-text" x="295" y="303" text-anchor="middle">0.41</text>
-  <text class="fig-text" x="40" y="325" text-anchor="middle">P2</text>
-  <text class="fig-text" x="95" y="325" text-anchor="middle">0.02</text>
-  <text class="fig-text" x="165" y="325" text-anchor="middle">0.010</text>
-  <text class="fig-text" x="225" y="325" text-anchor="middle">...</text>
-  <text class="fig-text" x="295" y="325" text-anchor="middle">0.38</text>
-  <rect class="fig-line fig-focus" x="60" y="288" width="140" height="22"/>
+<svg viewBox="0 0 300 352" role="img" aria-label="Three panels. One: two strands of DNA letters, ATCGGCATTAGCCTAA above and its partner TAGCCGTAATCGGATT below, A paired with T and C with G, with two stretches marked gene 1 and gene 2. Two: bars drawn to scale for the RNA pieces counted on each gene, 850 for gene 1 and 7 for gene 2, a bar so short it is a sliver; scaled by the sample's total they become levels 0.85 and 0.007. Three: a table with one row per patient and one column per gene, up to gene 20,000, P1 holding 0.85 and 0.007.">
+  <style>.dna-bar { fill: var(--accent); } .fig-text.dna-level { fill: var(--accent); }</style>
+  <rect class="fig-box" x="0.5" y="0.5" width="299" height="108" rx="4"/>
+  <text class="fig-text" x="10" y="18">1. DNA</text>
+  <path class="fig-line fig-focus" d="M38 44 V38 H134 V44 M166 44 V38 H246 V44"/>
+  <text class="fig-note" x="86" y="32" text-anchor="middle">gene 1</text>
+  <text class="fig-note" x="206" y="32" text-anchor="middle">gene 2</text>
+  <text class="fig-text" x="30" y="58" text-anchor="middle">A</text>
+  <text class="fig-text" x="30" y="80" text-anchor="middle">T</text>
+  <text class="fig-text" x="46" y="58" text-anchor="middle">T</text>
+  <text class="fig-text" x="46" y="80" text-anchor="middle">A</text>
+  <text class="fig-text" x="62" y="58" text-anchor="middle">C</text>
+  <text class="fig-text" x="62" y="80" text-anchor="middle">G</text>
+  <text class="fig-text" x="78" y="58" text-anchor="middle">G</text>
+  <text class="fig-text" x="78" y="80" text-anchor="middle">C</text>
+  <text class="fig-text" x="94" y="58" text-anchor="middle">G</text>
+  <text class="fig-text" x="94" y="80" text-anchor="middle">C</text>
+  <text class="fig-text" x="110" y="58" text-anchor="middle">C</text>
+  <text class="fig-text" x="110" y="80" text-anchor="middle">G</text>
+  <text class="fig-text" x="126" y="58" text-anchor="middle">A</text>
+  <text class="fig-text" x="126" y="80" text-anchor="middle">T</text>
+  <text class="fig-text" x="142" y="58" text-anchor="middle">T</text>
+  <text class="fig-text" x="142" y="80" text-anchor="middle">A</text>
+  <text class="fig-text" x="158" y="58" text-anchor="middle">T</text>
+  <text class="fig-text" x="158" y="80" text-anchor="middle">A</text>
+  <text class="fig-text" x="174" y="58" text-anchor="middle">A</text>
+  <text class="fig-text" x="174" y="80" text-anchor="middle">T</text>
+  <text class="fig-text" x="190" y="58" text-anchor="middle">G</text>
+  <text class="fig-text" x="190" y="80" text-anchor="middle">C</text>
+  <text class="fig-text" x="206" y="58" text-anchor="middle">C</text>
+  <text class="fig-text" x="206" y="80" text-anchor="middle">G</text>
+  <text class="fig-text" x="222" y="58" text-anchor="middle">C</text>
+  <text class="fig-text" x="222" y="80" text-anchor="middle">G</text>
+  <text class="fig-text" x="238" y="58" text-anchor="middle">T</text>
+  <text class="fig-text" x="238" y="80" text-anchor="middle">A</text>
+  <text class="fig-text" x="254" y="58" text-anchor="middle">A</text>
+  <text class="fig-text" x="254" y="80" text-anchor="middle">T</text>
+  <text class="fig-text" x="270" y="58" text-anchor="middle">A</text>
+  <text class="fig-text" x="270" y="80" text-anchor="middle">T</text>
+  <path class="fig-line" d="M30 62 V68 M46 62 V68 M62 62 V68 M78 62 V68 M94 62 V68 M110 62 V68 M126 62 V68 M142 62 V68 M158 62 V68 M174 62 V68 M190 62 V68 M206 62 V68 M222 62 V68 M238 62 V68 M254 62 V68 M270 62 V68"/>
+  <text class="fig-note" x="10" y="100">A pairs with T, C with G</text>
+  <rect class="fig-box" x="0.5" y="116.5" width="299" height="116" rx="4"/>
+  <text class="fig-text" x="10" y="134">2. Count pieces</text>
+  <rect class="dna-bar" x="38" y="144" width="96" height="8" data-value="850" data-dim="w"/>
+  <rect class="dna-bar" x="166" y="144" width="0.79" height="8" data-value="7" data-dim="w"/>
+  <path class="fig-line" d="M38 156 H134 M166 156 H246"/>
+  <text class="fig-note" x="86" y="172" text-anchor="middle">850 pieces</text>
+  <text class="fig-note" x="206" y="172" text-anchor="middle">7 pieces</text>
+  <defs><marker id="dna-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <path class="fig-line" d="M86.0 177 V190" marker-end="url(#dna-arrow)" data-to="dna-level1"/>
+  <path class="fig-line" d="M206.0 177 V190" marker-end="url(#dna-arrow)" data-to="dna-level2"/>
+  <text class="fig-text dna-level" x="86" y="201" text-anchor="middle" id="dna-level1">0.85</text>
+  <text class="fig-text dna-level" x="206" y="201" text-anchor="middle" id="dna-level2">0.007</text>
+  <text class="fig-note" x="10" y="222">scaled by the sample's total</text>
+  <rect class="fig-box" x="0.5" y="240.5" width="299" height="104" rx="4"/>
+  <text class="fig-text" x="10" y="258">3. The table</text>
+  <rect class="fig-line" x="16" y="266" width="270" height="66"/>
+  <path class="fig-line" d="M16 288 H286 M16 310 H286 M50 266 V332 M110 266 V332 M170 266 V332 M200 266 V332"/>
+  <text class="fig-note" x="80" y="281" text-anchor="middle">gene 1</text>
+  <text class="fig-note" x="140" y="281" text-anchor="middle">gene 2</text>
+  <text class="fig-note" x="185" y="281" text-anchor="middle">...</text>
+  <text class="fig-note" x="243" y="281" text-anchor="middle">gene 20,000</text>
+  <text class="fig-note" x="33" y="303" text-anchor="middle">P1</text>
+  <text class="fig-text" x="80" y="303" text-anchor="middle">0.85</text>
+  <text class="fig-text" x="140" y="303" text-anchor="middle">0.007</text>
+  <text class="fig-text" x="185" y="303" text-anchor="middle">...</text>
+  <text class="fig-text" x="243" y="303" text-anchor="middle">0.41</text>
+  <text class="fig-note" x="33" y="325" text-anchor="middle">P2</text>
+  <text class="fig-text" x="80" y="325" text-anchor="middle">0.02</text>
+  <text class="fig-text" x="140" y="325" text-anchor="middle">0.010</text>
+  <text class="fig-text" x="185" y="325" text-anchor="middle">...</text>
+  <text class="fig-text" x="243" y="325" text-anchor="middle">0.38</text>
+  <rect class="fig-line fig-focus" x="50" y="288" width="120" height="22"/>
 </svg>
 ```

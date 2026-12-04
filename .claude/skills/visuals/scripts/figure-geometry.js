@@ -60,7 +60,7 @@
   const pageBg = (el) => {   // the first ancestor with a background that is not see-through
     for (let e = el; e; e = e.parentElement) {
       const v = rgb(getComputedStyle(e).backgroundColor);
-      if (v.length >= 3 && (v.length === 3 || v[3] > 0)) return v;
+      if (v.length >= 3 && (v.length === 3 || v[3] > 0)) return v.slice(0, 3);
     }
     return [255, 255, 255];
   };
@@ -158,13 +158,20 @@
       if (p.x < 0 || p.y < 0 || p.x > innerWidth || p.y > innerHeight) return;
       const fg = rgb(getComputedStyle(t).fill);
       if (fg.length < 3) return;   // a gradient or pattern: look at it instead
-      const under = document.elementsFromPoint(p.x, p.y).find((e) => {
+      // The filled shapes under the label, topmost first. A tint (a fill with opacity
+      // below 1) is mixed with whatever lies under it, down to the page.
+      const fills = document.elementsFromPoint(p.x, p.y).filter((e) => {
         if (!svg.contains(e) || e === svg || e.tagName === 'text' || e.tagName === 'tspan') return false;
         const cs = getComputedStyle(e);
-        return cs.fill !== 'none' && +cs.fillOpacity > 0 && +cs.opacity > 0 && rgb(cs.fill).length >= 3;
+        return cs.fill !== 'none' && +cs.fillOpacity * +cs.opacity > 0 && rgb(cs.fill).length >= 3;
       });
-      const bg = under ? rgb(getComputedStyle(under).fill) : pageBg(svg);
-      const c = contrast(fg, bg);
+      let bg = pageBg(svg);
+      for (const e of [...fills].reverse()) {
+        const cs = getComputedStyle(e), a = +cs.fillOpacity * +cs.opacity, c = rgb(cs.fill);
+        bg = bg.map((v, k) => a * c[k] + (1 - a) * v);
+      }
+      const c = contrast(fg.slice(0, 3), bg);
+      const under = fills[0];
       if (c < 4.5) out.push(`! ${name}: "${s}" has contrast ${c.toFixed(1)}:1 against ${under ? 'the ' + under.tagName + ' behind it' : 'the page'} (text needs 4.5:1)`);
     });
 
