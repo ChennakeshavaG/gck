@@ -76,8 +76,12 @@ How to write for this reader:
   by hand. Add a short snippet where code makes an idea plainer than words: Java is the
   language the reader thinks in, and Python is right where the field's own tools are the
   point.
-- **Draw it.** Reach for a figure whenever an idea has a shape: a flow, a structure, a
-  curve, a before and after.
+- **Draw it, picture first.** Each idea is shown first, as a figure, a drawn worked
+  example, step panels, a side-by-side comparison or a demo, with only the text that
+  explains the picture. Follow the `visuals` skill (`.claude/skills/visuals/`): which visual
+  suits which kind of idea, the size and wording rules for figure text, and the
+  equivalence check that a picture-first post teaches as much as text would. Give its path
+  to every writer and checker.
 - **Let it be played with.** Some ideas are best understood by moving a slider and
   watching what happens: a learning rate, a decision boundary, a curve fitting its points.
   Use the site's live canvas demo for these. If the existing blocks cannot show an idea
@@ -420,3 +424,9 @@ handled. Say which subject it came from when it applies to that subject only.
   straightforward explanation in order. See "Write plainly" above.
 - Week 1: the owner merged the two workflow posts, and wanted supervised, unsupervised
   and reinforcement learning on separate pages with a short introduction page before them.
+- Weeks 1 and 2, all subjects: plain posts of 4,000 to 6,000 words were still too much
+  text: "I don't want to feel like reading a novel". The owner wants to learn visually
+  (diagrams, interactions, creative ways), with text that makes the images better. Posts
+  are built picture first with the `visuals` skill, at about 2,000 to 2,500 words.
+- Weeks 1 and 2: the owner follows one lecturer (B) at that lecturer's pace. A faster
+  lecturer's material ran ahead of the lectures and was removed.
