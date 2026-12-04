@@ -35,6 +35,12 @@ Facts added from general knowledge, worth a check:
 - [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/): the details of the photo labelling case (2015, labels blocked in 2018), the recruiting tool (2014 to 2018) and the 2019 face recognition study.
 - [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/): the chocolate and Nobel prize chart (Switzerland at the top), the origin of the diapers and beer story, the US rule on reporting cash, and the signal delay to Mars.
 
+Changed or kept in the picture-first rewrite, worth a check:
+
+- [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/): customer 3 now spends 11,000 a month instead of 21,000. The number was made up for the notes, and at 21,000 the drawing put customer 1 nearer customer 4 than customer 3, against the post's own grouping.
+- [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): the car row keeps the slide's 1100 cc for a 2008 Honda City ZX, although that model has a 1.5 litre engine.
+- Some figures use made-up example numbers (a sixth student in What machine learning is, the face shares in When the training data is wrong); each figure says so.
+
 Left out on purpose: the robot vacuum story, which could not be confirmed.
 
 The demo needs to be tried with a finger on a phone.

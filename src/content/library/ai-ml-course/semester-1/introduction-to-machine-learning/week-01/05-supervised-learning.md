@@ -4,15 +4,18 @@ date: 2026-10-24
 description: "Supervised learning finds a function from a row's features to its known answer. Classification predicts a category and regression predicts a number, and the features chosen decide how well either can do."
 ---
 
-Supervised learning is machine learning from rows whose answer is known. Each row of the training data holds the features of one case and, in the label column, the right answer for that case. Training uses those rows to build a model that gives the answer for new rows, whose answer is still unknown. Supervised learning is one of the three kinds of learning that [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) compares, and much of this subject is about it.
+A college wants to know whether a student will be offered a job, and a car dealer what a used car will sell for. The answers are known for past students and past sales, and wanted for new ones. **Supervised learning** is machine learning from rows like these, whose answer is known. Each training row holds the features of one case and, in the label column, its right answer, and training builds from these rows a model that gives the answer for new rows. It is one of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), and much of this subject is about it. The label decides which of two kinds a problem is: a category makes it classification, and a number makes it regression.
 
-Supervised problems come in two kinds, and the label decides which. When the label is a category, such as yes or no, the problem is classification. When the label is a number, such as a price, the problem is regression. Both kinds learn the same thing: a function that turns the features of a row into its answer. How well that function can do depends on the features it is given, and much of the work in supervised learning goes into choosing them.
+```figure
+kinds
+Job offered? takes one of two values, a category. A price can be any amount on a scale, a number.
+```
 
-The words from [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) are used throughout. A row of the table is a sample, a column is a feature, and the column that holds the answer is the label, also called the target. The model is what training produces, and the learning algorithm is the procedure that training runs.
+Both kinds learn a function from the features of a row to its answer, and how well it does depends on the features it is given, so much of the work is choosing them. The terms are those of [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a row is a sample, a column is a feature, and the answer column is the label, also called the target. The model is what training produces, and the learning algorithm is the procedure that training runs.
 
 ## A table with an answer column
 
-A data set for supervised learning is a table with one column that holds the answer. Here is a small one, for predicting whether a student will be offered a job on finishing a degree:
+This table is for predicting whether a student will be offered a job. CGPA, the cumulative grade point average, is a student's average grade over the whole degree, on a scale of 10.
 
 | S.No. | CGPA | Communication skills | Aptitude | Programming skills | Job offered? |
 | --- | --- | --- | --- | --- | --- |
@@ -22,113 +25,81 @@ A data set for supervised learning is a table with one column that holds the ans
 | 4 | 7.1 | Average | Good | Average | No |
 | 5 | 8.2 | Good | Excellent | Excellent | No |
 
-CGPA is the cumulative grade point average: a student's average grade over the whole degree, on a scale of 10.
+Job offered? is the label, because it is the answer wanted for a new student, and its values are categories, so it is a class label. The other four columns are the features, also called attributes or predictors. S.No. only numbers the rows, like the Student column in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), so it is not a feature, and the table has four features and five samples. Five rows are far too few to learn from; a real data set would hold hundreds or thousands of past students. Before looking at the figure, find one column that alone gives the right answer for all five rows.
 
-The label is Job offered?, because that is the answer wanted for a new student. Its values are categories, yes and no, so it is a class label. CGPA, communication skills, aptitude and programming skills are the features, also called attributes or predictors. S.No. is not a feature: it only numbers the rows and says nothing about the student, like the Student column in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). So the table has four features and five samples.
+```figure
+cgpa
+The five students sorted by CGPA, triangles for an offer and squares for none. Every offer is at 8.4 or above, so a cut-off anywhere in the shaded band fits all five. A new student at 8.35 falls inside it.
+```
 
-Five rows are far too few to learn from. The table is small so that it can be read at a glance; a real data set for this question would hold the records of hundreds or thousands of past students.
+The rule "offer when CGPA is at least 8.4" fits all five rows, and once CGPA is known the other features change nothing: student 5 has excellent aptitude and programming skills, and no offer. The rule still cannot be trusted. The rows do not say where between 8.3 and 8.4 the cut-off lies, or what happens at 8.35, and other rules fit all five rows too, some without CGPA. A few rows fit many rules ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)), so a rule read off them describes only those rows.
 
 ## Classification and regression
 
-The second table is for a different question: what price a used car will sell for. Here is one of its rows. Because it is only one row, the table is turned on its side, and each line below is one column of the original table.
+**Classification** is supervised learning in which the label is a category: one value from a small, fixed set, such as yes or no, spam or not spam, or benign or malignant. Each value is a **class**, and a model that does classification is a **classifier**. Saying what an image shows, recognising a face, filtering spam, tagging a document with its topic and flagging a payment as fraud are all classification.
 
-| Column | Value for this car | Role |
-| --- | --- | --- |
-| Brand | Honda City ZX | feature |
-| Year (Mfg) | 2008 | feature |
-| Engine capacity | 1100 | feature |
-| Mileage | 10.5 | feature |
-| Distance travelled | 45000 | feature |
-| Cab? | N | feature |
-| Price (in Rs.) | 3,50,000 | label |
+**Regression** is supervised learning in which the label is a number on a scale, such as a price, a temperature or a distance, and a model that does it is a **regressor**. A price is a label but not a class label, because the word "class" is kept for categories; label and target cover both kinds. Regression is sometimes called a "prediction problem", though both kinds predict; regression is the usual name. In access control terms, a classifier is like a permission check that returns allow or deny, and a regressor is like an estimate of how long a request will take, judged by how close it comes.
 
-Brand holds the maker and the model together, here the City ZX made by Honda. Year (Mfg) is the year the car was made, Mileage here means fuel economy (kilometres per litre), and Cab? says whether the car was used as a taxi. A real table would have one such row for every car in the records, each with its price.
+Which column is the label depends on the question, so one table can serve more than one.
 
-Both tables are for supervised learning: each has a column that holds the known answer, and the task is to give that answer for a new row. The difference is the kind of answer. Job offered? takes one of two values, yes or no. Price is an amount, and it can be any value in a range.
+```figure
+question
+One row of the car table and two questions. Asked for the price, Price is the label y and the problem is regression. Asked for the brand and model, Brand is the label, Price becomes a feature x, and the problem is classification.
+```
 
-**Classification** is supervised learning in which the label is a category: one value out of a small, fixed set, such as yes or no, spam or not spam, or benign or malignant. Each of these values is called a **class**, and a model that does classification is a **classifier**. The job table is a classification problem. Many familiar uses of machine learning are classification: deciding what an image shows, recognising a face, filtering spam, tagging a document with its topic, and flagging a payment as fraud.
-
-**Regression** is supervised learning in which the label is a number on a scale, such as a price, a temperature or a distance. A model that does regression is a **regressor**. The car table is a regression problem.
-
-Price is the label of the car table, but it is not a class label, because its values are amounts and not categories. The word "class" is kept for categories. The general words, label and target, cover both kinds.
-
-Regression is sometimes called a "prediction problem", to set it apart from classification. Both kinds predict: a classifier predicts a class, and a regressor predicts a number. Regression is the usual name for the second kind.
-
-In access control terms, a classifier is like a permission check: given the attributes of a request, it returns one of a fixed set of decisions, such as allow or deny. A regressor is like an estimate of how long the request will take: the answer is a quantity, and it is judged by how close it comes to the real time.
-
-Which column is the label depends on the question being asked, and the same table can serve more than one question. Suppose the question about the cars is which brand and model a car is, given its year, engine capacity, mileage, distance travelled, cab use and price. Then Brand is the label, Price becomes one of the features, and the problem is classification: each value of Brand, such as Honda City or Volkswagen Polo, is a class. The rows have not changed. The question changed which column is the answer, and with it the kind of problem.
+Brand holds the maker and the model, here Honda's City ZX. Year is when the car was made, Engine its engine capacity in cubic centimetres, Mileage its fuel economy in kilometres per litre, Distance how far it has been driven in kilometres, and Cab? whether it was a taxi. A real table has such a row for every car sold. For the brand question, each brand and model, such as Honda City or Volkswagen Polo, is a class. The rows stay the same; the question picks the answer column, and with it the kind of problem.
 
 ## Improving a classifier
 
-A classifier usually gets better in three ways: more samples, more features that carry information about the answer, and fewer redundant features.
+A classifier usually gets better with more samples, more features that carry information about the answer, and fewer redundant features. More samples rule out more wrong rules, as the CGPA rule showed. A new feature helps only if it tells something about the answer that the others do not; an unrelated one does not help, and with few rows it can mislead, because by chance it may seem to separate the classes.
 
-More samples help because each new row rules out some of the wrong rules. [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) shows with a table of student marks how three rows fit many different rules, and how the records of hundreds of students narrow them down.
-
-More features help when they carry information about the answer that the other features do not. A feature that has nothing to do with the answer does not help. With few rows it can even mislead, because by chance it may seem to separate the classes in the rows at hand.
-
-A **redundant feature** is one that can be worked out from other features. It adds no information, because everything it says is already in the table. A medical table, for example, might hold each person's sex, height, weight and body mass index (BMI). BMI is computed from height and weight:
+A **redundant feature** is one that can be worked out from other features, so it adds no information. Body mass index (BMI), for example, is computed from height and weight:
 
 $$
 \text{BMI} = \frac{\text{weight in kg}}{(\text{height in m})^2}
 $$
 
-For a person 1.75 m tall who weighs 70 kg, BMI is $70 / 1.75^2 \approx 22.9$. Once height and weight are in the table, the BMI column says nothing new. The reverse holds too: from BMI and weight, height can be worked out, and from BMI and height, weight. Any one of the three can be dropped without losing anything.
+```figure
+bmi
+BMI is worked out from height and weight, and any one of the three columns can be worked out from the other two, so beside them it says nothing new. Keep only BMI, and A, B and C can no longer be told apart.
+```
 
-Keeping only BMI and dropping both height and weight is a different choice. It does lose information, because a tall, heavy person and a short, light person can have the same BMI. That is fine only when the question depends on BMI alone, and someone who knows the field has to decide whether it does.
+With height and weight in the table, BMI adds nothing. The reverse holds too: height follows from BMI and weight, and weight from BMI and height, so any one of the three can be dropped without loss. Keeping only BMI does lose information, as A, B and C show, and is fine only when the question depends on BMI alone, which someone who knows the field has to decide.
 
-A redundant feature costs something even though it adds nothing. It makes the table larger and training slower. Some learning algorithms also treat each feature as a separate piece of evidence, and a feature that repeats another makes them count the same evidence twice.
-
-In real data, features are seldom exactly redundant. More often two features rise and fall together, so that one can be predicted closely from the other, and one of them can be dropped with little loss. [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) comes back to features like these.
-
-The job table raises the question of whether any of its features are redundant. CGPA alone separates its five rows. Every student with a CGPA of 8.4 or more got an offer, and every student below 8.4 did not, so the rule "offer when CGPA is at least 8.4" is right for all five. Once CGPA is known, the other three features change nothing. The last student shows this most plainly: excellent aptitude, excellent programming skills, a CGPA of 8.2, and no offer.
-
-Even so, the other three features are not redundant, because none of them can be worked out from CGPA. A student's communication skills cannot be computed from their grades. In these five rows the three features happen to add nothing, and that says little, because five rows say little.
-
-The CGPA rule cannot be trusted either. The cut-off could be anywhere between 8.3 and 8.4, and the rows do not say what happens to a student with 8.35. Other rules fit all five rows just as well, some of them without looking at CGPA at all, for the reason that [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) shows with its table of marks: a few rows fit many rules.
+A redundant feature still costs something: a larger table, slower training, and, in learning algorithms that treat each feature as a separate piece of evidence, the same evidence counted twice. Real features are seldom exactly redundant. More often two features rise and fall together, and one of them can be dropped with little loss ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). The job table's three skill features add nothing once CGPA is known, yet they are not redundant, because none of them can be worked out from CGPA; what five rows show says little.
 
 ## One feature and a threshold
 
-A tumour is either benign, meaning it is not cancer, or malignant, meaning it is. In this example the only feature of each tumour is its size, so each sample is one number and its label is one of two classes. The table lists eleven tumours whose class is known. The sizes are made up.
-
-| Class | Sizes, in mm |
-| --- | --- |
-| Benign (6) | 4, 7, 9, 12, 18, 23 |
-| Malignant (5) | 16, 21, 27, 31, 34 |
-
-Small tumours are mostly benign and large ones mostly malignant. That suggests a cut-off: call every tumour larger than 15.5 mm malignant, and every smaller one benign.
+A tumour is either **benign**, meaning it is not cancer, or **malignant**, meaning it is. Here, with made-up sizes, a tumour's only feature is its size, so each sample is one number with one of two classes as its label. Small tumours are mostly benign and large ones mostly malignant, which suggests a cut-off just under the smallest malignant tumour, 16 mm: call every tumour larger than 15.5 mm malignant, so that every malignant one is called malignant.
 
 ```figure
 cutoff
-The eleven tumours, malignant on the upper row and benign on the lower, with a cut-off at 15.5 mm. The two ringed tumours are benign but larger than the cut-off, so the rule calls them malignant.
+Eleven tumours: triangles malignant, squares benign. The filled squares, benign tumours of 18 and 23 mm, are larger than the 15.5 mm cut-off, so the rule calls them malignant.
 ```
 
-The cut-off gets every malignant tumour right, and it calls two benign tumours malignant: the ones of 18 mm and 23 mm. Those two patients do not have cancer. A tumour can be large and still be benign, so size alone cannot decide the class.
+The cut-off gets every malignant tumour right and calls two benign tumours malignant, in patients who do not have cancer. A tumour can be large and still be benign, so size alone cannot decide the class.
 
-What supervised learning looks for, in general, is a function. The training data is a list of $n$ pairs:
+In general, the training data is a list of $n$ pairs:
 
 $$
 (x_1, y_1), (x_2, y_2), \ldots, (x_n, y_n)
 $$
 
-Here $x_i$ is the features of the $i$-th sample (for a tumour, its size), $y_i$ is the label of that sample (benign or malignant), and $n$ is the number of samples (eleven here). Supervised learning assumes that $y$ depends on $x$ in some regular way, and it looks for that dependence as a function:
+Here $x_i$ is the features of the $i$-th sample (for a tumour, its size), $y_i$ its label, and $n$ the number of samples, eleven here. Supervised learning assumes that $y$ depends on $x$ in some regular way, and looks for that dependence as a function, the **function to learn**:
 
 $$
 y = f(x)
 $$
 
-$f$ is the **function to learn**. Given the features $x$ of any sample, it returns $y$, the label it predicts. Nobody writes $f$ by hand: the learning algorithm works it out from the pairs, and the $f$ it finds is the model. The aim is a function that gives the right $y$ as often as possible, or, for a number, as close as possible, for samples that were not among the $n$ pairs. In classification $y$ is a category, and in regression it is a number. Everything else in the set-up is the same.
+Given the features $x$ of any sample, $f$ returns its predicted label. Nobody writes $f$ by hand: the learning algorithm works it out from the pairs, and the $f$ it finds is the model. It should give the right $y$ as often as possible, or for a number as close as possible, on samples outside the pairs. Classification and regression differ only in whether $y$ is a category or a number.
 
-With one feature, the simplest function is a cut-off. The cut-off value is called the **threshold**, written $T$, and the function is:
+With one feature, the simplest function is a cut-off. Its value is called the **threshold**, written $T$:
 
 $$
 f(x) = \begin{cases} \text{malignant} & \text{if } x > T \\ \text{benign} & \text{otherwise} \end{cases}
 $$
 
-Here $x$ is the size of the tumour in millimetres, and $T$ is the threshold in millimetres. (This $T$ is unrelated to the T that stands for task in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).)
-
-A person chose the form of this function, a single comparison. The one thing left open is the value of $T$, and training finds it from the data. A number that training chooses, as it chooses $T$ here, is called a parameter of the model; [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) says more about parameters.
-
-The learning algorithm for this model fits in a few lines. It tries thresholds from 0 to 40 mm in steps of half a millimetre, counts the mistakes each one makes on the known tumours, and keeps the threshold with the fewest:
+Both $x$ and $T$ are in millimetres; this $T$ is unrelated to the T for task in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). A person chose the form of the function, one comparison, and training finds the value of $T$. A number that training chooses is a **parameter** of the model ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) says more). This learning algorithm tries thresholds from 0 to 40 mm in steps of half a millimetre and keeps the one with the fewest mistakes on the known tumours:
 
 ```java
 // The learning algorithm: try each threshold, keep the one with the fewest mistakes.
@@ -157,17 +128,18 @@ static String classify(double size, double t) {
 }
 ```
 
-On the eleven tumours, `train` returns 12 mm, with two mistakes. Every threshold from 12 mm up to just under 16 mm makes the same two mistakes, 15.5 mm among them, and the loop keeps the first one it reaches. Real learning algorithms search far more cleverly than this loop, but the idea is the same: a model of a fixed form, with numbers in it chosen to fit the known examples.
+Before looking at the next figure, guess the fewest mistakes that any threshold can make.
+
+```figure
+mistakes
+The mistakes made by every threshold from 0 to 40 mm. The count never falls below 2, and it is 2 in three ranges, drawn in colour. The loop in train keeps 12 mm, the first threshold it reaches with 2.
+```
+
+At the far left every tumour is called malignant, so the six benign ones are wrong; at the far right the five malignant ones are. The count is 2 from 12 to just under 16 mm, from 18 to just under 21 mm and from 23 to just under 27 mm. Every threshold in the first range makes the same two mistakes, 15.5 mm among them, and the loop keeps 12 because only a strictly better threshold replaces the best so far. Real learning algorithms search far more cleverly, with the same idea: a model of a fixed form, with numbers chosen to fit the known examples.
 
 ### Try it: move the threshold
 
-The demo below shows the same eleven tumours, with the malignant ones on the upper row and the benign ones on the lower row. Drag the vertical line to move $T$, or move to the canvas with the Tab key and press the left and right arrow keys. A tumour on the wrong side of the line gets a red ring, and the count of mistakes at the top changes as the line moves. The line starts at 10 mm, where three benign tumours are called malignant.
-
-These are the results to look for:
-
-- With the line at the far left, every tumour is called malignant, and 6 are wrong. At the far right, every tumour is called benign, and 5 are wrong.
-- The count never goes below 2. No position of $T$ gets all eleven tumours right.
-- The count is 2 in three ranges: from 12 mm to just under 16 mm, from 18 mm to just under 21 mm, and from 23 mm to just under 27 mm.
+Drag the vertical line to move $T$, tap under the axis to put it there, or move to the canvas with the Tab key and use the arrow keys. A tumour on the wrong side gets a red ring. The line starts at 10 mm, where three benign tumours are called malignant. Find the three ranges where the count is 2, and which tumours are wrong in each.
 
 ```js canvas title="Drag the threshold T" size=340x270 hide-code
 // Eleven made-up tumours: size in mm, grouped by their true class.
@@ -182,8 +154,9 @@ var lastTouch = 0;      // time of the last touch, see below
 var LEFT = 20, RIGHT = 320;
 var ROW_M = 105, ROW_B = 150, AXIS = 185, KNOB = 240;
 
-// Colours for a dark canvas.
-var BLUE = '#6cb6ff', ORANGE = '#ff9f6b', RED = '#ff4d6d';
+// Colours for a dark canvas. Malignant tumours are blue triangles and
+// benign ones orange squares, as classes are drawn across the course.
+var TRI = '#7895d8', SQ = '#f2a65a', RED = '#ff4d6d';
 var TEXT = '#e6e6e6', DIM = '#8a8a99';
 
 function xOf(mm) { return LEFT + (RIGHT - LEFT) * mm / 40; }
@@ -198,19 +171,21 @@ function mmOf(x) {
 // The rule being tried: larger than T is called malignant.
 function saysMalignant(mm) { return mm > T; }
 
-function dot(mm, y, isMalignant) {
+function mark(mm, y, isMalignant) {
   var x = xOf(mm);
   ctx.beginPath();
-  ctx.arc(x, y, 6, 0, Math.PI * 2);
-  if (isMalignant) {            // malignant: a filled dot
-    ctx.fillStyle = ORANGE;
-    ctx.fill();
-  } else {                      // benign: a hollow dot
-    ctx.strokeStyle = BLUE;
-    ctx.lineWidth = 2;
-    ctx.stroke();
+  if (isMalignant) {            // malignant: a triangle
+    ctx.moveTo(x, y - 6);
+    ctx.lineTo(x + 6.5, y + 5.5);
+    ctx.lineTo(x - 6.5, y + 5.5);
+    ctx.closePath();
+    ctx.fillStyle = TRI;
+  } else {                      // benign: a square
+    ctx.rect(x - 5.5, y - 5.5, 11, 11);
+    ctx.fillStyle = SQ;
   }
-  // The rule disagrees with the true class: mark the point.
+  ctx.fill();
+  // The rule disagrees with the true class: ring the tumour.
   if (saysMalignant(mm) !== isMalignant) {
     ctx.beginPath();
     ctx.arc(x, y, 11, 0, Math.PI * 2);
@@ -239,24 +214,24 @@ function draw() {
   ctx.textAlign = 'right';
   ctx.fillStyle = wrong === 2 ? '#7ee787' : RED;
   ctx.fillText('wrong: ' + wrong + ' of 11', RIGHT, 24);
-  ctx.font = '11px monospace';
+  ctx.font = '12px monospace';
   ctx.fillStyle = DIM;
   ctx.textAlign = 'left';
-  ctx.fillText('benign flagged: ' + flagged + '   malignant missed: ' + missed, LEFT, 43);
+  ctx.fillText('benign flagged: ' + flagged + '   malignant missed: ' + missed, LEFT, 44);
 
   // The side the rule calls malignant is tinted.
-  ctx.fillStyle = 'rgba(255, 159, 107, 0.10)';
+  ctx.fillStyle = 'rgba(120, 149, 216, 0.10)';
   ctx.fillRect(xT, 74, w - xT, AXIS - 74);
   ctx.fillStyle = DIM;
-  if (xT > 82) { ctx.textAlign = 'right'; ctx.fillText('says benign', xT - 6, 68); }
-  if (xT < 238) { ctx.textAlign = 'left'; ctx.fillText('says malignant', xT + 6, 68); }
+  if (xT > 90) { ctx.textAlign = 'right'; ctx.fillText('says benign', xT - 6, 68); }
+  if (xT < 228) { ctx.textAlign = 'left'; ctx.fillText('says malignant', xT + 6, 68); }
 
   // Row names.
   ctx.textAlign = 'left';
-  ctx.fillStyle = ORANGE;
+  ctx.fillStyle = TRI;
   ctx.fillText('malignant', LEFT, ROW_M + 4);
   ctx.textAlign = 'right';
-  ctx.fillStyle = BLUE;
+  ctx.fillStyle = SQ;
   ctx.fillText('benign', RIGHT, ROW_B + 4);
 
   // The axis, a tick every 5 mm, a number every 10 mm.
@@ -271,9 +246,9 @@ function draw() {
   for (i = 0; i <= 40; i += 10) ctx.fillText(String(i), xOf(i), AXIS + 17);
   ctx.fillText('tumour size (mm)', (LEFT + RIGHT) / 2, AXIS + 32);
 
-  // The points.
-  for (i = 0; i < malignant.length; i++) dot(malignant[i], ROW_M, true);
-  for (i = 0; i < benign.length; i++) dot(benign[i], ROW_B, false);
+  // The tumours.
+  for (i = 0; i < malignant.length; i++) mark(malignant[i], ROW_M, true);
+  for (i = 0; i < benign.length; i++) mark(benign[i], ROW_B, false);
 
   // The threshold: a line that stops at the axis, so it does not cross the
   // numbers, and below them a round handle big enough for a finger.
@@ -293,10 +268,10 @@ function draw() {
 
   // One line of help at the bottom.
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '11px monospace';
+  ctx.font = '12px monospace';
   ctx.fillStyle = DIM;
   ctx.fillText(wrong === 2 ? '2 wrong is the best this data allows'
-                           : 'drag the line to lower the count', w / 2, 264);
+                           : 'drag the line, or tap down here', w / 2, 264);
 }
 
 // Where the pointer is, in the canvas's own w by h units.
@@ -321,13 +296,15 @@ addListener(canvas, 'mousedown', function (e) {
 addListener(canvas, 'mousemove', function (e) { if (dragging) moveTo(getPos(e)); });
 addListener(window, 'mouseup', function () { dragging = false; });
 
-// Touch: only a touch that starts on the plot, near the line, moves
-// T. Anywhere else a finger scrolls the page as usual.
+// Touch: a touch under the axis numbers puts T where it lands, and a
+// touch on the plot near the line drags it. Anywhere else a finger
+// scrolls the page as usual.
 addListener(canvas, 'touchstart', function (e) {
   lastTouch = Date.now();
   var pos = getPos(e);
-  if (pos.y < 56 || pos.y > 256) return;
-  if (Math.abs(pos.x - xOf(T)) > 30) return;
+  var underAxis = pos.y > AXIS + 22;
+  var nearLine = pos.y > 56 && Math.abs(pos.x - xOf(T)) <= 30;
+  if (!underAxis && !nearLine) return;
   e.preventDefault();
   dragging = true;
   moveTo(pos);
@@ -357,289 +334,607 @@ draw();
 
 ### Why two mistakes is the least
 
-Two mistakes is the lowest count that any threshold can reach on this data, because two pairs of tumours each force one mistake. The first pair is the malignant tumour of 16 mm and the benign tumour of 18 mm. If the 16 mm tumour is called benign, that is a mistake. If it is called malignant, the threshold is below 16 mm, so the larger 18 mm tumour is called malignant too, and that is a mistake. The second pair, the malignant tumour of 21 mm and the benign one of 23 mm, works the same way. Each pair costs at least one mistake, so no threshold can do better than two.
+```figure
+whytwo
+One threshold from each of the three ranges that make two mistakes. Each dashed line joins a malignant tumour to a slightly larger benign one, and wherever T goes, at least one tumour of each pair is wrong (filled). The count is 2 each time; the kind of mistake is not.
+```
 
-The cause is in the data, and no choice of $T$ can remove it. Two tumours of nearly the same size can belong to different classes, so size does not carry enough information to tell them apart, and moving the threshold cannot add information that the feature does not hold. The usual remedy is to give the model more information: a second feature.
+In the first pair, calling the 16 mm tumour benign is a mistake. Calling it malignant means $T$ is below 16 mm, so the 18 mm tumour is called malignant too, which is also a mistake. The 21 and 23 mm pair works the same way, so no threshold makes fewer than two mistakes. The cause is in the data: tumours of nearly the same size can belong to different classes, and moving the threshold cannot add information that size does not hold. The usual remedy is to give the model more information: a second feature.
 
-The three best ranges of $T$ also make different mistakes. Near 14 mm, both mistakes are benign tumours called malignant. Near 25 mm, both are cancers that are missed. Near 19 mm there is one of each. The count is 2 every time, but for a patient a missed cancer and a false alarm are very different things. A benign tumour called malignant is a false positive, and a missed cancer is a false negative. [Where machine learning is used, and when to use it](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) explains why the two kinds are counted separately, and how a system can be set to flag more cases or fewer, which is what moving $T$ does.
+For a patient, a missed cancer and a false alarm are very different things. A benign tumour called malignant is a false positive, and a missed cancer is a false negative. [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) explains why the two kinds are counted separately, and how a system is set to flag more cases or fewer, which is what moving $T$ does.
 
 ## A second feature: the decision boundary
 
-$x$ does not have to be a single number. If the patient's age is recorded as well, each tumour has two features, and $x$ is the pair (size, age). Each tumour can then be drawn as a point on a plane, with size along one axis and age along the other. With two features, $x$ is said to have two dimensions, one for each feature.
+$x$ does not have to be one number. With the patient's age recorded as well, $x$ is the pair (size, age), each tumour is a point on a plane, and $x$ has two dimensions, one for each feature.
 
 ```figure
 twofeatures
-The same eleven tumours, each now with the patient's age. A straight line separates the benign tumours from the malignant ones. The 16 mm and 18 mm tumours, which no threshold on size could tell apart, are far apart on the plane. The data is made up.
+The same eleven tumours, each with the patient's age, made up so that a straight line separates them; real data may not allow that. The line, placed by the learning algorithm, puts every benign tumour (square) on one side and every malignant one (triangle) on the other. The 16 mm and 18 mm tumours, which no threshold on size could tell apart, are in patients of 70 and 28.
 ```
 
-In this made-up data the eleven tumours have the same sizes as before. The benign ones are small, or in younger patients, and the malignant ones are larger, or in older patients. A straight line now separates the two classes completely: every benign tumour lies on one side of it and every malignant tumour on the other. The two tumours that no threshold could tell apart, of 16 mm and 18 mm, are far apart on the plane, because one patient is 70 and the other 28.
+The line is the classifier: a new tumour is placed at its size and age, and the side of the line it falls on gives its class. The border between the region a classifier calls one class and the region it calls the other is the **decision boundary**. The learning algorithm places it, as it chose $T$: a straight line here is an equation with three numbers, and training looks for numbers that put the classes on opposite sides ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) returns to these equations).
 
-The line is the classifier. A new tumour is placed at its size and age, and the side of the line it falls on gives its class. The border between the region a classifier calls one class and the region it calls the other is the **decision boundary**. A straight boundary is a point when there is one feature, a line when there are two, and a flat sheet in space when there are three. The threshold was a boundary of this kind: a single point on the line of sizes. With more than three features a straight boundary cannot be drawn, but the idea is the same.
+```figure
+boundaries
+A straight boundary with one, two and three features. The threshold was the first kind: a single point on the line of sizes.
+```
 
-The learning algorithm chooses where the line goes, as it chose $T$ before. A straight line on this plane can be written as an equation with three numbers in it, and training looks for the numbers that put the two classes on opposite sides. [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) comes back to decision boundaries and their equations.
-
-Real data has many more than two features. A tumour can be described by the thickness of the clumps its cells form, how even its cells are in size, how even they are in shape, and more. Each feature adds one dimension to $x$. With many dimensions nobody can look at the points and see where the boundary should go, and finding it is the job of the learning algorithm.
-
-A straight boundary is not always enough. Often the classes are divided by a curve, and some learning algorithms learn curved boundaries. Often, too, the classes overlap, as the tumour sizes did, and then a boundary can get every training sample right only by bending round single points. A boundary like that fits the training data and does badly on new data; [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) calls this overfitting.
+With more than three features a straight boundary cannot be drawn, but the idea is the same. Real tumour data has many features, such as the thickness of the clumps the cells form and how even the cells are in size and in shape, each adding a dimension to $x$, so nobody can see where the boundary goes and the learning algorithm has to find it. A straight boundary is not always enough: the classes may be divided by a curve, which some learning algorithms can learn. Where the classes overlap, as the tumour sizes did, a boundary can get every training sample right only by bending round single points, and then it does badly on new data, which [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) calls overfitting.
 
 ## The supervised methods in this subject
 
-The supervised methods in this subject are listed below. Each one gets its own weeks later; the line on each here is only to place the name.
+Each of these gets its own weeks later; the line here only places the name.
 
 | Method | Predicts | In one line |
 | --- | --- | --- |
-| Linear regression | a number | Fits a straight line through the points, or the same idea with many features |
+| Linear regression | a number | A straight line through the points, or the same idea with many features |
 | Logistic regression | a class | Combines the features into one score and turns the score into a class |
-| Naive Bayes classifiers | a class | Uses probability: how often each feature value appears with each class |
-| Support vector machines (SVMs) | mostly a class | Looks for the boundary that leaves the widest gap between the classes |
+| Naive Bayes classifiers | a class | Uses how often each feature value appears with each class |
+| Support vector machines (SVMs) | mostly a class | Looks for the boundary with the widest gap between the classes |
 | Decision trees and random forests | either | A tree is a learned chain of yes or no questions; a forest is many trees that vote, or average for a number |
 | Neural networks | either | Many simple, connected units in layers |
 
-All of them except neural networks are taught in this subject. Neural networks, and deep learning, which is built on them, belong to later subjects of the course.
-
-The list mixes the two kinds of problem. Linear regression is a regressor. Logistic regression is a classifier, despite its name: it has the name because it starts from the same kind of score as linear regression. To tell whether a method is a classifier or a regressor, look at what it predicts, and ignore the name.
+All except neural networks are taught in this subject; neural networks, and the deep learning built on them, belong to later subjects. Logistic regression is a classifier despite its name, which comes from the score it shares with linear regression. To tell a classifier from a regressor, look at what the method predicts, not at its name.
 
 ## Training, then predicting
 
-Every supervised model is built and used in two phases, training and predicting, and the step that turns raw data into features is the same in both.
+Every supervised model is built and then used, and the step that turns raw data into features is the same both times.
 
 ```figure
 workflow
-Top: training. Images are turned into features, and the features and labels together train the model. Bottom: predicting. A new image goes through the same feature step, and the model returns a prediction.
+Training, top: images become features, and the features and labels together train the model. Predicting, bottom: a new image goes through the same feature step, and the same model gives its answer. Arrows show what goes into what; dashed lines join the parts that are the same.
 ```
 
-The example is a set of images of fruit and animals: apples, pears, tomatoes, cows, dogs and horses. An image is not a row of a table, so the first step is to decide what to measure in each image, and then to measure it. Turning raw data, such as images, recordings or documents, into feature values is called **feature extraction**.
+The example is images of apples, pears, tomatoes, cows, dogs and horses. An image is not a row of a table, so someone decides what to measure in each image and then measures it. Turning raw data, such as images, recordings or documents, into feature values is **feature extraction**, and the question being asked guides the person who picks the features. To tell fruit from animals, colour, shape (round, oval or neither), height, weight, the number of legs and the shape of the tail serve well: an apple weighs about 200 g or less and each of these animals far more, and a fruit has no legs and no tail.
 
-A person decides which features to extract, and the question being asked guides the choice. To tell fruit from animals, these serve well:
+| Image | Colour | Shape | Weight (kg) | Legs | Label, 2 classes | Label, 6 classes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | red | round | 0.2 | 0 | fruit | apple |
+| 2 | red | round | 0.1 | 0 | fruit | tomato |
+| 3 | brown | neither | 20 | 4 | animal | dog |
 
-- colour: red, green, orange, grey, and so on
-- shape: round, oval, or neither
-- height
-- weight: an apple weighs less than about 200 g, and each of these animals weighs far more
-- number of legs: a fruit has none
-- shape of the tail: a fruit has no tail
+The label is chosen too. With two classes, fruit and animal, the model tells fruit from animals; with six, it names each image. Classification with two classes is **binary classification**, and with more than two, **multi-class classification**. The label decides which features are enough: images 1 and 2, an apple and a tomato, are both red, round, light and without legs, so a six-class model needs more features, such as a stalk or the look of the skin. The category is the label, so it cannot also be a feature: for a new image it is exactly what is not known.
 
-A few rows of the resulting table, with some of its columns, might look like this:
+The features $x$ and categories $y$ go to the learning algorithm, which produces the model. Here a subscript on $x$ counts samples, as in the pairs earlier; in [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/), $x_1$ and $x_2$ are instead the first and second features of one sample. Before use, the model is checked on labelled images kept out of training, comparing its predictions with the known answers ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
 
-| Image | Colour | Shape | Weight (kg) | Legs | Label |
-| --- | --- | --- | --- | --- | --- |
-| 1 | red | round | 0.2 | 0 | fruit |
-| 2 | red | round | 0.1 | 0 | fruit |
-| 3 | brown | neither | 20 | 4 | animal |
+A new image has no label. It goes through the same feature extraction, the same features measured in the same way and units, and the model returns its prediction: apple, or fruit with two classes.
 
-The label has to be chosen too. Here it is the category of each image, and how fine the categories are is a choice. With two values, fruit and animal, the model tells fruit from animals. With six values, apple, pear, tomato, cow, dog and horse, it names each image. Classification with two classes is called binary classification, and with more than two, multi-class classification.
+```figure
+units
+The weights the model learned from, on a scale where each tick is ten times the last, and one new apple sent two ways. Sent in kilograms it lands among the fruit. Sent in grams, the same apple is read as 150 kg and lands among the animals.
+```
 
-The choice of label changes which features are enough. Rows 1 and 2 above are an apple and a tomato: both red, round, light and without legs. The features in the list tell fruit from animals well, but they may not tell an apple from a tomato, so a six-class model needs more features, such as whether there is a stalk or how the skin looks.
-
-The category is the label, so it cannot also be one of the features. When the model is used on a new image, the category is exactly what is not known, so it cannot be an input.
-
-With the six features as $x$ and the category as $y$, the pairs go to the learning algorithm, and training produces the model. Here a subscript on $x$, as in the pairs earlier, counts samples: $x_i$ is the whole list of features of the $i$-th sample. Elsewhere a subscript often counts features instead: [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) writes $x_1$ and $x_2$ for the first and second features of one sample. Before the model is used, it is checked: some labelled images are kept out of training, the model predicts their labels, and the predictions are compared with the known answers. [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) explains that check.
-
-When a new image arrives, such as a photo of an apple, it has no label. It goes through the same feature extraction as the training images: the same six features, measured in the same way and in the same units. The model is given the resulting $x$ and returns its prediction: apple, or fruit if the label has two classes.
-
-The feature step must be the same in both phases, because the model has learned only what its training features look like. A model trained on weights in kilograms and then given weights in grams still returns answers, and they are wrong: an apple of 0.15 kg arrives as 150, the weight of a large animal. It is like a producer that starts sending a field in grams while its readers still assume kilograms: nothing fails, the numbers are just wrong.
+The model has learned only what its training features look like, so the feature step must not change. Given grams instead of kilograms, it still returns answers, and they are wrong. It is like a producer that starts sending a field in grams while its readers still assume kilograms: nothing fails, and the numbers are wrong.
 
 ## Regression: fitting a line
 
-Regression has the same set-up as classification: pairs $(x_i, y_i)$, and a function $f$ to learn from them. The difference is that $y$ is a number, so the answer can be any value on a scale, including values that no example had.
+Regression has the same set-up as classification, pairs $(x_i, y_i)$ and a function $f$ to learn, but $y$ is a number, so an answer can be any value on a scale, including values that no example had.
 
-A well-known small example has one feature and a numeric label. The feature is the year, and the label is the extent of Arctic sea ice in September, at the end of the summer melt: the area of sea with ice on it (by the usual measure, sea where ice covers at least 15 percent of the surface). From 1979 to 2012 it fell from about 7 or 8 million square kilometres to under 4 million, unevenly from year to year. Given the past years, the question is what the extent will be in a later year.
+```figure
+through
+A decision boundary runs between the points, to keep the classes apart. A regression line runs through the points, to follow them.
+```
+
+A well-known example has one feature, the year, and as its label the extent of Arctic sea ice each September, after the summer melt: by the usual measure, the area of sea where ice covers at least 15 percent of the surface. From 1979 to 2012 it fell unevenly from about 7 or 8 million square kilometres to under 4 million. The question is what it will be in a later year.
 
 ```figure
 fit
-Points of the same shape as the sea ice record, with made-up numbers: nearly level at first, then falling faster. A straight line and a curve are both fitted to them. To the right of the last point, the two keep going and drift apart.
+Made-up points of the same shape as the sea ice record, nearly level at first and then falling faster, with a straight fit and a curved fit. Both pass close to the points. At a later year they are far apart; the coloured line marks the gap.
 ```
 
-In classification the decision boundary runs between the points, to keep the classes apart. In regression the line runs through the points, to follow them.
+**Fitting** is choosing the numbers in a function so that it passes as close to the points as possible. A straight line has two, its slope and its intercept (where it crosses the vertical axis), and a straight line fitted this way is a **regression line**. Each fit is a candidate for $f$ and gives an extent for any year. The straight line says the ice shrinks by the same amount every year, and the curve says the shrinking speeds up, so they disagree about a later year such as 2025. A prediction outside the range of the training data is less safe, because nothing in the data shows how the quantity behaves there, and the closer fit is not always the better model, because of overfitting.
 
-**Fitting** means choosing the numbers in a function so that it passes as close to the points as possible. A straight line has two such numbers, its slope and its intercept, where it crosses the vertical axis, and fitting a line chooses both. A straight line fitted this way is called a **regression line**. Each fitted function is a candidate for $f$: given a year, it returns an extent, including for a year after the last point.
+```figure
+error
+Two predictions, the rings, for a car that sold for 3,50,000 rupees, the dashed line. Each is judged by its distance from the true price.
+```
 
-The two fits in the figure describe the data differently. The straight line says that the ice shrinks by the same amount every year. The curve says that the shrinking speeds up. Both pass close to the points that were measured, yet they give quite different answers for a year past the end of the data, such as 2025. A prediction outside the range of the training data is less safe than one inside it, because nothing in the data shows how the quantity behaves there.
-
-A fit that comes closer to the points is not always the better model, because of the overfitting that [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) describes.
-
-A regressor is judged by how far its predictions are from the true values, because right or wrong does not fit a number. A predicted price of 3,40,000 rupees for a car that sold for 3,50,000 is off by 10,000, which is close. A prediction of 5,00,000 is off by 1,50,000. Predicting the price of a house from its area and location, or the price of a used car from the table near the top, are regression problems of the same kind with more features.
+A regressor is judged by how far its predictions are from the true values, because right or wrong does not fit a number. Predicting a house price from area and location, or a car's price from the car table, is regression of the same kind with more features.
 
 ## What to remember
 
-- Supervised learning learns from pairs $(x, y)$: $x$ is the features of a sample, and $y$ is its label, the known answer.
-- The question decides which column is the label. The car table is regression with price as the label, and classification with brand as the label.
-- Classification predicts a class, one of a fixed set of categories. Regression predicts a number. A price is a label or target, not a class label.
-- What is learned is a function $f$, with $y = f(x)$. It is judged on samples it has not seen.
-- More samples and more informative features improve a classifier. A redundant feature can be worked out from other features and adds nothing.
-- A rule read off a few rows describes those rows. Many other rules fit them too.
-- The decision boundary separates the classes. A straight boundary is a threshold with one feature, a line with two and a flat sheet with three; a boundary can also curve. When the features do not separate the classes, no boundary gets every example right.
-- Feature extraction turns raw data into features. A new item must go through exactly the same feature extraction as the training data.
-- A regression line follows the points. A fit can agree with the data and still be wrong outside its range.
+- Supervised learning learns a function $y = f(x)$ from pairs: the features $x$ of a sample and its label $y$, the known answer. The function is judged on samples it has not seen.
+- Classification predicts a class from a fixed set; regression predicts a number. The question decides which column is the label, and so which kind it is.
+- More samples and more informative features improve a classifier; a redundant feature can be worked out from others and adds nothing. A rule read off a few rows describes only those rows.
+- A decision boundary separates the classes: a point, a line or a flat sheet for one, two or three features, or a curve. When the features do not separate the classes, no boundary gets every example right.
+- A new item must go through exactly the same feature extraction as the training data.
+- A fit can agree with the data and still be wrong outside its range.
 
 ## Test yourself
 
 1. Is each of these classification or regression? (a) whether a sign-in attempt comes from the account's owner or from an attacker; (b) how many minutes a food delivery will take; (c) which of the ten digits, 0 to 9, is written in an image; (d) what rent a flat will fetch.
 2. A table of patients has these columns: patient ID, height in cm, height in inches, weight, smoker (yes or no), and whether the patient later had heart disease. A model is to predict heart disease. Which column is the label, which column is not a feature at all, and which feature is redundant?
-3. In the tumour example, the threshold is set at 25 mm. How many mistakes does it make, and of which kind?
+3. In the tumour example, the threshold is set at 17 mm. How many mistakes does it make, and of which kind?
 4. A spam classifier was trained with the feature "number of links in the mail", counted by code that also counted links inside images. The code that prepares mail for the deployed model counts only links in the text. What goes wrong?
+5. Draw from memory the two phases of a supervised model, training and predicting, and mark what must be the same in both.
+6. If the job table lost its Job offered? column, which kind of learning from [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) could still use it, and what could it find?
 
 > **Answers.**
 >
 > 1. (a) Classification, binary. (b) Regression: the answer is a duration. (c) Classification, multi-class with ten classes. The digits are names of classes here: a guess of 7 for a written 1 is no closer than a guess of 5. (d) Regression: the answer is an amount of money.
 > 2. The label is heart disease. The patient ID only names the row, so it is not a feature. One of the two heights is redundant, because inches are centimetres divided by 2.54; keep one of them.
-> 3. Two mistakes, both of the same kind: the malignant tumours of 16 mm and 21 mm are called benign. Both are missed cancers.
+> 3. Three. The benign tumours of 18 and 23 mm are called malignant, two false positives, and the malignant tumour of 16 mm is called benign, a false negative.
 > 4. The deployed model sees lower link counts than the ones it learned from, so spam with many links in its images looks like ordinary mail. The model does not fail; it lets more spam through. Feature extraction must be the same in training and in use.
+> 5. Training: images, feature extraction, then the features with their labels into training, which gives the model. Predicting: a new image, the same feature extraction, the same model, an answer. The feature step and the model are the same in both.
+> 6. Unsupervised learning: the table is now unlabelled, and clustering could find groups of similar students, whose meaning a person then decides.
 
 ## Figures
 
+```html figure=kinds
+<svg viewBox="0 0 300 186" role="img" aria-label="Two kinds of answer. Top: the label Job offered? has two possible values, Yes (a triangle) and No (a square), a category, so predicting it is classification. Bottom: the label Price is a point on a scale from 0 to 10,00,000 rupees, here 3,50,000, a number, so predicting it is regression.">
+  <style>.kinds-mark { fill: none; stroke: var(--fg); }</style>
+  <text class="fig-note" x="8" y="16">Job offered?</text>
+  <text class="fig-text" x="292" y="16" text-anchor="end">classification</text>
+  <rect class="fig-box" x="8" y="26" width="64" height="26" rx="3"/>
+  <path class="kinds-mark" d="M24 34.5 L28.5 43.5 L19.5 43.5 z"/>
+  <text class="fig-text" x="36" y="43">Yes</text>
+  <rect class="fig-box" x="80" y="26" width="64" height="26" rx="3"/>
+  <rect class="kinds-mark" x="91.5" y="34.5" width="9" height="9"/>
+  <text class="fig-text" x="108" y="43">No</text>
+  <text class="fig-note" x="8" y="72">a category: one of a fixed set</text>
+  <text class="fig-note" x="8" y="102">Price (Rs.)</text>
+  <text class="fig-text" x="292" y="102" text-anchor="end">regression</text>
+  <path class="fig-line" d="M8 140 H292"/>
+  <path class="fig-line" d="M8 140 V145 M150 140 V145 M292 140 V145"/>
+  <path class="fig-line fig-focus" d="M107.4 128 V140" stroke-width="2"/>
+  <text class="fig-text" x="107.4" y="122" text-anchor="middle">3,50,000</text>
+  <text class="fig-note" x="8" y="158">0</text>
+  <text class="fig-note" x="150" y="158" text-anchor="middle">5,00,000</text>
+  <text class="fig-note" x="292" y="158" text-anchor="end">10,00,000</text>
+  <text class="fig-note" x="8" y="178">a number: any amount on a scale</text>
+</svg>
+```
+
+```html figure=cgpa
+<svg viewBox="0 0 300 190" role="img" aria-label="The five students of the job table, one per row, sorted by CGPA and placed along a CGPA scale from 7 to 9.4. Student 4, 7.1, no offer; student 5, 8.2, no; student 3, 8.3, no; student 2, 8.4, yes; student 1, 9.1, yes. A shaded band from 8.3 to 8.4 marks where a cut-off could go. Below a line, a new student at 8.35 sits inside the band, with a question mark for the answer.">
+  <style>.cgpa-band { fill: var(--accent); fill-opacity: 0.15; } .cgpa-mark { fill: var(--bg); stroke: var(--fg); } .cgpa-new { fill: var(--muted); } .fig-text.cgpa-q { fill: var(--accent); }</style>
+  <rect class="cgpa-band" x="166.5" y="20" width="8.5" height="132"/>
+  <text class="fig-note" x="8" y="14">No.</text>
+  <text class="fig-note" x="170.75" y="14" text-anchor="middle">cut-off: anywhere here</text>
+  <text class="fig-note" x="292" y="14" text-anchor="end">Job?</text>
+  <text class="fig-note" x="8" y="38">4</text>
+  <rect class="cgpa-mark" x="60" y="29.5" width="9" height="9"/>
+  <text class="fig-text" x="55.5" y="38" text-anchor="end">7.1</text>
+  <text class="fig-note" x="292" y="38" text-anchor="end">no</text>
+  <text class="fig-note" x="8" y="58">5</text>
+  <rect class="cgpa-mark" x="153.5" y="49.5" width="9" height="9"/>
+  <text class="fig-text" x="149" y="58" text-anchor="end">8.2</text>
+  <text class="fig-note" x="292" y="58" text-anchor="end">no</text>
+  <text class="fig-note" x="8" y="78">3</text>
+  <rect class="cgpa-mark" x="162" y="69.5" width="9" height="9"/>
+  <text class="fig-text" x="157.5" y="78" text-anchor="end">8.3</text>
+  <text class="fig-note" x="292" y="78" text-anchor="end">no</text>
+  <text class="fig-note" x="8" y="98">2</text>
+  <path class="cgpa-mark" d="M175 89.5 L179.5 98.5 L170.5 98.5 z"/>
+  <text class="fig-text" x="184" y="98">8.4</text>
+  <text class="fig-note" x="292" y="98" text-anchor="end">yes</text>
+  <text class="fig-note" x="8" y="118">1</text>
+  <path class="cgpa-mark" d="M234.5 109.5 L239 118.5 L230 118.5 z"/>
+  <text class="fig-text" x="243.5" y="118">9.1</text>
+  <text class="fig-note" x="292" y="118" text-anchor="end">yes</text>
+  <path class="fig-line" d="M8 126 H292"/>
+  <circle class="cgpa-new" cx="170.75" cy="142" r="3.5"/>
+  <text class="fig-note" x="160.75" y="146" text-anchor="end">new student, 8.35</text>
+  <text class="fig-text cgpa-q" x="292" y="146" text-anchor="end">?</text>
+  <path class="fig-line" d="M56 164 H260"/>
+  <path class="fig-line" d="M56 164 V169 M141 164 V169 M226 164 V169"/>
+  <text class="fig-note" x="56" y="182" text-anchor="middle">7</text>
+  <text class="fig-note" x="141" y="182" text-anchor="middle">8</text>
+  <text class="fig-note" x="226" y="182" text-anchor="middle">9</text>
+  <text class="fig-note" x="292" y="182" text-anchor="end">CGPA</text>
+</svg>
+```
+
+```html figure=question
+<svg viewBox="0 0 300 197" role="img" aria-label="One row of the used car table: Brand Honda City ZX, Year 2008, Engine 1100 cc, Mileage 10.5, Distance 45000 km, Cab? N, Price 3,50,000. Two columns of roles. For the price question, Price is the label y and the rest are features x: regression. For the brand question, Brand is the label y and Price is now a feature x: classification.">
+  <style>.fig-text.question-y { fill: var(--accent); }</style>
+  <text class="fig-note" x="196" y="14" text-anchor="middle">price?</text>
+  <text class="fig-note" x="256" y="14" text-anchor="middle">brand?</text>
+  <path class="fig-line" d="M8 22 H292"/>
+  <text class="fig-note" x="8" y="38">Brand</text>
+  <text class="fig-note" x="72" y="38">Honda City ZX</text>
+  <text class="fig-note" x="196" y="38" text-anchor="middle">x</text>
+  <rect class="fig-box fig-focus" x="243" y="27" width="26" height="14" rx="3"/>
+  <text class="fig-text question-y" x="256" y="38" text-anchor="middle">y</text>
+  <text class="fig-note" x="8" y="56">Year</text>
+  <text class="fig-note" x="72" y="56">2008</text>
+  <text class="fig-note" x="196" y="56" text-anchor="middle">x</text>
+  <text class="fig-note" x="256" y="56" text-anchor="middle">x</text>
+  <text class="fig-note" x="8" y="74">Engine</text>
+  <text class="fig-note" x="72" y="74">1100 cc</text>
+  <text class="fig-note" x="196" y="74" text-anchor="middle">x</text>
+  <text class="fig-note" x="256" y="74" text-anchor="middle">x</text>
+  <text class="fig-note" x="8" y="92">Mileage</text>
+  <text class="fig-note" x="72" y="92">10.5</text>
+  <text class="fig-note" x="196" y="92" text-anchor="middle">x</text>
+  <text class="fig-note" x="256" y="92" text-anchor="middle">x</text>
+  <text class="fig-note" x="8" y="110">Distance</text>
+  <text class="fig-note" x="72" y="110">45000 km</text>
+  <text class="fig-note" x="196" y="110" text-anchor="middle">x</text>
+  <text class="fig-note" x="256" y="110" text-anchor="middle">x</text>
+  <text class="fig-note" x="8" y="128">Cab?</text>
+  <text class="fig-note" x="72" y="128">N</text>
+  <text class="fig-note" x="196" y="128" text-anchor="middle">x</text>
+  <text class="fig-note" x="256" y="128" text-anchor="middle">x</text>
+  <text class="fig-note" x="8" y="146">Price</text>
+  <text class="fig-note" x="72" y="146">3,50,000</text>
+  <rect class="fig-box fig-focus" x="183" y="135" width="26" height="14" rx="3"/>
+  <text class="fig-text question-y" x="196" y="146" text-anchor="middle">y</text>
+  <text class="fig-text" x="256" y="146" text-anchor="middle">x</text>
+  <path class="fig-line" d="M8 153 H292"/>
+  <text class="fig-text" x="196" y="171" text-anchor="middle">regression</text>
+  <text class="fig-text" x="292" y="189" text-anchor="end">classification</text>
+</svg>
+```
+
+```html figure=bmi
+<svg viewBox="0 0 300 136" role="img" aria-label="A table of three people. A: 1.75 m, 70 kg, BMI 22.9. B: 1.90 m, 82.5 kg, BMI 22.9. C: 1.55 m, 55 kg, BMI 22.9. The BMI column is outlined. For A, 70 divided by 1.75 squared is 22.9. From BMI alone all three look the same.">
+  <text class="fig-note" x="84" y="16" text-anchor="middle">height (m)</text>
+  <text class="fig-note" x="172" y="16" text-anchor="middle">weight (kg)</text>
+  <text class="fig-text" x="244" y="16" text-anchor="middle">BMI</text>
+  <path class="fig-line" d="M8 24 H292"/>
+  <text class="fig-note" x="20" y="42" text-anchor="middle">A</text>
+  <text class="fig-text" x="84" y="42" text-anchor="middle">1.75</text>
+  <text class="fig-text" x="172" y="42" text-anchor="middle">70</text>
+  <text class="fig-text" x="244" y="42" text-anchor="middle">22.9</text>
+  <text class="fig-note" x="20" y="62" text-anchor="middle">B</text>
+  <text class="fig-text" x="84" y="62" text-anchor="middle">1.90</text>
+  <text class="fig-text" x="172" y="62" text-anchor="middle">82.5</text>
+  <text class="fig-text" x="244" y="62" text-anchor="middle">22.9</text>
+  <text class="fig-note" x="20" y="82" text-anchor="middle">C</text>
+  <text class="fig-text" x="84" y="82" text-anchor="middle">1.55</text>
+  <text class="fig-text" x="172" y="82" text-anchor="middle">55</text>
+  <text class="fig-text" x="244" y="82" text-anchor="middle">22.9</text>
+  <rect class="fig-line fig-focus" x="220" y="4" width="48" height="84" rx="3"/>
+  <text class="fig-note" x="8" y="110">A: 70 / 1.75² = 22.9</text>
+  <text class="fig-note" x="8" y="128">BMI alone: all three alike</text>
+</svg>
+```
+
 ```html figure=cutoff
-<svg viewBox="0 0 360 180" role="img" aria-label="Eleven tumours on a scale of sizes from 0 to 40 mm. Malignant tumours, filled circles on the upper row, are at 16, 21, 27, 31 and 34 mm. Benign tumours, hollow circles on the lower row, are at 4, 7, 9, 12, 18 and 23 mm. A vertical cut-off stands at 15.5 mm. The benign tumours at 18 and 23 mm are past it and are ringed: the cut-off calls them malignant.">
-  <style>
-    .cutoff-benign { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
-    .cutoff-malignant { fill: var(--fg); stroke: var(--fg); stroke-width: 1.5; }
-    .cutoff-wrong { fill: none; stroke: var(--accent); stroke-width: 1.5; }
-  </style>
-  <text class="fig-text" x="144" y="16" text-anchor="middle">15.5 mm</text>
-  <text class="fig-note" x="138" y="38" text-anchor="end">says benign</text>
-  <text class="fig-note" x="150" y="38" text-anchor="start">says malignant</text>
-  <path class="fig-line fig-focus" d="M144 22 V128" stroke-width="2"/>
-  <text class="fig-text" x="20" y="64" text-anchor="start">malignant</text>
-  <text class="fig-text" x="340" y="104" text-anchor="end">benign</text>
-  <circle class="cutoff-malignant" cx="148" cy="60" r="3.5"/>
-  <circle class="cutoff-malignant" cx="188" cy="60" r="3.5"/>
-  <circle class="cutoff-malignant" cx="236" cy="60" r="3.5"/>
-  <circle class="cutoff-malignant" cx="268" cy="60" r="3.5"/>
-  <circle class="cutoff-malignant" cx="292" cy="60" r="3.5"/>
-  <circle class="cutoff-benign" cx="52" cy="100" r="3.5"/>
-  <circle class="cutoff-benign" cx="76" cy="100" r="3.5"/>
-  <circle class="cutoff-benign" cx="92" cy="100" r="3.5"/>
-  <circle class="cutoff-benign" cx="116" cy="100" r="3.5"/>
-  <circle class="cutoff-benign" cx="164" cy="100" r="3.5"/>
-  <circle class="cutoff-benign" cx="204" cy="100" r="3.5"/>
-  <circle class="cutoff-wrong" cx="164" cy="100" r="7"/>
-  <circle class="cutoff-wrong" cx="204" cy="100" r="7"/>
-  <path class="fig-line" d="M20 120 H340"/>
-  <path class="fig-line" d="M20 120 V125 M100 120 V125 M180 120 V125 M260 120 V125 M340 120 V125"/>
-  <text class="fig-note" x="20" y="138" text-anchor="middle">0</text>
-  <text class="fig-note" x="100" y="138" text-anchor="middle">10</text>
-  <text class="fig-note" x="180" y="138" text-anchor="middle">20</text>
-  <text class="fig-note" x="260" y="138" text-anchor="middle">30</text>
-  <text class="fig-note" x="340" y="138" text-anchor="end">40</text>
-  <text class="fig-note" x="180" y="153" text-anchor="middle">tumour size (mm)</text>
-  <circle class="cutoff-benign" cx="26" cy="170" r="3.5"/>
-  <circle class="cutoff-wrong" cx="26" cy="170" r="7"/>
-  <text class="fig-text" x="42" y="174" text-anchor="start">benign, but called malignant</text>
+<svg viewBox="0 0 300 148" role="img" aria-label="Eleven tumours on a scale of size from 0 to 40 mm. Malignant tumours, triangles on the upper row, at 16, 21, 27, 31 and 34 mm. Benign tumours, squares on the lower row, at 4, 7, 9, 12, 18 and 23 mm. A cut-off line at 15.5 mm: left of it says benign, right of it says malignant. The benign squares at 18 and 23 mm are right of the line and filled: the rule calls them malignant.">
+  <style>.cutoff-ok { fill: var(--bg); stroke: var(--fg); } .cutoff-bad { fill: var(--accent); stroke: var(--accent); }</style>
+  <text class="fig-text" x="128.88" y="14" text-anchor="middle">15.5 mm</text>
+  <text class="fig-note" x="122.88" y="34" text-anchor="end">says benign</text>
+  <text class="fig-note" x="134.88" y="34">says malignant</text>
+  <path class="fig-line fig-focus" d="M128.88 20 V106"/>
+  <path class="cutoff-ok" d="M132 54 L136 62 L128 62 z"/>
+  <path class="cutoff-ok" d="M163.25 54 L167.25 62 L159.25 62 z"/>
+  <path class="cutoff-ok" d="M200.75 54 L204.75 62 L196.75 62 z"/>
+  <path class="cutoff-ok" d="M225.75 54 L229.75 62 L221.75 62 z"/>
+  <path class="cutoff-ok" d="M244.5 54 L248.5 62 L240.5 62 z"/>
+  <rect class="cutoff-ok" x="53" y="82" width="8" height="8"/>
+  <rect class="cutoff-ok" x="71.75" y="82" width="8" height="8"/>
+  <rect class="cutoff-ok" x="84.25" y="82" width="8" height="8"/>
+  <rect class="cutoff-ok" x="103" y="82" width="8" height="8"/>
+  <rect class="cutoff-bad" x="140.5" y="82" width="8" height="8"/>
+  <rect class="cutoff-bad" x="171.75" y="82" width="8" height="8"/>
+  <text class="fig-text" x="8" y="62">malignant</text>
+  <text class="fig-text" x="292" y="90" text-anchor="end">benign</text>
+  <path class="fig-line" d="M32 106 H282"/>
+  <path class="fig-line" d="M32 106 V111 M94.5 106 V111 M157 106 V111 M219.5 106 V111 M282 106 V111"/>
+  <text class="fig-note" x="32" y="124" text-anchor="middle">0</text>
+  <text class="fig-note" x="94.5" y="124" text-anchor="middle">10</text>
+  <text class="fig-note" x="157" y="124" text-anchor="middle">20</text>
+  <text class="fig-note" x="219.5" y="124" text-anchor="middle">30</text>
+  <text class="fig-note" x="282" y="124" text-anchor="middle">40</text>
+  <text class="fig-note" x="157" y="140" text-anchor="middle">tumour size (mm)</text>
+</svg>
+```
+
+```html figure=mistakes
+<svg viewBox="0 0 300 162" role="img" aria-label="A step chart of the number of mistakes against the threshold T, from 0 to 40 mm. At T from 0 to 4 mm the count is 6, every tumour called malignant; at 34 mm and above it is 5, every tumour called benign. It falls to 2 and no lower, in three stretches: 12 to 16 mm, 18 to 21 mm and 23 to 27 mm, drawn in colour. A ring at 12 mm marks the threshold train keeps.">
+  <style>.mistakes-ring { fill: var(--bg); stroke: var(--accent); }</style>
+  <text class="fig-note" x="8" y="12">mistakes</text>
+  <path class="fig-line" d="M32 30 V120"/>
+  <path class="fig-line" d="M28 120 H32 M28 106 H32 M28 92 H32 M28 78 H32 M28 64 H32 M28 50 H32 M28 36 H32"/>
+  <text class="fig-note" x="24" y="124" text-anchor="end">0</text>
+  <text class="fig-note" x="24" y="110" text-anchor="end">1</text>
+  <text class="fig-note" x="24" y="96" text-anchor="end">2</text>
+  <text class="fig-note" x="24" y="82" text-anchor="end">3</text>
+  <text class="fig-note" x="24" y="68" text-anchor="end">4</text>
+  <text class="fig-note" x="24" y="54" text-anchor="end">5</text>
+  <text class="fig-note" x="24" y="40" text-anchor="end">6</text>
+  <path class="fig-line" d="M32 120 H282"/>
+  <path class="fig-line" d="M32 120 V125 M94.5 120 V125 M157 120 V125 M219.5 120 V125 M282 120 V125"/>
+  <text class="fig-note" x="32" y="138" text-anchor="middle">0</text>
+  <text class="fig-note" x="94.5" y="138" text-anchor="middle">10</text>
+  <text class="fig-note" x="157" y="138" text-anchor="middle">20</text>
+  <text class="fig-note" x="219.5" y="138" text-anchor="middle">30</text>
+  <text class="fig-note" x="282" y="138" text-anchor="middle">40</text>
+  <text class="fig-note" x="157" y="154" text-anchor="middle">threshold T (mm)</text>
+  <path class="fig-line" d="M32 36 H57 V50 H75.75 V64 H88.25 V78 H107 V92 H132 V78 H144.5 V92 H163.25 V78 H175.75 V92 H200.75 V78 H225.75 V64 H244.5 V50 H282"/>
+  <path class="fig-line fig-focus" d="M107 92 H132" stroke-width="2"/>
+  <path class="fig-line fig-focus" d="M144.5 92 H163.25" stroke-width="2"/>
+  <path class="fig-line fig-focus" d="M175.75 92 H200.75" stroke-width="2"/>
+  <circle class="mistakes-ring" cx="107" cy="92" r="4"/>
+  <text class="fig-text" x="107" y="112" text-anchor="middle">train keeps 12</text>
+  <text class="fig-note" x="36" y="30">all malignant</text>
+  <text class="fig-note" x="282" y="44" text-anchor="end">all benign</text>
+</svg>
+```
+
+```html figure=whytwo
+<svg viewBox="0 0 300 264" role="img" aria-label="Three copies of the tumour strip, malignant triangles above and benign squares below, with lines linking two pairs: malignant 16 mm with benign 18 mm, and malignant 21 mm with benign 23 mm. T = 14 mm: the benign 18 and 23 mm are wrong, 2 false alarms. T = 19.5 mm: the malignant 16 mm and the benign 23 mm are wrong, 1 of each. T = 25 mm: the malignant 16 and 21 mm are wrong, 2 missed cancers. In every copy exactly one tumour of each linked pair is wrong, and wrong tumours are filled.">
+  <style>.whytwo-ok { fill: var(--bg); stroke: var(--fg); } .whytwo-bad { fill: var(--accent); stroke: var(--accent); } .whytwo-link { fill: none; stroke: var(--muted); stroke-dasharray: 3 2; }</style>
+  <text class="fig-note" x="8" y="14">T = 14 mm</text>
+  <text class="fig-text" x="292" y="14" text-anchor="end">2 false alarms</text>
+  <path class="fig-line fig-focus" d="M119.5 22 V62"/>
+  <path class="whytwo-link" d="M132 34 L144.5 52"/>
+  <path class="whytwo-link" d="M163.25 34 L175.75 52"/>
+  <path class="whytwo-ok" d="M132 30 L136 38 L128 38 z"/>
+  <path class="whytwo-ok" d="M163.25 30 L167.25 38 L159.25 38 z"/>
+  <path class="whytwo-ok" d="M200.75 30 L204.75 38 L196.75 38 z"/>
+  <path class="whytwo-ok" d="M225.75 30 L229.75 38 L221.75 38 z"/>
+  <path class="whytwo-ok" d="M244.5 30 L248.5 38 L240.5 38 z"/>
+  <rect class="whytwo-ok" x="53" y="48" width="8" height="8"/>
+  <rect class="whytwo-ok" x="71.75" y="48" width="8" height="8"/>
+  <rect class="whytwo-ok" x="84.25" y="48" width="8" height="8"/>
+  <rect class="whytwo-ok" x="103" y="48" width="8" height="8"/>
+  <rect class="whytwo-bad" x="140.5" y="48" width="8" height="8"/>
+  <rect class="whytwo-bad" x="171.75" y="48" width="8" height="8"/>
+  <text class="fig-note" x="8" y="38">malignant</text>
+  <text class="fig-note" x="292" y="56" text-anchor="end">benign</text>
+  <text class="fig-note" x="8" y="88">T = 19.5 mm</text>
+  <text class="fig-text" x="292" y="88" text-anchor="end">1 of each</text>
+  <path class="fig-line fig-focus" d="M153.88 96 V136"/>
+  <path class="whytwo-link" d="M132 108 L144.5 126"/>
+  <path class="whytwo-link" d="M163.25 108 L175.75 126"/>
+  <path class="whytwo-bad" d="M132 104 L136 112 L128 112 z"/>
+  <path class="whytwo-ok" d="M163.25 104 L167.25 112 L159.25 112 z"/>
+  <path class="whytwo-ok" d="M200.75 104 L204.75 112 L196.75 112 z"/>
+  <path class="whytwo-ok" d="M225.75 104 L229.75 112 L221.75 112 z"/>
+  <path class="whytwo-ok" d="M244.5 104 L248.5 112 L240.5 112 z"/>
+  <rect class="whytwo-ok" x="53" y="122" width="8" height="8"/>
+  <rect class="whytwo-ok" x="71.75" y="122" width="8" height="8"/>
+  <rect class="whytwo-ok" x="84.25" y="122" width="8" height="8"/>
+  <rect class="whytwo-ok" x="103" y="122" width="8" height="8"/>
+  <rect class="whytwo-ok" x="140.5" y="122" width="8" height="8"/>
+  <rect class="whytwo-bad" x="171.75" y="122" width="8" height="8"/>
+  <text class="fig-note" x="8" y="162">T = 25 mm</text>
+  <text class="fig-text" x="292" y="162" text-anchor="end">2 missed cancers</text>
+  <path class="fig-line fig-focus" d="M188.25 170 V210"/>
+  <path class="whytwo-link" d="M132 182 L144.5 200"/>
+  <path class="whytwo-link" d="M163.25 182 L175.75 200"/>
+  <path class="whytwo-bad" d="M132 178 L136 186 L128 186 z"/>
+  <path class="whytwo-bad" d="M163.25 178 L167.25 186 L159.25 186 z"/>
+  <path class="whytwo-ok" d="M200.75 178 L204.75 186 L196.75 186 z"/>
+  <path class="whytwo-ok" d="M225.75 178 L229.75 186 L221.75 186 z"/>
+  <path class="whytwo-ok" d="M244.5 178 L248.5 186 L240.5 186 z"/>
+  <rect class="whytwo-ok" x="53" y="196" width="8" height="8"/>
+  <rect class="whytwo-ok" x="71.75" y="196" width="8" height="8"/>
+  <rect class="whytwo-ok" x="84.25" y="196" width="8" height="8"/>
+  <rect class="whytwo-ok" x="103" y="196" width="8" height="8"/>
+  <rect class="whytwo-ok" x="140.5" y="196" width="8" height="8"/>
+  <rect class="whytwo-ok" x="171.75" y="196" width="8" height="8"/>
+  <path class="fig-line" d="M32 222 H282"/>
+  <path class="fig-line" d="M32 222 V227 M94.5 222 V227 M157 222 V227 M219.5 222 V227 M282 222 V227"/>
+  <text class="fig-note" x="32" y="240" text-anchor="middle">0</text>
+  <text class="fig-note" x="94.5" y="240" text-anchor="middle">10</text>
+  <text class="fig-note" x="157" y="240" text-anchor="middle">20</text>
+  <text class="fig-note" x="219.5" y="240" text-anchor="middle">30</text>
+  <text class="fig-note" x="282" y="240" text-anchor="middle">40</text>
+  <text class="fig-note" x="157" y="256" text-anchor="middle">tumour size (mm)</text>
 </svg>
 ```
 
 ```html figure=twofeatures
-<svg viewBox="0 0 360 248" role="img" aria-label="A scatter plot with tumour size from 0 to 40 mm across and patient age from 20 to 80 upward. Six benign tumours, hollow circles, lie towards the lower left. Five malignant tumours, filled circles, lie towards the upper right. A straight line sloping down from upper left to lower right separates the two groups. The malignant tumour of 16 mm is in a patient of 70, and the benign tumour of 18 mm in a patient of 28.">
-  <style>
-    .twofeatures-benign { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }
-    .twofeatures-malignant { fill: var(--fg); stroke: var(--fg); stroke-width: 1.5; }
-  </style>
-  <path class="fig-line" d="M50 20 V190 H340"/>
-  <path class="fig-line" d="M50 190 V195 M120 190 V195 M190 190 V195 M260 190 V195 M330 190 V195 M45 112 H50 M45 34 H50"/>
-  <text class="fig-note" x="50" y="206" text-anchor="middle">0</text>
-  <text class="fig-note" x="120" y="206" text-anchor="middle">10</text>
-  <text class="fig-note" x="190" y="206" text-anchor="middle">20</text>
-  <text class="fig-note" x="260" y="206" text-anchor="middle">30</text>
-  <text class="fig-note" x="330" y="206" text-anchor="middle">40</text>
-  <text class="fig-note" x="190" y="222" text-anchor="middle">tumour size (mm)</text>
-  <text class="fig-note" x="42" y="194" text-anchor="end">20</text>
-  <text class="fig-note" x="42" y="116" text-anchor="end">50</text>
-  <text class="fig-note" x="42" y="38" text-anchor="end">80</text>
-  <text class="fig-note" x="56" y="24" text-anchor="start">age</text>
-  <path class="fig-line fig-focus" d="M102.5 34 L312.5 190" stroke-width="2"/>
-  <text class="fig-note" x="300" y="172" text-anchor="start">boundary</text>
-  <text class="fig-note" x="330" y="44" text-anchor="end">says malignant</text>
-  <text class="fig-note" x="60" y="100" text-anchor="start">says benign</text>
-  <circle class="twofeatures-benign" cx="78" cy="164" r="5"/>
-  <circle class="twofeatures-benign" cx="99" cy="125" r="5"/>
-  <circle class="twofeatures-benign" cx="113" cy="177" r="5"/>
-  <circle class="twofeatures-benign" cx="134" cy="112" r="5"/>
-  <circle class="twofeatures-benign" cx="176" cy="169" r="5"/>
-  <circle class="twofeatures-benign" cx="211" cy="151" r="5"/>
-  <circle class="twofeatures-malignant" cx="162" cy="60" r="5"/>
-  <circle class="twofeatures-malignant" cx="197" cy="86" r="5"/>
-  <circle class="twofeatures-malignant" cx="239" cy="112" r="5"/>
-  <circle class="twofeatures-malignant" cx="267" cy="70" r="5"/>
-  <circle class="twofeatures-malignant" cx="288" cy="125" r="5"/>
-  <text class="fig-text" x="170" y="57" text-anchor="start">16 mm</text>
-  <text class="fig-text" x="184" y="173" text-anchor="start">18 mm</text>
-  <circle class="twofeatures-benign" cx="56" cy="238" r="5"/>
-  <text class="fig-text" x="66" y="242" text-anchor="start">benign</text>
-  <circle class="twofeatures-malignant" cx="136" cy="238" r="5"/>
-  <text class="fig-text" x="146" y="242" text-anchor="start">malignant</text>
+<svg viewBox="0 0 300 230" role="img" aria-label="A scatter plot with tumour size from 0 to 40 mm across and patient age from 20 to 80 up. Six benign tumours, squares, lie to the lower left and five malignant tumours, triangles, to the upper right. A straight line sloping down separates them: says malignant above it, says benign below. The malignant 16 mm tumour is in a patient of 70 and the benign 18 mm tumour in a patient of 28.">
+  <style>.twofeatures-mark { fill: var(--bg); stroke: var(--fg); }</style>
+  <path class="fig-line" d="M44 26 V186 H284"/>
+  <path class="fig-line" d="M44 186 V191 M104 186 V191 M164 186 V191 M224 186 V191 M284 186 V191 M39 186 H44 M39 108 H44 M39 30 H44"/>
+  <text class="fig-note" x="44" y="204" text-anchor="middle">0</text>
+  <text class="fig-note" x="104" y="204" text-anchor="middle">10</text>
+  <text class="fig-note" x="164" y="204" text-anchor="middle">20</text>
+  <text class="fig-note" x="224" y="204" text-anchor="middle">30</text>
+  <text class="fig-note" x="284" y="204" text-anchor="middle">40</text>
+  <text class="fig-note" x="164" y="222" text-anchor="middle">tumour size (mm)</text>
+  <text class="fig-note" x="36" y="190" text-anchor="end">20</text>
+  <text class="fig-note" x="36" y="112" text-anchor="end">50</text>
+  <text class="fig-note" x="36" y="34" text-anchor="end">80</text>
+  <text class="fig-note" x="52" y="20">age</text>
+  <path class="fig-line fig-focus" d="M89 30 L269 186" stroke-width="2"/>
+  <rect class="twofeatures-mark" x="63.5" y="155.5" width="9" height="9"/>
+  <rect class="twofeatures-mark" x="81.5" y="116.5" width="9" height="9"/>
+  <rect class="twofeatures-mark" x="93.5" y="168.5" width="9" height="9"/>
+  <rect class="twofeatures-mark" x="111.5" y="103.5" width="9" height="9"/>
+  <rect class="twofeatures-mark" x="147.5" y="160.7" width="9" height="9"/>
+  <rect class="twofeatures-mark" x="177.5" y="142.5" width="9" height="9"/>
+  <path class="twofeatures-mark" d="M140 51.5 L144.5 60.5 L135.5 60.5 z"/>
+  <path class="twofeatures-mark" d="M170 77.5 L174.5 86.5 L165.5 86.5 z"/>
+  <path class="twofeatures-mark" d="M206 103.5 L210.5 112.5 L201.5 112.5 z"/>
+  <path class="twofeatures-mark" d="M230 61.9 L234.5 70.9 L225.5 70.9 z"/>
+  <path class="twofeatures-mark" d="M248 116.5 L252.5 125.5 L243.5 125.5 z"/>
+  <text class="fig-text" x="149" y="60">16 mm</text>
+  <text class="fig-text" x="161" y="169.2">18 mm</text>
+  <text class="fig-note" x="284" y="40" text-anchor="end">says malignant</text>
+  <text class="fig-note" x="52" y="140">says benign</text>
+  <text class="fig-note" x="100" y="32">boundary</text>
+</svg>
+```
+
+```html figure=boundaries
+<svg viewBox="0 0 300 142" role="img" aria-label="Three panels. One feature: squares and triangles on a line, divided by a single point. Two features: squares and triangles on a plane, divided by a straight line. Three features: a box drawn in perspective, cut by a flat sheet, with a square on one side and a triangle on the other.">
+  <style>.boundaries-mark { fill: var(--bg); stroke: var(--fg); } .boundaries-edge { fill: none; stroke: var(--muted); } .boundaries-sheet { fill: var(--accent); fill-opacity: 0.15; stroke: var(--accent); }</style>
+  <path class="fig-line" d="M10 60 H94"/>
+  <rect class="boundaries-mark" x="14" y="56" width="8" height="8"/>
+  <rect class="boundaries-mark" x="26" y="56" width="8" height="8"/>
+  <rect class="boundaries-mark" x="38" y="56" width="8" height="8"/>
+  <path class="boundaries-mark" d="M64 56 L68 64 L60 64 z"/>
+  <path class="boundaries-mark" d="M76 56 L80 64 L72 64 z"/>
+  <path class="boundaries-mark" d="M88 56 L92 64 L84 64 z"/>
+  <path class="fig-line fig-focus" d="M53 44 V76" stroke-width="2"/>
+  <path class="fig-line" d="M110 24 V96 H194"/>
+  <rect class="boundaries-mark" x="118" y="80" width="8" height="8"/>
+  <rect class="boundaries-mark" x="132" y="66" width="8" height="8"/>
+  <rect class="boundaries-mark" x="122" y="54" width="8" height="8"/>
+  <rect class="boundaries-mark" x="142" y="82" width="8" height="8"/>
+  <path class="boundaries-mark" d="M168 32 L172 40 L164 40 z"/>
+  <path class="boundaries-mark" d="M182 48 L186 56 L178 56 z"/>
+  <path class="boundaries-mark" d="M180 60 L184 68 L176 68 z"/>
+  <path class="boundaries-mark" d="M158 26 L162 34 L154 34 z"/>
+  <path class="fig-line fig-focus" d="M134 26 L190 90" stroke-width="2"/>
+  <path class="boundaries-edge" d="M210 96 L266 96 M266 96 L266 40 M266 40 L210 40 M210 40 L210 96 M232 78 L288 78 M288 78 L288 22 M288 22 L232 22 M232 22 L232 78 M210 96 L232 78 M266 96 L288 78 M266 40 L288 22 M210 40 L232 22"/>
+  <path class="boundaries-sheet" d="M266 96 L288 78 L232 22 L210 40 z"/>
+  <rect class="boundaries-mark" x="226" y="73.6" width="8" height="8"/>
+  <path class="boundaries-mark" d="M265.8 35.4 L269.8 43.4 L261.8 43.4 z"/>
+  <text class="fig-note" x="52" y="118" text-anchor="middle">1 feature</text>
+  <text class="fig-text" x="52" y="134" text-anchor="middle">a point</text>
+  <text class="fig-note" x="150" y="118" text-anchor="middle">2 features</text>
+  <text class="fig-text" x="150" y="134" text-anchor="middle">a line</text>
+  <text class="fig-note" x="248" y="118" text-anchor="middle">3 features</text>
+  <text class="fig-text" x="248" y="134" text-anchor="middle">a flat sheet</text>
 </svg>
 ```
 
 ```html figure=workflow
-<svg viewBox="0 0 360 200" role="img" aria-label="Two rows. Training: images go to a features step, then to training, which also receives the labels, and a model comes out. Predicting: a new image goes through the same features step, then into the same model, and a prediction comes out.">
-  <defs>
-    <marker id="workflow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
-    </marker>
-  </defs>
-  <text class="fig-note" x="4" y="38" text-anchor="start">Training</text>
-  <rect class="fig-box" x="190" y="4" width="80" height="26" rx="3"/>
-  <text class="fig-text" x="230" y="21" text-anchor="middle">labels (y)</text>
-  <path class="fig-line" d="M230 30 V46" marker-end="url(#workflow-arrow)"/>
-  <rect class="fig-box" x="4" y="48" width="92" height="36" rx="3"/>
-  <text class="fig-text" x="50" y="70" text-anchor="middle">images</text>
-  <path class="fig-line" d="M96 66 H110" marker-end="url(#workflow-arrow)"/>
-  <rect class="fig-box" x="112" y="48" width="68" height="36" rx="3"/>
-  <text class="fig-text" x="146" y="70" text-anchor="middle">features</text>
-  <path class="fig-line" d="M180 66 H194" marker-end="url(#workflow-arrow)"/>
-  <rect class="fig-box" x="196" y="48" width="68" height="36" rx="3"/>
-  <text class="fig-text" x="230" y="70" text-anchor="middle">training</text>
-  <path class="fig-line" d="M264 66 H278" marker-end="url(#workflow-arrow)"/>
-  <rect class="fig-box fig-focus" x="280" y="48" width="72" height="36" rx="3"/>
-  <text class="fig-text" x="316" y="70" text-anchor="middle">model</text>
-  <path class="fig-line fig-focus" d="M316 84 V112 H230 V138" stroke-dasharray="4 3" marker-end="url(#workflow-arrow)"/>
-  <text class="fig-note" x="308" y="106" text-anchor="end">the same model</text>
-  <text class="fig-note" x="4" y="130" text-anchor="start">Predicting</text>
-  <rect class="fig-box" x="4" y="140" width="92" height="36" rx="3"/>
-  <text class="fig-text" x="50" y="162" text-anchor="middle">new image</text>
-  <path class="fig-line" d="M96 158 H110" marker-end="url(#workflow-arrow)"/>
-  <rect class="fig-box" x="112" y="140" width="68" height="36" rx="3"/>
-  <text class="fig-text" x="146" y="162" text-anchor="middle">features</text>
-  <text class="fig-note" x="146" y="192" text-anchor="middle">the same step</text>
-  <path class="fig-line" d="M180 158 H194" marker-end="url(#workflow-arrow)"/>
-  <rect class="fig-box fig-focus" x="196" y="140" width="68" height="36" rx="3"/>
-  <text class="fig-text" x="230" y="162" text-anchor="middle">model</text>
-  <path class="fig-line" d="M264 158 H278" marker-end="url(#workflow-arrow)"/>
-  <rect class="fig-box" x="280" y="140" width="72" height="36" rx="3"/>
-  <text class="fig-text" x="316" y="162" text-anchor="middle">prediction</text>
+<svg viewBox="0 0 300 166" role="img" aria-label="Two rows. Training: images go to a features step, then to training, which also receives the labels y, and a model comes out. Predicting: a new image goes through the same features step, then into the same model, which answers apple. Dashed lines join the two features boxes and the two model boxes.">
+  <style>.workflow-same { fill: none; stroke: var(--accent); stroke-dasharray: 4 3; }</style>
+  <defs><marker id="workflow-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <text class="fig-note" x="8" y="16">Training</text>
+  <rect class="fig-box" id="workflow-labels" x="161" y="24" width="78" height="22" rx="3"/>
+  <text class="fig-note" x="200" y="39" text-anchor="middle">labels (y)</text>
+  <rect class="fig-box" id="workflow-r1c1" x="8" y="58" width="70" height="28" rx="3"/>
+  <text class="fig-note" x="43" y="76" text-anchor="middle">images</text>
+  <rect class="fig-box fig-focus" id="workflow-r1c2" x="91" y="58" width="64" height="28" rx="3"/>
+  <text class="fig-text" x="123" y="76" text-anchor="middle">features</text>
+  <rect class="fig-box" id="workflow-r1c3" x="168" y="58" width="64" height="28" rx="3"/>
+  <text class="fig-note" x="200" y="76" text-anchor="middle">training</text>
+  <rect class="fig-box fig-focus" id="workflow-r1c4" x="245" y="58" width="47" height="28" rx="3"/>
+  <text class="fig-text" x="268.5" y="76" text-anchor="middle">model</text>
+  <path class="fig-line" d="M78 72 H91" marker-end="url(#workflow-arrow)" data-to="workflow-r1c2"/>
+  <path class="fig-line" d="M155 72 H168" marker-end="url(#workflow-arrow)" data-to="workflow-r1c3"/>
+  <path class="fig-line" d="M232 72 H245" marker-end="url(#workflow-arrow)" data-to="workflow-r1c4"/>
+  <rect class="fig-box" id="workflow-r2c1" x="8" y="130" width="70" height="28" rx="3"/>
+  <text class="fig-note" x="43" y="148" text-anchor="middle">new image</text>
+  <rect class="fig-box fig-focus" id="workflow-r2c2" x="91" y="130" width="64" height="28" rx="3"/>
+  <text class="fig-text" x="123" y="148" text-anchor="middle">features</text>
+  <rect class="fig-box fig-focus" id="workflow-r2c3" x="168" y="130" width="64" height="28" rx="3"/>
+  <text class="fig-text" x="200" y="148" text-anchor="middle">model</text>
+  <rect class="fig-box" id="workflow-r2c4" x="245" y="130" width="47" height="28" rx="3"/>
+  <text class="fig-note" x="268.5" y="148" text-anchor="middle">apple</text>
+  <path class="fig-line" d="M78 144 H91" marker-end="url(#workflow-arrow)" data-to="workflow-r2c2"/>
+  <path class="fig-line" d="M155 144 H168" marker-end="url(#workflow-arrow)" data-to="workflow-r2c3"/>
+  <path class="fig-line" d="M232 144 H245" marker-end="url(#workflow-arrow)" data-to="workflow-r2c4"/>
+  <path class="fig-line" d="M200 46 V58" marker-end="url(#workflow-arrow)" data-to="workflow-r1c3"/>
+  <text class="fig-note" x="8" y="122">Predicting</text>
+  <path class="workflow-same" d="M123 86 V130"/>
+  <text class="fig-note" x="117" y="104" text-anchor="end">the same</text>
+  <path class="workflow-same" d="M268.5 86 V108 H200 V130"/>
+  <text class="fig-note" x="260.5" y="102" text-anchor="end">the same</text>
+</svg>
+```
+
+```html figure=units
+<svg viewBox="0 0 300 204" role="img" aria-label="A weight scale in kilograms where each tick is ten times the last: 0.1, 1, 10, 100, 1000. Training rows: two fruit, triangles, at 0.1 and 0.2 kg, and three animals, squares, at 20, 350 and 700 kg. A new apple sent in kilograms, 0.15, lands among the fruit. The same apple sent in grams, 150, is read as 150 kg and lands among the animals.">
+  <style>.units-mark { fill: var(--bg); stroke: var(--fg); } .units-dot { fill: var(--muted); } .units-wrong { fill: var(--accent); }</style>
+  <text class="fig-note" x="8" y="14">training rows</text>
+  <path class="units-mark" d="M32 27.5 L36.5 36.5 L27.5 36.5 z"/>
+  <path class="units-mark" d="M50.06 27.5 L54.56 36.5 L45.56 36.5 z"/>
+  <rect class="units-mark" x="165.56" y="27.5" width="9" height="9"/>
+  <rect class="units-mark" x="240.14" y="27.5" width="9" height="9"/>
+  <rect class="units-mark" x="258.21" y="27.5" width="9" height="9"/>
+  <text class="fig-note" x="41.03" y="54" text-anchor="middle">fruit</text>
+  <text class="fig-note" x="216.38" y="54" text-anchor="middle">animals</text>
+  <text class="fig-note" x="8" y="80">new apple, sent in kg</text>
+  <circle class="units-dot" cx="42.57" cy="96" r="3.5"/>
+  <text class="fig-text" x="51.57" y="100">0.15</text>
+  <text class="fig-note" x="8" y="124">the same apple, sent in grams</text>
+  <circle class="units-wrong" cx="222.57" cy="140" r="3.5"/>
+  <text class="fig-text" x="213.57" y="144" text-anchor="end">150</text>
+  <path class="fig-line" d="M32 160 H272"/>
+  <path class="fig-line" d="M32 160 V165 M92 160 V165 M152 160 V165 M212 160 V165 M272 160 V165"/>
+  <text class="fig-note" x="32" y="178" text-anchor="middle">0.1</text>
+  <text class="fig-note" x="92" y="178" text-anchor="middle">1</text>
+  <text class="fig-note" x="152" y="178" text-anchor="middle">10</text>
+  <text class="fig-note" x="212" y="178" text-anchor="middle">100</text>
+  <text class="fig-note" x="272" y="178" text-anchor="middle">1000</text>
+  <text class="fig-note" x="152" y="196" text-anchor="middle">weight read as kg</text>
+</svg>
+```
+
+```html figure=through
+<svg viewBox="0 0 300 170" role="img" aria-label="Two panels. Classification, with feature 1 across and feature 2 up: squares to the lower left and triangles to the upper right, with a straight boundary running between the two groups. Regression, with a feature across and the label up: eight points rising from left to right, with a straight line running through the middle of them.">
+  <style>.through-mark { fill: var(--bg); stroke: var(--fg); } .through-dot { fill: var(--fg); }</style>
+  <path class="fig-line" d="M12 20 V112 H142"/>
+  <rect class="through-mark" x="23.5" y="93.5" width="9" height="9"/>
+  <rect class="through-mark" x="39.5" y="79.5" width="9" height="9"/>
+  <rect class="through-mark" x="29.5" y="65.5" width="9" height="9"/>
+  <rect class="through-mark" x="55.5" y="95.5" width="9" height="9"/>
+  <rect class="through-mark" x="47.5" y="57.5" width="9" height="9"/>
+  <path class="through-mark" d="M96 31.5 L100.5 40.5 L91.5 40.5 z"/>
+  <path class="through-mark" d="M118 47.5 L122.5 56.5 L113.5 56.5 z"/>
+  <path class="through-mark" d="M104 59.5 L108.5 68.5 L99.5 68.5 z"/>
+  <path class="through-mark" d="M126 25.5 L130.5 34.5 L121.5 34.5 z"/>
+  <path class="through-mark" d="M82 27.5 L86.5 36.5 L77.5 36.5 z"/>
+  <path class="fig-line fig-focus" d="M44 24 L138 104" stroke-width="2"/>
+  <path class="fig-line" d="M162 20 V112 H292"/>
+  <path class="fig-line fig-focus" d="M168 97.57 L288 40.18" stroke-width="2"/>
+  <circle class="through-dot" cx="176" cy="96.3" r="3"/>
+  <circle class="through-dot" cx="191" cy="85.94" r="3"/>
+  <circle class="through-dot" cx="206" cy="81.54" r="3"/>
+  <circle class="through-dot" cx="221" cy="69.67" r="3"/>
+  <circle class="through-dot" cx="236" cy="59.93" r="3"/>
+  <circle class="through-dot" cx="251" cy="56.12" r="3"/>
+  <circle class="through-dot" cx="266" cy="54.85" r="3"/>
+  <circle class="through-dot" cx="281" cy="44.71" r="3"/>
+  <text class="fig-note" x="16" y="14">feature 2</text>
+  <text class="fig-note" x="142" y="126" text-anchor="end">feature 1</text>
+  <text class="fig-note" x="166" y="14">label</text>
+  <text class="fig-note" x="292" y="126" text-anchor="end">feature</text>
+  <text class="fig-text" x="77" y="146" text-anchor="middle">classification</text>
+  <text class="fig-note" x="77" y="162" text-anchor="middle">between the classes</text>
+  <text class="fig-text" x="227" y="146" text-anchor="middle">regression</text>
+  <text class="fig-note" x="227" y="162" text-anchor="middle">through the points</text>
 </svg>
 ```
 
 ```html figure=fit
-<svg viewBox="0 0 360 226" role="img" aria-label="Thirteen points, one for each measured year, that stay nearly level at first and then fall faster and faster. A dashed straight line slopes down through them and misses the first and last points. A solid curve that starts level and bends downward follows the points closely. Past the last point both continue, and at a later year marked by a dotted line the curve is far below the straight line.">
-  <style>
-    .fit-point { fill: var(--fg); }
-    .fit-straight { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
-    .fit-later { fill: none; stroke: var(--muted); stroke-dasharray: 2 3; }
-  </style>
-  <path class="fig-line" d="M40 16 V180 H340"/>
-  <text class="fig-note" x="46" y="22" text-anchor="start">ice extent</text>
-  <text class="fig-note" x="150" y="196" text-anchor="middle">year</text>
-  <path class="fit-later" d="M320 30 V180"/>
-  <text class="fig-note" x="314" y="196" text-anchor="middle">later year</text>
-  <path class="fit-straight" d="M60 33.3 L332 125.1"/>
-  <path class="fig-line fig-focus" d="M60 43.2 Q196 43.2 332 173.3" stroke-width="2"/>
-  <circle class="fit-point" cx="60" cy="41.4" r="3"/>
-  <circle class="fit-point" cx="76" cy="48.1" r="3"/>
-  <circle class="fit-point" cx="92" cy="41.4" r="3"/>
-  <circle class="fit-point" cx="108" cy="50.8" r="3"/>
-  <circle class="fit-point" cx="124" cy="47.7" r="3"/>
-  <circle class="fit-point" cx="140" cy="58.9" r="3"/>
-  <circle class="fit-point" cx="156" cy="55.8" r="3"/>
-  <circle class="fit-point" cx="172" cy="67" r="3"/>
-  <circle class="fit-point" cx="188" cy="67.5" r="3"/>
-  <circle class="fit-point" cx="204" cy="82.3" r="3"/>
-  <circle class="fit-point" cx="220" cy="84.6" r="3"/>
-  <circle class="fit-point" cx="236" cy="102.1" r="3"/>
-  <circle class="fit-point" cx="252" cy="106.2" r="3"/>
-  <path class="fit-straight" d="M40 214 H70"/>
-  <text class="fig-text" x="78" y="218" text-anchor="start">straight fit</text>
-  <path class="fig-line fig-focus" d="M190 214 H220" stroke-width="2"/>
-  <text class="fig-text" x="228" y="218" text-anchor="start">curved fit</text>
+<svg viewBox="0 0 300 178" role="img" aria-label="Thirteen points, one per measured year, nearly level at first and then falling faster. A dashed straight line and a solid curve are both fitted to them and both pass close to the points. Both continue past the last point to a later year, marked by a dotted line, where the curve is far below the straight line; the gap between them there is marked.">
+  <style>.fit-point { fill: var(--fg); } .fit-straight { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; } .fit-curve { fill: none; stroke: var(--muted); } .fit-later { fill: none; stroke: var(--muted); stroke-dasharray: 2 3; }</style>
+  <path class="fig-line" d="M36 24 V156 H284"/>
+  <text class="fig-note" x="42" y="16">ice extent</text>
+  <text class="fig-note" x="115" y="172" text-anchor="middle">year</text>
+  <path class="fit-later" d="M227.5 30 V156"/>
+  <text class="fig-note" x="227.5" y="172" text-anchor="middle">a later year</text>
+  <path class="fit-straight" d="M40 24.51 L227.5 99.77"/>
+  <polyline class="fit-curve" points="40,34.17 44.69,34.13 49.38,34.23 54.06,34.44 58.75,34.78 63.44,35.24 68.12,35.83 72.81,36.53 77.5,37.37 82.19,38.32 86.88,39.4 91.56,40.6 96.25,41.93 100.94,43.38 105.62,44.95 110.31,46.65 115,48.47 119.69,50.41 124.38,52.48 129.06,54.67 133.75,56.98 138.44,59.42 143.12,61.98 147.81,64.66 152.5,67.47 157.19,70.4 161.88,73.46 166.56,76.63 171.25,79.94 175.94,83.36 180.62,86.91 185.31,90.58 190,94.37 194.69,98.29 199.38,102.34 204.06,106.5 208.75,110.79 213.44,115.2 218.12,119.74 222.81,124.4 227.5,129.18"/>
+  <circle class="fit-point" cx="40" cy="34.74" r="3"/>
+  <circle class="fit-point" cx="52.5" cy="34.38" r="3"/>
+  <circle class="fit-point" cx="65" cy="33.01" r="3"/>
+  <circle class="fit-point" cx="77.5" cy="38.24" r="3"/>
+  <circle class="fit-point" cx="90" cy="40.74" r="3"/>
+  <circle class="fit-point" cx="102.5" cy="43.78" r="3"/>
+  <circle class="fit-point" cx="115" cy="51.02" r="3"/>
+  <circle class="fit-point" cx="127.5" cy="53.92" r="3"/>
+  <circle class="fit-point" cx="140" cy="59.09" r="3"/>
+  <circle class="fit-point" cx="152.5" cy="64.74" r="3"/>
+  <circle class="fit-point" cx="165" cy="77.26" r="3"/>
+  <circle class="fit-point" cx="177.5" cy="84.18" r="3"/>
+  <circle class="fit-point" cx="190" cy="94.88" r="3"/>
+  <path class="fig-line fig-focus" d="M223.5 99.77 H231.5 M227.5 99.77 V129.18 M223.5 129.18 H231.5" stroke-width="2"/>
+  <text class="fig-note" x="234.5" y="103.77">straight</text>
+  <text class="fig-note" x="234.5" y="133.18">curved</text>
+</svg>
+```
+
+```html figure=error
+<svg viewBox="0 0 300 160" role="img" aria-label="A price scale from 2,50,000 to 5,50,000 rupees with a dashed vertical line at 3,50,000, the price the car sold for. A predicted price of 3,40,000, a ring just left of the line, is off by 10,000. A predicted price of 5,00,000, a ring far to the right, is off by 1,50,000; a line joins each ring to the true price.">
+  <style>.error-true { fill: none; stroke: var(--accent); stroke-dasharray: 4 3; } .error-ring { fill: var(--bg); stroke: var(--fg); }</style>
+  <text class="fig-note" x="116" y="16">sold for 3,50,000</text>
+  <path class="error-true" d="M108 6 V118"/>
+  <path class="fig-line" d="M99.2 44 H108"/>
+  <circle class="error-ring" cx="99.2" cy="44" r="3.5"/>
+  <text class="fig-note" x="91.2" y="48" text-anchor="end">3,40,000</text>
+  <text class="fig-text" x="116" y="48">off by 10,000</text>
+  <path class="fig-line" d="M108 88 H240"/>
+  <circle class="error-ring" cx="240" cy="88" r="3.5"/>
+  <text class="fig-text" x="174" y="80" text-anchor="middle">off by 1,50,000</text>
+  <path class="fig-line" d="M20 118 H284"/>
+  <path class="fig-line" d="M64 118 V123 M152 118 V123 M240 118 V123"/>
+  <text class="fig-note" x="64" y="136" text-anchor="middle">3,00,000</text>
+  <text class="fig-note" x="152" y="136" text-anchor="middle">4,00,000</text>
+  <text class="fig-note" x="240" y="136" text-anchor="middle">5,00,000</text>
+  <text class="fig-note" x="150" y="154" text-anchor="middle">price (Rs.)</text>
 </svg>
 ```
