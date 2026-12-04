@@ -72,7 +72,7 @@ The labels spread out from the seven labelled points, a dot at a time, along eac
 
 Below the round counter at the top, two lines give the new point's class in two ways: from the nearest of the seven original labels, and from the nearest of all the labels given so far. Both use one neighbour, unlike the vote of three in the figure. While the new point stays where it starts, the first says square throughout. The second changes to triangle about halfway through, once a dot labelled triangle is nearer to the new point than the square across the gap. Tap anywhere on the plot to move the new point and compare the two answers there, or move to the canvas with the Tab key and use the arrow keys. Reset starts the rounds again.
 
-```js canvas title="Self-training, one dot per round" size=340x292
+```js canvas title="Self-training, one dot per round" size=340x292 hide-code
 // The points of the figure above, in plot units: x runs from 0 to 320
 // to the right, and y from 0 to 200 downwards.
 var dots = [

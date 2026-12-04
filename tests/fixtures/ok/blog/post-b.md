@@ -24,6 +24,10 @@ ctx.fillRect(0, 0, 10, 10);
 a -> b
 ```
 
+> **Answers.**
+>
+> 1. An answer to try first.
+
 ## Figures
 
 ```html figure=shape

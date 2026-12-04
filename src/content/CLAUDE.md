@@ -67,10 +67,11 @@ Ordinary Markdown, plus:
 | To get | Type |
 | --- | --- |
 | An aside (tinted box, for notes only) | A quote: lines starting with `>`. A bold first phrase is its label |
+| Answers that stay closed until tapped | An aside whose label is `**Answers.**`. Every "Test yourself" writes its answers this way |
 | The marker | `==words==` |
 | Plain fixed-width text (a short calculation whose alignment matters) | A code block with no language, or marked `text`. Under 38 characters a line, ASCII only |
 | Verse | A code block marked `verse` |
-| A live canvas demo | A code block starting `js canvas title="..." size=500x240` |
+| A live canvas demo | A code block starting `js canvas title="..." size=500x240`. In lecture notes add `hide-code`: the canvas shows without its code, and Edit still opens it |
 | A figure | See below |
 | A formula inside a sentence | TeX between single dollar signs: `$w^T x + b$`. Shown tinted, on the line |
 | A formula on its own (a box like an aside) | TeX between two lines that hold only `$$` |

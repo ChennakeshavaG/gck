@@ -86,10 +86,9 @@ little. So the questions at the end of a post do real work.
 
 - **Three to six questions that make the reader produce an answer:** a number, a sentence, a
   sketch. Avoid multiple choice.
-- **The answers stay hidden until the reader has tried.** The proposal is a closed
-  `<details>` block under the questions (it works without script). It changes every post,
-  so it waits for the owner's yes (see "Site settings"); until then, keep the answers
-  below the questions as now.
+- **The answers stay hidden until the reader has tried.** Write them as an aside labelled
+  `**Answers.**` under the questions; the site shows it closed, behind "Show answers", and
+  a tap opens it (no script needed). Decided by the owner on 2026-12-04.
 - **One or two questions from earlier posts or weeks,** so ideas come back after some days.
 - **One "which fits" question:** a new case, and the reader picks between ideas that are
   easy to confuse (which kind of attribute, which kind of learning).
@@ -184,8 +183,8 @@ These are measured and sourced in `research/figure-text-and-equivalence.md`.
   `--muted` are almost equally bright (1.05 to 1 in light, 1.19 to 1 in dark, measured), so
   in greyscale, in glare, or for a reader with a blue-yellow colour deficiency they look the
   same. Also fill the subject where the context is outlined, give it a different shape, or
-  label it. (A heavier stroke for `.fig-focus` would do it everywhere; that is a site
-  setting waiting for the owner.)
+  label it. (A heavier stroke for `.fig-focus` was offered and the owner said no, so do
+  it in each figure with a fill, a shape or a label.)
 - **A shade that means "more"** (a heat map, a confusion matrix): the shade with the most
   contrast against the background means more, so the ramp runs the other way in dark mode.
   Write the values in the cells as well.
@@ -302,8 +301,8 @@ the first time.
 - **Text on a canvas** is at least 12 px in the demo's own units and drawn at the screen's
   pixel density (the site's demo block does this), so it is sharp on a phone.
 - **Colours:** canvas demos choose colours for the dark canvas, as the Atelier says.
-- **Code:** `hide-code` on the `js canvas` line shows the canvas without its code. Whether to
-  use it in every post is the owner's call (see "Site settings").
+- **Code:** every demo in lecture notes has `hide-code` on its `js canvas` line, so the canvas
+  shows without its code; Edit still opens it. Decided by the owner on 2026-12-04.
 
 ## Keep in words
 
@@ -380,12 +379,12 @@ note and a test. Status as of 2026-12-04:
   laptop is fine. Figures scale with the column; a 300-unit figure gives 11 px labels on a
   375 px phone and about 22 px on a laptop.
 - **Less figure padding below 360 px wide,** so labels stay near 10 px at 320. Proposed.
-- **A heavier stroke for the highlight** (`.fig-focus` about twice as thick as context
-  lines), so the subject differs from the context by weight as well as colour. Proposed.
-- **Answers to "Test yourself" in a closed `<details>` block,** so the reader tries before
-  reading them. Proposed.
-- **Hide demo code by default** in picture-first posts (`hide-code`). Used in the sample;
-  waiting for the owner.
+- **No heavier stroke for the highlight.** Decided by the owner on 2026-12-04; the
+  highlight differs by fill, shape or label in each figure.
+- **Answers to "Test yourself" stay closed until tapped.** Built on 2026-12-04
+  (`src/lib/answers.mjs`): an aside labelled "Answers." comes out as a closed block.
+- **Demo code hidden in lecture notes** (`hide-code` on every demo). Decided by the owner on
+  2026-12-04.
 - **Demo bar buttons with a 44 px hit area,** from 34 px today. Proposed.
 - **Class colours in figures, and colour-linked words,** both need new tokens or classes.
   Proposed.

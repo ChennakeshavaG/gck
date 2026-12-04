@@ -1,4 +1,4 @@
-// Fast checks of the four Markdown add-ons, with no site build.
+// Fast checks of the five Markdown add-ons, with no site build.
 //   node --test tests/markdown.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ import { mark } from '../src/lib/mark.mjs';
 import { figures } from '../src/lib/figures.mjs';
 import { readDemo } from '../src/lib/shiki-code-bar.mjs';
 import { math } from '../src/lib/math.mjs';
+import { answers } from '../src/lib/answers.mjs';
 
 const html = (markdown) => markdownToHtml(markdown, { mdastPlugins: [figures(), mark()] }).html.trim();
 
@@ -118,4 +119,20 @@ test('maths: mistakes are errors', () => {
   assert.throws(() => mathHtml('it costs $5 and $10 today'), /were read as a formula/);
   assert.throws(() => mathHtml('a $\\frac{1$ b'), /could not be read/);
   assert.throws(() => mathHtml('$$\n\\nosuchcommand\n$$'), /could not be read/);
+});
+
+const answersHtml = (markdown) => markdownToHtml(markdown, { mdastPlugins: [answers()] }).html.trim();
+
+test('answers: an aside labelled "Answers." comes out closed, behind "Show answers"', () => {
+  const out = answersHtml('> **Answers.**\n>\n> 1. One.\n> 2. Two.');
+  assert.match(out, /^<details class="answers">\s*<summary><span class="answers-show">Show answers<\/span><span class="answers-hide">Hide answers<\/span><\/summary>\s*<ol>/);
+  assert.doesNotMatch(out, /<details[^>]* open/);
+  assert.doesNotMatch(out, /<blockquote|<strong>Answers/);
+});
+
+test('answers: words after the label stay, other asides are left alone, and it works in .mdx', () => {
+  assert.match(answersHtml('> **Answers.** Try each first.\n>\n> 1. One.'), /<\/summary>\s*<p>Try each first\.<\/p>/);
+  assert.equal(answersHtml('> **Key idea:** a note.'), '<blockquote>\n<p><strong>Key idea:</strong> a note.</p>\n</blockquote>');
+  assert.equal(answersHtml('> Answers come later.'), '<blockquote>\n<p>Answers come later.</p>\n</blockquote>');
+  assert.match(mdxToJs('> **Answers.**\n>\n> 1. One.', { mdastPlugins: [answers()] }).code, /answers-show/);
 });

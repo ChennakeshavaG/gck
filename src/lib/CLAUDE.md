@@ -13,6 +13,8 @@ than elsewhere.
 - `math.mjs`: maths. The engine's own "math" feature (switched on in `astro.config.mjs`)
   finds formulas between dollar signs; this add-on has KaTeX draw each one as HTML while
   the site is built. KaTeX is the one dependency added for content, with the owner's yes.
+- `answers.mjs`: an aside labelled "Answers." comes out as a closed `<details>` block, opened
+  by a tap, so a reader tries the questions first. It needs no script.
 - `shiki-code-bar.mjs`: runs on every highlighted code block.
 
 ## Before changing a rule

@@ -38,6 +38,19 @@ An aside is a quote in Markdown. It is for notes only, never for diagrams.
 
 > An aside can also stand without a label.
 
+An aside labelled **Answers.** comes out closed, so a reader tries the questions before reading the answers. A tap opens it. Every "Test yourself" section writes its answers this way:
+
+```text
+> **Answers.**
+>
+> 1. ...
+```
+
+> **Answers.**
+>
+> 1. This line is hidden until "Show answers" is tapped.
+> 2. Tapping "Hide answers" closes it again.
+
 
 ## Marker
 

@@ -169,7 +169,7 @@ These are the results to look for:
 - The count never goes below 2. No position of $T$ gets all eleven tumours right.
 - The count is 2 in three ranges: from 12 mm to just under 16 mm, from 18 mm to just under 21 mm, and from 23 mm to just under 27 mm.
 
-```js canvas title="Drag the threshold T" size=340x270
+```js canvas title="Drag the threshold T" size=340x270 hide-code
 // Eleven made-up tumours: size in mm, grouped by their true class.
 var benign = [4, 7, 9, 12, 18, 23];
 var malignant = [16, 21, 27, 31, 34];

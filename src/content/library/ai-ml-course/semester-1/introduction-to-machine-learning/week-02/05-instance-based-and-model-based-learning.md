@@ -112,7 +112,7 @@ The demo below puts both methods on one set of 22 labelled samples, which includ
 
 The cross starts at (4, 4), where its three nearest neighbours are B, D and C, as in the table. Tap anywhere in the plot to move the cross there, or drag it. Move it next to the two triangles that sit among the squares on the right, and next to the one square that sits among the triangles on the upper left.
 
-```js canvas title="Three nearest neighbours and a straight boundary" size=340x370
+```js canvas title="Three nearest neighbours and a straight boundary" size=340x370 hide-code
 // 22 labelled samples: feature 1, feature 2, and the label,
 // 't' for triangle or 's' for square.
 var samples = [

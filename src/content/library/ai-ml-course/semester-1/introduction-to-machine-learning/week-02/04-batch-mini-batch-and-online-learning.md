@@ -77,7 +77,7 @@ On day 0, three models start from the same first model, trained on 30 days of ea
 
 The demo starts with fast drift. The batch model falls further behind every day. The mini-batch model drops between updates and jumps back at each one. The online model follows the cut-off closely. Tap "30 days" and the mini-batch model's drops grow deeper; tap "7 days" and they shrink. Tap "none" and the true cut-off stays still: the three models stay level near 100 percent, because with no drift a model trained once keeps working.
 
-```js canvas title="Three models while the pattern drifts" size=340x438
+```js canvas title="Three models while the pattern drifts" size=340x438 hide-code
 // A made-up stream of records with one feature, x, from 0 to 100.
 // A record is in the upper class when x is above the true cut-off.
 var PER_DAY = 400;      // records arriving each day

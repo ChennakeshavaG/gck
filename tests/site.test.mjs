@@ -126,7 +126,7 @@ test('structure: one of every case', (t) => {
   const home = site.read('index.html');
   assert.ok(ascending(order(home, '>Mixed<', '>Post B<', '>Post A<')), 'newest first');
 
-  // In a post: marker, figure, code bar, demo, text diagram.
+  // In a post: marker, figure, code bar, demo, text diagram, answers.
   const post = site.read('blog/post-b/index.html');
   assert.match(post, /<h2 id="a-marked-heading">A <mark>marked<\/mark> heading<\/h2>/);
   assert.match(post, /x==1 and y==2/);
@@ -135,6 +135,7 @@ test('structure: one of every case', (t) => {
   assert.match(post, /<div class="code"><div class="code-bar"><span class="label">js<\/span>/);
   assert.match(post, /<figure class="demo" data-title="Demo one" data-size="300x150"/);
   assert.match(post, /data-language="text"/);
+  assert.match(post, /<details class="answers">\s*<summary><span class="answers-show">Show answers<\/span>/);
   assert.doesNotMatch(post, />Figures</);
 
   assert.deepEqual(brokenLinks(site.out), [], 'broken links');
