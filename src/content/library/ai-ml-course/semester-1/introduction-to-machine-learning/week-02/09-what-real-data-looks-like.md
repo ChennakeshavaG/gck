@@ -11,11 +11,11 @@ traits
 Four traits of real data. In the last panel the real table, 200 rows by 20,000 columns, is a strip 100 times wider than it is tall.
 ```
 
-Each trait limits what a model can learn, so a new data set is checked for all four before a learning algorithm is chosen. Much data also arrives as lists, text, networks or long strings of letters, which have to become a table before the models in this subject can use it.
+Each trait limits what a model can learn, so a new data set is checked for all four before a learning algorithm is chosen. Much data also arrives in one of five other forms, which have to become a table before the models in this subject can use it: lists of purchases, text, networks, records of places and times, and long sequences such as DNA.
 
 ## Many columns
 
-A table's number of columns is its dimensionality ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)), and "dimension" is another name for a column. A table with many columns is called **high-dimensional**. A gene is a stretch of DNA that holds the instructions for one product of the cell, usually a protein, and its expression level says how much the cell is using those instructions.
+A table's number of columns is its dimensionality ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)), and "dimension" is another name for a column. A table with many columns is called **high-dimensional**. A gene is a stretch of DNA that holds the instructions for one product of the cell, usually a protein. Its expression level says how much the cell is using those instructions, compared with healthy tissue: 1 means as much as usual.
 
 ```figure
 wide
@@ -36,7 +36,7 @@ chance
 Gene 6 matches the disease column exactly, by chance, and is wrong for a new patient, P7. A filled square is a 1.
 ```
 
-Here a 1 means that the gene's level is above its middle level across many people, so each cell is 1 about half the time. If each cell is 1 or 0 at random, like a coin toss, a gene matches the disease pattern of six patients one time in $2^6 = 64$. Among 20,000 genes, about 300 would then match perfectly with no link to the disease, and a model that relies on one of them fails on the next patient.
+Here a 1 means that the gene's level is above its middle level across many people, so each cell is 1 about half the time. If each cell is 1 or 0 at random, like a coin toss, a gene matches the disease pattern of six patients one time in $2^6 = 64$. Among 20,000 genes, about 300 would then match perfectly with no link to the disease, and a model that relies on one of them fails on the next patient. Removing gene 6 would not help, because the other chance matches remain.
 
 Fewer columns help. A **redundant feature** is one that can be worked out from the others, and it can be removed ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)): of two genes whose levels always rise and fall together, one is enough. **Dimensionality reduction** turns many columns into a few new ones that keep most of the information.
 
@@ -57,7 +57,7 @@ In a basket table the 1s and 0s are the data itself. Other data becomes 1s and 0
 
 ```figure
 binarise
-Gene levels above a cut-off of 4 become 1, and the rest 0. Healthy lung tissue has a level of about 1.
+Gene levels above a cut-off of 4, four times as active as in healthy tissue, become 1, and the rest 0.
 ```
 
 Here a 1 means the gene is far more active in the tumour than in healthy tissue. That gives perhaps a few hundred 1s among a patient's 20,000 genes, so gene data marked this way is both high-dimensional and sparse, unlike the half-and-half marking of the gene 6 table. Binarising loses the detail on either side of the cut-off, so it is done only where presence is what counts.
@@ -72,7 +72,7 @@ Software libraries store only the cells that are not zero, each with its row and
 
 ```figure
 temps
-One temperature at three resolutions. The top line is drawn 20 times larger than the others: its scale bar is half a degree, theirs 10 degrees.
+One temperature at three resolutions. The top panel is only a 5-minute window of the per-second readings; over hours the same readings show the daily cycle too. It is drawn 20 times larger: its scale bar is half a degree, the others 10 degrees.
 ```
 
 Read every second, the change from one reading to the next is mostly the sensor's own small error, called noise ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Over many hours the same readings still show the daily cycle, warm in the afternoon and cool at night, but within five minutes the cycle moves the temperature less than the error does. Too coarse a resolution loses a pattern, too fine a one can bury it in noise, and the right one matches the scale of the pattern being looked for.
@@ -475,10 +475,10 @@ Who is linked to whom becomes one column per person, the same form as a basket t
 
 ```figure
 placetime
-Two kinds of data in which position carries meaning: where a call was made, and when a figure was recorded. Profit is in percent.
+Two kinds of data in which position carries meaning. Top: calls by place, triangles for voice calls and squares for texts. Bottom: profit each quarter, in percent.
 ```
 
-**Spatial data** records where something happened, usually as a latitude and a longitude, as in a phone network's call records. These are two numeric columns like any others, and with a time as well, the data is spatio-temporal. A **time series** is the same measurements taken at successive times, such as a company's profit each quarter. Its order carries meaning: each value depends on the ones before it, and a good quarter is usually followed by a fairly good one. Share prices, a patient's heart rate read every second and an ECG (the heart's electrical activity, read hundreds of times a second) are time series too.
+**Spatial data** records where something happened, usually as a latitude and a longitude, as in a phone network's call records. These are two numeric columns like any others. Each has an agreed zero, the equator or the Greenwich meridian, so both are interval attributes ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). With a time as well, the data is spatio-temporal. A **time series** is the same measurements taken at successive times, such as a company's profit each quarter. Its order carries meaning: each value depends on the ones before it, and a good quarter is usually followed by a fairly good one. Share prices, a patient's heart rate read every second and an ECG (the heart's electrical activity, read hundreds of times a second) are time series too.
 
 Rows close in place or time tend to be alike, so they are not independent, and independent rows are one of the two conditions of IID ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). A model that treats a time series as unrelated rows misses the information in its order.
 
@@ -491,7 +491,7 @@ dna
 From a patient's DNA to one number per gene, in three steps. The bars in step 2 are drawn to scale.
 ```
 
-Reading the bases in order, called sequencing, gives about three billion letters for one human genome, a full copy of a person's DNA. That is far too long to be a row, so instead each gene's activity is measured. A map of the genome marks where each gene starts and ends. A cell that uses a gene makes working copies of it in RNA, more copies the more it is used. RNA sequencing reads millions of short pieces of these copies, and a program matches each piece to its gene by the map and counts the pieces for each gene. The counts are divided by the sample's total, so that samples read to different depths can be compared. One row per patient and one column per gene then gives the table of 200 patients by 20,000 genes.
+Reading the bases in order, called sequencing, gives about three billion letters for one human genome, a full copy of a person's DNA. That is far too long to be a row, so instead each gene's activity is measured. A map of the genome marks where each gene starts and ends. A cell that uses a gene makes working copies of it in RNA, more copies the more it is used. RNA sequencing reads millions of short pieces of these copies, and a program matches each piece to its gene by the map and counts the pieces for each gene. Each count is scaled to the sample's reading depth, so that samples read to different depths can be compared, and then divided by the gene's usual count in healthy tissue, so a level of 1 means as active as usual. One row per patient and one column per gene then gives the table of 200 patients by 20,000 genes.
 
 ## What to remember
 
@@ -524,7 +524,7 @@ Reading the bases in order, called sequencing, gives about three billion letters
 ## Figures
 
 ```html figure=traits
-<svg viewBox="0 0 300 248" role="img" aria-label="Four small panels. Many columns: a grid of many narrow columns, 20,000 columns. Mostly zeros: a grid of 70 cells with 8 filled. Resolution: one scan drawn coarse, 4 by 4 pixels, where no spot shows, and fine, 12 by 12, where a small bright spot shows. Size: a teaching table taller than it is wide beside the real table of 200 rows by 20,000 columns, a strip 100 times wider than tall.">
+<svg viewBox="0 0 300 248" role="img" aria-label="Four small panels. Many columns: a grid of many narrow columns, 20,000 columns. Mostly zeros: a grid of 70 cells with 8 filled. Resolution: one scan drawn coarse, 4 by 4 pixels, labelled spot gone, and fine, 12 by 12, where a small bright spot shows, labelled spot seen. Size: a teaching table taller than it is wide beside the real table of 200 rows by 20,000 columns, a strip 100 times wider than tall.">
   <style>.traits-grid { fill: none; stroke: var(--muted); stroke-opacity: 0.45; } .traits-one { fill: var(--accent); } .traits-px { fill: var(--fg); }</style>
   <rect class="fig-box" x="8.5" y="8.5" width="137" height="111" rx="4"/>
   <text class="fig-text" x="16" y="24">Many columns</text>
@@ -552,170 +552,172 @@ Reading the bases in order, called sequencing, gives about three billion letters
     <rect class="traits-one" x="188.8" y="71.9" width="6.6" height="6.6" data-item/>
     <rect class="traits-one" x="249" y="71.9" width="6.6" height="6.6" data-item/>
   </g>
-  <rect class="traits-px" x="23" y="150" width="12.3" height="12.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="35" y="150" width="12.3" height="12.3" fill-opacity="0.18"/>
-  <rect class="traits-px" x="47" y="150" width="12.3" height="12.3" fill-opacity="0.18"/>
-  <rect class="traits-px" x="59" y="150" width="12.3" height="12.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="23" y="162" width="12.3" height="12.3" fill-opacity="0.22"/>
-  <rect class="traits-px" x="35" y="162" width="12.3" height="12.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="47" y="162" width="12.3" height="12.3" fill-opacity="0.43"/>
-  <rect class="traits-px" x="59" y="162" width="12.3" height="12.3" fill-opacity="0.22"/>
-  <rect class="traits-px" x="23" y="174" width="12.3" height="12.3" fill-opacity="0.25"/>
-  <rect class="traits-px" x="35" y="174" width="12.3" height="12.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="47" y="174" width="12.3" height="12.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="59" y="174" width="12.3" height="12.3" fill-opacity="0.25"/>
-  <rect class="traits-px" x="23" y="186" width="12.3" height="12.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="35" y="186" width="12.3" height="12.3" fill-opacity="0.22"/>
-  <rect class="traits-px" x="47" y="186" width="12.3" height="12.3" fill-opacity="0.22"/>
-  <rect class="traits-px" x="59" y="186" width="12.3" height="12.3" fill-opacity="0.14"/>
-  <rect class="fig-line" x="23" y="150" width="48" height="48"/>
-  <rect class="traits-px" x="87" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="95" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="99" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="103" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="107" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="111" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="115" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="119" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="123" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="127" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="131" y="150" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="95" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="99" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="103" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="107" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="111" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="115" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="119" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="123" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="127" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="131" y="154" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="95" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="99" y="158" width="4.3" height="4.3" fill-opacity="0.20"/>
-  <rect class="traits-px" x="103" y="158" width="4.3" height="4.3" fill-opacity="0.29"/>
-  <rect class="traits-px" x="107" y="158" width="4.3" height="4.3" fill-opacity="0.33"/>
-  <rect class="traits-px" x="111" y="158" width="4.3" height="4.3" fill-opacity="0.33"/>
-  <rect class="traits-px" x="115" y="158" width="4.3" height="4.3" fill-opacity="0.29"/>
-  <rect class="traits-px" x="119" y="158" width="4.3" height="4.3" fill-opacity="0.20"/>
-  <rect class="traits-px" x="123" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="127" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="131" y="158" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="95" y="162" width="4.3" height="4.3" fill-opacity="0.26"/>
-  <rect class="traits-px" x="99" y="162" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="103" y="162" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="107" y="162" width="4.3" height="4.3" fill-opacity="0.40"/>
-  <rect class="traits-px" x="111" y="162" width="4.3" height="4.3" fill-opacity="0.40"/>
-  <rect class="traits-px" x="115" y="162" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="119" y="162" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="123" y="162" width="4.3" height="4.3" fill-opacity="0.26"/>
-  <rect class="traits-px" x="127" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="131" y="162" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="166" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="166" width="4.3" height="4.3" fill-opacity="0.20"/>
-  <rect class="traits-px" x="95" y="166" width="4.3" height="4.3" fill-opacity="0.35"/>
-  <rect class="traits-px" x="99" y="166" width="4.3" height="4.3" fill-opacity="0.36"/>
-  <rect class="traits-px" x="103" y="166" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="107" y="166" width="4.3" height="4.3" fill-opacity="0.41"/>
-  <rect class="traits-px" x="111" y="166" width="4.3" height="4.3" fill-opacity="0.42"/>
-  <rect class="traits-px" x="115" y="166" width="4.3" height="4.3" fill-opacity="0.40"/>
-  <rect class="traits-px" x="119" y="166" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="123" y="166" width="4.3" height="4.3" fill-opacity="0.36"/>
-  <rect class="traits-px" x="127" y="166" width="4.3" height="4.3" fill-opacity="0.20"/>
-  <rect class="traits-px" x="131" y="166" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="170" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="170" width="4.3" height="4.3" fill-opacity="0.28"/>
-  <rect class="traits-px" x="95" y="170" width="4.3" height="4.3" fill-opacity="0.34"/>
-  <rect class="traits-px" x="99" y="170" width="4.3" height="4.3" fill-opacity="0.36"/>
-  <rect class="traits-px" x="103" y="170" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="107" y="170" width="4.3" height="4.3" fill-opacity="0.42"/>
-  <rect class="traits-px" x="111" y="170" width="4.3" height="4.3" fill-opacity="0.42"/>
-  <rect class="traits-px" x="115" y="170" width="4.3" height="4.3" fill-opacity="0.73"/>
-  <rect class="traits-px" x="119" y="170" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="123" y="170" width="4.3" height="4.3" fill-opacity="0.35"/>
-  <rect class="traits-px" x="127" y="170" width="4.3" height="4.3" fill-opacity="0.28"/>
-  <rect class="traits-px" x="131" y="170" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="174" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="174" width="4.3" height="4.3" fill-opacity="0.30"/>
-  <rect class="traits-px" x="95" y="174" width="4.3" height="4.3" fill-opacity="0.35"/>
-  <rect class="traits-px" x="99" y="174" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="103" y="174" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="107" y="174" width="4.3" height="4.3" fill-opacity="0.41"/>
-  <rect class="traits-px" x="111" y="174" width="4.3" height="4.3" fill-opacity="0.42"/>
-  <rect class="traits-px" x="115" y="174" width="4.3" height="4.3" fill-opacity="0.40"/>
-  <rect class="traits-px" x="119" y="174" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="123" y="174" width="4.3" height="4.3" fill-opacity="0.36"/>
-  <rect class="traits-px" x="127" y="174" width="4.3" height="4.3" fill-opacity="0.30"/>
-  <rect class="traits-px" x="131" y="174" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="178" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="178" width="4.3" height="4.3" fill-opacity="0.26"/>
-  <rect class="traits-px" x="95" y="178" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="99" y="178" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="103" y="178" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="107" y="178" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="111" y="178" width="4.3" height="4.3" fill-opacity="0.40"/>
-  <rect class="traits-px" x="115" y="178" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="119" y="178" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="123" y="178" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="127" y="178" width="4.3" height="4.3" fill-opacity="0.26"/>
-  <rect class="traits-px" x="131" y="178" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="182" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="182" width="4.3" height="4.3" fill-opacity="0.16"/>
-  <rect class="traits-px" x="95" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="99" y="182" width="4.3" height="4.3" fill-opacity="0.39"/>
-  <rect class="traits-px" x="103" y="182" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="107" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="111" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="115" y="182" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="119" y="182" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="123" y="182" width="4.3" height="4.3" fill-opacity="0.37"/>
-  <rect class="traits-px" x="127" y="182" width="4.3" height="4.3" fill-opacity="0.16"/>
-  <rect class="traits-px" x="131" y="182" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="95" y="186" width="4.3" height="4.3" fill-opacity="0.17"/>
-  <rect class="traits-px" x="99" y="186" width="4.3" height="4.3" fill-opacity="0.32"/>
-  <rect class="traits-px" x="103" y="186" width="4.3" height="4.3" fill-opacity="0.38"/>
-  <rect class="traits-px" x="107" y="186" width="4.3" height="4.3" fill-opacity="0.36"/>
-  <rect class="traits-px" x="111" y="186" width="4.3" height="4.3" fill-opacity="0.35"/>
-  <rect class="traits-px" x="115" y="186" width="4.3" height="4.3" fill-opacity="0.36"/>
-  <rect class="traits-px" x="119" y="186" width="4.3" height="4.3" fill-opacity="0.31"/>
-  <rect class="traits-px" x="123" y="186" width="4.3" height="4.3" fill-opacity="0.17"/>
-  <rect class="traits-px" x="127" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="131" y="186" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="95" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="99" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="103" y="190" width="4.3" height="4.3" fill-opacity="0.16"/>
-  <rect class="traits-px" x="107" y="190" width="4.3" height="4.3" fill-opacity="0.20"/>
-  <rect class="traits-px" x="111" y="190" width="4.3" height="4.3" fill-opacity="0.20"/>
-  <rect class="traits-px" x="115" y="190" width="4.3" height="4.3" fill-opacity="0.16"/>
-  <rect class="traits-px" x="119" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="123" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="127" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="131" y="190" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="87" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="91" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="95" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="99" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="103" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="107" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="111" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="115" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="119" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="123" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="127" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="traits-px" x="131" y="194" width="4.3" height="4.3" fill-opacity="0.14"/>
-  <rect class="fig-line" x="87" y="150" width="48" height="48"/>
-  <text class="fig-note" x="47" y="212" text-anchor="middle">coarse</text>
-  <text class="fig-note" x="111" y="212" text-anchor="middle">fine</text>
+  <rect class="traits-px" x="21" y="150" width="10.3" height="10.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="31" y="150" width="10.3" height="10.3" fill-opacity="0.18"/>
+  <rect class="traits-px" x="41" y="150" width="10.3" height="10.3" fill-opacity="0.18"/>
+  <rect class="traits-px" x="51" y="150" width="10.3" height="10.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="21" y="160" width="10.3" height="10.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="31" y="160" width="10.3" height="10.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="41" y="160" width="10.3" height="10.3" fill-opacity="0.43"/>
+  <rect class="traits-px" x="51" y="160" width="10.3" height="10.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="21" y="170" width="10.3" height="10.3" fill-opacity="0.25"/>
+  <rect class="traits-px" x="31" y="170" width="10.3" height="10.3" fill-opacity="0.38"/>
+  <rect class="traits-px" x="41" y="170" width="10.3" height="10.3" fill-opacity="0.39"/>
+  <rect class="traits-px" x="51" y="170" width="10.3" height="10.3" fill-opacity="0.25"/>
+  <rect class="traits-px" x="21" y="180" width="10.3" height="10.3" fill-opacity="0.14"/>
+  <rect class="traits-px" x="31" y="180" width="10.3" height="10.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="41" y="180" width="10.3" height="10.3" fill-opacity="0.22"/>
+  <rect class="traits-px" x="51" y="180" width="10.3" height="10.3" fill-opacity="0.14"/>
+  <rect class="fig-line" x="21" y="150" width="40" height="40"/>
+  <rect class="traits-px" x="91" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="97.67" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="101" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="104.33" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="107.67" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="111" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="114.33" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="117.67" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="121" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="124.33" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127.67" y="150" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="97.67" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="101" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="104.33" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="107.67" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="111" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="114.33" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="117.67" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="121" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="124.33" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127.67" y="153.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="156.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="156.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="97.67" y="156.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="101" y="156.67" width="3.63" height="3.63" fill-opacity="0.20"/>
+  <rect class="traits-px" x="104.33" y="156.67" width="3.63" height="3.63" fill-opacity="0.29"/>
+  <rect class="traits-px" x="107.67" y="156.67" width="3.63" height="3.63" fill-opacity="0.33"/>
+  <rect class="traits-px" x="111" y="156.67" width="3.63" height="3.63" fill-opacity="0.33"/>
+  <rect class="traits-px" x="114.33" y="156.67" width="3.63" height="3.63" fill-opacity="0.29"/>
+  <rect class="traits-px" x="117.67" y="156.67" width="3.63" height="3.63" fill-opacity="0.20"/>
+  <rect class="traits-px" x="121" y="156.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="124.33" y="156.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127.67" y="156.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="160" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="160" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="97.67" y="160" width="3.63" height="3.63" fill-opacity="0.26"/>
+  <rect class="traits-px" x="101" y="160" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="104.33" y="160" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107.67" y="160" width="3.63" height="3.63" fill-opacity="0.40"/>
+  <rect class="traits-px" x="111" y="160" width="3.63" height="3.63" fill-opacity="0.40"/>
+  <rect class="traits-px" x="114.33" y="160" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="117.67" y="160" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="121" y="160" width="3.63" height="3.63" fill-opacity="0.26"/>
+  <rect class="traits-px" x="124.33" y="160" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127.67" y="160" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="163.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="163.33" width="3.63" height="3.63" fill-opacity="0.20"/>
+  <rect class="traits-px" x="97.67" y="163.33" width="3.63" height="3.63" fill-opacity="0.35"/>
+  <rect class="traits-px" x="101" y="163.33" width="3.63" height="3.63" fill-opacity="0.36"/>
+  <rect class="traits-px" x="104.33" y="163.33" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107.67" y="163.33" width="3.63" height="3.63" fill-opacity="0.41"/>
+  <rect class="traits-px" x="111" y="163.33" width="3.63" height="3.63" fill-opacity="0.42"/>
+  <rect class="traits-px" x="114.33" y="163.33" width="3.63" height="3.63" fill-opacity="0.40"/>
+  <rect class="traits-px" x="117.67" y="163.33" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="121" y="163.33" width="3.63" height="3.63" fill-opacity="0.36"/>
+  <rect class="traits-px" x="124.33" y="163.33" width="3.63" height="3.63" fill-opacity="0.20"/>
+  <rect class="traits-px" x="127.67" y="163.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="166.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="166.67" width="3.63" height="3.63" fill-opacity="0.28"/>
+  <rect class="traits-px" x="97.67" y="166.67" width="3.63" height="3.63" fill-opacity="0.34"/>
+  <rect class="traits-px" x="101" y="166.67" width="3.63" height="3.63" fill-opacity="0.36"/>
+  <rect class="traits-px" x="104.33" y="166.67" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107.67" y="166.67" width="3.63" height="3.63" fill-opacity="0.42"/>
+  <rect class="traits-px" x="111" y="166.67" width="3.63" height="3.63" fill-opacity="0.42"/>
+  <rect class="traits-px" x="114.33" y="166.67" width="3.63" height="3.63" fill-opacity="0.73"/>
+  <rect class="traits-px" x="117.67" y="166.67" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="121" y="166.67" width="3.63" height="3.63" fill-opacity="0.35"/>
+  <rect class="traits-px" x="124.33" y="166.67" width="3.63" height="3.63" fill-opacity="0.28"/>
+  <rect class="traits-px" x="127.67" y="166.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="170" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="170" width="3.63" height="3.63" fill-opacity="0.30"/>
+  <rect class="traits-px" x="97.67" y="170" width="3.63" height="3.63" fill-opacity="0.35"/>
+  <rect class="traits-px" x="101" y="170" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="104.33" y="170" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107.67" y="170" width="3.63" height="3.63" fill-opacity="0.41"/>
+  <rect class="traits-px" x="111" y="170" width="3.63" height="3.63" fill-opacity="0.42"/>
+  <rect class="traits-px" x="114.33" y="170" width="3.63" height="3.63" fill-opacity="0.40"/>
+  <rect class="traits-px" x="117.67" y="170" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="121" y="170" width="3.63" height="3.63" fill-opacity="0.36"/>
+  <rect class="traits-px" x="124.33" y="170" width="3.63" height="3.63" fill-opacity="0.30"/>
+  <rect class="traits-px" x="127.67" y="170" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="173.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="173.33" width="3.63" height="3.63" fill-opacity="0.26"/>
+  <rect class="traits-px" x="97.67" y="173.33" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="101" y="173.33" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="104.33" y="173.33" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="107.67" y="173.33" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="111" y="173.33" width="3.63" height="3.63" fill-opacity="0.40"/>
+  <rect class="traits-px" x="114.33" y="173.33" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="117.67" y="173.33" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="121" y="173.33" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="124.33" y="173.33" width="3.63" height="3.63" fill-opacity="0.26"/>
+  <rect class="traits-px" x="127.67" y="173.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="176.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="176.67" width="3.63" height="3.63" fill-opacity="0.16"/>
+  <rect class="traits-px" x="97.67" y="176.67" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="101" y="176.67" width="3.63" height="3.63" fill-opacity="0.39"/>
+  <rect class="traits-px" x="104.33" y="176.67" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="107.67" y="176.67" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="111" y="176.67" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="114.33" y="176.67" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="117.67" y="176.67" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="121" y="176.67" width="3.63" height="3.63" fill-opacity="0.37"/>
+  <rect class="traits-px" x="124.33" y="176.67" width="3.63" height="3.63" fill-opacity="0.16"/>
+  <rect class="traits-px" x="127.67" y="176.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="180" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="180" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="97.67" y="180" width="3.63" height="3.63" fill-opacity="0.17"/>
+  <rect class="traits-px" x="101" y="180" width="3.63" height="3.63" fill-opacity="0.32"/>
+  <rect class="traits-px" x="104.33" y="180" width="3.63" height="3.63" fill-opacity="0.38"/>
+  <rect class="traits-px" x="107.67" y="180" width="3.63" height="3.63" fill-opacity="0.36"/>
+  <rect class="traits-px" x="111" y="180" width="3.63" height="3.63" fill-opacity="0.35"/>
+  <rect class="traits-px" x="114.33" y="180" width="3.63" height="3.63" fill-opacity="0.36"/>
+  <rect class="traits-px" x="117.67" y="180" width="3.63" height="3.63" fill-opacity="0.31"/>
+  <rect class="traits-px" x="121" y="180" width="3.63" height="3.63" fill-opacity="0.17"/>
+  <rect class="traits-px" x="124.33" y="180" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127.67" y="180" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="97.67" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="101" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="104.33" y="183.33" width="3.63" height="3.63" fill-opacity="0.16"/>
+  <rect class="traits-px" x="107.67" y="183.33" width="3.63" height="3.63" fill-opacity="0.20"/>
+  <rect class="traits-px" x="111" y="183.33" width="3.63" height="3.63" fill-opacity="0.20"/>
+  <rect class="traits-px" x="114.33" y="183.33" width="3.63" height="3.63" fill-opacity="0.16"/>
+  <rect class="traits-px" x="117.67" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="121" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="124.33" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127.67" y="183.33" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="91" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="94.33" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="97.67" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="101" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="104.33" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="107.67" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="111" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="114.33" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="117.67" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="121" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="124.33" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="traits-px" x="127.67" y="186.67" width="3.63" height="3.63" fill-opacity="0.14"/>
+  <rect class="fig-line" x="91" y="150" width="40" height="40"/>
+  <text class="fig-note" x="41" y="203" text-anchor="middle">coarse</text>
+  <text class="fig-note" x="111" y="203" text-anchor="middle">fine</text>
+  <text class="fig-note" x="41" y="216" text-anchor="middle">spot gone</text>
+  <text class="fig-note" x="111" y="216" text-anchor="middle">spot seen</text>
   <rect class="traits-grid" x="166" y="152" width="12" height="30"/>
   <path class="traits-grid" d="M169 152 V182 M172 152 V182 M175 152 V182 M166 155 H178 M166 158 H178 M166 161 H178 M166 164 H178 M166 167 H178 M166 170 H178 M166 173 H178 M166 176 H178 M166 179 H178"/>
   <text class="fig-note" x="186" y="171">teaching</text>
@@ -971,8 +973,8 @@ Reading the bases in order, called sequencing, gives about three billion letters
 ```
 
 ```html figure=binarise
-<svg viewBox="0 0 300 202" role="img" aria-label="Two tables of three patients by six genes, one above the other, with the same columns. Top: expression levels, most near 1, four above 4 (6.1, 5.2, 7.4 and 4.6), each ringed. An arrow labelled 1 if above 4 leads to the bottom table, which holds 1 in those four ringed cells and 0 everywhere else.">
-  <text class="fig-note" x="8" y="14">level (healthy tissue about 1)</text>
+<svg viewBox="0 0 300 202" role="img" aria-label="Two tables of three patients by six genes, one above the other, with the same columns. Top: expression levels, where 1 means as active as in healthy tissue; most are near 1, four above 4 (6.1, 5.2, 7.4 and 4.6), each ringed. An arrow labelled 1 if above 4 leads to the bottom table, which holds 1 in those four ringed cells and 0 everywhere else.">
+  <text class="fig-note" x="8" y="14">level (1 = as in healthy tissue)</text>
   <text class="fig-note" x="52" y="32" text-anchor="middle">G1</text>
   <text class="fig-note" x="92" y="32" text-anchor="middle">G2</text>
   <text class="fig-note" x="132" y="32" text-anchor="middle">G3</text>
@@ -1041,9 +1043,9 @@ Reading the bases in order, called sequencing, gives about three billion letters
 ```
 
 ```html figure=temps
-<svg viewBox="0 0 300 284" role="img" aria-label="Three line charts of one temperature. Top, every second for 5 minutes: a jagged line whose scale bar is 0.5 degrees, mostly sensor noise. Middle, every hour for 3 days: three daily waves about 8 degrees high, scale bar 10 degrees. Bottom, monthly averages for 2 years: two yearly waves about 10 degrees high, with no daily wave, scale bar 10 degrees.">
+<svg viewBox="0 0 300 284" role="img" aria-label="Three line charts of one temperature. Top, a 5-minute window of readings taken every second: a jagged line whose scale bar is 0.5 degrees, mostly sensor noise. Middle, every hour for 3 days: three daily waves about 8 degrees high, scale bar 10 degrees. Bottom, monthly averages for 2 years: two yearly waves about 10 degrees high, with no daily wave, scale bar 10 degrees.">
   <text class="fig-text" x="8" y="19">Every second</text>
-  <text class="fig-note" x="292" y="19" text-anchor="end">over 5 minutes</text>
+  <text class="fig-note" x="292" y="19" text-anchor="end">a 5-minute window</text>
   <polyline class="fig-line fig-focus" points="8,56.54 9.49,54.12 10.99,59.26 12.48,54.66 13.97,51.41 15.47,54.25 16.96,47.76 18.45,61.42 19.95,56.05 21.44,60.33 22.93,60.73 24.43,57.33 25.92,55.01 27.41,53.86 28.91,53.32 30.4,43.62 31.89,51.25 33.39,64.97 34.88,54.85 36.37,59.44 37.87,58.8 39.36,48.55 40.85,57.07 42.35,66.71 43.84,54 45.33,57.33 46.83,62.23 48.32,60.77 49.81,59.07 51.31,55.66 52.8,57.87 54.29,55.04 55.79,45.12 57.28,59.84 58.77,59.84 60.27,56.67 61.76,49.09 63.25,59.14 64.75,47.11 66.24,62.43 67.73,60.84 69.23,55.32 70.72,59.81 72.21,58.39 73.71,52.36 75.2,50.79 76.69,54.16 78.19,56.3 79.68,47.19 81.17,52.42 82.67,55.95 84.16,47.79 85.65,59.59 87.15,53.58 88.64,50.77 90.13,54.48 91.63,57.59 93.12,52.37 94.61,57.32 96.11,57.58 97.6,59.93 99.09,46.86 100.59,57.2 102.08,47.61 103.57,51.9 105.07,55.45 106.56,50.21 108.05,52.38 109.55,53.13 111.04,61.53 112.53,53.38 114.03,48.73 115.52,50.96 117.01,48.08 118.51,45.26 120,51.26 121.49,42.46 122.99,61.96 124.48,54.78 125.97,67.53 127.47,48.76 128.96,52.78 130.45,43.81 131.95,55.27 133.44,64.53 134.93,45.98 136.43,60.61 137.92,60.15 139.41,53.99 140.91,49.45 142.4,55.77 143.89,51.84 145.39,63.37 146.88,43.11 148.37,53.13 149.87,52.04 151.36,49.39 152.85,51.68 154.35,51.47 155.84,57.74 157.33,53.13 158.83,50.01 160.32,46.57 161.81,53.04 163.31,51.82 164.8,50.39 166.29,49.04 167.79,51.04 169.28,53.57 170.77,54.97 172.27,45.78 173.76,50.38 175.25,51.87 176.75,32.47 178.24,46.96 179.73,47.08 181.23,50.96 182.72,57.46 184.21,45.37 185.71,52.18 187.2,51.35 188.69,45.85 190.19,45.86 191.68,50.17 193.17,51.37 194.67,39.68 196.16,48.18 197.65,57.09 199.15,47.1 200.64,50.41 202.13,51.04 203.63,47.36 205.12,49.82 206.61,39.86 208.11,49.9 209.6,49.59 211.09,44.46 212.59,54.08 214.08,45.2 215.57,51.17 217.07,44.16 218.56,55.5 220.05,48.36 221.55,59.61 223.04,53.09 224.53,50.49 226.03,47.77 227.52,39.44 229.01,40.16 230.51,57.91 232,54.6"/>
   <path class="fig-line" d="M286 30 H294 M290 30 V70 M286 70 H294"/>
   <text class="fig-note" x="282" y="54" text-anchor="end">0.5 °C</text>
@@ -1103,7 +1105,7 @@ Reading the bases in order, called sequencing, gives about three billion letters
 ```
 
 ```html figure=boxes
-<svg viewBox="0 0 300 258" role="img" aria-label="Twenty rows drawn three ways. One feature: a strip of 10 boxes, each holding one to three dots, 2 on average. Two features: a 10 by 10 grid of 100 boxes; the 20 boxes that hold a dot are shaded and 80 are empty. Three features: a cube of 1,000 boxes with the twenty dots spread thinly inside, so at least 980 boxes are empty.">
+<svg viewBox="0 0 300 258" role="img" aria-label="Twenty rows drawn three ways. One feature: a strip of 10 boxes, each holding one to three dots, 2 on average. Two features: a 10 by 10 grid of 100 boxes; the 20 boxes that hold a dot are shaded and 80 are empty; random rows that share boxes leave more. Three features: a cube of 1,000 boxes with the twenty dots spread thinly inside, so at least 980 boxes are empty.">
   <style>.boxes-dot { fill: var(--accent); } .boxes-hit { fill: var(--accent); fill-opacity: 0.18; }</style>
   <rect class="fig-line" x="8" y="14" width="90" height="22"/>
   <path class="fig-line" d="M17 14 V36 M26 14 V36 M35 14 V36 M44 14 V36 M53 14 V36 M62 14 V36 M71 14 V36 M80 14 V36 M89 14 V36"/>
@@ -1204,7 +1206,7 @@ Reading the bases in order, called sequencing, gives about three billion letters
   <text class="fig-note" x="116" y="46">2 per box, on average</text>
   <text class="fig-note" x="116" y="92">2 features</text>
   <text class="fig-text" x="116" y="106">100 boxes</text>
-  <text class="fig-note" x="116" y="120">80 empty</text>
+  <text class="fig-note" x="116" y="120">80 or more empty</text>
   <text class="fig-note" x="116" y="194">3 features</text>
   <text class="fig-text" x="116" y="208">1,000 boxes</text>
   <text class="fig-note" x="116" y="222">980 or more empty</text>
@@ -1416,29 +1418,29 @@ Reading the bases in order, called sequencing, gives about three billion letters
 ```
 
 ```html figure=placetime
-<svg viewBox="0 0 300 274" role="img" aria-label="Top: calls plotted by longitude and latitude in two groups. In the left group nearly every call is a voice call, drawn as a triangle; in the right group nearly every call is a text, drawn as a square: calls made close together tend to be alike. Bottom: a company's profit for eight quarters, from 2024 Q1 to 2025 Q4, as a line rising from 28 to 74 percent and then 71; each value is close to the one before.">
+<svg viewBox="0 0 300 274" role="img" aria-label="Top: calls plotted by longitude and latitude in two groups. The left group, labelled mostly voice, is nearly all triangles, the voice calls; the right group, labelled mostly text, is nearly all squares, the texts: calls made close together tend to be alike. Bottom: a company's profit for eight quarters, from 2024 Q1 to 2025 Q4, as a line rising from 28 to 74 percent and then 71; each value is close to the one before.">
   <style>.placetime-call, .placetime-dot { fill: var(--accent); }</style>
   <text class="fig-text" x="8" y="12">Calls by place</text>
   <text class="fig-note" x="292" y="12" text-anchor="end">nearby calls are alike</text>
   <path class="fig-line" d="M36 22 V120 H292"/>
   <text class="fig-note" x="40" y="34">latitude</text>
   <text class="fig-note" x="292" y="134" text-anchor="end">longitude</text>
-  <rect class="placetime-call" x="124.97" y="80.98" width="7" height="7"/>
-  <path class="placetime-call" d="M103.92 56.08 L108.42 64.08 L99.42 64.08 Z"/>
-  <path class="placetime-call" d="M122.82 53.18 L127.32 61.18 L118.32 61.18 Z"/>
-  <path class="placetime-call" d="M131.41 65.71 L135.91 73.71 L126.91 73.71 Z"/>
-  <path class="placetime-call" d="M116.51 68.72 L121.01 76.72 L112.01 76.72 Z"/>
-  <path class="placetime-call" d="M141.97 83.33 L146.47 91.33 L137.47 91.33 Z"/>
-  <path class="placetime-call" d="M96.6 69.55 L101.1 77.55 L92.1 77.55 Z"/>
-  <path class="placetime-call" d="M149.25 60.96 L153.75 68.96 L144.75 68.96 Z"/>
-  <path class="placetime-call" d="M224.77 72.24 L229.27 80.24 L220.27 80.24 Z"/>
-  <rect class="placetime-call" x="199.29" y="81.42" width="7" height="7"/>
-  <rect class="placetime-call" x="232.75" y="95.62" width="7" height="7"/>
-  <rect class="placetime-call" x="248.28" y="79.77" width="7" height="7"/>
-  <rect class="placetime-call" x="208.44" y="93.12" width="7" height="7"/>
-  <rect class="placetime-call" x="211.11" y="60.79" width="7" height="7"/>
-  <text class="fig-note" x="87.6" y="78.05" text-anchor="end">voice</text>
-  <text class="fig-note" x="259.78" y="87.27">text</text>
+  <rect class="placetime-call" x="124.97" y="86.98" width="7" height="7"/>
+  <path class="placetime-call" d="M103.92 62.08 L108.42 70.08 L99.42 70.08 Z"/>
+  <path class="placetime-call" d="M122.82 59.18 L127.32 67.18 L118.32 67.18 Z"/>
+  <path class="placetime-call" d="M131.41 71.71 L135.91 79.71 L126.91 79.71 Z"/>
+  <path class="placetime-call" d="M116.51 74.72 L121.01 82.72 L112.01 82.72 Z"/>
+  <path class="placetime-call" d="M141.97 89.33 L146.47 97.33 L137.47 97.33 Z"/>
+  <path class="placetime-call" d="M96.6 75.55 L101.1 83.55 L92.1 83.55 Z"/>
+  <path class="placetime-call" d="M149.25 66.96 L153.75 74.96 L144.75 74.96 Z"/>
+  <path class="placetime-call" d="M202.79 84.42 L207.29 92.42 L198.29 92.42 Z"/>
+  <rect class="placetime-call" x="232.75" y="99.62" width="7" height="7"/>
+  <rect class="placetime-call" x="225.18" y="87.16" width="7" height="7"/>
+  <rect class="placetime-call" x="248.28" y="83.77" width="7" height="7"/>
+  <rect class="placetime-call" x="208.44" y="97.12" width="7" height="7"/>
+  <rect class="placetime-call" x="211.34" y="80.16" width="7" height="7"/>
+  <text class="fig-note" x="123.87" y="50" text-anchor="middle">mostly voice</text>
+  <text class="fig-note" x="224.38" y="72" text-anchor="middle">mostly text</text>
   <text class="fig-text" x="8" y="160">Quarterly profit</text>
   <text class="fig-note" x="292" y="160" text-anchor="end">each value near the last</text>
   <path class="fig-line" d="M36 170 V252 H292"/>
@@ -1465,7 +1467,7 @@ Reading the bases in order, called sequencing, gives about three billion letters
 ```
 
 ```html figure=dna
-<svg viewBox="0 0 300 352" role="img" aria-label="Three panels. One: two strands of DNA letters, ATCGGCATTAGCCTAA above and its partner TAGCCGTAATCGGATT below, A paired with T and C with G, with two stretches marked gene 1 and gene 2. Two: bars drawn to scale for the RNA pieces counted on each gene, 850 for gene 1 and 7 for gene 2, a bar so short it is a sliver; scaled by the sample's total they become levels 0.85 and 0.007. Three: a table with one row per patient and one column per gene, up to gene 20,000, P1 holding 0.85 and 0.007.">
+<svg viewBox="0 0 300 332" role="img" aria-label="Three panels. One: two strands of DNA letters, ATCGGCATTAGCCTAA above and its partner TAGCCGTAATCGGATT below, A paired with T and C with G, with two stretches marked gene 1 and gene 2. Two: a small bar chart, both bars from one baseline and drawn to scale, of the RNA pieces counted for each gene, 850 for gene 1 and 7 for gene 2, a bar so short it is a sliver; divided by each gene's healthy count of 1,000 they become levels 0.85 and 0.007. Three: a table with one row per patient and one column per gene, up to gene 20,000, P1 holding 0.85 and 0.007.">
   <style>.dna-bar { fill: var(--accent); } .fig-text.dna-level { fill: var(--accent); }</style>
   <rect class="fig-box" x="0.5" y="0.5" width="299" height="108" rx="4"/>
   <text class="fig-text" x="10" y="18">1. DNA</text>
@@ -1506,37 +1508,40 @@ Reading the bases in order, called sequencing, gives about three billion letters
   <text class="fig-text" x="270" y="80" text-anchor="middle">T</text>
   <path class="fig-line" d="M30 62 V68 M46 62 V68 M62 62 V68 M78 62 V68 M94 62 V68 M110 62 V68 M126 62 V68 M142 62 V68 M158 62 V68 M174 62 V68 M190 62 V68 M206 62 V68 M222 62 V68 M238 62 V68 M254 62 V68 M270 62 V68"/>
   <text class="fig-note" x="10" y="100">A pairs with T, C with G</text>
-  <rect class="fig-box" x="0.5" y="116.5" width="299" height="116" rx="4"/>
+  <rect class="fig-box" x="0.5" y="116.5" width="299" height="96" rx="4"/>
   <text class="fig-text" x="10" y="134">2. Count pieces</text>
-  <rect class="dna-bar" x="38" y="144" width="96" height="8" data-value="850" data-dim="w"/>
-  <rect class="dna-bar" x="166" y="144" width="0.79" height="8" data-value="7" data-dim="w"/>
-  <path class="fig-line" d="M38 156 H134 M166 156 H246"/>
-  <text class="fig-note" x="86" y="172" text-anchor="middle">850 pieces</text>
-  <text class="fig-note" x="206" y="172" text-anchor="middle">7 pieces</text>
   <defs><marker id="dna-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-  <path class="fig-line" d="M86.0 177 V190" marker-end="url(#dna-arrow)" data-to="dna-level1"/>
-  <path class="fig-line" d="M206.0 177 V190" marker-end="url(#dna-arrow)" data-to="dna-level2"/>
-  <text class="fig-text dna-level" x="86" y="201" text-anchor="middle" id="dna-level1">0.85</text>
-  <text class="fig-text dna-level" x="206" y="201" text-anchor="middle" id="dna-level2">0.007</text>
-  <text class="fig-note" x="10" y="222">scaled by the sample's total</text>
-  <rect class="fig-box" x="0.5" y="240.5" width="299" height="104" rx="4"/>
-  <text class="fig-text" x="10" y="258">3. The table</text>
-  <rect class="fig-line" x="16" y="266" width="270" height="66"/>
-  <path class="fig-line" d="M16 288 H286 M16 310 H286 M50 266 V332 M110 266 V332 M170 266 V332 M200 266 V332"/>
-  <text class="fig-note" x="80" y="281" text-anchor="middle">gene 1</text>
-  <text class="fig-note" x="140" y="281" text-anchor="middle">gene 2</text>
-  <text class="fig-note" x="185" y="281" text-anchor="middle">...</text>
-  <text class="fig-note" x="243" y="281" text-anchor="middle">gene 20,000</text>
-  <text class="fig-note" x="33" y="303" text-anchor="middle">P1</text>
-  <text class="fig-text" x="80" y="303" text-anchor="middle">0.85</text>
-  <text class="fig-text" x="140" y="303" text-anchor="middle">0.007</text>
-  <text class="fig-text" x="185" y="303" text-anchor="middle">...</text>
-  <text class="fig-text" x="243" y="303" text-anchor="middle">0.41</text>
-  <text class="fig-note" x="33" y="325" text-anchor="middle">P2</text>
-  <text class="fig-text" x="80" y="325" text-anchor="middle">0.02</text>
-  <text class="fig-text" x="140" y="325" text-anchor="middle">0.010</text>
-  <text class="fig-text" x="185" y="325" text-anchor="middle">...</text>
-  <text class="fig-text" x="243" y="325" text-anchor="middle">0.38</text>
-  <rect class="fig-line fig-focus" x="50" y="288" width="120" height="22"/>
+  <text class="fig-note" x="10" y="152">gene 1</text>
+  <rect class="dna-bar" x="62" y="143" width="112" height="9" data-value="850" data-dim="w"/>
+  <text class="fig-text" x="210" y="152" text-anchor="end">850</text>
+  <path class="fig-line" d="M216 148 H238" marker-end="url(#dna-arrow)" data-to="dna-level1"/>
+  <text class="fig-text dna-level" x="240" y="152" id="dna-level1">0.85</text>
+  <text class="fig-note" x="10" y="170">gene 2</text>
+  <rect class="dna-bar" x="62" y="161" width="0.92" height="9" data-value="7" data-dim="w"/>
+  <text class="fig-text" x="210" y="170" text-anchor="end">7</text>
+  <path class="fig-line" d="M216 166 H238" marker-end="url(#dna-arrow)" data-to="dna-level2"/>
+  <text class="fig-text dna-level" x="240" y="170" id="dna-level2">0.007</text>
+  <path class="fig-line" d="M62 140 V174"/>
+  <text class="fig-note" x="10" y="192">level = count / healthy count</text>
+  <text class="fig-note" x="10" y="206">(1,000 for both genes here)</text>
+  <rect class="fig-box" x="0.5" y="220.5" width="299" height="104" rx="4"/>
+  <text class="fig-text" x="10" y="238">3. The table</text>
+  <rect class="fig-line" x="16" y="246" width="270" height="66"/>
+  <path class="fig-line" d="M16 268 H286 M16 290 H286 M50 246 V312 M110 246 V312 M170 246 V312 M200 246 V312"/>
+  <text class="fig-note" x="80" y="261" text-anchor="middle">gene 1</text>
+  <text class="fig-note" x="140" y="261" text-anchor="middle">gene 2</text>
+  <text class="fig-note" x="185" y="261" text-anchor="middle">...</text>
+  <text class="fig-note" x="243" y="261" text-anchor="middle">gene 20,000</text>
+  <text class="fig-note" x="33" y="283" text-anchor="middle">P1</text>
+  <text class="fig-text" x="80" y="283" text-anchor="middle">0.85</text>
+  <text class="fig-text" x="140" y="283" text-anchor="middle">0.007</text>
+  <text class="fig-text" x="185" y="283" text-anchor="middle">...</text>
+  <text class="fig-text" x="243" y="283" text-anchor="middle">0.41</text>
+  <text class="fig-note" x="33" y="305" text-anchor="middle">P2</text>
+  <text class="fig-text" x="80" y="305" text-anchor="middle">0.02</text>
+  <text class="fig-text" x="140" y="305" text-anchor="middle">0.010</text>
+  <text class="fig-text" x="185" y="305" text-anchor="middle">...</text>
+  <text class="fig-text" x="243" y="305" text-anchor="middle">0.38</text>
+  <rect class="fig-line fig-focus" x="50" y="268" width="120" height="22"/>
 </svg>
 ```
