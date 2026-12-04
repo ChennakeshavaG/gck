@@ -104,3 +104,11 @@ of the course explains them.
 | resolution | How fine the scale of measurement is |  | ml/week-02/09-what-real-data-looks-like |
 | token, term, document-term matrix | A unit text is split into; each distinct token; a table of documents by terms holding counts |  | ml/week-02/09-what-real-data-looks-like |
 | time series, sequence data | Values recorded over time; items in order without time stamps, such as DNA |  | ml/week-02/09-what-real-data-looks-like |
+| support (of a rule) | The share of all baskets that hold the items of a rule together |  | ml/week-01/06-unsupervised-learning |
+| confidence (of a rule) | Of the baskets that hold X, the share that also hold Y |  | ml/week-01/06-unsupervised-learning |
+| intercept | Where a line crosses the axis at x = 0; with the slope, one of a straight line's two numbers | b | ml/week-01/05-supervised-learning |
+| DBSCAN | A clustering method that grows clusters from dense regions and leaves rows in sparse places in no cluster |  | ml/week-02/01-choosing-a-clustering |
+| active learning | Choosing which rows to label next, starting with those the model is least sure about |  | ml/week-02/03-semi-supervised-learning |
+| pseudo-label | A class a model predicts for an unlabelled row and then uses as if it were a label |  | ml/week-02/03-semi-supervised-learning |
+| reference data | Data that rarely changes, such as the facts in a textbook, which suits batch learning |  | ml/week-02/04-batch-mini-batch-and-online-learning |
+| F1 score | One number that combines precision and recall |  | ml/week-02/06-judging-a-model-and-the-workflow |
