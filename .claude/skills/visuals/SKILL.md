@@ -218,6 +218,7 @@ new kind of object is drawn.
 | A row, sample or data point | a dot (a filled circle) |
 | A class | a shape: triangle or square |
 | A point the method computes (centroid, mean, prototype) | a cross or a ring |
+| A new row to classify or predict | a hollow dot labelled "new" (or "?"), never a cross |
 | A feature or column | a column of a drawn table, or an axis |
 | A group, cluster or container | a box, or an outline around its dots |
 | The subject of the figure | the accent, plus a fill, shape or label |
