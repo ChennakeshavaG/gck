@@ -50,6 +50,7 @@ Changed in the picture-first rewrite, worth a check:
 - [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/) and [Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/): the demos no longer play by themselves; they step on a tap, with back, step and play below the picture.
 - [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/): a new demo, where a tap places a new picture among the clusters.
 - [Judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): the accuracy and interpretability chart keeps the slide's place for nearest neighbours, below the random forest, although its vote can be shown to a person; the caption says so.
+- [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/): the basket items are renamed (tea, jam, salt) so eight names fit across the figure, with every count unchanged; the parts the whole-week check suggested cutting for pace (the Jaccard formulas, the levels, the kelvin sum, the Java enum) are kept, because every point of the text version was kept.
 - A new row to classify is now drawn as a hollow dot labelled "new" in every post, not a cross.
 - Some figures use made-up example numbers; each figure says so.
 
