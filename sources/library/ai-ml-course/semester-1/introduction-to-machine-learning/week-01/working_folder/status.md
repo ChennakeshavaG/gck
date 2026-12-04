@@ -20,3 +20,13 @@ brought together with this one at the end.
 ## Lecturer A's draft removed (2026-12-04)
 
 The owner chose lecturer B as the course's basis. Lecturer A's week 1 (posts and sources) is removed from the site and from this tree; it is kept in the git tag `ml-week-01-lecturer-a`. Paths to `week-01-draft` in this working folder (briefs, topic map, compare-with-draft.md) are a record of how the work was done.
+
+## Picture first, every post (2026-12-04)
+
+Every post of the week was rewritten picture first with `.claude/skills/visuals/templates/picture-first-brief.md`:
+knowledge points of the text version, a rewrite with figures drawn 300 units wide, a blind
+test by an agent that had not seen the text version, and the faults it found fixed. The
+tables and reports are in `checks/NN-knowledge-points.md` and `checks/NN-blind-test.md`.
+Every blind test found every question answerable from the post, apart from points dropped
+on purpose. All posts pass the browser check at 320 and 375 in both themes. Still drafts:
+the owner approves each post.

@@ -26,3 +26,13 @@ The owner chose lecturer B as the course's basis. Lecturer A's week 1 (posts and
 | knowledge points of the text version | `checks/09-knowledge-points.md`: 191 rows, 15 gaps, 31 dropped |
 | redraw with the visuals skill (14f3f80) | 300-unit figures, gaps carried, dropped ideas back |
 | blind test | `checks/09-blind-test.md`: 95 of 96 answerable; seven figure faults sent back |
+
+## Picture first, every post (2026-12-04)
+
+Every post of the week was rewritten picture first with `.claude/skills/visuals/templates/picture-first-brief.md`:
+knowledge points of the text version, a rewrite with figures drawn 300 units wide, a blind
+test by an agent that had not seen the text version, and the faults it found fixed. The
+tables and reports are in `checks/NN-knowledge-points.md` and `checks/NN-blind-test.md`.
+Every blind test found every question answerable from the post, apart from points dropped
+on purpose. All posts pass the browser check at 320 and 375 in both themes. Still drafts:
+the owner approves each post.
