@@ -4,208 +4,445 @@ date: 2026-10-24
 description: "The kind of learning follows from the data: examples that carry their answers give supervised learning, examples without answers give unsupervised learning, and rewards or penalties for actions give reinforcement learning."
 ---
 
-Machine learning methods are grouped by how much the data tells the learner about the right answers. This is called the level of supervision, and it gives three main kinds. In **supervised learning**, every example in the data comes with its right answer. In **unsupervised learning**, the examples have no answers, and the learner looks for structure in them, such as groups of similar rows. In **reinforcement learning**, there is no set of examples at the start: the learner acts, and receives a reward or a penalty for what happens. Most of this subject is about the first two kinds.
+A learner can be given the right answer for every example, no answers at all, or only a score for what it does. How much the data tells it about the right answers is called the level of supervision, and it sorts machine learning into three main kinds.
 
-The data for supervised and unsupervised learning is a table. As [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) sets out, each row is a sample (one recorded case), each column is a feature (one thing recorded about every case), and the column that holds the answer the model must give is the label.
+```figure
+kinds
+The three kinds, one per row, with three of the four customers from the table below as the data. Only supervised learning has a label column; reinforcement learning has no table, each arrow leads to the next step, and a score, good or bad, takes the place of the label as what the learner is told.
+```
 
-The three kinds differ in what the data holds and in what the learner is told:
+In **supervised learning**, every example comes with its right answer. In **unsupervised learning**, the examples have no answers, and the learner looks for structure in them, such as groups of similar rows. In **reinforcement learning**, there is no set of examples at the start: the learner acts, and receives a reward or a penalty for what happens. Most of this subject is about the first two kinds. Their data is a table, as in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a row is a sample, a column is a feature, and the answer column is the label.
 
-| Kind | What the data holds | What the learner is told |
-| --- | --- | --- |
-| Supervised | Samples, each with its label | The right answer, for every training sample |
-| Unsupervised | Samples with features only, no label | Nothing from outside |
-| Reinforcement | No table at the start: the learner makes its own record by acting | A reward or a penalty after acting, sometimes much later |
+## Supervised: every row has its answer
 
-## With an answer column or without one
+Learning is supervised when every sample has a label and the learner learns from those labels. Such data is called **labelled data**. The student table in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is labelled, since its Result column says pass or fail for every student, and so is a table of tumours, each marked benign or malignant.
 
-Learning is supervised when the table has a label for every sample and the learner learns from those labels. Data with a label is called **labelled data**. The student table in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is labelled: its Result column says pass or fail for every student. A table of tumours, each recorded as benign or malignant, is labelled in the same way.
+```figure
+supervise
+One training step on student S2, whose marks in maths, physics and chemistry are 30, 45 and 38. The model's answer is compared with the label, and the model is changed to come closer to it.
+```
 
-The labels give the learner feedback. During training, the learning algorithm (the procedure training runs) compares the model's answer for each sample with the label, which gives the right answer, and changes the model to come closer to it. The name comes from this: the labels act like a supervisor who knows the right answer for every practice example.
+The learning algorithm, the procedure training runs, does this for every sample. The labels act like a supervisor who knows the right answer to every practice example, which is where the name comes from. [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) takes this further, for labels that are a category or a number.
 
-Learning is unsupervised when the table has no label. Data without a label is called **unlabelled data**. Here are four customers of a retailer, with amounts in rupees:
+## Unsupervised: no answer column
+
+Learning is unsupervised when the table has no label, and such data is called **unlabelled data**. Here are four customers of a retailer, with amounts in rupees:
 
 | Family income a year | Visits a month | Spent a month | Zip code |
 | --- | --- | --- | --- |
 | 11,50,000 | 4 | 8,000 | 500078 |
 | 6,00,000 | 2 | 1,500 | 500032 |
-| 24,00,000 | 9 | 21,000 | 500081 |
+| 24,00,000 | 9 | 11,000 | 500081 |
 | 9,00,000 | 8 | 3,000 | 500078 |
 
-No column says what kind of customer each one is, and nobody has said how many kinds there are. The rows still have structure. The first and third customers have the higher incomes and spend 8,000 and 21,000 a month, an average of 14,500. The second and fourth spend 1,500 and 3,000, an average of 2,250. So by spending the four fall into two groups, and the first group spends more than six times as much as the second. By visits the grouping would differ, because the fourth customer comes eight times a month, nearly as often as the third. An unsupervised method finds groups like these among thousands of rows, which is called clustering. Nothing in the data says whether a grouping is the right one, so the learner gets no feedback from outside. The method judges a grouping by its own measure, such as how close the rows inside each group are to one another, and a person then reads the groups and decides what they mean. [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) explains how such groups are found and judged.
+No column says what kind of customer each one is, or how many kinds there are. Before looking at the figure, split the four into two groups.
 
-As [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) says, real data seldom arrives with its label marked, and the person working on the problem decides which column is the answer. If no column can serve, there are two choices: add a label to the data, or use unsupervised learning.
+```figure
+customers
+Two features give two splits: by spending, customers 1 and 3 go together, and by visits, customer 4 joins customer 3. The dots are numbered by their rows in the table, and the group names are a person's, not the method's.
+```
 
-> **The same table, with labels added.** If someone went through the customer table and wrote "big spender" or "low spender" against every customer, the table would have a label column. Predicting the kind of a new customer would then be supervised learning. The kind of learning follows from the data and the question being asked.
+Both splits are reasonable, and nothing in the data says which one is right, so the learner gets no feedback from outside. Finding groups like these among thousands of rows is called **clustering**. A clustering method judges a grouping by its own measure, such as how close the rows in each group are to one another, and a person then reads the groups and decides what they mean. [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) shows how, and [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) continues it in week 2.
 
-Reinforcement learning has no table collected in advance. The learner makes its own experience by acting, one step at a time, and after an action it receives a reward or a penalty. The checkers program in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) learns this way: it plays games against itself, and the wins and losses tell it which play was good.
+Real data seldom arrives with its label marked, so the person working on the problem decides which column is the answer. If no column can serve, there are two choices: add a label, or use unsupervised learning. With a label such as "big" or "low" written against every customer, like the label column in the opening figure, predicting the kind of a new customer would be supervised learning. The kind of learning follows from the data and the question being asked.
 
 ## Sorting buttons
 
-Sorting a heap of coloured buttons shows the difference between the first two kinds.
-
-In the supervised case there is a tray of cups, each cup a different colour, and a pile of buttons to sort. The groups are fixed before sorting starts, and every button has a known right place: a red button goes in the red cup. Learning from labelled data is like practising on buttons whose right cup is already known, and then sorting new buttons the same way.
-
-In the unsupervised case there is only a heap of mixed buttons and no cups. Nobody says what the groups should be or how many there should be. The sorter can go only by the buttons themselves: some are alike in colour, and others are alike in shape. Grouping by colour and grouping by shape are both reasonable, and nothing in the heap says which one was wanted. This is why a person reads the groups that an unsupervised method finds and decides whether they are useful.
+A heap of buttons shows the same difference.
 
 ```figure
 buttons
-The same sorting job with three kinds of feedback: every cup is marked, there are no cups at all, or a score comes after the actions. Shapes stand in for the colours of the buttons.
+The cups are marked by colour, so each button has one right cup whatever its shape. With no cups, the heap can be split by colour or by shape, and nothing says which split was wanted. Filled and hollow stand for two colours.
 ```
 
-The third panel shows reinforcement learning, in which the learner acts first and is scored afterwards.
+Learning from labelled data is like practising on buttons whose right cup is known, then sorting new buttons the same way. Nobody says what the groups in the heap should be, or how many, which is why a person judges the groups an unsupervised method finds.
 
-## A first look at reinforcement learning
+## Reinforcement: acting and being scored
 
-In reinforcement learning, the learner finds out what to do by trial and error. It tries an action, receives a reward if the result was good or a penalty if it was bad, and over many tries does more of what earns rewards. The name comes from this: a reward reinforces the behaviour that earned it. This subject introduces only the terms for now. [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) in week 2 gives more examples.
+In reinforcement learning there is no table collected in advance. The learner makes its own experience by acting, and finds out what to do by trial and error: it tries an action, gets a reward if the result was good or a penalty if it was bad, and over many tries does more of what earns rewards. A reward reinforces the behaviour that earned it, which is where the name comes from. The checkers program in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) learns this way, from the wins and losses of games against itself.
 
-A lab rat shows how this works. Its cage has a wheel and a light. When the light turns green and the rat runs in the wheel, it is given sugar water. If it does not run, it gets nothing. Nobody explains the rule to the rat. After many tries it runs whenever the light is green, because that is what brings the sugar water.
+A lab rat shows the parts. When the light in its cage is green and the rat runs in its wheel, it gets sugar water; if it does not run, it gets nothing. Nobody explains the rule, and after many tries the rat runs whenever the light is green.
+
+```figure
+rat
+The rat acts on its cage; the cage shows it the light and sends back a reward, and the loop repeats. Nobody tells the rat to run when the light is green: it learns that from the rewards.
+```
 
 Six terms describe a problem of this kind:
 
 - The **agent** is the learner: the one that acts.
 - The **environment** is everything the agent acts on and gets a response from.
 - An **action** is one thing the agent can choose to do.
-- A **reward** is a number the agent receives after an action, which scores the result. A good result earns a positive reward, and getting nothing is a reward of zero.
-- A **penalty** is a negative reward, given for an action with a bad result.
-- The **goal** is to collect the largest total reward, added up over all of the agent's actions.
+- A **reward** is a number the agent receives after an action, which scores the result: positive for a good result, and zero for getting nothing. Whoever sets up the problem turns each result into a number, such as +1 for sugar water.
+- A **penalty** is a negative reward, for an action with a bad result.
+- The **goal** is the largest total reward, added up over all of the agent's actions.
 
-```figure
-rat
-The lab rat as a reinforcement learner. The rat acts on its cage, and the cage sends back a reward. The loop repeats, and the rat learns which action brings sugar water.
-```
-
-A child sorting shapes is a second example. She places coloured shapes on mats, one mat for each shape. When she puts a shape on the right mat, her teacher says "good job"; when she puts it on the wrong one, the teacher tells her it is wrong. Here are both examples in the six terms:
+A child sorting shapes onto mats, one mat for each shape, is a second example. When a shape goes on the right mat her teacher says "good job", and when it goes on the wrong one the teacher tells her it is wrong.
 
 | Term | Lab rat | Child sorting shapes |
 | --- | --- | --- |
 | Agent | The rat | The child |
-| Environment | The cage, with its wheel and light | The space around her: the mats, the shapes and the teacher |
-| Action | Run in the wheel, or not | Put one shape on one mat |
-| Reward | Sugar water | The teacher says "good job" |
-| Penalty | None: not running earns a reward of zero | The teacher says it is wrong |
-| Goal | As much sugar water as possible | As many "good job"s as possible, by sorting every shape correctly |
+| Environment | Cage, wheel and light | Mats, shapes and teacher |
+| Action | Run, or not | Put a shape on a mat |
+| Reward | Sugar water | "Good job" |
+| Penalty | None: not running earns zero | Told it is wrong |
+| Goal | The most sugar water | Every shape sorted right |
 
-The feedback in reinforcement learning is a score. It says how good or bad an action was, and it does not say what the right action would have been. When the child is told a placement is wrong, she learns that the shape does not go on that mat, and she still has to find the mat where it does go. If the teacher put each misplaced shape on its right mat, the child would be given the answer, which is the supervised kind of feedback. In testing terms, supervised feedback is an assertion that shows the expected value beside the actual one, and a reward is a check that reports a score, without the expected value.
+This subject introduces only these terms for now; [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) in week 2 gives more examples.
 
-A reward can also arrive long after the action that earned it. In a game of checkers the only score may be the result at the end, many moves after the move that decided the game. This is why it is called **delayed feedback**: it can come at once, as with the rat, or many moves later.
+## What a reward tells the learner
+
+The child puts a circle on the square mat, and the teacher says it is wrong. Before looking at the figure, say what she now knows about where the circle goes.
+
+```figure
+feedback
+The same mistake with two kinds of feedback. The answer shows the right mat; a score rules out only the mat that was tried.
+```
+
+The feedback in reinforcement learning is a score: it says how good or bad an action was, and it does not say what the right action would have been. A teacher who moved each misplaced shape to its right mat would be giving the answer, the supervised kind of feedback. In testing terms, supervised feedback is an assertion that shows the expected value beside the actual one, and a reward is a check that reports a score without the expected value.
+
+## Delayed feedback
+
+```figure
+delayed
+The rat's reward follows its action at once. In checkers the only score may be the result at the end; the line with end ticks measures how long after the deciding move it comes.
+```
+
+A reward that comes long after the action that earned it is called **delayed feedback**. The rat's reward comes at once; a checkers win can come many moves after the move that decided it. Delayed feedback is harder to learn from, because the learner has to work out which earlier move earned the reward.
 
 ## Semi-supervised learning
 
-**Semi-supervised learning** sits between the first two kinds: it learns from a table in which a few samples have a label and most do not. This case is common, because a label usually has to be written by a person, and that takes time and money. The spam emails in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) are an example: only some of them carry a label. Semi-supervised methods combine supervised and unsupervised learning, so that the unlabelled samples are used as well as the labelled ones. This subject does not teach them in depth. [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/) in week 2 shows one example, in which brain scans are costly to label.
+```figure
+levels
+The same ten rows with all, a few or none of them labelled. A labelled row is drawn as its class, a triangle or a square, and an unlabelled row as a dot.
+```
 
-## What comes next
-
-Each kind is taken further in its own posts:
-
-- [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) works with tables that have a label, where the label is a category or a number.
-- [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) finds groups in tables without a label, and [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) continues it in week 2.
-- [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) and [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/) in week 2 return to the other two.
+**Semi-supervised learning** sits between the first two kinds: it learns from a table in which a few samples have a label and most do not. This case is common, because a label usually has to be written by a person, which takes time and money. In the spam example of [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), only some of the emails carry a label. Semi-supervised methods combine supervised and unsupervised learning, so that the unlabelled samples are used as well; one common way spreads the few labels to similar unlabelled rows. Reinforcement learning is not on this scale, since it is given scores, not labels. This subject does not teach these methods in depth; [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/) in week 2 shows one example, brain scans that are costly to label.
 
 ## What to remember
 
-- The kind of learning follows from the data and the question: a label for every sample gives supervised learning, no label gives unsupervised learning, and rewards and penalties for actions give reinforcement learning.
-- Labelled data tells the learner the right answer for every training sample. Unlabelled data tells it nothing, so the learner finds structure, such as groups, and a person decides what the groups mean.
-- A table without a label can be used for supervised learning once someone adds a label column.
-- In reinforcement learning, the agent takes actions in its environment, receives rewards and penalties, and has the goal of the largest total reward.
-- A reward is a number that scores an action, and a penalty is a negative reward. A reward does not say what the right action was, and it can arrive long after the action (delayed feedback).
+- The kind of learning follows from the data and the question: a label for every sample gives supervised learning, no label gives unsupervised learning, and rewards for actions give reinforcement learning. Adding a label column makes a table fit for supervised learning.
+- With no label, the learner finds structure, such as groups, and a person decides what the groups mean.
+- An agent acts on its environment and gets rewards and penalties; its goal is the largest total reward.
+- A reward scores an action and a penalty is a negative reward. Neither says what the right action was, and either can come long after the action (delayed feedback).
 - Semi-supervised learning uses a few labelled samples and many unlabelled ones.
 
 ## Test yourself
 
-Decide which kind of learning each of the first five cases needs.
-
-1. Fifty thousand emails, each marked by its reader as spam or not spam. A filter is to be built for new mail.
-2. A year of supermarket bills. The shop wants to know which kinds of shopper it has.
-3. A program plays checkers against itself, and is told only who won at the end of each game.
-4. Ten thousand family photos, of which two hundred have the names of the people written in. The rest are to be named.
-5. The supermarket bills of case 2, after an analyst has written "regular" or "occasional" against every shopper. A new shopper is to be put in one of the two groups.
-6. A program learns to play a racing video game. It earns points for each lap it completes and loses points each time it crashes. Name the agent, the environment, the actions, the reward, the penalty and the goal.
+1. Which kind of learning does each case need?
+   - (a) Fifty thousand emails, each marked by its reader as spam or not spam, to build a filter for new mail.
+   - (b) A year of supermarket bills, from which the shop wants to know which kinds of shopper it has.
+   - (c) A program plays checkers against itself, and is told only who won at the end of each game.
+   - (d) Ten thousand family photos, of which two hundred have the names of the people written in. The rest are to be named.
+   - (e) The bills of case (b), after an analyst has written "regular" or "occasional" against every shopper. A new shopper is to be put in one of the two groups.
+2. A program learns to play a racing video game. It earns points for each lap it completes and loses points each time it crashes. Name the agent, the environment, the actions, the reward, the penalty and the goal.
+3. A clustering method splits the four customers by spending. Name a feature that splits them differently, and say who decides which split is useful.
+4. Draw from memory the loop between the agent and the environment for the lab rat, and label what travels each way.
+5. [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) states a learning problem by its task T (what the system must do), performance measure P (how its results are scored) and experience E (the data it learns from). What is E for the checkers program, and why is it not a table of examples with answers?
 
 > **Answers.**
 >
-> 1. Supervised. "Spam or not spam" is the label.
-> 2. Unsupervised. No column names the kinds of shopper or says how many there are.
-> 3. Reinforcement. No move is ever marked right or wrong, and the one result arrives after the whole game: delayed feedback.
-> 4. Semi-supervised. A few photos have labels (the names), and most have none.
-> 5. Supervised. The analyst's notes are a label column, so the same bills now support supervised learning.
-> 6. The agent is the program. The environment is the game: the track and whatever else is on it. The actions are steering, speeding up and braking. The reward is the points for a lap, the penalty is the points lost in a crash, and the goal is the most points in total.
+> 1. (a) Supervised: "spam or not spam" is the label. (b) Unsupervised: nothing names the kinds of shopper or says how many there are. (c) Reinforcement, with delayed feedback: no move is marked right or wrong, and the one result comes after the game. (d) Semi-supervised: a few photos are labelled with names, and most are not. (e) Supervised: the analyst's notes are a label column.
+> 2. The agent is the program, and the environment is the game: the track and whatever else is on it. The actions are steering, speeding up and braking. The reward is the points for a lap, the penalty is the points lost in a crash, and the goal is the most points in total.
+> 3. Visits a month, for example: customers 1 and 2 against 3 and 4. A person decides which split is useful, since nothing in the data says.
+> 4. The agent (the rat) and the environment (the cage, its wheel and its light). The action, running or not, goes from the agent to the environment; the light and the reward, sugar water, come back.
+> 5. E is the games it played against itself. Nobody labels the moves, and the only feedback is the wins and losses, so it is reinforcement learning.
 
 ## Figures
 
+```html figure=kinds
+<svg viewBox="0 0 300 254" role="img" aria-label="Three rows. Supervised: a table of three customers with columns visits, spent and label; the label column reads big, low, big and is outlined; the learner is told the right answer. Unsupervised: the same table without the label column; the learner is told nothing. Reinforcement: no table, three actions in a row and then a score, plus for good or minus for bad, in the place of the label column; the learner is told a score, maybe late.">
+  <style>.fig-text.kinds-told, .fig-note.kinds-told { fill: var(--accent); }</style>
+  <defs><marker id="kinds-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <!-- Row 1: supervised. A table with a label column. -->
+  <text class="fig-text" x="8" y="16">supervised</text>
+  <text class="fig-note" x="292" y="16" text-anchor="end">told: the right answer</text>
+  <rect class="fig-box" x="8" y="26" width="208" height="64"/>
+  <path class="fig-line" d="M8 42 H216 M8 58 H216 M8 74 H216 M72 26 V90 M152 26 V90"/>
+  <text class="fig-note" x="40" y="38" text-anchor="middle">visits</text>
+  <text class="fig-note" x="112" y="38" text-anchor="middle">spent</text>
+  <text class="fig-text kinds-told" x="184" y="38" text-anchor="middle">label</text>
+  <text class="fig-note" x="40" y="54" text-anchor="middle">4</text>
+  <text class="fig-note" x="112" y="54" text-anchor="middle">8,000</text>
+  <text class="fig-note kinds-told" x="184" y="54" text-anchor="middle">big</text>
+  <text class="fig-note" x="40" y="70" text-anchor="middle">2</text>
+  <text class="fig-note" x="112" y="70" text-anchor="middle">1,500</text>
+  <text class="fig-note kinds-told" x="184" y="70" text-anchor="middle">low</text>
+  <text class="fig-note" x="40" y="86" text-anchor="middle">9</text>
+  <text class="fig-note" x="112" y="86" text-anchor="middle">11,000</text>
+  <text class="fig-note kinds-told" x="184" y="86" text-anchor="middle">big</text>
+  <rect class="fig-line fig-focus" x="152" y="26" width="64" height="64"/>
+  <!-- Row 2: unsupervised. The same table, with no label column. -->
+  <text class="fig-text" x="8" y="116">unsupervised</text>
+  <text class="fig-note" x="292" y="116" text-anchor="end">told: nothing</text>
+  <rect class="fig-box" x="8" y="126" width="144" height="48"/>
+  <path class="fig-line" d="M8 142 H152 M8 158 H152 M72 126 V174"/>
+  <text class="fig-note" x="40" y="138" text-anchor="middle">4</text>
+  <text class="fig-note" x="112" y="138" text-anchor="middle">8,000</text>
+  <text class="fig-note" x="40" y="154" text-anchor="middle">2</text>
+  <text class="fig-note" x="112" y="154" text-anchor="middle">1,500</text>
+  <text class="fig-note" x="40" y="170" text-anchor="middle">9</text>
+  <text class="fig-note" x="112" y="170" text-anchor="middle">11,000</text>
+  <text class="fig-note" x="184" y="154" text-anchor="middle">no label</text>
+  <!-- Row 3: reinforcement. No table: actions, then a score. -->
+  <text class="fig-text" x="8" y="200">reinforcement</text>
+  <text class="fig-note" x="292" y="200" text-anchor="end">told: a score, maybe late</text>
+  <rect class="fig-box" x="8" y="212" width="28" height="18" rx="2"/>
+  <rect class="fig-box" x="56" y="212" width="28" height="18" rx="2"/>
+  <rect class="fig-box" x="104" y="212" width="28" height="18" rx="2"/>
+  <path class="fig-line" d="M36 221 H56" marker-end="url(#kinds-arrow)"/>
+  <path class="fig-line" d="M84 221 H104" marker-end="url(#kinds-arrow)"/>
+  <path class="fig-line" d="M132 221 H152" marker-end="url(#kinds-arrow)"/>
+  <rect class="fig-line fig-focus" x="152" y="212" width="64" height="18" rx="2"/>
+  <text class="fig-text kinds-told" x="184" y="225" text-anchor="middle">+ / -</text>
+  <text class="fig-note" x="8" y="246">the learner acts</text>
+</svg>
+```
+
+```html figure=supervise
+<svg viewBox="0 0 300 152" role="img" aria-label="One row of the student table, S2 with marks 30, 45 and 38, goes into the model, which answers pass. Below the answer is the label from the table, fail. The two are compared, and an arrow from the label back to the model reads change the model.">
+  <style>.fig-text.supervise-label { fill: var(--accent); } .supervise-head { fill: var(--accent); }</style>
+  <defs><marker id="supervise-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker><marker id="supervise-back" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="supervise-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <rect class="fig-box" x="8" y="8" width="96" height="40" rx="4"/>
+  <text class="fig-note" x="16" y="24">S2's marks</text>
+  <text class="fig-text" x="16" y="40">30, 45, 38</text>
+  <rect class="fig-box" x="128" y="8" width="60" height="40" rx="4" id="supervise-model"/>
+  <text class="fig-text" x="158" y="32" text-anchor="middle">model</text>
+  <rect class="fig-box" x="212" y="8" width="80" height="40" rx="4" id="supervise-answer"/>
+  <text class="fig-note" x="220" y="24">answer</text>
+  <text class="fig-text" x="220" y="40">pass</text>
+  <path class="fig-line" d="M104 28 H128" marker-end="url(#supervise-arrow)" data-to="supervise-model"/>
+  <path class="fig-line" d="M188 28 H212" marker-end="url(#supervise-arrow)" data-to="supervise-answer"/>
+  <rect class="fig-box fig-focus" x="212" y="72" width="80" height="40" rx="4"/>
+  <text class="fig-note" x="220" y="88">label</text>
+  <text class="fig-text supervise-label" x="220" y="104">fail</text>
+  <path class="fig-line" d="M252 48 V72"/>
+  <text class="fig-note" x="244" y="64" text-anchor="end">compare</text>
+  <path class="fig-line fig-focus" d="M252 112 V128 H158 V48" marker-end="url(#supervise-back)" data-to="supervise-model"/>
+  <text class="fig-text" x="205" y="144" text-anchor="middle">change the model</text>
+</svg>
+```
+
+```html figure=customers
+<svg viewBox="0 0 300 200" role="img" aria-label="Two number lines with the four customers as numbered dots. Spent a month, 0 to 12,000 rupees: customers 2 and 4 at 1,500 and 3,000 are grouped as low spenders, customers 1 and 3 at 8,000 and 11,000 as big spenders. Visits a month, 0 to 10: customers 2 and 1 at 2 and 4 are grouped as seldom, customers 4 and 3 at 8 and 9 as often. Customer 4 is marked in both.">
+  <style>.customers-dot { fill: var(--muted); } .customers-four { fill: var(--accent); } .fig-text.customers-four { fill: var(--accent); }</style>
+  <text class="fig-note" x="8" y="14">spent a month, rupees</text>
+  <path class="fig-line" d="M20 54 H280 M20 51 V57 M280 51 V57"/>
+  <text class="fig-note" x="20" y="74" text-anchor="middle">0</text>
+  <text class="fig-note" x="280" y="74" text-anchor="end">12,000</text>
+  <rect class="fig-line" x="40.5" y="28" width="56.5" height="34" rx="10"/>
+  <text class="fig-note" x="68.75" y="90" text-anchor="middle">low spenders</text>
+  <rect class="fig-line" x="181.333" y="28" width="89" height="34" rx="10"/>
+  <text class="fig-note" x="225.833" y="90" text-anchor="middle">big spenders</text>
+  <g data-count="4">
+    <circle class="customers-dot" cx="193.3" cy="54" r="4" data-item=""/>
+    <text class="fig-text" x="193.3" y="44" text-anchor="middle">1</text>
+    <circle class="customers-dot" cx="52.5" cy="54" r="4" data-item=""/>
+    <text class="fig-text" x="52.5" y="44" text-anchor="middle">2</text>
+    <circle class="customers-dot" cx="258.3" cy="54" r="4" data-item=""/>
+    <text class="fig-text" x="258.3" y="44" text-anchor="middle">3</text>
+    <circle class="customers-four" cx="85.0" cy="54" r="4" data-item=""/>
+    <text class="fig-text customers-four" x="85" y="44" text-anchor="middle">4</text>
+  </g>
+  <text class="fig-note" x="8" y="116">visits a month</text>
+  <path class="fig-line" d="M20 156 H280 M20 153 V159 M280 153 V159"/>
+  <text class="fig-note" x="20" y="176" text-anchor="middle">0</text>
+  <text class="fig-note" x="280" y="176" text-anchor="end">10</text>
+  <rect class="fig-line" x="60" y="130" width="76" height="34" rx="10"/>
+  <text class="fig-note" x="98" y="192" text-anchor="middle">seldom</text>
+  <rect class="fig-line" x="216" y="130" width="50" height="34" rx="10"/>
+  <text class="fig-note" x="241" y="192" text-anchor="middle">often</text>
+  <g data-count="4">
+    <circle class="customers-dot" cx="124.0" cy="156" r="4" data-item=""/>
+    <text class="fig-text" x="124" y="146" text-anchor="middle">1</text>
+    <circle class="customers-dot" cx="72.0" cy="156" r="4" data-item=""/>
+    <text class="fig-text" x="72" y="146" text-anchor="middle">2</text>
+    <circle class="customers-dot" cx="254.0" cy="156" r="4" data-item=""/>
+    <text class="fig-text" x="254" y="146" text-anchor="middle">3</text>
+    <circle class="customers-four" cx="228.0" cy="156" r="4" data-item=""/>
+    <text class="fig-text customers-four" x="228" y="146" text-anchor="middle">4</text>
+  </g>
+  <text class="fig-note" x="292" y="116" text-anchor="end">4 now goes with 3</text>
+</svg>
+```
+
 ```html figure=buttons
-<svg viewBox="0 0 360 196" role="img" aria-label="Three panels. Supervised: a square button is sent to the cup marked with a square, out of three marked cups; labelled data. Unsupervised: a heap of mixed buttons with no cups, and two groups ringed by the learner; unlabelled data. Reinforcement: three actions in a row, then a score of plus one or minus one.">
-  <defs>
-    <marker id="buttons-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
-    </marker>
-  </defs>
-  <!-- Panel 1: supervised. Three marked cups, one button going to its cup. -->
-  <rect class="fig-box" x="2" y="2" width="114" height="192" rx="4"/>
-  <text class="fig-text" x="59" y="20" text-anchor="middle">supervised</text>
-  <rect class="fig-line fig-focus" x="52" y="36" width="14" height="14"/>
-  <path class="fig-line" d="M59 54 V92" marker-end="url(#buttons-arrow)"/>
-  <rect class="fig-box" x="12" y="96" width="28" height="30" rx="2"/>
-  <circle class="fig-line" cx="26" cy="111" r="6"/>
-  <rect class="fig-box fig-focus" x="45" y="96" width="28" height="30" rx="2"/>
-  <rect class="fig-line" x="53" y="105" width="12" height="12"/>
-  <rect class="fig-box" x="78" y="96" width="28" height="30" rx="2"/>
-  <path class="fig-line" d="M92 104 L99 117 H85 z"/>
-  <text class="fig-note" x="59" y="148" text-anchor="middle">cups are marked</text>
-  <text class="fig-text" x="59" y="170" text-anchor="middle">labelled data</text>
-  <text class="fig-note" x="59" y="184" text-anchor="middle">right cup known</text>
-  <!-- Panel 2: unsupervised. A heap, no cups; the learner rings its own groups. -->
-  <rect class="fig-box" x="123" y="2" width="114" height="192" rx="4"/>
-  <text class="fig-text" x="180" y="20" text-anchor="middle">unsupervised</text>
-  <ellipse class="fig-line fig-focus" cx="156" cy="66" rx="24" ry="28" stroke-dasharray="3 3"/>
-  <ellipse class="fig-line fig-focus" cx="206" cy="92" rx="24" ry="30" stroke-dasharray="3 3"/>
-  <circle class="fig-line" cx="150" cy="52" r="6"/>
-  <circle class="fig-line" cx="164" cy="66" r="6"/>
-  <circle class="fig-line" cx="148" cy="80" r="6"/>
-  <rect class="fig-line" x="200" y="68" width="12" height="12"/>
-  <rect class="fig-line" x="192" y="90" width="12" height="12"/>
-  <rect class="fig-line" x="208" y="102" width="12" height="12"/>
-  <text class="fig-note" x="180" y="148" text-anchor="middle">no cups at all</text>
-  <text class="fig-text" x="180" y="170" text-anchor="middle">unlabelled data</text>
-  <text class="fig-note" x="180" y="184" text-anchor="middle">find the groups</text>
-  <!-- Panel 3: reinforcement. Actions first, then a score. -->
-  <rect class="fig-box" x="244" y="2" width="114" height="192" rx="4"/>
-  <text class="fig-text" x="301" y="20" text-anchor="middle">reinforcement</text>
-  <circle class="fig-line" cx="262" cy="64" r="6"/>
-  <path class="fig-line" d="M270 64 H291" marker-end="url(#buttons-arrow)"/>
-  <circle class="fig-line" cx="301" cy="64" r="6"/>
-  <path class="fig-line" d="M309 64 H330" marker-end="url(#buttons-arrow)"/>
-  <circle class="fig-line" cx="340" cy="64" r="6"/>
-  <text class="fig-note" x="301" y="46" text-anchor="middle">act, act, act</text>
-  <path class="fig-line" d="M340 72 V105 H332" marker-end="url(#buttons-arrow)"/>
-  <rect class="fig-box fig-focus" x="272" y="92" width="58" height="26" rx="2"/>
-  <text class="fig-text" x="301" y="109" text-anchor="middle">+1 / -1</text>
-  <text class="fig-note" x="301" y="148" text-anchor="middle">a score only</text>
-  <text class="fig-text" x="301" y="170" text-anchor="middle">reward, penalty</text>
-  <text class="fig-note" x="301" y="184" text-anchor="middle">after acting</text>
+<svg viewBox="0 0 300 236" role="img" aria-label="Two panels. Supervised: two cups marked by colour, one with a filled stripe and one with a hollow stripe; a filled round button and a filled square button both have arrows into the filled cup. Unsupervised: no cups; a heap of four buttons, filled and hollow, round and square, is split two ways: by colour, filled against hollow, and by shape, round against square.">
+  <style>.buttons-on { fill: var(--muted); } .buttons-head { fill: var(--accent); }</style>
+  <defs><marker id="buttons-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="buttons-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <!-- Panel 1: supervised. Marked cups; a button goes to its cup. -->
+  <text class="fig-text" x="8" y="16">supervised</text>
+  <text class="fig-note" x="292" y="16" text-anchor="end">cups marked by colour</text>
+  <path class="fig-line fig-focus" d="M60 72 V108 H132 V72" id="buttons-cup"/>
+  <rect class="buttons-on" x="74" y="96" width="44" height="7"/>
+  <path class="fig-line" d="M168 72 V108 H240 V72"/>
+  <rect class="fig-line" x="182" y="96" width="44" height="7"/>
+  <circle class="buttons-on" cx="84" cy="34" r="6"/>
+  <path class="fig-line fig-focus" d="M84 44 V70" marker-end="url(#buttons-arrow)"/>
+  <rect class="buttons-on" x="102" y="28" width="12" height="12"/>
+  <path class="fig-line fig-focus" d="M108 44 V70" marker-end="url(#buttons-arrow)"/>
+  <text class="fig-note" x="122" y="38">right cup known</text>
+  <!-- Panel 2: unsupervised. No cups; the heap can be split two ways. -->
+  <text class="fig-text" x="8" y="140">unsupervised</text>
+  <text class="fig-note" x="292" y="140" text-anchor="end">no cups</text>
+  <circle class="buttons-on" cx="30" cy="170" r="6"/>
+  <rect class="fig-line" x="56" y="160" width="12" height="12"/>
+  <rect class="buttons-on" x="36" y="190" width="12" height="12"/>
+  <circle class="fig-line" cx="72" cy="192" r="6"/>
+  <ellipse class="fig-line fig-focus" cx="132" cy="181" rx="16" ry="27" stroke-dasharray="3 3"/>
+  <circle class="buttons-on" cx="132" cy="169" r="6"/>
+  <rect class="buttons-on" x="126" y="187" width="12" height="12"/>
+  <ellipse class="fig-line fig-focus" cx="172" cy="181" rx="16" ry="27" stroke-dasharray="3 3"/>
+  <circle class="fig-line" cx="172" cy="169" r="6"/>
+  <rect class="fig-line" x="166" y="187" width="12" height="12"/>
+  <ellipse class="fig-line fig-focus" cx="230" cy="181" rx="16" ry="27" stroke-dasharray="3 3"/>
+  <circle class="buttons-on" cx="230" cy="169" r="6"/>
+  <circle class="fig-line" cx="230" cy="193" r="6"/>
+  <ellipse class="fig-line fig-focus" cx="270" cy="181" rx="16" ry="27" stroke-dasharray="3 3"/>
+  <rect class="buttons-on" x="264" y="163" width="12" height="12"/>
+  <rect class="fig-line" x="264" y="187" width="12" height="12"/>
+  <text class="fig-note" x="51" y="228" text-anchor="middle">a heap</text>
+  <text class="fig-note" x="152" y="228" text-anchor="middle">by colour</text>
+  <text class="fig-note" x="250" y="228" text-anchor="middle">by shape</text>
 </svg>
 ```
 
 ```html figure=rat
-<svg viewBox="0 0 360 214" role="img" aria-label="A loop between two boxes. The agent, the rat, sends an action to the environment, the cage with its wheel and light: run in the wheel when the light is green. The environment sends back a reward: sugar water. Below, the goal: the most sugar water in total.">
-  <defs>
-    <marker id="rat-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
-    </marker>
-  </defs>
+<svg viewBox="0 0 300 226" role="img" aria-label="A loop between two boxes. The agent, the rat, sends an action to the environment, the cage with its wheel and light: run, or not. The environment sends back two things: the light, green or not, and a reward, sugar water. Below, the goal: the most sugar water.">
+  <style>.rat-head { fill: var(--accent); } .fig-text.rat-reward { fill: var(--accent); }</style>
+  <defs><marker id="rat-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker><marker id="rat-back" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="rat-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <!-- The action goes from the agent to the environment, over the top. -->
-  <text class="fig-text" x="180" y="26" text-anchor="middle">action: run in the wheel</text>
-  <path class="fig-line" d="M65 72 V36 H295 V70" marker-end="url(#rat-arrow)"/>
-  <text class="fig-note" x="180" y="54" text-anchor="middle">when the light is green</text>
-  <rect class="fig-box" x="10" y="72" width="110" height="56" rx="4"/>
-  <text class="fig-text" x="65" y="96" text-anchor="middle">Agent</text>
-  <text class="fig-note" x="65" y="114" text-anchor="middle">the rat</text>
-  <rect class="fig-box" x="240" y="72" width="110" height="56" rx="4"/>
-  <text class="fig-text" x="295" y="92" text-anchor="middle">Environment</text>
-  <text class="fig-note" x="295" y="108" text-anchor="middle">cage, wheel</text>
-  <text class="fig-note" x="295" y="120" text-anchor="middle">and light</text>
-  <!-- The reward comes back from the environment to the agent, underneath. -->
-  <path class="fig-line fig-focus" d="M295 128 V162 H65 V130" marker-end="url(#rat-arrow)"/>
-  <text class="fig-text" x="180" y="180" text-anchor="middle">reward: sugar water</text>
-  <text class="fig-note" x="180" y="204" text-anchor="middle">goal: the most sugar water in total</text>
+  <text class="fig-text" x="150" y="22" text-anchor="middle">action</text>
+  <path class="fig-line" d="M56 64 V30 H244 V64" marker-end="url(#rat-arrow)" data-to="rat-env"/>
+  <text class="fig-note" x="150" y="48" text-anchor="middle">run, or not</text>
+  <rect class="fig-box" x="8" y="64" width="96" height="56" rx="4" id="rat-agent"/>
+  <text class="fig-text" x="56" y="88" text-anchor="middle">Agent</text>
+  <text class="fig-note" x="56" y="104" text-anchor="middle">the rat</text>
+  <rect class="fig-box" x="196" y="64" width="96" height="56" rx="4" id="rat-env"/>
+  <text class="fig-text" x="244" y="82" text-anchor="middle">Environment</text>
+  <text class="fig-note" x="244" y="98" text-anchor="middle">cage, wheel</text>
+  <text class="fig-note" x="244" y="112" text-anchor="middle">and light</text>
+  <!-- Two things come back underneath: what the rat sees, and the reward. -->
+  <path class="fig-line" d="M234 120 V144 H66 V120" marker-end="url(#rat-arrow)" data-to="rat-agent"/>
+  <text class="fig-note" x="150" y="138" text-anchor="middle">light: green or not</text>
+  <path class="fig-line fig-focus" d="M262 120 V176 H38 V120" marker-end="url(#rat-back)" data-to="rat-agent"/>
+  <text class="fig-text rat-reward" x="150" y="166" text-anchor="middle">reward</text>
+  <text class="fig-note" x="150" y="192" text-anchor="middle">sugar water</text>
+  <text class="fig-note" x="150" y="216" text-anchor="middle">goal: the most sugar water</text>
 </svg>
 ```
+
+```html figure=feedback
+<svg viewBox="0 0 300 214" role="img" aria-label="Two panels, each with three mats in a row marked circle, triangle and square, and a circle placed by mistake on the square mat. The answer, supervised feedback: an arrow moves the circle to the circle mat. A score, reinforcement feedback: minus 1, wrong, under the square mat, and question marks on the other two mats, since the right mat is still unknown.">
+  <style>.feedback-piece { fill: var(--accent); } .feedback-head { fill: var(--accent); } .fig-text.feedback-score { fill: var(--accent); }</style>
+  <defs><marker id="feedback-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="feedback-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <!-- Panel 1: the teacher moves the circle to its mat. -->
+  <text class="fig-text" x="8" y="16">the answer</text>
+  <text class="fig-note" x="292" y="16" text-anchor="end">supervised feedback</text>
+  <rect class="fig-box" x="8" y="28" width="84" height="44" rx="3" id="feedback-circle-mat"/>
+  <circle class="fig-line" cx="50" cy="50" r="10"/>
+  <rect class="fig-box" x="108" y="28" width="84" height="44" rx="3"/>
+<path class="fig-line" d="M150 40.1 L161 59.9 H139 z"/>
+  <rect class="fig-box" x="208" y="28" width="84" height="44" rx="3"/>
+<rect class="fig-line" x="240" y="40" width="20" height="20"/>
+  <circle class="feedback-piece" cx="276" cy="50" r="7"/>
+  <path class="fig-line fig-focus" d="M276 72 V86 H50 V73" marker-end="url(#feedback-arrow)" data-to="feedback-circle-mat"/>
+  <text class="fig-note" x="150" y="102" text-anchor="middle">moved to the right mat</text>
+  <!-- Panel 2: the teacher only says it is wrong. -->
+  <text class="fig-text" x="8" y="132">a score</text>
+  <text class="fig-note" x="292" y="132" text-anchor="end">reinforcement feedback</text>
+  <rect class="fig-box" x="8" y="144" width="84" height="44" rx="3"/>
+  <circle class="fig-line" cx="50" cy="166" r="10"/>
+  <rect class="fig-box" x="108" y="144" width="84" height="44" rx="3"/>
+<path class="fig-line" d="M150 156.1 L161 175.9 H139 z"/>
+  <rect class="fig-box" x="208" y="144" width="84" height="44" rx="3"/>
+<rect class="fig-line" x="240" y="156" width="20" height="20"/>
+  <circle class="feedback-piece" cx="276" cy="166" r="7"/>
+  <text class="fig-note" x="80" y="170" text-anchor="middle">?</text>
+  <text class="fig-note" x="180" y="170" text-anchor="middle">?</text>
+  <text class="fig-note" x="100" y="206" text-anchor="middle">right mat still unknown</text>
+  <text class="fig-text feedback-score" x="250" y="206" text-anchor="middle">-1: wrong</text>
+</svg>
+```
+
+```html figure=delayed
+<svg viewBox="0 0 300 178" role="img" aria-label="Two timelines that start at the same place. The rat: one action, run, and the reward, sugar water, straight after it. Checkers: twelve moves in a row; the third is marked as the deciding move; the reward, a win, comes only after the twelfth, and a measured line from the deciding move to the win reads many moves later.">
+  <style>.fig-text.delayed-reward { fill: var(--accent); }</style>
+  <!-- The rat: the reward comes straight after the action. -->
+  <text class="fig-text" x="8" y="14">rat</text>
+  <path class="fig-line fig-focus" d="M52 20 V48"/>
+  <text class="fig-note" x="52" y="60" text-anchor="middle">run</text>
+  <rect class="fig-box fig-focus" x="60" y="24" width="88" height="20" rx="3"/>
+  <text class="fig-note" x="104" y="38" text-anchor="middle">sugar water</text>
+  <!-- Checkers: twelve moves, the third decides, the result comes after the last. -->
+  <text class="fig-text" x="8" y="88">checkers</text>
+  <g data-count="12">
+    <path class="fig-line" d="M16 98 V118" data-item=""/>
+    <path class="fig-line" d="M34 98 V118" data-item=""/>
+    <path class="fig-line fig-focus" d="M52 94 V122" data-item=""/>
+    <path class="fig-line" d="M70 98 V118" data-item=""/>
+    <path class="fig-line" d="M88 98 V118" data-item=""/>
+    <path class="fig-line" d="M106 98 V118" data-item=""/>
+    <path class="fig-line" d="M124 98 V118" data-item=""/>
+    <path class="fig-line" d="M142 98 V118" data-item=""/>
+    <path class="fig-line" d="M160 98 V118" data-item=""/>
+    <path class="fig-line" d="M178 98 V118" data-item=""/>
+    <path class="fig-line" d="M196 98 V118" data-item=""/>
+    <path class="fig-line" d="M214 98 V118" data-item=""/>
+  </g>
+  <text class="fig-note" x="52" y="136" text-anchor="middle">deciding move</text>
+  <rect class="fig-box fig-focus" x="226" y="98" width="66" height="20" rx="3"/>
+  <text class="fig-note" x="259" y="112" text-anchor="middle">win</text>
+  <path class="fig-line" d="M52 154 H226 M52 150 V158 M226 150 V158"/>
+  <text class="fig-text delayed-reward" x="139" y="170" text-anchor="middle">many moves later</text>
+</svg>
+```
+
+```html figure=levels
+<svg viewBox="0 0 300 160" role="img" aria-label="The same ten rows drawn three times. Supervised: all ten are labelled, shown as triangles and squares. Semi-supervised: only two are labelled, a triangle and a square, and the other eight are dots. Unsupervised: all ten are dots, with no labels.">
+  <style>.levels-dot { fill: var(--muted); }</style>
+  <text class="fig-note" x="8" y="16">supervised</text>
+  <text class="fig-note" x="292" y="16" text-anchor="end">10 of 10 labelled</text>
+  <g data-count="10">
+    <path class="fig-line" data-item="" d="M20 30.15 L26.5 41.85 H13.5 z"/>
+    <rect class="fig-line" data-item="" x="43.5" y="30.5" width="11" height="11"/>
+    <path class="fig-line" data-item="" d="M78 30.15 L84.5 41.85 H71.5 z"/>
+    <path class="fig-line" data-item="" d="M107 30.15 L113.5 41.85 H100.5 z"/>
+    <rect class="fig-line" data-item="" x="130.5" y="30.5" width="11" height="11"/>
+    <rect class="fig-line" data-item="" x="159.5" y="30.5" width="11" height="11"/>
+    <path class="fig-line" data-item="" d="M194 30.15 L200.5 41.85 H187.5 z"/>
+    <rect class="fig-line" data-item="" x="217.5" y="30.5" width="11" height="11"/>
+    <path class="fig-line" data-item="" d="M252 30.15 L258.5 41.85 H245.5 z"/>
+    <rect class="fig-line" data-item="" x="275.5" y="30.5" width="11" height="11"/>
+  </g>
+  <text class="fig-text" x="8" y="70">semi-supervised</text>
+  <text class="fig-note" x="292" y="70" text-anchor="end">2 of 10 labelled</text>
+  <g data-count="10">
+    <circle class="levels-dot" cx="20" cy="90" r="4" data-item=""/>
+    <circle class="levels-dot" cx="49" cy="90" r="4" data-item=""/>
+    <path class="fig-line" data-item="" d="M78 84.15 L84.5 95.85 H71.5 z"/>
+    <circle class="levels-dot" cx="107" cy="90" r="4" data-item=""/>
+    <circle class="levels-dot" cx="136" cy="90" r="4" data-item=""/>
+    <circle class="levels-dot" cx="165" cy="90" r="4" data-item=""/>
+    <circle class="levels-dot" cx="194" cy="90" r="4" data-item=""/>
+    <rect class="fig-line" data-item="" x="217.5" y="84.5" width="11" height="11"/>
+    <circle class="levels-dot" cx="252" cy="90" r="4" data-item=""/>
+    <circle class="levels-dot" cx="281" cy="90" r="4" data-item=""/>
+  </g>
+  <text class="fig-note" x="8" y="124">unsupervised</text>
+  <text class="fig-note" x="292" y="124" text-anchor="end">0 of 10 labelled</text>
+  <g data-count="10">
+    <circle class="levels-dot" cx="20" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="49" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="78" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="107" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="136" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="165" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="194" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="223" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="252" cy="144" r="4" data-item=""/>
+    <circle class="levels-dot" cx="281" cy="144" r="4" data-item=""/>
+  </g>
+</svg>
+```
+
