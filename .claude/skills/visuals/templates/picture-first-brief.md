@@ -30,7 +30,9 @@ Before changing anything, list the knowledge points of the text version with
 `.claude/skills/visuals/templates/knowledge-points.md`: one row per fact, concept,
 definition, procedure, condition, negation, number, reason, worked example and analogy,
 including points made in asides, examples, "What to remember" and "Test yourself". Give
-each row a question that tests it. Write the table to KNOWLEDGE POINTS FILE (leave the
+each row a question that tests it. Under "Extra questions", write each misconception or
+new-case question as `- Q: <the question>` on one line, with its answer and reason on the
+next line as `  A: ...`: a blind test is given the Q lines only. Write the table to KNOWLEDGE POINTS FILE (leave the
 carrier column empty for now). If writing there is refused, keep the table in your
 scratchpad and put it in your report.
 
@@ -88,7 +90,8 @@ same time; never resize or navigate a tab you did not create. Reload the page af
    wrong even when no script reports it.
 
 Do not run `npm test`, commit or deploy: the main session does those. Close your tab when
-done. No people's names anywhere; no em dashes or en dashes anywhere.
+done. Keep your scratch files in a folder of your own inside your scratchpad, named after
+the post (for example `scratchpad/w2-03/`): other agents share the scratchpad. No people's names anywhere; no em dashes or en dashes anywhere.
 
 ## Report
 
