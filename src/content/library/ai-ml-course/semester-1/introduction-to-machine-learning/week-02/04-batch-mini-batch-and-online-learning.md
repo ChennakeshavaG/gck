@@ -4,90 +4,106 @@ date: 2026-10-31
 description: "A model can be trained once and then left unchanged, updated on a schedule, or updated with every new record. Which of the three suits a problem depends mostly on how fast the pattern in its data changes."
 ---
 
-A model is trained on the data available at one moment, but in most systems new data keeps arriving after that: new emails, new card payments, new share prices. Batch, mini-batch and online learning are three ways of using training data over time, and so three ways of handling that new data. In batch learning, the model is trained once on all the data available and then left unchanged. In mini-batch learning, it is updated at regular intervals with the data gathered since the last update. In online learning, it is updated with each new record as it arrives.
+A model is trained on the data available at one moment, but in most systems new data keeps arriving afterwards: new emails, new card payments, new share prices. In **batch learning** the model is trained once on all the data available and then left unchanged. In **mini-batch learning** it is updated at regular intervals with the data gathered since the last update. In **online learning** it is updated with each new record as it arrives.
 
-How a method uses its training data over time is one way of sorting learning methods. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) sorts them another way, by what the data holds: answers, no answers, or rewards. The two ways of sorting are independent, so most supervised models can be trained in any of the three ways described here. [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) gives a third way of sorting.
+```figure
+bmo-timelines
+The same new records (grey dots) handled three ways. Each accent bar is an update of the model. The mini-batch periods are equal in time and hold however many records arrived: 3, 7, then 4. All three start from a first model trained on historical data (train).
+```
+
+This is one way of sorting learning methods. It is independent of the sorting in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), by what the data holds: answers, no answers or rewards. So most supervised models can be trained in any of the three ways. [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) gives a third way.
 
 ## Batch learning: train once, then freeze
 
-In **batch learning**, the model is trained on all the training data available at once. Before training starts, the data is split into sets for training and for checking; [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) explains the training, validation and test sets. The model learns from the training set. "All the data" here means all of the training set, with nothing in it held back.
+In batch learning the model is trained on all the training data at once: all of the training set, after the data is split into training, validation and test sets ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
 
-Training is seldom done only once. The first model is rarely the best one, so a person changes the settings that are chosen before training (the hyperparameters, which the same post explains), trains the model again, checks the result, and repeats until the results are good enough. Each of these runs reads all the training data again. Suppose there is 50 GB of training data and one run takes three hours: trying twenty settings then takes 60 hours of computing. Every later change, even a small one, means another full run over all the data.
-
-Because it is so costly, batch training is done **offline**: away from the live system, before the model is put into use. When the results are good, the model is frozen, which means its learned numbers no longer change, and it is launched into production. From then on it learns nothing more. It only gives answers for the new records it is shown.
-
-A batch model can still take in new data, but only by being trained again from scratch on the old and the new data together, checked, and swapped in for the old model. Some systems do this on a schedule, every night or every week. [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) shows this loop for a spam filter: new data is added, the model is trained again, and the loop can be automated. Each turn of the loop is a full training run.
-
-Batch learning suits problems whose pattern stays the same over time. A model that reads handwritten digits is an example: a 7 written next year looks like a 7 written last year, so a model trained once keeps working. Batch learning does not suit live data that changes quickly, such as share prices. A model frozen last month knows nothing of what has happened since, and training it again on everything each time the market moves costs too much.
-
-## When new data keeps arriving
-
-When data flows in all the time and the patterns in it change, the model has to keep learning after it is launched. There are two ways to do that.
-
-In **mini-batch learning**, new data is collected for a period, such as a day, a week or a fortnight. At the end of the period, all the records collected are treated as one batch, and the model is updated with that batch. Then collection starts again. The length of the period is the designer's choice. No fixed amount of data makes a mini-batch: the period is chosen from how fast the pattern changes and how much data a period brings in. A batch model retrained on a schedule learns again from all the data each time; a mini-batch update uses only the records of the latest period.
-
-In **online learning**, also called **incremental learning**, each new record is fed to the model as it arrives, and the model changes a little with each one. Learning becomes a continuous process.
-
-Both change the model's parameters, the numbers it learned in training ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) shows what they are). The only difference between the two is when the updates happen. Mini-batch learning updates the model periodically, and online learning updates it with every record.
+The first model is rarely the best, so a person changes the hyperparameters, the settings chosen before training, and trains again until the result is good enough. Each run reads all the training data. Before looking at the figure, work out how long twenty runs take at three hours each over 50 GB.
 
 ```figure
-timelines
-Three ways to handle new data after the first training run. Small dots are new records arriving; a highlighted mark is a moment when the model is updated.
+bmo-offline
+Twenty runs of three hours, each over all 50 GB, take 60 hours of computing. The last one, good enough, is frozen and launched.
 ```
 
-The three work like three ways of processing records in a data pipeline. Batch learning is like a batch job that reads the whole table each time it runs. Mini-batch learning is like a scheduled job that picks up only the records added since its last run. Online learning is like a stream processor that handles each record as it arrives and keeps a running state; here the running state is the model.
+Because it is so costly, batch training is done **offline**: away from the live system, before the model is put into use. A **frozen** model's learned numbers no longer change, and every later change to it, even a small one, means another full run. To take in new data, the model is trained again from scratch on the old and the new data together, checked, and swapped in, as the spam filter loop of [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) does every night or every week.
 
-Every timeline in the figure starts in the same way, with a first model trained on historical data. In practice the first model is trained on data already held, usually by batch training; an online model could start blank, but its first answers would be guesses, which a fraud system cannot afford. So a fraud detection model is trained on past transactions before it judges the first new one, even if it is updated online after launch. The three names describe what happens after that first training run.
+Batch learning suits problems whose pattern stays the same over time: a 7 written next year looks like a 7 written last year, so a model that reads handwritten digits keeps working. It does not suit fast-changing data such as share prices. A model frozen last month knows nothing of what has happened since, and retraining on everything at each move of the market costs too much.
+
+## Updating after launch
+
+When data flows in all the time and its patterns change, the model has to keep learning after launch. Mini-batch learning collects new records for a period, such as a day, a week or a fortnight, then updates the model with that batch and starts again. The designer chooses the period from how fast the pattern changes and how much data it brings, so no fixed number of records makes a mini-batch. Before looking at the figure, say how much data the fourth weekly update reads.
+
+```figure
+bmo-reads
+Each bar is the data one run reads. A batch model retrained every week reads everything so far, old and new; a mini-batch update reads only the latest week.
+```
+
+Online learning, also called **incremental learning**, changes the model a little with each record as it arrives, so learning never stops. Both kinds of update change the model's parameters, the numbers it learned in training. They differ only in when the updates happen.
+
+The three match three kinds of data pipeline job: a batch job that reads the whole table each run, a scheduled job that picks up only the records added since its last run, and a stream processor whose running state is the model.
+
+The three names describe what comes after the first training run, which is usually batch training on data already held. An online model could start blank, but its first answers would be guesses, which a fraud system cannot afford.
 
 ## Two meanings of "mini-batch"
 
-The word "mini-batch" is used in two senses. The first is the update schedule described so far, in which a batch is the records of one period. The second is about a single training run, and later weeks use the word this way when they train models step by step. In this sense the training data is cut into small pieces, often of 32 records, and the model is adjusted a little after each piece; batch learning adjusts the model once each time it has read all the training data, and online learning adjusts it after every single record. Cutting the data into pieces also lets a model learn from a data set too large for the memory of one machine, if its learning algorithm can learn piece by piece. A period of time, such as "every week", points to the first sense; a number of records, such as "32 per batch", points to the second.
+Later weeks, when they train models step by step, use "mini-batch" in a second sense, inside one training run: the training data is cut into small pieces, often of 32 records, and the model is adjusted a little after each piece. Before looking at the figure, count the adjustments in one pass through 20 records fed whole, in pieces of 4, and one at a time.
 
 ```figure
-pieces
-The second sense: the same 100 records fed in three ways, in one pass through the training data; training repeats the pass many times. Each highlighted mark is a moment when the model is adjusted.
+bmo-pieces
+The second sense: one pass through 20 training records (dots), fed three ways. Each accent bar is an adjustment of the model. The first row is batch learning in this sense, and the last online learning. Training repeats the pass many times.
 ```
 
-| | First sense: an update schedule | Second sense: inside one training run |
+A period of time ("every week") points to the first sense, and a number of records ("32 per batch") to the second.
+
+| | Update schedule | Inside one training run |
 | --- | --- | --- |
-| When it happens | After the model is launched | While the model is being trained |
-| What a batch is | The records of one period, such as a week | A small piece of the training data |
-| Size of a batch | However many records arrived in the period | Chosen in advance; 32 is a common default |
-| How often the model changes | Once per period | After every piece |
+| When | After launch | During training |
+| A batch is | The records of one period | A small piece of the training data |
+| Its size | However many arrived | Chosen in advance, often 32 |
+| The model changes | Once per period | After every piece |
 
-## What changes, and what stays the same
+## What can change
 
-New data arrives in almost every system, so "the data keeps changing" needs pinning down. Three different things can change, and each calls for a different response.
+"The data keeps changing" can mean three things, each with its own response. Before looking at the figure, say which kind no update schedule can fix.
 
-1. New records arrive that follow the same pattern as the old ones. The handwritten digits are like this. A frozen model keeps working, and more data only refines it.
-2. The pattern changes while the features stay the same. The model sees the same columns as before, but the relation between those columns and the right answer has moved. This is the main case that mini-batch and online learning are for.
-3. The features themselves change: a new column is added, or one stops being recorded. The model was built for the old set of columns, so a new model has to be built and trained, whatever the update schedule.
+```figure
+bmo-changes
+Each strip holds new records on one feature, x: triangles are the upper class, squares the lower. The dashed line is where the classes really divide, and the accent mark below is the old model's cut-off; squares outlined in accent are records it now gets wrong. A column that stops being recorded needs a new model too.
+```
 
-**Concept drift** is the name for the second case: a change over time in the relation between the features and the answer. A model trained before the drift keeps giving the answers that were right before it, so its results get worse although every new record has the same columns as the old ones.
+Records that follow the old pattern only refine a model that already works. A new or missing column needs a new model, whatever the schedule, because the model was built for the old columns. The middle case, the one mini-batch and online learning are mainly for, is **concept drift**: a change over time in the relation between the features and the answer. A model trained before the drift keeps giving the old answers, so its results get worse although the columns are unchanged.
 
-A share price model shows it. Its features are fixed when it is designed, for example recent prices and trading volumes. When a prominent politician makes a statement, the market reacts, and the patterns the model learned from past prices stop holding as well as they did. The statement itself is not one of the features. The model does not read it, and the step that turns raw data into features (feature extraction, which [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) explains) stays the same. Only the pattern in the market data changes. Spam and fraud drift in the same way, because spammers and fraudsters change their methods once the old ones get caught.
+A share price model's features, such as recent prices and trading volumes, are fixed when it is designed. When a prominent politician makes a statement, the market reacts and the learned patterns hold less well, yet the statement is not a feature and feature extraction stays the same: only the pattern in the market data changes. Spam and fraud drift because spammers and fraudsters change their methods once the old ones get caught. Drift breaks an assumption met in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) and explained in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/): that new records come from the same distribution as the training records.
 
-Concept drift also breaks an assumption met in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): that the new records a model meets after training come from the same distribution as the records it was trained on. [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) explains that assumption.
+Reference data that rarely changes, such as the facts in a textbook, suits batch learning, and transaction data often needs updates, but what decides it is whether the pattern drifts. Transactions arrive every second, yet if their pattern holds, a batch model trained again now and then is enough.
 
-How fast the data changes is a rough guide to the approach. Reference data that rarely changes, such as the facts in a textbook, suits batch learning. Transaction data that keeps flowing in often needs mini-batch or online learning. What decides it is whether the pattern drifts. Transactions arrive every second, but if the pattern behind them holds, a batch model trained again now and then is enough.
+## Three models while the pattern drifts
 
-The demo below shows concept drift and the three ways of handling it, on made-up data. Each record has one feature, $x$, between 0 and 100, and belongs to one of two classes: the upper class when $x$ is above a cut-off, and the lower class otherwise. A cut-off on one feature is the simplest kind of classifier, and [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) calls it a threshold. Each day 400 records arrive, for 120 days, and the true cut-off moves at the speed you choose.
+In the figure and the demo below, each made-up record has one feature, $x$, from 0 to 100, and is in the upper class when $x$ is above a cut-off: the threshold of [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), the simplest classifier. Each day 400 records arrive, for 120 days, while the true cut-off moves.
 
-On day 0, three models start from the same first model, trained on 30 days of earlier records. The batch model is never changed. Every 7, 14 or 30 days, the mini-batch model refits its cut-off to the records gathered since its last update, and to those alone. The online model moves its cut-off a small step towards each record it gets wrong. The strip at the top shows some of the day's records (filled dots for the upper class, rings for the lower), the true cut-off as a dashed line, and each model's cut-off as a mark below. The chart shows, for each day, the share of that day's records each model got right, which is its accuracy.
+All three models start from a first model fitted to 30 earlier days. The batch model never changes. Every 7, 14 or 30 days the mini-batch model refits its cut-off to the records gathered since its last update alone. The online model moves its cut-off a small step towards each record it gets wrong. A model's **accuracy** for a day is the share of that day's records it gets right. Before looking at the figure, say which model falls furthest behind.
 
-The demo starts with fast drift. The batch model falls further behind every day. The mini-batch model drops between updates and jumps back at each one. The online model follows the cut-off closely. Tap "30 days" and the mini-batch model's drops grow deeper; tap "7 days" and they shrink. Tap "none" and the true cut-off stays still: the three models stay level near 100 percent, because with no drift a model trained once keeps working.
+```figure
+bmo-run
+Fast drift, and a mini-batch update every 14 days. Top: each model's cut-off, its one parameter. The online model changes after every record; its rings are samples every 12 days, all within one unit of the true cut-off. Bottom: accuracy, which falls over the run for the batch model and drops between updates for the mini-batch model. Records fall evenly across x, so each unit of gap between a model's cut-off and the true one costs about 1 percent.
+```
 
-```js canvas title="Three models while the pattern drifts" size=340x438 hide-code
+The demo opens on the same run. Predict what 30-day updates do to the mini-batch model's drops between updates, then tap "30 days".
+
+```js canvas title="Three models while the pattern drifts" size=340x486 hide-code
 // A made-up stream of records with one feature, x, from 0 to 100.
 // A record is in the upper class when x is above the true cut-off.
+// The whole run of 120 days is worked out at once, so the buttons can
+// move through it a day at a time. Nothing moves until "play" is tapped.
 var PER_DAY = 400;      // records arriving each day
 var DAYS = 120;         // length of a run
 var START = 40;         // the true cut-off on day 0
 var STEP = 0.5;         // how far the online model moves after a mistake
-var FRAMES_PER_DAY = 4; // animation speed
+var SHOWN = 60;         // records drawn in the strip for each day
+var FRAMES_PER_DAY = 4; // speed of "play"
+var SEED = 3;           // a fixed start, so every run has the same records
 
 // Colours chosen for the dark canvas.
-var TEXT = '#e6e6ee', DIM = '#8a8fa3', GRID = '#2a2d3a', EDGE = '#454a5c';
+var TEXT = '#e6e6ee', DIM = '#8a8fa3', GRID = '#2a2d3a', EDGE = '#454a5c', OFF = '#4a4e5c';
 var BACK = '#0a0a0f', CHOSEN = '#262a36'; // button backgrounds
 var BATCH = '#f2a65a', MINI = '#7895d8', ONLINE = '#7fd1a8';
 
@@ -101,26 +117,27 @@ var drifts = [
 var periods = [7, 14, 30];
 var drift = 2, period = 1;
 
-// The buttons, two rows of three.
+// A reader who asked their device for less motion gets the last day
+// at once from "play", with no animation.
+var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The buttons, three rows of three, below the chart. Each one reacts
+// to a tap a little outside its edges, so a finger finds it easily.
 var buttons = [];
-[0, 1, 2].forEach(function (i) {
-  buttons.push({ row: 0, i: i, x: 92 + i * 82, y: 6, w: 76, h: 34 });
-  buttons.push({ row: 1, i: i, x: 92 + i * 82, y: 46, w: 76, h: 34 });
+[0, 1, 2].forEach(function (row) {
+  [0, 1, 2].forEach(function (i) {
+    buttons.push({ row: row, i: i, x: 92 + i * 82, y: 346 + row * 50, w: 76, h: 34 });
+  });
 });
 
-// The state of one run.
-var day, batchCut, miniCut, onlineCut, gathered, history, today, wait, tick = 0;
-
-function trueCut(d) { return START + drifts[drift].speed * d; }
-
-// One day's records, labelled by a given cut-off.
-function makeRecords(cut) {
-  var list = [];
-  for (var i = 0; i < PER_DAY; i++) {
-    var x = Math.random() * 100;
-    list.push({ x: x, upper: x > cut, jitter: Math.random() });
-  }
-  return list;
+// A small random number generator with a fixed start (see SEED).
+function seeded(a) {
+  return function () {
+    a = (a + 0x6D2B79F5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 // The cut-off that makes the fewest mistakes on a set of records.
@@ -148,41 +165,54 @@ function score(records, cut) {
   return right / records.length;
 }
 
-function reset() {
+// The whole run for the chosen settings: for each day, the share each
+// model got right, the cut-offs at the end of the day, and some records.
+var run;
+function compute() {
+  var rand = seeded(SEED);
+  var speed = drifts[drift].speed;
+  function trueCut(d) { return START + speed * d; }
+  function makeRecords(cut) {
+    var list = [];
+    for (var i = 0; i < PER_DAY; i++) {
+      var x = rand() * 100;
+      list.push({ x: x, upper: x > cut, jitter: rand() });
+    }
+    return list;
+  }
   // The first model: fitted to 30 days of earlier records, before any drift.
   var past = [];
   for (var d = 0; d < 30; d++) past = past.concat(makeRecords(START));
-  batchCut = miniCut = onlineCut = fit(past);
-  day = 0;
-  gathered = [];
-  history = [];
-  today = past.slice(0, 60);
-  wait = 0;
+  var first = fit(past);
+  var batchCut = first, miniCut = first, onlineCut = first, gathered = [];
+  run = { first: first, shown: past.slice(0, SHOWN), days: [] };
+  for (var d = 0; d < DAYS; d++) {
+    var records = makeRecords(trueCut(d));
+    var row = { batch: score(records, batchCut), mini: score(records, miniCut) };
+    // The online model answers each record, then learns from it.
+    var right = 0;
+    records.forEach(function (r) {
+      var saysUpper = r.x > onlineCut;
+      if (saysUpper === r.upper) { right++; return; }
+      onlineCut += saysUpper ? STEP : -STEP; // move towards the record
+    });
+    row.online = right / records.length;
+    // The mini-batch model gathers the records, and at the end of each
+    // period is fitted again to the records of that period alone.
+    gathered = gathered.concat(records);
+    if ((d + 1) % periods[period] === 0) {
+      miniCut = fit(gathered);
+      gathered = [];
+    }
+    row.trueCut = trueCut(d);
+    row.cuts = [batchCut, miniCut, onlineCut];
+    row.shown = records.slice(0, SHOWN);
+    run.days.push(row);
+  }
 }
 
-// One day passes.
-function step() {
-  var records = makeRecords(trueCut(day));
-  var row = { batch: score(records, batchCut), mini: score(records, miniCut) };
-  // The online model answers each record, then learns from it.
-  var right = 0;
-  records.forEach(function (r) {
-    var saysUpper = r.x > onlineCut;
-    if (saysUpper === r.upper) { right++; return; }
-    onlineCut += saysUpper ? STEP : -STEP; // move towards the record
-  });
-  row.online = right / records.length;
-  history.push(row);
-  // The mini-batch model gathers the records, and at the end of each
-  // period is fitted again to the records of that period.
-  gathered = gathered.concat(records);
-  if ((day + 1) % periods[period] === 0) {
-    miniCut = fit(gathered);
-    gathered = [];
-  }
-  today = records.slice(0, 60);
-  day++;
-}
+// How many days have passed: 0 to 120. The demo opens on the last day.
+var day = DAYS, playing = false, tick = 0;
 
 // Pointer position in canvas units, for mouse and touch.
 function getPos(e) {
@@ -194,6 +224,15 @@ function getPos(e) {
   };
 }
 
+function frame() {
+  if (!playing) return;
+  tick++;
+  if (tick % FRAMES_PER_DAY === 0) day++;
+  if (day >= DAYS) { day = DAYS; playing = false; }
+  draw();
+  if (playing) requestAnimationFrame(frame);
+}
+
 var lastTouch = 0;
 function press(e) {
   // A phone follows every tap with copied mouse events; ignore those.
@@ -201,12 +240,22 @@ function press(e) {
   else if (Date.now() - lastTouch < 800) return;
   var p = getPos(e);
   var b = buttons.find(function (b) {
-    return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+    return p.x >= b.x - 3 && p.x <= b.x + b.w + 3 && p.y >= b.y - 8 && p.y <= b.y + b.h + 8;
   });
   if (!b) return; // a touch elsewhere still scrolls the page
   e.preventDefault();
-  if (b.row === 0) drift = b.i; else period = b.i;
-  reset();
+  if (b.row === 0) { drift = b.i; compute(); }
+  else if (b.row === 1) { period = b.i; compute(); }
+  else if (b.i === 0) { playing = false; day = Math.max(0, day - 1); }
+  else if (b.i === 2) { playing = false; day = Math.min(DAYS, day + 1); }
+  else if (playing) playing = false;
+  else if (still) day = DAYS;
+  else {
+    if (day >= DAYS) day = 0;
+    playing = true;
+    tick = 0;
+    requestAnimationFrame(frame);
+  }
   draw();
 }
 addListener(canvas, 'mousedown', press);
@@ -224,76 +273,70 @@ function draw() {
   ctx.lineWidth = 1;
   ctx.setLineDash([]);
   ctx.textBaseline = 'middle';
-
-  // The buttons, with labels for their rows.
-  ctx.textAlign = 'left';
-  ctx.fillStyle = DIM;
   ctx.font = '12px monospace';
-  ctx.fillText('drift', 8, 23);
-  ctx.font = '11px monospace';
-  ctx.fillText('mini-batch', 8, 57);
-  ctx.fillText('every', 8, 70);
-  ctx.textAlign = 'center';
-  ctx.font = '12px monospace';
-  buttons.forEach(function (b) {
-    var on = b.row === 0 ? b.i === drift : b.i === period;
-    ctx.fillStyle = on ? CHOSEN : BACK;
-    ctx.fillRect(b.x, b.y, b.w, b.h);
-    ctx.strokeStyle = on ? TEXT : EDGE;
-    ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
-    ctx.fillStyle = on ? TEXT : DIM;
-    var label = b.row === 0 ? drifts[b.i].label : periods[b.i] + ' days';
-    ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1);
-  });
 
-  // The strip: some of today's records, the true cut-off, each model's cut-off.
+  // What the strip shows: before day 1, the earlier records and the first
+  // model; after that, the latest day's records and the cut-offs it ended with.
+  var last = day > 0 ? run.days[day - 1] : null;
+  var shown = last ? last.shown : run.shown;
+  var cut = last ? last.trueCut : START;
+  var cuts = last ? last.cuts : [run.first, run.first, run.first];
+
+  // The strip: some of the day's records, the true cut-off, each model's cut-off.
   var A0 = 20, A1 = 320;
   function sx(x) { return A0 + x / 100 * (A1 - A0); }
   ctx.textAlign = 'left';
   ctx.fillStyle = TEXT;
-  ctx.fillText('day ' + day + ' of ' + DAYS, 8, 98);
+  ctx.font = '13px monospace';
+  ctx.fillText('day ' + day + ' of ' + DAYS, 8, 14);
+  ctx.font = '12px monospace';
   ctx.textAlign = 'right';
   ctx.fillStyle = DIM;
-  ctx.font = '11px monospace';
-  ctx.fillText('dashed: true cut-off', A1, 98);
+  ctx.fillText('dashed: true cut-off', A1, 14);
   ctx.strokeStyle = EDGE;
-  line(A0, 146, A1, 146);
-  today.forEach(function (r) {
-    ctx.beginPath();
-    ctx.arc(sx(r.x), 112 + r.jitter * 28, 2.5, 0, Math.PI * 2);
-    if (r.upper) { ctx.fillStyle = TEXT; ctx.fill(); }
-    else { ctx.strokeStyle = DIM; ctx.stroke(); }
+  line(A0, 62, A1, 62);
+  // Upper class: filled triangles. Lower class: hollow squares.
+  shown.forEach(function (r) {
+    var x = sx(r.x), y = 32 + r.jitter * 24;
+    if (r.upper) {
+      ctx.fillStyle = TEXT;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 3);
+      ctx.lineTo(x + 3.5, y + 3);
+      ctx.lineTo(x - 3.5, y + 3);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = DIM;
+      ctx.strokeRect(x - 2.5, y - 2.5, 5, 5);
+    }
   });
   // The true cut-off as a dashed line, drawn under the models' marks.
   ctx.strokeStyle = TEXT;
   ctx.setLineDash([4, 3]);
-  var c = sx(trueCut(Math.max(0, day - 1)));
-  line(c, 106, c, 194);
+  line(sx(cut), 24, sx(cut), 114);
   ctx.setLineDash([]);
   var lanes = [
-    { name: 'batch', cut: batchCut, colour: BATCH, y: 160 },
-    { name: 'mini-batch', cut: miniCut, colour: MINI, y: 174 },
-    { name: 'online', cut: onlineCut, colour: ONLINE, y: 188 },
+    { name: 'batch', key: 'batch', colour: BATCH, y: 78 },
+    { name: 'mini-batch', key: 'mini', colour: MINI, y: 94 },
+    { name: 'online', key: 'online', colour: ONLINE, y: 110 },
   ];
   ctx.textAlign = 'left';
-  ctx.font = '10px monospace';
   ctx.lineWidth = 3;
-  lanes.forEach(function (lane) {
+  lanes.forEach(function (lane, k) {
     ctx.fillStyle = lane.colour;
     ctx.fillText(lane.name, 8, lane.y);
     ctx.strokeStyle = lane.colour;
-    line(sx(lane.cut), lane.y - 5, sx(lane.cut), lane.y + 5);
+    line(sx(cuts[k]), lane.y - 6, sx(cuts[k]), lane.y + 6);
   });
   ctx.lineWidth = 1;
 
-  // The chart: share of each day's records that each model got right.
-  var L = 44, R = 326, T = 234, B = 400;
+  // The chart: the share of each day's records that each model got right.
+  var L = 44, R = 326, T = 166, B = 300;
   function cx(d) { return L + d / DAYS * (R - L); }
   function cy(a) { return B - (Math.max(0.5, a) - 0.5) / 0.5 * (B - T); }
   ctx.fillStyle = DIM;
-  ctx.font = '11px monospace';
-  ctx.fillText("share of the day's records right", 8, 208);
-  ctx.font = '10px monospace';
+  ctx.fillText("share of the day's records right", 8, 134);
   ctx.strokeStyle = GRID;
   [0.5, 0.6, 0.7, 0.8, 0.9, 1].forEach(function (a) {
     line(L, cy(a), R, cy(a));
@@ -301,59 +344,76 @@ function draw() {
     ctx.fillText(Math.round(a * 100) + '%', L - 6, cy(a));
   });
   ctx.textAlign = 'center';
-  [0, 30, 60, 90, 120].forEach(function (d) { ctx.fillText(String(d), cx(d), B + 12); });
+  [0, 30, 60, 90, 120].forEach(function (d) { ctx.fillText(String(d), cx(d), B + 13); });
   ctx.textAlign = 'right';
-  ctx.fillText('day', R, B + 28);
+  ctx.fillText('day', R, B + 29);
+  // The day the strip shows, as a line across the chart.
+  if (day < DAYS) {
+    ctx.strokeStyle = EDGE;
+    line(cx(day), T, cx(day), B);
+  }
   ctx.lineWidth = 2;
-  ['batch', 'mini', 'online'].forEach(function (key, k) {
-    if (history.length < 2) return;
-    ctx.strokeStyle = lanes[k].colour;
+  lanes.forEach(function (lane) {
+    if (day < 2) return;
+    ctx.strokeStyle = lane.colour;
     ctx.beginPath();
-    history.forEach(function (row, d) {
-      if (d === 0) ctx.moveTo(cx(d), cy(row[key]));
-      else ctx.lineTo(cx(d), cy(row[key]));
-    });
+    for (var d = 0; d < day; d++) {
+      var y = cy(run.days[d][lane.key]);
+      if (d === 0) ctx.moveTo(cx(d), y); else ctx.lineTo(cx(d), y);
+    }
     ctx.stroke();
   });
   ctx.lineWidth = 1;
 
-  // Today's share for each model, as a legend.
-  var last = history[history.length - 1];
+  // The day's share for each model, as a legend.
   ctx.textAlign = 'left';
-  ctx.font = '11px monospace';
-  [['batch', 'batch', 44], ['mini-batch', 'mini', 128], ['online', 'online', 238]].forEach(function (item, k) {
+  [44, 124, 238].forEach(function (x, k) {
     ctx.fillStyle = lanes[k].colour;
-    var value = last ? ' ' + Math.round(last[item[1]] * 100) + '%' : '';
-    ctx.fillText(item[0] + value, item[2], 222);
+    var value = last ? ' ' + Math.round(last[lanes[k].key] * 100) + '%' : '';
+    ctx.fillText(lanes[k].name + value, x, 152);
+  });
+
+  // The buttons, with labels for their rows.
+  ctx.fillStyle = DIM;
+  ctx.fillText('drift', 8, 363);
+  ctx.fillText('mini-batch', 8, 406);
+  ctx.fillText('every', 8, 420);
+  ctx.fillText('day', 8, 463);
+  ctx.textAlign = 'center';
+  buttons.forEach(function (b) {
+    var label, on = false, off = false;
+    if (b.row === 0) { label = drifts[b.i].label; on = b.i === drift; }
+    else if (b.row === 1) { label = periods[b.i] + ' days'; on = b.i === period; }
+    else if (b.i === 0) { label = 'back'; off = day === 0; }
+    else if (b.i === 1) { label = playing ? 'pause' : 'play'; on = playing; }
+    else { label = 'step'; off = day === DAYS; }
+    ctx.fillStyle = on ? CHOSEN : BACK;
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = on ? TEXT : EDGE;
+    ctx.strokeRect(b.x + 0.5, b.y + 0.5, b.w - 1, b.h - 1);
+    ctx.fillStyle = off ? OFF : on ? TEXT : DIM;
+    ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 1);
   });
 }
 
-function frame() {
-  tick++;
-  if (day < DAYS) {
-    if (tick % FRAMES_PER_DAY === 0) step();
-  } else if (++wait > 150) {
-    reset(); // hold the finished chart for a moment, then start again
-  }
-  draw();
-  requestAnimationFrame(frame);
-}
-
-reset();
+compute();
 draw();
-requestAnimationFrame(frame);
 ```
 
-Two things in real systems favour the slower schedules, and the demo leaves both out. In many real systems the right answer for a record comes days later, while the demo gives every record its correct class at once. Real updates and training runs also take computing time and need checking, while in the demo they cost nothing.
+With 30 days the drops grow deeper, and with 7 they shrink. With no drift all three stay near 100 percent, because a model trained once keeps working. The demo leaves out two things that favour slower schedules: in real systems the right answer often arrives days later, and an update costs computing time and checking.
 
 ## Choosing an approach for a problem
 
-Most problems can be handled with any of the three approaches, and the right choice depends on what the system is for. Four things decide it:
+Most problems can be handled with any of the three approaches, and the choice depends on what the system is for. Four things decide how often to update:
 
-- How fast the pattern changes. With no drift, batch learning is enough. The faster the drift, the more often the model needs updating.
-- How often new labelled data arrives. An update needs records with their right answers. If answers arrive once a fortnight, updating every hour has nothing new to learn from.
-- What an update or a training run costs, in computing time and in checking that the new model is still good.
-- What a stale model costs: fraud missed, spam let through, poor recommendations.
+| What to weigh | Update less often | Update more often |
+| --- | --- | --- |
+| How fast the pattern drifts | Slowly, or not at all | Quickly |
+| How soon right answers arrive | Late | Soon |
+| Cost of an update: computing, checking | High | Low |
+| Cost of a stale model: missed fraud, spam | Low | High |
+
+An update needs records with their right answers, so if answers arrive once a fortnight, hourly updates have nothing new to learn from.
 
 **Try it.** Decide which approach suits each of these before reading the answers.
 
@@ -365,40 +425,42 @@ Most problems can be handled with any of the three approaches, and the right cho
 
 > **Answers.**
 >
-> 1. Online. Prices change by the second, and the pattern behind them shifts quickly, for example after a public statement. The right answer for each prediction, the actual next price, arrives moments later, so the model can learn from every record as it comes.
-> 2. Mini-batch, with an update every day or so; batch training repeated on a schedule also works. Spammers change their wording to get past filters, so the pattern drifts, but slowly, over days. New labels come from users marking mail as spam. [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) describes why a spam filter lags behind new tricks.
-> 3. Mostly mini-batch. The word "streaming" in "streaming service" describes how the video is delivered, and says nothing about how the model learns. A viewer's tastes change slowly, so a model updated on a schedule covers most of the need. Reacting at once to what someone has just watched is usually done by giving the model that viewing as input when it recommends, with no change to the model; online updates are used where the model itself must change quickly.
-> 4. Mini-batch at least, and online where the cost of a missed fraud justifies it. Fraud patterns change as fraudsters adapt.
-> 5. It depends on what is recommended. Tastes in films and books change slowly, so batch or mini-batch learning is enough. Share prices change quickly, so share recommendations need mini-batch or online learning.
+> 1. Online. Prices change by the second and their pattern shifts quickly, as after a public statement. The right answer, the next price, arrives moments later, so the model can learn from every record.
+> 2. Mini-batch, every day or so, or batch training repeated on a schedule. Spammers change their wording, so the pattern drifts, but over days. Labels come from users marking mail as spam; [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) shows why a filter lags behind new tricks.
+> 3. Mostly mini-batch. "Streaming" describes how the video is delivered, not how the model learns, and tastes change slowly. To react at once to what someone has just watched, the model is given that viewing as input and is not changed; online updates are for a model that must itself change quickly.
+> 4. Mini-batch at least, and online where a missed fraud costs enough, since fraudsters adapt.
+> 5. It depends on what is recommended. Tastes in films and books change slowly (batch or mini-batch); share prices change quickly (mini-batch or online).
 
 ## Fraud detection, and a new kind of fraud
 
-Fraud detection is the hardest of the five to place, because several separate questions meet in it.
+Fraud detection is the hardest of the five to place, because separate questions meet in it. Drift is the reason to update often: a model trained last year misses this year's tricks. But fraud is rare: at one fraud in 50,000 payments, a bank that handles a million card payments a day sees $1{,}000{,}000 / 50{,}000 = 20$ frauds a day, and their answers come late. Before looking at the figure, say whether an update made today can learn from yesterday's payments.
 
-The reason to update a fraud model often is concept drift. Fraudsters change their methods once the old ones get caught, so a model trained last year misses this year's tricks.
+```figure
+bmo-labels
+Each column is one day's payments, and its filled part the share whose right answer is known (the shape is made up). An update made today can learn only from the filled parts.
+```
 
-Fraud is also rare, so new examples of it arrive slowly. Suppose one card payment in 50,000 is a fraud. A bank that handles a million card payments a day then sees about $1{,}000{,}000 / 50{,}000 = 20$ frauds a day. A fraud is often confirmed only when the customer reports it, which can be days or weeks later, and even a genuine payment is known to be genuine only after time passes with no complaint. Whatever the schedule, the model can learn only from payments whose answer is known, and for fraud those answers come in slowly.
+A fraud is often confirmed only when the customer reports it, days or weeks later, and a genuine payment is known to be genuine only after time passes with no complaint. Whatever the schedule, the model learns only from payments whose answer is known. Beyond that, how often to update is a matter of cost: one company may learn from every confirmed fraud at once and another weekly, and both can be right, since each trains on its own data and weighs its own costs.
 
-How often to update is then a matter of cost. For one company, each fraud may be so costly that learning from every newly confirmed case at once is worth it. For another, a weekly update is enough. Each company trains its fraud model on its own data and weighs its own costs, so two companies can rightly choose differently for what looks like the same problem.
+How many false alarms to accept is a separate question. A false positive here is a genuine payment flagged as fraud ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). The model scores each payment and flags those above a cut-off, and a company that would rather check a hundred genuine payments than miss one fraud sets the cut-off low. That decides how many payments are flagged, not how often the model learns.
 
-How many false alarms a company will accept is a separate question. A false positive, here a genuine payment flagged as fraud, is explained in [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). A fraud model usually gives each payment a score, and a payment is flagged when its score is above a cut-off. A company that would rather check a hundred genuine payments than miss one fraud sets that cut-off low, so that more payments are flagged. That choice decides how many payments are flagged. It does not decide how often the model learns.
+A classifier can only give the classes it was trained with, say genuine (A) and fraud (B). Before looking at the figure, say whether updates can teach it a third class, C, for a new kind of fraud.
 
-A model trained on historical data sorts payments into the classes it was trained with, say genuine (A) and fraud (B). When a new kind of fraud appears, the question is whether the model can learn to put it into a new class, C. No update schedule makes that possible, because a classifier can only give the classes it was trained with. Mini-batch and online updates move the decision boundary between A and B (the border between the regions given one class and the other, explained in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), but they cannot add a class. Two cases follow:
+```figure
+bmo-newclass
+The same payments, two ways. Updates change the model's parameters, which moves the boundary between the classes it already has; a class of its own for the new kind needs a new model.
+```
 
-- If the new kind of fraud only needs to be caught as fraud, updates can teach the existing model to call it B, once labelled examples of it arrive.
-- If it must be told apart as a class of its own, labelled examples of C have to be collected, and a new model trained with three classes.
-
-Until then, a new kind of fraud is often caught by anomaly detection, finding payments that do not fit the usual pattern, which [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) explains. A person reviews the flagged payments, and those confirmed as fraud become the labelled examples that the classifier needs.
+Updates move the **decision boundary**, the border between the regions given one class and another, but no schedule adds a class. If the new kind only needs to be caught as fraud, updates can teach the model to call it B once labelled examples arrive. If it must be its own class, labelled examples of C are collected and a new model is trained with three classes. Until then, anomaly detection (week 1), flagging payments that do not fit the usual pattern, often catches the new kind; a person reviews the flags, and the confirmed frauds become the labelled examples the classifier needs.
 
 ## What to remember
 
-- Batch learning trains on all the training data at once, offline, and the launched model does not learn after that. Taking in new data means another full training run.
-- Mini-batch learning, in the update sense, updates a launched model at regular intervals with the data gathered since the last update. Online (incremental) learning updates it with every new record.
-- In practice, all three start from a first model trained on historical data.
-- "Mini-batch" also means a small piece of the training data inside one training run, often 32 records. Later weeks use this sense.
-- Concept drift is a change over time in the relation between the features and the answer. It is the main reason for mini-batch and online learning. New records that follow the old pattern need no update, and new features need a new model.
-- The choice depends on how fast the pattern drifts, how often labelled data arrives, what an update costs, and what a stale model costs.
-- Updates move a classifier's decision boundary. They cannot add a new class.
+- Batch learning trains once on all the training data, offline. The launched model learns nothing more.
+- Mini-batch learning updates a launched model each period with that period's data; online (incremental) learning updates it with every record. All three start from a first model trained on historical data.
+- "Mini-batch" also means a piece of the training data inside one training run, often 32 records, the sense later weeks use.
+- Concept drift, a change over time in the relation between the features and the answer, is the main reason to update. New features need a new model.
+- How often to update depends on the drift, how soon answers arrive, and what an update and a stale model cost.
+- Updates move a classifier's decision boundary. They cannot add a class.
 
 ## Test yourself
 
@@ -406,102 +468,565 @@ Until then, a new kind of fraud is often caught by anomaly detection, finding pa
 2. A shop's demand forecast was trained by batch learning a year ago. Its columns are unchanged, but its errors have grown month by month. What has most likely happened, and what would you change?
 3. A bank adds a new column to its payment records: the type of device used for the payment. Can its online fraud model start using the column through its normal updates?
 4. One sentence says "the model is updated with a mini-batch every Sunday". Another says "training uses mini-batches of 64". Which sense of mini-batch does each use?
+5. Concept drift breaks an assumption met in week 1 and explained in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). What does it say about the new records a model meets?
+6. Draw the three timelines from memory: the first training run, new records arriving, and when each kind of model is updated.
 
 > **Answers.**
 >
 > 1. Batch learning. The way people write digits does not change from year to year, so the pattern does not drift, and a model trained once keeps working.
-> 2. Concept drift: the relation between the features and the demand has changed since the model was trained. Train it again on recent data, and from then on update it regularly: every week with mini-batch learning, or online if new sales figures arrive all the time.
-> 3. In general, no. The model was built for the old set of columns, and its updates adjust only the parameters it already has. A new model has to be built and trained with the new column included.
-> 4. The first uses the update-schedule sense: the batch is a week's records. The second uses the training sense: the training data is cut into pieces of 64 records, and the model is adjusted after each piece.
+> 2. Concept drift: the relation between the features and demand has changed. Retrain on recent data, then update regularly: weekly by mini-batch, or online if sales figures arrive all the time.
+> 3. In general, no. The model was built for the old columns, and its updates adjust only the parameters it already has. A new model has to be built and trained with the new column.
+> 4. The first uses the update-schedule sense: the batch is a week's records. The second uses the training sense: pieces of 64 records, with an adjustment after each.
+> 5. That new records come from the same distribution as the training records, part of IID.
+> 6. Each starts with a training box, with records arriving after it. Batch has no updates, mini-batch one at the end of each period, online one after every record.
 
 ## Figures
 
-```html figure=timelines
-<svg viewBox="0 0 360 294" role="img" aria-label="Three timelines, each starting with a first training run on historical data. Batch: new records arrive along the line and the model never changes. Mini-batch: new records arrive, and the model is updated at regular intervals with the records gathered since the last update. Online: the model is updated with every new record.">
-  <style>
-    .timelines-rec { fill: var(--muted); }
-    .timelines-upd { fill: var(--accent); }
-    .timelines-mark { stroke-width: 2; }
-  </style>
-  <defs>
-    <marker id="timelines-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/>
-    </marker>
-    <pattern id="timelines-recs" x="74" y="0" width="10" height="8" patternUnits="userSpaceOnUse">
-      <circle class="timelines-rec" cx="5" cy="4" r="1.6"/>
-    </pattern>
-    <pattern id="timelines-upds" x="74" y="0" width="10" height="8" patternUnits="userSpaceOnUse">
-      <circle class="timelines-upd" cx="5" cy="4" r="2.2"/>
-    </pattern>
-  </defs>
-  <text class="fig-text" x="10" y="12">Batch: train once, then freeze</text>
-  <text class="fig-note" x="344" y="26" text-anchor="end">time</text>
-  <rect class="fig-box fig-focus" x="10" y="23" width="56" height="26" rx="4"/>
-  <text class="fig-text" x="38" y="40" text-anchor="middle">train</text>
-  <path class="fig-line" d="M66 36 H344" marker-end="url(#timelines-arrow)"/>
-  <rect x="74" y="32" width="262" height="8" fill="url(#timelines-recs)"/>
-  <text class="fig-note" x="10" y="66">the model never changes; it only gives answers</text>
-  <text class="fig-text" x="10" y="108">Mini-batch: update on a schedule</text>
-  <rect class="fig-box fig-focus" x="10" y="119" width="56" height="26" rx="4"/>
-  <text class="fig-text" x="38" y="136" text-anchor="middle">train</text>
-  <path class="fig-line" d="M66 132 H344" marker-end="url(#timelines-arrow)"/>
-  <rect x="74" y="128" width="262" height="8" fill="url(#timelines-recs)"/>
-  <path class="fig-line fig-focus timelines-mark" d="M136 121 V143 M206 121 V143 M276 121 V143"/>
-  <path class="fig-line" d="M76 148 V152 H132 V148"/>
-  <text class="fig-note" x="104" y="164" text-anchor="middle">one period</text>
-  <text class="fig-note" x="10" y="182">each update uses the records since the last one</text>
-  <text class="fig-text" x="10" y="204">Online: update with every record</text>
-  <rect class="fig-box fig-focus" x="10" y="215" width="56" height="26" rx="4"/>
-  <text class="fig-text" x="38" y="232" text-anchor="middle">train</text>
-  <path class="fig-line" d="M66 228 H344" marker-end="url(#timelines-arrow)"/>
-  <rect x="74" y="224" width="262" height="8" fill="url(#timelines-upds)"/>
-  <text class="fig-note" x="10" y="258">every new record changes the model a little</text>
-  <text class="fig-note" x="10" y="286">train: the first model, from historical data</text>
+```html figure=bmo-timelines
+<svg viewBox="0 0 300 230" role="img" aria-label="Three timelines that share the same new records, grey dots arriving at uneven moments, each after a first training run. Batch: no updates. Mini-batch: an update at the end of each equal period, three in all, after 3, 7 and 4 records. Online: an update after every record, fifteen in all.">
+  <style>.bmo-timelines-rec { fill: var(--muted); } .bmo-timelines-upd { fill: var(--accent); }</style>
+  <defs><marker id="bmo-timelines-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <!-- batch -->
+  <text class="fig-text" x="8" y="20">batch</text>
+  <text class="fig-note" x="292" y="20" text-anchor="end">no updates</text>
+  <rect class="fig-box" x="8" y="30" width="44" height="22" rx="3"/>
+  <text class="fig-note" x="30" y="45" text-anchor="middle">train</text>
+  <path class="fig-line" d="M52 41 H290" marker-end="url(#bmo-timelines-arrow)"/>
+  <g data-count="15">
+    <circle class="bmo-timelines-rec" cx="67" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="88" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="110" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="131" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="141" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="150" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="160" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="169" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="178" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="188" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="210" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="226" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="239" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="255" cy="41" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="276" cy="41" r="2.5" data-item/>
+  </g>
+  <!-- mini-batch -->
+  <text class="fig-text" x="8" y="96">mini-batch</text>
+  <text class="fig-note" x="292" y="96" text-anchor="end">update each period</text>
+  <rect class="fig-box" x="8" y="106" width="44" height="22" rx="3"/>
+  <text class="fig-note" x="30" y="121" text-anchor="middle">train</text>
+  <path class="fig-line" d="M52 117 H290" marker-end="url(#bmo-timelines-arrow)"/>
+  <g data-count="15">
+    <circle class="bmo-timelines-rec" cx="67" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="88" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="110" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="131" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="141" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="150" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="160" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="169" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="178" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="188" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="210" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="226" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="239" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="255" cy="117" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="276" cy="117" r="2.5" data-item/>
+  </g>
+  <g data-count="3">
+    <rect class="bmo-timelines-upd" x="122.5" y="108" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="194.5" y="108" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="266.5" y="108" width="3" height="18" data-item/>
+  </g>
+  <path class="fig-line" d="M53 134 H123 M53 131 V137 M123 131 V137"/>
+  <text class="fig-note" x="88" y="148" text-anchor="middle">one period</text>
+  <!-- online -->
+  <text class="fig-text" x="8" y="172">online</text>
+  <text class="fig-note" x="292" y="172" text-anchor="end">update per record</text>
+  <rect class="fig-box" x="8" y="182" width="44" height="22" rx="3"/>
+  <text class="fig-note" x="30" y="197" text-anchor="middle">train</text>
+  <path class="fig-line" d="M52 193 H290" marker-end="url(#bmo-timelines-arrow)"/>
+  <g data-count="15">
+    <circle class="bmo-timelines-rec" cx="67" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="88" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="110" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="131" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="141" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="150" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="160" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="169" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="178" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="188" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="210" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="226" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="239" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="255" cy="193" r="2.5" data-item/>
+    <circle class="bmo-timelines-rec" cx="276" cy="193" r="2.5" data-item/>
+  </g>
+  <g data-count="15">
+    <rect class="bmo-timelines-upd" x="70.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="91.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="113.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="134.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="144.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="153.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="163.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="172.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="181.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="191.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="213.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="229.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="242.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="258.5" y="184" width="3" height="18" data-item/>
+    <rect class="bmo-timelines-upd" x="279.5" y="184" width="3" height="18" data-item/>
+  </g>
+  <text class="fig-note" x="290" y="216" text-anchor="end">time</text>
 </svg>
 ```
 
-```html figure=pieces
-<svg viewBox="0 0 360 236" role="img" aria-label="100 records fed through one training run in three ways: as one batch with one adjustment at the end, as ten mini-batches of 10 with an adjustment after each, and one record at a time with an adjustment after every record.">
-  <style>
-    .pieces-dot { fill: var(--accent); }
-  </style>
-  <defs>
-    <pattern id="pieces-ticks" x="10" y="0" width="3.4" height="24" patternUnits="userSpaceOnUse">
-      <path class="fig-line fig-focus" d="M1.7 0 V24"/>
-    </pattern>
-  </defs>
-  <text class="fig-text" x="10" y="14">Batch: all 100 records at once</text>
-  <rect class="fig-box" x="10" y="22" width="340" height="24" rx="3"/>
-  <text class="fig-note" x="180" y="38" text-anchor="middle">100 records</text>
-  <circle class="pieces-dot" cx="350" cy="55" r="3"/>
-  <text class="fig-note" x="342" y="59" text-anchor="end">1 adjustment</text>
-  <text class="fig-text" x="10" y="92">Mini-batch: ten pieces of 10</text>
-  <rect class="fig-box" x="10" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="44" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="78" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="112" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="146" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="180" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="214" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="248" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="282" y="100" width="31" height="24" rx="3"/>
-  <rect class="fig-box" x="316" y="100" width="34" height="24" rx="3"/>
-  <text class="fig-note" x="25.5" y="116" text-anchor="middle">10</text>
-  <text class="fig-note" x="59.5" y="116" text-anchor="middle">10</text>
-  <text class="fig-note" x="93.5" y="116" text-anchor="middle">10</text>
-  <circle class="pieces-dot" cx="41" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="75" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="109" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="143" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="177" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="211" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="245" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="279" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="313" cy="133" r="3"/>
-  <circle class="pieces-dot" cx="350" cy="133" r="3"/>
-  <text class="fig-note" x="10" y="150">10 adjustments, one after each piece</text>
-  <text class="fig-text" x="10" y="180">Online: one record at a time</text>
-  <rect x="10" y="188" width="340" height="24" fill="url(#pieces-ticks)"/>
-  <text class="fig-note" x="10" y="229">100 adjustments, one after every record</text>
+```html figure=bmo-offline
+<svg viewBox="0 0 300 96" role="img" aria-label="Offline: twenty training runs drawn as equal blocks along a time line, 3 hours each and 60 hours in all, each reading all 50 GB. The last block, good enough, leads by an arrow marked launch to a box, the frozen model, in production. It answers new records and learns nothing.">
+  <style>.bmo-offline-run { fill: none; stroke: var(--muted); } .bmo-offline-kept { fill: var(--accent); stroke: var(--accent); }</style>
+  <defs><marker id="bmo-offline-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <text class="fig-text" x="8" y="14">offline</text>
+  <text class="fig-text" x="196" y="14">in production</text>
+  <g data-count="20">
+    <rect class="bmo-offline-run" x="8.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="15.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="22.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="29.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="36.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="43.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="50.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="57.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="64.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="71.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="78.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="85.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="92.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="99.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="106.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="113.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="120.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="127.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-run" x="134.5" y="28.5" width="4" height="23" data-item/>
+    <rect class="bmo-offline-kept" x="141.5" y="28.5" width="4" height="23" data-item/>
+  </g>
+  <path class="fig-line" d="M8 60 H146 M8 57 V63 M146 57 V63"/>
+  <text class="fig-note" x="77" y="74" text-anchor="middle">20 runs of 3 h = 60 h</text>
+  <text class="fig-note" x="77" y="88" text-anchor="middle">each reads all 50 GB</text>
+  <path class="fig-line" d="M149 40 H196" marker-end="url(#bmo-offline-arrow)" data-to="bmo-offline-model"/>
+  <text class="fig-note" x="171" y="33" text-anchor="middle">launch</text>
+  <rect class="fig-box" id="bmo-offline-model" x="196" y="28" width="96" height="24" rx="3"/>
+  <text class="fig-text" x="244" y="44" text-anchor="middle">frozen model</text>
+  <text class="fig-note" x="292" y="70" text-anchor="end">answers new records</text>
+  <text class="fig-note" x="292" y="84" text-anchor="end">learns nothing</text>
+</svg>
+```
+
+```html figure=bmo-reads
+<svg viewBox="0 0 300 250" role="img" aria-label="Two panels on one time axis: historical data, then weeks 1 to 4. Each bar is the data one run reads. Batch, retrained weekly: after the first training on the historical data, each weekly run reads from the start up to that week, so the bars grow. Mini-batch, weekly: after the same first training, each update reads only its own week.">
+  <style>.bmo-reads-all { fill: var(--muted); } .bmo-reads-new { fill: var(--accent); } .bmo-reads-first { fill: var(--surface); stroke: var(--muted); }</style>
+  <!-- batch -->
+  <text class="fig-text" x="8" y="12">batch</text>
+  <text class="fig-note" x="292" y="12" text-anchor="end">retrained weekly, reads all</text>
+  <rect class="bmo-reads-first" x="8.5" y="20.5" width="83" height="13" rx="2"/>
+  <text class="fig-note" x="50" y="31" text-anchor="middle">train</text>
+  <g data-count="4">
+    <rect class="bmo-reads-all" x="8.5" y="38" width="133" height="14" rx="2" data-item/>
+    <rect class="bmo-reads-all" x="8.5" y="56" width="183" height="14" rx="2" data-item/>
+    <rect class="bmo-reads-all" x="8.5" y="74" width="233" height="14" rx="2" data-item/>
+    <rect class="bmo-reads-all" x="8.5" y="92" width="283" height="14" rx="2" data-item/>
+  </g>
+  <!-- mini-batch -->
+  <text class="fig-text" x="8" y="128">mini-batch</text>
+  <text class="fig-note" x="292" y="128" text-anchor="end">weekly, reads one week</text>
+  <rect class="bmo-reads-first" x="8.5" y="136.5" width="83" height="13" rx="2"/>
+  <text class="fig-note" x="50" y="147" text-anchor="middle">train</text>
+  <g data-count="4">
+    <rect class="bmo-reads-new" x="92.5" y="154" width="49" height="14" rx="2" data-item/>
+    <rect class="bmo-reads-new" x="142.5" y="172" width="49" height="14" rx="2" data-item/>
+    <rect class="bmo-reads-new" x="192.5" y="190" width="49" height="14" rx="2" data-item/>
+    <rect class="bmo-reads-new" x="242.5" y="208" width="49" height="14" rx="2" data-item/>
+  </g>
+  <path class="fig-line" d="M8 232 H292 M8 229 V235 M92 229 V235 M142 229 V235 M192 229 V235 M242 229 V235 M292 229 V235"/>
+  <text class="fig-note" x="50" y="246" text-anchor="middle">historical</text>
+  <text class="fig-note" x="117" y="246" text-anchor="middle">week 1</text>
+  <text class="fig-note" x="167" y="246" text-anchor="middle">week 2</text>
+  <text class="fig-note" x="217" y="246" text-anchor="middle">week 3</text>
+  <text class="fig-note" x="267" y="246" text-anchor="middle">week 4</text>
+</svg>
+```
+
+```html figure=bmo-pieces
+<svg viewBox="0 0 300 176" role="img" aria-label="20 training records as dots, fed through one pass three ways. Whole batch: one box round all 20, one adjustment after it. Pieces of 4: five boxes of four, an adjustment after each, 5 in all. One at a time: an adjustment after every record, 20 in all.">
+  <style>.bmo-pieces-rec { fill: var(--muted); } .bmo-pieces-box { fill: none; stroke: var(--muted); } .bmo-pieces-adj { fill: var(--accent); }</style>
+  <!-- whole batch -->
+  <text class="fig-text" x="8" y="14">whole batch</text>
+  <text class="fig-note" x="292" y="14" text-anchor="end">1 adjustment</text>
+  <rect class="bmo-pieces-box" x="9.25" y="28.5" width="270" height="19" rx="3"/>
+  <g data-count="20">
+    <circle class="bmo-pieces-rec" cx="16" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="29.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="43" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="56.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="70" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="83.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="97" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="110.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="124" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="137.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="151" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="164.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="178" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="191.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="205" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="218.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="232" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="245.5" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="259" cy="38" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="272.5" cy="38" r="2.5" data-item/>
+  </g>
+  <g data-count="1">
+    <rect class="bmo-pieces-adj" x="278" y="27" width="2.5" height="22" data-item/>
+  </g>
+  <!-- pieces of 4 -->
+  <text class="fig-text" x="8" y="74">pieces of 4</text>
+  <text class="fig-note" x="292" y="74" text-anchor="end">5 adjustments</text>
+  <rect class="bmo-pieces-box" x="9.25" y="88.5" width="54" height="19" rx="3"/>
+  <rect class="bmo-pieces-box" x="63.25" y="88.5" width="54" height="19" rx="3"/>
+  <rect class="bmo-pieces-box" x="117.25" y="88.5" width="54" height="19" rx="3"/>
+  <rect class="bmo-pieces-box" x="171.25" y="88.5" width="54" height="19" rx="3"/>
+  <rect class="bmo-pieces-box" x="225.25" y="88.5" width="54" height="19" rx="3"/>
+  <g data-count="20">
+    <circle class="bmo-pieces-rec" cx="16" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="29.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="43" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="56.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="70" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="83.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="97" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="110.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="124" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="137.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="151" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="164.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="178" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="191.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="205" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="218.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="232" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="245.5" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="259" cy="98" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="272.5" cy="98" r="2.5" data-item/>
+  </g>
+  <g data-count="5">
+    <rect class="bmo-pieces-adj" x="62" y="87" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="116" y="87" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="170" y="87" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="224" y="87" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="278" y="87" width="2.5" height="22" data-item/>
+  </g>
+  <!-- one at a time -->
+  <text class="fig-text" x="8" y="134">one at a time</text>
+  <text class="fig-note" x="292" y="134" text-anchor="end">20 adjustments</text>
+  <g data-count="20">
+    <circle class="bmo-pieces-rec" cx="16" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="29.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="43" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="56.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="70" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="83.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="97" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="110.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="124" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="137.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="151" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="164.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="178" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="191.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="205" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="218.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="232" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="245.5" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="259" cy="158" r="2.5" data-item/>
+    <circle class="bmo-pieces-rec" cx="272.5" cy="158" r="2.5" data-item/>
+  </g>
+  <g data-count="20">
+    <rect class="bmo-pieces-adj" x="21.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="35" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="48.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="62" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="75.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="89" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="102.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="116" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="129.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="143" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="156.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="170" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="183.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="197" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="210.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="224" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="237.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="251" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="264.5" y="147" width="2.5" height="22" data-item/>
+    <rect class="bmo-pieces-adj" x="278" y="147" width="2.5" height="22" data-item/>
+  </g>
+</svg>
+```
+
+```html figure=bmo-changes
+<svg viewBox="0 0 300 222" role="img" aria-label="Three kinds of change. 1, same pattern: twelve new records on feature x, squares below the true cut-off at 40 and triangles above it, and the model cut-off at 40 too: keep the model. 2, pattern moves: the same records, but the true cut-off is now at 62, so the three records between 40 and 62 are squares that the model, still at 40, calls upper: three records wrong, update the model. 3, columns change: the columns are now x, device and class, with device new; the model has no input for it: build a new model.">
+  <style>.bmo-changes-up { fill: var(--fg); } .bmo-changes-low { fill: var(--bg); stroke: var(--fg); } .bmo-changes-true { stroke: var(--fg); stroke-dasharray: 4 3; fill: none; } .bmo-changes-model { fill: var(--accent); } .bmo-changes-wrong { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; } .bmo-changes-new { fill: var(--surface); stroke: var(--accent); }</style>
+  <!-- 1 same pattern -->
+  <text class="fig-text" x="8" y="14">1 same pattern</text>
+  <text class="fig-note" x="292" y="14" text-anchor="end">keep the model</text>
+  <path class="fig-line" d="M16 44 H284"/>
+  <g data-count="12">
+    <rect class="bmo-changes-low" x="29.08" y="33" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="50.52" y="33" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="74.64" y="33" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="96.08" y="33" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="109.48" y="33" width="6" height="6" data-item/>
+    <path class="bmo-changes-up" d="M139.28 32.95 L142.78 39.05 L135.78 39.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M158.04 32.95 L161.54 39.05 L154.54 39.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M171.44 32.95 L174.94 39.05 L167.94 39.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M195.56 32.95 L199.06 39.05 L192.06 39.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M214.32 32.95 L217.82 39.05 L210.82 39.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M243.8 32.95 L247.3 39.05 L240.3 39.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M265.24 32.95 L268.74 39.05 L261.74 39.05 Z" data-item/>
+  </g>
+  <path class="bmo-changes-true" d="M123.2 24 V44"/>
+  <rect class="bmo-changes-model" x="121.7" y="46" width="3" height="12"/>
+  <text class="fig-note" x="129.2" y="26">true cut-off</text>
+  <text class="fig-note" x="129.2" y="56">model</text>
+  <!-- 2 pattern moves -->
+  <text class="fig-text" x="8" y="86">2 pattern moves</text>
+  <text class="fig-note" x="292" y="86" text-anchor="end">update the model</text>
+  <path class="fig-line" d="M16 116 H284"/>
+  <g data-count="12">
+    <rect class="bmo-changes-low" x="29.08" y="105" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="50.52" y="105" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="74.64" y="105" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="96.08" y="105" width="6" height="6" data-item/>
+    <rect class="bmo-changes-low" x="109.48" y="105" width="6" height="6" data-item/>
+    <rect class="bmo-changes-wrong" x="136.28" y="105" width="6" height="6" data-item/>
+    <rect class="bmo-changes-wrong" x="155.04" y="105" width="6" height="6" data-item/>
+    <rect class="bmo-changes-wrong" x="168.44" y="105" width="6" height="6" data-item/>
+    <path class="bmo-changes-up" d="M195.56 104.95 L199.06 111.05 L192.06 111.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M214.32 104.95 L217.82 111.05 L210.82 111.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M243.8 104.95 L247.3 111.05 L240.3 111.05 Z" data-item/>
+    <path class="bmo-changes-up" d="M265.24 104.95 L268.74 111.05 L261.74 111.05 Z" data-item/>
+  </g>
+  <path class="bmo-changes-true" d="M182.16 96 V116"/>
+  <rect class="bmo-changes-model" x="121.7" y="118" width="3" height="12"/>
+  <path class="fig-line" d="M127.2 124 H182.16 M182.16 121 V127"/>
+  <text class="fig-text" x="154.68" y="138" text-anchor="middle">3 records wrong</text>
+  <!-- 3 columns change -->
+  <text class="fig-text" x="8" y="168">3 columns change</text>
+  <text class="fig-note" x="292" y="168" text-anchor="end">build a new model</text>
+  <rect class="fig-box" x="16.5" y="178.5" width="31" height="21"/>
+  <text class="fig-note" x="32" y="193" text-anchor="middle">x</text>
+  <rect class="bmo-changes-new" x="48.5" y="178.5" width="55" height="21"/>
+  <text class="fig-note" x="76" y="193" text-anchor="middle">device</text>
+  <rect class="fig-box" x="104.5" y="178.5" width="47" height="21"/>
+  <text class="fig-note" x="128" y="193" text-anchor="middle">class</text>
+  <text class="fig-note" x="16" y="216">the model has no input for it</text>
+</svg>
+```
+
+```html figure=bmo-run
+<svg viewBox="0 0 300 252" role="img" aria-label="One run of 120 days with fast drift and an update every 14 days. Top, the cut-offs: the true cut-off climbs in a straight dashed line from 40 to 82; the batch model stays flat at 40; the mini-batch model climbs in steps, one every 14 days, ending at 76; the online model, which changes after every record, drawn as a ring every 12 days, stays on the true cut-off. Bottom, accuracy from 50 to 100 percent: online stays near 100, mini-batch between 90 and 100, and batch falls from 100 to about 60.">
+  <style>.bmo-run-true { stroke: var(--fg); stroke-dasharray: 4 3; fill: none; } .bmo-run-batch { stroke: var(--muted); fill: none; } .bmo-run-mini { stroke: var(--accent); fill: none; stroke-width: 1.5; } .bmo-run-online { stroke: var(--fg); fill: none; } .bmo-run-ring { fill: var(--bg); stroke: var(--fg); }</style>
+  <!-- top: the cut-offs -->
+  <text class="fig-text" x="8" y="12">cut-off</text>
+  <path class="fig-line" d="M36 18 V104 H288"/>
+  <text class="fig-note" x="30" y="101.69" text-anchor="end">40</text>
+  <path class="fig-line" d="M33 97.69 H36"/>
+  <text class="fig-note" x="30" y="70.15" text-anchor="end">60</text>
+  <path class="fig-line" d="M33 66.15 H36"/>
+  <text class="fig-note" x="30" y="38.62" text-anchor="end">80</text>
+  <path class="fig-line" d="M33 34.62 H36"/>
+  <path class="bmo-run-true" d="M36 97.69 L38.1 97.69 L288 32.01"/>
+  <path class="bmo-run-batch" d="M36 97.7 H288"/>
+  <path class="bmo-run-mini" d="M36 97.7 H65.4 V94.5 H94.8 V87.67 H124.2 V79.03 H153.6 V70.61 H183 V63.52 H212.4 V55.51 H241.8 V47.87 H271.2 V40.42 H288"/>
+  <g data-count="10">
+    <circle class="bmo-run-ring" cx="61.2" cy="91.39" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="86.4" cy="84.3" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="111.6" cy="78.78" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="136.8" cy="71.68" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="162" cy="64.59" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="187.2" cy="59.07" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="212.4" cy="52.76" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="237.6" cy="44.87" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="262.8" cy="38.57" r="2.5" data-item/>
+    <circle class="bmo-run-ring" cx="288" cy="32.26" r="2.5" data-item/>
+  </g>
+  <text class="fig-note" x="288" y="23.46" text-anchor="end">true cut-off</text>
+  <text class="fig-note" x="156" y="58.59" text-anchor="end">online</text>
+  <text class="fig-text" x="170.4" y="84.61">mini-batch</text>
+  <text class="fig-note" x="288" y="92.7" text-anchor="end">batch</text>
+  <!-- bottom: accuracy -->
+  <text class="fig-text" x="8" y="132">accuracy</text>
+  <path class="fig-line" d="M36 138 V222 H288"/>
+  <text class="fig-note" x="30" y="146" text-anchor="end">100%</text>
+  <path class="fig-line" d="M33 142 H36"/>
+  <text class="fig-note" x="30" y="186" text-anchor="end">75%</text>
+  <path class="fig-line" d="M33 182 H36"/>
+  <text class="fig-note" x="30" y="226" text-anchor="end">50%</text>
+  <path class="fig-line" d="M33 222 H36"/>
+  <path class="bmo-run-batch" d="M36 142 L38.1 142.4 L40.2 143.2 L42.3 142.8 L44.4 144.8 L46.5 144.8 L48.6 145.2 L50.7 144.8 L52.8 145.6 L54.9 146.8 L57 148.8 L59.1 148.8 L61.2 146.4 L63.3 150.8 L65.4 149.6 L67.5 149.6 L69.6 148 L71.7 149.2 L73.8 153.2 L75.9 155.2 L78 154.4 L80.1 150.4 L82.2 152.4 L84.3 155.2 L86.4 153.2 L88.5 156.4 L90.6 162.8 L92.7 159.2 L94.8 159.2 L96.9 157.6 L99 158.8 L101.1 163.2 L103.2 161.6 L105.3 162.4 L107.4 159.2 L109.5 158 L111.6 164 L113.7 161.2 L115.8 160 L117.9 165.6 L120 160 L122.1 166 L124.2 164 L126.3 163.2 L128.4 165.6 L130.5 166 L132.6 176.4 L134.7 166 L136.8 169.6 L138.9 172 L141 164.8 L143.1 167.6 L145.2 171.2 L147.3 173.6 L149.4 176 L151.5 176.8 L153.6 171.6 L155.7 178.4 L157.8 178.4 L159.9 180 L162 177.2 L164.1 172.4 L166.2 174 L168.3 179.6 L170.4 174 L172.5 177.6 L174.6 176 L176.7 180.4 L178.8 181.2 L180.9 176 L183 180.8 L185.1 177.6 L187.2 181.6 L189.3 187.2 L191.4 183.6 L193.5 184 L195.6 186 L197.7 184.4 L199.8 190.4 L201.9 188.8 L204 180 L206.1 188.8 L208.2 189.6 L210.3 186.8 L212.4 183.6 L214.5 186.4 L216.6 190 L218.7 192.4 L220.8 193.6 L222.9 199.6 L225 186.8 L227.1 190.4 L229.2 195.2 L231.3 195.6 L233.4 195.6 L235.5 198 L237.6 196.4 L239.7 197.6 L241.8 190.4 L243.9 196.4 L246 194.4 L248.1 196 L250.2 199.6 L252.3 199.2 L254.4 202.4 L256.5 206.8 L258.6 202.4 L260.7 205.6 L262.8 200.4 L264.9 206 L267 208 L269.1 207.2 L271.2 202.8 L273.3 206.8 L275.4 197.6 L277.5 208.4 L279.6 213.6 L281.7 206.4 L283.8 210.4 L285.9 205.6"/>
+  <path class="bmo-run-online" d="M36 142 L38.1 142.4 L40.2 142.8 L42.3 142 L44.4 142.4 L46.5 143.6 L48.6 142 L50.7 142.4 L52.8 142.4 L54.9 142.4 L57 142 L59.1 142.4 L61.2 142 L63.3 142.4 L65.4 142 L67.5 142.8 L69.6 142 L71.7 142 L73.8 142 L75.9 143.2 L78 142 L80.1 142.4 L82.2 142 L84.3 142.8 L86.4 142 L88.5 142.4 L90.6 142 L92.7 142.4 L94.8 142.8 L96.9 142.8 L99 142 L101.1 142.4 L103.2 142 L105.3 142.8 L107.4 142.8 L109.5 142 L111.6 142.4 L113.7 142.4 L115.8 142.4 L117.9 142.8 L120 142.4 L122.1 142.4 L124.2 142 L126.3 142.4 L128.4 142.4 L130.5 142 L132.6 142.4 L134.7 142.4 L136.8 142.8 L138.9 142.8 L141 142 L143.1 142.4 L145.2 142 L147.3 142.4 L149.4 142.4 L151.5 142.4 L153.6 142.4 L155.7 142 L157.8 142.4 L159.9 142.4 L162 142 L164.1 142.4 L166.2 142 L168.3 142.4 L170.4 142.4 L172.5 142 L174.6 142 L176.7 142.8 L178.8 142 L180.9 142.4 L183 142.4 L185.1 143.6 L187.2 143.6 L189.3 142 L191.4 142 L193.5 142.4 L195.6 142.4 L197.7 142.4 L199.8 142.4 L201.9 142 L204 142.4 L206.1 142 L208.2 142.4 L210.3 142 L212.4 142.8 L214.5 142.8 L216.6 142.4 L218.7 142.4 L220.8 142.4 L222.9 142.8 L225 142.4 L227.1 142 L229.2 142.4 L231.3 142.4 L233.4 142.4 L235.5 143.2 L237.6 142 L239.7 142.4 L241.8 142.4 L243.9 142.8 L246 142.4 L248.1 142.4 L250.2 142 L252.3 142.4 L254.4 142.4 L256.5 142.4 L258.6 142 L260.7 142.4 L262.8 142 L264.9 142.4 L267 142.4 L269.1 142.8 L271.2 142.4 L273.3 142.4 L275.4 142.4 L277.5 142 L279.6 142.4 L281.7 142.4 L283.8 143.6 L285.9 142.4"/>
+  <path class="bmo-run-mini" d="M36 142 L38.1 142.4 L40.2 143.2 L42.3 142.8 L44.4 144.8 L46.5 144.8 L48.6 145.2 L50.7 144.8 L52.8 145.6 L54.9 146.8 L57 148.8 L59.1 148.8 L61.2 146.4 L63.3 150.8 L65.4 146.4 L67.5 146.8 L69.6 146.4 L71.7 146.4 L73.8 148.4 L75.9 150 L78 151.6 L80.1 148 L82.2 148.8 L84.3 152 L86.4 150 L88.5 151.6 L90.6 156.8 L92.7 157.2 L94.8 145.6 L96.9 147.2 L99 148.4 L101.1 150.8 L103.2 151.6 L105.3 151.2 L107.4 151.2 L109.5 151.2 L111.6 152.4 L113.7 153.2 L115.8 148 L117.9 158 L120 152.4 L122.1 156 L124.2 147.2 L126.3 146 L128.4 146 L130.5 147.2 L132.6 153.2 L134.7 151.6 L136.8 150 L138.9 148 L141 148 L143.1 148.8 L145.2 154 L147.3 152.8 L149.4 155.6 L151.5 155.2 L153.6 144.8 L155.7 149.2 L157.8 147.6 L159.9 146.8 L162 149.6 L164.1 148.4 L166.2 144.8 L168.3 149.2 L170.4 147.2 L172.5 151.2 L174.6 151.6 L176.7 152 L178.8 155.2 L180.9 151.2 L183 147.2 L185.1 145.6 L187.2 149.2 L189.3 147.2 L191.4 150.4 L193.5 148.4 L195.6 150.8 L197.7 150 L199.8 150.8 L201.9 152.4 L204 151.2 L206.1 152.8 L208.2 153.2 L210.3 152.8 L212.4 147.2 L214.5 148.8 L216.6 148 L218.7 150.8 L220.8 149.2 L222.9 150.8 L225 147.6 L227.1 148.4 L229.2 150.8 L231.3 151.6 L233.4 153.2 L235.5 150 L237.6 150 L239.7 152 L241.8 146.4 L243.9 146.8 L246 148.4 L248.1 148 L250.2 148.4 L252.3 147.6 L254.4 148.8 L256.5 152 L258.6 150.8 L260.7 152.8 L262.8 152.4 L264.9 154.4 L267 157.2 L269.1 152 L271.2 144.8 L273.3 148.8 L275.4 147.2 L277.5 146 L279.6 150.8 L281.7 148 L283.8 149.2 L285.9 151.2"/>
+  <text class="fig-note" x="288" y="136" text-anchor="end">online</text>
+  <text class="fig-text" x="288" y="170" text-anchor="end">mini-batch</text>
+  <text class="fig-note" x="246" y="184.8" text-anchor="middle">batch</text>
+  <text class="fig-note" x="36" y="236" text-anchor="middle">0</text>
+  <path class="fig-line" d="M36 222 V225"/>
+  <text class="fig-note" x="162" y="236" text-anchor="middle">60</text>
+  <path class="fig-line" d="M162 222 V225"/>
+  <text class="fig-note" x="288" y="236" text-anchor="end">120 days</text>
+  <path class="fig-line" d="M288 222 V225"/>
+</svg>
+```
+
+```html figure=bmo-labels
+<svg viewBox="0 0 300 118" role="img" aria-label="Thirty-one columns, one per day from 30 days ago to today. The filled part of each column is the share of that day's payments whose right answer is known: nearly all for the oldest days, falling to none for today. The shape is made up.">
+  <style>.bmo-labels-day { fill: none; stroke: var(--muted); } .bmo-labels-known { fill: var(--muted); }</style>
+  <text class="fig-text" x="16" y="20">answer known</text>
+  <text class="fig-text" x="284" y="20" text-anchor="end">not known yet</text>
+  <g data-count="31">
+    <rect class="bmo-labels-day" x="16.5" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="16" y="30.43" width="6" height="63.57"/>
+    <rect class="bmo-labels-day" x="25.3" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="24.8" y="30.51" width="6" height="63.49"/>
+    <rect class="bmo-labels-day" x="34.1" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="33.6" y="30.6" width="6" height="63.4"/>
+    <rect class="bmo-labels-day" x="42.9" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="42.4" y="30.71" width="6" height="63.29"/>
+    <rect class="bmo-labels-day" x="51.7" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="51.2" y="30.84" width="6" height="63.16"/>
+    <rect class="bmo-labels-day" x="60.5" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="60" y="30.99" width="6" height="63.01"/>
+    <rect class="bmo-labels-day" x="69.3" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="68.8" y="31.17" width="6" height="62.83"/>
+    <rect class="bmo-labels-day" x="78.1" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="77.6" y="31.38" width="6" height="62.62"/>
+    <rect class="bmo-labels-day" x="86.9" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="86.4" y="31.64" width="6" height="62.36"/>
+    <rect class="bmo-labels-day" x="95.7" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="95.2" y="31.93" width="6" height="62.07"/>
+    <rect class="bmo-labels-day" x="104.5" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="104" y="32.28" width="6" height="61.72"/>
+    <rect class="bmo-labels-day" x="113.3" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="112.8" y="32.7" width="6" height="61.3"/>
+    <rect class="bmo-labels-day" x="122.1" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="121.6" y="33.19" width="6" height="60.81"/>
+    <rect class="bmo-labels-day" x="130.9" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="130.4" y="33.76" width="6" height="60.24"/>
+    <rect class="bmo-labels-day" x="139.7" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="139.2" y="34.45" width="6" height="59.55"/>
+    <rect class="bmo-labels-day" x="148.5" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="148" y="35.25" width="6" height="58.75"/>
+    <rect class="bmo-labels-day" x="157.3" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="156.8" y="36.21" width="6" height="57.79"/>
+    <rect class="bmo-labels-day" x="166.1" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="165.6" y="37.33" width="6" height="56.67"/>
+    <rect class="bmo-labels-day" x="174.9" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="174.4" y="38.66" width="6" height="55.34"/>
+    <rect class="bmo-labels-day" x="183.7" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="183.2" y="40.23" width="6" height="53.77"/>
+    <rect class="bmo-labels-day" x="192.5" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="192" y="42.09" width="6" height="51.91"/>
+    <rect class="bmo-labels-day" x="201.3" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="200.8" y="44.28" width="6" height="49.72"/>
+    <rect class="bmo-labels-day" x="210.1" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="209.6" y="46.87" width="6" height="47.13"/>
+    <rect class="bmo-labels-day" x="218.9" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="218.4" y="49.93" width="6" height="44.07"/>
+    <rect class="bmo-labels-day" x="227.7" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="227.2" y="53.54" width="6" height="40.46"/>
+    <rect class="bmo-labels-day" x="236.5" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="236" y="57.81" width="6" height="36.19"/>
+    <rect class="bmo-labels-day" x="245.3" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="244.8" y="62.86" width="6" height="31.14"/>
+    <rect class="bmo-labels-day" x="254.1" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="253.6" y="68.82" width="6" height="25.18"/>
+    <rect class="bmo-labels-day" x="262.9" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="262.4" y="75.86" width="6" height="18.14"/>
+    <rect class="bmo-labels-day" x="271.7" y="30.5" width="5" height="63" data-item/>
+    <rect class="bmo-labels-known" x="271.2" y="84.17" width="6" height="9.83"/>
+    <rect class="bmo-labels-day" x="280.5" y="30.5" width="5" height="63" data-item/>
+  </g>
+  <path class="fig-line" d="M16 98 H284"/>
+  <text class="fig-note" x="16" y="112">30 days ago</text>
+  <text class="fig-note" x="284" y="112" text-anchor="end">today</text>
+</svg>
+```
+
+```html figure=bmo-newclass
+<svg viewBox="0 0 300 262" role="img" aria-label="Two panels with the same payments on two features. Squares, class A, genuine, sit on the left; triangles, class B, fraud, on the right; four payments of a new kind of fraud sit in the middle. An update: the new payments are labelled B, and the boundary moves from its old place, dashed, to the left of them. A new class: the new payments are diamonds, class C, and a new model with three classes has two boundaries, A, then C, then B.">
+  <style>.bmo-newclass-a { fill: var(--bg); stroke: var(--fg); } .bmo-newclass-b { fill: var(--fg); } .bmo-newclass-c { fill: var(--accent); } .bmo-newclass-old { stroke: var(--muted); stroke-dasharray: 4 3; fill: none; }</style>
+  <!-- panel 1 -->
+  <text class="fig-text" x="8" y="14">an update</text>
+  <text class="fig-note" x="292" y="14" text-anchor="end">the boundary moves</text>
+  <g data-count="6">
+    <rect class="bmo-newclass-a" x="32.5" y="42.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="56.5" y="72.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="72.5" y="36.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="90.5" y="62.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="48.5" y="88.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="78.5" y="90.5" width="7" height="7" data-item/>
+  </g>
+  <g data-count="5">
+    <path class="bmo-newclass-b" d="M222 40.09 L226.5 47.91 L217.5 47.91 Z" data-item/>
+    <path class="bmo-newclass-b" d="M246 68.08 L250.5 75.92 L241.5 75.92 Z" data-item/>
+    <path class="bmo-newclass-b" d="M266 42.09 L270.5 49.91 L261.5 49.91 Z" data-item/>
+    <path class="bmo-newclass-b" d="M232 90.08 L236.5 97.92 L227.5 97.92 Z" data-item/>
+    <path class="bmo-newclass-b" d="M272 86.08 L276.5 93.92 L267.5 93.92 Z" data-item/>
+  </g>
+  <g data-count="4">
+    <path class="bmo-newclass-c" d="M140 44.09 L144.5 51.91 L135.5 51.91 Z" data-item/>
+    <path class="bmo-newclass-c" d="M152 70.08 L156.5 77.92 L147.5 77.92 Z" data-item/>
+    <path class="bmo-newclass-c" d="M136 82.08 L140.5 89.92 L131.5 89.92 Z" data-item/>
+    <path class="bmo-newclass-c" d="M160 92.08 L164.5 99.92 L155.5 99.92 Z" data-item/>
+  </g>
+  <path class="bmo-newclass-old" d="M196 24 L176 108"/>
+  <path class="fig-line fig-focus" d="M128 24 L108 108"/>
+  <text class="fig-note" x="198" y="34">old</text>
+  <text class="fig-note" x="110" y="34" text-anchor="end">moved</text>
+  <text class="fig-note" x="8" y="122">A genuine</text>
+  <text class="fig-note" x="292" y="122" text-anchor="end">B fraud</text>
+  <text class="fig-text" x="150" y="122" text-anchor="middle">new fraud, as B</text>
+  <!-- panel 2 -->
+  <text class="fig-text" x="8" y="146">a new class</text>
+  <text class="fig-note" x="292" y="146" text-anchor="end">a new model, 3 classes</text>
+  <g data-count="6">
+    <rect class="bmo-newclass-a" x="32.5" y="174.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="56.5" y="204.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="72.5" y="168.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="90.5" y="194.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="48.5" y="220.5" width="7" height="7" data-item/>
+    <rect class="bmo-newclass-a" x="78.5" y="222.5" width="7" height="7" data-item/>
+  </g>
+  <g data-count="5">
+    <path class="bmo-newclass-b" d="M222 172.09 L226.5 179.91 L217.5 179.91 Z" data-item/>
+    <path class="bmo-newclass-b" d="M246 200.09 L250.5 207.91 L241.5 207.91 Z" data-item/>
+    <path class="bmo-newclass-b" d="M266 174.09 L270.5 181.91 L261.5 181.91 Z" data-item/>
+    <path class="bmo-newclass-b" d="M232 222.09 L236.5 229.91 L227.5 229.91 Z" data-item/>
+    <path class="bmo-newclass-b" d="M272 218.09 L276.5 225.91 L267.5 225.91 Z" data-item/>
+  </g>
+  <g data-count="4">
+    <path class="bmo-newclass-c" d="M140 175.8 L144.2 180 L140 184.2 L135.8 180 Z" data-item/>
+    <path class="bmo-newclass-c" d="M152 201.8 L156.2 206 L152 210.2 L147.8 206 Z" data-item/>
+    <path class="bmo-newclass-c" d="M136 213.8 L140.2 218 L136 222.2 L131.8 218 Z" data-item/>
+    <path class="bmo-newclass-c" d="M160 223.8 L164.2 228 L160 232.2 L155.8 228 Z" data-item/>
+  </g>
+  <path class="fig-line" d="M128 156 L108 240"/>
+  <path class="fig-line" d="M196 156 L176 240"/>
+  <text class="fig-note" x="8" y="254">A genuine</text>
+  <text class="fig-note" x="292" y="254" text-anchor="end">B fraud</text>
+  <text class="fig-text" x="150" y="254" text-anchor="middle">C new kind</text>
 </svg>
 ```
