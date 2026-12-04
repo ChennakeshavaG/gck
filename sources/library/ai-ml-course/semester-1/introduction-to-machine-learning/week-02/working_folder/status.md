@@ -13,3 +13,7 @@
 | 5. Week page | written (outcomes, demos, To check) |
 | Browser | all pages checked at 375 wide: no sideways scroll, all figures, formulas and demos draw; demos spot-checked in light and dark |
 | terms.md | updated for weeks 1 and 2 |
+
+## Lecturer A's draft removed (2026-12-04)
+
+The owner chose lecturer B as the course's basis. Lecturer A's week 1 (posts and sources) is removed from the site and from this tree; it is kept in the git tag `ml-week-01-lecturer-a`. Paths to `week-01-draft` in this working folder (briefs, topic map, compare-with-draft.md) are a record of how the work was done.

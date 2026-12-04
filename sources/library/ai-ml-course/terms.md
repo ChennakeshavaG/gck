@@ -6,9 +6,9 @@ Read before writing a week; add to it when a week is handed over. See
 `.claude/skills/ln/SKILL.md`.
 
 Post paths below are under `library/ai-ml-course/semester-1/introduction-to-machine-learning/`
-and are written as `ml/week-01/<file>`. Weeks 1 and 2 follow lecturer B. `ml/week-01-draft/` is
-lecturer A's earlier week 1, kept until the two are brought together: terms that only it
-explains so far point there.
+and are written as `ml/week-01/<file>`. Weeks 1 and 2 follow lecturer B. Terms that a removed draft explained
+(lecturer A's week 1, kept in the git tag `ml-week-01-lecturer-a`) are left out until a post
+of the course explains them.
 
 | Term | Meaning | Symbol | First explained in |
 | --- | --- | --- | --- |
@@ -21,8 +21,6 @@ explains so far point there.
 | experience | The data the system learns from | E | ml/week-01/01-what-machine-learning-is |
 | sample | One row of a data set: one recorded case |  | ml/week-01/01-what-machine-learning-is |
 | feature, attribute | One column of a data set: one thing recorded about every case |  | ml/week-01/01-what-machine-learning-is |
-| simulator | A program that imitates the real setting, so a system can try actions at no real cost |  | ml/week-01-draft/01-what-machine-learning-is |
-| generative adversarial network (GAN) | A pair of models used to generate data that resembles real data |  | ml/week-01-draft/01-what-machine-learning-is |
 | ham | Genuine mail, as opposed to spam |  | ml/week-01/02-where-machine-learning-is-used |
 | supervised learning | Learning from data in which every example carries its answer |  | ml/week-01/04-kinds-of-learning |
 | unsupervised learning | Learning from data with no answers: finding structure |  | ml/week-01/04-kinds-of-learning |
@@ -49,30 +47,19 @@ explains so far point there.
 | semi-supervised learning | Learning from a few labelled rows and many unlabelled ones |  | ml/week-01/04-kinds-of-learning |
 | agent, environment | The learner that acts; everything it acts on |  | ml/week-01/04-kinds-of-learning |
 | action | What the agent does |  | ml/week-01/04-kinds-of-learning |
-| state | The situation as the agent sees it |  | ml/week-01-draft/06-reinforcement-learning |
 | reward, penalty | A positive or negative number that scores an outcome |  | ml/week-01/04-kinds-of-learning |
-| policy | The rule from state to action; what reinforcement learning learns |  | ml/week-01-draft/06-reinforcement-learning |
-| exploration, exploitation | Trying other actions to learn more; using what is known to be good |  | ml/week-01-draft/06-reinforcement-learning |
-| credit assignment | Working out which earlier action earned a late reward |  | ml/week-01-draft/06-reinforcement-learning |
-| self-play | A system playing against itself to make its own experience |  | ml/week-01-draft/06-reinforcement-learning |
 | batch, mini-batch, online learning | Training on all the data at once; on pieces; one sample at a time |  | ml/week-02/04-batch-mini-batch-and-online-learning |
-| pass (epoch) | One reading of the whole training data |  | ml/week-01-draft/07-from-data-to-a-model |
 | instance-based, model-based learning | Keeping the examples and comparing at prediction time; boiling them into a model |  | ml/week-02/05-instance-based-and-model-based-learning |
 | learning algorithm | The procedure training runs to produce a model from data |  | ml/week-01/01-what-machine-learning-is |
 | lazy, eager learning | Doing the work only when asked for an answer (instance-based); building a model ahead of time (model-based) |  | ml/week-02/05-instance-based-and-model-based-learning |
 | k-nearest neighbours | Answer by a vote of the k stored samples closest to the new one | k | ml/week-02/05-instance-based-and-model-based-learning |
-| hypothesis | A candidate for the true relation between x and y | h, H0 | ml/week-01-draft/07-from-data-to-a-model |
-| absolute (L1) error | How far a guess is from the true value, ignoring the sign |  | ml/week-01-draft/07-from-data-to-a-model |
 | loss, objective function | One number for how wrong the model is; the number being optimised |  | ml/week-02/06-judging-a-model-and-the-workflow |
-| optimization | The search for the parameters that make the loss smallest |  | ml/week-01-draft/07-from-data-to-a-model |
 | regularization | An extra penalty that keeps a model simple |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | hyperparameter | A setting chosen before training, not learned |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | training set, test set | Data the model learns from; data held back to score it |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | generalization | Doing well on data never seen in training |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | interpretability | How easily a person can see why a model gave its answer |  | ml/week-02/06-judging-a-model-and-the-workflow |
-| gradient, gradient descent | The slopes of the loss for every parameter; stepping downhill on them |  | ml/week-01-draft/07-from-data-to-a-model |
-| decision tree | A learned nested if / else of yes or no questions |  | ml/week-01-draft/08-lab-a-first-decision-tree |
-| root, leaf | The first question of a tree; an end point that gives the answer |  | ml/week-01-draft/08-lab-a-first-decision-tree |
+| decision tree | A learned nested if / else of yes or no questions |  | ml/week-01/01-what-machine-learning-is |
 | stratified split | A split that keeps each class's share the same in training and test |  | ml/week-01/03-when-the-data-is-wrong |
 | accuracy | The share of test samples predicted correctly |  | ml/week-01/03-when-the-data-is-wrong |
 | confusion matrix | A table of true class against predicted class |  | ml/week-01/03-when-the-data-is-wrong |

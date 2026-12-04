@@ -21,7 +21,7 @@ One page has a demo. In [supervised learning](/library/ai-ml-course/semester-1/i
 
 ## To check
 
-Every page of this week is a draft until it is approved. These notes follow the second lecturer's pace; the first lecturer's week 1 is kept as [a separate draft](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01-draft/).
+Every page of this week is a draft until it is approved.
 
 Points where the notes give a different version from the lecture:
 
