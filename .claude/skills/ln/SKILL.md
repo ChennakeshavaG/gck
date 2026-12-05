@@ -428,5 +428,14 @@ handled. Say which subject it came from when it applies to that subject only.
   text: "I don't want to feel like reading a novel". The owner wants to learn visually
   (diagrams, interactions, creative ways), with text that makes the images better. Posts
   are built picture first with the `visuals` skill, at about 2,000 to 2,500 words.
+- Weeks 4 and 5 (2026-12-05): a blind trial of four settings on one post ranked Fable at
+  medium effort first, Opus at high effort second, Sonnet at high effort third and Opus at
+  medium effort fourth. The owner chose: one Fable agent writes each post, and separate
+  agents check and fix it (Opus was used for those). When usage limits ran low the owner
+  refused to drop the separate check: "Don't change the flow." Save tokens by running
+  fewer posts at once or deferring posts, never by cutting the check or the fix.
+- From week 3 on: nothing said in a lecture is left out. Every explanation, example and
+  question goes into a post; course administration goes on the week page under "Course
+  notes". A topic map has no "Left out" list.
 - Weeks 1 and 2: the owner follows one lecturer (B) at that lecturer's pace. A faster
   lecturer's material ran ahead of the lectures and was removed.

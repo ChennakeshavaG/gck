@@ -67,6 +67,20 @@ and to earlier weeks the same way with `week-01`, `week-02` or `week-03`.
 - `08-polynomial-regression-and-basis-functions.md`: fitting a curve, transforming the data, basis functions
 - `09-bias-variance-and-overfitting.md`: underfitting and overfitting, the two error curves, ways to handle each
 
+Week 4 (`week-04/`), lecture of 2026-11-21:
+- `01-finding-the-lowest-point`, `02-the-closed-form-solution`, `03-gradient-descent`, `04-the-gradient-and-the-full-algorithm`, `05-one-step-by-hand`, `06-batch-stochastic-and-mini-batch`, `07-scoring-a-regression-model`, `08-polynomial-regression-and-basis-functions`, `09-bias-variance-and-overfitting`
+
+Webinar 1 (`week-04-webinar/`), session of 2026-11-27:
+- `01-simple-linear-regression-in-python`, `02-gradient-descent-in-code`, `03-multiple-regression-and-encoding-in-python`, `04-polynomial-regression-in-python`, `05-ridge-and-lasso-in-practice`, `06-what-the-session-did-not-reach`
+
+Week 5 (`week-05/`), lecture of 2026-11-28:
+- `01-regularization-and-ridge-regression`, `02-lasso-elastic-net-and-choosing`, `03-classification-and-decision-theory`, `04-generative-and-discriminative-models`, `05-from-a-line-to-logistic-regression`, `06-logistic-regression-boundary-and-cost`
+
+All three sets are being written over the same days. Link to any of them as
+`/library/ai-ml-course/semester-1/introduction-to-machine-learning/<folder>/<file name>/`.
+What each covers is in the three topic maps: `/Users/keshava-13944/gck/sources/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/working_folder/topic-map.md`, `/Users/keshava-13944/gck/sources/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/working_folder/topic-map.md`,
+`/Users/keshava-13944/gck/sources/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/working_folder/topic-map.md`. A post that is not written yet cannot be opened; use the map.
+
 Week 3's posts, which this week builds on most: `week-03/09-linear-regression-the-setup`
 (hypothesis, theta, x_0 = 1, theta^T x) and `week-03/10-the-cost-function` (residual, SSE,
 J, convex). Read both before writing.
@@ -136,6 +150,26 @@ Exactly these fields. The description says what the reader will understand.
   320 wide; a longer one stands on its own between $$ lines.
 - Length: about 2,000 to 2,500 words of prose where the range allows it. Covering the
   whole range comes first; where that needs more words, use pictures to carry them.
+
+## What a trial of four writers showed (2026-12-05)
+
+One post was written four ways and judged blind. The post that won did these things, and
+the others lost marks for not doing them:
+
+- **One small data set of whole numbers runs through the whole post.** Every score, rule
+  or step is worked on the same five or six rows, so each can be checked by hand against
+  a picture. Two data sets, or two-decimal numbers carried over from another post, made
+  the examples harder to follow.
+- **The picture comes before the formula**, every time. A formula given before its figure
+  was marked down.
+- **Every worked table shows its inputs**, not only its results.
+- **The first data set is drawn**, not only described.
+- **Notation matches week 3 exactly**: $y^{(i)}$ and $\hat{y}^{(i)}$ for row i, not $y_i$.
+- **No question inside the prose** outside "Test yourself", and no "week 3" or "last week"
+  in the text: name the post and link it.
+- **Length is the one thing the winner got wrong**: it ran 600 words over. Stay inside
+  2,500 words of prose (the `prose:` line of figure-check counts formulas and link
+  addresses too, so aim for 2,800 or less on that line). Cut repeats before reporting.
 
 ## Rules that do not bend
 
