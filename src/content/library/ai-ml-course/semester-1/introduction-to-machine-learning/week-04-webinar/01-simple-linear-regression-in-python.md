@@ -4,20 +4,31 @@ date: 2026-11-27
 description: "About twenty lines of Python load a table, hold back some rows, fit a straight line to the rest, predict, score and plot. Each call is explained by what goes in and what comes out."
 ---
 
-Fitting a straight line to data takes about twenty lines of Python. They load a table, hold some rows back, fit the line to the rest, predict, score the predictions and plot them. The example is 30 people, each with years of experience and a salary.
+About twenty lines of Python fit a straight line to a table of 30 people, each with years of experience and a salary, and score how well the line predicts.
 
 ## The problem: salary from years of experience
 
 ```figure
 data
-Thirty people, one dot each. Below 4 years the dots are scattered. From 4.5 years on they lie almost on one straight line.
+Thirty people, one dot each. Below 4.5 years the dots are scattered. From 4.5 years on they lie almost on one straight line.
 ```
 
 Salary is the column to predict and years of experience is the column to predict it from. Three things are to be found: whether the two columns are related, which straight line fits the rows best, and how much the salary changes when the experience changes.
 
 ## What regression analysis is, and its words
 
-**Regression analysis** is a statistical method that models how one column of numbers depends on one or more other columns. It predicts a continuous value, such as a temperature, an age, a salary or a price, by [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): the rows it learns from carry the answer. A company with five years of advertising spend and sales on record, planning to spend \$200 next year, uses it to estimate that year's sales. It is also used to forecast, to find the trend in data, and to see which input affects the result most and which least.
+**Regression analysis** is a statistical method that models how one column of numbers depends on one or more other columns: how the target changes with one feature while the other features are held fixed. It predicts a continuous value, such as a temperature, an age, a salary or a price, by [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/): the rows it learns from carry the answer. It is used to predict, to forecast, to model a time series (values recorded in time order), to find the trend in data, and to see which input affects the result most and which least. Regression shows that columns move together, not that one causes the other.
+
+A company has five years of advertising spend and sales on record and plans to spend \$200 next year. Regression estimates that year's sales.
+
+| Advertising | Sales |
+| --- | --- |
+| \$90 | \$1000 |
+| \$120 | \$1300 |
+| \$150 | \$1800 |
+| \$100 | \$1200 |
+| \$130 | \$1380 |
+| \$200 | to predict |
 
 | Word | Meaning |
 | --- | --- |
@@ -32,7 +43,7 @@ Eight methods are called regression.
 | Type | What it fits |
 | --- | --- |
 | Linear | A straight line, or a weighted sum of features |
-| Logistic | The probability of a class: it classifies, despite its name (From a line to logistic regression) |
+| Logistic | A class probability: it classifies (From a line to logistic regression) |
 | Polynomial | A curve, from powers of $x$ ([Polynomial regression and basis functions](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)) |
 | Support vector | A line that ignores misses smaller than a set margin |
 | Decision tree | Rows grouped by yes or no questions; each group's mean |
@@ -40,15 +51,7 @@ Eight methods are called regression.
 | Ridge | A line with a penalty on squared coefficients ([Regularization and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)) |
 | Lasso | A line with a penalty on coefficient sizes; some become zero ([Lasso, elastic net and choosing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/)) |
 
-**Linear regression** models the target as a straight line in the feature. With one feature it is simple linear regression, with more it is multiple linear regression ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)):
-
-$$
-h_\theta(x) = \theta_0 + \theta_1 x
-$$
-
-Here $x$ is the feature, $h_\theta(x)$ is the prediction, $\theta_0$ is the intercept (the prediction at $x = 0$) and $\theta_1$ is the slope: the change in the prediction for one more unit of $x$, positive for a rising line, negative for a falling one. Other texts write the same line as $Y = aX + b$, or as $y = a_0 + a_1 x + \varepsilon$, where the error term $\varepsilon$ is the part of an actual value that the line does not account for, small for a good model.
-
-The target must be a continuous number. A feature can be a number or a category, and a category is turned into numbers first ([Multiple regression and encoding in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/)). A linear form has $x$ to the first power only; a polynomial form adds $x^2$, $x^3$ and so on ([Polynomial regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/04-polynomial-regression-in-python/)).
+**Linear regression** models the target as a straight line in the feature. With one feature it is simple linear regression, with more it is multiple linear regression ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). The target must be a continuous number. A feature can be a number or a category, and a category is turned into numbers first ([Multiple regression and encoding in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/)). A linear form has the feature $x$ to the first power only; a polynomial form adds $x^2$, $x^3$ and so on ([Polynomial regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/04-polynomial-regression-in-python/)).
 
 ## The five steps
 
@@ -57,11 +60,11 @@ steps
 The five steps of a simple linear regression. The model learns only in step 2.
 ```
 
-Step 1 is short here: the file has no missing values and nothing to scale or encode. Two more steps follow: scoring the predictions, and predicting for a person who is not in the file.
+Step 1 is short here: the file has no missing values and nothing to scale or encode. Scoring and predicting for a new person come after them.
 
 ## Loading and looking at the data
 
-The code needs four libraries. In a notebook, a line that starts with `!` runs as a shell command, so `!pip install scikit-learn` installs the one that holds the models. A hosted lab has them installed already, and nothing has to be downloaded.
+The code needs four libraries. In a notebook, a line that starts with `!` runs as a shell command, so `!pip install scikit-learn` installs scikit-learn; `%pip install scikit-learn` is safer, as it installs into the Python the notebook runs on. A hosted lab has them installed already, so nothing has to be downloaded.
 
 ```python
 import numpy as np
@@ -108,7 +111,7 @@ plt.ylabel('Salary')
 plt.show()
 ```
 
-`plt.scatter(x, y)` draws one dot per pair of values, the next three lines set the title and the axis labels, and `plt.show()` draws the plot: the one under "The problem" above. It is only for looking at the data before fitting anything.
+`plt.scatter(x, y)` draws one dot per pair of values, the next three lines set the title and the axis labels, and `plt.show()` draws the plot: the one under "The problem" above.
 
 ## Splitting into training and test rows
 
@@ -125,7 +128,7 @@ x_train, x_test, y_train, y_test = train_test_split(
     x, y, test_size=1/3, random_state=0)
 ```
 
-`train_test_split` shuffles the rows, `x` and `y` together so that each salary stays with its years, and cuts them into two parts. It returns four arrays, always in this order: training features, test features, training targets, test targets. `test_size=1/3` is the share of rows held back: 10 of the 30, which leaves 20 for training. A whole number, such as `test_size=10`, is a count of rows.
+`train_test_split` shuffles the rows, `x` and `y` together so that each salary stays with its years, and cuts them into two parts. It returns four arrays, always in this order: training features, test features, training targets, test targets. `test_size=1/3` is the share of rows held back: 10 of the 30, which leaves 20 for training; 0.2, which keeps 80 percent for training, is also common. A whole number, such as `test_size=10`, is a count of rows.
 
 ### What the seed does
 
@@ -138,6 +141,14 @@ fit
 The 20 training rows and the line fitted to them. The ring marks the intercept. The line rises by the slope for each extra year.
 ```
 
+The line in the figure is
+
+$$
+h_\theta(x) = \theta_0 + \theta_1 x
+$$
+
+where $x$ is the feature, $h_\theta(x)$ is the prediction, $\theta_0$ is the intercept (the prediction at $x = 0$) and $\theta_1$ is the slope: the change in the prediction for one more unit of $x$, positive for a rising line, negative for a falling one. Other texts write it as $Y = aX + b$, with $a$ the slope and $b$ the intercept, as $y = b_0 + b_1 x$, or as $y = a_0 + a_1 x + \varepsilon$, where the error term $\varepsilon$ is the part of an actual value that the line does not account for.
+
 ```python
 from sklearn.linear_model import LinearRegression
 model = LinearRegression()
@@ -148,7 +159,7 @@ model.fit(x_train, y_train)
 LinearRegression()
 ```
 
-`LinearRegression()` creates a model that has learned nothing yet. `model.fit(x_train, y_train)` trains it: it finds the $\theta_0$ and $\theta_1$ that make the sum of the squared residuals on the 20 training rows as small as possible, where a residual is an actual salary minus the predicted one. `LinearRegression` solves for the two numbers directly (The closed form solution), so it has no learning rate and no loop. The same line found step by step is in Gradient descent, written out in code.
+`LinearRegression()` creates a model that has learned nothing yet. `model.fit(x_train, y_train)` trains it: it finds the $\theta_0$ and $\theta_1$ that make the sum of the squared [residuals](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) (actual minus predicted salary) on the 20 training rows as small as possible. `LinearRegression` solves for the two numbers directly (The closed form solution), so it has no learning rate and no loop. The same line found step by step is in Gradient descent, written out in code.
 
 `fit` returns the model itself, and a notebook prints the value of a cell's last line, so `LinearRegression()` appears. Every scikit-learn model works this way: `fit` builds it once from data, and `predict` then uses it any number of times, as a Java `Pattern` is compiled once and matched many times.
 
@@ -170,7 +181,7 @@ $$
 \hat{y} = 34636.73 + 5994.32 \, x
 $$
 
-where $\hat{y}$ is the predicted salary and $x$ the years of experience. Each extra year adds about 5,994 to the prediction, and a person with no experience is predicted 34,637.
+where $\hat{y}$ is the predicted salary and $x$ the years of experience.
 
 ```python
 r_sq = model.score(x_train, y_train)
@@ -181,9 +192,9 @@ print(f"R-squared, training: {r_sq:.4f}")
 R-squared, training: 0.8963
 ```
 
-`model.score(x, y)` predicts for `x` and compares the predictions with `y`. For a regression model it returns R-squared, also called the coefficient of determination: the share of the variation in the salaries that the line accounts for, where 1 is a perfect fit and 0 is no better than predicting the mean salary for everyone ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). The `f` before the string makes Python put the value of `r_sq` where the braces are, rounded to four decimals by `:.4f`.
+`model.score(x, y)` predicts for `x` and compares the predictions with `y`. For a regression model it returns R-squared, also called the coefficient of determination: the share of the variation in the salaries that the line accounts for, where 1 is a perfect fit, 0 is no better than predicting the mean salary for everyone, and below 0 is worse than that ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). The `f` before the string makes Python put the value of `r_sq` where the braces are, rounded to four decimals by `:.4f`.
 
-This 0.8963 is measured on the training rows, so it says how well the line fits rows it has already seen. The score that judges the model is read on the test rows, further down.
+This 0.8963 is measured on rows the line has already seen. The score that judges the model is read on the test rows, further down.
 
 ## Predicting
 
@@ -192,7 +203,7 @@ y_train_pred = model.predict(x_train)
 y_test_pred = model.predict(x_test)
 ```
 
-`model.predict(x)` takes a two-dimensional array of features and returns a one-dimensional array with one prediction per row. Typing `y_test` or `y_test_pred` alone in a cell prints that array; the two are side by side in the table under "Performance measures".
+`model.predict(x)` takes a two-dimensional array of features and returns a one-dimensional array with one prediction per row. Typing `y_test` or `y_test_pred` alone in a cell prints it; both are in the table under "Performance measures".
 
 ## Plotting the training and the test results
 
@@ -210,9 +221,7 @@ plt.ylabel('Salary')
 plt.show()
 ```
 
-`plt.plot(x, y)` joins the points it is given, in the order given. The predictions all lie on one straight line, so the result is that line, even though `x_train` is unsorted. The code above draws the training plot, the figure under "Fitting the model". The test plot changes only the first line, to `plt.scatter(x_test, y_test, color='blue')`, and draws the same line, because the line belongs to the model whichever rows are plotted.
-
-The training rows are fairly close to the line. The test rows are closer: only those near 4 years and the one at 1.3 years stand off it.
+`plt.plot(x, y)` joins the points it is given, in the order given. The predictions all lie on one straight line, so the result is that line, even though `x_train` is unsorted. The code above draws the training plot, the figure under "Fitting the model". The test plot changes the first line, to `plt.scatter(x_test, y_test, color='blue')`, and the title, and draws the same line, because the line belongs to the model whichever rows are plotted.
 
 The model and its scores need no plot, so a report that asks only for numbers can leave plots out. A plot is for the person reading the result: this one shows that the large misses are all below 4.5 years, which no single score shows.
 
@@ -238,7 +247,7 @@ miss
 The size of the miss on each test row, in order of experience. The four rows under 4.5 years have the largest misses.
 ```
 
-The table holds the same ten rows: the years, the actual salary, the model's prediction, and the miss, which is the actual salary minus the prediction.
+In the table, the miss is the actual salary minus the model's prediction.
 
 | Yrs | Actual | Model | Miss |
 | --- | --- | --- | --- |
@@ -269,14 +278,14 @@ Both functions take the actual values first, then the predictions. `"%.2f" % val
 
 - **Mean squared error (MSE):** the mean of the ten squared misses, 4,827,816. Its unit is the salary's unit squared, which makes it hard to read.
 - **Root mean squared error (RMSE):** the square root of the MSE, 2,197, from `np.sqrt`. A typical prediction is about 2,200 off.
-- **Mean absolute error (MAE):** the mean size of the ten misses, 1,565, from `mean_absolute_error` in the same module. It is below the RMSE because squaring gives the one miss of 5,203 more weight.
+- **Mean absolute error (MAE):** the mean size of the ten misses, 1,565, from `mean_absolute_error` in the same module. The RMSE is never below the MAE; here it is well above it because squaring gives the one miss of 5,203 more weight.
 - **R-squared:** 0.98. `model.score(x_test, y_test)` computes the same number.
 
 A model usually scores lower on its test rows than on its training rows. Here it is the other way round, 0.98 against 0.90, because of the split: of the 14 scattered rows below 4.5 years, the shuffle put 10 into the training rows and 4 into the test rows, so most test rows sit where the data is nearly a straight line.
 
 ## One split is one draw
 
-The demo below splits the same 30 rows, fits the line to the training rows (dots) and scores it on the test rows (rings). Its seed 0 does not hold back the rows that scikit-learn's seed 0 does, because its random numbers are its own. Guess first how far the test score can move when only the seed changes. Then tap "next seed" a few times, and try 6 and 15 test rows.
+The demo below splits the same 30 rows, fits the line to the training rows (dots) and scores it on the test rows (rings). Its seed 0 does not hold back the rows that scikit-learn's seed 0 does, because its random numbers are its own, so its scores differ too. Guess first how far the test score can move when only the seed changes. Then tap "next seed" a few times, and try 6 and 15 test rows.
 
 ```js canvas title="Change the seed, watch the score" size=340x372 hide-code
 // Thirty people: years of experience and salary. The rows are shuffled
@@ -467,27 +476,25 @@ update();
 draw();
 ```
 
-With 10 test rows, seeds 0 to 20 give a test R-squared anywhere from 0.64 to 0.99, on the same data with the same method. With 6 test rows, seed 3 gives $-1.75$: its six test salaries all lie between 56,000 and 67,000, so their own mean is close to each of them, and the line misses the scattered ones by more than that.
+With 10 test rows, seeds 0 to 20 give a test R-squared anywhere from 0.64 to 0.99. With 6 test rows, seed 3 gives $-1.75$: its six test salaries all lie between 56,000 and 67,000, so their own mean is close to each of them, and the line misses the scattered ones by more than that.
 
 A score from one small test set is one draw from such a range. Scoring over several splits and averaging, called cross-validation, is in [From a notebook to a full pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/).
 
-## Every call, with what goes in and what comes out
+## Every call
 
 - `read_csv`: a file path in, a DataFrame out.
-- `iloc`: row and column positions in, part of the table out.
-- `train_test_split`: x, y, the test share and a seed in, four arrays out.
-- `LinearRegression`: nothing in, a model not yet fitted out.
+- `iloc`: positions in, part of the table out.
+- `train_test_split`: x, y, share and seed in, four arrays out.
+- `LinearRegression`: nothing in, an unfitted model out.
 - `fit`: training x and y in, the fitted model out.
-- `predict`: features in two dimensions in, predictions in one dimension out.
+- `predict`: x in two dimensions in, predictions in one out.
 - `score`: x and the actual y in, R-squared out.
-- `coef_` and `intercept_`: read after `fit`, one slope per feature and the intercept.
+- `coef_`, `intercept_`: read after `fit`, the slopes and the intercept.
 
 ## What to remember
 
-- `x` is two-dimensional, one row per example and one column per feature; `y` is one-dimensional. `predict` wants two dimensions even for one value: `[[7]]`.
-- `test_size` is the share of rows held back, and `random_state` fixes which rows those are, so a run can be repeated.
-- `fit` learns the slope and the intercept from the training rows only; they are read from `coef_` and `intercept_`.
-- `score` on a regression model returns R-squared. The one on the test rows judges the model, and with few test rows it changes a lot from split to split.
+- `x` is two-dimensional; `y` is one-dimensional. `predict` wants two dimensions even for one value: `[[7]]`.
+- `test_size` is the share of rows held back, and `random_state` fixes which rows those are, so a run can be repeated.- `score` on a regression model returns R-squared. The one on the test rows judges the model, and with few test rows it changes a lot from split to split.
 
 ## Test yourself
 
@@ -495,7 +502,6 @@ A score from one small test set is one draw from such a range. Scoring over seve
 2. Work out the predicted salary for 5 years of experience from the fitted line, and write the call that makes the model compute it.
 3. `train_test_split(x, y, test_size=0.2, random_state=7)` is run on 50 rows. How many rows are in each part? What changes if `random_state` is left out, or set to 8?
 4. A model scores an R-squared of 0.95 on its training rows and 0.40 on its test rows. Is that underfitting or overfitting, and which score shows how it will do on new rows?
-5. Draw from memory the strip of rows before the split and the two groups after it. Mark the group `fit` receives and the group the final score is read on.
 
 > **Answers.**
 >
@@ -503,7 +509,6 @@ A score from one small test set is one draw from such a range. Scoring over seve
 > 2. $34636.73 + 5994.32 \times 5 \approx 64608$. The call is `model.predict([[5]])`.
 > 3. 10 test rows and 40 training rows. Left out, a different 10 rows are held back on every run. Set to 8, another 10 than with 7, but the same 10 on every run.
 > 4. Overfitting: it fits its training rows closely and fails on rows it has not seen. The test score, 0.40.
-> 5. A strip of 30 cells with 10 marked, then a group of 20 training rows, which `fit` receives, and a group of 10 test rows, on which the final score is read.
 
 ## Figures
 
@@ -537,7 +542,7 @@ A score from one small test set is one draw from such a range. Scoring over seve
 ```
 
 ```html figure=data
-<svg viewBox="0 0 300 200" role="img" aria-label="Thirty people as dots, years of experience across (1 to 8.8) and salary up (32,383 to 88,000). The dots rise from left to right. Below 4 years they are scattered; from 4.5 years on they lie almost on one straight line.">
+<svg viewBox="0 0 300 200" role="img" aria-label="Thirty people as dots, years of experience across (1 to 8.8) and salary up (32,383 to 88,000). The dots rise from left to right. Below 4.5 years they are scattered; from 4.5 years on they lie almost on one straight line.">
   <style>.data-dot { fill: var(--fg); }</style>
   <path class="fig-line" d="M54 176 H292 M54 176 V10"/>
   <path class="fig-line" d="M50 130.3 H54"/>
@@ -731,7 +736,7 @@ A score from one small test set is one draw from such a range. Scoring over seve
 ```
 
 ```html figure=fit
-<svg viewBox="0 0 300 200" role="img" aria-label="The 20 training rows as dots and the fitted line through them. The line starts at the intercept, 34,637, at 0 years, and rises by the slope, 5,994, for each extra year. From 4.5 years on the dots lie close to the line; below 4 years they are up to about 10,000 away from it.">
+<svg viewBox="0 0 300 200" role="img" aria-label="The 20 training rows as dots and the fitted line through them. The line starts at the intercept, 34,637, at 0 years, and rises by the slope, 5,994, for each extra year. From 4.5 years on the dots lie close to the line; below 4.5 years they are up to about 10,000 away from it.">
   <style>.fit-dot { fill: var(--fg); } .fit-ring { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }</style>
   <path class="fig-line" d="M54 176 H292 M54 176 V10"/>
   <path class="fig-line" d="M50 130.3 H54"/>
