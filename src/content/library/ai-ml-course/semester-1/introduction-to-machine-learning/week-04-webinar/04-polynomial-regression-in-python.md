@@ -52,7 +52,7 @@ array([  45000,   50000,   60000,   80000,  110000,  150000,  200000,
         300000,  500000, 1000000], dtype=int64)
 ```
 
-`read_csv` loads the file into a DataFrame, a table in memory, and `iloc[rows, columns]` picks cells by position ([Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/)). The column slice `1:2` means "from column 1 up to, but not including, column 2". It selects the single column Level and keeps the result two-dimensional: 10 rows by 1 column, written as the shape `(10, 1)`. scikit-learn expects features as a table with one row per case, even when there is one feature. `iloc[:, 1]` would give a flat list of 10 numbers, which `fit` rejects. In Java terms `x` is a `double[10][1]` and `y` is a `long[10]`.
+`read_csv` loads the file into a DataFrame, a table in memory, and `iloc[rows, columns]` picks cells by position ([Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/)). The column slice `1:2` means "from column 1 up to, but not including, column 2". It selects the single column Level and keeps the result two-dimensional: 10 rows by 1 column, written as the shape `(10, 1)`. scikit-learn expects features as a table with one row per case, even when there is one feature. `iloc[:, 1]` would give a flat list of 10 numbers, which `fit` rejects. In Java terms `x` is a `long[10][1]` and `y` is a `long[10]`.
 
 All ten rows are used for fitting, with none kept aside as a test set, and that limits what the scores below can say.
 
@@ -122,9 +122,14 @@ $$
 
 Each $\theta$ is a coefficient that training finds, $d$ is the number of features and $M$ is the degree. Multiple regression has several measured columns. Polynomial regression has one measured column and its powers, so the number of columns grows although only one thing was measured. With $M = 2$ the model is the quadratic $\theta_0 + \theta_1 x + \theta_2 x^2$, and $M = 3$ adds $\theta_3 x^3$ to make a cubic.
 
-All three are weighted sums of columns, so one fitting method serves them all. The word "linear" is about the coefficients: each is multiplied by a column and added, never squared ([When a line does not fit](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)).
+All three are weighted sums of columns, so one fitting method serves them all. The word "linear" is about the coefficients: each is multiplied by a column and added, never squared.
 
 ## Degree 4: the fit and the plot
+
+```figure
+curve
+The degree 4 curve and the straight line, each with its R-squared on the ten rows. The curve follows the bend.
+```
 
 ```python
 curve = LinearRegression()
@@ -147,13 +152,6 @@ $$
 
 A single coefficient here cannot be read the way a slope can: the terms are large, have opposite signs and nearly cancel.
 
-```figure
-curve
-The degree 4 curve and the straight line, each with its R-squared on the ten rows. The curve follows the bend.
-```
-
-A smooth curve is drawn by predicting at many closely spaced levels. Predicting only at the ten whole levels would draw nine straight pieces.
-
 ```python
 grid = np.arange(1, 10.01, 0.1).reshape(-1, 1)
 plt.scatter(x, y)
@@ -164,9 +162,9 @@ plt.ylabel('Salary')
 plt.show()
 ```
 
-`np.arange(1, 10.01, 0.1)` makes the numbers 1.0, 1.1 and so on up to 10.0, and `reshape(-1, 1)` turns them into one column. `scatter` draws the dots, `plot` joins points with a line and `show` displays the chart, which looks like the figure above. The grid goes through `powers.transform` before `predict`, because `curve` was fitted to five columns and must be given five.
+`np.arange(1, 10.01, 0.1)` makes the levels 1.0, 1.1 and so on up to 10.0, and `reshape(-1, 1)` turns them into one column. Predicting at these closely spaced levels draws a smooth curve; the ten whole levels alone would draw nine straight pieces. `scatter` draws the dots, `plot` joins points with a line and `show` displays the chart, which looks like the figure above. The grid goes through `powers.transform` before `predict`, because `curve` was fitted to five columns and must be given five.
 
-The curve's $R^2$ on the ten rows is 0.997 and its RMSE is 14.5 thousand, against 163 thousand for the line. Both scores are on the rows the model was fitted to. They say how closely the curve fits these ten rows, and nothing yet about new rows. The curve has one fault inside the data. At level 2 it dips to 32 thousand, below its 53 thousand at level 1, although no salary in the table falls.
+The curve's $R^2$ on the ten rows is 0.997 and its RMSE is 14.5 thousand, against 163 thousand for the line, both on the ten fitted rows. The curve has one fault inside the data. At level 2 it dips to 32 thousand, below its 53 thousand at level 1, although no salary in the table falls.
 
 ## Predicting for level 6.5, both ways
 
@@ -185,15 +183,15 @@ print(curve.predict(powers.transform([[6.5]])))
 [158862.4526515]
 ```
 
-`predict` takes a table, so one new case is written `[[6.5]]`: one row holding one value. For the curve, the value is first turned into the row 1, 6.5, 42.25, 274.625, 1785.0625, the same five columns the model was fitted to.
+`predict` takes a table, so one new case is written `[[6.5]]`: one row holding one value. For the curve, `powers.transform` first turns it into the row 1, 6.5, 42.25, 274.625, 1785.0625.
 
-The call on new data is `transform`, never `fit_transform`. A transformer is fitted once, on the training rows, and after that it is only applied. Fitting `PolynomialFeatures` again changes nothing, since it learns no numbers. A scaler or an encoder fitted again on new rows would hand the model inputs it was not trained on.
+The call on new data is `transform`, never `fit_transform`. A transformer, a step with `fit` and `transform` such as `PolynomialFeatures` or a scaler, is fitted once, on the training rows, and after that it is only applied. Fitting `PolynomialFeatures` again changes nothing, since it learns no numbers. A scaler or an encoder fitted again on new rows would hand the model inputs it was not trained on.
 
-The line says 330 thousand, more than level 8 earns, because it runs above every dot from level 4 to level 9. The curve says 159 thousand. The claim of 160 thousand agrees with the curve, so it is believable.
+The line says 330 thousand, more than level 8 earns. The curve says 159 thousand. The claim of 160 thousand agrees with it, and with every curve of degree 4 or more (159 to 175 thousand), so it is believable.
 
 ## Choosing the degree
 
-The degree is a setting chosen before fitting, and 4 was one choice among many. The way to choose is trial and error: try several degrees, plot each fit and compare. The demo below fits every degree from 1 to 9 to the ten rows. Drag along the numbered track, or tap "less" and "more". The numbers at the top are $R^2$ and the RMSE on the ten rows, and a ring marks the prediction for level 6.5. Before moving the slider, guess what $R^2$ does as the degree rises, and what the curve does at degree 9.
+The degree is a setting chosen before fitting, and 4 was one choice among many. Trial and error is where choosing starts: fit several degrees and compare them. The demo below fits every degree from 1 to 9 to the ten rows, and shows why the comparison must use rows held back from fitting. Drag along the numbered track, or tap "less" and "more". The numbers at the top are $R^2$ and the RMSE on the ten rows, and a ring marks the prediction for level 6.5. Before moving the slider, guess what $R^2$ does as the degree rises, and what the curve does at degree 9.
 
 ```js canvas title="Change the degree of the curve" size=340x388 hide-code
 // Ten rows: job level against salary in thousands. A slider sets the
@@ -436,15 +434,15 @@ fit();
 draw();
 ```
 
-$R^2$ rises with every step: 0.669, 0.916, 0.981, 0.997, and from degree 5 it is within 0.0002 of 1. At degree 9 the curve passes through all ten dots and the RMSE is 0.0. A polynomial of degree 9 has ten coefficients, enough to pass through any ten rows with different levels. So the score on the fitted rows always prefers the highest degree and cannot choose one.
+$R^2$ rises with every step: 0.669, 0.916, 0.981, 0.997, and from degree 5 it shows 0.9998 or more. At degree 9 the curve passes through all ten dots and the RMSE is 0.0. A polynomial of degree 9 has ten coefficients, enough to pass through any ten rows with different levels. So the score on the fitted rows always prefers the highest degree and cannot choose one.
 
-Past both ends of the data the curves leave the chart: degree 9 predicts 3,555 thousand for level 11 and $-94$ thousand for level 0.5, and degree 4 predicts 1,781 thousand for level 11. The answer for level 6.5 also moves with the degree: 330, 190, 133, 159 and 175 thousand for degrees 1 to 5, and close to 172 after that.
+Past both ends of the data the curves leave the chart: degree 9 predicts 3,555 thousand for level 11 and $-680$ thousand for level 0, and degree 4 predicts 1,781 thousand for level 11. The answer for level 6.5 also moves with the degree: 330, 189, 133, 159 and 175 thousand for degrees 1 to 5, 174 at degree 6, and 171 to 172 from degree 7.
 
-A higher degree makes the model more flexible: degree 10 can follow patterns that degree 2 cannot. The flexibility does the harm. Real data carries noise, random error in the recorded values ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)), and a flexible curve bends to follow the noise and the outliers of the rows it was given. That is overfitting. A degree that is too low cannot follow even the real pattern, which is underfitting. No degree is best in general: it depends on the data. When a fit shows signs of overfitting, the degree is lowered and the fit checked again.
+A higher degree makes the model more flexible: degree 10 can follow patterns that degree 2 cannot. Real data carries noise, random error in the recorded values ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)), and a flexible curve bends to follow the noise of the rows it was given, and their outliers, values far from the rest ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)). That is overfitting. A degree that is too low cannot follow even the real pattern, which is underfitting. No degree is best in general: it depends on the data. When a fit shows signs of overfitting, the degree is lowered and the fit checked again.
 
 ## Underfitting and overfitting on ten rows
 
-The straight line is the underfit here: it misses the bend whichever rows it is given ([Fitting too little and too much](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). Overfitting cannot be shown on these ten rows, for two reasons. No rows were held back, so there is nothing unseen to score on. The salaries also carry almost no noise: they lie on a smooth curve, and a high degree finds little to chase.
+The straight line is the underfit here: it misses the bend whichever rows it is given ([Fitting too little and too much](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). Overfitting cannot be shown on these ten rows: none were held back to score on, and the salaries lie on a smooth curve with almost no noise for a high degree to chase.
 
 The figure below changes both. Each salary has a made-up error of 15 to 30 thousand added or taken away, as recorded data would have, which gives 65, 25, 90, 65, 135, 120, 220, 280, 530 and 975 thousand. Levels 2, 5 and 8 are held back. Each degree is fitted to the other seven rows, and its RMSE is worked out on both groups.
 
@@ -456,18 +454,24 @@ RMSE in thousands for degrees 1 to 6. On the fitted rows it falls at every degre
 The error on the fitted rows reaches 0 at degree 6, where seven coefficients pass through seven rows. The error on the held-back rows falls until degree 4 and more than doubles at degree 5: from there the curve is following the made-up error. The degree to keep is the one with the lowest error on rows the fit never saw.
 
 ```python
-from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error
 
-x_train, x_test, y_train, y_test = train_test_split(
-    x, y, test_size=0.3, random_state=0)
-for degree in range(1, 7):
-    powers = PolynomialFeatures(degree=degree)
-    curve = LinearRegression()
-    curve.fit(powers.fit_transform(x_train), y_train)
-    print(degree, curve.score(powers.transform(x_test), y_test))
+y_noisy = np.array([65, 25, 90, 65, 135, 120, 220, 280, 530, 975]) * 1000
+test = [1, 4, 7]              # levels 2, 5 and 8
+train = [0, 2, 3, 5, 6, 8, 9]
+
+def rmse(model, p, rows):
+    pred = model.predict(p.transform(x[rows]))
+    return np.sqrt(mean_squared_error(y_noisy[rows], pred))
+
+for d in range(1, 7):
+    p = PolynomialFeatures(degree=d)
+    model = LinearRegression()
+    model.fit(p.fit_transform(x[train]), y_noisy[train])
+    print(d, rmse(model, p, train), rmse(model, p, test))
 ```
 
-`train_test_split` holds back 3 of the 10 rows, chosen at random, and `score` returns $R^2$ (both in [Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/)). The loop prints one line for each degree, and the degree with the highest $R^2$ on the held-back rows is the one to keep. With so few rows the result depends on which rows are held back, so cross-validation repeats the check with different rows each time ([From a notebook to a full pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/)).
+`x[train]` picks rows by position, counted from 0, as `iloc` does. `mean_squared_error(actual, predicted)` returns the mean squared miss, and `np.sqrt` turns it into the RMSE. The loop prints each degree with its two errors in the figure, in units: 173,901 and 140,538 for degree 1. The held-back rows are fixed here to match the figure; `train_test_split` would pick them at random. With so few rows the result depends on which rows are held back, so cross-validation repeats the check with different rows each time ([From a notebook to a full pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/)).
 
 The other defence against overfitting keeps a high degree and penalises large coefficients. That is regularization, done with Ridge and Lasso ([Ridge and Lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/)).
 
@@ -478,11 +482,11 @@ resid
 The straight line's residuals by level, in thousands. They are above zero at the low levels, below zero in the middle and far above at level 10.
 ```
 
-Polynomial regression is for a relationship between a feature and the target that bends. Two plots show a bend. The first is the scatter plot of the feature against the target. The second is the residual plot of a straight line: each row's residual, actual minus predicted, against the feature. When a line suits its data, the residuals fall above and below zero with no pattern. Here they form a U, which is the bend the line left behind.
+Polynomial regression is for a relationship between a feature and the target that bends. Two plots show a bend. The first is the scatter plot of the feature against the target. The second is the residual plot of a straight line: each row's residual, actual minus predicted ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)), against the feature. When a line suits its data, the residuals fall above and below zero with no pattern. Here they form a U, which is the bend the line left behind.
 
-The number of features does not decide between the two. A student's marks predicted from hours studied, attendance and the score in the previous test is a problem with three features. That is multiple linear regression, and it is the right model as long as each feature moves the marks along a straight line. Polynomial regression is about the shape of the relationship with one feature. The two combine: any feature of a multiple regression can be given power columns, when a plot of that feature against the target bends.
+The number of features does not decide between the two. A student's marks predicted from hours studied, attendance and the score in the previous test is a problem with three features. That is multiple linear regression, and it is the right model as long as each feature moves the marks along a straight line and the features are not strongly correlated with one another. The two combine: any feature of a multiple regression can be given power columns, when a plot of that feature against the target bends.
 
-The salaries in this table grow by multiplying, so a straight line fitted to the logarithm of the salary is a second route ([When a line does not fit](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)).
+The salaries in this table grow by multiplying, so a straight line fitted to the logarithm of the salary, the target, is a second route, though a rougher one here: turned back into salaries, its $R^2$ is 0.86.
 
 ## What to remember
 
@@ -827,7 +831,7 @@ The salaries in this table grow by multiplying, so a straight line fitted to the
 ```
 
 ```html figure=resid
-<svg viewBox="0 0 300 192" role="img" aria-label="The residual of the straight line at each level, actual minus predicted, in thousands: plus 160, plus 84, plus 13, minus 48, minus 99, minus 140, minus 171, minus 152, minus 33 and plus 387. They are above zero at the low levels, below zero in the middle and far above zero at level 10: a U shape.">
+<svg viewBox="0 0 300 192" role="img" aria-label="The residual of the straight line at each level, actual minus predicted, in thousands: plus 159, plus 84, plus 13, minus 48, minus 99, minus 140, minus 171, minus 152, minus 33 and plus 387. They are above zero at the low levels, below zero in the middle and far above zero at level 10: a U shape.">
   <style>.resid-dot { fill: var(--fg); }</style>
   <path class="fig-line" d="M38 116 H290"/>
   <text class="fig-note" x="30" y="120" text-anchor="end">0</text>
@@ -863,7 +867,7 @@ The salaries in this table grow by multiplying, so a straight line fitted to the
   <text class="fig-note" x="278" y="186" text-anchor="middle">10</text>
   <text class="fig-note" x="8" y="186">level</text>
   <text class="fig-text" x="266" y="42" text-anchor="end">+387</text>
-  <text class="fig-text" x="74" y="88">+160</text>
+  <text class="fig-text" x="74" y="88">+159</text>
   <text class="fig-text" x="206" y="166.2" text-anchor="middle">−171</text>
   <text class="fig-note" x="46" y="20">above 0: the line is too low</text>
 </svg>
