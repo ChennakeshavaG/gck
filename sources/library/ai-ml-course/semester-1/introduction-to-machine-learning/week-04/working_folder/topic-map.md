@@ -125,8 +125,10 @@ curve can be fitted in place of a line (08); and a model can fit too little or t
   library's model (01:25:14); what the column of 1s under theta_0 is (01:26:39).
 - Corrections: the notebook's 0.68 is 0.63; a large weight means a feature matters more
   only when features are on the same scale.
-- Added: the cost J before and after the step, to show it fell; a second iteration in the
-  demo.
+- Added: the cost J before and after the step; a second iteration in the demo. Found
+  while writing (2026-12-05) and confirmed by the checker: with the lecture's rate of 0.02
+  on its unscaled columns the cost rises, from 0.14 to 209. It falls only for rates below
+  about 0.00024. The post shows this and ties it to post 04's point about scaling.
 - Builds on: posts 03 and 04, week-03/09 (x_0 = 1).
 
 ## 06 `06-batch-stochastic-and-mini-batch.md`: Closed form or gradient descent, and three ways to descend
