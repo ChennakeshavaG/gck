@@ -1,12 +1,12 @@
 ---
 title: "[Draft] Ridge and Lasso in practice, and the steps of a regression task"
 date: 2026-11-27
-description: "Ridge and Lasso are two scikit-learn classes with one setting, alpha. Scaling the columns first makes the penalty treat them alike, and a convergence warning means the fit stopped before it finished."
+description: "Ridge and Lasso are two scikit-learn classes with one main setting, alpha. Scaling the columns first makes the penalty treat them alike, and a convergence warning means the fit stopped before it finished."
 ---
 
-A model with many columns can fit its training rows closely and still predict new rows badly. [Polynomial regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/04-polynomial-regression-in-python/) adds a column for every power of a feature, and each added column makes this more likely. Regularization is the usual remedy: the cost gets an extra term that charges for large coefficients. Ridge and lasso are the two common ways to charge.
+A model with many columns can fit its training rows closely and still predict new rows badly, which is overfitting ([Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). [Polynomial regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/04-polynomial-regression-in-python/) adds a column for every power of a feature, and each added column makes this more likely. Regularization is the usual remedy: the cost gets an extra term that charges for large coefficients. Ridge and lasso are the two common ways to charge.
 
-Why they work is in [Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) and [Lasso, elastic net, and choosing a penalty](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/). In scikit-learn they are two classes, `Ridge` and `Lasso`, with one setting, `alpha`.
+Why they work is in [Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) and [Lasso, elastic net, and choosing a penalty](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/). In scikit-learn they are two classes, `Ridge` and `Lasso`, with one main setting, `alpha`.
 
 The example is six small companies, made up so that the numbers can be checked by hand.
 
@@ -17,13 +17,13 @@ Six companies: three kinds of spending and the profit. Marketing is recorded in 
 
 ## Why regularize
 
-Overfitting is fitting the training rows so closely that new rows go wrong ([Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). A straight line, $\hat{y} = \theta_0 + \theta_1 x$, has two parameters. A polynomial adds the columns $x^2$, $x^3$ and so on, each with a parameter of its own. With enough columns the fit can bend through the noise in the training rows, and it does so with large coefficients.
+With enough power columns, a polynomial fit can bend through the noise in the training rows, and it does so with large coefficients.
 
-Regularization adds a penalty to the cost that grows with the size of the coefficients. The fit keeps a large coefficient only when it lowers the error by more than it costs. The method is also called **shrinkage**, because the coefficients come out smaller than plain least squares makes them. A model with smaller coefficients changes less when the training rows change: its variance is lower.
+A penalty on the size of the coefficients lets the fit keep a large one only when it lowers the error by more than it costs. Regularization is also called **shrinkage**, because the coefficients come out smaller than plain least squares makes them. A model with smaller coefficients changes less when the training rows change: its variance is lower.
 
 ## What Ridge and Lasso add to the cost
 
-The plain least squares fit of the six companies has coefficients 8, 6 and 1 for R&D, marketing and administration, once the columns are put on one scale as shown further down.
+The plain least squares fit of the six companies has coefficients 8, 6 and 1 for R&D, marketing and administration, once the columns are scaled as shown further down.
 
 ```figure
 cost
@@ -34,27 +34,29 @@ Ridge charges for the squares of the coefficients, 101 in all. Lasso charges for
 
 $$
 \begin{aligned}
-\text{Ridge:} \quad & \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2 + \lambda \sum_{j=1}^{d} \theta_j^2 \\
-\text{Lasso:} \quad & \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2 + \lambda \sum_{j=1}^{d} \left| \theta_j \right|
+\text{Ridge:} \quad & \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2 + \text{alpha} \sum_{j=1}^{d} \theta_j^2 \\
+\text{Lasso:} \quad & \frac{1}{2n} \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2 + \text{alpha} \sum_{j=1}^{d} \left| \theta_j \right|
 \end{aligned}
 $$
 
-The first term is the sum of squared errors over the $n$ rows. $\theta_j$ is the coefficient of feature $j$, $d$ is the number of features, and $\lambda$ (lambda) sets how much the penalty counts. The intercept $\theta_0$ is not in either penalty.
+These are the two costs as scikit-learn writes them, each built on the sum of squared errors over the $n$ rows. $\theta_j$ is the coefficient (the weight, in the ridge and lasso posts) of feature $j$, $d$ is the number of features, and `alpha` sets how much the penalty counts. The intercept $\theta_0$ is not in either penalty.
 
-For the coefficients 8, 6 and 1, ridge adds $101\lambda$ and lasso adds $15\lambda$. The square makes ridge charge most for the largest coefficient: 64 of the 101 come from the 8. Ridge shrinks every coefficient towards zero and leaves none at exactly zero. Lasso can set some to exactly zero, and a column with a zero coefficient is out of the model.
+For the coefficients 8, 6 and 1, ridge adds 101 times `alpha` and lasso adds 15 times `alpha`. The square makes ridge charge most for the largest coefficient: 64 of the 101 come from the 8. Ridge shrinks every coefficient towards zero and leaves none at exactly zero. Lasso can set some to exactly zero.
 
 ## Lambda in the formulas, alpha in scikit-learn
 
-The strength of the penalty is $\lambda$ in the formulas, and scikit-learn names the same setting `alpha`. The $\alpha$ of gradient descent is a different thing, the learning rate, and neither class takes one.
+The ridge and lasso posts write the strength of the penalty as $\lambda$ (lambda); scikit-learn calls it `alpha`. Neither class takes a learning rate, the $\alpha$ of gradient descent.
 
 | Formula | Code | Meaning |
 | --- | --- | --- |
-| $\lambda$ | `alpha` | penalty strength |
+| $\lambda$ | `alpha` | regularization strength |
 | $\theta_j$ | `coef_` | coefficients |
 | $\theta_0$ | `intercept_` | intercept |
 | $\alpha$ | not used | learning rate |
 
-`alpha` is a hyperparameter: a setting chosen before training and not learned from the data ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). `Ridge` uses the sum of squared errors as written above, and `Lasso` divides that sum by $2n$ before adding the penalty. So the same number for `alpha` is a different strength in each class.
+`alpha` is a hyperparameter: a setting chosen before training and not learned from the data ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
+
+`alpha` and $\lambda$ are not always the same number. The ridge post's cost has $1/2n$ before the squared errors and $\lambda/2$ before the penalty. Multiplying a cost by $2n$ does not move its lowest point: the squared errors lose their $1/2n$, $\lambda/2$ becomes $n\lambda$, and the result is `Ridge`'s cost. So for ridge, `alpha` matches $\lambda$ times the number of rows the model is fitted on: on the six companies, `Ridge(alpha=6)` is $\lambda = 1$. The lasso post's cost is the same as `Lasso`'s, so for lasso they are the same number.
 
 ## Scale the columns first
 
@@ -74,13 +76,13 @@ scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
 ```
 
-`X` is the table of the three feature columns and `y` the profit column. `fit_transform` does two jobs. `fit` works out the mean and the standard deviation of each column and keeps them in `scaler.mean_` and `scaler.scale_`. `transform` applies the formula and returns the scaled array. A new row goes through `scaler.transform` only, so that it is scaled with the stored numbers. With six rows, all six are used here; with real data the scaler is fitted on the training rows only.
+`X` is the table of the three feature columns and `y` the profit column. `fit_transform` does two jobs. `fit` works out the mean and the standard deviation of each column and keeps them in `scaler.mean_` and `scaler.scale_`. `transform` applies the formula and returns the scaled array. `StandardScaler` divides by $n$, not $n - 1$, when it computes the standard deviation. A new row goes through `scaler.transform` only, so that it is scaled with the stored numbers.
 
 The next figure gives the share of each plain coefficient that `Ridge(alpha=6)` keeps.
 
 ```figure
 units
-On the recorded columns the penalty falls by unit: marketing, in dollars, is not shrunk at all. On the scaled columns all three are treated alike.
+On the recorded columns the penalty falls by unit: marketing, in dollars, is hardly shrunk. On the scaled columns all three are treated alike.
 ```
 
 ## Ridge in scikit-learn
@@ -104,9 +106,9 @@ print(ridge.coef_, ridge.intercept_)
 
 The four panels are the four ranges of the setting. At 0 there is no regularization. A small value gives a small penalty, a moderate one shrinks the coefficients clearly, and a very large one pushes them close to zero. The model then predicts almost the mean profit for every company and underfits.
 
-On these six rows the shrinkage can be checked by hand: each plain coefficient is multiplied by $6 / (6 + \lambda)$. The 6 is the number of rows, and the rule is this simple because the three columns were made up to be uncorrelated. The coefficients of real, correlated columns also shrink as `alpha` grows, by unequal amounts.
+On these six rows the shrinkage can be checked by hand: each plain coefficient is multiplied by 6 / (6 + `alpha`). The 6 is the number of rows, and the rule is this simple because the three columns were made up to be uncorrelated. The coefficients of real, correlated columns also shrink as `alpha` grows, by unequal amounts.
 
-`Ridge` computes its answer directly, as the closed form solution does, so it always finishes.
+With its default solver, `Ridge` computes its answer directly, as the closed form solution does, so it always finishes.
 
 ## Lasso in scikit-learn
 
@@ -122,29 +124,29 @@ lasso = Lasso(alpha=1).fit(X_scaled, y)
 print(lasso.coef_)
 ```
 
-The print gives 7, 5 and 0. Each coefficient has moved 1 towards zero, and administration, which started at 1, is now exactly zero. The rule on these columns: move each plain coefficient towards zero by `alpha`, and stop at zero. At 8 nothing is left, and the model predicts 50 for every company.
+The print gives 7, 5 and 0. Each coefficient has moved 1 towards zero, and administration is now exactly zero. The rule on these columns: move each plain coefficient towards zero by `alpha`, and stop at zero. At 8 nothing is left, and the model predicts 50 for every company.
 
-A zero coefficient removes the column, so lasso does feature selection ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)) as part of the fit. [Backward elimination](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/) reaches the same end by removing one column at a time. Regularization is sometimes described as removing the features that are not needed, so that the model predicts well on new rows. For lasso that is exact. Ridge keeps every column and makes the weak ones count for less. A column that says nothing about the target, such as a phone number in a table of salaries, gets a zero from lasso and a small coefficient from ridge.
+A zero coefficient removes the column, so lasso does feature selection ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)) as part of the fit. Regularization is sometimes described as removing the features that are not needed; for lasso that is exact. Ridge keeps every column and makes the weak ones count for less. A column that says nothing about the target, such as a phone number in a table of salaries, usually gets a zero from lasso and a small coefficient from ridge.
 
-Lasso has no direct formula, because the absolute value has a corner at zero. scikit-learn solves it by **coordinate descent**: a loop that improves one coefficient at a time with the others held fixed, and goes round all of them until a full round changes almost nothing. The argument `max_iter` caps the number of rounds, at 1,000 unless set.
+Lasso has no direct formula in general, because the absolute value has a corner at zero. scikit-learn solves it by **coordinate descent**: a loop that improves one coefficient at a time with the others held fixed, and goes round all of them until a full round changes almost nothing. The argument `max_iter` caps the number of rounds, at 1,000 unless set.
 
 ## When Lasso warns that it did not converge
 
-The ten position levels of the polynomial regression post show what happens without scaling. The columns $x$ to $x^4$ come out of `PolynomialFeatures` as they are: the level runs from 1 to 10 and its fourth power from 1 to 10,000.
+The ten position levels of the polynomial regression post show what happens without scaling; `x_poly` and `powers` are the ones made there. The columns 1, $x$, ..., $x^4$ come out of `PolynomialFeatures` as they are: the level runs from 1 to 10 and its fourth power from 1 to 10,000.
 
 ```python
 lasso_reg = Lasso(alpha=0.1)
 lasso_reg.fit(x_poly, y)
-lasso_reg.predict(poly_regs.transform([[6.5]]))
+lasso_reg.predict(powers.transform([[6.5]]))
 ```
 
 ```text
 [136029.29557381]
 ```
 
-With the prediction comes a `ConvergenceWarning`: the objective did not converge, with a duality gap of 5.088e+09 against a tolerance of 8.066e+07. `Ridge(alpha=0.1)` on the same columns predicts 149,764.35 with no warning.
+`fit` also prints a `ConvergenceWarning`: the objective did not converge, with a duality gap of 5.088e+09 against a tolerance of 8.066e+07. `Ridge(alpha=0.1)` on the same columns predicts 149,764.35 with no warning.
 
-The warning means that the loop used all 1,000 rounds and was stopped by the cap. The duality gap measures how far the cost may still be above its lowest possible value. Fitting is finished when the gap is below the tolerance, and here it is 63 times the tolerance. So 136,029.30 comes from an unfinished calculation and is not lasso's answer for these settings. A warning is not an error: the code runs on and predicts, so it is easy to miss.
+The warning means that the loop used all 1,000 rounds and was stopped by the cap. The duality gap measures how far the cost may still be above its lowest possible value. Fitting is finished when the gap is below the tolerance, and here it is 63 times the tolerance. So 136,029.30 is not lasso's answer for these settings. The code still runs on and predicts, so the warning is easy to miss.
 
 The warning suggests three things: more iterations, a check of the scale of the features, and more regularization.
 
@@ -156,7 +158,7 @@ The warning suggests three things: more iterations, a check of the scale of the 
 
 Run to the end on the recorded columns, `Lasso(alpha=0.1)` predicts 158,861, one dollar from the 158,862 of the plain polynomial fit. A penalty of 0.1 is nothing beside salaries in the hundreds of thousands.
 
-Two things make the loop slow. The columns differ in scale by a factor of a thousand. They are also powers of the same number and so close to copies of each other, and improving one coefficient undoes part of the last improvement to another. Scaling removes the first cause, and a penalty large enough to matter removes most of the second: at 1,000 the loop keeps two of the four columns.
+Two things make the loop slow. The columns differ in scale by a factor of a thousand. They are also powers of the same number and so close to copies of each other, and improving one coefficient undoes part of the last improvement to another. Scaling removes the first cause, and a penalty large enough to matter removes most of the second.
 
 ```python
 scaler = StandardScaler()
@@ -165,7 +167,7 @@ x_scaled = scaler.fit_transform(x_poly)
 lasso_reg = Lasso(alpha=1000, max_iter=10000)
 lasso_reg.fit(x_scaled, y)
 
-x_new = scaler.transform(poly_regs.transform([[6.5]]))
+x_new = scaler.transform(powers.transform([[6.5]]))
 lasso_reg.predict(x_new)
 ```
 
@@ -177,25 +179,25 @@ lasso_reg.predict(x_new)
 | --- | --- | --- |
 | Adds | squares (L2) | sizes (L1) |
 | Effect | all shrink, none is 0 | some are exactly 0 |
-| Solved | directly | by a loop |
+| Solved | directly, by default | by a loop |
 | Suits | many useful or correlated columns | a few useful columns among many |
 
-Elastic net, in the lasso post, mixes the two penalties.
+Elastic net, in the lasso post, mixes the two penalties. It is the class `ElasticNet`, where `l1_ratio=1` is lasso alone and `l1_ratio=0` is ridge alone.
 
-Neither class says which `alpha` to use: the values above are examples. It is chosen by trying several values on rows held back from training, a method called cross-validation, for which scikit-learn has `RidgeCV` and `LassoCV`. The scaler and the model are best joined in one `Pipeline`, so that the scaling cannot be left out. Both are in [From a notebook to a full pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/).
+The values of `alpha` above are examples. In practice `alpha` is chosen by cross-validation, which the lasso post explains: several values are tried on rows held back from training. scikit-learn has `RidgeCV` and `LassoCV` for it. The scaler and the model are best joined in one `Pipeline`, so that the scaling cannot be left out. Both are in [From a notebook to a full pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/).
 
 ## The steps of a regression task, in order
 
 ```figure
 steps
-A regression task from the raw file to a model in use. The split comes before every step that learns numbers from the data.
+A regression task, from importing the libraries to a model in use. The split comes before every step that learns numbers from the data.
 ```
 
-`Ridge`, `Lasso` and `StandardScaler` are part of scikit-learn, so there is nothing more to install. Looking at the data, its size, column types, gaps and plots, is called exploratory data analysis (EDA).
+`Ridge`, `Lasso` and `StandardScaler` come with scikit-learn. Looking at the data, its size, column types, gaps and plots, is [exploratory data analysis (EDA)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/).
 
 The order matters most at the split. A scaler learns means, a filler of missing values learns a median, and lasso learns which columns to keep. Each of these is fitted on the training rows and then applied to the test rows unchanged. If the test rows take part, the score on them is better than the model deserves. Preparing the columns is the pre-processing of [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), with building and selecting features.
 
-The scores are those of [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/): MAE, MSE, RMSE and R-squared. Two more tools compare models with different numbers of features. Adjusted R-squared is R-squared lowered a little for every feature added. Stepwise regression adds or removes one feature at a time, and backward elimination is one form of it.
+The scores are those of [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/): MAE, MSE, RMSE and R-squared. Two more tools compare models with different numbers of features. Adjusted R-squared is R-squared adjusted for the number of features, so that it rises only when a new feature improves the fit by more than chance would. Stepwise regression adds or removes one feature at a time, and [backward elimination](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/) is one form of it.
 
 ## How a trained model reaches the people who use it
 
@@ -212,13 +214,17 @@ import joblib
 joblib.dump(model, "profit_model.joblib")
 ```
 
-`model` here is the scaler and the regressor saved together as one `Pipeline`, since a regressor saved alone would later be given unscaled values. A serving program loads the file once and calls `predict` for each request.
+`model` here is the scaler and the regressor saved together as one `Pipeline`, since a regressor saved alone would later be given unscaled values.
 
 ```python
 import joblib
 import streamlit as st
 
-model = joblib.load("profit_model.joblib")
+@st.cache_resource
+def load_model():
+    return joblib.load("profit_model.joblib")
+
+model = load_model()
 
 rd = st.number_input("R&D spend")
 marketing = st.number_input("Marketing spend")
@@ -227,14 +233,14 @@ admin = st.number_input("Administration spend")
 st.write(model.predict([[rd, marketing, admin]]))
 ```
 
-**Streamlit** is a Python library that turns a script like this one into a web page. `number_input` draws an input box and returns the number typed into it, `st.write` shows a value on the page, and the command `streamlit run app.py` starts the page. It suits showing a model to people.
+**Streamlit** is a Python library, installed on its own with `pip install streamlit`, that turns a script like this one into a web page. `number_input` draws an input box and returns the number typed into it, `st.write` shows a value on the page, and the command `streamlit run app.py` starts the page. Streamlit runs the whole script again each time an input changes; `@st.cache_resource` keeps the loaded model between those runs, so the file is read once.
 
-When the caller is another program, the same load and predict sit behind an API: an HTTP endpoint that takes the feature values as JSON and returns the prediction. In software terms the model file is a build artifact: training produces it, and a web page or a service is deployed with it.
+When the caller is another program, the same load and predict sit behind an API: an HTTP endpoint that takes the feature values as JSON and returns the prediction.
 
 ## What to remember
 
 - Ridge (L2) adds the squares of the coefficients to the cost and shrinks all of them. Lasso (L1) adds their absolute values and can set some to exactly zero, which removes those columns.
-- The $\lambda$ of the formulas is `alpha` in scikit-learn. At 0 the fit is plain least squares, and a very large value underfits. The same `alpha` is a different strength in `Ridge` and in `Lasso`.
+- `alpha` in scikit-learn plays the part of $\lambda$. In `Ridge` it matches $\lambda$ times the number of rows, and in `Lasso` it is $\lambda$ itself.
 - Scale the columns first, with `StandardScaler`: `fit_transform` on the training rows, `transform` on everything else. Without scaling the penalty depends on the units of each column.
 - A `ConvergenceWarning` from `Lasso` means the loop stopped at `max_iter` before it finished. Scale, use a penalty of a size that matters, and raise `max_iter`.
 - The split comes before every step that learns from the data. A fitted model reaches its users as a saved file that a web page or an API loads.
@@ -252,10 +258,10 @@ When the caller is another program, the same load and predict sit behind an API:
 >
 > 1. Ridge multiplies each plain coefficient by $6 / (6 + 12) = 1/3$: 2.67, 2 and 0.33. Lasso takes 2 off each and stops at zero: 6, 4 and 0.
 > 2. The scaled values are $(26 - 20) / 6 = 1$, $(33{,}000 - 30{,}000) / 3{,}000 = 1$ and $(10 - 10) / 3 = 0$. Plain: $50 + 8 + 6 = 64$. Ridge: $50 + 4 + 3 = 57$. Lasso: $50 + 7 + 5 = 62$. All in thousands of dollars.
-> 3. Its plain coefficient becomes 2, a thousand times 0.002. A larger coefficient costs more in the penalty, so Ridge shrinks it more than before.
+> 3. Its plain coefficient becomes 2, a thousand times 0.002. A larger coefficient costs more in the penalty, so Ridge shrinks it more than before: `Ridge(alpha=6)` now keeps 90% of it instead of almost all.
 > 4. Lasso for the 200 columns, since it can set the rest to zero. Ridge for the five, since it keeps them all.
 > 5. The residuals are $-2$, 1, 2, 0, $-1$ and 0. Their squares add to 10, the MSE is $10 / 6 \approx 1.67$ and the RMSE is about 1.29 thousand dollars.
-> 6. Load, look, split, prepare, fit, choose alpha, score, save and serve. Preparing the columns is the first step that must use the training rows only.
+> 6. Import, load, look, split, prepare, fit with alpha chosen by cross-validation, score, save and serve. Preparing the columns is the first step that must use the training rows only.
 
 ## Figures
 
@@ -487,31 +493,31 @@ When the caller is another program, the same load and predict sit behind an API:
 ```
 
 ```html figure=steps
-<svg viewBox="0 0 300 322" role="img" aria-label="A flow of eight steps from top to bottom: load the file; look at the data, its size, types and gaps; split the rows into training and test; prepare the columns by filling, encoding and scaling, fitted on the training rows; fit the model, plain, Ridge or Lasso; choose alpha by cross-validation; score on the test rows with MAE, RMSE and R-squared; save and serve, as a file and then an app.">
+<svg viewBox="0 0 300 322" role="img" aria-label="A flow of eight steps from top to bottom: import the libraries; load the file; look at the data, its size, types and gaps; split the rows into training and test; prepare the columns by filling, encoding and scaling, fitted on the training rows; fit the model, plain, Ridge or Lasso, with alpha chosen by cross-validation; score on the test rows with MAE, RMSE and R-squared; save and serve, as a file and then an app.">
   <style>.fig-box.steps-key { fill: var(--accent); fill-opacity: 0.12; }</style>
   <defs><marker id="steps-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <rect class="fig-box" x="8" y="8" width="140" height="26" rx="3" id="steps-b0"/>
-  <text class="fig-text" x="78" y="25" text-anchor="middle">Load the file</text>
+  <text class="fig-text" x="78" y="25" text-anchor="middle">Import libraries</text>
   <path class="fig-line" d="M78 34 V48" marker-end="url(#steps-arrow)" data-to="steps-b1"/>
   <rect class="fig-box" x="8" y="48" width="140" height="26" rx="3" id="steps-b1"/>
-  <text class="fig-text" x="78" y="65" text-anchor="middle">Look at the data</text>
-  <text class="fig-note" x="158" y="65">size, types, gaps</text>
+  <text class="fig-text" x="78" y="65" text-anchor="middle">Load the file</text>
   <path class="fig-line" d="M78 74 V88" marker-end="url(#steps-arrow)" data-to="steps-b2"/>
-  <rect class="fig-box fig-focus steps-key" x="8" y="88" width="140" height="26" rx="3" id="steps-b2"/>
-  <text class="fig-text" x="78" y="105" text-anchor="middle">Split the rows</text>
-  <text class="fig-note" x="158" y="105">training and test</text>
+  <rect class="fig-box" x="8" y="88" width="140" height="26" rx="3" id="steps-b2"/>
+  <text class="fig-text" x="78" y="105" text-anchor="middle">Look at the data</text>
   <path class="fig-line" d="M78 114 V128" marker-end="url(#steps-arrow)" data-to="steps-b3"/>
-  <rect class="fig-box" x="8" y="128" width="140" height="26" rx="3" id="steps-b3"/>
-  <text class="fig-text" x="78" y="145" text-anchor="middle">Prepare the columns</text>
-  <text class="fig-note" x="158" y="138">fill, encode, scale:</text>
-  <text class="fig-note" x="158" y="152">fit on training rows</text>
+  <rect class="fig-box fig-focus steps-key" x="8" y="128" width="140" height="26" rx="3" id="steps-b3"/>
+  <text class="fig-text" x="78" y="145" text-anchor="middle">Split the rows</text>
+  <text class="fig-note" x="158" y="145">training and test</text>
   <path class="fig-line" d="M78 154 V168" marker-end="url(#steps-arrow)" data-to="steps-b4"/>
   <rect class="fig-box" x="8" y="168" width="140" height="26" rx="3" id="steps-b4"/>
-  <text class="fig-text" x="78" y="185" text-anchor="middle">Fit the model</text>
+  <text class="fig-text" x="78" y="185" text-anchor="middle">Prepare the columns</text>
+  <text class="fig-note" x="158" y="178">fill, encode, scale:</text>
+  <text class="fig-note" x="158" y="192">fit on training rows</text>
   <path class="fig-line" d="M78 194 V208" marker-end="url(#steps-arrow)" data-to="steps-b5"/>
   <rect class="fig-box" x="8" y="208" width="140" height="26" rx="3" id="steps-b5"/>
-  <text class="fig-text" x="78" y="225" text-anchor="middle">Choose alpha</text>
-  <text class="fig-note" x="158" y="225">by cross-validation</text>
+  <text class="fig-text" x="78" y="225" text-anchor="middle">Fit the model</text>
+  <text class="fig-note" x="158" y="218">alpha chosen by</text>
+  <text class="fig-note" x="158" y="232">cross-validation</text>
   <path class="fig-line" d="M78 234 V248" marker-end="url(#steps-arrow)" data-to="steps-b6"/>
   <rect class="fig-box" x="8" y="248" width="140" height="26" rx="3" id="steps-b6"/>
   <text class="fig-text" x="78" y="265" text-anchor="middle">Score on test rows</text>

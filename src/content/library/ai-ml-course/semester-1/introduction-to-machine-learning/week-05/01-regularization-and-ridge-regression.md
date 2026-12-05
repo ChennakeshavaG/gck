@@ -362,7 +362,7 @@ $\lambda$ (lambda) is the **regularization strength**, a number of 0 or more. It
 
 Minimising this cost pulls every $\theta_j$ towards zero, so the fitted line turns towards the flat. Ridge brings weights close to zero and never exactly to zero. Lasso, a penalty on absolute values, does reach zero ([Lasso, elastic net, and choosing a penalty](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/)). Ridge regression is also called Tikhonov regularization.
 
-> **Two alphas.** scikit-learn writes the regularization strength as `alpha`, as in `Ridge(alpha=1.0)`. It plays the part of $\lambda$ on these pages, where $\alpha$ is always the learning rate of gradient descent. The two numbers are not interchangeable: scikit-learn writes the cost without the $1/2n$ in front, so its `alpha` matches $\lambda$ times the number of rows. The code is in [Ridge and lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/).
+> **Two alphas.** scikit-learn writes the regularization strength as `alpha`, as in `Ridge(alpha=1.0)`. It plays the part of $\lambda$ on these pages, where $\alpha$ is always the learning rate of gradient descent. For ridge the two numbers are not interchangeable: scikit-learn's `Ridge` writes the cost without the $1/2n$ in front, so its `alpha` matches $\lambda$ times the number of rows it is fitted on. For lasso they are the same number. The code is in [Ridge and lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/).
 
 ## A worked example: 2.25 against 1.045
 
