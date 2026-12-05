@@ -1,6 +1,6 @@
 # Topic map: Machine Learning, week 3 (lecturer B, 2026-11-14)
 
-State: approved by the owner on 2026-12-05, nine posts.
+State: approved by the owner on 2026-12-05 with nine posts. Later the same day the owner asked for everything under "Left out" to be brought in: the self-study slides became post 08, the two regression posts moved to 09 and 10, and the other items went into the posts named under "Brought back".
 
 Sources: `transcript.md` (00:00:03 to 02:07:30). Slides: "M2 slide N" is the module 2 deck
 (`../../week-02/working_folder/slides.md`, slides 19 to 56 taught this week); "R slide N" is
@@ -11,7 +11,7 @@ skill, about 2,000 to 2,500 words, voice as week 1 post 01. Posts sit in
 `src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/`.
 
 The lecture has two halves. Posts 01 to 07 finish data pre-processing (an hour and a half).
-Posts 08 and 09 start linear regression (the last 35 minutes).
+Post 08 covers the slides set for self-study. Posts 09 and 10 start linear regression (the last 35 minutes).
 
 ## 01 `01-data-quality-noise-and-outliers.md`: Data quality, noise and outliers
 
@@ -145,7 +145,30 @@ Posts 08 and 09 start linear regression (the last 35 minutes).
 - For the owner: the 24 values are read from M2 slide 54; the lecture rounds the edges to
   62 and 72.
 
-## 08 `08-linear-regression-the-setup.md`: Linear regression: the line, the hypothesis and its parameters
+## 08 `08-the-words-of-the-textbook.md`: The workflow on one example, and the words of the textbook
+
+- Transcript: none. These slides were set for self-study at 01:29:54. Slides: M2 57 to 66.
+- Headings: Where this sits (the bridge from data to the first model) / The workflow on one
+  example: predicting marks / Training example, target function, hypothesis / Concept,
+  positive and negative examples, classifier / Hypothesis space and version space / The
+  inductive learning hypothesis / Three kinds of target: a class, a number, a probability.
+- Tools: flow figure of the seven workflow steps with the marks example beside each step;
+  the loan table drawn with its target column marked; a figure of f (unknown) against h
+  (proposed) agreeing on the training rows; step panels of a small hypothesis space
+  shrinking to a version space as training rows arrive; the three weather tables drawn side
+  by side, differing only in the target column; a canvas demo: tap training rows on and
+  off and watch which candidate rules survive.
+- Kept questions: none were asked (self-study).
+- Added: everything beyond the slide text is general knowledge, since there is no
+  transcript: why the inductive learning hypothesis is an assumption and when it fails
+  (data that is not IID, too few rows); a worked version space on four or five rows.
+- Builds on: week-02/06 (the workflow, loss, generalization: reminder and link, not a
+  second telling), week-02/07 (IID), week-01/05 (classification, regression, classifier).
+- Owns: target function, hypothesis, hypothesis space, concept, version space, inductive
+  learning hypothesis, probability estimation. Post 09 uses hypothesis and hypothesis
+  space for lines, with a reminder and a link here.
+
+## 09 `09-linear-regression-the-setup.md`: Linear regression: the line, the hypothesis and its parameters
 
 - Transcript: 01:32:10 to 01:53:59. Slides: R 3 to 10.
 - Headings: Where this sits (first model of the course; supervised; target is a number) /
@@ -170,7 +193,7 @@ Posts 08 and 09 start linear regression (the last 35 minutes).
 - Builds on: week-01/05 (regression, fitting, regression line), week-02/05 (weights, bias,
   weighted sum, parameter), week-02/06 (loss).
 
-## 09 `09-the-cost-function.md`: The cost function
+## 10 `10-the-cost-function.md`: The cost function
 
 - Transcript: 01:53:59 to 02:07:30. Slides: R 10 to 18.
 - Headings: The question: which line is best / Residuals / Why the residuals cannot simply
@@ -187,23 +210,27 @@ Posts 08 and 09 start linear regression (the last 35 minutes).
 - Added: the cost of the mean line worked through (120 / 12 = 10) and the cost of the bill
   line worked to its number, which the lecture left unfinished; why squaring and not the
   absolute value, in two lines; "convex" explained (one bowl, one lowest point).
-- Builds on: post 08, week-02/06 (loss, objective function), week-01/06 (SSE in clustering:
+- Builds on: post 09, week-02/06 (loss, objective function), week-01/06 (SSE in clustering:
   the same idea, distance to a centroid in place of distance to a line).
 
-## Left out
+## Brought back
 
-- 00:00:23, how the session will run; 01:29:54 and 01:30:56, self-study slides, the forum,
-  what EC-2 covers: course logistics. EC-2 gets one line in the week page's To check.
-- M2 slides 57 to 66 (ML workflow): set for self-study, not taught. Not written up. The
-  owner can ask for a post from the slides alone.
-- 00:18:36, compressing and boosting a signal in communication systems: off the topic.
-- 00:24:44, whether data scientists do feature engineering: about job roles.
-- 01:26:33 to 01:29:54, will binning come back, practice notebooks, pipelines: logistics,
-  apart from "one pipeline does not fit every data set", which goes in post 02 as one line.
-- 01:54:04, whether the cost function is the "transformer function" of deep learning: the
-  answer was only "not now".
-- The first half of the bank table recap (00:02:57 to 00:08:42): taught in week 2. It
-  becomes the short self-test in post 01.
+The owner asked on 2026-12-05 for everything first left out to be in week 3.
+
+| Item | Where it went |
+| --- | --- |
+| M2 slides 57 to 66, self-study | post 08 |
+| 00:01:25 to 00:08:42, recap of data types and the bank table, column by column | post 01, as a worked table |
+| 00:18:36, signals changed on purpose in communication systems | post 01, in Noise |
+| 00:20:43, Naive Bayes as a model that expects bell-shaped data | post 02 |
+| 00:24:44, whether data scientists do feature engineering | post 02 |
+| 01:27:39 to 01:29:54, how to practise pre-processing, own scripts, no one pipeline, DataOps and MLOps | post 02 |
+| 00:37:44, birthdays in the US bunched round Christmas | post 03 |
+| 01:24:50, women recovered faster than men; 01:13:41, rare diseases | post 07 |
+| 01:26:33, whether binning comes back later | week page |
+| 01:32:10, the agenda for regression; 01:35:33, car mileage and price; 01:51:57, library hours | post 09 |
+| 01:54:04, whether the cost function is the "transformer function" of deep learning | post 10, with the answer filled in |
+| 00:00:23, 01:29:54, 01:30:56: how the session runs, the forum, the second evaluation, webinar 1, notebooks | week page, under Course notes |
 
 ## Shared terms
 
@@ -228,13 +255,14 @@ Each term is defined in one post; the others give a reminder and a link.
 | feature extraction (PCA), feature selection, feature transformation | 07 |
 | discretization, binning, equal width, equal depth | 07 |
 | one hot encoding, label encoding | 07 |
-| dependent, independent variable; slope; intercept (reminder) | 08 |
-| hypothesis, hypothesis space | 08 |
-| regression coefficient, theta | 08 |
-| simple, multiple linear regression; polynomial regression; basis function (named only) | 08 |
+| dependent, independent variable; slope; intercept (reminder) | 09 |
+| hypothesis, hypothesis space | 08 (general); 09 uses them for lines |
+| regression coefficient, theta | 09 |
+| simple, multiple linear regression; polynomial regression; basis function (named only) | 09 |
 | probability estimation | 08 |
-| residual | 09 |
-| cost function, J(theta), mean squared error | 09 |
-| sum of squared errors as a cost | 09 (first met for clusters in week-01/06) |
-| convex | 09 |
-| closed form solution, gradient descent | 09, named only; taught in week 4 |
+| target function, concept, positive and negative example, version space, inductive learning hypothesis | 08 |
+| residual | 10 |
+| cost function, J(theta), mean squared error | 10 |
+| sum of squared errors as a cost | 10 (first met for clusters in week-01/06) |
+| convex | 10 |
+| closed form solution, gradient descent | 10, named only; taught in week 4 |

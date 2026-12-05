@@ -294,12 +294,17 @@ Decimal scaling is the simplest of the three. It keeps 0 at 0 and keeps ratios: 
 
 The choice depends on the learning method that will use the data.
 
-| | Min-max | Z-score | Decimal scaling |
-| --- | --- | --- | --- |
-| Uses | smallest and largest | mean and standard deviation | the largest size |
-| Result | a fixed range, 0 to 1 or another | mean 0, standard deviation 1, no fixed range | below 1 in size |
-| Suits | methods or uses that need a fixed range; columns with known bounds, spread fairly evenly, such as age; methods that assume nothing about the distribution, such as k-nearest neighbours and neural networks | methods that assume a normal distribution | a quick scale that keeps ratios |
-| Weak with | outliers and skewed columns | outliers, a little less than min-max | one value that changes $j$ |
+| Scaler | Uses | Result |
+| --- | --- | --- |
+| Min-max | smallest and largest | a fixed range, 0 to 1 or another |
+| Z-score | mean and standard deviation | mean 0, standard deviation 1, no fixed range |
+| Decimal | the largest size | below 1 in size |
+
+Each suits a different case and has its own weakness:
+
+- **Min-max** suits methods or uses that need a fixed range, columns with known bounds that are spread fairly evenly, such as age, and methods that assume nothing about the distribution, such as k-nearest neighbours and neural networks. It is weak with outliers and skewed columns.
+- **Z-score** suits methods that assume a normal distribution. It is weak with outliers too, a little less than min-max.
+- **Decimal scaling** suits a quick scale that keeps ratios. It is weak with one value that changes $j$.
 
 Two rules hold whichever is chosen. First, the numbers a scaler uses (the smallest and largest, or the mean and standard deviation) are computed from the training set only, and then the same numbers scale the training set, the test set and every later row ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). If they were computed from the test rows too, the test would no longer be a fair look at unseen data. A later row can then fall outside 0 to 1 under min-max, which is expected and not an error. Second, the target column usually is not scaled.
 
@@ -322,8 +327,8 @@ Two rules hold whichever is chosen. First, the numbers a scaler uses (the smalle
 
 > **Answers.**
 >
-> 1. $(43 - 18)/(68 - 18) = 25/50 = 0.5$. On 0 to 10 it is $0.5 \times 10 + 0 = 5$. Decimal scaling: the largest age is 68, so $j = 2$ and 43 becomes 0.43.
-> 2. $54{,}000 - 0.5 \times 16{,}000 = 46{,}000$.
+> 1. $(43 - 18)/(68 - 18)$, which is $25/50 = 0.5$. On 0 to 10 it is $0.5 \times 10 + 0 = 5$. Decimal scaling: the largest age is 68, so $j = 2$ and 43 becomes 0.43.
+> 2. $54{,}000 - 0.5 \times 16{,}000$, which is $46{,}000$.
 > 3. $(95 - 20)/(80 - 20) = 1.25$. Nothing is wrong: the scaler keeps the training minimum and maximum, so a value beyond them falls outside 0 to 1.
 > 4. Yes, because distances add up the columns; no, because a tree compares one column at a time with a threshold; usually no.
 > 5. In grams the numbers, and so the differences between rows, are 1,000 times larger, so that column dominates the distance to each centroid. Scaling removes the effect of the unit.

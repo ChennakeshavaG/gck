@@ -11,3 +11,17 @@
 | 5. Week page | written (outcomes, the demo on each page, To check) |
 | Tests and browser | npm test passes (27 of 27). All ten pages at 375 and 320 wide: no sideways scroll, every figure, formula and demo present. Changed figures viewed in dark. |
 | terms.md | 42 terms of week 3 added, including the second meaning of "sample" |
+
+## Left-out material brought in (2026-12-05)
+
+The owner asked for everything under "Left out" to be in week 3. The topic map was rewritten
+(see "Brought back" in it):
+
+| Step | State |
+| --- | --- |
+| Post 08, the self-study slides (M2 57 to 66) | written from the slides and the textbook they cite, checked (checks/08-check.md), fixed |
+| Regression posts | renumbered to 09 and 10; every link, the map and terms.md updated |
+| Posts 01, 02, 03, 07, 09, 10 | left-out items added by one agent each (brief: briefs/bring-back.md), then sixteen smaller leftovers in a second pass |
+| Course logistics | on the week page, under Course notes |
+| Tests and browser | npm test passes (27 of 27); all eleven pages at 375 and 320: no sideways scroll; three wide tables and three long inline formulas narrowed |
+| terms.md | five terms of post 08 added |

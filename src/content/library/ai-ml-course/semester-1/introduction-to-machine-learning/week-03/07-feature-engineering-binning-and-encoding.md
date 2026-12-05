@@ -17,11 +17,13 @@ The four kinds of feature engineering. The accent marks what each one produces: 
 
 ## Extraction and selection
 
-Real tables often have far more columns than rows, small $n$ (rows), large $p$ (columns), and with many columns the rows spread thinly through the space, the curse of dimensionality ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). Extraction answers this, usually with **principal component analysis** (PCA). Each new column PCA makes, a principal component, is a weighted sum of all the original columns ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). The weights of the first are chosen so that the rows spread out along it as much as possible, the second does the same with what is left, and so on. The first few components keep most of the differences between rows in far fewer columns, which is dimensionality reduction ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)). The cost is meaning: a component mixes every column, so it no longer stands for age or income.
+Real tables often have far more columns than rows, small $n$ (rows), large $p$ (columns), and with many columns the rows spread thinly through the space, the curse of dimensionality ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). How often depends on the field. Genetics (thousands of genes measured on a few hundred people), text (a column per word) and images (a column per pixel) usually give small $n$, large $p$; a bank's table of transactions, with millions of rows and a few dozen columns, does not. A study of a rare disease has very few rows, because there are few patients.
+
+Extraction answers small $n$, large $p$, usually with **principal component analysis** (PCA). Each new column PCA makes, a principal component, is a weighted sum of all the original columns ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). The weights of the first are chosen so that the rows spread out along it as much as possible, the second does the same with what is left, and so on. The first few components keep most of the differences between rows in far fewer columns, which is dimensionality reduction ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)). The cost is meaning: a component mixes every column, so it no longer stands for age or income.
 
 [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) uses "feature extraction" in a wider sense, for turning raw data such as text into columns. In the list of four it means a few columns from many.
 
-Selection keeps a subset of the columns as they are. The dissertation case study in [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) does this: drop a column that repeats another ([redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), such as date of birth beside age), columns the question does not need (name, batch, job title), and columns missing most of their values, when filling them ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)) would be guesswork. In pandas, the Python library for tables, dropping is one call: `df.drop(['Name', 'Gender'], axis=1)`, where `axis=1` means columns.
+Selection keeps a subset of the columns as they are. The dissertation case study in [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) does this: drop a column that repeats another ([redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), such as date of birth beside age), columns the question does not need (name, batch, job title), and columns missing most of their values, when filling them ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)) would be guesswork. What stays rests on the case study's observation: under the same settings, students with a similar educational background tend to perform similarly. So columns that describe that background, such as the marks in earlier courses, may be kept as features. In pandas, the Python library for tables, dropping is one call: `df.drop(['Name', 'Gender'], axis=1)`, where `axis=1` means columns.
 
 ## Construction
 
@@ -49,14 +51,16 @@ The marks and the GPA are numbers, and passed is a yes or no value, a binary att
 
 ## Binning: why
 
-**Discretization** turns a continuous column into a discrete one ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)): each value is replaced by the group, or **bin**, that holds it. It is also called **binning** or bucketing. The bins can be named by their range, such as 0 to 12 and 13 to 19, or by a concept, such as kids, teens, adults and seniors. In the made-up patients below, look at the top strip and decide which ages needed intensive care most, then read the rows.
+**Discretization** turns a continuous column into a discrete one ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)): each value is replaced by the group, or **bin**, that holds it. It is also called **binning** or bucketing. The column binned is a number measured on an interval or ratio scale, and the result is a set of ordered groups, an ordinal column. The bins can be named by their range, such as 0 to 12 and 13 to 19, or by a concept, such as kids, teens, adults and seniors. In the made-up patients below, look at the top strip and decide which ages needed intensive care most, then read the rows.
 
 ```figure
 covid
 Made-up patients. A square needed intensive care (ICU) and a triangle did not. Grouped by age, the pattern can be counted: 5 of 7 seniors, 2 of 10 adults, and no kids or teens.
 ```
 
-COVID-19 studies grouped patients by age in this way, and the groups showed that seniors needed intensive care far more often than younger patients, which told hospitals who would need the beds. With age as a raw number, the pattern is spread across many different values.
+COVID-19 studies grouped patients by age in this way, and the groups showed that seniors needed intensive care far more often than younger patients, which told hospitals who would need the beds. In one such study, children, teenagers and patients aged 40 to 60 all needed intensive care less often than senior citizens. With age as a raw number, the pattern is spread across many different values.
+
+Grouping the same patients by sex, a category, as well as by age bin showed a second pattern: women recovered faster than men. The reason given was that women kept to quarantine more strictly while men moved about more. That reason is a guess at the cause, which the groups cannot prove: they show that sex and recovery time are correlated, meaning they go together, and a correlation does not show what causes what ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)).
 
 Some learning algorithms are often given discrete columns, among them decision trees ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)), the random forests built from them ([Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/)), and k-nearest neighbours ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). An outlier ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)) stops pulling on the model: an age mistyped as 150 lands in the seniors bin with everyone over 60. The cost is the detail inside a bin, since 61 and 86 are both "seniors".
 
@@ -70,7 +74,7 @@ $$
 W = \frac{B - A}{N}
 $$
 
-Here $A$ is the smallest value, $B$ the largest, $N$ the number of bins and $W$ the width of each bin. The 24 values below are to go into 3 bins. Work out $W$ and the first bin's upper edge before reading the figure.
+Here $A$ is the smallest value, $B$ the largest, $N$ the number of bins and $W$ the width of each bin. Sort the values first: $A$ and $B$ are then the two ends of the list, and the values of each bin sit next to each other. The 24 values below are to go into 3 bins. Work out $W$ and the first bin's upper edge before reading the figure.
 
 ```figure
 width
@@ -91,7 +95,7 @@ $N$ comes from the question when it gives one, such as four age groups for a dis
 
 ## Equal depth
 
-**Equal depth binning** puts the same number of values in each bin. Sort the values, divide their count $n$ by $N$ to get the depth, and deal out that many at a time.
+**Equal depth binning**, also called equal frequency binning, puts the same number of values in each bin; a bin's frequency is how many values it holds. Sort the values first, from smallest to largest, then divide their count $n$ by $N$ to get the depth and deal out that many at a time. Without sorting, each run would mix small and large values, and a bin would no longer be a range.
 
 ```figure
 depth

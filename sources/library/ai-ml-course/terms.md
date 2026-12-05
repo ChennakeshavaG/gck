@@ -142,15 +142,20 @@ of the course explains them.
 | discretization, binning | Turning a number column into a few ranges |  | ml/week-03/07-feature-engineering-binning-and-encoding |
 | equal width, equal depth binning | Bins that span the same range; bins that hold the same number of values |  | ml/week-03/07-feature-engineering-binning-and-encoding |
 | one hot encoding, label encoding | One 0 or 1 column per category; one number per category in a single column |  | ml/week-03/07-feature-engineering-binning-and-encoding |
-| dependent, independent variable | The column being predicted; a column it is predicted from | y, x | ml/week-03/08-linear-regression-the-setup |
-| slope | How much y changes for one unit of x; with the intercept, one of a line's two numbers | m, theta_1 | ml/week-03/08-linear-regression-the-setup |
-| hypothesis, hypothesis space | One candidate function from input to prediction; all the candidates a method can choose from | h_theta(x) | ml/week-03/08-linear-regression-the-setup |
-| regression coefficient, theta | A parameter of a regression model; theta_0 is the intercept (b) and theta_1 the slope (w) | theta | ml/week-03/08-linear-regression-the-setup |
-| simple, multiple linear regression | A line from one feature; a weighted sum of several features | h(x) = theta^T x | ml/week-03/08-linear-regression-the-setup |
-| polynomial regression, basis function | Fitting a curve by using powers of x as extra columns; a function of x used as such a column (named only so far) |  | ml/week-03/08-linear-regression-the-setup |
-| probability estimation | Supervised learning where the output is a probability for each class |  | ml/week-03/08-linear-regression-the-setup |
-| residual | Actual value minus predicted value, for one row |  | ml/week-03/09-the-cost-function |
-| cost function, mean squared error | One number for how badly a line fits all the rows: the squared residuals averaged (here halved as well) | J(theta) | ml/week-03/09-the-cost-function |
-| variance | The standard deviation squared |  | ml/week-03/09-the-cost-function |
-| convex | Shaped like one bowl, so there is a single lowest point |  | ml/week-03/09-the-cost-function |
-| closed form solution, gradient descent | Finding the best parameters by a formula; by small repeated steps downhill. Named only; taught in week 4 |  | ml/week-03/09-the-cost-function |
+| dependent, independent variable | The column being predicted; a column it is predicted from | y, x | ml/week-03/09-linear-regression-the-setup |
+| slope | How much y changes for one unit of x; with the intercept, one of a line's two numbers | m, theta_1 | ml/week-03/09-linear-regression-the-setup |
+| hypothesis, hypothesis space | One candidate function from input to prediction; all the candidates a method can choose from | h_theta(x) | ml/week-03/08-the-words-of-the-textbook |
+| regression coefficient, theta | A parameter of a regression model; theta_0 is the intercept (b) and theta_1 the slope (w) | theta | ml/week-03/09-linear-regression-the-setup |
+| simple, multiple linear regression | A line from one feature; a weighted sum of several features | h(x) = theta^T x | ml/week-03/09-linear-regression-the-setup |
+| polynomial regression, basis function | Fitting a curve by using powers of x as extra columns; a function of x used as such a column (named only so far) |  | ml/week-03/09-linear-regression-the-setup |
+| probability estimation | Supervised learning where the output is a probability for each class |  | ml/week-03/08-the-words-of-the-textbook |
+| residual | Actual value minus predicted value, for one row |  | ml/week-03/10-the-cost-function |
+| cost function, mean squared error | One number for how badly a line fits all the rows: the squared residuals averaged (here halved as well) | J(theta) | ml/week-03/10-the-cost-function |
+| variance | The standard deviation squared |  | ml/week-03/10-the-cost-function |
+| convex | Shaped like one bowl, so there is a single lowest point |  | ml/week-03/10-the-cost-function |
+| closed form solution, gradient descent | Finding the best parameters by a formula; by small repeated steps downhill. Named only; taught in week 4 |  | ml/week-03/10-the-cost-function |
+| target function (target concept) | The true mapping from input to answer that learning tries to find; it is never seen directly, only through examples | f | ml/week-03/08-the-words-of-the-textbook |
+| training example | One input together with its true answer | (x, f(x)) | ml/week-03/08-the-words-of-the-textbook |
+| concept, positive and negative example | A target function with a yes or no answer; a row whose answer is yes, or no |  | ml/week-03/08-the-words-of-the-textbook |
+| version space | The hypotheses of the hypothesis space that no training example has ruled out yet |  | ml/week-03/08-the-words-of-the-textbook |
+| inductive learning hypothesis | The assumption that a hypothesis which fits enough training examples well will also fit unseen ones |  | ml/week-03/08-the-words-of-the-textbook |

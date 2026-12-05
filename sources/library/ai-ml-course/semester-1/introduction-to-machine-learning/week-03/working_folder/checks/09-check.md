@@ -1,154 +1,165 @@
-# Check: 09-the-cost-function.md
+# Check of 08-linear-regression-the-setup.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-the-cost-function.md`
-Sources: transcript 01:52:58 to 02:07:30; R slides 10 to 18.
-Checked 2026-12-05. Line numbers are lines of the post file.
+Checked against the writer's brief, the topic map section "## 08", transcript 01:32:10 to
+01:54:59, R slides 3 to 10, `terms.md` and the plain-writing guide. Every worked number,
+every figure's coordinates and both fitted curves were recomputed with a script
+(scratchpad `w3-08check/`). Post 09 was read for agreement with 08.
 
-## Numbers recomputed
+Summary: 1 fact that misleads, 0 wrong facts, 2 small gaps in coverage, 4 on order of
+terms, 5 on the reader, 3 on rules, 7 on agreement with post 09.
 
-Every worked number was recomputed with a script (exact fractions where it mattered).
-All match the post except the two marked in findings 1 and 2.
+## What was verified and is correct
 
-| Item | Post | Recomputed |
-| --- | --- | --- |
-| mean tip, mean bill | 10 (bill mean not stated) | 10, 74 |
-| residuals from the mean | -5, 7, 1, -2, 4, -5; sum 0; +12 and -12 | same |
-| squares, SSE | 25, 49, 1, 4, 16, 25; 120 | same |
-| J of the mean line, MSE, variance | 10, 20, variance 20 (divide by n) | 10, 20, 20 (24 with n - 1) |
-| line A predictions (2 dp) | 4.15, 14.97, 8.54, 12.05, 13.65, 6.64 | 4.152, 14.9708, 8.538, 12.0468, 13.655 (exact), 6.6374 |
-| line A residuals, squares | 0.85, 2.03, 2.46, -4.05, 0.35, -1.64; 0.72, 4.12, 6.05, 16.40, 0.12, 2.69 | same, given 13.65 (see finding 2) |
-| line A SSE, J | 30.10 (rounded), 30.07 (unrounded), J 2.51 | 30.10, 30.0749, 30.10/12 = 2.508, 30.0749/12 = 2.506 |
-| line A residual sum | 0 | exactly 0: line A passes through (74, 10) |
-| line A slope in cents | about 15 | 14.6 |
-| "to a quarter" | 2.51 against 10 | 0.251 |
-| line B residuals, SSE, J | 3.2, 0.4, 3.2, -4.6, -0.8, -0.2; 42.48; 3.54 | same (they sum to 1.2; the post does not claim otherwise) |
-| "A closer to some dots, B to others" | | A closer for meals 1, 3, 4, 5; B for 2, 6: true |
-| toy J at slopes 0, 0.5, 1, 1.5, 2 | 2.33, 0.58, 0, 0.58, 2.33 | same; J = 7/3 (t - 1)^2 checked |
-| demo J range | J axis 0 to 6, slopes -0.5 to 2.5 | J(-0.5) = J(2.5) = 5.25, fits |
-| Test yourself 1 | preds 3, 4, 5; residuals 1, -1, 1; SSE 3; J 0.5 | same |
-| Test yourself 2, 3 | 0 and 36; MSE 6, J 3, SSE 96 | same |
-| "one miss of 4 costs 16, two of 2 cost 8" | | same |
-| exact least squares line | (claimed to be line A) | slope 0.146220, intercept -0.820257, SSE 30.074893 |
+- `houses`: the four slide houses (2104/460, 1416/232, 1534/315, 852/178) plotted at the
+  right places; dashed line at 900.
+- `parts`: y = 0.5x + 1 drawn exactly; run 2 from x = 2 to 4, rise 1 from y = 2 to 3.
+- `twonumbers`: top lines all slope 0.5 with c = 0, 1, 2; bottom lines all pass through
+  (0, 1) with m = 0, 0.5, 1.
+- `space`: the twelve dots are exactly the demo's twelve houses. Lines A to D match the
+  stated (slope, intercept) pairs in both panels. A (50, 0.15) has the lowest SSE of the
+  four (4,308 against 23,378, 79,438 and 216,488) and is close to the least squares line
+  for these houses (55.4 + 0.148x, SSE 4,250), so "Line A follows the houses best" holds.
+- `shape`: the straight line is the least squares line of the twelve points (8.21 at 1979,
+  3.45 at 2020) and the curve is the least squares quadratic (1.72 at 2020). The residual
+  signs are below, below, then eight above, then below, below: "below at both ends and
+  above in the middle" is true. Year ticks and "last data" (2012) are right.
+- `bestfit`: 40 sales (34 small plus 6 large). The solid line is the least squares line of
+  the six, the dashed line that of all forty, both to two decimals. The top line passes
+  between the two same-size houses.
+- `dot`: 3 + 6 + 3.5 + 6 = 18.5; 18.5 lakh = 18,50,000.
+- Test yourself answers 1 (40, 0.2, 340), 3 (9, and 7 with x0 = 0), 5 (eleven numbers),
+  6: all correct.
+- Demo: sliders reach the least squares line (about 55 and 0.15); the ring and the hollow
+  dot behave as the prose at lines 77 and 275 says. Canvas hex colours and px fonts are
+  allowed (Atelier 04-blocks line 73: the canvas is dark in both themes).
+- Corrections in place: x0 = 1 (line 343 to 349), with the reason 0 would fail; no mention
+  that the lecture said 0. The slide's clash of n for features (R slide 9) is avoided by
+  using d. "Y would not be a linear equation" (01:54:51) is handled correctly: line 309 says
+  a polynomial is still fitted the same way, as a sum of parameters times values.
+- Kept questions all present: intercept is not dy/dx (line 29, answer 6), why x in brackets
+  and theta in the subscript (line 50), why only a best fit (lines 313 to 326), can
+  y = mx + c fit a polynomial (line 311). Supervised or not (line 16), classification
+  against regression (table, line 286), other regression problems (line 16) also present.
+- Links: every target is a post of weeks 1 to 3 and exists.
+- No em or en dashes, no "not just X" family, no names, no mention of the lecture, class or
+  slides. The only question marks in prose are in Test yourself.
 
-Figure coordinates were checked against their axes: `which` (2.5 px per dollar of bill from
-bill 20, 7.5 px per dollar of tip; all six dots and both line ends correct), `residuals`
-(8.5 px per dollar; all dots and ticks correct), `squares` (5 px per unit; bar heights and
-square sides proportional to the residuals, so square areas proportional to the squares),
-`panels` (24 px per unit on the left, 46 px per slope unit and 24 px per J unit on the right;
-all lines, ticks, cost points and the dashed curve correct), `bill` (all cells as above).
+## Facts
 
-## Wrong facts
-
-1. **Line 91: "No line has a lower cost on these six meals than line A."** Line A is the
-   least squares line rounded to four decimal places. The exact least squares line has
-   slope 0.146220 and intercept -0.820257, and its SSE is lower than line A's by 0.0000016.
-   The difference is invisible at two decimals, but the sentence as written is false.
-   Source: computed; slide R 13 gives the coefficients as supplied numbers. Smallest fix:
-   "Line A is the least squares line for these six meals, rounded to four decimal places,
-   so no line costs noticeably less; how its $\theta_0$ and $\theta_1$ are found is taught
-   in week 4."
-
-2. **Lines 523 to 524 (figure `bill`) and the aria-label at line 492: the prediction for
-   bill 99 is shown as 13.65.** $0.1462 \times 99 - 0.8188 = 13.655$ exactly, which rounds
-   to 13.66 by the usual rule; 13.65 comes from floating-point rounding. With 13.66 the
-   residual is 0.34 (square still 0.12, SSE still 30.10), and the six rounded residuals add
-   to -0.01, while the caption (line 86) and line 89 say they add to zero (true for the
-   unrounded residuals). Smallest fix: show 13.66 and 0.34, and in the sum row and the
-   caption say the residuals add to zero before rounding (for example the sum cell "0" and
-   the caption "The residuals add to zero again (before rounding)"). Leaving 13.65 is a
-   defensible choice only if the post says it rounds half down, which it should not.
-
-3. **Line 344: "For real data the lowest cost is above zero, because no straight line
-   passes through every point."** Too absolute: real data can lie on a line (two rows
-   always do). Smallest fix: "For real data the lowest cost is almost always above zero,
-   because real points rarely all lie on one straight line."
-
-4. **Line 72: "without the average a data set of 1,000 rows would always look worse than
-   one of 10".** Not always: a line that fits 1,000 rows well can have a smaller SSE than a
-   poor fit on 10. Smallest fix: "would usually look worse".
-
-5. **Line 357: "For a straight line both reach the same $\theta_0$ and $\theta_1$".**
-   The closed form gives the values exactly; gradient descent steps towards them and stops
-   when close enough. Smallest fix: "both find the same $\theta_0$ and $\theta_1$ (gradient
-   descent to as many decimal places as wanted)".
+1. **Line 52 to 57, figure `flow` (lines 506 to 534).** The figure shows the training set
+   going into the learning algorithm and coming out as theta0 = 20, theta1 = 0.18, and the
+   caption says "Training turns the houses into two numbers". Least squares on these four
+   houses gives theta0 = -42.8, theta1 = 0.230 (prediction for 900: 164, not 182). Line 57
+   does say "The values in the figure were chosen for the example", but the figure and the
+   caption present them as what training produced, and a reader who checks will find
+   otherwise. 20 + 0.18x is also a poor line for the twelve houses of `space` (SSE 11,573
+   against 4,308 for line A). Source: R slide 8 (the four rows); own computation.
+   Smallest fix, either: (a) use the least squares values, theta0 = -42.8 and theta1 = 0.23,
+   giving -42.8 + 0.23 x 900 = 164.2, so y-hat = 164; this also shows the negative
+   intercept that line 36 mentions; or (b) keep 20 and 0.18 and change the caption to "If
+   training turned the houses into these two numbers, the new house of 900 square feet
+   would get a price of 182 thousand dollars."
 
 ## Missing content
 
-6. **Slide R 14, the second picture: with two inputs the fitted line becomes a plane, and
-   each error is the vertical distance from a point to the plane.** The post covers the
-   rest of slide 14 (hypothesis, parameters, cost, goal, least squares) but not this, and
-   it is the bridge from post 08's $h(x) = \theta^T x$ to this cost. Smallest fix: one
-   sentence after line 70 or at line 353: "With two features the line becomes a flat plane,
-   each residual is the vertical gap from a point to the plane, and $J$ is computed the
-   same way."
+2. **Line 57.** R slide 8 names the parts: theta_i are the parameters and h is the model,
+   and writes the hypothesis also as y = h(x | theta). The post never says that h, once its
+   thetas are fixed, is the model. Smallest fix: add to line 57 "Once they are fixed, h is
+   the model."
+3. **Line 285, figure `targets` (line 586 to 594).** The weather row on R slide 6 has six
+   features: sky, air temperature, altitude, wind, water, forecast. The figure and its
+   aria-label list five and leave out altitude. Smallest fix: add "altitude" to the figure
+   and the aria-label, or leave as is (the caption does not claim the list is complete).
 
-7. **02:06:32, local and global minimum.** The transcript closes by setting up "only a
-   local minimum, or the global minimum" for the next week. Line 351 names the local
-   minimum but never gives the name of the lowest point of all. Smallest fix at line 351:
-   "...is the lowest point of all, the **global minimum**."
-
-Everything else in the range is in the post: the two approaches (01:52:58), the cost as a
-check on supplied parameters (01:54:59), the mean as the flat best fit, residual = actual
-minus predicted, the "can the residuals be summed" question (01:57:02), SSE 120, J and the
-"why 1/2n" question (01:59:04), the bill table (01:59:30), the "is the cost a variance"
-question (02:00:45), minimise J (02:01:29), the three-slope worked example and the convex
-curve (02:02:21 to 02:05:34), "minimum, not maximum" and the optimal slope 1 (02:05:57 to
-02:06:19). Every heading, tool and "Added" item in the map's section 09 is present. The
-1/2n, variance and summing questions are all answered correctly.
+Left out on purpose and rightly: the car mileage example (01:35:33; the houses replace
+it), the migrants example (01:49:07), the "hyper parameters" slip (01:50:49).
 
 ## Order of terms
 
-8. **Line 78: variance is attributed to post 04, which never names it.**
-   `04-finding-outliers.md` defines the standard deviation with the average of squared
-   distances inside a square root (its line 355 to 361) but never uses the word variance,
-   and variance is not in `terms.md` or "Shared terms". So the term is used here as if
-   already taught. Smallest fix: "The variance of a column is the average squared distance
-   from its mean: the standard deviation of [Finding outliers](...) before its square root
-   is taken, so $\sigma^2$."
-
-9. **Line 41 uses $y_i$ (subscript) and $\sum$ before line 56 introduces the post's
-   notation $y^{(i)}$ for row $i$.** The reader meets two notations for the same thing,
-   the first unexplained. Smallest fix: write the line 41 sum as
-   $\sum_i (y^{(i)} - \bar{y}) = \sum_i y^{(i)} - n\bar{y}$ and add "($\sum$ means add over
-   all rows)", or say "$y_i$ is the tip of meal $i$".
-
-All links point at existing posts of weeks 1 to 3. Terms reused from earlier posts (loss,
-SSE, centroid, outlier, overfitting, mean, slope, intercept, hypothesis) match `terms.md`
-and "Shared terms", and residual, cost function, J, MSE, convex, least squares are
-explained in full here as the map asks. $\theta_0$, $\theta_1$ as the $b$ and $w$ of weeks 1
-and 2 is said once (line 7), as decided.
+4. **Lines 27 to 29.** `terms.md` gives "intercept" as first explained in
+   week-01/05-supervised-learning (symbol b), and the map's Shared terms says "intercept
+   (reminder)". Week 1 post 05 (line 425) already explains slope and intercept. The post
+   explains the intercept again in full, in bold, with no link back. Smallest fix: add
+   "([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/))"
+   after "where the line crosses the vertical axis" on line 29, and drop the bold.
+5. **Line 57.** "parameters" is bolded as a new term, but `terms.md` has it from
+   week-02/05 (w, b). The link on line 46 is close by, so this is small. Smallest fix: drop
+   the bold.
+6. **Line 75.** "cost function" is bolded and defined in one line; Shared terms gives it to
+   09. The link to 09 is there, so the one-line meaning is right; only the bold suggests a
+   full definition. Smallest fix: drop the bold.
+7. **Line 9 against line 336.** Line 9 numbers rows with a subscript, (x_1, y_1) to
+   (x_n, y_n) (as R slide 7 does). Line 336 then gives the subscript to features and moves
+   rows to a superscript x^(i). The switch is explained, but a reader meets the subscript
+   meaning two different things in one post, and post 09 uses only the superscript.
+   Smallest fix: write line 9 as $(x^{(1)}, y^{(1)}), \ldots, (x^{(n)}, y^{(n)})$ with "the
+   raised number in brackets counts rows; it is not a power", and shorten line 336 to "In it
+   the small number counts features."
 
 ## The reader
 
-10. **Line 22: "The best single guess for every meal is then their mean"** is asserted
-    without a reason, where the lecture framed it as a claim to be checked (01:54:59). The
-    reason is short and standard: among flat lines, the mean is the one with the lowest
-    sum of squared errors. Smallest fix: add "(of all flat lines, the one at the mean has
-    the lowest sum of squared errors, the score built below)".
-
-11. **Figure `which`, lines 390 to 401: the bill axis starts at 20, not 0, but the corner
-    carries the label "0"** (it belongs to the tip axis). A reader can take the corner as
-    (0, 0) and misjudge both lines' intercepts. Smallest fix: add a tick label "20" under
-    x = 40, or start the bill axis at 0.
-
-12. **Figure `residuals`, line 440: the +1 residual has no end tick at the mean line**,
-    while line 29 says "a line with end ticks is a distance". Smallest fix: add
-    `M145 91.0 H151` to that path.
-
-13. **Length.** `figure-check.py` gives 2,603 words of prose, above the brief's 2,000 to
-    2,500. Not a rule; the owner's call.
-
-14. **figure-check advisories (not rules):** labels over 16 characters ("J = 30.10 / 12 =
-    2.51" in `bill`; "J = 3.5 / 6 = 0.58" and "J = 14 / 6 = 2.33" in `panels`), and six
-    full-contrast labels in `panels`.
+8. **Line 279.** "A supervised model can learn three kinds of target" reads as if there are
+   only three. Other kinds exist (rankings, several labels per row). Smallest fix: "Three
+   kinds of target are common, and they differ in what the learned function returns".
+9. **Line 59 to 64, names table.** "Each list names one thing" is right for this post, but
+   many books use "loss" for the error on one row and "cost" for the average over all rows,
+   and "objective function" for whatever is being optimised (which can include a
+   regularization penalty, met in week-02/06). Optional fix: add after the table "Some books
+   keep loss for one row and cost for the average over the rows; here they are the same
+   number."
+10. **Line 380, What to remember.** "the cost function picks the best one": the cost
+    function scores every line, and training picks the one with the lowest score (as line 75
+    and post 09 line 7 say). Smallest fix: "the cost function scores each one, and training
+    picks the lowest".
+11. **Figure `targets` line 605.** "C1 0.3, C2 0.5, C3 0.2": C1 is not explained in the
+    figure (the table says "class 1"). figure-check also flags it at 22 characters.
+    Smallest fix: "class 2: 0.5 (top)", or keep and let the table explain.
+12. **Line 315.** "No line passes through every point of real data, whatever its thetas" is
+    stated as absolute. Smallest fix: "With real data, no line passes through every point."
+    (Taste-level; skip if preferred.)
 
 ## Rules
 
-No findings. No mention of the lecture, instructor, class or slides; no names (the slide
-credit to the source of the three-point example is correctly left out); no exam or course
-administration; no em or en dashes (the minus signs in figures are U+2212); no "not just X,
-it's Y" family; the plain-writing checker's only hits are the questions inside "Test
-yourself", which are allowed. Figures use tokens only; the demo's hex colours and pixel
-font sizes follow the Atelier rule that canvas demos choose colours for the dark canvas,
-as the approved week 2 demos do. "Week 4" is named three times (lines 74, 91, 357) as
-where a method is taught, which the map's "named only; taught in week 4" allows.
+13. **Length.** figure-check reports 2,978 words of prose; the brief asks for about 2,000 to
+    2,500. Places that repeat: line 29 last two sentences and answer 6 repeat the
+    intercept/dy/dx point; line 373 repeats post 09's "What comes next" (see 19).
+14. **figure-check "?" lines:** `twonumbers` has 8 full-contrast labels and `flow` 10 (keep
+    fig-text for what carries the point); `targets` line 605 and `dot` line 763 have labels of
+    22 characters (aim 16). No "!" lines.
+15. **Line 7.** "The posts before it got the data ready" makes earlier posts the subject.
+    Minor. Smallest fix: "Data pre-processing gets the data ready ([link])."
+
+## Agreement with post 09
+
+16. **09 line 7, link text.** 09 links to 08 as "Linear regression: the setup"; 08's title is
+    "Linear regression: the line, the hypothesis and its parameters". Fix in 09: use the full
+    title as the link text.
+17. **Row index.** 08 line 9 uses a subscript for rows; 09 (lines 53 to 56, 67 to 70) uses
+    the superscript (i) and explains it again. See finding 7; with that fix the two agree, and
+    09 line 56 can stay as the place the superscript is used in a formula.
+18. **theta0, theta1 are b and w, said three times.** 08 line 46 and 08 line 379, then 09
+    line 7 ("The intercept theta0 and the slope theta1 are the b and w of weeks 1 and 2"). The
+    owner asked for it once. Smallest fix: drop the sentence from 09 line 7 (the link to 08 is
+    already there).
+19. **Closed form and gradient descent named twice.** 08 line 373 and 09 "What comes next"
+    (line 357) both name the two methods; Shared terms gives them to 09. Smallest fix: cut 08
+    line 373 to "Learning a linear regression, simple or multiple, means finding the thetas
+    that make the cost as small as possible: [The cost function](...) sets up that cost."
+20. **"Looking cannot decide" said twice.** 08 line 275 (several settings look reasonable by
+    eye, a computed score is needed) and 09 lines 11 to 18 (lines A and B, looking cannot
+    settle it). Each is short, so this is light. Optional: 09 line 18 can open "As the demo in
+    the previous post showed, looking cannot settle it" and drop its second sentence.
+21. **Labels A and B reused.** 08 `space` calls the best house line "A"; 09 calls the tip
+    lines "A" and "B". Different data, no clash of numbers, but two consecutive posts with a
+    "line A" for different things. Optional: rename 08's lines to 1 to 4, or leave.
+22. **Same symbols and names otherwise.** h_theta(x), theta0 as intercept, theta1 as slope,
+    y-hat, n rows, "the loss of week-02/06", "cost function" as one number smaller for a
+    better fit: the two posts agree. The software analogy (08 line 50: theta is configuration,
+    x is the request; 09 line 95: the rows are a fixed set of requests, J is a benchmark) is
+    consistent and builds on 08. y-hat is introduced in 08 line 46 and introduced again in 09
+    line 29; a reminder there is fine.
+
+Side check of 09's numbers (not asked, done because the script was open): line A
+0.1462x - 0.8188 is the least squares line of the six meals to four decimals
+(-0.8203, 0.14622), so 09's "no line has a lower cost" holds; SSE 30.07 unrounded and
+line B SSE 42.48 are correct.

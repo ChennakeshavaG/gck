@@ -37,6 +37,8 @@ The steps in the first figure are explained one at a time in this week's posts:
 
 Scaling also changes whole columns and is done for the model, but it counts as the last step of data engineering; the line between the two jobs is not sharp.
 
+The two jobs are often done by the same person. Job roles overlap in practice: someone called a data scientist commonly cleans the data, engineers the features and builds and tests the model too. Larger teams may give the data engineering to a data engineer, but there is no fixed split.
+
 ## A case study: who is eligible for the dissertation
 
 A master's programme for working professionals is run with partner companies that send their employees. In the final semester, each student does a dissertation project, and only students with a **CGPA** above 5.5 are eligible. CGPA, the cumulative grade point average, is the average of a student's grade points over all courses so far, on a scale of 0 to 10. The accounts team bills each company by the number of its students likely to be eligible, and has to do so before this semester's exams are graded.
@@ -79,8 +81,6 @@ Two orders for the same ten columns, of which the question needs two. Selecting 
 ```
 
 Select first when the question fixes the columns, as it does here: it saves work and loses nothing. Clean first when the choice of columns depends on the data itself. A common way to choose is to measure how closely each column follows the target, and that needs clean values in every column. Cleaning everything first also pays when one table will answer several questions, each needing different columns.
-
-There is no fixed recipe for pre-processing. The steps and their order follow from the data and the question, so a pipeline, a script that runs the steps in order, built for one data set seldom fits another. Even one source can change: data that arrives every day can bring a new pattern the pipeline did not expect. An ETL (extract, transform, load) job written around one source's quirks breaks in the same way when the source changes its format.
 
 ## Supervised or unsupervised, from the same table
 
@@ -293,6 +293,16 @@ draw();
 
 Grouping by transaction ID leaves 5 rows, by store and day 4, and by store 2. The sum of all the prices, 171.47 dollars, is the same under every key, because aggregation regroups the values without changing any of them.
 
+## A pipeline for each data set
+
+A **pipeline** is a script that runs the pre-processing steps in order, each step taking the output of the one before: read the raw data, fix formats and duplicates, fill the gaps, deal with outliers, scale, build and select the columns, and hand the result to the model. It is written for the nature of one data set: its columns, the kinds of mistakes in them, and the question asked of it.
+
+One pipeline does not fit every data set or every question. The steps and their order follow from the data and the question, as the case study showed: a different question keeps different columns, and a different data set has different mistakes. Even one source can change. Data that arrives every day can bring a pattern the pipeline was not built for, such as a new spelling of a category or a column that starts arriving empty, and then the pipeline has to be redone. An ETL (extract, transform, load) job written around one source's quirks breaks in the same way when the source changes its format.
+
+So there is no single standard pipeline to learn. Running pipelines reliably in production is a subject of its own. DataOps is the practice of building, testing and monitoring the pipelines that move and prepare data, the way a software team treats its code. MLOps does the same for models: training, deploying, watching and retraining them.
+
+Pre-processing takes well over half the time in real work, as [Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) notes. The way to learn it is to build a pipeline for a data set of your own. The first one feels narrow, fitted so closely to that data set that little of it carries over. With each new data set, the range of problems you have met, and the steps you know for them, grows.
+
 ## What to remember
 
 - Data pre-processing is all the work on data between collecting it and training. Data engineering makes the data correct (gaps, mistakes, duplicates, formats) and ends with scaling. Feature engineering shapes the columns for the model and leaves the rows alone.
@@ -301,6 +311,7 @@ Grouping by transaction ID leaves 5 rows, by store and day 4, and by store 2. Th
 - Select columns first when the question fixes them; clean first when choosing them needs clean data.
 - One table can serve supervised learning, with labels from past cases, or unsupervised learning, with groups and no labels.
 - Aggregation combines rows. Group by splits rows by a key, applies an aggregate to each group, and combines the results.
+- A pipeline is a script of pre-processing steps written for one data set and one question. It seldom fits another, and it has to be redone when its source changes.
 
 ## Test yourself
 

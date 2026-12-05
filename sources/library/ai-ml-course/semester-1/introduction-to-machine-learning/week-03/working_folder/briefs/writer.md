@@ -63,8 +63,9 @@ and to earlier weeks the same way with `week-01` or `week-02`.
 - `05-sampling-and-imbalanced-data.md`: representative samples, four ways to sample, under and over sampling
 - `06-feature-scaling.md`: min-max normalization, z-score standardization, decimal scaling
 - `07-feature-engineering-binning-and-encoding.md`: the four kinds of feature engineering, binning, one hot and label encoding
-- `08-linear-regression-the-setup.md`: slope and intercept, the hypothesis and its parameters, simple and multiple regression
-- `09-the-cost-function.md`: residuals, sum of squared errors, J(theta), the cost as a curve
+- `08-the-words-of-the-textbook.md`: the workflow on one example, target function, hypothesis, hypothesis space, version space, the inductive learning hypothesis, three kinds of target
+- `09-linear-regression-the-setup.md`: slope and intercept, the hypothesis and its parameters, simple and multiple regression
+- `10-the-cost-function.md`: residuals, sum of squared errors, J(theta), the cost as a curve
 
 A term that another post introduces (see "Shared terms" in the topic map): a one-line
 reminder and a link to that post. A term your post introduces: explain it in full.
@@ -113,7 +114,7 @@ Exactly these fields. The description says what the reader will understand.
 
 ## Decisions the owner has made for this week
 
-- The topic map was approved on 2026-12-05 with nine posts.
+- The topic map was approved on 2026-12-05 with nine posts. The owner then asked for everything first left out to be brought in (see "Brought back" in the map): there are now ten posts, and the regression posts are 09 and 10.
 - Where the lecture was wrong or loose, the post gives the correct version and does not
   mention that anyone was wrong. In particular:
   - three standard deviations hold about 99.7 percent of a normal distribution (said as 99);

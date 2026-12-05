@@ -13,7 +13,9 @@ houses
 Four houses, with size in square feet as the feature x and price in thousands of dollars as the target y. A fifth house of 900 square feet has no price yet, and the model's job is to give it one.
 ```
 
-Every training row comes with its answer, the price, so the problem is supervised. Predicting a temperature, exam marks, the price of gold or a student's grade point average from hours of study are regression problems too: the target is a number on a scale, and an answer can be a value that no training row had.
+Every training row comes with its answer, the price, so the problem is supervised. Predicting a temperature, a stock price, the price of gold, the right price for a product, exam marks or a student's grade point average from hours of study are regression problems too: the target is a number on a scale, and an answer can be a value that no training row had.
+
+The other common targets are a class, such as Yes or No, in classification, and a probability per class in probability estimation ([The workflow on one example, and the words of the textbook](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/)).
 
 ## A line has two numbers: slope and intercept
 
@@ -24,7 +26,7 @@ parts
 The line y = 0.5x + 1 crosses the y axis at 1, its intercept. Each step of 2 to the right takes it 1 up, so its slope is 1 / 2 = 0.5.
 ```
 
-The slope $m$ is how much $y$ changes when $x$ goes up by one: the rise divided by the run, between any two points of the line. For a straight line it is the same wherever it is measured. In calculus this rate of change is the derivative, written $dy/dx$, and for $mx + c$ it is $m$ at every $x$. A negative slope means the line falls from left to right.
+The slope $m$ is how much $y$ changes when $x$ goes up by one: the rise divided by the run, between any two points of the line. For a straight line it is the same wherever it is measured. In calculus this rate of change is the derivative, written $dy/dx$, and for $mx + c$ it is $m$ at every $x$. A negative slope means the line falls from left to right. A used car's price falls as its mileage, the distance driven, rises, so a line of price against mileage has $m$ below zero.
 
 The intercept $c$ is the value of $y$ when $x = 0$. It is not $dy/dx$, which is the slope, and the two numbers do different things to the line.
 
@@ -45,7 +47,7 @@ $$
 
 $\theta$ is the Greek letter theta. $\theta_0$ (read "theta nought") is the intercept $c$, and $\theta_1$ is the slope $m$. Nothing else changes. They are also the $b$ and $w$ of earlier weeks ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)): $\theta_0$ is the bias $b$ and $\theta_1$ is the weight $w$. $h_\theta(x)$ is the line's prediction for the input $x$, also written $\hat{y}$ ("y hat") to tell it apart from the true target $y$.
 
-The function $h$ is called the **hypothesis**: a candidate for the function that links the feature to the target, a guess about how $y$ depends on $x$ that the data then tests.
+The function $h$ is called the [hypothesis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/): a guess at the function that links the feature to the target, which the data then tests. Here every hypothesis is a line.
 
 The notation reads "h with subscript theta, applied to $x$". The input $x$ goes in the brackets because it changes from one prediction to the next. The $\theta$s go in the subscript because they stay fixed once they are learned, and they decide which line $h$ is. In software terms, $\theta$ is the configuration and $x$ is the request: the same code runs for every request, and the settings decide what it returns.
 
@@ -56,7 +58,7 @@ Training turns the four houses into two numbers. Predicting uses only those numb
 
 $\theta_0$ and $\theta_1$ are the model's parameters, the numbers it learns in training. Once they are fixed, $h$ is the model, and a prediction is one multiplication and one addition. The values in the figure are the best line for the four houses. Its intercept is below zero, which does no harm, since no house has size 0.
 
-Books use several names for the parameters, and several for the number that judges them. Here each list names one thing, though some books keep "loss" for the error on one row and "cost" for the average over all rows.
+Books use several names for the parameters, and several for the number that judges them. Here each list names one thing, though some books keep "loss" for the error on one row and "cost" for the average over all rows. The thetas are model parameters, learned in training, and not [hyperparameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), which are set before training starts.
 
 | What it is | Its names |
 | --- | --- |
@@ -72,7 +74,7 @@ space
 Four lines through the same twelve houses, and the same four lines as points. A line is fixed by its two numbers, so each line is one point on axes of slope and intercept. Line A follows the houses best.
 ```
 
-The set of all the hypotheses a learning algorithm can choose from is its **hypothesis space**. For a straight line with one feature, it is every pair $(\theta_0, \theta_1)$: the whole plane in the lower panel. Training searches this space for the line that fits the data best, and for that it needs a score for every line. The score is the cost function of [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-the-cost-function/): one number for how far a line's predictions are from the true targets, smaller for a better fit. The hypothesis space also limits what training can find: a learning algorithm that draws only straight lines never returns a curve.
+The set of all the hypotheses a learning algorithm can choose from is its hypothesis space ([in general](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/)). For a straight line with one feature, it is every pair $(\theta_0, \theta_1)$: the whole plane in the lower panel. Training searches this space for the line that fits the data best, and for that it needs a score for every line. The score is the cost function of [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/): one number for how far a line's predictions are from the true targets, smaller for a better fit. The hypothesis space also limits what training can find: a learning algorithm that draws only straight lines never returns a curve.
 
 In the demo below, two sliders set $\theta_0$ and $\theta_1$, and the line moves over the twelve houses of the figure. A ring marks where the line meets the price axis, and the hollow dot is the prediction for the new house of 900 square feet. Guess first which slider turns the line and which lifts it. Then bring the line through the middle of the houses, and notice how many different settings look about as good.
 
@@ -274,23 +276,6 @@ draw();
 
 $\theta_0$ lifts and lowers the line, and $\theta_1$ turns it about the ring. Several settings look reasonable by eye, and they give the new house different prices.
 
-## Three kinds of target
-
-Three kinds of target are common, and they differ in what the learned function returns for a row.
-
-```figure
-targets
-The same row of weather readings, x, with three kinds of target: a class, a number, or a probability for each class.
-```
-
-| Kind | What the function returns | Example |
-| --- | --- | --- |
-| Classification | A category from a fixed set | Yes, No or Maybe |
-| Regression | A number on a continuous scale | the humidity, any value from 20 to 100 percent |
-| Probability estimation | A probability from 0 to 1 for each class | 0.3 for class 1, 0.5 for class 2, 0.2 for class 3 |
-
-In probability estimation the probabilities of all the classes add up to 1, and the row gets the class with the highest one, class 2 here. Naive Bayes, a method that comes later in the course, works this way. Its outputs are numbers, but it is not regression: the numbers describe classes, and the final answer is a class.
-
 ## A straight line is not always the right shape
 
 A straight line says that $y$ changes by the same amount, $\theta_1$, for every step of one in $x$. Some data does not change at a steady rate.
@@ -327,7 +312,7 @@ So the aim is the best approximation: the $\theta$s that bring the line as close
 
 ## From one feature to many
 
-A model that predicts from one feature is **simple linear regression**. Real data sets nearly always have many features: a house price depends on the size, the location, the age and more. With $d$ features the hypothesis gets one term for each:
+A model that predicts from one feature is **simple linear regression**. It is mostly a teaching case: real data sets nearly always have many features. A house price depends on size, location and age; income on education, skills, experience and age; a student's marks on hours in the library, group discussions, assignments done and quizzes attended. With $d$ features the hypothesis gets one term for each:
 
 $$
 h_\theta(x) = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + \cdots + \theta_d x_d
@@ -335,10 +320,12 @@ $$
 
 This is **multiple linear regression**. In it the small number counts features: $x_1$ is the first feature of a row, up to $x_d$. $\theta_j$ is the weight of feature $j$: how much the prediction changes when $x_j$ goes up by one and the other features stay the same, and training decides whether it is large or small. The prediction is a weighted sum of the features ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)) plus $\theta_0$. With two features the hypothesis is a flat plane above the floor of $x_1$ and $x_2$.
 
-| | One feature (simple) | Two or more features (multiple) |
-| --- | --- | --- |
-| Linear | $\theta_0 + \theta_1 x$ | $\theta_0 + \theta_1 x_1 + \cdots + \theta_d x_d$ |
-| Polynomial | $\theta_0 + \theta_1 x + \theta_2 x^2$ | $\theta_0 + \theta_1 x_1 + \theta_2 x_1^2 + \theta_3 x_2 + \cdots$ |
+One feature or several, and a straight line or a polynomial, give four kinds of regression:
+
+- **Simple linear:** $\theta_0 + \theta_1 x$
+- **Multiple linear:** $\theta_0 + \theta_1 x_1 + \cdots + \theta_d x_d$
+- **Simple polynomial:** $\theta_0 + \theta_1 x + \theta_2 x^2$
+- **Multiple polynomial:** $\theta_0 + \theta_1 x_1 + \theta_2 x_1^2 + \theta_3 x_2 + \cdots$
 
 Every term of the hypothesis is a $\theta$ times an $x$, except $\theta_0$. Giving $\theta_0$ an $x$ of its own makes the pattern complete: add a feature $x_0$ that is 1 in every row. Then $\theta_0 x_0 = \theta_0$, the prediction does not change, and the whole hypothesis is one sum:
 
@@ -370,7 +357,9 @@ double predict(double[] theta, double[] x) {
 }
 ```
 
-Simple or multiple, learning a linear regression means finding the $\theta$s that make the cost as small as possible. [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-the-cost-function/) sets up that cost.
+Simple or multiple, learning a linear regression means finding the $\theta$s that make the cost as small as possible. [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) sets up that cost.
+
+Two ways of finding the $\theta$s follow the cost: a direct formula, the closed form solution, and gradient descent, which improves them step by step in batch, mini-batch or online form ([Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/)). After those, basis functions fit relationships that are not straight lines.
 
 ## What to remember
 
@@ -378,7 +367,6 @@ Simple or multiple, learning a linear regression means finding the $\theta$s tha
 - A line $y = mx + c$ has a slope $m$, the change in $y$ for one step in $x$ ($dy/dx$), and an intercept $c$, the value of $y$ at $x = 0$.
 - The hypothesis $h_\theta(x) = \theta_0 + \theta_1 x$ is the same line. $\theta_0$ is the intercept and $\theta_1$ the slope. They are the parameters, which training learns.
 - Every pair of $\theta$s is one line. All of them together are the hypothesis space. The cost function scores each line, and training picks the lowest score.
-- Regression targets are numbers, classification targets are classes, and probability estimation gives a probability per class.
 - A straight line cannot follow a curve. Polynomial regression adds terms such as $x^2$.
 - Unrecorded causes and sampling mean the best line still misses most points.
 - With $d$ features and $x_0 = 1$, the hypothesis is the dot product $\theta^T x$, with $d + 1$ parameters.
@@ -386,20 +374,18 @@ Simple or multiple, learning a linear regression means finding the $\theta$s tha
 ## Test yourself
 
 1. A line passes through the points (0, 40) and (1000, 240), with size across and price up. What are $\theta_0$ and $\theta_1$, and what price does it predict for a size of 1500?
-2. Which kind of target is each: whether a loan will be repaid; the number of minutes a delivery will take; the chance that a customer cancels next month?
-3. With $\theta = (2, 0.5, -1, 3)$ and a row whose three features are 4, 1 and 2, work out $\theta^T x$. What would it be if $x_0$ were wrongly set to 0?
-4. A model predicts a flat's rent from its area alone, and even the best line misses most flats by a lot. Give two reasons why no line can do better.
-5. From [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/): a multiple linear regression with 10 features has been trained and saved to a file. What does the file need to hold?
-6. Sketch the line $y = 0.5x + 1$, then the line after $c$ changes to 3, then the line after $m$ changes to 1 with $c$ back at 1. Which of the two changes alters $dy/dx$?
+2. With $\theta = (2, 0.5, -1, 3)$ and a row whose three features are 4, 1 and 2, work out $\theta^T x$. What would it be if $x_0$ were wrongly set to 0?
+3. A model predicts a flat's rent from its area alone, and even the best line misses most flats by a lot. Give two reasons why no line can do better.
+4. From [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/): a multiple linear regression with 10 features has been trained and saved to a file. What does the file need to hold?
+5. Sketch the line $y = 0.5x + 1$, then the line after $c$ changes to 3, then the line after $m$ changes to 1 with $c$ back at 1. Which of the two changes alters $dy/dx$?
 
 > **Answers.**
 >
 > 1. $\theta_0 = 40$, where the line meets the price axis. $\theta_1 = (240 - 40) / 1000 = 0.2$. For 1500 the prediction is $40 + 0.2 \times 1500 = 340$.
-> 2. Repaid or not is classification. Minutes is regression, a number on a scale. The chance of cancelling is probability estimation: one probability per class.
-> 3. With $x = (1, 4, 1, 2)$: $2 \times 1 + 0.5 \times 4 + (-1) \times 1 + 3 \times 2 = 2 + 2 - 1 + 6 = 9$. With $x_0 = 0$ the intercept term drops out and the answer is 7.
-> 4. The rent depends on things the data does not record, such as the floor, the view and the neighbourhood, so flats of the same area have different rents. And the flats in the data are only a sample, so the best line for them is only an estimate.
-> 5. Eleven numbers, $\theta_0$ to $\theta_{10}$, one weight per feature and the intercept; no training rows.
-> 6. The second line is parallel to the first and 2 higher. The third crosses the y axis at the same point as the first, 1, and is twice as steep. Only the change of $m$ alters $dy/dx$, because $dy/dx$ is the slope.
+> 2. With $x = (1, 4, 1, 2)$: $2 \times 1 + 0.5 \times 4$ plus $(-1) \times 1 + 3 \times 2$, which is $2 + 2 - 1 + 6 = 9$. With $x_0 = 0$ the intercept term drops out and the answer is 7.
+> 3. The rent depends on things the data does not record, such as the floor, the view and the neighbourhood, so flats of the same area have different rents. And the flats in the data are only a sample, so the best line for them is only an estimate.
+> 4. Eleven numbers, $\theta_0$ to $\theta_{10}$, one weight per feature and the intercept; no training rows.
+> 5. The second line is parallel to the first and 2 higher. The third crosses the y axis at the same point as the first, 1, and is twice as steep. Only the change of $m$ alters $dy/dx$, because $dy/dx$ is the slope.
 
 ## Figures
 
@@ -579,32 +565,6 @@ Simple or multiple, learning a linear regression means finding the $\theta$s tha
   <text class="fig-text" x="247.2" y="262">C</text>
   <circle class="space-ring" cx="63.52" cy="206" r="3.5"/>
   <text class="fig-text" x="71.52" y="210">D</text>
-</svg>
-```
-
-```html figure=targets
-<svg viewBox="0 0 300 168" role="img" aria-label="One row of weather readings, x (sky, air temperature, altitude, wind, water, forecast), with arrows to three kinds of target. Classification: Yes, No or Maybe. Regression: humidity 75. Probability estimation: 0.3, 0.5 and 0.2 for classes 1, 2 and 3.">
-  <defs><marker id="targets-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-  <rect class="fig-box" x="8" y="12" width="84" height="144" rx="4"/>
-  <text class="fig-text" x="50" y="32" text-anchor="middle">x</text>
-  <text class="fig-note" x="50" y="52" text-anchor="middle">sky</text>
-  <text class="fig-note" x="50" y="70" text-anchor="middle">air temp</text>
-  <text class="fig-note" x="50" y="88" text-anchor="middle">altitude</text>
-  <text class="fig-note" x="50" y="106" text-anchor="middle">wind</text>
-  <text class="fig-note" x="50" y="124" text-anchor="middle">water</text>
-  <text class="fig-note" x="50" y="142" text-anchor="middle">forecast</text>
-  <rect class="fig-box" id="targets-out0" x="124" y="12" width="168" height="40" rx="4"/>
-  <text class="fig-note" x="132" y="28">classification</text>
-  <text class="fig-text" x="132" y="44">Yes, No or Maybe</text>
-  <path class="fig-line" d="M92 32 H124" marker-end="url(#targets-arrow)" data-to="targets-out0"/>
-  <rect class="fig-box fig-focus" id="targets-out1" x="124" y="64" width="168" height="40" rx="4"/>
-  <text class="fig-note" x="132" y="80">regression</text>
-  <text class="fig-text" x="132" y="96">humidity 75</text>
-  <path class="fig-line" d="M92 84 H124" marker-end="url(#targets-arrow)" data-to="targets-out1"/>
-  <rect class="fig-box" id="targets-out2" x="124" y="116" width="168" height="40" rx="4"/>
-  <text class="fig-note" x="132" y="132">probability estimation</text>
-  <text class="fig-text" x="132" y="148">0.3, 0.5, 0.2</text>
-  <path class="fig-line" d="M92 136 H124" marker-end="url(#targets-arrow)" data-to="targets-out2"/>
 </svg>
 ```
 

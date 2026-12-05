@@ -15,7 +15,7 @@ Here "cheat" means cheating the bank. Deleting rows on sight solves none of the 
 
 ## Inconsistent data: one format per column
 
-**Inconsistent data** records the same fact in different ways. A date column holds 03/07/2010, 2010-07-03 and 3 July 2010 ([the date written five ways](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)), a gender column holds M, Male, m and F, and a yes or no column holds 1 and 0, Y and N, and yes and no.
+**Inconsistent data** records the same fact in different ways. A date column holds 03/07/2010, 2010-07-03 and 3 July 2010 ([the date written five ways](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)), a gender column holds M, Male, m and F, and a yes or no column holds 1 and 0, Y and N, and yes and no. Income and other money columns are another common case: one row in dollars and the next in rupees, or one in rupees and the next in lakhs (a lakh is 100,000), with no note of the unit.
 
 ```figure
 codes
@@ -50,6 +50,8 @@ Made-up birthdays of 1,200 bank customers. January and June hold far more than t
 
 The excess shows in the counts, but the data alone cannot mark any single record as false: a customer born in June has a true June birthday. So the check works on the pattern: find values that occur far more often than they should, such as 1 January, a default date like 1900-01-01, or 99999 in a phone number field, treat them as possibly missing, and see whether results change without them. For one record that matters, a second source such as an identity document settles it.
 
+A pile of values on some dates can also be true. In the United States, fewer babies are born on Christmas Day and New Year's Day and more in the days just before and after, because many births are induced or done by caesarean section (surgery) on a planned date, and doctors and families plan those dates round the holidays. Counted by day, true dates bunched by planning and false dates bunched by a default look alike. Only knowing how the data was produced, how births are scheduled or how a form was filled in, tells the two apart.
+
 ## Duplicates that disagree
 
 A **duplicate** is a record stored more than once. The two record 9s are duplicates, and they are not identical.
@@ -66,6 +68,8 @@ A database with Tid as its primary key would have refused the second record 9 on
 ## Missing values: to fill or not
 
 A **missing value** is a cell with nothing in it: NULL in a database, NaN ("not a number") in Python's pandas library, or an empty field in a file. A missing value blocks conclusions about its record. If married customers never cheated the bank, record 6 could not count for or against that finding, because its status is unknown. Record 7 is missing its cheat value, the label a model of cheating would learn to predict, so it cannot be a training row for that model at all.
+
+A missing marital status in record 6 does not make its cheat value missing too. Since this is bank data, the label records whether the customer cheated the bank, and a single customer can cheat the bank as easily as a married one. The label is known whatever the marital status is, so only the one cell is missing.
 
 There are two choices: leave the record out, or fill the gap. Filling a missing value with an estimate is called **imputation**. The figure fills each gap with its column's **median**, the middle value once the column is sorted; with an even count it is the mean of the two middle ones, so the median of 70, 55, 90 and 120 is 80.
 
@@ -85,21 +89,23 @@ fills
 One made-up series with gaps in May, July and November of year 1, filled four ways. Each lower panel shows year 1 on the same axes, with the filled values ringed.
 ```
 
-**Zero** puts 0 in each gap. It suits a column where a missing value means nothing happened, such as sales on a day the shop was shut. For a count that was simply not recorded, 0 is false: it draws a dip that never happened, and a model cannot tell a filled 0 from a real one.
+**Zero** puts 0 in each gap. The reason given for it is that on a [ratio scale](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/), such as a count or an amount of money, 0 is a true zero meaning none of the thing, so a filled 0 says "nothing here". That holds where nothing recorded really means none, such as sales on a day the shop was shut. It misleads where a value was simply not recorded: the model cannot know the 0 stands for "no data", so it reads it as a real measurement of none. In the series it draws a dip that never happened, and a filled 0 cannot be told from a real one.
 
 **Last known value**, also called **forward fill**, copies the value before the gap. It needs the rows in a meaningful order, usually time, and it assumes nothing changed since the last reading. That suits values that change in steps, such as a price or the plan a customer is on. In a rising or falling series it lags behind.
 
 **Mean** puts the column's average in every gap. It ignores order and neighbours. Here every gap gets 205, which is above every value of year 1, because the higher values of the later years pull the mean up.
 
-**Spline interpolation** reads the gap off a curve. **Interpolation** estimates a missing value from the known values on either side of it. The simplest kind draws a straight line between the two neighbours, which gives May (122 + 148) / 2 = 135. A **spline** is a smooth curve made of short pieces, usually cubic, joined so that the curve has no corners, that passes through every known value. It follows the rises and falls, but it can swing past the neighbours where the series turns sharply: in November it dips to 105, below both the 130 before and the 114 after.
+**Spline interpolation** reads the gap off a curve. **Interpolation** estimates a missing value from the known values on either side of it. The simplest kind draws a straight line between the two neighbours, which gives May (122 + 148) / 2 = 135. A **spline** is a smooth curve made of short pieces, usually cubic, joined so that the curve has no corners, that passes through every known value. One common kind is the B-spline, which builds the curve as a weighted sum of simple bump-shaped pieces. It follows the rises and falls, but it can swing past the neighbours where the series turns sharply: in November it dips to 105, below both the 130 before and the 114 after.
 
 Because the series is made up, its true values are known, so each fill can be compared with them:
 
-| Month | True value | Zero | Last known | Mean | Spline |
-| --- | --- | --- | --- | --- | --- |
-| May | 136 | 0 | 122 | 205 | 130 |
-| July | 160 | 0 | 148 | 205 | 162 |
-| November | 118 | 0 | 130 | 205 | 105 |
+| Fill | May | Jul | Nov |
+| --- | --- | --- | --- |
+| True value | 136 | 160 | 118 |
+| Zero | 0 | 0 | 0 |
+| Last known | 122 | 148 | 130 |
+| Mean | 205 | 205 | 205 |
+| Spline | 130 | 162 | 105 |
 
 The fills that use the neighbours come closest; zero and the mean miss by 45 or more. Real data has no column of true values, so the method is chosen from what is known about the column: whether 0 is a possible value, whether the rows have an order, and whether the value moves smoothly or in steps. Other ways exist too, such as the column's median, or a value predicted from the record's other columns.
 

@@ -8,6 +8,28 @@ Most machine learning models learn from a table of data, and it can be no better
 
 The aim of the work is good data. Collected data is rarely good to begin with, and two kinds of unusual value turn up in almost every data set: noise and outliers. Telling them apart decides whether a value is removed or examined.
 
+## The type of each column
+
+Checking a table starts with knowing what each column holds, because the type decides which values make sense and which summaries mean something ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). A categorical column names a group: nominal without an order, ordinal with one. A quantitative column holds amounts: discrete or continuous by its values, interval or ratio by what its zero means. Below is a bank's customer table, kept to group customers for targeted marketing, with the first customer's values. Give each column a type before reading the right-hand side.
+
+| Column (value) | Type, and why |
+| --- | --- |
+| Name (Jack) | **Nominal.** No name ranks above another; it only names the row, so a model leaves it out. |
+| Gender (Male) | **Nominal, symmetric binary.** Two recorded values, or at most three, so it is treated as binary; a shared Male makes two rows as alike as a shared Female. |
+| Service rating (5) | **Ordinal, discrete.** Digits, but a rank: 9 beats 5, and the steps are not measured. |
+| Is priority customer (Yes) | **Asymmetric binary.** A shared Yes marks customers the bank cares most about; a shared No says little. |
+| Card type (Platinum) | **Ordinal.** Ranked tiers, and more than two of them. |
+| Credit score (7.5) | **Continuous, interval at most.** Any value in a range, and 0 would not mean no creditworthiness. |
+| Is multiple account holder (Yes) | **Binary, either kind.** It depends on the question, as below. |
+| Income level (Upper) | **Ordinal.** Upper, middle, lower: an order with unmeasured gaps. |
+| Region (BGLR) | **Nominal.** No city ranks above another. |
+
+Interval and ratio differ in what zero means. Celsius has no true zero: 0 °C is the point where water freezes, not the absence of temperature, so 20 °C is not twice as hot as 10 °C, and Celsius is interval. A ratio column, such as an amount of money, has a zero that means none of the thing measured. A credit score of 0 can occur, but that is not the test: a score of 0 would not mean no creditworthiness, and 8 is not twice as creditworthy as 4, so the score is not ratio.
+
+Symmetric and asymmetric apply only to binary columns, those with exactly two values. The two words compare those two values: they say whether two rows that share either value are alike because of it, or only rows that share one of them. Card type has an order, since Platinum is above Gold, but it has more than two values (Platinum, Gold, Silver, and perhaps a fourth such as Copper), so the question does not arise and the column is ordinal, not binary. Order and symmetry are separate properties.
+
+Is multiple account holder can be read either way, because the kind depends on whether one answer matters more to the question being asked. If the bank is looking for the few customers with several accounts, only a shared Yes makes two customers alike, and the column is asymmetric. If both answers are common and weigh alike, a shared No says as much as a shared Yes, and the column is symmetric.
+
 ## What makes data good
 
 ```figure
@@ -40,7 +62,7 @@ The cheapest fix is at the point of entry. A date picker lets a person choose a 
 
 ## Garbage in, garbage out
 
-**Garbage in, garbage out** is the rule that a model trained on poor data gives poor results, however good the model is. A learning algorithm works with the values in the cells exactly as they are, so it has no way to know that M and Male are the same answer. Ten people type their gender into a form with no checks, in the ways listed above. Guess how many different values a program counts in that column before reading the figure.
+**Garbage in, garbage out** is the rule that a model trained on poor data gives poor results, however good or elaborate the model is. An autoencoder (a neural network that learns to compress its input and rebuild it) at the end of a long chain of processing steps still learns from the same poor values as a simple model. A learning algorithm works with the values in the cells exactly as they are, so it has no way to know that M and Male are the same answer. Ten people type their gender into a form with no checks, in the ways listed above. Guess how many different values a program counts in that column before reading the figure.
 
 ```figure
 counts
@@ -60,7 +82,9 @@ signal
 A signal made by adding two waves, and the same signal with random noise added to every reading, on the same scale. The repeating shape of the clean signal is still in the noisy one, but hard to see.
 ```
 
-Noise comes from the way data is measured, sent or stored. A phone call picks up the sounds around the speaker as well as the voice, and a poor line distorts the voice itself. An analogue television tuned to no station shows "snow", a screen of random dots that is pure noise. Phones and headphones that suppress or cancel noise remove this kind of error from the sound before it reaches the listener.
+Noise comes from the way data is measured, sent or stored. A phone call picks up the sounds around the speaker as well as the voice, and a poor line distorts the voice itself. An analogue television tuned to no station shows "snow", a screen of random dots that is pure noise. Stations once broadcast for only a few hours a day, and for the rest of the day the screen showed this snow. Phones and headphones that suppress or cancel noise remove this kind of error from the sound before it reaches the listener.
+
+A signal changed on purpose is not noise. A communication system compresses data before sending it and decompresses it at the other end with the same method. It may lower a signal's amplitude, its strength, so that sending costs less, and raise it again on arrival, and it may encrypt the data and decrypt it. Each change follows a rule the receiver knows, so the receiver can reverse it. Interference that gets into a signal by accident distorts its amplitude or frequency in a way nobody chose or recorded, so it cannot be undone exactly. That unwanted change is noise.
 
 Noise is unwanted in data science, because it hides the patterns a model should find. A model can also learn the noise in its training data as if it were part of the pattern, which is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). So noise is removed where it can be found. An extraneous row can be deleted. Random error spread over every value cannot be picked out one cell at a time, so it is reduced instead, for example by measuring more carefully or by averaging several readings of the same thing.
 
@@ -216,7 +240,7 @@ outliers
 Rows with two features, in three groups of different size and spread. The three rows far from every group are outliers.
 ```
 
-An outlier that is an error is a form of noise, and it gets in the way of the analysis. A true outlier may be the very thing the analysis is looking for. In card payments, frauds are rare and unlike the usual payments: among 500,000 payments perhaps two or three are frauds, and they show up as outliers. Looking for unusual rows like these is anomaly detection ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). Intrusion detection, which looks for attacks among a network's normal traffic, works the same way.
+An outlier that is an error is a form of noise, and it gets in the way of the analysis. A true outlier may be the very thing the analysis is looking for. In card payments, frauds are rare and unlike the usual payments: among 1,500 payments, or among 500,000, perhaps only two or three are frauds, and they show up as outliers. Looking for unusual rows like these is anomaly detection ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). Intrusion detection, which looks for attacks among a network's normal traffic, works the same way.
 
 So an outlier is investigated before it is flagged as fraud or deleted.
 
@@ -258,21 +282,19 @@ The two can overlap: an outlier can turn out to be an error, and a large random 
 
 ## Test yourself
 
-1. A bank's customer table has these columns: Name (Jack, Jill), Gender (Male, Female), Service rating (5, 2, 9, 6), Card type (Platinum, Gold, Silver), Income level (Upper, Middle, Lower) and Region (BGLR, DELHI). Give the type of each column, as in [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/).
-2. Card type has an order: Platinum is above Gold. Why is it not called an asymmetric attribute?
-3. A date column holds 04/11/2026. Give its two possible readings, name the conditions of good data that the column fails, and say what at the point of entry would have prevented the doubt.
-4. Noise or outlier? (a) A microphone records a fan's hum under every word. (b) One customer spends 40 times the usual amount in a month. (c) Each reading of a thermometer is off by up to 0.3 degrees, in either direction.
-5. A team deletes every outlier from a table of card payments before training a fraud model. What goes wrong, and what should they have done?
-6. Draw the six conditions of good data from memory, with one example of a cell that fails each.
+1. A clinic's patient table has these columns: Patient ID (P07), Blood group (A, B, AB, O), Pain level (none, mild, severe), Body temperature in °C (37.2), Visits this year (3) and Tested positive for a rare disease (yes, no). Give the type of each column, and say for which of temperature and visits "twice as much" makes sense.
+2. A date column holds 04/11/2026. Give its two possible readings, name the conditions of good data that the column fails, and say what at the point of entry would have prevented the doubt.
+3. Noise or outlier? (a) A microphone records a fan's hum under every word. (b) One customer spends 40 times the usual amount in a month. (c) Each reading of a thermometer is off by up to 0.3 degrees, in either direction.
+4. A team deletes every outlier from a table of card payments before training a fraud model. What goes wrong, and what should they have done?
+5. Draw the six conditions of good data from memory, with one example of a cell that fails each.
 
 > **Answers.**
 >
-> 1. Name: nominal; it only names the row, so a model leaves it out. Gender: nominal and binary, and symmetric, since a shared Male and a shared Female count alike. Service rating: discrete and ordinal, since a 9 is better than a 5 but the steps are not measured as equal. Card type: ordinal. Income level: ordinal. Region: nominal.
-> 2. Symmetric and asymmetric describe binary attributes only, those with exactly two values. Card type has more than two, so the question does not arise: it is ordinal. Order and symmetry are separate properties in any case.
-> 3. 11 April if the month comes first, 4 November if the day does. The column is not consistent, and the value cannot be interpreted. A date picker, or a check of the typed text against one format with a regular expression, would have prevented it.
-> 4. (a) Noise: sound from the surroundings added to the voice; it is reduced, for example by noise suppression. (b) An outlier: it may be fraud, an error or a real large purchase, so it is investigated. (c) Noise: a small random error on every reading.
-> 5. Frauds are rare and unlike the usual payments, so they are among the outliers. Deleting the outliers deletes the frauds, and the model has nothing to learn from. Each outlier should be investigated, and only those that turn out to be errors removed.
-> 6. Complete: an empty cell or NaN. Trustable: survey answers a collector made up. Consistent: one date in five formats. Correct: an age of 250. Interpretable: NA, which could mean "not applicable" or "not available". Usable on demand: records that exist only on paper, or that arrive after they were needed.
+> 1. Patient ID: nominal; it only names the row. Blood group: nominal, since no group ranks above another. Pain level: ordinal. Body temperature: continuous and interval, since 0 °C does not mean no temperature, so "twice as hot" means nothing. Visits this year: discrete and ratio, since 0 visits means none and 6 visits is twice 3. Tested positive: asymmetric binary, since two patients who both tested negative for a rare disease are not alike because of it; only a shared positive counts.
+> 2. 11 April if the month comes first, 4 November if the day does. The column is not consistent, and the value cannot be interpreted. A date picker, or a check of the typed text against one format with a regular expression, would have prevented it.
+> 3. (a) Noise: sound from the surroundings added to the voice; it is reduced, for example by noise suppression. (b) An outlier: it may be fraud, an error or a real large purchase, so it is investigated. (c) Noise: a small random error on every reading.
+> 4. Frauds are rare and unlike the usual payments, so they are among the outliers. Deleting the outliers deletes the frauds, and the model has nothing to learn from. Each outlier should be investigated, and only those that turn out to be errors removed.
+> 5. Complete: an empty cell or NaN. Trustable: survey answers a collector made up. Consistent: one date in five formats. Correct: an age of 250. Interpretable: NA, which could mean "not applicable" or "not available". Usable on demand: records that exist only on paper, or that arrive after they were needed.
 
 ## Figures
 

@@ -4,7 +4,7 @@ date: 2026-11-14
 description: "A cost function scores a line with one number: half the average squared gap between its predictions and the true values. Training looks for the line with the lowest cost, and for linear regression that cost has a single lowest point."
 ---
 
-Linear regression predicts a number with a straight line, $h_\theta(x) = \theta_0 + \theta_1 x$, with intercept $\theta_0$ and slope $\theta_1$ ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-linear-regression-the-setup/)). Each pair of values gives a different line, and training has to choose one. To choose, it needs one number that says how far a line's predictions are from the true values. That number is the **cost**, the loss of [Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), and the formula that computes it is the **cost function**. Training looks for the line whose cost is lowest.
+Linear regression predicts a number with a straight line, $h_\theta(x) = \theta_0 + \theta_1 x$, with intercept $\theta_0$ and slope $\theta_1$ ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). Each pair of values gives a different line, and training has to choose one. To choose, it needs one number that says how far a line's predictions are from the true values. That number is the **cost**, the loss of [Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), and the formula that computes it is the **cost function**. Training looks for the line whose cost is lowest.
 
 ## The question: which line is best
 
@@ -75,7 +75,9 @@ The $1/2$ is a convenience for later. Finding the lowest point of $J$ uses its d
 
 Halving every cost does not change which line costs least, as halving every price does not change which item is cheapest. So SSE, MSE and $J$ all pick the same best line.
 
-The cost is close to a variance. The **variance** of a column is its standard deviation squared, $\sigma^2$ ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)): the average squared distance from its mean, here dividing by $n$ (the sample variance divides by $n - 1$). The MSE of the flat line is exactly that average, so the variance of the tips is 20 and $J = 10$ is half of it. For any other line the MSE is the same average measured from the line: the spread of the dots around it.
+The cost is close to a variance. The **variance** of a column is its standard deviation squared, $\sigma^2$ ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)): the average squared distance from its mean, here dividing by $n$ (the sample variance divides by $n - 1$). The MSE of the flat line is exactly that average, so the variance of the tips is 20 and $J = 10$ is half of it. For any other line the MSE is the same average measured from the line: the spread of the dots around it. Many machine learning methods come down in the same way to a few quantities met already: distance, variance, standard deviation and correlation.
+
+> **The cost function and activation functions.** A neural network, a model built from many layers of simple connected units, also contains functions, called activation functions, but they do a different job. An activation function is part of the model: it shapes the output of each unit before that output is passed on. The cost function sits outside the model and scores the model's predictions against the true values, as $J$ does here. Choosing parameters by their cost carries over unchanged: a neural network is also trained by choosing the weights that make a cost function as small as possible, only with a different model in place of $h_\theta(x)$, and often a different cost.
 
 ## A full example with a feature: bill and tip
 
@@ -94,7 +96,7 @@ Line B, $\hat{y} = 0.2x - 5$, worked the same way, has residuals 3.2, 0.4, 3.2, 
 
 $h_\theta(x)$ and $J(\theta)$ are functions of different things. For a fixed $\theta$, $h_\theta(x)$ takes an input $x$ and gives a prediction. $J$ holds the data fixed and takes the parameters: each line gives one cost, so every line is one point on a graph of $J$ against $\theta$. In software terms, $J$ is a benchmark: it runs the fixed set of training rows under one configuration $\theta$ and reports one number.
 
-To draw that graph on paper, only one parameter may vary. Take three rows, $(1, 1)$, $(2, 2)$ and $(3, 3)$, and fix $\theta_0 = 0$, so that every line passes through the origin and $h_\theta(x) = \theta_1 x$. With $n = 3$ the factor in front is $1 / (2 \times 3) = 1/6$. Work out $J$ for slope 0 before looking at the last row of the figure.
+To draw that graph on paper, only one parameter may vary. Take three rows, $(1, 1)$, $(2, 2)$ and $(3, 3)$. They lie on a line that gives $y = 0$ when $x = 0$, and $\theta_0$ is the value of $y$ at $x = 0$, so the data puts the intercept at $\theta_0 = 0$. Fix it there, so that every line passes through the origin and $h_\theta(x) = \theta_1 x$. With $n = 3$ the factor in front is $1 / (2 \times 3) = 1/6$. Work out $J$ for slope 0 before looking at the last row of the figure.
 
 ```figure
 panels
@@ -341,6 +343,15 @@ $$
 
 which is read "the smallest value of $J$ over all choices of $\theta_0$ and $\theta_1$". The parameters that reach it give the best fit line. Fitting a line by making the sum of squared errors as small as possible is called the method of **least squares**. In the three-row example the answer is $\theta_1 = 1$ with $J = 0$. For real data the lowest cost is almost always above zero, because real points rarely all lie on one straight line.
 
+The four parts of linear regression, side by side:
+
+| Part | In linear regression |
+| --- | --- |
+| Hypothesis | $h_\theta(x) = \theta_0 + \theta_1 x$, the line |
+| Parameters | $\theta_0$ and $\theta_1$, learned in training |
+| Cost function | $J(\theta_0, \theta_1)$, the SSE divided by $2n$ |
+| Goal | the $\theta_0$ and $\theta_1$ with the lowest $J$ |
+
 ```figure
 bowl
 A convex curve has one lowest point. A curve that is not convex can have a dip that is higher than the lowest point, where every small step leads uphill.
@@ -352,7 +363,7 @@ The cost of linear regression with squared errors is convex. With both $\theta_0
 
 ## What comes next
 
-Two methods find the lowest point of $J$: the **closed form solution** and **gradient descent**. For a straight line both find the same $\theta_0$ and $\theta_1$ (gradient descent to as many decimal places as wanted), and week 4 teaches how each one works.
+Two methods find the lowest point of $J$: the **closed form solution** and **gradient descent**. For a straight line both find the same $\theta_0$ and $\theta_1$ (gradient descent to as many decimal places as wanted), and week 4 teaches how each one works. Week 4 also uses the sign of the slope of $J$, positive or negative, to tell which way to move a parameter to get closer to the lowest point.
 
 ## What to remember
 
