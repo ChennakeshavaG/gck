@@ -6,7 +6,7 @@ Read before writing a week; add to it when a week is handed over. See
 `.claude/skills/ln/SKILL.md`.
 
 Post paths below are under `library/ai-ml-course/semester-1/introduction-to-machine-learning/`
-and are written as `ml/week-01/<file>`. Weeks 1 and 2 follow lecturer B. Terms that a removed draft explained
+and are written as `ml/week-01/<file>`. Weeks 1 to 3 follow lecturer B. Terms that a removed draft explained
 (lecturer A's week 1, kept in the git tag `ml-week-01-lecturer-a`) are left out until a post
 of the course explains them.
 
@@ -112,3 +112,45 @@ of the course explains them.
 | pseudo-label | A class a model predicts for an unlabelled row and then uses as if it were a label |  | ml/week-02/03-semi-supervised-learning |
 | reference data | Data that rarely changes, such as the facts in a textbook, which suits batch learning |  | ml/week-02/04-batch-mini-batch-and-online-learning |
 | F1 score | One number that combines precision and recall |  | ml/week-02/06-judging-a-model-and-the-workflow |
+| sample (a set of rows) | A set of rows picked from a larger data set. The same word also means one row (see above); the post says which |  | ml/week-03/05-sampling-and-imbalanced-data |
+| data quality | How far data is complete, trustworthy, consistent, correct, interpretable and usable on demand |  | ml/week-03/01-data-quality-noise-and-outliers |
+| garbage in, garbage out | A model trained on poor data gives poor answers, whatever the model |  | ml/week-03/01-data-quality-noise-and-outliers |
+| outlier | A value, or a row, far from the rest; it may be an error or a true case, and only checking tells which. (Noise: see overfitting, noise) |  | ml/week-03/01-data-quality-noise-and-outliers |
+| data pre-processing | Everything done to raw data before a model sees it |  | ml/week-03/02-data-pre-processing-the-whole-picture |
+| data engineering, feature engineering | Making the data good (cells and rows: clean, fill, sample, scale); shaping the columns to suit the model |  | ml/week-03/02-data-pre-processing-the-whole-picture |
+| aggregation, group by | Combining several rows into one, such as a sum or mean per group |  | ml/week-03/02-data-pre-processing-the-whole-picture |
+| feature construction | Building a new column from existing ones, such as BMI from weight and height |  | ml/week-03/02-data-pre-processing-the-whole-picture |
+| data cleansing, inconsistent data, duplicate | Fixing a column's errors; one thing written several ways; a row recorded more than once |  | ml/week-03/03-cleaning-data-and-missing-values |
+| missing value, imputation | A cell with no value; filling it with an estimate |  | ml/week-03/03-cleaning-data-and-missing-values |
+| forward fill, interpolation, spline | Filling a gap with the last known value; with a value worked out from its neighbours; a smooth curve through the known points |  | ml/week-03/03-cleaning-data-and-missing-values |
+| mean, median | The total divided by the count; the middle value once sorted, which one extreme value barely moves |  | ml/week-03/03-cleaning-data-and-missing-values |
+| univariate analysis | Studying one column at a time |  | ml/week-03/04-finding-outliers |
+| quartile, interquartile range (IQR) | The three cut points that split sorted values into four equal groups; Q3 minus Q1 | Q1, Q2, Q3 | ml/week-03/04-finding-outliers |
+| box plot, whisker, fence | A drawing of the quartiles; its lines out to the furthest value inside the fences; the limits Q1 - 1.5 IQR and Q3 + 1.5 IQR, beyond which a value is flagged |  | ml/week-03/04-finding-outliers |
+| histogram, violin plot | Counts of values per range, as bars; a box plot widened to show where values are dense |  | ml/week-03/04-finding-outliers |
+| normal distribution, standard deviation | The bell-shaped distribution; the typical distance of values from their mean | sigma | ml/week-03/04-finding-outliers |
+| 3 sigma rule | On bell-shaped data about 68, 95 and 99.7 percent of values lie within 1, 2 and 3 standard deviations of the mean; beyond 3 is flagged |  | ml/week-03/04-finding-outliers |
+| representative sample | A sample that keeps the shape of the data it was picked from |  | ml/week-03/05-sampling-and-imbalanced-data |
+| random, systematic, stratified, cluster sampling | Rows picked by chance; every nth row; a share from every group; whole groups picked |  | ml/week-03/05-sampling-and-imbalanced-data |
+| under sampling, over sampling, synthetic data | Taking fewer rows of the common class; more (or repeated) rows of the rare class; rows that were made, not recorded |  | ml/week-03/05-sampling-and-imbalanced-data |
+| feature scaling | Bringing columns to a common scale |  | ml/week-03/06-feature-scaling |
+| min-max normalization | Rescaling a column so its smallest value is 0 and its largest is 1 (or another chosen range) |  | ml/week-03/06-feature-scaling |
+| z-score standardization | Rescaling a column to mean 0 and standard deviation 1: subtract the mean, divide by the standard deviation | z | ml/week-03/06-feature-scaling |
+| decimal scaling | Dividing a column by the power of ten that brings every value below 1 |  | ml/week-03/06-feature-scaling |
+| feature selection, feature transformation | Keeping only the columns that help; turning a column into another form |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| principal component analysis (PCA) | A way to turn many columns into a few new ones that keep most of the variation; named only so far |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| discretization, binning | Turning a number column into a few ranges |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| equal width, equal depth binning | Bins that span the same range; bins that hold the same number of values |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| one hot encoding, label encoding | One 0 or 1 column per category; one number per category in a single column |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| dependent, independent variable | The column being predicted; a column it is predicted from | y, x | ml/week-03/08-linear-regression-the-setup |
+| slope | How much y changes for one unit of x; with the intercept, one of a line's two numbers | m, theta_1 | ml/week-03/08-linear-regression-the-setup |
+| hypothesis, hypothesis space | One candidate function from input to prediction; all the candidates a method can choose from | h_theta(x) | ml/week-03/08-linear-regression-the-setup |
+| regression coefficient, theta | A parameter of a regression model; theta_0 is the intercept (b) and theta_1 the slope (w) | theta | ml/week-03/08-linear-regression-the-setup |
+| simple, multiple linear regression | A line from one feature; a weighted sum of several features | h(x) = theta^T x | ml/week-03/08-linear-regression-the-setup |
+| polynomial regression, basis function | Fitting a curve by using powers of x as extra columns; a function of x used as such a column (named only so far) |  | ml/week-03/08-linear-regression-the-setup |
+| probability estimation | Supervised learning where the output is a probability for each class |  | ml/week-03/08-linear-regression-the-setup |
+| residual | Actual value minus predicted value, for one row |  | ml/week-03/09-the-cost-function |
+| cost function, mean squared error | One number for how badly a line fits all the rows: the squared residuals averaged (here halved as well) | J(theta) | ml/week-03/09-the-cost-function |
+| variance | The standard deviation squared |  | ml/week-03/09-the-cost-function |
+| convex | Shaped like one bowl, so there is a single lowest point |  | ml/week-03/09-the-cost-function |
+| closed form solution, gradient descent | Finding the best parameters by a formula; by small repeated steps downhill. Named only; taught in week 4 |  | ml/week-03/09-the-cost-function |
