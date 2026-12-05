@@ -362,7 +362,7 @@ $\lambda$ (lambda) is the **regularization strength**, a number of 0 or more. It
 
 Minimising this cost pulls every $\theta_j$ towards zero, so the fitted line turns towards the flat. Ridge brings weights close to zero and never exactly to zero. Lasso, a penalty on absolute values, does reach zero ([Lasso, elastic net, and choosing a penalty](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/)). Ridge regression is also called Tikhonov regularization.
 
-> **Two alphas.** scikit-learn writes the regularization strength as `alpha`, as in `Ridge(alpha=1.0)`. On these pages that number is always $\lambda$, and $\alpha$ is always the learning rate of gradient descent. The code is in [Ridge and lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/).
+> **Two alphas.** scikit-learn writes the regularization strength as `alpha`, as in `Ridge(alpha=1.0)`. It plays the part of $\lambda$ on these pages, where $\alpha$ is always the learning rate of gradient descent. The two numbers are not interchangeable: scikit-learn writes the cost without the $1/2n$ in front, so its `alpha` matches $\lambda$ times the number of rows. The code is in [Ridge and lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/).
 
 ## A worked example: 2.25 against 1.045
 
@@ -428,9 +428,9 @@ The line with the lowest ridge cost on the two training plants, for three streng
 
 Each line in this figure has the lowest full ridge cost of all lines, constant factors included. The middle one is the flatter line of the worked example, which compared only two given lines to show that the penalty can change which is cheaper. At $\lambda = 1$ the cheapest of all lines is much flatter than either, also because the constant factors ($n = 2$) make the penalty count twice as much against the fit.
 
-With a very small $\lambda$ the line is almost the overfitted one, and little is gained. With a very large one, such as $10^{10}$, the weights are forced to zero and only $\theta_0$ is left: a flat line at the mean growth of the training plants, 1.95 cm, with a test SSE of 4.07. A polynomial collapses the same way, every weight from $\theta_1$ up going to zero. That model underfits, and here it is worse on the test plants than no penalty at all.
+With a very small $\lambda$ the line is almost the overfitted one, and little is gained. With a very large one, such as $10^{10}$, the weights are forced almost to zero and in effect only $\theta_0$ is left: a flat line at the mean growth of the training plants, 1.95 cm, with a test SSE of 4.07. A polynomial collapses the same way, every weight from $\theta_1$ up going almost to zero. That model underfits, and here it is worse on the test plants than no penalty at all.
 
-The penalty is meant for the large weights, the ones that make the model sensitive, and a strength that flattens every weight is too high. So $\lambda$ has to be tuned: try several values and keep the one with the lowest error on rows held back from training. That search, cross-validation, is in the post on lasso linked above.
+The penalty is meant for the large weights, the ones that make the model sensitive, and a strength that flattens every weight is too high. So $\lambda$ has to be tuned: try several values and keep the one with the lowest error on rows held back from training. That search, and cross-validation, a more careful form of it, are in [Lasso, elastic net, and choosing a penalty](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/).
 
 The demo keeps the wave data at degree 9. The slider changes $\lambda$: after 0, ten times larger at each stop (1e-7 means 0.0000001). The faint curve is the fit with no penalty. Find the stop with the lowest test error, then go to 100.
 

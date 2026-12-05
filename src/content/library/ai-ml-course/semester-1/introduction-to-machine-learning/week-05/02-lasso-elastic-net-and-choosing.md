@@ -13,7 +13,7 @@ data
 Four deliveries, and the weights fitted to them with no penalty.
 ```
 
-The fitted model is $h_\theta(x) = 10 + 4x_1 + 1x_2$. The intercept $\theta_0 = 10$ is never penalised, as in ridge. The weights are $\theta_1 = 4$ for distance and $\theta_2 = 1$ for the van, and the van's minute may be an accident of these four rows.
+The fitted model is $h_\theta(x) = 10 + 4x_1 + 1x_2$. The weights are $\theta_1 = 4$ for distance and $\theta_2 = 1$ for the van, and the van's minute may be an accident of these four rows.
 
 ## A second penalty: the sum of absolute values
 
@@ -33,7 +33,7 @@ $$
 
 The first part is the usual cost over the $n$ rows ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). In the second, $\theta_j$ is the weight of feature $j$, $d$ is the number of features, and $\lambda$ is the strength. The sum starts at $j = 1$, so $\theta_0$ is left out.
 
-The sum of the absolute values of a vector is its L1 norm, and the sum of its squares is its L2 norm, squared (The gradient, and the full algorithm). So lasso is also called **L1 regularization** and ridge **L2 regularization**. **Lasso** stands for least absolute shrinkage and selection operator.
+The sum of the absolute values of a vector is its L1 norm, and the sum of its squares is its L2 norm, squared (The gradient and the full algorithm). So lasso is also called **L1 regularization** and ridge **L2 regularization**. **Lasso** stands for least absolute shrinkage and selection operator.
 
 Ridge is the usual first choice for two reasons. The square punishes a large weight far more than a small one: a weight of 4 costs $16 / 2 = 8$ under ridge and 4 under lasso, so steep slopes come down in fewer steps. And the square has a slope at every point, which gradient descent needs. The absolute value has a corner at 0.
 
@@ -66,7 +66,7 @@ $$
 \end{aligned}
 $$
 
-Here $\alpha$ is the learning rate. The first line takes off the fit part, the same as with no penalty, and the second takes off the lasso part.
+Here $\alpha$ is the learning rate. The first line is the fit part, as with no penalty, and the second the lasso part.
 
 - A weight does not have to be positive. The step uses its sign: a positive weight is pushed down and a negative one up, both towards 0.
 - The sign decides only the direction. The amount is always $\alpha\lambda$, however large the weight and however steep the cost.
@@ -79,7 +79,7 @@ steps
 Five steps of the penalty alone, with the learning rate times the strength at 0.1. Ridge takes a tenth of what is left. Lasso takes 0.1 every time.
 ```
 
-The ridge step shrinks with the weight, so the weight never arrives at 0. The lasso step has a fixed size, so it does. A fixed step can also jump over 0, and plain gradient descent then hops back and forth across it. Library code such as scikit-learn's `Lasso` stops the weight at 0 when a step would cross it.
+The ridge step shrinks with the weight, so the weight never arrives at 0. The lasso step has a fixed size, so it does. A fixed step can also jump over 0, and plain gradient descent then hops back and forth across it. scikit-learn's `Lasso` avoids this: it solves for one weight at a time and sets it to exactly 0 by the rule in the next section.
 
 ## What lasso does that ridge does not: weights of exactly zero
 
@@ -108,9 +108,9 @@ ten
 Ten weights at strength 1. Ridge halves every bar and removes none. Lasso shortens every bar by 1, and the four that were 1 or less are gone.
 ```
 
-Ridge shrinks in proportion. The weight of 6 loses 3 and the weight of 0.3 loses 0.15, so heavy weights come down the most, light ones hardly move, and none is 0. Lasso takes the same 1 from each, which is all a light weight has.
+Ridge shrinks in proportion: the weight of 6 loses 3, the weight of 0.3 loses 0.15, and none reaches 0. Lasso takes the same 1 from each, which is all a light weight has.
 
-A harder case shows the same pattern. A polynomial of degree 15 ([Polynomial regression and basis functions](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)) fitted to a few noisy points along a wave overfits, with some very large weights. When it is penalised:
+A polynomial of degree 15 ([Polynomial regression and basis functions](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)) fitted to a few noisy points along a wave overfits, with some very large weights. When it is penalised:
 
 - A ridge strength of about $2 \times 10^{-7}$ brings the curve close to the wave. With weights that large a tiny $\lambda$ already costs a lot, so the right size of $\lambda$ depends on the data.
 - The heavy weights come down, and the small weight of feature 7 goes up. Powers of $x$ are strongly correlated and share the work: as the heavy weights shrink, a neighbour takes over part of it. The divide rule holds only for uncorrelated features.
@@ -137,10 +137,10 @@ function weight(t) {
 }
 
 // Layout, in canvas units: bars on top, the slider and buttons below.
-var BASE = 148, UNIT = 13;      // the zero line, and pixels per unit of weight
+var BASE = 146, UNIT = 12;      // the zero line, and pixels per unit of weight
 var X0 = 24, PITCH = 30, BW = 20;
-var TRACK = 268;                // the slider track
-var BY = h - 50, BH = 44;       // the buttons
+var TRACK = 252;                // the slider track
+var BY = h - 60, BH = 54;       // the buttons: 54 units stay 44 px at 320 wide
 
 // Colours chosen for the dark canvas.
 var TEXT = '#e6e6ee', DIM = '#8a8fa3', RIDGE = '#7895d8', LASSO = '#f2a65a';
@@ -168,7 +168,7 @@ function getPos(e) {
   };
 }
 
-function onTrack(pos) { return pos.y > TRACK - 22 && pos.y < TRACK + 20; }
+function onTrack(pos) { return pos.y > TRACK - 27 && pos.y < TRACK + 27; }
 function lambdaAt(pos) { return MIN + (pos.x - 30) / (w - 60) * (MAX - MIN); }
 
 var dragging = false, lastTouch = 0;
@@ -245,7 +245,7 @@ function draw() {
     ctx.fillStyle = DIM;
     ctx.font = '12px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(String(i + 1), x + BW / 2, 244);
+    ctx.fillText(String(i + 1), x + BW / 2, 224);
   }
 
   // The numbers, at the top.
@@ -278,18 +278,24 @@ function draw() {
     ctx.fillStyle = on ? colour : TEXT;
     ctx.font = '14px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(b.label, b.x + b.w / 2, BY + 27);
+    ctx.fillText(b.label, b.x + b.w / 2, BY + 32);
   });
 }
 
 draw();
 ```
 
-At $\lambda = 3$ lasso keeps features 1, 7 and 10, and ridge has divided every weight by 4 and still uses all ten.
+At $\lambda = 3$ lasso keeps features 1, 7 and 10, and ridge has divided every weight by 4 and uses all ten.
 
 ## Elastic net and its mix ratio
 
-**Elastic net** adds both penalties to the cost, and a second setting, the **mix ratio** $r$, divides the strength between them:
+**Elastic net** adds both penalties to the cost, and a second setting, the **mix ratio** $r$, divides the strength between them: $r = 1$ keeps only the ridge penalty, $r = 0$ only the lasso penalty, and any $r$ between is a hybrid. The table gives the delivery weights at $\lambda = 2$.
+
+| $r$ | Distance | Van |
+| --- | --- | --- |
+| 1, ridge | 1.33 | 0.33 |
+| 0.5 | 1.75 | 0.25 |
+| 0, lasso | 3 | 0 |
 
 $$
 \begin{aligned}
@@ -299,15 +305,7 @@ J(\theta) = {} & \frac{1}{2n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} 
 \end{aligned}
 $$
 
-With $r = 1$ only the ridge penalty is left, and with $r = 0$ only the lasso penalty (at half strength, because of the 2 under it). Any $r$ between is a hybrid. The table gives the delivery weights at $\lambda = 2$.
-
-| $r$ | Distance | Van |
-| --- | --- | --- |
-| 1, ridge | 1.33 | 0.33 |
-| 0.5 | 1.75 | 0.25 |
-| 0, lasso | 3 | 0 |
-
-In scikit-learn this is `ElasticNet(alpha=0.1, l1_ratio=0.5)`. Its `l1_ratio` is the share given to the lasso penalty, so it is $1 - r$: `l1_ratio=1` is lasso.
+At $r = 0$ the 2 under the lasso part halves its strength. In scikit-learn this is `ElasticNet`, whose `l1_ratio` is the share given to the lasso penalty: `l1_ratio=1` is lasso alone and `l1_ratio=0` is ridge alone. scikit-learn writes the lasso part without the 1/2, so `l1_ratio` and $1 - r$ agree at the ends and not in between.
 
 Elastic net is preferred when features are highly correlated. Lasso tends to keep one feature of a correlated group and drop the others, and the ridge part spreads the weight across the group.
 
@@ -319,7 +317,7 @@ Elastic net is preferred when features are highly correlated. Lasso tends to kee
 | Lasso, L1 | some exactly 0 | many are irrelevant |
 | Elastic net | small, some 0 | features are correlated |
 
-L1 suits feature selection and a model a person can read, since it drives the coefficients of irrelevant features to exactly 0. L2 suits the plain aim of less overfitting, since it shrinks every coefficient without removing any. L2 can be fitted by plain gradient descent; L1, with its corner, cannot be fitted that way efficiently.
+L1 suits feature selection and a model a person can read. L2 suits the plain aim of less overfitting. L2 can be fitted by plain gradient descent; L1, with its corner, cannot be fitted that way efficiently.
 
 ## A worked numerical example
 
@@ -340,7 +338,7 @@ After step 1:
 | Ridge | 0.1823 | 0.0507 |
 | Lasso | 0.2793 | 0.1477 |
 
-After step 2:
+In step 2 the weights are positive, so both penalties push down, but the fit part swamps them. The predictions have jumped to between about 20 and 37 for risks below 2. With no penalty they are 21.02, 20.54 and 24.36, the errors times diastolic add to 5,347.6, and the fit part for $\theta_1$ is $-35.65$. After step 2, $\theta_0$ is 4.5937 with no penalty, 4.5867 with ridge and 4.3604 with lasso.
 
 | | $\theta_1$ | $\theta_2$ |
 | --- | --- | --- |
@@ -348,9 +346,7 @@ After step 2:
 | Ridge | $-36.10$ | $-12.40$ |
 | Lasso | $-55.87$ | $-19.22$ |
 
-In step 1 both penalties push the negative weights up towards 0: ridge by a tenth of 0.03, and lasso by the full 0.1.
-
-In step 2 the weights are positive, so both penalties push down, but the fit part swamps them: the predictions have jumped to between 21 and 37 for risks below 2, and the step throws the weights far below 0. The learning rate is much too large for unscaled features near 100. Scaling the columns first avoids this, and makes one $\lambda$ fair to every feature.
+The learning rate is much too large for unscaled features near 100. Scaling the columns first avoids this, and makes one $\lambda$ fair to every feature.
 
 ## Lasso as a way to pick features: the gene study
 
@@ -359,15 +355,15 @@ genes
 Lasso on 15 genes. The weights of genes 1 to 6 and 11 to 13 stay, and the rest are 0.
 ```
 
-Lasso is a feature selection method ([Feature engineering, binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)). In a study of breast cancer the features are human genes and the target is the cancer. A person has about 22,000 genes and a study has far fewer patients, the small n, large p case of [What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/), so the genes must be filtered with care. Take 15 genes for illustration, none correlated with another. Lasso leaves weights on genes 1 to 6 and 11 to 13, the genes significant for this cancer. A gene with weight 0 may matter elsewhere, but it does not help predict this cancer.
+Lasso is a feature selection method ([Feature engineering, binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)). In a study of breast cancer the features are human genes and the target is the cancer. A person has about 20,000 genes and a study has far fewer patients, the small n, large p case of [What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/), so the genes must be filtered with care. Take 15 genes, none correlated with another. Lasso leaves weights on genes 1 to 6 and 11 to 13, the genes significant for this cancer. A gene with weight 0 may matter elsewhere, but it does not help predict this cancer.
 
-The weights are read after training has stopped: a step changes the cost by less than the threshold $\epsilon$, and the error on training rows and on unseen rows is acceptable. The weights at 0, or very close to it, name the features to drop. The unseen rows only check the error.
+The weights are read after training has stopped: a step changes the cost by less than the threshold $\epsilon$, and the errors on training and unseen rows are acceptable. The weights at 0, or very close to it, name the features to drop. The weights come from the training rows; scoring the unseen rows does not change them.
 
 ## How the strength of the penalty is chosen
 
 The strength $\lambda$ is a hyperparameter: it is set before training and is not learned ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). The training error cannot choose it, because that error is always lowest with no penalty. So some rows are held back as a validation set, the model is trained at several strengths, and each is scored on those rows.
 
-Four more deliveries are held back here. $\hat{y}$ is the prediction of lasso at $\lambda = 1$, $10 + 3x_1$.
+Four more deliveries are held back. $\hat{y}$ is the prediction of lasso at $\lambda = 1$, $10 + 3x_1$.
 
 | Delivery | $y$ | $\hat{y}$ |
 | --- | --- | --- |
@@ -381,9 +377,9 @@ lam
 The error of the lasso delivery model. On the training rows it only rises. On the held-back rows it is lowest at a strength of 1.
 ```
 
-At $\lambda = 1$ every held-back delivery is missed by 1 minute, a mean squared error of 1. At $\lambda = 0$ the van's weight is still in the model and the error is 3: the van's minute was an accident of the training rows. Past 1 the penalty cuts into the distance weight and the model underfits. From $\lambda = 4$ every weight is 0 and the model is the flat line at 10. In code, a very large `alpha` does the same: ridge's coefficients come out close to 0 and lasso's exactly 0.
+At $\lambda = 1$ every held-back delivery is missed by 1 minute, a mean squared error of 1. At $\lambda = 0$ the van's weight is still in the model and the error is 3: the van's minute was an accident of the training rows. Past 1 the penalty cuts into the distance weight and the model underfits. From $\lambda = 4$ every weight is 0 and the model is the flat line at 10. In code, a very large `alpha` (scikit-learn's name for $\lambda$) does the same: ridge's coefficients come out close to 0 and lasso's exactly 0.
 
-With few rows, the chosen $\lambda$ depends on which rows were held back. **Cross-validation** removes that chance. The training rows are split into $k$ equal parts, often 5. Each part takes a turn as the held-back set while the model trains on the others, and the $k$ errors are averaged. The $\lambda$ with the lowest average is chosen, and the model is trained once more on all the training rows. The test set still scores it once. scikit-learn's `RidgeCV` and `LassoCV` run this search.
+With few rows, the chosen $\lambda$ depends on which rows were held back. **Cross-validation** removes that chance. The training rows are split into $k$ equal parts, often 5. Each part takes a turn as the held-back set while the model trains on the others, and the $k$ errors are averaged. The $\lambda$ with the lowest average is chosen, and the model is trained once more on all the training rows. The test set scores it once. scikit-learn's `RidgeCV` and `LassoCV` run this search.
 
 ## What to remember
 
@@ -530,7 +526,7 @@ With few rows, the chosen $\lambda$ depends on which rows were held back. **Cros
 ```
 
 ```html figure=zero
-<svg viewBox="0 0 300 298" role="img" aria-label="Two panels, each plotting cost against the weight of the van from minus 0.5 to 1.5, with strength 1. A dashed curve in both is the fit part alone, a bowl with its lowest point at a weight of 1. Top, ridge: fit plus half the weight squared is a smooth bowl with its lowest point at 0.5, where the cost is 0.25. Bottom, lasso: fit plus the absolute value of the weight has a corner at 0, and the corner is its lowest point, where the cost is 0.5.">
+<svg viewBox="0 0 300 298" role="img" aria-label="Two panels, each plotting cost against the weight of the van from minus 0.5 to 1.5, with strength 1. A dashed curve in both is the fit part alone, a bowl with its lowest point at a weight of 1. Top, ridge: fit plus half the weight squared is a smooth bowl with its lowest point at 0.5. Bottom, lasso: fit plus the absolute value of the weight has a corner at 0, and the corner is its lowest point.">
   <style>.zero-fit { stroke-dasharray: 5 4; } .zero-min { fill: var(--accent); }</style>
   <text class="fig-text" x="8" y="18">with ridge</text>
   <path class="fig-line" d="M34 110 H286 M40 110 V24"/>
