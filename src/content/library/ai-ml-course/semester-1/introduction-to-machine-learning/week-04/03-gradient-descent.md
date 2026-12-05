@@ -52,7 +52,7 @@ $$
 \end{aligned}
 $$
 
-$\partial J / \partial \theta$ is a **partial derivative**: the slope of $J$ for each parameter in turn, with the others held fixed. $\theta^T x^{(i)}$ is the prediction written as a weighted sum of the inputs ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). The gap's own derivative with respect to $\theta$ is $x^{(i)}$, because $y^{(i)}$ is a fixed number from the data and the derivative of a constant is 0. The 2 that comes down cancels the 2 underneath, which leaves the average of each gap times its input (derived line by line in the post The gradient, worked out, and the full algorithm).
+$\partial J / \partial \theta$ is a partial derivative, the slope of $J$ for one parameter with the others held fixed ([The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/)). $\theta^T x^{(i)}$ is the prediction written as a weighted sum of the inputs ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). The gap's own derivative with respect to $\theta$ is $x^{(i)}$, because $y^{(i)}$ is a fixed number from the data and the derivative of a constant is 0. The 2 that comes down cancels the 2 underneath, which leaves the average of each gap times its input (derived line by line in that post).
 
 Without the half the cost of the deliveries is $2(\theta_1 - 2)^2 + 2$, with a slope of $4(\theta_1 - 2)$; with it, $(\theta_1 - 2)^2 + 1$ and $2(\theta_1 - 2)$. Both slopes are zero at $\theta_1 = 2$. The half also halves every slope, so with the same $\alpha$ each step is half as long as without it.
 
@@ -107,7 +107,7 @@ With the intercept $\theta_0$ and the slope $\theta_1$ both free, each line is o
 
 The point has to move inside, because the cost falls towards the centre. With $\alpha = 0.1$ the first step lifts $\theta_1$ from $-1$ to $-0.4$. At step 20 the line is nearly flat, $7.5 + 0.2x$, and still misses most of the dots. At step 60 it rises, $4.3 + 1.1x$, with a cost of about 2. At step 300 it is $1.05 + 1.98x$ with a cost of 1.00, almost the best line, $\hat{y} = 1 + 2x$.
 
-After the first step the path runs along the floor of a long, narrow valley, so it needs hundreds of steps. [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) makes the rings rounder and the walk shorter; the post The gradient, worked out, and the full algorithm shows why.
+After the first step the path runs along the floor of a long, narrow valley, so it needs hundreds of steps. [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) makes the rings rounder and the walk shorter; [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/) shows why.
 
 The centre of the rings is the point where $J$ is smallest, and the parameters there are not zero. On this path $\theta_1$ passes 0 near step 14 and keeps rising to 2. A parameter is a weight: $\theta_1$ multiplies $x$ in $\hat{y} = \theta_0 + \theta_1 x$, and its best value is whatever the data needs, here 2 minutes for each kilometre.
 
@@ -440,7 +440,7 @@ With $\alpha = 0.25$ each step halves the distance to the lowest point, so the w
 2. **A fixed number of epochs.** An epoch is one pass over all the training rows. Every update here uses all the rows, so an epoch is one iteration. The number, perhaps 100 or 200, comes from experience with similar runs.
 3. **A threshold $\epsilon$ (epsilon).** Compare the cost before and after an iteration, and stop when the change is smaller than $\epsilon$, a small number set by how much error the application can accept. With $\epsilon = 0.01$ the walk in the figure stops at step 6, where the cost fell by only 0.003.
 
-Stopping there is taken as convergence: the walk is close enough to the lowest point. The usual form of the test is in the post The gradient, worked out, and the full algorithm.
+Stopping there is taken as convergence: the walk is close enough to the lowest point. The usual form of the test is in [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/).
 
 ## What to remember
 
