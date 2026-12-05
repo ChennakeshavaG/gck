@@ -195,6 +195,103 @@ curve can be fitted in place of a line (08); and a model can fit too little or t
 - Builds on: week-02/05 (overfitting, noise), week-02/06 (generalization, regularization,
   validation set), post 08.
 
+## Going deeper (added 2026-12-05 at the owner's request)
+
+The owner asked for three more posts in week 4: the L1 and L2 norms on their own, in more
+depth (the lecture set them as homework and said they come up in interviews), and the two
+derivations written out in full, every step with its reason: "keep it lengthy, maths is a
+bit tricky during derivation, I understand enough but having them feels good, especially
+for gradient descent ... closed form too". These three posts have no word limit. They are
+still picture first where an idea has a shape, but the derivations themselves are the
+content: every line of algebra is shown, lined up on the equals sign, with a plain-words
+note on what was done and why it is allowed. Nothing is called "standard" or skipped.
+Each maths tool is refreshed at the point of use with a small numeric example. Each
+general step is followed by the same step on small numbers, so it can be checked by hand.
+They link back to posts 02, 03 and 04, which stay as the shorter tellings.
+
+### 10 `10-l1-and-l2-norms-in-depth.md`: The L1 and L2 norms, in depth
+
+- Sources: transcript 01:09:00 to 01:11:30 (the convergence test, the homework and the
+  interview remark), R slide 51; week 5 transcript 00:21:24 to 00:36:00 and R slides 85,
+  88 to 91, where the same two norms return as penalties. Everything else is added from
+  sound general knowledge, and the post says so in its opening.
+- Headings: What a norm is: the size of a list of numbers / The L2 norm: straight-line
+  length, with Pythagoras worked / The L1 norm: the sum of the sizes, walking a street
+  grid / The same vector under both, and which is larger / What "all vectors of size 1"
+  looks like: a circle and a diamond / How each treats one large entry / Where each one
+  has appeared so far: Euclidean distance, MAE and RMSE, the stopping test, ridge and
+  lasso / Why the diamond's corners give lasso its zeros / The slope of each: why L2 is
+  smooth and L1 has a kink at zero / Squared L2 against L2 / The family: L-infinity and
+  the general p in one short section / Questions of the kind asked in interviews.
+- Tools: figure of one vector with its L2 length (hypotenuse) and its L1 length (the two
+  legs); the unit circle and unit diamond on one grid; small multiples of several vectors
+  with both norms; figure of cost contour rings meeting a circle and meeting a diamond
+  (the classic picture of why lasso lands on an axis); a table of where each norm appears
+  in the course with links; canvas demo: drag a point and see both norms, with the unit
+  circle and diamond drawn.
+- Worked numbers: (3, 4): L1 = 7, L2 = 5; (1, 1): 2 and 1.41; (5, 0): 5 and 5; a vector
+  with one large entry; the stopping test of post 04 worked with both norms.
+- Facts to state and show: L2 is never larger than L1, and L1 is never larger than L2
+  times the square root of the number of entries, with the reason; the three properties
+  that make something a norm (zero only for the zero vector, scaling, triangle
+  inequality), each shown on numbers.
+- Builds on: week-04/04 (first meeting of the norms, the stopping test), week-04/07 (MAE,
+  RMSE), week-05/01 and 02 (penalties), week-01/06 (Euclidean distance).
+
+### 11 `11-the-closed-form-derived-in-full.md`: The closed form solution, derived in full
+
+- Sources: transcript 00:16:40 to 00:32:00, R slides 22 to 27. The lecture gives the
+  result and the main lines; the steps between are added.
+- Headings: What is being proved, and the plan / Route one, with ordinary calculus and
+  sums: one feature, two parameters / The two equations that come out (the normal
+  equations), solved by hand / The same result as formulas: slope as covariance over
+  variance, intercept from the means / Route two, with matrices: writing every row's
+  error at once / Expanding $(X\theta - y)^T (X\theta - y)$ term by term / Why the two
+  middle terms are equal (a number is its own transpose) / Differentiating each term,
+  with each rule first proved on a 2 by 2 case / Setting the gradient to zero: the normal
+  equation / Solving it: when the inverse exists / Why this point is a minimum and not a
+  maximum or a saddle / The two routes give the same numbers: checked on the five
+  deliveries / What the formula hides: cost, and when it fails.
+- Tools: flow figure of the plan (cost, derivative, zero, solve); every derivation step
+  in aligned display maths with a one-line reason beside or under it; for each matrix
+  calculus rule (the derivative of $a^T\theta$, of $\theta^T A \theta$), a 2 by 2 worked
+  proof written out in components; drawn figure of the shapes of every matrix and vector
+  in the expansion, so each product can be seen to fit; the five deliveries worked both
+  ways to $\theta = (1, 2)$; a figure of the bowl with its flat point for the minimum
+  argument.
+- Refreshers at the point of use: sum notation, the derivative of a square and the chain
+  rule, transpose of a product, what an inverse is, what "positive" means for $X^T X$
+  (shown as: $v^T X^T X v$ is a sum of squares).
+- Builds on: week-04/02 (the short telling, and its worked examples), week-04/01 (slope
+  zero at the lowest point), week-03/10 (J), week-03/09 (theta^T x).
+
+### 12 `12-gradient-descent-derived-in-full.md`: Gradient descent, derived in full
+
+- Sources: transcript 00:37:00 to 00:41:36, 00:53:00 to 01:09:00, R slides 29, 30, 44 to
+  51. The lecture derives the partial derivative in a few lines; the rest is added.
+- Headings: What is being derived, and the plan / The cost for one row first / Its
+  derivative with respect to $\theta_0$, step by step / With respect to $\theta_1$, and
+  where the extra $x$ comes from / From one row to all rows: the derivative of a sum /
+  Where the half goes, and what would change without it / The general parameter
+  $\theta_j$, and the trick $x_0 = 1$ / All the partial derivatives at once: the gradient
+  as $\frac{1}{n} X^T (X\theta - y)$ / Why step against the gradient: the cost after a
+  small step, worked out / Why the step must be small: the one-parameter bowl solved
+  exactly / The largest learning rate that still converges / Why the steps shrink on
+  their own / Why both parameters must use the old values / Where the walk stops is where
+  the closed form lands / What changes when only some rows are used.
+- Tools: every derivation step in aligned display maths with its reason; the chain rule
+  drawn as a flow for one row; a drawn table computing each partial derivative on the
+  five deliveries at a chosen line, matching post 04's numbers; figure of the cost before
+  and after one step for three step sizes; the one-parameter recurrence
+  $\theta_{new} - 2 = (1 - 2\alpha)(\theta_{old} - 2)$ derived and tabulated; figure of
+  the gradient arrow and its opposite on the contour map; canvas demo: choose a start and
+  a rate, see each step's numbers written out (slope, step, new value, new cost).
+- Refreshers at the point of use: derivative as slope, power rule, chain rule, derivative
+  of a sum, partial derivative, what a vector of derivatives means.
+- Builds on: week-04/03 (the idea, the update rule, the learning rate), week-04/04 (the
+  shorter derivation, simultaneous update, the stopping test), week-04/11 (the same
+  gradient set to zero), week-04/06 (batch, stochastic, mini-batch).
+
 ## Week page: Course notes
 
 - 00:00:05, how the session will run.

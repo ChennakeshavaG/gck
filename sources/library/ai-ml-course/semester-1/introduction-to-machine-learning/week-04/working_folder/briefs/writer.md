@@ -66,6 +66,9 @@ and to earlier weeks the same way with `week-01`, `week-02` or `week-03`.
 - `07-scoring-a-regression-model.md`: MAE, MSE, RMSE and R-squared
 - `08-polynomial-regression-and-basis-functions.md`: fitting a curve, transforming the data, basis functions
 - `09-bias-variance-and-overfitting.md`: underfitting and overfitting, the two error curves, ways to handle each
+- `10-l1-and-l2-norms-in-depth.md`: the two norms on their own, in depth (planned)
+- `11-the-closed-form-derived-in-full.md`: the closed form derivation with every step (planned)
+- `12-gradient-descent-derived-in-full.md`: the gradient descent derivation with every step (planned)
 
 Week 4 (`week-04/`), lecture of 2026-11-21:
 - `01-finding-the-lowest-point`, `02-the-closed-form-solution`, `03-gradient-descent`, `04-the-gradient-and-the-full-algorithm`, `05-one-step-by-hand`, `06-batch-stochastic-and-mini-batch`, `07-scoring-a-regression-model`, `08-polynomial-regression-and-basis-functions`, `09-bias-variance-and-overfitting`
