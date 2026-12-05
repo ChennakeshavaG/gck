@@ -133,8 +133,9 @@ of it lives under `library/ai-ml-course/`, one folder per semester and one per s
   what its output means. A theory subject wants figures, comparisons and the reasons
   behind a design. Choose what teaches that subject best.
 - **Sources differ too.** Besides slides, a transcript and notes, a week may bring a
-  notebook, code, an assignment or a reading. Unpack each into the working folder in the
-  same way and use it.
+  notebook, code or a reading. Unpack each into the working folder in the same way and use
+  it. Assignments are kept apart from the weeks, in the subject's own `assignments/`
+  folder, and are never committed: see `sources/CLAUDE.md`.
 - **The reader moves forward.** The profile above describes the starting point. By the
   second semester the first semester's ideas are familiar ground, to be used as freely as
   software ideas are.

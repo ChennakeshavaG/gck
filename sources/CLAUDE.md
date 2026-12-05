@@ -25,10 +25,20 @@ sources/library/ai-ml-course/
           transcript.md                    the transcript, made readable
           topic-map.md                     how the lecture is split into posts
           status.md                        how far the work has got
+      assignments/                         the subject's graded coursework, never in git
+        assignment-1/
+          brief/                           the assignment as handed out, and its guides
+          work/                            the owner's own work on it
+          from-classmates/                 other students' answers, shared for reference
 ```
 
 - Sources belong to a folder of posts, not to one post. All of a week's topic posts share
   one sources folder.
+- Assignments belong to their subject, in that subject's `assignments/` folder, one
+  folder per assignment (`assignment-1`, `assignment-2`). There is no assignments folder at
+  the course level: an assignment for Machine Learning sits under
+  `introduction-to-machine-learning/assignments/`, one for Mathematical Foundations under
+  `mathematical-foundation-to-machine-learning/assignments/`.
 
 ## Rules
 
@@ -41,6 +51,10 @@ sources/library/ai-ml-course/
 - Raw meeting transcripts (`.vtt`) are not in git either: they hold the full names of
   everyone on the call. `.gitignore` leaves them out. The readable copy in
   `working_folder/transcript.md`, with no names, is the record in git.
+- Assignments are never committed. They are graded coursework, with other people's names
+  and work beside them, so `.gitignore` leaves out every `assignments/` folder under
+  `sources/`. Anything an assignment needs to run (a Python `.venv`, a launcher script, local
+  settings) lives inside that assignment's own folder.
 - `working_folder/` is in git too. Later steps read from it; go back to a raw file when
   the working copy leaves a doubt.
 - Nothing here is built, linked to or deployed. Only `./dist` is published, and the build
