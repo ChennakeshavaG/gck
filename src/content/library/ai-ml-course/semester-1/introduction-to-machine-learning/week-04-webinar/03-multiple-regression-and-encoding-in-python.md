@@ -10,9 +10,7 @@ $$
 h_\theta(x) = \theta_0 + \theta_1 x_1 + \cdots + \theta_d x_d
 $$
 
-Here $x_j$ is feature $j$ of a row, $\theta_j$ is its coefficient, $\theta_0$ is the intercept and $d$ is the number of features. This is **multiple linear regression**. Three things are new compared with one feature: a feature can be text, every feature has a coefficient to read, and a feature that does not help can be removed.
-
-Loading, splitting, fitting and scoring work as they do for one feature. [Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/) explains loading, splitting, fitting and scoring in full, so each of those calls gets one line here.
+Here $x_j$ is feature $j$ of a row, $\theta_j$ is its coefficient, $\theta_0$ is the intercept and $d$ is the number of features. This is **multiple linear regression**. Loading, splitting, fitting and scoring work as in [Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/).
 
 ## The problem: profit of 50 companies
 
@@ -21,9 +19,9 @@ table
 The first four of the 50 rows, in thousands. Four columns are features and Profit is the target. In most rows the three spends add up to the profit.
 ```
 
-The file `50_CompList.csv` has one row for each of 50 start-up companies: the amount spent on research and development (R&D), on administration and on marketing, the state the company is in, and its profit for the year. Profit is the target and the other four columns are the features. The model has two jobs: predict a company's profit, and show which feature affects profit most.
+The file `50_CompList.csv` has one row for each of 50 start-up companies: the amount spent on research and development (R&D), on administration and on marketing, the state the company is in, and its profit for the year. The model has two jobs: predict a company's profit, and show which feature affects profit most.
 
-In this copy of the data, profit is almost exactly the three spends added up. In 34 of the 50 rows the sum equals the profit to within 1, and in the other 16 it is off by a whole number of thousands, 19,000 at most. So the best possible model is "add the three spends and ignore the state". The scores and coefficients near 1 below come from how the file was made, and say nothing about real companies.
+In this copy of the data, profit is almost exactly the three spends added up. In 34 of the 50 rows the sum equals the profit to within 1, and in the other 16 it is off by a whole number of thousands, 19,000 at most. The scores and coefficients near 1 below come from how the file was made, and say nothing about real companies.
 
 ```python
 import numpy as np
@@ -43,7 +41,7 @@ x_train, x_test, y_train, y_test = train_test_split(
     x, y, test_size=0.2, random_state=0)
 ```
 
-`train_test_split` holds back 10 of the 50 rows as test rows, and `random_state=0` fixes which ones, so the run can be repeated. The split comes first so that every later step learns from the 40 training rows only.
+`train_test_split` holds back 10 of the 50 rows as test rows, and `random_state=0` fixes which ones, so the run can be repeated. The split comes first, so every later step learns from the 40 training rows only.
 
 ## A category column cannot go into the model as text
 
@@ -58,7 +56,7 @@ Each new column answers one yes or no question about the row. In SQL the Florida
 
 A 0 or 1 column works as a switch on its coefficient. In the weighted sum, the Florida coefficient is multiplied by 1 in a Florida row, so it is added, and by 0 in every other row, so it disappears. A column that is 1 for one student and 0 for all the others picks out that student's mark in the same way: every other mark is multiplied by 0.
 
-The salary data of the simple regression needed no encoding because its one feature was already a number. Encoding is needed whenever a feature is a category, however many features the model has. It is also a different step from cleaning: cleaning repairs values that are wrong or missing, and encoding rewrites correct values in a form the model can take.
+The salary data of the simple regression needed no encoding only because its one feature was already a number; a category feature needs encoding however many features the model has. Cleaning is a different step: it repairs wrong or missing values, while encoding rewrites correct ones.
 
 ## The dummy variable trap
 
@@ -71,7 +69,7 @@ A 0 or 1 column that stands for a category is called a **dummy variable**. The t
 
 The way out is to drop one dummy column, so $k$ categories give $k - 1$ columns. The dropped state becomes the reference. With California dropped, the Florida coefficient means "how much more profit than a California company with the same spending".
 
-Multiple linear regression assumes little or no **multicollinearity**: features that are strongly correlated with one another, rising and falling together. The data then cannot say which of them deserves the weight, and a few changed rows can swing the coefficients. The trap is the extreme case, where one column is exactly computable from the others.
+Multiple linear regression assumes little or no **multicollinearity**: features that are strongly correlated with one another, rising and falling together. The data then cannot say which of them deserves the weight, and a few changed rows can swing the coefficients. The trap is the extreme case.
 
 ## One hot encoding with `ColumnTransformer`
 
@@ -80,7 +78,7 @@ route
 ColumnTransformer sends State through the encoder and passes the three spends through. The encoded columns come first in the output.
 ```
 
-Only State needs encoding, and the three spends must stay as they are. `ColumnTransformer` applies a step to the columns it is told to, and joins the results into one array.
+`ColumnTransformer` applies a step to the columns it is told to, and joins the results into one array.
 
 ```python
 from sklearn.compose import ColumnTransformer
@@ -99,12 +97,10 @@ x_test_enc = np.array(
 - `OneHotEncoder(drop='first')` finds the categories of a column, sorts them (California, Florida, New York) and makes a 0 or 1 column for each. `drop='first'` leaves out the first, California, which avoids the trap.
 - `transformers` is a list of entries, each a name, a step and the columns it applies to. The one entry here has the name `'encoder'` (any label will do), the encoder, and column index `[3]`, State.
 - `remainder='passthrough'` keeps the columns that no entry names, unchanged. The default, `'drop'`, would throw the three spends away.
-- `fit_transform` does two things in one call. `fit` learns what the step needs from the rows, here the list of states. `transform` applies it.
+- `fit_transform` is `fit`, which learns what the step needs from the rows (here the list of states), then `transform`, which applies it.
 - `np.array(..., dtype=float)` turns the result from objects into numbers.
 
-The test rows get `transform` only, so they are converted with what was learned from the training rows. An encoder learns little, but a step that learns numbers, such as a mean for scaling, would otherwise let the test rows shape the training ([From a notebook to a full pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/)). A state seen only in new rows raises an error unless the encoder's `handle_unknown` argument says otherwise.
-
-Each row is now five numbers. A New York row starts `0, 1`, a California row `0, 0` and a Florida row `1, 0`, followed by the three spends.
+The test rows get `transform` only. An encoder learns little, but a step that learns numbers, such as a mean for scaling, would otherwise let the test rows shape the training ([From a notebook to a full pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/)). A state seen only in new rows raises an error unless the encoder's `handle_unknown` argument says otherwise.
 
 ## Fit, and read the coefficients
 
@@ -117,7 +113,7 @@ print(model.intercept_)
 print(model.coef_)
 ```
 
-Given five columns, `fit` returns five coefficients in `coef_`, in column order, and one `intercept_`. The stored output, rounded:
+Given five columns, `fit` returns five coefficients in `coef_`, in column order, and one `intercept_`. The output, rounded:
 
 | Column | Coefficient |
 | --- | --- |
@@ -128,25 +124,25 @@ Given five columns, `fit` returns five coefficients in `coef_`, in column order,
 | Administration | $1.0157$ |
 | Marketing | $1.0090$ |
 
-A coefficient is how much the predicted profit changes when its column goes up by one and the other columns stay the same. Each extra unit spent on R&D adds 0.9857 to the predicted profit. All three spend coefficients are close to 1 because profit is close to the sum of the spends. A Florida company is predicted 137.64 less than a California company with the same spending, and a New York company 220.57 more. Both are tiny next to profits in the hundreds of thousands.
+A coefficient is how much the predicted profit changes when its column goes up by one and the other columns stay the same. Each extra unit spent on R&D adds 0.9857 to the predicted profit. A Florida company is predicted 137.64 less than a California company with the same spending, and a New York company 220.57 more.
 
 ```figure
 terms
 The prediction for the first row of the file, part by part. The three spends make up nearly all of it; the state and the intercept barely show.
 ```
 
-The three spend coefficients can be compared because the three columns are in the same unit. Features in different units have to be scaled first ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). So the three spends affect profit about equally per unit spent, and the state hardly counts.
+The three spend coefficients can be compared because the three columns are in the same unit. Features in different units have to be scaled first ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). So each spend affects profit about equally per unit, and the state hardly counts.
 
 ```python
 print(model.score(x_train_enc, y_train))
 print(model.score(x_test_enc, y_test))
 ```
 
-`score` returns R-squared, which is 1 for a perfect fit and 0 for a model no better than predicting the mean ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/), which also has the mean absolute error, the mean squared error and the root mean squared error). On the training rows the stored value is 0.9996. The score that judges a model is the one on the test rows. That line was not run for this page; given how the data was made, it should also be close to 1.
+`score` returns R-squared, which is 1 for a perfect fit and 0 for a model no better than predicting the mean ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). The score is 0.9996 on the training rows and 0.9991 on the test rows, and the test score is the one that judges a model. This test score and rounds 1 and 3 of backward elimination below were worked out from the data for this page and are not among the notebook's saved outputs.
 
 ## The same model in statsmodels: the summary table
 
-scikit-learn gives the coefficients and does not say how sure each one is. statsmodels is a statistics library that fits the same model and reports that. Its class is named OLS, for **ordinary least squares**: the method that chooses the coefficients which make the sum of squared residuals as small as possible,
+statsmodels is a statistics library that fits the same model and also reports how sure it is of each coefficient. Its class is named OLS, for **ordinary least squares**: the method that chooses the coefficients which make the sum of squared residuals as small as possible,
 
 $$
 \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2
@@ -163,47 +159,50 @@ results = ols_model.fit()
 print(results.summary())
 ```
 
-- `sm.add_constant` puts a column of ones at the front. statsmodels adds no intercept by itself, and this column gives it one.
+- statsmodels adds no intercept by itself, so `sm.add_constant` puts a column of ones at the front.
 - `sm.OLS(y_train, x_ols)` takes the target first, the reverse of scikit-learn's `fit(X, y)`.
 - `fit()` returns a separate results object, and `summary()` prints its report.
 
-The summary stored from the session is of a fit with four features: one state column, New York (1 for New York, 0 for California or Florida), and the three spends. The printout calls them `x1` to `x4`, in column order; the figure gives them their names.
+The figure shows round 2 of backward elimination (below), with Florida removed: New York and the three spends, printed as `x1` to `x4`.
 
 ```figure
 summary
-The middle of the summary: one row per coefficient. t is coef divided by std err, and P>|t| is the p-value of the next section.
+The middle of the summary after Florida is removed: one row per coefficient. t is coef divided by std err, and P>|t| is the p-value of the next section.
 ```
 
-`coef` is the fitted coefficient. `std err`, the standard error, is how much that coefficient would vary from one sample of companies to another. `t` is the first divided by the second: for New York, $271.1976 / 1217.413 = 0.223$, an estimate much smaller than its own uncertainty. Two more columns, `[0.025` and `0.975]`, give a range the true coefficient probably lies in, called the 95 percent confidence interval.
+`coef` is the fitted coefficient. `std err`, the standard error, is how much that coefficient would vary from one sample of companies to another. `t` is the first divided by the second: for New York, $271.1976 / 1217.413 = 0.223$, an estimate much smaller than its own uncertainty. Two more columns, `[0.025` and `0.975]`, give the 95 percent confidence interval: a range built so that 95 times in 100 it contains the true coefficient. The next section draws two of them.
 
-Above this table the summary prints facts about the whole fit: what was fitted and when, the 40 observations, R-squared on the training rows (1.000 after rounding), and `Log-Likelihood`, `AIC` and `BIC`, which only serve to compare two models on the same data.
+Above this table the summary describes the whole fit:
 
-Next to R-squared is `Adj. R-squared`, the **adjusted R-squared**: R-squared lowered a little for each feature in the model. Plain R-squared never falls when a column is added, even a useless one, so the adjusted value is the one to compare between models with different numbers of features.
+- 40 observations, `Df Model` 4 (features) and `Df Residuals` 35 (40 rows minus 5 fitted numbers).
+- `R-squared`, 1.000 after rounding, and `Adj. R-squared`, the **adjusted R-squared**: R-squared lowered a little for each feature. Plain R-squared never falls when a column is added, even a useless one, so the adjusted value is the one to compare between models with different numbers of features.
+- `F-statistic` 21,940 and its p-value, 6.01e-59: all the features together clearly predict profit.
+- `Log-Likelihood`, `AIC` and `BIC` only compare two models on the same data.
 
-Below the table are checks on the residuals. They show that the residuals are far from a normal, bell-shaped distribution, which the p-values assume. Two printed notes follow. The first note says the standard errors assume that the covariance matrix of the errors is correctly specified: the `std err` column is right only if the residuals behave as the model assumes. The second says the condition number is large (`1.48e+06`), which may mean strong multicollinearity or other numerical problems. Here it is mostly scale: a 0 or 1 column beside spends in the hundreds of thousands.
+Below the table are checks on the residuals. `Durbin-Watson` 2.171 is near 2, so neighbouring residuals are unrelated. `Skew` $-2.811$ and `Kurtosis` 19.654 are far from a normal, bell-shaped distribution's 0 and 3, and the p-values assume that shape. Two notes follow. The first says the `std err` column is right only if the residuals behave as the model assumes. The second says the condition number, a measure of how much a small change in the data can swing the coefficients, is large (`1.48e+06`, where above about 1,000 is a warning), which may mean strong multicollinearity. Here it is mostly scale: a 0 or 1 column beside spends in the hundreds of thousands.
 
 ## Reading a p-value
 
-A **p-value** answers one question about a coefficient. Suppose the column truly has no effect, so its true coefficient is 0. The p-value is the probability that chance alone, in which companies happened to be sampled, gives an estimate at least as far from 0 as the one found.
+Suppose a column truly has no effect, so its true coefficient is 0. Its **p-value** is the probability that chance alone, in which companies happened to be sampled, gives an estimate at least as far from 0 as the one found.
 
 ```figure
 interval
 The 95 percent confidence interval of two coefficients, each on its own scale. The ring is the estimate.
 ```
 
-- For New York, $p = 0.825$. An estimate like 271 would turn up about 8 times in 10 even if the state had no effect, so the data gives no evidence that the state matters.
-- For the three spends, $p$ prints as 0.000, a rounded value: chance cannot explain these coefficients.
+- For New York, $p = 0.825$. An estimate at least as far from 0 as 271 would turn up about 8 times in 10 even if the state had no effect, so the data gives no evidence that the state matters.
+- For the three spends, $p$ prints as 0.000 (rounded): chance cannot explain these coefficients.
 - The **significance level** is a threshold chosen before looking, usually 0.05. A coefficient with $p \le 0.05$ is called significant. A column with no effect still passes 1 time in 20.
-- A p-value of 0.825 is not an 82.5 percent chance that the state has no effect, and a p-value does not measure how large an effect is. A large one says only that this data cannot tell the coefficient from 0.
+- A p-value of 0.825 is not an 82.5 percent chance that the state has no effect, and a p-value does not measure how large an effect is.
 - The 95 percent confidence interval contains 0 exactly when $p$ is above 0.05.
 
 ## Backward elimination, step by step
 
-**Backward elimination** starts with every feature and removes the least useful one at a time, judged by its p-value.
+**Backward elimination** removes features one at a time, judged by their p-values.
 
 ```figure
 back
-Each bar is a p-value, and the dashed line is the level 0.05. Round 1 is the stored summary. Round 2 was not run for this page: the spends are expected to stay far below the line.
+Each bar is a p-value, and the dashed line is the level 0.05. Each round removes the feature with the longest bar, until no bar crosses the line. The spends row stands for all three spends, each at 0.000.
 ```
 
 1. Choose the significance level a feature needs to stay in the model, 0.05.
@@ -212,7 +211,7 @@ Each bar is a p-value, and the dashed line is the level 0.05. Round 1 is the sto
 4. Otherwise remove that feature.
 5. Fit again with the features that are left, and go back to step 3.
 
-In round 1, New York has the highest p-value, 0.825, so it goes. The intercept is not a feature and stays, whatever its p-value (0.278 here).
+In round 1 (the code above), Florida has the highest p-value, 0.927, so it goes. The intercept is not a feature and stays, whatever its p-value.
 
 ```python
 x_round2 = np.delete(x_ols, 1, axis=1)
@@ -220,29 +219,29 @@ results2 = sm.OLS(y_train, x_round2).fit()
 print(results2.summary())
 ```
 
-`np.delete(x_ols, 1, axis=1)` returns a copy of the array without column 1; `axis=1` means columns. In the stored run column 0 is the constant and column 1 is New York. With both state columns in, as in the code above, they are columns 1 and 2. The spends had t values of 42 to 145 in round 1, so their p-values stay far below 0.05 and the procedure stops. What is left predicts profit from the three spends, which is how the file was made.
+`np.delete(x_ols, 1, axis=1)` returns a copy of the array without column 1; `axis=1` means columns. Column 0 is the constant and column 1 is Florida. Round 2 prints the summary drawn earlier. New York now has the highest p-value, 0.825, and goes the same way: `np.delete(x_round2, 1, axis=1)`. In round 3 the three spends have t values of 43 to 150 and p-values that print as 0.000, so the procedure stops with the three spends: intercept $-3192.37$, R&D 0.9870, Administration 1.0149, Marketing 1.0086.
 
-Only one feature is removed in each round, because removing a column changes the coefficients and the p-values of the others. When a category has several dummy columns, they are kept or removed together.
+Only one feature is removed in each round, because removing a column changes the coefficients and the p-values of the others. New York's p-value moved from 0.871 to 0.825 when Florida went.
 
 ## Other ways to choose features
 
 | Method | How it works |
 | --- | --- |
 | All-in | Keep every feature |
-| Backward elimination | Start with all, remove the worst one at a time |
+| Backward elimination | Start with all, remove one at a time |
 | Forward selection | Start with none, add the best one at a time |
-| Bidirectional elimination | Forward selection with a backward check after each addition. Also called stepwise regression |
+| Bidirectional elimination | Forward selection with a backward check after each addition |
 | Score comparison | Fit every subset and keep the one with the best score, such as adjusted R-squared |
 
-All-in is also step 2 of backward elimination. Score comparison is the most thorough and the most costly: $d$ features have $2^d - 1$ subsets, 1,023 for 10 features.
+The three methods that add or remove one feature at a time are together called **stepwise regression**. Score comparison is the most thorough and the most costly: $d$ features have $2^d - 1$ subsets, 1,023 for 10 features.
 
-Regularization is a further route. It adds a penalty on large coefficients to the cost, which keeps the model from overfitting. Ridge regression shrinks the coefficients of weak features towards 0 and keeps every feature. Lasso regression can set a coefficient to exactly 0, which removes that feature ([Lasso, elastic net and choosing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/); the code is in [Ridge and Lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/)).
+[Regularization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), a penalty on large coefficients added to the cost, is a further route. Ridge regression shrinks the coefficients of weak features towards 0 and keeps every feature. Lasso regression can set a coefficient to exactly 0, which removes that feature ([Lasso, elastic net and choosing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/); the code is in [Ridge and Lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/)).
 
 For a table with more than ten columns, some are settled before any model is fitted. To predict a salary, years of experience matter; two or three phone numbers and three addresses cannot predict what a person earns, so they are dropped by judgement. The rest are left to p-values, to score comparison or to lasso.
 
 ## What to remember
 
-- A category column is one hot encoded: a 0 or 1 column per category, with one dropped to avoid the dummy variable trap. The dropped category is the reference.
+- A category column is one hot encoded: a 0 or 1 column per category, with one dropped to avoid the dummy variable trap.
 - `ColumnTransformer` applies a step to named columns and passes the rest through: `fit_transform` on the training rows, `transform` on the test rows.
 - A coefficient is the change in the prediction for one more unit of its column, the others held fixed. A dummy's coefficient is the difference from the reference category.
 - A p-value is the chance of an estimate this far from 0 if the true coefficient were 0. Backward elimination removes the feature with the highest p-value above 0.05, fits again, and repeats.
@@ -495,39 +494,41 @@ For a table with more than ten columns, some are settled before any model is fit
 ```
 
 ```html figure=back
-<svg viewBox="0 0 300 226" role="img" aria-label="Backward elimination in two rounds, p-values drawn as bars against a dashed line at 0.05. Round 1, four features: New York 0.825, far above the line, is removed; R and D, Admin and Marketing are 0.000. Round 2, three features: all below 0.05, so the procedure stops.">
-  <style>.back-bar { fill: var(--accent); fill-opacity: 0.5; stroke: var(--accent); } .back-sl { stroke-dasharray: 4 3; } .back-low { fill: var(--muted); }</style>
-  <text class="fig-text" x="8" y="14">Round 1: four features</text>
-  <path class="fig-line" d="M78 22 V98"/>
-  <path class="fig-line back-sl" d="M86.5 22 V98"/>
-  <text class="fig-note" x="8" y="38">New York</text>
-  <rect class="back-bar" x="78" y="27" width="140.2" height="14" data-value="0.825" data-dim="w"/>
-  <text class="fig-text" x="224.25" y="38">0.825</text>
-  <text class="fig-note" x="8" y="56">R&amp;D</text>
-  <rect class="back-low" x="78" y="45" width="2" height="14"/>
-  <text class="fig-note" x="94.5" y="56">0.000</text>
-  <text class="fig-note" x="8" y="74">Admin</text>
+<svg viewBox="0 0 300 254" role="img" aria-label="Backward elimination in three rounds, p-values drawn as bars against a dashed line at 0.05. Round 1: Florida 0.927 and New York 0.871 are above the line, and Florida, the highest, is removed; the three spends are 0.000. Round 2: New York 0.825 is removed. Round 3: only the three spends are left, all 0.000, below 0.05, so the procedure stops.">
+  <style>.back-bar { fill: var(--accent); fill-opacity: 0.5; stroke: var(--accent); } .back-mid { fill: var(--muted); fill-opacity: 0.35; stroke: var(--muted); } .back-sl { stroke-dasharray: 4 3; } .back-low { fill: var(--muted); }</style>
+  <text class="fig-note" x="8" y="14">Round 1</text>
+  <path class="fig-line" d="M78 22 V78"/>
+  <path class="fig-line back-sl" d="M86.5 22 V78"/>
+  <text class="fig-note" x="8" y="38">Florida</text>
+  <rect class="back-bar" x="78" y="27" width="157.6" height="14" data-value="0.927" data-dim="w"/>
+  <text class="fig-note" x="241.6" y="38">0.927</text>
+  <text class="fig-note" x="8" y="56">New York</text>
+  <rect class="back-mid" x="78" y="45" width="148.1" height="14" data-value="0.871" data-dim="w"/>
+  <text class="fig-note" x="232.1" y="56">0.871</text>
+  <text class="fig-note" x="8" y="74">spends</text>
   <rect class="back-low" x="78" y="63" width="2" height="14"/>
   <text class="fig-note" x="94.5" y="74">0.000</text>
-  <text class="fig-note" x="8" y="92">Marketing</text>
-  <rect class="back-low" x="78" y="81" width="2" height="14"/>
-  <text class="fig-note" x="94.5" y="92">0.000</text>
-  <text class="fig-note" x="86.5" y="111" text-anchor="middle">0.05</text>
-  <text class="fig-text" x="292" y="111" text-anchor="end">remove New York</text>
-  <text class="fig-text" x="8" y="138">Round 2: three features</text>
-  <path class="fig-line" d="M78 146 V204"/>
-  <path class="fig-line back-sl" d="M86.5 146 V204"/>
-  <text class="fig-note" x="8" y="162">R&amp;D</text>
-  <rect class="back-low" x="78" y="151" width="2" height="14"/>
-  <text class="fig-note" x="94.5" y="162">below 0.05</text>
-  <text class="fig-note" x="8" y="180">Admin</text>
-  <rect class="back-low" x="78" y="169" width="2" height="14"/>
-  <text class="fig-note" x="94.5" y="180">below 0.05</text>
-  <text class="fig-note" x="8" y="198">Marketing</text>
-  <rect class="back-low" x="78" y="187" width="2" height="14"/>
-  <text class="fig-note" x="94.5" y="198">below 0.05</text>
-  <text class="fig-note" x="86.5" y="217" text-anchor="middle">0.05</text>
-  <text class="fig-text" x="292" y="217" text-anchor="end">none above: stop</text>
+  <text class="fig-note" x="86.5" y="91" text-anchor="middle">0.05</text>
+  <text class="fig-text" x="292" y="91" text-anchor="end">remove Florida</text>
+  <text class="fig-note" x="8" y="118">Round 2</text>
+  <path class="fig-line" d="M78 126 V164"/>
+  <path class="fig-line back-sl" d="M86.5 126 V164"/>
+  <text class="fig-note" x="8" y="142">New York</text>
+  <rect class="back-bar" x="78" y="131" width="140.2" height="14" data-value="0.825" data-dim="w"/>
+  <text class="fig-note" x="224.2" y="142">0.825</text>
+  <text class="fig-note" x="8" y="160">spends</text>
+  <rect class="back-low" x="78" y="149" width="2" height="14"/>
+  <text class="fig-note" x="94.5" y="160">0.000</text>
+  <text class="fig-note" x="86.5" y="177" text-anchor="middle">0.05</text>
+  <text class="fig-text" x="292" y="177" text-anchor="end">remove New York</text>
+  <text class="fig-note" x="8" y="204">Round 3</text>
+  <path class="fig-line" d="M78 212 V232"/>
+  <path class="fig-line back-sl" d="M86.5 212 V232"/>
+  <text class="fig-note" x="8" y="228">spends</text>
+  <rect class="back-low" x="78" y="217" width="2" height="14"/>
+  <text class="fig-note" x="94.5" y="228">0.000</text>
+  <text class="fig-note" x="86.5" y="245" text-anchor="middle">0.05</text>
+  <text class="fig-text" x="292" y="245" text-anchor="end">none above: stop</text>
 </svg>
 ```
 
