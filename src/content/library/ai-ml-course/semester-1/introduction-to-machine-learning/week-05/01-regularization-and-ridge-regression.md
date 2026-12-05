@@ -4,7 +4,7 @@ date: 2026-11-28
 description: "A model that fits its training rows too closely has large weights. Ridge regression adds the squared weights to the cost, so training settles on smaller weights and a model that predicts new rows better."
 ---
 
-A model can fit its training rows very closely and still predict badly on rows it has not seen. That is overfitting ([Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). It can be reduced by collecting more rows, by choosing a simpler model, or by stopping training early. **Regularization** is a fourth way: the model keeps all its features, and the cost function charges it for large parameters, so training settles on smaller ones. The idea was named in [Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). **Ridge regression** is linear regression with one such charge: the sum of the squared parameters.
+A model can fit its training rows very closely and still predict badly on rows it has not seen. That is overfitting ([Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). It can be reduced by collecting more rows (a high degree curve fitted to 100 rows, where it had 15, stays close to the pattern), by choosing a simpler model, or by stopping training early. **Regularization** is a fourth way: the model keeps all its features, and the cost function charges it for large parameters, so training settles on smaller ones. The idea was named in [Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). **Ridge regression** is linear regression with one such charge: the sum of the squared parameters.
 
 ## Overfitting seen on a slider
 
@@ -15,13 +15,13 @@ The same ten training rows (filled dots) fitted by polynomials of degree 1, 4 an
 
 The data in this figure is made up: a wave with some noise added. A polynomial of degree $M$ has the terms $x$, $x^2$ and so on up to $x^M$, each with its own parameter ([Polynomial regression and basis functions](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)), so a higher degree is a more complex model. Each error is a mean squared error ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)), on the training rows or on the test rows.
 
-- **Degree 1** has a high training error and a high test error. That pair is underfitting: the model is too simple for the pattern and learns little from its rows. It is a high bias, low variance model. The cure is more complexity, such as a quadratic in place of a line.
-- **Degree 9** has a training error of 0, because a curve with ten parameters can pass through ten rows, and the highest test error. A very low training error beside a high test error is overfitting. It is a low bias, high variance model, very sensitive to the rows it was trained on.
-- **Degree 4** sits between them: moderate complexity, and two errors that are low and close together. That is the model to aim for.
+- **Degree 1** has a high training error and a high test error. That pair is underfitting: the features of a line do not capture the pattern, so the model learns little from its training rows. It is a high bias, low variance model (both terms are explained below). The cure is more complexity, such as a quadratic in place of a line.
+- **Degree 9** has a training error of 0, because a curve with ten parameters can pass through ten rows, and the highest test error. A very low training error beside a high test error is overfitting: features that are noisy or unrelated to the target, here the high powers of $x$, let the curve follow the noise. It is a low bias, high variance model.
+- **Degree 4** sits between them: moderate complexity, and two errors that are low and close together.
 
-The demo fits every degree from 1 to 9 to the same rows. Guess the degree with the lowest test error first. Then drag along the track, or tap "less" and "more", and watch the largest weight as well as the two errors.
+The demo fits every degree from 1 to 9 to the same rows. Guess the degree with the lowest test error first. Then drag along the track or tap the buttons, and watch the largest weight as well as the two errors.
 
-```js canvas title="Change the degree, watch both errors" size=340x400 hide-code
+```js canvas title="Change the degree, watch both errors" size=340x412 hide-code
 // Ten training rows and ten test rows, made up: a wave with noise added.
 var trainX = [0.03, 0.12, 0.23, 0.33, 0.44, 0.56, 0.62, 0.76, 0.82, 0.95];
 var trainY = [0.73, 0.48, 1.10, 0.98, 0.66, -0.89, -0.69, -0.75, -1.21, -0.38];
@@ -101,7 +101,7 @@ var LX = 16, LW = w - 32;
 var PT = 56, PH = 130;                    // the fit: x from 0 to 1, y from -1.7 to 1.7
 var ET = 212, EH = 64;                    // the error chart: 0 to 0.85
 var TRACK = 318;                          // the slider track
-var BY = h - 52, BH = 44;                 // the buttons
+var BY = h - 60, BH = 54;                 // the buttons, 54 tall so a tap target stays 44 px at 320 wide
 
 // Colours chosen for the dark canvas.
 var TEXT = '#e6e6ee', DIM = '#8a8fa3', LINE = '#7895d8', NOW = '#f2a65a', OFF = '#4a4e5c';
@@ -129,7 +129,8 @@ function getPos(e) {
   };
 }
 
-function onTrack(pos) { return pos.y > TRACK - 22 && pos.y < TRACK + 20; }
+// The track takes taps in a band 54 units tall, 44 px at 320 wide.
+function onTrack(pos) { return pos.y > TRACK - 28 && pos.y < TRACK + 26; }
 function stopAt(pos) { return (pos.x - 30) / (w - 60) * (STOPS - 1); }
 
 var dragging = false, lastTouch = 0;
@@ -297,7 +298,7 @@ function draw() {
     ctx.fillStyle = off ? OFF : TEXT;
     ctx.font = '14px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(b.label, b.x + b.w / 2, BY + 27);
+    ctx.fillText(b.label, b.x + b.w / 2, BY + 32);
   });
 }
 
@@ -306,21 +307,19 @@ draw();
 
 The test error is lowest at degree 3 and stays low up to degree 6. The training error keeps falling all the way to 0. The largest weight goes the other way: 2.8 at degree 3 and 778 at degree 9. An overfitted model has large parameters, and regularization works on those.
 
-The other remedies still apply: a high degree curve fitted to 100 rows, where it had 15, stays close to the pattern.
-
 ## What "bias" means here, and what it does not
 
-The word bias has two meanings in these notes, and "high bias" uses the second.
+The word bias has two meanings in these notes, and "high bias" uses the second, explained with an example in [Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
 
 | Term | Meaning |
 | --- | --- |
 | bias term | The constant a linear model adds: $\theta_0$, the intercept |
-| bias of a model | How far its predictions are off on average, because it is too simple for the pattern |
-| variance of a model | How much its predictions change when it is trained on other rows |
+| bias of a model | How far its predictions are from the pattern, on average over many training sets |
+| variance of a model | How much its predictions change from one training set to another |
 
 The bias term was the $b$ of [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). The degree 1 line above has a bias term and also a high bias, and the two facts are unrelated.
 
-The variance of a model is the variance of statistics: the average squared distance of values from their mean. The values here are the predictions a model would make for one input after training on many different sets of rows. Regularization lowers the variance of a model and adds a little bias in exchange.
+The variance of a model is the variance of statistics, the average squared distance from the mean, applied to the predictions that models trained on many training sets give for one input. Regularization lowers the variance of a model and adds a little bias in exchange.
 
 ## The idea: make large parameters cost something
 
@@ -329,9 +328,9 @@ two
 Two lines for the same five plants. The steep line passes through both training rows and misses the test rows by 0.3, 0.6 and 0.7. The flatter line misses the training rows slightly and stays close to every test row.
 ```
 
-The example for the rest of this page is five plants: the water each gets in a week, $x$ in litres, and its growth, $y$ in centimetres. Two are training rows and three are test rows. A line can always pass through two points, so least squares finds $\hat{y} = 1.5x$ with a training error of zero. On the test plants its squared misses add to 0.94, their sum of squared errors (SSE). The line $\hat{y} = 0.6 + x$ fits the training rows less exactly, and its test SSE is 0.03.
+The running example is five plants: the water each gets in a week, $x$ in litres, and its growth, $y$ in centimetres. Two are training rows and three are test rows. A line can always pass through two points, so least squares finds $\hat{y} = 1.5x$ with a training error of zero. On the test plants its squared misses add to 0.94, their sum of squared errors (SSE). The line $\hat{y} = 0.65 + x$ fits the training rows less exactly, and its test SSE is 0.0475.
 
-Least squares cannot choose the flatter line, because it looks only at the misses on the training rows. Regularization adds a small penalty to the cost, one that grows with the size of the parameters, so the line with the closest fit to the training rows is no longer sure to be the cheapest. The cost then controls the complexity of the model automatically, with no feature taken out. This works well when there are many features and each adds a little to the prediction. The other route is to remove features, by hand or by a selection method.
+Regularization adds a small penalty to the cost, one that grows with the size of the parameters, so the line with the closest fit to the training rows is no longer sure to be the cheapest. The cost then controls the complexity of the model automatically, with no feature taken out. This works well when there are many features and each adds a little to the prediction. The other route is to remove features, by hand or by a selection method.
 
 ## Slope and sensitivity
 
@@ -340,15 +339,15 @@ slope
 One step across in each panel, drawn dashed. The steeper the line, the further up the same step takes its prediction.
 ```
 
-In $h_\theta(x) = \theta_0 + \theta_1 x$ the parameters, also called weights, are all that training estimates, and $\theta_1$ is the slope: how much the prediction changes when $x$ goes up by one unit ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). With a slope of 1, a unit change in $x$ gives a unit change in the prediction. A steep slope turns a small change in $x$ into a large change in the prediction, and a small slope into a small one.
+In $h_\theta(x) = \theta_0 + \theta_1 x$ the parameters, also called weights, are all that training estimates, and $\theta_1$ is the slope: how much the prediction changes when $x$ goes up by one unit ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)).
 
-A model with large slopes is sensitive, and that is how overfitting shows in the parameters. To pass exactly through training rows that carry noise, a model needs large weights, as the degree 9 curve did. So the penalty aims to bring the slopes down. The model becomes less sensitive, at the price of a small miss on some training rows.
+A model with large slopes is sensitive, and that is how overfitting shows in the parameters. To pass exactly through training rows that carry noise, a model needs large weights, as the degree 9 curve did. So the penalty aims to bring the slopes down. The price is a small miss on some training rows.
 
 ## The ridge cost function
 
 ```figure
 zoom
-The two training plants, close up. The steep line has no misses and a slope of 1.5. The flatter line has misses of 0.1 and 0.2 and a slope of 1.
+The two training plants, close up. The steep line has no misses and a slope of 1.5. The flatter line misses each plant by 0.15 and has a slope of 1.
 ```
 
 Ridge regression scores a line on both things this figure shows: its misses on the training rows, and its slope.
@@ -365,35 +364,34 @@ Minimising this cost pulls every $\theta_j$ towards zero, so the fitted line tur
 
 > **Two alphas.** scikit-learn writes the regularization strength as `alpha`, as in `Ridge(alpha=1.0)`. On these pages that number is always $\lambda$, and $\alpha$ is always the learning rate of gradient descent. The code is in [Ridge and lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/).
 
-## A worked example: 2.25 against 1.05
+## A worked example: 2.25 against 1.045
 
 ```figure
 cost
 The cost of each line, with no penalty and with a penalty of strength 1. The penalty changes which line is cheaper.
 ```
 
-The penalty is added because, without it, the line with the closest fit always wins. The two lines above show this in numbers.
+The penalty is added because, without it, the line with the closest fit always wins.
 
 | | Plant A | Plant B |
 | --- | --- | --- |
 | water $x$ | 1.0 | 1.6 |
 | growth $y$ | 1.5 | 2.4 |
 | steep, $1.5x$ | 1.5 | 2.4 |
-| flatter, $0.6 + x$ | 1.6 | 2.2 |
-| flatter miss, $y - \hat{y}$ | $-0.1$ | $+0.2$ |
+| flatter, $0.65 + x$ | 1.65 | 2.25 |
+| flatter miss, $y - \hat{y}$ | $-0.15$ | $+0.15$ |
 
 To keep the arithmetic short, this example leaves out the constant factors $1/2n$ and $1/2$: the cost is the squared misses added up, plus $\lambda$ times the squared slope. Take $\lambda = 1$.
 
 $$
 \begin{aligned}
 J_{\text{steep}} &= 0 + 1 \times 1.5^2 = 2.25 \\
-J_{\text{flatter}} &= (-0.1)^2 + 0.2^2 + 1 \times 1^2 = 1.05
+J_{\text{flatter}} &= (-0.15)^2 + 0.15^2 + 1 \times 1^2 \\
+&= 0.045 + 1 = 1.045
 \end{aligned}
 $$
 
-With $\lambda = 0$ the two costs are 0 and 0.05, and the steep line is cheaper. With $\lambda = 1$ the flatter line is cheaper, although it fits the training rows less exactly. With the constant factors put back and $n = 2$, the costs are 1.125 and 0.5125, in the same order.
-
-These are only two candidate lines. Training searches all lines for the lowest cost.
+With $\lambda = 0$ the two costs are 0 and 0.045, and the steep line is cheaper. With the constant factors put back and $n = 2$, the costs are 1.125 and 0.51125, in the same order.
 
 ## Why $\theta_0$ is not penalised
 
@@ -402,9 +400,9 @@ shift
 Two lines with the same slope and different intercepts. A step across raises both predictions by the same amount.
 ```
 
-The sum in the penalty starts at $j = 1$, so $\theta_0$, the intercept, is left out. It multiplies $x_0$, which is always 1, so no feature is attached to it. It moves the whole line up or down and does not change how the prediction reacts to a change in $x$, so it adds no sensitivity. The first part of the cost still chooses it.
+The sum in the penalty starts at $j = 1$, so $\theta_0$, the intercept, is left out. It multiplies $x_0$, which is always 1, so no feature is attached to it. It moves the whole line up or down, so it adds no sensitivity.
 
-The penalised weights share one sum, so their features should share one scale. With water in millilitres, the steep line has a slope of 0.0015 and almost no penalty, although it is the same line. Scale every feature first ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)), so that each weight is charged alike.
+The penalised weights share one sum, so their features should share one scale. With water in millilitres, the same steep line has a slope of 0.0015 and almost no penalty. Scale every feature first ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)).
 
 ## The penalty as a length: the L2 norm
 
@@ -419,7 +417,7 @@ $$
 \sum_{j=1}^{d}\theta_j^2 = \lVert \theta_{1:d} \rVert_2^2 = \sum_{j=1}^{d}(\theta_j - 0)^2
 $$
 
-$\theta_{1:d}$ is the vector of the weights $\theta_1$ to $\theta_d$, without $\theta_0$. The last form is the squared distance between the weight vector and the zero vector. Ridge is therefore called L2 regularization: it pulls the weight vector towards zero, and $\lambda$ sets how hard. A sum of absolute values is the L1 norm, the penalty of lasso.
+$\theta_{1:d}$ is the vector of the weights $\theta_1$ to $\theta_d$, without $\theta_0$. The last form is the squared distance between the weight vector and the zero vector. Ridge is therefore called L2 regularization. A sum of absolute values is the L1 norm, the penalty of lasso.
 
 ## A very large and a very small $\lambda$
 
@@ -428,13 +426,15 @@ lambda
 The line with the lowest ridge cost on the two training plants, for three strengths. The middle strength gives the lowest error on the test plants.
 ```
 
-Each line in this figure minimises the full ridge cost, constant factors included. With a very small $\lambda$ the line is almost the overfitted one, and little is gained. With a very large one, such as $10^{10}$, the weights are forced to zero and only $\theta_0$ is left: a flat line at the mean growth of the training plants, 1.95 cm, with a test SSE of 4.07. A polynomial collapses the same way, every weight from $\theta_1$ up going to zero. That model underfits, and here it is worse on the test plants than no penalty at all.
+Each line in this figure has the lowest full ridge cost of all lines, constant factors included. The middle one is the flatter line of the worked example, which compared only two given lines to show that the penalty can change which is cheaper. At $\lambda = 1$ the cheapest of all lines is much flatter than either, also because the constant factors ($n = 2$) make the penalty count twice as much against the fit.
+
+With a very small $\lambda$ the line is almost the overfitted one, and little is gained. With a very large one, such as $10^{10}$, the weights are forced to zero and only $\theta_0$ is left: a flat line at the mean growth of the training plants, 1.95 cm, with a test SSE of 4.07. A polynomial collapses the same way, every weight from $\theta_1$ up going to zero. That model underfits, and here it is worse on the test plants than no penalty at all.
 
 The penalty is meant for the large weights, the ones that make the model sensitive, and a strength that flattens every weight is too high. So $\lambda$ has to be tuned: try several values and keep the one with the lowest error on rows held back from training. That search, cross-validation, is in the post on lasso linked above.
 
-The demo returns to the wave data and keeps the degree at 9. The slider now changes $\lambda$, ten times larger at each stop (1e-7 means 0.0000001). The faint curve is the fit with no penalty. Find the stop with the lowest test error, then go to 100.
+The demo keeps the wave data at degree 9. The slider changes $\lambda$: after 0, ten times larger at each stop (1e-7 means 0.0000001). The faint curve is the fit with no penalty. Find the stop with the lowest test error, then go to 100.
 
-```js canvas title="Change lambda, watch both errors" size=340x400 hide-code
+```js canvas title="Change lambda, watch both errors" size=340x412 hide-code
 // Ten training rows and ten test rows, made up: a wave with noise added.
 var trainX = [0.03, 0.12, 0.23, 0.33, 0.44, 0.56, 0.62, 0.76, 0.82, 0.95];
 var trainY = [0.73, 0.48, 1.10, 0.98, 0.66, -0.89, -0.69, -0.75, -1.21, -0.38];
@@ -517,7 +517,7 @@ var LX = 16, LW = w - 32;
 var PT = 56, PH = 130;                    // the fit: x from 0 to 1, y from -1.7 to 1.7
 var ET = 212, EH = 64;                    // the error chart: 0 to 0.85
 var TRACK = 318;                          // the slider track
-var BY = h - 52, BH = 44;                 // the buttons
+var BY = h - 60, BH = 54;                 // the buttons, 54 tall so a tap target stays 44 px at 320 wide
 
 // Colours chosen for the dark canvas.
 var TEXT = '#e6e6ee', DIM = '#8a8fa3', LINE = '#7895d8', NOW = '#f2a65a', OFF = '#4a4e5c';
@@ -545,7 +545,8 @@ function getPos(e) {
   };
 }
 
-function onTrack(pos) { return pos.y > TRACK - 22 && pos.y < TRACK + 20; }
+// The track takes taps in a band 54 units tall, 44 px at 320 wide.
+function onTrack(pos) { return pos.y > TRACK - 28 && pos.y < TRACK + 26; }
 function stopAt(pos) { return (pos.x - 30) / (w - 60) * (STOPS - 1); }
 
 var dragging = false, lastTouch = 0;
@@ -713,7 +714,7 @@ function draw() {
     ctx.fillStyle = off ? OFF : TEXT;
     ctx.font = '14px monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(b.label, b.x + b.w / 2, BY + 27);
+    ctx.fillText(b.label, b.x + b.w / 2, BY + 32);
   });
 }
 
@@ -729,7 +730,7 @@ shrink
 Two steps of gradient descent on the slope, starting from the steep line. Each step first multiplies the slope by 0.9, and then the data part pulls it back a little.
 ```
 
-Ridge is fitted by gradient descent as before: each parameter moves against the partial derivative of $J$, so the update comes from differentiating the ridge cost. The fit part gives the same derivative as it did without a penalty. For the penalty part, the derivative of $\theta_j^2$ is $2\theta_j$, so the derivative of $\frac{\lambda}{2}\theta_j^2$ is $\lambda\theta_j$. The $1/2$ is there to cancel that 2.
+Ridge is fitted by gradient descent as before (Gradient descent): each parameter moves against the partial derivative of $J$ (The gradient and the full algorithm), so the update comes from differentiating the ridge cost. The fit part gives the same derivative as it did without a penalty. For the penalty part, the derivative of $\theta_j^2$ is $2\theta_j$, so the derivative of $\frac{\lambda}{2}\theta_j^2$ is $\lambda\theta_j$. The $1/2$ is there to cancel that 2.
 
 $$
 \begin{aligned}
@@ -739,24 +740,23 @@ $$
 \end{aligned}
 $$
 
-$\alpha$ is the learning rate and $x_j^{(i)}$ is the value of feature $j$ in row $i$. The update of $\theta_0$ has not changed, because $\theta_0$ is not in the penalty (its $x_0$ is 1 and is not written). For every other weight the one change is the factor $(1 - \alpha\lambda)$: each step first multiplies the weight by a number a little below 1, then takes the usual step from the data.
+$\alpha$ is the learning rate and $x_j^{(i)}$ is the value of feature $j$ in row $i$. The update of $\theta_0$ has not changed, because $\theta_0$ is not in the penalty. For every other weight the one change is the factor $(1 - \alpha\lambda)$: each step first multiplies the weight by a number a little below 1, then takes the usual step from the data.
 
-The figure uses $\alpha = 0.1$ and $\lambda = 1$, so the factor is 0.9, and starts at the steep line, $\theta_0 = 0$ and $\theta_1 = 1.5$. Every miss is 0 there, so the data part is 0 and plain gradient descent would not move. The ridge step moves the slope to $1.5 \times 0.9 = 1.35$. In step 2 the slope shrinks to 1.215. The line now passes under both plants, by 0.15 and 0.24, so the data part adds 0.027 and the slope ends at 1.24. The steps continue until the shrinking and the pull of the data balance.
+The figure uses $\alpha = 0.1$ and $\lambda = 1$, so the factor is 0.9, and starts at the steep line, $\theta_0 = 0$ and $\theta_1 = 1.5$. Every miss is 0 there, so the data part is 0 and plain gradient descent would not move. The ridge step moves the slope to $1.5 \times 0.9 = 1.35$. At the start of step 2 the line passes under both plants, by 0.15 and 0.24, so the data part is 0.027. The shrink takes 1.35 to 1.215, and the slope ends at 1.24. The steps continue until the shrinking and the pull of the data balance.
 
-A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15, and a tenth of 0.1 is 0.01. So ridge brings the large weights down most. Multiplying by 0.9 never gives exactly zero, which is why ridge weights stop short of it.
+A large weight loses more in each step than a small one (a tenth of 1.5 is 0.15, a tenth of 0.1 is 0.01), so ridge brings the large weights down most. Multiplying by 0.9 never gives exactly zero, which is why ridge weights stop short of it.
 
 ## What to remember
 
 - Overfitting shows as a low training error beside a high test error, and as large weights.
 - Ridge regression adds the sum of the squared weights, times $\lambda / 2$, to the cost. That sum is the squared L2 norm of the weights.
-- $\lambda$ is a hyperparameter. At 0 there is no penalty; a very large value flattens the model to $\theta_0$ and underfits. scikit-learn calls it `alpha`.
-- $\theta_0$ is never penalised, and features are scaled before the penalty is used.
+- $\lambda$ is a hyperparameter, called `alpha` in scikit-learn. At 0 there is no penalty; a very large value flattens the model to $\theta_0$, which is never penalised.
 - In gradient descent, ridge multiplies each weight by $(1 - \alpha\lambda)$ before the usual step. Weights shrink towards zero and do not reach it.
 
 ## Test yourself
 
 1. Line P passes through both of its training rows and has a slope of 2. Line Q misses them by 0.3 and $-0.4$ and has a slope of 1. Leaving out the constant factors, find the ridge cost of each for $\lambda = 1$ and for $\lambda = 0.05$. Which line is cheaper each time?
-2. A weight is $\theta_1 = 2$. With $\alpha = 0.1$ and $\lambda = 0.5$, and with $\frac{1}{n}\sum(h_\theta(x^{(i)}) - y^{(i)})x_1^{(i)} = -0.4$, find $\theta_1$ after one ridge step.
+2. A weight is $\theta_1 = 2$, with $\alpha = 0.1$ and $\lambda = 0.5$. The sum in its update, divided by $n$, comes to $-0.4$. Find $\theta_1$ after one ridge step.
 3. Model A has a training error of 0.02 and a test error of 0.90. Model B has 0.60 and 0.62. Both are ridge models of the same degree. Which has a $\lambda$ that is too small and which too large, and what is each condition called?
 4. With $\lambda = 10^{10}$ the model predicts the mean of $y$ for every row. What is its R-squared on the training rows?
 5. Draw from memory two training rows, a steep line through both and a flatter line. Mark what the fit part of the cost measures and what the penalty measures.
@@ -764,7 +764,7 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
 > **Answers.**
 >
 > 1. For $\lambda = 1$: P costs $0 + 4 = 4$ and Q costs $0.09 + 0.16 + 1 = 1.25$, so Q is cheaper. For $\lambda = 0.05$: P costs $0.2$ and Q costs $0.25 + 0.05 = 0.3$, so P is cheaper.
-> 2. $2 \times (1 - 0.05) - 0.1 \times (-0.4) = 1.9 + 0.04 = 1.94$.
+> 2. The factor is $1 - 0.05 = 0.95$, so the weight shrinks to $1.9$. The data part adds $0.04$, which gives $1.94$.
 > 3. A is overfitting: its $\lambda$ is too small. B is underfitting: its $\lambda$ is too large.
 > 4. 0. The model is the mean line, so its squared misses equal the total sum of squares.
 > 5. The fit part measures the distances from the rows to the line, straight up or down. The penalty measures the slope of each line, squared.
@@ -797,7 +797,7 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
   <circle class="fits-train" cx="151.4" cy="68.5" r="3"/>
   <circle class="fits-train" cx="162.5" cy="79.9" r="3"/>
   <circle class="fits-train" cx="186.7" cy="59.4" r="3"/>
-  <text class="fig-text" x="206" y="22">degree 1</text>
+  <text class="fig-note" x="206" y="22">degree 1</text>
   <text class="fig-note" x="206" y="38">underfit</text>
   <text class="fig-note" x="206" y="60">train 0.25</text>
   <text class="fig-text" x="206" y="76">test 0.22</text>
@@ -825,7 +825,7 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
   <circle class="fits-train" cx="151.4" cy="174.5" r="3"/>
   <circle class="fits-train" cx="162.5" cy="185.9" r="3"/>
   <circle class="fits-train" cx="186.7" cy="165.4" r="3"/>
-  <text class="fig-text" x="206" y="128">degree 4</text>
+  <text class="fig-note" x="206" y="128">degree 4</text>
   <text class="fig-note" x="206" y="144">good fit</text>
   <text class="fig-note" x="206" y="166">train 0.08</text>
   <text class="fig-text" x="206" y="182">test 0.05</text>
@@ -853,7 +853,7 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
   <circle class="fits-train" cx="151.4" cy="280.5" r="3"/>
   <circle class="fits-train" cx="162.5" cy="291.9" r="3"/>
   <circle class="fits-train" cx="186.7" cy="271.4" r="3"/>
-  <text class="fig-text" x="206" y="234">degree 9</text>
+  <text class="fig-note" x="206" y="234">degree 9</text>
   <text class="fig-note" x="206" y="250">overfit</text>
   <text class="fig-note" x="206" y="272">train 0.00</text>
   <text class="fig-text" x="206" y="288">test 0.81</text>
@@ -862,7 +862,7 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
 ```
 
 ```html figure=two
-<svg viewBox="0 0 300 296" role="img" aria-label="Five plants, water in litres against growth in centimetres. Training rows: 1.0 litre grew 1.5 cm, 1.6 litres grew 2.4 cm. Test rows: 0.4 litres grew 0.9, 2.2 litres grew 2.7, 2.8 litres grew 3.5. Top: the steep line 1.5x passes through both training rows and misses the test rows by 0.3, 0.6 and 0.7; test sum of squared errors 0.94. Bottom: the flatter line 0.6 + x misses each test row by 0.1; test sum of squared errors 0.03.">
+<svg viewBox="0 0 300 296" role="img" aria-label="Five plants, water in litres against growth in centimetres. Training rows: 1.0 litre grew 1.5 cm, 1.6 litres grew 2.4 cm. Test rows: 0.4 litres grew 0.9, 2.2 litres grew 2.7, 2.8 litres grew 3.5. Top: the steep line 1.5x passes through both training rows and misses the test rows by 0.3, 0.6 and 0.7; test sum of squared errors 0.94. Bottom: the flatter line 0.65 + x misses the test rows by 0.15, 0.15 and 0.05; test sum of squared errors 0.0475, about 0.05.">
   <style>.two-train { fill: var(--fg); } .two-test { fill: var(--bg); stroke: var(--fg); }</style>
   <text class="fig-text" x="8" y="14">steep line, 1.5x</text>
   <text class="fig-note" x="292" y="14" text-anchor="end">test SSE 0.94</text>
@@ -894,8 +894,8 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
   <text class="fig-note" x="94" y="77" text-anchor="end">training</text>
   <path class="fig-line" d="M96 77 L100 85"/>
   <text class="fig-note" x="196.4" y="78.6">test</text>
-  <text class="fig-text" x="8" y="162">flatter line, 0.6 + x</text>
-  <text class="fig-note" x="292" y="162" text-anchor="end">test SSE 0.03</text>
+  <text class="fig-text" x="8" y="162">flatter line, 0.65 + x</text>
+  <text class="fig-note" x="292" y="162" text-anchor="end">test SSE 0.05</text>
   <path class="fig-line" d="M30 270 H260.4 M30 270 V168.8"/>
   <path class="fig-line" d="M102 270 V273"/>
   <text class="fig-note" x="102" y="284" text-anchor="middle">1</text>
@@ -909,13 +909,13 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
   <text class="fig-note" x="24" y="186" text-anchor="end">4</text>
   <text class="fig-note" x="292" y="284" text-anchor="end">litres</text>
   <text class="fig-note" x="36" y="177.8">cm</text>
-  <path class="fig-line fig-focus" d="M30 256.8 L249.6 189.7"/>
+  <path class="fig-line fig-focus" d="M30 255.7 L249.6 188.6"/>
   <circle class="two-test" cx="58.8" cy="250.2" r="3.5"/>
   <circle class="two-test" cx="188.4" cy="210.6" r="3.5"/>
   <circle class="two-test" cx="231.6" cy="193" r="3.5"/>
   <circle class="two-train" cx="102" cy="237" r="3.5"/>
   <circle class="two-train" cx="145.2" cy="217.2" r="3.5"/>
-  <text class="fig-note" x="152.4" y="245.8">each test miss 0.1</text>
+  <text class="fig-note" x="292" y="256" text-anchor="end">test misses 0.15, 0.15, 0.05</text>
 </svg>
 ```
 
@@ -941,7 +941,7 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
 ```
 
 ```html figure=zoom
-<svg viewBox="0 0 300 196" role="img" aria-label="The two training plants close up: A at 1.0 litre and 1.5 cm, B at 1.6 litres and 2.4 cm. The steep line, slope 1.5, passes through both. The flatter line, slope 1, passes 0.1 above A and 0.2 below B.">
+<svg viewBox="0 0 300 196" role="img" aria-label="The two training plants close up: A at 1.0 litre and 1.5 cm, B at 1.6 litres and 2.4 cm. The steep line, slope 1.5, passes through both. The flatter line, 0.65 + x with slope 1, passes 0.15 above A and 0.15 below B.">
   <style>.zoom-train { fill: var(--fg); } .zoom-flat { stroke-dasharray: 6 3; }</style>
   <path class="fig-line" d="M40 172 H250 M40 172 V16"/>
   <path class="fig-line" d="M80 172 V176"/>
@@ -954,43 +954,43 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
   <text class="fig-note" x="33" y="56" text-anchor="end">2.4</text>
   <text class="fig-note" x="292" y="188" text-anchor="end">litres</text>
   <text class="fig-note" x="8" y="22">cm</text>
-  <path class="fig-line zoom-flat" d="M40 152 L240 52"/>
+  <path class="fig-line zoom-flat" d="M40 147 L240 47"/>
   <path class="fig-line fig-focus" d="M40 172 L240 22"/>
-  <path class="fig-line" d="M77 132 H83 M80 132 V142"/>
-  <text class="fig-text" x="70" y="126" text-anchor="end">0.1</text>
-  <path class="fig-line" d="M72 128 L78 133"/>
-  <path class="fig-line" d="M197 72 H203 M200 72 V52"/>
-  <text class="fig-text" x="207" y="88">0.2</text>
+  <path class="fig-line" d="M77 127 H83 M80 127 V142"/>
+  <text class="fig-text" x="70" y="118" text-anchor="end">0.15</text>
+  <path class="fig-line" d="M72 120 L78 126"/>
+  <path class="fig-line" d="M197 67 H203 M200 67 V52"/>
+  <text class="fig-text" x="207" y="84">0.15</text>
   <circle class="zoom-train" cx="80" cy="142" r="3.5"/>
   <circle class="zoom-train" cx="200" cy="52" r="3.5"/>
   <text class="fig-note" x="89" y="154">A</text>
   <text class="fig-note" x="191" y="46" text-anchor="end">B</text>
-  <text class="fig-text" x="150" y="30" text-anchor="end">steep, slope 1.5</text>
+  <text class="fig-text" x="200" y="30" text-anchor="end">steep, slope 1.5</text>
   <text class="fig-note" x="246" y="74">flatter,</text>
   <text class="fig-note" x="246" y="88">slope 1</text>
 </svg>
 ```
 
 ```html figure=cost
-<svg viewBox="0 0 300 178" role="img" aria-label="The cost of each line as a bar. With lambda 0 the steep line costs 0 and the flatter line 0.05, so the steep line is cheaper. With lambda 1 the steep line costs 0 for fit plus 2.25 for penalty, 2.25 in all; the flatter line costs 0.05 for fit plus 1 for penalty, 1.05 in all, so the flatter line is cheaper.">
+<svg viewBox="0 0 300 178" role="img" aria-label="The cost of each line as a bar. With lambda 0 the steep line costs 0 and the flatter line 0.045, so the steep line is cheaper. With lambda 1 the steep line costs 0 for fit plus 2.25 for penalty, 2.25 in all; the flatter line costs 0.045 for fit plus 1 for penalty, 1.045 in all, so the flatter line is cheaper.">
   <style>.cost-fit { fill: var(--fg); } .cost-pen { fill: var(--accent); fill-opacity: 0.3; stroke: var(--accent); }</style>
   <text class="fig-note" x="8" y="14">lambda 0: no penalty</text>
   <text class="fig-note" x="8" y="34">steep</text>
   <path class="fig-line" d="M66 22 V38"/>
   <text class="fig-text" x="72" y="34">0</text>
   <text class="fig-note" x="8" y="56">flatter</text>
-  <rect class="cost-fit" x="66" y="44" width="4" height="16" data-value="0.05" data-dim="w"/>
-  <text class="fig-note" x="76" y="56">0.05</text>
+  <rect class="cost-fit" x="66" y="44" width="3.6" height="16" data-value="0.045" data-dim="w"/>
+  <text class="fig-note" x="76" y="56">0.045</text>
   <text class="fig-note" x="8" y="88">lambda 1</text>
   <text class="fig-note" x="8" y="108">steep</text>
   <rect class="cost-pen" x="66" y="96" width="180" height="16" data-value="2.25" data-dim="w"/>
   <text class="fig-note" x="252" y="108">2.25</text>
   <text class="fig-note" x="66" y="126">fit 0 + penalty 2.25</text>
   <text class="fig-note" x="8" y="150">flatter</text>
-  <rect class="cost-fit" x="66" y="138" width="4" height="16" data-value="0.05" data-dim="w"/>
-  <rect class="cost-pen" x="70" y="138" width="80" height="16" data-value="1" data-dim="w"/>
-  <text class="fig-text" x="156" y="150">1.05</text>
-  <text class="fig-note" x="66" y="168">fit 0.05 + penalty 1</text>
+  <rect class="cost-fit" x="66" y="138" width="3.6" height="16" data-value="0.045" data-dim="w"/>
+  <rect class="cost-pen" x="69.6" y="138" width="80" height="16" data-value="1" data-dim="w"/>
+  <text class="fig-text" x="156" y="150">1.045</text>
+  <text class="fig-note" x="66" y="168">fit 0.045 + penalty 1</text>
 </svg>
 ```
 
@@ -1046,7 +1046,7 @@ A large weight loses more in each step than a small one: a tenth of 1.5 is 0.15,
 ```
 
 ```html figure=lambda
-<svg viewBox="0 0 300 444" role="img" aria-label="The five plants three times, each with the line that has the lowest ridge cost on the two training rows. With lambda 0 the line has slope 1.5 and a test sum of squared errors of 0.94. With lambda 0.045 it has slope 1 and a test sum of 0.05. With lambda 1 it is almost flat, slope 0.12, and its test sum is 3.15.">
+<svg viewBox="0 0 300 444" role="img" aria-label="The five plants three times, each with the line that has the lowest ridge cost on the two training rows. With lambda 0 the line has slope 1.5 and a test sum of squared errors of 0.94. With lambda 0.045 it is the flatter line, 0.65 + x, slope 1, and its test sum is 0.05. With lambda 1 it is almost flat, slope 0.12, and its test sum is 3.15.">
   <style>.lambda-train { fill: var(--fg); } .lambda-test { fill: var(--bg); stroke: var(--fg); }</style>
   <text class="fig-text" x="8" y="14">lambda 0: slope 1.5</text>
   <text class="fig-note" x="292" y="14" text-anchor="end">test SSE 0.94</text>
