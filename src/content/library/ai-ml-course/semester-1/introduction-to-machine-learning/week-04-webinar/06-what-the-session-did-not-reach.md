@@ -1,12 +1,12 @@
 ---
 title: "[Draft] From a notebook to a full pipeline: what the session did not reach"
 date: 2026-11-27
-description: "What a regression task on a real table needs around the fit: a first look, a baseline, steps fitted on training rows only inside one Pipeline, time features, alpha chosen by cross-validation, a check for leaked columns, and error by group."
+description: "What a regression task on a real table needs around the fit: a first look, time features, a baseline, steps fitted on training rows only inside one Pipeline, alpha chosen by cross-validation, a check for leaked columns, and error by group."
 ---
 
-The three notebooks of this folder each load a small, complete file, fit a model and print a score. A regression task on a real table has more steps before the fit and more checks after it, and the notebooks stop before them. Everything on this page is added from standard practice to cover those steps. Its code was not run, so no printed output is shown, and every number is worked by hand from the small table below.
+The notebooks of this folder each load a small, complete file, fit a model and print a score. A regression task on a real table needs more steps before the fit and more checks after it, and this page adds them from standard practice. Its code was not run: every number is worked by hand from the table below.
 
-A full task runs in three stages: pre-processing, which makes the cells and rows usable, then feature engineering, which shapes the columns, then model fitting. Around them sit four checks: a look at the data, a baseline, a search for leaked columns, and a look at where the errors fall.
+A full task runs in three stages: pre-processing, which makes the cells and rows usable, then feature engineering, which shapes the columns, then model fitting. Checks sit around them: a first look, a baseline, a search for leaked columns, and where the errors fall.
 
 The example is a shop that stays open all night. A file records twelve hours in a row. The task is to predict, at the start of each hour, how many items the shop will sell in that hour.
 
@@ -15,7 +15,7 @@ table
 Twelve hours of the shop's record. The outlined cells are the four things to find: two blank cells, the same door count four hours running, and a count below zero.
 ```
 
-`time` is the start of the hour. `weather` is typed in by the staff. `temp` is the temperature in degrees Celsius from a sensor at the door. `door` is the number of people inside the shop when the hour starts, from a counter at the door. `sales` is the number of items sold in the hour, and it is the target.
+`time` is the start of the hour. `weather` is typed in by the staff. `temp` is in degrees Celsius, from a sensor at the door. `door` is the number of people inside when the hour starts, from a counter at the door. `sales`, the items sold in the hour, is the target.
 
 ## What a real table adds
 
@@ -26,41 +26,73 @@ The table has four things that the notebooks' files did not.
 - **A timestamp.** `time` packs the hour and the day into one value, and a model can use neither until each is a column of its own.
 - **Faulty readings that are not extreme.** `door` reads 9 for four hours running while sales climb from 12 to 30: a stuck sensor repeats its last value. At 22:00 it reads $-2$, and a count of people cannot be below zero.
 
-Neither fault is an outlier: the box plot rule of [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) puts the fences of this column near $-5$ and 17, and every value lies inside them. Such readings are found by rules written from what the column measures and where its sensor sits. A count is never negative. A reading of 4 degrees is ordinary for a sensor in a fridge and impossible for one on a shop floor. A value that changes every hour does not repeat exactly for four hours.
+Neither fault is an outlier: the box plot rule of [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) puts the fences of this column near $-5$ and 17, and every value lies inside them. Such readings are found by rules written from what the column measures and where its sensor sits.
 
 ## Look first
 
 ```python
+import numpy as np
 import pandas as pd
 
 df = pd.read_csv("shop.csv", parse_dates=["time"])
-df.shape
+print(df.shape)
 df.info()
 df.describe()
 ```
 
-`read_csv` loads the file into a DataFrame, the table type of pandas ([Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/)), and `parse_dates` turns the text of `time` into timestamps. `shape` is the number of rows and columns, 12 and 5 here. `info()` lists every column with its type and its count of filled cells: 11 of 12 for `weather` and `temp`. `describe()` gives the mean, the smallest and largest value and the quartiles of each number column. The smallest value of `door`, $-2$, would show the impossible count.
+`read_csv` loads the file into a DataFrame, the table type of pandas ([Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/)), and `parse_dates` turns the text of `time` into timestamps. `shape` is 12 rows and 5 columns. `info()` lists each column's type and count of filled cells: 11 of 12 for `weather` and `temp`. `describe()` gives the mean, extremes and quartiles of each number column; the smallest value of `door`, $-2$, shows the impossible count. Only the last line of a notebook cell shows its value, so earlier results are wrapped in `print`.
 
 ```python
-df.isna().sum()
-df["weather"].value_counts(dropna=False)
+print(df.isna().sum())
+print(df["weather"].value_counts(dropna=False))
 df["sales"].describe()
 ```
 
-`isna()` marks each empty cell and `sum()` counts them per column: 1 for `weather`, 1 for `temp`. `value_counts` counts the rows of each category, like `GROUP BY weather` with `COUNT(*)` in SQL: 8 clear, 3 rain and 1 empty. The target gets a look of its own: its range, 2 to 30 here, and any gaps. A row with no target is dropped, since it can be neither trained on nor scored.
+`isna()` marks each empty cell and `sum()` counts them per column: 1 for `weather`, 1 for `temp`. `value_counts` counts the rows of each category, like `GROUP BY weather` with `COUNT(*)` in SQL: 8 clear, 3 rain and 1 empty. The target's own look gives its range, 2 to 30, and any gaps; a row with no target is dropped, since it can be neither trained on nor scored.
 
 The two rules for `door` take four lines.
 
 ```python
-import numpy as np
-
 run = (df["door"] != df["door"].shift()).cumsum()
 length = df.groupby(run)["door"].transform("size")
 faulty = (df["door"] < 0) | (length >= 4)
-df.loc[faulty, "door"] = np.nan
+df["door"] = df["door"].mask(faulty)
 ```
 
-`shift()` moves the column down one row, so the first line compares each reading with the one before and starts a new run number whenever the value changes. The second line counts the rows in each run. The third marks a reading that is below zero or sits in a run of four or more, and the last replaces it with `np.nan`, the marker pandas uses for an empty cell. That empties five cells here: the four 9s and the $-2$. Each faulty reading is now a gap, for the step that fills gaps. Both rules use fixed limits and learn nothing from the rows, so they can run on the whole table.
+`shift()` moves the column down one row, so the first line starts a new run number whenever a reading differs from the one before. The second counts the rows in each run. The third marks a reading below zero or in a run of four or more, and `mask` replaces each marked reading with NaN, the marker pandas uses for an empty cell: five cells here, the four 9s and the $-2$, now gaps for the fill step. Both rules use fixed limits and learn nothing from the rows, so they can run on the whole table. In use, a run can be flagged only once it has four readings.
+
+## Features from a timestamp
+
+```python
+df["hour"] = df["time"].dt.hour
+df["dow"] = df["time"].dt.dayofweek
+```
+
+`.dt` gives the parts of a timestamp column. `hour` runs from 0 to 23. `dayofweek` runs from 0 for Monday to 6 for Sunday, so the Friday rows get 4 and the Saturday rows 5. Like the `door` rules, they learn nothing from the rows, so they are made before the split.
+
+```figure
+clock
+The hour as one number, and the hour on a circle. On the line, 23 and 0 are at opposite ends. On the circle they are neighbours.
+```
+
+As one number, hour 23 and hour 0 are 23 apart, although midnight comes one hour after 23:00, and a linear model, which multiplies `hour` by one coefficient, treats them as the most different hours of the day. One hot encoding avoids this by giving every hour a column of its own, at the cost of 24 columns and of any sense of order. The other way places the hour on a circle and stores its position as two columns:
+
+$$
+\begin{aligned}
+\text{hour\_sin} &= \sin\left(\frac{2\pi \cdot \text{hour}}{24}\right) \\
+\text{hour\_cos} &= \cos\left(\frac{2\pi \cdot \text{hour}}{24}\right)
+\end{aligned}
+$$
+
+The sine and cosine of an angle are the position across and the position up of a point on a circle of radius 1. The hour sets the angle, one full turn for 24 hours, and $2\pi$ is a full turn in radians. Hour 0 becomes $(0, 1)$, hour 6 becomes $(1, 0)$, and hour 23 becomes $(-0.26, 0.97)$, right beside hour 0.
+
+```python
+angle = 2 * np.pi * df["hour"] / 24
+df["hour_sin"] = np.sin(angle)
+df["hour_cos"] = np.cos(angle)
+```
+
+The day of the week goes on a circle of 7 in the same way, or is one hot encoded as a category. The pipeline below takes `hour` as a number column; run 4 of the log puts `hour_sin` and `hour_cos` in its place.
 
 ## A baseline before any model
 
@@ -69,13 +101,15 @@ split
 The first eight hours are training rows, the last four are test rows. The flat line is the mean of the training rows, carried on over the test rows. Each ring is the sales of the hour before.
 ```
 
-The rows are split by position: the first eight hours for training, the last four for testing ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). Rows in time order are not shuffled first: a shuffled split trains the model on hours that come after the ones it is tested on, which cannot happen in use.
+The rows are split by position: the first eight hours for training, the last four for testing ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). Rows in time order are not shuffled: a shuffled split would train on hours later than the ones it tests on, which cannot happen in use.
 
 ```python
 train, test = df.iloc[:8], df.iloc[8:]
+print(train["sales"].describe())
+test["sales"].describe()
 ```
 
-`iloc` selects rows by position, as `train_test_split` does with `shuffle=False`.
+`iloc` picks rows by position; `train_test_split` with `shuffle=False` gives the same split. The two `describe()` outputs compare the parts before any model: a mean of 18 against 6, so the test rows are the quiet night hours.
 
 A **baseline** is a prediction that needs no model, and its score is the number a model has to beat. Two are common in regression:
 
@@ -93,7 +127,7 @@ The mean absolute error, MAE ([Scoring a regression model](/library/ai-ml-course
 from sklearn.metrics import mean_absolute_error
 
 guess = np.full(len(test), train["sales"].mean())
-mean_absolute_error(test["sales"], guess)
+print(mean_absolute_error(test["sales"], guess))
 
 last_hour = df["sales"].shift(1)
 mean_absolute_error(test["sales"], last_hour.iloc[8:])
@@ -110,16 +144,16 @@ R^2_{\text{last hour}} &= 1 - \frac{38}{46} \approx 0.17
 \end{aligned}
 $$
 
-R-squared measures against the mean of the test rows, 6, while the baseline guesses the mean of the training rows, 18. No single number predicts the test rows better than their own mean, so the training mean scores 0 at best, and far below 0 when the two means are far apart. A strongly negative R-squared for this baseline says that the test rows sit at a different level from the training rows: here they are the night hours. The code is not at fault. For a model, a negative R-squared says that it predicts worse than a flat line at the test rows' mean.
+No single number predicts the test rows better than their own mean, 6, so the training mean, 18, scores 0 at best, and far below 0 when the two means are far apart. For a model, a negative R-squared says that it predicts worse than a flat line at the test rows' mean.
 
 ## Fit every step on the training rows only
 
 ```figure
 fill
-The gap in temp, filled with a mean. The mean of the training rows is 28. The mean of all rows is 26.
+The gap in temp, filled with a mean. The mean of the training rows is 28. The mean of all rows is 26. The median, which the pipeline below uses, gives 28 and 25.
 ```
 
-Many steps learn numbers from the data: the value that fills a gap, the mean and standard deviation for scaling, the list of categories to encode, the coefficients of the model. Each number is learned from the training rows and then applied unchanged to the test rows and to new rows. The test rows stand for the future, and nothing of the future is known when the model is built. A fill value of 26 has been pulled down by four night hours that the model is supposed never to have seen.
+Many steps learn numbers from the data: the value that fills a gap, the mean and standard deviation for scaling, the list of categories to encode, the coefficients of the model. Each number is learned from the training rows and then applied unchanged to the test rows and to new rows. The test rows stand for the future, and nothing of the future is known when the model is built. A fill value of 26 is pulled down by four night hours the model should never have seen.
 
 In scikit-learn, `fit` learns the numbers and `transform` applies them. `fit_transform` is called on the training rows, and only `transform` on any other rows.
 
@@ -130,7 +164,7 @@ pipe
 A Pipeline holding a ColumnTransformer and a model. Each arrow passes the columns on to the next step.
 ```
 
-A **Pipeline** is one scikit-learn object that holds a list of steps in order, with a model as the last step. Its `fit` runs `fit_transform` on each step in turn and then fits the model. Its `predict` runs only `transform` on each step and then the model's `predict`. The rule of the previous section is kept without anyone having to remember it. A `ColumnTransformer` ([Multiple regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/)) sends each group of columns down its own branch and joins the results.
+A **Pipeline** is one scikit-learn object that holds a list of steps in order, with a model as the last step. Its `fit` runs `fit_transform` on each step in turn and then fits the model. Its `predict` runs only `transform` on each step, then the model's `predict`, so the rule of the previous section holds without anyone having to remember it. A `ColumnTransformer` ([Multiple regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/)) sends each group of columns down its own branch and joins the results.
 
 ```python
 from sklearn.pipeline import Pipeline
@@ -147,7 +181,7 @@ text = Pipeline([
 ])
 ```
 
-Each step is a name and an object. `SimpleImputer` fills the empty cells of a column with one value learned from it: the median for numbers, which one extreme value barely moves, and the most frequent category for text, `clear` here. `StandardScaler` subtracts the column's mean and divides by its standard deviation ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). Ridge and Lasso need this step, because their penalty acts on the size of each coefficient, and that size depends on the units of the column ([Regularization and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)). `handle_unknown="ignore"` gives a category that was absent from the training rows, such as `fog`, a row of zeros in place of an error.
+Each step is a name and an object. `SimpleImputer` fills the empty cells of a column with one value learned from it: the median for numbers, which one extreme value barely moves, and the most frequent category for text, `clear` here. `StandardScaler` subtracts the column's mean and divides by its standard deviation ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). Ridge and Lasso need this step, as their penalty acts on the size of each coefficient ([Regularization and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)). `handle_unknown="ignore"` gives a category that was absent from the training rows, such as `fog`, a row of zeros in place of an error.
 
 ```python
 from sklearn.compose import ColumnTransformer
@@ -160,61 +194,28 @@ prepare = ColumnTransformer([
 model = Pipeline([("prepare", prepare), ("ridge", Ridge(alpha=1.0))])
 
 X_train, y_train = train.drop(columns="sales"), train["sales"]
+X_test, y_test = test.drop(columns="sales"), test["sales"]
 model.fit(X_train, y_train)
-pred = model.predict(test.drop(columns="sales"))
 ```
 
-Each entry of the `ColumnTransformer` has a name, the steps and the columns they apply to. A column that no entry lists is dropped, which is how `time` leaves once `hour` has been made from it (the next section makes it, before the split). The whole chain is one object with one `fit` and one `predict`. In Java terms it is a chain of filters configured once: every request passes through the same filters in the same order.
-
-## Features from a timestamp
-
-```python
-df["hour"] = df["time"].dt.hour
-df["dow"] = df["time"].dt.dayofweek
-```
-
-`.dt` gives the parts of a timestamp column. `hour` runs from 0 to 23. `dayofweek` runs from 0 for Monday to 6 for Sunday, so the Friday rows get 4 and the Saturday rows 5. Both are fixed rules that learn nothing from the rows, so they are made before the split.
-
-```figure
-clock
-The hour as one number, and the hour on a circle. On the line, 23 and 0 are at opposite ends. On the circle they are neighbours.
-```
-
-As one number, hour 23 and hour 0 are 23 apart, although midnight comes one hour after 23:00. A linear model multiplies `hour` by a single coefficient, so it would treat those two hours as the most different of the day. One hot encoding avoids this by giving every hour a column of its own, at the cost of 24 columns and of any sense of order. The other way places the hour on a circle and stores its position as two columns:
-
-$$
-\begin{aligned}
-\text{hour\_sin} &= \sin\left(\frac{2\pi \cdot \text{hour}}{24}\right) \\
-\text{hour\_cos} &= \cos\left(\frac{2\pi \cdot \text{hour}}{24}\right)
-\end{aligned}
-$$
-
-The sine and cosine of an angle are the position across and the position up of a point on a circle of radius 1. The hour sets the angle, one full turn for 24 hours, and $2\pi$ is a full turn in radians. Hour 0 becomes $(0, 1)$, hour 6 becomes $(1, 0)$, and hour 23 becomes $(-0.26, 0.97)$, right beside hour 0.
-
-```python
-angle = 2 * np.pi * df["hour"] / 24
-df["hour_sin"] = np.sin(angle)
-df["hour_cos"] = np.cos(angle)
-```
-
-The day of the week goes on a circle of 7 in the same way, or is one hot encoded as a category. The persistence baseline can become a feature too: `df["sales"].shift(1)` as a column gives the model last hour's sales, with an empty first cell for the imputer to fill.
+Each entry of the `ColumnTransformer` has a name, the steps and the columns they apply to. A column that no entry lists is dropped, which is how `time`, `dow`, `hour_sin` and `hour_cos` leave. The test rows get their `predict` once, at the end of the log below.
 
 ## Choosing alpha by cross-validation
 
-`alpha` is the strength of the penalty in Ridge and Lasso ([Ridge and Lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/)). It is a hyperparameter, a setting chosen before training, and it is chosen by trying several values on rows that were not trained on. The test rows cannot be those rows: once they have helped to choose a setting, they are no longer unseen.
+`alpha` is the strength of the penalty in Ridge and Lasso ([Ridge and Lasso in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/)). It is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), a setting chosen before training, and it is chosen by trying several values on rows that were not trained on. The test rows cannot be those rows: once they have helped to choose a setting, they are no longer unseen.
 
 ```figure
 folds
 Cross-validation. In every run the filled block is held out and scored, and the model is trained on the solid blocks. A dashed block is not used in that run.
 ```
 
-**Cross-validation** cuts the training rows into $k$ equal parts called **folds**. The model is trained on $k - 1$ folds and scored on the one held out, once for each fold. The $k$ scores are averaged, which is steadier than the score of one small validation set ([Lasso, elastic net and choosing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/)). For rows in time order, each run trains on the earlier blocks and scores the block that follows them, as in the lower panel.
+Cross-validation ([Lasso, elastic net and choosing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/)) gives each of $k$ parts of the training rows, called folds, a turn as the held-out part and averages the $k$ scores. For rows in time order, each run trains on the earlier blocks and scores the block that follows them, as in the lower panel.
 
 ```python
-from sklearn.model_selection import GridSearchCV, KFold, TimeSeriesSplit
+from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 
-folds = KFold(n_splits=5, shuffle=True, random_state=0)
-# rows in time order: folds = TimeSeriesSplit(n_splits=5)
+folds = TimeSeriesSplit(n_splits=4)
+# rows with no time order: KFold(n_splits=5, shuffle=True, random_state=0)
 search = GridSearchCV(
     model,
     {"ridge__alpha": [0.01, 0.1, 1, 10, 100]},
@@ -225,11 +226,11 @@ search.fit(X_train, y_train)
 search.best_params_
 ```
 
-`GridSearchCV` takes a model, the settings to try, the folds and the score. `ridge__alpha` is the step's name, two underscores, then the setting's name. For each of the five values the whole pipeline is fitted five times, each time on four folds, fill values and scaling included. scikit-learn always keeps the highest score, so an error is passed as its negative: the `neg_` in the name. After `fit`, `best_params_` holds the winning alpha, and `search` is the pipeline fitted again on all the training rows with that alpha, ready for `predict`.
+`GridSearchCV` takes a model, the settings to try, the folds and the score. `ridge__alpha` is the step's name, two underscores, then the setting's name. For each of the five values the whole pipeline is fitted once per run, fill values and scaling included. scikit-learn always keeps the highest score, so an error is passed as its negative: the `neg_` in the name. After `fit`, `best_params_` holds the winning alpha, and `search.best_estimator_` is the pipeline fitted again on all the training rows with it; `search.predict` uses it.
 
-`random_state=0` is the seed. Without it the shuffled folds differ on every run, and the chosen alpha can differ with them. `TimeSeriesSplit` shuffles nothing and needs no seed.
+`TimeSeriesSplit(n_splits=4)` makes the four runs of the lower panel; with eight training rows each run scores one row, rows 5 to 8 in turn, trained on all the rows before it. For rows with no time order, `KFold` with `shuffle=True` cuts the folds of the upper panel, and the seed `random_state=0` keeps the folds, and so the chosen alpha, the same on every run.
 
-`RidgeCV(alphas=[...], cv=5)` and `LassoCV(alphas=[...], cv=5, random_state=0)` are models that run this search inside their own `fit`. As the last step of a pipeline, either one leaves the steps before it fitted once on all the training rows, not again inside each fold, so `GridSearchCV` over the whole pipeline is the stricter choice.
+`RidgeCV(alphas=[...], cv=folds)` and `LassoCV(alphas=[...], cv=folds)` are models that run this search inside their own `fit`. As the last step of a pipeline, either one leaves the steps before it fitted once on all the training rows, not again inside each fold, so `GridSearchCV` over the whole pipeline is the stricter choice.
 
 ## A score that is too good: data leakage
 
@@ -242,27 +243,46 @@ What is known when the prediction for the 17:00 hour is made. The bills of that 
 
 **Data leakage** is training a model with information that will not exist at the moment of prediction. `bills` is counted during the hour being predicted, so at 17:00 its cell is still empty. A model given `bills` predicts sales almost exactly on the file and has nothing to work with in use.
 
-A score that is too good gives a leak away:
-
-- The score is far better than the baseline and than the problem allows, such as an R-squared near 1 on hourly sales, which depend on who happens to walk in.
-- One coefficient is far larger than the others after scaling.
-- The score falls sharply when one column is removed.
+Three signs give a leak away: a score far better than the baseline and than the problem allows, such as an R-squared near 1 on hourly sales, which depend on who happens to walk in; one coefficient far larger than the others after scaling; a score that falls sharply when one column is removed.
 
 The check for every column is the moment at which its value is written. A column written after the moment of prediction is dropped: `df = df.drop(columns=["bills"])`. A shift follows the same rule: `shift(1)` brings in the hour before, which is known, and `shift(-1)` the hour after, which is a leak. Fitting a fill value or a scaler on all rows is the same fault in a smaller form.
 
 ## One change at a time
 
-A task holds many decisions: median or mean for the gaps, the hour on a circle or one hot, Ridge or Lasso, which columns to keep. When two of them change in one run, the change in the score cannot be traced to either. So each run changes one thing from the best run so far, with the same folds, the same seed and the same score, and gets one line in a log.
+A task holds many decisions: median or mean for the gaps, the hour on a circle or one hot, Ridge or Lasso, which columns to keep. When two of them change in one run, the change in the score cannot be traced to either. So each run changes one thing from the best run so far, is scored on the same folds of the training rows with the same score, and gets one line in a log.
 
 | Run | One change | MAE | Keep |
 | --- | --- | --- | --- |
-| 1 | training mean | 12 | baseline |
-| 2 | last hour | 3 | baseline |
+| 1 | training mean | from the run | baseline |
+| 2 | last hour | from the run | baseline |
 | 3 | Ridge, alpha 1 | from the run | yes or no |
 | 4 | hour on a circle | from the run | yes or no |
 | 5 | alpha by search | from the run | yes or no |
 
-Runs 1 and 2 carry the numbers worked above; the other cells are filled in as each run finishes. A change that made the score worse stays in the log, so that it is not tried twice. The test rows are scored once, at the end, for the run that was chosen.
+```python
+from sklearn.dummy import DummyRegressor
+from sklearn.model_selection import cross_val_score
+
+def cv_mae(estimator):
+    scores = cross_val_score(estimator, X_train, y_train, cv=folds,
+                             scoring="neg_mean_absolute_error")
+    return -scores.mean()
+
+run1 = cv_mae(DummyRegressor(strategy="mean"))
+held = [rows for _, rows in folds.split(X_train)]
+run2 = np.mean([mean_absolute_error(y_train.iloc[r], last_hour.iloc[r])
+                for r in held])
+run3 = cv_mae(model)
+run5 = -search.best_score_
+```
+
+`cross_val_score` fits a fresh copy of the estimator on each run's training blocks and returns the score of each held-out block; `cv_mae` turns their mean back into an MAE. The persistence baseline learns nothing, so run 2 averages its MAE over the same held-out blocks, from `folds.split`. `best_score_` is the cross-validated score of the winning alpha. A change that made the score worse stays in the log, so that it is not tried twice.
+
+```python
+mean_absolute_error(y_test, search.predict(X_test))
+```
+
+The test rows are scored once, at the end, for the run that was chosen. The 12 and the 3 worked above are the baselines' test scores, to compare with it.
 
 ## Error by group, and the signed error
 
@@ -273,7 +293,7 @@ The miss of the persistence baseline, hour by hour. A bar above the line is an h
 
 One score over all rows can hide where a model fails. The figure takes the persistence baseline as the model, over the eleven hours that have an hour before them, and marks the rush from 17:00 to 19:00, when the shop needs the most staff and stock.
 
-The **signed error** of a row is its residual with the sign kept, and the mean signed error averages it:
+The **signed error** of a row is its [residual](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/), $y^{(i)} - \hat{y}^{(i)}$, kept with its sign rather than made positive as in the MAE. The mean signed error averages it:
 
 $$
 \text{mean signed error} = \frac{1}{n} \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)
@@ -281,26 +301,26 @@ $$
 
 Here $n$ is the number of rows, $y^{(i)}$ the actual value of row $i$ and $\hat{y}^{(i)}$ its prediction. A positive value says the model predicts too low on average, and a negative value too high. A value near 0 beside a large MAE says that misses in both directions cancel. Some texts subtract the other way round, which flips the sign.
 
-Over all eleven hours the MAE is about 4.5 and the mean signed error about $-0.5$, which looks balanced. In the rush every miss points the same way: the model is 6 items short an hour on average, in the hours when being short costs the most. The other hours average $-3$.
+Over all eleven hours the mean signed error is about $-0.5$, which looks balanced. In the rush every miss points the same way: the model is 6 items short an hour on average, in the hours when being short costs the most.
 
 ```python
-miss = df["sales"] - df["sales"].shift(1)
+miss = df["sales"] - last_hour
 rush = df["hour"].between(17, 19)
-miss.groupby(rush).mean()
+print(miss.groupby(rush).mean())
 miss.abs().groupby(rush).mean()
 ```
 
-`between(17, 19)` is true for the rush hours. `groupby` works like `GROUP BY` in SQL: the third line gives the mean signed error of each group and the fourth its MAE. Any column can define the groups: the weather, the day of the week, low against high values of the target. A group with a large error in one direction shows what the model lacks. Here it lacks anything that says sales are about to rise, which the hour of the day would supply.
+`between(17, 19)` is true for the rush hours. `groupby` works like `GROUP BY` in SQL: the third line gives the mean signed error of each group and the fourth its MAE. Any column can define the groups: the weather, the day of the week, low against high values of the target. A group with a large error in one direction shows what the model lacks: here, anything that says sales are about to rise, which the hour of the day would supply.
 
 ## What to remember
 
-- Look before fitting: size, target, gaps, categories, and readings that break a rule of the place without being extreme.
-- A baseline needs no model: the training mean, or the previous value for rows in time order. On test rows the training mean has an R-squared of 0 or less.
-- Every number a step learns comes from the training rows. A `Pipeline` keeps that rule in `fit`, in `predict` and inside every fold.
-- Hour 23 is next to hour 0. A sine and a cosine column say so.
-- Alpha is chosen by cross-validation on the training rows, with the seed set, and with folds in time order when the rows are.
-- A column written after the moment of prediction is a leak. A score that is too good is its sign.
-- Change one thing per run and log it. Read the error by group, with its sign.
+- Look before fitting: size, target, gaps, categories, and readings that break a rule of the place.
+- Hour 23 is next to hour 0; a sine and a cosine column say so.
+- A baseline needs no model: the training mean, or the previous value for rows in time order. On test rows the training mean scores an R-squared of 0 or less.
+- Every number a step learns comes from the training rows; a `Pipeline` keeps that rule, inside every fold too.
+- Alpha is chosen by cross-validation on the training rows, with folds in time order when the rows are.
+- A column written after the moment of prediction is a leak; a score that is too good is its sign.
+- Change one thing per run and log its cross-validated score. Score the test rows once. Read the error by group, with its sign.
 
 ## Test yourself
 
@@ -316,7 +336,7 @@ miss.abs().groupby(rush).mean()
 > 2. The refunds and the day's total: both are written after 17:00. The forecast and the sales of the 16:00 hour are known in time.
 > 3. Their penalty acts on the size of each coefficient, and that size depends on the units of the column. Unscaled, a column in large units gets a small coefficient and escapes the penalty.
 > 4. Over all rows the misses in the two directions cancel, and a typical miss is 5. On rain rows the model predicts 4 too low on average, so it is missing what rain does to sales.
-> 5. Number columns: fill with the median, then scale. Text column: fill with the most frequent category, then one hot. Both feed Ridge. Every box learns during `fit`: two fill values, a mean and standard deviation, the list of categories, the coefficients.
+> 5. Number columns: fill with the median, then scale. Text column: fill with the most frequent category, then one hot. Both feed Ridge. Every box learns during `fit`: a median for each number column and the most frequent weather, a mean and a standard deviation for each number column, the list of categories, the coefficients.
 
 ## Figures
 
@@ -525,7 +545,7 @@ miss.abs().groupby(rush).mean()
 ```
 
 ```html figure=pipe
-<svg viewBox="0 0 300 270" role="img" aria-label="A Pipeline drawn as a flow. Features enter a ColumnTransformer with two branches. Number columns go through fill with the median, then scale. The text column goes through fill with the commonest category, then one hot. The branches join and feed Ridge, which gives the prediction. On fit with the training rows every box learns; on predict with the test rows the boxes only apply what they learned.">
+<svg viewBox="0 0 300 270" role="img" aria-label="A Pipeline drawn as a flow. Features enter a ColumnTransformer with two branches. Number columns go through fill with the median, then scale. The text column goes through fill with the most frequent category, then one hot. The branches join and feed Ridge, which gives the prediction. On fit with the training rows every box learns; on predict with the test rows the boxes only apply what they learned.">
   <style>.pipe-outer { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; }</style>
   <defs><marker id="pipe-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <rect class="pipe-outer" x="4" y="4" width="292" height="194" rx="4"/>
@@ -533,23 +553,23 @@ miss.abs().groupby(rush).mean()
   <rect class="fig-box" id="pipe-in" x="100" y="10" width="100" height="22" rx="4"/>
   <text class="fig-text" x="150" y="25" text-anchor="middle">features</text>
   <rect class="pipe-outer" x="12" y="46" width="276" height="102" rx="4"/>
-  <path class="fig-line" d="M150 32 V39 H76 V66" marker-end="url(#pipe-arrow)" data-to="pipe-l1"/>
-  <path class="fig-line" d="M150 39 H224 V66" marker-end="url(#pipe-arrow)" data-to="pipe-r1"/>
-  <text class="fig-note" x="84" y="60">numbers</text>
-  <text class="fig-note" x="216" y="60" text-anchor="end">text</text>
-  <rect class="fig-box" id="pipe-l1" x="20" y="66" width="112" height="22" rx="4"/>
-  <text class="fig-text" x="76" y="81" text-anchor="middle">fill: median</text>
-  <rect class="fig-box" id="pipe-r1" x="168" y="66" width="112" height="22" rx="4"/>
-  <text class="fig-text" x="224" y="81" text-anchor="middle">fill: commonest</text>
-  <path class="fig-line" d="M76 88 V100" marker-end="url(#pipe-arrow)" data-to="pipe-l2"/>
-  <path class="fig-line" d="M224 88 V100" marker-end="url(#pipe-arrow)" data-to="pipe-r2"/>
-  <rect class="fig-box" id="pipe-l2" x="20" y="100" width="112" height="22" rx="4"/>
-  <text class="fig-text" x="76" y="115" text-anchor="middle">scale</text>
-  <rect class="fig-box" id="pipe-r2" x="168" y="100" width="112" height="22" rx="4"/>
-  <text class="fig-text" x="224" y="115" text-anchor="middle">one hot</text>
+  <path class="fig-line" d="M150 32 V39 H68 V66" marker-end="url(#pipe-arrow)" data-to="pipe-l1"/>
+  <path class="fig-line" d="M150 39 H208 V66" marker-end="url(#pipe-arrow)" data-to="pipe-r1"/>
+  <text class="fig-note" x="76" y="60">numbers</text>
+  <text class="fig-note" x="200" y="60" text-anchor="end">text</text>
+  <rect class="fig-box" id="pipe-l1" x="16" y="66" width="104" height="22" rx="4"/>
+  <text class="fig-text" x="68" y="81" text-anchor="middle">fill: median</text>
+  <rect class="fig-box" id="pipe-r1" x="132" y="66" width="152" height="22" rx="4"/>
+  <text class="fig-text" x="208" y="81" text-anchor="middle">fill: most frequent</text>
+  <path class="fig-line" d="M68 88 V100" marker-end="url(#pipe-arrow)" data-to="pipe-l2"/>
+  <path class="fig-line" d="M208 88 V100" marker-end="url(#pipe-arrow)" data-to="pipe-r2"/>
+  <rect class="fig-box" id="pipe-l2" x="16" y="100" width="104" height="22" rx="4"/>
+  <text class="fig-text" x="68" y="115" text-anchor="middle">scale</text>
+  <rect class="fig-box" id="pipe-r2" x="132" y="100" width="152" height="22" rx="4"/>
+  <text class="fig-text" x="208" y="115" text-anchor="middle">one hot</text>
   <text class="fig-note" x="150" y="140" text-anchor="middle">ColumnTransformer</text>
-  <path class="fig-line" d="M76 122 V156 H150 V168" marker-end="url(#pipe-arrow)" data-to="pipe-model"/>
-  <path class="fig-line" d="M224 122 V156 H150"/>
+  <path class="fig-line" d="M68 122 V156 H150 V168" marker-end="url(#pipe-arrow)" data-to="pipe-model"/>
+  <path class="fig-line" d="M208 122 V156 H150"/>
   <rect class="fig-box fig-focus" id="pipe-model" x="100" y="168" width="100" height="22" rx="4"/>
   <text class="fig-text" x="150" y="183" text-anchor="middle">Ridge</text>
   <path class="fig-line" d="M150 190 V210" marker-end="url(#pipe-arrow)"/>
