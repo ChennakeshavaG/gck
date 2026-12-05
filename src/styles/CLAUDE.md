@@ -9,6 +9,9 @@ Every colour, typeface and size is a token at the top of `global.css`. The live 
 at `/atelier/03-colours/`.
 
 - Never write a colour, a font name or a font size directly in a rule. Use a token.
+- A link is always in `--accent`, and a heading never is. Inside a sentence it is also
+  underlined; a title in a list is not. The header and footer links stay grey. Decided by
+  the owner on 2026-12-05, after a reader could not tell list links from headings on a phone.
 - Do not add or change a token without the owner's yes.
 - A dark value is written twice, under the media query and under `[data-theme='dark']`.
   Change both together.

@@ -23,6 +23,16 @@ The palette in the theme you are viewing.
 | accent | #2b59c3 | #7895d8 | Links, list markers |
 | mark | #ffe55c | #5a5016 | The marker |
 
+## Links
+
+The accent colour means "this can be tapped". A heading is never in that colour, so a reader on a phone, where nothing changes on hover, can tell a link from a heading.
+
+- A link inside a sentence is in the accent colour and underlined.
+- A title in a list (a post, a lesson, a folder, Previous and Next) is in the accent colour with no underline.
+- The header and footer are grey. Their place on the page shows what they are.
+
+## Dark theme
+
 The dark theme is deliberately low in contrast so that text does not glare. The five code colours are shown in the figure above.
 
 ## Figures
