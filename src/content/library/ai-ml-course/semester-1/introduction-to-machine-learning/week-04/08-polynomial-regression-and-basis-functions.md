@@ -4,7 +4,7 @@ date: 2026-11-21
 description: "A straight line cannot follow data that bends. Powers of x, or other functions of x, added as new columns let the same linear regression fit a curve, and the degree decides whether the curve fits too little, closely, or too much."
 ---
 
-Linear regression, as built so far, fits a straight line: $h_\theta(x) = \theta_0 + \theta_1 x$ ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). Some data does not follow a straight line, and the output is then called a non-linear function of the input. Linear regression can still fit it: the curve comes from new columns worked out from $x$, such as $x^2$ or $\log x$, and the fitting method does not change.
+Linear regression, as built so far, fits a straight line: $h_\theta(x) = \theta_0 + \theta_1 x$. Some data does not follow a straight line, and the output is then called a non-linear function of the input. [Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) fitted one such case better with an $x^2$ term. Linear regression can still fit it: the curve comes from new columns worked out from $x$, such as $x^2$ or $\log x$, and the fitting method does not change.
 
 The example on this page is the depth of water at a jetty, read once an hour for ten hours. The hour is $x$ and the depth in metres is $y$. The tide carries the water up, down and up again.
 
@@ -15,11 +15,18 @@ Ten readings of depth, and the best straight line through them. The line misses 
 
 ## Data that bends
 
-The line in the figure has the smallest sum of squared errors (SSE) that a straight line can have on these readings ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)), and it is still 34.9. The readings lie above the line from hour 3 to hour 5 and below it from hour 6 to hour 8. Misses that come in runs like this mean the shape of the hypothesis is wrong.
+The line in the figure has the smallest sum of squared errors (SSE) that a straight line can have on these readings, the least squares line ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)), and its SSE is still 34.9. The readings lie above the line from hour 3 to hour 5 and below it from hour 6 to hour 8. Misses that come in runs like this mean the shape of the hypothesis is wrong.
 
 ## A polynomial of degree M
 
-A curve needs terms that bend. The simplest are powers of the feature: $x^2$ is $x \cdot x$, and $x^3$ is $x \cdot x \cdot x$. A sum of powers, each with its own parameter, is a **polynomial**:
+A curve needs terms that bend. The simplest are powers of the feature: $x^2$ is $x \cdot x$, and $x^3$ is $x \cdot x \cdot x$. A sum of powers, each with its own parameter, is a **polynomial**. The four panels below fit the ten readings with polynomials whose highest power is 0, 1, 3 and 9.
+
+```figure
+four
+The same ten readings and four fits, on one scale. The SSE falls as the degree rises, and reaches 0 at degree 9.
+```
+
+Written out, a polynomial is
 
 $$
 h_\theta(x) = \theta_0 + \theta_1 x + \theta_2 x^2 + \dots + \theta_M x^M = \sum_{j=0}^{M} \theta_j x^j
@@ -27,29 +34,25 @@ $$
 
 $M$ is the highest power used and is called the **degree** (or order) of the polynomial. $\theta_j$ is the parameter that multiplies the power $x^j$, and $x^0$ is 1, so $\theta_0$ stands alone. Fitting a polynomial to data is **polynomial regression**.
 
-A polynomial of degree $M$ has $M + 1$ parameters. Degree 0 is a flat line, degree 1 a sloping line, degree 2 a curve with one turn and degree 3 a curve with up to two. A higher degree is a more complex model: more parameters to learn, and more data needed to pin them down.
+A polynomial of degree $M$ has $M + 1$ parameters. Degree 0 is a flat line, degree 1 a sloping line, degree 2 a curve with one turn and degree 3 a curve with up to two.
 
 ## Degree 0, 1, 3 and 9 on the same points
 
-The four panels below fit the ten readings with polynomials of degree 0, 1, 3 and 9. Before reading on, choose the fit you would use to predict the depth at an hour between two readings.
-
-```figure
-four
-The same ten readings and four fits, on one scale. The SSE falls as the degree rises, and reaches 0 at degree 9.
-```
+Choose from the four panels above the fit you would use to predict the depth at an hour between two readings.
 
 - **Degree 0** has one parameter, $\theta_0$. Least squares sets it to the mean depth, 5 m, so the fit is the mean line ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). It ignores the hour.
-- **Degree 1** is the straight line from the first figure. It passes close to the readings at hours 2 and 9 and does not follow the data as a whole.
+- **Degree 1** is the straight line from the first figure.
 - **Degree 3** follows the rise, the fall and the second rise. It passes through none of the readings exactly and within about 1 m of all of them.
-- **Degree 9** passes through every reading. It has ten parameters and there are ten readings: ten equations in ten unknowns, which can be solved exactly.
+- **Degree 9** passes through every reading: it has ten parameters, as many as there are readings.
 
-The fitted cubic (degree 3) is, with rounded parameters,
+The fitted cubic (degree 3) is, to five decimal places,
 
 $$
-h_\theta(x) = 0.5 + 6.62x - 1.62x^2 + 0.1x^3
+\begin{aligned}
+&h_\theta(x) = 0.5 + 6.61713x \\
+&\qquad - 1.61597x^2 + 0.10023x^3
+\end{aligned}
 $$
-
-Degrees 0 and 1 are too simple for this data. That leaves degree 3, a close fit, and degree 9, an exact one.
 
 ## Why a close fit beats an exact one
 
@@ -62,26 +65,26 @@ A new reading, the hollow dot, and what each curve predicts for it. The exact fi
 
 The cubic predicts 3.5 m, a miss of 0.5 m. The degree 9 curve predicts 8.1 m, a miss of 4.1 m, although its SSE on the ten readings is 0. The close fit is the better model, for three reasons.
 
-1. **The readings carry noise.** Each depth was read off a pole and rounded to a metre, so it is a little off the true depth ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). A curve forced through every reading reproduces those errors, and swings far from the tide between readings to do so.
+1. **The readings carry noise.** Each depth was read off a pole and rounded to a metre, so it is a little off the true depth. A curve forced through every reading reproduces those errors, and swings far from the tide between readings to do so.
 2. **An exact fit does not hold still.** Change the reading at hour 5 from 6 m to 7 m and fit both again. The cubic's prediction at hour 9.5 moves from 3.46 to 3.43. The degree 9 prediction moves from 8.1 to 10.7. A new reading almost never lies on the exact curve, so the model has to be trained again for each one, and comes out a different curve each time.
-3. **Complexity costs.** Ten parameters take more work to fit and to use than four.
+3. **Complexity costs.** A higher degree is a more complex model: ten parameters take more work to fit and to use than four, and need more data to pin down.
 
-So training aims to make the cost $J(\theta)$ small, and never to make it exactly 0. A cost of 0 on the training rows usually means the model has learned the noise along with the pattern. That is overfitting; a model too simple for its data, like degrees 0 and 1 here, is underfitting. [Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) treats both in full.
+So training aims for a small cost $J(\theta)$, never exactly 0. A cost of 0 on the training rows usually means the model has learned the noise along with the pattern. That is overfitting ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)); a model too simple for its data, like degrees 0 and 1 here, is underfitting. [Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) treats both in full.
 
 ## The other route: transform the data
 
-Raising the degree is one way to fit a bend. The other is to change a column of the data so that a straight line fits the changed column. This is feature transformation, a step of data pre-processing, put to work for the model.
+Raising the degree is one way to fit a bend. The other is to change a column of the data so that a straight line fits the changed column. This is [feature transformation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/), a step of [data pre-processing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), put to work for the model.
 
-The example needs data of another shape, four rows of it. A database index of $x$ thousand rows answers a lookup in $y$ milliseconds: 2, 4, 6 and 8 ms for 1, 10, 100 and 1000 thousand rows.
+This example needs four rows of another shape. A database index of $x$ thousand rows answers a lookup in $y$ milliseconds: 2, 4, 6 and 8 ms for 1, 10, 100 and 1000 thousand rows.
 
 ```figure
 log
 The same four rows drawn twice. Against x they bend. Against log x they lie on a straight line.
 ```
 
-The logarithm to base 10 of a number, written $\log x$ here, is the power of 10 that gives the number: $\log 1 = 0$, $\log 10 = 1$, $\log 100 = 2$ and $\log 1000 = 3$. With $\log x$ as the feature in place of $x$, the four rows are $(0, 2)$, $(1, 4)$, $(2, 6)$ and $(3, 8)$, and the line $2 + 2 \log x$ passes through all of them.
+The logarithm to base 10 of a number, written $\log x$ here, is the power of 10 that gives the number: $\log 1 = 0$, $\log 10 = 1$, $\log 100 = 2$ and $\log 1000 = 3$. With $\log x$ as the feature in place of $x$, the line $2 + 2 \log x$ passes through all four rows.
 
-A polynomial in $x$ needs degree 3, with four parameters, to pass through these four points. The transformed column does it with two. Log and exponential transforms are used for this purpose: they change the input so that a low degree, often 1, is enough, and the equation stays simple. As far as possible only the inputs are transformed, and the target $y$ is left alone.
+A polynomial in $x$ needs degree 3, with four parameters, to pass through these four points. The transformed column does it with two. Log and exponential transforms are used this way: a low degree, often 1, is then enough, and the equation stays simple. As far as possible only the inputs are transformed, and the target $y$ is left alone.
 
 The inputs given to linear regression can be any of these:
 
@@ -89,13 +92,13 @@ The inputs given to linear regression can be any of these:
 | --- | --- |
 | The original column | $x$ |
 | A function of one column | $\log x$, $e^x$, $\sqrt{x}$, $x^2$ |
-| Several powers of a column | $x$, $x^2$, $x^3$ |
+| Powers of a column (a basis expansion) | $x$, $x^2$, $x^3$ |
 | 0 and 1 columns for a category | Graduate, Post graduate, Others |
 | A product of two columns | $x_3 = x_1 \cdot x_2$ |
 
-The fourth row is one-hot encoding, also called dummy coding: one column of education levels becomes three columns of 0s and 1s. The fifth is an interaction between variables. Both are in [Feature engineering, binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/).
+The fourth row is [one hot encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/), also called dummy coding: one column of education levels becomes three columns of 0s and 1s. The fifth is an interaction: a column made by multiplying two others, so that the effect of $x_1$ on $y$ can depend on the value of $x_2$.
 
-No rule says which transform a data set needs. The method is trial and error. Start with a straight line, the simplest model, and look at its scores ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). If they are good enough, stay with the line. If not, raise the degree or transform the data, and score again.
+No rule says which transform a data set needs. The method is trial and error. Start with a straight line, the simplest model, and look at its scores. If they are good enough, stay with the line. If not, raise the degree or transform the data, and score again.
 
 ## Basis functions: polynomial, Gaussian, sigmoid
 
@@ -112,9 +115,9 @@ $$
 h_\theta(x) = \sum_{j=0}^{M} \theta_j \phi_j(x) = \theta^T \phi(x)
 $$
 
-$\phi(x)$ is the vector of all the basis function values for one row, such as $(1, 2, 4, 8)$, and $\theta^T \phi(x)$ is its dot product with the parameters: multiply matching entries and add. $\phi_0(x)$ is 1 for every row, like the column of ones $x_0 = 1$, so $\theta_0$ is the intercept, also called the bias. A model of this form is a **linear basis function model**. Plain linear regression is its simplest case, $\phi_j(x) = x_j$: each feature passed through unchanged.
+$\phi(x)$ is the vector of all the basis function values for one row, such as $(1, 2, 4, 8)$, and $\theta^T \phi(x)$ is its dot product with the parameters: multiply matching entries and add. $\phi_0(x)$ is 1 for every row, like the column of ones $x_0 = 1$, so $\theta_0$ is the intercept, also called the bias (a different sense from the bias that goes with variance). A model of this form is a **linear basis function model**. Plain linear regression with $d$ features $x_1$ to $x_d$ is its simplest case, $\phi_j(x) = x_j$: each feature passed through unchanged.
 
-The same step applies to any column. For employees with 1, 2, 3, 4 and 5 years of experience, $\phi(x) = x^2$ gives the column 1, 4, 9, 16, 25. A new column can replace the original or sit beside it; a polynomial keeps both.
+The same step applies to any column. For employees with 1 to 5 years of experience and salaries of 2 to 6 lakhs, $\phi(x) = x^2$ gives the column 1, 4, 9, 16, 25. These salaries rise in a straight line, so the example shows only how the column is made. A new column can replace the original or sit beside it; a polynomial keeps both.
 
 
 ```figure
@@ -144,10 +147,14 @@ A basis function is applied to the whole column, row by row. The family to use i
 
 ## Why it is still linear regression
 
-The word "linear" in linear regression describes the parameters. A model is **linear in the parameters** when each $\theta_j$ appears once, to the first power, multiplied by a number that is known once $x$ is known. The cubic is curved in $x$ and linear in $\theta$. For the row $x = 2$ the columns are 1, 2, 4 and 8, and the prediction is a weighted sum of four known numbers:
+The word "linear" in linear regression describes the parameters. A model is **linear in the parameters** when each $\theta_j$ appears once, to the first power, multiplied by a number that is known once $x$ is known. The cubic is curved in $x$ and linear in $\theta$. For the row $x = 2$ the prediction is a weighted sum of four known numbers:
 
 $$
-0.5 \cdot 1 + 6.62 \cdot 2 - 1.62 \cdot 4 + 0.1 \cdot 8 \approx 8.1
+\begin{aligned}
+&0.5 \cdot 1 + 6.61713 \cdot 2 \\
+&\quad - 1.61597 \cdot 4 + 0.10023 \cdot 8 \\
+&\quad \approx 8.07
+\end{aligned}
 $$
 
 The reading at hour 2 is 7 m.
@@ -161,11 +168,11 @@ Powers differ greatly in size: for hours 1 to 10, $x^3$ runs up to 1000. So [fea
 
 A model stops being linear when a parameter sits inside a function, as in $e^{\theta_1 x}$ or $\theta_1^2 x$. For that reason the centres $\mu_j$ and the width $s$ of Gaussian and sigmoid basis functions are chosen before fitting and are not learned with the $\theta$s.
 
-In database terms, a basis function is a generated column, computed from another one. The regression is then the same query on a wider table.
+[Polynomial regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/04-polynomial-regression-in-python/) builds these columns and fits them with scikit-learn.
 
 ## Every degree from 0 to 9
 
-The demo below fits the ten readings with a polynomial of any degree from 0 to 9. The hollow dot is the new reading at hour 9.5, which takes no part in the fit. Drag along the track, or tap "lower" and "higher", and watch the SSE on the ten readings and the miss on the new reading. Look for the degree where the two stop agreeing.
+The demo fits the ten readings with a polynomial of degree 0 to 9. The hollow dot is the new reading at hour 9.5, which takes no part in the fit. Drag along the track or tap the buttons, and watch the SSE and the miss on the new reading. Look for the degree where the two stop agreeing.
 
 ```js canvas title="Raise the degree, watch two errors" size=340x336 hide-code
 // Ten readings of water depth, one an hour, and a polynomial fitted to
@@ -414,7 +421,7 @@ function draw() {
 draw();
 ```
 
-The SSE never rises as the degree goes up: 64, 34.9, 34.1, 3.1, and on down to 0 at degree 9. The miss on the new reading falls to about 0.5 m at degree 3, stays below 1 m up to degree 8, and jumps to 4.1 m at degree 9. One new reading is too few to choose a degree by; [Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) makes the choice with a whole set of unseen rows.
+The SSE never rises as the degree goes up: 64, 34.9, 34.1, 3.1, and on down to 0 at degree 9. Degree 4 draws the same curve as degree 3, because its $x^4$ parameter comes out as 0 on these readings. The miss on the new reading falls to about 0.5 m at degree 3, is smallest at degree 5 (0.13 m), stays below 1 m up to degree 8, and jumps to 4.1 m at degree 9. One new reading is too few to choose a degree by; [Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) makes the choice with a whole set of unseen rows.
 
 ## What to remember
 
@@ -426,21 +433,21 @@ The SSE never rises as the degree goes up: 64, 34.9, 34.1, 3.1, and on down to 0
 
 ## Test yourself
 
-1. Write the four columns for the reading at hour 3 under the basis 1, $x$, $x^2$, $x^3$. Then predict its depth with $\theta = (0.5, 6.62, -1.62, 0.1)$, and give the residual; the reading is 9 m.
+1. Write the four columns for the reading at hour 3 under the basis 1, $x$, $x^2$, $x^3$. Then predict its depth with the fitted cubic, and give the residual; the reading is 9 m.
 2. How many parameters does a polynomial of degree 5 have? Why can a polynomial of degree 9 pass through any ten readings taken at ten different hours?
 3. A column $x$ holds 1, 100 and 10,000, and $y$ holds 3, 5 and 7. Which fits: squaring $x$, or taking its logarithm to base 10? Give the straight line in the transformed column.
 4. Which of these are linear in the parameters, and so can be fitted by linear regression: $\theta_0 + \theta_1 \log x + \theta_2 x^2$, and $\theta_0 + x^{\theta_1}$?
-5. The degree 0 fit of the ten readings has an SSE of 64, and the cubic 3.1. Using [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/), find the MSE and $R^2$ of each.
-6. Draw from memory ten points that rise, fall and rise, and sketch the fits of degree 0, 1, 3 and 9. Mark the one you would predict with, and say what is wrong with each of the others.
+5. The degree 0 fit of the ten readings has an SSE of 64, and the cubic 3.1. Find the MSE and $R^2$ of each.
+6. Sketch from memory ten points that rise, fall and rise, with fits of degree 0, 1, 3 and 9. Say which you would predict with, and what is wrong with the others.
 
 > **Answers.**
 >
-> 1. The columns are 1, 3, 9 and 27. The prediction is $0.5 + 19.86 - 14.58 + 2.7 = 8.48$ m, and the residual is $9 - 8.48 = 0.52$.
-> 2. Six: $\theta_0$ to $\theta_5$. Degree 9 has ten parameters, and ten readings give ten equations in ten unknowns, which have an exact solution.
+> 1. The columns are 1, 3, 9 and 27. Times the parameters they give 0.5, 19.85139, $-14.54373$ and 2.70621, which add up to 8.51 m. The residual is $9 - 8.51 = 0.49$.
+> 2. Six: $\theta_0$ to $\theta_5$. Degree 9 has ten parameters, and ten readings give ten equations in ten unknowns. When the hours are all different, these equations have exactly one solution.
 > 3. The logarithm. The column becomes 0, 2 and 4, and the line is $3 + \log x$: it gives 3, 5 and 7.
 > 4. The first is linear in the parameters: each $\theta$ multiplies a known column (1, $\log x$, $x^2$). The second has $\theta_1$ as a power, so it is not.
 > 5. Degree 0: MSE $= 64 / 10 = 6.4$ and $R^2 = 0$, since it is the mean line. The cubic: MSE $= 3.1 / 10 = 0.31$ and $R^2 = 1 - 3.1 / 64 \approx 0.95$.
-> 6. Degree 0, a flat line at the mean, and degree 1, a sloping line, are too simple and miss the bends. Degree 3 follows the bends without touching every point: use it. Degree 9 touches every point and swings between them, so it misses new points.
+> 6. Use degree 3. Degrees 0 and 1 miss the bends; degree 9 swings between the points and misses new ones.
 
 ## Figures
 
@@ -545,7 +552,7 @@ The SSE never rises as the degree goes up: 64, 34.9, 34.1, 3.1, and on down to 0
 ```
 
 ```html figure=new
-<svg viewBox="0 0 300 282" role="img" aria-label="A new reading, 4 metres at hour 9.5, drawn as a hollow dot on two fits of the ten readings. The degree 3 curve predicts 3.5 metres there, a miss of 0.5. The degree 9 curve, which passes through all ten readings, swings up to 8.1 metres between hours 9 and 10, a miss of 4.1.">
+<svg viewBox="0 0 300 282" role="img" aria-label="A new reading, 4 metres at hour 9.5, drawn as a hollow dot on two fits of the ten readings. The degree 3 curve predicts 3.5 metres there, a miss of 0.5. The degree 9 curve, which passes through all ten readings, predicts 8.1 metres at hour 9.5, a miss of 4.1.">
   <style>.new-dot { fill: var(--fg); } .new-new { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }</style>
   <text class="fig-note" x="8" y="16">degree 3: close fit</text>
   <text class="fig-text" x="292" y="16" text-anchor="end">miss 0.5</text>
