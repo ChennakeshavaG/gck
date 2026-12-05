@@ -36,7 +36,7 @@ $$
 
 Here $h_\theta(x)$ is the predicted price and each $\theta$ is a parameter that training chooses. The degree 5 model has six parameters for six rows, which is enough to pass through every dot, so its cost $J(\theta)$ on the training rows is 0. Judged by training error alone, degree 5 is the best of the three.
 
-Five more houses, which took no part in the fitting, give a different answer. They are a test set ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)), drawn as hollow dots.
+Five more houses, drawn as hollow dots, took no part in the fitting and give a different answer. They are a [validation set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): rows held back to choose a setting, here the degree. A test set is kept apart from every choice and scored once, at the end.
 
 ```figure
 new
@@ -48,20 +48,20 @@ The fit to aim for is the middle one. Each of the other two fails in its own way
 - **Underfitting** is when a model is too simple to take the shape of the pattern. The line cannot bend, so it misses the training houses and the new ones alike: 5.5 and 6.0.
 - Overfitting is when a model follows its training rows so closely that it fits their noise, and does worse on new rows ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). The degree 5 curve scores 0 on its own houses and 7.6 on the new ones.
 
-An overfitted model is also sensitive to its data. If one more house is added to the six, the exact curve no longer passes through every dot, and the whole model has to be trained again to a quite different curve. The aim of training is a low cost that holds on new rows. A cost of exactly 0 on the training rows is not the aim.
+An overfitted model is also sensitive to its data. If one more house is added to the six, the exact curve no longer passes through every dot, and the whole model has to be trained again to a quite different curve. The aim of training is a low cost that holds on new rows, and a cost of exactly 0 on the training rows is not it.
 
 Choosing the degree is one more case of the rule met with the learning rate (Gradient descent): neither too little nor too much. In software terms, the degree 5 curve behaves like a lookup table of the six training rows. It is exact for the keys it holds and unreliable for any other.
 
 ## Bias and variance, in plain words
 
-The two failures have names, and both show when the same kind of model is trained on several training sets. The prices on this page are made up: each is a point on the curve $74 - 2(x - 6)^2$, the pattern, moved up or down by 2 to 4 lakhs at random, the noise. So any number of training sets of six houses can be made from the same pattern.
+The two failures have names, and both show when the same kind of model is trained on several training sets. The prices on this page are made up: each is a point on the curve $74 - 2(x - 6)^2$, the pattern, moved up or down by 1.5 to 4.5 lakhs at random, the noise. So any number of training sets of six houses can be made from the same pattern.
 
 ```figure
 resample
-One kind of model, trained three times on three sets of six houses. The lines agree with each other and all miss the bend. The degree 5 curves each follow their own houses and disagree with each other.
+One kind of model, trained three times on three sets of six houses (the houses are not drawn). The lines agree with each other and all miss the bend. The degree 5 curves each pass through their own houses and disagree with each other.
 ```
 
-**Bias** is how far a model's predictions are from the pattern, on average over many training sets. The line has high bias: whichever six houses it is trained on, it prices a house of size 3.5 about 5 lakhs too low, because no straight line has the bend. More training sets do not remove that miss.
+**Bias** is how far a model's predictions are from the pattern, on average over many training sets. The line has high bias: on average it prices a house of size 3.5 about 6 lakhs too low (the three lines drawn, about 5), because no straight line has the bend. More training sets do not remove that miss.
 
 **Variance** is how much a model's predictions change from one training set to another. The degree 5 model has high variance: for a house of size 5.5, its three predictions are 16 lakhs apart, where the three lines are 3 apart. Averaged over many training sets its wiggles cancel, so its bias is low, but only one training set is ever available, and a single degree 5 curve can be far out.
 
@@ -74,11 +74,11 @@ Bias and variance as darts. The centre of a board is the true price of one house
 
 An underfitted model has high bias and low variance: its predictions agree and are wrong together. An overfitted model has low bias and high variance: its predictions are right on average and scattered.
 
-## Training error and test error as the model grows
+## Training error and validation error as the model grows
 
 **Model complexity** is how freely a model can bend to its training rows. For a polynomial it is the degree, which is the number of parameters less one. The table gives both errors of the house model at each degree from 1 to 5.
 
-| Degree | Training error | Test error |
+| Degree | Training error | Validation error |
 | --- | --- | --- |
 | 1 | 5.5 | 6.0 |
 | 2 | 3.0 | 3.7 |
@@ -88,26 +88,27 @@ An underfitted model has high bias and low variance: its predictions agree and a
 
 ```figure
 curves
-The two errors against the degree. The training error only falls. The test error falls, turns at degree 2 and rises.
+The two errors against the degree. The training error only falls. The validation error falls, turns at degree 2 and rises.
 ```
 
-The training error can only fall as the degree rises. A polynomial of degree 3 with $\theta_3 = 0$ is a polynomial of degree 2, so every lower degree is among the candidates of a higher one, and least squares picks the candidate with the lowest training error.
+The training error never goes up as the degree rises. A polynomial of degree 3 with $\theta_3 = 0$ is a polynomial of degree 2, so every lower degree is among the candidates of a higher one, and least squares picks the candidate with the lowest training error.
 
-The test error falls while the added complexity is spent on the pattern, and rises once it is spent on the noise. The complexity to choose is the one with the lowest error on rows kept out of training: degree 2 here. It lies between the two ends, where the complexity and both errors are moderate.
+The validation error falls while the added complexity is spent on the pattern, and rises once it is spent on the noise. The complexity to choose is the one with the lowest validation error: degree 2 here.
 
 The two errors together also diagnose a model whose fit cannot be drawn:
 
-| Training error | Test error | The model is |
+| Training error | Validation error | The model is |
 | --- | --- | --- |
 | high | high, close to it | underfitted: high bias, low variance |
 | low | much higher | overfitted: low bias, high variance |
 
-The sign of overfitting is the gap between the two errors. A low training error does not show it, and neither does a high test error, which an underfitted model has too.
+The sign of overfitting is the gap between the two errors. A low training error does not show it, and neither does a high validation error, which an underfitted model has too.
 
-The demo below fits each degree to the six houses, shown as filled dots, and scores it on the five new ones, shown as rings. Before moving the slider, say which degree has the longest dotted misses. Then drag along the track, or tap "less" and "more", and watch the two errors and the marker on the small chart.
+The demo below fits each degree to the six houses (filled dots) and scores it on the five new ones (rings). Before moving the slider, say which degree has the longest dotted misses. Then drag along the track, or tap "less" and "more".
 
 ```js canvas title="One slider for the degree, two errors" size=340x400 hide-code
-// Six training houses (filled dots) and five new ones (rings): size in
+// Six training houses (filled dots) and five new ones (rings, the
+// validation set): size in
 // thousands of square feet against price in lakhs. For each degree from
 // 1 to 5 a polynomial is fitted to the six training houses by least
 // squares, and scored on both sets.
@@ -273,7 +274,7 @@ function draw() {
   ctx.fillText('training error ' + m.train.toFixed(1), 16, 44);
   ctx.fillStyle = NOW;
   ctx.textAlign = 'right';
-  ctx.fillText('test error ' + m.test.toFixed(1), w - 16, 44);
+  ctx.fillText('validation error ' + m.test.toFixed(1), w - 16, 44);
 
   // The axes of the plot.
   ctx.strokeStyle = DIM;
@@ -355,7 +356,7 @@ function draw() {
   }
   ctx.stroke();
   ctx.setLineDash([]);
-  // Test error, solid.
+  // Validation error, solid.
   ctx.strokeStyle = NOW;
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -371,8 +372,11 @@ function draw() {
   }
   ctx.font = '12px monospace';
   ctx.textAlign = 'left';
+  // The validation label sits above the last point, where it has room.
   ctx.fillStyle = NOW;
-  ctx.fillText('test', degX(5) + 10, errY(models[5].test) + 4);
+  ctx.textAlign = 'right';
+  ctx.fillText('validation', w - 8, errY(models[5].test) - 10);
+  ctx.textAlign = 'left';
   ctx.fillStyle = TEXT;
   ctx.fillText('train', degX(5) + 10, errY(models[5].train) - 4);
   ctx.fillStyle = DIM;
@@ -420,42 +424,42 @@ The first way to handle overfitting is a larger training set, with the model lef
 
 ```figure
 more
-A degree 5 polynomial fitted to 6, 15 and 100 houses from the same pattern (dashed). With more houses, the curve settles on the pattern.
+A degree 5 polynomial fitted to 6, 15 and 100 houses from the same pattern (dashed). With more houses, the curve settles on the pattern: its typical distance from it falls from 4.3 lakhs to 0.8.
 ```
 
 With six houses, six parameters can absorb every bit of noise. With 100 houses they cannot: houses of nearly the same size have noise in both directions, a curve of degree 5 cannot pass through all of them, and the least squares fit runs between them, which is close to the pattern. So a high order model needs a large training set.
 
-How much data a model needs shows when both errors are plotted against the number of training rows. The second error here is measured on a validation set, rows held back to compare models.
+How much data a model needs shows when both errors are plotted against the number of training rows. The curves below are computed by simulation: averages over many training sets of each size drawn from the pattern with its noise, scored on a large validation set drawn the same way.
 
 ```figure
 learning
 Error against the size of the training set, for a lower order and a higher order model on the house pattern. Solid is the validation error, dashed the training error.
 ```
 
-For the lower order model the two errors meet early and stay high, near 4.7. It is underfitted, and more rows do not help it. The higher order model has a training error of 0 up to six houses and a validation error far off the chart. Its gap closes as rows are added, and both errors end near 3, below anything the line reaches. With few rows the lower order model is the safer choice. With many rows the higher order model can be afforded.
+For the lower order model the two errors come close by about 30 rows and stay high, near 4.8 and 4.9. It is underfitted, and more rows do not help it. The higher order model has a training error of 0 up to six houses and a validation error far off the chart. Its gap closes as rows are added, and both errors end near 3, below anything the line reaches. With few rows the lower order model is the safer choice. With many rows the higher order model can be afforded.
 
 ## A simpler model
 
-The second way is to reduce the complexity of the model: fit a polynomial of a lower order. In the three fits above, the pattern is quadratic. The line underfits it with a large bias, the degree 5 curve fits it with a large variance, and degree 2 matches it. The effect grows with the degree: a polynomial of degree 300 fitted to quadratic data zigzags between the dots and shoots off at both ends.
+The second way is to reduce the complexity of the model: fit a polynomial of a lower order. In the three fits above, the pattern is quadratic, and degree 2 matches it. The effect grows with the degree: a polynomial of degree 300 fitted to quadratic data zigzags between the dots and shoots off at both ends.
 
-A higher order always gives a lower training error, and the advice is to come down a few orders in spite of that. The order should not go below what the pattern needs. For a quadratic pattern, a line is too low.
+A higher order never gives a higher training error, and the advice is to come down a few orders in spite of that. The order should not go below what the pattern needs. For a quadratic pattern, a line is too low.
 
 ## Early stopping
 
-The third way leaves the model and the data alone and ends training sooner. Gradient descent here starts from parameters of zero, a flat and simple model, and each iteration moves the curve closer to the training rows. So a model in training grows more complex as it goes. The chart follows the degree 5 model through 2,000 iterations, with the sizes rescaled to run from $-1$ to 1, a learning rate of 0.3, and the five new houses as the validation set.
+The third way leaves the model and the data alone and ends training sooner. Gradient descent on the cost $J(\theta)$ of [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) starts here from parameters of zero, a flat and simple model, and each iteration moves the curve closer to the training rows. So a model in training grows more complex as it goes. The chart follows the degree 5 model through 2,000 iterations, with the sizes rescaled to run from $-1$ to 1, a learning rate of 0.3, and the five new houses as the validation set.
 
 ```figure
 stop
 Both errors fall fast at first. After about iteration 200 the training error keeps falling, and the validation error turns and rises.
 ```
 
-**Early stopping** is ending training at the iteration where the validation error is lowest, and keeping the parameters of that iteration. Here that is iteration 194, with a validation error of 5.4. It is the point where both errors are moderate and the gap between them is still small. The same is done with epochs, full passes over the training rows (Batch, stochastic and mini-batch), on the horizontal axis.
+**Early stopping** is ending training at the iteration where the validation error is lowest, and keeping the parameters of that iteration. Here that is iteration 194, with a validation error of 5.4. It is the point where both errors are moderate and the gap between them has not yet widened. The same is done with epochs, full passes over the training rows (Batch, stochastic and mini-batch), on the horizontal axis.
 
 Left to run for 100,000 iterations, the same model reaches the exact fit of the earlier figures: a training error of 0 and an error of 7.6 on the new houses. Stopping early helps, 5.4 against 7.6, though on this data it helps less than choosing degree 2, which scores 3.7.
 
 ## Handling underfitting
 
-An underfitted model is too simple, so the remedy is the opposite one: make it more complex. A linear model becomes a quadratic one, or the degree goes up by one more. For the houses, going from degree 1 to degree 2 cuts the test error from 6.0 to 3.7. More data does not cure underfitting, as the lower order chart showed.
+An underfitted model is too simple, so the remedy is the opposite one: make it more complex. A linear model becomes a quadratic one, or the degree goes up by one more. For the houses, going from degree 1 to degree 2 cuts the validation error from 6.0 to 3.7. More data does not cure underfitting, as the lower order chart showed.
 
 | Problem | Sign | Remedy |
 | --- | --- | --- |
@@ -468,17 +472,15 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
 
 ## What to remember
 
-- An underfitted model is too simple for the pattern: both errors are high. An overfitted model has fitted the noise: the training error is low and the test error much higher.
+- An underfitted model is too simple for the pattern: both errors are high. An overfitted model has fitted the noise: the training error is low and the validation error much higher.
 - Bias is the average miss of a kind of model over many training sets. Variance is how much its predictions change from one training set to another. Underfitting is high bias, and overfitting is high variance.
-- As complexity grows, the training error only falls, and the test error falls and then rises. The complexity to choose has the lowest error on held-out rows.
-- The gap between training error and test error is the sign of overfitting.
-- Overfitting is handled with more data, a simpler model, early stopping or regularization. Underfitting is handled with a more complex model.
+- As complexity grows, the training error never goes up, and the validation error falls and then rises. The complexity to choose has the lowest validation error.- Overfitting is handled with more data, a simpler model, early stopping or regularization. Underfitting is handled with a more complex model.
 
 ## Test yourself
 
-1. A model has a training RMSE of 0.4 and a test RMSE of 6.1. A second has 5.8 and 6.0. Name the problem of each, in terms of bias and variance, and one remedy for each.
-2. From the table of this page, which degree would the training error choose, which would the test error choose, and why can the training error never rise with the degree?
-3. A team doubles its training set, and both errors of its model stay at 4.7. What is wrong with the model, and what should the team change?
+1. A model has a training RMSE of 0.4 and a validation RMSE of 6.1. A second has 5.8 and 6.0. Name the problem of each, in terms of bias and variance, and one remedy for each.
+2. From the table of this page, which degree would the training error choose, which would the validation error choose, and why can the training error never rise with the degree?
+3. A team doubles its training set, and both errors of its model stay near 4.8. What is wrong with the model, and what should the team change?
 4. A validation error reads 9, 6, 5.2, 5.6 and 6.3 at iterations 100, 200, 300, 400 and 500. Where does early stopping end training, and which parameters are kept?
 5. For the degree 2 model, the predictions for the five new houses are 33.8, 50.0, 62.5, 71.2 and 76.1, and the actual prices are 32, 46, 66, 72 and 70. Work out the RMSE with the formula of [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/).
 6. Draw from memory the two error curves against model complexity. Mark the underfitted end, the overfitted end, the complexity to choose and the gap.
@@ -486,11 +488,11 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
 > **Answers.**
 >
 > 1. The first is overfitted: low bias, high variance. More data, a lower degree, early stopping or regularization would help. The second is underfitted: high bias, low variance. It needs a more complex model, such as a higher degree.
-> 2. The training error chooses degree 5, where it is 0. The test error chooses degree 2, where it is 3.7. A higher degree includes every lower one as the case where the extra parameters are 0, so least squares can always do at least as well on the training rows.
+> 2. The training error chooses degree 5, where it is 0. The validation error chooses degree 2, where it is 3.7. A higher degree includes every lower one as the case where the extra parameters are 0, so least squares can always do at least as well on the training rows.
 > 3. The model is underfitted. Both errors are high and close, and more rows did not move them. The team should make the model more complex.
 > 4. At iteration 300, where the validation error is lowest, 5.2. The parameters of iteration 300 are kept.
 > 5. The residuals are $-1.8$, $-4.0$, 3.5, 0.8 and $-6.1$. Their squares add to about 69.3, the mean is 13.9, and the root is about 3.7 lakhs.
-> 6. The training curve falls all the way. The test curve falls, turns and rises. Underfitting is at the low complexity end, where both are high. Overfitting is at the high end, where the gap is widest. The complexity to choose is at the lowest point of the test curve.
+> 6. The training curve falls all the way. The validation curve falls, turns and rises. Underfitting is at the low complexity end, where both are high. Overfitting is at the high end, where the gap is widest. The complexity to choose is at the lowest point of the validation curve.
 
 ## Figures
 
@@ -575,7 +577,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
 ```
 
 ```html figure=new
-<svg viewBox="0 0 300 322" role="img" aria-label="The same three curves with five new houses added as hollow dots, at sizes 1.5, 2.5, 3.5, 4.5 and 5.5 with prices 32, 46, 66, 72 and 70. Underfit, degree 1: training error 5.5, test error 6. Good fit, degree 2: training error 3, test error 3.7. Overfit, degree 5: training error 0, test error 7.6; its curve is 12 lakhs above the new house of size 5.5.">
+<svg viewBox="0 0 300 322" role="img" aria-label="The same three curves with five new houses added as hollow dots, at sizes 1.5, 2.5, 3.5, 4.5 and 5.5 with prices 32, 46, 66, 72 and 70. Underfit, degree 1: training error 5.5, validation error 6. Good fit, degree 2: training error 3, validation error 3.7. Overfit, degree 5: training error 0, validation error 7.6; its curve is 12 lakhs above the new house of size 5.5.">
   <style>.new-dot { fill: var(--fg); } .new-new { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; }</style>
   <path class="fig-line" d="M12 98 H188 M12 98 V10"/>
   <path class="fig-line fig-focus" d="M19.3 78.3 L22 77.2 L24.7 76.1 L27.4 75.1 L30.1 74 L32.8 72.9 L35.5 71.9 L38.2 70.8 L40.8 69.8 L43.5 68.7 L46.2 67.6 L48.9 66.6 L51.6 65.5 L54.3 64.4 L57 63.4 L59.7 62.3 L62.4 61.2 L65 60.2 L67.7 59.1 L70.4 58 L73.1 57 L75.8 55.9 L78.5 54.8 L81.2 53.8 L83.9 52.7 L86.6 51.6 L89.2 50.6 L91.9 49.5 L94.6 48.4 L97.3 47.4 L100 46.3 L102.7 45.2 L105.4 44.2 L108.1 43.1 L110.8 42 L113.4 41 L116.1 39.9 L118.8 38.8 L121.5 37.8 L124.2 36.7 L126.9 35.6 L129.6 34.6 L132.3 33.5 L135 32.4 L137.6 31.4 L140.3 30.3 L143 29.2 L145.7 28.2 L148.4 27.1 L151.1 26 L153.8 25 L156.5 23.9 L159.2 22.8 L161.8 21.8 L164.5 20.7 L167.2 19.7 L169.9 18.6 L172.6 17.5 L175.3 16.5 L178 15.4 L180.7 14.3"/>
@@ -592,7 +594,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <circle class="new-new" cx="158.7" cy="32" r="3.5"/>
   <text class="fig-text" x="200" y="28">underfit</text>
   <text class="fig-note" x="200" y="50">training 5.5</text>
-  <text class="fig-note" x="200" y="66">test 6.0</text>
+  <text class="fig-note" x="200" y="66">validation 6.0</text>
   <path class="fig-line" d="M12 204 H188 M12 204 V116"/>
   <path class="fig-line fig-focus" d="M19.3 193.9 L22 191.8 L24.7 189.7 L27.4 187.7 L30.1 185.7 L32.8 183.8 L35.5 181.8 L38.2 180 L40.8 178.1 L43.5 176.3 L46.2 174.5 L48.9 172.8 L51.6 171.1 L54.3 169.4 L57 167.8 L59.7 166.2 L62.4 164.6 L65 163.1 L67.7 161.6 L70.4 160.1 L73.1 158.7 L75.8 157.3 L78.5 155.9 L81.2 154.6 L83.9 153.3 L86.6 152 L89.2 150.8 L91.9 149.6 L94.6 148.5 L97.3 147.4 L100 146.3 L102.7 145.2 L105.4 144.2 L108.1 143.2 L110.8 142.3 L113.4 141.4 L116.1 140.5 L118.8 139.7 L121.5 138.9 L124.2 138.1 L126.9 137.4 L129.6 136.7 L132.3 136 L135 135.4 L137.6 134.8 L140.3 134.2 L143 133.7 L145.7 133.2 L148.4 132.7 L151.1 132.3 L153.8 131.9 L156.5 131.5 L159.2 131.2 L161.8 130.9 L164.5 130.7 L167.2 130.5 L169.9 130.3 L172.6 130.1 L175.3 130 L178 129.9 L180.7 129.9"/>
   <circle class="new-dot" cx="26.7" cy="190.8" r="3.5"/>
@@ -608,7 +610,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <circle class="new-new" cx="158.7" cy="138" r="3.5"/>
   <text class="fig-text" x="200" y="134">good fit</text>
   <text class="fig-note" x="200" y="156">training 3.0</text>
-  <text class="fig-note" x="200" y="172">test 3.7</text>
+  <text class="fig-note" x="200" y="172">validation 3.7</text>
   <path class="fig-line" d="M12 310 H188 M12 310 V222"/>
   <path class="fig-line fig-focus" d="M19.3 298.2 L22 298.3 L24.7 297.6 L27.4 296.4 L30.1 294.7 L32.8 292.7 L35.5 290.3 L38.2 287.8 L40.8 285.1 L43.5 282.4 L46.2 279.6 L48.9 277 L51.6 274.4 L54.3 271.9 L57 269.6 L59.7 267.4 L62.4 265.4 L65 263.7 L67.7 262.1 L70.4 260.7 L73.1 259.5 L75.8 258.5 L78.5 257.6 L81.2 256.9 L83.9 256.4 L86.6 255.9 L89.2 255.6 L91.9 255.3 L94.6 255.1 L97.3 254.9 L100 254.7 L102.7 254.5 L105.4 254.3 L108.1 254 L110.8 253.6 L113.4 253.1 L116.1 252.4 L118.8 251.7 L121.5 250.8 L124.2 249.8 L126.9 248.6 L129.6 247.3 L132.3 245.9 L135 244.3 L137.6 242.7 L140.3 240.9 L143 239.1 L145.7 237.4 L148.4 235.7 L151.1 234 L153.8 232.6 L156.5 231.4 L159.2 230.5 L161.8 230 L164.5 230 L167.2 230.7 L169.9 232.1 L172.6 234.4 L175.3 237.7 L178 242.2 L180.7 248.1"/>
   <circle class="new-dot" cx="26.7" cy="296.8" r="3.5"/>
@@ -624,7 +626,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <circle class="new-new" cx="158.7" cy="244" r="3.5"/>
   <text class="fig-text" x="200" y="240">overfit</text>
   <text class="fig-note" x="200" y="262">training 0</text>
-  <text class="fig-text" x="200" y="278">test 7.6</text>
+  <text class="fig-text" x="200" y="278">validation 7.6</text>
   <path class="fig-line" d="M155.7 230.6 H161.7 M158.7 230.6 V240.5 M155.7 240.5 H161.7"/>
   <text class="fig-note" x="160.7" y="288" text-anchor="middle">12 off</text>
   <path class="fig-line" d="M158.7 276 V250"/>
@@ -671,7 +673,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <circle class="fig-line darts-ring" cx="222" cy="44" r="22"/>
   <circle class="fig-line darts-ring" cx="222" cy="44" r="10"/>
   <circle class="darts-c" cx="222" cy="44" r="2"/>
-  <path class="darts-x" d="M223.6 17.7 L229.6 23.7 M223.6 23.7 L229.6 17.7 M234.9 26.5 L240.9 32.5 M234.9 32.5 L240.9 26.5 M239.3 47.3 L245.3 53.3 M239.3 53.3 L245.3 47.3 M193.8 31.8 L199.8 37.8 M193.8 37.8 L199.8 31.8 M218.9 20.3 L224.9 26.3 M218.9 26.3 L224.9 20.3"/>
+  <path class="darts-x" d="M202 30 L208 36 M202 36 L208 30 M233 25 L239 31 M233 31 L239 25 M239 49 L245 55 M239 55 L245 49 M213 60 L219 66 M213 66 L219 60 M208 41 L214 47 M208 47 L214 41"/>
   <text class="fig-text" x="222" y="94" text-anchor="middle">overfit</text>
   <text class="fig-note" x="222" y="108" text-anchor="middle">low bias,</text>
   <text class="fig-note" x="222" y="122" text-anchor="middle">high variance</text>
@@ -687,7 +689,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <circle class="fig-line darts-ring" cx="222" cy="168" r="22"/>
   <circle class="fig-line darts-ring" cx="222" cy="168" r="10"/>
   <circle class="darts-c" cx="222" cy="168" r="2"/>
-  <path class="darts-x" d="M241.2 166.5 L247.2 172.5 M241.2 172.5 L247.2 166.5 M234.2 165.2 L240.2 171.2 M234.2 171.2 L240.2 165.2 M215.9 155.1 L221.9 161.1 M215.9 161.1 L221.9 155.1 M227.4 150.6 L233.4 156.6 M227.4 156.6 L233.4 150.6 M229.1 151.4 L235.1 157.4 M229.1 157.4 L235.1 151.4"/>
+  <path class="darts-x" d="M217 143 L223 149 M217 149 L223 143 M248 138 L254 144 M248 144 L254 138 M254 162 L260 168 M254 168 L260 162 M228 173 L234 179 M228 179 L234 173 M223 154 L229 160 M223 160 L229 154"/>
   <text class="fig-text" x="222" y="218" text-anchor="middle">both wrong</text>
   <text class="fig-note" x="222" y="232" text-anchor="middle">high bias,</text>
   <text class="fig-note" x="222" y="246" text-anchor="middle">high variance</text>
@@ -695,7 +697,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
 ```
 
 ```html figure=curves
-<svg viewBox="0 0 300 202" role="img" aria-label="Training error and test error of the house model for polynomial degrees 1 to 5. Training error falls all the way: 5.5, 3, 2.2, 1.5, 0. Test error falls from 6 at degree 1 to its lowest, 3.7, at degree 2, then rises: 4.4, 6 and 7.6. Degree 1 is marked underfit and degree 5 overfit, where the gap between the two errors is widest.">
+<svg viewBox="0 0 300 202" role="img" aria-label="Training error and validation error of the house model for polynomial degrees 1 to 5. Training error falls all the way: 5.5, 3, 2.2, 1.5, 0. Validation error falls from 6 at degree 1 to its lowest, 3.7, at degree 2, then rises: 4.4, 6 and 7.6. Degree 1 is marked underfit and degree 5 overfit, where the gap between the two errors is widest.">
   <style>.curves-train { stroke-dasharray: 5 4; } .curves-trdot { fill: var(--muted); } .curves-tedot { fill: var(--accent); } .curves-best { fill: none; stroke: var(--accent); stroke-width: 1.5; }</style>
   <path class="fig-line" d="M36 150 H272 M36 150 V20"/>
   <path class="fig-line" d="M32 117.5 H36"/>
@@ -735,9 +737,9 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <circle class="curves-tedot" cx="252.3" cy="26.5" r="3"/>
   <circle class="curves-best" cx="104.8" cy="89.2" r="7"/>
   <text class="fig-text" x="98.8" y="45.2">lowest</text>
-  <text class="fig-text" x="98.8" y="59.2">test error</text>
+  <text class="fig-text" x="98.8" y="59.2">validation</text>
   <path class="fig-line" d="M104.8 63.2 V80.2"/>
-  <text class="fig-text" x="213" y="31.4" text-anchor="end">test</text>
+  <text class="fig-text" x="213" y="31.4" text-anchor="end">validation</text>
   <text class="fig-note" x="158.9" y="131.9" text-anchor="middle">training</text>
   <path class="fig-line" d="M261.3 26.5 H267.3 M264.3 26.5 V150 M261.3 150 H267.3"/>
   <text class="fig-note" x="258.3" y="91.5" text-anchor="end">gap</text>
@@ -896,7 +898,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
 ```
 
 ```html figure=learning
-<svg viewBox="0 0 300 306" role="img" aria-label="Two charts of error against the number of houses in the training set, from 0 to 80. Degree 1, lower order: the training error rises and the validation error falls until they meet near 4.7 by about 30 houses, and both stay there. Degree 5, higher order: the training error is 0 up to 6 houses and rises to 3.0; the validation error is off the chart below 10 houses and falls to 3.2, lower than the degree 1 model reaches.">
+<svg viewBox="0 0 300 306" role="img" aria-label="Two charts of error against the number of houses in the training set, from 0 to 80. Degree 1, lower order: the training error rises and the validation error falls until they are close by about 30 houses, and they end near 4.8 and 4.9. Degree 5, higher order: the training error is 0 up to 6 houses and rises to 3.0; the validation error is off the chart below 15 houses and falls to 3.2, lower than the degree 1 model reaches. Both charts are averages over many simulated training sets.">
   <style>.learning-train { stroke-dasharray: 5 4; }</style>
   <text class="fig-text" x="36" y="18">degree 1, lower order</text>
   <path class="fig-line" d="M36 120 H242 M36 120 V28"/>
@@ -912,11 +914,11 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <text class="fig-note" x="190.5" y="136" text-anchor="middle">60</text>
   <path class="fig-line" d="M242 120 V124"/>
   <text class="fig-note" x="242" y="136" text-anchor="middle">80</text>
-  <path class="fig-line learning-train" d="M41.1 120 L43.7 99.1 L46.3 88.8 L48.9 82.4 L51.5 78.7 L54 76.5 L56.6 75 L61.8 72.5 L66.9 71.6 L74.6 70.3 L87.5 68.5 L100.4 66.9 L113.2 66.6 L139 65.9 L164.8 65.9 L190.5 65.3 L242 65.1"/>
-  <path class="fig-line fig-focus" d="M41.9 28 L43.7 45.1 L46.3 48.9 L48.9 55.6 L51.5 56.8 L54 57.6 L56.6 59.4 L61.8 61.7 L66.9 62.2 L74.6 62.8 L87.5 64.1 L100.4 64.7 L113.2 64.7 L139 65.4 L164.8 65.6 L190.5 65.6 L242 65.8"/>
+  <path class="fig-line learning-train" d="M41.2 120 L43.7 98.2 L46.3 88.5 L48.9 83.2 L51.5 79.5 L54 77.1 L56.6 75.2 L59.2 73.8 L61.8 72.7 L64.3 71.9 L66.9 71.2 L69.5 70.6 L72.1 70.1 L74.6 69.6 L77.2 69.3 L79.8 68.9 L82.4 68.6 L84.9 68.4 L87.5 68.1 L92.7 67.8 L100.4 67.3 L113.3 66.8 L126.1 66.4 L139 66.1 L164.8 65.7 L190.5 65.4 L216.3 65.3 L242 65.1"/>
+  <path class="fig-line fig-focus" d="M44.9 28 L46.3 37.5 L48.9 44.5 L51.5 48.9 L54 51.6 L56.6 53.6 L59.2 55.1 L61.8 56.2 L64.3 57.1 L66.9 57.8 L69.5 58.3 L72.1 58.8 L74.6 59.2 L77.2 59.6 L79.8 59.9 L82.4 60.2 L84.9 60.4 L87.5 60.6 L92.7 61 L100.4 61.4 L113.3 61.8 L126.1 62.2 L139 62.4 L164.8 62.8 L190.5 63 L216.3 63.2 L242 63.3"/>
   <text class="fig-text" x="113.2" y="52.1">validation</text>
   <text class="fig-note" x="113.2" y="83.2">training</text>
-  <text class="fig-note" x="246" y="69.9">both 4.7</text>
+  <text class="fig-note" x="246" y="68">4.9, 4.8</text>
   <text class="fig-text" x="36" y="160">degree 5, higher order</text>
   <path class="fig-line" d="M36 262 H242 M36 262 V170"/>
   <path class="fig-line" d="M32 216 H36"/>
@@ -931,8 +933,8 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   <text class="fig-note" x="190.5" y="278" text-anchor="middle">60</text>
   <path class="fig-line" d="M242 262 V266"/>
   <text class="fig-note" x="242" y="278" text-anchor="middle">80</text>
-  <path class="fig-line learning-train" d="M51.5 262 L54 251.2 L56.6 245.9 L61.8 240.6 L66.9 236.9 L74.6 234.7 L87.5 232.4 L100.4 230.8 L113.2 230.3 L139 229.2 L164.8 228.7 L190.5 228.1 L242 227.6"/>
-  <path class="fig-line fig-focus" d="M61.3 170 L61.8 180.5 L66.9 200.8 L74.6 210.7 L87.5 217.3 L100.4 220 L113.2 221.5 L139 223.1 L164.8 223.9 L190.5 224.4 L242 224.9"/>
+  <path class="fig-line learning-train" d="M51.5 262 L54 250.9 L56.6 245.7 L59.2 242.5 L61.8 240.3 L64.3 238.6 L66.9 237.3 L69.5 236.3 L72.1 235.4 L74.6 234.6 L77.2 234 L79.8 233.5 L82.4 233 L84.9 232.6 L87.5 232.3 L92.7 231.7 L100.4 230.9 L113.3 230.1 L126.1 229.5 L139 229.1 L164.8 228.5 L190.5 228.1 L216.3 227.8 L242 227.6"/>
+  <path class="fig-line fig-focus" d="M75.5 170 L77.2 177.1 L79.8 192 L82.4 198.7 L84.9 204.1 L87.5 207.1 L92.7 211.5 L100.4 215.6 L113.3 219.5 L126.1 221.2 L139 222.3 L164.8 223.4 L190.5 224 L216.3 224.4 L242 224.7"/>
   <text class="fig-text" x="97.8" y="203.3">validation</text>
   <text class="fig-note" x="113.2" y="245.9">training</text>
   <text class="fig-note" x="246" y="230.3">3.2, 3.0</text>

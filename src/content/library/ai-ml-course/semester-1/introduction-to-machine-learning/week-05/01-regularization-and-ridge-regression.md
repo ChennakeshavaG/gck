@@ -309,17 +309,7 @@ The test error is lowest at degree 3 and stays low up to degree 6. The training 
 
 ## What "bias" means here, and what it does not
 
-The word bias has two meanings in these notes, and "high bias" uses the second, explained with an example in [Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
-
-| Term | Meaning |
-| --- | --- |
-| bias term | The constant a linear model adds: $\theta_0$, the intercept |
-| bias of a model | How far its predictions are from the pattern, on average over many training sets |
-| variance of a model | How much its predictions change from one training set to another |
-
-The bias term was the $b$ of [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). The degree 1 line above has a bias term and also a high bias, and the two facts are unrelated.
-
-The variance of a model is the variance of statistics, the average squared distance from the mean, applied to the predictions that models trained on many training sets give for one input. Regularization lowers the variance of a model and adds a little bias in exchange.
+"High bias" and "high variance" mean what [Bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) defines: how far a kind of model misses on average, and how much its predictions change from one training set to another. This bias is not the bias term $\theta_0$, the $b$ of [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/): the degree 1 line above has a bias term and also a high bias, and the two facts are unrelated. This variance is the statistic, taken over the predictions that many trained models give for one input. Regularization lowers the variance of a model and adds a little bias in exchange.
 
 ## The idea: make large parameters cost something
 
