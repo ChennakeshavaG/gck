@@ -388,9 +388,11 @@ brackets, and add the owner's decisions for that week. Keep the filled briefs th
 are the record of what each agent was told.
 
 **Models.** Helper agents (unpacking, writing, checking, revising) run on Opus
-(`model: "opus"`) unless the owner asks for another. In week 1 Opus rewrote the posts for
-about 60 percent of what Fable cost for the first draft. The main session runs on whatever
-model the owner chose for it.
+(`model: "opus"`) unless the owner asks for another. Writers run at high effort
+(`effort: "high"`); the check and fix agents run on Opus as well (the owner's choice on
+2026-12-06, when usage was over limits; Fable wrote posts from 2026-12-05 until then). In
+week 1 Opus rewrote the posts for about 60 percent of what Fable cost for the first draft.
+The main session runs on whatever model the owner chose for it.
 
 An agent knows only what its brief says. A good brief gives:
 

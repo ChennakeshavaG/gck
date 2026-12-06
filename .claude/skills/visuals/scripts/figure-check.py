@@ -109,7 +109,7 @@ def check_figure(name, code):
     other = [re.sub(r"<[^>]+>", "", t) for c, t in texts if "fig-text" not in c and "fig-note" not in c]
     words = sum(len(t.split()) for _, t in texts)
     # Numbers and single letters in a drawn table (0, 1, 6.1, G3) are cells, not labels to read.
-    cell = re.compile(r"^\s*([\d.,%+\-/ ]+|[A-Za-z]\d*|\.\.\.)\s*$")
+    cell = re.compile(r"^\s*([\d.,%+\-−/ ]+|[A-Za-z]\d*|\.\.\.)\s*$")  # − is the real minus sign
     word_labels = [t for _, t in texts if not cell.match(re.sub(r"<[^>]+>", "", t))]
     strong = [s for s in strong if not cell.match(s)]
     notes = [s for s in notes if not cell.match(s)]
