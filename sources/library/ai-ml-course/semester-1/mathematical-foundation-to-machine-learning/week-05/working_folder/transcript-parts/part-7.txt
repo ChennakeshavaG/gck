@@ -1,0 +1,107 @@
+[01:58:02] Instructor: Let capital EA. B symmetric matrix. When this is symmetric matrix, now we have to prove that the eigenvalues are real numbers and Eigenvector are perpendicular to each other. So, what I am assuming here... The eigenvalue is a X is equal to lambda X. Yes, now I want to prove that this lambda should be real. That I need to. No, no, what I know what I'm doing for this matrix, I'm multiplying this with the X Hermitian. On either side. X admission and lambda X, just I multiplied this entire equation by X admission on either side. So, X Hermitian AEX is equal after lambda, lambda is a number, it write it outside and X Hermitian X here we are here.
+[01:59:05] Instructor: See, what is A here? A is any N cross N matrix. And X will be N cross one matrix, column matrix that is, N, N cross one column, isn't it? So, in that case, the X Hermitian means transpose. The transpose will be one cross N matrix X Hermitian. This is 1 cross N, this is N cross one, and this is N cross N. So, the matrix multiplication is OK, and the final matrix, whatever we are going to get, is 1 by 1 matrix. Are you getting me? Hello? Hello!
+[01:59:43] Student 2: Yes, sir, yes, corrected.
+[01:59:44] Instructor: Yeah, so this is 1 by 1 matrix. It means here only one element is going to exist on LHS.
+[02:00:05] Instructor: I'm a plane. The Hermitianal. X Hermitian AX, so that is X Hermitian AX all Hermitian I want like. This is similar to ABC whole transpose, that is C transpose, B transpose, A transpose. Here similarly, X Hermitian, A Hermitian, X Hermission, all Hermission is X, X Hermission, all Hermission is X. Okay, I will write that also. So that is equal to X admission. A here mission X, now also I told you that here a is symmetric, a symmetric means a is. Permission. So. X. had me share, yeah, X. Therefore, this X admission LHS is equal, this we got same thing we got,
+[02:01:09] Instructor: so this entire thing is Hermitian matrix.
+[02:01:20] Instructor: This is 1 by 1 matrix here, we proved that this is 1 by 1 matrix, therefore. X Hermitian X East. The 1 cross 1 Hermitian matrix. Missed. See, for example, one plus one, is it 1 + 1 matrix? One row, one column, one plus side. Now, if I take the Hermitian of this one, what I will get then? One minus I, but these two are not the same. With this one plus I, this is 1 minus I, but here we are saying that this AXA Hermitian AX is Hermitian matrix, yes, and one cross one matrix. When it is Hermitian and one cross one, it implies... X Hermitian AX should have.
+[02:02:21] Instructor: Real entry. Why? Because if it is having complex entry, the Hermitian is not equal to that one. So, here, this is 1 + 1 matrix on Hermitian, so it should have a real entry. For example, if it is having two, the transpose of two is also two. Therefore, this is satisfying the Hermitian property. XAXHermitian AX is 1 + 1 Hermitian matrix. So that single element, whatever is existing, 1 + 1 matrix was singleton element will exist. That singleton must be the real entry. Yes, so it implies that X Hermitian AX is real. When this is real from RHS. What is RHS here? From this LHS, I played some drama now on RHS when LHS is real entry matrix from RHS lambda into X Hermitian X.
+[02:03:29] Instructor: Also real, because LHS is real, RHS is also real, and you know, X hermitian X is every time real, always this is real, always. Just now, I have given the example: X admission X is always X admission X is always real, so since this is real. The and LHS is real compulsory; this lambda also must be real. Six Examination X is real. Or implies lambda. Also real, so where we have started? I have started with a X is equal to lambda X. The lambda is the lambda is the eigenvalue and X is the Eigenvector. I have started with eigenvalue, some general eigenvalue, it may be complex eigenvalue, it may be real eigenvalue, some eigenvalue. Yes, what I did now here, I multiply this equation by X Hermitian. So this is the equation I got. Say this is some star.
+[02:04:33] Instructor: So, from Star LHS, I am taking. I'm concentrating on LHS on LHS. I'm applying this is 1 + 1 matrix. I confirmed under here what I'm doing now I'm applying the Hermitian. I want to check whether this entire matrix is Hermitian or not. So that entire matrix is Hermitian and having only one plus one element. So one one plus one element Hermitian compulsory the empty should be real number. So, this is having the real entry. This left hand side is having real entry. Now, from the star right hand side, I am taking lambda into X admission X, lambda into X admission X, X admission X, every time that will give the real number, and this is having real entry, so this lambda must be real. Therefore... The Eigenvector of E is real. Do you have any class immediately?
+[02:05:29] Student 2: Yes, sir. Yes, sir.
+[02:05:29] Instructor: Hello?
+[02:05:30] Student 3: Yes.
+[02:05:31] Instructor: OK, if you immediately fill the class in the next, I will take one extra class and we have to complete Lecture 4 and five. OK, almost all we are at the ending of this one. Yes, after proving this spectral theorem, we have to work on a say spectral theorem still. These are all spectral theorem slides. After that, we have to work on this Cheresky decomposition. Only one component is there and lecture 5 is due for us. So lecture 5 also we have to complete. Is it possible to conduct in the weekends? No, not weekends, or within the weekdays. From 7:00 or 7:30 like.
+[02:06:09] Student 2: Yes, sir, we weekdays will be OK after 7:30 means
+[02:06:13] Instructor: After 7:30.
+[02:06:14] Student 3: So, so you mean you mean morning or evening?
+[02:06:14] Student 2: at 7:30. Hey, evening, evening.
+[02:06:18] Instructor: Evening, evening, evening.
+[02:06:20] Student 3: Evening will not be possible, sir. Office meetings are there.
+[02:06:25] Instructor: Morning 730 means I think that may be proper for you. So otherwise on Sunday,
+[02:06:28] Student 2: No, sir, no, today, today also it will.
+[02:06:29] Student 3: Yeah, morning is possible for me. If morning is okay, like, you know,
+[02:06:29] Instructor: okay, next.
+[02:06:30] Student 5: Maybe 5.30 or 6.
+[02:06:33] Student 3: if morning everyone is okay.
+[02:06:36] Instructor: Okay.
+[02:06:37] Student 2: Morning, but...
+[02:06:38] Instructor: OK, I will keep a mail to them.
+[02:06:41] Student 2: Okay, morning will be okay, no problem, but it should be at 7, 7.
+[02:06:41] Instructor: What is?
+[02:06:44] Student 3: Yeah, morning mornings will generally work, yeah.
+[02:06:50] Instructor: I will ask them if they are ready to arrange a class within the weekdays. That is okay. But generally they say that no,
+[02:06:55] Student 3: Mhm.
+[02:06:56] Instructor: they are working professionals. Don't disturb them in the working days. So in weekends only we have to be able to take the extra class they are saying. Or otherwise, on Saturday, next coming Saturday,
+[02:07:06] Student 3: Yeah.
+[02:07:08] Instructor: I will take one extra class otherwise.
+[02:07:11] Student 3: Okay.
+[02:07:11] Student 2: Sir, today also it will be okay because they have given us assignment. I don't know. There will be question from Lecture 4 and Lecture 5. And we have to complete those segments.
+[02:07:21] Instructor: From Lecture 4, from Lecture 4, compulsory a question will be there from Lecture 4.
+[02:07:26] Student 2: So, because, sir, there we have to complete the assignment by 5th of December, so it will be it will be good if we complete the classes by today or tomorrow.
+[02:07:37] Instructor: By what time you're free?
+[02:07:42] Student 2: Today, we are, we can, we are OK with today, no problem, if, if everyone says I don't know.
+[02:07:46] Instructor: By what time? By what time? By what time?
+[02:07:50] Student 5: 16.
+[02:07:51] Instructor: Immediately, you will pull that immediately you are
+[02:07:51] Student 3: D.
+[02:07:52] Instructor: having one class.
+[02:07:54] Student 3: Yeah.
+[02:07:55] Instructor: Yeah, after that, 3 P.m. Can we take 3 P. m.?
+[02:07:57] Student 3: Evening is free generally. Evening if you want to do maybe after whatever time.
+[02:08:02] Instructor: 3pm.
+[02:08:04] Student 5: Six, 5:30 or 6.
+[02:08:07] Instructor: Oh, no, no, 536, I think I'm having some Viva.
+[02:08:11] Student 2: Sir, 7 will be okay, 7, 730 evening.
+[02:08:14] Instructor: Let me check, let me check, let me check. So here, I think you are able to see my screen. Here I am having two Viva sessions. Uh, what is that? 12:32, 11:32, 12:00, and after that?
+[02:08:37] Instructor: So, 6:30, again, I'm having one more. Viva. Kishan. 630. So from 7 to 9 we can take that.
+[02:08:50] Student 2: Okay, sir, no problem. Today, 7 to 9.
+[02:08:53] Instructor: Seven to 9. OK, I will keep a mail to them immediately if I get, as well as possible, if I get the reply from them, I will keep a mail to you people also. This.
+[02:09:03] Student 3: Okay.
+[02:09:03] Student 2: Sir, one more request, sir.
+[02:09:05] Instructor: Yeah.
+[02:09:07] Student 2: Now, these are important concepts, like eigenvalue, Eigenvector. Please,
+[02:09:11] Instructor: Yes, yes.
+[02:09:12] Student 2: can you, if you can use steps to solve problems, like you know, step one, step two, step three-step 4, like...
+[02:09:22] Instructor: Pardon, pardon?
+[02:09:24] Student 2: Debs to solve problem.
+[02:09:25] Instructor: Steps in.
+[02:09:27] Student 2: Huh, steps to solve problems: step one, step 2, step.
+[02:09:29] Instructor: Yeah, yeah, I have given a very simply: in step one, we find that a minus lambda I, in step two, a minus lambda is equal to 0; Eigenfaces, we are evaluating in step three, by taking those.
+[02:09:40] Student 2: No, no, you have given, but the consolidated at one place so that we can just read and remember, that's all, nothing else.
+[02:09:48] Instructor: I think here, did I mention or not? Step one, step two, step 3.
+[02:09:55] Student 3: Sir, also the lecture notes, if you can share for the previous classes also, that will help PM not having that.
+[02:10:01] Instructor: Yeah, yeah, yeah, OK. I think I did not share the earlier classes, huh? No, no, generally I will share, generally, no, no,
+[02:10:05] Student 3: Yeah, you did not. Only up to the second lecture you shared.
+[02:10:10] Instructor: generally I will share all the lecture notes he has seen.
+[02:10:12] Student 3: Yeah, yeah, yeah, yeah, right now we have till Lecture 2, but we are missing the remaining ones.
+[02:10:16] Student 2: Okay, okay, okay, okay.
+[02:10:19] Instructor: Yeah.
+[02:10:20] Student 2: OK, sir, OK.
+[02:10:21] Student 3: Like, yeah.
+[02:10:21] Instructor: I will I will be sharing the I see here itself just wait a minute to be on the call. Here I'm adding the.
+[02:10:31] Student 3: A previous one also, right? Not only this one, the previous also. OK,
+[02:10:33] Instructor: Yeah, everything, everything, everything, otherwise, uh, the that should be there,
+[02:10:35] Student 3: OK. Thank you.
+[02:10:39] Instructor: the lecture notes, whatever I have.
+[02:10:44] Student 2: So that assignments, we have to write it on paper, right? Pen and by pen and paper, and then submit the assignments.
+[02:10:47] Instructor: Yes, yes, yes. Yeah, what is the that one you got from Mints? They will mention something some. You have to. Take a print out PDF and submit to, yeah, like that, isn't it?
+[02:11:05] Student 2: Pizza.
+[02:11:08] Instructor: So take the PDF and submit, yeah, here I have posted all the four.
+[02:11:12] Student 3: Okay.
+[02:11:15] Instructor: Lectures, and also see the it is not necessary. The lecture, what is this one? The slides are from Taxila, you can get those things.
+[02:11:25] Student 3: Mhm.
+[02:11:27] Instructor: Contact Seena.
+[02:11:28] Student 3: Yeah, slides, yeah, yeah, slides are OK, but yeah, these notes also help to refer back.
+[02:11:34] Instructor: Yes, notes I have shared here. And one more thing,
+[02:11:35] Student 3: Thank you.
+[02:11:38] Instructor: here I am also sharing the practice problems for you. Reading and practice, this also will help you a lot, the Excel sheet.
+[02:11:47] Student 2: Yes, yes, it is.
+[02:11:48] Student 3: Mhm.
+[02:11:50] Instructor: That also will help you a lot. Go through these things, please.
+[02:11:55] Student 2: OK, Sir.
+[02:11:57] Instructor: Yes, okay. I will keep a mail to them if they are
+[02:11:57] Student 3: Thank you.
+[02:12:00] Instructor: ready. Today they arrange, I will keep a mail to you. If there is no mail from me means there is no class.
+[02:12:08] Student 2: Okay, sir, okay.
+[02:12:08] Student 3: Okay. Thank you.
