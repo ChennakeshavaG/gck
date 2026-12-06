@@ -6,9 +6,14 @@ Read before writing a week; add to it when a week is handed over. See
 `.claude/skills/ln/SKILL.md`.
 
 Post paths below are under `library/ai-ml-course/semester-1/introduction-to-machine-learning/`
-and are written as `ml/week-01/<file>`. Weeks 1 to 3 follow lecturer B. Terms that a removed draft explained
+and are written as `ml/week-01/<file>`, or under
+`library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/` and written as
+`mfml/week-01/<file>`. Each subject has its own table below; a term already in the first
+table is not repeated in the second. Weeks 1 to 3 of ml follow lecturer B. Terms that a removed draft explained
 (lecturer A's week 1, kept in the git tag `ml-week-01-lecturer-a`) are left out until a post
 of the course explains them.
+
+## Introduction to Machine Learning
 
 | Term | Meaning | Symbol | First explained in |
 | --- | --- | --- | --- |
@@ -159,3 +164,109 @@ of the course explains them.
 | concept, positive and negative example | A target function with a yes or no answer; a row whose answer is yes, or no |  | ml/week-03/08-the-words-of-the-textbook |
 | version space | The hypotheses of the hypothesis space that no training example has ruled out yet |  | ml/week-03/08-the-words-of-the-textbook |
 | inductive learning hypothesis | The assumption that a hypothesis which fits enough training examples well will also fit unseen ones |  | ml/week-03/08-the-words-of-the-textbook |
+
+## Mathematical Foundation to ML
+
+Terms this subject shares with the first table (redundant feature, dimensionality
+reduction, Euclidean distance, weights and bias, PCA) keep their row there; the posts here
+link back to those posts.
+
+| Term | Meaning | Symbol | First explained in |
+| --- | --- | --- | --- |
+| linear algebra | The maths of vectors, matrices and linear equations |  | mfml/week-01/01-why-linear-algebra |
+| matrix | A table of numbers in rows and columns; a data set is one, with a row per example and a column per feature | A | mfml/week-01/01-why-linear-algebra |
+| linear equation, nonlinear | An equation in which each unknown is only multiplied by a number and added; one with powers, products of unknowns or other functions of them | a_1 x_1 + ... + a_n x_n = b | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
+| R^2, R^3, R^n | All pairs, all triples, all lists of n real numbers | R^n | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
+| plane, hyperplane | The flat surface a linear equation draws in three unknowns; the same flat shape in four or more | w^T x + b = 0 | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
+| activation function | The nonlinear function applied after the linear step of a layer of neurons; it is what makes a network nonlinear |  | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
+| vector | Anything that can be added to another of its kind and scaled by a number, giving the same kind of thing back | x | mfml/week-01/03-what-a-vector-is |
+| closure, closed | A set is closed under an operation when the result always stays in the set (formal, for a binary operation, in mfml/week-02/01-from-operations-to-groups) |  | mfml/week-01/03-what-a-vector-is |
+| scalar | A number a vector is multiplied by | lambda | mfml/week-01/03-what-a-vector-is |
+| position vector, column vector | The arrow from the origin to a point; a vector written as one column of numbers |  | mfml/week-01/03-what-a-vector-is |
+| system of linear equations, solution | Several linear equations in the same unknowns; values of the unknowns that satisfy all of them at once |  | mfml/week-01/04-systems-of-equations-and-their-solutions |
+| mathematical modelling | Turning a real problem into equations |  | mfml/week-01/04-systems-of-equations-and-their-solutions |
+| unique solution, no solution, infinitely many solutions | The only three cases a system of linear equations can have |  | mfml/week-01/04-systems-of-equations-and-their-solutions |
+| coefficient matrix, variable matrix | The numbers of the left sides, as a matrix; the unknowns, as a column | A, X, AX = b | mfml/week-01/05-matrices-and-row-operations |
+| augmented matrix | The coefficient matrix with the right-hand sides added as a last column | [A \| b] | mfml/week-01/05-matrices-and-row-operations |
+| elementary row operations | Swap two rows, multiply a row by a number that is not 0, add a multiple of one row to another; none changes the solutions | R_i <-> R_j, R_i -> lambda R_i, R_i -> R_i + lambda R_j | mfml/week-01/05-matrices-and-row-operations |
+| Gaussian elimination, key element | Using row operations to make zeros below the diagonal; the entry used to clear the entries under it |  | mfml/week-01/05-matrices-and-row-operations |
+| square, rectangular, diagonal, upper and lower triangular matrix | As many rows as columns, or not; the entries a_11, a_22, ...; all zeros below, or above, the diagonal | U, L | mfml/week-01/05-matrices-and-row-operations |
+| transpose | The matrix with its rows written as columns | A^T | mfml/week-01/05-matrices-and-row-operations |
+| row echelon form, reduced row echelon form | A staircase shape with zeros under each step; the same with each leading entry 1 and the only non-zero in its column | REF, RREF | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
+| leading entry, pivot, pivot column | The first non-zero entry of a row in echelon form; that entry; its column |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
+| basic variable, free variable | An unknown whose column has a pivot; one whose column has none, which can take any value |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
+| back substitution | Solving an echelon form from the bottom row up |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
+| rank | The number of non-zero rows left in an echelon form: the largest number of independent rows | rho(A), rk(A) | mfml/week-01/07-rank-and-how-many-solutions |
+| consistent, inconsistent | A system with at least one solution; one with none |  | mfml/week-01/07-rank-and-how-many-solutions |
+| particular solution, general solution | One solution of AX = b; the whole set: a particular solution plus every combination of solutions of Ax = 0 |  | mfml/week-01/08-particular-and-general-solutions |
+| homogeneous, non-homogeneous system | A system whose right-hand sides are all 0; one where some are not | Ax = 0 | mfml/week-01/10-homogeneous-systems |
+| trivial, non-trivial solution | The solution x = 0 of Ax = 0; any other |  | mfml/week-01/10-homogeneous-systems |
+| identity matrix | The square matrix with 1 on the diagonal and 0 elsewhere; multiplying by it changes nothing | I_n | mfml/week-01/11-the-inverse-by-gauss-jordan |
+| inverse, invertible (non-singular), singular | The matrix that undoes A; a square matrix that has one; one that does not | A^-1 | mfml/week-01/11-the-inverse-by-gauss-jordan |
+| Gauss-Jordan method | Row operations on A written beside I until A becomes I; I has then become A^-1 | [A \| I] | mfml/week-01/11-the-inverse-by-gauss-jordan |
+| feature vector | The features of one example written as a vector | x | mfml/week-02/01-from-operations-to-groups |
+| binary operation, operand | A rule that takes two elements of a set and gives one; each of the two |  | mfml/week-02/01-from-operations-to-groups |
+| structure | A set together with an operation on it |  | mfml/week-02/01-from-operations-to-groups |
+| group | A set with an operation that is closed and associative, has an identity element, and has an inverse for every element |  | mfml/week-02/01-from-operations-to-groups |
+| associativity | The grouping of three operands does not change the result | (a * b) * c = a * (b * c) | mfml/week-02/01-from-operations-to-groups |
+| identity (neutral) element, inverse element | The element that leaves every other unchanged; for an element, the one that gives the identity with it | e, a^-1 | mfml/week-02/01-from-operations-to-groups |
+| abelian (commutative) group | A group in which the order of the two operands does not matter |  | mfml/week-02/01-from-operations-to-groups |
+| N, N_0, Z | The counting numbers 1, 2, ...; the same with 0; all the integers | N, N_0, Z | mfml/week-02/01-from-operations-to-groups |
+| vector space | A set with addition and scaling that keeps the eight rules: five for adding, three for scaling (named in mfml/week-01/03-what-a-vector-is) | V | mfml/week-02/02-vector-spaces |
+| field | A set of numbers in which adding, subtracting, multiplying and dividing (except by 0) stay in the set; the scalars come from one. Named only so far | R | mfml/week-02/02-vector-spaces |
+| inner operation, outer operation | Adding two vectors; multiplying a vector by a scalar |  | mfml/week-02/02-vector-spaces |
+| additive identity, zero vector | The vector that adds nothing; for columns of numbers, all zeros | 0 | mfml/week-02/02-vector-spaces |
+| n-tuple, row vector | An ordered list of n numbers; a vector written as one row | x^T | mfml/week-02/02-vector-spaces |
+| subspace, trivial subspaces | A part of a vector space that is a vector space itself under the same operations; {0} and the whole space | U | mfml/week-02/03-subspaces-and-the-null-space |
+| null space (kernel) | All solutions of Ax = 0; a subspace (named in mfml/week-01/10-homogeneous-systems) | N(A) | mfml/week-02/03-subspaces-and-the-null-space |
+| linear combination | Vectors each multiplied by a number, then added | lambda_1 x_1 + ... + lambda_k x_k | mfml/week-02/04-linear-independence |
+| linearly independent, dependent | No vector of the set is a combination of the others, so only the all-zero combination gives 0; some vector is |  | mfml/week-02/04-linear-independence |
+| trivial combination | The combination with every number 0 |  | mfml/week-02/04-linear-independence |
+| generating set, span | A set of vectors whose combinations reach every vector of the space; all the combinations of a set | span{x_1, ..., x_k} | mfml/week-02/05-basis-span-and-dimension |
+| basis, ordered basis | An independent generating set: the smallest set that reaches every vector; a basis taken in a fixed order | B | mfml/week-02/05-basis-span-and-dimension |
+| minimal generating set, maximal linearly independent set | Two other names for a basis: no vector can be dropped; no vector can be added |  | mfml/week-02/05-basis-span-and-dimension |
+| standard (canonical) basis | The basis of columns with a single 1 | e_1, ..., e_n | mfml/week-02/05-basis-span-and-dimension |
+| coordinates | The numbers that combine the basis vectors into a given vector |  | mfml/week-02/05-basis-span-and-dimension |
+| dimension | The number of vectors in any basis of a space | dim(V) | mfml/week-02/05-basis-span-and-dimension |
+| nullity, rank-nullity theorem | The dimension of the null space; rank plus nullity equals the number of columns | nullity(A) | mfml/week-02/05-basis-span-and-dimension |
+| norm | A rule that gives a vector one number for its length; it is 0 only for the zero vector, scales with the vector, and keeps the triangle inequality | \|\|x\|\| | mfml/week-03/01-norms |
+| L1, L2, L-infinity norm, p-norm | Sum of absolute entries; square root of the sum of squares; the largest absolute entry; the p-th root of the sum of p-th powers | \|\|x\|\|_1, \|\|x\|\|_2, \|\|x\|\|_inf, \|\|x\|\|_p | mfml/week-03/01-norms |
+| triangle inequality | Going by way of a third point is never shorter | \|\|x + y\|\| <= \|\|x\|\| + \|\|y\|\| | mfml/week-03/01-norms |
+| unit vector | A vector of length 1; any non-zero vector divided by its norm | x / \|\|x\|\| | mfml/week-03/01-norms |
+| dot product | Multiply matching entries and add | x^T y | mfml/week-03/02-inner-products |
+| inner product, bilinear | A product of two vectors that gives a number and is bilinear, symmetric and positive definite; bilinear means linear in each vector separately | <x, y> | mfml/week-03/02-inner-products |
+| inner product space | A vector space with an inner product chosen |  | mfml/week-03/02-inner-products |
+| symmetric matrix | A matrix equal to its transpose | A^T = A | mfml/week-03/02-inner-products |
+| positive definite, positive semi-definite | A matrix with x^T A x > 0 for every non-zero x; with x^T A x >= 0 |  | mfml/week-03/02-inner-products |
+| projection | The shadow of one vector on the line of another | proj_x y | mfml/week-03/02-inner-products |
+| vectorised | Done as one operation on whole arrays inside library code, with no loop written by hand |  | mfml/week-03/02-inner-products |
+| Cauchy-Schwarz inequality | An inner product is never larger in size than the two lengths multiplied | \|<x, y>\| <= \|\|x\|\| \|\|y\|\| | mfml/week-03/03-cauchy-schwarz-and-distance |
+| distance, metric, metric space | The length of the difference of two vectors; any distance that is 0 only for equal vectors, symmetric, and keeps the triangle inequality; a set with a metric | d(x, y) = \|\|x - y\|\| | mfml/week-03/03-cauchy-schwarz-and-distance |
+| angle between two vectors | The angle whose cosine is the inner product divided by the two lengths | cos theta = <x, y> / (\|\|x\|\| \|\|y\|\|) | mfml/week-03/04-angles-and-orthogonality |
+| cosine similarity | That cosine used to compare two rows or two features: 1 same direction, 0 at right angles, -1 opposite |  | mfml/week-03/04-angles-and-orthogonality |
+| orthogonal (perpendicular) vectors | Two vectors whose inner product is 0 | x^T y = 0 | mfml/week-03/04-angles-and-orthogonality |
+| orthonormal vectors | Vectors at right angles to each other, each of length 1 |  | mfml/week-03/05-orthogonal-matrices |
+| orthogonal matrix | A square matrix with orthonormal columns; its inverse is its transpose, and it keeps lengths and angles | Q, Q^T Q = I | mfml/week-03/05-orthogonal-matrices |
+| left inverse, right inverse | B with BA = I; C with AC = I |  | mfml/week-03/05-orthogonal-matrices |
+| rotation matrix | The orthogonal matrix that turns the plane by an angle | R(theta) | mfml/week-03/05-orthogonal-matrices |
+| orthonormal basis (ONB) | A basis of orthonormal vectors; coordinates in it are dot products |  | mfml/week-03/06-orthonormal-basis-and-gram-schmidt |
+| Gram-Schmidt process | A method that turns any basis into an orthonormal basis of the same space |  | mfml/week-03/06-orthonormal-basis-and-gram-schmidt |
+| elementary matrix | The identity with one row operation applied; multiplying by it applies that operation | E | mfml/week-03/07-elementary-matrices-and-lu |
+| LU decomposition | Writing a square matrix as a lower triangular matrix times an upper triangular one | A = LU | mfml/week-03/07-elementary-matrices-and-lu |
+| forward substitution | Solving a lower triangular system from the top row down |  | mfml/week-03/07-elementary-matrices-and-lu |
+| matrix decomposition (factorization) | Writing a matrix as a product of simpler matrices |  | mfml/week-04/01-determinants |
+| Cholesky decomposition | A symmetric positive definite matrix written as a lower triangular matrix times its transpose. Named only so far | A = L L^T | mfml/week-04/01-determinants |
+| determinant | One number from a square matrix; not 0 exactly when the matrix has an inverse; in 2 by 2, the signed area its columns span (named in mfml/week-01/11-the-inverse-by-gauss-jordan) | det(A), \|A\| | mfml/week-04/01-determinants |
+| minor, cofactor | The determinant left after deleting row i and column j; the minor with the sign (-1)^(i+j) | M_ij, C_ij | mfml/week-04/01-determinants |
+| cofactor expansion | A determinant as the sum of each entry of one row times its cofactor |  | mfml/week-04/01-determinants |
+| full rank | A square n by n matrix of rank n |  | mfml/week-04/02-properties-of-determinants |
+| trace | The sum of the diagonal entries | tr(A) | mfml/week-04/03-trace-eigenvalues-and-eigenvectors |
+| eigenvalue (characteristic value), eigenvector | A number lambda and a non-zero vector x that A only stretches or shrinks: Ax = lambda x | lambda, x | mfml/week-04/03-trace-eigenvalues-and-eigenvectors |
+| characteristic polynomial, characteristic equation | det(A - lambda I) as a polynomial in lambda; that polynomial set to 0, whose roots are the eigenvalues | det(A - lambda I) = 0 | mfml/week-04/03-trace-eigenvalues-and-eigenvectors |
+| eigenspace | All eigenvectors of one eigenvalue, with the zero vector: the null space of A - lambda I | E_lambda | mfml/week-04/03-trace-eigenvalues-and-eigenvectors |
+| algebraic, geometric multiplicity | How many times an eigenvalue is a root of the characteristic polynomial; the dimension of its eigenspace, never larger |  | mfml/week-04/04-a-3x3-eigen-example-and-multiplicity |
+| defective matrix | A matrix with some eigenvalue whose geometric multiplicity is below its algebraic one, so it has too few independent eigenvectors |  | mfml/week-04/04-a-3x3-eigen-example-and-multiplicity |
+| spectral theorem | A real symmetric matrix has real eigenvalues and an orthonormal basis of eigenvectors |  | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
+| eigendecomposition | A matrix written from its eigenvectors and eigenvalues. Preview only so far | A = Q Lambda Q^T | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
+| complex conjugate, conjugate transpose | a + bi turned into a - bi; the transpose with every entry conjugated | z-bar, x^H | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
+| Hermitian matrix | A complex matrix equal to its conjugate transpose; the complex form of symmetric | A^H = A | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
