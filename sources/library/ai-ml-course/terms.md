@@ -8,7 +8,9 @@ Read before writing a week; add to it when a week is handed over. See
 Post paths below are under `library/ai-ml-course/semester-1/introduction-to-machine-learning/`
 and are written as `ml/week-01/<file>`, or under
 `library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/` and written as
-`mfml/week-01/<file>`. Each subject has its own table below; a term already in the first
+`mfml/week-01/<file>`, or under
+`library/ai-ml-course/semester-1/introduction-to-statistical-methods/` and written as
+`ism/week-01/<file>`. Each subject has its own table below; a term already in the first
 table is not repeated in the second. Weeks 1 to 3 of ml follow lecturer B. Terms that a removed draft explained
 (lecturer A's week 1, kept in the git tag `ml-week-01-lecturer-a`) are left out until a post
 of the course explains them.
@@ -270,3 +272,34 @@ link back to those posts.
 | eigendecomposition | A matrix written from its eigenvectors and eigenvalues. Preview only so far | A = Q Lambda Q^T | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
 | complex conjugate, conjugate transpose | a + bi turned into a - bi; the transpose with every entry conjugated | z-bar, x^H | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
 | Hermitian matrix | A complex matrix equal to its conjugate transpose; the complex form of symmetric | A^H = A | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
+
+## Introduction to Statistical Methods
+
+A term already in a table above is not repeated here: mean, median, outlier, noise,
+histogram, distribution, normal distribution, standard deviation, variance, quartile,
+population, sample, z-score standardization, and nominal, ordinal, interval, ratio, discrete
+and continuous were first explained in the Machine Learning posts. The week 1 posts here
+remind the reader of each and link back.
+
+| Term | Meaning | Symbol | First explained in |
+| --- | --- | --- | --- |
+| statistics | The science of collecting, organising and analysing data, drawing conclusions from it and deciding with it |  | ism/week-01 (the week page) |
+| categorical (qualitative), numerical (quantitative) | Data that names a category; data that is a number which can be added and averaged |  | ism/week-01/01-types-of-data-and-levels-of-measurement |
+| true zero | A zero that means none of the quantity is there (0 kg), as against an agreed point on a scale (0 degrees Celsius) |  | ism/week-01/01-types-of-data-and-levels-of-measurement |
+| measure of central tendency | One number that stands for the centre of a whole data set |  | ism/week-01/02-the-mean |
+| arithmetic average, sample mean | Other names for the mean; the mean of a sample | x-bar | ism/week-01/02-the-mean |
+| frequency, frequency distribution | How many times a value occurs; a table of values with their frequencies | f, N | ism/week-01/02-the-mean |
+| deviation from the mean | A value minus the mean; the deviations of a data set always add to zero |  | ism/week-01/02-the-mean |
+| centering | Subtracting the mean from every value, so the new mean is 0 |  | ism/week-01/02-the-mean |
+| grouped, ungrouped data | Values listed with their counts or put into ranges; a plain list of values |  | ism/week-01/02-the-mean |
+| mode, bimodal | The value that occurs most often; having two modes |  | ism/week-01/03-the-mode |
+| modal class | For measured data, the range with the most values: the tallest bar of a histogram |  | ism/week-01/03-the-mode |
+| middle position | Where the median sits in the sorted list | (n+1)/2 | ism/week-01/04-the-median |
+| percentile, 50th percentile | The value with a given percentage of the data at or below it; the median |  | ism/week-01/04-the-median |
+| symmetric distribution | One whose left side is a mirror image of its right. (Not the symmetric binary attribute or the symmetric matrix above) |  | ism/week-01/05-skewed-and-symmetric-distributions |
+| skew, right skew (positive), left skew (negative), tail | A long thin stretch of values on one side; the skew is named after the side of the tail |  | ism/week-01/05-skewed-and-symmetric-distributions |
+| multimodal | Having more than two peaks |  | ism/week-01/05-skewed-and-symmetric-distributions |
+| empirical relationship | A relation seen in data and not proved from theory, such as mode = 3 median - 2 mean for moderately skewed data |  | ism/week-01/05-skewed-and-symmetric-distributions |
+| measure of variability (dispersion, spread) | One number for how far the values lie from the centre |  | ism/week-01/06-why-the-centre-is-not-enough |
+| range | The largest value minus the smallest |  | ism/week-01/06-why-the-centre-is-not-enough |
+

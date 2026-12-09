@@ -1,0 +1,105 @@
+[00:56:16] Instructor: Okay, you don't look at the right side, you tell me, okay, types of vehicle owned, 2 Wheeler, 4 Wheeler, which category? Sorry, this categorical or which categorical, right? This is categorical and nominal. Okay, this is actually there is no ranking in that right types of vehicle owned by we don't generally rank that somebody who has 2 wheeler, okay, is lower than who has 4, okay, we don't do that, right? So of course, if we do that, then it will come under that ordinal, okay. But this is the way then product satisfaction unsatisfied new. What is that category here? Category, this is categorical, of course. Product satisfaction unsatisfied, neutral, fairly satisfied, satisfied. This is nominal or ordinal.
+[00:57:13] Student 16: It's ordinal because we have the ranking.
+[00:57:14] Instructor: Ordinal, right? Because ranking is there.
+[00:57:17] Student 16: Yeah.
+[00:57:18] Instructor: To how many magazines do you currently described? 01234? This is, you can see here, countable and have a finite number of possibilities. That is, it comes under it is number numerical and discrete. Okay, how tall are you in inches? It is actually continuous ratio. Why? Because if it is zero zero inch zero inches tall tall means actually the how tall is it? Zero means that person is not there, right? Similarly, weight also zero means it is that. That thing is not there, right? So therefore it is both are phase shift, whereas temperature is of course, I we have already seen that it is interval. OK, so these are all about the data types. OK, yeah.
+[00:58:14] Student 28: Sir, Sir, roll number where it belongs to.
+[00:58:19] Instructor: Roll number actually it is discrete right? 123456 etcetera 100 discrete it comes
+[00:58:23] Student 29: It's great.
+[00:58:25] Instructor: under discrete. But one thing I would like to tell you in this thing roll number actually in your data if you see roll number will be there OK that one first one, second one, 3rd one. But we don't take that into consideration at all in our data. If you remember, do you agree with me?
+[00:58:46] Student 28: Mhm.
+[00:58:47] Instructor: Of course, that will be OK. The first one, second one that OK for that only we will use that, but we will not utilise it as a feature, right?
+[00:58:57] Student 28: Right.
+[00:58:58] Instructor: Right, you are right, understood, right? My point. So this is actually okay because to identify a thing we will use that number, okay, that roll number.
+[00:59:10] Student 28: Okay.
+[00:59:14] Instructor: So now we are going to see the measure of central tendency, measure of central tendency, that is, measure of central tendency provides a very convenient way of representing a data with a single number that describes the significance of the whole data set. Okay, so measure of the central tendency provides a very convenient way of representing a data set with a single number. That describes the significance of the whole data set. Okay, so that first one you that comes to your mind is mean, right? Me, that is average, average, you fit that definition here. It is a single number. It describes the significance of the. Whole data set, right? That is average mean or average.
+[01:00:15] Instructor: You will you will add all the numbers and divide it by the total number. So then mean, median mode, this I'm going to define. So these 3 measures are measures of central central tendency. Okay, this will give you only single number that will represent the significance of the data, the whole data. So this is very simple, okay, commonly used measure are average or mean, okay, you just sum all the values, data values and divide it by the total total number. Okay, how many? Element, how many datas are there? Total number of datas divided by north. OK, you see here there are 2 things are there. One is actually simply if you are given like that. Suppose you are given a data,
+[01:01:19] Instructor: sometimes frequency wise you will give OK, so this data these many times it will occur. So you have for that, what you have to do is you have to multiply that data with the frequency and then after that you have to add, then you have to divide it by nn is actually the frequencies you have to multiply and add. Okay, so that is what we okay, let me give you the examples, then you will understand these are very simple. Concepts. I have some data OK 392943 etcetera this data OK so this is actually correct the time shown below for 10 consecutive workdays OK so. OK, so now how do you compute the average for these 10 numbers?
+[01:02:17] Student 7: Everything and begin by.
+[01:02:17] Student 10: Samvol number.
+[01:02:18] Instructor: How do you sum all these numbers right? 39 + 2943 etcetera that gives to 396
+[01:02:19] Student 4: Sum of numbers divided by total.
+[01:02:20] Student 10: Yeah.
+[01:02:23] Student 11: Yeah.
+[01:02:25] Instructor: divided by that OK number of datas number of datas are 10 so 10 so therefore it
+[01:02:29] Student 11: Total number one.
+[01:02:32] Instructor: will be. 339.6, 396 by 10, therefore 39.6. Now this is a very simple one, OK? That's why only one example is given here. Another thing is frequency, OK? So hours spent watching TV okay one hour, 2 hours, 3 hours okay so one hour how many are watching one not 4 people are watching one hour okay in a group of people one not this is what you call frequency okay one hour one not 42 hours 130. 3 hours 38. So total number of hours watching is actually it is not one not 4 + 130 plus 36 because one hour I total number of hours watching one not 4 people have watched one hour, 130 people have watched 2 hours, 98 people of 3 hours. So therefore I have to multiply.
+[01:03:34] Instructor: One not 4 by one then 130 by 298 by 3 then I have to add OK so that is why I one not 4 * 1 gives me one not 4 that is FY right? This formula is here FY divided by north that frequency. I have multiplied by this north I have to calculate so FY so FY is one not 4 * 1130 * 2 that is 26098 * 3294. So this total is actually 658. Okay, 658 is the okay. So now what is the total number of people watching that is actually that one not 4 + 130 + 98 right? So I am averaging okay so 332 I am dividing it. So this frequency I have to.
+[01:04:35] Instructor: The total number of frequencies I have to I have to add, OK, that is my total number here, right? Because this many times I am multiplying, right? So therefore I have I should not divide it just by 3 + 2 + 16, OK, it I should divide it by 330. 2 So that is 1.98. So this is simple, very simple. OK, so maybe.
+[01:05:04] Student 30: Sir, what we call this value 1.58.
+[01:05:05] Student 31: Sir.
+[01:05:12] Instructor: Wow, no. What is your question? Could you repeat your question? What is?
+[01:05:17] Student 30: What we call this value 1. 58 as a definition.
+[01:05:20] Instructor: 1.98 average average or mean?
+[01:05:24] Student 30: Average of this.
+[01:05:25] Instructor: Mean Mean means actually this is actually what does it imply actually 1.98.
+[01:05:27] Student 5: What is the unit for this me?
+[01:05:31] Student 32: Is it hours of spent watching or something else?
+[01:05:34] Instructor: Exactly 1.9, exactly.
+[01:05:38] Student 31: Sir, why we shouldn't add hours spent watching
+[01:05:38] Instructor: Hours one.
+[01:05:40] Student 31: TV? I didn't understand like why we are not supposed to add that.
+[01:05:45] Instructor: Because what I am doing is this is one not 4, okay. This is total hours of watching, correct? Total hours of watching. This is actually frequency. Frequency is the number one not 4 is the
+[01:05:57] Student 31: Yeah.
+[01:06:01] Instructor: number total number of data. One occurs how many times? One not 4 times, correct?
+[01:06:08] Student 31: Okay.
+[01:06:08] Instructor: 2 occurs 130 times, 3 occur 90 times, 98 times. OK, therefore, you that here what you are doing in this case. In this case, this occurs only one time, right? So that is why you are adding 1 + 1 + 1 + 1 + 110. Okay, that is why you are taking 10 here it is not so. This one occurs 104 times. This is 130 * 98 times. So therefore the total number of times is 332. Okay, it is not this one because it is not just occurred only one time. Or 2 times, right? One occurs 41, not 4 times. That's why.
+[01:06:50] Student 31: Okay, thanks.
+[01:06:54] Instructor: This is, yeah, please ask me.
+[01:06:55] Student 33: Is it? So is it we can say on average 332 children watched 1.5 hours.
+[01:07:06] Instructor: 5581.98 hours exactly.
+[01:07:12] Student 22: Do we have any units for meal?
+[01:07:13] Student 5: Sorry.
+[01:07:15] Instructor: No, we don't have that is maybe actually you
+[01:07:16] Student 22: No, you.
+[01:07:19] Instructor: can use the same unit okay that is one point same unit you can write you can use here sorry 1. 98 hours okay suppose if it is in terms
+[01:07:29] Student 34: Okay.
+[01:07:30] Instructor: of weights of this thing whatever that comes here. That unit you can write, yes, of course, you can attach a unit here.
+[01:07:37] Student 22: Okay. So there is no kind of like standard unit and all. So whichever is from the private,
+[01:07:42] Instructor: No, it depends on the data, data, data. Yeah, exactly.
+[01:07:44] Student 22: yeah. So could you go back to the earliest slides, sir, if you don't mind?
+[01:07:50] Instructor: Yeah, this one or the previous one?
+[01:07:50] Student 22: Before that previous also. Previous one, sir. Okay, so this is mean.
+[01:07:57] Instructor: This one previous. Yeah, this is also me. This is actually you can give 2 ways.
+[01:08:02] Student 22: What about this?
+[01:08:07] Instructor: Okay, that is here the frequency here is instead of 104113098 here it is only one time it is occurring. That is why you are adding only one because it is one in 391 * 291 * 43. By 1 + 1 + 1 + 1, OK, that is 10 here. The one thing occurs these many times one hour, one not 4 people have watched, right? So 194 times it is there, OK, so that is why here it is just 111 baras here the numbers are.
+[01:08:49] Student 22: And Sir, that clarifies.
+[01:08:51] Instructor: This mean. Actually, there are look, you can see yourself that it is a center center tendency because every score contributes to the value of the.
+[01:09:07] Student 5: Mhm.
+[01:09:08] Instructor: If I hear some back back noise, can you mute yourself?
+[01:09:09] Student 5: I have some.
+[01:09:17] Instructor: Yeah. Mean is the most stable among other measures of central tendency. Why? Because every score contributes, right? That is to the value of the mean. Then second thing is actually it may easily be affected by the this is the disadvantage, of course, OK, easily affected by the extreme scores. OK, for example, in suppose a for a course, OK, suppose somebody gots 99 and the next mark is 70. OK, then of course, because of the 99, the mean will go up. Whereas that will not be the correct measurement, right? So sometimes that is a problem, okay, with that mean some the sum of each scores okay distance, okay, it may easily affected by the extreme scores, okay, that extreme scores will definitely affect the mean. The sum of each scores distance from the mean is zero.
+[01:10:23] Instructor: This is very simple to observe. OK, for example, here it is 39.6 correct? You subtract 39 from 39.6 from 39 it is 0. 6, this is 29 minus. 39. 6 that 43 minus this thing 52 then you after subtraction you add all these numbers, what will you get? You subtract each data the mean zero you will get zero. Okay,
+[01:10:53] Student 16: Zero.
+[01:10:56] Instructor: so that is what it you can check it okay at home you can you subtract this number 39. 6 from each data value and take the sum you will get zero. The sum of each scores distance from the mean is zero. OK, that is what actually this point I want to emphasise because have you heard about centering a data? Centering a data.
+[01:11:28] Student 7: No, sir.
+[01:11:28] Student 16: No.
+[01:11:28] Instructor: In machine machine learning, you okay, suppose you are getting a raw data, right? So first actually preprocessing at this time of preprocessing. What are the general way of doing it? You will remove the outliers right and you will normalise the data. Have you heard about it normalising your data?
+[01:11:53] Student 25: Yes, sir.
+[01:11:54] Instructor: That is first you will subtract the mean from the center from the data.
+[01:11:54] Student 26: Yes, sir.
+[01:11:54] Student 35: Yes.
+[01:12:00] Instructor: That is what you call centering the data. Okay, Centering the data means just subtracting the mean from the data value. Okay, so after you do that. Then if you sum all the resultant numbers, you will get zero, okay. So that is and normalization is something more, okay. First you center it, then after that you have to divide that number by its standard deviation, okay, that is because standard deviation we have not introduced so far. So once you divide it by Saturday, that will that data is normalised data, OK, very important thing, OK, very simple thing, but very important. It may not be an actual store in the distribution. Yes, of course, because of the extreme scores and all those things, right? It will be affected by extreme scores.
+[01:13:01] Instructor: Definitely, it is very easy. But this is a big advantage, easy, as you can see in the computations, right examples, it is very easy to compute, OK. So when to use the mean? If there are not outliers, okay, outliers I will define very soon, okay, outliers and extreme values, then you can of course go for this, okay. Next central measure is this mode, okay. Mode is what is that mode, the category or score with the largest frequency in the distribution. Please remember it is not actually this confusion should not. Mode is actually bigger, largest, right? That is what you call mode. It is not that the largest data value, no. Okay, it is not largest data, largest frequency in the distribution.
+[01:14:07] Instructor: Okay, so here I have given a system manager in charge of a companys network, keeps track of the number of several failures, sorry, server failures that. Karinya Day. Number of server failures that occur in a day. So compute the mode for the following data, which represents the number of server failures in a day for the past 2 weeks. OK, so 1303, etcetera, etcetera, right? So how many OK, what is the? Moved here, this among this data, can you compute? What is a mode?
+[01:14:47] Student 25: 26
+[01:14:51] Student 36: 33.
+[01:14:52] Instructor: 333 is the mode because 3 occurs how many times? 12345 times it occurs. Yeah.
+[01:15:00] Student 11: 5 times.
+[01:15:02] Instructor: So this 3 is the okay. So now why do you? Why do you think that this is the correct measurement for this system manager? Why he is not taking the mean instead of taking the mean, why he is considering more?
+[01:15:25] Student 37: Sir, there is an outlier in the data so that
+[01:15:28] Instructor: Yeah, there is an exactly good first
+[01:15:29] Student 37: can.
+[01:15:31] Instructor: observation is there is an outlier 26 is very big number, right? So that so mean is not the appropriate measurement here. Okay, so now what is actually mostly what is repeated, okay, that server failures how many. Because that is what he is interested. OK, that is why this mode is appropriate. So it can be used when the data are qualitative as well as quantitative. Of course, it may not be unique. This is one thing. OK, mean.
+[01:16:02] Student 31: Sir, I have a question.
+[01:16:03] Student 16: Sir.
+[01:16:04] Instructor: Yeah, Jesus.
+[01:16:05] Student 31: Sir, what if the data is not repeated?
+[01:16:10] Instructor: Repeated that is what that is the second second one will answer you okay for
+[01:16:16] Student 31: Okay.
+[01:16:17] Instructor: example okay so you can take anyone right anyone you can take of course that if it is not repeated actually mode may not be the right. Correct this thing, I think, but what is the mode here?
+[01:16:34] Student 31: Okay.
+[01:16:37] Instructor: Any number you can take pick up right blindly if you want to follow the
+[01:16:40] Student 10: Play.
+[01:16:42] Instructor: definition, you can pick up any number, okay. That is why, for example, here in this cat in this thing, 3 occurs 5 times, okay, so I am providing one also occurs 5 times, okay, I will remove the 26I will remove.
+[01:16:51] Student 31: Okay.

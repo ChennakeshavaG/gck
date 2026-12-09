@@ -1,0 +1,155 @@
+[00:17:21] Instructor: one, textbook 2 like that. OK then this you see here the conditional probability and Bayes theorem are covered in 2 classes. That means 4 hours, OK. So under that, these are the topics, okay, these topics and probability distributions are covered in 2 classes. Okay, so this is these are the topics and hypothesis testing that is also hypothesis testing is covered in 7th class. And 9th class, 8th class is for complete review. Okay, suppose in case if you are unable to cover, if we got slow down or anywhere and if you are unable to cover some, then we will use utilise this class little bit and then we will take the review, we will give the review of the first 7. Sessions okay, so why we are review our days that review of the all the previous classes is taken and that this 8th lecture why because up
+[00:18:25] Instructor: to 8 lectures is for that the portion for mid semester. Examination mid semester examination up to 8th lecture okay then hypothesis test only it will be covered in 2 classes only half part would have been covered in the 7th lecture. So therefore 9th 9th lecture remaining sorry 9th lecture and 10th lecture okay both. We will cover in the hypothesis testing, okay, the 10th and 10th is over, 11th and 12th, 13th, 14th, that is time series is little bit longer, one actually very huge large portion, so therefore the time series we will be. Covering in 11th, 121314, OK, and then 15th is that Gaussian mixture model that is one class. And then after that we will review that is review of all the lectures, OK, so maybe at that time you can ask what
+[00:19:31] Instructor: something is not clear. You can make it clear okay in this class. Okay, so these are the so this is actually for there will be 4 webinars that we will cover the problems. Okay, so problems we problems of course we will cover in the lecture class also some more number of problems will be covered. in. Webinars, okay, 4 webinars will be there that will be conducted during weekdays. Okay, so that will be that has to be fixed at 1:00 and half hour. Okay, so only one weekdays means only so only 4 webinars. Okay, so therefore please attend that also without okay fail. So this is actually these are the evolution components. So far, any questions are there anything is not clear or? OK, we will evaluation components, we call it as EC one, EC 2, EC 3. OK,
+[00:20:36] Instructor: EC one is evaluation component one, evaluation component 2, evaluation component 3. This EC one consists of quiz one and 2 and assignment one and 2. There will be 2 assignments. And 2 quizzes both are online of course. So you will this is take home only okay online take home. So this will be assignment will be given to 10 days before okay the 10 days before. So you have to so first assignment carries 10 marks 10 percentage. Second assignment also carries 10 percentage. Similarly, quiz one and 2 that will be 5%, 5% okay, that is so 10%, quiz one is 5%, quiz to 5% quiz will you will so that we will give you 7 days time. Okay, that means any suppose if it is 45 minutes quiz, you have to write the quiz at a stretch.
+[00:21:37] Instructor: Okay, anytime in those in that 77 days period. Okay, so any so among the 7 days, anytime you can choose. Your convenient time but at a stretch one stretch you have to complete okay and it will be the correction everything is automated okay so it will be so if you the after complete after the one week after one week is over you will okay it will give you the results okay not immediately. So after that you can any issues are there you can contact us okay so but there is the definitely we will we will take care that everything is proper even because it is automated before that we are very careful and we okay put the correct answer and all those things and there won't be any problem. OK, quiz one and 2 quiz one will be quiz one and assignment one will be before mid semester tested and quiz 2 and assignment
+[00:22:38] Instructor: 2 will be after mid semester tested OK and that comprehensive exam. So now what is the mark the EC 130%? OK, that quiz 10%, assignment 20%, mid semester test 30%, comprehensive examination 40%. So I have not told you the portion for comprehensive examination. Please note that it is complete. OK, first lecture one to lecture 16, OK. It is not lecture 9 to lecture 16, OK, lecture one to lecture 16 that is comprehensive examination portion mid semester test one to 8. OK, so and this is closed book. This is open book. Closed book means you cannot bring any book or anything, but open book means you can bring your. No, bring your textbook, reference books and one more thing is that watermarked okay, I am emphasising that watermarked the slides okay will be provided to you in PDF form.
+[00:23:42] Instructor: You can take print out and bring it to the exam hall. Okay, so here I have syllabus for mid semester test is one to 8 and syllabus for comprehensive examination all topics okay. So my okay, yeah, yes, tell me.
+[00:24:03] Student 8: Sir. Sir, can I ask, Sir, these EC 2 and EC 3 those will be objective or it is a subjective you need to write?
+[00:24:14] Instructor: Subjective, subjective, subjective examination. Who is only objective type? Who is one and 2 will be only will be
+[00:24:17] Student 8: Okay.
+[00:24:20] Instructor: objective type questions. Yeah, these are all subjective, yeah.
+[00:24:22] Student 8: Okay, sir, thank you.
+[00:24:26] Student 1: Open book, yeah.
+[00:24:26] Student 9: One more question, Sir. EC 2 and EC 3, are we supposed to take it in the examination center or how is that?
+[00:24:33] Instructor: Examination center, exactly examination center.
+[00:24:35] Student 9: Both.
+[00:24:36] Instructor: You have to go to the exam, you have to choose your examination center, okay, that will be given by operation teams. They will give you, okay, these are the centers you have to choose and then you have to go to that place accordingly. And some university, these are some companies are some. Colleges, okay, the centers should be there, so you have to go there and yeah.
+[00:24:59] Student 9: Both EC 2, both EC 2 and EC 3, right Sir?
+[00:25:03] Instructor: EC 3, both EC 2 and EC 3, yeah.
+[00:25:05] Student 9: Okay.
+[00:25:07] Student 10: An assignment is also subjective, so...
+[00:25:07] Student 9: Yeah.
+[00:25:09] Instructor: Assignment subjective only, but it is okay take home, right?
+[00:25:10] Student 5: Han.
+[00:25:14] Instructor: You can refer your onwards on this.
+[00:25:16] Student 10: I mean, we need to, we need to write in copy and then scan
+[00:25:17] Student 11: Okay.
+[00:25:19] Student 10: and then upload it, something like that.
+[00:25:21] Instructor: Exactly, yeah, no trust.
+[00:25:23] Student 10: Okay.
+[00:25:26] Student 12: Sir, can we take handwritten notes also to
+[00:25:26] Student 13: Hi Sir, good morning.
+[00:25:28] Student 12: open book exam?
+[00:25:31] Instructor: Which one?
+[00:25:32] Student 12: Handwritten notes.
+[00:25:35] Instructor: Handwritten notes actually the previously it was there, now it is handwritten notes. It's not permitted now actually yeah, only the textbook and the slides, watermark slides. Okay, handwritten.
+[00:25:51] Student 12: If slides print out has some handwritten notes, that is also not allowed.
+[00:25:56] Instructor: No, they check it in the examination center
+[00:26:00] Student 14: So, do we need to carry or this light that
+[00:26:00] Instructor: and yeah.
+[00:26:02] Student 14: will be given by you?
+[00:26:05] Instructor: Pardon?
+[00:26:07] Student 14: Do we need to carry the slides that will be given by you on the textila?
+[00:26:11] Instructor: Given by instructor will upload it in the MS teams, the same place you are attending, right? So we will upload it here. So you have to download it and take the print out, print out and come there. OK, so therefore at least 10 days before it will be given to you so that you will have enough time to take the print out and. Come to the center.
+[00:26:35] Student 11: Sir, in mid semester test like.
+[00:26:35] Student 8: Sir, book.
+[00:26:35] Student 13: Sir, there are 3 textbooks mentioned. There are 3 textbooks mentioned in this handout doc. So are these textbooks available on the
+[00:26:42] Instructor: Yes.
+[00:26:45] Student 13: OpenAthens portal or do we have to prepare it from outside?
+[00:26:47] Instructor: No, you have to. I think you have to buy it. I think so it is not freely available. Okay, or at least yeah.
+[00:26:59] Student 13: Okay. Okay, Sir, yeah, thank you.
+[00:27:06] Student 15: Is it mandatory to buy a textbook?
+[00:27:06] Student 5: Sir.
+[00:27:11] Instructor: Actually, what you can do is you one of you can buy okay share the money and buy the this what is that this soft copy okay instead of hard copy soft copy and. You can share it among yourselves, right? That will be better.
+[00:27:35] Student 15: Do you have any Amazon or Flipkart links to buy those books?
+[00:27:36] Student 5: Sorry.
+[00:27:37] Instructor: But no actually our slides are enough but in case okay if you want to refer
+[00:27:43] Student 15: Okay.
+[00:27:44] Instructor: something okay for example there are some issues are there okay for one one is actually in textbook we will in the first class we define. What is quartile? OK, quartile definition is in textbook one definition is given. OK, in reference book, slightly variation of that is given, but we will follow only the textbook. OK, that is also given in the slide. OK, so we mainly follow that one. Suppose in case if you want to refer something, OK, you can use that. So therefore, in that for that purpose, you can use it for reference and all most of the things actually we. No, I, yes.
+[00:28:34] Student 5: Sir, so the lecture provided below or the notes provided by you, is it sufficient for exam preparation or
+[00:28:43] Instructor: Exactly, sufficient, sufficient if you know if you understood
+[00:28:43] Student 5: do we?
+[00:28:48] Instructor: the concepts given in the slides very clearly, that itself is enough for okay doing problems and all.
+[00:28:53] Student 5: Nothing. Got it. so textbooks are for reference if you want to do more practice,
+[00:29:02] Instructor: Okay.
+[00:29:06] Student 5: solve more problems.
+[00:29:06] Instructor: Exactly, yes, because you don't want to limit yourself
+[00:29:09] Student 5: Yes, sir.
+[00:29:11] Instructor: to okay, that is exam point of view, right? Do you know you want to okay,
+[00:29:14] Student 5: I am fine.
+[00:29:17] Instructor: so that for that actually okay, that your textbook suppose if you buy because suppose in case because these are all.
+[00:29:26] Student 1: Okay.
+[00:29:27] Instructor: You are doing M Tech, right? So therefore, it is not just actually blindly you are not studying anything, right? Whatever you are applying, you know the basic reason and all. So therefore, when you do your projects and all, OK, so you will have that higher level of cognition. Okay, that is okay. If I instead of applying this, if I apply that technique, it is good, right? So that type in that point of view, I am I would like to like you to study this course. Okay,
+[00:29:55] Student 5: Do anything.
+[00:29:58] Instructor: so this is actually of course, if you study whatever we are giving and this thing definitely will get a good mark. Okay, that is not a problem, but we I want you to be very familiar familiarise yourself with this basic concepts of statistics, okay.
+[00:30:13] Student 5: Actually.
+[00:30:16] Student 11: Sir, one more question like how many question
+[00:30:16] Student 5: Yeah.
+[00:30:18] Student 11: will be there in the quiz, R assignment, and mid semester exam?
+[00:30:22] Instructor: At mid semester actually depends. Sometimes we have given 6 because if it is if they are big questions, 6 questions, okay, some somewhat medium level 8, okay, that it depends on the okay, the computation, number of computations and all those things, okay, it varies okay, 6 to 86 to 89.
+[00:30:41] Student 11: Okay, 628, okay.
+[00:30:42] Instructor: 6 to 8 generally.
+[00:30:45] Student 5: Sir, one last question from my side. Sir, in the mid semester exams,
+[00:30:47] Instructor: Yes, please.
+[00:30:50] Student 5: you said we have to prepare for 8 modules, okay, for the exam, right?
+[00:30:56] Instructor: You not 8 modules, 88 lectures. Modules are different.
+[00:31:01] Student 5: Okay, Sir, for 8 lectures, so there is no fix thing like that question will come from this concept. There is no some weightage kind of thing.
+[00:31:13] Instructor: You will understand, you will understand that actually there are very, these are all very standard methods, okay? Once you have, once you go to the probability theory Bayes theorem, actually Bayes theorem based on Bayes theorem, that is standard, okay. So based on that, okay, if. So you can understand, okay, in the course of time, okay, these are the questions okay can be asked like that, okay.
+[00:31:42] Student 16: Sir, I have a question.
+[00:31:42] Student 17: The quizzes.
+[00:31:43] Student 5: Yeah, thank you.
+[00:31:43] Instructor: Yeah.
+[00:31:45] Student 16: so it's regarding that you.
+[00:31:46] Student 17: Sir, the quizzes and assignments are same for
+[00:31:49] Student 16: Yeah.
+[00:31:50] Student 17: all the section or just like for this section only like all the professors will
+[00:31:56] Instructor: Quizzes, quizzes assignments. Actually, what we will do is because this dates are
+[00:31:56] Student 17: have their own quizzes.
+[00:32:01] Instructor: not fixed yet, okay? We have to fix very soon by that time,
+[00:32:05] Student 17: Hey.
+[00:32:06] Instructor: okay that for example, suppose this week I am going to give this up to previous week, whatever we have covered that will be the syllabus. Okay. We understood.
+[00:32:18] Student 17: Yeah, but will it be the same for every section, like all the section, other sections and every section will get
+[00:32:23] Instructor: Exactly, every section, every section, every section. But quiz actually we have,
+[00:32:27] Student 17: the same quiz.
+[00:32:30] Instructor: we will have that 150 questions will be there. So the system, the taxila system will our ELA portal has the capacity to pick up 10 random
+[00:32:35] Student 17: MM.
+[00:32:40] Instructor: questions to can give it to you. Okay, so therefore everybody will get the
+[00:32:44] Student 17: Okay, good.
+[00:32:45] Instructor: different questions.
+[00:32:48] Student 17: Okay, got it, got it.
+[00:32:51] Student 16: Sir, I have a question.
+[00:32:52] Instructor: Yes.
+[00:32:54] Student 16: so like you mentioned about the textbook for passing the examination, my but my objective is to also get some job in open a I or anthropic thing. So do you recommend any other textbook or like I am not only focusing the passing
+[00:33:05] Instructor: Ok.
+[00:33:09] Student 16: the exams from that perspective, if you can suggest some textbook.
+[00:33:11] Instructor: Okay.
+[00:33:14] Student 16: Or material.
+[00:33:16] Instructor: Actually, our this the textbooks which we mentioned here are good enough okay for your for your deep understanding and all those things for as far as statistics is concerned, I hope only statistics point of you are asking, right?
+[00:33:31] Student 16: Yeah.
+[00:33:31] Instructor: Any other okay for that these books are enough.
+[00:33:36] Student 16: Okay, yeah, thanks.
+[00:33:40] Student 18: Sir, one question on the EC 2 you mentioned is
+[00:33:40] Student 19: One thing I have a question.
+[00:33:42] Instructor: Yaya.
+[00:33:44] Student 18: the hypothesis testing it is split across 3 sections, 3 sessions. So it is one session is before the mid mid sem exam.
+[00:33:50] Instructor: Yes.
+[00:33:54] Student 18: So will that also be included for the exam?
+[00:33:54] Instructor: This is. Yes, of course, yes, that part, that part particular part will be
+[00:34:00] Student 18: Correct.
+[00:34:02] Instructor: included there. Yeah, because that is actually that will be based on the normal distribution. There are distribution functions I showed you right normal distribution, t distribution, F distribution here it is there. In this module, it is distribution functions. Yeah, this is normal that one that those things which are covered before mid semester will be based on normal distribution. Then after that, okay, hypothesis you will use this distribution functions. So after that 9th and 10th, we will use this T distribution, F distribution, and chi square, okay. So it will be included, definitely, yeah.
+[00:34:50] Student 8: Right, Sir, I have one question regarding exam schedule. Will it be one exam per day or how it
+[00:34:55] Instructor: Hello.
+[00:34:57] Student 8: will follow the pattern? For example, this semester we have 4 subjects, so it would be on 4 different days or it would be in a different pattern for us?
+[00:35:03] Instructor: Yeah. Ahh. That sometimes, okay, so. I am not that much. I don't know whether sometimes it may happen that afternoon, morning and afternoon. I have seen actually I didn't know the okay exactly what exactly I know don't
+[00:35:30] Student 1: It's mentioned research.
+[00:35:32] Instructor: know, but sometimes I have seen students coming
+[00:35:36] Student 1: It's mentioned morning and afternoon.
+[00:35:36] Instructor: for. Morning also, morning they are coming in the afternoon also I have seen. Okay, so probably sometimes it may happen, I hope, yeah.
+[00:35:49] Student 8: But then clarity will come, maybe.
+[00:35:50] Instructor: But I am not sure. Okay, for sorry for that.
+[00:35:53] Student 20: Okay.
+[00:35:56] Student 1: Sir, in the schedule, it is mentioned the morning and afternoon, one one session in the morning and one session in the afternoon. Will it be changed or the same thing will be followed?
+[00:36:04] Instructor: Yeah. Same, same, same thing because this is fixed.
+[00:36:09] Student 8: okay.
+[00:36:09] Student 1: Yeah.
+[00:36:10] Instructor: This are all fixed actually this 26th mid semester mid semester 4 month that is
+[00:36:11] Student 1: Yeah. Yeah.
+[00:36:16] Instructor: fixed because that actually everything is fixed.
+[00:36:18] Student 1: Yes, yeah.
+[00:36:18] Student 8: Okay.
+[00:36:22] Instructor: And you have seen the calendar also, right? Calendar, have you seen?
+[00:36:25] Student 1: Yeah, in the calendar it's mentioned.
+[00:36:28] Instructor: Yeah.
+[00:36:30] Student 8: Thank you. I just saw it.
+[00:36:30] Instructor: Calendar, if you go to the calendar, you can see whether all are okay same day, this all those things that exam dates, everything is available there, okay, so you can see in the calendar.

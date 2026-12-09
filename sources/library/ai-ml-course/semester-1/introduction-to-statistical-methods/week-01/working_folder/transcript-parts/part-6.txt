@@ -1,0 +1,168 @@
+[01:34:38] Instructor: now what is the median here one?
+[01:34:39] Student 10: No, Sir, I am not I am not asking to calculate mean median mode. Let us say I have everything I have calculated and it is fitted under the positive SQ and negative SQ both. So we have a 2 different set of data then how to choose which one in both scenario?
+[01:34:49] Instructor: Okay. Okay.
+[01:34:54] Student 10: Basically that is what I am asking. I am not asking to calculate and explain everything, but if I have let us say.
+[01:35:00] Instructor: Which which measurement you want to choose? That is one. Okay, no, that this is actually will tell you only the nature of the data. Okay, that is what is that? Sorry, not nature of the data, distribution of the data, how they are distributed. Actually, that you go to decide using that OK scenario only, OK, that scenario or the nature of the data only, OK, that is a suppose if the mode again.
+[01:35:29] Student 1: Yeah, it means that for one single scenario either it will be positive skew or negative skew only, but it cannot have a combination. Yeah.
+[01:35:36] Instructor: you can, this is only just the distribution using
+[01:35:37] Student 10: Okay.
+[01:35:40] Instructor: this, you cannot decide, you cannot decide that.
+[01:35:41] Student 1: Yeah.
+[01:35:43] Student 10: No, so if I have a if I have a data and which
+[01:35:44] Student 40: Link bhee dega naa toh kitna ke saath ye toh app generated hai manually isco koi
+[01:35:47] Student 10: for which the.
+[01:35:47] Instructor: Yeah.
+[01:35:49] Student 40: connection karne pe hai aur maine toh sirf calculation check ki logic.
+[01:35:56] Student 10: If I have a data and which is, let us say, the distribution is positive skew,
+[01:35:56] Instructor: I know, yeah, please. Mhm.
+[01:36:02] Student 10: then which option should I choose? Should I choose median, mean, or more for a better?
+[01:36:07] Instructor: That is what actually this is this distribution using this distribution you cannot decide that is what I am that is what I am saying this using this
+[01:36:15] Student 10: Okay.
+[01:36:18] Instructor: distribution gives you the how this negatively skewed. So this will give you the idea how the data are distributed. Okay, that's all. Okay, that is actually you have to go to the nature of the data, that is scenario okay, which got mode or mean which which you have to see the outliers, this thing, everything you have to see, then you have to decide, okay, not this by this one.
+[01:36:46] Student 10: Okay, thank you.
+[01:36:48] Student 16: Sir, one question for the previous slide.
+[01:36:49] Student 29: Sir.
+[01:36:49] Student 22: Sir.
+[01:36:52] Student 16: Yeah, it is just my thing. I am not sure if the it happens in the real time scenario. In the negative skewed, you mentioned mean is less than median and then mode.
+[01:36:59] Instructor: Ha.
+[01:37:03] Student 16: Can it be like situation when mean is less than mode and then median?
+[01:37:08] Instructor: I know it don't it don't happen. Yeah, you can check it don't happen.
+[01:37:12] Student 16: okay.
+[01:37:12] Instructor: In that category, this will be the ad app, definitely, yeah.
+[01:37:16] Student 16: Okay, thanks.
+[01:37:18] Student 12: Sir, do we use these things for multimodal
+[01:37:20] Instructor: Actually, let us. Yeah, I'll tell you.
+[01:37:21] Student 12: distribution as well? Do we use these kind of things?
+[01:37:29] Instructor: Of course, you can use, but there actually the no mean, median, multimodal when multi variable, right? Multimodal means relative variable you are talking about, right?
+[01:37:39] Student 12: Like multimodal will have multiple peaks in the distribution.
+[01:37:43] Instructor: Multiple okay in that case each you have to compute the okay this one you cannot that talk about like that. But for each feature you have to talk you have to calculate the everything but that is mean median this thing then positive is true etcetera okay it is not that okay together everything you can that will be very confusing one. There is no such idea, is there?
+[01:38:09] Student 22: For which distribution this model will come, sir? This by pounder will be optimal.
+[01:38:13] Instructor: actually one thing I will tell you this is very useful for us when we grade OK this data OK that marks data of marks will be there we have right. So at that time suppose if we get this negatively skewed this thing. What we can understand? Can you tell me?
+[01:38:38] Student 22: But there is no negative marking concept, right?
+[01:38:41] Instructor: No, not done that one. No, the mark mark is mark is positive only.
+[01:38:41] Student 39: Many students have low mark. Many students have less mark.
+[01:38:46] Instructor: Yeah, this is from zero to 100. Okay, zero is this side and 100 is this side, yeah. What does this imply? What does this imply?
+[01:38:58] Student 41: Ask.
+[01:38:59] Instructor: What does this imply?
+[01:39:00] Student 41: Most of the students would have got less marks when in case of negative skew.
+[01:39:03] Instructor: Very, very good, very good, very good, very good. Actually,
+[01:39:03] Student 39: Yeah.
+[01:39:07] Instructor: negatively skewed means actually most of the students have not done well the examination. Okay, so that is why you see the average is gone below here. You can see here, okay, very low average, okay. So you see, the mode is higher here this one. So now this negative skew means the most. So what we will do, we will do some analysis. OK, what are the analysis, whether the papers question papers are tough, OK, whether okay, what are the reasons okay for this one? So accordingly, we have to decide the grades, okay. Suppose here, in case this is. Another scenario, most of the students have done well, sometimes it will be very, very high. Okay, that positive Q means it is it will go beyond that some level. Okay, so at that time actually very it will be difficult for somebody to grade also okay, because most of the 2 students have done well. What is the reason?
+[01:40:09] Instructor: OK, all those things will be would have to analyse this is you see why when it is give UK because I am telling you this example how does data distribution this one will help a person to OK decide OK something OK sometimes will be because statistics is actually the final one is it is a science. That leads to our decision, right? So the similarly here the 50% students have done well, 50% students have not done, not done well. OK, that is the this is symmetrical. So now we have that central tendency, measure of central tendency, 3 things one is mean, another one is median, another one is mode. But you see, you look at this data, okay, 2853, okay, this is serial number I told you already. this is. Just first data, second data to that only. This is not important.
+[01:41:13] Instructor: These are the data values. OK, so now 45. So now the. A. Mean if you calculate 45 / 9, it is 5 median. If you take it is not in the ascending order, you have to put the ascending order and apply the formula one by 2 north plus position. OK, so that also. turns out to be 5. Mode is actually which is occurring most. 1235 is occurring most, right? So therefore, mode is also 5.
+[01:41:50] Student 11: 3 types.
+[01:41:53] Instructor: So this is 285378525, okay. So for this mean mode, median mode is 5i will show you another data. 1155567635 so it total is also 45 so therefore mean is 5. A median is also 5 if you calculate it properly, then mode is also 5 because 5553 times it occurs, OK, so other numbers are the other frequencies are less, so therefore mode is for 5, OK, so here. OK, let me show you this data sometime. OK, you look at this data here, mean, median, mode. All are same 5. OK, so you look at the data carefully here. Also, another data is here. You look at this data carefully. Okay, so maybe what I will do.
+[01:43:00] Instructor: I will put the data OK together so that you can.
+[01:43:09] Student 13: Sorry to interrupt you. So actually I have one doubt here.
+[01:43:09] Instructor: You can come by it, yeah.
+[01:43:13] Student 13: So in the last slide when we were discussing about the grades distribution,
+[01:43:14] Instructor: Blue.
+[01:43:18] Student 13: so for the negatively skewed data, so we had that mode on the right most
+[01:43:21] Instructor: Yeah.
+[01:43:23] Student 13: side. That means most of the students have scored more than the average. Right. So in that case, how can it?
+[01:43:30] Instructor: No, yes, which one? This is party positively score, right? This is negatively score means here you see this is frequency.
+[01:43:34] Student 13: The last. On the dry end.
+[01:43:39] Instructor: This is not the one. OK, this is frequency. This is actually OK, it is not that one. This is actually only the number of students, right? So here you see the number of students here with which area is bigger, you can see here itself.
+[01:43:57] Student 13: Yeah, the right hand side is bigger, right?
+[01:43:57] Instructor: This here, no, in the negative side, no, not this one. This is actually the number of students only of a particular market,
+[01:44:05] Student 13: OK.
+[01:44:07] Instructor: particular market. This mode is suppose I can say 3 means sorry, 575 means 75 occurs on most of the people. So that is 34 people may be this may be these are all number, right? So therefore this is the one you have to calculate. This is the one this is actually this side, you see the number of students are this is number of students, this is number of marks, sorry marks total marks. So this is. You see less number of students are there here, many numbers of students are here. You can see here, right? I think you got confused with this number, this one, right? This is actually more means the frequency. OK, how many people? OK, more number of more number of frequencies, right? Most frequency of the. Particular mark, this mark, this frequency, right? Yeah.
+[01:45:00] Student 13: Okay, hold on.
+[01:45:03] Student 42: Yes, please, I have a small doubt. So, in the last slide,
+[01:45:04] Instructor: Yeah, please.
+[01:45:06] Student 42: actually has such a statement like where million will always lie between mean and more. Am I right?
+[01:45:13] Instructor: No, what to do?
+[01:45:13] Student 42: For any given data set. Am I audible, Sir? And when you are discussing about the
+[01:45:16] Instructor: Could you repeat your question please? Yeah.
+[01:45:20] Student 42: mean and the skewed data set concept, you have discussed,
+[01:45:23] Instructor: Yeah.
+[01:45:24] Student 42: you have said that median will always lie between mode and mean, right? But need data set.
+[01:45:31] Instructor: Mode and mean, yes, median will be median will be definitely,
+[01:45:33] Student 42: Yeah, meeting will all.
+[01:45:36] Instructor: definitely it should. yes.
+[01:45:38] Student 42: Sir, but I actually was like I have an example with the very undistributed data where you have 3 zeros and 85878889 in that scenario the mean will end up with 50 or something million will be 85 and more will be zero where million is out of bounds compared to mean and mode. Are you following what this Sir?
+[01:45:56] Instructor: This is very yeah, see 300089808889 something like that, right? That is what you are saying. So OK, so in that case actually mode is zero,
+[01:46:03] Student 42: Exactly, Sir. Totally 7 values.
+[01:46:08] Instructor: right? Mode is zero, mode is zero. So this is actually what happened is mode
+[01:46:10] Student 42: Yes, mode is zero.
+[01:46:15] Instructor: is zero means. It will come here this first category right mode will be coming here median
+[01:46:22] Student 42: Yes.
+[01:46:23] Instructor: will be median will be zero zero median will be also zero. It is actually it is not exactly less than in this case it is equal to median and mode are equal mean will be 89 plus.
+[01:46:35] Student 42: No sir, mean will be actually 14 mean will be 49
+[01:46:37] Instructor: Yeah.
+[01:46:38] Student 42: or something because you have 3 zeros.
+[01:46:39] Instructor: Yeah, something, yes, exactly. Mean will be this is positive skew, right? Positive skew. Because what happened is zero zero will be mode, zero will be median, right?
+[01:46:52] Student 42: Yes, sir, generally mode, yes.
+[01:46:54] Instructor: Zero will be mode, zero will be median because 0000008889, right? So the zero will be the median.
+[01:47:03] Student 42: No, sir, 3I will repeat the example again: 000, okay, and 85878889, so the total distribution has 7 values.
+[01:47:07] Instructor: Haan. Okay, then the middle value will be middle
+[01:47:16] Student 42: I was confused.
+[01:47:17] Instructor: value will be the 6th 7 values means the 4th value will be the median, right? So it will be somewhere here.
+[01:47:24] Student 42: In this scenario, 85 will be the median which is greater than both mean and mode, so this kind of got me tipped off.
+[01:47:27] Instructor: Yeah, I know. Okay, maybe. One minute, let me open my tab and do this.
+[01:47:48] Student 32: I understand this sequence comes under positive skew, right?
+[01:47:48] Student 42: Yes.
+[01:47:53] Instructor: Yeah, it must come under positive Q only what
+[01:47:55] Student 32: Because 44 values are dominating the 3 zeros.
+[01:47:55] Instructor: you would tell. Yeah. Is true.
+[01:48:17] Instructor: Just 2 minutes, I will open my tab.
+[01:49:00] Student 28: Is it not negative?
+[01:49:05] Instructor: Let me check it.
+[01:49:21] Instructor: Oh, it's not opening. Okay.
+[01:49:41] Instructor: 85 G.
+[01:49:55] Instructor: So it is 2.4 okay. That is why it is not opening. Okay, so can you calculate quickly what is the median? What is the for your example? Yes, I tried.
+[01:50:10] Student 41: Mean is 49.5 something medium is 85.
+[01:50:15] Instructor: Main is okay.
+[01:50:17] Student 1: Mean 49.57 something.
+[01:50:21] Instructor: Okay, mean is 49.57 okay.
+[01:50:23] Student 1: Yeah. Median 85.
+[01:50:26] Student 41: Medium is identified.
+[01:50:30] Instructor: Median is what?
+[01:50:33] Student 16: 85.
+[01:50:33] Student 1: 85.
+[01:50:35] Instructor: Median is OK and mode is zero.
+[01:50:38] Student 16: Zero.
+[01:50:38] Student 1: Zero.
+[01:50:40] Instructor: Okay, this violates this criteria, that is what you are saying, right? Main main mode, okay, maybe because more is coming this side,
+[01:50:46] Student 16: Yeah.
+[01:50:53] Instructor: right? Okay, this is actually the thing is very actually we are talking about that. Data, OK, that is not does not have many more that outliers, OK, here in that you are giving me 7 and you are there are 3 outliers are there is extremely that is zero, right? And other threes are one is actually 50 something and another one is 85. Something like that, right? So that may be the reason. Okay, so we are not considering that type of data. Okay, so that is why generally this follows this is following.
+[01:51:38] Student 42: Okay, sir, understood, sir, but I just got confused when I am
+[01:51:40] Instructor: Me.
+[01:51:40] Student 42: actually thinking about it because about the spectacular statement. So I just wanted to clarify, sir.
+[01:51:45] Instructor: Okay, fine.
+[01:51:48] Student 10: But I think in normal scenario if something is happening like that starting
+[01:51:52] Instructor: You too.
+[01:51:53] Student 10: from 3 day continuous zero and then we have a big value,
+[01:51:54] Instructor: Yeah.
+[01:51:57] Student 10: it means that we should neglect this zero. We should remove this for to take this
+[01:51:57] Instructor: Ji. G.
+[01:52:02] Student 10: any informative decision.
+[01:52:03] Instructor: Yeah, that is what usually do that, right? Yeah, you remove the outliers and.
+[01:52:07] Student 1: Outlet outlier concept we need to use there.
+[01:52:11] Instructor: Exactly, actually, I think this class we may not be able to
+[01:52:12] Student 1: Yeah.
+[01:52:15] Instructor: cover outliers concept. Next class we will start with that anyway. Okay, so actually here let me end with this one. You look at this data, right, this one and this one both. Have the main mode median 5 all are so therefore, as far as the nature of this is symmetric, right? That symmetric distribution. But why that send then measurements of central tendency okay R is not enough here, okay, that is what. We are going to understand here you look at this 1285378525, right? This is the data. Second data is 115563523 both have the same thing, but what is the difference between the data?
+[01:53:16] Instructor: Maybe if shall I copy it and put it here?
+[01:53:22] Student 15: Outlook.
+[01:53:22] Instructor: Then you can compare it right easily.
+[01:53:25] Student 1: Yes.
+[01:53:30] Student 28: Extreme values are present in the another set.
+[01:53:33] Student 32: Data screwed.
+[01:53:33] Instructor: Exactly, you answered already. Good, yeah.
+[01:53:37] Student 37: The first one is more compact, the second one is slightly dispersed date
+[01:53:40] Instructor: Mhm. Yes, that's true.
+[01:53:42] Student 37: now.
+[01:53:49] Instructor: Okay, so maybe. Okay, I am unable to copy it right now. Okay, so you had already observed here you can see 15 is occurring here. So of course, other things are around 5 only, but one outlier is here. You can see here 15 right, which is actually far beyond from mean, whereas here if you see that. Okay, at the most the largest value is 8 okay that 3 difference is 3 whereas here one one value is there it is 10 the difference is 10 right? So therefore here that is why I am saying that this is not enough okay measure of. Central tendency itself is not enough. So next class, what we are going to study is the measure of variability. OK, so how far it come it deviates from the central that the measurement of central
+[01:54:50] Instructor: center central tendency. OK. We will how far it deviates from the mean, OK, so that we are going to measure. That is what we call standard deviation variance. There are many more apart from that, also range quartile deviation, so many things are there, OK, we will study it in the next class, OK. So I think we will stop at this point today. Okay, so thank you for your active participation. Thank you very much.
+[01:55:17] Student 1: You, sir.
+[01:55:19] Instructor: Thank you very much for your time and active participation. Thank you.
+[01:55:20] Student 36: Thank you so much.
+[01:55:20] Student 1: Thank you.
+[01:55:23] Student 43: Thank you, sir. Thank you, sir. Thank you. Thank you, sir. Thank you. Thank you.
+[01:55:23] Student 13: Thank you, sir. Thank you, sir. Thank you, sir. Thank you. Thank you, sir. Thank you,
+[01:55:24] Instructor: Thank you. Thank you, Sir. Thank you. Thank you, Sir. Thank you, Sir. Thank you,
+[01:55:25] Student 44: Yeah. Thank you, Sir. Thank you, Sir. Thank you, Sir. Thank you, Sir. Thank you. Thank you, Sir.
+[01:55:29] Student 13: sir.
+[01:55:30] Instructor: Sir.
+[01:55:31] Student 45: What I thank you will not kill you.
+[01:55:33] Student 46: Thank you.
