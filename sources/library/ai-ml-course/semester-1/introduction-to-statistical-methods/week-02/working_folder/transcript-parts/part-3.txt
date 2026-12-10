@@ -1,0 +1,176 @@
+[00:37:10] Instructor: OK, so in this case, what we can do is, OK, there are two ways this people are doing this problem. OK, let us fix one. This is because it is in between this one. OK, so actually. Our textbook, okay, what it says is... It is, it must be in the correct 2. 225 position. OK, that is. 2.25 position means what is that? I have to add these two, okay, 13 plus 12.
+[00:38:00] Instructor: Okay. So, I, because it is coming here, I should divide it by 4, not by two, because it will be 13 plus 12, that is 25 divided by 4. It is why I am dividing it by 4, it is not 0.5. If it is fine, why I have to divide it by two, OK? I am dividing it by 4 because it is 2.25. So therefore, it is 25 by 4. So it will be 25 by 4, right? Yeah, what is that value? It is.
+[00:38:39] Student 25: Over 6.
+[00:38:39] Student 2: 6.25.
+[00:38:41] Student 24: 6.25.
+[00:38:44] Instructor: Six point.
+[00:38:45] Student 25: Who's like?
+[00:38:46] Student 24: Dull face.
+[00:38:46] Instructor: 225. Hey, Putta. 13 + 12.
+[00:38:55] Student 20: It was 6.75, right?
+[00:38:57] Instructor: Divided by, no, no, no, sorry, sir, not dividing by four is not correct. Actually, we have to see here, okay, it is not, sorry, sorry,
+[00:39:08] Student 19: Because this is a work machine.
+[00:39:08] Student 14: No.
+[00:39:09] Instructor: this is 12 and 30, yeah, 12.25, sorry, 12. 25, exactly, yeah, exactly, okay.
+[00:39:09] Student 26: Sir, are you looking for like 12.25? 12. 25 right?
+[00:39:12] Student 19: The.
+[00:39:17] Instructor: 12.25. OK, that is in between, actually, so 12.25 is there, OK?
+[00:39:24] Student 14: So for this example, we got to know that, okay, 12.25 because our, this, it was 2.
+[00:39:28] Instructor: Mm.
+[00:39:30] Student 14: 25, that's all. But let's say if it came out to be 2.
+[00:39:32] Instructor: Yeah, yeah.
+[00:39:34] Student 14: 3 or like something weird, some different, which is hard to calculate.
+[00:39:37] Student 26: That that cannot happen, right? No, that cannot happen because you're only
+[00:39:39] Instructor: Two 2.3.
+[00:39:42] Student 26: dividing by 4. For quartile, you can only divide by 4, it will be 0.25, yeah.
+[00:39:44] Instructor: OK, yeah, yeah, what I will do, OK, in case, OK, so we want the some general formula, right? So, 13 - 12.
+[00:39:51] Student 12: How is this 12.25 sir? Sorry, I missed that. 12.25 how did it come?
+[00:39:57] Instructor: Because 12 is the second position, 13 is the third position, right? Second position is this, third position is this. 2. 2 fifth position, what will be the number? That is the question. In the middle, it will be 12.5. It means of what? 2.25 fifth portion, what will be the number? Because I hope to, okay, so what I will do is I will I will
+[00:40:23] Student 12: I.
+[00:40:29] Instructor: subtract, okay, so 13 - 12, okay, divided by 4. That is 1 by 4, OK, and I will add with this number 1212 plus
+[00:40:41] Student 12: Got it, yeah.
+[00:40:42] Instructor: OK. 12 + 5.
+[00:40:44] Student 27: Sir, one question.
+[00:40:44] Student 20: Yeah, but...
+[00:40:45] Instructor: Yeah.
+[00:40:47] Student 27: So what if suppose second portion has a value of 12 and 3rd portion has a value of 14? In that case, if we receive 2.25, what will be the value?
+[00:40:55] Instructor: And.
+[00:40:57] Student 20: 12.5.
+[00:40:58] Instructor: Yeah, so suppose in case if you have 12, it is 14,
+[00:40:59] Student 14: 12.5.
+[00:41:02] Student 20: Bits.
+[00:41:03] Instructor: then the number will be 14 minus I have to add right 14 minus 12, right? 12 divided by 4. That is what I will do the same formula I will use. OK. So, therefore, I will have a two point, what is that one? Two by four, one by two, right? One by two, see you, one by two, I will get right.
+[00:41:25] Student 20: Point 5.
+[00:41:29] Instructor: So therefore 0. 5 I will add instead of this one I will
+[00:41:30] Student 28: The.
+[00:41:34] Instructor: add 0.5 so 12 plus 0.5 over.
+[00:41:37] Student 28: 12.5.
+[00:41:38] Student 27: Okay.
+[00:41:39] Student 20: But in this question.
+[00:41:39] Instructor: Got it. So similarly, we can find out what is Q3. Q3. Yes, what is that one? It is it is actually the position is actually 3 by 4 * 1 right?
+[00:41:55] Student 14: Pslnsh.
+[00:41:56] Instructor: Your position is 1 + 1 is 9.
+[00:41:56] Student 20: 6.75, yes.
+[00:42:00] Instructor: What I will get by 4?
+[00:42:01] Student 20: 6.75
+[00:42:04] Instructor: Six.75. OK, the 6.75 means one, two, three, 4, 5, 6, so 17 and 17, right? So, in between 17, 17 and 17 is there in between all the numbers will be 17 only, right? So, therefore... It will be 70, okay, 17 only. So, Q3 will be 70. So, therefore, Q3 is 17, Q1 is 12.5, so, therefore, the interquartile range will be, IQBAL will be. Q3 minus Q1. Which is equal to 17, yeah.
+[00:42:51] Student 16: So, one minute. Sir, so Q3 here, the position is coming as 6.75, right? So which is between 17 and 17, somewhere towards that like 7th position.
+[00:43:00] Instructor: Yes, is. 17, exactly, exactly, exactly, yeah, yeah.
+[00:43:06] Student 16: So in the for during the finding this Q1 we have multiplied well divided by 4. So here why are we not multiplying by 3 by 4?
+[00:43:14] Instructor: Mhm.
+[00:43:18] Student 20: So, it we it.
+[00:43:18] Instructor: Because you see the same thing I will apply here that 17 - 17 / 4 is what? Zero,
+[00:43:18] Student 16: Because.
+[00:43:25] Instructor: right? So here what I have done is I am adding
+[00:43:26] Student 20: Yeah.
+[00:43:26] Student 16: Zero.
+[00:43:29] Instructor: that number right with the previous number. I'm adding zero here.
+[00:43:36] Student 16: Okay.
+[00:43:36] Instructor: You got that? 17 plus 0, right? I am adding that, right? Adding to the previous value. You see here, I got 0.25 here, so I added with the previous value, 12.25. Right here, also, you have to say do the same thing here.
+[00:43:51] Student 16: Mm.
+[00:43:54] Instructor: Actually, what you can think here is if there are two numbers which are saved, whether it is median or for anything, Q3 or anything, whatever you are computing, if they are saved, then the... Values will be same. OK, whether suppose if instead of 30, if it is 12, what will be the quarter you want? Suppose here 12, here also 12. What is what will be the what? Q1 12, 12.
+[00:44:23] Student 16: Yeah, then it will be 12 only.
+[00:44:26] Instructor: OK.
+[00:44:28] Student 16: So, no matter what position comes, if the two numbers is same,
+[00:44:31] Instructor: Yeah, exactly, exactly. If they are same number,
+[00:44:33] Student 16: we should always take the same, OK?
+[00:44:34] Instructor: then it will be same. Yeah.
+[00:44:39] Student 14: And.
+[00:44:39] Instructor: So this is what we got, right? Okay, so now the what is the what interquartile range here? Then, Q3 minus Q1.
+[00:44:52] Student 20: 4.5.
+[00:44:52] Instructor: Q3 is a two point.
+[00:44:54] Student 29: 4.7.
+[00:44:56] Student 10: 4.75.
+[00:44:57] Instructor: Ohh. 4.715. OK, so 4.75 is there, so if I multiply 4. 75, OK, multiplication.
+[00:45:03] Student 20: Yeah.
+[00:45:15] Instructor: 1.5. OK, so this is 1.5. What I will get?
+[00:45:18] Student 14: Mm. Why 1.5? Is there any reason for using 1.5?
+[00:45:22] Instructor: OK, sorry, this is this is actively. That's that is a standard measure we are usually take, OK? Universally, this is accepted one, 1.5 times IQR. OK, all those things are actually here, your question is very valid question, because sometimes... If you, because this is a standard one, so this is what I, these are what we call outliers, okay? That is Q1 minus 1.5 IQR. These are all outliers. Actually, if you want to decide that, okay, I want to include more of my data value. You can still, you can decrease the value. OK, instead of 1.5, sorry, increase the value. You can see one point, therefore, instead of 1.5, if you multiply by three, OK, those are called major outliers. OK,
+[00:46:23] Instructor: this is very OK. Even if you want to narrow down this one, you can increase this number. OK, it is not, but these are the this is a standard value we always follow, 1.5. OK, so here also you see these are all major outliers, major outliers. You can still further if you multiply with four and add, then it will be. Even you can narrow down it, but these are standard numbers which we fix for measurements.
+[00:46:51] Student 30: Sir, one question here, it means all the data have the outlier,
+[00:46:53] Instructor: Yeah.
+[00:46:55] Student 30: but it's not true, right? There might be data.
+[00:46:57] Instructor: No, no, no, not necessarily, not necessarily.
+[00:47:02] Student 30: But here, based on this.
+[00:47:02] Instructor: So, that is why we are, yeah, yeah, yeah, yeah, tell me.
+[00:47:06] Student 30: Considering this plot box plot, it says that the data has the outlier,
+[00:47:10] Instructor: EL.
+[00:47:12] Student 30: but in the real sense, it is not true. So why the contradiction?
+[00:47:13] Instructor: Yeses. No, no, I didn't get your question. Could you repeat your question? Thank you.
+[00:47:26] Student 30: So, this box plot say that in all the data
+[00:47:29] Instructor: Mhm.
+[00:47:29] Student 30: there would be outlier right before one point Q 1 - 1.5.
+[00:47:33] Instructor: No, no, no, not not outside the box. This is this is the limit. These are all outliers.
+[00:47:41] Student 30: Yes, outlier, but it's not, but all the in all the other data,
+[00:47:42] Instructor: This, this, this.
+[00:47:45] Student 30: like there might be the data which don't have the outlier, right?
+[00:47:49] Instructor: Okay, yeah, yeah, yeah, it possible. This is it is possible.
+[00:47:54] Student 30: But if we follow this, yeah, but if we follow this box plot definition,
+[00:47:55] Instructor: That can be.
+[00:47:58] Student 30: then we would get the outlier.
+[00:48:01] Student 20: Oh, but this is general representation, right?
+[00:48:02] Instructor: No, no, no, it is actually if the if there are numbers here then it will be outliers. OK, it can be empty set also. OK,
+[00:48:09] Student 30: Okay, it can be empty. Okay.
+[00:48:10] Instructor: that that can be OK, yes, it is possible.
+[00:48:15] Student 31: So I have a question. For Q1, Q1 is 1/4 of the total number of elements,
+[00:48:16] Instructor: So this is, yeah.
+[00:48:21] Student 31: right? So it should be 2.14 into 9. That is 2.25.
+[00:48:24] Instructor: Yeses.
+[00:48:26] Student 31: So the number of Q1 should be between second and third position.
+[00:48:27] Instructor: NEENA. E.
+[00:48:32] Student 31: So in the problem, it should be 12 plus 13 divided by 2, 12.
+[00:48:33] Instructor: Re.
+[00:48:37] Student 31: 5. Why are we taking 12.25? I didn't understand that part. In the problem itself, Q1.
+[00:48:45] Instructor: Yeah, okay, okay. No, actually, you see, this is, this is 12, 2.25 fifth position,
+[00:48:47] Student 31: That.
+[00:48:53] Instructor: right? Two point, the position is 2.25, right? So second position is 12, right?
+[00:48:56] Student 31: Yeah. Yeah, OK, so we don't.
+[00:49:01] Instructor: Second position is 12.
+[00:49:04] Student 31: Mm.
+[00:49:06] Instructor: Okay. Yeah.
+[00:49:10] Student 31: So it becomes 12 plus, then how does it become 12 point? It should be if the second position is 12 and the third position is 13, it shouldn't be an average of 12 and 13, which becomes 12.5.
+[00:49:21] Instructor: No, no, no, actually, you see here that that was taken actually, this is that that is taken care by this, no, this one, this this formula, 13 - 12 by 4, because here is one, it is 1 by 4, that is taken care by this. What you are saying is I correct only that that was taken care by this formula. Suppose if it is more, then it will be 14. Suppose if it is instead of 14,
+[00:49:46] Student 31: Okay.
+[00:49:51] Instructor: then somebody asked me, 14 - 12 by two, right? Four, right? So, therefore, that will be you are adding some more, not exactly 0.2, you are adding 0. 5 because of this number. We got it. OK, so this list of the things you can yourself do it, right? So, once I show you the formula,
+[00:50:14] Student 25: Yeah.
+[00:50:16] Student 16: Sir.
+[00:50:17] Instructor: this is what we may be a complete problem. One problem is here, but I will do that. Yeah, this one I will do it. Yeah.
+[00:50:25] Student 25: Sir, where do you go to this the problems in real time, sir? Any idea?
+[00:50:33] Instructor: What in the?
+[00:50:33] Student 25: So, wait. This kind of problems in Ndr.
+[00:50:35] Instructor: Wilp.
+[00:50:36] Student 24: To identify the outliers, I can when when we have a data sets.
+[00:50:39] Instructor: Outline, yeah, yeah, yeah, yeah, that will, you know, data set, this is a very big this thing, right, because first actually pre-processing at the time of pre-processing, you will do, you will you will identify the outliers, right, and you will normalise the data, that data will be raw, right? So you have to pre-process it, right, to bring it to the, and you have to reduce the noise also, right? So all those things for you, you have to normalise the data, you have to see the outliers and remove the outliers, right? All those things you have to, so for that this will, this will be useful. The.
+[00:51:23] Student 25: Thank you.
+[00:51:24] Instructor: Your sample of 77 individuals are here. OK. At your particular office was selected at the nice level experienced by everyone is the following data. OK, this.
+[00:51:36] Student 32: Sir, one question I have.
+[00:51:36] Instructor: So, find, yeah.
+[00:51:41] Student 32: Sir, in the previous problem, the outliers were coming out to be 5. 125 and 24.125. That means it's out of the range of the data, so that means it doesn't have an outlier,
+[00:51:53] Instructor: That's another, exactly, exactly, exactly.
+[00:51:53] Student 32: right? Okay, okay. Thanks.
+[00:51:59] Instructor: So this is actually our data, so we will. Find out arithmetic means, standard deviation, variance, and inter quadratic range. OK, all these numbers, then draw box and whisker plot. Whisker plot is that diagram. OK, draw box and whisker plot, comment on the outliers if it synthesis, so now it is already. I hope it is. It is in the ascending order, right? Yeah, it is there in the ascending order, so we don't have to do anything with that. So now, how arithmetic mean? What, how many are there? Seventy-seven, so you have to add all the numbers and you have to divide it by divided by this one and standard deviation variance also, you know how to do that. Variance is this 16. 88 and this square root of this one is all those things we know how to do. Interior hotel range is 12. 6 because the maximum is 83, minimum is 55.3. So therefore,
+[00:53:05] Instructor: this is actually 12 point, sorry. interquartile range. Sorry, not interquartile range. This is what I told you was range. Sorry, this maximum minus mainly range. Interquartile range is something different, right? So you have to. compute Q1, you have to compute Q2, then Q2, sorry, Q3, then Q3 minus Q, that will be the entire pattern range. So, Q1, how you can find out Q1 is, yeah, it is not. Okay, maybe we can compute it here itself. Can anybody help me for computing Q1? First quartile. What is the position? Position is there are 77
+[00:53:58] Student 33: One by 4, one by 4. Yes.
+[00:54:02] Student 16: 78 by 4.
+[00:54:05] Instructor: 78 by 4, yes. So, that's what it will be.
+[00:54:10] Student 3: 19.5
+[00:54:10] Student 26: 191 place.
+[00:54:13] Instructor: 9.5.
+[00:54:14] Student 3: 19.5.
+[00:54:14] Student 26: 19.5
+[00:54:16] Instructor: Ohh, 19.5 sorry, 19.5. So, 19. 5 means this is each have how many are there? OK.
+[00:54:26] Student 27: 57.8
+[00:54:29] Instructor: Fifty-seven point, so 19. 55 fifth question I have to find out,
+[00:54:31] Student 27: Eight, 9.
+[00:54:35] Instructor: right? So, which has...
+[00:54:35] Student 27: Yeah, 19th portion is 57.8, 20th portion is also 57.8.
+[00:54:38] Instructor: Yeah, which row I know what to take? So this is what, this is seventy-seven second row, right? Yeah.
+[00:54:42] Student 20: Second rule, sick, sick.
+[00:54:46] Instructor: So how many are there in each row? One, two, three, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+[00:54:50] Student 20: Thirteen, 13.
+[00:54:50] Student 26: Thirteen.
+[00:54:56] Instructor: 13, 13 are there. So 13, then 14, 15, 16, 17, 18, 19, right? So 57.8 plus, so that is 57.8. Press 57.8 divided by two, so that's what I may type 57.8. because it is 57.8 plus 57.8 divided by 2.
+[00:55:14] Student 25: Bits. What does it?
+[00:55:22] Instructor: Cutie, cutie.
+[00:55:22] Student 3: What are saying?
+[00:55:25] Instructor: Q3 is 3 by 4 times 78.

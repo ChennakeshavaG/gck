@@ -1,0 +1,89 @@
+[00:00:03] Student 1: Morning, sir.
+[00:00:06] Instructor: Good morning. Good morning, all. Yeah, good morning, Professor.
+[00:01:06] Instructor: So, in the last class, we saw how to compute the mean, right, and why that mean, median, and mode, right? All these, these are all called measures of central tendency, right? So, but we saw that these measures are not sufficient because sometimes the data may be deviating from so much from the mean, right? So for that, we require a separate measurement, what we call it as standard variance and the square root of that. which we call it a standard deviation. Standard deviation is how far your data are, it will measure the how far the data your data is deviating from, right, the mean. So, today, actually, what we are going to study that standard deviation, how to compute standard deviation and how
+[00:02:09] Instructor: to compute the quartiles. OK, and how to decide the outliers. OK, so these are the things which you'll study in this. Lecture session in this first lecture slides, then we will continue with our second lecture slides.
+[00:02:42] Instructor: So the measures of variability, these are all called measures of variability. There are. Four measures of variability we are going to see. What are those things? The ridge, the ridge. The variance. The variance, square root of the variance, which you call it as a standard deviation. Then quartile deviation, okay, that is we will compute the first quartile and third quartile and we will take the difference that will be nothing but the quartile deviation. So all those things we will study, okay, very simple concepts, but that those will measure the variability or dispersion. or spread of the data.
+[00:03:42] Instructor: So, variability can be defined several ways, right? So... Your quantitative distance, distance measure based on the differences between the scores, describe distance of the spread of scores or distance of your score from the mean. OK, so this is what, OK, we will see how mathematically these terms can be defined. Okay. What is range? Range is nothing but you are in your data, you take the maximum value and take the minimum value. So the range is nothing but the maximum value minus minimum value. For example, for the set of scores, the maximum value is 7. and the minimum value is 2, so therefore the range of your data is 7 minus 2, that is 5. Okay, so this is very simple. Okay,
+[00:04:46] Instructor: so it measures, okay, how, okay, the range of your data, that is how maximum value minus the minimum value. Okay. Suppose in case if you have your very unusual data, for example, 25 in this, okay, we're 25. So what will be the range here?
+[00:05:13] Student 2: Twenty-three.
+[00:05:14] Instructor: Twenty-three, so twenty-three that is actually that that measures that this is your range is very large. OK, but as the number is very low, that that means something is wrong right in the data that you can find out. Next, the very simple one is strange, but the next. Measure of variation is standard deviation. OK, this is widely used to one. So, how you can what you can do is you have to subtract the mean from your data and square it. OK, so this will give you the suppose if you, if I take the if I subtract the mean from your data value and and compute the square of that, that will give me the measure how far your data varies from the mean, right? So, therefore, for each data value,
+[00:06:16] Instructor: I will do that. I will subtract the mean, then square it, and I will add all the numbers, then divide it by north. OK, divide it by north, that will give me the variance. That is, if I take the square root of that one, that will give me the... Standard deviation. So, deviation score is nothing but the data value minus the mean value. So here, for example, the data values are 1, 5, 7, 8, 9. These are the data values. So 6 is the mean if I add 1 + 5 + 7 + 8 + 9 and divided by 5. 30 by 6 those therefore it value is 6.
+[00:07:17] Instructor: Okay. Its mean is equal, mean value is 6. So, therefore, the deviation score will be 1 - 6 - 5 - 1 one. Two 8 - 6 two 9 - 6 three, so these are the deviation scores, and you have to square all the numbers. OK, so standard deviation is what you will be, you have to square all the numbers and add and... That is called variance. If you take the square root of that variance, that is called standard deviation.
+[00:08:09] Instructor: Suppose if I have this data, okay, 2, 8, 5, etc. So, I first I am finding a mean. Mean is actually 5. Okay, standard deviation I want to compute. Yes, is equal to sigma x - x bar. OK, so that means x - x bar square is what, how I will find out 2 - 5, that is -3 whole square, 9, 8 - 3 whole square, 8 - 5, that is 3 square. Three square, 9, etcetera. I have to add all the numbers. I will get forty-four. Summation X -, X bar whole square is 44 divided by how many elements are there? Nine are there, so therefore I have to divide it by 8, not actually here X bar I have to divide it by 9 for.
+[00:09:09] Instructor: Variance, I have to divide by n - 1, that is 8. OK, actually this you have to be very careful because it depends on OK whether you are dealing with population or. Dealing with samples. OK, suppose if you are dealing with this population, we have to divide it by N, OK, not n - 1. So, here it is taken that it is taken as this beta comes from your population, which is a sample. OK, this is sample data, so that is why here. OK, so it is not given here. OK, this from this we can, because it is divided by n - 1, not divided by N, so because that is 8, right? So, therefore, if this is just sample sample data, you have to divide it by n - 1. If it is population data, that is the entire data, OK,
+[00:10:12] Instructor: then it must be divided by small, yeah, OK, the total number of datas. So, here this is this is the data which I walk here, X-bar I. He, for both the datas last time I show this data and asked you here, mean is 5, mode is 5. Median is 5. OK, all those values are five. OK, one can easily compute this for another thing is this another example here, the mean mode, everything median, all are five. OK, so therefore, but here there is a value, abnormal value is here, 15 is here. OK, whereas here all are close to five. OK, two, three, 7, 8. At the most, it varies from the this mean from three, right? Eight, so therefore this is more this range actually.
+[00:11:17] Instructor: If you want to measure the range here, okay, that is, what is your range here actually here in this case? What is the range which we defined that is maximum value minus minimum value,
+[00:11:26] Student 2: Six.
+[00:11:29] Student 3: Bits.
+[00:11:29] Student 4: Six.
+[00:11:32] Student 5: Six.
+[00:11:32] Student 6: Six.
+[00:11:33] Instructor: right? So, 8 - 2, six, right? Six, 8 is the biggest value,
+[00:11:33] Student 7: Six.
+[00:11:38] Instructor: two is the smallest, whereas here... What is the? Uhh...
+[00:11:45] Student 8: 13.
+[00:11:46] Student 2: 14.
+[00:11:46] Instructor: Biggest 12 is 15 and two 13, right? The range here is bigger,
+[00:11:52] Student 2: Since 15 - 1.
+[00:11:52] Instructor: that that measure is.
+[00:11:52] Student 3: 14, it's 14.
+[00:11:55] Instructor: Yeah, sorry, 15 - 1, sorry, sir, 14, 14. So, therefore,
+[00:11:56] Student 8: Oh, yes, 14.
+[00:11:59] Instructor: here you see the range value is bigger, so that means is some unusual data is appearing here. OK, that is the so that measurement talks to you that OK, there is some abnormal data is here. OK. But here, this is also you can find out here, the standard deviation comes as in the first data. You know, it is clear, right, how we are computing. That is, you have to subtract 5 from each data and
+[00:12:30] Student 9: 1.
+[00:12:33] Instructor: then Square it. Square it and add, then you divide it by 8, N minus 1, because total is 9, so N minus 1. It is 2. 345.
+[00:12:44] Student 9: One doubt, one doubt.
+[00:12:44] Instructor: Where is, yeah, yeah.
+[00:12:47] Student 9: Yeah, in the standard deviation, we are using n - 1, right?
+[00:12:51] Instructor: Yes, yes, yeah, yeah, exactly.
+[00:12:51] Student 9: You mentioned we will be using n - 1 in case of sample data, which means if we are if we are if we are doing if we are calculating something on
+[00:12:55] Instructor: Sample data is.
+[00:13:00] Student 9: a fixed data, we should use N or if we are taking a
+[00:13:03] Instructor: Population, yeah, population, you divided by N, yes, yeah.
+[00:13:04] Student 9: sample. Any other examples, sir, other than population?
+[00:13:11] Instructor: Actually, this... The variance, covariance, so many things, all in all the measurements we divided by n - 1 only. Actually, if you ask me why I have to divide n - 1
+[00:13:23] Student 9: Okay, okay.
+[00:13:27] Instructor: instead of N, is later we will we will study in depth about the samples, OK? At that time, we will we will we will study unbiased
+[00:13:34] Student 9: The.
+[00:13:37] Instructor: estimate. OK, that is the because you are estimate you are estimating something on sample that should resemble your population, right? So, therefore, your measurement should be unbiased. OK, only if you divide by n - 1, it gives you the... Unbiased estimate. OK, that is simple. Actually, I'm not going into depth, just I'm telling you the reason. OK, why we are dividing it by N,
+[00:14:01] Student 9: Yeah, yeah, yeah.
+[00:14:05] Instructor: N -1 instead of N for sample data.
+[00:14:09] Student 2: Sir, one more doubt: if we get any question
+[00:14:09] Student 9: Okay, yeah, thanks, sir.
+[00:14:13] Instructor: So here, whereas here you see it is larger, right?
+[00:14:13] Student 2: like to find.
+[00:14:17] Instructor: Because the previous one, the standard deviation of two point something, here you see it is standard deviation is because of this 15, right? And the one, et cetera, all those things that you each. varies so much from the mean 5. So therefore, it happens to be this is 134. So 134 divided by 8 square root gives you 4.093. That is deviation from the mean is more here. OK, so that is how, so that is so this is the correct measurement for this. OK, so how far it deviates? OK, this is the point I wanted to tell you: standard deviation and variance for your sample variance of population. If it is, if it is given that you are dealing with the entire population, then you must divide by north. OK, then after that,
+[00:15:19] Instructor: you have to take the square root. OK, it is. Please remember, you want to divide it by N minus 1, after that only you are taking the square root. Okay, don't take the square root, then after that divide by N minus 1. Okay, so this confusion should not have done. So, therefore, if it is a variance of sample and standard deviation of sample is SS means the sum of square summation X -, X bar square. OK, that is so this is what you call sum of squares. OK, so this we will this term we will see frequently we will use this term. OK, here, yes, that is sum of squares. Sum of square is this summation X -, X bar square. So you subtract mean and then you square it and sum it.
+[00:16:19] Instructor: Okay.
+[00:16:29] Instructor: Your sample of four scores has a sum of squares 24. What is the variance? 6, 7, 8, 12. Can you pick up the correct answer?
+[00:16:43] Student 8: Eight.
+[00:16:44] Student 10: Dates.
+[00:16:44] Student 2: Eight.
+[00:16:45] Instructor: Eat what's good? Because 24 by 3, right? Yeah. Your sample systematically has less variability than your population. True or false? A sample popular you are you are you are taking population standard deviation.
+[00:17:09] Student 11: Pslnsh.
+[00:17:09] Student 12: Yes, true, true.
+[00:17:10] Student 13: True.
+[00:17:11] Instructor: Hello. Variability, OK, variable.
+[00:17:13] Student 14: False, false, false.
+[00:17:14] Student 11: Calls calls.
+[00:17:15] Instructor: Plus, this.
+[00:17:16] Student 15: Because it's on management.
+[00:17:17] Student 12: What's N -1, OK?
+[00:17:20] Instructor: Less variability, less variability. Sample, because you are in population, what we will do is you will compute. Sorry, this is not not correct, because you will compute the entire sum right for everything you are you are taking the same. Actually, here you cannot generalise. Sometimes it may happen. OK, it is a. The question is not that much a valid question. Sometimes it may happen, okay, because it depends on the data. Okay, so I will leave this question. The standard deviation is the distance from the mean to the farthest point on the distribution. But...
+[00:18:01] Student 14: True.
+[00:18:01] Student 12: Voice.
+[00:18:02] Student 4: Who?
+[00:18:03] Student 15: False.
+[00:18:04] Student 10: False.
+[00:18:04] Instructor: false because for every data you are measuring the distance, right?
+[00:18:05] Student 15: And.
+[00:18:05] Student 12: Once.
+[00:18:06] Student 16: Pulse.
+[00:18:08] Instructor: It is not only the farthest point.
+[00:18:09] Student 15: No, just from the pod list.
+[00:18:15] Instructor: Every data you are subtracting the mean.
+[00:18:19] Student 14: No, but the...
+[00:18:21] Instructor: Yeah, yeah, yeah, ask me.
+[00:18:21] Student 14: It is the main is on the main is on the complete data set, right? The standard deviation when we are this.
+[00:18:26] Instructor: Mean is on complete data, yeah, yeah, that is true, but the distance from mean to the farthest point on the distribution, that means farthest data value. Okay, so it is not only we are meshed, we are taking the distance from farthest to mean, right? We are taking every data and subtracting mean, right? So...
+[00:18:49] Student 14: Okay.

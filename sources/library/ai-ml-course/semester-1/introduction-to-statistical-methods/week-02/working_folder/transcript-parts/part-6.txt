@@ -1,0 +1,163 @@
+[01:30:21] Instructor: Five by 8 + 1 by 6 + 1 by 3 + 2 by 10, not possible.
+[01:30:24] Student 20: Not possible, not possible.
+[01:30:25] Student 15: Not possible.
+[01:30:32] Instructor: So first one is correct, second one not. That one is also not. 4th one is not 5th one. This you calculated it 1 by 2 plus 1 by I, what do you want?
+[01:30:48] Student 20: Why 4th one is not? Why 4th one is not?
+[01:30:51] Instructor: You add this number, what do you get? One by two.
+[01:30:52] Student 15: Other one needs missing another one. Fourth one, it's missing another one by 16.
+[01:30:57] Instructor: One by 2 + 1 by 4. plus 1 by 8 plus 1 by 16, right?
+[01:31:03] Student 15: Search missing another one by 16.
+[01:31:07] Instructor: OK, baby. It seemed good.
+[01:31:13] Student 15: It's missing another one by 16 if there is.
+[01:31:15] Instructor: One by two, one by 4, one by 8, one by 16, right? So, what I will get here is... Sixteen, I will take moment, right?
+[01:31:24] Student 3: It comes as 15 by 16.
+[01:31:25] Student 15: You will get 15 by 16.
+[01:31:26] Student 20: Except.
+[01:31:29] Instructor: Fifteen by 16. OK, that's my.
+[01:31:30] Student 15: Yeah.
+[01:31:40] Instructor: You if two dice are thrown. What is the probability that the sum is greater than 8, sum is less than 6, sum is neither 7 nor 11? Greater than 8 means it can be the sum can be. OK, let me first what I will do. You see, some can be start started from there two
+[01:31:59] Student 20: Two. Four, 5, 5, 6.
+[01:32:04] Instructor: only, right? Because minimum one one will be there, right? So, therefore, the sum will be starting from 2 and up to 12, because 66 is there. So, therefore, what are the... So possible for each event I am calculating the probability. What is the total number of favourable total number of outcomes?
+[01:32:28] Student 8: Thirty-six.
+[01:32:29] Instructor: Because in the first day, one, two, three, 4, 5, 6. The second also one, two, three,
+[01:32:30] Student 12: Sem.
+[01:32:37] Instructor: 4, 5, 6. This one can be combined with all these outcomes. Similarly, 2 can be combined with all this, so therefore there will be totally 6 into 6, that is 6. Finally, 6 can be also combined with all right, so therefore 6 into 36 outcomes are there. So, now actually favourable is now two can happen if one day one another one is 1. OK, there is no other possibility, so therefore it is one by thirty-six. Similarly, X is equal to 3. Three is first die one, second die two, first die two, second die one, right? So 2 possibilities are there, 2 by 36. Similarly, 413 can be there, two two can be there, then three one, right? Three one, that is. Three possibilities, 3 by 36. Similarly, X equal to 4, 5, one, 4, two, three,
+[01:33:38] Instructor: three, two, 4. OK, these are the four possibilities. Sum is 5, so for like that I have computed everything. Hopefully you can. The X equal to server is the largest one you can see. One 6, the possibilities are 1625. Six possibility, 6 by that is 6. OK, so, so all these things.
+[01:34:01] Student 12: Sir, let P11, the first one and the last one. Can you explain? The first one and the last one, 66 and 11.
+[01:34:10] Instructor: First one and the last one. First one actually only 11 can be the
+[01:34:12] Student 12: Yeah.
+[01:34:15] Instructor: first possible, right? The sum is 2. One, only one and one is possible, right?
+[01:34:19] Student 12: Okay, got it. Got it, yeah.
+[01:34:24] Instructor: Similarly, the last one is also only 66 is possible, right? Because I want 12, right? There is no other possibility.
+[01:34:31] Student 12: Yeah.
+[01:34:34] Instructor: So therefore, now I have calculated for everything. So now it is easy for you to calculate everything that is greater than 8 means I have to calculate for this 9, 10, 11, 12. Simply I have to add this probability, right? Probability of X equal to 9. Probability of X equal to 10, probability of X equal to 11,
+[01:34:55] Student 20: Yeah.
+[01:34:59] Instructor: probability of X equal to 12. I have to add all these probabilities. OK, 4 by 6. Actually, this is union. OK, where X equal to 9 is only event A1, union A2, union A3, union A4. Please remember. All are mutually disjoint events, right? You can see here, nothing is common. OK, three-six, whether three-six is anywhere here, no, right? Similarly, for all are mutually exclusive events, so therefore I can simply add all these probabilities. OK, that is the axiom, right? Axiom, as well as this, so therefore, Axiom, even in due to also, you can feel that, OK, you can add these numbers. Four by thirty-six, so therefore it will be 4 by thirty-six plus 3 by thirty-six plus 2 by thirty-six. Similarly, next problem is problem of probability of some less than six. That means it is starting from two, two, three, 4, 5, right?
+[01:36:00] Instructor: Actually, two is actually two is written here: 1 by 36, three is actually 2 by 36, 3 by 36, 4 by 36. This is also 10 by 36. So, now... Last question, how do you do that? Neither 7 nor 11. So, you one way is actually you have to compute probability of one, two, probability of three, probability of four, five, 6, then you have to calculate for all these
+[01:36:31] Student 20: OOP.
+[01:36:33] Instructor: things you have to add. OK, one way is probability of... One, sorry, two. Plus probability of three, probability of four. Plus probability of five, plus probability of six, probability of seven, we will not input because neither 7 nor
+[01:36:54] Student 12: Nine and 10, 9 and 10.
+[01:36:55] Instructor: 11, right? So, yeah, 88 will be also there, plus 9.
+[01:37:00] Student 12: 910.
+[01:37:00] Instructor: Okay.
+[01:37:02] Student 12: Yeah.
+[01:37:03] Instructor: Right, so this is one way. OK, this is one way, correct, correct way only, but is there any shorter way?
+[01:37:11] Student 8: Yes, 1 minus sum of probability of 7 and 11.
+[01:37:12] Instructor: Yes, 1 - 1 minus exactly probability of.
+[01:37:13] Student 43: Onwards.
+[01:37:14] Student 15: Okay.
+[01:37:18] Instructor: Seven plus.
+[01:37:21] Student 8: Hello!
+[01:37:23] Instructor: That is another thing, right? So that is what, okay, so this is another thing. That is the simplest thing. This is neither is 7, 1 minus probability of 7 plus probability of 10. OK, so that. The probability that your student... Process in statistics examination is 2 by three. And the probability that he or she will not pass in mathematics examination is 5 by 9. The probability that he or she will pass in at least one of the examination is 4 by 5. Find, find the probability that. He or she will pass in both the examinations.
+[01:38:10] Student 14: No.
+[01:38:19] Instructor: The probability that the student passes in student. OK, so let me call that event as SS passed in statistics examination. OK,
+[01:38:28] Student 14: The.
+[01:38:29] Instructor: MS the student passes in mathematical examination. OK, so that is these are the two events. So probability of S is given. To you, what is the probability of a student passes in statistics examination is 2 by three? What is given here is not not passed, passed in does not pass right, will not pass in mathematics, so M complement is given to. What is that value Phi by? So, therefore, what is probability of M?
+[01:39:11] Student 12: Four by 9, 1 - 5.
+[01:39:11] Student 3: 4 Y 9.
+[01:39:13] Student 24: Four by 9, 1 - 5 by 9.
+[01:39:13] Instructor: 1 minus 5 million.
+[01:39:14] Student 25: I guess.
+[01:39:15] Student 12: Lbbneg.
+[01:39:17] Student 25: And, and for that.
+[01:39:18] Instructor: Four by 9. So this is true, yeah. So now, next to what is given here is the
+[01:39:23] Student 44: You know, we do want to continue.
+[01:39:25] Instructor: probability that... He or she will pass is in at least one of the examination is 4 by 5. In at least one of the examination.
+[01:39:40] Student 3: Intersection.
+[01:39:42] Instructor: What is the meaning of that?
+[01:39:43] Student 26: S union M, probability of S union M.
+[01:39:44] Student 10: Union.
+[01:39:46] Instructor: Yes, you mean yeah. That is, at least one means probability of S union, at least this or this. This is equal to. Right, is here. It is 4 by 5, it is okay, 4 by 5. for a big night. Now, what is as this probability of? Yes, intersection fee is asked. So now what we know this formula probability of A union B equal to probability of A Plus probability of B. Minus probability of. Yay interception. Yes, we. Def. From the speaker. Right, so I will bring to the left side, so probability of A intersection B is
+[01:40:48] Instructor: equal to probability of a. Rest probability of B. Next, I will bring to the right side, so therefore it will be the minus. Is it clear? Because what I what I want is this, so probability of a intersection B, I am taking to the left side, OK, therefore it becomes less probability of a union B, I am taking it to the right side, therefore minus, so therefore this will be 2 by three. Plus 5 by 9. Minus 4 by.
+[01:41:26] Student 15: Or by names.
+[01:41:27] Instructor: Minus total, so that, yeah, so what is that one? 14 by 145? I think this is... Sorry, 4 by 5, what is the problem? The union is 4 by 5, sorry, not 4 by 9. What they sent.
+[01:41:41] Student 15: And then probability of maths is also 4 by 9, not 5 by 9.
+[01:41:43] Instructor: Look at this one. Uhh.
+[01:41:49] Student 26: Uh, that is the probability of not passing is
+[01:41:49] Instructor: Probability of OK, well, this is this is 2 by sorry,
+[01:41:53] Student 26: very well.
+[01:41:54] Instructor: the statistics is 2 by sorry, this is a this is a I want yes, like yes intersection, yes intersection, yeah. So, probability of this, probability of this, probability of this.
+[01:42:05] Student 12: By 3 + 4 by 9.
+[01:42:11] Instructor: So, 2 by 3 + 4 by 9, sorry, not 5 by 9, 4 by 9 - 4 by 5.
+[01:42:11] Student 12: Four by 9.
+[01:42:13] Student 43: Thank you.
+[01:42:15] Student 12: Minus.
+[01:42:23] Instructor: Btech. Okay, one more problem we will do, then we will move to the. Independent debugs. OK, just I will start it next class. I will take, I will take you in depth. Suppose that 75% of all investors invest in traditional annuities. And forty-five percent of them invest in stock market. If 85% invest in the stock market and or additional, sorry, traditional additives, what percentage invest in both? Very simple question. OK, let us follow the same. A denote B denote the event that A be the event that your randomly selected investor it was in traditional anniversities B be the event that you
+[01:43:26] Instructor: have seen was in the stock market. OK, so probability of A is given that is seventy-five percent that is seventy-five by. Right, that is 0. 75 probability of B is also given 0.45. Now, what is given is A union B is given to you. Similarly, here A intersection B is same pattern. OK, so I am not going to say that the same thing. OK, probability of A plus probability of B minus probability of... You. Okay, so this also. Okay, this problem we will do at the last, then we will do. Suppose the manufacturer's specification. For the length of your certain type of computer cable, or 2000 plus or minus 10 millimetres, OK? In this industry, it is known that small cable is just as
+[01:44:27] Instructor: likely to be OK effective as large travel. That is the probability of randomly producing a cable with length exceeding 2010 is equal to the probability of producing a cable with a larger with a with a length smaller than 9090. OK, because the range is actually the 2000 is given. The permissible range is actually 2010 and this side it is 1919. Okay, so here actually we will reject whatever the next is that. Here also this is observed of the region. So, OK, so now what is as this what is given here is we ought to see whether the probability of the length of a table. Is less than this, you save us the probability of. The length of the cable greater than this.
+[01:45:32] Instructor: That is what that is that this word will be sometimes, because in the examination also, if you are asked using this terminology, you must know, right? OK, what is that? What does it mean? Because this statement, this explanation may not be there in the OK, always there in the posting. OK. because you should know what is the meaning of as likely, just as likely to be defective. It is known that the small cable is as likely to be defective as large cable. That means the probabilities are same. The probability that the production procedure meets specification is known to be 0.99. What is the probability that if table selected randomly is too large? What is the probability that a randomly selected cable is larger than 1990
+[01:46:34] Instructor: millimetres? So, how do you do this problem? What is the probability that a travel selected randomly is too large, too large means greater than 2010? OK, that is the meaning.
+[01:46:56] Student 8: So there are three kind of events here. One is less than 1990, one is greater than 2010, and one is between the range which is
+[01:47:01] Instructor: Exactly, exactly, exactly.
+[01:47:03] Student 8: meeting SPECIFIC. So based on that we can calculate here.
+[01:47:04] Instructor: Exactly, good. Yeah, yeah. So, therefore, now what I will do is let M be the event that a cable meets a specification. Let SNL be the events that a cab cable is too small, too large. OK, now... No. Meet specification is 0. 99 that is given to us. That is, actually, suppose if the cable is within this length, it meets expectation. If it is, if it lies that cable is less than this or greater than this, then it does not meet the expectation. So, now let us see that. Suppose if this, so we are defining. Uh, yes, sir, this sorted. That is the length longer, and this is meets expectation. OK, that is the events we are defining here, young, yes, yeah.
+[01:48:07] Instructor: So, this probability of M is given to us. Probability of M is given to us. What is that value? 0.99, right? 0.9. That is the probability that the production procedure meets expectation is 0.99. OK, so that is given to us. So now, what is the total probability probability of? Yes, plus probability of EL, plus probability of what is the total probability?
+[01:48:45] Student 8: 1.
+[01:48:46] Student 3: 1.
+[01:48:46] Student 12: 1.
+[01:48:46] Instructor: Because you want, because it can be, OK, it can meet expectation or it cannot meet expectation. That is only two things, right? If it cannot meet expectation, it means it can lie, it must be shorter or it must be longer. So, therefore, one, but what is given to us is this is this is no known this is 0.99. Probability of M is 0.99, probability of S and probability of L are same. OK, let us call it as yes, probability of P is equal to probability of L, both are same, that is what is, so therefore it can be X. So, therefore, it will be X + X, right? So, therefore, I will call it as X + X. Shall I write? Maybe, shall I write here, or will it be confusing you? So, X plus X? Plus 0.999 is 1, so therefore 2x equal to.
+[01:49:51] Student 14: Pslnsh.
+[01:49:52] Instructor: Two X equal to 1 minus. Two X is equal to.
+[01:50:08] Instructor: Two X is equal to 1 minus 0.9.
+[01:50:11] Student 22: One minute.
+[01:50:15] Instructor: So, this is actually, what is this? What is 0.01 right? 0.01 X is equal to. Zero point. Zero 05 OK, so now you got the probability of this.
+[01:50:30] Student 12: Sir, why are we saying P.S. and P.L. are same?
+[01:50:36] Instructor: Yes, sir, because it is given here in our problem. The probability of randomly producing cabin with length exceeding 2010 is equal to the probability of producing yet. Both are equal, that is given to us,
+[01:50:45] Student 12: OK, is equal to the probability. Got it. OK, sure.
+[01:50:50] Instructor: right? That is why, that is why I am taking the same people. OK, so therefore X is equal to 0.0. Now you know this probability, this probability of S equal to 0.005. Probability of, so the first question answer is 0.005, because what is the probability that the family is too large, right? Too large? What is the probability that a randomly selected capital is larger than 1990? Can you tell me what is that probability?
+[01:51:31] Student 16: 1 minus 0.005.
+[01:51:34] Instructor: Got 1 - 1 minus 0.005, because this is this probability is this.
+[01:51:38] Student 12: Find the weather, Kent.
+[01:51:40] Instructor: OK, so this probability was greater than right? What is it larger than? So this probability is 0.005.
+[01:51:52] Student 12: You have to find the complement.
+[01:51:53] Instructor: The total probability is 1, so, therefore, what is that is the probability that the cable wire length is this greater than 9, so therefore, 1 minus 0.005 OK. So, so these are all about this mutually exclusive, all are mutually exclusive speech, remember, yeah. Yes, yes, M.L. are mutually exclusive, because either it can be too large, it can be too short, or it can meet expectation - all are mutually exclusive units. So now let us go to the independent events. OK, so just as I will start it today, so we will study in delay in depth. OK, so... Next class.
+[01:53:08] Instructor: Two humans, A&amp;B. Are set to be independent if the occurrence of 1 event has. No effect on the occurrence of the other, no effect on the occurrence of the other. Dependent means the occurrence of 1 event gives information about the occurrence of the other. Actually, I want you to think along one line here, OK, before I leave the class, OK? you will get easily confused that mutually exclusive and independent events are one and the same. No, okay. They are entirely different concept. Okay. So you have to think, okay, so how I will define independent event is how, because you cannot, each time you go through the events and see. OK, whether how do you decide that? OK, one event does not have the effect on the other event, even the occurrence of the other event.
+[01:54:11] Instructor: OK, so you will simply use this formula: OK, probability of A intersection B is equal to probability of A into probability of... B. OK, if this happens, then you can say that A&amp; B are independent; probability of A intersection B is equal to probability of A into probability of B. For example, I have that EC equal to this throwing a tie. OK, so I want... Two, three, 4, 5, 6. Okay. Your A is equal to. One, two, three, 4, 5. P is equal to 456. I want to ask whether they are independent events or dependent events. What is the probability of A?
+[01:55:11] Instructor: It is 5 by 6, 5 by 6.
+[01:55:13] Student 26: Six.
+[01:55:15] Instructor: What is probability of B 3 by 6? That is 1 by two, so probability of A in the probability of B is. probability of A into probability of B is 5 by 6 into 1 by 2.
+[01:55:28] Student 25: But. But.
+[01:55:32] Instructor: That means... Five by 12. Five by 12, what is A? A intersection B is what? A intersection B is 3, sorry, four and five, right? Four and five. So, what is probability of a intersection B? Is equal to 2 by 6, this is equal to. Two by 6, so therefore it will be 4 by 12, right? If I want to write in terms of this 12, it will be 4 by 12. So therefore, probability of A intersection B is not equal to probability of A with the probability of B. So, therefore, these two events are not independent. OK, these two events are not independent. Hello. Suppose if I put instead of this, if I still can you cheque it actually
+[01:56:34] Instructor: only up to four, one, two, three, 4, 4, 5, 6. OK. So, what is the probability of 8? It is 1 by 6. Sorry, 4 by 6 probability of 8.
+[01:56:47] Student 25: One by 6.
+[01:56:51] Instructor: A probability of B is 3 by 6.
+[01:56:55] Student 25: Done.
+[01:56:55] Instructor: Four by 6.
+[01:56:57] Student 25: My Bits.
+[01:57:02] Student 45: It's still no 1 by 3 and 1 by 6.
+[01:57:07] Instructor: 4 by 6, right? 4 by 6 into 1 by 6. Sorry, 3 by 6. So I will have 12. Okay, so what I will have is 4 by 6 into this is 12 by 6. Probability of sorry, it will be thirty-six.
+[01:57:21] Student 26: 12 by 36.
+[01:57:24] Instructor: Yeah.
+[01:57:24] Student 26: One by three. Mm.
+[01:57:28] Instructor: probability of A to section B. It is a one by 6, right? One, because four is the only element. A intersection B is 4. Four is only, so one by 6 not equal, so they are not. Independent ones, OK, so... Maybe I will maybe some examples here in the slide itself. So the two examples I have shown you are not independent DBMS.
+[01:58:06] Student 20: Can we say that that the probability of?
+[01:58:09] Instructor: Baby. Yeah.
+[01:58:13] Student 20: A probability of mutually exclusive event is not an independent event.
+[01:58:14] Instructor: OOP. No, no, no, there is no connexion between. OK, that is what we are going to discuss in the next class. There is no connexion at all between this mutually exclusive and independent events. OK, so that is what I want you to think about it. OK, before we come to the next class. OK. Okay, no connexion between mutually exclusive. So you want, I want examples which are independent events that are mutually exclusive, okay, and independent events that are not mutually exclusive. All those examples I want, okay.
+[01:58:59] Student 20: But... If, if mutually.
+[01:59:02] Instructor: If they are, so one suppose, yeah, what will happen is if they are mutually
+[01:59:07] Student 20: Jio.
+[01:59:07] Instructor: exclusive, then probability of the end of the restriction will be what?
+[01:59:11] Student 20: Jio.
+[01:59:12] Instructor: If yet we are mutually exclusive.
+[01:59:15] Student 20: Then it will be 0 intersection B is equal to 0.
+[01:59:20] Instructor: So that would, if I want that probability A is equal to probability of A to probability of B, definitely one of the event must be null
+[01:59:30] Student 20: Zero.
+[01:59:31] Instructor: event. OK, yeah, it cannot happen.
+[01:59:32] Student 20: Yeah.
+[01:59:35] Instructor: So, therefore, this is, yeah, one of the event must be an early event. OK, then it is valid. We will discuss it in depth, OK, in the next class. OK, what are the we will continue with this discussion on independent units next time? But today, I would like to stop at this point, because I have a class also, so... OK, so have a nice day. OK, so we conclude our class today.
+[02:00:02] Student 42: Thank you.
+[02:00:03] Student 16: Thank you, Sir.
+[02:00:03] Student 8: Yeah, thank you, sir.
+[02:00:04] Student 32: And these are.
+[02:00:04] Student 27: Thank you, sir.
+[02:00:05] Instructor: Thank you, thank you very much for your time.
+[02:00:05] Student 3: Thank you, sir. Yeah, thank you, sir.
+[02:00:06] Student 46: And yourself.
+[02:00:07] Student 47: Okay.
+[02:00:07] Instructor: Thank you.
+[02:00:09] Student 37: Thank you, Sir.
+[02:00:09] Student 48: Thank you. Bye.
+[02:00:11] Student 49: Yeah, thank you, sir.
+[02:00:13] Instructor: Thank you, thank you very much.
+[02:00:17] Student 50: Interesting.

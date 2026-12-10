@@ -1,0 +1,129 @@
+[01:12:50] Instructor: Actually, this classical approach of probability is. .. probability of an event we are defining. Just now we defined that event as any subset of outcomes, right? That is what we call event. So, probability of an event is number of favourable outcomes divided by total number of possible outcomes. So, so this is actually classical approach. OK, that is empirical probabilities, number of times the event occurs divided by the total number of observations, total number of observations, or total number of possible outcomes. They both are one and the same. OK, so here, for example, this is very. You are event A in this set, in this space, your event A is OK,
+[01:13:53] Instructor: set of getting odd number, OK, two, one or three or five. What is the probability of that event? Your event A is.
+[01:14:04] Student 15: Icon.
+[01:14:06] Instructor: Uh... Probably 3 is the favourable, right? The total number of favourable, favourable number of this one is 1, three. The total number of outcomes is 6. So 3 by 6, it will be one by two. Okay. Another, can you give me was another event actually. Events.
+[01:14:32] Student 15: Event of less than two.
+[01:14:35] Instructor: Even the A is. Oh, you wouldn't be a yes. One, two, three, 4. OK, all numbers getting all numbers are getting anything which is less than five. OK, this is another event. So, probability of this event A is the favourable number is 4, outcome is 6, so therefore it will be 2 by three. So, like that, you can simply calculate the probability of an even favourable divided by... This is actually just to know, okay, this is not very important, but it is a very, very important law, okay, law of large numbers. Over a large number of trials, the empirical probability of an event
+[01:15:37] Instructor: will approach its true probability. Can you tell me what is the meaning of this? Law of large numbers. Over a large number of trials, the empirical probability of an event will approach its true probability. For example, you are tossing at the iron. OK, so what is the probability that you will get hit?
+[01:16:05] Student 20: 1.
+[01:16:06] Student 12: Fifty percent.
+[01:16:06] Student 3: Point 5.
+[01:16:06] Instructor: Favourably is 1, total possible outcomes are two,
+[01:16:08] Student 37: And back over.
+[01:16:10] Instructor: so one by two, right? So one by two is the probability. OK, so now in terms of this example, can you explain this law of large numbers?
+[01:16:21] Student 20: So, so if we'll if we'll do this event multiple times, let's say 100 or 1000, then it will be exactly 1 by two.
+[01:16:25] Instructor: Exactly. Exactly. Hey, that is the right thing. Yeah, actually, because when we do the experiment, what will happen is only five times I am tossing the guy. It may happen that all the five times. Hit my driver card. Or four times get my to occur and one time. OK, I am talking about unbiased kind. OK, so therefore we should not think that, OK, why it is happening. OK, so what you have to do is you have to increase the number of experiments. OK, so 100, 1000 like that, when you increase that then you will see that the it will tend to the actual probability. That is the what you call law of. Large numbers.
+[01:17:13] Student 26: Sir, one question.
+[01:17:16] Instructor: Yeah.
+[01:17:17] Student 26: Is it possible to have a sample space which has only a size of 1?
+[01:17:23] Instructor: This is.
+[01:17:23] Student 26: Like, would that still be a random experiment?
+[01:17:27] Instructor: Actually, it is. Ohh, no. No, it won't be right. There is no...
+[01:17:38] Student 20: Probability will be always one.
+[01:17:39] Instructor: Yeah, no, no, no. In reality, it is not. Yeah, it is reality. Yes, yes. In reality,
+[01:17:40] Student 12: The outcome is known, right?
+[01:17:41] Student 20: Yeah.
+[01:17:44] Instructor: this cannot be right. Yeah, yeah. There are at least two elements must be there.
+[01:17:47] Student 26: So like, I mean, theoretically speaking, we can have a die which has like all faces are the same. So, in that case...
+[01:17:54] Instructor: all the faces are same, 6, then what will happen is there will be
+[01:17:58] Student 15: Biassed.
+[01:17:59] Instructor: only one outcome. Yeah, yeah, sample space will be 6.
+[01:18:03] Student 26: Yes.
+[01:18:03] Instructor: So suppose only one is there for all faces, then the sample space will be one only, right? Always will get one. What is the probability here? Yeah, it can have that. What you are asking is correct. It can have one, but what will happen? The probability will be always.
+[01:18:22] Student 3: One 100%.
+[01:18:22] Student 20: Sem.
+[01:18:23] Instructor: 1.
+[01:18:23] Student 26: Uh, so my eventual question is, would...
+[01:18:25] Instructor: Definitely, we get one, right? Yeah, yeah.
+[01:18:27] Student 26: Yes, I mean, my eventual question is, would this still qualify as a random experiment if the outcome is certain?
+[01:18:35] Instructor: No, you know you before you hand you are know
+[01:18:36] Student 12: That's contradicting the definition of it, right?
+[01:18:36] Student 20: Pslnsh.
+[01:18:37] Instructor: that right? So it is not a it is not an yeah it is not qualified. Yeah, according to our definition, it does not qualify because random experiment is the experiment where you do not know the outcome beforehand, right? Yeah.
+[01:18:51] Student 26: Sir, I'll take a little bit more of your time. There were some examples like in the previous slide for random experiments, right?
+[01:19:01] Instructor: Yeah. Yeah, yeah.
+[01:19:04] Student 26: Would it be possible for you to? So I think there was an example relating to something like King Lear, how many words are occurring. For that particular.
+[01:19:18] Instructor: No, that we will, yeah, we actually, we are now in the very preliminary level. We will go actually step by step, OK, in depth, OK, so we will go,
+[01:19:27] Student 26: Okay, alright, alright.
+[01:19:27] Instructor: we will go to that, we will go to that, all those things will come, whatever you are asking, we got, we got, yeah, that that will be there,
+[01:19:32] Student 26: Yes.
+[01:19:35] Instructor: and then following classes, it will be there. All those things like that.
+[01:19:39] Student 26: Okay, yeah, no problem, sir. Thank you.
+[01:19:42] Student 3: Sir, the empirical probability and true probability, I couldn't get the difference. Maybe can you explain again?
+[01:19:49] Instructor: The empirical and.
+[01:19:51] Student 3: True probability.
+[01:19:51] Instructor: This one. No, no, actually, this classical actually, what initially actually people are
+[01:19:53] Student 3: The previous note.
+[01:19:58] Instructor: defined in that way, number of favourable outcomes, both are one and the same, number of favourable outcomes, but terms only it will change, right? Number of favourable outcomes divided by total number of possible outcomes. Here, we have a number of times that event occurs. OK, so empirical means actually we have defined, so this is some kind of layman's definition. OK, I can say OK, favourable, not possible, possible, although layman, but we have already defined that, OK. event, number of times, event occurs, total number of observations. These are all coming from this, okay, that some standard terminologies, right? So that is the difference. Otherwise, both are one and the same.
+[01:20:46] Student 3: Okay, okay, and what is true probability?
+[01:20:47] Student 34: Yeah.
+[01:20:50] Instructor: Probabilities, probabilities actually, probably these are all true probabilities only. OK, defined in different terminologies, that's all. That is the total number of.
+[01:20:59] Student 20: So, I think... I think true probability is a theoretical probability which we calculate by the
+[01:21:04] Instructor: Yeah.
+[01:21:08] Student 20: mathematical expression and the empirical probability is an experimental probability what we observed during the experiment.
+[01:21:13] Instructor: Experiment, OK, OK, OK.
+[01:21:16] Student 3: Yeah, OK. Yeah, OK. Thanks.
+[01:21:16] Instructor: Yeah, OOP. Okay, thanks. This is another approach for probability. This is axiomatic approach. Why we are OK, we when we have this type of probably classical and this one, we also have this type of axiomatic approaches because dealing with the set theory is because you can use the set theoretic results. Right, all those things, OK, here, so that is why in terms of set theory, also we are defining this probability. OK, what is probability means? These are all axiomatic approach means we assume something and build on these assumptions, we build the theory, OK? So, probability is a number that is assigned to each member of your collection of events from a random experiment that satisfies the following. OK, so it is assigned to each member of your
+[01:22:14] Student 15: The.
+[01:22:15] Instructor: collection. OK, so you are assigning a number, OK, assigning to each member a collection of events. That a random expense that satisfies the following testing. OK. First one is, okay, we are putting the conditions. You can see the probability of the sample space that is definitely that will occur, right? One of them will occur. For example, yes, is 1, two, three, 4, 5, 6. Probability of certain definitely one, because one of the meet definitely occur. So that we are putting here as a condition. OK, probability of the sample space is 1 probability of any event. Lies between zero and one, inclusive of zero and one, because null event is also there, and the entire sample is also done. So, for any two E1s, E1 and E2, with E1 intersection E2 is empty, we have already, we have given a name for this one, for this E1s, do you remember? E1 and E2 with E1 intersection E2 is
+[01:23:16] Student 15: Exclusive.
+[01:23:17] Instructor: mutually exclusive.
+[01:23:18] Student 8: Mutually exclusive events.
+[01:23:18] Student 38: Exclusive!
+[01:23:19] Student 31: Exclusive.
+[01:23:20] Instructor: Yeah, for mutually exclusive, E1 and E2, probability of their union is just addition of these two: probability of E1 plus probability of E2, if two are if E1 and E2 are mutually exclusive. OK, so the occurrence of event is just like as likely as it is unlikely means it is 0. 5. It is actually it it measures right zero to one, so zero close to zero means actually it is a very rare occurrence, right? All those things just just to give you the. Visualisation. Yeah, the probability that even A or B will occur is given by. OK, actually, please remember the axiom. of the probability gives you probability of A union B equal to probability of A
+[01:24:26] Instructor: plus probability of B when A&amp; B are mutually exclusive, right? Mutually exclusive. But here when they are anything, suppose it is not necessarily mutually exclusive. Then the formula is probability of A union B equal to probability of A plus probability of B minus probability of A intersection B, OK, so. Actually, it coincides with your mutually exclusive viewers. because when they are mutually exclusive. Probability of A intersection V is 0. So, therefore, that that coincides with our axiom three, right? So, that is the probability of A union B equal to probability of A plus probability of B, then A&amp; B are mutually exclusive. So.
+[01:25:26] Instructor: If A&amp;B are events, any events, then just now we have defined what is probability of A union B, probability of A plus probability of B minus probability of A intersection B. D. Suppose, if you are computing probability of a complement, OK, then what you have to do is the total probability is 1. You have to subtract the probability, OK? One minus probability of a will give you probability of a complement. OK, similarly, if you want to, if you know the probability of a complement. If you want to compute the probability of A, just subtract from one, 1 minus probability of A complement will give you probability of a.
+[01:26:25] Instructor: So, independent events, actually, we will talk later first, let us do some problems. You are mutually exclusive events, then we will come back to a independent events.
+[01:26:47] Student 39: Mutually exclusive events are independent events.
+[01:26:49] Instructor: Our experiment has four, actually, these postings are based on the axiomatic approach. That means that, okay, based on the axioms of probability. Okay, you saw three types of probability definition. One is actually, what are the tabs? One is empirical probability, other one is...
+[01:27:17] Student 20: True probability.
+[01:27:22] Student 26: Classical probability.
+[01:27:23] Student 20: True probability, no empirical and true pro.
+[01:27:24] Student 40: That sector.
+[01:27:24] Instructor: Yeah, true, yes, true probability or classical approach, classical probability, that is true. Another one is that experimental one, that is empirical probability. Next one is actually axiomatic approach. Axiomatic approach means we put conditions, OK? Actually, the conditions we are putting here. It's not arbitrary, as you can see here. There are actually, in mathematics itself, there are several types of mathematics. Axiomatic approach is one of them. Another one is the school of intuition. OK, by intuition, whatever you are feeling, OK, you can write it as theory and you can. Compute them, that is another way. OK, axiomatic approach is you have to 1st set the conditions, axioms based on those axioms, you have to develop the theory. OK, but the axiom cannot be, axiom cannot be arbitrary. OK, they are, they cannot be arbitrary. They should be based on that, whatever. OK. True, OK, here, here we are putting those conditions like
+[01:28:26] Instructor: that: probability of sample space is 1, probability of any event must lie between this one, OK? So, this based on these axioms, these questions are asked, OK? Based on these axioms, so the questions, OK, what are these? OK, first actually cheque whether the following assignments of probabilities are possible: 0.38, 0.16, 0.11, 0.35. Can somebody add the add quickly, because.
+[01:28:59] Student 15: Next one.
+[01:28:59] Student 26: Yeah.
+[01:29:00] Instructor: .. This your sample space consists only these outcomes, OK? Not anything else,
+[01:29:01] Student 32: No.
+[01:29:03] Student 12: Yes.
+[01:29:05] Instructor: ABCD.
+[01:29:06] Student 12: There's one actually.
+[01:29:06] Student 41: More than one, more than one.
+[01:29:08] Student 15: No, no, it's on.
+[01:29:09] Student 3: It's one, it's one.
+[01:29:09] Instructor: It is coming as one.
+[01:29:10] Student 26: It's possibly, it's possible.
+[01:29:11] Student 12: It's one, it's possible.
+[01:29:11] Student 15: And.
+[01:29:11] Instructor: Possible, possible. Because all lies between was zero and one, and so it is is possible. Next one.
+[01:29:22] Student 32: Tell me. Not to.
+[01:29:24] Student 15: So. Not possible.
+[01:29:27] Student 32: Not possible.
+[01:29:27] Student 12: Not possible.
+[01:29:27] Instructor: Not possible. I think less than one. How much? How much you're getting total?
+[01:29:29] Student 8: Not possible. More than one.
+[01:29:32] Student 12: More than one.
+[01:29:33] Student 15: The last digit is not zero.
+[01:29:33] Student 42: But to see.
+[01:29:34] Student 12: MB.
+[01:29:34] Student 5: Cortana.
+[01:29:39] Instructor: This one? This one definitely, by looking at it,
+[01:29:42] Student 3: Yes.
+[01:29:42] Instructor: you can tell me because probability of C is negative, right?
+[01:29:42] Student 32: Not possible.
+[01:29:43] Student 15: Singh.
+[01:29:44] Student 12: Yeah.
+[01:29:44] Student 4: Not possible.
+[01:29:46] Instructor: So probability cannot be negative. It lies between zero and one. This one, one by two, one by 4, one by 8, one by 16. I think it comes more than one,
+[01:29:56] Student 20: Possible.
+[01:29:57] Instructor: right?
+[01:29:57] Student 20: That's possible, I think. It's not more than one,
+[01:29:57] Student 15: Not possible, it's less than one.
+[01:29:59] Student 4: She wants a.
+[01:29:59] Instructor: Possibly, it is coming as one.
+[01:30:02] Student 15: Less than one.
+[01:30:02] Student 20: it's less than one, yeah.
+[01:30:02] Student 8: Not possible.
+[01:30:02] Instructor: Just one, one, one, OK. Okay, so then probably this one, the second, last one, the 5th one.

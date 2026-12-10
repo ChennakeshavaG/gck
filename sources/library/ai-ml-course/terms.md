@@ -302,4 +302,23 @@ remind the reader of each and link back.
 | empirical relationship | A relation seen in data and not proved from theory, such as mode = 3 median - 2 mean for moderately skewed data |  | ism/week-01/05-skewed-and-symmetric-distributions |
 | measure of variability (dispersion, spread) | One number for how far the values lie from the centre |  | ism/week-01/06-why-the-centre-is-not-enough |
 | range | The largest value minus the smallest |  | ism/week-01/06-why-the-centre-is-not-enough |
-
+| deviation score, sum of squares (SS) | A value minus the mean (the deviation from the mean above); the squared deviations added up. Not the sum of squared errors of a fit or a clustering | SS | ism/week-02/01-range-variance-and-standard-deviation |
+| population and sample variance, standard deviation | Worked by hand for the first time: divide SS by N for a population, by n - 1 for a sample; the standard deviation is the square root | sigma, s | ism/week-02/01-range-variance-and-standard-deviation |
+| unbiased estimate | An estimate that is right on average over many samples. Not the same idea as a biased sample |  | ism/week-02/01-range-variance-and-standard-deviation |
+| mean absolute deviation | The average distance of the values from the mean, ignoring sign |  | ism/week-02/01-range-variance-and-standard-deviation |
+| real limits | Half a unit either side of a whole-number score, when the score stands for a continuous quantity |  | ism/week-02/01-range-variance-and-standard-deviation |
+| five point summary | Minimum, first quartile, median, third quartile, maximum |  | ism/week-02/02-quartiles-and-the-five-point-summary |
+| quartile position | Where a quartile sits in the sorted list under the rule this subject follows; a fractional part says how far to go toward the next value | k(n+1)/4 | ism/week-02/02-quartiles-and-the-five-point-summary |
+| quartile deviation, mid-spread | Half the interquartile range; another name for the interquartile range | QD | ism/week-02/02-quartiles-and-the-five-point-summary |
+| major outlier, inner and outer fences | A value beyond Q1 - 3 IQR or Q3 + 3 IQR; the fences at 1.5 IQR and at 3 IQR. A value between them is a mild outlier |  | ism/week-02/03-box-plots-and-outliers |
+| random experiment, outcome | An action whose result is not known in advance; one possible result |  | ism/week-02/04-experiments-sample-spaces-and-events |
+| sample space | The set of all possible outcomes of a random experiment | S | ism/week-02/04-experiments-sample-spaces-and-events |
+| event, null event | A set of outcomes; the event with no outcomes, which cannot occur |  | ism/week-02/04-experiments-sample-spaces-and-events |
+| complement, union, intersection | The outcomes not in A; those in A or in B or in both; those in both | A^c, A U B, A n B | ism/week-02/04-experiments-sample-spaces-and-events |
+| mutually exclusive events | Events with no outcome in common, so they cannot occur together |  | ism/week-02/04-experiments-sample-spaces-and-events |
+| Venn diagram | A picture of events as regions inside a frame that stands for the sample space |  | ism/week-02/04-experiments-sample-spaces-and-events |
+| probability: classical, empirical, axiomatic | Favourable outcomes over all outcomes, when all are equally likely; the fraction of trials in which the event occurred; any assignment of numbers to events that obeys the three axioms | P(A) | ism/week-02/05-three-definitions-of-probability |
+| axiom | A rule taken as given, from which the rest is derived |  | ism/week-02/05-three-definitions-of-probability |
+| law of large numbers, true probability | With more trials the fraction of times an event occurs tends to its true probability; the event's actual chance. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/05-three-definitions-of-probability |
+| addition rule, complement rule | P(A or B) = P(A) + P(B) - P(A and B); P(A) = 1 - P(not A) |  | ism/week-02/05-three-definitions-of-probability |
+| independent, dependent events | Independent when P(A and B) = P(A) P(B), so one tells nothing about the other; dependent otherwise. Not the independent variable of regression or linear independence. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/07-independent-and-dependent-events |

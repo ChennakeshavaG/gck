@@ -1,0 +1,791 @@
+[00:00:03] Student 1: Morning, sir.
+[00:00:06] Instructor: Good morning. Good morning, all. Yeah, good morning, Professor.
+[00:01:06] Instructor: So, in the last class, we saw how to compute the mean, right, and why that mean, median, and mode, right? All these, these are all called measures of central tendency, right? So, but we saw that these measures are not sufficient because sometimes the data may be deviating from so much from the mean, right? So for that, we require a separate measurement, what we call it as standard variance and the square root of that. which we call it a standard deviation. Standard deviation is how far your data are, it will measure the how far the data your data is deviating from, right, the mean. So, today, actually, what we are going to study that standard deviation, how to compute standard deviation and how
+[00:02:09] Instructor: to compute the quartiles. OK, and how to decide the outliers. OK, so these are the things which you'll study in this. Lecture session in this first lecture slides, then we will continue with our second lecture slides.
+[00:02:42] Instructor: So the measures of variability, these are all called measures of variability. There are. Four measures of variability we are going to see. What are those things? The ridge, the ridge. The variance. The variance, square root of the variance, which you call it as a standard deviation. Then quartile deviation, okay, that is we will compute the first quartile and third quartile and we will take the difference that will be nothing but the quartile deviation. So all those things we will study, okay, very simple concepts, but that those will measure the variability or dispersion. or spread of the data.
+[00:03:42] Instructor: So, variability can be defined several ways, right? So... Your quantitative distance, distance measure based on the differences between the scores, describe distance of the spread of scores or distance of your score from the mean. OK, so this is what, OK, we will see how mathematically these terms can be defined. Okay. What is range? Range is nothing but you are in your data, you take the maximum value and take the minimum value. So the range is nothing but the maximum value minus minimum value. For example, for the set of scores, the maximum value is 7. and the minimum value is 2, so therefore the range of your data is 7 minus 2, that is 5. Okay, so this is very simple. Okay,
+[00:04:46] Instructor: so it measures, okay, how, okay, the range of your data, that is how maximum value minus the minimum value. Okay. Suppose in case if you have your very unusual data, for example, 25 in this, okay, we're 25. So what will be the range here?
+[00:05:13] Student 2: Twenty-three.
+[00:05:14] Instructor: Twenty-three, so twenty-three that is actually that that measures that this is your range is very large. OK, but as the number is very low, that that means something is wrong right in the data that you can find out. Next, the very simple one is strange, but the next. Measure of variation is standard deviation. OK, this is widely used to one. So, how you can what you can do is you have to subtract the mean from your data and square it. OK, so this will give you the suppose if you, if I take the if I subtract the mean from your data value and and compute the square of that, that will give me the measure how far your data varies from the mean, right? So, therefore, for each data value,
+[00:06:16] Instructor: I will do that. I will subtract the mean, then square it, and I will add all the numbers, then divide it by north. OK, divide it by north, that will give me the variance. That is, if I take the square root of that one, that will give me the... Standard deviation. So, deviation score is nothing but the data value minus the mean value. So here, for example, the data values are 1, 5, 7, 8, 9. These are the data values. So 6 is the mean if I add 1 + 5 + 7 + 8 + 9 and divided by 5. 30 by 6 those therefore it value is 6.
+[00:07:17] Instructor: Okay. Its mean is equal, mean value is 6. So, therefore, the deviation score will be 1 - 6 - 5 - 1 one. Two 8 - 6 two 9 - 6 three, so these are the deviation scores, and you have to square all the numbers. OK, so standard deviation is what you will be, you have to square all the numbers and add and... That is called variance. If you take the square root of that variance, that is called standard deviation.
+[00:08:09] Instructor: Suppose if I have this data, okay, 2, 8, 5, etc. So, I first I am finding a mean. Mean is actually 5. Okay, standard deviation I want to compute. Yes, is equal to sigma x - x bar. OK, so that means x - x bar square is what, how I will find out 2 - 5, that is -3 whole square, 9, 8 - 3 whole square, 8 - 5, that is 3 square. Three square, 9, etcetera. I have to add all the numbers. I will get forty-four. Summation X -, X bar whole square is 44 divided by how many elements are there? Nine are there, so therefore I have to divide it by 8, not actually here X bar I have to divide it by 9 for.
+[00:09:09] Instructor: Variance, I have to divide by n - 1, that is 8. OK, actually this you have to be very careful because it depends on OK whether you are dealing with population or. Dealing with samples. OK, suppose if you are dealing with this population, we have to divide it by N, OK, not n - 1. So, here it is taken that it is taken as this beta comes from your population, which is a sample. OK, this is sample data, so that is why here. OK, so it is not given here. OK, this from this we can, because it is divided by n - 1, not divided by N, so because that is 8, right? So, therefore, if this is just sample sample data, you have to divide it by n - 1. If it is population data, that is the entire data, OK,
+[00:10:12] Instructor: then it must be divided by small, yeah, OK, the total number of datas. So, here this is this is the data which I walk here, X-bar I. He, for both the datas last time I show this data and asked you here, mean is 5, mode is 5. Median is 5. OK, all those values are five. OK, one can easily compute this for another thing is this another example here, the mean mode, everything median, all are five. OK, so therefore, but here there is a value, abnormal value is here, 15 is here. OK, whereas here all are close to five. OK, two, three, 7, 8. At the most, it varies from the this mean from three, right? Eight, so therefore this is more this range actually.
+[00:11:17] Instructor: If you want to measure the range here, okay, that is, what is your range here actually here in this case? What is the range which we defined that is maximum value minus minimum value,
+[00:11:26] Student 2: Six.
+[00:11:29] Student 3: Bits.
+[00:11:29] Student 4: Six.
+[00:11:32] Student 5: Six.
+[00:11:32] Student 6: Six.
+[00:11:33] Instructor: right? So, 8 - 2, six, right? Six, 8 is the biggest value,
+[00:11:33] Student 7: Six.
+[00:11:38] Instructor: two is the smallest, whereas here... What is the? Uhh...
+[00:11:45] Student 8: 13.
+[00:11:46] Student 2: 14.
+[00:11:46] Instructor: Biggest 12 is 15 and two 13, right? The range here is bigger,
+[00:11:52] Student 2: Since 15 - 1.
+[00:11:52] Instructor: that that measure is.
+[00:11:52] Student 3: 14, it's 14.
+[00:11:55] Instructor: Yeah, sorry, 15 - 1, sorry, sir, 14, 14. So, therefore,
+[00:11:56] Student 8: Oh, yes, 14.
+[00:11:59] Instructor: here you see the range value is bigger, so that means is some unusual data is appearing here. OK, that is the so that measurement talks to you that OK, there is some abnormal data is here. OK. But here, this is also you can find out here, the standard deviation comes as in the first data. You know, it is clear, right, how we are computing. That is, you have to subtract 5 from each data and
+[00:12:30] Student 9: 1.
+[00:12:33] Instructor: then Square it. Square it and add, then you divide it by 8, N minus 1, because total is 9, so N minus 1. It is 2. 345.
+[00:12:44] Student 9: One doubt, one doubt.
+[00:12:44] Instructor: Where is, yeah, yeah.
+[00:12:47] Student 9: Yeah, in the standard deviation, we are using n - 1, right?
+[00:12:51] Instructor: Yes, yes, yeah, yeah, exactly.
+[00:12:51] Student 9: You mentioned we will be using n - 1 in case of sample data, which means if we are if we are if we are doing if we are calculating something on
+[00:12:55] Instructor: Sample data is.
+[00:13:00] Student 9: a fixed data, we should use N or if we are taking a
+[00:13:03] Instructor: Population, yeah, population, you divided by N, yes, yeah.
+[00:13:04] Student 9: sample. Any other examples, sir, other than population?
+[00:13:11] Instructor: Actually, this... The variance, covariance, so many things, all in all the measurements we divided by n - 1 only. Actually, if you ask me why I have to divide n - 1
+[00:13:23] Student 9: Okay, okay.
+[00:13:27] Instructor: instead of N, is later we will we will study in depth about the samples, OK? At that time, we will we will we will study unbiased
+[00:13:34] Student 9: The.
+[00:13:37] Instructor: estimate. OK, that is the because you are estimate you are estimating something on sample that should resemble your population, right? So, therefore, your measurement should be unbiased. OK, only if you divide by n - 1, it gives you the... Unbiased estimate. OK, that is simple. Actually, I'm not going into depth, just I'm telling you the reason. OK, why we are dividing it by N,
+[00:14:01] Student 9: Yeah, yeah, yeah.
+[00:14:05] Instructor: N -1 instead of N for sample data.
+[00:14:09] Student 2: Sir, one more doubt: if we get any question
+[00:14:09] Student 9: Okay, yeah, thanks, sir.
+[00:14:13] Instructor: So here, whereas here you see it is larger, right?
+[00:14:13] Student 2: like to find.
+[00:14:17] Instructor: Because the previous one, the standard deviation of two point something, here you see it is standard deviation is because of this 15, right? And the one, et cetera, all those things that you each. varies so much from the mean 5. So therefore, it happens to be this is 134. So 134 divided by 8 square root gives you 4.093. That is deviation from the mean is more here. OK, so that is how, so that is so this is the correct measurement for this. OK, so how far it deviates? OK, this is the point I wanted to tell you: standard deviation and variance for your sample variance of population. If it is, if it is given that you are dealing with the entire population, then you must divide by north. OK, then after that,
+[00:15:19] Instructor: you have to take the square root. OK, it is. Please remember, you want to divide it by N minus 1, after that only you are taking the square root. Okay, don't take the square root, then after that divide by N minus 1. Okay, so this confusion should not have done. So, therefore, if it is a variance of sample and standard deviation of sample is SS means the sum of square summation X -, X bar square. OK, that is so this is what you call sum of squares. OK, so this we will this term we will see frequently we will use this term. OK, here, yes, that is sum of squares. Sum of square is this summation X -, X bar square. So you subtract mean and then you square it and sum it.
+[00:16:19] Instructor: Okay.
+[00:16:29] Instructor: Your sample of four scores has a sum of squares 24. What is the variance? 6, 7, 8, 12. Can you pick up the correct answer?
+[00:16:43] Student 8: Eight.
+[00:16:44] Student 10: Dates.
+[00:16:44] Student 2: Eight.
+[00:16:45] Instructor: Eat what's good? Because 24 by 3, right? Yeah. Your sample systematically has less variability than your population. True or false? A sample popular you are you are you are taking population standard deviation.
+[00:17:09] Student 11: Pslnsh.
+[00:17:09] Student 12: Yes, true, true.
+[00:17:10] Student 13: True.
+[00:17:11] Instructor: Hello. Variability, OK, variable.
+[00:17:13] Student 14: False, false, false.
+[00:17:14] Student 11: Calls calls.
+[00:17:15] Instructor: Plus, this.
+[00:17:16] Student 15: Because it's on management.
+[00:17:17] Student 12: What's N -1, OK?
+[00:17:20] Instructor: Less variability, less variability. Sample, because you are in population, what we will do is you will compute. Sorry, this is not not correct, because you will compute the entire sum right for everything you are you are taking the same. Actually, here you cannot generalise. Sometimes it may happen. OK, it is a. The question is not that much a valid question. Sometimes it may happen, okay, because it depends on the data. Okay, so I will leave this question. The standard deviation is the distance from the mean to the farthest point on the distribution. But...
+[00:18:01] Student 14: True.
+[00:18:01] Student 12: Voice.
+[00:18:02] Student 4: Who?
+[00:18:03] Student 15: False.
+[00:18:04] Student 10: False.
+[00:18:04] Instructor: false because for every data you are measuring the distance, right?
+[00:18:05] Student 15: And.
+[00:18:05] Student 12: Once.
+[00:18:06] Student 16: Pulse.
+[00:18:08] Instructor: It is not only the farthest point.
+[00:18:09] Student 15: No, just from the pod list.
+[00:18:15] Instructor: Every data you are subtracting the mean.
+[00:18:19] Student 14: No, but the...
+[00:18:21] Instructor: Yeah, yeah, yeah, ask me.
+[00:18:21] Student 14: It is the main is on the main is on the complete data set, right? The standard deviation when we are this.
+[00:18:26] Instructor: Mean is on complete data, yeah, yeah, that is true, but the distance from mean to the farthest point on the distribution, that means farthest data value. Okay, so it is not only we are meshed, we are taking the distance from farthest to mean, right? We are taking every data and subtracting mean, right? So...
+[00:18:49] Student 14: Okay.
+[00:18:55] Student 15: So, Mathematical, we understand the difference between variance and the standard deviation, but theoretically, what's the difference between variance and standard deviation?
+[00:19:02] Instructor: No, actually, why standard deviation comes into picture is... because this is the usual thing, right? When you take the distance, the distance measure is nothing but that it comes from the distance concept. In the Euclidean distances, it is not that we are not saying the summation i equal to 1 to n, right? X i - y i square in the Euclidean distance. We take this further square root, right? Because why?
+[00:19:30] Student 15: Mhm.
+[00:19:33] Instructor: Because that is the correct measure, because we already squared it and sum it, right? So that is the reason. That is the only reason. OK. Otherwise, the both measures are OK. But this is this will give you the exact,
+[00:19:44] Student 15: OOP.
+[00:19:46] Instructor: OK, exact value, because exactly how much, because... You are, you are already squared it and summing it right? When you are squaring it, summing it, it will be a bigger number. OK, so even the small, for example, if it is if the actual deviation is 4, it will give you a 16, that will give you the feeling that, OK. The deviation is much larger, right? So that that should not that that mindset should not come right. That is why it is usually we divided by square root, but variance also a good question.
+[00:20:20] Student 15: OK, so both the definitions are same, but standard deviation is more accurate.
+[00:20:27] Instructor: Standard E.
+[00:20:29] Student 15: So theoretically, both definitions are same for both, but standard deviation is more accurate in terms of technical.
+[00:20:32] Instructor: Hey. Yeah, exactly, exactly. So now if you are given a data, okay, so it will have a minimum value and maximum value. Medium is actually the exactly OK, we will ask write the data in the ascending order. Exactly at the middle, what is the value that will be median? OK, so... Then in the ascending order, we will also define the first quartile and the second, third quartile. This is second quartile, median is nothing but Q2, second quartile. So there are five values are there, minimum. Q1 median, which is Q2, Q3, and maximum. OK, so these are the five values. So, how to find out the... those values. Okay, that is where median is actually last
+[00:21:37] Instructor: time I gave you 4 for one formula that is 22 situations. Okay, two situations, 2 cases. That is if the numbers are odd, then exactly middle one you can choose. Suppose if the number of data is even, then you have to choose the... In between 2 centred values will be there. You have to take the average of those values, right? That is what we saw in the last. OK, that is median. How to. So for that, the abbreviated formula one of you have told me, do you remember? What is the WOK? One formula you can, because I took two cases, but that can be.
+[00:22:21] Student 17: I didn't look at you.
+[00:22:25] Instructor: Pardon?
+[00:22:28] Student 18: N -1 by two.
+[00:22:30] Instructor: Yeah, N plus, not N, N, yeah, N -1 by two, n - 1 by two, or n + 1 by two.
+[00:22:34] Student 17: Let's go.
+[00:22:36] Student 18: Yeah.
+[00:22:38] Student 19: Converting.
+[00:22:39] Student 17: Okay. You keep this number back. No.
+[00:22:43] Student 19: Ten, 10 plus one by two, that will give you.
+[00:22:45] Student 17: I love you.
+[00:22:47] Student 20: ****.
+[00:22:47] Instructor: Because let us see one example.
+[00:22:48] Student 17: Who? What? Then we come next week.
+[00:22:52] Instructor: The.
+[00:22:54] Student 17: To go.
+[00:22:54] Student 21: Hey, my, can you go on mute?
+[00:22:54] Instructor: Yeah, if you, if there is some noises coming,
+[00:22:56] Student 17: Thank you.
+[00:22:57] Student 20: It, it will be N.
+[00:22:58] Instructor: kindly mute this. Yeah, actually, N 1 by 2 or N -1 by two, because,
+[00:22:58] Student 17: Hi.
+[00:23:03] Instructor: for example, let us take this data. OK, one, maybe I will write, I will open my tab on the right here.
+[00:23:15] Student 20: It will be N plus N.
+[00:23:15] Student 16: So, from...
+[00:23:18] Student 20: N plus n + 1 by two.
+[00:23:21] Instructor: N plus N plus 1 by 2, no, no.
+[00:23:24] Student 16: And so for median calculation, we should always have a sorted data,
+[00:23:25] Instructor: That will, that will not be correct because, uh,
+[00:23:28] Student 16: right?
+[00:23:28] Instructor: yeah, plus it must be here, no, the page that position I am asking where you go to.
+[00:23:38] Student 22: Plus one by two.
+[00:23:40] Student 19: So, if it is your, it is true.
+[00:23:40] Student 22: N plus 1 by 2.
+[00:23:42] Student 20: So, North and North plus one, we have to consider too, if, if, if...
+[00:23:42] Instructor: AN plus. N 1 / 2, that will be the right. OK, wait, wait, we will verify it. OK, so for example.
+[00:24:10] Instructor: For, for example, here, if I, if I write in ascending order, it will be one. Two. Three, three, OK. Five, how many times are coming?
+[00:24:21] Student 15: Yeah. So.
+[00:24:25] Instructor: Three times, right? Five, 5, 5, then six.
+[00:24:28] Student 2: Three Dns.
+[00:24:28] Student 18: Yeah, three times.
+[00:24:30] Student 2: Six. 15.
+[00:24:34] Instructor: Fifty. OK, so this is the ascending order. OK, how many data are in the 4. 9 data side? So now, if you go by that formula, right, one, two, three, three, 5, 5, etc., because there are nine, so what I will do is I will choose the middle one. Medium one, so 9 datas are there, so therefore this for this one I will leave it. So, I will take this one, right, fine. That position is actually for 5th position.
+[00:25:07] Student 15: It.
+[00:25:10] Instructor: Fifth position element I am taking right, so now you see now here, the north is equal to 9, right? So, north plus one by two will give me right.
+[00:25:23] Student 2: Hi.
+[00:25:23] Instructor: Ten by two, which is equal to five, that is the 5th position, not the not the number 5, the position. OK, this is first one, second, third, 4th, this is 5th, 5th position number N, that is north plus one by two position, the element I have to take. For example, suppose if I have... One more element here, for example, 20. OK. Then I have to take, so, so, well, I have to take the middle two, right?
+[00:25:51] Student 2: Okay.
+[00:25:54] Student 20: Yeah.
+[00:25:54] Instructor: That is the 5th position and 6th position, right?
+[00:25:56] Student 20: And.
+[00:25:58] Instructor: And I have to take the average 5 + 5 by two 10. OK, here also of course 10. So, but how I can, so let us see whether it fits with our formula or not. So, therefore, what I will do, N is equal to here 10 in this case. If we add one more number, N is equal to 10, so N plus 1 by 2 will be okay, 11 by 2, which is equal to 5.5. So 5. 5 means it is in between the 5th position and the 6th position. That means... I have to add these two numbers and divide it by two, that is in between these. OK, so it depends on the values. OK, suppose if five is here, 6 is here, then it will be 5.5. OK, so therefore that will be your median value. So, therefore, you can remember in this way, if it is median, you have to use the formula. One by two times North plus one position element,
+[00:26:59] Instructor: you are to write them in the ascending order, then you have to take the one one by two times North plus one. OK, so now it is easy for you to guess the formula for the quartiles. OK. First quartile is 25%, this is 50%, this is 75%. So therefore, what will be the formula for first quartile?
+[00:27:25] Student 2: One by 4.
+[00:27:26] Instructor: Yeah, position position 1 by 4 * n + 1.
+[00:27:30] Student 2: Listen.
+[00:27:31] Instructor: This is 1 by 2 times North plus one for median; this is 3 by 4 times North plus one. OK, of course, my minimum maximum is easy to find out, right? The left most and right most. Then, if you, once you find out the quartiles, OK, we will work out our example completely, the once you... Find out the quartiles, the interquartile range. This is another measurement, OK, for the variance for varying the data variance. OK, we can measure it this way: Q3 minus Q1. OK, interquartile ranges, the third quartile minus first quartile. Will give you the interquartile page. So this is already arranged in this data is already arranged in ascending order.
+[00:28:33] Instructor: So, how to find out? It is 1 by 4 times, right? Because 1 by 4 times, because how many data are there? One, two, three, 4, 5, 6, 7, 8, 9. Nine data are there. So therefore, position is, this is position, please remember, this is position of Q1 is 1 by 4 * n + 1. One by 4 * 9 1, so therefore it will be 2. 5, that is 10 by 4, that is 2.5, 2. 5 is in between 12 and 30, right? So, therefore, 12 13 / 2, because it comes in between the position is coming in between, so therefore... Uh, you be uh. 2.5 OK. Sorry, 12.5, 2.5 position. The answer is the first quartile will be 12.5. The second quartile will be 3 by 4 times, as I told you, 9 plus 1, that is 10, 30,
+[00:29:40] Instructor: 30 divided by 4, it is 7.5, 30 divided by 4 is 7.5. 7.5 position is, this is 7th position, this is the 8th position. So, 7 point position comes in between, so I have to take the average of these two numbers, 17 18 / 2, that is nothing but 17.5. So, that second quartile value is 17.5. So, what is the quartile range here? Interquartile range, Q3 minus Q1. OK, that is the that is 17.5 - 12.5, that is 55 is the. What I inter quartile range. Then, if you want to find out the quartile deviation, OK. You. So, quartile deviation is IQR divided by two, so therefore this is 5 by 2 divided by this is 5 by two, this is equal to 2.5.
+[00:30:48] Instructor: So, this is your first quartile, this position of the first quartile, this is position of the second quartile, the interquartile range you can find out, and post quartile deviation also we can find out. OK, so...
+[00:31:02] Student 16: So, in which data set we should use quartile
+[00:31:04] Instructor: Yeah.
+[00:31:05] Student 16: deviation and in which we should use standard?
+[00:31:13] Instructor: Actually. There is no such criteria is there. Quartile, interquartile range will be the better one, that in my opinion. Quartile division, variation among the data in the central 50% data set, right? So therefore, that means... What you are measuring here is, okay, better you go for the interquartile range only. What elevation is actually variation among the rate and the central 50% of the data. Okay, so that means what you are doing is you are centering this thing and dividing it by. Two OK, so therefore 50% data only it is it is giving right for this, so this is the right one, my in my opinion. OK, interquartile range is the best one.
+[00:32:10] Student 16: Okay, sir, thank you.
+[00:32:12] Instructor: Box whisper here.
+[00:32:12] Student 14: This quartile.
+[00:32:14] Student 23: Sir, can you explain things a little bit?
+[00:32:15] Student 14: The. This quartile.
+[00:32:18] Instructor: Actually here, this box, you look at this diagram, it will give you a clear picture. It is minimum value is there, maximum value, then you have first quartile, second quartile which is medium.
+[00:32:34] Student 14: Pslnsh.
+[00:32:36] Instructor: Media, medium value, my middle, medium, and said this is third quarter. OK, that quarter is here. So this interquartile range is this one, Q this distance, Q3 minus Q1. Okay, so these are the measurements, okay, which we want to concentrate. And after that, what I'm going to do, I will, I want to decide the outliers. In our data, OK, how I can decide the outliers in our data, I I will take. I will multiply 1. 5 into interquartile range. OK, 1. 5 into IQR, then I will subtract it from Q1, so Q1 - 1.5 IQR. So, in this point, I can find out the same way I can find out. Q3 plus 1.5 times IQR. OK, so whatever data is coming here, OK,
+[00:33:37] Instructor: that will be the outliers. OK, that means these are all some abnormal data. OK, so this is what we call outliers. So, outlier, how you can decide this is we do multiply 1.5. by this interquartile range, IQR, then you subtract that number from Q1. So those numbers, okay, you fix this point, those numbers which are left to that one is their outliers. Those numbers which are after this Q through Q3 plus 1.5 IQR, that will be your outliers. These are the outliers.
+[00:34:22] Student 2: There is one doubt in this.
+[00:34:23] Student 20: One question, yeah.
+[00:34:24] Instructor: Yeah, yeah.
+[00:34:26] Student 20: So, but...
+[00:34:26] Student 2: Here we have the Q2 point, right? Why is it not in the middle and it's
+[00:34:29] Instructor: Yeah.
+[00:34:31] Student 2: drawn towards Q1, sir? Because Q2 is still, it should be in the middle.
+[00:34:34] Instructor: Ohh. It is not necessary, right? Because sometimes the numbers might be more this side. It is, it is possible. It is not exactly, it should be here, right? Because this is not, one minute, let me cheque with some data.
+[00:34:56] Student 15: Yeah, because Q1, Q2, Q3 is not positions, right? Those are values.
+[00:34:59] Instructor: Yes, yes, yeah, yeah, because these are not position value.
+[00:34:59] Student 15: Those can be ports anywhere.
+[00:35:03] Instructor: These are all actually these numbers are ascending in this, yeah, data values, right? Yeah, yeah. If you are asking me about the position, then it should come exactly in the meeting. OK, it's not.
+[00:35:13] Student 14: Yeah. So why this 1.5?
+[00:35:18] Instructor: For, for example, let us, let us take this example. So, this is your...
+[00:35:25] Student 14: Yeah.
+[00:35:28] Instructor: Data in audit array, 11, 12, 13, 16, 16, etc. OK, so first we shall compute. The first quartile median, etc. First quartile will be minimum will be of course 11. This is minimum. This is maximum, right? So what is the position? Okay, what is Q1? Let us say Q1 is 1 by 4 times. The position of Q1 is 1 by 4 times. How many elements are there? Three plus 3, 8, right? One, two, three, 4, 5, 6, 7, 8. They done that, so therefore I have to. This is 8 + 1, right? So 8 + 1 will be 9 by 4, so therefore it will be 4.4. 5 fifth position.
+[00:36:31] Student 2: 2.25
+[00:36:32] Instructor: Four point, sorry, sorry, sorry, this is 9.9 by 4, sorry, 2.5, 2.5, sorry.
+[00:36:37] Student 19: If you want.
+[00:36:37] Student 2: 2.2.
+[00:36:39] Student 24: 2.25.
+[00:36:40] Instructor: Two-point.
+[00:36:41] Student 2: 2.25.
+[00:36:44] Instructor: Cool, thank you. Go find the two for you for ****, OK. So this is what, yeah, yeah, 2.25%, right?
+[00:37:10] Instructor: OK, so in this case, what we can do is, OK, there are two ways this people are doing this problem. OK, let us fix one. This is because it is in between this one. OK, so actually. Our textbook, okay, what it says is... It is, it must be in the correct 2. 225 position. OK, that is. 2.25 position means what is that? I have to add these two, okay, 13 plus 12.
+[00:38:00] Instructor: Okay. So, I, because it is coming here, I should divide it by 4, not by two, because it will be 13 plus 12, that is 25 divided by 4. It is why I am dividing it by 4, it is not 0.5. If it is fine, why I have to divide it by two, OK? I am dividing it by 4 because it is 2.25. So therefore, it is 25 by 4. So it will be 25 by 4, right? Yeah, what is that value? It is.
+[00:38:39] Student 25: Over 6.
+[00:38:39] Student 2: 6.25.
+[00:38:41] Student 24: 6.25.
+[00:38:44] Instructor: Six point.
+[00:38:45] Student 25: Who's like?
+[00:38:46] Student 24: Dull face.
+[00:38:46] Instructor: 225. Hey, Putta. 13 + 12.
+[00:38:55] Student 20: It was 6.75, right?
+[00:38:57] Instructor: Divided by, no, no, no, sorry, sir, not dividing by four is not correct. Actually, we have to see here, okay, it is not, sorry, sorry,
+[00:39:08] Student 19: Because this is a work machine.
+[00:39:08] Student 14: No.
+[00:39:09] Instructor: this is 12 and 30, yeah, 12.25, sorry, 12. 25, exactly, yeah, exactly, okay.
+[00:39:09] Student 26: Sir, are you looking for like 12.25? 12. 25 right?
+[00:39:12] Student 19: The.
+[00:39:17] Instructor: 12.25. OK, that is in between, actually, so 12.25 is there, OK?
+[00:39:24] Student 14: So for this example, we got to know that, okay, 12.25 because our, this, it was 2.
+[00:39:28] Instructor: Mm.
+[00:39:30] Student 14: 25, that's all. But let's say if it came out to be 2.
+[00:39:32] Instructor: Yeah, yeah.
+[00:39:34] Student 14: 3 or like something weird, some different, which is hard to calculate.
+[00:39:37] Student 26: That that cannot happen, right? No, that cannot happen because you're only
+[00:39:39] Instructor: Two 2.3.
+[00:39:42] Student 26: dividing by 4. For quartile, you can only divide by 4, it will be 0.25, yeah.
+[00:39:44] Instructor: OK, yeah, yeah, what I will do, OK, in case, OK, so we want the some general formula, right? So, 13 - 12.
+[00:39:51] Student 12: How is this 12.25 sir? Sorry, I missed that. 12.25 how did it come?
+[00:39:57] Instructor: Because 12 is the second position, 13 is the third position, right? Second position is this, third position is this. 2. 2 fifth position, what will be the number? That is the question. In the middle, it will be 12.5. It means of what? 2.25 fifth portion, what will be the number? Because I hope to, okay, so what I will do is I will I will
+[00:40:23] Student 12: I.
+[00:40:29] Instructor: subtract, okay, so 13 - 12, okay, divided by 4. That is 1 by 4, OK, and I will add with this number 1212 plus
+[00:40:41] Student 12: Got it, yeah.
+[00:40:42] Instructor: OK. 12 + 5.
+[00:40:44] Student 27: Sir, one question.
+[00:40:44] Student 20: Yeah, but...
+[00:40:45] Instructor: Yeah.
+[00:40:47] Student 27: So what if suppose second portion has a value of 12 and 3rd portion has a value of 14? In that case, if we receive 2.25, what will be the value?
+[00:40:55] Instructor: And.
+[00:40:57] Student 20: 12.5.
+[00:40:58] Instructor: Yeah, so suppose in case if you have 12, it is 14,
+[00:40:59] Student 14: 12.5.
+[00:41:02] Student 20: Bits.
+[00:41:03] Instructor: then the number will be 14 minus I have to add right 14 minus 12, right? 12 divided by 4. That is what I will do the same formula I will use. OK. So, therefore, I will have a two point, what is that one? Two by four, one by two, right? One by two, see you, one by two, I will get right.
+[00:41:25] Student 20: Point 5.
+[00:41:29] Instructor: So therefore 0. 5 I will add instead of this one I will
+[00:41:30] Student 28: The.
+[00:41:34] Instructor: add 0.5 so 12 plus 0.5 over.
+[00:41:37] Student 28: 12.5.
+[00:41:38] Student 27: Okay.
+[00:41:39] Student 20: But in this question.
+[00:41:39] Instructor: Got it. So similarly, we can find out what is Q3. Q3. Yes, what is that one? It is it is actually the position is actually 3 by 4 * 1 right?
+[00:41:55] Student 14: Pslnsh.
+[00:41:56] Instructor: Your position is 1 + 1 is 9.
+[00:41:56] Student 20: 6.75, yes.
+[00:42:00] Instructor: What I will get by 4?
+[00:42:01] Student 20: 6.75
+[00:42:04] Instructor: Six.75. OK, the 6.75 means one, two, three, 4, 5, 6, so 17 and 17, right? So, in between 17, 17 and 17 is there in between all the numbers will be 17 only, right? So, therefore... It will be 70, okay, 17 only. So, Q3 will be 70. So, therefore, Q3 is 17, Q1 is 12.5, so, therefore, the interquartile range will be, IQBAL will be. Q3 minus Q1. Which is equal to 17, yeah.
+[00:42:51] Student 16: So, one minute. Sir, so Q3 here, the position is coming as 6.75, right? So which is between 17 and 17, somewhere towards that like 7th position.
+[00:43:00] Instructor: Yes, is. 17, exactly, exactly, exactly, yeah, yeah.
+[00:43:06] Student 16: So in the for during the finding this Q1 we have multiplied well divided by 4. So here why are we not multiplying by 3 by 4?
+[00:43:14] Instructor: Mhm.
+[00:43:18] Student 20: So, it we it.
+[00:43:18] Instructor: Because you see the same thing I will apply here that 17 - 17 / 4 is what? Zero,
+[00:43:18] Student 16: Because.
+[00:43:25] Instructor: right? So here what I have done is I am adding
+[00:43:26] Student 20: Yeah.
+[00:43:26] Student 16: Zero.
+[00:43:29] Instructor: that number right with the previous number. I'm adding zero here.
+[00:43:36] Student 16: Okay.
+[00:43:36] Instructor: You got that? 17 plus 0, right? I am adding that, right? Adding to the previous value. You see here, I got 0.25 here, so I added with the previous value, 12.25. Right here, also, you have to say do the same thing here.
+[00:43:51] Student 16: Mm.
+[00:43:54] Instructor: Actually, what you can think here is if there are two numbers which are saved, whether it is median or for anything, Q3 or anything, whatever you are computing, if they are saved, then the... Values will be same. OK, whether suppose if instead of 30, if it is 12, what will be the quarter you want? Suppose here 12, here also 12. What is what will be the what? Q1 12, 12.
+[00:44:23] Student 16: Yeah, then it will be 12 only.
+[00:44:26] Instructor: OK.
+[00:44:28] Student 16: So, no matter what position comes, if the two numbers is same,
+[00:44:31] Instructor: Yeah, exactly, exactly. If they are same number,
+[00:44:33] Student 16: we should always take the same, OK?
+[00:44:34] Instructor: then it will be same. Yeah.
+[00:44:39] Student 14: And.
+[00:44:39] Instructor: So this is what we got, right? Okay, so now the what is the what interquartile range here? Then, Q3 minus Q1.
+[00:44:52] Student 20: 4.5.
+[00:44:52] Instructor: Q3 is a two point.
+[00:44:54] Student 29: 4.7.
+[00:44:56] Student 10: 4.75.
+[00:44:57] Instructor: Ohh. 4.715. OK, so 4.75 is there, so if I multiply 4. 75, OK, multiplication.
+[00:45:03] Student 20: Yeah.
+[00:45:15] Instructor: 1.5. OK, so this is 1.5. What I will get?
+[00:45:18] Student 14: Mm. Why 1.5? Is there any reason for using 1.5?
+[00:45:22] Instructor: OK, sorry, this is this is actively. That's that is a standard measure we are usually take, OK? Universally, this is accepted one, 1.5 times IQR. OK, all those things are actually here, your question is very valid question, because sometimes... If you, because this is a standard one, so this is what I, these are what we call outliers, okay? That is Q1 minus 1.5 IQR. These are all outliers. Actually, if you want to decide that, okay, I want to include more of my data value. You can still, you can decrease the value. OK, instead of 1.5, sorry, increase the value. You can see one point, therefore, instead of 1.5, if you multiply by three, OK, those are called major outliers. OK,
+[00:46:23] Instructor: this is very OK. Even if you want to narrow down this one, you can increase this number. OK, it is not, but these are the this is a standard value we always follow, 1.5. OK, so here also you see these are all major outliers, major outliers. You can still further if you multiply with four and add, then it will be. Even you can narrow down it, but these are standard numbers which we fix for measurements.
+[00:46:51] Student 30: Sir, one question here, it means all the data have the outlier,
+[00:46:53] Instructor: Yeah.
+[00:46:55] Student 30: but it's not true, right? There might be data.
+[00:46:57] Instructor: No, no, no, not necessarily, not necessarily.
+[00:47:02] Student 30: But here, based on this.
+[00:47:02] Instructor: So, that is why we are, yeah, yeah, yeah, yeah, tell me.
+[00:47:06] Student 30: Considering this plot box plot, it says that the data has the outlier,
+[00:47:10] Instructor: EL.
+[00:47:12] Student 30: but in the real sense, it is not true. So why the contradiction?
+[00:47:13] Instructor: Yeses. No, no, I didn't get your question. Could you repeat your question? Thank you.
+[00:47:26] Student 30: So, this box plot say that in all the data
+[00:47:29] Instructor: Mhm.
+[00:47:29] Student 30: there would be outlier right before one point Q 1 - 1.5.
+[00:47:33] Instructor: No, no, no, not not outside the box. This is this is the limit. These are all outliers.
+[00:47:41] Student 30: Yes, outlier, but it's not, but all the in all the other data,
+[00:47:42] Instructor: This, this, this.
+[00:47:45] Student 30: like there might be the data which don't have the outlier, right?
+[00:47:49] Instructor: Okay, yeah, yeah, yeah, it possible. This is it is possible.
+[00:47:54] Student 30: But if we follow this, yeah, but if we follow this box plot definition,
+[00:47:55] Instructor: That can be.
+[00:47:58] Student 30: then we would get the outlier.
+[00:48:01] Student 20: Oh, but this is general representation, right?
+[00:48:02] Instructor: No, no, no, it is actually if the if there are numbers here then it will be outliers. OK, it can be empty set also. OK,
+[00:48:09] Student 30: Okay, it can be empty. Okay.
+[00:48:10] Instructor: that that can be OK, yes, it is possible.
+[00:48:15] Student 31: So I have a question. For Q1, Q1 is 1/4 of the total number of elements,
+[00:48:16] Instructor: So this is, yeah.
+[00:48:21] Student 31: right? So it should be 2.14 into 9. That is 2.25.
+[00:48:24] Instructor: Yeses.
+[00:48:26] Student 31: So the number of Q1 should be between second and third position.
+[00:48:27] Instructor: NEENA. E.
+[00:48:32] Student 31: So in the problem, it should be 12 plus 13 divided by 2, 12.
+[00:48:33] Instructor: Re.
+[00:48:37] Student 31: 5. Why are we taking 12.25? I didn't understand that part. In the problem itself, Q1.
+[00:48:45] Instructor: Yeah, okay, okay. No, actually, you see, this is, this is 12, 2.25 fifth position,
+[00:48:47] Student 31: That.
+[00:48:53] Instructor: right? Two point, the position is 2.25, right? So second position is 12, right?
+[00:48:56] Student 31: Yeah. Yeah, OK, so we don't.
+[00:49:01] Instructor: Second position is 12.
+[00:49:04] Student 31: Mm.
+[00:49:06] Instructor: Okay. Yeah.
+[00:49:10] Student 31: So it becomes 12 plus, then how does it become 12 point? It should be if the second position is 12 and the third position is 13, it shouldn't be an average of 12 and 13, which becomes 12.5.
+[00:49:21] Instructor: No, no, no, actually, you see here that that was taken actually, this is that that is taken care by this, no, this one, this this formula, 13 - 12 by 4, because here is one, it is 1 by 4, that is taken care by this. What you are saying is I correct only that that was taken care by this formula. Suppose if it is more, then it will be 14. Suppose if it is instead of 14,
+[00:49:46] Student 31: Okay.
+[00:49:51] Instructor: then somebody asked me, 14 - 12 by two, right? Four, right? So, therefore, that will be you are adding some more, not exactly 0.2, you are adding 0. 5 because of this number. We got it. OK, so this list of the things you can yourself do it, right? So, once I show you the formula,
+[00:50:14] Student 25: Yeah.
+[00:50:16] Student 16: Sir.
+[00:50:17] Instructor: this is what we may be a complete problem. One problem is here, but I will do that. Yeah, this one I will do it. Yeah.
+[00:50:25] Student 25: Sir, where do you go to this the problems in real time, sir? Any idea?
+[00:50:33] Instructor: What in the?
+[00:50:33] Student 25: So, wait. This kind of problems in Ndr.
+[00:50:35] Instructor: Wilp.
+[00:50:36] Student 24: To identify the outliers, I can when when we have a data sets.
+[00:50:39] Instructor: Outline, yeah, yeah, yeah, yeah, that will, you know, data set, this is a very big this thing, right, because first actually pre-processing at the time of pre-processing, you will do, you will you will identify the outliers, right, and you will normalise the data, that data will be raw, right? So you have to pre-process it, right, to bring it to the, and you have to reduce the noise also, right? So all those things for you, you have to normalise the data, you have to see the outliers and remove the outliers, right? All those things you have to, so for that this will, this will be useful. The.
+[00:51:23] Student 25: Thank you.
+[00:51:24] Instructor: Your sample of 77 individuals are here. OK. At your particular office was selected at the nice level experienced by everyone is the following data. OK, this.
+[00:51:36] Student 32: Sir, one question I have.
+[00:51:36] Instructor: So, find, yeah.
+[00:51:41] Student 32: Sir, in the previous problem, the outliers were coming out to be 5. 125 and 24.125. That means it's out of the range of the data, so that means it doesn't have an outlier,
+[00:51:53] Instructor: That's another, exactly, exactly, exactly.
+[00:51:53] Student 32: right? Okay, okay. Thanks.
+[00:51:59] Instructor: So this is actually our data, so we will. Find out arithmetic means, standard deviation, variance, and inter quadratic range. OK, all these numbers, then draw box and whisker plot. Whisker plot is that diagram. OK, draw box and whisker plot, comment on the outliers if it synthesis, so now it is already. I hope it is. It is in the ascending order, right? Yeah, it is there in the ascending order, so we don't have to do anything with that. So now, how arithmetic mean? What, how many are there? Seventy-seven, so you have to add all the numbers and you have to divide it by divided by this one and standard deviation variance also, you know how to do that. Variance is this 16. 88 and this square root of this one is all those things we know how to do. Interior hotel range is 12. 6 because the maximum is 83, minimum is 55.3. So therefore,
+[00:53:05] Instructor: this is actually 12 point, sorry. interquartile range. Sorry, not interquartile range. This is what I told you was range. Sorry, this maximum minus mainly range. Interquartile range is something different, right? So you have to. compute Q1, you have to compute Q2, then Q2, sorry, Q3, then Q3 minus Q, that will be the entire pattern range. So, Q1, how you can find out Q1 is, yeah, it is not. Okay, maybe we can compute it here itself. Can anybody help me for computing Q1? First quartile. What is the position? Position is there are 77
+[00:53:58] Student 33: One by 4, one by 4. Yes.
+[00:54:02] Student 16: 78 by 4.
+[00:54:05] Instructor: 78 by 4, yes. So, that's what it will be.
+[00:54:10] Student 3: 19.5
+[00:54:10] Student 26: 191 place.
+[00:54:13] Instructor: 9.5.
+[00:54:14] Student 3: 19.5.
+[00:54:14] Student 26: 19.5
+[00:54:16] Instructor: Ohh, 19.5 sorry, 19.5. So, 19. 5 means this is each have how many are there? OK.
+[00:54:26] Student 27: 57.8
+[00:54:29] Instructor: Fifty-seven point, so 19. 55 fifth question I have to find out,
+[00:54:31] Student 27: Eight, 9.
+[00:54:35] Instructor: right? So, which has...
+[00:54:35] Student 27: Yeah, 19th portion is 57.8, 20th portion is also 57.8.
+[00:54:38] Instructor: Yeah, which row I know what to take? So this is what, this is seventy-seven second row, right? Yeah.
+[00:54:42] Student 20: Second rule, sick, sick.
+[00:54:46] Instructor: So how many are there in each row? One, two, three, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+[00:54:50] Student 20: Thirteen, 13.
+[00:54:50] Student 26: Thirteen.
+[00:54:56] Instructor: 13, 13 are there. So 13, then 14, 15, 16, 17, 18, 19, right? So 57.8 plus, so that is 57.8. Press 57.8 divided by two, so that's what I may type 57.8. because it is 57.8 plus 57.8 divided by 2.
+[00:55:14] Student 25: Bits. What does it?
+[00:55:22] Instructor: Cutie, cutie.
+[00:55:22] Student 3: What are saying?
+[00:55:25] Instructor: Q3 is 3 by 4 times 78.
+[00:55:39] Instructor: 52.5 is incorrect.
+[00:55:40] Student 26: 58.5, 58.5, 8.5.
+[00:55:42] Student 25: Fifty.
+[00:55:43] Instructor: Fifty, 58.5 OK, 58.5, so therefore now this is each has how
+[00:55:44] Student 3: Yeah.
+[00:55:52] Instructor: many are there?
+[00:55:55] Student 27: Thirteen.
+[00:55:55] Student 25: Nothing.
+[00:55:56] Instructor: So, 30, 30, this is... This is 39. So, still go.
+[00:56:06] Student 3: 70.4 Q3.
+[00:56:07] Instructor: 52, 53, 54, 55, 56, 57.
+[00:56:08] Student 27: 70.4.
+[00:56:14] Instructor: Fifteen by 70.4, because this is 70. 4 plus 70.470. OK, so this is your Q3. So, therefore, Q3 is, it is already, you see this is 50, so Q1 is actually 57. 8. So, in lower limit I am fighting out for the outlier, that is 38.9, because 1.5 in the IQR is okay, IQR I have to find out, right? IQR is 17.4, inter quartile range is 57.8. 12.66 so. 12.6 is the IQR interquartile range. I have to multiply it by 1. 5 and subtract it from the lower, the first quartile that will be the lower
+[00:57:18] Instructor: limit. 38.9 is somewhere is. Uh, it is yet that T8. Well, it is, this is working fine.
+[00:57:25] Student 34: I, I have... I have one question: In the previous example, where 12 and 13 were there,
+[00:57:29] Instructor: Got it.
+[00:57:33] Student 34: you divided it by 4. Here, we are dividing by two. Why?
+[00:57:34] Instructor: Yeah, yeah. Yeah, yeah. Because what happened is...
+[00:57:44] Student 12: Was 12.25 so.
+[00:57:45] Instructor: No, the position I position is actually 19.5, right? The previous was it was 2. 5 something. The position was something.
+[00:57:51] Student 34: Okay, okay. Point 5. Okay, 25.
+[00:57:55] Instructor: 25. It is not, here it is 19.5, right? That's why it did it.
+[00:57:56] Student 34: Okay, got it. Based on that, we will OK.
+[00:58:02] Instructor: Exactly. So therefore, now Q1 we have minus the first lower fence means the lower limit for deciding this one. Similarly, Q3 plus 1.5, the IQR, that is Q3 is 70.4 we already computed. So plus 1.5, this is 89.3. Now, please remember in our data, the low minimum value is 55.3, maximum value is 83. So that, but our quartile range is actually inter quartile range minus this study lower fence and upper fence is 38.9 and 89.3, so therefore there are no outliers in the given data.
+[00:58:50] Student 27: What if suppose Q1 and Q2 falls between the minimum and maximum value?
+[00:59:00] Instructor: So, could you repeat your question kindly?
+[00:59:02] Student 27: Yeah, what if suppose Q1 and sorry, a lower fence and upper fence value falls between minimum value and maximum value?
+[00:59:11] Instructor: Then those values will be, for example, in case you are a lower fence is actually 52. Where all the values less than fifty-two will be outliers? Suppose, in case, in case your lower fence is fifty-two, then all the values, OK, for example... Suppose your lower fence is fifty-two. Please actually, sorry.
+[00:59:37] Student 27: So, if lower fence is fifty-nine.
+[00:59:38] Instructor: Is a low efficiency fifty-five 50? Your low low efficiency fifty-nine,
+[00:59:41] Student 27: Fifteen 9.
+[00:59:44] Instructor: for example. OK, fifty-nine, then from starting from here up to. This 58.8, okay, all are outliers. All our openers.
+[00:59:59] Student 27: OOP.
+[01:00:00] Student 30: Sir, is it a box plot is a common method?
+[01:00:02] Instructor: But this is not happening here because obviously you can feel here itself that they are not outliers, right? So that is why it is not happening here.
+[01:00:13] Student 30: This is the common method to identify the outlier in a data, this box plot.
+[01:00:18] Instructor: Exactly, exactly, exactly.
+[01:00:20] Student 30: OK, and it.
+[01:00:21] Instructor: This statistic, actually, the outliers, all those things are taken from the statistics, right? And mathematical foundation, elementary, sorry, foundation mathematics, right? So all those, so therefore they are not different from this one. OK, these are all actually useful when you decide outliers. Definitely.
+[01:00:42] Student 16: So, sir, basically the conclusion is if the upper fence and lower fence fall within the min and max range, then all values lesser than lower fence and all values upper higher than upper
+[01:00:48] Instructor: E.
+[01:00:53] Student 16: fence are outliers, right?
+[01:00:54] Instructor: Outliers, exactly, exactly.
+[01:00:56] Student 16: K.
+[01:00:59] Student 26: Sir, one more question, just.
+[01:00:59] Student 25: But.
+[01:00:59] Student 3: Yeah.
+[01:01:00] Instructor: Maybe you can do some practise problem at OK later, then you can decide. OK, there are some practise problems are given in the. In this slides, OK, so you can you can work it out and see yourselves. OK, what are the... Oblast.
+[01:01:20] Student 25: Sir, do we have access to calculator in the examinations?
+[01:01:25] Instructor: Calculator, you can do, you can use your calculators, OK? The non-programmable, programmable calculators you could use.
+[01:01:34] Student 25: T.
+[01:01:36] Student 26: Sir, can you hear me?
+[01:01:38] Instructor: Yeah, yeah, this is.
+[01:01:40] Student 26: Sir, one question. So when we take Q1 minus 1.5 IQR, we call it as the lower fence. What do we call it, call if it is Q1 minus 3 IQR? Is there a name for it?
+[01:01:53] Instructor: There is no name, okay, but... No, no, no, there is no specific name for that. OK, that is what you are asking is for that maximum,
+[01:02:03] Student 26: Okay.
+[01:02:05] Instructor: what is that maximum or max out players, right? That one. OK, OK, for that one,
+[01:02:08] Student 26: Yes, for calculating like the major outlets.
+[01:02:11] Instructor: now a major out players, major out players. No, that that is no specific name for that.
+[01:02:14] Student 26: So, if I say... Yeah, if I just say lower fence by default it is always Q1 minus 1.5 IQ.
+[01:02:21] Instructor: Always the outliers for me, exactly.
+[01:02:24] Student 26: All right, thank you.
+[01:02:25] Instructor: Yes, always, yes.
+[01:02:37] Instructor: So today actually we will take a little bit touch upon the Probability theory, OK, little bit, OK.
+[01:02:49] Student 15: A quick question before we move on. So, calculate the variance and standard
+[01:02:52] Instructor: Yes, yeah.
+[01:02:54] Student 15: deviation, right? So, like, if the data points are very huge,
+[01:02:57] Instructor: Yeah.
+[01:02:57] Student 15: the calculation is very difficult. I mean, it's doable, but it's very lengthy, but is there a simplistic?
+[01:03:02] Instructor: Like the Csis. No, so what is your question in exam? Will there be any such questions, sir?
+[01:03:14] Student 15: I mean, not really in the real world, right? Like, if I have, for example,
+[01:03:14] Instructor: Yeah, yeah.
+[01:03:18] Student 15: like some, you know, 200 values in my data set,
+[01:03:19] Instructor: Yeah, yeah.
+[01:03:20] Student 15: so to calculate the variance, like I need to calculate the mean, and then you know, calculate the difference of mean from each value, and then square it, and then divide it by -1, it's really...
+[01:03:30] Instructor: No, no, not only 200, your real data will be in millions, right? So, you have to use their Python and their
+[01:03:35] Student 15: Right, right, yeah.
+[01:03:37] Instructor: Python programme, very standard functions will be there,
+[01:03:40] Student 15: Ohh.
+[01:03:40] Student 14: You will.
+[01:03:41] Instructor: you have to, yeah, manually you cannot do it.
+[01:03:43] Student 15: OK, but there is no formulas, right? So, OK.
+[01:03:43] Student 14: You will be using Python libraries? No, no.
+[01:03:44] Instructor: This is just actually why, yeah, why, yeah, no, no formula. This is the basic formulas.
+[01:03:48] Student 15: Okay.
+[01:03:49] Student 14: You will have.
+[01:03:50] Instructor: That is implemented in languages and you can use those. OK. Yeah,
+[01:03:54] Student 15: Okay.
+[01:03:55] Instructor: that is the only way.
+[01:03:57] Student 15: Okay, got it. Thank you.
+[01:03:58] Student 14: You have Python libraries.
+[01:03:58] Instructor: Actually, what what you are studying here is in the whether it is a Mathematical Foundations for machine learning or statistical Introduction to Statistical. OK, what are the basic OK calculations which are there in your in your in the implemented functions? OK, so that is what we are studying here. OK, those are all actually you cannot, but in reality you cannot do those things by by your ad. OK, we cannot do that.
+[01:04:25] Student 15: Yeah, yeah, exactly. Yeah, OK. Thank you.
+[01:04:35] Instructor: So now we are moving to the... Yeah, probability theory.
+[01:04:53] Instructor: So, first, before we go to the probability,
+[01:04:56] Student 35: So.
+[01:04:57] Instructor: we should understand the name random experiment. Random experiment is an experiment where you do not know that you do not know the outcome of that experiment before that. OK, for example, tossing a coin, throwing a die, so many things are there, right? So, all those things are random experiments that... Suppose if you are tossing a OK biassed coil, OK, so that you know that always head will that is not a random experiment, always you will *** **** that is not a random experiment. Random experiment is an experiment where you do not know the outcome beforehand. Whose outcome is not known in advance? OK, so that is what we call random experiment. Next, so first, that terminology is random experiment.
+[01:06:00] Instructor: The second terminology is sample space. OK, sample space is nothing but the set of all outcomes of North random experiment. OK, for example, if you are throwing a die. There are 6 outcomes out there, right? You can get either one, two, three, 4, 5, 6. So all these numbers are nothing but the sample space. Sample space consists of these elements, one, two, three, 4, 5, 6. Similarly, if you are flipping your coin, the sample space will be H at T, at and tail. Similarly, if you are a manufacturer integrated circuit and testing to determine whether it meets quality or quality objectives, there are two outcomes. OK, one is rejected, one is accepted. So, therefore, these are the sample space, AR. So, sample space is nothing but set of all outcomes of a random experiment.
+[01:07:03] Instructor: Next is event. What is event? Event is any subset of sample space. OK, this is called. A event. OK, they actually any subset of sample space that is an event is a set of outcomes. Set of outcomes means it is a subset of the sample space. It includes empty set also. That means something cannot have a null event means it is not happening. Okay, no event. And set of all outcomes. For example, if you are throwing a die, okay, so I am asking this, okay, you are event I am defining it as getting 7 and 8. That is a null outcome, right? Because it cannot happen at all. For that, you can immediately tell me the probability also. What is the probability of getting 7 and
+[01:08:06] Instructor: 8 when you throw a tie?
+[01:08:11] Student 3: Jio.
+[01:08:15] Student 20: EL.
+[01:08:15] Student 36: You know.
+[01:08:16] Student 25: It is not, yeah.
+[01:08:17] Instructor: Zero, right? Because it cannot happen.
+[01:08:18] Student 24: Hello.
+[01:08:21] Instructor: An event is a subset of the sample space of your random experiment. OK, please remember this one. It is a subset of the sample space. Can you tell me one event from here? From yes. Throwing your dial.
+[01:08:37] Student 20: Getting 4.
+[01:08:39] Student 27: One, two.
+[01:08:39] Student 15: Event of odd.
+[01:08:40] Instructor: Okay, getting 4, getting 4. Anything else?
+[01:08:40] Student 3: 1.
+[01:08:44] Student 15: Event of odd, even of even.
+[01:08:44] Student 26: Getting a number lower than four.
+[01:08:47] Instructor: Lower than four. OK, one, two, three. Yeah, all those things, all are events, because any subset, any subset of the sample space, even one, two, three, 4, 5, 6, the entire set itself is a sample space. Sorry, it is an event. OK, that is getting the number one, two, three, 4, 5, 6, because that is why. Including the null set, as well as the set of all outcomes, OK? So next, we are defining what is complement of an event. This is the entire sample space. This is your event A. Complement of A is nothing but the set of all elements which are not in A. For example, as you suppose if you are defining this Yes, here, and the set of all event is, as you told, all the numbers less than four, that is one, two, three. What is the complement of that set that event A? It is.
+[01:09:50] Student 27: 456.
+[01:09:51] Instructor: 4, 5, 6, okay, which are not in a, right? That is what 4, 5, 6.
+[01:09:51] Student 12: Four, 5, 6.
+[01:09:59] Instructor: The complement of an event A is defined to be the event consisting of all sample points that are not in A. It is denoted by a super fix C. Then you see, you can do, you can think events in terms of sets, so that will you can, because your mind can easily capture the Venn diagrams of the sets. OK, it will be easy for us to visualise the events like this. So now I can say, what is the union of two events? A union B, one union one event is this, another event is this. Union is nothing but union of AB is this, this and this. OK, this entire thing. This is intersection of two events is. Csis. The containing all sample points that are in A or B are both. OK, A or B are both.
+[01:10:59] Instructor: Here only A and B, OK, that is the E, the elements that are in A and B, that is called intersection. Now, another important term about events is mutually exclusive events. OK, what is mutually exclusive events? The intersection is empty. OK, they don't intersect. If there are two events do not intersect. That is, the intersection is empty, then we say that call them as mutually exclusive events. OK, the simple example is flipping a coin and getting either head or tail. You cannot get both simultaneously. OK, event A is getting head, event B is getting one. then they are mutually exclusive events. Can you tell me some mutually exclusive
+[01:11:59] Instructor: events in this set? One, two, three, 4, 5, 6.
+[01:12:05] Student 10: Odd number and even number. Ohh.
+[01:12:08] Instructor: Okay, good. One, three, 5, and two, 4, 6. Okay. Not mutually exclusive events. One, two, three, 4. Okay, that is one event. Another event is 4, 5,
+[01:12:24] Student 15: Less than.
+[01:12:25] Instructor: 6. Yeah, or three, 4, 5, 6. OK, so that is because the intersection is
+[01:12:28] Student 15: Good.
+[01:12:31] Instructor: not empty, so therefore they are not mutually exclusive. Mutually exclusive means their intersection must be empty.
+[01:12:50] Instructor: Actually, this classical approach of probability is. .. probability of an event we are defining. Just now we defined that event as any subset of outcomes, right? That is what we call event. So, probability of an event is number of favourable outcomes divided by total number of possible outcomes. So, so this is actually classical approach. OK, that is empirical probabilities, number of times the event occurs divided by the total number of observations, total number of observations, or total number of possible outcomes. They both are one and the same. OK, so here, for example, this is very. You are event A in this set, in this space, your event A is OK,
+[01:13:53] Instructor: set of getting odd number, OK, two, one or three or five. What is the probability of that event? Your event A is.
+[01:14:04] Student 15: Icon.
+[01:14:06] Instructor: Uh... Probably 3 is the favourable, right? The total number of favourable, favourable number of this one is 1, three. The total number of outcomes is 6. So 3 by 6, it will be one by two. Okay. Another, can you give me was another event actually. Events.
+[01:14:32] Student 15: Event of less than two.
+[01:14:35] Instructor: Even the A is. Oh, you wouldn't be a yes. One, two, three, 4. OK, all numbers getting all numbers are getting anything which is less than five. OK, this is another event. So, probability of this event A is the favourable number is 4, outcome is 6, so therefore it will be 2 by three. So, like that, you can simply calculate the probability of an even favourable divided by... This is actually just to know, okay, this is not very important, but it is a very, very important law, okay, law of large numbers. Over a large number of trials, the empirical probability of an event
+[01:15:37] Instructor: will approach its true probability. Can you tell me what is the meaning of this? Law of large numbers. Over a large number of trials, the empirical probability of an event will approach its true probability. For example, you are tossing at the iron. OK, so what is the probability that you will get hit?
+[01:16:05] Student 20: 1.
+[01:16:06] Student 12: Fifty percent.
+[01:16:06] Student 3: Point 5.
+[01:16:06] Instructor: Favourably is 1, total possible outcomes are two,
+[01:16:08] Student 37: And back over.
+[01:16:10] Instructor: so one by two, right? So one by two is the probability. OK, so now in terms of this example, can you explain this law of large numbers?
+[01:16:21] Student 20: So, so if we'll if we'll do this event multiple times, let's say 100 or 1000, then it will be exactly 1 by two.
+[01:16:25] Instructor: Exactly. Exactly. Hey, that is the right thing. Yeah, actually, because when we do the experiment, what will happen is only five times I am tossing the guy. It may happen that all the five times. Hit my driver card. Or four times get my to occur and one time. OK, I am talking about unbiased kind. OK, so therefore we should not think that, OK, why it is happening. OK, so what you have to do is you have to increase the number of experiments. OK, so 100, 1000 like that, when you increase that then you will see that the it will tend to the actual probability. That is the what you call law of. Large numbers.
+[01:17:13] Student 26: Sir, one question.
+[01:17:16] Instructor: Yeah.
+[01:17:17] Student 26: Is it possible to have a sample space which has only a size of 1?
+[01:17:23] Instructor: This is.
+[01:17:23] Student 26: Like, would that still be a random experiment?
+[01:17:27] Instructor: Actually, it is. Ohh, no. No, it won't be right. There is no...
+[01:17:38] Student 20: Probability will be always one.
+[01:17:39] Instructor: Yeah, no, no, no. In reality, it is not. Yeah, it is reality. Yes, yes. In reality,
+[01:17:40] Student 12: The outcome is known, right?
+[01:17:41] Student 20: Yeah.
+[01:17:44] Instructor: this cannot be right. Yeah, yeah. There are at least two elements must be there.
+[01:17:47] Student 26: So like, I mean, theoretically speaking, we can have a die which has like all faces are the same. So, in that case...
+[01:17:54] Instructor: all the faces are same, 6, then what will happen is there will be
+[01:17:58] Student 15: Biassed.
+[01:17:59] Instructor: only one outcome. Yeah, yeah, sample space will be 6.
+[01:18:03] Student 26: Yes.
+[01:18:03] Instructor: So suppose only one is there for all faces, then the sample space will be one only, right? Always will get one. What is the probability here? Yeah, it can have that. What you are asking is correct. It can have one, but what will happen? The probability will be always.
+[01:18:22] Student 3: One 100%.
+[01:18:22] Student 20: Sem.
+[01:18:23] Instructor: 1.
+[01:18:23] Student 26: Uh, so my eventual question is, would...
+[01:18:25] Instructor: Definitely, we get one, right? Yeah, yeah.
+[01:18:27] Student 26: Yes, I mean, my eventual question is, would this still qualify as a random experiment if the outcome is certain?
+[01:18:35] Instructor: No, you know you before you hand you are know
+[01:18:36] Student 12: That's contradicting the definition of it, right?
+[01:18:36] Student 20: Pslnsh.
+[01:18:37] Instructor: that right? So it is not a it is not an yeah it is not qualified. Yeah, according to our definition, it does not qualify because random experiment is the experiment where you do not know the outcome beforehand, right? Yeah.
+[01:18:51] Student 26: Sir, I'll take a little bit more of your time. There were some examples like in the previous slide for random experiments, right?
+[01:19:01] Instructor: Yeah. Yeah, yeah.
+[01:19:04] Student 26: Would it be possible for you to? So I think there was an example relating to something like King Lear, how many words are occurring. For that particular.
+[01:19:18] Instructor: No, that we will, yeah, we actually, we are now in the very preliminary level. We will go actually step by step, OK, in depth, OK, so we will go,
+[01:19:27] Student 26: Okay, alright, alright.
+[01:19:27] Instructor: we will go to that, we will go to that, all those things will come, whatever you are asking, we got, we got, yeah, that that will be there,
+[01:19:32] Student 26: Yes.
+[01:19:35] Instructor: and then following classes, it will be there. All those things like that.
+[01:19:39] Student 26: Okay, yeah, no problem, sir. Thank you.
+[01:19:42] Student 3: Sir, the empirical probability and true probability, I couldn't get the difference. Maybe can you explain again?
+[01:19:49] Instructor: The empirical and.
+[01:19:51] Student 3: True probability.
+[01:19:51] Instructor: This one. No, no, actually, this classical actually, what initially actually people are
+[01:19:53] Student 3: The previous note.
+[01:19:58] Instructor: defined in that way, number of favourable outcomes, both are one and the same, number of favourable outcomes, but terms only it will change, right? Number of favourable outcomes divided by total number of possible outcomes. Here, we have a number of times that event occurs. OK, so empirical means actually we have defined, so this is some kind of layman's definition. OK, I can say OK, favourable, not possible, possible, although layman, but we have already defined that, OK. event, number of times, event occurs, total number of observations. These are all coming from this, okay, that some standard terminologies, right? So that is the difference. Otherwise, both are one and the same.
+[01:20:46] Student 3: Okay, okay, and what is true probability?
+[01:20:47] Student 34: Yeah.
+[01:20:50] Instructor: Probabilities, probabilities actually, probably these are all true probabilities only. OK, defined in different terminologies, that's all. That is the total number of.
+[01:20:59] Student 20: So, I think... I think true probability is a theoretical probability which we calculate by the
+[01:21:04] Instructor: Yeah.
+[01:21:08] Student 20: mathematical expression and the empirical probability is an experimental probability what we observed during the experiment.
+[01:21:13] Instructor: Experiment, OK, OK, OK.
+[01:21:16] Student 3: Yeah, OK. Yeah, OK. Thanks.
+[01:21:16] Instructor: Yeah, OOP. Okay, thanks. This is another approach for probability. This is axiomatic approach. Why we are OK, we when we have this type of probably classical and this one, we also have this type of axiomatic approaches because dealing with the set theory is because you can use the set theoretic results. Right, all those things, OK, here, so that is why in terms of set theory, also we are defining this probability. OK, what is probability means? These are all axiomatic approach means we assume something and build on these assumptions, we build the theory, OK? So, probability is a number that is assigned to each member of your collection of events from a random experiment that satisfies the following. OK, so it is assigned to each member of your
+[01:22:14] Student 15: The.
+[01:22:15] Instructor: collection. OK, so you are assigning a number, OK, assigning to each member a collection of events. That a random expense that satisfies the following testing. OK. First one is, okay, we are putting the conditions. You can see the probability of the sample space that is definitely that will occur, right? One of them will occur. For example, yes, is 1, two, three, 4, 5, 6. Probability of certain definitely one, because one of the meet definitely occur. So that we are putting here as a condition. OK, probability of the sample space is 1 probability of any event. Lies between zero and one, inclusive of zero and one, because null event is also there, and the entire sample is also done. So, for any two E1s, E1 and E2, with E1 intersection E2 is empty, we have already, we have given a name for this one, for this E1s, do you remember? E1 and E2 with E1 intersection E2 is
+[01:23:16] Student 15: Exclusive.
+[01:23:17] Instructor: mutually exclusive.
+[01:23:18] Student 8: Mutually exclusive events.
+[01:23:18] Student 38: Exclusive!
+[01:23:19] Student 31: Exclusive.
+[01:23:20] Instructor: Yeah, for mutually exclusive, E1 and E2, probability of their union is just addition of these two: probability of E1 plus probability of E2, if two are if E1 and E2 are mutually exclusive. OK, so the occurrence of event is just like as likely as it is unlikely means it is 0. 5. It is actually it it measures right zero to one, so zero close to zero means actually it is a very rare occurrence, right? All those things just just to give you the. Visualisation. Yeah, the probability that even A or B will occur is given by. OK, actually, please remember the axiom. of the probability gives you probability of A union B equal to probability of A
+[01:24:26] Instructor: plus probability of B when A&amp; B are mutually exclusive, right? Mutually exclusive. But here when they are anything, suppose it is not necessarily mutually exclusive. Then the formula is probability of A union B equal to probability of A plus probability of B minus probability of A intersection B, OK, so. Actually, it coincides with your mutually exclusive viewers. because when they are mutually exclusive. Probability of A intersection V is 0. So, therefore, that that coincides with our axiom three, right? So, that is the probability of A union B equal to probability of A plus probability of B, then A&amp; B are mutually exclusive. So.
+[01:25:26] Instructor: If A&amp;B are events, any events, then just now we have defined what is probability of A union B, probability of A plus probability of B minus probability of A intersection B. D. Suppose, if you are computing probability of a complement, OK, then what you have to do is the total probability is 1. You have to subtract the probability, OK? One minus probability of a will give you probability of a complement. OK, similarly, if you want to, if you know the probability of a complement. If you want to compute the probability of A, just subtract from one, 1 minus probability of A complement will give you probability of a.
+[01:26:25] Instructor: So, independent events, actually, we will talk later first, let us do some problems. You are mutually exclusive events, then we will come back to a independent events.
+[01:26:47] Student 39: Mutually exclusive events are independent events.
+[01:26:49] Instructor: Our experiment has four, actually, these postings are based on the axiomatic approach. That means that, okay, based on the axioms of probability. Okay, you saw three types of probability definition. One is actually, what are the tabs? One is empirical probability, other one is...
+[01:27:17] Student 20: True probability.
+[01:27:22] Student 26: Classical probability.
+[01:27:23] Student 20: True probability, no empirical and true pro.
+[01:27:24] Student 40: That sector.
+[01:27:24] Instructor: Yeah, true, yes, true probability or classical approach, classical probability, that is true. Another one is that experimental one, that is empirical probability. Next one is actually axiomatic approach. Axiomatic approach means we put conditions, OK? Actually, the conditions we are putting here. It's not arbitrary, as you can see here. There are actually, in mathematics itself, there are several types of mathematics. Axiomatic approach is one of them. Another one is the school of intuition. OK, by intuition, whatever you are feeling, OK, you can write it as theory and you can. Compute them, that is another way. OK, axiomatic approach is you have to 1st set the conditions, axioms based on those axioms, you have to develop the theory. OK, but the axiom cannot be, axiom cannot be arbitrary. OK, they are, they cannot be arbitrary. They should be based on that, whatever. OK. True, OK, here, here we are putting those conditions like
+[01:28:26] Instructor: that: probability of sample space is 1, probability of any event must lie between this one, OK? So, this based on these axioms, these questions are asked, OK? Based on these axioms, so the questions, OK, what are these? OK, first actually cheque whether the following assignments of probabilities are possible: 0.38, 0.16, 0.11, 0.35. Can somebody add the add quickly, because.
+[01:28:59] Student 15: Next one.
+[01:28:59] Student 26: Yeah.
+[01:29:00] Instructor: .. This your sample space consists only these outcomes, OK? Not anything else,
+[01:29:01] Student 32: No.
+[01:29:03] Student 12: Yes.
+[01:29:05] Instructor: ABCD.
+[01:29:06] Student 12: There's one actually.
+[01:29:06] Student 41: More than one, more than one.
+[01:29:08] Student 15: No, no, it's on.
+[01:29:09] Student 3: It's one, it's one.
+[01:29:09] Instructor: It is coming as one.
+[01:29:10] Student 26: It's possibly, it's possible.
+[01:29:11] Student 12: It's one, it's possible.
+[01:29:11] Student 15: And.
+[01:29:11] Instructor: Possible, possible. Because all lies between was zero and one, and so it is is possible. Next one.
+[01:29:22] Student 32: Tell me. Not to.
+[01:29:24] Student 15: So. Not possible.
+[01:29:27] Student 32: Not possible.
+[01:29:27] Student 12: Not possible.
+[01:29:27] Instructor: Not possible. I think less than one. How much? How much you're getting total?
+[01:29:29] Student 8: Not possible. More than one.
+[01:29:32] Student 12: More than one.
+[01:29:33] Student 15: The last digit is not zero.
+[01:29:33] Student 42: But to see.
+[01:29:34] Student 12: MB.
+[01:29:34] Student 5: Cortana.
+[01:29:39] Instructor: This one? This one definitely, by looking at it,
+[01:29:42] Student 3: Yes.
+[01:29:42] Instructor: you can tell me because probability of C is negative, right?
+[01:29:42] Student 32: Not possible.
+[01:29:43] Student 15: Singh.
+[01:29:44] Student 12: Yeah.
+[01:29:44] Student 4: Not possible.
+[01:29:46] Instructor: So probability cannot be negative. It lies between zero and one. This one, one by two, one by 4, one by 8, one by 16. I think it comes more than one,
+[01:29:56] Student 20: Possible.
+[01:29:57] Instructor: right?
+[01:29:57] Student 20: That's possible, I think. It's not more than one,
+[01:29:57] Student 15: Not possible, it's less than one.
+[01:29:59] Student 4: She wants a.
+[01:29:59] Instructor: Possibly, it is coming as one.
+[01:30:02] Student 15: Less than one.
+[01:30:02] Student 20: it's less than one, yeah.
+[01:30:02] Student 8: Not possible.
+[01:30:02] Instructor: Just one, one, one, OK. Okay, so then probably this one, the second, last one, the 5th one.
+[01:30:21] Instructor: Five by 8 + 1 by 6 + 1 by 3 + 2 by 10, not possible.
+[01:30:24] Student 20: Not possible, not possible.
+[01:30:25] Student 15: Not possible.
+[01:30:32] Instructor: So first one is correct, second one not. That one is also not. 4th one is not 5th one. This you calculated it 1 by 2 plus 1 by I, what do you want?
+[01:30:48] Student 20: Why 4th one is not? Why 4th one is not?
+[01:30:51] Instructor: You add this number, what do you get? One by two.
+[01:30:52] Student 15: Other one needs missing another one. Fourth one, it's missing another one by 16.
+[01:30:57] Instructor: One by 2 + 1 by 4. plus 1 by 8 plus 1 by 16, right?
+[01:31:03] Student 15: Search missing another one by 16.
+[01:31:07] Instructor: OK, baby. It seemed good.
+[01:31:13] Student 15: It's missing another one by 16 if there is.
+[01:31:15] Instructor: One by two, one by 4, one by 8, one by 16, right? So, what I will get here is... Sixteen, I will take moment, right?
+[01:31:24] Student 3: It comes as 15 by 16.
+[01:31:25] Student 15: You will get 15 by 16.
+[01:31:26] Student 20: Except.
+[01:31:29] Instructor: Fifteen by 16. OK, that's my.
+[01:31:30] Student 15: Yeah.
+[01:31:40] Instructor: You if two dice are thrown. What is the probability that the sum is greater than 8, sum is less than 6, sum is neither 7 nor 11? Greater than 8 means it can be the sum can be. OK, let me first what I will do. You see, some can be start started from there two
+[01:31:59] Student 20: Two. Four, 5, 5, 6.
+[01:32:04] Instructor: only, right? Because minimum one one will be there, right? So, therefore, the sum will be starting from 2 and up to 12, because 66 is there. So, therefore, what are the... So possible for each event I am calculating the probability. What is the total number of favourable total number of outcomes?
+[01:32:28] Student 8: Thirty-six.
+[01:32:29] Instructor: Because in the first day, one, two, three, 4, 5, 6. The second also one, two, three,
+[01:32:30] Student 12: Sem.
+[01:32:37] Instructor: 4, 5, 6. This one can be combined with all these outcomes. Similarly, 2 can be combined with all this, so therefore there will be totally 6 into 6, that is 6. Finally, 6 can be also combined with all right, so therefore 6 into 36 outcomes are there. So, now actually favourable is now two can happen if one day one another one is 1. OK, there is no other possibility, so therefore it is one by thirty-six. Similarly, X is equal to 3. Three is first die one, second die two, first die two, second die one, right? So 2 possibilities are there, 2 by 36. Similarly, 413 can be there, two two can be there, then three one, right? Three one, that is. Three possibilities, 3 by 36. Similarly, X equal to 4, 5, one, 4, two, three,
+[01:33:38] Instructor: three, two, 4. OK, these are the four possibilities. Sum is 5, so for like that I have computed everything. Hopefully you can. The X equal to server is the largest one you can see. One 6, the possibilities are 1625. Six possibility, 6 by that is 6. OK, so, so all these things.
+[01:34:01] Student 12: Sir, let P11, the first one and the last one. Can you explain? The first one and the last one, 66 and 11.
+[01:34:10] Instructor: First one and the last one. First one actually only 11 can be the
+[01:34:12] Student 12: Yeah.
+[01:34:15] Instructor: first possible, right? The sum is 2. One, only one and one is possible, right?
+[01:34:19] Student 12: Okay, got it. Got it, yeah.
+[01:34:24] Instructor: Similarly, the last one is also only 66 is possible, right? Because I want 12, right? There is no other possibility.
+[01:34:31] Student 12: Yeah.
+[01:34:34] Instructor: So therefore, now I have calculated for everything. So now it is easy for you to calculate everything that is greater than 8 means I have to calculate for this 9, 10, 11, 12. Simply I have to add this probability, right? Probability of X equal to 9. Probability of X equal to 10, probability of X equal to 11,
+[01:34:55] Student 20: Yeah.
+[01:34:59] Instructor: probability of X equal to 12. I have to add all these probabilities. OK, 4 by 6. Actually, this is union. OK, where X equal to 9 is only event A1, union A2, union A3, union A4. Please remember. All are mutually disjoint events, right? You can see here, nothing is common. OK, three-six, whether three-six is anywhere here, no, right? Similarly, for all are mutually exclusive events, so therefore I can simply add all these probabilities. OK, that is the axiom, right? Axiom, as well as this, so therefore, Axiom, even in due to also, you can feel that, OK, you can add these numbers. Four by thirty-six, so therefore it will be 4 by thirty-six plus 3 by thirty-six plus 2 by thirty-six. Similarly, next problem is problem of probability of some less than six. That means it is starting from two, two, three, 4, 5, right?
+[01:36:00] Instructor: Actually, two is actually two is written here: 1 by 36, three is actually 2 by 36, 3 by 36, 4 by 36. This is also 10 by 36. So, now... Last question, how do you do that? Neither 7 nor 11. So, you one way is actually you have to compute probability of one, two, probability of three, probability of four, five, 6, then you have to calculate for all these
+[01:36:31] Student 20: OOP.
+[01:36:33] Instructor: things you have to add. OK, one way is probability of... One, sorry, two. Plus probability of three, probability of four. Plus probability of five, plus probability of six, probability of seven, we will not input because neither 7 nor
+[01:36:54] Student 12: Nine and 10, 9 and 10.
+[01:36:55] Instructor: 11, right? So, yeah, 88 will be also there, plus 9.
+[01:37:00] Student 12: 910.
+[01:37:00] Instructor: Okay.
+[01:37:02] Student 12: Yeah.
+[01:37:03] Instructor: Right, so this is one way. OK, this is one way, correct, correct way only, but is there any shorter way?
+[01:37:11] Student 8: Yes, 1 minus sum of probability of 7 and 11.
+[01:37:12] Instructor: Yes, 1 - 1 minus exactly probability of.
+[01:37:13] Student 43: Onwards.
+[01:37:14] Student 15: Okay.
+[01:37:18] Instructor: Seven plus.
+[01:37:21] Student 8: Hello!
+[01:37:23] Instructor: That is another thing, right? So that is what, okay, so this is another thing. That is the simplest thing. This is neither is 7, 1 minus probability of 7 plus probability of 10. OK, so that. The probability that your student... Process in statistics examination is 2 by three. And the probability that he or she will not pass in mathematics examination is 5 by 9. The probability that he or she will pass in at least one of the examination is 4 by 5. Find, find the probability that. He or she will pass in both the examinations.
+[01:38:10] Student 14: No.
+[01:38:19] Instructor: The probability that the student passes in student. OK, so let me call that event as SS passed in statistics examination. OK,
+[01:38:28] Student 14: The.
+[01:38:29] Instructor: MS the student passes in mathematical examination. OK, so that is these are the two events. So probability of S is given. To you, what is the probability of a student passes in statistics examination is 2 by three? What is given here is not not passed, passed in does not pass right, will not pass in mathematics, so M complement is given to. What is that value Phi by? So, therefore, what is probability of M?
+[01:39:11] Student 12: Four by 9, 1 - 5.
+[01:39:11] Student 3: 4 Y 9.
+[01:39:13] Student 24: Four by 9, 1 - 5 by 9.
+[01:39:13] Instructor: 1 minus 5 million.
+[01:39:14] Student 25: I guess.
+[01:39:15] Student 12: Lbbneg.
+[01:39:17] Student 25: And, and for that.
+[01:39:18] Instructor: Four by 9. So this is true, yeah. So now, next to what is given here is the
+[01:39:23] Student 44: You know, we do want to continue.
+[01:39:25] Instructor: probability that... He or she will pass is in at least one of the examination is 4 by 5. In at least one of the examination.
+[01:39:40] Student 3: Intersection.
+[01:39:42] Instructor: What is the meaning of that?
+[01:39:43] Student 26: S union M, probability of S union M.
+[01:39:44] Student 10: Union.
+[01:39:46] Instructor: Yes, you mean yeah. That is, at least one means probability of S union, at least this or this. This is equal to. Right, is here. It is 4 by 5, it is okay, 4 by 5. for a big night. Now, what is as this probability of? Yes, intersection fee is asked. So now what we know this formula probability of A union B equal to probability of A Plus probability of B. Minus probability of. Yay interception. Yes, we. Def. From the speaker. Right, so I will bring to the left side, so probability of A intersection B is
+[01:40:48] Instructor: equal to probability of a. Rest probability of B. Next, I will bring to the right side, so therefore it will be the minus. Is it clear? Because what I what I want is this, so probability of a intersection B, I am taking to the left side, OK, therefore it becomes less probability of a union B, I am taking it to the right side, therefore minus, so therefore this will be 2 by three. Plus 5 by 9. Minus 4 by.
+[01:41:26] Student 15: Or by names.
+[01:41:27] Instructor: Minus total, so that, yeah, so what is that one? 14 by 145? I think this is... Sorry, 4 by 5, what is the problem? The union is 4 by 5, sorry, not 4 by 9. What they sent.
+[01:41:41] Student 15: And then probability of maths is also 4 by 9, not 5 by 9.
+[01:41:43] Instructor: Look at this one. Uhh.
+[01:41:49] Student 26: Uh, that is the probability of not passing is
+[01:41:49] Instructor: Probability of OK, well, this is this is 2 by sorry,
+[01:41:53] Student 26: very well.
+[01:41:54] Instructor: the statistics is 2 by sorry, this is a this is a I want yes, like yes intersection, yes intersection, yeah. So, probability of this, probability of this, probability of this.
+[01:42:05] Student 12: By 3 + 4 by 9.
+[01:42:11] Instructor: So, 2 by 3 + 4 by 9, sorry, not 5 by 9, 4 by 9 - 4 by 5.
+[01:42:11] Student 12: Four by 9.
+[01:42:13] Student 43: Thank you.
+[01:42:15] Student 12: Minus.
+[01:42:23] Instructor: Btech. Okay, one more problem we will do, then we will move to the. Independent debugs. OK, just I will start it next class. I will take, I will take you in depth. Suppose that 75% of all investors invest in traditional annuities. And forty-five percent of them invest in stock market. If 85% invest in the stock market and or additional, sorry, traditional additives, what percentage invest in both? Very simple question. OK, let us follow the same. A denote B denote the event that A be the event that your randomly selected investor it was in traditional anniversities B be the event that you
+[01:43:26] Instructor: have seen was in the stock market. OK, so probability of A is given that is seventy-five percent that is seventy-five by. Right, that is 0. 75 probability of B is also given 0.45. Now, what is given is A union B is given to you. Similarly, here A intersection B is same pattern. OK, so I am not going to say that the same thing. OK, probability of A plus probability of B minus probability of... You. Okay, so this also. Okay, this problem we will do at the last, then we will do. Suppose the manufacturer's specification. For the length of your certain type of computer cable, or 2000 plus or minus 10 millimetres, OK? In this industry, it is known that small cable is just as
+[01:44:27] Instructor: likely to be OK effective as large travel. That is the probability of randomly producing a cable with length exceeding 2010 is equal to the probability of producing a cable with a larger with a with a length smaller than 9090. OK, because the range is actually the 2000 is given. The permissible range is actually 2010 and this side it is 1919. Okay, so here actually we will reject whatever the next is that. Here also this is observed of the region. So, OK, so now what is as this what is given here is we ought to see whether the probability of the length of a table. Is less than this, you save us the probability of. The length of the cable greater than this.
+[01:45:32] Instructor: That is what that is that this word will be sometimes, because in the examination also, if you are asked using this terminology, you must know, right? OK, what is that? What does it mean? Because this statement, this explanation may not be there in the OK, always there in the posting. OK. because you should know what is the meaning of as likely, just as likely to be defective. It is known that the small cable is as likely to be defective as large cable. That means the probabilities are same. The probability that the production procedure meets specification is known to be 0.99. What is the probability that if table selected randomly is too large? What is the probability that a randomly selected cable is larger than 1990
+[01:46:34] Instructor: millimetres? So, how do you do this problem? What is the probability that a travel selected randomly is too large, too large means greater than 2010? OK, that is the meaning.
+[01:46:56] Student 8: So there are three kind of events here. One is less than 1990, one is greater than 2010, and one is between the range which is
+[01:47:01] Instructor: Exactly, exactly, exactly.
+[01:47:03] Student 8: meeting SPECIFIC. So based on that we can calculate here.
+[01:47:04] Instructor: Exactly, good. Yeah, yeah. So, therefore, now what I will do is let M be the event that a cable meets a specification. Let SNL be the events that a cab cable is too small, too large. OK, now... No. Meet specification is 0. 99 that is given to us. That is, actually, suppose if the cable is within this length, it meets expectation. If it is, if it lies that cable is less than this or greater than this, then it does not meet the expectation. So, now let us see that. Suppose if this, so we are defining. Uh, yes, sir, this sorted. That is the length longer, and this is meets expectation. OK, that is the events we are defining here, young, yes, yeah.
+[01:48:07] Instructor: So, this probability of M is given to us. Probability of M is given to us. What is that value? 0.99, right? 0.9. That is the probability that the production procedure meets expectation is 0.99. OK, so that is given to us. So now, what is the total probability probability of? Yes, plus probability of EL, plus probability of what is the total probability?
+[01:48:45] Student 8: 1.
+[01:48:46] Student 3: 1.
+[01:48:46] Student 12: 1.
+[01:48:46] Instructor: Because you want, because it can be, OK, it can meet expectation or it cannot meet expectation. That is only two things, right? If it cannot meet expectation, it means it can lie, it must be shorter or it must be longer. So, therefore, one, but what is given to us is this is this is no known this is 0.99. Probability of M is 0.99, probability of S and probability of L are same. OK, let us call it as yes, probability of P is equal to probability of L, both are same, that is what is, so therefore it can be X. So, therefore, it will be X + X, right? So, therefore, I will call it as X + X. Shall I write? Maybe, shall I write here, or will it be confusing you? So, X plus X? Plus 0.999 is 1, so therefore 2x equal to.
+[01:49:51] Student 14: Pslnsh.
+[01:49:52] Instructor: Two X equal to 1 minus. Two X is equal to.
+[01:50:08] Instructor: Two X is equal to 1 minus 0.9.
+[01:50:11] Student 22: One minute.
+[01:50:15] Instructor: So, this is actually, what is this? What is 0.01 right? 0.01 X is equal to. Zero point. Zero 05 OK, so now you got the probability of this.
+[01:50:30] Student 12: Sir, why are we saying P.S. and P.L. are same?
+[01:50:36] Instructor: Yes, sir, because it is given here in our problem. The probability of randomly producing cabin with length exceeding 2010 is equal to the probability of producing yet. Both are equal, that is given to us,
+[01:50:45] Student 12: OK, is equal to the probability. Got it. OK, sure.
+[01:50:50] Instructor: right? That is why, that is why I am taking the same people. OK, so therefore X is equal to 0.0. Now you know this probability, this probability of S equal to 0.005. Probability of, so the first question answer is 0.005, because what is the probability that the family is too large, right? Too large? What is the probability that a randomly selected capital is larger than 1990? Can you tell me what is that probability?
+[01:51:31] Student 16: 1 minus 0.005.
+[01:51:34] Instructor: Got 1 - 1 minus 0.005, because this is this probability is this.
+[01:51:38] Student 12: Find the weather, Kent.
+[01:51:40] Instructor: OK, so this probability was greater than right? What is it larger than? So this probability is 0.005.
+[01:51:52] Student 12: You have to find the complement.
+[01:51:53] Instructor: The total probability is 1, so, therefore, what is that is the probability that the cable wire length is this greater than 9, so therefore, 1 minus 0.005 OK. So, so these are all about this mutually exclusive, all are mutually exclusive speech, remember, yeah. Yes, yes, M.L. are mutually exclusive, because either it can be too large, it can be too short, or it can meet expectation - all are mutually exclusive units. So now let us go to the independent events. OK, so just as I will start it today, so we will study in delay in depth. OK, so... Next class.
+[01:53:08] Instructor: Two humans, A&amp;B. Are set to be independent if the occurrence of 1 event has. No effect on the occurrence of the other, no effect on the occurrence of the other. Dependent means the occurrence of 1 event gives information about the occurrence of the other. Actually, I want you to think along one line here, OK, before I leave the class, OK? you will get easily confused that mutually exclusive and independent events are one and the same. No, okay. They are entirely different concept. Okay. So you have to think, okay, so how I will define independent event is how, because you cannot, each time you go through the events and see. OK, whether how do you decide that? OK, one event does not have the effect on the other event, even the occurrence of the other event.
+[01:54:11] Instructor: OK, so you will simply use this formula: OK, probability of A intersection B is equal to probability of A into probability of... B. OK, if this happens, then you can say that A&amp; B are independent; probability of A intersection B is equal to probability of A into probability of B. For example, I have that EC equal to this throwing a tie. OK, so I want... Two, three, 4, 5, 6. Okay. Your A is equal to. One, two, three, 4, 5. P is equal to 456. I want to ask whether they are independent events or dependent events. What is the probability of A?
+[01:55:11] Instructor: It is 5 by 6, 5 by 6.
+[01:55:13] Student 26: Six.
+[01:55:15] Instructor: What is probability of B 3 by 6? That is 1 by two, so probability of A in the probability of B is. probability of A into probability of B is 5 by 6 into 1 by 2.
+[01:55:28] Student 25: But. But.
+[01:55:32] Instructor: That means... Five by 12. Five by 12, what is A? A intersection B is what? A intersection B is 3, sorry, four and five, right? Four and five. So, what is probability of a intersection B? Is equal to 2 by 6, this is equal to. Two by 6, so therefore it will be 4 by 12, right? If I want to write in terms of this 12, it will be 4 by 12. So therefore, probability of A intersection B is not equal to probability of A with the probability of B. So, therefore, these two events are not independent. OK, these two events are not independent. Hello. Suppose if I put instead of this, if I still can you cheque it actually
+[01:56:34] Instructor: only up to four, one, two, three, 4, 4, 5, 6. OK. So, what is the probability of 8? It is 1 by 6. Sorry, 4 by 6 probability of 8.
+[01:56:47] Student 25: One by 6.
+[01:56:51] Instructor: A probability of B is 3 by 6.
+[01:56:55] Student 25: Done.
+[01:56:55] Instructor: Four by 6.
+[01:56:57] Student 25: My Bits.
+[01:57:02] Student 45: It's still no 1 by 3 and 1 by 6.
+[01:57:07] Instructor: 4 by 6, right? 4 by 6 into 1 by 6. Sorry, 3 by 6. So I will have 12. Okay, so what I will have is 4 by 6 into this is 12 by 6. Probability of sorry, it will be thirty-six.
+[01:57:21] Student 26: 12 by 36.
+[01:57:24] Instructor: Yeah.
+[01:57:24] Student 26: One by three. Mm.
+[01:57:28] Instructor: probability of A to section B. It is a one by 6, right? One, because four is the only element. A intersection B is 4. Four is only, so one by 6 not equal, so they are not. Independent ones, OK, so... Maybe I will maybe some examples here in the slide itself. So the two examples I have shown you are not independent DBMS.
+[01:58:06] Student 20: Can we say that that the probability of?
+[01:58:09] Instructor: Baby. Yeah.
+[01:58:13] Student 20: A probability of mutually exclusive event is not an independent event.
+[01:58:14] Instructor: OOP. No, no, no, there is no connexion between. OK, that is what we are going to discuss in the next class. There is no connexion at all between this mutually exclusive and independent events. OK, so that is what I want you to think about it. OK, before we come to the next class. OK. Okay, no connexion between mutually exclusive. So you want, I want examples which are independent events that are mutually exclusive, okay, and independent events that are not mutually exclusive. All those examples I want, okay.
+[01:58:59] Student 20: But... If, if mutually.
+[01:59:02] Instructor: If they are, so one suppose, yeah, what will happen is if they are mutually
+[01:59:07] Student 20: Jio.
+[01:59:07] Instructor: exclusive, then probability of the end of the restriction will be what?
+[01:59:11] Student 20: Jio.
+[01:59:12] Instructor: If yet we are mutually exclusive.
+[01:59:15] Student 20: Then it will be 0 intersection B is equal to 0.
+[01:59:20] Instructor: So that would, if I want that probability A is equal to probability of A to probability of B, definitely one of the event must be null
+[01:59:30] Student 20: Zero.
+[01:59:31] Instructor: event. OK, yeah, it cannot happen.
+[01:59:32] Student 20: Yeah.
+[01:59:35] Instructor: So, therefore, this is, yeah, one of the event must be an early event. OK, then it is valid. We will discuss it in depth, OK, in the next class. OK, what are the we will continue with this discussion on independent units next time? But today, I would like to stop at this point, because I have a class also, so... OK, so have a nice day. OK, so we conclude our class today.
+[02:00:02] Student 42: Thank you.
+[02:00:03] Student 16: Thank you, Sir.
+[02:00:03] Student 8: Yeah, thank you, sir.
+[02:00:04] Student 32: And these are.
+[02:00:04] Student 27: Thank you, sir.
+[02:00:05] Instructor: Thank you, thank you very much for your time.
+[02:00:05] Student 3: Thank you, sir. Yeah, thank you, sir.
+[02:00:06] Student 46: And yourself.
+[02:00:07] Student 47: Okay.
+[02:00:07] Instructor: Thank you.
+[02:00:09] Student 37: Thank you, Sir.
+[02:00:09] Student 48: Thank you. Bye.
+[02:00:11] Student 49: Yeah, thank you, sir.
+[02:00:13] Instructor: Thank you, thank you very much.
+[02:00:17] Student 50: Interesting.

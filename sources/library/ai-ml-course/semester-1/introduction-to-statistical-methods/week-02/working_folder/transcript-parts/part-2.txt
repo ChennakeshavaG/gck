@@ -1,0 +1,107 @@
+[00:18:55] Student 15: So, Mathematical, we understand the difference between variance and the standard deviation, but theoretically, what's the difference between variance and standard deviation?
+[00:19:02] Instructor: No, actually, why standard deviation comes into picture is... because this is the usual thing, right? When you take the distance, the distance measure is nothing but that it comes from the distance concept. In the Euclidean distances, it is not that we are not saying the summation i equal to 1 to n, right? X i - y i square in the Euclidean distance. We take this further square root, right? Because why?
+[00:19:30] Student 15: Mhm.
+[00:19:33] Instructor: Because that is the correct measure, because we already squared it and sum it, right? So that is the reason. That is the only reason. OK. Otherwise, the both measures are OK. But this is this will give you the exact,
+[00:19:44] Student 15: OOP.
+[00:19:46] Instructor: OK, exact value, because exactly how much, because... You are, you are already squared it and summing it right? When you are squaring it, summing it, it will be a bigger number. OK, so even the small, for example, if it is if the actual deviation is 4, it will give you a 16, that will give you the feeling that, OK. The deviation is much larger, right? So that that should not that that mindset should not come right. That is why it is usually we divided by square root, but variance also a good question.
+[00:20:20] Student 15: OK, so both the definitions are same, but standard deviation is more accurate.
+[00:20:27] Instructor: Standard E.
+[00:20:29] Student 15: So theoretically, both definitions are same for both, but standard deviation is more accurate in terms of technical.
+[00:20:32] Instructor: Hey. Yeah, exactly, exactly. So now if you are given a data, okay, so it will have a minimum value and maximum value. Medium is actually the exactly OK, we will ask write the data in the ascending order. Exactly at the middle, what is the value that will be median? OK, so... Then in the ascending order, we will also define the first quartile and the second, third quartile. This is second quartile, median is nothing but Q2, second quartile. So there are five values are there, minimum. Q1 median, which is Q2, Q3, and maximum. OK, so these are the five values. So, how to find out the... those values. Okay, that is where median is actually last
+[00:21:37] Instructor: time I gave you 4 for one formula that is 22 situations. Okay, two situations, 2 cases. That is if the numbers are odd, then exactly middle one you can choose. Suppose if the number of data is even, then you have to choose the... In between 2 centred values will be there. You have to take the average of those values, right? That is what we saw in the last. OK, that is median. How to. So for that, the abbreviated formula one of you have told me, do you remember? What is the WOK? One formula you can, because I took two cases, but that can be.
+[00:22:21] Student 17: I didn't look at you.
+[00:22:25] Instructor: Pardon?
+[00:22:28] Student 18: N -1 by two.
+[00:22:30] Instructor: Yeah, N plus, not N, N, yeah, N -1 by two, n - 1 by two, or n + 1 by two.
+[00:22:34] Student 17: Let's go.
+[00:22:36] Student 18: Yeah.
+[00:22:38] Student 19: Converting.
+[00:22:39] Student 17: Okay. You keep this number back. No.
+[00:22:43] Student 19: Ten, 10 plus one by two, that will give you.
+[00:22:45] Student 17: I love you.
+[00:22:47] Student 20: ****.
+[00:22:47] Instructor: Because let us see one example.
+[00:22:48] Student 17: Who? What? Then we come next week.
+[00:22:52] Instructor: The.
+[00:22:54] Student 17: To go.
+[00:22:54] Student 21: Hey, my, can you go on mute?
+[00:22:54] Instructor: Yeah, if you, if there is some noises coming,
+[00:22:56] Student 17: Thank you.
+[00:22:57] Student 20: It, it will be N.
+[00:22:58] Instructor: kindly mute this. Yeah, actually, N 1 by 2 or N -1 by two, because,
+[00:22:58] Student 17: Hi.
+[00:23:03] Instructor: for example, let us take this data. OK, one, maybe I will write, I will open my tab on the right here.
+[00:23:15] Student 20: It will be N plus N.
+[00:23:15] Student 16: So, from...
+[00:23:18] Student 20: N plus n + 1 by two.
+[00:23:21] Instructor: N plus N plus 1 by 2, no, no.
+[00:23:24] Student 16: And so for median calculation, we should always have a sorted data,
+[00:23:25] Instructor: That will, that will not be correct because, uh,
+[00:23:28] Student 16: right?
+[00:23:28] Instructor: yeah, plus it must be here, no, the page that position I am asking where you go to.
+[00:23:38] Student 22: Plus one by two.
+[00:23:40] Student 19: So, if it is your, it is true.
+[00:23:40] Student 22: N plus 1 by 2.
+[00:23:42] Student 20: So, North and North plus one, we have to consider too, if, if, if...
+[00:23:42] Instructor: AN plus. N 1 / 2, that will be the right. OK, wait, wait, we will verify it. OK, so for example.
+[00:24:10] Instructor: For, for example, here, if I, if I write in ascending order, it will be one. Two. Three, three, OK. Five, how many times are coming?
+[00:24:21] Student 15: Yeah. So.
+[00:24:25] Instructor: Three times, right? Five, 5, 5, then six.
+[00:24:28] Student 2: Three Dns.
+[00:24:28] Student 18: Yeah, three times.
+[00:24:30] Student 2: Six. 15.
+[00:24:34] Instructor: Fifty. OK, so this is the ascending order. OK, how many data are in the 4. 9 data side? So now, if you go by that formula, right, one, two, three, three, 5, 5, etc., because there are nine, so what I will do is I will choose the middle one. Medium one, so 9 datas are there, so therefore this for this one I will leave it. So, I will take this one, right, fine. That position is actually for 5th position.
+[00:25:07] Student 15: It.
+[00:25:10] Instructor: Fifth position element I am taking right, so now you see now here, the north is equal to 9, right? So, north plus one by two will give me right.
+[00:25:23] Student 2: Hi.
+[00:25:23] Instructor: Ten by two, which is equal to five, that is the 5th position, not the not the number 5, the position. OK, this is first one, second, third, 4th, this is 5th, 5th position number N, that is north plus one by two position, the element I have to take. For example, suppose if I have... One more element here, for example, 20. OK. Then I have to take, so, so, well, I have to take the middle two, right?
+[00:25:51] Student 2: Okay.
+[00:25:54] Student 20: Yeah.
+[00:25:54] Instructor: That is the 5th position and 6th position, right?
+[00:25:56] Student 20: And.
+[00:25:58] Instructor: And I have to take the average 5 + 5 by two 10. OK, here also of course 10. So, but how I can, so let us see whether it fits with our formula or not. So, therefore, what I will do, N is equal to here 10 in this case. If we add one more number, N is equal to 10, so N plus 1 by 2 will be okay, 11 by 2, which is equal to 5.5. So 5. 5 means it is in between the 5th position and the 6th position. That means... I have to add these two numbers and divide it by two, that is in between these. OK, so it depends on the values. OK, suppose if five is here, 6 is here, then it will be 5.5. OK, so therefore that will be your median value. So, therefore, you can remember in this way, if it is median, you have to use the formula. One by two times North plus one position element,
+[00:26:59] Instructor: you are to write them in the ascending order, then you have to take the one one by two times North plus one. OK, so now it is easy for you to guess the formula for the quartiles. OK. First quartile is 25%, this is 50%, this is 75%. So therefore, what will be the formula for first quartile?
+[00:27:25] Student 2: One by 4.
+[00:27:26] Instructor: Yeah, position position 1 by 4 * n + 1.
+[00:27:30] Student 2: Listen.
+[00:27:31] Instructor: This is 1 by 2 times North plus one for median; this is 3 by 4 times North plus one. OK, of course, my minimum maximum is easy to find out, right? The left most and right most. Then, if you, once you find out the quartiles, OK, we will work out our example completely, the once you... Find out the quartiles, the interquartile range. This is another measurement, OK, for the variance for varying the data variance. OK, we can measure it this way: Q3 minus Q1. OK, interquartile ranges, the third quartile minus first quartile. Will give you the interquartile page. So this is already arranged in this data is already arranged in ascending order.
+[00:28:33] Instructor: So, how to find out? It is 1 by 4 times, right? Because 1 by 4 times, because how many data are there? One, two, three, 4, 5, 6, 7, 8, 9. Nine data are there. So therefore, position is, this is position, please remember, this is position of Q1 is 1 by 4 * n + 1. One by 4 * 9 1, so therefore it will be 2. 5, that is 10 by 4, that is 2.5, 2. 5 is in between 12 and 30, right? So, therefore, 12 13 / 2, because it comes in between the position is coming in between, so therefore... Uh, you be uh. 2.5 OK. Sorry, 12.5, 2.5 position. The answer is the first quartile will be 12.5. The second quartile will be 3 by 4 times, as I told you, 9 plus 1, that is 10, 30,
+[00:29:40] Instructor: 30 divided by 4, it is 7.5, 30 divided by 4 is 7.5. 7.5 position is, this is 7th position, this is the 8th position. So, 7 point position comes in between, so I have to take the average of these two numbers, 17 18 / 2, that is nothing but 17.5. So, that second quartile value is 17.5. So, what is the quartile range here? Interquartile range, Q3 minus Q1. OK, that is the that is 17.5 - 12.5, that is 55 is the. What I inter quartile range. Then, if you want to find out the quartile deviation, OK. You. So, quartile deviation is IQR divided by two, so therefore this is 5 by 2 divided by this is 5 by two, this is equal to 2.5.
+[00:30:48] Instructor: So, this is your first quartile, this position of the first quartile, this is position of the second quartile, the interquartile range you can find out, and post quartile deviation also we can find out. OK, so...
+[00:31:02] Student 16: So, in which data set we should use quartile
+[00:31:04] Instructor: Yeah.
+[00:31:05] Student 16: deviation and in which we should use standard?
+[00:31:13] Instructor: Actually. There is no such criteria is there. Quartile, interquartile range will be the better one, that in my opinion. Quartile division, variation among the data in the central 50% data set, right? So therefore, that means... What you are measuring here is, okay, better you go for the interquartile range only. What elevation is actually variation among the rate and the central 50% of the data. Okay, so that means what you are doing is you are centering this thing and dividing it by. Two OK, so therefore 50% data only it is it is giving right for this, so this is the right one, my in my opinion. OK, interquartile range is the best one.
+[00:32:10] Student 16: Okay, sir, thank you.
+[00:32:12] Instructor: Box whisper here.
+[00:32:12] Student 14: This quartile.
+[00:32:14] Student 23: Sir, can you explain things a little bit?
+[00:32:15] Student 14: The. This quartile.
+[00:32:18] Instructor: Actually here, this box, you look at this diagram, it will give you a clear picture. It is minimum value is there, maximum value, then you have first quartile, second quartile which is medium.
+[00:32:34] Student 14: Pslnsh.
+[00:32:36] Instructor: Media, medium value, my middle, medium, and said this is third quarter. OK, that quarter is here. So this interquartile range is this one, Q this distance, Q3 minus Q1. Okay, so these are the measurements, okay, which we want to concentrate. And after that, what I'm going to do, I will, I want to decide the outliers. In our data, OK, how I can decide the outliers in our data, I I will take. I will multiply 1. 5 into interquartile range. OK, 1. 5 into IQR, then I will subtract it from Q1, so Q1 - 1.5 IQR. So, in this point, I can find out the same way I can find out. Q3 plus 1.5 times IQR. OK, so whatever data is coming here, OK,
+[00:33:37] Instructor: that will be the outliers. OK, that means these are all some abnormal data. OK, so this is what we call outliers. So, outlier, how you can decide this is we do multiply 1.5. by this interquartile range, IQR, then you subtract that number from Q1. So those numbers, okay, you fix this point, those numbers which are left to that one is their outliers. Those numbers which are after this Q through Q3 plus 1.5 IQR, that will be your outliers. These are the outliers.
+[00:34:22] Student 2: There is one doubt in this.
+[00:34:23] Student 20: One question, yeah.
+[00:34:24] Instructor: Yeah, yeah.
+[00:34:26] Student 20: So, but...
+[00:34:26] Student 2: Here we have the Q2 point, right? Why is it not in the middle and it's
+[00:34:29] Instructor: Yeah.
+[00:34:31] Student 2: drawn towards Q1, sir? Because Q2 is still, it should be in the middle.
+[00:34:34] Instructor: Ohh. It is not necessary, right? Because sometimes the numbers might be more this side. It is, it is possible. It is not exactly, it should be here, right? Because this is not, one minute, let me cheque with some data.
+[00:34:56] Student 15: Yeah, because Q1, Q2, Q3 is not positions, right? Those are values.
+[00:34:59] Instructor: Yes, yes, yeah, yeah, because these are not position value.
+[00:34:59] Student 15: Those can be ports anywhere.
+[00:35:03] Instructor: These are all actually these numbers are ascending in this, yeah, data values, right? Yeah, yeah. If you are asking me about the position, then it should come exactly in the meeting. OK, it's not.
+[00:35:13] Student 14: Yeah. So why this 1.5?
+[00:35:18] Instructor: For, for example, let us, let us take this example. So, this is your...
+[00:35:25] Student 14: Yeah.
+[00:35:28] Instructor: Data in audit array, 11, 12, 13, 16, 16, etc. OK, so first we shall compute. The first quartile median, etc. First quartile will be minimum will be of course 11. This is minimum. This is maximum, right? So what is the position? Okay, what is Q1? Let us say Q1 is 1 by 4 times. The position of Q1 is 1 by 4 times. How many elements are there? Three plus 3, 8, right? One, two, three, 4, 5, 6, 7, 8. They done that, so therefore I have to. This is 8 + 1, right? So 8 + 1 will be 9 by 4, so therefore it will be 4.4. 5 fifth position.
+[00:36:31] Student 2: 2.25
+[00:36:32] Instructor: Four point, sorry, sorry, sorry, this is 9.9 by 4, sorry, 2.5, 2.5, sorry.
+[00:36:37] Student 19: If you want.
+[00:36:37] Student 2: 2.2.
+[00:36:39] Student 24: 2.25.
+[00:36:40] Instructor: Two-point.
+[00:36:41] Student 2: 2.25.
+[00:36:44] Instructor: Cool, thank you. Go find the two for you for ****, OK. So this is what, yeah, yeah, 2.25%, right?

@@ -1,0 +1,127 @@
+[00:55:39] Instructor: 52.5 is incorrect.
+[00:55:40] Student 26: 58.5, 58.5, 8.5.
+[00:55:42] Student 25: Fifty.
+[00:55:43] Instructor: Fifty, 58.5 OK, 58.5, so therefore now this is each has how
+[00:55:44] Student 3: Yeah.
+[00:55:52] Instructor: many are there?
+[00:55:55] Student 27: Thirteen.
+[00:55:55] Student 25: Nothing.
+[00:55:56] Instructor: So, 30, 30, this is... This is 39. So, still go.
+[00:56:06] Student 3: 70.4 Q3.
+[00:56:07] Instructor: 52, 53, 54, 55, 56, 57.
+[00:56:08] Student 27: 70.4.
+[00:56:14] Instructor: Fifteen by 70.4, because this is 70. 4 plus 70.470. OK, so this is your Q3. So, therefore, Q3 is, it is already, you see this is 50, so Q1 is actually 57. 8. So, in lower limit I am fighting out for the outlier, that is 38.9, because 1.5 in the IQR is okay, IQR I have to find out, right? IQR is 17.4, inter quartile range is 57.8. 12.66 so. 12.6 is the IQR interquartile range. I have to multiply it by 1. 5 and subtract it from the lower, the first quartile that will be the lower
+[00:57:18] Instructor: limit. 38.9 is somewhere is. Uh, it is yet that T8. Well, it is, this is working fine.
+[00:57:25] Student 34: I, I have... I have one question: In the previous example, where 12 and 13 were there,
+[00:57:29] Instructor: Got it.
+[00:57:33] Student 34: you divided it by 4. Here, we are dividing by two. Why?
+[00:57:34] Instructor: Yeah, yeah. Yeah, yeah. Because what happened is...
+[00:57:44] Student 12: Was 12.25 so.
+[00:57:45] Instructor: No, the position I position is actually 19.5, right? The previous was it was 2. 5 something. The position was something.
+[00:57:51] Student 34: Okay, okay. Point 5. Okay, 25.
+[00:57:55] Instructor: 25. It is not, here it is 19.5, right? That's why it did it.
+[00:57:56] Student 34: Okay, got it. Based on that, we will OK.
+[00:58:02] Instructor: Exactly. So therefore, now Q1 we have minus the first lower fence means the lower limit for deciding this one. Similarly, Q3 plus 1.5, the IQR, that is Q3 is 70.4 we already computed. So plus 1.5, this is 89.3. Now, please remember in our data, the low minimum value is 55.3, maximum value is 83. So that, but our quartile range is actually inter quartile range minus this study lower fence and upper fence is 38.9 and 89.3, so therefore there are no outliers in the given data.
+[00:58:50] Student 27: What if suppose Q1 and Q2 falls between the minimum and maximum value?
+[00:59:00] Instructor: So, could you repeat your question kindly?
+[00:59:02] Student 27: Yeah, what if suppose Q1 and sorry, a lower fence and upper fence value falls between minimum value and maximum value?
+[00:59:11] Instructor: Then those values will be, for example, in case you are a lower fence is actually 52. Where all the values less than fifty-two will be outliers? Suppose, in case, in case your lower fence is fifty-two, then all the values, OK, for example... Suppose your lower fence is fifty-two. Please actually, sorry.
+[00:59:37] Student 27: So, if lower fence is fifty-nine.
+[00:59:38] Instructor: Is a low efficiency fifty-five 50? Your low low efficiency fifty-nine,
+[00:59:41] Student 27: Fifteen 9.
+[00:59:44] Instructor: for example. OK, fifty-nine, then from starting from here up to. This 58.8, okay, all are outliers. All our openers.
+[00:59:59] Student 27: OOP.
+[01:00:00] Student 30: Sir, is it a box plot is a common method?
+[01:00:02] Instructor: But this is not happening here because obviously you can feel here itself that they are not outliers, right? So that is why it is not happening here.
+[01:00:13] Student 30: This is the common method to identify the outlier in a data, this box plot.
+[01:00:18] Instructor: Exactly, exactly, exactly.
+[01:00:20] Student 30: OK, and it.
+[01:00:21] Instructor: This statistic, actually, the outliers, all those things are taken from the statistics, right? And mathematical foundation, elementary, sorry, foundation mathematics, right? So all those, so therefore they are not different from this one. OK, these are all actually useful when you decide outliers. Definitely.
+[01:00:42] Student 16: So, sir, basically the conclusion is if the upper fence and lower fence fall within the min and max range, then all values lesser than lower fence and all values upper higher than upper
+[01:00:48] Instructor: E.
+[01:00:53] Student 16: fence are outliers, right?
+[01:00:54] Instructor: Outliers, exactly, exactly.
+[01:00:56] Student 16: K.
+[01:00:59] Student 26: Sir, one more question, just.
+[01:00:59] Student 25: But.
+[01:00:59] Student 3: Yeah.
+[01:01:00] Instructor: Maybe you can do some practise problem at OK later, then you can decide. OK, there are some practise problems are given in the. In this slides, OK, so you can you can work it out and see yourselves. OK, what are the... Oblast.
+[01:01:20] Student 25: Sir, do we have access to calculator in the examinations?
+[01:01:25] Instructor: Calculator, you can do, you can use your calculators, OK? The non-programmable, programmable calculators you could use.
+[01:01:34] Student 25: T.
+[01:01:36] Student 26: Sir, can you hear me?
+[01:01:38] Instructor: Yeah, yeah, this is.
+[01:01:40] Student 26: Sir, one question. So when we take Q1 minus 1.5 IQR, we call it as the lower fence. What do we call it, call if it is Q1 minus 3 IQR? Is there a name for it?
+[01:01:53] Instructor: There is no name, okay, but... No, no, no, there is no specific name for that. OK, that is what you are asking is for that maximum,
+[01:02:03] Student 26: Okay.
+[01:02:05] Instructor: what is that maximum or max out players, right? That one. OK, OK, for that one,
+[01:02:08] Student 26: Yes, for calculating like the major outlets.
+[01:02:11] Instructor: now a major out players, major out players. No, that that is no specific name for that.
+[01:02:14] Student 26: So, if I say... Yeah, if I just say lower fence by default it is always Q1 minus 1.5 IQ.
+[01:02:21] Instructor: Always the outliers for me, exactly.
+[01:02:24] Student 26: All right, thank you.
+[01:02:25] Instructor: Yes, always, yes.
+[01:02:37] Instructor: So today actually we will take a little bit touch upon the Probability theory, OK, little bit, OK.
+[01:02:49] Student 15: A quick question before we move on. So, calculate the variance and standard
+[01:02:52] Instructor: Yes, yeah.
+[01:02:54] Student 15: deviation, right? So, like, if the data points are very huge,
+[01:02:57] Instructor: Yeah.
+[01:02:57] Student 15: the calculation is very difficult. I mean, it's doable, but it's very lengthy, but is there a simplistic?
+[01:03:02] Instructor: Like the Csis. No, so what is your question in exam? Will there be any such questions, sir?
+[01:03:14] Student 15: I mean, not really in the real world, right? Like, if I have, for example,
+[01:03:14] Instructor: Yeah, yeah.
+[01:03:18] Student 15: like some, you know, 200 values in my data set,
+[01:03:19] Instructor: Yeah, yeah.
+[01:03:20] Student 15: so to calculate the variance, like I need to calculate the mean, and then you know, calculate the difference of mean from each value, and then square it, and then divide it by -1, it's really...
+[01:03:30] Instructor: No, no, not only 200, your real data will be in millions, right? So, you have to use their Python and their
+[01:03:35] Student 15: Right, right, yeah.
+[01:03:37] Instructor: Python programme, very standard functions will be there,
+[01:03:40] Student 15: Ohh.
+[01:03:40] Student 14: You will.
+[01:03:41] Instructor: you have to, yeah, manually you cannot do it.
+[01:03:43] Student 15: OK, but there is no formulas, right? So, OK.
+[01:03:43] Student 14: You will be using Python libraries? No, no.
+[01:03:44] Instructor: This is just actually why, yeah, why, yeah, no, no formula. This is the basic formulas.
+[01:03:48] Student 15: Okay.
+[01:03:49] Student 14: You will have.
+[01:03:50] Instructor: That is implemented in languages and you can use those. OK. Yeah,
+[01:03:54] Student 15: Okay.
+[01:03:55] Instructor: that is the only way.
+[01:03:57] Student 15: Okay, got it. Thank you.
+[01:03:58] Student 14: You have Python libraries.
+[01:03:58] Instructor: Actually, what what you are studying here is in the whether it is a Mathematical Foundations for machine learning or statistical Introduction to Statistical. OK, what are the basic OK calculations which are there in your in your in the implemented functions? OK, so that is what we are studying here. OK, those are all actually you cannot, but in reality you cannot do those things by by your ad. OK, we cannot do that.
+[01:04:25] Student 15: Yeah, yeah, exactly. Yeah, OK. Thank you.
+[01:04:35] Instructor: So now we are moving to the... Yeah, probability theory.
+[01:04:53] Instructor: So, first, before we go to the probability,
+[01:04:56] Student 35: So.
+[01:04:57] Instructor: we should understand the name random experiment. Random experiment is an experiment where you do not know that you do not know the outcome of that experiment before that. OK, for example, tossing a coin, throwing a die, so many things are there, right? So, all those things are random experiments that... Suppose if you are tossing a OK biassed coil, OK, so that you know that always head will that is not a random experiment, always you will *** **** that is not a random experiment. Random experiment is an experiment where you do not know the outcome beforehand. Whose outcome is not known in advance? OK, so that is what we call random experiment. Next, so first, that terminology is random experiment.
+[01:06:00] Instructor: The second terminology is sample space. OK, sample space is nothing but the set of all outcomes of North random experiment. OK, for example, if you are throwing a die. There are 6 outcomes out there, right? You can get either one, two, three, 4, 5, 6. So all these numbers are nothing but the sample space. Sample space consists of these elements, one, two, three, 4, 5, 6. Similarly, if you are flipping your coin, the sample space will be H at T, at and tail. Similarly, if you are a manufacturer integrated circuit and testing to determine whether it meets quality or quality objectives, there are two outcomes. OK, one is rejected, one is accepted. So, therefore, these are the sample space, AR. So, sample space is nothing but set of all outcomes of a random experiment.
+[01:07:03] Instructor: Next is event. What is event? Event is any subset of sample space. OK, this is called. A event. OK, they actually any subset of sample space that is an event is a set of outcomes. Set of outcomes means it is a subset of the sample space. It includes empty set also. That means something cannot have a null event means it is not happening. Okay, no event. And set of all outcomes. For example, if you are throwing a die, okay, so I am asking this, okay, you are event I am defining it as getting 7 and 8. That is a null outcome, right? Because it cannot happen at all. For that, you can immediately tell me the probability also. What is the probability of getting 7 and
+[01:08:06] Instructor: 8 when you throw a tie?
+[01:08:11] Student 3: Jio.
+[01:08:15] Student 20: EL.
+[01:08:15] Student 36: You know.
+[01:08:16] Student 25: It is not, yeah.
+[01:08:17] Instructor: Zero, right? Because it cannot happen.
+[01:08:18] Student 24: Hello.
+[01:08:21] Instructor: An event is a subset of the sample space of your random experiment. OK, please remember this one. It is a subset of the sample space. Can you tell me one event from here? From yes. Throwing your dial.
+[01:08:37] Student 20: Getting 4.
+[01:08:39] Student 27: One, two.
+[01:08:39] Student 15: Event of odd.
+[01:08:40] Instructor: Okay, getting 4, getting 4. Anything else?
+[01:08:40] Student 3: 1.
+[01:08:44] Student 15: Event of odd, even of even.
+[01:08:44] Student 26: Getting a number lower than four.
+[01:08:47] Instructor: Lower than four. OK, one, two, three. Yeah, all those things, all are events, because any subset, any subset of the sample space, even one, two, three, 4, 5, 6, the entire set itself is a sample space. Sorry, it is an event. OK, that is getting the number one, two, three, 4, 5, 6, because that is why. Including the null set, as well as the set of all outcomes, OK? So next, we are defining what is complement of an event. This is the entire sample space. This is your event A. Complement of A is nothing but the set of all elements which are not in A. For example, as you suppose if you are defining this Yes, here, and the set of all event is, as you told, all the numbers less than four, that is one, two, three. What is the complement of that set that event A? It is.
+[01:09:50] Student 27: 456.
+[01:09:51] Instructor: 4, 5, 6, okay, which are not in a, right? That is what 4, 5, 6.
+[01:09:51] Student 12: Four, 5, 6.
+[01:09:59] Instructor: The complement of an event A is defined to be the event consisting of all sample points that are not in A. It is denoted by a super fix C. Then you see, you can do, you can think events in terms of sets, so that will you can, because your mind can easily capture the Venn diagrams of the sets. OK, it will be easy for us to visualise the events like this. So now I can say, what is the union of two events? A union B, one union one event is this, another event is this. Union is nothing but union of AB is this, this and this. OK, this entire thing. This is intersection of two events is. Csis. The containing all sample points that are in A or B are both. OK, A or B are both.
+[01:10:59] Instructor: Here only A and B, OK, that is the E, the elements that are in A and B, that is called intersection. Now, another important term about events is mutually exclusive events. OK, what is mutually exclusive events? The intersection is empty. OK, they don't intersect. If there are two events do not intersect. That is, the intersection is empty, then we say that call them as mutually exclusive events. OK, the simple example is flipping a coin and getting either head or tail. You cannot get both simultaneously. OK, event A is getting head, event B is getting one. then they are mutually exclusive events. Can you tell me some mutually exclusive
+[01:11:59] Instructor: events in this set? One, two, three, 4, 5, 6.
+[01:12:05] Student 10: Odd number and even number. Ohh.
+[01:12:08] Instructor: Okay, good. One, three, 5, and two, 4, 6. Okay. Not mutually exclusive events. One, two, three, 4. Okay, that is one event. Another event is 4, 5,
+[01:12:24] Student 15: Less than.
+[01:12:25] Instructor: 6. Yeah, or three, 4, 5, 6. OK, so that is because the intersection is
+[01:12:28] Student 15: Good.
+[01:12:31] Instructor: not empty, so therefore they are not mutually exclusive. Mutually exclusive means their intersection must be empty.
