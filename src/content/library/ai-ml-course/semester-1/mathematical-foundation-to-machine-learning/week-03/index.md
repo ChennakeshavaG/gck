@@ -41,16 +41,15 @@ Where the pages differ from what was said in class, on purpose:
 - [Gram-Schmidt](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/): the worked example is recomputed. The length of $u_1$ is $\sqrt{0.1} \approx 0.316$, not 0.2, so the unit vector is $(3, 1)/\sqrt{10}$; the vector reached in class, $(1.5, 0.5)$, has length about 1.58. The last entry of $A^\top A$ is 8. The basis of $\mathbb{R}^3$ given in class is not orthogonal, so the page uses $(1, 0, 0)$, $(0, 1, 1)/\sqrt2$, $(0, 1, -1)/\sqrt2$. A basis on its own does not reduce dimensionality; the page says how the two differ.
 - [Row operations as matrices, and A = LU](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu/): $L$ has ones on its diagonal only when every step adds a multiple of a higher row; a step that scales a row breaks this.
 
-Added beyond the class, to confirm you want them:
+Added beyond the class:
 
-- Gram-Schmidt by projections, the form most books teach, after the matrix method taught in class (page 06). Class said the projection method is not discussed. Say if you want only one of the two. With both, page 06 is long and could split into "Orthonormal bases" and "Gram-Schmidt".
+- Gram-Schmidt by projections, the form most books teach, after the matrix method taught in class (page 06). Class said the projection method is not discussed, so the page marks it as added and says to use the matrix method in the exam.
 - why coordinates in an orthonormal basis are plain dot products (page 06)
 - why $A = LU$ saves work, and why the Gram-Schmidt matrix method gives rows at right angles (page 07)
 - the name cosine similarity (page 04)
 
 Open questions:
 
-- The week 3 recording runs to 2 hours 51 minutes, but the transcript stops at 2 hours 6 minutes, where the class agrees to close the lecture. A look at the video after that point would confirm that nothing else was taught.
 - The notebook pages written on 22 November (from metric spaces on) are missing. A fresh download of the session 3 notes PDF should hold them; until then the pages rely on what was said.
 - The lecture 3 deck is not in the sources.
 

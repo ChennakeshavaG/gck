@@ -327,6 +327,8 @@ draw();
 
 The vector $(42, 8, 0, 0)$, which the choice $\lambda_1 = \mu = 0$ gives, is a **particular solution**: one solution of $AX = b$. The two direction vectors solve a different system, $Ax = 0$: the same left sides with every right-hand side 0. A system like that is called homogeneous ([Homogeneous systems: Ax = 0](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/)). The **general solution** is the whole set: a particular solution plus every sum of multiples of solutions of $Ax = 0$.
 
+> **Two uses of the words.** The class notes call only the direction terms "the general solutions", and the constant vector the particular solution. This page follows slide 37 and the textbook, where the general solution is the whole set.
+
 The same answer can be reached from the columns of $A$. Multiplying $A$ by $x$ takes $x_1$ of the first column, $x_2$ of the second, and so on, and adds them:
 
 $$

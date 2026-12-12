@@ -313,3 +313,11 @@ method works" moved from 06 to 07, which defines the elementary matrices it need
   both, the lecture's first, the projection form marked added. Say if you want only one.
   If both stay, 06 is about 29 minutes of dense working and could split into
   "Orthonormal bases" (R4 00:56:08 to 01:05:24) and "Gram-Schmidt" (01:05:24 onward).
+
+Decided 2026-12-13 (owner: "go with your recommendations"):
+- The recording after 02:06 is taken as not lecture; no fuller transcript.
+- Gram-Schmidt: both methods stay, the lecture's matrix method first; the projection
+  form is marked as added, with "use the matrix method in the exam". Post 06 stays one
+  post (prose about 3,030 words).
+- Week page: the items "added beyond the class" are kept.
+- The 22 Nov notebook pages and the lecture 3 deck are still missing: owner action.

@@ -538,3 +538,11 @@ feeds a post below, as material marked added where the class did not cover it.
   joke out, unless the owner wants it.
 - If the deck with the two inverse examples turns up, post 11 can use its second matrix;
   until then the post builds one of the same kind.
+
+Decided 2026-12-13 (owner: "go with your recommendations"):
+- Post 03: standard definition, zero scalar allowed, with an aside. Done.
+- Post 07: answer $(1, 1, 1)$, with an aside on the slip. Done.
+- Post 08: textbook meaning of "general solution"; an aside names the class-notes usage. Done.
+- Post 10: the "outside force" idea kept, the joke left out. Done.
+- Post 11: builds its own second matrix until the deck turns up.
+- Week page: the items "added beyond the class" are kept.

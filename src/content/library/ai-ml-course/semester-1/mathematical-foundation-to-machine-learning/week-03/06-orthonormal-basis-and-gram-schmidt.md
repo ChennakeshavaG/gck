@@ -223,7 +223,7 @@ Clear the 1 below the diagonal, make the second diagonal entry 1, read off $u_1$
 
 ## The same answer by projections
 
-Most textbooks write Gram-Schmidt as projections instead of a matrix. The projection of $v_2$ on $v_1$ is the shadow $v_2$ casts on the line of $v_1$ ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)):
+Most textbooks write Gram-Schmidt as projections instead of a matrix. The lecture taught only the matrix method, and in the exam that is the method to use. The projection form is added here because it is the one most books use, and because it shows why the matrix method works. The projection of $v_2$ on $v_1$ is the shadow $v_2$ casts on the line of $v_1$ ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)):
 
 $$
 \operatorname{proj}_{v_1} v_2 = \frac{v_1 \cdot v_2}{v_1 \cdot v_1}\, v_1

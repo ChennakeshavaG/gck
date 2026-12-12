@@ -198,3 +198,7 @@ questions, corrections and links. Ranges join without holes; the break R5 01:03:
   the video and `.vtt` in a new `week-06/` folder: it holds the rest of the spectral
   theorem, Cholesky, and the start of lecture 5.
 - The lecture 4 deck is not in the sources.
+
+Decided 2026-12-13 (owner: "go with your recommendations"):
+- Week page: the items "added beyond the class" are kept.
+- The extra class of 29 Nov and the lecture 4 deck are still missing: owner action.

@@ -34,7 +34,7 @@ Where the pages differ from what was said in class, on purpose:
 - [A 3 by 3 example](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/): the geometric multiplicity is at most the algebraic multiplicity, and the two can differ. Class first said they are always equal, then gave an example where they are not. Whether they are equal has nothing to do with $\det A$.
 - [Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/): real eigenvalues follow from symmetry alone. The two eigenvectors found for the repeated eigenvalue are not at right angles to each other, so the page uses Gram-Schmidt to make an orthonormal pair inside that eigenspace.
 
-Added beyond the class, to confirm you want them:
+Added beyond the class:
 
 - what a determinant measures, the signed area (page 01), and the Cholesky decomposition named in one line, since class only listed it (page 01)
 - $\det A = \det A^\top$, stated once because later pages rely on it (page 02)

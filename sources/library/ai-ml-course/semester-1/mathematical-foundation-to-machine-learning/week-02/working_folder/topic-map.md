@@ -254,3 +254,9 @@ agree): the writer of post 05 reads them as one stretch.
   three worked examples). The check suggests keeping one post and splitting at R3
   01:10:08 ("span and basis" against "dimension, rank-nullity and finding a basis") only
   if the draft runs well past 2,500 words. Say if you want the split now.
+
+Decided 2026-12-13 (owner: "go with your recommendations"):
+- Field: one sentence in post 02, as in class; not taught in full.
+- Post 05: kept as one post. Its prose is about 3,250 words, close to the other long
+  posts of weeks 1 to 4 (2,700 to 3,100), so no split.
+- The lecture 2 deck is still missing: owner action.
