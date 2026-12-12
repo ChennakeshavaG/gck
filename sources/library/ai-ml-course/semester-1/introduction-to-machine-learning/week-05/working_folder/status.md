@@ -8,3 +8,5 @@
 | Briefs | not written yet: adapt week 4's writer brief when the go-ahead comes. |
 | Sample post voice | approved earlier: week 1 post 01; picture first as weeks 1 to 3 |
 | Posts | not started |
+
+slides-revised.pdf (filed 2026-12-13): a later copy of the same deck, 76 pages, as shared on the course page. Against slides.pdf, the copy taught in class: the "Gradient Descent Algorithm" slide comes later (page 40, was 35), and the three "Linear Regression: Exercises" pages (69 to 71) are gone. slides.md follows slides.pdf.
