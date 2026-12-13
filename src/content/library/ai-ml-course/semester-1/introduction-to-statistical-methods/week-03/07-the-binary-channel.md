@@ -4,20 +4,20 @@ date: 2026-11-14
 description: "How to find the chance that a 1 arrives over a channel that sometimes flips its signals, with the law of total probability, and then the chance that a received 1 was really sent as a 1, by turning a conditional probability round."
 ---
 
-A classifier can be pictured as a noisy channel: the true class goes in, a predicted class comes out, and some predictions come out flipped. Two questions come up about such a model: how often it says "positive", and how likely a case it calls positive is to be positive. The second is the model's precision ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). Both have exact answers on the simplest channel, one that carries only 0s and 1s, using three tools from this week.
+A classifier can be pictured as a noisy channel: the true class goes in, a predicted class comes out, and some come out flipped. Two questions come up: how often it says "positive", and how likely a case it calls positive is to be positive. The second is the model's precision ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). Both have exact answers on the simplest channel, one that carries only 0s and 1s, using three tools from this week.
 
 A [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) $P(B \mid A)$, read "B given A", is the chance of $B$ once $A$ is known to have happened, $P(A \cap B) / P(A)$. [The multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) multiplies $P(A)$ across: $P(A \cap B) = P(B \mid A)\,P(A)$. [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/) adds such products over events that cut the sample space $S$ into pieces with no gaps and no overlaps.
 
 ## The channel
 
-A **binary channel** is a link that carries only two signals, 0 and 1, where noise on the way can turn either signal into the other, as with a bit sent over a wire or a radio link. This channel is described by three numbers: 40 percent of the time a 1 is sent (transmitted); a sent 0 is correctly received (arrives as a 0) with probability 0.90; and a sent 1 is correctly received with probability 0.95.
+A **binary channel** is a link that carries only two signals, 0 and 1, where noise on the way can turn either signal into the other, as with a bit sent over a wire or by radio. Three numbers describe this channel: 40 percent of the time a 1 is sent (transmitted); a sent 0 is correctly received (arrives as a 0) with probability 0.90; and a sent 1 is correctly received with probability 0.95.
 
 ```figure
 channel
 The 0.4 and 0.6 coming in are the shares sent. Each arrow between the boxes carries the chance of what arrives once the signal sent is known; the two dashed ones that cross are the flips.
 ```
 
-Two questions are asked about it:
+Two questions are asked:
 
 - (a) the chance that a 1 is received;
 - (b) given that a 1 is received, the chance that a 1 was sent.
@@ -33,18 +33,18 @@ outcomes
 The four outcomes of one signal, sent down the side and received across the top. A, a 1 sent, is the top row, outlined; B, a 1 received, is the left column, filled. The cells are drawn the same size; their chances differ, as the tree below shows.
 ```
 
-The four events used throughout are:
+The four events are:
 
 - $A$: a 1 is sent, and $\bar{A}$: a 0 is sent;
 - $B$: a 1 is received, and $\bar{B}$: a 0 is received.
 
-The bar is read "A bar" or "not A". It is the complement $A^c$ of week 2, every outcome not in $A$, as many textbooks write it. Only two signals exist, so $\bar{A}$ is exactly the bottom row, and $\bar{B}$ the right column.
+The bar is read "A bar" or "not A". It is the complement $A^c$ of week 2, every outcome not in $A$.
 
-Four separate letters, such as $A$, $B$, $C$ and $D$, would work as well, as long as each one is defined. The bar shows at a glance which events are complements, which the working below uses.
+Four separate letters would work as well, if each is defined; the bar shows at a glance which events are complements, which the working below uses.
 
 ## From sentences to probabilities
 
-The statement is easy to misread, so take it one sentence at a time and write each as a probability of a named event. The sentences about receiving become conditional probabilities given the signal sent.
+The statement is easy to misread, so write each sentence as a probability of a named event. Those about receiving become probabilities given the signal sent.
 
 | The statement says | In symbols | Value |
 | --- | --- | --- |
@@ -55,9 +55,9 @@ The statement is easy to misread, so take it one sentence at a time and write ea
 | a sent 0 is correctly received | $P(\bar{B} \mid \bar{A})$ | 0.90 |
 | (so a sent 0 arrives as 1) | $P(B \mid \bar{A})$ | 0.10 |
 
-In "a sent 1 is correctly received", "sent" names the condition and "received" the event whose chance is given, so the sent signal goes after the bar: $P(B \mid A) = 0.95$, the share of the sent 1s that arrive as 1s. It says nothing directly about the received 1s, which question (b) is about.
+In "a sent 1 is correctly received", "sent" names the condition and "received" the event whose chance is given, so the sent signal goes after the bar: $P(B \mid A) = 0.95$, the share of the sent 1s that arrive as 1s. It does not answer (b).
 
-The rows in brackets are not stated. Each follows from the row above it by the complement rule of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), $P(\bar{A}) = 1 - P(A)$, used inside a condition. Once $A$ is known to have happened, $A$ becomes the whole sample space (the reduced sample space), and the chances given $A$ follow every rule of probability. So
+The rows in brackets are not stated. Each follows from the row above it by the complement rule of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), $P(\bar{A}) = 1 - P(A)$, used inside a condition. Once $A$ has happened, $A$ becomes the whole sample space (the reduced sample space), and the chances given $A$ follow every rule of probability. So
 
 $$
 \begin{aligned}
@@ -68,7 +68,7 @@ $$
 
 The rule needs the same condition on both sides. $P(B \mid A) = 0.95$ and $P(B \mid \bar{A}) = 0.1$ add to 1.05, and need not add to 1: they are shares of two different groups, the sent 1s and the sent 0s.
 
-For a sent 0, "not correctly received" can only mean arriving as a 1, with chance $1 - 0.90 = 0.10$: the channel has no third signal, and the problem takes it that no signal is lost.
+For a sent 0, "not correctly received" can only mean arriving as a 1, with chance $1 - 0.90 = 0.10$: the channel has no third signal, and is taken to lose none.
 
 ## (a) The chance that a 1 is received
 
@@ -76,10 +76,10 @@ A 1 can arrive in two ways: a 1 is sent and kept, or a 0 is sent and flipped. A 
 
 ```figure
 tree
-The channel as a tree. Each leaf is the product along its path, and the four leaves add to 1. The two outlined leaves are where a 1 is received; their sum, 0.44, is the chance of a received 1.
+The channel as a tree. Each leaf is the product along its path, and the four leaves add to 1. The two outlined leaves, where a 1 is received, add to 0.44.
 ```
 
-By the multiplication rule each leaf is a chance of both stages together: the top leaf is $P(A \cap B) = 0.95 \times 0.4 = 0.38$. The events $A$ and $\bar{A}$ are mutually exclusive, since a signal is sent as a 0 or as a 1 and never both, and exhaustive, since one of them is always sent. So they cut $S$ into two pieces, and the law of total probability applies with $k = 2$, $A_1 = A$ and $A_2 = \bar{A}$:
+By the multiplication rule each leaf is the chance of both stages: the top leaf is $P(A \cap B) = 0.95 \times 0.4 = 0.38$. The events $A$ and $\bar{A}$ are mutually exclusive, since no signal is sent as both a 0 and a 1, and exhaustive, since one of them is always sent. So they cut $S$ into two pieces, and the law of total probability applies with $k = 2$, $A_1 = A$ and $A_2 = \bar{A}$:
 
 $$
 \begin{aligned}
@@ -92,18 +92,11 @@ P(B) &= \sum_{i=1}^{2} P(B \mid A_i)\,P(A_i) \\
 \end{aligned}
 $$
 
-In counts: of every 100 signals sent, on average 40 are 1s and 38 of those arrive as 1s, and 60 are 0s and 6 of those arrive as 1s, so 44 arrive as 1s. Read as a weighted average, 0.44 lies between the two rates of arriving as 1, 0.1 and 0.95, and nearer to 0.1, because 0s make up 60 percent of what is sent.
+In counts: of every 100 signals, on average 40 are 1s, of which 38 arrive as 1s, and 60 are 0s, of which 6 arrive as 1s: 44 in all. As a weighted average, 0.44 lies between the two rates of arriving as 1, 0.1 and 0.95, nearer to 0.1 because 0s are 60 percent of what is sent.
 
 ## (b) Turning the condition round
 
 The statement gives $P(B \mid A)$, the chance of what arrives once the sent signal is known. Question (b) asks for $P(A \mid B)$: the same two events, with the condition moved to the other side of the bar.
-
-```figure
-hundred
-The same 100 signals, ten to a row, with the 40 sent as 1 in the top four rows. On the left the whole is those 40, outlined, and 38 of them arrive as 1. On the right the whole is the 44 received as 1, inside the dashed frame: 38 in the accent colour, sent as 1, and 6 grey, sent as 0.
-```
-
-Both chances have the same 38 signals, those in $A \cap B$, on top; the 6 flipped 0s in the larger whole make a received 1 less certain than 0.95 suggests.
 
 The definition gives the answer, with the condition $B$ underneath:
 
@@ -126,7 +119,20 @@ P(A \mid B) &= \frac{P(B \mid A)\,P(A)}{P(B)} \\
 \end{aligned}
 $$
 
-Of every 44 ones received, 38 were sent as ones, and the other 6, about 14 percent, were 0s that flipped. So the answer to the guess is less than 0.95.
+Of every 44 ones received, 38 were sent as ones, so the answer to the guess is less than 0.95.
+
+## Why 0.864 is lower than 0.95
+
+The tree's four leaves can also be drawn as areas, in a rectangle of area 1, the sample space.
+
+```figure
+area
+The same rectangle twice. Each column is as wide as its share of the signals sent and is cut at the chance of what arrives, a received 0 on top and a received 1 below, so each piece's area, width times height, is a leaf of the tree. On the left the whole is the 1-sent column, outlined; on the right it is the two received-1 pieces, inside the dashed frame.
+```
+
+The two chances answer different questions. $P(B \mid A)$ is a share of the sent 1s, whose whole is the left column; $P(A \mid B)$ is a share of the received 1s, the two bottom pieces. Both wholes hold the 0.38 piece. The column adds the 0.02 of 1s that arrive as 0s and the received 1s add the 0.06 of 0s that flip, so the second whole is larger and its share smaller.
+
+The 0.06 strip is twice as tall as the 0.02 one, because a 0 flips more often than a 1 (0.1 against 0.05), and 1.5 times as wide, because 0s are sent more often (0.6 against 0.4): three times the area.
 
 ## The step has a name: Bayes' theorem
 
@@ -134,24 +140,24 @@ Finding $P(A \mid B)$ from $P(B \mid A)$ turns a conditional probability round, 
 
 ## Where these calculations are used
 
-The same two calculations come up wherever a hidden state is judged from a signal that can be wrong: the error rates are measured on cases whose true state is known, and the question that matters in use runs the other way.
+The same two calculations come up wherever a hidden state is judged from a signal that can be wrong: error rates are measured on cases whose true state is known, and the question asked in use runs the other way.
 
-- A medical test, such as the blood test of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/): its rates are measured on people whose condition is known, and a patient with a positive result wants the chance of the disease given the result.
+- A medical test, such as the blood test of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/): rates come from people whose condition is known, and a patient with a positive result wants the chance of the disease given the result.
 - A spam filter that judges email by features, like the spam features of [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/): training data give how often a word appears in spam, and the filter needs the chance that an email with that word is spam.
 - A channel with noise, as here.
 - Scoring a classifier. Recall is $P(\text{flagged} \mid \text{positive})$ and precision is $P(\text{positive} \mid \text{flagged})$: one cell over two different totals, as [Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) explains. They are the same turn as part (b).
 
-The step figure's table is laid out like a confusion matrix ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)), with the truth (the signal sent) down the side and what is reported (the signal received) across the top. Taking a 1 as the positive class and a received 1 as a flag, the channel's recall is 0.95, a share of the top row, and its precision is 0.864, a share of the left column.
+The step figure's table is laid out like a confusion matrix ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)), the truth (the signal sent) down the side and the report (the signal received) across the top. Taking a 1 as the positive class and a received 1 as a flag, the channel's recall is 0.95, a share of the top row, and its precision is 0.864, a share of the left column.
 
-An alerting rule on a sign-in service is the same pair. Testing it on known attacks and on normal sign-ins gives the chance it fires in each case. The engineer paged at night needs the chance of an attack given that it fired, and when attacks are rare that can be far lower than the chance it fires on an attack.
+An alerting rule on a sign-in service is the same pair. Tests on known attacks and on normal sign-ins give the chance it fires in each case. The engineer paged at night needs the chance of an attack given that it fired, and when attacks are rare that can be far lower than the chance it fires on an attack.
 
 ## What to remember
 
 - A binary channel's error rates are conditional probabilities given the signal sent.
 - Name the events, then turn each sentence into a probability. "A sent 1 is correctly received" is $P(B \mid A)$: the sent signal goes after the bar.
-- The complement rule holds inside one condition, $P(\bar{B} \mid A) = 1 - P(B \mid A)$. Chances with different conditions, such as $P(B \mid A)$ and $P(B \mid \bar{A})$, need not add to 1.
+- The complement rule holds inside one condition, $P(\bar{B} \mid A) = 1 - P(B \mid A)$. Chances with different conditions need not add to 1.
 - (a) $A$ and $\bar{A}$ cut $S$ in two, so total probability gives $P(B) = 0.44$.
-- (b) $P(A \mid B) = 0.38 / 0.44 \approx 0.864$: the same top as $P(B \mid A)$, over a different whole.
+- (b) $P(A \mid B) = 0.38 / 0.44 \approx 0.864$: the same top as $P(B \mid A)$, over a larger whole: $0.38 + 0.06$ against $0.38 + 0.02$.
 - Turning a condition round is Bayes' theorem. Recall and precision are one such pair.
 
 ## Test yourself
@@ -170,7 +176,7 @@ An alerting rule on a sign-in service is the same pair. Testing it on known atta
 > 3. The two numbers are shares of different groups, the sent 1s and the sent 0s, so nothing makes them add to 1. The pairs that add to 1 share a condition: 0.95 and 0.05 given a 1 is sent, 0.1 and 0.9 given a 0 is sent.
 > 4. $P(A)\,P(B) = 0.4 \times 0.44 = 0.176$, and $P(A \cap B) = 0.38$. They differ, so $A$ and $B$ are dependent. The received signal carries information about the sent one: knowing a 1 arrived raises the chance a 1 was sent from 0.4 to 0.864. A channel whose output was independent of its input would tell the receiver nothing.
 > 5. $P(\text{flagged} \mid \text{spam}) = 0.90$ is the recall: the condition is the true class. $P(\text{spam} \mid \text{flagged}) = 0.97$ is the precision: the condition is the filter's answer.
-> 6. The tree is the one under part (a), with leaves 0.38, 0.02, 0.06 and 0.54. The two "0 received" leaves add to 0.02 + 0.54 = 0.56.
+> 6. The tree under part (a), with leaves 0.38, 0.02, 0.06 and 0.54; the two "0 received" leaves add to 0.56.
 
 ## Figures
 
@@ -272,19 +278,43 @@ An alerting rule on a sign-in service is the same pair. Testing it on known atta
 </svg>
 ```
 
-```html figure=hundred
-<svg viewBox="0 0 300 196" role="img" aria-label="The same 100 signals twice, ten rows of ten squares; the top four rows are the 40 signals sent as 1. Left: the whole is those 40, outlined, and 38 of them, filled, arrive as 1, so the chance is 38 of 40, 0.95. Right: the whole is the 44 signals received as 1, inside a dashed frame: 38 in the accent colour, sent as 1, and 6 grey below them, sent as 0, so the chance is 38 of 44, about 0.864.">
-  <style>.hundred-sq { fill: var(--surface); stroke: var(--line); } .hundred-hi { fill: var(--accent); } .hundred-mid { fill: var(--muted); } .hundred-a { fill: none; stroke: var(--fg); stroke-width: 1.5; } .hundred-b { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 4 2; }</style>
-  <text class="fig-text" x="8" y="14">given A: 1 sent</text>
-  <g data-count="100"><rect class="hundred-hi" x="8" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="21" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="34" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="47" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="60" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="73" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="86" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="99" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="112" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="125" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="8" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="21" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="34" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="47" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="60" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="73" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="86" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="99" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="112" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="125" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="8" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="21" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="34" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="47" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="60" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="73" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="86" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="99" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="112" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="125" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="8" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="21" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="34" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="47" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="60" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="73" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="86" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="99" y="63" width="11" height="11" data-item/><rect class="hundred-sq" x="112" y="63" width="11" height="11" data-item/><rect class="hundred-sq" x="125" y="63" width="11" height="11" data-item/><rect class="hundred-sq" x="8" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="21" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="34" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="47" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="60" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="73" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="86" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="99" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="112" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="125" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="8" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="21" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="34" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="47" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="60" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="73" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="86" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="99" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="112" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="125" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="8" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="21" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="34" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="47" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="60" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="73" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="86" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="99" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="112" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="125" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="8" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="21" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="34" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="47" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="60" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="73" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="86" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="99" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="112" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="125" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="8" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="21" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="34" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="47" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="60" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="73" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="86" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="99" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="112" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="125" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="8" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="21" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="34" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="47" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="60" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="73" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="86" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="99" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="112" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="125" y="141" width="11" height="11" data-item/></g>
-  <rect class="hundred-a" x="6" y="22" width="132" height="54"/>
-  <text class="fig-text" x="8" y="172">38 of 40 = 0.95</text>
-  <text class="fig-note" x="8" y="188">P(B | A)</text>
+```html figure=area
+<svg viewBox="0 0 300 276" role="img" aria-label="The sample space drawn twice as a rectangle of area 1. Two columns: 1 sent, 0.4 wide, and 0 sent, 0.6 wide. Each column is cut by the signal received, a received 1 at the bottom, so each piece's area is a chance of both: 1 sent and received 0.38, 1 sent but received as 0 0.02, 0 sent and received 0.54, 0 sent but received as 1 0.06. Left, given A: the whole is the 1-sent column, outlined, area 0.4, and the 0.38 piece in the accent colour is 0.95 of it. Right, given B: the whole is the two received-1 pieces inside a dashed frame, 0.38 in the accent colour and 0.06 grey, area 0.44, so the share is 0.38 over 0.44, about 0.864.">
+  <style>.area-cell { fill: var(--surface); stroke: var(--line); } .area-hi { fill: var(--accent); } .area-mid { fill: var(--muted); } .area-on { fill: var(--bg); } .area-a { fill: none; stroke: var(--fg); stroke-width: 1.5; } .area-b { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 4 2; } .area-tick { fill: none; stroke: var(--muted); }</style>
+  <text class="fig-text" x="14" y="14">given A: 1 sent</text>
+  <text class="fig-note" x="38.8" y="33" text-anchor="middle">0.02</text>
+  <rect class="area-cell" x="14" y="40" width="49.6" height="7.5"/>
+  <rect class="area-hi" x="14" y="47.5" width="49.6" height="142.5"/>
+  <rect class="area-cell" x="63.6" y="40" width="74.4" height="135"/>
+  <rect class="area-cell" x="63.6" y="175" width="74.4" height="15"/>
+  <text class="fig-text area-on" x="38.8" y="122.5" text-anchor="middle">0.38</text>
+  <text class="fig-note" x="100.8" y="111.5" text-anchor="middle">0.54</text>
+  <text class="fig-note" x="100.8" y="186.3" text-anchor="middle">0.06</text>
+  <rect class="area-a" x="14" y="40" width="49.6" height="150"/>
+  <path class="area-tick" d="M14 196 V204 M14 200 H63.6 M63.6 196 V204 M63.6 200 H138 M138 196 V204"/>
+  <text class="fig-note" x="38.8" y="216" text-anchor="middle">0.4</text>
+  <text class="fig-note" x="100.8" y="216" text-anchor="middle">0.6</text>
+  <text class="fig-note" x="38.8" y="230" text-anchor="middle">1 sent</text>
+  <text class="fig-note" x="100.8" y="230" text-anchor="middle">0 sent</text>
+  <text class="fig-text" x="14" y="252">0.38 / 0.4 = 0.95</text>
+  <text class="fig-note" x="14" y="268">P(B | A)</text>
   <text class="fig-text" x="162" y="14">given B: 1 received</text>
-  <g data-count="100"><rect class="hundred-hi" x="162" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="175" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="188" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="201" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="214" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="227" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="240" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="253" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="266" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="279" y="24" width="11" height="11" data-item/><rect class="hundred-hi" x="162" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="175" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="188" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="201" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="214" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="227" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="240" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="253" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="266" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="279" y="37" width="11" height="11" data-item/><rect class="hundred-hi" x="162" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="175" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="188" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="201" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="214" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="227" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="240" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="253" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="266" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="279" y="50" width="11" height="11" data-item/><rect class="hundred-hi" x="162" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="175" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="188" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="201" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="214" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="227" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="240" y="63" width="11" height="11" data-item/><rect class="hundred-hi" x="253" y="63" width="11" height="11" data-item/><rect class="hundred-sq" x="266" y="63" width="11" height="11" data-item/><rect class="hundred-sq" x="279" y="63" width="11" height="11" data-item/><rect class="hundred-mid" x="162" y="76" width="11" height="11" data-item/><rect class="hundred-mid" x="175" y="76" width="11" height="11" data-item/><rect class="hundred-mid" x="188" y="76" width="11" height="11" data-item/><rect class="hundred-mid" x="201" y="76" width="11" height="11" data-item/><rect class="hundred-mid" x="214" y="76" width="11" height="11" data-item/><rect class="hundred-mid" x="227" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="240" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="253" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="266" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="279" y="76" width="11" height="11" data-item/><rect class="hundred-sq" x="162" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="175" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="188" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="201" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="214" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="227" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="240" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="253" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="266" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="279" y="89" width="11" height="11" data-item/><rect class="hundred-sq" x="162" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="175" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="188" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="201" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="214" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="227" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="240" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="253" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="266" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="279" y="102" width="11" height="11" data-item/><rect class="hundred-sq" x="162" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="175" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="188" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="201" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="214" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="227" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="240" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="253" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="266" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="279" y="115" width="11" height="11" data-item/><rect class="hundred-sq" x="162" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="175" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="188" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="201" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="214" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="227" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="240" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="253" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="266" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="279" y="128" width="11" height="11" data-item/><rect class="hundred-sq" x="162" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="175" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="188" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="201" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="214" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="227" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="240" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="253" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="266" y="141" width="11" height="11" data-item/><rect class="hundred-sq" x="279" y="141" width="11" height="11" data-item/></g>
-  <path class="hundred-b" d="M160 22 H292 V62 H265 V75 H239 V88 H160 Z"/>
-  <text class="fig-text" x="162" y="172">38 of 44 = 0.864</text>
-  <text class="fig-note" x="162" y="188">P(A | B)</text>
+  <text class="fig-note" x="186.8" y="33" text-anchor="middle">0.02</text>
+  <rect class="area-cell" x="162" y="40" width="49.6" height="7.5"/>
+  <rect class="area-hi" x="162" y="47.5" width="49.6" height="142.5"/>
+  <rect class="area-cell" x="211.6" y="40" width="74.4" height="135"/>
+  <rect class="area-mid" x="211.6" y="175" width="74.4" height="15"/>
+  <text class="fig-text area-on" x="186.8" y="122.5" text-anchor="middle">0.38</text>
+  <text class="fig-note" x="248.8" y="111.5" text-anchor="middle">0.54</text>
+  <text class="fig-text area-on" x="248.8" y="186.3" text-anchor="middle">0.06</text>
+  <path class="area-b" d="M162 47.5 H211.6 V175 H286 V190 H162 Z"/>
+  <path class="area-tick" d="M162 196 V204 M162 200 H211.6 M211.6 196 V204 M211.6 200 H286 M286 196 V204"/>
+  <text class="fig-note" x="186.8" y="216" text-anchor="middle">0.4</text>
+  <text class="fig-note" x="248.8" y="216" text-anchor="middle">0.6</text>
+  <text class="fig-note" x="186.8" y="230" text-anchor="middle">1 sent</text>
+  <text class="fig-note" x="248.8" y="230" text-anchor="middle">0 sent</text>
+  <text class="fig-text" x="162" y="252">0.38 / 0.44 = 0.864</text>
+  <text class="fig-note" x="162" y="268">P(A | B)</text>
 </svg>
 ```
 

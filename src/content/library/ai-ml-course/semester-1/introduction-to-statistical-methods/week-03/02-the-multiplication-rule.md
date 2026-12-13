@@ -19,7 +19,7 @@ P(A \cap B) &= P(A)\,P(B \mid A) \\
 \end{aligned}
 $$
 
-The first line needs $P(A) \ne 0$ and the second $P(B) \ne 0$, so that the conditional probability in it is defined. In words: the chance of both is the chance of $A$, times the share of $A$ in which $B$ also happens. Either event can go first.
+The first line needs $P(A) \ne 0$ and the second $P(B) \ne 0$, so that the conditional probability in it is defined. Read each line as a path into the overlap. The first line says: first land in $A$, then land in $B$, given that you are already inside $A$. The chance of both is the chance of $A$, times the share of $A$ in which $B$ also happens. The second line takes the other path: first land in $B$, then land in $A$, given that you are already inside $B$. Both paths end in the same region $A \cap B$, so either event can go first.
 
 The same idea extends to three events. Take 100 sign-in attempts to a web application, and pick one at random, so each has chance $\frac{1}{100}$. Let $A$ be "the attempt comes from a new device", $B$ "it comes from a new country" and $C$ "its password is wrong". Of the 100 attempts, 40 come from a new device; of those 40, 20 also come from a new country; and of those 20, 5 also have a wrong password. Before reading the figure, write the chance that a random attempt is all three as a product of three shares.
 
@@ -94,6 +94,26 @@ $$
 To remember it, start with $P(A_1)$, and make each next factor the chance of the next event given all the earlier ones. The second factor is $P(A_2 \mid A_1)$, and the last is the chance of $A_n$ given all of $A_1$ to $A_{n-1}$. For the squares, $A_1$ to $A_4$ are $A$, $B$, $C$ and $D$, and the product is $\frac{40}{100} \times \frac{20}{40} \times \frac{5}{20} \times \frac{4}{5} = \frac{4}{100}$. The proof is the same cancellation, with one more fraction each time, and it needs $P(A_1 \cap \cdots \cap A_{n-1}) > 0$.
 
 The events can be taken in any order, as the two-event rule showed. Each order gives a different chain of factors and, whenever every factor is defined, the same product, so in practice the order is chosen to make the factors ones that are known or easy to count.
+
+A second set of counts checks this for three events. Of another group of 100 students, let $A$ be "plays cricket", $B$ "plays football" and $C$ "plays tennis"; the figure writes the number of students in each of the eight regions. Using those counts, and before reading the three steps beside them, write the chance that a random student plays all three sports as a chain of three shares, once with $C$ first and once with $A$ first.
+
+```figure
+sports
+The 100 students in eight regions. Step 1 is all of C (shaded), step 2 the part of C inside B (hatched), and step 3 the centre (filled), the students inside all three circles. The three shares multiply to 10/100.
+```
+
+With $C$ first, the chain lands in $C$, then in $B$ given that the student is inside $C$, then in $A$ given that the student is inside both. With $A$ first, it passes through $A \cap B$, the 10 + 10 = 20 students who play cricket and football, on the way to the same centre:
+
+$$
+\begin{aligned}
+&P(C)\,P(B \mid C)\,P(A \mid B \cap C) \\
+&\quad = \frac{38}{100} \times \frac{17}{38} \times \frac{10}{17} = \frac{10}{100} \\[6pt]
+&P(A)\,P(B \mid A)\,P(C \mid A \cap B) \\
+&\quad = \frac{47}{100} \times \frac{20}{47} \times \frac{10}{20} = \frac{10}{100}
+\end{aligned}
+$$
+
+Both chains give 0.10, the 10 students in the centre. ($C$ is 12 + 9 + 7 + 10 = 38, $B \cap C$ is 7 + 10 = 17, and $A$ is 18 + 10 + 9 + 10 = 47.)
 
 The rule is also called the **chain rule of probability**, after the chain of factors. It is a different rule from the [chain rule of calculus](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), which finds the derivative of a function inside a function; both are named for a chain of factors multiplied together.
 
@@ -205,7 +225,7 @@ which is the two-event rule with $E$ added to every condition, needing $P(A \cap
 ## What to remember
 
 - The multiplication rule: the chance of $A \cap B \cap C$ is $P(A)$ times $P(B \mid A)$ times $P(C \mid A \cap B)$. Start with the chance of the first event; each next factor is the chance of the next event given all the earlier ones. It holds for any events, dependent or not.
-- Read it as a chain of shares: all of $A$, then the share of $A$ in $B$, then the share of that in $C$.
+- Read it as a chain of shares: all of $A$, then the share of $A$ in $B$, then the share of that in $C$. Or as a path: land in $A$, then in $B$ given that you are inside $A$, then in $C$ given that you are inside both.
 - It follows from the definition of conditional probability: each denominator cancels the factor before it. It needs the conditions to have chance above 0.
 - For $n$ events there are $n$ factors. The rule is also called the chain rule of probability, a different rule from the chain rule of calculus.
 - For mutually independent events every condition drops out, and the rule is the product of the chances. Pairwise independence is not enough: the two-coin example passes all three pair tests and fails for all three together.
@@ -298,6 +318,38 @@ which is the two-event rule with $E$ added to every condition, needing $P(A \cap
   <text class="fig-note" x="292" y="190" text-anchor="end">P(D | A, B and C) = 4/5</text>
   <g data-count="5"><rect class="shrink-on" x="21" y="196" width="11" height="11" data-item/><rect class="shrink-on" x="34" y="196" width="11" height="11" data-item/><rect class="shrink-on" x="47" y="196" width="11" height="11" data-item/><rect class="shrink-on" x="60" y="196" width="11" height="11" data-item/><rect class="shrink-off" x="73" y="196" width="11" height="11" data-item/></g>
   <text class="fig-text" x="8" y="231">product: 4/100</text>
+</svg>
+```
+
+```html figure=sports
+<svg viewBox="0 0 300 184" role="img" aria-label="A Venn diagram of 100 students with three circles: A plays cricket, B plays football, C plays tennis. The counts in the eight regions are: only cricket 18, only football 14, only tennis 12, cricket and football only 10, cricket and tennis only 9, football and tennis only 7, all three 10, none 20. Circle C is shaded, the part of C inside B is hatched, and the centre is filled. Step 1: C, 38 of 100. Step 2: B within C, 17 of 38. Step 3: A within B and C, 10 of 17. The product of the three shares, 38/100 times 17/38 times 10/17, is 10/100.">
+  <defs><clipPath id="sports-a"><circle cx="64" cy="56" r="38"/></clipPath><clipPath id="sports-c"><circle cx="86" cy="94" r="38"/></clipPath><pattern id="sports-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path class="sports-hatchline" d="M0 0 V5"/></pattern></defs>
+  <style>.sports-frame { fill: none; stroke: var(--muted); } .sports-ring { fill: none; stroke: var(--fg); stroke-width: 1.5; } .sports-c { fill: var(--muted); fill-opacity: 0.3; } .sports-kept { fill: url(#sports-hatch); } .sports-hatchline { stroke: var(--muted); stroke-width: 1.5; } .sports-on { fill: var(--accent); } .sports-onnum { fill: var(--bg); } .sports-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4; }</style>
+  <rect class="sports-frame" x="8" y="8" width="164" height="144" rx="4"/>
+  <circle class="sports-c" cx="86" cy="94" r="38"/>
+  <circle class="sports-kept" cx="108" cy="56" r="38" clip-path="url(#sports-c)"/>
+  <g clip-path="url(#sports-a)"><circle class="sports-on" cx="108" cy="56" r="38" clip-path="url(#sports-c)"/></g>
+  <circle class="sports-ring" cx="64" cy="56" r="38"/>
+  <circle class="sports-ring" cx="108" cy="56" r="38"/>
+  <circle class="sports-ring" cx="86" cy="94" r="38"/>
+  <text class="fig-note" x="34" y="26" text-anchor="middle">A</text>
+  <text class="fig-note" x="138" y="26" text-anchor="middle">B</text>
+  <text class="fig-note" x="138" y="130" text-anchor="middle">C</text>
+  <text class="fig-note" x="24" y="144" text-anchor="middle">20</text>
+  <text class="fig-note" x="49" y="52" text-anchor="middle">18</text>
+  <text class="fig-note" x="123" y="52" text-anchor="middle">14</text>
+  <text class="fig-note" x="86" y="47" text-anchor="middle">10</text>
+  <text class="fig-text" x="86" y="115" text-anchor="middle">12</text>
+  <text class="fig-text" x="64" y="85" text-anchor="middle">9</text>
+  <text class="fig-text sports-halo" x="108" y="85" text-anchor="middle">7</text>
+  <text class="fig-text sports-onnum" x="86" y="73" text-anchor="middle">10</text>
+  <text class="fig-text" x="184" y="40">1  C</text>
+  <text class="fig-note" x="184" y="54">38 of 100</text>
+  <text class="fig-text" x="184" y="84">2  B in C</text>
+  <text class="fig-note" x="184" y="98">17 of 38</text>
+  <text class="fig-text" x="184" y="128">3  A in B and C</text>
+  <text class="fig-note" x="184" y="142">10 of 17</text>
+  <text class="fig-text" x="184" y="176">product: 10/100</text>
 </svg>
 ```
 

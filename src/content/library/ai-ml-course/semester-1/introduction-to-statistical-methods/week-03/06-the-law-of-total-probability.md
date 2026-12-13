@@ -10,7 +10,7 @@ A chance is often known group by group. A spam filter's rate of false positives,
 
 At a gas station, 40 percent of the customers use regular gas, 35 percent use plus and 25 percent use premium. Of those using regular, only 30 percent fill their tanks; of those using plus, 60 percent; of those using premium, 50 percent. The question is the chance that the next customer fills the tank. Each rate is known only inside its group, and the groups differ in size.
 
-The figure draws 200 customers in that mix. Count the filled squares and work out what share of all 200 fill the tank before reading on.
+Count the filled squares below and work out what share of the 200 customers fill the tank before reading on.
 
 ```figure
 mix
@@ -28,13 +28,13 @@ partition
 Six faces grouped three ways. Top: each face is in exactly one event. Middle: the filled faces, 5 and 6, are in no event. Bottom: the filled face, 3, is in two.
 ```
 
-[Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/) met the two properties at work: covering the sample space $S$, the set of all outcomes, and sharing nothing. In the formulas below, $\cup$ is union (in either), $\cap$ is intersection (in both) and $\varnothing$ is the empty set. Events $A_1, A_2, \dots, A_k$ are **exhaustive** when together they cover $S$, which the middle row fails:
+[Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/) met both properties at work; $S$ is the sample space, the set of all outcomes. In the formulas below, $\cup$ is union (in either), $\cap$ is intersection (in both) and $\varnothing$ is the empty set. Events $A_1, A_2, \dots, A_k$ are **exhaustive** when together they cover $S$, so that whatever the outcome, at least one of them happens. The middle row fails this condition:
 
 $$
 A_1 \cup A_2 \cup \dots \cup A_k = S
 $$
 
-They are **mutually exclusive** when every pair shares nothing, which the bottom row fails:
+They are **mutually exclusive** when every pair shares nothing, so that no two of them can happen together. The bottom row fails this condition:
 
 $$
 A_i \cap A_j = \varnothing \quad \text{for every } i \ne j
@@ -43,6 +43,8 @@ $$
 The condition is on every pair: $\{1, 2\}$, $\{2, 3\}$ and $\{1, 3\}$ have no face common to all three, yet each pair shares a face.
 
 Events that are both exhaustive and mutually exclusive form a **partition** of $S$: pieces with no gaps and no overlaps, so every outcome lies in exactly one piece. An event and its complement, $A$ and $A^c$, are the simplest partition into two pieces.
+
+The same check works on groups of people. Take the 100 students of [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/): 47 play cricket, 41 football and 38 tennis; 10 play all three and 20 play none. The three sports are not a partition: they overlap, and they leave a gap, the 20 who play nothing. "Plays football" and "does not play football" are a partition. So are the eight regions of a three-circle Venn diagram of the sports, from "only cricket" to "no sport": each student lies in exactly one region.
 
 ## The law
 
@@ -76,7 +78,7 @@ A cache split over several shards works the same way. Each request goes to exact
 
 ## The proof, one line at a time
 
-The formula and its conditions are what to remember; the proof, one fact to a line, shows why each condition is needed. Each panel matches one line of the derivation under it.
+The formula and its conditions are what to remember; the proof shows where each condition is used. Each panel matches one line of the derivation under it.
 
 ```figure
 proof
@@ -100,10 +102,10 @@ $$
 
 The reasons, line by line:
 
-1. $B$ lies inside $S$, so the part of $B$ in $S$ is $B$ itself. Nothing is assumed about $B$.
-2. The $A_i$ are exhaustive, so $S$ can be replaced by their union. That is why the proof brings in $S$: $B$ alone gives nothing to replace.
-3. Intersection distributes over union, the **distributive law** of sets: for any sets $X$, $Y$ and $Z$, $Z \cap (X \cup Y)$ is the same set as $(Z \cap X) \cup (Z \cap Y)$. Intersection plays the part of multiplication and union of addition, as in $c\,(a + b) = ca + cb$ and the distributivity rule of [Vector spaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/). Applied again, it holds for any number of sets. The order inside an intersection does not matter, so the piece $B \cap A_i$ is the same set as $A_i \cap B$.
-4. The pieces $B \cap A_i$ are mutually exclusive, so the probability of their union is the sum of theirs: axiom 3 of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), applied again for $k$ events. The first sum is $P(B \cap A_1) + \dots + P(B \cap A_k)$.
+1. $B$ lies inside $S$, so the part of $B$ in $S$ is $B$ itself.
+2. The $A_i$ are exhaustive, so $S$ can be replaced by their union. That is why the proof brings in $S$: $B$ alone gives nothing to replace. This is the one use of exhaustive: it makes the pieces cut in line 3 miss no part of $B$.
+3. Intersection distributes over union, the distributive law of sets met in [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/): for any sets $X$, $Y$ and $Z$, $Z \cap (X \cup Y)$ is the same set as $(Z \cap X) \cup (Z \cap Y)$. Intersection plays the part of multiplication and union of addition, as in $c\,(a + b) = ca + cb$ and the distributivity rule of [Vector spaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/). Applied again, it holds for any number of sets. The order inside an intersection does not matter, so the piece $B \cap A_i$ is the same set as $A_i \cap B$.
+4. The pieces $B \cap A_i$ are mutually exclusive, so the probability of their union is the sum of theirs: axiom 3 of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), applied again for $k$ events. The first sum is $P(B \cap A_1) + \dots + P(B \cap A_k)$. This is the one use of mutually exclusive: it lets the pieces be added with no correction term. For two events $X$ and $Y$ that overlap, the **addition rule** of the same post subtracts $P(X \cap Y)$ from $P(X) + P(Y)$, because both terms count the overlap.
 5. The definition $P(B \mid A_1) = P(B \cap A_1) / P(A_1)$, which needs $P(A_1) > 0$, multiplied through by $P(A_1)$, gives $P(B \cap A_1) = P(B \mid A_1)\,P(A_1)$: the multiplication rule. The same holds for every $A_i$.
 
 ## Why the pieces do not overlap
@@ -125,7 +127,7 @@ $$
 \end{aligned}
 $$
 
-So the pieces are mutually exclusive whenever the $A_i$ are, whatever $B$ is. The middle of $B$ in the figure lies in neither event, since two circles apart do not fill a sample space; with a partition there is no such part.
+So the pieces are mutually exclusive whenever the $A_i$ are, whatever $B$ is. The middle of $B$ in the figure lies in neither event, since two circles do not fill $S$; a partition leaves no such part.
 
 ## What is assumed about B
 
@@ -133,11 +135,34 @@ Nothing is assumed about $B$. It need not be mutually exclusive with the $A_i$, 
 
 Nor does the law assume that $B$ depends on the $A_i$. $P(A_i \cap B) = P(B \mid A_i)\,P(A_i)$ holds for any two events, dependent or not, as long as $P(A_i) > 0$ so that the conditional probability is defined; an $A_i$ with probability 0 adds nothing and is left out. If $B$ were [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) of every $A_i$, each rate would simply equal $P(B)$. The proof uses mutual exclusiveness, a different property from independence.
 
-The conditions that matter are these:
+## What goes wrong without each condition
 
-- $B$ is any event.
-- The $A_i$ are mutually exclusive, so the pieces add without double counting.
-- The $A_i$ are exhaustive, so $S$ can be replaced by their union and no part of $B$ is left out of the sum.
+Each condition guards against one error in the sum. Find the sum of the law for each row before reading the sum under it.
+
+```figure
+fail
+B is the same in every row. Top: a partition, and the sum is P(B).
+```
+
+In the middle row the 3 lies in both events, so it is in both pieces of $B$ and counted twice: the sum is too large by $P(B \cap A_1 \cap A_2) = \frac16$, the correction the addition rule would subtract. In the bottom row the 3 lies in neither, so no piece holds it and the sum is too small.
+
+In general, events that cover $S$ but overlap count every outcome of $B$ at least once, so the sum is at least $P(B)$; mutually exclusive events that leave a gap count each at most once, so the sum is at most $P(B)$. With both faults the errors can cancel, so a sum equal to $P(B)$ does not prove a partition. With $A_1 = \{1, 2, 3\}$, $A_2 = \{3, 5, 6\}$ and the same $B$, both pieces are $\{3\}$: the sum is $\frac26 = P(B)$, though the 3 is counted twice and the 4 is missed. A gap that $B$ avoids also leaves the sum exact, as the next section shows.
+
+For a partition the sum is exact. On the 100 students let $B$ be "plays cricket", $A_1$ "plays football" and $A_2$ "does not play football". The $A_1$ and $A_2$ columns of the table are the two pieces of the partition.
+
+|  | $A_1$ | $A_2$ | all |
+| --- | --- | --- | --- |
+| $B$ | 20 | 27 | 47 |
+| all | 41 | 59 | 100 |
+
+$$
+\begin{aligned}
+P(B) &= P(B \mid A_1)\,P(A_1) \\
+&\quad + P(B \mid A_2)\,P(A_2) \\
+&= \tfrac{20}{41} \times \tfrac{41}{100} + \tfrac{27}{59} \times \tfrac{59}{100} \\
+&= \tfrac{20}{100} + \tfrac{27}{100} = \tfrac{47}{100}
+\end{aligned}
+$$
 
 ## A weaker condition that also gives the sum
 
@@ -145,14 +170,14 @@ The proof uses exhaustive events in one place, step 2, and only to make sure tha
 
 ```figure
 cover
-A1 holds the faces 1 and 2, A2 holds 3 and 4, and B is filled. When every face of B is in A1 or A2, the sum is P(B). When part of B lies outside them, the sum falls short.
+A1 holds the faces 1 and 2, A2 holds 3 and 4, and B is filled. Every face of B is in A1 or A2, so the sum is P(B).
 ```
 
-With $B = \{1, 3\}$, $P(B \mid A_1) = \frac12$ and $P(A_1) = \frac26$, and the same for $A_2$, so the sum is $\frac16 + \frac16 = \frac26 = P(B)$. With $B = \{1, 5\}$ the sum is only $\frac16$, because the 5 is in no $A_i$. The union of a partition is all of $S$, so it contains every $B$ at once, and the law is stated for a partition. Bayes' theorem in week 4 asks only that the union of its events contains the event seen, and its proof uses this weaker form of the sum ([Bayes' theorem and its proof](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/)).
+With $B = \{1, 3\}$, $P(B \mid A_1) = \frac12$ and $P(A_1) = \frac26$, and the same for $A_2$, so the sum is $\frac16 + \frac16 = \frac26 = P(B)$. When part of $B$ lies outside every $A_i$, the sum falls short, as in the gap row of the previous section. The union of a partition is all of $S$, so it contains every $B$ at once, and the law is stated for a partition. Bayes' theorem in week 4 asks only that the union of its events contains the event seen, and its proof uses this weaker form of the sum ([Bayes' theorem and its proof](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/)).
 
 ## The tree diagram
 
-A **tree diagram**, first drawn in [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/), has a branch for each result of a stage, labelled with its probability given the stages before. A path runs from the start through one branch of each stage; the end of a path is a **leaf**, and it holds the product of the branches along the path. The law reads off a tree whose first stage is the partition and whose second stage is $B$.
+A **tree diagram**, first drawn in [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/), has a branch for each result of a stage, labelled with its probability given the stages before; the end of a path through the stages is a **leaf**, and it holds the product of the branches along the path. The law reads off a tree whose first stage is the partition and whose second stage is $B$.
 
 ```figure
 tree
@@ -183,7 +208,7 @@ $$
 
 The chance that the next customer fills the tank is 0.455, the share counted from the 200 squares. The "not B" leaves add to $0.28 + 0.14 + 0.125 = 0.545$, which is $1 - 0.455$. [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-binary-channel/) uses the law with two pieces, a 0 sent or a 1 sent.
 
-The answer depends on the mix as well as the rates: with the same rates, all-regular customers would give 0.3, and all-plus customers 0.6.
+The answer depends on the mix as well as the rates.
 
 ```figure
 mixes
@@ -196,7 +221,8 @@ The same three rates under three mixes of customers. Each part is as wide as its
 - For a partition and any event $B$, $P(B) = \sum_{i} P(B \mid A_i)\,P(A_i)$.
 - $P(B)$ is a weighted average of the rates, weighted by the group sizes, so it lies between the smallest and the largest rate.
 - The proof: $B = B \cap S$; replace $S$ by the union; the distributive law cuts $B$ into pieces; the pieces do not overlap, so they add; each piece is $P(B \mid A_i)\,P(A_i)$.
-- Nothing is assumed about $B$, including whether it depends on the $A_i$. The conditions are all on the $A_i$: mutually exclusive and exhaustive.
+- Exhaustive: no part of $B$ is missed; a gap can make the sum too small. Mutually exclusive: no part is counted twice; an overlap can make it too large.
+- Nothing is assumed about $B$, including whether it depends on the $A_i$.
 - On a tree: multiply along each path, then add the paths that end in $B$.
 
 ## Test yourself
@@ -204,7 +230,7 @@ The same three rates under three mixes of customers. Each part is as wide as its
 1. Three machines make 50, 30 and 20 percent of a factory's items, and their items are faulty 1, 2 and 5 percent of the time. Find the chance that an item picked at random is faulty, and check that it lies where it must.
 2. Find the error: "The gas station's rates are 0.3, 0.6 and 0.5, so the chance that a customer fills the tank is their average, about 0.467."
 3. For one throw of a die, is each set of events a partition? If not, which condition fails? (a) $\{1, 2\}$, $\{3, 4, 5\}$, $\{6\}$; (b) odd $\{1, 3, 5\}$, prime $\{2, 3, 5\}$, $\{4, 6\}$; (c) $\{1, 2, 3\}$, $\{4, 5\}$.
-4. On one die take $A_1 = \{1, 2, 3\}$, $A_2 = \{4, 5\}$ and $B = \{3, 6\}$. Work out the sum of the law and compare it with $P(B)$. What is lost?
+4. On the 100 students take $A_1$ "plays cricket", $A_2$ "plays football" and $B$ "plays tennis". 19 students play cricket and tennis, 17 play football and tennis, and 10 play all three. Work out the sum of the law and compare it with $P(B) = 0.38$. Which students are counted twice, and which are missed?
 5. From week 2: $A_1$ and $A_2$ are two events of a partition, each with probability above 0. Are they independent?
 6. Draw the gas station tree from memory, with a number on every branch and every leaf, and mark the leaves that add up to $P(B)$.
 
@@ -213,7 +239,7 @@ The same three rates under three mixes of customers. Each part is as wide as its
 > 1. With $A_i$ "made by machine $i$" and $B$ "faulty", the three products are $0.01 \times 0.5 = 0.005$, $0.02 \times 0.3 = 0.006$ and $0.05 \times 0.2 = 0.010$, so $P(B) = 0.021$. It lies between the smallest rate, 0.01, and the largest, 0.05. The machines are a partition: each item comes from one, and the shares add to 100 percent.
 > 2. The plain average weights each kind of gas equally, but regular has 40 percent of the customers and premium 25. Weighting each rate by its share gives $0.12 + 0.21 + 0.125 = 0.455$.
 > 3. (a) A partition. (b) Not mutually exclusive: 3 and 5 are both odd and prime. It is exhaustive. (c) Not exhaustive: the 6 is in neither event. It is mutually exclusive.
-> 4. $P(B \mid A_1) = \frac{1/6}{3/6} = \frac13$, times $P(A_1) = \frac36$, gives $\frac16$. $B$ shares nothing with $A_2$, so that term is 0. The sum is $\frac16$, but $P(B) = \frac26$: the 6 is in no $A_i$, so it is lost from the sum.
+> 4. By the multiplication rule each product is the chance of both events: $P(B \mid A_1)\,P(A_1) = P(B \cap A_1) = 0.19$ and $P(B \cap A_2) = 0.17$, so the sum is 0.36, short of 0.38. The sports fail both conditions. The 10 who play all three are in $A_1$ and in $A_2$, so they are counted twice, adding 0.10. Those who play only tennis are in neither, so they are missed: $38 - (19 + 17 - 10) = 12$ of them, losing 0.12. So $0.38 + 0.10 - 0.12 = 0.36$.
 > 5. No. Events of a partition share nothing, so $P(A_1 \cap A_2) = 0$, while $P(A_1)\,P(A_2) > 0$. They are dependent, as [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) showed for any two mutually exclusive events with positive probabilities.
 > 6. From the start, 0.4 to regular, 0.35 to plus, 0.25 to premium. Then fill or not: 0.3 and 0.7, 0.6 and 0.4, 0.5 and 0.5. Leaves: 0.12 and 0.28, 0.21 and 0.14, 0.125 and 0.125, adding to 1. The fill leaves, 0.12, 0.21 and 0.125, add to 0.455.
 
@@ -388,8 +414,35 @@ The same three rates under three mixes of customers. Each part is as wide as its
   <text class="fig-note" x="8" y="14">A1 and A2 share nothing</text>
 </svg>
 ```
+```html figure=fail
+<svg viewBox="0 0 300 306" role="img" aria-label="One die with B = faces 3 and 4, filled, in three rows. Top: A1 = 1, 2, 3 and A2 = 4, 5, 6, a partition; the sum of the law is 1/6 + 1/6 = 2/6, which is P(B). Middle: A1 = 1, 2, 3 and A2 = 3, 4, 5, 6 overlap on the face 3, which is counted in both terms; the sum is 1/6 + 2/6 = 3/6, too large. Bottom: A1 = 1, 2 and A2 = 4, 5, 6 leave a gap at the face 3, which is in no term; the sum is 0 + 1/6 = 1/6, too small.">
+  <style>.fail-cell { fill: var(--surface); stroke: var(--line); } .fail-on { fill: var(--accent); } .fail-onnum { fill: var(--bg); } .fail-loop { fill: none; stroke: var(--fg); stroke-width: 1.5; }</style>
+  <text class="fig-note" x="8" y="14">B = {3, 4}, filled, in every row</text>
+  <g data-count="6"><rect class="fail-cell" x="12" y="34" width="26" height="26" rx="3" data-item/><text class="fig-note" x="25" y="51" text-anchor="middle">1</text><rect class="fail-cell" x="46" y="34" width="26" height="26" rx="3" data-item/><text class="fig-note" x="59" y="51" text-anchor="middle">2</text><rect class="fail-on" x="80" y="34" width="26" height="26" rx="3" data-item/><text class="fig-text fail-onnum" x="93" y="51" text-anchor="middle">3</text><rect class="fail-on" x="114" y="34" width="26" height="26" rx="3" data-item/><text class="fig-text fail-onnum" x="127" y="51" text-anchor="middle">4</text><rect class="fail-cell" x="148" y="34" width="26" height="26" rx="3" data-item/><text class="fig-note" x="161" y="51" text-anchor="middle">5</text><rect class="fail-cell" x="182" y="34" width="26" height="26" rx="3" data-item/><text class="fig-note" x="195" y="51" text-anchor="middle">6</text></g>
+  <rect class="fail-loop" x="9" y="31" width="100" height="32" rx="3"/>
+  <text class="fig-note" x="59" y="82" text-anchor="middle">A1</text>
+  <rect class="fail-loop" x="111" y="31" width="100" height="32" rx="3"/>
+  <text class="fig-note" x="161" y="82" text-anchor="middle">A2</text>
+  <text class="fig-text" x="292" y="52" text-anchor="end">partition</text>
+  <text class="fig-note" x="8" y="102">sum: 1/6 + 1/6 = 2/6 = P(B)</text>
+  <g data-count="6"><rect class="fail-cell" x="12" y="130" width="26" height="26" rx="3" data-item/><text class="fig-note" x="25" y="147" text-anchor="middle">1</text><rect class="fail-cell" x="46" y="130" width="26" height="26" rx="3" data-item/><text class="fig-note" x="59" y="147" text-anchor="middle">2</text><rect class="fail-on" x="80" y="130" width="26" height="26" rx="3" data-item/><text class="fig-text fail-onnum" x="93" y="147" text-anchor="middle">3</text><rect class="fail-on" x="114" y="130" width="26" height="26" rx="3" data-item/><text class="fig-text fail-onnum" x="127" y="147" text-anchor="middle">4</text><rect class="fail-cell" x="148" y="130" width="26" height="26" rx="3" data-item/><text class="fig-note" x="161" y="147" text-anchor="middle">5</text><rect class="fail-cell" x="182" y="130" width="26" height="26" rx="3" data-item/><text class="fig-note" x="195" y="147" text-anchor="middle">6</text></g>
+  <rect class="fail-loop" x="9" y="127" width="100" height="32" rx="3"/>
+  <text class="fig-note" x="59" y="178" text-anchor="middle">A1</text>
+  <rect class="fail-loop" x="77" y="123" width="134" height="40" rx="3"/>
+  <text class="fig-note" x="144" y="178" text-anchor="middle">A2</text>
+  <text class="fig-text" x="292" y="148" text-anchor="end">overlap: 3</text>
+  <text class="fig-note" x="8" y="198">sum: 1/6 + 2/6 = 3/6, too large</text>
+  <g data-count="6"><rect class="fail-cell" x="12" y="226" width="26" height="26" rx="3" data-item/><text class="fig-note" x="25" y="243" text-anchor="middle">1</text><rect class="fail-cell" x="46" y="226" width="26" height="26" rx="3" data-item/><text class="fig-note" x="59" y="243" text-anchor="middle">2</text><rect class="fail-on" x="80" y="226" width="26" height="26" rx="3" data-item/><text class="fig-text fail-onnum" x="93" y="243" text-anchor="middle">3</text><rect class="fail-on" x="114" y="226" width="26" height="26" rx="3" data-item/><text class="fig-text fail-onnum" x="127" y="243" text-anchor="middle">4</text><rect class="fail-cell" x="148" y="226" width="26" height="26" rx="3" data-item/><text class="fig-note" x="161" y="243" text-anchor="middle">5</text><rect class="fail-cell" x="182" y="226" width="26" height="26" rx="3" data-item/><text class="fig-note" x="195" y="243" text-anchor="middle">6</text></g>
+  <rect class="fail-loop" x="9" y="223" width="66" height="32" rx="3"/>
+  <text class="fig-note" x="42" y="274" text-anchor="middle">A1</text>
+  <rect class="fail-loop" x="111" y="223" width="100" height="32" rx="3"/>
+  <text class="fig-note" x="161" y="274" text-anchor="middle">A2</text>
+  <text class="fig-text" x="292" y="244" text-anchor="end">gap: 3</text>
+  <text class="fig-note" x="8" y="294">sum: 0 + 1/6 = 1/6, too small</text>
+</svg>
+```
 ```html figure=cover
-<svg viewBox="0 0 300 220" role="img" aria-label="One die with A1 = faces 1, 2 and A2 = faces 3, 4, which leave 5 and 6 out. Top: B = 1, 3, filled, has every face in A1 or A2, and the sum of the law, 1/6 + 1/6 = 2/6, equals P(B). Bottom: B = 1, 5; the 5 is in neither event, and the sum is 1/6 + 0 = 1/6, short of P(B) = 2/6.">
+<svg viewBox="0 0 300 106" role="img" aria-label="One die with A1 = faces 1, 2 and A2 = faces 3, 4, which leave 5 and 6 out. B = 1, 3, filled, has every face in A1 or A2, and the sum of the law, 1/6 + 1/6 = 2/6, equals P(B).">
   <style>.cover-cell { fill: var(--surface); stroke: var(--line); } .cover-on { fill: var(--accent); } .cover-onnum { fill: var(--bg); } .cover-loop { fill: none; stroke: var(--fg); stroke-width: 1.5; }</style>
   <text class="fig-text" x="8" y="14">B = {1, 3}</text>
   <g data-count="6"><rect class="cover-on" x="12" y="30" width="26" height="26" rx="3" data-item/><text class="fig-text cover-onnum" x="25" y="47" text-anchor="middle">1</text><rect class="cover-cell" x="46" y="30" width="26" height="26" rx="3" data-item/><text class="fig-note" x="59" y="47" text-anchor="middle">2</text><rect class="cover-on" x="80" y="30" width="26" height="26" rx="3" data-item/><text class="fig-text cover-onnum" x="93" y="47" text-anchor="middle">3</text><rect class="cover-cell" x="114" y="30" width="26" height="26" rx="3" data-item/><text class="fig-note" x="127" y="47" text-anchor="middle">4</text><rect class="cover-cell" x="148" y="30" width="26" height="26" rx="3" data-item/><text class="fig-note" x="161" y="47" text-anchor="middle">5</text><rect class="cover-cell" x="182" y="30" width="26" height="26" rx="3" data-item/><text class="fig-note" x="195" y="47" text-anchor="middle">6</text></g>
@@ -398,13 +451,6 @@ The same three rates under three mixes of customers. Each part is as wide as its
   <rect class="cover-loop" x="77" y="27" width="66" height="32" rx="3"/>
   <text class="fig-note" x="110" y="78" text-anchor="middle">A2</text>
   <text class="fig-note" x="8" y="98">sum: 1/6 + 1/6 = 2/6 = P(B)</text>
-  <text class="fig-text" x="8" y="128">B = {1, 5}</text>
-  <g data-count="6"><rect class="cover-on" x="12" y="144" width="26" height="26" rx="3" data-item/><text class="fig-text cover-onnum" x="25" y="161" text-anchor="middle">1</text><rect class="cover-cell" x="46" y="144" width="26" height="26" rx="3" data-item/><text class="fig-note" x="59" y="161" text-anchor="middle">2</text><rect class="cover-cell" x="80" y="144" width="26" height="26" rx="3" data-item/><text class="fig-note" x="93" y="161" text-anchor="middle">3</text><rect class="cover-cell" x="114" y="144" width="26" height="26" rx="3" data-item/><text class="fig-note" x="127" y="161" text-anchor="middle">4</text><rect class="cover-on" x="148" y="144" width="26" height="26" rx="3" data-item/><text class="fig-text cover-onnum" x="161" y="161" text-anchor="middle">5</text><rect class="cover-cell" x="182" y="144" width="26" height="26" rx="3" data-item/><text class="fig-note" x="195" y="161" text-anchor="middle">6</text></g>
-  <rect class="cover-loop" x="9" y="141" width="66" height="32" rx="3"/>
-  <text class="fig-note" x="42" y="192" text-anchor="middle">A1</text>
-  <rect class="cover-loop" x="77" y="141" width="66" height="32" rx="3"/>
-  <text class="fig-note" x="110" y="192" text-anchor="middle">A2</text>
-  <text class="fig-note" x="8" y="212">sum: 1/6 + 0 = 1/6, P(B) = 2/6</text>
 </svg>
 ```
 ```html figure=tree

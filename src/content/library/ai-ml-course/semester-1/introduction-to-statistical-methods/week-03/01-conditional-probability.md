@@ -17,11 +17,11 @@ news
 The same 20 people twice; a filled square has the disease. The top row is the 11 whose test will be negative, the bottom row the 9 whose test will be positive. Before the test, 8 of the 20 have the disease. Once the test is known to be negative, only the 11 people in the box count, and 1 of them has the disease.
 ```
 
-Before the test, the chance that a person has the disease is $\frac{8}{20} = 0.4$. After a negative test, the 9 people who tested positive are out of the picture: the person is one of the 11 negatives, and 1 of those 11 has the disease. The chance falls to $\frac{1}{11}$, about 0.09.
+Before the test, the chance that a person has the disease is $\frac{8}{20} = 0.4$. After a negative test, only the 11 negatives count, and 1 of them has the disease, so the chance falls to $\frac{1}{11}$, about 0.09.
 
 It falls, and it does not reach zero, because blood tests are not infallible. One of the 8 people with the disease tested negative: a false negative, a case the test should have caught and missed ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). A test is a [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), a model that sorts each case into a class, and a classifier can make that mistake.
 
-The negative test does not change whether the person has the disease; that was settled before the blood was drawn. It changes the *probability* assigned to the disease, because it is new information about which outcome happened. The probabilities given to events depend on what is known when they are assigned, and when partial information arrives, some of them are revised. When news that $A$ happened changes the probability of $B$, the two events are dependent. Independent events are the other case, where the news changes nothing ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/)).
+The negative test does not change whether the person has the disease; that was settled before the blood was drawn. It changes the *probability* assigned to the disease, because it is new information about which outcome happened. When news that $A$ happened changes the probability of $B$, the two events are dependent. Independent events are the other case, where the news changes nothing ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/)).
 
 ## The notation P(B | A)
 
@@ -50,7 +50,7 @@ $$
 P(B \mid A) = \frac{P(A \cap B)}{P(A)}
 $$
 
-This is the definition of conditional probability. $P(A \cap B)$ is the probability that both $A$ and $B$ happen, and $P(A)$ is the probability of the condition. In the clinic:
+This is the definition of conditional probability: the chance of both over the chance of the condition. In the clinic:
 
 $$
 \begin{aligned}
@@ -61,37 +61,72 @@ $$
 
 The 20s cancel and leave the count, 1 over 11, as in the figure above.
 
-The other way round, the probability of $A$ given $B$ asks: when $B$ has happened, how likely is $A$?
+The other way round, $P(A \mid B)$ asks how likely $A$ is once $B$ has happened:
 
 $$
 P(A \mid B) = \frac{P(A \cap B)}{P(B)}
 $$
 
-One rule covers both: the top is always the intersection, and the bottom is the probability of the event after the bar. The formula is defined only when that bottom is above 0, since dividing by 0 has no meaning.
+One rule covers both: the top is always the intersection, and the bottom is the probability of the event after the bar. $A \cap B$ and $B \cap A$ are the same set, the outcomes in both events, so the top is one number whichever way round the question is asked. The formula is defined only when the bottom is above 0, since dividing by 0 has no meaning.
 
 ```figure
 twoways
 The ringed person, sick and tested negative, is the top of both fractions. As a share of the 11 negatives, the person is 1/11; as a share of the 8 with the disease, 1/8.
 ```
 
-In the clinic, $P(A \mid B) = \frac{1}{8}$: of the 8 people with the disease, 1 tested negative. The two share a top and differ in the whole they are a share of, so in general they are different numbers. Here $\frac{1}{11}$ is the chance of disease after a negative test, and $\frac{1}{8}$ is the share of sick people the test misses. Reading one for the other is a common mistake, worked on a table of loan defaults in [Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/).
+In the clinic, $P(A \mid B) = \frac{1}{8}$. Here $\frac{1}{11}$ is the chance of disease after a negative test, and $\frac{1}{8}$ is the share of sick people the test misses.
+
+When the events overlap, the tops cancel in $P(A \mid B)$ divided by $P(B \mid A)$, which leaves $P(A)$ divided by $P(B)$. So the two are equal only if $P(A) = P(B)$, and far apart when one condition is much larger than the other. Of 100 students, 50 play cricket (call it $A$), 10 play football ($B$), and 8 play both. Each panel of the next figure keeps only the condition, as the box did in the first figure. Before looking at it, decide which is larger: the chance that a footballer plays cricket, or the chance that a cricketer plays football.
+
+```figure
+apart
+The circles are to scale with each other; the box is not. The same 8 students are the top of both shares. Given B, the whole is the 10 footballers; given A, it is the 50 cricketers.
+```
+
+$$
+\begin{aligned}
+P(A \mid B) &= \tfrac{8}{10} = 0.8 \\
+P(B \mid A) &= \tfrac{8}{50} = 0.16
+\end{aligned}
+$$
+
+Nearly every footballer plays cricket, and few cricketers play football. The ratio $0.8 / 0.16 = 5$ is $P(A) / P(B) = 0.5 / 0.1$. Reading one for the other is a common mistake, worked on a table of loan defaults in [Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/).
 
 The direction has come up before. The confidence of a rule in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) is "of the baskets that hold X, the share that also hold Y", a conditional probability. That is why "milk, then eggs" had a confidence of 3 of 4 and "eggs, then milk" 3 of 3: the same 3 baskets, over the 4 with milk and over the 3 with eggs.
 
 ## Shrinking the sample space
 
-Conditioning on an event $B$ means assuming that $B$ has happened. The figure redraws the clinic as a Venn diagram, with $A$ the negative tests and $B$ the people with the disease, and conditions on $B$. Here $B$, the 8 people with the disease, becomes the whole, and the question is what share of them tested negative: $\frac{1}{8}$, the $P(A \mid B)$ of the figure above. Conditioning on $A$ works the same way with the 11 negatives as the whole: the box of the first figure.
+Conditioning on an event $B$ means assuming that $B$ has happened. The figure redraws the clinic as a Venn diagram, with $A$ the negative tests and $B$ the people with the disease, and conditions on $B$, asking what share of the 8 people with the disease tested negative: $\frac{1}{8}$. Conditioning on $A$ works the same way, with the 11 negatives of the first figure's box as the whole.
 
 ```figure
 shrink
 Top: the overlap measured against the whole sample space, 1 person of 20. Bottom: once B is known, everything outside B is excluded and B becomes the whole, so the same overlap is 1 of 8.
 ```
 
-Once $B$ is assumed, every outcome outside $B$ is excluded, and $B$ becomes the new sample space, called the **reduced sample space**, or the new effective sample space. The overlap $A \cap B$ is measured against $B$ instead of against $S$. Dividing by $P(B)$ does exactly that: it rescales $B$ so that it counts as the whole, with probability 1. (Some texts write the sample space as $\Omega$, the Greek capital omega, instead of $S$.)
+$B$ is then the new sample space, called the **reduced sample space**, or the new effective sample space. The overlap $A \cap B$ is measured against $B$ instead of against $S$, and dividing by $P(B)$ does exactly that: it rescales $B$ so that it counts as the whole, with probability 1. (Some texts write the sample space as $\Omega$, the Greek capital omega, instead of $S$.)
 
-When every outcome is equally likely, the formula is counting: the outcomes in both events, over the outcomes in the condition. The total number of outcomes appears above and below and cancels, as the 20s did.
+The top panel's $P(A \cap B)$ is a share of the whole sample space: its bottom is $P(S)$, which is 1, so it is not written. Conditioning on $B$ keeps that top, the overlap, and changes only the whole, from $S$ to $B$.
 
-A conditional probability is an ordinary probability on the smaller sample space, so it obeys the same axioms and rules as any other. The complement rule, for one, holds inside the condition. For a negative test:
+A conditional probability is never more than 1. The overlap $A \cap B$ is a part of $B$, as the bottom panel shows, so $0 \le P(A \cap B) \le P(B)$, and dividing by $P(B)$ gives
+
+$$
+0 \le P(A \mid B) \le 1
+$$
+
+It is 1 when $B$ lies wholly inside $A$, and 0 when the two share nothing. The same holds for conditions built from several events, however long their formulas: [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
+
+For a fixed condition $B$ with $P(B) > 0$, the numbers $P(E \mid B)$ meet the three axioms of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), so every rule of probability holds inside a condition. First, $P(S \mid B) = 1$, since $S \cap B$ is $B$. Second, every $P(E \mid B)$ lies between 0 and 1, as shown above. Third, if two events $E$ and $F$ share no outcome, then neither do $E \cap B$ and $F \cap B$, which together make up $(E \cup F) \cap B$, so their probabilities add:
+
+$$
+\begin{aligned}
+&P(E \cup F \mid B) \\
+&= \frac{P((E \cup F) \cap B)}{P(B)} \\
+&= \frac{P(E \cap B) + P(F \cap B)}{P(B)} \\
+&= P(E \mid B) + P(F \mid B)
+\end{aligned}
+$$
+
+Every rule is derived from the axioms, so each one holds with the condition written after the bar of every term. The complement rule, with the condition $A$, a negative test:
 
 $$
 \begin{aligned}
@@ -165,8 +200,8 @@ The clinic is the opposite case. $P(B \mid A) = \frac{1}{11}$ and $P(B) = 0.4$ d
 - $P(B \mid A)$ is the probability of $B$ once $A$ is known to have happened, read "B given A". $A$ is the conditioning event. $P(B)$ with no condition is the unconditional probability.
 - $P(B \mid A) = \frac{P(A \cap B)}{P(A)}$ when $P(A) > 0$: the intersection on top, the event after the bar below.
 - Conditioning on an event makes it the new sample space: given $A$, the 11 negatives; given $B$, the 8 with the disease. With equally likely outcomes, $P(B \mid A)$ is the count in both over the count in $A$.
-- $P(B \mid A)$ and $P(A \mid B)$ share a top and have different bottoms, so in general they differ.
-- A conditional probability obeys every rule of probability on its smaller space, for example $P(B^c \mid A) = 1 - P(B \mid A)$.
+- $P(B \mid A)$ and $P(A \mid B)$ share a top and have different bottoms, so in general they differ: 8 of 10 footballers play cricket, and 8 of 50 cricketers play football.
+- A conditional probability lies between 0 and 1, because the top is a part of the bottom. It meets the three axioms, so every rule of probability holds inside a condition, for example $P(B^c \mid A) = 1 - P(B \mid A)$.
 - $P(A \cap B) = P(A)\,P(B \mid A)$ for $P(A) \ne 0$, and $P(B)\,P(A \mid B)$ for $P(B) \ne 0$.
 - With $P(A) > 0$, $A$ and $B$ are independent when $P(B \mid A) = P(B)$: the news changes nothing, and the product form becomes $P(A)\,P(B)$.
 
@@ -175,7 +210,7 @@ The clinic is the opposite case. $P(B \mid A) = \frac{1}{11}$ and $P(B) = 0.4$ d
 1. In the clinic, a person's test comes back positive. What is the chance that they have the disease, and how does it compare with 0.4?
 2. Find the error: "Of the 8 people with the disease, 1 tested negative, so the chance of disease given a negative test is $\frac{1}{8}$."
 3. One die is rolled. $A$ is "the roll is even", $\{2, 4, 6\}$, and $B$ is $\{4, 5, 6\}$. Find $P(B \mid A)$ by counting in the reduced sample space, then with the formula. Are $A$ and $B$ independent?
-4. $P(A) = 0.5$, $P(B) = 0.4$ and $P(A \cap B) = 0.2$. Find $P(B \mid A)$ and $P(A \mid B)$, and say whether $A$ and $B$ are independent.
+4. $P(A) = 0.5$, $P(B) = 0.4$ and $P(A \cap B) = 0.2$. Find $P(B \mid A)$ and $P(A \mid B)$, and say whether $A$ and $B$ are independent. Could $P(A \cap B)$ have been 0.45 instead?
 5. 30 percent of the mail a filter sees contains the word "free", and 60 percent of those mails are spam. What share of all mail contains "free" and is spam? Which form of the product did you use?
 6. From memory, draw the two Venn pictures of conditioning on $B$: the overlap against the whole sample space, and $B$ as the new sample space. Write the fraction each one shows.
 
@@ -184,7 +219,7 @@ The clinic is the opposite case. $P(B \mid A) = \frac{1}{11}$ and $P(B) = 0.4$ d
 > 1. The 9 positives are the new sample space, and 7 of them have the disease, so the chance is $\frac{7}{9}$, about 0.78. It is up from 0.4: news can raise a probability as well as lower it.
 > 2. The bottom must be the event after the bar, the negative test, with 11 people. The right answer is $\frac{1}{11}$. The $\frac{1}{8}$ is $P(\text{negative} \mid \text{disease})$, the other direction.
 > 3. Given $A$, the sample space is $\{2, 4, 6\}$, and $B$ holds 4 and 6 of it, so $P(B \mid A) = \frac{2}{3}$. With the formula, $P(A \cap B) = P(\{4, 6\}) = \frac{2}{6}$ and $P(A) = \frac{3}{6}$, so $P(B \mid A) = \frac{2/6}{3/6} = \frac{2}{3}$. Since $P(B) = \frac{1}{2}$, the news that the roll is even raises the chance of $B$, so $A$ and $B$ are dependent.
-> 4. $P(B \mid A) = \frac{0.2}{0.5} = 0.4 = P(B)$, and $P(A \mid B) = \frac{0.2}{0.4} = 0.5 = P(A)$. Each is equal to the unconditional probability, so $A$ and $B$ are independent; the product test agrees, $0.5 \times 0.4 = 0.2$.
+> 4. $P(B \mid A) = \frac{0.2}{0.5} = 0.4 = P(B)$, and $P(A \mid B) = \frac{0.2}{0.4} = 0.5 = P(A)$. Each is equal to the unconditional probability, so $A$ and $B$ are independent; the product test agrees, $0.5 \times 0.4 = 0.2$. It could not have been 0.45: $A \cap B$ is a part of $B$, so $P(A \cap B)$ is at most $P(B) = 0.4$, and 0.45 would give $P(A \mid B) = 1.125$, more than 1.
 > 5. With $A$ = "contains free" and $B$ = "spam", $P(A \cap B) = P(A)\,P(B \mid A)$, which is $0.3 \times 0.6 = 0.18$. It is the first form, since the 60 percent is a share of the mails that contain "free".
 > 6. Top: a box $S$ holding two overlapping circles, only the overlap shaded: $P(A \cap B)$. Bottom: everything outside $B$ excluded, the overlap shaded inside $B$: $P(A \cap B) / P(B) = P(A \mid B)$.
 
@@ -245,6 +280,40 @@ The clinic is the opposite case. $P(B \mid A) = \frac{1}{11}$ and $P(B) = 0.4$ d
   <g data-count="8"><rect data-item class="twoways-both" x="12" y="94" width="16" height="16" rx="2"/><rect data-item class="twoways-both" x="36" y="94" width="16" height="16" rx="2"/><rect data-item class="twoways-both" x="60" y="94" width="16" height="16" rx="2"/><rect data-item class="twoways-both" x="84" y="94" width="16" height="16" rx="2"/><rect data-item class="twoways-both" x="108" y="94" width="16" height="16" rx="2"/><rect data-item class="twoways-both" x="132" y="94" width="16" height="16" rx="2"/><rect data-item class="twoways-both" x="156" y="94" width="16" height="16" rx="2"/><rect data-item class="twoways-both" x="180" y="94" width="16" height="16" rx="2"/></g>
   <rect class="twoways-ring" x="8" y="90" width="24" height="24" rx="2"/>
   <text class="fig-text" x="8" y="130">P(A | B) = 1/8</text>
+</svg>
+```
+
+```html figure=apart
+<svg viewBox="0 0 300 368" role="img" aria-label="100 students as two Venn pictures, A the 50 who play cricket and B the 10 who play football; the circles are to scale with each other, the box is not. Regions: 42 cricket only, 8 both, 2 football only, 48 neither. Top: given B, everything outside B is faded and excluded, B is shaded as the new sample space, and the 8 in both are 8 of 10, 0.8. Bottom: given A, everything outside A is excluded, A is shaded as the new sample space, and the same 8 are 8 of 50, 0.16.">
+  <style>.apart-gone { fill: none; stroke: var(--muted); stroke-dasharray: 4 3; } .apart-new { fill: var(--accent); fill-opacity: 0.12; stroke: var(--accent); stroke-width: 1.5; } .apart-shade { fill: var(--accent); fill-opacity: 0.25; } .apart-acc { fill: var(--accent); } .apart-lead { stroke: var(--muted); fill: none; }</style>
+  <text class="fig-text apart-acc" x="8" y="16">given B, football: 8 of 10 = 0.8</text>
+  <rect class="apart-gone" x="8" y="26" width="284" height="144" rx="4"/>
+  <circle class="apart-gone" cx="110" cy="91" r="52"/>
+  <circle class="apart-new" cx="149.11" cy="91" r="23.26"/>
+  <path class="apart-shade" d="M157.21 69.2 A23.26 23.26 0 1 0 157.21 112.8 A52 52 0 0 0 157.21 69.2 Z"/>
+  <text class="fig-note" x="14" y="44">A cricket</text>
+  <text class="fig-text" x="180" y="66">B football</text>
+  <text class="fig-note" x="91.93" y="95" text-anchor="middle">42</text>
+  <text class="fig-text" x="143.93" y="95" text-anchor="middle">8</text>
+  <path class="apart-lead" d="M167.18 91 H184"/>
+  <text class="fig-text" x="188" y="95">2</text>
+  <text class="fig-note" x="262" y="95" text-anchor="middle">48</text>
+  <text class="fig-note" x="14" y="164">outside B: excluded</text>
+  <text class="fig-note" x="286" y="164" text-anchor="end">S: 100</text>
+  <text class="fig-text apart-acc" x="8" y="206">given A, cricket: 8 of 50 = 0.16</text>
+  <rect class="apart-gone" x="8" y="216" width="284" height="144" rx="4"/>
+  <circle class="apart-new" cx="110" cy="281" r="52"/>
+  <circle class="apart-gone" cx="149.11" cy="281" r="23.26"/>
+  <path class="apart-shade" d="M157.21 259.2 A23.26 23.26 0 1 0 157.21 302.8 A52 52 0 0 0 157.21 259.2 Z"/>
+  <text class="fig-text" x="14" y="234">A cricket</text>
+  <text class="fig-note" x="180" y="256">B football</text>
+  <text class="fig-text" x="91.93" y="285" text-anchor="middle">42</text>
+  <text class="fig-text" x="143.93" y="285" text-anchor="middle">8</text>
+  <path class="apart-lead" d="M167.18 281 H184"/>
+  <text class="fig-note" x="188" y="285">2</text>
+  <text class="fig-note" x="262" y="285" text-anchor="middle">48</text>
+  <text class="fig-note" x="14" y="354">outside A: excluded</text>
+  <text class="fig-note" x="286" y="354" text-anchor="end">S: 100</text>
 </svg>
 ```
 

@@ -29,8 +29,26 @@
   - 06: 6 must-fix, 10 suggestions; all applied but suggestions 8 and 9, declined.
   - 07: 3 must-fix, 6 suggestions; all applied.
 - Week page (`index.md`): written 2026-12-13, with To check and Course notes.
-- Not done: the owner's chat about this lecture (`chat.md`) is not yet in the folder, so
-  the posts are written from the recording and the transcript only; the week's terms are
-  not yet in `terms.md` (the map's Shared terms lists the rows to add); a finger test of
-  the demos (posts 03 and 05) on a phone; week 3 is not committed or deployed.
-- Terms: the week's new terms were added to `terms.md` on 2026-12-13, after this file was written, so the "not yet in terms.md" note above no longer holds. The raw `transcript-parts/` are kept out of git because a few first names are spoken in them; the cleaned `transcript.md` is the record.
+- Terms: the week's new terms added to `terms.md` on 2026-12-13.
+- Committed 2026-12-13 (bf151c5), not deployed.
+- The owner's study chat about this lecture: saved as `chat.md` in the week folder on
+  2026-12-13, read from a Claude Doc the owner linked. Folded into posts 01, 02, 04, 06
+  and 07 (brief `briefs/chat-fold.md`), each revision by one agent, checked by a separate
+  agent (`checks/0N-chat-check.md`) and fixed by a third, 2026-12-13. Posts 03 and 05 are
+  unchanged. Each check ends in "Fixes applied".
+  - 01: 1 must-fix, 9 suggestions; all applied, finding 7 with new counts (50, 10, 8 in
+    place of the chat's 80, 10, 8, which make the two sports independent).
+  - 02: 1 must-fix, 6 suggestions; all applied, 6 in part.
+  - 04: 5 must-fix, 11 suggestions; all applied but 14 (the demo follows the theme;
+    the owner's call) and part of 11. Gained a three-event section and the demo Pick a
+    case. About 3,150 words, of which the three-event section is about 760; the checker
+    recommends making that section a post of its own, as 08.
+  - 06: 4 must-fix, 8 suggestions; all applied but 5, declined, and 6, left as the
+    report advised. About 2,830 words.
+  - 07: 1 must-fix, 5 suggestions; all applied but 5 and 6, declined.
+  - Week page updated the same day for the revision; `terms.md` gained De Morgan's law,
+    and the distributive law now points at post 04, which now explains it first.
+- The raw `transcript-parts/` are kept out of git because a few first names are spoken in
+  them; the cleaned `transcript.md` is the record.
+- Not done: a finger test on a phone of the demos (posts 03, 04 and 05); the owner's
+  decision on splitting post 04; commit of the chat revision; deploy.
