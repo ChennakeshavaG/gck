@@ -51,4 +51,5 @@
 - The raw `transcript-parts/` are kept out of git because a few first names are spoken in
   them; the cleaned `transcript.md` is the record.
 - Not done: a finger test on a phone of the demos (posts 03, 04 and 05); the owner's
-  decision on splitting post 04; commit of the chat revision; deploy.
+  deploy.
+- Decided by the owner on 2026-12-14: the three-event section stays in post 04; no post 08. The chat revision is committed (48c329e).

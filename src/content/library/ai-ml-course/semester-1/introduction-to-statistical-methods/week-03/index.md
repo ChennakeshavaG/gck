@@ -82,7 +82,7 @@ Added in that revision from neither the class nor your chat as it stood, to conf
 - the reason 0.864 is below 0.95, in full: a 0 flips twice as often as a 1 is lost, and 0s are sent 1.5 times as often, so the 0.06 of false 1s is three times the 0.02 of lost 1s; the chat gave only the second half, that 0s are sent more often (page 07)
 - the Java tests `a && (b || c)` and `!a && !b` for the distributive law and De Morgan's law (page 04), and a die where an overlap and a gap cancel, so a sum equal to $P(B)$ does not prove a partition (page 06)
 
-One decision is open. Page 04 is now about 3,150 words, of which the three-event section is about 760. Its checker judged that the section would read better as a post of its own, placed last in the week as page 08, which needs no renaming of pages 05 to 07 and would bring page 04 back to about 2,400 words. The section is written so that it can be lifted out whole. Say whether to split it.
+Page 04 is about 3,150 words, of which the three-event section is about 760. Its checker judged that the section would read better as a page of its own. You decided on 14 December to keep it in page 04.
 
 Every question asked in class is answered in a page or under Course notes.
 
