@@ -31,7 +31,12 @@ sources/library/ai-ml-course/
           work/                            the owner's own work on it
           from-classmates/                 other students' answers, shared for reference
       past-papers/                         past mid-sem and end-sem papers and answer keys,
-                                           never in git
+                                           as shared, never in git
+        working_folder/                    everything derived from the papers
+          papers/                          each paper typed out, one file per sitting
+          topic-map.md                     every question, with its topic and marks
+          recurring-topics.md              topics ranked by how often they are asked
+          status.md                        what was read, and open doubts
 ```
 
 - Sources belong to a folder of posts, not to one post. All of a week's topic posts share
