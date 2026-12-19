@@ -10,7 +10,8 @@ and are written as `ml/week-01/<file>`, or under
 `library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/` and written as
 `mfml/week-01/<file>`, or under
 `library/ai-ml-course/semester-1/introduction-to-statistical-methods/` and written as
-`ism/week-01/<file>`. Each subject has its own table below; a term already in the first
+`ism/week-01/<file>`, or under
+`library/ai-ml-course/semester-1/deep-neural-networks/` and written as `dnn/week-01/<file>`. Each subject has its own table below; a term already in the first
 table is not repeated in the second. Weeks 1 to 3 of ml follow lecturer B. Terms that a removed draft explained
 (lecturer A's week 1, kept in the git tag `ml-week-01-lecturer-a`) are left out until a post
 of the course explains them.
@@ -366,3 +367,45 @@ remind the reader of each and link back.
 | discrete uniform distribution | Each of n values with the same probability, 1/n | f(x) = 1/n | ism/week-05/06-probability-distributions-and-expected-value |
 | Bernoulli distribution | A variable with the values 0 and 1, taking 1 with probability p and 0 with probability 1 - p. Named on the ism/week-01 page | p | ism/week-05/06-probability-distributions-and-expected-value |
 | expected value (expectation) | Each value times its probability, added up: the mean of a random variable, the point where its distribution balances; it need not be a value the variable can take | E(X) = mu = sum_x x f(x) | ism/week-05/06-probability-distributions-and-expected-value |
+
+## Deep Neural Networks
+
+A term already in a table above is not repeated here: supervised, unsupervised and
+reinforcement learning, feature, label, parameter, weights and bias, loss and objective
+function, cost function and mean squared error, gradient descent, overfitting,
+regularization, hyperparameter, token, decision boundary and activation function were
+first explained in the Machine Learning or Mathematical Foundations posts. The dnn week 1
+posts remind the reader of each and link back.
+
+| Term | Meaning | Symbol | First explained in |
+| --- | --- | --- | --- |
+| deep learning | Machine learning with neural networks of more than one hidden layer, each layer computing higher-level features from the one before |  | dnn/week-01/01-what-deep-learning-is |
+| artificial neural network, node (neuron) | A model built from simple connected units arranged in layers; one unit, holding one number |  | dnn/week-01/01-what-deep-learning-is |
+| input, hidden, output layer | The layer holding the features; any layer in between, whose values the data never gives; the layer giving the answer |  | dnn/week-01/01-what-deep-learning-is |
+| representation, latent space | The values a hidden layer holds for one input; the space those values live in |  | dnn/week-01/01-what-deep-learning-is |
+| deep neural network, depth | A network with more than one hidden layer; the number of layers that compute (hidden layers and output) |  | dnn/week-01/01-what-deep-learning-is |
+| fully connected | Every node of a layer joined to every node of the next |  | dnn/week-01/01-what-deep-learning-is |
+| feedforward network, forward pass | A network where values move one way, input to output, so it is a chain of functions; computing the answer that way | y-hat = f_{n+1}(...f_1(x)) | dnn/week-01/01-what-deep-learning-is |
+| convolutional neural network (CNN), kernel (filter), feature map, stride | A network built for images; a small grid of weights slid over the image; the grid of results; how far the kernel moves each step |  | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| pooling (max, average) | Shrinking a feature map by keeping the largest or the average value of each small block |  | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| recurrent neural network (RNN), state | A network that reads a sequence one item at a time, passing a state from step to step | h_t = f(h_{t-1}, x_t) | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| long-term dependency | An answer that depends on an item far back in a sequence |  | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| LSTM, memory cell, input, forget and output gates; GRU | A recurrent network with a separate memory changed only through gates; the gates that admit, drop and release information; a simpler gated cell. GRU named only |  | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| attention, transformer, encoder, decoder | Each position looking at the other positions at once; the network built on attention; its reading half and its generating half |  | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| pre-trained model, transfer learning, fine-tuning, BERT, GPT, large language model, vision transformer | A model already trained on a large corpus; reusing it for a new task; training it a little more on that task; an encoder-only and a decoder-only transformer; a GPT-style model for language; a transformer for images |  | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| dropout, weight decay | Switching off random nodes during training; the ridge penalty applied to a network. Named only |  | dnn/week-01/02-a-tour-of-the-networks-in-this-course |
+| data set, example, dimensionality | The collection of examples; one row (data point, instance, sample); the number of features | D = {X, t}, N, d | dnn/week-01/03-data-features-and-labels |
+| pixel feature, colour channel | Each pixel value as one input; the red, green and blue grids of a colour image |  | dnn/week-01/03-data-features-and-labels |
+| multi-label classification, sequence learning | Several labels can be true at once; tasks whose input or output is a sequence (tagging, speech recognition, translation) |  | dnn/week-01/03-data-features-and-labels |
+| prediction, test row | The model's output for an input; a row kept out of training and checked only at the end | y-hat | dnn/week-01/04-how-a-model-learns-from-its-error |
+| model (as an equation), family of models, training | The equation with its parameters set; all equations of one form; tuning the parameters to shrink the loss |  | dnn/week-01/04-how-a-model-learns-from-its-error |
+| root mean squared error | The square root of the mean squared error | RMSE | dnn/week-01/04-how-a-model-learns-from-its-error |
+| binary cross-entropy | The loss for yes-or-no outputs, which grows without limit for a confident wrong answer | BCE | dnn/week-01/04-how-a-model-learns-from-its-error |
+| learning algorithm, the four core components | The procedure that searches for the best parameters; data, model, objective function and learning algorithm |  | dnn/week-01/04-how-a-model-learns-from-its-error |
+| sigmoid | A function squeezing any number into 0 to 1. Named only |  | dnn/week-01/04-how-a-model-learns-from-its-error |
+| linear neuron | A node computing a weighted sum of its inputs plus a bias, with no bend | w_1 x_1 + ... + w_n x_n + b | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| linearly separable | Data whose classes one straight line (or flat boundary) can split |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| backpropagation, gradient | The backward pass that works out each weight's slope with the chain rule; those slopes taken together |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| chain rule, partial derivative (refresher) | The slope through a chain is the product of the slopes; a slope with respect to one variable, others held fixed |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| black box | A model whose hidden values nothing in the data can check |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| vanishing gradient | The slope shrinking as it is passed back through many layers, so early layers barely learn |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |

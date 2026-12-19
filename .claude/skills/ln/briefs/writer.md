@@ -48,6 +48,8 @@ Folder: `{WORKING FOLDER}`
 
 Write only that one file (and, if the owner approved a slide picture for it, an `images/`
 folder beside it).
+Other writers run at the same time and share the scratchpad: keep any working files in
+your own subfolder of it, named after your post (for example `p03/`).
 Do not touch any other file, do not run git, do not start a dev server.
 
 ## The posts of the week, for links

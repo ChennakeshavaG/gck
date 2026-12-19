@@ -15,10 +15,14 @@ learns from pictures: every idea is shown first (a network drawn as nodes and ar
 chain of boxes, nested regions, small multiples), with only the text that explains the
 picture. About 2,000 to 2,500 words.
 
-This post is the **sample post** of the subject: the owner will read it at phone width
-and approve its voice before the other four are written. Its figure conventions (how a
-node, a layer, a connection, a forward arrow are drawn) become the subject's conventions,
-so make them clean and consistent, and name them in your report.
+The sample post of the subject, `01-what-deep-learning-is.md`, was approved by the owner
+on 2026-12-19. It is the target voice and sets the subject's figure conventions: a node is
+a circle with a surface fill and a muted 1.5 stroke; hidden nodes, when they are the
+subject, get an accent stroke and a light accent fill; a layer is a vertical column of
+nodes and a network runs left to right; a connection is a thin muted line with no
+arrowhead, drawn under the nodes; direction is one "forward" arrow under the network; in
+a chain of stages a stage is a rounded box and arrows with heads mean "flows to". Draw
+backward (error) arrows dashed, in a second style, over the same network. Reuse these.
 
 ## Read first, in this order
 
@@ -27,8 +31,11 @@ so make them clean and consistent, and name them in your report.
 2. `/Users/keshava-13944/gck/.claude/skills/visuals/SKILL.md`, all of it. It is the method
    for every figure and demo: which visual suits which idea, the size and wording rules,
    how to plan and check a figure.
-3. Approved posts from other subjects, the target voice: match how they explain, how plain
-   they are, how much is drawn and how little is written. Read their `## Figures` code too:
+3. The approved sample post of this subject, the target voice: match how it explains, how
+   plain it is, how much is drawn and how little is written, and read its `## Figures`
+   code to reuse its conventions:
+   `/Users/keshava-13944/gck/src/content/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is.md`
+   Approved posts from other subjects, for more examples of the voice:
    - `/Users/keshava-13944/gck/src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like.md`
    - `/Users/keshava-13944/gck/src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions.md`
    - `/Users/keshava-13944/gck/src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand.md`
@@ -141,11 +148,12 @@ the reader will understand, not a list of what the post contains.
 2. Check your own file: front matter, no dashes, every figure named in the prose has its
    code under `## Figures` and the reverse, every link points at a file that exists or is
    in the list above.
-3. `cd /Users/keshava-13944/gck && npm test` must pass. The other four week 1 posts do
-   not exist yet, and a link to a missing page breaks the build. So in this sample post,
-   name those posts in plain words without a link ("the next post of this week covers
-   ..."), and list in your report each place where a link should be added later. If the
-   test fails on a file that is not yours, say so and do not touch that file.
+3. `cd /Users/keshava-13944/gck && npm test` must pass, with one allowed exception: the
+   other posts of this week are being written at the same time, so a link to one of
+   them may not resolve yet and the link check fails on it. Link to the other week 1
+   posts by the file names in the list above anyway; if the test fails only on such
+   links, say so in your report. If it fails on a file that is not yours, say so and do
+   not touch that file.
 
 ## Report
 
