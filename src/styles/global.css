@@ -434,6 +434,13 @@ th {
   color: var(--muted);
 }
 
+/* A formula in a table heading keeps its own letters. The capitals above
+   would turn z into Z and drop the hat from y-hat, which changes the maths. */
+th .math {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
 /* ── Post list (home) ── */
 
 .post-list {

@@ -103,6 +103,13 @@ $$
 > \sigma(z) = \frac{1}{1 + e^{-z}}
 > $$
 
+In a table, a formula can sit in a heading. Headings are set in small capitals, but a formula keeps its own letters, so $z$ stays lower case and $\hat{y}$ keeps its hat.
+
+| Row | $z$ | $\hat{y}$ |
+| --- | --- | --- |
+| 1 | $-0.5$ | 0 |
+| 2 | $1.2$ | 1 |
+
 A price is written `\$5`, so that two of them in a sentence are not read as a formula. A formula that cannot be read stops the build and names the file.
 
 ## Figures

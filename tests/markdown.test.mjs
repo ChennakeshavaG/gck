@@ -8,6 +8,7 @@ import { figures } from '../src/lib/figures.mjs';
 import { readDemo } from '../src/lib/shiki-code-bar.mjs';
 import { math } from '../src/lib/math.mjs';
 import { answers } from '../src/lib/answers.mjs';
+import { readFileSync } from 'node:fs';
 
 const html = (markdown) => markdownToHtml(markdown, { mdastPlugins: [figures(), mark()] }).html.trim();
 
@@ -101,6 +102,15 @@ test("maths: a formula's own characters are not read as Markdown", () => {
   // A formula of several lines stays one block, also inside an aside.
   const aside = mathHtml('> q\n>\n> $$\n> \\begin{aligned} a &= b * c \\\\ d &= e_1 \\end{aligned}\n> $$');
   assert.match(aside, /<blockquote>\s*<p>q<\/p>\s*<div class="math-block">.*<\/div>\s*<\/blockquote>/);
+});
+
+// Table headings are set in capitals. A formula there must keep its own
+// letters, or z shows as Z and y-hat loses its hat.
+test('maths: a formula in a table heading keeps its own letters', () => {
+  const out = mathHtml('| $z$ | $\\hat{y}$ |\n| --- | --- |\n| 1 | 0 |');
+  assert.match(out, /<th><span class="math">/);
+  const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
+  assert.match(css, /th \.math \{[^}]*text-transform: none;/);
 });
 
 test('maths: prices and code are left alone', () => {
