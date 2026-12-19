@@ -150,6 +150,30 @@ the reader will understand, not a list of what the post contains.
 - A live demo (`js canvas`, with `hide-code`) is built where the map proposes one.
 - Scratch files, if you need any, go in `/private/tmp/claude-502/s/518735183846/scratchpad/dnn-w05/<your post number>/`, never in the repository.
 
+## Lessons from weeks 2 and 3 (main session, 2026-12-19)
+
+- **Read the earlier posts you build on before you write**, not only their file names.
+  Weeks 2 and 3 repeated each other at length (the same worked step three times, the same
+  loss bowl twice, the same learning-rate recipe twice). Where an earlier post already
+  works an idea, give it a sentence and a link and spend your words on what is new. Within
+  this week, keep to what the map gives your post; another writer has the rest.
+- **Marks in figures.** A wrongly classified point is its own shape (triangle or square)
+  drawn as an outline with no fill, in `var(--accent)` in a figure or `#ff4d6d` in a dark
+  canvas demo; correct points are filled. A ring or a cross is kept for a computed point
+  (a centroid, a printed value). Dashed accent lines are kept for backward (error) arrows;
+  a second line that also works is muted and dashed; a line being tried is solid.
+- **Link to a figure** in another post with `#fig-<name>` after the post's address.
+- The site's fonts have no Greek letters, no ∂, Σ, ∇, √ or arrows: inside a figure write
+  them in words or code style (`eta`, `sum`, `dL/dw`); keep the symbols in the TeX.
+- Keep a sum with limits, a fraction or a matrix out of a sentence: put it between `$$`.
+- Words from memory are not sources. A number that no source prints (a data set's mean, a
+  count of neurons) is either worked out from the sources, with the working shown, or left
+  out.
+- Name posts by their titles in link text, not "post 03".
+- A demo with a drag listens for `touchcancel` as well as `touchend`, and resets its drag
+  state at the start of every press, so a cancelled drag does not leave the canvas
+  capturing the next touch.
+
 ## Rules that do not bend
 
 - No em dashes and no en dashes anywhere. Use commas, colons, brackets or "to".

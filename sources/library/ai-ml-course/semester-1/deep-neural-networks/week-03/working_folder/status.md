@@ -16,3 +16,8 @@ on Opus medium.
 - Week page: stub only
 - terms.md: not started
 - Browser: not started
+
+Links to add once later weeks exist:
+- post 04, three-patient line: link week-04/01-one-gradient-descent-step-on-three-patients
+- post 02: `check` figure duplicates post 04's bowl and minus figures; replace with a link to post 04 (main session, after fixes)
+- post 06: learning-rate paragraph repeats post 04; cut to one line and a link (tell post 06's fixer)
