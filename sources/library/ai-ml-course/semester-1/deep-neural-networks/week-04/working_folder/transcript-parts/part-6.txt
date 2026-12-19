@@ -1,0 +1,97 @@
+[01:40:40] Student 6: Sir, sigmoid of 0 is 0. 5 because we have only two classes, right?
+[01:40:48] Instructor: No, this is you are just putting it in formula, that is why it is 0.5. You are writing 1 by 1 plus E to the power zero, so that is 1 by 1 + 1. That is why it is 1 by 1 + 1, that is 1 by two, that is 0.5. From here.
+[01:41:09] Student 6: OK, got it. I keep out. OK, thank you, sir.
+[01:41:13] Instructor: Z equal to 0 ticket.
+[01:41:15] Student 6: Yeah.
+[01:41:16] Instructor: East to the power zero is 1. And your date was... This your Z was W transpose X + 1.
+[01:41:36] Instructor: So, West transpose X is nevertheless 0, because your West is 0. Your West transpose exists, so that is why initial prediction is this, so now you see you have to find data. So first example 110. So this is the first example X1 Y 110. So step one we have the forward pass X1 into W 0. So this is predicting at zero. so this is 0. 5 error is y1 minus y that is 0. 5 minus 0 compute gradient yi minus y that the same thing is coming update weight you are updating the weight right Then, only select another example.
+[01:42:39] Instructor: So, you are taking the sigmoidal of this, so you see that everything is same as the linear equation, only that you will have to. Take the sigmoidal function of this real value. Whichever you are obtaining from that linear equation. So this is the complete numerical here. So. how this is coming after two SGD iterations, let's check prediction. Why this is SGD, we are taking any random value. You see that since we are doing SGD, we have randomly taken the instance, randomly select second example, randomly select third example, because this is SGD. We are taking random examples. So, examples one, two, two, level 0, prediction moving towards 0, examples three, 4, two, level one, prediction moving towards one.
+[01:43:51] Instructor: Because this has reduced, this has reduced, this has increased, this I think, so this is moving towards one, this is moving towards 0 because this is decreasing. So, that means...
+[01:44:04] Student 5: So, could you please go back to the first slide of this question? I understood the first one, then in the second one, what happened? I don't understand that.
+[01:44:14] Instructor: One.
+[01:44:15] Student 5: Back, back one.
+[01:44:16] Instructor: M.
+[01:44:18] Student 5: Back by one. Yeah, no, the next one. Yeah, this and then what we did in the next one is something that I did not understand. Yeah.
+[01:44:33] Instructor: This one?
+[01:44:34] Student 5: Uh, yeah.
+[01:44:36] Instructor: Which step you are taking the first example randomly, so X1 is 11 and your class prediction is 0, that is why it has become 110.
+[01:44:41] Student 5: Yeah.
+[01:44:49] Instructor: Forward pass your Z1 is X1 W 0. So, West weight is 00, initial weight is 00, and X1 is 11, so that is why it is 1100, it is zero. Your Y hat one is sigmoid of 0, because this value is 0, this is 0.5,
+[01:45:07] Student 5: Thanks.
+[01:45:08] Instructor: so it is 0.5 - 0.
+[01:45:12] Student 5: Okay.
+[01:45:13] Instructor: Because this was your true class, zero.
+[01:45:17] Student 5: Mhm.
+[01:45:18] Instructor: And this one was your predicted, well, Y had one. That was 0.5, so that is why 0.5 - 0, that is 0.5.
+[01:45:28] Student 5: Okay, got it. Yeah.
+[01:45:28] Instructor: OK, then compute the gradient same way. So, this value you have: 0. 5 multiplied by X1. X1 was 0.50.5.
+[01:45:38] Student 5: Mhm. And then update, yeah, got it.
+[01:45:47] Instructor: Kartik. So, this way you are getting the new gradient. So this way, this way you will. Compute for another example, for that example, the second example, this will be something like this. You can just verify, so our observation is that these weights are... Decreasing, and these weights are increasing; that means we are going in the right path because these weights should decrease because the initial two classes that two classes are zero, so they are going down. And for example, three and four, the two classes are one, and we are moving up. See, we are moving up, we are increasing. So that means we are in the right direction and SGD is working.
+[01:46:50] Instructor: Right. So this is the thing which we did. You can, if you can follow these particular graphics, this is the same which we are doing. So you can try to understand it from these graphics also, from this flowchart kind of also. So one thing they will do now before we wrap up. Because, next day, we will do multi-class classification, but before doing multi-class classification, let's do. Evaluation metrics. Very quickly.
+[01:47:40] Instructor: Batch. Let's take a slight random.
+[01:47:58] Instructor: So. Classification evaluation, we did regression evaluation what we used. We use the mean squared error, mean absolute loss, mean absolute error. Then we took the R square. Remember, we had these error functions. I mean, this is the way to check that how our regression model is performed. So, in classification. We will build something called the one fusion matrix, OK? And from that confusion matrix, we will calculate something like the precision. Likon. F1 school, so these are some of the evaluation matrix for classification, so how to find the...
+[01:48:58] Instructor: Lips. Drl. Let's say we have 10 data points. OK, 10 data points. And. Plus, ditto is marked by this. Small dots. Plus one is marked by this clause. OK, now. Let's draw a decision boundary. So maybe one, two, three, four.
+[01:49:51] Instructor: So, how many total data points are there, team? So, C, one, two, three, 4, 5, 6, 7, 8, 9, 10, right? So, this is the... Class one. And this is the class, Jio. OK, now you tell me. What are the? True positives. That means that class is actually... For this and predicted as this, so there are four, is not it? If you, if you see...
+[01:50:38] Student 1: Four.
+[01:50:39] Instructor: There are four such instances: one, two, three, 4. So, this TP is... What is the true negative? One. Two. Three, correct? What is the false positive? Yes, what is the false positive?
+[01:51:01] Student 1: Yes, Sir. Above 2 and one.
+[01:51:10] Instructor: False positive. It is not positive.
+[01:51:13] Student 1: False positive is 2, right?
+[01:51:16] Instructor: Yes, it is. It is predicted as positive, but actually it is negative, so that is true.
+[01:51:21] Student 1: Negative.
+[01:51:25] Instructor: False negative is 1.
+[01:51:27] Student 1: One.
+[01:51:29] Instructor: Right now, we will use this is this is what confusion matrix we can easily plot. So, this has cross, it has zero, this is cross, this is 0, so cross actually cross that is 2 positive, that is 4. Cross, but predicted as zero. So, these are the two values.
+[01:51:58] Student 1: Two.
+[01:52:00] Instructor: Nai. dot but predicted as X, that is 1, dot predicted as dot, that is 3. So this is what we have got. So what is the total number of instances 4 + 2 + 3 + 1? So, this is things. And we have these values, false positive 2, false negative 1, 2 positive 4, 2 negative 3. So now we will calculate precision. Recall. And F1 from this data, so precision is dependent on the amount of false positive, and... Recall is dependent on the false negative. So, just G precision is dependent on the false positive. OK, recall is dependent on that. false negative. But remember, both are both have the two positive in
+[01:53:03] Instructor: the formula. So, just go back. So precision equal to TP by TP plus false positive. Recall is equal to TP plus TP plus false negative, so just check for our case what will be the precision? The true positive is 4. Four plus false positive is 2. So it is 4 by 6, that is 2 by 3. So, for the recall, it becomes 4 by 4 plus false negative is 1, so this becomes 4 by 5. So, this is like 0.8, this is like 0.67. Right, so this is how we are getting the
+[01:54:04] Instructor: precision and recall. So now, if you want to take the F1 score, F1 score is nothing but a harmonic mean of precision and recall. So, harmonic mean means precision into recall plus precision plus recall 2 into precision. This is something. So, you just find it out, you will get to know that what is the IQR, OK? Two into precision into recall, and what is the accuracy? Accuracy is true positive and true negative by the older records, so about true positive and true negative was lying around 7, and total number of instances is 10. So our accuracy was 70% because there were only three points which we misclassified, right? Only these three points we misclassified. This one, this one, and this one.
+[01:55:07] Instructor: So, the classifications were these seven points, that is the two positives were and two negatives were, so that is why. Accuracies. Two positive plus 2 negative by all records, so all record means everything.
+[01:55:23] Student 8: Yeah.
+[01:55:29] Instructor: So, that means that means this becomes. Word. So this is 7. So, 70% is there. Right, and uh, the A1 score. Is this so two in two?
+[01:55:52] Student 5: What is meant by F1 score? Like what exactly is it telling us?
+[01:55:57] Instructor: A1 score is the harmonic mean of precision and recall. Because, because see.
+[01:56:03] Student 5: Hmm.
+[01:56:05] Instructor: Once again. Because, see, if we speak mathematically, then we cannot. Optimize precision and recall at the same time. OK, that means what I want to say is that if precision... Increases. Recall my degrees. If we call increases. Precision may go down. There is a particular reason for that, which I will explain in the next class because today we are already out of time. We are already around. 1233. I could have taken, like, until 1:00, but unfortunately I have another class at 1:30. So, I have to have my lunch, that is why I need to move. At 1:30,
+[01:57:05] Instructor: I have another lecture, OK? So, this precision and recall, we cannot optimize at the same time. One increases to other decreases, so that is why to get a balance score, we are taking the harmonic mean of precision and recall, and we take M1 score as more reliable, because it is a balance between precision and recall. It is a balance between, sorry. Where did I write the formula? Nevertheless, it is, so it is, it is here, I think. Yes, so it is the balance between the precision and recall, because one increases and another one decreases. That is in behind, this is obviously there, that why it is not possible to optimize both of them. If we see here, That.
+[01:58:06] Instructor: The precision formula is more dependent on the false positives. Right, because the other parameters are same. You see, in both the precision and recall formula, the thing positive remains same. So only factor which is changing this precision and recall is the false positive in precision and false negative in recall. So, false positive and false negative cannot be optimized at the same time. If something is a false positive, OK, there is a high chance that if you want to make it true positive, then some other instance may become false negative. And if you want to make a false negative as a true negative, then there is a high chance that a positive class may turn out to be a false positive. So, this can happen, so I will have to optimize. So, why I need this optimization, because...
+[01:59:08] Instructor: There are problems where precision is more important, and there are other problems where recall is more important. Why? That is why we call this as a precision-recall trade-off. This problem in classification is known as the precision recall trade-off. OK, for example, in a medical diagnosis case. What do you think? A false positive should be optimized or a false negative should be optimized. Just a thing to listen.
+[01:59:42] Student 6: False negative.
+[01:59:43] Student 1: Alse negative.
+[01:59:45] Instructor: Exactly right, because, because a person who is suffering from cancer should not be diagnosed as someone who is free of cancer.
+[01:59:57] Student 1: Yes.
+[01:59:59] Instructor: But even if somebody doesn't have cancer, but the diagnosis tells that that person is suffering from cancer, it is still manage it because that will obviously cost a lot of money for him because of wrong diagnosis, but ultimately it can save his life. So false positive is not that important. As far as false negative. So that is why we will give more importance to recall in medical diagnosis compared to precision. So when we look into the recall score, it should go up. But if I want to catch the cheating of student, whether the students are cheated in the examination, I am using some AI method. So what should I minimize? I should mean, I should increase the precision, right?
+[02:00:46] Student 1: Once, but.
+[02:00:50] Instructor: Because if somebody did not cheat, but my system has flagged that student has a cheater, then that is a false positive. So I cannot punish somebody. OK, until and unless I am absolutely sure. that that person has cheated. So in the process, I can get a lot of false positives also. So I have to reduce the number of false positives. My AI system must reduce the number of false positives so that I can only catch the legitimate cheaters.
+[02:01:31] Student 1: Mm.
+[02:01:31] Instructor: So, in this particular case, precision becomes important, OK? Again, spam and not spam. This problem precision becomes more important because... In the checker of light. Marking something as spam too strictly, I may miss out on legitimate emails. So there I should give more importance on precision rather than recall. So you can understand that precision and recall, they cannot be optimized at the same time. For some problems, we will give more emphasis to improve the precision. In some other cases, we will give more emphasis to improve the recall. So, precision recall trade-off is what it is.
+[02:02:18] Student 1: So, Sir, in...
+[02:02:18] Instructor: So that is why precision and recall has to be like balanced using some score and that is the harmonic mean of the both and that is the F1 score. And accuracy is never a proper measure, but still we are calculating the accuracy like this. That is we are taking the true positive and true negative upon. The total number of cases, so in our case, the accuracy is 70%, yes, 10.
+[02:02:43] Student 1: So, am I correct? Like, can we say that this accuracy and harmony precision and all these relevance is only limited to use cases of the AI model? Like, it is not always necessary to apply all
+[02:02:58] Instructor: Yeah, I, I, I don't say, I won't say, yeah.
+[02:03:00] Student 1: these in all the models?
+[02:03:03] Instructor: See, it depends on that what kind of problem you are trying to solve, what kind of classification problem you are about to solve using, I mean. Um... classification, right? So what kind of classification problem you are going to solve? Depending on that, you will have to take the decision that way, that to optimize precision or whether to optimize recall. That is why I gave you like 3-4 examples that in some cases recall becomes more important and in some other cases precision becomes important. So, what you should what your training should consider? I mean, for that type of problem that depends on the problem itself. Okay, so in the next class, we will start with multi-class classification. We already covered binary cross entropy and binary cross entropy loss. So in the next class,
+[02:04:07] Instructor: we will do multi-class classification very quickly. There are some discussions on SGD and all we have already covered them. So hopefully we will very quickly complete this classification portion in the next class and then we can start with multi-layer perceptron and hidden layer and all in the next class. But in then in 6th and 7th and 8th class we will discuss about Convolution Neural Networks, and until then there is the mid-semester syllabus. So, the plan is like, in the next four classes, we have to teach 3 topics, we have to complete this classification module, then we will have to understand the back propagation theory for... multi-layer perceptron, that is MLP. Then we will move into CNN, Convolution Neural Networks, which is very, very, very important. And we may need around two classes to finish that.
+[02:05:08] Instructor: So hopefully the four classes will be enough to complete your syllabus. So, that's it. That's it for the day. Thank you for your patience. Yes.
+[02:05:17] Student 1: And sir, one last question. So in this classification, when we have discussed right now, do we also need to take care of the data leakage?
+[02:05:27] Instructor: Adviously. Data leakage, I will explain when we talk about the test set, validation set, okay? In regression, we did not speak at length on it, but because there is these topics are discarding later modules, so I did not speak of it, but anyways, In the next class, we will take out take up your question that what is data cage, what is regularization,
+[02:05:52] Student 1: And.
+[02:05:55] Instructor: why we need the test set validation, what should be the test set split? OK, these kind of things we will deal in the next class.
+[02:06:03] Student 1: And sir, could you also please write, just tell in short right now, what are the different types of algorithm we can study so that before coming to the next class, at least we can have.
+[02:06:13] Instructor: Yeah, for the next class, you can look about that. Today we discussed about sigmoid function, right, which is mapping between zero and one. Before coming to the next class,
+[02:06:21] Student 1: Linear.
+[02:06:26] Instructor: you can get a quick overview about the softmax function, softmax.
+[02:06:31] Student 1: Software, okay.
+[02:06:33] Instructor: Yes, in case of sigmoid, in place of sigmoid,
+[02:06:34] Student 1: Thanks.
+[02:06:36] Instructor: we will be using the softmax function. To do multi-class classification, OK? We have used sigmoid for binary classification. Today, we will use Software to use, I mean, to classify using for multi-class classification, and also today we discussed about binary cross entropy loss, and next day we will discuss about categorical loss entropy. So, the loss function which you can study is categorical loss entropy, categorical loss. Today we discussed binary loss, next day we will discuss categorical loss, and today we discuss sigmoid, next day we will discuss softmax. So, softmax function. And categorical cross entropy loss function - these are the two things which you can study before coming to the class, OK?
+[02:07:33] Student 1: OK, thank you sir.
+[02:07:33] Instructor: Fine, OK. Thank you very much. Thank you, all of you. Have a nice Sunday. Yeah,
+[02:07:37] Student 6: Yeah, thank you, Sir.
+[02:07:37] Student 3: Thank you.
+[02:07:38] Student 5: Yes, Sir.
+[02:07:40] Instructor: yeah, have a nice Sunday. Bye, bye.
+[02:07:41] Student 9: Thank you, Sir.
+[02:07:42] Student 1: Thank you. Sem to you.
+[02:07:43] Student 3: Thank you, bye.
+[02:07:45] Student 6: Right.

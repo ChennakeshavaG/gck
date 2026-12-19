@@ -1,0 +1,87 @@
+[01:02:58] Instructor: Right? One, two, two, one. And the bias is coming for this. So, YB, we have taken the first two classes, class one and class 2, and the one hot encoded value is 100010. So, we have XB, we have YB. So, what is ZB? ZB is XB into W, you know that. So, XB, we already know 112121 and weight, we have already initialized some initial values, so ZB, we got after multiplying this matrix, we have got ZB as this, so now we have the ZB. We have the value of Z. ZV is this any doubt until this? How we get ZB? It is nothing but XB into W.
+[01:03:55] Student 1: Yes, sir, it's clear.
+[01:03:55] Instructor: because XB already accommodates the bias, so no need to calculate the bias term separately. So XB was this and W was this, so you are just multiplying this. Okay, I think it is clear to all of you. So let's proceed. So Sopmax for example one, How you are getting this 0.28003780.34? Look how you are getting this. Apply softmax to each row. So how you are getting this? Can anybody tell me? how you are getting these softmax values, 0.280, 0.378, 0.342 from these values.
+[01:04:48] Student 6: That's summing up. ADAK.
+[01:04:51] Instructor: Yeah, so it will be like E to the power E to
+[01:04:52] Student 1: The transformation.
+[01:04:55] Instructor: the power 0.1 divided by E to the power 0. 1 plus E to the power 0. 4 plus E to the power 0.3. Again, for 0.4, you will be doing E to the power 0. 4 by E to the power 0. 1 plus E to the power 0. 4 plus E to the power 0.3. For the third one, east to the power 0. 3 divided by east to the power 0. 1 plus east to the power 0. 4 plus east to the power 0.3. So, this way you will be getting these values that is 0.280, 0.378 and 342. Similarly, for example two, the same way you will be getting this. 0.387, 0.315, 0. 298 transpose because we are interested in the row form. Just remember that where to what will be the format of each matrix because ultimately matrix multiplication should be valid. So when we are taking transpose and when we are not taking transpose. So why one?
+[01:05:58] Instructor: You are calculating by taking the softmax of the first row, and Y2 you are calculating by taking the softmax for the 2nd row, so this was actually Y1 and Y2, correct? So you have got this. So for the entire batch, we will combine these two values, 0.28, 0. 378, 0.342, and the three values from here, 0.387, 0. 315, and 0.298. Any doubt on this until this? Because we have to apply softmax to each row, to each row. So there are two rows because we have taken batch size equal to two and there are two classes. So we have to apply softmax to. And when we apply softmax, what we get? We get Y1 hat and Y2 hat.
+[01:07:00] Instructor: And Y1 and Y2, that is the true label that is already there. Y1 is 100 and Y2 is 010. If you remember, the two values of Y1 are 100 and 010. And these values you are getting the predicted ones that is 0.280 to 0.378 0. 342 and the 2nd row corresponds to class 2.
+[01:07:28] Student 4: Sir, can you go to the previous slide?
+[01:07:33] Instructor: Yes.
+[01:07:35] Student 4: So when we do this XB into W, so it is 2 into three and this is 3 into two. So, okay, we are getting 3 into 2 into 3 metrics, right? And then, how softmax we are applying on which one, like per row or?
+[01:07:52] Instructor: This one per row, per row, these are the logics because they you have calculated. For class one, you will apply software on the first row. For class 2, that is for the 2nd row, you will do this softmax for this.
+[01:08:06] Student 4: Okay. Per row, okay, because there is a class one and class
+[01:08:10] Instructor: Yes, see, it is clearly written here: apply for max
+[01:08:12] Student 4: two.
+[01:08:14] Instructor: to each row.
+[01:08:16] Student 4: Okay.
+[01:08:18] Instructor: Got it.
+[01:08:20] Student 4: Yes.
+[01:08:21] Instructor: Anybody any doubt until this?
+[01:08:25] Student 6: Sir, in this last night.
+[01:08:26] Student 1: Said those, those are not. Sorry.
+[01:08:29] Instructor: Yeah.
+[01:08:29] Student 6: Sorry, you continue.
+[01:08:32] Student 1: No, I was just saying, like, sir, as you just said, class one, class 2, those are not classes, right? After multiplication, those are the predicted values for each
+[01:08:43] Instructor: No classes, I am telling these, these are the two classes.
+[01:08:43] Student 1: of the inputs. Yes, but at the bottom, those are the predictions were.
+[01:08:50] Instructor: But these are the logics, these are the logics,
+[01:08:53] Student 1: Yeah.
+[01:08:53] Instructor: and this is the predicted class, this why we.
+[01:08:59] Student 1: Right.
+[01:08:59] Instructor: This is the predicted ones. So, in one word, you can say that 100 is predicted as 0. 2800, 0.378, 0.3734.
+[01:09:14] Student 1: Yes, sir, so softmax we are applying on the predicted values so that we normalize them. Yeah, OK.
+[01:09:21] Instructor: OK, now we will have to compute the loss, huh? Sorry.
+[01:09:22] Student 6: I said one more question. Sir, one last question. This last line which you have, like, which is mentioned in the BPT, right? Like for this entire batch, YB is equals to, we get this 2 cross 3 metrics. So this entire batch means still that mini batch only we are considering, right? Like where we took only the first two examples in the mini batch.
+[01:09:45] Instructor: Yes, yes. Since we took two examples, so it will be like this. If this was a batch gradient descent, then all the four instances, you would have to do it for all the four rows.
+[01:09:58] Student 6: Okay, okay, got it.
+[01:10:01] Instructor: Maruti. And if we, if it was the SGD, then you would have taken only one training example instead of two. And you have to you have to compute the softmax for that particular row only, OK?
+[01:10:10] Student 6: Huh, yes, right, good. Okay, thank you.
+[01:10:21] Instructor: OK, let's proceed now; we will compute the loss. So, loss is Y minus YB minus YB hat, so that is what YB hat minus YB vertical YB hat minus Y, so now we will be calculating this, so you have the YB. These are the predicted classes, and these are the two classes, so now you have subtracted these two, you will you will get these values, so yb hat minus yb, you are already getting. And what is the loss for the batch gradient descent? It is 1 by B into XBT that that value must be multiplied, you know, from the formula. So, one by B is the batch size. We took two instances, so it is 1 by two. OK, because you are averaging from the batches, that is why you divide by one by.
+[01:11:25] Instructor: And your XBT for the two instances are like this. You are taking the transpose. So it was like 112121 something kind of. So you are taking the transpose and getting this value for XB. So if you look into XB, what was your XB? Why we are putting B here? Because we are considering only two instances where B equal to two. So, the corresponding values are for the two instances only, that is why you are putting it XP. So, this way you are computing this, and this is the gradient, right? After doing all this matrix operation multiplications, you will get this. So, this is how you get the delta. J inverted delta of J, that is the loss. So now you have this. Delta J, right now you know that if you multiply
+[01:12:26] Instructor: this by the learning rate. And subtract from the old value of the weights, you will get the new weight. Because what was the gradient update formula, W new? Is equal to West old minus lining rate into this. Planning and Object. So gradient of J you have already computed. Now you multiply this by the learning rate in the next step. This is it. So, West Zero was your initial weights which you took, and when you subtract it from the learning rate into your gradient of J, then these are your new weights, so your weights which were randomized as 0.1 minus 0.1, 0.2, so on and so forth, has changed into... 0.117 minus 0.0850.168. So this way your weights are changing.
+[01:13:30] Instructor: Now you will compute this again and again and again and again and check that when the loss minimizes. So, this is 1 iteration of the mini-batch gradient descent. So, what we will do in the second second case? You will, you will take another random 2 instances from the four instances, and now you did not have to initialize the weights because you have already got some weight W one. And continue the process again and again. Finally, you will have to do it until the error converge, right? So, that is 1 iteration of mini match SGD. Now, does it make sense that what we are exactly doing?
+[01:14:17] Student 1: E. Yes, sir. So, in the formula, were we only calculating the delta J?
+[01:14:27] Instructor: Yes.
+[01:14:27] Student 1: In the formula where we are multiplying it with log. So, that was...
+[01:14:32] Instructor: We are calculating delta J only, gradient of J we are calculating.
+[01:14:35] Student 1: Okay.
+[01:14:37] Instructor: Don't tell this delta because delta is a triangle, okay?
+[01:14:41] Student 1: Right.
+[01:14:41] Instructor: But when we put a inverted delta, then it is the gradient.
+[01:14:47] Student 1: Okay, so that was my confusion actually. There I was not able to understand how it will update the weight. Okay, so that was gradient and then we need to subtract it.
+[01:14:56] Instructor: Yes, yes, yes.
+[01:14:58] Student 8: Sir, over here we have not used log.
+[01:14:59] Student 1: Thank you.
+[01:15:03] Student 8: Analyzing.
+[01:15:07] Instructor: OK, we will we will do this. See, when when you took this gradient of J, OK, and this is the matrix form we are doing, and when when we do this in the logarithmic form, then we will take the log of Y. Okay, this is the matrix form. This is just for just to simplify that how you are doing this. But if it is not in this form, matrix form, then you will have to use the log formula. OK, we are we are converting this into the matrix form. We are doing this in the matrix form. That is why we have simplified this and done simply this. This is the matrix form, right? We are doing all these using the matrix form.
+[01:16:12] Instructor: So, this is what we are doing so far. I think you are understanding. This is what we are doing. We are repeating this process. This is the W, this is the Batch XP. OK, we are computing ZB, then we are using softmax, then we are finding YB hat, then we are calculating the error by subtracting, calculating the error, and then we are repeating that. We are after error, we are computing the gradient. Then we are using the updated weight, and with the updated weight, we are... Actually. Repeating the whole process. So, when we will stop?
+[01:17:03] Student 1: Professor. So, can we say that? So, I mean, loss functions can be used differently.
+[01:17:06] Instructor: Kale.
+[01:17:11] Student 1: So, if in matrix we are directly calculating the actual loss between Y hat and Y, but in some other form we can penalize it by using that log of the difference for each class,
+[01:17:22] Instructor: Yes, yes, yes, yes.
+[01:17:23] Student 1: but eventually we are multiplying the XT with some kind of a factor.
+[01:17:27] Instructor: Yeah, because here we haven't used the
+[01:17:28] Student 1: The.
+[01:17:30] Instructor: categorical loss entropy effectively. That is true. That is why you cannot see the log. But the idea is that how this particular thing actually happens in mini batch, that is being demonstrated. But categorical loss entropy is the loss function. If we use that, then we will,
+[01:17:45] Student 1: Mhm.
+[01:17:51] Instructor: I will show you one example on that also, gradually. But first try to understand that how these particular things are updated, how we compute the gradient, but it is not categorical loss entropy as such, because we haven't used the log.
+[01:18:10] Student 1: Only the penalizing, how we are penalizing is.
+[01:18:10] Instructor: But it is a it is a loss function where we computed the gradient.
+[01:18:15] Student 1: It is only the way we are choosing to penalize, right? That is the difference.
+[01:18:17] Instructor: Yes, yes, yes, exactly, exactly, exactly. As somebody pointed out that how we are
+[01:18:19] Student 1: Rest is fine.
+[01:18:23] Instructor: computing, that is why this example is being shown, OK?
+[01:18:29] Student 1: Sure, thank you, Sir.
+[01:18:32] Instructor: So far, so good. You are understanding, right?
+[01:18:39] Student 4: Yes, sir.
+[01:18:39] Student 1: Yes, Sir.
+[01:18:42] Instructor: We will understand everything. We will, we are what we are doing. We are like preparing modules, modules, modules. And once these modules are integrated into the full thing, then you will have a clear concept. then you will have the clear concept. Because this module set up in such a way that things are like individual concepts, individual concepts, individual concepts. Now, as we proceed, these individual concepts will sum up into the overall concept. Then the things will become even more easier. for you to integrate the different concepts which we have been trying to understand. Right. So this is the same thing, right? This is the same thing. Again, the same thing. So only here the difference is that why we are taking this as the class 2 because this is the max probability, right? 68.7%.
+[01:19:47] Instructor: So the model has more confidence that this can be class 2 because its prediction is 0.687. So this is how you infer this. Suppose you have got something like W transpose X equal to this, then you apply softmax on this, then you get the Y hat as this, then how you interpret that what will be your class, because the value is predicted class will be two. because the class 2 is something like which is having the highest confidence.
+[01:20:25] Student 8: Sir, here can we say whatever the feature given, they all lie, they are part of a class 2, that's what correct.
+[01:20:35] Instructor: Come again. I didn't understand. Come again.
+[01:20:37] Student 8: So, so, so here we have the like many features and we are saying that all these features are belong to class 2, correct or?
+[01:20:47] Instructor: No, no, no.
+[01:20:49] Student 8: Okay, then.
+[01:20:49] Instructor: These features, I mean, see, if you look into the data set, there were certain values of Y, right? So, your training is trying to understand that why this belongs to class 2. Because that is what you are trying to understand, if you can, if you can understand that, why? This is class 2, then only you can predict that whether particular thing falls in class 2 when you get unknown examples, right? You are trying to understand why. You are trying to understand why and that is why you are training the model means it is like it is like something I am presented with a pattern and I am trying to understand that how I will remember this pattern.

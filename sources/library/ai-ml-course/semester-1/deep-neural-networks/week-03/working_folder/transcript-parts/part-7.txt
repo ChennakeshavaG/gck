@@ -1,0 +1,72 @@
+[02:03:57] Student 7: So, from exam point of view, like what we need to, we understand this guidance, from exam point of view, how the question comes from this.
+[02:04:05] Instructor: From exam points of view, you may be asked, like, what is gradient descent? Then you may be asked to compute the gradient update up to two iterations for a particular problem for a data set. OK, you may have to find the mean squared error. For in number of instances, this kind of problems will come.
+[02:04:24] Student 7: Okay so.
+[02:04:28] Instructor: There can come some conceptual questions like what is learning rate?
+[02:04:29] Student 7: Okay.
+[02:04:32] Instructor: What happens if the learning rate is very small, if it is very large? Why we are taking loss function as being squared error? What is the problem if we don't take the mean squared error as the loss function? What is bowl shape curve? Why it is considered as the loss function in integration? What advantage it has? This kind of questions you will get.
+[02:04:59] Student 3: So, can we also...
+[02:04:59] Instructor: What is the difference between what is the difference between Perceptron update
+[02:04:59] Student 7: Mm.
+[02:05:04] Instructor: and gradient descent update? What are the limitations of Perceptron? how linear regression solves the problem of perceptron. Yes, please carry on.
+[02:05:14] Student 3: Sir, can we are we also going to expect the programmatic questions which you were showing?
+[02:05:20] Instructor: Yes, yes, yes.
+[02:05:22] Student 3: Like, like this Python code and all.
+[02:05:25] Instructor: Coding will won't come, but mathematical thing what I showed you can come.
+[02:05:31] Student 3: Okay, thank you.
+[02:05:32] Instructor: OK, in that class, in that class I have showed you with one value of X, with only one instance, I will give you one sample problem as nodes where there will be three or four instances, so that you understand that how we find the Y i - y hat and for each of the instances and divide by N, OK? That one sample problem, I will share with you, OK?
+[02:05:58] Student 3: Okay, sir, so you...
+[02:05:58] Student 2: And could you please share this? Sorry, you got it.
+[02:06:01] Instructor: Yes, I will. I will share all these slides, PDFs, and my class annotation notes, everything with you with you today.
+[02:06:10] Student 2: No, no, the notebook which you showed us for the
+[02:06:10] Student 7: In the team, right?
+[02:06:13] Student 2: Google.
+[02:06:13] Instructor: Yes, that also I will, I will share with you.
+[02:06:15] Student 2: Yeah, yeah, okay, thank you.
+[02:06:17] Instructor: Both, both download. I mean, yesterday's class notebook and today,
+[02:06:19] Student 8: Ohh.
+[02:06:19] Student 3: So you.
+[02:06:22] Instructor: I mean last class notebook for session two, XOR and also, and this one also, okay?
+[02:06:29] Student 3: So you mean to say that whatever the algorithm we were going through in the lecture, like gradient, calculating the gradients and then loss error, a loss function and all those mathematical problems we can expect, but we are not going to have this Python
+[02:06:42] Instructor: Yes.
+[02:06:46] Student 3: programmatic questions. Like for example here,
+[02:06:47] Instructor: Now, programmatic questions we will get in the assignment.
+[02:06:50] Student 3: assignment, right? So like, for example, this would be like,
+[02:06:52] Instructor: Yes.
+[02:06:54] Student 3: like we can predict the learnings and predict those things based upon this Python programming that we can expect in the assignments, right? But not in the,
+[02:07:02] Instructor: Yes.
+[02:07:03] Student 3: but not in the exam.
+[02:07:05] Instructor: Now, in the exam, I have done some Mathematics, those kind of maths you can expect.
+[02:07:11] Student 3: Okay, Sir. Thank you, sir. So, could you please share those questions at least a little bit before our mid sem so that we can practice and then be ready?
+[02:07:21] Instructor: Yeah, I will. I will share the type of questions from each module after the end of each class. OK, so let that classification be over. OK, then I will share some sample problems with you. After the four modules, I mean the four lectures, I will share some notes with you. Those will be my personal notes. for the people who are doing my section classes, you can refer to them. I will share them in the Teams platform, okay?
+[02:07:47] Student 3: Thanks a lot, sir.
+[02:07:50] Student 8: Sir, there will be a lab session for us to go through this program.
+[02:07:56] Instructor: Lab session directly in not, but there will be webinars where you can have access to the labs. OK, I will show you the beats lab demonstration also during my classes. Today I didn't pull up, but I will show you how to use the beats lab also. in the next class maybe. And also in the webinars, the learning facilitators will be taking your webinars. And in the assignment also, we will get, I mean, ample scope of practice in the course. Okay.
+[02:08:33] Student 8: OK, so in lab they will in the webinar they will explain, and then we can practice by ourselves. OK,
+[02:08:38] Instructor: Yes, yes, yes.
+[02:08:39] Student 8: thank you.
+[02:08:41] Student 3: Sir, one more question, sorry. The webinar is only scheduled over the
+[02:08:42] Instructor: Ohh.
+[02:08:47] Student 3: weekday that we have seen. It's evening and the weekday.
+[02:08:49] Instructor: Yeah. Yes.
+[02:08:51] Student 3: So is it mandatory to join it because we sum up having the work?
+[02:08:56] Instructor: No, it's not mandatory. It's not mandatory. You try to join them. OK, but in any case, the recording will be there, which you can refer to at a LATA.
+[02:09:05] Student 3: Okay, thank you.
+[02:09:08] Instructor: Okay, so this is the test and the training error. So same thing, only that you will have to divide by N for the test cases, N test. So in our case, the like around 75 test cases were there. So in test cases, the test error is computed like this, dividing by 75. And in M train, the training error is calculated by dividing by 330 right, because that was the test split which we used for our program. So, the formula remains the same, only that value of North changes. Right? So this is the MSE. These are the different evaluation matrices. So we did with MSE, mean squared error. There is also another error function that is root mean squared error, where we are taking the root of this mean squared. And also there is mean absolute error, which is less sensitive to outliers
+[02:10:12] Instructor: because we are not taking the square. We are just removing the square from these values, just taking the mod of yi minus yi hat and dividing by L. Why this is less sensitive to errors? Because if error is 3, it stays as three. Right, it does not become nine. So that is why it becomes less sensitive to outliers. So, again, another is like R-square ; it is same if you look into the formula, it is same: 1 - i equal to 1 to north Y i - y hat whole square divided by i equal to 1 to north Y i - y bar whole square. Now, Y bar is the mean, OK? Y bar is dummy, so why is the ground group level? Y-hat is the predicted value, and Y-bar is the mean of the ground. So, if you just replace this by formula in
+[02:11:15] Instructor: the formula, then you will get the R square. So, R square equal to 1 means perfect fit. So how will you evaluate using R-squared? R-squared equal to 1, that means the model is perfect. R-squared is 0, that means model is not good at all. It is only predicting the mean. R-squared is less than 0, then model is worse. It is even worse than the baseline. It is so bad, so typical range of R-square is 0.7 to 0. 9. If, after getting the model, if your R-square range is between 0. 7 and 0.9, then it is a good model. So, Python implementation, I showed you. So these are some of the practical tips, like I told you. Learning rate, you can take a set of values and check that plot loss and iteration, and you will get to know that which learning rate is based. OK,
+[02:12:19] Instructor: so you can fine tune your model by changing the learning rates. That is one option. Then when to stop that training? As we saw in the graph, I told you that after 75 blocks only, the error almost becomes steady. So you need not have to continue till 200 iterations because the error was more or less steady, if you remember the graph which we got. So if we stop after the error is not changing much, if we stop the training after the error has reached a particular threshold without continuing the full 200 epochs, then it becomes early training, early stopping, right? It is early stopping. That is no need to continue till that 200 epochs. Because error has almost stabilized after first 75 epochs, so there is no point in continue training till 200 epochs, so that is why we need that stopping. Weight initialization that our weights are often initialized at zero. OK,
+[02:13:20] Instructor: that is 1 tricks that works well for linear regression. If we if we take all our weights and biases at zeros, we should avoid large initial values because this can cause divergence. Feature engineering, feature engineering means that if we can engineer some features out of the given features, right, so that will help us to understand more important relationship between X&amp;Y. Right. So, for example, derived features like price per square feet. We have price, we have the total square feet. Now, if you get price per square feet from the given values, so you can use that single derived feature to predict the price. right, of a particular house. So that is feature engineering. Why we need the feature scaling? Because if the features are randomly or haphazardly, some values are very large, some values are very small.
+[02:14:22] Instructor: So that will take time for convergence. That's why we use two types of feature scaling. One is the min-max scaling and another one is standardization. So, in min max spinning scaling, we do this: XJ minus minimum of XJ by max of XJ minus min of XJ. So, just let me show you one example.
+[02:14:48] Student 8: Sir, all this is available in Python or we need to prepare it this before Python?
+[02:14:53] Instructor: No, it is available in Python. If you see, we use the standard scalar,
+[02:14:55] Student 8: Okay, okay.
+[02:14:58] Instructor: but there can be some maths which can come. Suppose the X values are varying so much: 2, 200, 500, 10, 50. Suppose, so that means the features are not scaled at all. So, using standard scalar, how you can do this? You will just use this formula. You will just use this formula to scale the features XJ minus mean of XJ. So, XJ is this. So, what is the mean of XJ? Mean of XJ is 2, right? What is max of XJ? It is fiber date. So now you will do this one becomes zero. Because. It is xj minus mean of xj. So, it is 2 - 2. So, what does how does this becomes XJ minus
+[02:15:59] Instructor: min of XJ? So, this is 200 - 2 / x max minus XJ. So, this becomes 500 - 2. So, that feature becomes 198 minus by 498. So, this value will be a scaled feature. So, this way. All your features will be arranged within a particular value. Between zero and one, between zero and one. So this way you will scale the features down appropriate. So this is standard scaling. Scale to zero and one range, right? Using this formula again, for standardization, you will use a 0 mean and you need variance, so mean is 0 and variance is 1. Based on that, you will find out the features. So, these are the two types of scaling which you can do. In our program, if you remember, we used standard scaling.
+[02:16:59] Instructor: That is standardization. We used mean as zero and standard deviation as one to scale our features, but we could also have used min-max scaling. So, this min-max scalar and standard scalar, they are libraries available with Python in a scale art. So, depending on your problem, you can directly scale them using the appropriate library function. Right, so debugging whether the learning rate is too large or small, that you can check. Training words, but test error is high, so that means there is overfitting. We will come into these concepts in the next class in more detail when we deal with classification also, but overfitting is when your... Training error, training accuracy is high, but your test accuracy has gone up. Okay? So that means your model is over fitted. Loss not decreasing, loss has stabilized. Okay? So this can happen in our case, that loss stabilized because our learning
+[02:18:01] Instructor: rate was too small. If you remember in our program, it was 0. 05. Maybe for that reason also. So loss was not decreasing and it stabilized after 75 epochs. Loss oscillating learning rate is too large. So the case is that loss is sometimes increasing and then decreasing, increasing, decreasing. So that is loss oscillation. So these are the things which we learned that data initialization, what was our model, what was our objective to find the minimal, if you see, this was our MAC loss function and this is our weight update. So this is the things which we learned and this we need to iterate. The Undeliverable loss is minimum, so this is what we did. In the whole class. Right. So, I think you have understood that what we
+[02:19:02] Instructor: are trying to explain in this class. So we should control already many years late because I am done the class till it is now 1247. I have a classes at 1:30, so I will have to leave now. I will share all the materials and in the next class we will start with classification. We will have a brief lecture on overfitting and underfitting. And for today, let's conclude the class. Thank you very much. Have a nice Sunday.
+[02:19:36] Student 8: Thank you.
+[02:19:36] Instructor: Bye.
+[02:19:37] Student 2: Thank you, sir. Was a good session.
+[02:19:37] Student 3: Thank you, Sir.
+[02:19:38] Student 8: Thank you, bye.
