@@ -102,7 +102,7 @@ without it. Note: with scripts off, the demo block shows its full source code, b
     was inside it. In the browser a drag of the prior past the right edge stopped at 0.57. Touch
     is not affected. Fix: `addListener(window, 'mousemove', move)`.
 11. **Reminders without links.** Total probability (lines 28 and 104) has no link to
-    `week-03/06-the-law-of-total-probability`. "Mutually exclusive" (line 58) and "sample space"
+    `week-03/07-the-law-of-total-probability`. "Mutually exclusive" (line 58) and "sample space"
     (line 76) have no reminder. The map's link `ml/week-01/02-where-machine-learning-is-used`
     (spam and ham) is not used. Fix: link once at first use.
 12. **Line 28 states $P(E) = \sum_j P(E \mid H_j)P(H_j)$ before its condition.** The

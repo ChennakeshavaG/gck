@@ -224,7 +224,7 @@ P(A \cap B) &= 0.25 = 0.5 \times 0.5 \\
 \end{aligned}
 $$
 
-which is the test for independent events in [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/). Having a Visa card tells nothing about having a MasterCard, so a condition on one card leaves the chance of the other unchanged. When $A$ and $B$ are independent, so are $A$ and $B'$, and $A'$ and $B$, which is why parts (b) and (c) also equal their unconditional chances. [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/) works more problems of this kind.
+which is the test for independent events in [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/). Having a Visa card tells nothing about having a MasterCard, so a condition on one card leaves the chance of the other unchanged. When $A$ and $B$ are independent, so are $A$ and $B'$, and $A'$ and $B$, which is why parts (b) and (c) also equal their unconditional chances. [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) works more problems of this kind.
 
 Part (d) is not 0.5, because "at least one card" is a different condition. It removes the quarter of students with neither card, and none of them has a Visa card, so the share with a Visa card rises from 2 quarters of 4 to 2 of 3. The events $A$ and $A \cup B$ are dependent: knowing that a student has some card raises the chance that the student has a Visa card.
 
@@ -264,7 +264,7 @@ $$
 \end{aligned}
 $$
 
-In Java, with `a` true when the student plays cricket, `b` football and `c` tennis, `a && (b || c)` is the same test as `(a && b) || (a && c)`. The same law cuts an event into pieces in [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/). The result is still a union, now of two pieces. Second, the addition rule (also called inclusion-exclusion) acts on that union. With $X = A \cap B$ and $Y = A \cap C$ it reads
+In Java, with `a` true when the student plays cricket, `b` football and `c` tennis, `a && (b || c)` is the same test as `(a && b) || (a && c)`. The same law cuts an event into pieces in [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/). The result is still a union, now of two pieces. Second, the addition rule (also called inclusion-exclusion) acts on that union. With $X = A \cap B$ and $Y = A \cap C$ it reads
 
 $$
 \begin{aligned}
@@ -626,6 +626,8 @@ draw();
 > **Answers.**
 >
 > No sport, given no cricket, is $20 / 53 \approx 0.377$, up from 0.20. Every student with no sport is outside $A$, so setting the 47 cricket players aside removes none of them, and the same 20 are a larger share of the 53 left.
+
+[Conditional probability explorer: three events, 49 cases](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-conditional-probability-explorer/) has all the cases of the same 100 students, 49 of them in nine groups. Each is drawn on the circles, counted region by region and worked out from the seven base probabilities.
 
 ## What to remember
 

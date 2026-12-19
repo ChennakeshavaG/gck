@@ -36,7 +36,7 @@ smaller, highlighted part of the picture.
    nearest to yours; read the one or two your section of the map builds on, and reuse their
    figure conventions (how an event, a Venn region, a table cell and a tree branch are drawn):
    Week 2 (`.../introduction-to-statistical-methods/week-02/`): `04-experiments-sample-spaces-and-events`, `05-three-definitions-of-probability`, `06-probability-worked-examples`, `07-independent-and-dependent-events` (and 01 to 03 on spread).
-   Week 3 (`.../introduction-to-statistical-methods/week-03/`): `01-conditional-probability`, `02-the-multiplication-rule`, `03-conditional-probability-on-a-table-of-counts`, `04-conditional-probability-with-venn-regions`, `05-independent-events-worked-examples`, `06-the-law-of-total-probability`, `07-the-binary-channel`.
+   Week 3 (`.../introduction-to-statistical-methods/week-03/`): `01-conditional-probability`, `02-the-multiplication-rule`, `03-conditional-probability-on-a-table-of-counts`, `04-conditional-probability-with-venn-regions`, `06-independent-events-worked-examples`, `07-the-law-of-total-probability`, `08-the-binary-channel`.
    Two further approved examples from the other subject:
    `/Users/keshava-13944/gck/src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like.md`
    and, for worked maths drawn as figures,
@@ -112,7 +112,7 @@ Week 1: `01-types-of-data-and-levels-of-measurement`, `02-the-mean`, `03-the-mod
 Week 2: `01-range-variance-and-standard-deviation`, `02-quartiles-and-the-five-point-summary`,
 `03-box-plots-and-outliers`, `04-experiments-sample-spaces-and-events`, `05-three-definitions-of-probability`,
 `06-probability-worked-examples`, `07-independent-and-dependent-events`.
-Week 3: `01-conditional-probability`, `02-the-multiplication-rule`, `03-conditional-probability-on-a-table-of-counts`, `04-conditional-probability-with-venn-regions`, `05-independent-events-worked-examples`, `06-the-law-of-total-probability`, `07-the-binary-channel`.
+Week 3: `01-conditional-probability`, `02-the-multiplication-rule`, `03-conditional-probability-on-a-table-of-counts`, `04-conditional-probability-with-venn-regions`, `06-independent-events-worked-examples`, `07-the-law-of-total-probability`, `08-the-binary-channel`.
 Week 5 is written after this week; link forward to its file names only where the map says to:
 `01-why-naive-bayes-assumes-conditional-independence`, `02-the-naive-bayes-classifier`.
 

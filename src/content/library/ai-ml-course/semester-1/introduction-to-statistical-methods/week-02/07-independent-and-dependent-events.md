@@ -145,15 +145,36 @@ So the two ideas are linked, and still different. Mutually exclusive is a fact a
 
 ## Try it on one die
 
-The demo below starts on the first dependent pair. Tap faces in row A or row B to put them in or take them out; the third row shows the faces in both, and the lines underneath run the test. Find an independent pair in which neither event is empty or the whole of $S$. Then try to make $A$ and $B$ independent and mutually exclusive at once.
+On one die, independence can be checked by counting faces: when $A$ holds at least one face, $A$ and $B$ are independent when $B$'s share of all six faces equals $B$'s share of the faces in $A$.
 
-```js canvas title="Independent or not, on one die" size=340x306 hide-code
+```figure
+start
+B, the faces 4, 5 and 6, is filled; A is the loop. The same three faces of B are counted against the whole die and then against the five faces of A.
+```
+
+Take the first pair of [Two dependent pairs on one die](#two-dependent-pairs-on-one-die) again, $A = \{1, 2, 3, 4, 5\}$ and $B = \{4, 5, 6\}$. Before any news, $B$ holds 3 of the 6 faces, a chance of $\frac{1}{2}$. Told that $A$ happened, only the five faces of $A$ are left, and $B$ holds two of them, a chance of $\frac{2}{5}$. The news changed the chance of $B$, so the pair is dependent. The product test gives the same verdict:
+
+$$
+\begin{aligned}
+P(A)\,P(B) &= \tfrac{5}{6} \times \tfrac{3}{6} = \tfrac{15}{36} \\
+P(A \cap B) &= P(\{4, 5\}) \\
+&= \tfrac{2}{6} = \tfrac{12}{36}
+\end{aligned}
+$$
+
+These are the $\frac{5}{12}$ and $\frac{4}{12}$ of that section with top and bottom multiplied by 3: the demo below writes every pair over 36, which is $6 \times 6$, so the same comparison is shown here in that form.
+
+The demo starts on this pair, with row A in blue and row B in orange. Tap a face in row A or row B to put it in or take it out; the lines underneath give both shares, then the product test. With no face in $A$ there is no share of $A$ to take, so only the product test can decide.
+
+```js canvas title="Independent or not, on one die" size=340x330 hide-code
 // One die. Tap a face in row A or row B to put it in that event or take
 // it out. The third row shows the faces in both. Underneath, the demo
-// compares the product P(A) P(B) with P(A and B), the chance of both.
+// gives B's share of the whole die and B's share of the faces in A (when
+// A has a face, equal shares mean independent), then the product test:
+// P(A) P(B) against P(A and B), the chance of both, which decides.
 // Each face has chance 1/6, so with a faces in A, b in B and c in both:
-//   P(A) P(B) = (a/6)(b/6) = ab/36   and   P(A and B) = c/6 = 6c/36,
-// and A and B are independent exactly when ab = 6c.
+//   P(A) P(B) = (a/6)(b/6) = ab/36   and   P(A and B) = c/6 = 6c/36.
+// Both are written over 36 only so that they can be compared.
 // Start with A = {1, 2, 3, 4, 5} and B = {4, 5, 6}. Index 0 is unused.
 var inA = [false, true, true, true, true, true, false];
 var inB = [false, false, false, false, true, true, true];
@@ -172,6 +193,13 @@ function list(arr) {
   var s = [];
   for (var f = 1; f <= 6; f++) if (arr[f]) s.push(f);
   return '{' + s.join(', ') + '}';
+}
+// A fraction p/q in lowest terms: 3/6 becomes 1/2, 0/5 becomes 0, 4/4 becomes 1.
+function gcd(p, q) { return q === 0 ? p : gcd(q, p % q); }
+function frac(p, q) {
+  if (p === 0) return '0';
+  var g = gcd(p, q);
+  return q / g === 1 ? String(p / g) : (p / g) + '/' + (q / g);
 }
 //
 function drawRow(top, on, colour, label) {
@@ -208,19 +236,24 @@ function draw() {
   ctx.textAlign = 'left';
   ctx.font = '13px monospace';
   ctx.fillStyle = TEXT;
-  ctx.fillText('P(A) = ' + a + '/6    P(B) = ' + b + '/6', 8, 206);
-  // Both numbers are written over 36, so they can be compared at a glance.
-  ctx.fillText('product   ' + a + '/6 x ' + b + '/6 = ' + (a * b) + '/36', 8, 228);
-  ctx.fillText('both      ' + list(inA.map(function (v, f) { return v && inB[f]; })) + ' = ' + c + '/6 = ' + (6 * c) + '/36', 8, 250);
+  // The two shares. With no face in A there is nothing to take a share
+  // of, so the second line says so rather than divide by zero, and the
+  // product test below decides alone.
+  ctx.fillText('B\'s share of the die: ' + b + ' of 6 = ' + frac(b, 6), 8, 206);
+  ctx.fillText(a === 0 ? 'A is empty: only the product decides'
+    : 'B\'s share of A: ' + c + ' of A\'s ' + a + ' faces = ' + frac(c, a), 8, 226);
+  // The product test, both sides over 36.
+  ctx.fillText('product  ' + a + '/6 x ' + b + '/6 = ' + (a * b) + '/36', 8, 252);
+  ctx.fillText('both     ' + list(inA.map(function (v, f) { return v && inB[f]; })) + ' = ' + c + '/6 = ' + (6 * c) + '/36', 8, 272);
   // The verdict, and a second line when A and B share no face.
   var indep = a * b === 6 * c;
   ctx.font = '15px monospace';
   ctx.fillStyle = indep ? ACOL : BCOL;
-  ctx.fillText(indep ? 'equal: independent' : 'not equal: dependent', 8, 276);
+  ctx.fillText(indep ? 'product = both: independent' : 'product differs: dependent', 8, 300);
   if (c === 0) {
     ctx.font = '13px monospace';
     ctx.fillStyle = DIM;
-    ctx.fillText('no face in both: mutually exclusive', 8, 296);
+    ctx.fillText('no face in both: mutually exclusive', 8, 320);
   }
 }
 //
@@ -259,7 +292,19 @@ addListener(canvas, 'touchstart', press);
 draw();
 ```
 
-Each face has chance $\frac{1}{6}$, so with $a$ faces in $A$, $b$ in $B$ and $c$ in both, the test $\frac{a}{6} \times \frac{b}{6} = \frac{c}{6}$ comes down to $ab = 6c$. Three faces and two faces sharing one pass, as do four and three sharing two, the pair $\{1, 2, 3, 4\}$ and $\{1, 2, 5\}$.
+First, find an independent pair in which neither event is empty or the whole die.
+
+> **Answers.**
+>
+> $A = \{1, 2, 3, 4\}$ and $B = \{1, 2, 5\}$: $B$ holds 3 of the 6 faces and 2 of the 4 faces of $A$, $\frac{1}{2}$ both ways. The product, $\frac{4}{6} \times \frac{3}{6} = \frac{12}{36}$, equals both, $\frac{2}{6} = \frac{12}{36}$. A smaller pair is $A = \{1, 2, 3\}$ and $B = \{3, 4\}$: $B$ holds 2 of the 6 faces and 1 of the 3 faces of $A$, $\frac{1}{3}$ both ways.
+
+Counting gives a shortcut: $A$ and $B$ are independent when the number of faces in $A$ times the number in $B$ equals 6 times the number in both. With $a$ faces in $A$, $b$ in $B$ and $c$ in both, the test is $\frac{a}{6} \times \frac{b}{6} = \frac{c}{6}$, and multiplying both sides by 36 gives $ab = 6c$. For $\{1, 2, 3, 4\}$ and $\{1, 2, 5\}$, $4 \times 3 = 6 \times 2$.
+
+Then try to make $A$ and $B$ independent and mutually exclusive at once, with at least one face in each.
+
+> **Answers.**
+>
+> It cannot be done. With no face in both, the chance of both is 0, while the product of two chances above 0 is above 0. In words: once $A$ has happened, $B$ cannot happen, so its chance drops to 0, which is a change. A pair can be both only when one event is empty, as the demo shows when every face is taken out of $A$: there is then no share of $A$ to compare, and the product test decides, 0 against 0. [Mutually exclusive events are not independent](#mutually-exclusive-events-are-not-independent) gives the reason in general.
 
 ## What to remember
 
@@ -275,7 +320,7 @@ Each face has chance $\frac{1}{6}$, so with $a$ faces in $A$, $b$ in $B$ and $c$
 1. On one die, $A = \{1, 2\}$ and $B = \{2, 3, 4\}$. Are $A$ and $B$ independent?
 2. Two dice are thrown. $A$ is "the first die shows 6" and $B$ is "the sum is 7". Are they independent? Then answer again with $B$ as "the sum is 12".
 3. Find the error: "$A$ and $B$ have no outcome in common, so they have nothing to do with each other, so they are independent."
-4. On one die, build a pair of events that are independent and mutually exclusive, and a pair that are independent and not mutually exclusive.
+4. On one die, take $A = S$, the whole sample space, and then $A = \varnothing$, the null event. Is each of them independent of every $B$? Which of the two is also mutually exclusive with a $B$ that holds at least one face?
 5. $A$ and $B$ are independent, with $P(A) = 0.5$ and $P(B) = 0.4$. Find $P(A \cup B)$ with the addition rule of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/).
 6. Draw the six faces of a die and put a loop round $A = \{1, 2, 3\}$. Fill a $B$ of two faces that makes $A$ and $B$ independent, and write the test beside it.
 
@@ -284,7 +329,7 @@ Each face has chance $\frac{1}{6}$, so with $a$ faces in $A$, $b$ in $B$ and $c$
 > 1. $P(A)\,P(B) = \frac{2}{6} \times \frac{3}{6} = \frac{1}{6}$, and $A \cap B = \{2\}$, so $P(A \cap B) = \frac{1}{6}$. The two sides are equal: independent.
 > 2. $B$ holds the six pairs $(1, 6), (2, 5), \ldots, (6, 1)$, so $P(B) = \frac{6}{36} = \frac{1}{6}$, and $A \cap B = \{(6, 1)\}$, so $P(A \cap B) = \frac{1}{36} = \frac{1}{6} \times \frac{1}{6}$: independent. With "the sum is 12", $B = \{(6, 6)\}$ and $A \cap B = \{(6, 6)\}$, so $P(A \cap B) = \frac{1}{36}$ while $P(A)\,P(B) = \frac{1}{6} \times \frac{1}{36} = \frac{1}{216}$: dependent. A sum of 12 needs a 6 on the first die, so the news of $A$ raises its chance from $\frac{1}{36}$ to $\frac{1}{6}$.
 > 3. Having no outcome in common makes the events mutually exclusive, and then the chance of both is 0. Unless one of them has probability 0, the product of their chances is above 0, so they are dependent: if one happens, the other does not.
-> 4. Independent and mutually exclusive: one event must have probability 0, so on a fair die it is the null event, with any other event, such as $\varnothing$ and $\{1, 2, 3\}$: the chance of both is $P(\varnothing) = 0$, and the product is $0 \times \frac{1}{2} = 0$. Independent and not mutually exclusive: even, $\{2, 4, 6\}$, and $\{1, 2\}$: $\frac{1}{2} \times \frac{1}{3} = \frac{1}{6} = P(\{2\})$.
+> 4. With $A = S$, the chance of both is $P(B)$ and the product is $1 \times P(B)$, so $S$ is independent of every $B$: the news that the roll landed in $S$ tells nothing. With $A = \varnothing$, there is no share of $A$ to take, and both sides of the product test are 0, so the null event is independent of every $B$ too. Only $\varnothing$ is also mutually exclusive with a $B$ that holds a face, since it holds no face at all; $S$ shares every face of $B$.
 > 5. Independence gives $P(A \cap B) = 0.5 \times 0.4 = 0.2$, so $P(A \cup B) = 0.5 + 0.4 - 0.2 = 0.7$.
 > 6. $B$ needs one face inside $A$ and one outside, such as $\{1, 4\}$: $P(A)\,P(B) = \frac{3}{6} \times \frac{2}{6} = \frac{1}{6}$, and $P(A \cap B) = P(\{1\}) = \frac{1}{6}$.
 
@@ -402,5 +447,22 @@ Each face has chance $\frac{1}{6}$, so with $a$ faces in $A$, $b$ in $B$ and $c$
   <text class="fig-note" x="154" y="148">both: 2/6 = 1/3</text>
   <text class="fig-note" x="154" y="164">product: 1/3</text>
   <text class="fig-text" x="154" y="182">independent</text>
+</svg>
+```
+
+```html figure=start
+<svg viewBox="0 0 300 176" role="img" aria-label="One die drawn twice as six faces, with B, the faces 4, 5 and 6, filled. Top, before any news: B is 3 of the 6 faces, a chance of 1/2. Bottom, told that A happened: A, the faces 1 to 5, is inside a loop, and B is 2 of those 5 faces, a chance of 2/5. The chance of B changed, so A and B are dependent.">
+  <style>.start-cell { fill: var(--surface); stroke: var(--line); } .start-on { fill: var(--accent); } .start-onnum { fill: var(--bg); } .start-loop { fill: none; stroke: var(--fg); stroke-width: 1.5; }</style>
+  <text class="fig-note" x="8" y="14">1  before any news</text>
+  <g data-count="6"><rect class="start-cell" x="12" y="30" width="26" height="26" rx="3" data-item/><text class="fig-note" x="25" y="47" text-anchor="middle">1</text><rect class="start-cell" x="42" y="30" width="26" height="26" rx="3" data-item/><text class="fig-note" x="55" y="47" text-anchor="middle">2</text><rect class="start-cell" x="72" y="30" width="26" height="26" rx="3" data-item/><text class="fig-note" x="85" y="47" text-anchor="middle">3</text><rect class="start-on" x="102" y="30" width="26" height="26" rx="3" data-item/><text class="fig-text start-onnum" x="115" y="47" text-anchor="middle">4</text><rect class="start-on" x="132" y="30" width="26" height="26" rx="3" data-item/><text class="fig-text start-onnum" x="145" y="47" text-anchor="middle">5</text><rect class="start-on" x="162" y="30" width="26" height="26" rx="3" data-item/><text class="fig-text start-onnum" x="175" y="47" text-anchor="middle">6</text></g>
+  <text class="fig-note" x="100" y="78" text-anchor="middle">S, all six faces</text>
+  <text class="fig-note" x="200" y="40">B in S: 3 of 6</text>
+  <text class="fig-text" x="200" y="58">chance 1/2</text>
+  <text class="fig-note" x="8" y="104">2  told that A happened</text>
+  <g data-count="6"><rect class="start-cell" x="12" y="120" width="26" height="26" rx="3" data-item/><text class="fig-note" x="25" y="137" text-anchor="middle">1</text><rect class="start-cell" x="42" y="120" width="26" height="26" rx="3" data-item/><text class="fig-note" x="55" y="137" text-anchor="middle">2</text><rect class="start-cell" x="72" y="120" width="26" height="26" rx="3" data-item/><text class="fig-note" x="85" y="137" text-anchor="middle">3</text><rect class="start-on" x="102" y="120" width="26" height="26" rx="3" data-item/><text class="fig-text start-onnum" x="115" y="137" text-anchor="middle">4</text><rect class="start-on" x="132" y="120" width="26" height="26" rx="3" data-item/><text class="fig-text start-onnum" x="145" y="137" text-anchor="middle">5</text><rect class="start-on" x="162" y="120" width="26" height="26" rx="3" data-item/><text class="fig-text start-onnum" x="175" y="137" text-anchor="middle">6</text></g>
+  <rect class="start-loop" x="9" y="114" width="151" height="38" rx="3"/>
+  <text class="fig-note" x="85" y="168" text-anchor="middle">A = {1, 2, 3, 4, 5}</text>
+  <text class="fig-note" x="200" y="130">B in A: 2 of 5</text>
+  <text class="fig-text" x="200" y="148">chance 2/5</text>
 </svg>
 ```

@@ -1,6 +1,6 @@
-# Check: 06-the-law-of-total-probability.md
+# Check: 07-the-law-of-total-probability.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability.md`
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability.md`
 Sources: `slides.md` slides 22 to 27, `transcript.md` 01:24:21 to 01:44:10, `topic-map.md` section 06.
 Also read: week 4 `01-bayes-theorem-and-its-proof.md`, week 3 posts 05 and 07 (trees), week 2 posts 04, 05, 07, week 1 post 02.
 
@@ -35,7 +35,7 @@ Every number was recomputed (see "Recomputed" at the end). All of them are right
    Fix: add "only" at line 11, or drop it from the quote.
 
 3. **The link to post 07 is missing (B).** The topic map's Links list ends with post 07. The binary channel is the next use of the law, with a two-piece partition $A$, $\bar A$.
-   Fix: one clause after the gas station, such as "[A noisy binary channel](/library/.../week-03/07-the-binary-channel/) uses the law with two pieces."
+   Fix: one clause after the gas station, such as "[A noisy binary channel](/library/.../week-03/08-the-binary-channel/) uses the law with two pieces."
 
 4. **Part of the 01:33:06 answer is not carried (B, line 132).** The answer said first that $B$ need not be mutually exclusive with the $A_i$, and then that it need not be exhaustive with them. The post carries only the second part.
    Fix: line 132, "It need not be mutually exclusive with the $A_i$, or exhaustive together with them; both conditions are about the $A_i$ only."

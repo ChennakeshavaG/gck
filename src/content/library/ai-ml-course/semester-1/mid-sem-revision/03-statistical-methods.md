@@ -101,7 +101,7 @@ The usual questions:
 - A rare disease and a test with a given sensitivity (the chance the test is positive for someone with the disease) and specificity (the chance it is negative for someone without it).
 - Bayes from a table of counts with one feature.
 
-Where to learn it: [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/), [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/), [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/), [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) and [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
+Where to learn it: [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/), [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/), [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) and [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
 
 Practice: a shop sends 45 percent of its parcels by courier A, 35 percent by courier B and 20 percent by courier C. Of their parcels, 4, 6 and 10 percent arrive late. (a) What is the probability that a parcel arrives late? (b) A parcel arrived late. What is the probability that courier B carried it? (c) What is the probability that a late parcel was not carried by courier A?
 
@@ -352,7 +352,7 @@ Two events are **mutually exclusive** if they cannot happen together, $P(A \cap 
 - Show that two events with non-zero probabilities cannot be both mutually exclusive and independent.
 - $P(A^c \cap B^c)$ for independent events.
 
-Where to learn it: [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) and [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/).
+Where to learn it: [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) and [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/).
 
 Practice: say whether each statement is true or false, and give the reason. $P(A) = 0.4$ and $P(B) = 0.35$ throughout (a) to (c). (a) If $A$ and $B$ are independent, then $P(A \cap B) = 0$. (b) If $A$ and $B$ are independent, then $P(A^c \cap B^c) = 0.39$. (c) If $P(A \cup B) = 0.61$, then $A$ and $B$ are independent. (d) Events $E$ and $F$ with $P(E) = 0.55$ and $P(F) = 0.2$ can be both mutually exclusive and independent.
 

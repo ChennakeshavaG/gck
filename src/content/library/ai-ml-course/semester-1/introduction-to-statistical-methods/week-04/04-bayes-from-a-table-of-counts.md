@@ -25,7 +25,7 @@ $$
 P(Y \mid S) = \frac{P(S \mid Y)\,P(Y)}{P(S)}
 $$
 
-with the denominator expanded by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/) over the two classes:
+with the denominator expanded by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) over the two classes:
 
 $$
 \begin{aligned}
@@ -129,7 +129,7 @@ $$
 P(Y \mid S) = \frac{3/14}{5/14} = \frac{3}{5}
 $$
 
-The multiplication rule gives the same numerator from the other direction, $P(S \mid Y)\,P(Y) = \frac{3}{9} \cdot \frac{9}{14} = \frac{3}{14}$. Bayes' theorem is the definition of conditional probability with the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) in the numerator and the law of total probability in the denominator, so with the full table it is a longer road to the same place. A conditional probability needs only the chance of both events and the chance of the condition, whether or not the events are dependent; "conditional" and "dependent" were told apart in the same way in [the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/).
+The multiplication rule gives the same numerator from the other direction, $P(S \mid Y)\,P(Y) = \frac{3}{9} \cdot \frac{9}{14} = \frac{3}{14}$. Bayes' theorem is the definition of conditional probability with the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) in the numerator and the law of total probability in the denominator, so with the full table it is a longer road to the same place. A conditional probability needs only the chance of both events and the chance of the condition, whether or not the events are dependent; "conditional" and "dependent" were told apart in the same way in [the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
 
 The long route is still worth working once, because it shows each piece of the theorem as a number that can be checked against the table. In database terms, with the full table the answer is a `GROUP BY` on weather and play followed by one division. Bayes' theorem is what remains when only per-class summaries were kept, such as "of the days he played, a third were sunny", and the rows themselves are gone.
 

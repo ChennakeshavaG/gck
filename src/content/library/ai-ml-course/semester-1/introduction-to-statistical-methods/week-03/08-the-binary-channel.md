@@ -6,7 +6,7 @@ description: "How to find the chance that a 1 arrives over a channel that someti
 
 A classifier can be pictured as a noisy channel: the true class goes in, a predicted class comes out, and some come out flipped. Two questions come up: how often it says "positive", and how likely a case it calls positive is to be positive. The second is the model's precision ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). Both have exact answers on the simplest channel, one that carries only 0s and 1s, using three tools from this week.
 
-A [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) $P(B \mid A)$, read "B given A", is the chance of $B$ once $A$ is known to have happened, $P(A \cap B) / P(A)$. [The multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) multiplies $P(A)$ across: $P(A \cap B) = P(B \mid A)\,P(A)$. [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/) adds such products over events that cut the sample space $S$ into pieces with no gaps and no overlaps.
+A [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) $P(B \mid A)$, read "B given A", is the chance of $B$ once $A$ is known to have happened, $P(A \cap B) / P(A)$. [The multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) multiplies $P(A)$ across: $P(A \cap B) = P(B \mid A)\,P(A)$. [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) adds such products over events that cut the sample space $S$ into pieces with no gaps and no overlaps.
 
 ## The channel
 
@@ -72,7 +72,7 @@ For a sent 0, "not correctly received" can only mean arriving as a 1, with chanc
 
 ## (a) The chance that a 1 is received
 
-A 1 can arrive in two ways: a 1 is sent and kept, or a 0 is sent and flipped. A tree diagram, first drawn in [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/), shows both stages in order, with each branch carrying the chance of its stage given the path so far.
+A 1 can arrive in two ways: a 1 is sent and kept, or a 0 is sent and flipped. A tree diagram, first drawn in [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/), shows both stages in order, with each branch carrying the chance of its stage given the path so far.
 
 ```figure
 tree
@@ -143,7 +143,7 @@ Finding $P(A \mid B)$ from $P(B \mid A)$ turns a conditional probability round, 
 The same two calculations come up wherever a hidden state is judged from a signal that can be wrong: error rates are measured on cases whose true state is known, and the question asked in use runs the other way.
 
 - A medical test, such as the blood test of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/): rates come from people whose condition is known, and a patient with a positive result wants the chance of the disease given the result.
-- A spam filter that judges email by features, like the spam features of [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/): training data give how often a word appears in spam, and the filter needs the chance that an email with that word is spam.
+- A spam filter that judges email by features, like the spam features of [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/): training data give how often a word appears in spam, and the filter needs the chance that an email with that word is spam.
 - A channel with noise, as here.
 - Scoring a classifier. Recall is $P(\text{flagged} \mid \text{positive})$ and precision is $P(\text{positive} \mid \text{flagged})$: one cell over two different totals, as [Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) explains. They are the same turn as part (b).
 

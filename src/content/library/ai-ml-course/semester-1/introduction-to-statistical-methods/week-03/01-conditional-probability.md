@@ -10,12 +10,20 @@ So far most probabilities have been found by counting: the favourable outcomes d
 
 ## When news changes a probability
 
-Twenty people come to a clinic with the same symptoms, and 8 of them have a particular disease. Each is given a blood test. The numbers below are made up, small enough to count. Before looking at the figure, decide: for a person whose test comes back negative, does the chance of having the disease drop to zero, drop part of the way, or stay as it was?
+Twenty people come to a clinic with the same symptoms, and 8 of them have a particular disease. Each is given a blood test, which comes back negative for 11 of them and positive for 9. The numbers are made up, small enough to count. Before looking at the figure, decide: for a person whose test comes back negative, does the chance of having the disease drop to zero, drop part of the way, or stay as it was?
 
 ```figure
 news
-The same 20 people twice; a filled square has the disease. The top row is the 11 whose test will be negative, the bottom row the 9 whose test will be positive. Before the test, 8 of the 20 have the disease. Once the test is known to be negative, only the 11 people in the box count, and 1 of them has the disease.
+The same 20 people twice, one square each. The rows sort them by test result: 11 negative on top, 9 positive below. The fill shows the disease: a filled square has it, an empty square does not. Over all 20 people, 8 squares are filled. Once the test is known to be negative, only the 11 people in the box count, and 1 of them is filled.
 ```
+
+The same 20 people as counts. The rows are the test result. The columns say whether the person has the disease: Ill means they have it, Not ill means they do not.
+
+| Test | Ill | Not ill | All |
+| --- | --- | --- | --- |
+| Negative | 1 | 10 | 11 |
+| Positive | 7 | 2 | 9 |
+| All | 8 | 12 | 20 |
 
 Before the test, the chance that a person has the disease is $\frac{8}{20} = 0.4$. After a negative test, only the 11 negatives count, and 1 of them has the disease, so the chance falls to $\frac{1}{11}$, about 0.09.
 
@@ -226,16 +234,16 @@ The clinic is the opposite case. $P(B \mid A) = \frac{1}{11}$ and $P(B) = 0.4$ d
 ## Figures
 
 ```html figure=news
-<svg viewBox="0 0 300 222" role="img" aria-label="The same 20 people drawn twice as squares; a filled square has the disease. Before the test: the top row of 11 is labelled negative and the bottom row of 9 positive; 8 squares are filled, 1 in the top row and 7 in the bottom row, so 8 of 20 have the disease, 0.4. After a negative test: the 11 people of the negative row are boxed; the positive row is faded and labelled left out. 1 of the 11 has the disease, about 0.09.">
-  <style>.news-sick { fill: var(--accent); } .news-well { fill: none; stroke: var(--muted); } .news-box { fill: none; stroke: var(--fg); stroke-width: 1.5; } .news-fade { opacity: 0.3; }</style>
-  <text class="fig-text" x="8" y="14">before the test</text>
+<svg viewBox="0 0 300 222" role="img" aria-label="The same 20 people drawn twice as squares; a filled square has the disease and an empty square does not. All 20 people: the top row of 11 is labelled 11 negative and the bottom row of 9 is labelled 9 positive; 8 squares are filled, 1 in the top row and 7 in the bottom row, so 8 of 20 have the disease, 0.4. After a negative test: the 11 people of the negative row are boxed; the positive row is faded and labelled 9 positive: out. 1 of the 11 has the disease, about 0.09.">
+  <style>.news-sick { fill: var(--accent); } .news-well { fill: none; stroke: var(--fg); stroke-width: 1.2; } .news-box { fill: none; stroke: var(--fg); stroke-width: 1.5; } .news-fade { opacity: 0.3; }</style>
+  <text class="fig-text" x="8" y="14">all 20 people</text>
   <g data-count="20">
   <rect data-item class="news-sick" x="12" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="30" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="48" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="66" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="84" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="102" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="120" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="138" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="156" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="174" y="24" width="14" height="14" rx="2"/><rect data-item class="news-well" x="192" y="24" width="14" height="14" rx="2"/>
   <rect data-item class="news-sick" x="12" y="50" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="30" y="50" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="48" y="50" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="66" y="50" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="84" y="50" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="102" y="50" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="120" y="50" width="14" height="14" rx="2"/><rect data-item class="news-well" x="138" y="50" width="14" height="14" rx="2"/><rect data-item class="news-well" x="156" y="50" width="14" height="14" rx="2"/>
   </g>
-  <text class="fig-note" x="218" y="35">negative</text>
-  <text class="fig-note" x="178" y="61">positive</text>
-  <text class="fig-note" x="8" y="84">filled: disease</text>
+  <text class="fig-note" x="218" y="35">11 negative</text>
+  <text class="fig-note" x="178" y="61">9 positive</text>
+  <text class="fig-note" x="8" y="84">filled: disease, empty: no disease</text>
   <text class="fig-text" x="8" y="106">disease: 8 of 20 = 0.4</text>
   <text class="fig-text" x="8" y="134">given a negative test: 11 people</text>
   <rect class="news-box" x="6" y="141" width="206" height="26" rx="2"/>
@@ -243,8 +251,8 @@ The clinic is the opposite case. $P(B \mid A) = \frac{1}{11}$ and $P(B) = 0.4$ d
   <rect data-item class="news-sick" x="12" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="30" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="48" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="66" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="84" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="102" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="120" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="138" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="156" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="174" y="147" width="14" height="14" rx="2"/><rect data-item class="news-well" x="192" y="147" width="14" height="14" rx="2"/>
   <g class="news-fade"><rect data-item class="news-sick" x="12" y="175" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="30" y="175" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="48" y="175" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="66" y="175" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="84" y="175" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="102" y="175" width="14" height="14" rx="2"/><rect data-item class="news-sick" x="120" y="175" width="14" height="14" rx="2"/><rect data-item class="news-well" x="138" y="175" width="14" height="14" rx="2"/><rect data-item class="news-well" x="156" y="175" width="14" height="14" rx="2"/></g>
   </g>
-  <text class="fig-note" x="218" y="158">negative</text>
-  <text class="fig-note" x="178" y="186">positive, left out</text>
+  <text class="fig-note" x="218" y="158">11 negative</text>
+  <text class="fig-note" x="178" y="186">9 positive: out</text>
   <text class="fig-text" x="8" y="212">disease: 1 of 11</text>
 </svg>
 ```

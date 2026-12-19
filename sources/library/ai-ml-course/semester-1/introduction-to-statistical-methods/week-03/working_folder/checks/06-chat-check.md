@@ -1,6 +1,6 @@
-# Check of the chat revision: 06-the-law-of-total-probability.md
+# Check of the chat revision: 07-the-law-of-total-probability.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability.md`, read against `git diff` (HEAD is the version before the revision).
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability.md`, read against `git diff` (HEAD is the version before the revision).
 Sources: `chat.md` exchange 11 (lines 282 to 313) and the shared data model (lines 25 to 38); `briefs/chat-fold.md` (assignment 06); `briefs/checker.md` A to F; `checks/06-check.md`; week 4 `01-bayes-theorem-and-its-proof.md`.
 Browser: localhost:4322, own tab, 375 by 812 light and 320 by 700 dark.
 

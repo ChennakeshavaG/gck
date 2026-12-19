@@ -50,6 +50,26 @@
     and the distributive law now points at post 04, which now explains it first.
 - The raw `transcript-parts/` are kept out of git because a few first names are spoken in
   them; the cleaned `transcript.md` is the record.
-- Not done: a finger test on a phone of the demos (posts 03, 04 and 05); the owner's
-  deploy.
 - Decided by the owner on 2026-12-14: the three-event section stays in post 04; no post 08. The chat revision is committed (48c329e).
+- 2026-12-20:
+  - The owner's own explorer copied into the sources as `conditional-probability-venn.html`.
+  - Posts 05 to 07 renumbered 06 to 08 to make room for the explorer; every link to them
+    updated.
+  - Post 05, the conditional probability explorer: the owner's explorer rebuilt for the
+    site with all 49 cases, by one agent; checked by a separate agent
+    (`checks/05-explorer-check.md`: 49 of 49 cases right in a script and in the browser;
+    3 must-fix, 9 suggestions) and fixed by a third. All applied but 11 (one label for the
+    first case on both pages), declined; 2 and 3 were the week page and post 04; 12 is told
+    to the owner on the week page. On a phone the circles and the result line now stay at the
+    top of the screen while the case buttons scroll beneath them; elsewhere a tap scrolls
+    them into view. The 49 cases rechecked after the
+    fixes: all right. First page on the site whose figure carries its own script.
+  - Post 04's Pick a case now ends with a link to the explorer.
+  - Reader fixes after the owner read them: week 2 post 07's "Try it on one die" and week 3
+    post 01's clinic figure, now with a table of the counts under it. Checked by a separate
+    agent (`checks/reader-fixes-check.md`: revision 1, 2 must-fix and 5 suggestions;
+    revision 2, no must-fix and 3 suggestions); all applied.
+  - Week page updated: the new page numbers, the explorer among the demos and in To check,
+    a skill for "exactly one" and "at most one", and a line on the reader fixes.
+- Not done: a finger test on a phone of the demos (posts 03, 04, 05 and 06); commit of the
+  2026-12-20 work; the owner's deploy.

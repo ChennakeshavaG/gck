@@ -106,9 +106,9 @@ do not remove the links.
 - `02-the-multiplication-rule`: the rule for two, three and n events
 - `03-conditional-probability-on-a-table-of-counts`: the loan defaults table, read by row and by column
 - `04-conditional-probability-with-venn-regions`: the subset example and the two credit cards
-- `05-independent-events-worked-examples`: two bags, with and without replacement, two spam features
-- `06-the-law-of-total-probability`: exhaustive events, partition, the proof, the tree diagram
-- `07-the-binary-channel`: the channel worked both ways; Bayes' theorem named for week 4
+- `06-independent-events-worked-examples`: two bags, with and without replacement, two spam features
+- `07-the-law-of-total-probability`: exhaustive events, partition, the proof, the tree diagram
+- `08-the-binary-channel`: the channel worked both ways; Bayes' theorem named for week 4
 
 Earlier weeks of this subject are at `/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-NN/<file>/`.
 Week 1: `01-types-of-data-and-levels-of-measurement`, `02-the-mean`, `03-the-mode`, `04-the-median`,

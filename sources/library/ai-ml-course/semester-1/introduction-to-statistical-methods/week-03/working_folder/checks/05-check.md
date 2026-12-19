@@ -1,4 +1,4 @@
-# Check: 05-independent-events-worked-examples.md
+# Check: 06-independent-events-worked-examples.md
 
 Checked 2026-12-13 against `slides.md` (slides 14 to 21), `transcript.md` 01:01:35 to
 01:24:21, the post's section of `topic-map.md` and the writer brief. Line numbers are the

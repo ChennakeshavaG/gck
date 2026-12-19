@@ -177,14 +177,14 @@ With $B = \{1, 3\}$, $P(B \mid A_1) = \frac12$ and $P(A_1) = \frac26$, and the s
 
 ## The tree diagram
 
-A **tree diagram**, first drawn in [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/), has a branch for each result of a stage, labelled with its probability given the stages before; the end of a path through the stages is a **leaf**, and it holds the product of the branches along the path. The law reads off a tree whose first stage is the partition and whose second stage is $B$.
+A **tree diagram**, first drawn in [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/), has a branch for each result of a stage, labelled with its probability given the stages before; the end of a path through the stages is a **leaf**, and it holds the product of the branches along the path. The law reads off a tree whose first stage is the partition and whose second stage is $B$.
 
 ```figure
 tree
 The start is the whole sample space, S. Multiply along each path: first P(Ai), then P(B given Ai). Only the branches that end in B are drawn.
 ```
 
-By [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), the leaf of the path through $A_i$ is $P(A_i \cap B)$, and adding the leaves that end in $B$ is the law. The first branches add to 1, because the $A_i$ form a partition. The "second adult is right-handed" sum of [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/) was this law already, with the first pick, right-handed or left-handed, as the partition.
+By [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), the leaf of the path through $A_i$ is $P(A_i \cap B)$, and adding the leaves that end in $B$ is the law. The first branches add to 1, because the $A_i$ form a partition. The "second adult is right-handed" sum of [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) was this law already, with the first pick, right-handed or left-handed, as the partition.
 
 ## The gas station, worked
 
@@ -206,7 +206,7 @@ P(B) &= 0.3 \times 0.4 + 0.6 \times 0.35 \\
 \end{aligned}
 $$
 
-The chance that the next customer fills the tank is 0.455, the share counted from the 200 squares. The "not B" leaves add to $0.28 + 0.14 + 0.125 = 0.545$, which is $1 - 0.455$. [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-binary-channel/) uses the law with two pieces, a 0 sent or a 1 sent.
+The chance that the next customer fills the tank is 0.455, the share counted from the 200 squares. The "not B" leaves add to $0.28 + 0.14 + 0.125 = 0.545$, which is $1 - 0.455$. [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/) uses the law with two pieces, a 0 sent or a 1 sent.
 
 The answer depends on the mix as well as the rates.
 

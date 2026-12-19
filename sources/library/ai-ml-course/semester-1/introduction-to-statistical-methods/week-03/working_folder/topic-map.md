@@ -405,7 +405,7 @@ again, and say once that the letters changed.
   (addition and complement rules, and its split of $B$ into $A \cap B$ and $B \cap A^c$),
   `ism/week-02/06` ("at least one" is the union), post 05 (independence).
 
-## 05-independent-events-worked-examples.md: "[Draft] Independent events, worked: two bags, drawing with and without replacement, and spam features"
+## 06-independent-events-worked-examples.md: "[Draft] Independent events, worked: two bags, drawing with and without replacement, and spam features"
 
 - Transcript 01:01:35 to 01:24:21. Slides 14 to 21 (17, 18 and 20 are the deck's solution
   slides, each on screen for seconds).
@@ -545,7 +545,7 @@ again, and say once that the letters changed.
   `ml/week-01/05-supervised-learning` (Naive Bayes named), week 4's Naive Bayes post (file
   name from the week 4 map).
 
-## 06-the-law-of-total-probability.md: "[Draft] The law of total probability"
+## 07-the-law-of-total-probability.md: "[Draft] The law of total probability"
 
 - Transcript 01:24:21 to 01:44:10. Slides 22 to 27.
 - Headings, in order:
@@ -652,7 +652,7 @@ again, and say once that the letters changed.
   covering $S$), `ism/week-02/05` (axiom 3 for many events), `ism/week-01/02-the-mean`
   (mean from a table of counts), `mfml/week-02/02-vector-spaces` (distributivity), post 07.
 
-## 07-the-binary-channel.md: "[Draft] A noisy binary channel: total probability, and turning a condition round"
+## 08-the-binary-channel.md: "[Draft] A noisy binary channel: total probability, and turning a condition round"
 
 - Transcript 01:44:10 to 01:57:16, 01:59:46 to 02:00:11 (naming the events) and 02:00:29
   to 02:01:09 (real applications). Slides 28 to 31.

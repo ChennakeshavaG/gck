@@ -66,7 +66,7 @@ $$
 \end{aligned}
 $$
 
-The numerator is this product times the prior $P(\text{Sports})$. The denominator comes from the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/): a sentence is either Sports or Not Sports, so
+The numerator is this product times the prior $P(\text{Sports})$. The denominator comes from the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/): a sentence is either Sports or Not Sports, so
 
 $$
 \begin{aligned}

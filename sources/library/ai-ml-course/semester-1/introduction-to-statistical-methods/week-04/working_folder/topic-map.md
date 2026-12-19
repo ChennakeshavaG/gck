@@ -47,11 +47,11 @@ ism under `introduction-to-statistical-methods/`):
     writing the notation;
   - `week-03/04-conditional-probability-with-venn-regions`: a subset and the two credit
     cards, each answer found as a region of a Venn diagram;
-  - `week-03/05-independent-events-worked-examples`: the spam example with two independent
+  - `week-03/06-independent-events-worked-examples`: the spam example with two independent
     features, "offer" (0.6) and a suspicious link (0.4), and the first tree diagram;
-  - `week-03/06-the-law-of-total-probability`: exhaustive events, partition, the distributive
+  - `week-03/07-the-law-of-total-probability`: exhaustive events, partition, the distributive
     law, the proof and the tree diagram with the paths added;
-  - `week-03/07-the-binary-channel`: part (b),
+  - `week-03/08-the-binary-channel`: part (b),
     $P(\text{1 sent} \mid \text{1 received}) = \frac{0.95 \times 0.4}{0.44} = 0.864$, worked
     without the name, and Bayes' theorem named for week 4.
 
@@ -79,7 +79,7 @@ ism under `introduction-to-statistical-methods/`):
   1. Where this sits: last week gave conditional probability, independent events and total
      probability (the recap, 00:00:20 to 00:00:42); this week turns a conditional probability
      round. Bayes' theorem is used for prediction and forecasting from past data (00:01:42).
-  2. A problem already met: the binary channel of `week-03/07-the-binary-channel`, part (b),
+  2. A problem already met: the binary channel of `week-03/08-the-binary-channel`, part (b),
      one paragraph and a link (not worked again). The channel's error rates give
      $P(\text{received} \mid \text{sent})$; the question wants
      $P(\text{sent} \mid \text{received})$. Week 3 got 0.864 by writing the numerator with the
@@ -150,7 +150,7 @@ ism under `introduction-to-statistical-methods/`):
 - Added beyond the lecture:
   - The one-line reason the pieces $A \cap E_i$ do not overlap:
     $(A \cap E_i) \cap (A \cap E_j) = A \cap (E_i \cap E_j) = \varnothing$ (week 3 gave it for
-    total probability in `week-03/06-the-law-of-total-probability`; a reminder and a link).
+    total probability in `week-03/07-the-law-of-total-probability`; a reminder and a link).
   - Why the weaker condition costs nothing in practice: if the $E_i$ only cover $A$, add one
     more event $E_{n+1} = S \setminus \bigcup E_i$ when its probability is above 0; since
     $A \cap E_{n+1} = \varnothing$, its term $P(A \cap E_{n+1})$ is 0 and the sum is
@@ -165,7 +165,7 @@ ism under `introduction-to-statistical-methods/`):
   answers at 00:04:31 ("the denominator is the probability of $A$", a good observation) and
   00:06:19 ("the events are exclusive": true for both theorems, so not the difference).
 - Links: `week-03/01-conditional-probability`, `week-03/02-the-multiplication-rule`,
-  `week-03/06-the-law-of-total-probability`, `week-03/07-the-binary-channel`;
+  `week-03/07-the-law-of-total-probability`, `week-03/08-the-binary-channel`;
   `ism/week-02/04-experiments-sample-spaces-and-events` (mutually exclusive, union,
   intersection); `ism/week-02/05-three-definitions-of-probability` (axiom 3 for $n$ events);
   post 02 (the examples), post 03 (the names prior, likelihood, posterior).
@@ -249,11 +249,11 @@ ism under `introduction-to-statistical-methods/`):
   spam" is the "ham" of the same post; the detection rate is the recall of
   `ml/week-01/03-when-the-data-is-wrong`, and the self-test answer $\frac{99}{104}$, the chance
   a flagged email is spam, is the filter's precision (`ml/week-02/06-judging-a-model-and-the-workflow`),
-  the same pair `week-03/07-the-binary-channel` shows. One clause that a small base rate is
+  the same pair `week-03/08-the-binary-channel` shows. One clause that a small base rate is
   class imbalance seen from the data side (`ml/week-01/03`).
 - Links: post 01 (the theorem), post 03 (prior and posterior),
   `week-03/03-conditional-probability-on-a-table-of-counts` (the method),
-  `week-03/06-the-law-of-total-probability` (the denominator, and the gas station example of
+  `week-03/07-the-law-of-total-probability` (the denominator, and the gas station example of
   the same shape), `ml/week-01/02-where-machine-learning-is-used` (false positive, ham),
   `ml/week-01/03-when-the-data-is-wrong` (recall, class imbalance),
   `ml/week-02/06-judging-a-model-and-the-workflow` (precision).
@@ -323,7 +323,7 @@ ism under `introduction-to-statistical-methods/`):
     Week 3's spam example (its slide 19) used two independent features, "offer" with
     probability 0.6 and a suspicious link with 0.4, and was an exercise on independent events,
     not on Bayes' theorem; there was no attachment. The two share only the word "offer". The
-    post says so in one line and links `week-03/05-independent-events-worked-examples`.
+    post says so in one line and links `week-03/06-independent-events-worked-examples`.
   - Slide 12 says the posteriors add to 1 for hypotheses that are "mutually exclusive and
     exhaustive". True, and the condition can be weaker: as in post 01, covering the evidence is
     enough, since $\sum_i P(H_i \mid E) = \frac{\sum_i P(H_i \cap E)}{P(E)} = \frac{P(E)}{P(E)} = 1$.
@@ -342,7 +342,7 @@ ism under `introduction-to-statistical-methods/`):
 - Links: post 01, post 02 (the examples named in the new words), post 04 (comparing
   numerators), post 05 and week 5 (Naive Bayes), `ml/week-03/08-the-words-of-the-textbook`
   (hypothesis), `ml/week-01/02-where-machine-learning-is-used` (spam and ham),
-  `week-03/05-independent-events-worked-examples` (the spam features),
+  `week-03/06-independent-events-worked-examples` (the spam features),
   `mfml/week-02/01-from-operations-to-groups` (feature vector).
 
 ## 04-bayes-from-a-table-of-counts.md: "[Draft] Bayes' theorem from a table of counts: will the player play?"
@@ -379,7 +379,7 @@ ism under `introduction-to-statistical-methods/`):
      theorem is the definition plus those two rules, so with a full table it is a longer road
      to the same place. A student's remark that the first student was confusing "conditional"
      with "dependent" (01:32:13), which the lecturer accepted, gets one clause and a link to
-     `week-03/06-the-law-of-total-probability`, where the same confusion came up as two
+     `week-03/07-the-law-of-total-probability`, where the same confusion came up as two
      questions (01:34:00 and 01:34:51 of week 3).
   7. So when is Bayes' theorem needed? Two cases. First, when only $P(E \mid H)$ and $P(H)$ are
      known and the joint counts are not, as in every example of posts 02 and 03 (the student's
@@ -467,7 +467,7 @@ ism under `introduction-to-statistical-methods/`):
 - Links: post 03 (prior, posterior, marginal probability, $\propto$), post 02 (word problems
   where only conditionals are given), post 05 (more than one feature),
   `week-03/03-conditional-probability-on-a-table-of-counts` (the loan table, contingency table, its
-  figure and demo), `week-03/06-the-law-of-total-probability` (conditional against dependent),
+  figure and demo), `week-03/07-the-law-of-total-probability` (conditional against dependent),
   `ml/week-01/05-supervised-learning` (feature, class, classifier, training data),
   `ism/week-01/02-the-mean` (frequency table).
 

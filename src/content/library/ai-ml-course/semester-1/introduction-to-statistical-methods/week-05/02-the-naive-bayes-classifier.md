@@ -95,7 +95,7 @@ The posterior for spam has the same denominator. Only its numerator changes, to 
 
 ## Where the second term below comes from
 
-The denominator $P(D, F)$ is the chance that an email holds both words, whatever its class. Every email is normal or spam, and none is both, so by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/) $P(D, F)$ is the sum of two cases: the email is normal and holds both words, or it is spam and holds both words. Each case comes from [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), $P(D, F \mid N)\,P(N)$ and $P(D, F \mid S)\,P(S)$, and that is where the second term comes from. Each term is the numerator of one posterior, so the denominator is the sum of the two numerators. Dividing by it is what makes the two posteriors add to 1.
+The denominator $P(D, F)$ is the chance that an email holds both words, whatever its class. Every email is normal or spam, and none is both, so by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) $P(D, F)$ is the sum of two cases: the email is normal and holds both words, or it is spam and holds both words. Each case comes from [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), $P(D, F \mid N)\,P(N)$ and $P(D, F \mid S)\,P(S)$, and that is where the second term comes from. Each term is the numerator of one posterior, so the denominator is the sum of the two numerators. Dividing by it is what makes the two posteriors add to 1.
 
 ## Counting the table
 

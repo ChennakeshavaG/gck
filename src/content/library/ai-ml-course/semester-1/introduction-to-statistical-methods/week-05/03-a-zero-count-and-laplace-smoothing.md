@@ -32,7 +32,7 @@ $$
 \end{aligned}
 $$
 
-The denominator is the probability of the message, split by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/) over the two classes:
+The denominator is the probability of the message, split by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) over the two classes:
 
 $$
 \begin{aligned}

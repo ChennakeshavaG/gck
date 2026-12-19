@@ -56,7 +56,7 @@ ism under `introduction-to-statistical-methods/`):
   and area, shows that Naive Bayes counts a redundant feature's evidence twice). Week 4's map asks this week to derive the parameter count and only
   remind of conditional independence. This map does exactly that.
 - ism week 3 (map approved 2026-12-13): `ism/week-03/01-conditional-probability`,
-  `ism/week-03/02-the-multiplication-rule`, `ism/week-03/06-the-law-of-total-probability`.
+  `ism/week-03/02-the-multiplication-rule`, `ism/week-03/07-the-law-of-total-probability`.
 - ism week 2: `ism/week-02/04-experiments-sample-spaces-and-events` (sample space, outcome,
   event, two dice as 36 outcomes); `ism/week-02/05-three-definitions-of-probability` (the
   axioms, the law of large numbers); `ism/week-02/06-probability-worked-examples` (Example 1,
@@ -267,7 +267,7 @@ ism under `introduction-to-statistical-methods/`):
   the question on $2^n$ interrupted it (that ink belongs to post 01).
 - Links: post 01, post 03 (the demo, and what a zero count does), `ism/week-04/03` (prior,
   likelihood, posterior), `ism/week-04/04` (frequency table, comparing numerators, MAP named),
-  `ism/week-03/06-the-law-of-total-probability`, `ism/week-01/02-the-mean` (the `GROUP BY`),
+  `ism/week-03/07-the-law-of-total-probability`, `ism/week-01/02-the-mean` (the `GROUP BY`),
   `ml/week-01/02-where-machine-learning-is-used`
   (spam, ham, a spam filter learned from labelled mail), `ml/week-01/05-supervised-learning`.
 
@@ -411,7 +411,7 @@ ism under `introduction-to-statistical-methods/`):
   5. What to compute (slide 22, 01:04:40 to 01:08:01, and the questions at 01:08:01 and
      01:08:53, slides 22 and 24): $P(\text{Sports} \mid d)$ and $P(\text{Not Sports} \mid d)$;
      the numerator as the product of four word probabilities times the prior; the denominator
-     $P(d)$ by total probability over the two classes (`ism/week-03/06-the-law-of-total-probability`),
+     $P(d)$ by total probability over the two classes (`ism/week-03/07-the-law-of-total-probability`),
      written out once: the same sum under both posteriors, so only the numerators are
      compared.
   6. How to remember the formula (the questions at 01:09:57 and 01:11:12, the answer to

@@ -105,7 +105,7 @@ checked on five messages against an independent computation.
   explanation and fits this reader.
 - **E. Site rules.** Clean. Three front matter fields; no colour, size or font in the SVG
   figures; no `text` blocks; no mention of the lecture, slides, exam or people; every link
-  uses a valid file name (week 3 links point at `06-the-law-of-total-probability`, which is in
+  uses a valid file name (week 3 links point at `07-the-law-of-total-probability`, which is in
   the writer brief's list). No formula overflows at 320 (the widest inline one, the sum on
   line 160, is 269 of 280 px).
 - **F. Overlap.** Clean. The general formula is one paragraph with a link to post 04; post

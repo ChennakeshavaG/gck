@@ -185,7 +185,7 @@ $$
 \end{aligned}
 $$
 
-when $P(A)\,P(B) > 0$. For $n$ events, mutually independent means the product test holds for every group of two or more of them ([Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/) uses the same definition), and then the rule for $n$ events becomes the product of the $n$ chances.
+when $P(A)\,P(B) > 0$. For $n$ events, mutually independent means the product test holds for every group of two or more of them ([Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) uses the same definition), and then the rule for $n$ events becomes the product of the $n$ chances.
 
 ## A chain worked: two aces
 
@@ -207,7 +207,7 @@ $$
 \end{aligned}
 $$
 
-The second factor is a conditional probability because the first draw changed the deck: once an ace is out, the second card comes from 51 cards with 3 aces. Before any card is seen, the second card is an ace with chance $\frac{4}{52}$, the same as the first; [the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/) gives it, by adding the case where the first card is an ace to the case where it is not. Knowing the first was an ace lowers it to $\frac{3}{51}$, so drawing without putting back, as here, makes the draws dependent. [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-independent-events-worked-examples/) meets the same chain on a group of 300 adults, compares it with drawing with replacement, and draws it as a tree diagram, where following one path from the root multiplies the chances along it by this rule. The law of total probability then adds up several such paths.
+The second factor is a conditional probability because the first draw changed the deck: once an ace is out, the second card comes from 51 cards with 3 aces. Before any card is seen, the second card is an ace with chance $\frac{4}{52}$, the same as the first; [the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) gives it, by adding the case where the first card is an ace to the case where it is not. Knowing the first was an ace lowers it to $\frac{3}{51}$, so drawing without putting back, as here, makes the draws dependent. [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) meets the same chain on a group of 300 adults, compares it with drawing with replacement, and draws it as a tree diagram, where following one path from the root multiplies the chances along it by this rule. The law of total probability then adds up several such paths.
 
 ## The rule inside a condition
 

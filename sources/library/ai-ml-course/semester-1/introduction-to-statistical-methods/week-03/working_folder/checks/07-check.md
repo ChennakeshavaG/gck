@@ -1,8 +1,8 @@
-# Check: 07-the-binary-channel.md
+# Check: 08-the-binary-channel.md
 
 Checked 2026-12-13 against `slides.md` (slides 28 to 31), `transcript.md` (01:44:10 to
 01:57:16, 01:59:46 to 02:00:11, 02:00:29 to 02:01:09), the topic map section
-`## 07-the-binary-channel.md`, the writer brief, and week 4's `01-bayes-theorem-and-its-proof.md`.
+`## 08-the-binary-channel.md`, the writer brief, and week 4's `01-bayes-theorem-and-its-proof.md`.
 Looked at in the browser at 375 (dark) and 320 (light): no sideways scroll, no formula
 overflows.
 

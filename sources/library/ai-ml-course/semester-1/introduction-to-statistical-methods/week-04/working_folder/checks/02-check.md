@@ -21,7 +21,7 @@ fields, no mention of the lecture or people, no character drawing, tokens only.
    "That post" has no antecedent: the last post named before it is
    [Conditional probability on a table of counts] at line 23, so the reader is sent to the
    wrong place. The law of total probability was linked once, at line 19, forty lines up.
-   Fix: "the [law of total probability](.../week-03/06-the-law-of-total-probability/), used here
+   Fix: "the [law of total probability](.../week-03/07-the-law-of-total-probability/), used here
    as that post uses it on ...".
 
 2. **Line 47: "a bonus 'when any of them is appointed' would change $A$".** The event $A$

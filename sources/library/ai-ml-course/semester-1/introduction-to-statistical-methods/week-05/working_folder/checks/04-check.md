@@ -45,7 +45,7 @@ items (slide 20's two lines, slide 23 in one line, the k/alpha clash) are in.
 
 At 320 wide: no page-level sideways scroll, no display formula overflows, the three tables
 fit (280 of 280), the widest inline formula is 222 px. Links: all exist except week 3's
-`06-the-law-of-total-probability`, whose file name matches the writer brief (expected).
+`07-the-law-of-total-probability`, whose file name matches the writer brief (expected).
 
 ## Must fix
 

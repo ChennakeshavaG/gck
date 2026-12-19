@@ -37,7 +37,7 @@ and the map's reminder for union and intersection is missing.
    week 3.** The map asked for "the tree diagram of week 3 drawn once more, then read
    backwards". The sign-in tree does the map's teaching job (the posterior is one $A$
    leaf's share of the $A$ leaves) better than the channel would: week 3's
-   `07-the-binary-channel` already draws the channel tree (leaves 0.38, 0.02, 0.06, 0.54)
+   `08-the-binary-channel` already draws the channel tree (leaves 0.38, 0.02, 0.06, 0.54)
    and marks the "received 1" column for part (b), so redrawing it would repeat week 3;
    four branches show the general $n$, the zero console leaf shows an event outside the
    union adding nothing; and the leaves times 100 (5, 45, 6, 24, 9, 1, 0, 10) are the
@@ -53,7 +53,7 @@ and the map's reminder for union and intersection is missing.
    not "0.00", to match the sum line under it).
 3. **Test question 3 repeats week 3's self-test.** Line 186 asks for $P(\text{0 sent} \mid
    \text{0 received}) = 0.54/0.56 \approx 0.964$; week 3's map lists exactly that question
-   and answer for `07-the-binary-channel`'s Test yourself. Fix: change the share of 1s sent
+   and answer for `08-the-binary-channel`'s Test yourself. Fix: change the share of 1s sent
    (for example 70 percent: $0.27/(0.27 + 0.035) \approx 0.885$) or ask a new pair.
 4. **The access-control paragraph (line 171) can read as if the alert rate alone gives the
    answer.** "Bayes' theorem is how to get from the first number to the second" omits that

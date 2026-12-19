@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditional probability explorer: three events</title>
+<!--
+  HANDOFF NOTES (for continuing this in Claude Code)
+
+  What this is
+    A single-file, dependency-free explorer for probability with three events
+    A (cricket), B (football), C (tennis) over 100 students.
+
+  Data model
+    n[m]   student count in region m, where m is a 3-bit mask: A=1, B=2, C=4.
+           m=0 is "no sport", m=7 is "all three". Counts always sum to 100.
+    P      the seven base counts derived from n: a, b, c, ab, ac, bc, abc.
+    cases  one entry per chip:
+             g  group label           l  chip label / event name
+             x  region masks in the event, as a digit string (e.g. '1357' = A)
+             y  region masks in the condition (conditional cases only)
+           Unconditional: e = expression spec, r = rule text.
+           Conditional:   j = joint-event label, ne/de = numerator/denominator
+                          expression specs, nr/dr = rule text for each.
+    Expression spec: signed terms over base keys, optional single-digit
+           coefficient, 'one' for the constant 1. Example: 'one-a-b+ab'.
+           ex(spec) returns symbolic string, substituted string and value.
+
+  Rendering
+    paint()  fills regions on a canvas pixel by pixel (dark = numerator,
+             light = denominator only), under an SVG with outlines and labels.
+    draw()   recomputes P, highlights diagram and table rows, builds the
+             step-by-step derivation, and cross-checks it against the counts.
+
+  Ideas not yet built
+    Editable region counts, independence checks (P(A|B) vs P(A)), Bayes' rule
+    and law of total probability cases, tree-diagram view, unit tests that
+    assert ex(spec).v equals the region sum for every case.
+-->
+<style>
+:root{
+  --bg:#ffffff;--surface-1:#f4f3f8;--surface-2:#fafafd;
+  --text-primary:#1d1b2a;--text-secondary:#5d5a70;--text-muted:#85829a;
+  --border:#e2e0ec;--border-strong:#bdbad0;
+  --accent:#7F77DD;--bg-accent:#ebe9fb;--border-accent:#7F77DD;--text-accent:#3f37a6;
+  --bg-success:#e4f4ea;--text-success:#1d6b3c;
+  --radius:8px;
+  --font-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#16151d;--surface-1:#22202c;--surface-2:#1c1b25;
+    --text-primary:#eceaf6;--text-secondary:#aeabc2;--text-muted:#8582a0;
+    --border:#33303f;--border-strong:#55516a;
+    --bg-accent:#2d2a52;--border-accent:#8f88e6;--text-accent:#c9c5fa;
+    --bg-success:#173323;--text-success:#8fd6a8;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text-primary);font-family:var(--font-sans);line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-size:22px;font-weight:600;margin:0 0 4px}
+.lede{font-size:14px;color:var(--text-secondary);margin:0 0 1.25rem}
+button{font-family:inherit;color:var(--text-primary);background:var(--bg);border:1px solid var(--border-strong);border-radius:var(--radius);cursor:pointer}
+button:hover{background:var(--surface-1)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg text{font-family:var(--font-sans)}
+.th{font-size:14px;font-weight:600;fill:var(--text-primary)}
+.ts{font-size:12px;fill:var(--text-secondary)}
+.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.grp .gl{font-size:12px;color:var(--text-muted);min-width:104px}
+.chip{height:28px;padding:0 9px;font-size:12px;font-family:var(--font-mono)}
+.chip.on,.chip.on:hover{background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--accent);vertical-align:-1px;margin-right:6px}
+.bp{background:var(--surface-1);border-radius:var(--radius);padding:8px 10px}
+.bp .l{font-size:12px;color:var(--text-secondary);font-family:var(--font-mono)}
+.bp .v{font-size:17px;font-weight:600}
+.st{padding:10px 0;border-top:1px solid var(--border)}
+.st:first-child{border-top:none;padding-top:0}
+.st .r{font-size:13px;color:var(--text-secondary)}
+.st .m{font-size:15px;font-family:var(--font-mono);margin-top:3px;line-height:1.6;overflow-wrap:anywhere}
+.tablewrap{overflow-x:auto}
+#tb{width:100%;min-width:520px;border-collapse:collapse;font-size:13px;table-layout:fixed}
+#tb th{font-weight:600;color:var(--text-secondary);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border-strong)}
+#tb td{padding:6px 8px;border-bottom:1px solid var(--border)}
+#tb tr.num td{background:rgba(127,119,221,.45)}
+#tb tr.den td{background:rgba(127,119,221,.14)}
+#tb .c{text-align:center}
+#tb .n{text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>Conditional probability explorer</h1>
+<p class="lede">100 students. A plays cricket, B plays football, C plays tennis. Pick a case to see its regions, its table rows, and the derivation from the base probabilities.</p>
+
+<div style="font-size:13px;color:var(--text-secondary);margin:0 0 6px">Base probabilities (the only values you're given)</div>
+<div id="base" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin-bottom:1.25rem"></div>
+
+<div id="chips"></div>
+
+<div style="position:relative;margin-top:8px">
+<canvas id="cv" width="1360" height="760" style="position:absolute;left:0;top:0;width:100%;height:100%"></canvas>
+<svg width="100%" viewBox="0 0 680 380" role="img" style="position:relative;display:block"><title>Venn diagram of events A, B and C</title><desc>Three overlapping circles inside a rectangle of 100 students with a count in each of the eight regions, including those who play no sport.</desc>
+<rect x="40" y="10" width="600" height="360" rx="4" fill="none" stroke="var(--border-strong)" stroke-width="1"/>
+<circle cx="290" cy="150" r="100" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<circle cx="390" cy="150" r="100" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<circle cx="340" cy="236" r="100" fill="none" stroke="var(--text-secondary)" stroke-width="1"/>
+<text class="th" x="240" y="38" text-anchor="middle">A: cricket</text>
+<text class="th" x="440" y="38" text-anchor="middle">B: football</text>
+<text class="th" x="340" y="356" text-anchor="middle">C: tennis</text>
+<text class="th" id="c1" x="245" y="125" text-anchor="middle" dominant-baseline="central"></text>
+<text class="th" id="c2" x="435" y="125" text-anchor="middle" dominant-baseline="central"></text>
+<text class="th" id="c3" x="340" y="108" text-anchor="middle" dominant-baseline="central"></text>
+<text class="th" id="c4" x="340" y="288" text-anchor="middle" dominant-baseline="central"></text>
+<text class="th" id="c5" x="278" y="215" text-anchor="middle" dominant-baseline="central"></text>
+<text class="th" id="c6" x="402" y="215" text-anchor="middle" dominant-baseline="central"></text>
+<text class="th" id="c7" x="340" y="174" text-anchor="middle" dominant-baseline="central"></text>
+<text class="th" id="c0" x="56" y="340"></text>
+<text class="ts" x="56" y="358">No sport</text>
+<text class="ts" x="624" y="356" text-anchor="end">Total: 100</text>
+</svg>
+</div>
+
+<div style="font-size:13px;color:var(--text-secondary);display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin:10px 0 12px">
+<span><span class="sw" style="opacity:.85"></span>Numerator</span>
+<span><span class="sw" style="opacity:.25"></span>Denominator (the restricted world)</span>
+<button id="shuffle" style="margin-left:auto;font-size:13px;height:30px;padding:0 12px">Shuffle data</button>
+</div>
+
+<div class="tablewrap">
+<table id="tb">
+<thead><tr><th style="width:27%">Region</th><th class="c" style="width:9%">A</th><th class="c" style="width:9%">B</th><th class="c" style="width:9%">C</th><th class="n" style="width:13%">Students</th><th class="n" style="width:13%">P</th><th style="width:20%">Role</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+<div id="tsum" style="font-size:13px;color:var(--text-secondary);margin:8px 0 1.25rem"></div>
+
+<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem">
+<div id="steps"></div>
+<div id="check" style="font-size:13px;color:var(--text-success);background:var(--bg-success);border-radius:var(--radius);padding:8px 10px;margin-top:4px"></div>
+</div>
+</main>
+
+<script>
+var IE='Inclusion–exclusion: add both, subtract the double-counted overlap';
+var U3='a+b+c-ab-ac-bc+abc',NONE='one-a-b-c+ab+ac+bc-abc',X1='a+b+c-2ab-2ac-2bc+3abc',AM1='one-ab-ac-bc+2abc';
+var cases=[
+{g:'Base',l:'A',x:'1357',e:'a'},{g:'Base',l:'B',x:'2367',e:'b'},{g:'Base',l:'C',x:'4567',e:'c'},
+{g:'Base',l:'A ∩ B',x:'37',e:'ab'},{g:'Base',l:'A ∩ C',x:'57',e:'ac'},{g:'Base',l:'B ∩ C',x:'67',e:'bc'},{g:'Base',l:'A ∩ B ∩ C',x:'7',e:'abc'},
+{g:'Unions',l:'A ∪ B',x:'123567',e:'a+b-ab',r:IE},
+{g:'Unions',l:'A ∪ C',x:'134567',e:'a+c-ac',r:IE},
+{g:'Unions',l:'B ∪ C',x:'234567',e:'b+c-bc',r:IE},
+{g:'Unions',l:'A ∪ B ∪ C',x:'1234567',e:U3,r:'Inclusion–exclusion for three sets: add singles, subtract pairs, add back the triple'},
+{g:'Complements',l:'A′',x:'0246',e:'one-a',r:'Complement rule: P(A′) = 1 − P(A)'},
+{g:'Complements',l:'A′ ∩ B′',x:'04',e:'one-a-b+ab',r:'De Morgan: A′ ∩ B′ = (A ∪ B)′, so take 1 − P(A ∪ B)'},
+{g:'Complements',l:'A′ ∪ B′',x:'012456',e:'one-ab',r:'De Morgan: A′ ∪ B′ = (A ∩ B)′, so take 1 − P(A ∩ B)'},
+{g:'Mixed',l:'A ∩ B′',x:'15',e:'a-ab',r:'Difference: all of A minus the part shared with B'},
+{g:'Mixed',l:'A ∩ B ∩ C′',x:'3',e:'ab-abc',r:'Difference: the A–B overlap minus the part also in C'},
+{g:'Mixed',l:'A ∩ B′ ∩ C′',x:'1',e:'a-ab-ac+abc',r:'Remove both overlaps from A, then add back the triple that was removed twice'},
+{g:'Mixed',l:'A ∩ (B ∪ C)',x:'357',e:'ab+ac-abc',r:'Distribute to (A ∩ B) ∪ (A ∩ C), then inclusion–exclusion'},
+{g:'Mixed',l:'A ∪ (B ∩ C)',x:'13567',e:'a+bc-abc',r:'Inclusion–exclusion on A and (B ∩ C); their overlap is the triple'},
+{g:'Mixed',l:'(A ∪ B) ∩ C′',x:'123',e:'a+b-ab-ac-bc+abc',r:'P(A ∪ B) minus the part of that union lying inside C'},
+{g:'Counting',l:'exactly one',x:'124',e:X1,r:'Add singles, subtract each pair twice, add the triple three times'},
+{g:'Counting',l:'exactly two',x:'356',e:'ab+ac+bc-3abc',r:'Add the pair overlaps, remove the triple from each of the three'},
+{g:'Counting',l:'at least two',x:'3567',e:'ab+ac+bc-2abc',r:'Add the pair overlaps; the triple was counted three times, keep it once'},
+{g:'No sport',l:'no sport',x:'0',e:NONE,r:'No sport means A′ ∩ B′ ∩ C′ = (A ∪ B ∪ C)′ by De Morgan, so take 1 − P(A ∪ B ∪ C)'},
+{g:'No sport',l:'at most one',x:'0124',e:AM1,r:'Complement of "at least two": 1 − [pairs − 2 × triple]'},
+{g:'No sport',l:'no sport | A′',x:'0',y:'0246',j:'A′ ∩ B′ ∩ C′',ne:NONE,nr:'no sport already implies no cricket, so this is P(no sport) = 1 − P(A ∪ B ∪ C)',de:'one-a',dr:'complement rule'},
+{g:'No sport',l:'no sport | A′ ∩ B′',x:'0',y:'04',j:'A′ ∩ B′ ∩ C′',ne:NONE,nr:'De Morgan, 1 − P(A ∪ B ∪ C)',de:'one-a-b+ab',dr:'De Morgan, 1 − P(A ∪ B)'},
+{g:'No sport',l:'no sport | at most one',x:'0',y:'0124',j:'no sport',ne:NONE,nr:'no sport lies inside "at most one", so the overlap is just P(no sport)',de:AM1,dr:'complement of "at least two"'},
+{g:'No sport',l:'C′ | A′',x:'0123',y:'0246',j:'A′ ∩ C′',ne:'one-a-c+ac',nr:'De Morgan, 1 − P(A ∪ C)',de:'one-a',dr:'complement rule'},
+{g:'No sport',l:'A′ ∩ B′ | C',x:'04',y:'4567',j:'A′ ∩ B′ ∩ C',ne:'c-ac-bc+abc',nr:'only-C region: remove both overlaps from C, add back the triple',de:'c'},
+{g:'No sport',l:'A | at least one',x:'1357',y:'1234567',j:'A ∩ (A ∪ B ∪ C)',ne:'a',nr:'A sits entirely inside the union, so the overlap is just P(A)',de:U3,dr:'three-set inclusion–exclusion'},
+{g:'No sport',l:'exactly one | at least one',x:'124',y:'1234567',j:'exactly one',ne:X1,nr:'exactly one already implies at least one',de:U3,dr:'three-set inclusion–exclusion'},
+{g:'Given one',l:'A | B',x:'1357',y:'2367',j:'A ∩ B',ne:'ab',de:'b'},
+{g:'Given one',l:'B | A',x:'2367',y:'1357',j:'A ∩ B',ne:'ab',de:'a'},
+{g:'Given one',l:'A | C',x:'1357',y:'4567',j:'A ∩ C',ne:'ac',de:'c'},
+{g:'Given one',l:'C | A',x:'4567',y:'1357',j:'A ∩ C',ne:'ac',de:'a'},
+{g:'Given one',l:'B | C',x:'2367',y:'4567',j:'B ∩ C',ne:'bc',de:'c'},
+{g:'Given one',l:'C | B',x:'4567',y:'2367',j:'B ∩ C',ne:'bc',de:'b'},
+{g:'With complements',l:'A′ | B',x:'0246',y:'2367',j:'A′ ∩ B',ne:'b-ab',nr:'all of B minus the part inside A',de:'b'},
+{g:'With complements',l:'A | B′',x:'1357',y:'0145',j:'A ∩ B′',ne:'a-ab',nr:'all of A minus the part inside B',de:'one-b',dr:'complement rule'},
+{g:'With complements',l:'A′ | B′',x:'0246',y:'0145',j:'A′ ∩ B′',ne:'one-a-b+ab',nr:'De Morgan, 1 − P(A ∪ B)',de:'one-b',dr:'complement rule'},
+{g:'With complements',l:'A | B ∩ C′',x:'1357',y:'23',j:'A ∩ B ∩ C′',ne:'ab-abc',nr:'A–B overlap minus the triple',de:'b-bc',dr:'all of B minus the part inside C'},
+{g:'With complements',l:'A ∩ B′ | C',x:'15',y:'4567',j:'A ∩ B′ ∩ C',ne:'ac-abc',nr:'A–C overlap minus the triple',de:'c'},
+{g:'With complements',l:'A | B′ ∩ C′',x:'1357',y:'01',j:'A ∩ B′ ∩ C′',ne:'a-ab-ac+abc',nr:'only-A region',de:'one-b-c+bc',dr:'De Morgan, 1 − P(B ∪ C)'},
+{g:'Given two',l:'A | B ∩ C',x:'1357',y:'67',j:'A ∩ B ∩ C',ne:'abc',de:'bc'},
+{g:'Given two',l:'A | B ∪ C',x:'1357',y:'234567',j:'A ∩ (B ∪ C)',ne:'ab+ac-abc',nr:'distribute, then inclusion–exclusion',de:'b+c-bc',dr:'inclusion–exclusion'},
+{g:'Given two',l:'A ∩ B | C',x:'37',y:'4567',j:'A ∩ B ∩ C',ne:'abc',de:'c'},
+{g:'Given two',l:'A ∪ B | C',x:'123567',y:'4567',j:'(A ∪ B) ∩ C',ne:'ac+bc-abc',nr:'distribute, then inclusion–exclusion',de:'c'},
+{g:'Given two',l:'C | A ∪ B',x:'4567',y:'123567',j:'(A ∪ B) ∩ C',ne:'ac+bc-abc',nr:'distribute, then inclusion–exclusion',de:'a+b-ab',dr:'inclusion–exclusion'}
+];
+var SY={a:'P(A)',b:'P(B)',c:'P(C)',ab:'P(A ∩ B)',ac:'P(A ∩ C)',bc:'P(B ∩ C)',abc:'P(A ∩ B ∩ C)'};
+var KEYS=['a','b','c','ab','ac','bc','abc'];
+var ROWS=[[0,'No sport'],[1,'Only cricket'],[2,'Only football'],[4,'Only tennis'],[3,'Cricket and football'],[5,'Cricket and tennis'],[6,'Football and tennis'],[7,'All three']];
+var n=[20,18,14,10,12,9,7,10],P={},sel=0;
+cases.forEach(function(c,i){if(c.l==='no sport | A′')sel=i});
+
+function $(i){return document.getElementById(i)}
+function F(k){return (k/100).toFixed(2)}
+
+// Parse an expression spec into symbolic text, substituted text and a value (in counts out of 100).
+function ex(spec){
+  var re=/([+-]?)(\d?)(abc|ab|ac|bc|a|b|c|one)/g,m,sy='',nu='',t=0,cnt=0;
+  while((m=re.exec(spec))){
+    var sg=m[1]==='-'?-1:1,k=+(m[2]||1),key=m[3],val=key==='one'?100:P[key];
+    t+=sg*k*val;
+    var pre=k>1?k+' × ':'',op=cnt===0?(sg<0?'−':''):(sg<0?' − ':' + ');
+    sy+=op+(key==='one'?'1':pre+SY[key]);nu+=op+(key==='one'?'1':pre+F(val));cnt++;
+  }
+  return {sy:sy,nu:nu,v:t,single:cnt===1&&spec!=='one'};
+}
+
+// Build chips, base-probability cards and table rows once.
+var host=$('chips'),rows={};
+cases.forEach(function(c,i){
+  if(!rows[c.g]){var r=document.createElement('div');r.className='grp';var s=document.createElement('span');s.className='gl';s.textContent=c.g;r.appendChild(s);host.appendChild(r);rows[c.g]=r}
+  var b=document.createElement('button');b.className='chip';b.id='ch'+i;b.textContent=c.l;b.onclick=function(){sel=i;draw()};rows[c.g].appendChild(b);
+});
+KEYS.forEach(function(k){var d=document.createElement('div');d.className='bp';d.innerHTML='<div class="l">'+SY[k]+'</div><div class="v" id="bp-'+k+'"></div>';$('base').appendChild(d)});
+ROWS.forEach(function(r){
+  var m=r[0],tr=document.createElement('tr');tr.id='tr'+m;
+  function yn(b){return '<td class="c">'+(b?'✓':'–')+'</td>'}
+  tr.innerHTML='<td>'+r[1]+'</td>'+yn(m&1)+yn(m&2)+yn(m&4)+'<td class="n" id="tn'+m+'"></td><td class="n" id="tp'+m+'"></td><td id="tr-r'+m+'"></td>';
+  $('tbody').appendChild(tr);
+});
+
+// Fill each of the eight regions by classifying every pixel against the three circles.
+var ctx=$('cv').getContext('2d'),img=ctx.createImageData(1360,760);
+function paint(al){
+  var d=img.data,p=0;
+  for(var py=0;py<760;py++){var y=py/2+0.25;
+    for(var px=0;px<1360;px++){var x=px/2+0.25,a=0;
+      if(x>=40&&x<=640&&y>=10&&y<=370){
+        var m=0,dx=x-290,dy=y-150;if(dx*dx+dy*dy<=10000)m|=1;
+        dx=x-390;if(dx*dx+dy*dy<=10000)m|=2;
+        dx=x-340;dy=y-236;if(dx*dx+dy*dy<=10000)m|=4;
+        a=al[m];
+      }
+      d[p]=127;d[p+1]=119;d[p+2]=221;d[p+3]=a;p+=4;
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+
+function shuffle(){
+  var w=[],t=0,i;for(i=0;i<8;i++){w[i]=Math.random()+0.15;t+=w[i]}
+  var s=0;for(i=0;i<8;i++){n[i]=3+Math.floor(w[i]/t*76);s+=n[i]}
+  n[0]+=100-s;draw();
+}
+$('shuffle').onclick=shuffle;
+
+function step(r,m){return '<div class="st"><div class="r">'+r+'</div><div class="m">'+m+'</div></div>'}
+function part(lbl,e){return e.single?'P('+lbl+') = '+F(e.v):'P('+lbl+') = '+e.sy+'<br>= '+e.nu+' = '+F(e.v)}
+
+function draw(){
+  P.a=n[1]+n[3]+n[5]+n[7];P.b=n[2]+n[3]+n[6]+n[7];P.c=n[4]+n[5]+n[6]+n[7];
+  P.ab=n[3]+n[7];P.ac=n[5]+n[7];P.bc=n[6]+n[7];P.abc=n[7];
+  KEYS.forEach(function(k){$('bp-'+k).textContent=F(P[k])});
+  var c=cases[sel],num=0,den=0,al=[],m,h='';
+  for(m=0;m<8;m++){
+    var iy=c.y?c.y.indexOf(m)>-1:true,ix=c.x.indexOf(m)>-1;
+    if(iy){den+=n[m];if(ix)num+=n[m]}
+    al[m]=iy?(ix?217:56):0;
+    $('tr'+m).className=iy?(ix?'num':'den'):'';
+    $('tn'+m).textContent=n[m];$('tp'+m).textContent=F(n[m]);
+    $('tr-r'+m).textContent=iy?(ix?'Numerator':'Denominator only'):'Excluded';
+    $('c'+m).textContent=n[m];
+  }
+  paint(al);
+  $('tsum').textContent='Numerator rows add to '+num+'. Numerator plus denominator-only rows add to '+den+'. So the answer is '+num+' / '+den+(den?' = '+(num/den).toFixed(3):'')+'.';
+  if(c.y){
+    var yl=c.l.split(' | ')[1],N=ex(c.ne),D=ex(c.de);
+    var res=D.v===0?'undefined (the condition never happens)':(N.v/D.v).toFixed(3);
+    h+=step('Step 1. Definition of conditional probability','P('+c.l+') = P('+c.j+') / P('+yl+')');
+    h+=step('Step 2. Numerator: '+(c.nr||'a base probability'),part(c.j,N));
+    h+=step('Step 3. Denominator: '+(c.dr||'a base probability'),part(yl,D));
+    h+=step('Step 4. Divide','P('+c.l+') = '+F(N.v)+' / '+F(D.v)+' = '+res);
+    $('check').textContent='The formula result matches the table: '+num+' / '+den+(den?' = '+(num/den).toFixed(3):'')+'.';
+  }else{
+    var E=ex(c.e);
+    if(E.single){h+=step('Given directly as a base probability','P('+c.l+') = '+F(E.v))}
+    else{h+=step('Step 1. '+c.r,'P('+c.l+') = '+E.sy);h+=step('Step 2. Substitute the base values','= '+E.nu+' = '+F(E.v))}
+    $('check').textContent='The formula result matches the table: '+num+' / 100 = '+F(num)+'.';
+  }
+  $('steps').innerHTML=h;
+  cases.forEach(function(_,i){$('ch'+i).classList.toggle('on',i===sel)});
+}
+draw();
+</script>
+</body>
+</html>

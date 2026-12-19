@@ -155,7 +155,7 @@ P(B) &= \tfrac{272}{300} \cdot \tfrac{271}{299} + \tfrac{28}{300} \cdot \tfrac{2
 \end{aligned}
 $$
 
-This is the chance at the first pick. The second pick depends on the first, since $P(B \mid A) = \frac{271}{299}$ is not $\frac{272}{300}$, yet over both cases together the second adult is right-handed as often as the first. Adding the chances of the paths that end in an event is the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/).
+This is the chance at the first pick. The second pick depends on the first, since $P(B \mid A) = \frac{271}{299}$ is not $\frac{272}{300}$, yet over both cases together the second adult is right-handed as often as the first. Adding the chances of the paths that end in an event is the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
 
 ## Why a large group is nearly independent
 
@@ -326,7 +326,7 @@ P((A \cup B)^c) &= 1 - P(A \cup B) \\
 \end{aligned}
 $$
 
-$(A \cup B)^c$ is the set of emails outside $A \cup B$. The complement is also often written with a bar over the event, $\overline{A \cup B}$, as in [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-binary-channel/).
+$(A \cup B)^c$ is the set of emails outside $A \cup B$. The complement is also often written with a bar over the event, $\overline{A \cup B}$, as in [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/).
 
 The answer to (c) can be checked a second way. The complements of independent events are independent too, so neither is $P(A^c)\,P(B^c) = 0.4 \times 0.6 = 0.24$, the bottom right piece. The reason:
 

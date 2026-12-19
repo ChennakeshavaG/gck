@@ -1,4 +1,4 @@
-# Check of the chat fold: 07-the-binary-channel.md
+# Check of the chat fold: 08-the-binary-channel.md
 
 Checked 2026-12-13. The revision is `git diff` against the committed post. Read against
 `briefs/chat-fold.md` (assignment 07), `chat.md` exchange 12, `briefs/checker.md` (A to F),
@@ -82,7 +82,7 @@ The four areas add to the whole rectangle (18,600 square units), so the rectangl
    earlier check's finding 7 settled as "like the spam features of [Independent events,
    worked]" (checker C: a reminder and a link when another post introduces it). Fix: restore
    both links, "such as the blood test of [Conditional probability](...01-conditional-probability/)"
-   and "like the spam features of [Independent events, worked](...05-independent-events-worked-examples/)";
+   and "like the spam features of [Independent events, worked](...06-independent-events-worked-examples/)";
    if that puts figure-check over 2,500, take the words from finding 5's sentence or another
    trim.
 
@@ -127,7 +127,7 @@ The four areas add to the whole rectangle (18,600 square units), so the rectangl
 
 ## Fixes applied
 
-1. Applied. Both links restored in "Where these calculations are used": "such as the blood test of [Conditional probability](.../01-conditional-probability/)" and "like the spam features of [Independent events, worked](.../05-independent-events-worked-examples/)", as they stood in the committed post. figure-check counts each link's address, so the two cost about 30 words, taken from trims listed below.
+1. Applied. Both links restored in "Where these calculations are used": "such as the blood test of [Conditional probability](.../01-conditional-probability/)" and "like the spam features of [Independent events, worked](.../06-independent-events-worked-examples/)", as they stood in the committed post. figure-check counts each link's address, so the two cost about 30 words, taken from trims listed below.
 2. Applied. Line 135 now reads "... and 1.5 times as wide, because 0s are sent more often (0.6 against 0.4): three times the area."
 3. Applied in the caption, not the drawing: "cut at the chance of what arrives, a received 0 on top and a received 1 below". The panels have no free room for a row label beside the columns (the left column starts at x 14), and the caption change costs four words.
 4. Applied, shorter: after "$P(B \mid A) = 0.95$, the share of the sent 1s that arrive as 1s." the post now says "It does not answer (b)."

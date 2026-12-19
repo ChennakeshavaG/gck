@@ -16,7 +16,7 @@ $$
 P(A) = \sum_{j=1}^{n} P(A \mid E_j)\,P(E_j)
 $$
 
-$E_i$ is the one event asked about, and $A$ is the event that was observed. $P(A \mid E_i)$ is the chance of $A$ once $E_i$ is known to have happened ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)). The numerator is $P(A \cap E_i)$ by the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/). The denominator is $P(A)$, written out in the second formula by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/); its index $j$ runs over all $n$ events, while $i$ stays fixed on the event asked about. The posts of week 3 call the same events $A_1, \dots, A_k$ and $B$.
+$E_i$ is the one event asked about, and $A$ is the event that was observed. $P(A \mid E_i)$ is the chance of $A$ once $E_i$ is known to have happened ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)). The numerator is $P(A \cap E_i)$ by the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/). The denominator is $P(A)$, written out in the second formula by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/); its index $j$ runs over all $n$ events, while $i$ stays fixed on the event asked about. The posts of week 3 call the same events $A_1, \dots, A_k$ and $B$.
 
 ## Reading a word problem
 
@@ -55,7 +55,7 @@ The branches from each point add to 1, such as $\frac{3}{10} + \frac{7}{10}$, an
 
 ### (i) The chance of a bonus
 
-A bonus comes along three paths, one for each manager. The paths are mutually exclusive, so their probabilities add, and each path is a product by the multiplication rule. Together this is the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/), used here as that post uses it on the three kinds of fuel at a gas station:
+A bonus comes along three paths, one for each manager. The paths are mutually exclusive, so their probabilities add, and each path is a product by the multiplication rule. Together this is the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), used here as that post uses it on the three kinds of fuel at a gas station:
 
 $$
 \begin{aligned}
@@ -200,7 +200,7 @@ emails
 One thousand imagined emails. The filter flags 495 of the 500 spam and 25 of the 500 that are not spam, a thin strip at the bottom of the right block.
 ```
 
-Of the 520 flagged emails, 25 are not spam: $\frac{25}{520} = \frac{5}{104}$. The other share of the flagged emails, the spam among them, is the filter's precision ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)); working it out is a question in Test yourself. The detection rate and the precision are the same kind of pair, one conditional probability and its reverse, that [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-binary-channel/) shows.
+Of the 520 flagged emails, 25 are not spam: $\frac{25}{520} = \frac{5}{104}$. The other share of the flagged emails, the spam among them, is the filter's precision ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)); working it out is a question in Test yourself. The detection rate and the precision are the same kind of pair, one conditional probability and its reverse, that [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/) shows.
 
 ## The three side by side
 
@@ -240,7 +240,7 @@ In each problem the answer depends on two things: how common each $E_i$ is to be
 2. In example 2, find (a) the probability that a child with a rash has measles, and (b) the probability that a child with no rash has flu.
 3. In example 3, find the probability that a flagged email really is spam. What is this number called for a classifier, and what is the 0.99 called?
 4. Find the error: "The filter catches 99 percent of spam, so a flagged email is spam with probability 0.99." Then work out the chance that a flagged email is spam if only 10 percent of all emails were spam, with the same filter.
-5. At the gas station of [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-the-law-of-total-probability/), 40 percent of customers buy regular, 35 percent plus and 25 percent premium, and of these 30, 60 and 50 percent fill their tanks. A customer filled the tank. What is the probability that they bought regular?
+5. At the gas station of [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), 40 percent of customers buy regular, 35 percent plus and 25 percent premium, and of these 30, 60 and 50 percent fill their tanks. A customer filled the tank. What is the probability that they bought regular?
 6. Draw the tree of example 2 from memory, with a number on every branch and at the end of every path. Mark the rash paths, and check that the four paths add to 1.
 
 > **Answers.**
