@@ -30,6 +30,8 @@ sources/library/ai-ml-course/
           brief/                           the assignment as handed out, and its guides
           work/                            the owner's own work on it
           from-classmates/                 other students' answers, shared for reference
+      past-papers/                         past mid-sem and end-sem papers and answer keys,
+                                           never in git
 ```
 
 - Sources belong to a folder of posts, not to one post. All of a week's topic posts share
@@ -55,6 +57,9 @@ sources/library/ai-ml-course/
   and work beside them, so `.gitignore` leaves out every `assignments/` folder under
   `sources/`. Anything an assignment needs to run (a Python `.venv`, a launcher script, local
   settings) lives inside that assignment's own folder.
+- Past exam papers sit in the subject's `past-papers/` folder, as shared. They are never
+  committed: some answer keys carry classmates' names, and `.gitignore` leaves out every
+  `past-papers/` folder under `sources/`.
 - `working_folder/` is in git too. Later steps read from it; go back to a raw file when
   the working copy leaves a doubt.
 - Nothing here is built, linked to or deployed. Only `./dist` is published, and the build

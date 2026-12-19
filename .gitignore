@@ -25,3 +25,7 @@ sources/**/assignments/
 
 # Archives as downloaded: their contents are already unpacked beside them.
 sources/**/*.zip
+
+# Past exam papers, as shared by the course. Some answer keys carry classmates'
+# names. They stay on this machine for revision and are never committed.
+sources/**/past-papers/
