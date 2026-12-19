@@ -1,6 +1,6 @@
 # Topic map: DNN lecture 1 (posts in week-01)
 
-Drafted 2026-12-19. Waiting for the owner's go-ahead.
+Drafted 2026-12-19. Approved by the owner on 2026-12-19, with every recommendation under "For the owner" taken: subject title "Deep Neural Networks", one week per class, post 01 as the sample, the CNN correction as one line, five posts.
 
 Blog folder: `src/content/library/ai-ml-course/semester-1/deep-neural-networks/week-01/`
 (not created yet; the subject folder `deep-neural-networks/` is new and needs a title from

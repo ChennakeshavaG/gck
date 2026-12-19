@@ -8,6 +8,6 @@ on Opus medium.
 
 - Unpack: done 2026-12-19 (slides.md, 41 slides; transcript.md from 7 parts; instructor
   pronouns made neutral)
-- Topic map: drafted 2026-12-19, waiting for the owner
-- Sample post (01) voice: waiting
+- Topic map: approved 2026-12-19
+- Sample post (01): written (Opus high), checked and fixed (Opus medium), seen at 375 and 320 in light and dark; waiting for the owner's voice approval
 - Posts 01 to 05: not started
