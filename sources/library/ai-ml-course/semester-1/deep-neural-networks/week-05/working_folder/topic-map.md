@@ -1,6 +1,6 @@
 # Topic map: DNN lecture 5 (posts in week-05)
 
-Drafted 2026-12-19 by a helper agent; waiting for the main session's review and the owner's go-ahead.
+Drafted 2026-12-19 by a helper agent, reviewed by the main session, and approved by the owner on 2026-12-19 with all its recommendations.
 
 Blog folder: `src/content/library/ai-ml-course/semester-1/deep-neural-networks/week-05/`
 (not created yet). Date for the posts: 2026-11-29, the day of the lecture.
