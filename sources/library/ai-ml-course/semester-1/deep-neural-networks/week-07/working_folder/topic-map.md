@@ -76,7 +76,7 @@ Every number below was recomputed (plain Python, unrounded, then rounded to thre
 - **Additional reading slips.** Slide 55: $\tanh'(2) = 1 - 0.964^2 = 0.071$, not 0.070.
   Slides 59 and 61: the third softmax value is 0.095 (unrounded 0.0954; the slide's 0.096
   comes from rounded intermediates). Slide 60: $-\ln(0.2347) = 1.449$, not 1.447. All other
-  values on slides 44 to 76 check out ($\sigma'$ column 0.105, 0.149, 0.214, 0.245; tanh
+  values on slides 44 to 76 check out ($\sigma'$ column 0.105, 0.149, 0.214, 0.244 (the deck rounds to 0.245); tanh
   0.964, $-0.905$, 0.664, $-0.291$; softmax of $[1, 2, 3]$ is 0.090, 0.245, 0.665).
 - **CNN numbers.** $32 \times 32 \times 3 = 3{,}072$; $224 \times 224 \times 3 = 150{,}528$;
   one fully connected layer of 1,000 neurons on it: $150{,}528 \times 1{,}000 + 1{,}000 =
@@ -547,7 +547,7 @@ All are kept (nothing said is left out):
 | Term | Post |
 | --- | --- |
 | layer index $[l]$, $W^{[l]}$, $b^{[l]}$, $z^{[l]}$, $a^{[l]}$; the shape rule | 01 |
-| dead neuron (ReLU outputting 0 for an input) | 01 |
+| switched off (a ReLU outputting 0 for one input) and dead (off for every input; see week 6 post 05) | 01 |
 | ReLU, sigmoid, BCE, computational graph (reminders) | 01 |
 | error of a layer $\delta^{[l]}$; the three backpropagation rules (reminder, link week 6) | 02 |
 | outer product, element-wise product $\odot$ | 02 |

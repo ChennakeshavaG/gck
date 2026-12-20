@@ -145,7 +145,7 @@ Numerical libraries compute the vector form much faster than a loop written out 
 
 The model is called **linear** because the prediction is a weighted sum of the inputs. Each input is multiplied by a fixed number and the results are added, with no squares, no products of two inputs and no other function of them. One result is that the slope is the same everywhere: raising $x_1$ by 1 always changes $\hat y$ by $w_1$, whatever the values of $x_1$ and the other features. Week 1 called the same form linear for this reason ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)).
 
-What linear regression assumes about the data is a **linear relationship** between the inputs and the target: apart from noise, the target goes up or down at a steady rate as each feature changes. That is a different idea from **linearly separable**, which is a term of classification. Data are linearly separable when one straight line or flat boundary can split their classes ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). A regression target has no classes to split, so the term does not apply to it.
+What linear regression assumes about the data is a **linear relationship** between the inputs and the target: apart from noise, the target goes up or down at a steady rate as each feature changes. That is a different idea from linearly separable, which is a term of classification. Data are linearly separable when one straight line or flat boundary can split their classes ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). A regression target has no classes to split, so the term does not apply to it.
 
 ## The fitted line and the true line
 
@@ -210,7 +210,7 @@ The squared-error loss used this week is the standard loss for regression. A net
   <text class="fig-note" x="172.5" y="40" text-anchor="middle">rows with a number y</text>
   <rect class="parts-hi" id="parts-model" x="92.5" y="68.5" width="160" height="40" rx="4"/>
   <text class="fig-text" x="172.5" y="85" text-anchor="middle">model</text>
-  <text class="fig-note" x="172.5" y="100" text-anchor="middle">one neuron, no bend</text>
+  <text class="fig-text" x="172.5" y="100" text-anchor="middle">one neuron, no bend</text>
   <rect class="fig-box" id="parts-obj" x="92.5" y="128.5" width="160" height="40" rx="4"/>
   <text class="fig-text" x="172.5" y="145" text-anchor="middle">objective</text>
   <text class="fig-note" x="172.5" y="160" text-anchor="middle">half squared error</text>
@@ -313,7 +313,7 @@ The squared-error loss used this week is the standard loss for regression. A net
 
 ```html figure=dot
 <svg viewBox="0 0 300 212" role="img" aria-label="Top: the row w transpose, holding 0.5, 2 and -1, times the column x, holding 1, 3 and 2, equals 4.5. The second entries, 2 and 3, are highlighted as a matching pair. Bottom: the three pairs multiplied: 0.5 times 1 is 0.5, the bias term; 2 times 3 is 6, highlighted; -1 times 2 is -2. Then 0.5 + 6 - 2 = 4.5, which is y-hat.">
-  <style>.dot-hi { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; }</style>
+  <style>.dot-hi { fill: var(--accent); fill-opacity: 0.08; stroke: var(--accent); stroke-width: 1.5; }</style>
   <text class="fig-note" x="72" y="44" text-anchor="middle">w<tspan dy="-5">T</tspan><tspan dy="5">, a row</tspan></text>
   <rect class="fig-box" x="24.5" y="52.5" width="32" height="24" rx="2"/>
   <text class="fig-text" x="40" y="69" text-anchor="middle">0.5</text>
@@ -334,7 +334,7 @@ The squared-error loss used this week is the standard loss for regression. A net
   <text class="fig-note" x="56" y="141" text-anchor="middle">0.5 × 1</text>
   <text class="fig-text" x="56" y="168" text-anchor="middle">0.5</text>
   <rect class="dot-hi" x="114.5" y="124.5" width="72" height="24" rx="2"/>
-  <text class="fig-note" x="150" y="141" text-anchor="middle">2 × 3</text>
+  <text class="fig-text" x="150" y="141" text-anchor="middle">2 × 3</text>
   <text class="fig-text" x="150" y="168" text-anchor="middle">6</text>
   <rect class="fig-box" x="208.5" y="124.5" width="72" height="24" rx="2"/>
   <text class="fig-note" x="244" y="141" text-anchor="middle">−1 × 2</text>

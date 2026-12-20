@@ -33,7 +33,7 @@ outputs
 The three models differ at the output. Regression has one neuron with no bend, binary classification one neuron with the sigmoid, and multi-class classification K neurons joined by one softmax.
 ```
 
-The inputs and the weighted sums are the same in all three. The **identity activation** $f(z) = z$ of the regression neuron passes the sum on unchanged ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)). The sigmoid squeezes one sum into a probability ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Softmax is drawn as one box across all $K$ neurons because each of its outputs depends on every logit: raising one logit lowers the probability of every other class.
+The inputs and the weighted sums are the same in all three. The identity activation $f(z) = z$ of the regression neuron passes the sum on unchanged ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)). The sigmoid squeezes one sum into a probability ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Softmax is drawn as one box across all $K$ neurons because each of its outputs depends on every logit: raising one logit lowers the probability of every other class.
 
 | | Regression | Binary | Multi-class |
 | --- | --- | --- | --- |
@@ -295,10 +295,10 @@ Week 6 adds hidden layers with nonlinear activations, the multi-layer perceptron
   <defs><marker id="loop-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <rect class="loop-hi" id="loop-b1" x="8.5" y="28.5" width="111" height="60" rx="6"/>
   <text class="fig-text" x="64" y="54" text-anchor="middle">1 data</text>
-  <text class="fig-note" x="64" y="72" text-anchor="middle">one-hot labels</text>
+  <text class="fig-text" x="64" y="72" text-anchor="middle">one-hot labels</text>
   <rect class="loop-hi" id="loop-b2" x="180.5" y="28.5" width="111" height="60" rx="6"/>
   <text class="fig-text" x="236" y="54" text-anchor="middle">2 model</text>
-  <text class="fig-note" x="236" y="72" text-anchor="middle">softmax of XW</text>
+  <text class="fig-text" x="236" y="72" text-anchor="middle">softmax of XW</text>
   <rect class="fig-box" id="loop-b3" x="180.5" y="136.5" width="111" height="60" rx="6"/>
   <text class="fig-text" x="236" y="162" text-anchor="middle">3 loss</text>
   <text class="fig-note" x="236" y="180" text-anchor="middle">categorical CE</text>

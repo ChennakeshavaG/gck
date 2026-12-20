@@ -106,6 +106,23 @@ anything the owner corrected in the topic map}
 
 By default no slide picture is copied: what a slide shows is redrawn as a figure.
 
+## Lessons from earlier weeks
+
+- Read the earlier posts you build on, not only their file names. Where an earlier post
+  already works an idea, give it a sentence and a link; define each term in bold in one
+  post only, and remind and link everywhere else.
+- Marks in figures: a wrongly classified point is its own shape as an outline with no fill;
+  a ring or a cross is a computed point; dashed accent lines are backward arrows; a second
+  line that also works is muted and dashed. A label on any tinted fill uses full-contrast
+  text (`fig-text`): grey text on a tint fails 4.5:1 in dark theme.
+- The site never splits a formula inside a sentence, so one longer than about 28 rendered
+  characters runs off a 320 px screen. Put longer working between `$$` lines.
+- A canvas demo with a drag listens for `touchcancel` as well as `touchend`, and resets its
+  drag state at the start of every press.
+- A number no source prints (a data set's mean, a count from memory) is either worked out
+  from the sources, with the working shown, or left out.
+- Name posts by their titles in link text. Link to a figure with `#fig-<name>`.
+
 ## Rules that do not bend
 
 - No em dashes and no en dashes anywhere. Use commas, colons, brackets or "to".

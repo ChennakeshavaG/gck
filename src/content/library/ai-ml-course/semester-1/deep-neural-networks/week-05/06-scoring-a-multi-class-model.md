@@ -73,7 +73,7 @@ $$
 F1_k = \frac{2 \cdot \text{Precision}_k \cdot \text{Recall}_k}{\text{Precision}_k + \text{Recall}_k}
 $$
 
-**Precision** for class $k$ is the share of the examples the model called class $k$ that really are class $k$, so its bottom is a column sum. **Recall** for class $k$ is the share of the examples of class $k$ that the model found, so its bottom is a row sum. F1, the harmonic mean of the two, stays near the smaller one ([F1: one number for two](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#f1-one-number-for-two) shows why).
+**Per-class precision**, for class $k$, is the share of the examples the model called class $k$ that really are class $k$, so its bottom is a column sum. **Per-class recall**, for class $k$, is the share of the examples of class $k$ that the model found, so its bottom is a row sum. F1, the harmonic mean of the two, stays near the smaller one ([F1: one number for two](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#f1-one-number-for-two) shows why).
 
 For class 1 the true positives are 45. The false positives are the rest of column 1, $5 + 2 = 7$: five examples of class 2 and two of class 3 that the model called class 1. So precision is $45/52 = 0.865$. The false negatives are the rest of row 1, $3 + 2 = 5$, so recall is $45/50 = 0.90$. Week 4's form of F1 works straight from the counts:
 
@@ -494,38 +494,38 @@ Top-K accuracy matters most when there are many classes. ImageNet, a collection 
   <text class="fig-note" x="80" y="17" text-anchor="middle">class</text>
   <text class="fig-text" x="292" y="30" text-anchor="end">miss</text>
   <text class="fig-text" x="80" y="30" text-anchor="middle">2</text>
-  <rect class="topk-in" x="104.5" y="21.5" width="96.2" height="9" data-value="96.2" data-dim="w"/>
+  <rect class="topk-in" x="104.5" y="21.5" width="94.68" height="9" data-value="0.687" data-dim="w"/>
   <text class="fig-note" x="206.2" y="30">0.687</text>
   <text class="fig-note" x="80" y="46" text-anchor="middle">1</text>
   <text class="fig-note" x="70" y="46" text-anchor="end">true</text>
-  <rect class="topk-out" x="104.5" y="37.5" width="26.2" height="9" data-value="26.2" data-dim="w"/>
+  <rect class="topk-out" x="104.5" y="37.5" width="24.68" height="9" data-value="0.187" data-dim="w"/>
   <text class="fig-note" x="136.2" y="46">0.187</text>
   <text class="fig-note" x="80" y="62" text-anchor="middle">3</text>
-  <rect class="topk-out" x="104.5" y="53.5" width="17.6" height="9" data-value="17.6" data-dim="w"/>
+  <rect class="topk-out" x="104.5" y="53.5" width="16.14" height="9" data-value="0.126" data-dim="w"/>
   <text class="fig-note" x="127.6" y="62">0.126</text>
   <text class="fig-text" x="8" y="88">top-2</text>
   <text class="fig-text" x="292" y="88" text-anchor="end">hit</text>
   <text class="fig-text" x="80" y="88" text-anchor="middle">2</text>
-  <rect class="topk-in" x="104.5" y="79.5" width="96.2" height="9" data-value="96.2" data-dim="w"/>
+  <rect class="topk-in" x="104.5" y="79.5" width="94.68" height="9" data-value="0.687" data-dim="w"/>
   <text class="fig-note" x="206.2" y="88">0.687</text>
   <text class="fig-text" x="80" y="104" text-anchor="middle">1</text>
   <text class="fig-note" x="70" y="104" text-anchor="end">true</text>
-  <rect class="topk-in" x="104.5" y="95.5" width="26.2" height="9" data-value="26.2" data-dim="w"/>
+  <rect class="topk-in" x="104.5" y="95.5" width="24.68" height="9" data-value="0.187" data-dim="w"/>
   <text class="fig-note" x="136.2" y="104">0.187</text>
   <text class="fig-note" x="80" y="120" text-anchor="middle">3</text>
-  <rect class="topk-out" x="104.5" y="111.5" width="17.6" height="9" data-value="17.6" data-dim="w"/>
+  <rect class="topk-out" x="104.5" y="111.5" width="16.14" height="9" data-value="0.126" data-dim="w"/>
   <text class="fig-note" x="127.6" y="120">0.126</text>
   <text class="fig-text" x="8" y="146">top-3</text>
   <text class="fig-text" x="292" y="146" text-anchor="end">hit</text>
   <text class="fig-text" x="80" y="146" text-anchor="middle">2</text>
-  <rect class="topk-in" x="104.5" y="137.5" width="96.2" height="9" data-value="96.2" data-dim="w"/>
+  <rect class="topk-in" x="104.5" y="137.5" width="94.68" height="9" data-value="0.687" data-dim="w"/>
   <text class="fig-note" x="206.2" y="146">0.687</text>
   <text class="fig-text" x="80" y="162" text-anchor="middle">1</text>
   <text class="fig-note" x="70" y="162" text-anchor="end">true</text>
-  <rect class="topk-in" x="104.5" y="153.5" width="26.2" height="9" data-value="26.2" data-dim="w"/>
+  <rect class="topk-in" x="104.5" y="153.5" width="24.68" height="9" data-value="0.187" data-dim="w"/>
   <text class="fig-note" x="136.2" y="162">0.187</text>
   <text class="fig-text" x="80" y="178" text-anchor="middle">3</text>
-  <rect class="topk-in" x="104.5" y="169.5" width="17.6" height="9" data-value="17.6" data-dim="w"/>
+  <rect class="topk-in" x="104.5" y="169.5" width="16.14" height="9" data-value="0.126" data-dim="w"/>
   <text class="fig-note" x="127.6" y="178">0.126</text>
 </svg>
 ```
@@ -535,23 +535,23 @@ Top-K accuracy matters most when there are many classes. ImageNet, a collection 
   <style>.close-in { fill: var(--accent); fill-opacity: 0.35; stroke: var(--accent); stroke-width: 1.5; } .close-out { fill: none; stroke: var(--muted); stroke-width: 1.5; }</style>
   <text class="fig-text" x="8" y="20">clear: logits 1.2, 2.5, 0.8</text>
   <text class="fig-note" x="8" y="38">class 1</text>
-  <rect class="close-out" x="60.5" y="29.5" width="37.4" height="9" data-value="37.4" data-dim="w"/>
+  <rect class="close-out" x="60.5" y="29.5" width="35.90" height="9" data-value="0.187" data-dim="w"/>
   <text class="fig-note" x="103.4" y="38">0.187</text>
   <text class="fig-text" x="8" y="54">class 2</text>
-  <rect class="close-in" x="60.5" y="45.5" width="137.4" height="9" data-value="137.4" data-dim="w"/>
+  <rect class="close-in" x="60.5" y="45.5" width="135.90" height="9" data-value="0.687" data-dim="w"/>
   <text class="fig-note" x="203.4" y="54">0.687</text>
   <text class="fig-note" x="8" y="70">class 3</text>
-  <rect class="close-out" x="60.5" y="61.5" width="25.2" height="9" data-value="25.2" data-dim="w"/>
+  <rect class="close-out" x="60.5" y="61.5" width="23.70" height="9" data-value="0.126" data-dim="w"/>
   <text class="fig-note" x="91.2" y="70">0.126</text>
   <text class="fig-text" x="8" y="92">close: logits 0.50, 0.58, 0.52</text>
   <text class="fig-note" x="8" y="110">class 1</text>
-  <rect class="close-out" x="60.5" y="101.5" width="64.4" height="9" data-value="64.4" data-dim="w"/>
+  <rect class="close-out" x="60.5" y="101.5" width="62.90" height="9" data-value="0.322" data-dim="w"/>
   <text class="fig-note" x="130.4" y="110">0.322</text>
   <text class="fig-text" x="8" y="126">class 2</text>
-  <rect class="close-in" x="60.5" y="117.5" width="69.8" height="9" data-value="69.8" data-dim="w"/>
+  <rect class="close-in" x="60.5" y="117.5" width="68.30" height="9" data-value="0.349" data-dim="w"/>
   <text class="fig-note" x="135.8" y="126">0.349</text>
   <text class="fig-note" x="8" y="142">class 3</text>
-  <rect class="close-out" x="60.5" y="133.5" width="65.8" height="9" data-value="65.8" data-dim="w"/>
+  <rect class="close-out" x="60.5" y="133.5" width="64.30" height="9" data-value="0.329" data-dim="w"/>
   <text class="fig-note" x="131.8" y="142">0.329</text>
 </svg>
 ```

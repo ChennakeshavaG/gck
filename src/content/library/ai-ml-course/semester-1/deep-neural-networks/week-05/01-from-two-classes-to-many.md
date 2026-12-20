@@ -73,9 +73,9 @@ arch
 The multi-class model. Every input feeds every one of the K output neurons, highlighted, and each neuron gives one score, a logit. Softmax turns the K logits into K probabilities that add to 1.
 ```
 
-Each output neuron is the binary neuron without its sigmoid. It multiplies the inputs by its own weights and adds them, giving one score $z_k$ for class $k$. These scores are **logits**, the name week 4 gave the value a neuron computes before its activation. A logit can be any real number, negative or larger than 1, so the $K$ logits are not yet probabilities.
+Each output neuron is the binary neuron without its sigmoid. It multiplies the inputs by its own weights and adds them, giving one score $z_k$ for class $k$. These scores are logits, the name week 4 gave the value a neuron computes before its activation ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). A logit can be any real number, negative or larger than 1, so the $K$ logits are not yet probabilities.
 
-A function called **softmax** takes all $K$ logits at once and returns $K$ probabilities, each between 0 and 1, that add to 1. It takes the place of the sigmoid. It has to see all the logits together, because the probability of one class depends on how its score compares with the others. [Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) works it through. As in the binary model there is no hidden layer: the inputs feed the output neurons directly.
+A function called softmax takes all $K$ logits at once and returns $K$ probabilities, each between 0 and 1, that add to 1. It takes the place of the sigmoid. It has to see all the logits together, because the probability of one class depends on how its score compares with the others. [Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) works it through. As in the binary model there is no hidden layer: the inputs feed the output neurons directly.
 
 ## The data as matrices
 
@@ -239,7 +239,7 @@ Week 1 described every learning problem by four components ([How a model learns 
   <text class="fig-note" x="64.0" y="72.0" text-anchor="middle">rows of x and y</text>
   <rect class="cycle-hi" id="cycle-b2" x="180.5" y="28.5" width="111" height="60" rx="6"/>
   <text class="fig-text" x="236.0" y="54.0" text-anchor="middle">2 model</text>
-  <text class="fig-note" x="236.0" y="72.0" text-anchor="middle">sigmoid of w·x</text>
+  <text class="fig-text" x="236.0" y="72.0" text-anchor="middle">sigmoid of w·x</text>
   <rect class="fig-box" id="cycle-b3" x="180.5" y="136.5" width="111" height="60" rx="6"/>
   <text class="fig-text" x="236.0" y="162.0" text-anchor="middle">3 loss</text>
   <text class="fig-note" x="236.0" y="180.0" text-anchor="middle">cross-entropy</text>
@@ -261,16 +261,16 @@ Week 1 described every learning problem by four components ([How a model learns 
 <svg viewBox="0 0 300 196" role="img" aria-label="A bar chart of the probabilities a model gives one handwritten digit, one bar per class 0 to 9: 2, 5, 15, 4, 3, 2, 1, 50, 3 and 15 percent. Class 7, highlighted, has the tallest bar at 50 percent and is the prediction. The ten bars add to 100 percent.">
   <style>.digit-bar { fill: var(--muted); fill-opacity: 0.35; stroke: var(--muted); } .digit-top { fill: var(--accent); fill-opacity: 0.85; stroke: var(--accent); }</style>
   <g data-count="10">
-    <rect class="digit-bar" data-item data-value="2" data-dim="h" x="29.0" y="155.2" width="17.0" height="4.8"/>
-    <rect class="digit-bar" data-item data-value="5" data-dim="h" x="56.0" y="148.0" width="17.0" height="12.0"/>
-    <rect class="digit-bar" data-item data-value="15" data-dim="h" x="83.0" y="124.0" width="17.0" height="36.0"/>
-    <rect class="digit-bar" data-item data-value="4" data-dim="h" x="110.0" y="150.4" width="17.0" height="9.6"/>
-    <rect class="digit-bar" data-item data-value="3" data-dim="h" x="137.0" y="152.8" width="17.0" height="7.2"/>
-    <rect class="digit-bar" data-item data-value="2" data-dim="h" x="164.0" y="155.2" width="17.0" height="4.8"/>
-    <rect class="digit-bar" data-item data-value="1" data-dim="h" x="191.0" y="157.6" width="17.0" height="2.4"/>
-    <rect class="digit-top" data-item data-value="50" data-dim="h" x="218.0" y="40.0" width="17.0" height="120.0"/>
-    <rect class="digit-bar" data-item data-value="3" data-dim="h" x="245.0" y="152.8" width="17.0" height="7.2"/>
-    <rect class="digit-bar" data-item data-value="15" data-dim="h" x="272.0" y="124.0" width="17.0" height="36.0"/>
+    <rect class="digit-bar" data-item data-value="2" data-dim="h" x="29.0" y="155.7" width="17.0" height="3.8"/>
+    <rect class="digit-bar" data-item data-value="5" data-dim="h" x="56.0" y="148.5" width="17.0" height="11.0"/>
+    <rect class="digit-bar" data-item data-value="15" data-dim="h" x="83.0" y="124.5" width="17.0" height="35.0"/>
+    <rect class="digit-bar" data-item data-value="4" data-dim="h" x="110.0" y="150.9" width="17.0" height="8.6"/>
+    <rect class="digit-bar" data-item data-value="3" data-dim="h" x="137.0" y="153.3" width="17.0" height="6.2"/>
+    <rect class="digit-bar" data-item data-value="2" data-dim="h" x="164.0" y="155.7" width="17.0" height="3.8"/>
+    <rect class="digit-bar" data-item data-value="1" data-dim="h" x="191.0" y="158.1" width="17.0" height="1.4"/>
+    <rect class="digit-top" data-item data-value="50" data-dim="h" x="218.0" y="40.5" width="17.0" height="119.0"/>
+    <rect class="digit-bar" data-item data-value="3" data-dim="h" x="245.0" y="153.3" width="17.0" height="6.2"/>
+    <rect class="digit-bar" data-item data-value="15" data-dim="h" x="272.0" y="124.5" width="17.0" height="35.0"/>
   </g>
   <text class="fig-note" x="37.5" y="150.2" text-anchor="middle">2</text>
   <text class="fig-note" x="37.5" y="176.0" text-anchor="middle">0</text>
@@ -305,7 +305,7 @@ Week 1 described every learning problem by four components ([How a model learns 
   <defs><marker id="regions-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <path class="fig-line" d="M16 212 H286" marker-end="url(#regions-arrow)"/>
   <path class="fig-line" d="M16 212 V14" marker-end="url(#regions-arrow)"/>
-  <text class="fig-note" x="290" y="228" text-anchor="end">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="290" y="225" text-anchor="end">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-note" x="22" y="18">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
   <path class="regions-cut" d="M152 116 L152.0 18.0 M152 116 L22.0 196.6 M152 116 L282.0 196.6"/>
   <path class="regions-pt" d="M60 46 L65.7 55.6 L54.3 55.6 Z M84 34 L89.7 43.6 L78.3 43.6 Z M72 68 L77.7 77.6 L66.3 77.6 Z M100 56 L105.7 65.6 L94.3 65.6 Z M52 86 L57.7 95.6 L46.3 95.6 Z"/>

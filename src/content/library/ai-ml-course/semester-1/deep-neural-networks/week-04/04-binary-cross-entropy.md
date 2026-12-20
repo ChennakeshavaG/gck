@@ -135,7 +135,7 @@ The cost for four students who studied 1 to 4 hours, as one weight changes, with
 
 The students are the four of [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/): the first two failed and the last two passed. Changing only the weight on hours gives a slice through the cost. The BCE slice is lowest at a weight of about 2.13, where the cost is 0.174. The squared-error slice dips near the same place, but it stays at about 0.25 all the way from the left edge to a weight of about 0, and a start there gives gradient descent almost no slope to follow.
 
-Gradient descent works well on a loss shaped like one bowl: start anywhere, keep stepping downhill, and the steps reach the bottom ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). A function shaped like that is **convex**: any low point it has is the lowest, and there are no smaller dips where training could stop ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). A curve that is flat and then bends down, like the squared-error slice, is not convex. The two curves of $\hat{y}$ above are not what needs to be a bowl, and they are never added for one example, since the label switches one of them off. What needs to be a bowl is the cost $J$ as a function of the weights, because the weights are what gradient descent moves.
+Gradient descent works well on a loss shaped like one bowl: start anywhere, keep stepping downhill, and the steps reach the bottom ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). A function shaped like that is convex: any low point it has is the lowest, and there are no smaller dips where training could stop (defined in [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/); see also [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). A curve that is flat and then bends down, like the squared-error slice, is not convex. The two curves of $\hat{y}$ above are not what needs to be a bowl, and they are never added for one example, since the label switches one of them off. What needs to be a bowl is the cost $J$ as a function of the weights, because the weights are what gradient descent moves.
 
 Write each case of the loss in terms of $z$. Since $\hat{y} = 1/(1 + e^{-z})$,
 
@@ -285,12 +285,12 @@ where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gr
 ```html figure=split
 <svg viewBox="0 0 300 108" role="img" aria-label="Two bars, each of length 1. The first: pass, y-hat = 0.8, fills 0.8 of the bar, highlighted; the rest, re-sit, 1 minus y-hat = 0.2. The second: pass, y-hat = 0.95; re-sit, 0.05.">
   <style>.split-one { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; } .split-zero { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }</style>
-  <rect class="split-one" x="24.5" y="10.5" width="192" height="24" data-value="0.8" data-dim="w"/>
-  <rect class="split-zero" x="216.5" y="10.5" width="48" height="24" data-value="0.2" data-dim="w"/>
+  <rect class="split-one" x="24.5" y="10.5" width="190.5" height="24" data-value="0.8" data-dim="w"/>
+  <rect class="split-zero" x="216.5" y="10.5" width="46.5" height="24" data-value="0.2" data-dim="w"/>
   <text class="fig-text" x="32" y="26.5">pass: ŷ = 0.8</text>
   <text class="fig-note" x="264" y="50" text-anchor="end">re-sit: 1 − ŷ = 0.2</text>
-  <rect class="split-one" x="24.5" y="62.5" width="228" height="24" data-value="0.95" data-dim="w"/>
-  <rect class="split-zero" x="252.5" y="62.5" width="12" height="24" data-value="0.05" data-dim="w"/>
+  <rect class="split-one" x="24.5" y="62.5" width="226.5" height="24" data-value="0.95" data-dim="w"/>
+  <rect class="split-zero" x="252.5" y="62.5" width="10.5" height="24" data-value="0.05" data-dim="w"/>
   <text class="fig-text" x="32" y="78.5">pass: ŷ = 0.95</text>
   <text class="fig-note" x="264" y="102" text-anchor="end">re-sit: 1 − ŷ = 0.05</text>
 </svg>
@@ -302,21 +302,21 @@ where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gr
   <rect class="fig-box" x="8.5" y="8.5" width="283" height="72" rx="4"/>
   <text class="fig-text" x="20" y="28">true label y = 1</text>
   <text class="fig-note" x="20" y="48">loss = −[</text>
-  <text class="fig-text switch-live" x="79.4" y="48">1 · log ŷ</text>
-  <text class="fig-note" x="145.4" y="48">+</text>
-  <text class="fig-note" x="158.6" y="48">0 · log(1 − ŷ)</text>
-  <text class="fig-note" x="251" y="48">]</text>
-  <text class="fig-text switch-live" x="79.4" y="66">= −log ŷ</text>
-  <text class="fig-note" x="158.6" y="66">drops out</text>
+  <text class="fig-text switch-live" x="86" y="48">1 · log ŷ</text>
+  <text class="fig-note" x="155" y="48">+</text>
+  <text class="fig-note" x="169" y="48">0 · log(1 − ŷ)</text>
+  <text class="fig-note" x="270" y="48">]</text>
+  <text class="fig-text switch-live" x="86" y="66">= −log ŷ</text>
+  <text class="fig-note" x="169" y="66">drops out</text>
   <rect class="fig-box" x="8.5" y="92.5" width="283" height="72" rx="4"/>
   <text class="fig-text" x="20" y="112">true label y = 0</text>
   <text class="fig-note" x="20" y="132">loss = −[</text>
-  <text class="fig-note" x="79.4" y="132">0 · log ŷ</text>
-  <text class="fig-note" x="145.4" y="132">+</text>
-  <text class="fig-text switch-live" x="158.6" y="132">1 · log(1 − ŷ)</text>
-  <text class="fig-note" x="251" y="132">]</text>
-  <text class="fig-note" x="79.4" y="150">drops out</text>
-  <text class="fig-text switch-live" x="158.6" y="150">= −log(1 − ŷ)</text>
+  <text class="fig-note" x="86" y="132">0 · log ŷ</text>
+  <text class="fig-note" x="155" y="132">+</text>
+  <text class="fig-text switch-live" x="169" y="132">1 · log(1 − ŷ)</text>
+  <text class="fig-note" x="270" y="132">]</text>
+  <text class="fig-note" x="86" y="150">drops out</text>
+  <text class="fig-text switch-live" x="169" y="150">= −log(1 − ŷ)</text>
 </svg>
 ```
 

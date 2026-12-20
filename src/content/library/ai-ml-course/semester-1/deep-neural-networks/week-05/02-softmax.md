@@ -454,24 +454,24 @@ The TensorFlow version for the Iris model ([Regression, binary and multi-class s
   <style>.steps-bar { fill: var(--muted); fill-opacity: 0.75; } .steps-top { fill: var(--accent); }</style>
   <defs><marker id="steps-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <text class="fig-text" x="8" y="20">1. logits z</text>
-  <rect class="steps-bar" x="64" y="30" width="120.0" height="12" data-value="2.0" data-dim="w"/>
+  <rect class="steps-bar" x="64" y="30" width="120.0" height="12"/>
   <text class="fig-note" x="8" y="40">class 1</text>
   <text class="fig-note" x="190.0" y="40">2.0</text>
-  <rect class="steps-bar" x="64" y="50" width="60.0" height="12" data-value="1.0" data-dim="w"/>
+  <rect class="steps-bar" x="64" y="50" width="60.0" height="12"/>
   <text class="fig-note" x="8" y="60">class 2</text>
   <text class="fig-note" x="130.0" y="60">1.0</text>
-  <rect class="steps-bar" x="64" y="70" width="6.0" height="12" data-value="0.1" data-dim="w"/>
+  <rect class="steps-bar" x="64" y="70" width="6.0" height="12"/>
   <text class="fig-note" x="8" y="80">class 3</text>
   <text class="fig-note" x="76.0" y="80">0.1</text>
   <path class="fig-line" d="M36 88 V108" marker-end="url(#steps-arrow)"/>
   <text class="fig-note" x="48" y="102">e<tspan dy="-5">z</tspan><tspan dy="5"> of each</tspan></text>
   <text class="fig-text" x="8" y="128">2. e<tspan dy="-5">z</tspan><tspan dy="5"></tspan></text>
   <text class="fig-note" x="292" y="128" text-anchor="end">sum 11.212</text>
-  <rect class="steps-bar" x="64" y="138" width="180.0" height="12" data-value="7.389" data-dim="w"/>
+  <rect class="steps-bar" x="64" y="138" width="180.0" height="12"/>
   <text class="fig-note" x="250.0" y="148">7.389</text>
-  <rect class="steps-bar" x="64" y="158" width="66.2" height="12" data-value="2.718" data-dim="w"/>
+  <rect class="steps-bar" x="64" y="158" width="66.2" height="12"/>
   <text class="fig-note" x="136.2" y="168">2.718</text>
-  <rect class="steps-bar" x="64" y="178" width="26.9" height="12" data-value="1.105" data-dim="w"/>
+  <rect class="steps-bar" x="64" y="178" width="26.9" height="12"/>
   <text class="fig-note" x="96.9" y="188">1.105</text>
   <path class="fig-line" d="M36 196 V216" marker-end="url(#steps-arrow)"/>
   <text class="fig-note" x="48" y="210">divide each by 11.212</text>
@@ -521,7 +521,7 @@ The TensorFlow version for the Iris model ([Regression, binary and multi-class s
   <text class="fig-note" x="239.5" y="115.1" text-anchor="start">2.72</text>
   <circle class="exp-ring" cx="276.9" cy="27.0" r="3.5"/>
   <text class="fig-note" x="266.9" y="31.0" text-anchor="end">7.39</text>
-  <text class="fig-text" x="284" y="194" text-anchor="end">z</text>
+  <text class="fig-text" x="284" y="190" text-anchor="end">z</text>
   <text class="fig-text" x="190.1" y="18">e<tspan dy="-5">z</tspan><tspan dy="5"></tspan></text>
   <text class="fig-note" x="40" y="40">above 0,</text>
   <text class="fig-note" x="40" y="54">even for z below 0</text>
@@ -530,14 +530,14 @@ The TensorFlow version for the Iris model ([Regression, binary and multi-class s
 
 ```html figure=shift
 <svg viewBox="0 0 300 252" role="img" aria-label="Four bars, each the full width 1 and split into three parts whose widths are the softmax probabilities of classes 1, 2 and 3, labelled 1, 2 and 3 on the first bar. Start, logits 2.0, 1.0, 0.1: 0.659, 0.242, 0.099. All plus 5, logits 7.0, 6.0, 5.1: exactly the same bar. All times 2, logits 4.0, 2.0, 0.2: 0.864, 0.117, 0.019, class 1 takes more. All divided by 2, logits 1.0, 0.5, 0.05: 0.502, 0.304, 0.194, the parts more even.">
-  <style>.shift-c1 { fill: var(--accent); } .shift-c2 { fill: var(--fg); } .shift-c3 { fill: var(--muted); fill-opacity: 0.75; } .shift-sep { stroke: var(--bg); stroke-width: 1.5; } .shift-whole { fill: none; stroke: var(--muted); stroke-width: 1; } text.shift-num { fill: var(--bg); }</style>
+  <style>.shift-c1 { fill: var(--accent); } .shift-c2 { fill: var(--fg); } .shift-c3 { fill: var(--muted); } .shift-sep { stroke: var(--bg); stroke-width: 1.5; } .shift-whole { fill: none; stroke: var(--muted); stroke-width: 1; } text.shift-num { fill: var(--bg); }</style>
   <text class="fig-text" x="8" y="18">start</text>
   <text class="fig-note" x="292" y="18" text-anchor="end">z = (2.0, 1.0, 0.1)</text>
-  <rect class="shift-c1" x="8.0" y="26" width="187.2" height="16" data-value="0.659" data-dim="w"/>
-  <rect class="shift-c2" x="195.2" y="26" width="68.9" height="16" data-value="0.242" data-dim="w"/>
-  <rect class="shift-c3" x="264.0" y="26" width="28.0" height="16" data-value="0.099" data-dim="w"/>
+  <rect class="shift-c1" x="8.00" y="26" width="187.16" height="16" data-value="0.659" data-dim="w"/>
+  <rect class="shift-c2" x="195.16" y="26" width="68.73" height="16" data-value="0.242" data-dim="w"/>
+  <rect class="shift-c3" x="263.88" y="26" width="28.12" height="16" data-value="0.099" data-dim="w"/>
   <path class="shift-sep" d="M195.2 26 V42"/>
-  <path class="shift-sep" d="M264.0 26 V42"/>
+  <path class="shift-sep" d="M263.9 26 V42"/>
   <rect class="shift-whole" x="8.5" y="26.5" width="283" height="15"/>
   <text class="fig-text shift-num" x="101.6" y="38" text-anchor="middle">1</text>
   <text class="fig-text shift-num" x="229.6" y="38" text-anchor="middle">2</text>
@@ -545,28 +545,28 @@ The TensorFlow version for the Iris model ([Regression, binary and multi-class s
   <text class="fig-note" x="8" y="58">ŷ = 0.659, 0.242, 0.099</text>
   <text class="fig-text" x="8" y="78">all + 5</text>
   <text class="fig-note" x="292" y="78" text-anchor="end">z = (7.0, 6.0, 5.1)</text>
-  <rect class="shift-c1" x="8.0" y="86" width="187.2" height="16" data-value="0.659" data-dim="w"/>
-  <rect class="shift-c2" x="195.2" y="86" width="68.9" height="16" data-value="0.242" data-dim="w"/>
-  <rect class="shift-c3" x="264.0" y="86" width="28.0" height="16" data-value="0.099" data-dim="w"/>
+  <rect class="shift-c1" x="8.00" y="86" width="187.16" height="16" data-value="0.659" data-dim="w"/>
+  <rect class="shift-c2" x="195.16" y="86" width="68.73" height="16" data-value="0.242" data-dim="w"/>
+  <rect class="shift-c3" x="263.88" y="86" width="28.12" height="16" data-value="0.099" data-dim="w"/>
   <path class="shift-sep" d="M195.2 86 V102"/>
-  <path class="shift-sep" d="M264.0 86 V102"/>
+  <path class="shift-sep" d="M263.9 86 V102"/>
   <rect class="shift-whole" x="8.5" y="86.5" width="283" height="15"/>
   <text class="fig-note" x="8" y="118">ŷ = 0.659, 0.242, 0.099</text>
   <text class="fig-text" x="8" y="138">all x 2</text>
   <text class="fig-note" x="292" y="138" text-anchor="end">z = (4.0, 2.0, 0.2)</text>
-  <rect class="shift-c1" x="8.0" y="146" width="245.3" height="16" data-value="0.864" data-dim="w"/>
-  <rect class="shift-c2" x="253.3" y="146" width="33.2" height="16" data-value="0.117" data-dim="w"/>
-  <rect class="shift-c3" x="286.5" y="146" width="5.5" height="16" data-value="0.019" data-dim="w"/>
-  <path class="shift-sep" d="M253.3 146 V162"/>
-  <path class="shift-sep" d="M286.5 146 V162"/>
+  <rect class="shift-c1" x="8.00" y="146" width="245.38" height="16" data-value="0.864" data-dim="w"/>
+  <rect class="shift-c2" x="253.38" y="146" width="33.23" height="16" data-value="0.117" data-dim="w"/>
+  <rect class="shift-c3" x="286.60" y="146" width="5.40" height="16" data-value="0.019" data-dim="w"/>
+  <path class="shift-sep" d="M253.4 146 V162"/>
+  <path class="shift-sep" d="M286.6 146 V162"/>
   <rect class="shift-whole" x="8.5" y="146.5" width="283" height="15"/>
   <text class="fig-note" x="8" y="178">ŷ = 0.864, 0.117, 0.019</text>
   <text class="fig-text" x="8" y="198">all / 2</text>
   <text class="fig-note" x="292" y="198" text-anchor="end">z = (1.0, 0.5, 0.05)</text>
-  <rect class="shift-c1" x="8.0" y="206" width="142.5" height="16" data-value="0.502" data-dim="w"/>
-  <rect class="shift-c2" x="150.5" y="206" width="86.4" height="16" data-value="0.304" data-dim="w"/>
-  <rect class="shift-c3" x="236.9" y="206" width="55.1" height="16" data-value="0.194" data-dim="w"/>
-  <path class="shift-sep" d="M150.5 206 V222"/>
+  <rect class="shift-c1" x="8.00" y="206" width="142.57" height="16" data-value="0.502" data-dim="w"/>
+  <rect class="shift-c2" x="150.57" y="206" width="86.34" height="16" data-value="0.304" data-dim="w"/>
+  <rect class="shift-c3" x="236.90" y="206" width="55.10" height="16" data-value="0.194" data-dim="w"/>
+  <path class="shift-sep" d="M150.6 206 V222"/>
   <path class="shift-sep" d="M236.9 206 V222"/>
   <rect class="shift-whole" x="8.5" y="206.5" width="283" height="15"/>
   <text class="fig-note" x="8" y="238">ŷ = 0.502, 0.304, 0.194</text>
@@ -673,12 +673,12 @@ The TensorFlow version for the Iris model ([Regression, binary and multi-class s
   <rect class="batch-cell" x="56.5" y="136.5" width="48" height="24"/>
   <text class="fig-note" x="80.0" y="152" text-anchor="middle">0.280</text>
   <rect class="batch-top" x="104.5" y="136.5" width="48" height="24"/>
-  <text class="fig-note" x="128.0" y="152" text-anchor="middle">0.378</text>
+  <text class="fig-text" x="128.0" y="152" text-anchor="middle">0.378</text>
   <rect class="batch-cell" x="152.5" y="136.5" width="48" height="24"/>
   <text class="fig-note" x="176.0" y="152" text-anchor="middle">0.342</text>
   <text class="fig-note" x="8" y="176">row 2</text>
   <rect class="batch-top" x="56.5" y="160.5" width="48" height="24"/>
-  <text class="fig-note" x="80.0" y="176" text-anchor="middle">0.378</text>
+  <text class="fig-text" x="80.0" y="176" text-anchor="middle">0.378</text>
   <rect class="batch-cell" x="104.5" y="160.5" width="48" height="24"/>
   <text class="fig-note" x="128.0" y="176" text-anchor="middle">0.342</text>
   <rect class="batch-cell" x="152.5" y="160.5" width="48" height="24"/>

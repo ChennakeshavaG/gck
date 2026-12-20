@@ -25,7 +25,7 @@ $$
 \hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}}
 $$
 
-Here $\sigma$ (the Greek letter sigma) names the **sigmoid** function, and $e \approx 2.718$ is the base of the natural logarithm. Week 2 named the sigmoid as one of several activation functions ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)); its shape, slope and properties are worked out below.
+Here $\sigma$ (the Greek letter sigma) names the sigmoid function, and $e \approx 2.718$ is the base of the natural logarithm. Week 2 named the sigmoid as one of several activation functions ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)); its shape, slope and properties are worked out below.
 
 The output is read as a probability: $\hat{y} = P(y = 1 \mid x)$, the probability that the label $y$ is 1 given the features $x$. From here on $\hat{y}$ is this probability, and the class is read from it ([Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) refreshes the bar notation). With two classes, the chance of class 0 is then $1 - \hat{y}$. The loss in [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) uses both.
 
@@ -476,7 +476,7 @@ Stochastic gradient descent updates the weights after each example instead of af
 ```
 
 ```html figure=steep
-<svg viewBox="0 0 300 236" role="img" aria-label="Six small plots of the curve sigmoid(w x + b) for x from -6 to 6, each with a dashed line at 0.5 and a ring where the curve crosses it. Top row, b = 0: w = 0.5 gives a gentle S, w = 1 a steeper one, w = 3 almost a step; all cross 0.5 at x = 0. Bottom row, w = 1: b = -2 moves the S right so it crosses at x = 2; b = 0 crosses at 0; b = 2 moves it left to cross at x = -2.">
+<svg viewBox="0 0 300 242" role="img" aria-label="Six small plots of the curve sigmoid(w x + b) for x from -6 to 6, each with a dashed line at 0.5 and a ring where the curve crosses it. Top row, b = 0: w = 0.5 gives a gentle S, w = 1 a steeper one, w = 3 almost a step; all cross 0.5 at x = 0. Bottom row, w = 1: b = -2 moves the S right so it crosses at x = 2; b = 0 crosses at 0; b = 2 moves it left to cross at x = -2.">
   <style>.steep-ax { fill: none; stroke: var(--muted); stroke-width: 1; } .steep-guide { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; } .steep-hi { fill: none; stroke: var(--accent); stroke-width: 2; } .steep-pt { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }</style>
   <text class="fig-text" x="8" y="14">w changes, b = 0</text>
   <text class="fig-text" x="8" y="134">b changes, w = 1</text>
@@ -623,11 +623,11 @@ Stochastic gradient descent updates the weights after each example instead of af
   <style>.plane-ax { fill: none; stroke: var(--muted); stroke-width: 1; } .plane-b { fill: none; stroke: var(--accent); stroke-width: 2.5; } .plane-p { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 6 4; }</style>
   <path class="plane-ax" d="M40.5 12 V232.5 H260"/>
   <path class="plane-p" d="M40 144 L172 12"/>
-  <text class="fig-note" x="101.8" y="73.8" text-anchor="middle" transform="rotate(-45 101.8 73.8)">ŷ = 0.12</text>
+  <text class="fig-note" x="66" y="110" text-anchor="middle" transform="rotate(-45 66 110)">ŷ = 0.12</text>
   <path class="plane-b" d="M40 188 L216 12"/>
-  <text class="fig-text" x="123.8" y="95.8" text-anchor="middle" transform="rotate(-45 123.8 95.8)">z = 0, ŷ = 0.5</text>
+  <text class="fig-text" x="136" y="84" text-anchor="middle" transform="rotate(-45 136 84)">z = 0, ŷ = 0.5</text>
   <path class="plane-p" d="M40 232 L260 12"/>
-  <text class="fig-note" x="159.0" y="104.6" text-anchor="middle" transform="rotate(-45 159.0 104.6)">ŷ = 0.88</text>
+  <text class="fig-note" x="206" y="58" text-anchor="middle" transform="rotate(-45 206 58)">ŷ = 0.88</text>
   <text class="fig-text" x="58" y="40">class 0</text>
   <text class="fig-text" x="250" y="214" text-anchor="end">class 1</text>
   <text class="fig-note" x="258" y="250" text-anchor="end">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>

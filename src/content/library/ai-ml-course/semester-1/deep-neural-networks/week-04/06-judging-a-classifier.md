@@ -13,7 +13,7 @@ tenpoints
 Triangles are class 1, squares class 0. A boundary splits the ten points, and the model calls everything on the tinted side class 1. The three outlines are on the wrong side.
 ```
 
-The model here is a straight boundary between two classes, the kind a single sigmoid neuron draws ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Class 1 is the **positive class**, the class the model is looking for, and class 0 is the negative class ([From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/)). The triangles are the class 1 examples and the squares the class 0 examples. Before reading on, count two things in the figure: how many triangles the model rightly calls 1, and how many squares it wrongly calls 1.
+The model here is a straight boundary between two classes, the kind a single sigmoid neuron draws ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Class 1 is the positive class, the class the model is looking for, and class 0 is the negative class ([From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/)). The triangles are the class 1 examples and the squares the class 0 examples. Before reading on, count two things in the figure: how many triangles the model rightly calls 1, and how many squares it wrongly calls 1.
 
 Four triangles lie on the tinted side. They are class 1 and the model says 1, so they are **true positives** (TP). One triangle lies on the other side: it is class 1 and the model says 0, a **false negative** (FN). Two squares lie on the tinted side: class 0 called 1, **false positives** (FP). The other three squares are class 0 called 0, **true negatives** (TN).
 
@@ -344,9 +344,9 @@ Accuracy is a fair score when the classes are about equally common. When one cla
   <path class="tenpoints-cut" d="M96 204 L236 22"/>
   <text class="fig-text" x="292" y="14" text-anchor="end">says 1</text>
   <text class="fig-text" x="8" y="14">says 0</text>
-  <text class="fig-note" x="114" y="198">boundary</text>
-  <text class="fig-note" x="284" y="146" text-anchor="end">class 1</text>
-  <text class="fig-note" x="44" y="66">class 0</text>
+  <text class="fig-text" x="114" y="198">boundary</text>
+  <text class="fig-text" x="284" y="146" text-anchor="end">class 1</text>
+  <text class="fig-text" x="44" y="66">class 0</text>
   <path class="tenpoints-mark" d="M241 170.5 L246.5 180 L235.5 180 Z"/>
   <path class="tenpoints-mark" d="M252 104.5 L257.5 114 L246.5 114 Z"/>
   <path class="tenpoints-mark" d="M184 159.5 L189.5 169 L178.5 169 Z"/>
@@ -371,12 +371,12 @@ Accuracy is a fair score when the classes are about equally common. When one cla
   <text class="fig-note" x="126.0" y="77" text-anchor="middle">true positive</text>
   <rect class="matrix-err" x="185.5" y="30.5" width="107" height="68" rx="4"/>
   <text class="fig-text" x="239.0" y="52" text-anchor="middle">FN = 1</text>
-  <text class="fig-note" x="239.0" y="70" text-anchor="middle">false negative</text>
+  <text class="fig-text" x="239.0" y="70" text-anchor="middle">false negative</text>
   <text class="fig-text" x="239.0" y="87" text-anchor="middle">Type II error</text>
   <text class="fig-note" x="8" y="140.0">actual 0</text>
   <rect class="matrix-err" x="72.5" y="102.5" width="107" height="68" rx="4"/>
   <text class="fig-text" x="126.0" y="124" text-anchor="middle">FP = 2</text>
-  <text class="fig-note" x="126.0" y="142" text-anchor="middle">false positive</text>
+  <text class="fig-text" x="126.0" y="142" text-anchor="middle">false positive</text>
   <text class="fig-text" x="126.0" y="159" text-anchor="middle">Type I error</text>
   <rect class="fig-box" x="185.5" y="102.5" width="107" height="68" rx="4"/>
   <text class="fig-text" x="239.0" y="131" text-anchor="middle">TN = 3</text>
@@ -441,8 +441,8 @@ Accuracy is a fair score when the classes are about equally common. When one cla
   <text class="fig-note" x="280" y="74" text-anchor="middle">1</text>
   <path class="means-tick" d="M193.4 50 V66"/>
   <path class="means-tick" d="M228.0 50 V66"/>
-  <text class="fig-note" x="189.4" y="80" text-anchor="end">precision 0.667</text>
-  <text class="fig-note" x="292" y="80" text-anchor="end">recall 0.8</text>
+  <text class="fig-note" x="189.4" y="88" text-anchor="end">precision 0.667</text>
+  <text class="fig-note" x="292" y="88" text-anchor="end">recall 0.8</text>
   <circle class="means-mean" cx="210.6" cy="58" r="4.5"/>
   <circle class="means-f1" cx="209.0" cy="58" r="4.5"/>
   <text class="fig-text" x="209.8" y="44" text-anchor="middle">F1 and mean 0.73</text>
@@ -454,8 +454,8 @@ Accuracy is a fair score when the classes are about equally common. When one cla
   <text class="fig-note" x="280" y="170" text-anchor="middle">1</text>
   <path class="means-tick" d="M280.0 146 V162"/>
   <path class="means-tick" d="M46.0 146 V162"/>
-  <text class="fig-note" x="280.0" y="176" text-anchor="end">precision 1.0</text>
-  <text class="fig-note" x="42.0" y="176">recall 0.1</text>
+  <text class="fig-note" x="280.0" y="184" text-anchor="end">precision 1.0</text>
+  <text class="fig-note" x="42.0" y="184">recall 0.1</text>
   <circle class="means-mean" cx="163.0" cy="154" r="4.5"/>
   <circle class="means-f1" cx="67.3" cy="154" r="4.5"/>
   <text class="fig-note" x="163.0" y="140" text-anchor="middle">mean 0.55</text>

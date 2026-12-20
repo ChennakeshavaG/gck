@@ -26,7 +26,7 @@ The figure is a computational graph, the chain of values that [All examples at o
 
 Mini-batch gradient descent updates the weights after each batch of $B$ examples, from the average gradient of those examples. Batch gradient descent is the case $B = N$, all the examples at once, and stochastic gradient descent (SGD) is $B = 1$ ([Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) compares the three; so does [Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)). Mini-batch with a small batch is often also called SGD, which is why the method has the name "mini-batch SGD".
 
-Two words count the work. An **iteration** is one update of the weights, made from one mini-batch. An **epoch** is one pass over all $N$ examples ([epochs were first counted in week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/#epochs-one-pass-over-the-data)). With $N$ examples cut into batches of $B$, one epoch takes
+Two words count the work. An **iteration** is one update of the weights, made from one mini-batch. An epoch is one pass over all $N$ examples ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)). With $N$ examples cut into batches of $B$, one epoch takes
 
 $$
 \text{iterations per epoch} = \left\lceil \frac{N}{B} \right\rceil
@@ -335,7 +335,7 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
   <text class="fig-note" x="6" y="190">Y<tspan dy="3">B</tspan><tspan dy="-3"></tspan></text>
   <rect class="graph-hi" id="graph-w" x="184.5" y="22.5" width="108" height="38" rx="4"/>
   <text class="fig-text" x="238.5" y="38" text-anchor="middle">new W</text>
-  <text class="fig-note" x="238.5" y="53" text-anchor="middle">W − eta × grad</text>
+  <text class="fig-text" x="238.5" y="53" text-anchor="middle">W − eta × grad</text>
   <rect class="fig-box" id="graph-g" x="184.5" y="238.5" width="108" height="26" rx="4"/>
   <text class="fig-text" x="238.5" y="255.5" text-anchor="middle">X<tspan dy="3">B</tspan><tspan dy="-3">ᵀ</tspan>E / B</text>
   <text class="fig-note" x="238.5" y="280" text-anchor="middle">gradient</text>
@@ -391,9 +391,9 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
 ```html figure=logits
 <svg viewBox="0 0 300 168" role="img" aria-label="X_B times W(0) equals Z_B. X_B is 2 by 3, with rows 1, 1, 2 and 1, 2, 1. W(0) is 3 by 3, with rows 0.1, minus 0.1, 0.2; 0.2, 0.1, minus 0.1; minus 0.1, 0.2, 0.1. Z_B is 2 by 3, with rows 0.1, 0.4, 0.3 and 0.4, 0.3, 0.1. Row 2 of X_B, column 2 of W(0) and the entry 0.3 of Z_B in row 2, column 2 are highlighted: 1 times minus 0.1 plus 2 times 0.1 plus 1 times 0.2 is 0.3.">
   <style>.logits-hi { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; }</style>
-  <rect class="logits-hi" x="15" y="65" width="58" height="17" rx="3"/>
+  <rect class="logits-hi" x="15" y="68" width="58" height="18" rx="3"/>
   <rect class="logits-hi" x="132" y="38" width="30" height="57" rx="3"/>
-  <rect class="logits-hi" x="242" y="65" width="24" height="17" rx="3"/>
+  <rect class="logits-hi" x="242" y="68" width="24" height="18" rx="3"/>
   <path class="fig-line" d="M16 46 H12 V90 H16 M72 46 H76 V90 H72"/>
   <path class="fig-line" d="M104 37 H100 V99 H104 M192 37 H196 V99 H192"/>
   <path class="fig-line" d="M218 46 H214 V90 H218 M290 46 H294 V90 H290"/>
@@ -434,7 +434,7 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
 ```html figure=gradient
 <svg viewBox="0 0 300 232" role="img" aria-label="One half times X_B transpose times E gives the gradient. X_B transpose is 3 by 2, with rows 1, 1; 1, 2; 2, 1. E is 2 by 3, one row per example: minus 0.720, 0.378, 0.342 for example 1 and 0.378, minus 0.658, 0.280 for example 2. The gradient is 3 by 3, rows bias, x1, x2 and columns classes 1, 2, 3: minus 0.171, minus 0.140, 0.311; 0.018, minus 0.469, 0.451; minus 0.531, 0.049, 0.482. Highlighted: row x1 of X_B transpose, which is 1, 2, column 1 of E, and the gradient entry 0.018: 1 times minus 0.720 plus 2 times 0.378, halved.">
   <style>.gradient-hi { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; }</style>
-  <rect class="gradient-hi" x="46" y="56" width="40" height="17" rx="3"/>
+  <rect class="gradient-hi" x="46" y="59" width="40" height="18" rx="3"/>
   <rect class="gradient-hi" x="112" y="47" width="42" height="38" rx="3"/>
   <path class="fig-line" d="M48 37 H44 V99 H48 M84 37 H88 V99 H84"/>
   <path class="fig-line" d="M112 46 H108 V90 H112 M246 46 H250 V90 H246"/>
@@ -460,7 +460,7 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
   <text class="fig-note" x="100" y="130" text-anchor="middle">class 1</text>
   <text class="fig-note" x="160" y="130" text-anchor="middle">2</text>
   <text class="fig-note" x="220" y="130" text-anchor="middle">3</text>
-  <rect class="gradient-hi" x="79" y="154" width="42" height="17" rx="3"/>
+  <rect class="gradient-hi" x="79" y="157" width="42" height="18" rx="3"/>
   <path class="fig-line" d="M74 136 H70 V196 H74 M246 136 H250 V196 H246"/>
   <text class="fig-note" x="62" y="152" text-anchor="end">bias</text>
   <text class="fig-note" x="100" y="152" text-anchor="middle">−0.171</text>
@@ -484,14 +484,14 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
 <svg viewBox="0 0 300 192" role="img" aria-label="The new weights W(1) as a 3 by 3 grid, rows bias, x1, x2 and columns classes 1, 2, 3, each cell with its change from W(0). Bias row: 0.117 up 0.017, minus 0.086 up 0.014, 0.169 down 0.031. Row x1: 0.198 down 0.002, 0.147 up 0.047, minus 0.145 down 0.045. Row x2: minus 0.047 up 0.053, 0.195 down 0.005, 0.052 down 0.048. Column 1, class 1, is highlighted.">
   <style>.update-cell { fill: none; stroke: var(--muted); } .update-col { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; }</style>
   <defs><marker id="update-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-  <text class="fig-text" x="8" y="16">W<tspan dy="-4">(1)</tspan><tspan dy="4"></tspan>, and the change from W<tspan dy="-4">(0)</tspan><tspan dy="4"></tspan></text>
+  <text class="fig-text" x="8" y="20">W<tspan dy="-4">(1)</tspan><tspan dy="4"></tspan>, and the change from W<tspan dy="-4">(0)</tspan><tspan dy="4"></tspan></text>
   <text class="fig-text" x="95.0" y="36" text-anchor="middle">class 1</text>
   <text class="fig-note" x="173.0" y="36" text-anchor="middle">class 2</text>
   <text class="fig-note" x="251.0" y="36" text-anchor="middle">class 3</text>
   <rect class="update-col" x="56.5" y="44.5" width="78" height="120"/>
   <text class="fig-note" x="48" y="68" text-anchor="end">bias</text>
   <text class="fig-text" x="95.0" y="61" text-anchor="middle">0.117</text>
-  <text class="fig-note" x="101.0" y="77" text-anchor="middle">+0.017</text>
+  <text class="fig-text" x="101.0" y="77" text-anchor="middle">+0.017</text>
   <path class="fig-line" d="M73.0 79 V68" marker-end="url(#update-arrow)"/>
   <rect class="update-cell" x="134.5" y="44.5" width="78" height="40"/>
   <text class="fig-note" x="173.0" y="61" text-anchor="middle">−0.086</text>
@@ -503,7 +503,7 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
   <path class="fig-line" d="M229.0 67 V78" marker-end="url(#update-arrow)"/>
   <text class="fig-note" x="48" y="108" text-anchor="end">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-text" x="95.0" y="101" text-anchor="middle">0.198</text>
-  <text class="fig-note" x="101.0" y="117" text-anchor="middle">−0.002</text>
+  <text class="fig-text" x="101.0" y="117" text-anchor="middle">−0.002</text>
   <path class="fig-line" d="M73.0 107 V118" marker-end="url(#update-arrow)"/>
   <rect class="update-cell" x="134.5" y="84.5" width="78" height="40"/>
   <text class="fig-note" x="173.0" y="101" text-anchor="middle">0.147</text>
@@ -515,7 +515,7 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
   <path class="fig-line" d="M229.0 107 V118" marker-end="url(#update-arrow)"/>
   <text class="fig-note" x="48" y="148" text-anchor="end">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-text" x="95.0" y="141" text-anchor="middle">−0.047</text>
-  <text class="fig-note" x="101.0" y="157" text-anchor="middle">+0.053</text>
+  <text class="fig-text" x="101.0" y="157" text-anchor="middle">+0.053</text>
   <path class="fig-line" d="M73.0 159 V148" marker-end="url(#update-arrow)"/>
   <rect class="update-cell" x="134.5" y="124.5" width="78" height="40"/>
   <text class="fig-note" x="173.0" y="141" text-anchor="middle">0.195</text>

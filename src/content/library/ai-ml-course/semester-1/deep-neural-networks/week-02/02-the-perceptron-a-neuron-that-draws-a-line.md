@@ -700,8 +700,8 @@ The right output for a row is often written $t$, for **target**, in place of $y$
   <text class="fig-note" x="178" y="236" text-anchor="middle">(1, 0)</text>
   <text class="fig-note" x="48" y="104" text-anchor="end">(0, 1)</text>
   <text class="fig-text" x="190" y="104">(1, 1)</text>
-  <text class="fig-note" x="274" y="214" text-anchor="end">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="64" y="16">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-text" x="274" y="214" text-anchor="end">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-text" x="64" y="16">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-text" x="150" y="128">x<tspan dy="3">1</tspan><tspan dy="-3"> + x</tspan><tspan dy="3">2</tspan><tspan dy="-3"> = 1.5</tspan></text>
   <text class="fig-text" x="190" y="40">ŷ = 1 side</text>
   <text class="fig-note" x="66" y="200">ŷ = 0 side</text>
@@ -720,8 +720,8 @@ The right output for a row is often written $t$, for **target**, in place of $y$
   <circle class="cut-dot" cx="171.7" cy="48" r="4"/>
   <circle class="cut-dot" cx="236.7" cy="48" r="4"/>
   <text class="fig-note" x="42.5" y="38" text-anchor="middle">520</text>
-  <text class="fig-note" x="171.7" y="38" text-anchor="middle">3,500</text>
-  <text class="fig-note" x="236.7" y="38" text-anchor="middle">5,000</text>
+  <text class="fig-text" x="171.7" y="38" text-anchor="middle">3,500</text>
+  <text class="fig-text" x="236.7" y="38" text-anchor="middle">5,000</text>
   <text class="fig-note" x="85" y="72" text-anchor="middle">output 0</text>
   <text class="fig-text" x="150" y="72" text-anchor="middle">3,000</text>
   <text class="fig-note" x="215" y="72" text-anchor="middle">output 1</text>
@@ -735,7 +735,7 @@ The right output for a row is often written $t$, for **target**, in place of $y$
   <circle class="cut-dot" cx="182.5" cy="132" r="4"/>
   <text class="fig-note" x="52.5" y="122" text-anchor="middle">-1.5</text>
   <text class="fig-note" x="117.5" y="112" text-anchor="middle">-0.5</text>
-  <text class="fig-note" x="182.5" y="122" text-anchor="middle">0.5</text>
+  <text class="fig-text" x="182.5" y="122" text-anchor="middle">0.5</text>
   <text class="fig-note" x="85" y="158" text-anchor="middle">ŷ = 0</text>
   <text class="fig-text" x="150" y="158" text-anchor="middle">0</text>
   <text class="fig-note" x="215" y="158" text-anchor="middle">ŷ = 1</text>

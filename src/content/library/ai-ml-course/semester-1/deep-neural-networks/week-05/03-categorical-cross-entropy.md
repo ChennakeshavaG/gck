@@ -163,11 +163,11 @@ The last row is the same for both, which is another way to see that they are one
 
 ## Why this loss
 
-Making this loss small makes the model's chance of giving the right answers large. The loss of an example, $-\log \hat{y}_t$, is minus the log of the chance the model gave the right answer. Treating the examples as independent, the chance the model gives to all the right answers together is the product of the $\hat{y}_t$, called the likelihood of the weights. The log of a product is the sum of the logs, so the categorical cross-entropy is minus the log of the likelihood, divided by $N$. Making it smallest is making the likelihood largest, and choosing the weights that make the observed labels most likely is called **maximum likelihood**. The aside "Where the formula comes from" in [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) works this through for two classes.
+Making this loss small makes the model's chance of giving the right answers large. The loss of an example, $-\log \hat{y}_t$, is minus the log of the chance the model gave the right answer. Treating the examples as independent, the chance the model gives to all the right answers together is the product of the $\hat{y}_t$, called the likelihood of the weights. The log of a product is the sum of the logs, so the categorical cross-entropy is minus the log of the likelihood, divided by $N$. Making it smallest is making the likelihood largest, and choosing the weights that make the observed labels most likely is called maximum likelihood. The aside "Where the formula comes from" in [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) works this through for two classes.
 
 It punishes confident mistakes hard. The curve above has no ceiling, so a model cannot be very sure of a wrong class without a large loss.
 
-It has no smaller dips for the linear model of this week, because it is **convex** in the weights ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/#the-lowest-point-is-the-best-line) defines the word: the straight segment between any two points of the graph lies on or above it). The loss of one example can be written in terms of the logits as $\log \sum_j e^{z_j} - z_t$. The first part, called log-sum-exp, is a convex function of the logits (a standard result), and the second is a straight line, so the loss is convex in the logits. The logits $z = W^T x$ are a straight-line function of the weights, so $J(W)$ is convex in $W$: any low point it has is the lowest, and there are no smaller dips where gradient descent could stop, just as binary cross-entropy has none for one neuron ([One bowl in the weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#one-bowl-in-the-weights)). With hidden layers the loss is no longer convex in all the weights.
+It has no smaller dips for the linear model of this week, because it is convex in the weights ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) defined the word; [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/#the-lowest-point-is-the-best-line) gives the exact test: the straight segment between any two points of the graph lies on or above it). The loss of one example can be written in terms of the logits as $\log \sum_j e^{z_j} - z_t$. The first part, called log-sum-exp, is a convex function of the logits (a standard result), and the second is a straight line, so the loss is convex in the logits. The logits $z = W^T x$ are a straight-line function of the weights, so $J(W)$ is convex in $W$: any low point it has is the lowest, and there are no smaller dips where gradient descent could stop, just as binary cross-entropy has none for one neuron ([One bowl in the weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#one-bowl-in-the-weights)). With hidden layers the loss is no longer convex in all the weights.
 
 It pairs with softmax to give a simple gradient. The slope of an example's loss with respect to logit $k$ is $\hat{y}_k - y_k$: the predicted chance minus the label. The logs disappear when the loss is differentiated, and each slope lies between $-1$ and $1$, so it never blows up. [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) derives it and uses it.
 
@@ -239,7 +239,7 @@ It pairs with softmax to give a simple gradient. The slope of an example's loss 
   <rect class="grid-off" x="104.5" y="30.5" width="51" height="42" rx="4"/>
   <rect class="grid-off" x="160.5" y="30.5" width="51" height="42" rx="4"/>
   <text class="fig-text" x="74" y="49" text-anchor="middle">0.280</text>
-  <text class="fig-note" x="74" y="65" text-anchor="middle">y = 1</text>
+  <text class="fig-text" x="74" y="65" text-anchor="middle">y = 1</text>
   <text class="fig-note" x="130" y="49" text-anchor="middle">0.378</text>
   <text class="fig-note" x="130" y="65" text-anchor="middle">y = 0</text>
   <text class="fig-note" x="186" y="49" text-anchor="middle">0.342</text>
@@ -252,7 +252,7 @@ It pairs with softmax to give a simple gradient. The slope of an example's loss 
   <text class="fig-note" x="74" y="99" text-anchor="middle">0.378</text>
   <text class="fig-note" x="74" y="115" text-anchor="middle">y = 0</text>
   <text class="fig-text" x="130" y="99" text-anchor="middle">0.342</text>
-  <text class="fig-note" x="130" y="115" text-anchor="middle">y = 1</text>
+  <text class="fig-text" x="130" y="115" text-anchor="middle">y = 1</text>
   <text class="fig-note" x="186" y="99" text-anchor="middle">0.280</text>
   <text class="fig-note" x="186" y="115" text-anchor="middle">y = 0</text>
   <text class="fig-text" x="254" y="105" text-anchor="middle">1.073</text>

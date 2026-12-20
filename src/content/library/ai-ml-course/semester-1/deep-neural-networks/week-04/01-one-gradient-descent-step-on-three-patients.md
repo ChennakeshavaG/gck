@@ -245,9 +245,9 @@ A classifier is trained by the same update, with a slope of the same form; only 
   <text class="fig-note" x="28" y="62" text-anchor="middle">35</text>
   <text class="fig-note" x="56" y="62" text-anchor="middle">25</text>
   <text class="fig-note" x="86" y="62" text-anchor="middle">30</text>
-  <text class="fig-note" x="28" y="80" text-anchor="middle">80</text>
-  <text class="fig-note" x="56" y="80" text-anchor="middle">80</text>
-  <text class="fig-note" x="86" y="80" text-anchor="middle">100</text>
+  <text class="fig-text" x="28" y="80" text-anchor="middle">80</text>
+  <text class="fig-text" x="56" y="80" text-anchor="middle">80</text>
+  <text class="fig-text" x="86" y="80" text-anchor="middle">100</text>
   <text class="fig-note" x="113" y="62" text-anchor="middle">×</text>
   <text class="fig-note" x="142" y="44" text-anchor="middle">−0.26</text>
   <text class="fig-note" x="142" y="62" text-anchor="middle">0.63</text>

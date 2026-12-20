@@ -154,9 +154,9 @@ What the model needs is a function that takes any real number and returns a valu
   <circle class="threshold-dot" cx="98.0" cy="52" r="4"/>
   <text class="fig-note" x="98.0" y="42" text-anchor="middle">1.2</text>
   <circle class="threshold-dot" cx="202.0" cy="52" r="4"/>
-  <text class="fig-note" x="202.0" y="42" text-anchor="middle">2.8</text>
+  <text class="fig-text" x="202.0" y="42" text-anchor="middle">2.8</text>
   <circle class="threshold-dot" cx="228.0" cy="52" r="4"/>
-  <text class="fig-note" x="228.0" y="42" text-anchor="middle">3.2</text>
+  <text class="fig-text" x="228.0" y="42" text-anchor="middle">3.2</text>
   <text class="fig-note" x="101.25" y="76" text-anchor="middle">no</text>
   <text class="fig-note" x="231.25" y="76" text-anchor="middle">yes</text>
   <text class="fig-text" x="8" y="108">two cuts: K = 3</text>
@@ -170,9 +170,9 @@ What the model needs is a function that takes any real number and returns a valu
   <circle class="threshold-dot" cx="98.0" cy="148" r="4"/>
   <text class="fig-note" x="98.0" y="138" text-anchor="middle">1.2</text>
   <circle class="threshold-dot" cx="202.0" cy="148" r="4"/>
-  <text class="fig-note" x="202.0" y="138" text-anchor="middle">2.8</text>
+  <text class="fig-text" x="202.0" y="138" text-anchor="middle">2.8</text>
   <circle class="threshold-dot" cx="228.0" cy="148" r="4"/>
-  <text class="fig-note" x="228.0" y="138" text-anchor="middle">3.2</text>
+  <text class="fig-text" x="228.0" y="138" text-anchor="middle">3.2</text>
   <text class="fig-note" x="85.0" y="172" text-anchor="middle">no</text>
   <text class="fig-note" x="182.5" y="172" text-anchor="middle">maybe</text>
   <text class="fig-note" x="247.5" y="172" text-anchor="middle">yes</text>
@@ -272,8 +272,8 @@ What the model needs is a function that takes any real number and returns a valu
   <text class="fig-note" x="284" y="202" text-anchor="middle">10</text>
   <text class="fig-note" x="164" y="216" text-anchor="middle">hours studied</text>
   <text class="fig-note" x="52" y="20">ŷ</text>
-  <text class="fig-note" x="280" y="100" text-anchor="end">probabilities</text>
-  <text class="fig-note" x="280" y="114" text-anchor="end">0 to 1</text>
+  <text class="fig-text" x="280" y="100" text-anchor="end">probabilities</text>
+  <text class="fig-text" x="280" y="114" text-anchor="end">0 to 1</text>
   <path class="straight-fit" d="M44 175.2 L284 27.3"/>
   <rect class="straight-mark" x="64.0" y="140.0" width="8" height="8"/>
   <rect class="straight-mark" x="88.0" y="140.0" width="8" height="8"/>
@@ -290,7 +290,7 @@ What the model needs is a function that takes any real number and returns a valu
 ```
 
 ```html figure=outlier
-<svg viewBox="0 0 300 268" role="img" aria-label="Two panels on the same scale, hours studied from 0 to 22. Top: the seven students, four fails at 1 to 4 hours and three passes at 6 to 8 hours, with the least squares line; it crosses 0.5 at 4.8 hours, and every student is on the right side. Bottom: the same seven plus one more pass at 20 hours. The line is much flatter and crosses 0.5 at 6.4 hours, so the student who studied 6 hours and passed now gets 0.48 and is called a fail.">
+<svg viewBox="0 0 300 282" role="img" aria-label="Two panels on the same scale, hours studied from 0 to 22. Top: the seven students, four fails at 1 to 4 hours and three passes at 6 to 8 hours, with the least squares line; it crosses 0.5 at 4.8 hours, and every student is on the right side. Bottom: the same seven plus one more pass at 20 hours. The line is much flatter and crosses 0.5 at 6.4 hours, so the student who studied 6 hours and passed now gets 0.48 and is called a fail.">
   <style>.outlier-mark { fill: var(--fg); } .outlier-wrong { fill: none; stroke: var(--accent); stroke-width: 1.5; } .outlier-fit { fill: none; stroke: var(--accent); stroke-width: 2; } .outlier-cut { fill: none; stroke: var(--fg); stroke-width: 1.5; } .outlier-grid { fill: none; stroke: var(--line); }</style>
   <text class="fig-text" x="8" y="14">7 students</text>
   <path class="outlier-grid" d="M44 50 H286 M44 75.0 H286 M44 100 H286"/>
@@ -333,6 +333,6 @@ What the model needs is a function that takes any real number and returns a valu
   <text class="fig-note" x="154" y="265.0" text-anchor="middle">10</text>
   <text class="fig-note" x="209" y="265.0" text-anchor="middle">15</text>
   <text class="fig-note" x="264" y="265.0" text-anchor="middle">20</text>
-  <text class="fig-note" x="286" y="265.0" text-anchor="end">hours</text>
+  <text class="fig-note" x="286" y="279.0" text-anchor="end">hours</text>
 </svg>
 ```

@@ -26,7 +26,7 @@ $$
 \hat{y}_i = w x_i + b, \qquad e_i = y_i - \hat{y}_i, \qquad L_i = \tfrac{1}{2} e_i^2
 $$
 
-$\hat{y}_i$ is the prediction, $y_i$ the target from the data, $e_i$ the **error** (target minus prediction), and $L_i$ the **loss** for that one example, a single number for how wrong the neuron was on it. The loss depends on the weight only through the error: $L_i = f(e_i)$, a function of $e_i$ alone.
+$\hat{y}_i$ is the prediction, $y_i$ the target from the data, $e_i$ the error, target minus prediction ([One neuron for regression: the model and its symbols](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)), and $L_i$ the **loss** for that one example, a single number for how wrong the neuron was on it. The loss depends on the weight only through the error: $L_i = f(e_i)$, a function of $e_i$ alone.
 
 The error is squared for two reasons. An error of $-2$ and an error of $+2$ are equally bad, and squaring makes both count as 4, so errors of opposite sign cannot cancel. Squaring also makes the loss a smooth bowl when it is plotted against the weight, which has one lowest point and a slope everywhere ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). The half is there for convenience: step 1 below brings down a 2, and the half cancels it.
 
@@ -289,7 +289,7 @@ The update for one neuron looks the same as the perceptron rule of [week 2](/lib
 ```
 
 ```html figure=minus-one
-<svg viewBox="0 0 300 200" role="img" aria-label="The error e plotted against the prediction y-hat, with the target y held at 5. The points lie on a straight line, e = 5 minus y-hat, falling from e = 5 at y-hat = 0 to e = 0 at y-hat = 5. At y-hat = 2 the error is 3. A small step drawn on the line shows y-hat rising by 1 and e falling by 1: the slope is minus 1.">
+<svg viewBox="0 0 300 210" role="img" aria-label="The error e plotted against the prediction y-hat, with the target y held at 5. The points lie on a straight line, e = 5 minus y-hat, falling from e = 5 at y-hat = 0 to e = 0 at y-hat = 5. At y-hat = 2 the error is 3. A small step drawn on the line shows y-hat rising by 1 and e falling by 1: the slope is minus 1.">
   <style>.minus-one-line { fill: none; stroke: var(--accent); stroke-width: 1.5; } .minus-one-guide { fill: none; stroke: var(--muted); stroke-dasharray: 2 3; } .minus-one-dot { fill: var(--accent); } .minus-one-step { fill: none; stroke: var(--fg); stroke-width: 1.5; }</style>
   <path class="fig-line" d="M40 170 H208 M40 170 V14"/>
   <path class="minus-one-guide" d="M100 80 V170 M100 80 H40"/>
@@ -305,8 +305,8 @@ The update for one neuron looks the same as the perceptron rule of [week 2](/lib
   <text class="fig-note" x="32" y="84" text-anchor="end">3</text>
   <text class="fig-note" x="32" y="24" text-anchor="end">5</text>
   <text class="fig-note" x="214" y="174">ŷ</text>
-  <text class="fig-note" x="40" y="10" text-anchor="middle">e</text>
-  <text class="fig-note" x="124" y="194" text-anchor="middle">prediction ŷ</text>
+  <text class="fig-note" x="46" y="20">e</text>
+  <text class="fig-note" x="145" y="202" text-anchor="middle">prediction ŷ</text>
 </svg>
 ```
 
@@ -338,25 +338,25 @@ The update for one neuron looks the same as the perceptron rule of [week 2](/lib
   <text class="fig-note" x="8" y="34">w 0.00, b 0.00</text>
   <path class="fig-line" d="M16 124 H142 M16 124 V41"/>
   <path class="steps-line" d="M16 124 L135 124"/>
-  <g data-count="6"><circle class="steps-dot" cx="33" cy="103.3" r="2.5"/><circle class="steps-dot" cx="50" cy="88.3" r="2.5"/><circle class="steps-dot" cx="67" cy="84.9" r="2.5"/><circle class="steps-dot" cx="84" cy="67.7" r="2.5"/><circle class="steps-dot" cx="101" cy="64.2" r="2.5"/><circle class="steps-dot" cx="118" cy="48.1" r="2.5"/></g>
+  <g data-count="6"><circle data-item class="steps-dot" cx="33" cy="103.3" r="2.5"/><circle data-item class="steps-dot" cx="50" cy="88.3" r="2.5"/><circle data-item class="steps-dot" cx="67" cy="84.9" r="2.5"/><circle data-item class="steps-dot" cx="84" cy="67.7" r="2.5"/><circle data-item class="steps-dot" cx="101" cy="64.2" r="2.5"/><circle data-item class="steps-dot" cx="118" cy="48.1" r="2.5"/></g>
   <text class="fig-text" x="156" y="18">1 update</text>
   <text class="fig-note" x="292" y="18" text-anchor="end">J 4.64</text>
   <text class="fig-note" x="156" y="34">w 0.34, b 0.08</text>
   <path class="fig-line" d="M164 124 H290 M164 124 V41"/>
   <path class="steps-line" d="M164 123 L283 95.3"/>
-  <g data-count="6"><circle class="steps-dot" cx="181" cy="103.3" r="2.5"/><circle class="steps-dot" cx="198" cy="88.3" r="2.5"/><circle class="steps-dot" cx="215" cy="84.9" r="2.5"/><circle class="steps-dot" cx="232" cy="67.7" r="2.5"/><circle class="steps-dot" cx="249" cy="64.2" r="2.5"/><circle class="steps-dot" cx="266" cy="48.1" r="2.5"/></g>
+  <g data-count="6"><circle data-item class="steps-dot" cx="181" cy="103.3" r="2.5"/><circle data-item class="steps-dot" cx="198" cy="88.3" r="2.5"/><circle data-item class="steps-dot" cx="215" cy="84.9" r="2.5"/><circle data-item class="steps-dot" cx="232" cy="67.7" r="2.5"/><circle data-item class="steps-dot" cx="249" cy="64.2" r="2.5"/><circle data-item class="steps-dot" cx="266" cy="48.1" r="2.5"/></g>
   <text class="fig-text" x="8" y="146">3 updates</text>
   <text class="fig-note" x="144" y="146" text-anchor="end">J 1.06</text>
   <text class="fig-note" x="8" y="162">w 0.74, b 0.18</text>
   <path class="fig-line" d="M16 252 H142 M16 252 V169"/>
   <path class="steps-line" d="M16 249.9 L135 190.5"/>
-  <g data-count="6"><circle class="steps-dot" cx="33" cy="231.3" r="2.5"/><circle class="steps-dot" cx="50" cy="216.3" r="2.5"/><circle class="steps-dot" cx="67" cy="212.9" r="2.5"/><circle class="steps-dot" cx="84" cy="195.7" r="2.5"/><circle class="steps-dot" cx="101" cy="192.2" r="2.5"/><circle class="steps-dot" cx="118" cy="176.1" r="2.5"/></g>
+  <g data-count="6"><circle data-item class="steps-dot" cx="33" cy="231.3" r="2.5"/><circle data-item class="steps-dot" cx="50" cy="216.3" r="2.5"/><circle data-item class="steps-dot" cx="67" cy="212.9" r="2.5"/><circle data-item class="steps-dot" cx="84" cy="195.7" r="2.5"/><circle data-item class="steps-dot" cx="101" cy="192.2" r="2.5"/><circle data-item class="steps-dot" cx="118" cy="176.1" r="2.5"/></g>
   <text class="fig-text" x="156" y="146">1,000 updates</text>
   <text class="fig-note" x="292" y="146" text-anchor="end">J 0.03</text>
   <text class="fig-note" x="156" y="162">w 0.91, b 0.97</text>
   <path class="fig-line" d="M164 252 H290 M164 252 V169"/>
   <path class="steps-line" d="M164 240.9 L283 167.4"/>
-  <g data-count="6"><circle class="steps-dot" cx="181" cy="231.3" r="2.5"/><circle class="steps-dot" cx="198" cy="216.3" r="2.5"/><circle class="steps-dot" cx="215" cy="212.9" r="2.5"/><circle class="steps-dot" cx="232" cy="195.7" r="2.5"/><circle class="steps-dot" cx="249" cy="192.2" r="2.5"/><circle class="steps-dot" cx="266" cy="176.1" r="2.5"/></g>
+  <g data-count="6"><circle data-item class="steps-dot" cx="181" cy="231.3" r="2.5"/><circle data-item class="steps-dot" cx="198" cy="216.3" r="2.5"/><circle data-item class="steps-dot" cx="215" cy="212.9" r="2.5"/><circle data-item class="steps-dot" cx="232" cy="195.7" r="2.5"/><circle data-item class="steps-dot" cx="249" cy="192.2" r="2.5"/><circle data-item class="steps-dot" cx="266" cy="176.1" r="2.5"/></g>
 </svg>
 ```
 

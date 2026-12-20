@@ -73,7 +73,7 @@ gives the right value and the post says so in one line.
   check of the gradient of the weight from $x_1$ to $a_1$ gives $-0.000573$, the same as
   Rule 3. Added for the posts: with $\eta = 0.1$ instead of 0.5 (the notes' practice
   question) the new output is 0.563977 and the loss 0.056456, a smaller drop; repeating the
-  $\eta = 0.5$ step gives $o$ = 0.674 after 10 steps, 0.822 after 50, 0.863 after 100 and
+  $\eta = 0.5$ step gives $o$ = 0.683 after 10 steps, 0.823 after 50, 0.864 after 100 and
   0.899 after 500.
 - **Spoken slips in the 2-3-2-1 set-up:** the output weight from $b_2$ is $-0.3$ (heard as
   $-0.6$ and later 0.3); layer B's second bias is $-0.05$ (heard as $-0.65$); the carried
@@ -440,7 +440,7 @@ the mid-sem asks.
      loss only drops to 0.056456 (added, the notes' practice question). **Demo:** a
      network stepper for this example: "forward", "backward", "update" buttons light up
      each layer in turn and write its values on the nodes; "repeat" runs more steps and
-     plots $o$ against step (0.674 after 10, 0.822 after 50, 0.899 after 500). Without
+     plots $o$ against step (0.683 after 10, 0.823 after 50, 0.899 after 500). Without
      script the page shows the static figure with all numbers. This is a new building
      block if built as a reusable network diagram; see "For the owner".
   6. Checking a gradient by nudging (added; M page 66 names gradient checking): raise the

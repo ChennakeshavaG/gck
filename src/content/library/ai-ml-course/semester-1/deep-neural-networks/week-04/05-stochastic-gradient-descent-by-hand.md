@@ -21,7 +21,7 @@ One pass over 100 records, cut three ways. The highlighted part is what one upda
 
 The three kinds of gradient descent use the same gradient formula and differ only in when the weights are updated ([Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/) teaches them for linear regression).
 
-- **Batch gradient descent** averages the gradients of all $N$ records, then updates once. Every worked gradient descent run so far (week 3, and [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/)) was batch; the perceptron rule of week 2 already updated after each example, as SGD does.
+- Batch gradient descent averages the gradients of all $N$ records, then updates once ([All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/)). Every worked gradient descent run so far (week 3, and [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/)) was batch; the perceptron rule of week 2 already updated after each example, as SGD does.
 - **Stochastic gradient descent (SGD)** takes one record at random and updates the weights at once from that record alone, then takes another. "Stochastic" means random.
 - **Mini-batch gradient descent** cuts the records into batches of $B$ records, the **batch size**, and updates once per batch from the average gradient of its records.
 
@@ -404,11 +404,11 @@ This is week 3's graph for linear regression with one box added, the sigmoid ([A
 
 ```html figure=strip
 <svg viewBox="0 0 300 184" role="img" aria-label="Three strips of 100 records, one per kind. Batch: the whole strip is highlighted, all 100 records, with one update mark at the end: 1 update a pass. Stochastic: one record is highlighted, and there are 100 update marks, one after every record: 100 updates a pass. Mini-batch with B = 25: four boxes of 25 records, the first highlighted, with an update mark after each box: 4 updates a pass.">
-  <style>.strip-read { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; } .strip-one { fill: var(--accent); } .strip-tick { fill: none; stroke: var(--fg); }</style>
+  <style>.strip-read { fill: var(--accent); fill-opacity: 0.08; stroke: var(--accent); stroke-width: 1.5; } .strip-one { fill: var(--accent); } .strip-tick { fill: none; stroke: var(--fg); }</style>
   <text class="fig-text" x="8" y="16">batch</text>
   <text class="fig-note" x="292" y="16" text-anchor="end">1 update a pass</text>
   <rect class="strip-read" x="8.5" y="24.5" width="284" height="16" rx="2"/>
-  <text class="fig-note" x="150" y="36.5" text-anchor="middle">all 100 records</text>
+  <text class="fig-text" x="150" y="36.5" text-anchor="middle">all 100 records</text>
   <path class="strip-tick" d="M292.5 44 V54"/>
   <text class="fig-text" x="8" y="78">stochastic (SGD)</text>
   <text class="fig-note" x="292" y="78" text-anchor="end">100 updates a pass</text>
@@ -418,7 +418,7 @@ This is week 3's graph for linear regression with one box added, the sigmoid ([A
   <text class="fig-text" x="8" y="140">mini-batch, B = 25</text>
   <text class="fig-note" x="292" y="140" text-anchor="end">4 updates a pass</text>
   <rect class="strip-read" x="8.5" y="148.5" width="68" height="16" rx="2"/>
-  <text class="fig-note" x="42.5" y="160.5" text-anchor="middle">25</text>
+  <text class="fig-text" x="42.5" y="160.5" text-anchor="middle">25</text>
   <path class="strip-tick" d="M76.5 168 V178"/>
   <rect class="fig-box" x="80.5" y="148.5" width="68" height="16" rx="2"/>
   <text class="fig-note" x="114.5" y="160.5" text-anchor="middle">25</text>
@@ -501,7 +501,7 @@ This is week 3's graph for linear regression with one box added, the sigmoid ([A
 ```
 
 ```html figure=twosteps
-<svg viewBox="0 0 300 312" role="img" aria-label="Three stacked panels with the predicted chance of passing against hours, 1 to 4, and a dashed line at 0.5. Students 1 and 2 failed and are squares; students 3 and 4 passed and are triangles. Start: a flat line, all four at 0.500; the squares are outlined as wrong, the triangles filled. After step 1: all four fall, to 0.378, 0.321, 0.269 and 0.223; the squares are filled, the triangles outlined as wrong. After step 2: all four rise, to 0.724, 0.859, 0.934 and 0.971; the squares are outlined as wrong again.">
+<svg viewBox="0 0 300 322" role="img" aria-label="Three stacked panels with the predicted chance of passing against hours, 1 to 4, and a dashed line at 0.5. Students 1 and 2 failed and are squares; students 3 and 4 passed and are triangles. Start: a flat line, all four at 0.500; the squares are outlined as wrong, the triangles filled. After step 1: all four fall, to 0.378, 0.321, 0.269 and 0.223; the squares are filled, the triangles outlined as wrong. After step 2: all four rise, to 0.724, 0.859, 0.934 and 0.971; the squares are outlined as wrong again.">
   <style>.twosteps-curve { fill: none; stroke: var(--fg); stroke-width: 1.5; } .twosteps-half { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; } .twosteps-ok { fill: var(--fg); } .twosteps-bad { fill: none; stroke: var(--accent); stroke-width: 1.5; }</style>
   <text class="fig-text" x="8" y="18">start: w = (0, 0)</text>
   <path class="fig-line" d="M60 80 H284"/>
@@ -548,10 +548,14 @@ This is week 3's graph for linear regression with one box added, the sigmoid ([A
   <text class="fig-note" x="200" y="288" text-anchor="middle">0.934</text>
   <path class="twosteps-ok" d="M256 218.3 L261.2 227.6 L250.8 227.6 Z"/>
   <text class="fig-note" x="256" y="288" text-anchor="middle">0.971</text>
-  <text class="fig-note" x="88" y="306" text-anchor="middle">1 h, fail</text>
-  <text class="fig-note" x="144" y="306" text-anchor="middle">2 h, fail</text>
-  <text class="fig-note" x="200" y="306" text-anchor="middle">3 h, pass</text>
-  <text class="fig-note" x="256" y="306" text-anchor="middle">4 h, pass</text>
+  <text class="fig-note" x="88" y="304" text-anchor="middle">1 h</text>
+  <text class="fig-note" x="88" y="318" text-anchor="middle">fail</text>
+  <text class="fig-note" x="144" y="304" text-anchor="middle">2 h</text>
+  <text class="fig-note" x="144" y="318" text-anchor="middle">fail</text>
+  <text class="fig-note" x="200" y="304" text-anchor="middle">3 h</text>
+  <text class="fig-note" x="200" y="318" text-anchor="middle">pass</text>
+  <text class="fig-note" x="256" y="304" text-anchor="middle">4 h</text>
+  <text class="fig-note" x="256" y="318" text-anchor="middle">pass</text>
 </svg>
 ```
 
@@ -673,7 +677,7 @@ This is week 3's graph for linear regression with one box added, the sigmoid ([A
   <path class="fig-line" d="M6 199.5 H30.5" marker-end="url(#graph-arrow)" data-to="graph-b3"/>
   <text class="fig-note" x="4" y="190">y = 1</text>
   <rect class="graph-hi" id="graph-w" x="184.5" y="22.5" width="112" height="38" rx="4"/>
-  <text class="fig-note" x="240.5" y="38" text-anchor="middle">new w</text>
+  <text class="fig-text" x="240.5" y="38" text-anchor="middle">new w</text>
   <text class="fig-text" x="240.5" y="53" text-anchor="middle">(0.116, 0.847)</text>
   <rect class="fig-box" id="graph-g" x="184.5" y="238.5" width="112" height="26" rx="4"/>
   <text class="fig-text" x="240.5" y="255.5" text-anchor="middle">(−0.731, −2.193)</text>

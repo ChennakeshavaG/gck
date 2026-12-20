@@ -461,11 +461,11 @@ Training does the same job at a larger scale. What it takes from the training ro
   <text class="fig-note" x="8" y="90">sum</text>
   <text class="fig-note" x="190" y="90" text-anchor="middle">3.32 + 12.18 + 2.23 = 17.73</text>
   <text class="fig-note" x="8" y="150">softmax ŷ</text>
-  <rect class="worked-bar" x="115.5" y="167.3" width="30" height="18.7" data-value="0.187" data-dim="h"/>
+  <rect class="worked-bar" x="115.5" y="168.8" width="30" height="17.2" data-value="0.187" data-dim="h"/>
   <text class="fig-text" x="130" y="161.3" text-anchor="middle">0.187</text>
-  <rect class="worked-top" x="175.5" y="117.3" width="30" height="68.7" data-value="0.687" data-dim="h"/>
+  <rect class="worked-top" x="175.5" y="118.8" width="30" height="67.2" data-value="0.687" data-dim="h"/>
   <text class="fig-text" x="190" y="111.3" text-anchor="middle">0.687</text>
-  <rect class="worked-bar" x="235.5" y="173.4" width="30" height="12.6" data-value="0.126" data-dim="h"/>
+  <rect class="worked-bar" x="235.5" y="174.9" width="30" height="11.1" data-value="0.126" data-dim="h"/>
   <text class="fig-text" x="250" y="167.4" text-anchor="middle">0.126</text>
   <path class="fig-line" d="M108 186.5 H272"/>
   <text class="fig-text" x="190" y="206" text-anchor="middle">argmax</text>

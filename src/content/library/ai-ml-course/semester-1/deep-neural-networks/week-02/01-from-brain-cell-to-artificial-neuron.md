@@ -55,7 +55,7 @@ compare
 The two drawn one above the other. The connections take the place of the dendrites, the node of the cell body and the output of the axon.
 ```
 
-An **artificial neuron** is a processing element modelled on the brain cell. Each input $x_1, x_2, \dots, x_n$ is one feature of the data, so a neuron with $n$ inputs reads $n$ features. The inputs arrive along connections, which play the part of the dendrites. The node takes the place of the cell body: it combines what arrives into one number. The output edge plays the part of the axon and carries that number, written $\hat{y}$, on to wherever it is used. The simplest neuron of this kind is called the **perceptron**, and it is the subject of [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/).
+An **artificial neuron** is a processing element modelled on the brain cell. Each input $x_1, x_2, \dots, x_n$ is one feature of the data, so a neuron with $n$ inputs reads $n$ features. The inputs arrive along connections, which play the part of the dendrites. The node takes the place of the cell body: it combines what arrives into one number. The output edge plays the part of the axon and carries that number, written $\hat{y}$, on to wherever it is used. The simplest neuron of this kind is called the perceptron, and it is the subject of [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/).
 
 Each connection holds a number called its weight, and the weights play the part of the synapse strengths. This is where the neuron keeps what it has learned: the knowledge of a network is stored in its connections, as numbers called parameters. A full neuron also has an activation function, a fixed function applied to the combined number before it is passed on, roughly as a brain cell fires only when the combined signal is strong enough ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). Until then, the neuron passes its combined number on unchanged.
 
@@ -524,9 +524,9 @@ A feedforward network, where values move only from the input towards the output 
   <rect class="parallel-on" x="20.5" y="32.5" width="104" height="24" rx="4"/>
   <rect class="parallel-on" x="20.5" y="64.5" width="104" height="24" rx="4"/>
   <rect class="parallel-on" x="20.5" y="96.5" width="104" height="24" rx="4"/>
-  <text class="fig-note" x="72.5" y="48.5" text-anchor="middle">neuron 1</text>
-  <text class="fig-note" x="72.5" y="80.5" text-anchor="middle">neuron 2</text>
-  <text class="fig-note" x="72.5" y="112.5" text-anchor="middle">neuron 3</text>
+  <text class="fig-text" x="72.5" y="48.5" text-anchor="middle">neuron 1</text>
+  <text class="fig-text" x="72.5" y="80.5" text-anchor="middle">neuron 2</text>
+  <text class="fig-text" x="72.5" y="112.5" text-anchor="middle">neuron 3</text>
   <path class="parallel-wait" d="M150 28 V124"/>
   <text class="fig-note" x="150" y="140" text-anchor="middle">wait for all</text>
   <rect class="fig-box" x="176.5" y="48.5" width="104" height="24" rx="4"/>

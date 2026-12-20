@@ -247,10 +247,10 @@ The data comes in as a design matrix with scaled features, and the weights start
   <text class="fig-note" x="251" y="86" text-anchor="middle">1</text>
   <path class="fig-line" d="M8 94.5 H292"/>
   <rect class="scores-sum" x="80" y="96" width="212" height="22"/>
-  <text class="fig-note" x="102" y="111" text-anchor="middle">sum</text>
-  <text class="fig-note" x="147" y="111" text-anchor="middle">0.09</text>
-  <text class="fig-note" x="190" y="111" text-anchor="middle">0.5</text>
-  <text class="fig-note" x="251" y="111" text-anchor="middle">2</text>
+  <text class="fig-text" x="102" y="111" text-anchor="middle">sum</text>
+  <text class="fig-text" x="147" y="111" text-anchor="middle">0.09</text>
+  <text class="fig-text" x="190" y="111" text-anchor="middle">0.5</text>
+  <text class="fig-text" x="251" y="111" text-anchor="middle">2</text>
   <rect class="fig-box" x="8.5" y="140.5" width="136" height="46" rx="4"/>
   <text class="fig-note" x="76.5" y="159.5" text-anchor="middle">MSE = 0.09 / 3</text>
   <text class="fig-text" x="76.5" y="176.5" text-anchor="middle">= 0.030</text>
@@ -261,7 +261,7 @@ The data comes in as a design matrix with scaled features, and the weights start
   <text class="fig-note" x="76.5" y="209.5" text-anchor="middle">MAE = 0.5 / 3</text>
   <text class="fig-text" x="76.5" y="226.5" text-anchor="middle">= 0.167</text>
   <rect class="scores-hl" x="155.5" y="190.5" width="136" height="46" rx="4"/>
-  <text class="fig-note" x="223.5" y="209.5" text-anchor="middle">R² = 1 − 0.09 / 2</text>
+  <text class="fig-text" x="223.5" y="209.5" text-anchor="middle">R² = 1 − 0.09 / 2</text>
   <text class="fig-text" x="223.5" y="226.5" text-anchor="middle">= 0.955</text>
 </svg>
 ```

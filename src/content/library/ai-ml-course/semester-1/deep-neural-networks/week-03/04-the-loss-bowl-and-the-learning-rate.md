@@ -478,7 +478,7 @@ In practice "close" is decided by a stopping rule (a small gradient, a small cha
   <text class="fig-text" x="104" y="202">b = 0 − 0.1 × (−3) = 0.3</text>
   <path class="fig-line" d="M150 210.5 V224.5" marker-end="url(#step-arrow)" data-to="step-b5"/>
   <rect class="step-last" id="step-b5" x="8.5" y="224.5" width="283" height="44" rx="4"/>
-  <text class="fig-note" x="18" y="244">5 check</text>
+  <text class="fig-text" x="18" y="244">5 check</text>
   <text class="fig-text" x="104" y="244">ŷ = 1.6 × 2 + 0.3 = 3.5</text>
   <text class="fig-text" x="104" y="260">L = ½ × 1.5² = 1.125</text>
 </svg>

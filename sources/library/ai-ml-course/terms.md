@@ -409,3 +409,128 @@ posts remind the reader of each and link back.
 | chain rule, partial derivative (refresher) | The slope through a chain is the product of the slopes; a slope with respect to one variable, others held fixed |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | black box | A model whose hidden values nothing in the data can check |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | vanishing gradient | The slope shrinking as it is passed back through many layers, so early layers barely learn |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| dendrite, cell body (soma), axon, synapse | The short branches of a brain cell that receive signals; the part that combines them; the long fibre that carries the cell's output away; the point where one cell's axon meets the next cell |  | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
+| artificial neuron | A processing element modelled on the brain cell: it multiplies each input by its weight, adds the results and the bias, and passes the number on | z = w_1 x_1 + ... + w_n x_n + b | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
+| parallel computation | Many units computing at the same time; the neurons of one layer do not depend on each other, so they all compute at once |  | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
+| connectionism, connectionist machine | The idea that intelligence comes from many simple connected units, with the knowledge stored in the weights of the connections; a system built on that idea, such as a neural network |  | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
+| feature space | The space whose axes are the features, in which each row of data is a point |  | dnn/week-02/02-the-perceptron-a-neuron-that-draws-a-line |
+| perceptron, step function | The simplest artificial neuron (Rosenblatt, 1958): a weighted sum followed by a step; the activation that gives 1 when z is 0 or more and 0 otherwise | y-hat = 1 if z >= 0, else 0 | dnn/week-02/02-the-perceptron-a-neuron-that-draws-a-line |
+| logic gate, truth table | A rule that takes inputs of 0 or 1 and gives 0 or 1, such as AND; the table of its output for every combination of inputs | C_0, C_1 | dnn/week-02/02-the-perceptron-a-neuron-that-draws-a-line |
+| bias as a weight | The bias written as one more weight, w_0, on an extra input x_0 that is always 1, so it is updated like any other weight | w_0 = b, z = w^T x-tilde | dnn/week-02/03-how-a-perceptron-learns |
+| perceptron learning algorithm, epoch | The procedure that takes the rows one at a time and, after each wrong answer, moves every weight by learning rate times error times input; one pass through all the rows | w_i <- w_i + eta (y - y-hat) x_i | dnn/week-02/03-how-a-perceptron-learns |
+| learning rate | A small positive number that sets the size of each change to the weights; the alpha of the Machine Learning posts | eta | dnn/week-02/03-how-a-perceptron-learns |
+| perceptron convergence theorem | If the rows are linearly separable, the perceptron learning algorithm is sure to stop, with every row on the right side |  | dnn/week-02/03-how-a-perceptron-learns |
+| NOT, NAND, NOR gates | The gate that flips its one input; AND with the output flipped; OR with the output flipped |  | dnn/week-02/03-how-a-perceptron-learns |
+| XOR problem | XOR is not linearly separable, so no single perceptron can compute it |  | dnn/week-02/04-xor-and-the-activation-function |
+| nonlinearity | The property of not being linear; a nonlinear activation between layers keeps the layers from collapsing into one |  | dnn/week-02/04-xor-and-the-activation-function |
+| tanh, ReLU | The hyperbolic tangent, an S-shaped curve from -1 to 1 centred on 0; the rectified linear unit, 0 for a negative z and z itself otherwise | tanh z, ReLU(z) = max(0, z) | dnn/week-02/04-xor-and-the-activation-function |
+| projecting (to a new space) | Moving the data into new coordinates computed by a hidden layer; the exact word is mapping |  | dnn/week-02/05-hidden-layers-bend-the-boundary |
+| fire (a neuron) | A step neuron gives 1 because its sum is 0 or more |  | dnn/week-02/05-hidden-layers-bend-the-boundary |
+| nonlinear (curved) decision boundary | A border between classes that is not one straight line |  | dnn/week-02/05-hidden-layers-bend-the-boundary |
+| multilayer perceptron | A feedforward network of perceptron-like neurons with one or more hidden layers | MLP | dnn/week-02/05-hidden-layers-bend-the-boundary |
+| parametric, non-parametric model | A model whose number of parameters is fixed by its form before it sees data; one whose size grows with the data, such as a decision tree or k-nearest neighbours |  | dnn/week-02/05-hidden-layers-bend-the-boundary |
+| identity function (linear activation) | The activation that passes the sum on unchanged, used by a neuron that predicts a number | f(z) = z | dnn/week-03/01-one-neuron-for-regression |
+| linear (model) | A model whose prediction is a weighted sum of the inputs, with no squares, products of inputs or other functions of them |  | dnn/week-03/01-one-neuron-for-regression |
+| linear relationship | Apart from noise, the target goes up or down at a steady rate as each feature changes; a different idea from linearly separable |  | dnn/week-03/01-one-neuron-for-regression |
+| true relationship, fitted line | The rule that produced the data; the line a learning algorithm finds from the points alone |  | dnn/week-03/01-one-neuron-for-regression |
+| error | The gap between a target and the prediction, target minus prediction; the residual of the Machine Learning posts | e = y - y-hat | dnn/week-03/01-one-neuron-for-regression |
+| local derivative | The slope of one link in a chain of computations: its output against its own input, with the rest of the chain ignored |  | dnn/week-03/02-the-update-rule-by-the-chain-rule |
+| update rule | A formula that says how gradient descent changes one parameter at each step | w <- w + eta e x | dnn/week-03/02-the-update-rule-by-the-chain-rule |
+| augmented input, design matrix, target vector | One example's inputs with a 1 in front; the matrix whose rows are those inputs; the column of all the targets | x^(i) = [1, x_1^(i), ..., x_d^(i)]^T, X, y | dnn/week-03/03-the-matrix-form |
+| tolerance | A small number chosen in advance; training stops when the gradient is shorter than it | epsilon | dnn/week-03/03-the-matrix-form |
+| batch gradient descent | Gradient descent in which each update reads every row of the data |  | dnn/week-03/03-the-matrix-form |
+| contours | Rings that join weights of equal cost, the cost surface seen from above like height lines on a map |  | dnn/week-03/03-the-matrix-form |
+| computational graph | A calculation drawn as a chain of values, each computed from the ones before; the forward pass runs down it and the backward pass multiplies local derivatives back up it |  | dnn/week-03/03-the-matrix-form |
+| differentiable | Having a slope at every point, which a loss needs for gradient descent |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
+| diverge | Training in which each step lands higher than the last, so the loss grows and the weights run off without limit |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
+| grid search | Trying every value on a fixed list, or every combination of several settings, and keeping the best |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
+| LMS (Widrow-Hoff) rule | Gradient descent for a linear neuron that updates after every example; LMS stands for least mean squares |  | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
+| automatic differentiation | Working out derivatives from a record of the computation, as every deep learning library does; backpropagation done for you | GradientTape | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
+| mean absolute error | The average size of a miss, nothing squared, so less sensitive to outliers | MAE | dnn/week-03/06-scoring-the-model-and-practical-tips |
+| R-squared | How much better the model does than predicting the mean for every row: 1 is a perfect fit, 0 no better than the mean | R^2 = 1 - SS_res / SS_tot | dnn/week-03/06-scoring-the-model-and-practical-tips |
+| early stopping | Ending training when the validation loss turns upward, the first sign the model has begun to fit noise |  | dnn/week-03/06-scoring-the-model-and-practical-tips |
+| positive class, negative class | In binary classification, class 1, the class being looked for (not the good one); class 0 |  | dnn/week-04/02-from-regression-to-classification |
+| misclassified | A point the model gives the other class |  | dnn/week-04/02-from-regression-to-classification |
+| logistic regression | A linear model for binary classification that passes its weighted sum through the sigmoid, so its output is the chance of class 1 | y-hat = sigma(w^T x) | dnn/week-04/03-the-sigmoid-and-logistic-regression |
+| logit, odds | The value before the sigmoid, which is the log of the odds; the chance of class 1 divided by the chance of class 0 | z = ln(y-hat / (1 - y-hat)) | dnn/week-04/03-the-sigmoid-and-logistic-regression |
+| pre-activation, post-activation | The value going into a neuron's activation; the value coming out | z, y-hat | dnn/week-04/03-the-sigmoid-and-logistic-regression |
+| argmin | The argument that gives the minimum: the weights at which the loss is lowest, not that lowest loss | w* = arg min_w J(w) | dnn/week-04/04-binary-cross-entropy |
+| maximum likelihood | Choosing the weights that make the observed labels most likely; minimising cross-entropy does this |  | dnn/week-04/04-binary-cross-entropy |
+| stochastic gradient descent, mini-batch gradient descent, batch size | Updating from one record picked at random, then the next; updating once per batch from the average gradient of its records; the number of records in a batch | SGD, B | dnn/week-04/05-stochastic-gradient-descent-by-hand |
+| deterministic, noisy (path) | The same data and starting weights give the same path every time, as in batch descent; the path changes with the random picks, as in SGD |  | dnn/week-04/05-stochastic-gradient-descent-by-hand |
+| true positive, true negative | Class 1 called 1; class 0 called 0 | TP, TN | dnn/week-04/06-judging-a-classifier |
+| Type I, Type II error | A false positive, an alarm with nothing behind it; a false negative, a real case missed |  | dnn/week-04/06-judging-a-classifier |
+| sensitivity | Another name for recall, used mostly in medicine |  | dnn/week-04/06-judging-a-classifier |
+| harmonic mean | The reciprocal of the average of the reciprocals; F1 is the harmonic mean of precision and recall | H = 2ab / (a + b) | dnn/week-04/06-judging-a-classifier |
+| precision-recall trade-off | For one trained model, moving the threshold usually raises one of the two scores and lowers the other |  | dnn/week-04/06-judging-a-classifier |
+| data leakage | Information reaching training that the model will not have when it is used |  | dnn/week-04/06-judging-a-classifier |
+| softmax | The output activation that turns K logits into K probabilities between 0 and 1 that add to 1; it takes the sigmoid's place for many classes | y-hat_k = e^{z_k} / sum_j e^{z_j} | dnn/week-05/01-from-two-classes-to-many |
+| translation invariance (of softmax) | Adding the same number to every logit leaves the output unchanged; only the gaps between logits matter |  | dnn/week-05/02-softmax |
+| overflow, stable softmax | A number too large for its type coming out as infinity; softmax computed after subtracting the largest logit, so it never overflows |  | dnn/week-05/02-softmax |
+| log-sum-exp trick | Computing log y-hat_k directly from the logits, so the log of a number rounded to 0 is never taken | z_k - c - log sum_j e^{z_j - c} | dnn/week-05/02-softmax |
+| categorical cross-entropy | The loss for many classes: minus the average log of the chance given to each example's true class | CCE, J(W) = -(1/N) sum_i sum_k y_k^(i) log y-hat_k^(i) | dnn/week-05/03-categorical-cross-entropy |
+| iteration | One update of the weights, made from one mini-batch |  | dnn/week-05/04-one-step-of-mini-batch-sgd-by-hand |
+| inference | Computing the model's answer for a new input that has no label |  | dnn/week-05/05-inference-and-generalising |
+| confidence score | The probability the model gives its predicted class | y-hat_{k-hat} | dnn/week-05/05-inference-and-generalising |
+| decision region | The set of points the model calls one class |  | dnn/week-05/05-inference-and-generalising |
+| indicator | 1 when the statement inside the brackets is true, 0 when it is false | 1[.] | dnn/week-05/06-scoring-a-multi-class-model |
+| one-vs-all (one-vs-rest) | Scoring one class at a time as if there were two classes: that class against all the others together |  | dnn/week-05/06-scoring-a-multi-class-model |
+| macro average, weighted average | The plain mean of the per-class scores; the per-class scores weighted by each class's share of the examples | w_k = N_k / N | dnn/week-05/06-scoring-a-multi-class-model |
+| top-K accuracy | A prediction counts as correct when the true class is among the K classes given the highest probabilities |  | dnn/week-05/06-scoring-a-multi-class-model |
+| saturate | An activation's output sitting on a flat end of its curve, where the slope is close to 0 |  | dnn/week-05/07-the-module-side-by-side-and-in-code |
+| clipping | Replacing anything below a floor with the floor and anything above a ceiling with the ceiling |  | dnn/week-05/07-the-module-side-by-side-and-in-code |
+| linear network | A network whose input layer is joined straight to its output layer by one matrix of weights, so its boundaries are flat |  | dnn/week-05/07-the-module-side-by-side-and-in-code |
+| deep feedforward network | A neural network with one or more hidden layers, in which information flows forward through non-linear transformations | DFNN | dnn/week-06/01-what-a-hidden-layer-adds |
+| linear, non-linear function | A function for which f(a x_1 + b x_2) = a f(x_1) + b f(x_2) holds for every choice; one for which it fails at least once |  | dnn/week-06/01-what-a-hidden-layer-adds |
+| affine | A linear function plus a constant; its graph is still straight, and networks still call it linear | f(x) = 2x + 1 | dnn/week-06/01-what-a-hidden-layer-adds |
+| hidden space, representational space | Two more names for the latent space, where a hidden layer's new coordinates live |  | dnn/week-06/01-what-a-hidden-layer-adds |
+| Gaussian (basis function) | A new column that places each point by its distance from a centre, as a bump | phi(x) = e^{-(x - mu)^2 / (2 s^2)} | dnn/week-06/01-what-a-hidden-layer-adds |
+| linear in the weights | Each weight is multiplied by a number known once x is known, so the model is still fitted as linear regression |  | dnn/week-06/01-what-a-hidden-layer-adds |
+| kernel (in kernel methods) | A fixed function, chosen before training, that builds features from the input, usually by scoring how similar two inputs are; support vector machines use one. Named only |  | dnn/week-06/01-what-a-hidden-layer-adds |
+| change of basis | Wx for a square, invertible W: the input written in the coordinates of another basis |  | dnn/week-06/01-what-a-hidden-layer-adds |
+| backward pass | The half of training that starts at the loss and works back to the slope of the loss for each weight and bias; backpropagation |  | dnn/week-06/02-one-neuron-trained-by-hand |
+| stopping threshold | A loss chosen in advance; training stops once the loss falls below it |  | dnn/week-06/02-one-neuron-trained-by-hand |
+| naming a network by its layer sizes | A 2-3-2-1 network has 2 inputs, hidden layers of 3 and 2 neurons, and 1 output |  | dnn/week-06/03-a-2-3-2-1-network-forward |
+| broadcasting | A matrix library adding one row (such as the biases) to every row of a matrix directly |  | dnn/week-06/03-a-2-3-2-1-network-forward |
+| batch prediction | Running many inputs through one forward pass, stacked as the rows of one matrix |  | dnn/week-06/03-a-2-3-2-1-network-forward |
+| error term, carried error, slope of a neuron | How much the loss changes when a neuron's weighted sum changes a little; the part of the error that reaches a hidden neuron from the layer after it; the derivative of the neuron's activation at its own z | d_j = dL/dz_j (delta), f'(z) | dnn/week-06/04-backpropagation-by-three-rules |
+| Hadamard product | Multiplying two matrices of the same shape entry by entry, with no sums | odot | dnn/week-06/04-backpropagation-by-three-rules |
+| gradient checking | Nudging a weight, running the forward pass again, and comparing the measured slope with the one backpropagation computed |  | dnn/week-06/04-backpropagation-by-three-rules |
+| memoisation | Storing each result once so that later steps reuse it; backpropagation fills its stored values from the last layer back |  | dnn/week-06/04-backpropagation-by-three-rules |
+| leaky ReLU, PReLU, ELU | ReLU with a small fixed slope alpha for negative z; the same with alpha learned in training; alpha(e^z - 1) for negative z, a smooth curve. PReLU and ELU named only | LeakyReLU(z) = alpha z for z <= 0 | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| zero-centred | An activation whose outputs spread on both sides of 0, as tanh's do, and not all positive, as the sigmoid's are |  | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| sparse activation | For a given input, many ReLU neurons output exactly 0 |  | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| dying ReLU | A ReLU neuron whose z is negative for every input gets a gradient of 0 and never recovers |  | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| exploding gradient | The error growing exponentially as it is passed back through many layers, so early layers get enormous updates |  | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| gradient clipping | Scaling the gradient down to a set length before an update when it is longer, keeping its direction |  | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| degradation | Past some depth, adding layers makes the training error higher; not overfitting |  | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| residual (skip) connection | A shortcut that adds a layer's input to its output, so a block can pass its input through unchanged. Named only |  | dnn/week-06/05-activation-functions-and-the-vanishing-gradient |
+| width, capacity | How many neurons a layer has; the range of functions a network can fit |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| low-, mid-, high-level features, hierarchical representation | What the lowest layers hold (edges, textures), the middle ones (shapes, parts) and the top ones (whole objects); that layering |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| universal approximation theorem | A feedforward network with one hidden layer, enough neurons and a suitable activation can approximate any continuous function on a bounded range of inputs as closely as wanted |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| funnel, constant width, hourglass | Hidden layers that narrow layer by layer; that stay the same size; that narrow and then widen again |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| symmetry breaking, Xavier (Glorot) and He initialisation | Starting the weights at random so neurons get different gradients and learn different features; schemes that set the spread of those random weights from the layer's size, for sigmoid and tanh layers and for ReLU layers. Xavier and He named only |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| learning-rate schedule, adaptive learning rate | Starting with a large learning rate and lowering it later; giving every parameter its own step size from its past gradients, as AdaGrad, RMSProp and Adam do. Adaptive methods named only |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| patience | In early stopping, how many epochs to wait for a new lowest validation loss before stopping |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| numerically unstable | A calculation that breaks down, as when a value overflows to infinity or NaN and spreads to every value computed from it |  | dnn/week-06/06-depth-width-and-training-in-practice |
+| switched off, dead (ReLU neuron) | A ReLU neuron whose output is 0 for one input; one whose output is 0 for every input, so it never learns again |  | dnn/week-07/01-a-2-3-2-network-forward-pass-and-loss |
+| outer product | A column times a row: a grid whose entry (k, j) is entry k of the column times entry j of the row | delta^[2] (a^[1])^T | dnn/week-07/02-backpropagation-through-the-2-3-2-network |
+| spectral norm | The largest factor by which a matrix stretches any vector | \|\|W\|\| = max \|Wv\| / \|v\| | dnn/week-07/03-gradient-flow-and-the-derivatives-to-remember |
+| sign function | +1 for a positive number and -1 for a negative one; code uses 0 at 0 | sign(e) | dnn/week-07/03-gradient-flow-and-the-derivatives-to-remember |
+| grayscale, intensity | An image made only of shades of grey; the number of one pixel, how bright it is |  | dnn/week-07/04-why-images-need-a-different-network |
+| shape (of an image) | An image's size written as height by width by channels | H x W x C | dnn/week-07/04-why-images-need-a-different-network |
+| image classification | One image in, one label for all of it out |  | dnn/week-07/04-why-images-need-a-different-network |
+| object recognition (object detection), bounding box | Finding each of several objects in one image, with a label and a confidence score for each; the rectangle that encloses one object |  | dnn/week-07/04-why-images-need-a-different-network |
+| flatten | Laying the rows of an image end to end into one long list, so each value becomes one input |  | dnn/week-07/04-why-images-need-a-different-network |
+| spatial relationship (locality of reference), locality | The link between pixels that are close together in an image; the idea that each output looks only at a small patch |  | dnn/week-07/04-why-images-need-a-different-network |
+| semantic gap | The gap between what an image's numbers are and what the image means |  | dnn/week-07/04-why-images-need-a-different-network |
+| edge, vertical edge detector | A boundary between bright and dark; a kernel whose feature map is zero except along vertical edges | [0, 1, -1] | dnn/week-07/05-convolution-by-hand |
+| padding | A border of zeros added around an image so the kernel can sit over the edges and the map keeps the image's size. Named only; week 8 |  | dnn/week-07/05-convolution-by-hand |
+| local connectivity, parameter sharing | Each output connected only to a small patch of neighbouring pixels; every output using the same weights, the kernel's |  | dnn/week-07/05-convolution-by-hand |
+| Haar-like features | The rectangle kernels of +1 and -1 of the Viola-Jones face detector (2001), designed by hand |  | dnn/week-07/05-convolution-by-hand |
+| face recognition | Telling whose face it is, by comparing it with a stored face |  | dnn/week-07/05-convolution-by-hand |
+| TF-IDF | Term frequency and inverse document frequency: a weight for each word in a document, high for a word frequent in that document and rare in the others |  | dnn/week-07/05-convolution-by-hand |
+| embedding, distributional hypothesis | A list of numbers for each word, so that related words get similar vectors; the idea behind it, that words in similar contexts tend to have similar meanings |  | dnn/week-07/05-convolution-by-hand |
+| translation invariance (of a CNN) | An object is recognised wherever it sits in the image |  | dnn/week-07/06-how-a-cnn-is-built |
+| receptive field | The patch of the original image that one value depends on |  | dnn/week-07/06-how-a-cnn-is-built |
+| subsampling | Keeping fewer pixels, such as every second one in each direction |  | dnn/week-07/06-how-a-cnn-is-built |
