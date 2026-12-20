@@ -16,13 +16,13 @@ By the end of the week you should be able to:
 - compute a feature map by hand, its size for a given stride, and the parameter count of a convolutional layer
 - describe how a CNN is built: stacked convolutions, receptive fields, pooling, flattening and the fully connected end
 
-**Next:** week 8 continues CNNs: padding, learning a kernel, 1 by 1 convolutions and LeNet.
+**Next:** week 8 finishes CNNs: stride and padding, the receptive field, dilation, parameter counts, learning a kernel, 1 x 1 convolutions, the well-known networks and transfer learning.
 
 ## To check
 
 Every page of this week is a draft until you approve it.
 
-No handwritten notes were shared. The first half works the numerical deck shared in week 6. No CNN deck was shared, so every CNN figure is drawn from what was said in class; if a deck comes with week 8, the pages should be checked against it.
+No handwritten notes were shared. The first half works the numerical deck shared in week 6. The CNN deck came with week 8. Pages 04 to 06 were checked against its first 37 slides on 20 December and brought in line: no number changed; the layer table follows the deck, the kernel size is written $k$ as in week 8, and the deck's points on invariance against equivariance, the three key principles, hand-made features and the full layer shapes were added.
 
 Where the pages differ from what was said in class, on purpose:
 
@@ -31,7 +31,7 @@ Where the pages differ from what was said in class, on purpose:
 - [How gradients shrink with depth](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/): the four layers in the gradient-flow example are the ones with weights; the input has no error. Three steps leave the error at 0.8 percent of the original (class said reduced by 0.8 percent). Small values are corrected: tanh′(2) = 0.071, a softmax value of 0.095, a loss of 1.449, and σ′(−0.3) = 0.244 (the map had 0.245).
 - [Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/): a grayscale image has one channel, and pixel values run from 0 to 255. A detector gives a softmax for each box. A convolution's window slides one step at a time; it does not cut the image into fixed tiles.
 - [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/): the saving in weights comes from local connectivity and parameter sharing, not from the kernel squeezing the image. A layer has 64 filters so that each can learn its own pattern over the whole image, not for speed. A face lock does face recognition, which compares measurements with stored ones. The distributional hypothesis is given in its standard form. "Film" and "movie" replace the class's less apt word pair. The document-word table is made up for the picture.
-- [How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/): a classifier does not scale its output back up to the input's size. The two opposite statements on filter sizes are replaced by one account: small filters early, with the receptive field growing with depth. Pooling has no weights but does compute a maximum or a mean. A CNN is loosely inspired by the visual cortex, not a copy of it. Temporal relations belong to sequences, not images.
+- [How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/): a classifier does not scale its output back up to the input's size. The two opposite statements on filter sizes are replaced by one account: small filters early, with the receptive field growing with depth. Pooling has no weights but does compute a maximum or a mean. A CNN is loosely inspired by the visual cortex, not a copy of it. Temporal relations belong to sequences, not images. The 32 by 32 colour network is of LeNet's shape; LeNet itself reads grayscale images.
 
 Added beyond the class, to confirm you want them:
 
@@ -41,6 +41,7 @@ Added beyond the class, to confirm you want them:
 - the memory cost of a fully connected layer, flattening as array indexing, a thought experiment with shuffled pixels, and a demo of parameter counts as the image grows (page 04)
 - the output-size formulas, why deep learning does not flip the kernel, Haar-like features, convolution on sentences, and a demo that slides a kernel (page 05)
 - the receptive field rule, two 3 by 3 layers against one 5 by 5, why pooling gives invariance, and a demo that computes shapes and parameter counts (page 06)
+- from the deck, added on 20 December: face detection, captioning and hand-made features against learned ones (page 04); invariance against equivariance, the three key principles, scale invariance and the full shapes of a LeNet-shaped network (page 06)
 
 Things a writer or checker was unsure of:
 

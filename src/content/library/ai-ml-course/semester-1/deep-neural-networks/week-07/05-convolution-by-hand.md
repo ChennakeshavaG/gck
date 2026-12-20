@@ -45,23 +45,23 @@ size
 A kernel 3 pixels wide on a row of 8. At stride 1 it fits at 6 positions. At stride 2 it fits at 3, and the last pixel is never covered.
 ```
 
-Along one direction, an image $n$ pixels wide and a kernel $f$ pixels wide leave room for $n - f + 1$ positions at stride 1, because the kernel's left edge can start at pixel 1 and at every pixel up to $n - f + 1$, where its right edge reaches the last pixel. The rule applies to the width and the height separately. For the worked example that gives $5 - 3 + 1 = 3$ columns and $5 - 1 + 1 = 5$ rows, the 5 by 3 map. A 3 by 3 kernel on a 224 by 224 image gives a 222 by 222 map.
+Along one direction, an image $n$ pixels wide and a kernel $k$ pixels wide leave room for $n - k + 1$ positions at stride 1, because the kernel's left edge can start at pixel 1 and at every pixel up to $n - k + 1$, where its right edge reaches the last pixel. The rule applies to the width and the height separately. For the worked example that gives $5 - 3 + 1 = 3$ columns and $5 - 1 + 1 = 5$ rows, the 5 by 3 map. A 3 by 3 kernel on a 224 by 224 image gives a 222 by 222 map.
 
 With a stride of $s$, the kernel jumps $s$ pixels at a time, and the number of positions is
 
 $$
-\left\lfloor \frac{n - f}{s} \right\rfloor + 1
+\left\lfloor \frac{n - k}{s} \right\rfloor + 1
 $$
 
-where $\lfloor \cdot \rfloor$ means round down to a whole number. In the figure, $n = 8$, $f = 3$ and $s = 2$:
+where $\lfloor \cdot \rfloor$ means round down to a whole number. In the figure, $n = 8$, $k = 3$ and $s = 2$:
 
 $$
 \left\lfloor \frac{8 - 3}{2} \right\rfloor + 1 = 2 + 1 = 3
 $$
 
-The rounding down drops the fourth position, which would start at pixel 7 and run past the edge. With $s = 1$ the formula is $n - f + 1$ again.
+The rounding down drops the fourth position, which would start at pixel 7 and run past the edge. With $s = 1$ the formula is $n - k + 1$ again.
 
-Both formulas assume the kernel stays inside the image. **Padding** adds a border of zeros around the image so that the kernel can also sit over the edges and the map can keep the image's size; it comes in week 8.
+Both formulas assume the kernel stays inside the image. Padding adds a border of zeros around the image so that the kernel can also sit over the edges and the map can keep the image's size. Stride and padding are worked in full, with one formula for both, in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/).
 
 The demo below runs the same arithmetic on two images and three kernels. Step through the worked example first and check each number against the panels. Then switch to the 8 by 8 image, whose edge runs diagonally, and try each kernel: the vertical edge kernels mark the diagonal, and the horizontal one marks it too, with negative numbers, because a diagonal edge is partly both. On the 5 by 5 image the horizontal edge kernel gives zeros everywhere, since nothing changes from one row to the next.
 
@@ -308,7 +308,7 @@ The smaller map does help later. A CNN ends with fully connected layers ([How a 
 
 The values $[0, 1, -1]$ were chosen by hand, which raises the question of who decides the filter in a real network. The person building the network decides its shape: the kernel size, how many kernels a layer has, and the stride. These are hyperparameters, settings fixed before training ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). There are rules of thumb for them, such as small kernels in the early layers ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)).
 
-The values inside the kernel are weights, and training learns them like any other weights: backpropagation computes how the loss changes with each of them, and gradient descent adjusts them ([Backpropagation by hand: errors, gradients and one update](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/)). Nobody tells a network to look for vertical edges. Networks trained on photos do end up with many first-layer kernels that respond to edges, as $[0, 1, -1]$ does, because edges help with almost every task on images. How a kernel is learned is in week 8.
+The values inside the kernel are weights, and training learns them like any other weights: backpropagation computes how the loss changes with each of them, and gradient descent adjusts them ([Backpropagation by hand: errors, gradients and one update](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/)). Nobody tells a network to look for vertical edges. Networks trained on photos do end up with many first-layer kernels that respond to edges, as $[0, 1, -1]$ does, because edges help with almost every task on images. How a kernel's values are learned, step by step, is in [How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/).
 
 ## Kernels as patterns: finding a face
 
@@ -344,7 +344,7 @@ $$
 
 parameters. Here 3 by 3 is the kernel size, the third 3 is the number of channels, the 1 is each filter's bias, and 64 is the number of filters. One fully connected layer of 1,000 neurons on a 224 by 224 colour image has 150,529,000 ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)), about 84,000 times as many. The 1,792 does not depend on the size of the image at all.
 
-This raises the question of what 64 filters are for, if one filter already slides over the whole image. Each of the 64 filters slides over the whole image, not over a part of it, and each has its own 27 weights, so each learns to respond to a different pattern: one to vertical edges, another to horizontal ones, another to a patch of a certain colour. Each gives its own map, so the layer's output is 64 feature maps, one per filter. On a 224 by 224 by 3 image at stride 1 with no padding, that output is $222 \times 222 \times 64$. A GPU can compute the 64 maps at the same time, which makes the layer fast, but that is a bonus: the reason for 64 filters is 64 patterns. The next convolution layer reads those 64 maps as 64 channels, so each of its 3 by 3 filters has $3 \times 3 \times 64$ weights.
+This raises the question of what 64 filters are for, if one filter already slides over the whole image. Each of the 64 filters slides over the whole image, not over a part of it, and each has its own 27 weights, so each learns to respond to a different pattern: one to vertical edges, another to horizontal ones, another to a patch of a certain colour. Each gives its own map, so the layer's output is 64 feature maps, one per filter. On a 224 by 224 by 3 image at stride 1 with no padding, that output is $222 \times 222 \times 64$. A GPU can compute the 64 maps at the same time, which makes the layer fast, but that is a bonus: the reason for 64 filters is 64 patterns. The next convolution layer reads those 64 maps as 64 channels, so each of its 3 by 3 filters has $3 \times 3 \times 64$ weights. Filters across channels, and stacks of maps, are worked in full in [Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/).
 
 ## Neighbours in other kinds of data
 
@@ -377,7 +377,7 @@ A kernel three words wide reads "not very good" together, and can learn to respo
 
 - A kernel (filter) is a small grid of weights. At each position it multiplies each weight by the pixel under it and adds the products; the grid of results is the feature map.
 - The kernel $[0, 1, -1]$ computes the middle pixel minus its right neighbour, so its map is 0 on flat areas and large at a vertical edge. The sign says which side is bright.
-- At stride 1 with no padding the map has $n - f + 1$ positions along each direction; with stride $s$, $\lfloor (n - f)/s \rfloor + 1$.
+- At stride 1 with no padding the map has $n - k + 1$ positions along each direction; with stride $s$, $\lfloor (n - k)/s \rfloor + 1$.
 - The saving in weights comes from local connectivity (each output reads a small patch) and parameter sharing (every output uses the same kernel), not from the map being smaller.
 - The designer chooses the kernel size, the number of kernels and the stride. Training learns the values in the kernels.
 - On a colour image a 3 by 3 filter is 3 by 3 by 3 and gives one map. A layer of 64 filters has $(27 + 1) \times 64 = 1{,}792$ parameters and gives 64 maps, one pattern each.

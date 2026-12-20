@@ -13,7 +13,7 @@ image-shape
 The shape of an image is height by width by channels. A grayscale image is one grid; a colour image of the same size is three, red in front, then green, then blue. The outlined pixel is red: a high number in the red grid and low ones in the other two.
 ```
 
-Each pixel of an image holds a number from 0 for black to 255 for white, and a colour pixel holds three, one per colour channel, as [Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/#fig-pixels) shows. The range comes from how the numbers are stored: usually in 8 bits, which give $2^8 = 256$ possible values. In a **grayscale** image, one made only of shades of grey, the number is the pixel's **intensity**, how bright it is.
+Each pixel of an image holds a number from 0 for black to 255 for white, and a colour pixel holds three, one per colour channel, as [Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/#fig-pixels) shows. The range comes from how the numbers are stored: usually in 8 bits, which give $2^8 = 256$ possible values. In a **grayscale** image, one made only of shades of grey, the number is the pixel's **intensity**, how bright it is. The intensity at row $r$ and column $c$ is written $I(r, c)$, with $I$ for the image. Before training, the values are often divided by 255, so that they run from 0 to 1 and every input is on the same small scale.
 
 ```figure
 digit
@@ -44,6 +44,8 @@ Classification gives one answer for the whole image. Object recognition finds ea
 The commonest task is **image classification**: the input is one image, the output is one label for all of it. "Is this a cat?" is binary classification, answered by one output neuron with a sigmoid that gives the chance of "cat" ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). "Is this a bird, a flower or an elephant?" is classification with three classes, answered by three outputs and a softmax ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). Only the input is new: the features are pixel values.
 
 **Object recognition**, also called object detection, asks for more. One image can hold several objects, such as a person, a dog and an umbrella, and the network has to find each one. For each object it gives a **bounding box**, the rectangle that encloses it, a label, and a confidence score. Each box gets its own softmax over the classes, and the score printed beside the box is the probability of its chosen class, the confidence score of [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/). A score of 0.91 beside "person" means the network puts 91% of the probability for that box on "person".
+
+**Face detection** is the same task for one class: it finds every face in a photo and draws a box around each. An early face detector built from hand-designed patterns is worked in [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face). **Image captioning** writes a short description of the image, such as "straw hat" for a photo of a man in one: a CNN reads the image, and a second network, met later in the course, writes the words.
 
 ## Limit 1: far too many weights
 
@@ -229,9 +231,9 @@ neighbours
 Pixels (10, 10) and (10, 11) are side by side and almost equal. Flattened, the pixel below, (11, 10), lands 224 places away. A fully connected layer gives each its own weight and has no record of which are neighbours.
 ```
 
-Neighbouring pixels are nearly always alike. Pixel (10, 10), at row 10 and column 10, and pixel (10, 11) usually belong to the same thing, the same patch of sky or the same ear, and their intensities differ only a little. Many neighbouring pixels together make up a part of an object: in a photo of a dog, many pixels close together make an ear. This link between pixels that are close in the image is called the **spatial relationship**, or **locality of reference**.
+Neighbouring pixels are nearly always alike. Pixel (10, 10), at row 10 and column 10, and pixel (10, 11) usually belong to the same thing, the same patch of sky or the same ear, and their intensities differ only a little. Many neighbouring pixels together make up a part of an object: in a photo of a dog, many pixels close together make an ear. This link between pixels that are close in the image is called **locality**, or the **spatial relationship**: a pixel tells you a lot about the pixels around it.
 
-The name comes from computer systems, where locality of reference means that a program that reads one memory address soon reads the addresses next to it, which is why a cache loads a whole line at once. In an image the closeness is in space: a pixel tells you a lot about the pixels around it.
+> **A similar term from computing.** In computer systems, locality of reference means that a program that reads one memory address soon reads the addresses next to it, which is why a cache loads a whole line at once. In an image the closeness is in space, and the term used is locality.
 
 A fully connected layer makes no use of this. Flattening a grayscale image 224 pixels wide works like storing a two-dimensional Java array `pixels[r][c]` in a flat array, `flat[(r - 1) * 224 + c]` when rows and columns are counted from 1. Pixel (10, 10) becomes input 2,026 and its right-hand neighbour becomes input 2,027, but the pixel directly below it becomes input 2,250. To the layer these are three separate inputs, each with its own weight. It learns how they relate from the training images, if it learns it at all, and it has to learn it again at every place in the image: weights that recognise an ear in the top left corner are no use for an ear in the bottom right.
 
@@ -257,18 +259,25 @@ patch
 On a 6 by 6 image, 16 fully connected neurons need 576 weights. Sixteen outputs that each look at a 3 by 3 patch can all use the same 9 weights. The dashed square is the next position of the same window, with the same 9 weights.
 ```
 
-Both limits have one fix, which rests on two ideas. The first is **locality**: each output looks at a small patch of the image, such as 3 by 3 pixels, instead of at all of it, because nearby pixels are the ones that are strongly related; it is also called local connectivity. The second is parameter sharing: the same few weights are used at every position, as in the figure. [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from) works both through with numbers.
+Both limits have one fix, which rests on two ideas. The first is **local connectivity**, also called **sparse connections**: each output is joined only to a small patch of the image, such as 3 by 3 pixels, instead of to all of it. It uses locality, since nearby pixels are the ones that are strongly related. The second is **parameter sharing**: the same few weights are used at every position, as in the figure. [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from) works both through with numbers.
 
 Neither idea cuts the image into a fixed set of large tiles, such as a $224 \times 224$ image split into $32 \times 32$ blocks that are each visited once. The kernel is small, a few pixels across, and it moves to every position, usually one pixel at a time, so neighbouring positions overlap ([A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) makes the same point). The outputs still grow with the image, since there is one per position, but the weights do not.
 
+```figure
+handmade
+Two ways to build an image classifier. The highlighted boxes are the parts that training changes: only the classifier in the first, the whole network in the second.
+```
+
+The fix also changes who designs the features. Before CNNs, an image classifier was usually built in two parts: features designed by hand, such as a histogram of the colours or the light and dark rectangles of [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face), and a classifier, such as a support vector machine (SVM) or a shallow network, trained on those features. Training could only improve the classifier. In a CNN the kernel values are weights, trained with the rest of the network, so one network learns both the features and the decision.
+
 ## What to remember
 
-- An image is a grid of numbers with shape height by width by channels. A grayscale image has one channel, a colour image three (red, green, blue). With 8 bits, each value runs from 0 (black) to 255 (white). The shape in a grayscale image, such as a handwritten 8, can be read from the numbers alone; that raw grid is the image, not a feature map.
+- An image is a grid of numbers with shape height by width by channels. A grayscale image has one channel, a colour image three (red, green, blue). With 8 bits, each value runs from 0 (black) to 255 (white), and it is often scaled to 0 to 1 before training. $I(r, c)$ is the value at row $r$, column $c$. The shape in a grayscale image, such as a handwritten 8, can be read from the numbers alone; that raw grid is the image, not a feature map.
 - Image classification gives one label per image. Object recognition gives a bounding box, a label and a confidence score for each object, with a softmax over the classes for each box.
 - A fully connected layer needs one weight per input value per neuron: 150,528 for one neuron on a $224 \times 224 \times 3$ image, and 150,529,000 parameters for a layer of 1,000 neurons. That makes it slow, large and prone to overfitting.
-- A fully connected layer ignores the spatial relationship: neighbouring pixels are separate inputs to it, and shuffling every image's pixels by one fixed rule would not change how well it learns.
+- A fully connected layer ignores locality, the spatial relationship: neighbouring pixels are separate inputs to it, and shuffling every image's pixels by one fixed rule would not change how well it learns.
 - The semantic gap is the distance between the raw numbers and what the image shows.
-- The fix is locality (each output looks at a small patch) and parameter sharing (the same weights at every position). The weight count then no longer depends on the image size.
+- The fix is local connectivity, or sparse connections (each output looks at a small patch, which uses locality), and parameter sharing (the same weights at every position). The weight count then no longer depends on the image size. A CNN also learns its features, where older classifiers used features designed by hand.
 
 ## Test yourself
 
@@ -700,5 +709,34 @@ Neither idea cuts the image into a fixed set of large tiles, such as a $224 \tim
   <text class="fig-note" x="176" y="158">each output sees 9</text>
   <text class="fig-note" x="176" y="178">16 outputs:</text>
   <text class="fig-text" x="176" y="194">same 9 weights</text>
+</svg>
+```
+
+```html figure=handmade
+<svg viewBox="0 0 300 190" role="img" aria-label="Two pipelines. Top, hand-made features: image, then features designed by hand, then a highlighted classifier, the only trained part, then cat?. Bottom: image, then one highlighted CNN that learns the features and the classifier, then cat?.">
+  <style>.handmade-train { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; }</style>
+  <defs><marker id="handmade-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <text class="fig-text" x="8" y="18">features by hand</text>
+  <rect class="fig-box" x="8.5" y="28.5" width="52" height="36" rx="4"/>
+  <text class="fig-note" x="34.5" y="51" text-anchor="middle">image</text>
+  <path class="fig-line" d="M61 46.5 H76" marker-end="url(#handmade-arrow)"/>
+  <rect class="fig-box" x="76.5" y="28.5" width="72" height="36" rx="4"/>
+  <text class="fig-note" x="112.5" y="51" text-anchor="middle">features</text>
+  <path class="fig-line" d="M149 46.5 H164" marker-end="url(#handmade-arrow)"/>
+  <rect class="handmade-train" x="164.5" y="28.5" width="80" height="36" rx="4"/>
+  <text class="fig-text" x="204.5" y="51" text-anchor="middle">classifier</text>
+  <path class="fig-line" d="M245 46.5 H258" marker-end="url(#handmade-arrow)"/>
+  <text class="fig-text" x="262" y="51">cat?</text>
+  <text class="fig-note" x="112.5" y="84" text-anchor="middle">designed by hand</text>
+  <text class="fig-note" x="204.5" y="84" text-anchor="middle">trained</text>
+  <text class="fig-text" x="8" y="114">a CNN</text>
+  <rect class="fig-box" x="8.5" y="124.5" width="52" height="36" rx="4"/>
+  <text class="fig-note" x="34.5" y="147" text-anchor="middle">image</text>
+  <path class="fig-line" d="M61 142.5 H76" marker-end="url(#handmade-arrow)"/>
+  <rect class="handmade-train" x="76.5" y="124.5" width="168" height="36" rx="4"/>
+  <text class="fig-text" x="160.5" y="147" text-anchor="middle">one CNN</text>
+  <path class="fig-line" d="M245 142.5 H258" marker-end="url(#handmade-arrow)"/>
+  <text class="fig-text" x="262" y="147">cat?</text>
+  <text class="fig-note" x="160.5" y="180" text-anchor="middle">learns features and classifier</text>
 </svg>
 ```

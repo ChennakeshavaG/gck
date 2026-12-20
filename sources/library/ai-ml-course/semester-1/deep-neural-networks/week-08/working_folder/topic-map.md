@@ -1,6 +1,6 @@
 # Topic map: DNN lecture 8 (posts in week-08)
 
-Drafted 2026-12-20 by the main session; waiting for the owner's go-ahead.
+Drafted 2026-12-20 by the main session. Approved by the owner on 2026-12-20 as ten posts, with all its corrections and recommendations ("we must cover content properly").
 
 Blog folder: `src/content/library/ai-ml-course/semester-1/deep-neural-networks/week-08/`
 (not created yet). Date for the posts: 2026-12-20, the day of the lecture.

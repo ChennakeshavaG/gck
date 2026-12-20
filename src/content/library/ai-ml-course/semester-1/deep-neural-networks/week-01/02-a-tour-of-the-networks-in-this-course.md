@@ -32,18 +32,18 @@ cnn
 A 3 by 3 kernel slides over an 8 by 8 image one pixel at a time and gives a 6 by 6 feature map. Pooling then shrinks the map to 3 by 3. A real image is 224 by 224 or larger.
 ```
 
-The **kernel**, also called a **filter**, is a small grid of weights, here 3 by 3. Placed on the image, it multiplies each of its 9 weights by the pixel under it and adds the 9 products into one number. Then it moves one pixel along and does the same, row by row, until it has visited every position. The numbers it produces form a smaller grid, the **feature map**. This sliding and summing is **convolution**.
+The **kernel**, also called a **filter**, is a small grid of weights, here 3 by 3. Placed on the image, it multiplies each of its 9 weights by the pixel under it and adds the 9 products into one number. Then it moves one pixel along and does the same, row by row, until it has visited every position. The numbers it produces form a smaller grid, the feature map. This sliding and summing is **convolution**.
 
 The kernel's weights are learned in training. A kernel whose weights match a vertical edge gives a large number wherever the patch under it holds one, so its feature map shows where the edges are. A convolution layer has many kernels, each learning a different feature, such as the edges and parts of the faces in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/). Because one kernel is used at every position, its 9 weights find its feature anywhere in the image.
 
-The idea is sometimes drawn as a few large tiles, say 16 in a 4 by 4 grid, each visited once. A real kernel is small and visits every position, moving by a fixed step called the **stride**. With a stride of 1, as in the figure, neighbouring positions overlap; a stride of 2 skips every other position and gives a smaller map.
+The idea is sometimes drawn as a few large tiles, say 16 in a 4 by 4 grid, each visited once. A real kernel is small and visits every position, moving by a fixed step called the stride. With a stride of 1, as in the figure, neighbouring positions overlap; a stride of 2 skips every other position and gives a smaller map.
 
 ```figure
 pool
 Pooling a 4 by 4 feature map in blocks of 2 by 2. Max pooling keeps the largest number of each block; average pooling keeps the mean.
 ```
 
-**Pooling** shrinks a feature map. It cuts the map into blocks, usually 2 by 2, and replaces each block with one number: the largest (**max pooling**) or the mean (**average pooling**). A large number means the kernel found its feature there, so max pooling keeps the strongest signal of each block and drops its exact position. The map keeps a quarter of its numbers and most of what they said.
+**Pooling** shrinks a feature map. It cuts the map into blocks, usually 2 by 2, and replaces each block with one number: the largest (max pooling) or the mean (**average pooling**). A large number means the kernel found its feature there, so max pooling keeps the strongest signal of each block and drops its exact position. The map keeps a quarter of its numbers and most of what they said.
 
 A CNN alternates the two, convolution then pooling, several times, and one or two fully connected layers at the end (every node joined to every node of the layer before, as in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)) turn the last small grid into the answer. Each round makes the grid smaller and its features higher level, so the information is squeezed into less space: a few numbers near the end can say "there is a face here", where the input needed thousands of pixels.
 
@@ -132,9 +132,9 @@ A **transformer** is a network built from attention layers, with small feedforwa
 
 Transformers are the strongest models for language today, and very large: BERT's base version has about 110 million weights, GPT-3 has 175 billion. Training one from scratch takes a great deal of data, time and computing power, so it is usually avoided:
 
-- A **pre-trained model** is one already trained on a very large general collection of data, as BERT was on books and Wikipedia.
-- **Transfer learning** reuses a pre-trained model for a new task in place of training from scratch. A related idea, domain adaptation, adjusts a model trained on one kind of data, such as news, to another, such as medical notes.
-- **Fine-tuning** is the training step of transfer learning: train the pre-trained model a little more on a small data set for the new task.
+- A pre-trained model is one already trained on a very large general collection of data, as BERT was on books and Wikipedia.
+- Transfer learning reuses a pre-trained model for a new task in place of training from scratch ([Transfer learning, and what CNNs are used for](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/) teaches it in full). A related idea, domain adaptation, adjusts a model trained on one kind of data, such as news, to another, such as medical notes.
+- Fine-tuning is the training step of transfer learning: train the pre-trained model a little more on a small data set for the new task.
 
 A large transformer also needs much computing power to run, so much current research is on making it smaller and faster for the same results; no design has replaced it so far.
 
