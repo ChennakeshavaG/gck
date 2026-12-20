@@ -1,10 +1,13 @@
 ---
 title: "Deep Neural Networks: what the mid-sem asks"
 date: 2026-12-19
-description: "The Deep Neural Networks topics that past mid-sem papers ask most often, with a practice question and a worked answer for each, a code debugging exercise, and an order to practise them in."
+description: "The Deep Neural Networks topics that past mid-sem papers ask most often, and the CNN numericals the lecturer named for this exam, with a practice question and a worked answer for each, a code debugging exercise, and an order to practise them in."
+edited: 2026-12-20
 ---
 
 The Deep Neural Networks (DNN) mid-sem is on 27 December 2026. It covers lecture sessions 1 to 8, and anything taught in those sessions can be asked. The topics below are ranked by how often they came up in 7 past mid-sem papers, from 2022 to January 2026. A topic's count is the number of papers that asked it: "asked in 5 of 7" means five of the seven papers had at least one question part on it.
+
+Convolutional networks (CNNs) were taught in sessions 7 and 8 this year, and no past paper asks about them. In the session 8 class the lecturer said that the CNN numericals are important for this exam, so they have a section of their own under "Must practise".
 
 Some answer keys in circulation have errors. One key, for example, writes the derivative of $3p^3$ as $9p$, where it is $9p^2$. Work every answer yourself and check the arithmetic before trusting a key. The errors, and the places where keys disagree, that change a final answer are listed under "Answer-key traps" below.
 
@@ -25,7 +28,7 @@ Marks below are given out of 30 for the older papers (2022 to 2024) and out of 1
 
 ## Must practise
 
-Thirteen topics: six were asked in 5 or more of the 7 papers, and seven more were asked in both 2025-26 papers.
+Fourteen topics: six were asked in 5 or more of the 7 papers, seven more were asked in both 2025-26 papers, and the last, CNN numericals, is here because the lecturer named it for this exam.
 
 ### The perceptron by hand
 
@@ -41,7 +44,7 @@ The usual questions:
 - Give weights that separate two given points.
 - Say which input a trained perceptron relies on most: the one whose weight is largest in size.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), since a perceptron's boundary $z = 0$ is a line, plane or hyperplane.
+Where to learn it: [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) and [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). Related: [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), since a perceptron's boundary $z = 0$ is a line, plane or hyperplane.
 
 **Practice.** A garden controller decides whether to water (1) or not (0) from two sensors: $x_1 = 1$ when the soil is dry, and $x_2 = 1$ when rain is forecast. It should water only when the soil is dry and no rain is forecast. The columns are $x_1$, $x_2$ and the target $y$.
 
@@ -86,7 +89,7 @@ The usual questions:
 - Run the learning rule on XNOR (output 1 when both inputs are equal) and show that it cannot settle.
 - How a hidden layer with a non-linear activation fixes the problem.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/).
+Where to learn it: [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) and [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/). Related: [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/).
 
 **Practice.** Four points: class 1 at $(1, 1)$ and $(3, 3)$, class 0 at $(1, 3)$ and $(3, 1)$.
 
@@ -114,7 +117,7 @@ The usual questions:
 - Build an MLP from a truth table, and give its depth and width.
 - Build an MLP whose output is 1 inside a given region.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
+Where to learn it: [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) solves XOR with one hidden layer. Counting the perceptrons for XOR of $n$ inputs, and building a network for a region, were not taught in this year's sessions 1 to 8. Past papers asked them only from 2022 to 2024, so practise them after the topics taught this year.
 
 **Practice.** Every unit outputs 1 when $z \ge 0$.
 
@@ -143,7 +146,7 @@ The usual questions:
 - Dead neurons: a ReLU unit whose $z$ is negative for every input outputs 0 and passes back a gradient of 0, so it stops learning.
 - Justify ReLU in the hidden layers of a network you design.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
+Where to learn it: [Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) and [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/). A ReLU unit that is off for one input, against one that is dead for every input, is in [A 2-3-2 network by hand: the forward pass and the loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss/).
 
 **Practice.** A layer has pre-activations $z = [-3, -0.5, 0, 2]$.
 
@@ -173,7 +176,7 @@ The usual questions:
 - The count as a formula in the hidden size $n_h$, and the largest $n_h$ under a limit.
 - Whether the count is reasonable for the number of training samples.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
+Where to learn it: [A network with two hidden layers: the forward pass, the parameters, and predictions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) and [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/), which compares the count with the number of training rows. The counts for convolutional layers are under "CNN numericals" below.
 
 **Practice.**
 
@@ -199,7 +202,7 @@ The usual questions:
 - Short cases: a training set sorted by class, augmenting data (adding altered copies of it), many features and few samples.
 - Choose between a model with a few chosen features and one with many, when both score the same in training.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) and [Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/).
+Where to learn it: [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) and [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/). Related: [Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) and [Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/).
 
 **Practice.** A network sorts 800 photos of leaves into 4 diseases. After 30 epochs its training accuracy is 99% and its validation accuracy is 71%.
 
@@ -243,7 +246,7 @@ The usual questions:
 - One update from a given gradient with a small and a large learning rate, and what goes wrong with the large one.
 - One batch step for linear regression (see "Linear regression" below).
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/), [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/) and [Gradient descent, derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/).
+Where to learn it: [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) and [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/). Related: [Gradient descent, derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/).
 
 **Practice.** Minimise $f(w) = (w - 3)^2 + 1$, starting from $w = 0$.
 
@@ -291,7 +294,7 @@ The usual questions:
 - The loss for the true class, and whether the prediction is correct.
 - What a large loss says about a confident wrong answer.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
+Where to learn it: [Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) and [Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/).
 
 **Practice.** A model sorts photos of fruit into apple, banana, cherry and mango. For one photo its logits are $z = [2.0, 1.0, 0.0, 3.0]$, in that order. The photo shows a banana.
 
@@ -322,7 +325,7 @@ The usual places for an error or a blank:
 - a loss with a missing term, square or minus sign;
 - `argmax` against `argmin`.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). The habit to build: write each of the five training loops from memory, then check every line's shapes. With `X` of shape (N, D) and `W` of shape (D, K), `X @ W` has shape (N, K), one row per example.
+Where to learn it: the lectures give the maths these loops compute, in matrix form: [All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) and [Backpropagation through the network: three rules, the update, and why it is fast](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/). Their notebooks use TensorFlow, so the NumPy loops themselves are yours to practise. The habit to build: write each of the five training loops from memory, then check every line's shapes. With `X` of shape (N, D) and `W` of shape (D, K), `X @ W` has shape (N, K), one row per example.
 
 **Practice.** This function trains softmax regression by batch gradient descent (each step uses every row). `X` has shape (N, D), and `y` holds integer labels from 0 to K - 1. The code runs, but it has three logical errors. For each one, give the line, the fix, and what happens in training if it stays.
 
@@ -381,7 +384,7 @@ The usual questions:
 - How false positives and false negatives change when the threshold moves.
 - What a pattern of confusion between two classes says.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), and the classification metrics practice in [Machine Learning: what the mid-sem asks](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/).
+Where to learn it: [Judging a classifier: the confusion matrix, precision, recall and F1](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) and [Scoring a multi-class model: per-class metrics, averages and top-K](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/). Related: the classification metrics practice in [Machine Learning: what the mid-sem asks](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/).
 
 **Practice.** A model sorts customer messages into Billing, Orders and Refund. On 400 test messages, with the true class in each row and the predicted class in each column:
 
@@ -412,7 +415,7 @@ The usual questions:
 - Two models that differ in accuracy, recall, cost, speed or memory: choose one, with reasons and a short calculation from the numbers given.
 - The answers expected: recall over accuracy when a miss is costly (a disease, a fraud); the smaller, faster model on a phone; the explainable model when customers or regulators need reasons.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [Q9 and Q10: high demand, and whether to deploy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/assignment-1/07-high-demand-and-deployment/), a deployment decision worked through for a regression model.
+Where to learn it: no lecture covers these cases on their own; they test judgement with the numbers given. The trade-off between precision and recall that most of them rest on is in [Judging a classifier: the confusion matrix, precision, recall and F1](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/). Related: [Q9 and Q10: high demand, and whether to deploy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/assignment-1/07-high-demand-and-deployment/), a deployment decision worked through for a regression model.
 
 **Practice.**
 
@@ -439,7 +442,7 @@ The usual questions:
 - Whether an RMSE is acceptable for the values being predicted.
 - Why scaling a feature to mean 0 and standard deviation 1 makes gradient descent converge in fewer steps.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/), [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/), [Scoring a regression model: MAE, MSE, RMSE and R-squared](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/) and [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
+Where to learn it: [One neuron for regression: the model and its symbols](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) and [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/), which also shows why unscaled features need care.
 
 **Practice.** A courier predicts delivery time $y$, in minutes, from distance $x$, in km, with $\hat{y} = w_0 + w_1 x$. Two past deliveries: 2 km took 20 minutes, and 4 km took 30 minutes. Start at $w_0 = 10$, $w_1 = 4$ with $\eta = 0.05$, and use $J = \frac{1}{2N}\sum(\hat{y} - y)^2$.
 
@@ -480,7 +483,7 @@ The usual questions:
 - The class of a point at thresholds of 0.5 and 0.7.
 - How false positives and false negatives change as the threshold rises.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: the logistic regression practice in [Machine Learning: what the mid-sem asks](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/).
+Where to learn it: [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) and [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
 
 **Practice.** A model predicts whether a machine will fail within a week (class 1) from $x_1$, its temperature in degrees above normal, and $x_2$, a vibration score. Its weights are $w_0 = -4$, $w_1 = 0.5$ and $w_2 = 1.0$, and $\eta = 0.1$.
 
@@ -507,6 +510,125 @@ Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: t
 > 3. $\sigma(0.9) = 0.711$: class 1 at 0.5, class 0 at 0.75.
 > 4. Fewer machines are predicted to fail, so false positives fall and false negatives rise. A missed failure is costly here, so keep 0.5 (or go lower), not 0.75.
 
+### CNN numericals
+
+Asked in 0 of 7 papers. Convolutional networks joined the course this year, in sessions 7 and 8. In the session 8 class the lecturer said that everything covered on CNNs is important for the mid-sem, that numericals like the ones worked in class will come, and that the filter values will be given in the question. How a CNN question fits the five-question paper of 2025-26 is not known.
+
+A convolutional layer slides a small grid of weights, the kernel or filter, over its input and adds up the products at each position. Each position gives one value of the output, which is called a feature map. A pooling layer then replaces each window of the feature map, usually 2 by 2, with its largest value (max pooling) or its mean (average pooling), and learns nothing. At the end, flatten lays the last feature maps out as one long row for a fully connected layer. These are the rules the numericals use.
+
+The output size of a convolution or a pooling layer:
+
+$$
+O = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1
+$$
+
+Here $n$ is the input's height or width, $k$ the kernel size, $p$ the padding (rings of zeros added round the input) and $s$ the stride (how many pixels the kernel moves at each step). The brackets $\lfloor\ \rfloor$ round down. The $+ 1$ counts the kernel's first position. Pooling usually has $p = 0$, and it keeps the number of channels.
+
+- **Padding.** Same padding keeps the size at stride 1, with $p = (k - 1)/2$: 1 for a 3 by 3 kernel, 2 for a 5 by 5. Valid padding means no padding.
+- **Parameters.** A convolutional layer learns $(k \times k \times C_{in} + 1) \times C_{out}$ numbers, where $C_{in}$ is the number of input channels and $C_{out}$ the number of filters. Each filter has one $k$ by $k$ slice per input channel and one bias. The count does not depend on the image size. Pooling, flatten and ReLU learn nothing. A fully connected layer learns $n_{in} \times n_{out} + n_{out}$.
+- **Receptive field.** The receptive field of a value is the patch of the input it depends on. Start from $RF_0 = 1$ and $J_0 = 1$, where the jump $J$ is the distance in input pixels between neighbouring values of a layer. Each layer $l$ then gives the two values below. At stride 1 a layer adds $k - 1$. After any layer with a stride above 1, such as 2 by 2 pooling at stride 2, every later layer adds more.
+
+$$
+\begin{aligned}
+RF_l &= RF_{l-1} + (k_l - 1) \times J_{l-1} \\
+J_l &= J_{l-1} \times s_l
+\end{aligned}
+$$
+
+- **Dilation.** A dilated convolution with rate $r$ spreads the kernel's weights $r$ pixels apart. Its effective size is $k_{eff} = 1 + (k - 1)r$, which takes the place of $k$ in the formulas for the output size and the receptive field. It has the same number of weights as the plain kernel.
+- **Memory.** A layer's output holds height × width × channels values.
+
+The lecturer set the priorities in this order: first parameter counts, how pooling changes the size, and the output-size formula; then one gradient descent step on a kernel, from the solved problem; then the receptive field. The usual questions:
+
+- Convolve a small input with a given filter, apply ReLU, then max or average pooling.
+- Find the output size of each layer of a network, with stride and padding, and the padding that keeps the size.
+- Count the parameters of each layer and of the whole network, and say which layer holds most of them.
+- Give the input size, the $k$, $p$ and $s$, and the output size of the first layer of a well-known network. The lecturer marked these three traces as very important: LeNet-5, an early CNN for handwritten digits, takes 32 to 28 with a 5 by 5 kernel and no padding. AlexNet takes 227 to 55 with an 11 by 11 kernel at stride 4. ResNet takes 224 to 112 with a 7 by 7 kernel, padding 3 and stride 2.
+- Update a kernel's weights by one gradient descent step, and send the gradient back through max pooling. This is asked less often.
+- Trace the receptive field through a stack of layers, with and without pooling.
+- Find the effective size and the output size of a dilated convolution.
+
+The lecturer said that the details of LeNet and AlexNet are not needed beyond an overview, but asked the class to know roughly how many layers and parameters each well-known network has: LeNet, AlexNet, VGG, ResNet-50 and ResNet-152.
+
+Where to learn it: [Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) and [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), then week 8: [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), [Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/), [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), [The receptive field: how much of the image one value sees](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/), [Dilated convolution: a wider view for the same weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/), [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) and [How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/). The problems shared in class are worked in the week 8 pages, each in the page whose idea it tests. The well-known networks, with their sizes, are in [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/).
+
+**Practice.**
+
+1. Convolve the 4 by 4 input $X$ below with the 3 by 3 filter $F$, at stride 1 with no padding and a bias of 0. Apply ReLU to the feature map, then pool it with one 2 by 2 window, once by max and once by average.
+
+$$
+X = \begin{bmatrix} 2 & 0 & 1 & 3 \\ 1 & 3 & 0 & 1 \\ 0 & 2 & 2 & 0 \\ 1 & 1 & 0 & 2 \end{bmatrix}
+$$
+
+$$
+F = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 0 & 0 \\ -1 & -1 & -1 \end{bmatrix}
+$$
+
+2. A network takes a 64 by 64 colour image, with 3 channels, through these layers in order:
+   - conv1: 12 filters of 5 by 5, stride 1, padding 2
+   - pool1: max pooling, 2 by 2, stride 2
+   - conv2: 24 filters of 3 by 3, stride 1, no padding
+   - pool2: max pooling, 2 by 2, stride 2
+   - flatten, then a fully connected layer with 10 outputs
+
+   Find the output size of every layer.
+3. Count the parameters of every layer and the total. Which layer holds most of them?
+4. Find the receptive field of one value after conv2, and after pool2.
+5. A 5 by 5 kernel with dilation rate 2 runs over a 64 by 64 input at stride 1 with no padding. Find its effective size and its output size. What padding would keep the output at 64? Compare its weights with those of a plain kernel of the same effective size.
+
+> **Answers.**
+>
+> 1. The output is $(4 - 3)/1 + 1 = 2$ values on a side. The filter adds the top row of each 3 by 3 patch and subtracts the bottom row. The four patches, top left, top right, bottom left and bottom right, give:
+>
+> $$
+> \begin{aligned}
+> (2 + 0 + 1) - (0 + 2 + 2) &= -1 \\
+> (0 + 1 + 3) - (2 + 2 + 0) &= 0 \\
+> (1 + 3 + 0) - (1 + 1 + 0) &= 2 \\
+> (3 + 0 + 1) - (1 + 0 + 2) &= 1
+> \end{aligned}
+> $$
+>
+> ReLU turns the $-1$ into 0:
+>
+> $$
+> \begin{bmatrix} -1 & 0 \\ 2 & 1 \end{bmatrix}
+> \;\xrightarrow{\text{ReLU}}\;
+> \begin{bmatrix} 0 & 0 \\ 2 & 1 \end{bmatrix}
+> $$
+>
+> Max pooling gives 2, and average pooling gives $3/4 = 0.75$.
+>
+> 2. and 3. Each size comes from the output-size formula, and each count from the parameter rules:
+>
+> | Layer | Size | Parameters |
+> | --- | --- | --- |
+> | conv1 | 64 × 64 × 12 | 912 |
+> | pool1 | 32 × 32 × 12 | 0 |
+> | conv2 | 30 × 30 × 24 | 2,616 |
+> | pool2 | 15 × 15 × 24 | 0 |
+> | flatten | 5,400 | 0 |
+> | fully connected | 10 | 54,010 |
+>
+> The sizes: conv1 gives $(64 + 4 - 5)/1 + 1 = 64$, pool1 gives $(64 - 2)/2 + 1 = 32$, conv2 gives $(32 - 3)/1 + 1 = 30$, pool2 gives $(30 - 2)/2 + 1 = 15$, and flatten gives $15 \times 15 \times 24 = 5{,}400$ values.
+>
+> The counts: conv1 has $(5 \times 5 \times 3 + 1) \times 12$, which is $76 \times 12 = 912$. conv2 has $(3 \times 3 \times 12 + 1) \times 24$, which is $109 \times 24 = 2{,}616$. The fully connected layer has $5{,}400 \times 10 + 10$, which is 54,010. The total is 57,538, and the fully connected layer holds about 94% of it. In a CNN that ends in fully connected layers, most of the parameters sit in that end.
+>
+> 4. Start from $RF_0 = 1$ and $J_0 = 1$. Only the two pooling layers have stride 2, so the jump after conv1, pool1, conv2 and pool2 is 1, 2, 2 and 4. Layer by layer, with $RF_1$ to $RF_4$ in that order:
+>
+> $$
+> \begin{aligned}
+> RF_1 &= 1 + (5 - 1) \times 1 = 5 \\
+> RF_2 &= 5 + (2 - 1) \times 1 = 6 \\
+> RF_3 &= 6 + (3 - 1) \times 2 = 10 \\
+> RF_4 &= 10 + (2 - 1) \times 2 = 12
+> \end{aligned}
+> $$
+>
+> One value after conv2 sees a 10 by 10 patch of the image, and one after pool2 sees 12 by 12. conv2 added 4 pixels to the width, not 2, because pool1 had already doubled the jump.
+>
+> 5. $k_{eff} = 1 + 4 \times 2 = 9$, so the output is $(64 - 9)/1 + 1 = 56$. Same padding for an effective size of 9 is $p = (9 - 1)/2 = 4$. The dilated kernel sees a 9 by 9 patch with 25 weights per input channel, where a plain 9 by 9 kernel needs 81.
+
 ## Likely
 
 Three topics were asked in 4 of the 7 papers, but not in both 2025-26 papers.
@@ -522,7 +644,7 @@ The usual questions:
 - Draw the graph of a function such as a ReLU of a weighted sum, or the sigmoid, and write the value and the gradient at each node.
 - Once, the same for a function of a matrix and a vector.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
+Where to learn it: [One neuron trained by hand: the forward pass, the chain rule and the update](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/), then [A 2-3-2 network by hand: the forward pass and the loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss/) and [Backpropagation by hand: errors, gradients and one update](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/), which draw each pass as a computational graph.
 
 **Practice.** Take $f(x, y, z) = \left(\max(0,\ xy + z)\right)^2$ at $x = 2$, $y = -1$, $z = 5$.
 
@@ -556,7 +678,7 @@ The usual questions:
 - Whether a shallow or a deep network suits a task.
 - The output layer, loss and hidden activations as part of designing a whole network.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
+Where to learn it: [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/), with the losses in [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) and [Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/). Shallow against deep is in [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
 
 **Practice.** Give the output layer and the loss for each task.
 
@@ -587,7 +709,7 @@ The usual questions:
 - Why weights need careful initialisation.
 - Name the optimizer from the shape of its path on a contour plot.
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8). Related: [Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/).
+Where to learn it: [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/), and [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) for learning-rate schedules and initialisation. Momentum, RMSprop and Adam were only named this year, so know what each does in a sentence or two.
 
 **Practice.**
 
@@ -636,7 +758,8 @@ These were asked in 2 or 3 of the 7 papers. No practice questions here; read the
 4. Logistic regression and metrics: one update step, two thresholds, and one binary and one 3-class confusion matrix.
 5. Softmax: logits to probabilities to loss, once with 3 classes and once with 5.
 6. The network question: a forward pass through a 2-2-1 network with ReLU and sigmoid, the BCE loss, one weight update by the chain rule, a parameter count, and ReLU against sigmoid.
-7. NumPy code: write the five training loops from memory and check every line's shape. Then do the debugging practice above, and for each line of your own loops ask what a wrong sign, axis or missing term would do.
-8. Concepts and cases: overfitting and its fixes, the optimizers, the output layer and loss for a task, and two or three deployment cases with a calculation.
-9. If time is left: a computational graph, an error surface with the Hessian, the BCE gradient derivation, and reading a Keras model.
-10. In the last two days, sit the two 2025-26 papers in 2 hours each, and check every answer by working it out, not from the key.
+7. CNN numericals, in the lecturer's order: output sizes and parameter counts through the practice network above, the three first-layer traces (LeNet-5, AlexNet, ResNet), one gradient step on a kernel, then the receptive field. Then the problems shared in class, worked in the week 8 pages.
+8. NumPy code: write the five training loops from memory and check every line's shape. Then do the debugging practice above, and for each line of your own loops ask what a wrong sign, axis or missing term would do.
+9. Concepts and cases: overfitting and its fixes, the optimizers, the output layer and loss for a task, and two or three deployment cases with a calculation.
+10. If time is left: a computational graph, an error surface with the Hessian, the BCE gradient derivation, and reading a Keras model.
+11. In the last two days, sit the two 2025-26 papers in 2 hours each, and check every answer by working it out, not from the key.
