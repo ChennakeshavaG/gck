@@ -9,15 +9,15 @@ folder of posts holds one lecture, drawn from whichever recordings taught it.
 | week-01 | 1: systems of linear equations | week-01 all; week-02 00:01:03 to 01:15:43 |
 | week-02 | 2: groups, vector spaces, subspaces, independence, basis, dimension | week-02 01:15:43 to end; week-03 00:00:49 to 01:30:30 |
 | week-03 | 3: norms, inner products, metrics, angles, orthogonality, Gram-Schmidt, LU | week-03 01:30:30 to end (transcript stops at 02:06 of 02:51); week-04 00:04:50 to 01:43:12 |
-| week-04 | 4: determinants, trace, eigenvalues, eigenvectors, spectral theorem | week-04 01:43:12 to end; week-05 all |
-| week-05 | 5: SVD, best low-rank approximation | week-06 (6 Dec), after it finishes lecture 4 (spectral theorem, diagonalization); boundary to be set in the topic map |
-| week-06 | 6: partial derivatives, gradients, Taylor series, gradients of vector-valued functions | week-07 (13 Dec) |
-| week-07 | 7: backpropagation, automatic differentiation | week-08 (20 Dec), taught together with lecture 8 |
-| week-08 | 8: mean value theorem, Taylor series in 2D, maxima and minima with the Hessian | week-08 (20 Dec) |
+| week-04 | 4: determinants, trace, eigenvalues, eigenvectors, spectral theorem, Cholesky | week-04 01:43:12 to end; week-05 all; week-06 00:01:45 to 00:31:18 |
+| week-05 | 5: diagonalization, eigendecomposition, SVD, low-rank approximation, spectral norm | week-06 00:31:18 to 01:47:39 |
+| week-06 | 6: derivatives, Taylor polynomials and series, partial derivatives, gradients, chain rule, Jacobian | week-06 01:47:39 (course roadmap) and 01:50:17 (posts) to end; week-07 00:01:53 to 01:47:42 |
+| week-07 | 7: gradient identities, backpropagation, automatic differentiation, a sigmoid layer | week-07 01:47:42 to end; week-08 00:02:01 to 00:49:33 |
+| week-08 | 8: mean value theorem, Rolle's theorem, Taylor series in two variables, maxima and minima with the Hessian | week-08 00:56:38 to end |
 
-The extra class on the evening of 29 Nov (rest of the spectral theorem, Cholesky) is not in
-the sources. Lecture rows for 5 to 8 are a first guess from a sample of each transcript,
-added 2026-12-20; the topic maps fix the exact boundaries.
+The extra class proposed for the evening of 29 Nov was not held (said in the 6 Dec
+recording, R6 00:37:16): the 6 Dec recording picks up lecture 4 where 29 Nov stopped.
+Boundaries for lectures 4 to 8 were set in the topic maps on 2026-12-20.
 
 Sources stay in the folder of the recording they came from; each topic map names the
 paths it draws on.

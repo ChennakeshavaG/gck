@@ -202,3 +202,213 @@ questions, corrections and links. Ranges join without holes; the break R5 01:03:
 Decided 2026-12-13 (owner: "go with your recommendations"):
 - Week page: the items "added beyond the class" are kept.
 - The extra class of 29 Nov and the lecture 4 deck are still missing: owner action.
+
+# Lecture 4, continued in the 6 Dec recording
+
+Source: `week-06/working_folder/transcript.md` from the start to 00:31:18 (R6 below), where
+Lecture 5 begins. The screen showed the Session 4 notebook (pages 12 to 15) and the deck
+Lecture_4.pdf (pages 31 and 32), read from the video in the transcript's `[on screen:
+...]` lines; neither file is in the sources. R6 00:00:08 to 00:01:45 is waiting for others
+to join and goes to no post. The recording picks up exactly where R5 stopped (the proof
+that the eigenvalues of a symmetric matrix are real), because the extra class of 29 Nov
+was not held: the organisers did not allow a class on the same day (R6 00:37:24 to
+00:37:42, in the raw captions `week-06/working_folder/transcript-parts/part-3.txt`; the
+cleaned transcript cut this exchange). See the course notes below.
+
+At 00:17:12 the instructor scrolls past the Lecture 5 deck's matrix approximation pages
+saying the spectral norm "already we have proved". Nothing of lecture 5 was taught
+before this recording (there was no extra class); most likely he means the pages are
+prepared. The writer must not claim the spectral norm was proved earlier.
+
+Every worked number was recomputed (Python, exact fractions where possible).
+
+Revised 2026-12-20 after the R6 map check (`checks/map-check-r6.md`): the extra class
+settled as not held; placement of the Hermitian proof in post 05; the post 04 back link
+in post 03's addition; the covariance wording in post 06; week page edits for the writer.
+
+## Additions to existing posts (from R6)
+
+### 05-symmetric-matrices-and-the-spectral-theorem.md
+
+- R6 00:01:45 to 00:14:25.
+- What is already there: the recap of the real-eigenvalue proof (R6 00:01:45 to 00:02:41
+  only repeats it); the orthogonality of eigenvectors for distinct eigenvalues, proved
+  with transposes for a real symmetric matrix; Gram-Schmidt inside a repeated
+  eigenvalue's eigenspace; for a symmetric matrix the two multiplicities agree.
+- What to add:
+  - The orthogonality proof in the Hermitian form taught here, as numbered panels: $Ax =
+    \lambda x$, $Ay = \mu y$, $\lambda \ne \mu$; multiply by $y^H$ and $x^H$ to get (1) $y^H
+    A x = \lambda\, y^H x$ and (2) $x^H A y = \mu\, x^H y$; rewrite the left of (2) as
+    $(y^H A^H x)^H = (y^H A x)^H$ using $A^H = A$; use (1) and $\lambda^H = \lambda$ (the
+    eigenvalue is already known to be real) to get $\lambda\, x^H y$; so $(\mu -
+    \lambda)\, x^H y = 0$, and $\mu \ne \lambda$ forces $x^H y = 0$. For real vectors
+    $x^H y = x^\top y$. Place it at the end of "Why the eigenvalues are real" (or in a
+    short new section right after it, "Orthogonal eigenvectors, in the same notation"),
+    not after the real proof in "The spectral theorem": $x^H$, $A^H$ and Hermitian
+    matrices are defined only in the later sections, and real $\lambda$ is proved just
+    above. There every tool is defined, the step $\lambda^H = \lambda$ points back to
+    the proof above (this is where the first half is used), and the existing sentence
+    "The second half of the theorem is proved above for distinct eigenvalues" becomes the
+    lead-in. Keep it short: numbered panels of 5 or 6 steps. The post already proves the
+    same result for real symmetric matrices with transposes; what is new is the complex
+    version and its use of real $\lambda$.
+  - One sentence after the Hermitian proof joining the pieces (no new box: the theorem
+    box, "Eigenvectors of different eigenvalues are independent" and "What to remember"
+    already say it in parts): $n$ distinct eigenvalues give $n$ perpendicular non-zero
+    eigenvectors, which are independent and form a basis of $\mathbb{R}^n$, and dividing
+    each by its length makes the basis orthonormal.
+  - The last paragraph of "Why the eigenvalues are real" can stay: the repeated-eigenvalue
+    case is still not proved in class.
+- Corrections: the notebook's summary first read "eigenvectors ... are real and
+  eigenvalues of different eigenvalues are orthogonal"; it should read eigenvalues are
+  real and eigenvectors are orthogonal. $(\mu - \lambda)\, x^H y$ equals the number 0
+  (written $\bar 0$ on the page). "Distinct" was said once for "orthogonal". The two
+  multiplicities were said to be "generally equal": they are always equal for a symmetric
+  matrix, and for a general matrix the geometric is at most the algebraic (post 04 says
+  so already; no change needed there).
+
+### 03-trace-eigenvalues-and-eigenvectors.md
+
+- R6 00:14:25 to 00:16:29 (including the deck slide shown at 00:16:29).
+- What is already there: the $2 \times 2$ case, $\lambda_1 + \lambda_2 =
+  \operatorname{tr} A$ and $\lambda_1\lambda_2 = \det A$, from the quadratic.
+- What to add, after "The 2 by 2 case": the same two facts for any $n \times n$ matrix,
+  $\operatorname{tr} A = \sum_{i=1}^n a_{ii} = \sum_{i=1}^n \lambda_i$ and $\det A =
+  \prod_{i=1}^n \lambda_i$ ($\prod$ means a product, as $\sum$ means a sum). The reason
+  from the deck, as two short steps: $\det(A - \lambda I) = \prod_{i=1}^n (\lambda_i -
+  \lambda)$; putting $\lambda = 0$ gives $\det A = \prod \lambda_i$; the coefficient of
+  $\lambda^{n-1}$ is $(-1)^{n-1}\sum \lambda_i$ from the product and $(-1)^{n-1}\sum
+  a_{ii}$ from expanding the determinant, so the sums agree. Added: the eigenvalues are
+  counted with their multiplicity, and complex ones are included. Checks: $\begin{bmatrix}
+  2 & 1 \\ 1 & 2 \end{bmatrix}$ has eigenvalues 3 and 1, trace $4 = 3 + 1$, determinant
+  $3 = 3 \times 1$; the $3 \times 3$ matrix of post 04 has eigenvalues 10, 1, 1, trace
+  $12$, determinant $10$ (post 04 already uses these as checks: link to them).
+- Post 04 already states the general fact without a reason (its sentence that the
+  eigenvalues of any square matrix, counted as often as they repeat, add up to the trace
+  and multiply to the determinant). That sentence gains a link back to post 03 for the
+  reason.
+- A line to add to "What to remember": trace is the sum, determinant the product, of the
+  eigenvalues, for every square matrix.
+
+### Other posts
+
+- 04: no addition from R6 beyond the back link above. 01: no addition; its one-line naming of the Cholesky decomposition
+  gains a link forward to post 06.
+
+## 06-the-cholesky-decomposition.md: "[Draft] The Cholesky decomposition: A = LLᵀ"
+
+- R6 00:16:29 to 00:31:18. The deck Lecture_5.pdf was on screen for a moment at 00:17:12 and
+  00:27:50 (the matrix approximation and spectral norm pages); nothing from it was taught
+  here (it is taught in week-05 post 05).
+- Headings:
+  - What it is: a square matrix that is symmetric ($A^\top = A$) and positive definite
+    ($x^\top A x > 0$ for every non-zero $x$) can be written $A = LL^\top$, with $L$ lower
+    triangular and positive on its diagonal. Like $6 = 2 \times 3$ for numbers (post 01
+    has this analogy; remind in one line). Before starting, check both conditions.
+  - Worked $2 \times 2$: $A = \begin{bmatrix} 2 & 3 \\ 3 & 5 \end{bmatrix}$.
+    Step 1, symmetry: $A^\top = A$.
+    Step 2, positive definite: $x = (a, b)$, $x^\top A x = 2a^2 + 6ab + 5b^2$, split as
+    $(a^2 + 2ab + b^2) + (a^2 + 4ab + 4b^2) = (a + b)^2 + (a + 2b)^2$, a sum of squares,
+    never negative; and 0 only when $a + b = 0$ and $a + 2b = 0$, that is $a = b = 0$, so
+    strictly positive for $x \ne 0$ (the strict step is added).
+    Step 3, set up $L = \begin{bmatrix} l_{11} & 0 \\ l_{21} & l_{22} \end{bmatrix}$ and
+    multiply: $LL^\top = \begin{bmatrix} l_{11}^2 & l_{11}l_{21} \\ l_{21}l_{11} &
+    l_{21}^2 + l_{22}^2 \end{bmatrix}$.
+    Step 4, compare entries: $l_{11} = \sqrt2$; $l_{21} = 3/\sqrt2$; $l_{22}^2 = 5 -
+    \tfrac92 = \tfrac12$, $l_{22} = 1/\sqrt2$. Only three comparisons are needed because the
+    (1,2) and (2,1) entries say the same thing.
+    Check by multiplying back: $\sqrt2 \cdot \sqrt2 = 2$, $\sqrt2 \cdot 3/\sqrt2 = 3$,
+    $\tfrac92 + \tfrac12 = 5$.
+  - The $3 \times 3$ pattern: six unknowns, so six comparisons, not nine. The formulas, in
+    the order they are found (column by column): $l_{11} = \sqrt{a_{11}}$, $l_{21} =
+    a_{21}/l_{11}$, $l_{31} = a_{31}/l_{11}$, $l_{22} = \sqrt{a_{22} - l_{21}^2}$, $l_{32} =
+    (a_{32} - l_{31}l_{21})/l_{22}$, $l_{33} = \sqrt{a_{33} - l_{31}^2 - l_{32}^2}$. The kept
+    question (00:29:30): comparing entries is easier than remembering the formulas; the
+    post says both give the same equations, and the formulas are only the comparisons
+    solved in order.
+  - Worked practice problem (set in class, not solved there; the solution is added): $A =
+    \begin{bmatrix} 25 & 15 & 5 \\ 15 & 13 & 11 \\ 5 & 11 & 21 \end{bmatrix}$. $l_{11} = 5$,
+    $l_{21} = 3$, $l_{31} = 1$, $l_{22} = \sqrt{13 - 9} = 2$, $l_{32} = (11 - 3)/2 = 4$,
+    $l_{33} = \sqrt{21 - 1 - 16} = 2$; $L = \begin{bmatrix} 5 & 0 & 0 \\ 3 & 2 & 0 \\ 1 & 4
+    & 2 \end{bmatrix}$, and $LL^\top = A$. The reader works it first, answer behind a tap.
+  - Added, the fastest test for positive definite at $3 \times 3$: completing squares in
+    three variables is slow. Run the decomposition: if every number under a square root
+    is positive, the matrix is positive definite, and the work is already done. One-line
+    check on the practice matrix: the leading minors $25$, $25 \cdot 13 - 15^2 = 100$ and
+    $\det A = (5 \cdot 2 \cdot 2)^2 = 400$ are all positive.
+  - Added, where it breaks: $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ is symmetric
+    but not positive definite (eigenvalues 3 and $-1$); the steps give $l_{11} = 1$,
+    $l_{21} = 2$, $l_{22}^2 = 1 - 4 = -3$, with no real square root. Reason: shows why both
+    conditions are checked first.
+  - Added, why the diagonal is taken positive: with that choice $L$ is unique.
+  - Where it is used: the lecture said such decompositions are used in machine learning
+    and data science. Added, two concrete uses: solving $Ax = b$ as $Ly = b$ (forward
+    substitution) then $L^\top x = y$ (back substitution), about half the work of $LU$
+    (link week 3 post 07); and drawing random samples with a given covariance matrix,
+    which must be symmetric positive definite for this (a semi-definite one needs a
+    variant of the method), by multiplying independent samples by $L$.
+- Visuals: step panels for the $2 \times 2$ example with the reason on each; a grid
+  figure of $LL^\top$ for $3 \times 3$, each entry coloured by the step that fixes it and
+  numbered in solving order (only the lower half used); side by side, the contour lines
+  of $2a^2 + 6ab + 5b^2$ (closed ellipses around the origin, a bowl) and of $a^2 + 4ab +
+  b^2$ for $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ (a saddle), so "positive
+  definite" is seen as a bowl.
+- Kept questions: 00:29:30 (above). The exam question at 00:29:54 goes to the course notes.
+- Corrections: positive definite is $x^\top A x > 0$ for every non-zero $x$ (said as $\ge
+  0$, which is semi-definite). The theorem needs $A$ square, symmetric and positive
+  definite, not "any square matrix".
+- Links: post 01 (Cholesky named, the prime-factor analogy), week 3 post 02 (symmetric,
+  positive definite), week 3 post 07 (LU, forward and back substitution), week 1 post 05
+  (lower triangular); forward to week-05 post 01.
+
+## Course notes (week page), from R6
+
+- The extra class planned for the evening of 29 Nov (7 to 9 pm) was not held: the
+  instructor had mailed the organisers about the Sunday evening class the students asked
+  for, and they replied that a class cannot be held on the same day (R6 00:37:24 to
+  00:37:42, raw captions part 3). The student's remark just before it (00:37:14, the
+  assignment asked about diagonal matrices before they were taught) is in the week-05
+  course notes.
+- In the exam only problems are asked, not proofs of theorems (R6 00:29:54); the week
+  page already says "Proofs are not asked", so this needs no second line. 3 by 3 matrices are the
+  usual size for Cholesky (00:30:17); for the quiz, knowing the formulas is enough, though
+  comparing entries is easier (00:28:43).
+- The Session 4 notebook (the end of lecture 4) was shared on Teams on 6 Dec (R6
+  02:07:16, in the lecture 6 stretch).
+- Lecture 4 ends at R6 00:31:18.
+
+Instructions for the writer (week page `index.md` and `terms.md`; do not edit them from
+this map, only when the posts are updated):
+
+- Opening sentence "taught on 22 November and the morning of 29 November": add "and
+  6 December (the end of the lecture)".
+- The description and the "By the end of the week" list gain the Cholesky decomposition
+  and the trace and determinant facts for any square matrix.
+- "Coming next": the end of lecture 4 is in the 6 Dec recording (post 06 and the
+  additions to 03 and 05); lecture 5 is in week 5. Drop the sentence about the extra class.
+- "To check", open questions: drop the item about the missing extra class recording.
+- Course notes: replace "The extra class was held on 29 November, 7 to 9 pm, to finish
+  lecture 4 and cover lecture 5" with the not-held note above.
+- "Added beyond the class": the item saying Cholesky was "named in one line, since class
+  only listed it" no longer holds; Cholesky is now taught (post 06).
+- `sources/library/ai-ml-course/terms.md`: the row "Cholesky decomposition ... Named only
+  so far" points to post 06 once it is written.
+- `lecture-plan.md`'s last paragraph (the extra class "is not in the sources") should say
+  it was not held.
+
+## Shared terms, from R6
+
+| Term | Defined in |
+| --- | --- |
+| Cholesky decomposition (named in 01, taught here), Cholesky factor, leading principal minor (added) | 06 |
+| product symbol $\prod$ | 03 (addition) |
+| reminders: symmetric, positive definite (week 3 post 02); lower triangular (week 1 post 05); forward and back substitution (week 3 post 07, week 1 post 06); conjugate transpose, Hermitian (05) | linked |
+
+## Needs the owner, from R6
+
+- The extra class of 29 Nov was not held (R6 00:37:24, raw captions part 3), so nothing
+  is missing for lecture 4. Please confirm.
+- The date for post 06: these posts use 2026-11-22. Recommendation: 2026-12-06, the day it
+  was taught, as the week-05 posts do.
+- The two additions change published posts (03 and 05): they go through the usual check
+  and fix before the posts are updated.
