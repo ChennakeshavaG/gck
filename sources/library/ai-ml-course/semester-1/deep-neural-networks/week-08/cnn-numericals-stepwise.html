@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CNN Numericals: step-by-step</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,Arial;background:#0f172a;color:#e2e8f0;margin:0;display:flex;min-height:100vh}
+#side{width:270px;background:#111c33;padding:12px;overflow-y:auto;height:100vh;position:sticky;top:0;flex-shrink:0}
+#side h2{font-size:14px;margin:10px 0 6px;color:#38bdf8}
+#side button{display:block;width:100%;text-align:left;background:#1e293b;color:#e2e8f0;border:0;border-radius:8px;padding:7px 9px;margin:3px 0;cursor:pointer;font-size:12px}
+#side button.on{background:#0ea5e9;color:#00131f;font-weight:700}#side button.done{border-left:4px solid #22c55e}
+#main{flex:1;padding:18px 24px;max-width:1100px}
+h1{margin:0 0 4px;font-size:20px}.given{background:#1e293b;border-left:4px solid #fbbf24;border-radius:8px;padding:10px 14px;margin:8px 0;font-size:14px;line-height:1.6}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.ctl button{background:#334155;color:#e2e8f0;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:13px}.ctl button:hover{background:#475569}
+.dots{display:flex;gap:4px;flex-wrap:wrap}.dot{width:14px;height:14px;border-radius:50%;background:#334155;cursor:pointer}.dot.on{background:#0ea5e9}.dot.cur{background:#fbbf24;transform:scale(1.25)}
+#viz{background:#1e293b;border-radius:12px;padding:14px;min-height:120px;margin:8px 0;overflow-x:auto}
+.vr{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.gw{display:inline-block}.gt{font-size:12px;color:#fbbf24;margin-bottom:3px}
+table.g{border-collapse:collapse}table.g td{min-width:34px;height:32px;text-align:center;border:1px solid #334155;font-size:13px;padding:0 4px;transition:.2s}
+td.a{background:#f59e0b;color:#000}td.b{background:#ef4444;color:#fff}td.c{background:#22c55e;color:#000}td.d{background:#38bdf8;color:#000}
+.cur-step{background:#0c4a6e;border-radius:10px;padding:12px 14px;font-size:15px;line-height:1.7;margin:8px 0}
+.log{background:#1e293b;border-radius:10px;padding:8px 14px;font-size:13px;line-height:1.55;color:#cbd5e1}
+.log div{padding:3px 0;border-bottom:1px solid #334155}.log div:last-child{border:0;color:#fff}
+code,.f{background:#0b1220;padding:2px 6px;border-radius:4px;color:#7dd3fc}
+.sh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.box{background:#334155;border-radius:8px;padding:10px 12px;font-size:13px;text-align:center;transition:.3s;min-width:110px}
+.box b{display:block;color:#fbbf24;font-size:12px}.box.new{background:#22c55e;color:#000}.box.new b{color:#052e16}.box.hid{opacity:.12}
+.ar{color:#64748b}.bar{height:24px;border-radius:4px;margin:5px 0;color:#000;font-size:12px;line-height:24px;padding-left:8px;white-space:nowrap;transition:width .5s}
+.sqw{position:relative;height:170px;width:170px;margin:4px 10px}.sq{position:absolute;border:2px solid;border-radius:3px;transition:.4s;display:flex;align-items:flex-start;justify-content:flex-start;font-size:10px}
+table.t{border-collapse:collapse;font-size:13px}table.t td,table.t th{border:1px solid #334155;padding:5px 9px}table.t th{background:#334155}
+.ans{background:#14532d;border-radius:8px;padding:8px 12px;margin-top:6px;font-weight:700}
+</style></head><body>
+<div id="side"><div style="font-weight:700;font-size:15px">CNN Numericals</div><div style="font-size:12px;color:#94a3b8">Click a problem, then step through it.</div></div>
+<div id="main"><h1 id="ttl"></h1><div class="given" id="giv"></div>
+<div class="ctl"><button onclick="prev()">&larr; Back</button><button onclick="next()">Next step &rarr;</button><button onclick="play()" id="pb">Play</button><button onclick="rst()">Restart</button><button onclick="goP(cp+1)">Next problem &raquo;</button><div class="dots" id="dots"></div></div>
+<div id="viz"></div><div class="cur-step" id="cs"></div><div class="log" id="log"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const fm=n=>Number(n).toLocaleString('en-US');
+function grid(M,hl,t){hl=hl||{};let h='<table class="g">';M.forEach((r,i)=>{h+='<tr>';r.forEach((v,j)=>{h+='<td class="'+(hl[i+','+j]||'')+'">'+v+'</td>';});h+='</tr>';});return '<div class="gw">'+(t?'<div class="gt">'+t+'</div>':'')+h+'</table></div>';}
+function win(r,c,h,w,cls,base){const o=Object.assign({},base||{});for(let i=r;i<r+h;i++)for(let j=c;j<c+w;j++)o[i+','+j]=cls;return o;}
+const row=(...g)=>'<div class="vr">'+g.join('')+'</div>';
+function shapes(list,upto){return '<div class="sh">'+list.map((s,i)=>(i?'<span class="ar">&rarr;</span>':'')+'<div class="box '+(i>upto?'hid':(i==upto&&i>0?'new':''))+'"><b>'+s[0]+'</b>'+s[1]+'</div>').join('')+'</div>';}
+function bars(items,upto,mx){mx=mx||Math.max(...items.map(x=>x[1]));return items.map((x,i)=>i<=upto?'<div class="bar" style="width:'+Math.max(40,x[1]/mx*560)+'px;background:'+(x[2]||'#38bdf8')+'">'+x[0]+': '+fm(+x[1].toFixed(2))+(x[3]||'')+'</div>':'').join('');}
+function sq(list,upto){const cols=['#38bdf8','#22c55e','#fbbf24','#f472b6','#a78bfa'];let h='<div class="sqw">';list.forEach((s,i)=>{if(i>upto)return;const z=s[1]*10;h+='<div class="sq" style="width:'+z+'px;height:'+z+'px;left:'+(85-z/2)+'px;top:'+(85-z/2)+'px;border-color:'+cols[i%5]+'">'+(i==upto?'<span style="color:'+cols[i%5]+';margin:1px">'+s[1]+'</span>':'')+'</div>';});return h+'</div>';}
+function tbl(head,rows,upto){let h='<table class="t"><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>';rows.forEach((r,i)=>{if(i<=upto)h+='<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>';});return h+'</table>';}
+const A=(t)=>'<div class="ans">'+t+'</div>';
+function conv2(I,K,s,dil){dil=dil||1;const kh=K.length,ke=kh+(kh-1)*(dil-1),o=Math.floor((I.length-ke)/s)+1,out=[];for(let i=0;i<o;i++){out.push([]);for(let j=0;j<o;j++){let t=0;for(let a=0;a<kh;a++)for(let b=0;b<kh;b++)t+=I[i*s+a*dil][j*s+b*dil]*K[a][b];out[i].push(t);}}return out;}
+function poolM(I,k,s,mode){const o=Math.floor((I.length-k)/s)+1,out=[];for(let i=0;i<o;i++){out.push([]);for(let j=0;j<o;j++){const v=[];for(let a=0;a<k;a++)for(let b=0;b<k;b++)v.push(I[i*s+a][j*s+b]);out[i].push(mode=='max'?Math.max(...v):+(v.reduce((x,y)=>x+y)/v.length).toFixed(2));}}return out;}
+const blank=n=>Array.from({length:n},()=>Array(n).fill('·'));
+const P=[];
+
+/* ---------- Set A ---------- */
+P.push({set:'A',title:'A1. Feature map size (basic)',given:'Input 224×224×3. Conv: 64 filters, 7×7, stride 2, padding 3. Find (1) output size, (2) total activations, (3) receptive field.',steps:[
+ {t:'Write the givens: n=224, k=7, p=3, s=2, filters=64. The formula is <span class="f">O = ⌊(n + 2p − k)/s⌋ + 1</span>.',v:()=>shapes([['Input','224×224×3']],0)},
+ {t:'Spatial size: (224 + 2·3 − 7)/2 = 223/2 = 111.5. Floor gives 111, then +1 = <b>112</b>.',v:()=>shapes([['Input','224×224×3'],['Conv 7×7, s2','112×112×?']],1)},
+ {t:'Depth equals the number of filters (one filter → one channel): 64. Output = <b>112×112×64</b>.',v:()=>shapes([['Input','224×224×3'],['Conv 7×7, s2','112×112×64']],1)+A('Output size: 112×112×64')},
+ {t:'Total activations = 112 × 112 × 64 = 12,544 × 64 = <b>802,816</b> neurons.',v:()=>bars([['Activations',802816,'#22c55e']],0)+A('802,816 activations')},
+ {t:'Receptive field: it is the first layer, so each neuron sees just the kernel: <b>7×7</b>.',v:()=>sq([['',7]],0)+A('RF = 7×7')}]});
+
+P.push({set:'A',title:'A2. Sizes through sequential layers',given:'Input 32×32×3 → Conv(32, 3×3, s1, p1) → MaxPool 2×2 s2 → Conv(64, 3×3, s1, p1) → MaxPool 2×2 s2 → Conv(128, 3×3, s1, p1). Output size after each layer?',steps:(()=>{const L=[['Input','32×32×3'],['Conv1 (32)','32×32×32'],['Pool1','16×16×32'],['Conv2 (64)','16×16×64'],['Pool2','8×8×64'],['Conv3 (128)','8×8×128']];
+ const tx=['Start with 32×32×3.','Conv1: (32 + 2·1 − 3)/1 + 1 = <b>32</b>. Padding 1 with a 3×3 kernel keeps the size ("same"). Depth = 32 filters.','Pool1: (32 − 2)/2 + 1 = 15 + 1 = <b>16</b>. Pooling halves H and W and leaves depth at 32.','Conv2: (16 + 2 − 3)/1 + 1 = <b>16</b>, depth 64.','Pool2: (16 − 2)/2 + 1 = <b>8</b>, depth 64.','Conv3: (8 + 2 − 3)/1 + 1 = <b>8</b>, depth 128. Final <b>8×8×128</b>. Pattern: spatial size halves, channels double.'];
+ return tx.map((t,i)=>({t,v:()=>shapes(L,i)+(i==5?A('Final: 8×8×128'):'')}));})()});
+
+P.push({set:'A',title:'A3. Receptive field, stride-1 stack',given:'Layers (all stride 1): 3×3, 3×3, 3×3, 5×5. RF at the output of Layer 4? Formula: RF_l = RF_(l−1) + (k − 1) × Π s.',steps:(()=>{const L=[['L1 3×3',3],['L2 3×3',5],['L3 3×3',7],['L4 5×5',11]];
+ const tx=['With all strides 1 the product of strides is 1, so every layer adds (k − 1).','Layer 1: RF = 3.','Layer 2: 3 + (3 − 1) = <b>5</b>.','Layer 3: 5 + 2 = <b>7</b>.','Layer 4: 7 + (5 − 1) = <b>11</b>. Answer: 11×11. A 5×5 kernel adds 4, a 3×3 adds 2.'];
+ return tx.map((t,i)=>({t,v:()=>i==0?'<div>Each layer adds (k−1).</div>':sq(L,i-1)+tbl(['Layer','RF'],L.map(x=>[x[0],x[1]+'×'+x[1]]),i-1)+(i==4?A('RF = 11×11'):'')}));})()});
+
+P.push({set:'A',title:'A4. Receptive field with pooling',given:'Conv1 3×3 s1 → MaxPool 2×2 s2 → Conv2 3×3 s1 → MaxPool 2×2 s2. RF after MaxPool2? Track the product of earlier strides (the jump).',steps:(()=>{const R=[['Conv1','k3,s1','3','1'],['Pool1','k2,s2','3 + (2−1)·1 = 4','1×2 = 2'],['Conv2','k3,s1','4 + (3−1)·2 = 8','2×1 = 2'],['Pool2','k2,s2','8 + (2−1)·2 = 10','2×2 = 4']];const S=[['',3],['',4],['',8],['',10]];
+ const tx=['Rule: RF_l = RF_(l−1) + (k − 1) × (product of strides of all layers <i>before</i> l). Pooling matters because its stride &gt; 1.','Conv1: RF = 3. Strides so far: product = 1.','Pool1: RF = 3 + (2−1)·1 = <b>4</b>. Now the stride product becomes 1×2 = 2.','Conv2: RF = 4 + (3−1)·<b>2</b> = <b>8</b>. The 3×3 kernel adds 4 instead of 2 because neighbours are now 2 pixels apart.','Pool2: RF = 8 + (2−1)·2 = <b>10</b>; stride product becomes 4. Answer 10×10.'];
+ return tx.map((t,i)=>({t,v:()=>i==0?'<div>Jump J = product of strides.</div>':row(sq(S,i-1),tbl(['Layer','Kernel','RF','Jump after'],R,i-1))+(i==4?A('RF = 10×10'):'')}));})()});
+
+P.push({set:'A',title:'A5. Conv vs FC parameters',given:'Input 28×28×64. Conv: 128 filters, 5×5, with bias. (1) conv params, (2) FC params mapping the same input to 128 outputs, (3) reduction ratio.',steps:[
+ {t:'Conv formula: <span class="f">(k·k·C_in + 1) × C_out</span>. Weights per filter = 5×5×64 = <b>1,600</b>.',v:()=>bars([['Weights per filter',1600,'#38bdf8']],0)},
+ {t:'Add 1 bias per filter: 1,601. For 128 filters: 1,601 × 128 = <b>204,928</b>.',v:()=>bars([['Conv layer',204928,'#22c55e']],0)+A('Conv: 204,928')},
+ {t:'FC layer: flatten 28×28×64 = <b>50,176</b> inputs. Weights = 50,176 × 128 = 6,422,528.',v:()=>bars([['Conv layer',204928,'#22c55e'],['FC weights',6422528,'#ef4444']],1)},
+ {t:'Add 128 biases: <b>6,422,656</b> parameters.',v:()=>bars([['Conv layer',204928,'#22c55e'],['FC layer',6422656,'#ef4444']],1)},
+ {t:'Ratio = 6,422,656 / 204,928 ≈ <b>31.3×</b>. The conv layer uses 31× fewer parameters because of local connectivity and weight sharing.',v:()=>bars([['Conv layer',204928,'#22c55e'],['FC layer',6422656,'#ef4444']],1)+A('Reduction ≈ 31.3×')}]});
+
+P.push({set:'A',title:'A6. Total parameters in a CNN',given:'Conv1: 32 filters 3×3 on 32×32×3. Conv2: 64 filters 3×3 on 16×16×32. FC1: 128 units from 8×8×64 flattened. FC2: 10 units from 128. Total?',steps:(()=>{const I=[['Conv1',896,'#38bdf8'],['Conv2',18496,'#22c55e'],['FC1',524416,'#ef4444'],['FC2',1290,'#fbbf24']];
+ const tx=['Conv1: (3·3·3 + 1) × 32 = 28 × 32 = <b>896</b>.','Conv2: (3·3·32 + 1) × 64 = 289 × 64 = <b>18,496</b>. Only the input depth (32) matters, not the image size.','FC1: flatten 8×8×64 = 4,096 inputs. 4,096 × 128 + 128 = 524,288 + 128 = <b>524,416</b>.','FC2: 128 × 10 + 10 = <b>1,290</b>.','Total = 896 + 18,496 + 524,416 + 1,290 = <b>545,098</b>.','FC layers hold 524,416 + 1,290 = 525,706 parameters, which is 525,706 / 545,098 = <b>96.4%</b> of the network.'];
+ return tx.map((t,i)=>({t,v:()=>bars(I,Math.min(i,3))+(i>=4?A('Total = 545,098 parameters'):'')}));})()});
+
+P.push({set:'A',title:'A7. Memory requirements',given:'Input 224×224×3, Conv 64 filters 7×7 s2 p3, float32 (4 bytes), batch 32. Memory for input, output, parameters, and total forward pass.',steps:[
+ {t:'Input batch: 224 × 224 × 3 × 32 numbers × 4 bytes = <b>19,267,584 bytes ≈ 18.4 MB</b>.',v:()=>bars([['Input batch (MB)',18.4,'#38bdf8']],0,100)},
+ {t:'Output size first: (224 + 6 − 7)/2 + 1 = 112, so 112×112×64. Memory = 112 × 112 × 64 × 32 × 4 = <b>102,760,448 bytes ≈ 98.0 MB</b>.',v:()=>bars([['Input batch (MB)',18.4,'#38bdf8'],['Output maps (MB)',98.0,'#ef4444']],1,100)},
+ {t:'Parameters: (7·7·3 + 1) × 64 = 148 × 64 = 9,472. × 4 bytes = <b>37,888 bytes ≈ 0.036 MB</b>. Tiny, because weights are shared.',v:()=>bars([['Input batch (MB)',18.4,'#38bdf8'],['Output maps (MB)',98.0,'#ef4444'],['Parameters (MB)',0.036,'#22c55e']],2,100)},
+ {t:'Total forward ≈ 18.4 + 98.0 + 0.036 ≈ <b>116.4 MB</b>. Training needs roughly 2–3× more for gradients, so activations, not weights, dominate memory here.',v:()=>bars([['Input batch (MB)',18.4,'#38bdf8'],['Output maps (MB)',98.0,'#ef4444'],['Parameters (MB)',0.036,'#22c55e'],['Total (MB)',116.4,'#fbbf24']],3,120)+A('≈ 116.4 MB')}]});
+
+(()=>{const I1=[[1,2,3,0],[4,5,6,1],[7,8,9,2],[0,1,2,3]],I2=[[0,1,0,1],[1,0,1,0],[0,1,0,1],[1,0,1,0]],K1=[[1,0],[0,-1]],K2=[[1,1],[1,1]];
+P.push({set:'A',title:'A8. Multi-channel convolution (numbers)',given:'Two 4×4 input channels, filter 2×2 per channel: K1 = [[1,0],[0,−1]], K2 = [[1,1],[1,1]], bias b = 2. Compute output at (0,0), no padding, stride 1.',steps:[
+ {t:'The filter has depth 2 (one 2×2 slice per input channel). At (0,0) take the top-left 2×2 window of each channel.',v:()=>row(grid(I1,win(0,0,2,2,'a'),'Channel 1'),grid(K1,{},'K1'),grid(I2,win(0,0,2,2,'d'),'Channel 2'),grid(K2,{},'K2'))},
+ {t:'Channel 1: window [[1,2],[4,5]] with K1 → 1·1 + 2·0 + 4·0 + 5·(−1) = 1 − 5 = <b>−4</b>.',v:()=>row(grid([[1,2],[4,5]],{'0,0':'a','1,1':'a'},'Window 1'),grid(K1,{'0,0':'c','1,1':'c'},'K1'))+A('Sum1 = −4')},
+ {t:'Channel 2: window [[0,1],[1,0]] with K2 (all ones) → 0 + 1 + 1 + 0 = <b>2</b>.',v:()=>row(grid([[0,1],[1,0]],{},'Window 2'),grid(K2,{},'K2'))+A('Sum2 = 2')},
+ {t:'Add the channel sums and the bias: −4 + 2 + 2 = <b>0</b>. Output size (4−2)/1+1 = 3, so this is one of 3×3 output values, and one filter gives only one output channel.',v:()=>grid([[0,'·','·'],['·','·','·'],['·','·','·']],{'0,0':'b'},'Output (3×3)')+A('O(0,0) = 0')}]});})();
+
+P.push({set:'A',title:'A9. Multi-channel output design',given:'Input 32×32×3 RGB, want 64 output channels, kernel 3×3, stride 1, padding 1. (1) number of filters, (2) filter shape, (3) total parameters, (4) output shape.',steps:[
+ {t:'One filter produces one output channel, so 64 output channels need <b>64 filters</b>.',v:()=>shapes([['Input','32×32×3'],['Conv','?×?×64']],1)},
+ {t:'Each filter must match input depth: shape <b>3×3×3</b> (height × width × input channels).',v:()=>bars([['Weights per filter',27,'#38bdf8']],0)},
+ {t:'Per filter: 3·3·3 + 1 = 28 (27 weights + 1 bias). Total = 28 × 64 = <b>1,792</b>.',v:()=>bars([['Weights per filter',27,'#38bdf8'],['Total parameters',1792,'#22c55e']],1)},
+ {t:'Spatial: (32 + 2 − 3)/1 + 1 = 32. Depth = 64. Output <b>32×32×64</b>.',v:()=>shapes([['Input','32×32×3'],['Conv','32×32×64']],1)+A('1) 64 filters  2) 3×3×3  3) 1,792  4) 32×32×64')}]});
+
+(()=>{const I=[[1,3,2,4],[5,6,8,7],[9,2,1,3],[4,7,5,6]];const mx=poolM(I,2,2,'max'),av=poolM(I,2,2,'avg'),ov=poolM(I,2,1,'max');const pos=[[0,0],[0,1],[1,0],[1,1]];
+const steps=[{t:'Given the 4×4 map. Three tasks: max 2×2 s2, average 2×2 s2, max 2×2 s1 (overlapping).',v:()=>grid(I,{},'Input')}];
+pos.forEach((p,k)=>{const o=blank(2);for(let q=0;q<=k;q++)o[pos[q][0]][pos[q][1]]=mx[pos[q][0]][pos[q][1]];const w=[[I[2*p[0]][2*p[1]],I[2*p[0]][2*p[1]+1]],[I[2*p[0]+1][2*p[1]],I[2*p[0]+1][2*p[1]+1]]];
+ steps.push({t:'Max pooling window '+(k+1)+' (rows '+2*p[0]+'–'+(2*p[0]+1)+', cols '+2*p[1]+'–'+(2*p[1]+1)+'): values {'+w.flat().join(', ')+'} → max = <b>'+mx[p[0]][p[1]]+'</b>.',v:()=>row(grid(I,win(2*p[0],2*p[1],2,2,'a'),'Input'),grid(o,{[p[0]+','+p[1]]:'b'},'Max output'))});});
+steps.push({t:'Max pooling result: <b>[[6, 8],[9, 6]]</b>. Size (4−2)/2+1 = 2.',v:()=>row(grid(I,{},'Input'),grid(mx,{'0,0':'c','0,1':'c','1,0':'c','1,1':'c'},'Max (2×2, s2)'))});
+steps.push({t:'Average pooling uses the same windows: (1+3+5+6)/4 = 3.75, (2+4+8+7)/4 = 5.25, (9+2+4+7)/4 = 5.5, (1+3+5+6)/4 = 3.75.',v:()=>row(grid(I,{},'Input'),grid(av,{'0,0':'c','0,1':'c','1,0':'c','1,1':'c'},'Average (2×2, s2)'))+A('Average: [[3.75, 5.25],[5.5, 3.75]]')});
+steps.push({t:'Overlapping max pooling (stride 1): size = (4 − 2)/1 + 1 = <b>3</b>, so the output is 3×3 and windows overlap.',v:()=>grid(I,win(0,0,2,2,'a'),'Window at (0,0), next window moves 1 pixel')});
+[0,1,2].forEach(r=>{const o=blank(3);for(let i=0;i<=r;i++)for(let j=0;j<3;j++)o[i][j]=ov[i][j];steps.push({t:'Output row '+r+': windows at (r='+r+', c=0,1,2) give maxima <b>'+ov[r].join(', ')+'</b>.',v:()=>row(grid(I,win(r,0,2,4,'a'),'Rows '+r+'–'+(r+1)+' scanned'),grid(o,{},'Max (2×2, s1)'))+(r==2?A('Output: [[6,8,8],[9,8,8],[9,7,6]]'):'')});});
+P.push({set:'A',title:'A10. Pooling numericals',given:'4×4 map [[1,3,2,4],[5,6,8,7],[9,2,1,3],[4,7,5,6]]. Apply (1) max 2×2 s2, (2) average 2×2 s2, (3) max 2×2 s1.',steps});})();
+
+(()=>{const X=[[2,3,1],[1,4,2],[3,2,4],[2,1,3]];const X0=[[2,3,1],[3,2,4],[2,1,3]];const V=[[2,3,1],[1,4,2],[3,2,4],[2,1,3]];
+const pts=[[2,3,1],[1,4,2],[3,2,4],[2,1,3]];const w1=[1,-1,2],b1=1,w2=[0,2,-1],b2=-1;const names=['(0,0)','(0,1)','(1,0)','(1,1)'];
+const out=pts.map(v=>[w1[0]*v[0]+w1[1]*v[1]+w1[2]*v[2]+b1,w2[0]*v[0]+w2[1]*v[1]+w2[2]*v[2]+b2]);
+const steps=[{t:'A 1×1 conv is a weighted sum <b>across channels</b> at each pixel. Filters: w1 = [1, −1, 2], b1 = 1; w2 = [0, 2, −1], b2 = −1. Input is 2×2 spatial with 3 channels.',v:()=>tbl(['Position','Channel values [c1, c2, c3]'],pts.map((v,i)=>[names[i],'['+v.join(', ')+']']),3)}];
+pts.forEach((v,i)=>{steps.push({t:'Position '+names[i]+': input ['+v.join(', ')+'].<br>Filter 1: 1·'+v[0]+' + (−1)·'+v[1]+' + 2·'+v[2]+' + 1 = <b>'+out[i][0]+'</b>.<br>Filter 2: 0·'+v[0]+' + 2·'+v[1]+' + (−1)·'+v[2]+' − 1 = <b>'+out[i][1]+'</b>.',v:()=>tbl(['Position','Input','Output [f1, f2]'],pts.map((p,k)=>[names[k],'['+p.join(', ')+']','['+out[k].join(', ')+']']),i)+(i==3?A('Outputs: [2,4], [2,5], [10,−1], [8,−2]'):'')});});
+steps.push({t:'Spatial size stays 2×2; channels change 3 → 2. This is how 1×1 convs reduce or expand depth cheaply.',v:()=>shapes([['Input','2×2×3'],['1×1 conv, 2 filters','2×2×2']],1)});
+P.push({set:'A',title:'A11. 1×1 convolution (numbers)',given:'3 channels, 2×2 spatial. Position values: (0,0)=[2,3,1], (0,1)=[1,4,2], (1,0)=[3,2,4], (1,1)=[2,1,3]. Filter 1: w=[1,−1,2], b=1. Filter 2: w=[0,2,−1], b=−1. Compute all outputs.',steps});})();
+
+P.push({set:'A',title:'A12. 1×1 bottleneck parameter saving',given:'Input 56×56×256. (1) params of direct 3×3 conv 256→256, (2) with bottleneck 256→64→256 (1×1, 3×3, 1×1), (3) reduction ratio.',steps:[
+ {t:'Direct 3×3: (3·3·256 + 1) × 256 = 2,305 × 256 = <b>590,080</b>.',v:()=>bars([['Direct 3×3',590080,'#ef4444']],0)},
+ {t:'Bottleneck step 1, reduce 1×1 (256→64): (256 + 1) × 64 = <b>16,448</b>.',v:()=>bars([['Direct 3×3',590080,'#ef4444'],['1×1 reduce',16448,'#38bdf8']],1)},
+ {t:'Step 2, process 3×3 (64→64): (9·64 + 1) × 64 = 577 × 64 = <b>36,928</b>.',v:()=>bars([['Direct 3×3',590080,'#ef4444'],['1×1 reduce',16448,'#38bdf8'],['3×3 on 64 ch',36928,'#22c55e']],2)},
+ {t:'Step 3, expand 1×1 (64→256): (64 + 1) × 256 = <b>16,640</b>.',v:()=>bars([['Direct 3×3',590080,'#ef4444'],['1×1 reduce',16448,'#38bdf8'],['3×3 on 64 ch',36928,'#22c55e'],['1×1 expand',16640,'#fbbf24']],3)},
+ {t:'Total = 16,448 + 36,928 + 16,640 = <b>70,016</b>. Ratio = 590,080 / 70,016 ≈ <b>8.4×</b> fewer. The same 56×56×256 output is produced.',v:()=>bars([['Direct 3×3',590080,'#ef4444'],['Bottleneck total',70016,'#22c55e']],1)+A('Bottleneck: 70,016 parameters, 8.4× fewer')}]});
+
+P.push({set:'A',title:'A13. ResNet basic vs bottleneck block',given:'Input/output 56×56×256. Basic block: two 3×3 convs 256→256. Bottleneck: 1×1 (256→64), 3×3 (64→64), 1×1 (64→256). (1) params, (2) params, (3) multiply-adds.',steps:[
+ {t:'Basic block: each conv (3·3·256 + 1) × 256 = 590,080. Two convs = <b>1,180,160</b> parameters.',v:()=>bars([['Basic block',1180160,'#ef4444']],0)},
+ {t:'Bottleneck block: 16,448 + 36,928 + 16,640 = <b>70,016</b> parameters.',v:()=>bars([['Basic block',1180160,'#ef4444'],['Bottleneck',70016,'#22c55e']],1)},
+ {t:'Parameter reduction = 1,180,160 / 70,016 ≈ <b>16.9×</b> (the deck rounds to 16.8×).',v:()=>bars([['Basic block',1180160,'#ef4444'],['Bottleneck',70016,'#22c55e']],1)+A('≈ 16.9× fewer parameters')},
+ {t:'Multiply-adds (ignoring bias): each output position needs weights-count MACs. Basic: 56·56 × (9·256·256) × 2 convs = 3,136 × 589,824 × 2 ≈ <b>3.70 G</b>.',v:()=>bars([['Basic (GMACs)',3.70,'#ef4444']],0,4)},
+ {t:'Bottleneck: 56·56 × (256·64 + 9·64·64 + 64·256) = 3,136 × 69,632 ≈ <b>0.22 G</b>. About 17× less computation, the same ratio as parameters since weights are applied at every position.',v:()=>bars([['Basic (GMACs)',3.70,'#ef4444'],['Bottleneck (GMACs)',0.22,'#22c55e']],1,4)+A('Basic ≈ 3.7 G, bottleneck ≈ 0.22 G multiply-adds')}]});
+
+(()=>{const I=[[1,2,3],[4,5,6],[7,8,9]],K=[[1,0],[0,-1]],dO=[[1,2],[3,4]];const O=conv2(I,K,1);let acc=0;const ps=[[0,0],[0,1],[1,0],[1,1]];
+const steps=[{t:'Forward pass (stride 1, no padding): O(i,j) = I(i,j)·1 − I(i+1,j+1). Every output is 1·x − 1·y, so O = [[−4,−4],[−4,−4]]. We are given the loss gradient dL/dO.',v:()=>row(grid(I,{},'Input I'),grid(K,{},'Kernel K'),grid(O,{},'Forward O'),grid(dO,{},'dL/dO'))},
+ {t:'Rule: <span class="f">∂L/∂K(m,n) = Σᵢⱼ ∂L/∂O(i,j) · I(i+m, j+n)</span>. For w11 (m=0, n=0) this is I(i,j) at each output position (i,j).',v:()=>row(grid(I,{},'Input I'),grid(dO,{},'dL/dO'))}];
+ps.forEach(p=>{const c=dO[p[0]][p[1]]*I[p[0]][p[1]];acc+=c;const a=acc;steps.push({t:'Output position ('+p+'): gradient '+dO[p[0]][p[1]]+' × input I('+p+') = '+I[p[0]][p[1]]+' → contribution <b>'+c+'</b>. Running total = <b>'+a+'</b>.',v:()=>row(grid(I,{[p[0]+','+p[1]]:'a'},'I(i+0, j+0)'),grid(dO,{[p[0]+','+p[1]]:'b'},'dL/dO'))+A('Running sum = '+a)});});
+const G=[[0,0],[0,1],[1,0],[1,1]].map(([m,n])=>{let s=0;for(let i=0;i<2;i++)for(let j=0;j<2;j++)s+=dO[i][j]*I[i+m][j+n];return s;});
+steps.push({t:'Total: ∂L/∂w11 = 1 + 4 + 12 + 20 = <b>37</b>. Same recipe for the others: ∂L/∂w12 = '+G[1]+', ∂L/∂w21 = '+G[2]+', ∂L/∂w22 = '+G[3]+'. The kernel gradient is itself a convolution of the input with dL/dO, summed over all positions because the weight is shared.',v:()=>row(grid(I,{},'I'),grid([[G[0],G[1]],[G[2],G[3]]],{'0,0':'c'},'dL/dK'))+A('∂L/∂w11 = 37')});
+P.push({set:'A',title:'A14. Backprop through convolution',given:'I = [[1,2,3],[4,5,6],[7,8,9]], K = [[1,0],[0,−1]], stride 1, no padding. dL/dO = [[1,2],[3,4]]. Compute ∂L/∂w11.',steps});})();
+
+(()=>{const I=[[1,3,2,4],[5,6,8,7],[9,2,1,3],[4,7,5,6]],dO=[[1,2],[3,4]];const am=[[1,1],[1,2],[2,0],[3,3]];const g=Array.from({length:4},()=>Array(4).fill(0));
+const steps=[{t:'Forward: max pool 2×2 s2 gave O = [[6,8],[9,6]]. We receive dL/dO = [[1,2],[3,4]]. Key rule: the gradient goes only to the cell that was the max; all others get 0.',v:()=>row(grid(I,{},'Input I'),grid([[6,8],[9,6]],{},'Pooled O'),grid(dO,{},'dL/dO'))}];
+const pos=[[0,0],[0,1],[1,0],[1,1]];pos.forEach((p,k)=>{const a=am[k];g[a[0]][a[1]]=dO[p[0]][p[1]];const gg=g.map(r=>r.slice());steps.push({t:'Window '+(k+1)+': the max was at I('+a+') = '+I[a[0]][a[1]]+'. Send gradient <b>'+dO[p[0]][p[1]]+'</b> to that cell; the other three cells in the window get 0.',v:()=>row(grid(I,win(2*p[0],2*p[1],2,2,'a',{[a[0]+','+a[1]]:'b'}),'Window (red = max)'),grid(gg,{[a[0]+','+a[1]]:'c'},'dL/dI so far'))});});
+steps.push({t:'Final: only 4 of 16 cells carry gradient: <b>[[0,0,0,0],[0,1,2,0],[3,0,0,0],[0,0,0,4]]</b>. Max pooling is why only "winning" activations get updated.',v:()=>grid(g,{'1,1':'c','1,2':'c','2,0':'c','3,3':'c'},'dL/dI')+A('dL/dI = [[0,0,0,0],[0,1,2,0],[3,0,0,0],[0,0,0,4]]')});
+P.push({set:'A',title:'A15. Gradient through max pooling',given:'Input [[1,3,2,4],[5,6,8,7],[9,2,1,3],[4,7,5,6]], max pool 2×2 s2, output [[6,8],[9,6]], dL/dO = [[1,2],[3,4]]. Compute dL/dI.',steps});})();
+
+/* ---------- Set B ---------- */
+P.push({set:'B',title:'B1. Strided conv: output size',given:'32×32 grayscale, kernel 5×5, p=2, s=2. (1) output size, (2) kernel positions, (3) output volume with 64 filters.',steps:[
+ {t:'Formula: O = ⌊(n + 2p − k)/s⌋ + 1 with n=32, k=5, p=2, s=2.',v:()=>shapes([['Input','32×32×1']],0)},
+ {t:'(32 + 4 − 5)/2 = 31/2 = 15.5 → floor 15 → +1 = <b>16</b>. Output 16×16.',v:()=>shapes([['Input','32×32×1'],['Conv s2','16×16']],1)},
+ {t:'The kernel visits 16 × 16 = <b>256</b> positions, one per output value.',v:()=>bars([['Positions',256,'#22c55e']],0)},
+ {t:'With 64 filters the output volume is <b>16×16×64</b> (= 16,384 activations).',v:()=>shapes([['Input','32×32×1'],['Conv s2','16×16×64']],1)+A('16×16; 256 positions; 16×16×64')}]});
+
+(()=>{const I=[[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]],K=[[1,0],[0,-1]];const ps=[[0,0],[0,2],[2,0],[2,2]];const o=blank(2);
+const steps=[{t:'4×4 input 1…16, kernel [[1,0],[0,−1]], stride 2, no padding. Output size = (4 − 2)/2 + 1 = <b>2</b>, so 2×2. With stride 2 the kernel jumps two pixels each step.',v:()=>row(grid(I,{},'Input'),grid(K,{},'Kernel'))}];
+ps.forEach((p,k)=>{const w=[[I[p[0]][p[1]],I[p[0]][p[1]+1]],[I[p[0]+1][p[1]],I[p[0]+1][p[1]+1]]];const v=w[0][0]*1+w[1][1]*-1;o[p[0]/2][p[1]/2]=v;const oo=o.map(r=>r.slice());
+ steps.push({t:'Position ('+p+'): window {'+w.flat().join(', ')+'}. '+w[0][0]+'·1 + '+w[0][1]+'·0 + '+w[1][0]+'·0 + '+w[1][1]+'·(−1) = '+w[0][0]+' − '+w[1][1]+' = <b>'+v+'</b>.',v:()=>row(grid(I,win(p[0],p[1],2,2,'a'),'Input window'),grid(oo,{[p[0]/2+','+p[1]/2]:'b'},'Output'))});});
+steps.push({t:'All four values are −5 because every window has the same horizontal/vertical spacing, so (x) − (x + 5) = −5. Output <b>[[−5,−5],[−5,−5]]</b>.',v:()=>grid(o,{'0,0':'c','0,1':'c','1,0':'c','1,1':'c'},'Output')+A('[[−5,−5],[−5,−5]]')});
+P.push({set:'B',title:'B2. Strided conv: numbers',given:'Input 4×4 with values 1…16 (row-wise), kernel [[1,0],[0,−1]], stride 2, no padding. Compute the output.',steps});})();
+
+(()=>{const rs=[1,2,3,4];const steps=[{t:'Formula: <span class="f">k_eff = k + (k − 1)(r − 1)</span> with k=3, so k_eff = 3 + 2(r − 1).',v:()=>tbl(['r','Calculation','Effective RF'],[],-1)}];
+const R=rs.map(r=>[r,'3 + 2('+r+' − 1) = '+(3+2*(r-1)),(3+2*(r-1))+'×'+(3+2*(r-1))]);
+function dg(r){const ke=3+2*(r-1);const M=Array.from({length:ke},()=>Array(ke).fill(''));const hl={};for(let a=0;a<3;a++)for(let b=0;b<3;b++){hl[a*r+','+b*r]='b';M[a*r][b*r]='w';}return grid(M,hl,'r='+r+': red = the 9 used weights, span '+ke+'×'+ke);}
+rs.forEach((r,i)=>steps.push({t:'Dilation r='+r+': k_eff = 3 + 2·'+(r-1)+' = <b>'+(3+2*(r-1))+'</b>, so the kernel spans '+(3+2*(r-1))+'×'+(3+2*(r-1))+' but still uses only 9 weights.',v:()=>row(dg(r),tbl(['r','Calculation','Effective RF'],R,i))}));
+steps.push({t:'Pixels actually used: always 3×3 = <b>9</b>. Equivalent to a 5×5 kernel: <b>r = 2</b>, with 9 parameters instead of 25.',v:()=>row(dg(2),tbl(['r','Calculation','Effective RF'],R,3))+A('1) 3,5,7,9  2) 9 pixels  3) r = 2')});
+P.push({set:'B',title:'B3. Dilated conv: receptive field',given:'Kernel 3×3, dilation r = 1,2,3,4. (1) effective RF, (2) how many input pixels are used, (3) which r equals a 5×5 kernel?',steps});})();
+
+(()=>{const I=Array.from({length:7},()=>Array(7).fill(0));let v=1;for(let a=0;a<4;a++)for(let b=0;b<4;b++){I[2*a][2*b]=v++;}
+const taps=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)taps.push([2*a,2*b,I[2*a][2*b]]);const hl={};taps.forEach(t=>hl[t[0]+','+t[1]]='b');
+const steps=[{t:'Dilation r = 2 means the kernel taps are 2 apart. A 3×3 all-ones kernel at (0,0) reads the grid positions (0,0),(0,2),(0,4),(2,0),(2,2),(2,4),(4,0),(4,2),(4,4).',v:()=>grid(I,hl,'Input 7×7 (nonzero values on even rows/cols); red = tapped cells')}];
+const rows=[[0,1,2],[3,4,5],[6,7,8]];let acc=0;rows.forEach((rr,k)=>{const vals=rr.map(i=>taps[i][2]);const s=vals.reduce((a,b)=>a+b);acc+=s;const h2={};for(let q=0;q<=k;q++)rows[q].forEach(i=>h2[taps[i][0]+','+taps[i][1]]=q==k?'a':'b');
+ steps.push({t:'Row of taps '+(k+1)+': '+vals.join(' + ')+' = <b>'+s+'</b>. Running total = <b>'+acc+'</b>.',v:()=>grid(I,h2,'Taps added so far (orange = this row)')+A('Running total = '+acc)});});
+steps.push({t:'O(0,0) = (1+2+3) + (5+6+7) + (9+10+11) = 6 + 18 + 30 = <b>54</b>.',v:()=>grid(I,hl,'All 9 taps')+A('O(0,0) = 54')});
+P.push({set:'B',title:'B4. Dilated conv: numbers',given:'7×7 input with values 1…16 on every other cell (others 0), 3×3 kernel of all ones, dilation r = 2. Compute output at (0,0).',steps});})();
+
+P.push({set:'B',title:'B5. Strided vs dilated conv',given:'Input 64×64, kernel 3×3, 64 filters. A: strided (s=2, p=1). B: dilated (r=2, s=1, p=2). Find output size, receptive field, parameters for each.',steps:[
+ {t:'Scenario A (strided): O = (64 + 2 − 3)/2 + 1 = 63/2 → 31 + 1 = <b>32</b>. Output 32×32×64: size reduced.',v:()=>shapes([['Input','64×64'],['A: stride 2','32×32×64']],1)},
+ {t:'Scenario B (dilated): k_eff = 3 + 2(2 − 1) = 5. O = (64 + 4 − 5)/1 + 1 = <b>64</b>. Output 64×64×64: size preserved.',v:()=>shapes([['Input','64×64'],['A: stride 2','32×32×64'],['B: dilated r2','64×64×64']],2)},
+ {t:'Receptive field of one layer: A = 3×3 (kernel size). B = <b>5×5</b> (effective kernel).',v:()=>row(sq([['A',3]],0),sq([['B',5]],0))},
+ {t:'Parameters: both 3·3·1·64 = 576 weights + 64 biases = <b>640</b>. (The deck treats the input as 1 channel.) Same parameters, different effect: stride shrinks, dilation widens the view without losing resolution.',v:()=>bars([['A: strided',640,'#38bdf8'],['B: dilated',640,'#22c55e']],1)+A('A: 32×32, RF 3, 640 params. B: 64×64, RF 5, 640 params')}]});
+
+P.push({set:'B',title:'B6. Stacked dilated convs',given:'Three 3×3 convs, stride 1, dilations 1, 2, 4. RF of the final layer? RF_l = RF_(l−1) + (k_eff − 1) × Π s.',steps:(()=>{const L=[['L1 r=1',3],['L2 r=2',7],['L3 r=4',15]];const tx=['Strides are all 1, so each layer adds (k_eff − 1). k_eff = 3 + 2(r − 1).','Layer 1: r=1, k_eff = 3 → RF = <b>3</b>.','Layer 2: r=2, k_eff = 5 → RF = 3 + (5 − 1) = <b>7</b>.','Layer 3: r=4, k_eff = 9 → RF = 7 + (9 − 1) = <b>15</b>. Answer 15×15. Doubling the dilation each layer (1,2,4,8,…) makes the RF grow exponentially while keeping resolution; WaveNet uses this.'];
+ return tx.map((t,i)=>({t,v:()=>i==0?'<div>k_eff = 3, 5, 9 for r = 1, 2, 4.</div>':sq(L,i-1)+tbl(['Layer','RF'],L.map(x=>[x[0],x[1]+'×'+x[1]]),i-1)+(i==3?A('RF = 15×15'):'')}));})()});
+
+/* ---------- engine ---------- */
+let cp=0,cs=0,timer=null;
+const side=$('side');let lastSet='';
+P.forEach((p,i)=>{if(p.set!=lastSet){const h=document.createElement('h2');h.textContent=p.set=='A'?'Set A: Problems 1–15':'Set B: Strided & dilated 1–6';side.appendChild(h);lastSet=p.set;}const b=document.createElement('button');b.id='pb'+i;b.textContent=p.title;b.onclick=()=>goP(i);side.appendChild(b);});
+function render(){const p=P[cp],s=p.steps[cs];$('ttl').textContent=p.title;$('giv').innerHTML='<b>Given.</b> '+p.given;$('viz').innerHTML=s.v();
+ $('cs').innerHTML='<b>Step '+(cs+1)+' of '+p.steps.length+'.</b> '+s.t;$('log').innerHTML=p.steps.slice(0,cs+1).map((x,i)=>'<div><b>'+(i+1)+'.</b> '+x.t+'</div>').join('');
+ $('dots').innerHTML=p.steps.map((_,i)=>'<div class="dot '+(i<cs?'on':'')+(i==cs?' cur':'')+'" onclick="goS('+i+')"></div>').join('');
+ P.forEach((_,i)=>{const b=$('pb'+i);b.className=(i==cp?'on':'')+(P[i].seen?' done':'');});if(cs==p.steps.length-1)p.seen=true;}
+function goS(i){cs=Math.max(0,Math.min(P[cp].steps.length-1,i));render();}
+function next(){if(cs<P[cp].steps.length-1)goS(cs+1);else{stop();}}
+function prev(){goS(cs-1);}function rst(){stop();goS(0);}
+function goP(i){stop();cp=(i+P.length)%P.length;cs=0;render();}
+function stop(){if(timer){clearInterval(timer);timer=null;$('pb').textContent='Play';}}
+function play(){if(timer){stop();return;}if(cs>=P[cp].steps.length-1)cs=-1;$('pb').textContent='Pause';timer=setInterval(()=>{if(cs>=P[cp].steps.length-1){stop();return;}goS(cs+1);},2200);}
+render();
+</script></body></html>

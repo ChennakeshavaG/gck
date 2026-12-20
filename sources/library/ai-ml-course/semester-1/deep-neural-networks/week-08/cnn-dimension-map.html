@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CNN Dimension Reduction Map</title>
+<style>
+body{font-family:system-ui,Arial;background:#0f172a;color:#e2e8f0;margin:0;padding:24px}
+h1{margin:0 0 4px}h2{margin:28px 0 8px;color:#38bdf8}.sub{color:#94a3b8;margin-bottom:16px}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#1e293b;border-radius:12px;padding:14px;box-shadow:0 2px 8px #0006}
+.card h3{margin:0 0 4px;font-size:15px;color:#fbbf24}.card .f{font-size:12px;color:#94a3b8;margin-bottom:8px;max-width:230px}
+.arrow{align-self:center;font-size:28px;color:#64748b}
+table.g{border-collapse:collapse}table.g td{width:34px;height:34px;text-align:center;border:1px solid #334155;font-size:14px;transition:.1s}
+.hl{background:#f59e0b!important;color:#000}.hl2{background:#22c55e!important;color:#000}.hl3{background:#ef4444!important;color:#fff}
+.fl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.box{padding:8px 12px;border-radius:8px;background:#0ea5e9;color:#00131f;font-weight:600;font-size:13px;text-align:center}
+.box.p{background:#a78bfa}.box.r{background:#34d399}.box.c{background:#fb7185}
+table.t{border-collapse:collapse;font-size:13px}table.t th,table.t td{border:1px solid #334155;padding:6px 10px}table.t th{background:#334155}
+code{background:#0b1220;padding:2px 6px;border-radius:4px;color:#7dd3fc}
+.note{font-size:13px;color:#cbd5e1;max-width:760px;line-height:1.5}
+</style></head><body>
+<h1>How CNNs reduce dimensions</h1><div class="sub">Conv &rarr; ReLU &rarr; MaxPool, with receptive field. Hover over any cell in the maps below.</div>
+
+<h2>1. The size formulas</h2>
+<div class="card"><div class="note">
+Output size: <code>O = floor((n + 2p &minus; k)/s) + 1</code> &nbsp; (n input, k kernel, p padding, s stride)<br>
+Conv parameters: <code>(k&times;k&times;C_in + 1) &times; C_out</code> &nbsp;|&nbsp; Pooling parameters: <code>0</code><br>
+Receptive field: <code>RF_l = RF_(l-1) + (K_l &minus; 1) &times; J_(l-1)</code>, jump <code>J = product of earlier strides</code>
+</div></div>
+
+<h2>2. Pipeline for the worked example</h2>
+<div class="fl">
+<div class="box">Input 6&times;6</div><span class="arrow">&rarr;</span>
+<div class="box c">Conv 3&times;3, s=1, p=0<br>(6&minus;3)/1+1 = 4 &rarr; 4&times;4</div><span class="arrow">&rarr;</span>
+<div class="box r">ReLU<br>4&times;4</div><span class="arrow">&rarr;</span>
+<div class="box p">MaxPool 2&times;2, s=2<br>(4&minus;2)/2+1 = 2 &rarr; 2&times;2</div></div>
+
+<h2>3. Interactive maps</h2>
+<div class="row">
+<div class="card"><h3>Input 6&times;6</h3><div class="f">Hover a conv or pooled cell to see which input pixels it depends on.</div><table class="g" id="in"></table></div>
+<div class="arrow">*</div>
+<div class="card"><h3>Filter 3&times;3</h3><div class="f">Vertical-line detector (&minus;1, 1, &minus;1 in each row)</div><table class="g" id="k"></table></div>
+<div class="arrow">=</div>
+<div class="card"><h3>Conv map 4&times;4</h3><div class="f">Elementwise product of window and filter, summed.</div><table class="g" id="cv"></table></div>
+<div class="arrow">&rarr;</div>
+<div class="card"><h3>After ReLU 4&times;4</h3><div class="f">max(0, x): negatives become 0.</div><table class="g" id="rl"></table></div>
+<div class="arrow">&rarr;</div>
+<div class="card"><h3>After MaxPool 2&times;2</h3><div class="f">Max of each 2&times;2 block (stride 2).</div><table class="g" id="pl"></table></div>
+</div>
+<div class="card" style="margin-top:14px"><div class="note" id="info">Hover a cell.</div></div>
+
+<h2>4. Receptive field growth</h2>
+<table class="t"><tr><th>Layer</th><th>Kernel, stride</th><th>Jump after</th><th>RF</th></tr>
+<tr><td>Conv1</td><td>3, 1</td><td>1</td><td>3</td></tr>
+<tr><td>MaxPool</td><td>2, 2</td><td>2</td><td>3 + 1&times;1 = 4</td></tr>
+<tr><td>Conv2</td><td>3, 1</td><td>2</td><td>4 + 2&times;2 = 8</td></tr>
+<tr><td>Conv3</td><td>3, 1</td><td>2</td><td>8 + 2&times;2 = 12</td></tr></table>
+<p class="note">Without the pool, three 3&times;3 convs give RF = 7. Pooling makes every later layer grow the RF twice as fast. Dilation also enlarges it: <code>k_eff = k + (k&minus;1)(r&minus;1)</code>, so a 3&times;3 kernel with r=2 acts as 5&times;5 with the same 9 weights.</p>
+
+<h2>5. Typical network: shapes and parameters</h2>
+<table class="t"><tr><th>Layer</th><th>Output</th><th>Parameters</th></tr>
+<tr><td>Input</td><td>32&times;32&times;3</td><td>&ndash;</td></tr>
+<tr><td>Conv 5&times;5, 16 filters, p=0, s=1</td><td>28&times;28&times;16</td><td>(75+1)&times;16 = 1,216</td></tr>
+<tr><td>MaxPool 2&times;2, s=2</td><td>14&times;14&times;16</td><td>0</td></tr>
+<tr><td>Conv 3&times;3, 32 filters, p=1, s=1</td><td>14&times;14&times;32</td><td>(144+1)&times;32 = 4,640</td></tr>
+<tr><td>MaxPool 2&times;2, s=2</td><td>7&times;7&times;32</td><td>0</td></tr>
+<tr><td>Flatten</td><td>1,568</td><td>0</td></tr>
+<tr><td>FC &rarr; 10</td><td>10</td><td>15,690</td></tr>
+<tr><td><b>Total</b></td><td></td><td><b>21,546</b></td></tr></table>
+
+<h2>6. Ways to reduce size</h2>
+<table class="t"><tr><th>Tool</th><th>Reduces</th><th>Learnable?</th><th>Use</th></tr>
+<tr><td>Conv, no padding</td><td>H, W by k&minus;1</td><td>Yes</td><td>Feature extraction</td></tr>
+<tr><td>Stride &gt; 1</td><td>H, W by factor s</td><td>Yes</td><td>Learned downsampling</td></tr>
+<tr><td>Max / avg pool</td><td>H, W by factor s</td><td>No</td><td>Downsample, shift tolerance</td></tr>
+<tr><td>1&times;1 conv</td><td>Channels C</td><td>Yes</td><td>Bottleneck, saves compute</td></tr>
+<tr><td>Global avg pool</td><td>H&times;W to 1&times;1</td><td>No</td><td>Replaces FC layers</td></tr></table>
+<p class="note">Common pattern: halve H and W while doubling channels, e.g. 224&times;224&times;3 &rarr; 112&times;112&times;64 &rarr; 56&times;56&times;128 &rarr; 28&times;28&times;256 &rarr; 14&times;14&times;512.</p>
+
+<script>
+const I=[[1,0,0,0,0,1],[0,1,0,0,1,0],[0,0,1,1,0,0],[1,0,0,0,1,0],[0,1,0,0,1,0],[0,0,1,0,1,0]];
+const K=[[-1,1,-1],[-1,1,-1],[-1,1,-1]];
+const C=[],R=[],P=[[0,0],[0,0]];
+for(let i=0;i<4;i++){C.push([]);R.push([]);for(let j=0;j<4;j++){let s=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)s+=I[i+a][j+b]*K[a][b];C[i].push(s);R[i].push(Math.max(0,s));}}
+for(let i=0;i<2;i++)for(let j=0;j<2;j++)P[i][j]=Math.max(R[2*i][2*j],R[2*i][2*j+1],R[2*i+1][2*j],R[2*i+1][2*j+1]);
+function build(id,M,pre){const t=document.getElementById(id);M.forEach((r,i)=>{const tr=t.insertRow();r.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;td.id=pre+i+'_'+j;});});}
+build('in',I,'i');build('k',K,'k');build('cv',C,'c');build('rl',R,'r');build('pl',P,'p');
+const $=id=>document.getElementById(id);
+function clear(){document.querySelectorAll('td').forEach(t=>t.classList.remove('hl','hl2','hl3'));}
+function mark(pre,r0,c0,h,w,cls){for(let i=r0;i<r0+h;i++)for(let j=c0;j<c0+w;j++)$(pre+i+'_'+j).classList.add(cls);}
+document.querySelectorAll('#cv td').forEach(td=>{const[i,j]=td.id.slice(1).split('_').map(Number);
+ td.onmouseenter=()=>{clear();mark('i',i,j,3,3,'hl');mark('c',i,j,1,1,'hl3');mark('r',i,j,1,1,'hl3');
+ let sum=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)sum.push(I[i+a][j+b]+'×'+K[a][b]);
+ $('info').innerHTML='Conv cell ('+i+','+j+'): input window rows '+i+'-'+(i+2)+', cols '+j+'-'+(j+2)+' (3×3, RF = 3).<br>Sum = '+sum.join(' + ')+' = <b>'+C[i][j]+'</b>. After ReLU: <b>'+R[i][j]+'</b>.';};
+ td.onmouseleave=clear;});
+document.querySelectorAll('#pl td').forEach(td=>{const[i,j]=td.id.slice(1).split('_').map(Number);
+ td.onmouseenter=()=>{clear();mark('p',i,j,1,1,'hl3');mark('r',2*i,2*j,2,2,'hl2');mark('c',2*i,2*j,2,2,'hl2');mark('i',2*i,2*j,4,4,'hl');
+ const v=[R[2*i][2*j],R[2*i][2*j+1],R[2*i+1][2*j],R[2*i+1][2*j+1]];
+ $('info').innerHTML='Pooled cell ('+i+','+j+'): max{'+v.join(', ')+'} = <b>'+P[i][j]+'</b>.<br>It covers a 2×2 block of the conv map, which depends on a <b>4×4</b> input region (rows '+2*i+'-'+(2*i+3)+', cols '+2*j+'-'+(2*j+3)+'). RF = 3 + (2−1)×1 = 4.';};
+ td.onmouseleave=clear;});
+</script></body></html>

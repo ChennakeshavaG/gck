@@ -1,0 +1,257 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>CNN Animations (complete)</title>
+<style>
+body{font-family:system-ui,Arial;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+h1{margin:0 0 10px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.ctl button{background:#334155;color:#e2e8f0;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+.tabs button.on{background:#0ea5e9;color:#00131f;font-weight:700}.ctl button:hover{background:#475569}
+.pane{display:none}.pane.on{display:block}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#1e293b;border-radius:12px;padding:12px}.card h3{margin:0 0 6px;font-size:14px;color:#fbbf24}
+table.g{border-collapse:collapse}table.g td{width:36px;height:36px;text-align:center;border:1px solid #334155;font-size:14px}
+.a{background:#f59e0b!important;color:#000}.b{background:#ef4444!important;color:#fff}.c{background:#22c55e!important;color:#000}
+.msg{background:#1e293b;border-radius:10px;padding:10px 14px;margin:10px 0;min-height:40px;max-width:900px;line-height:1.5;font-size:14px}
+.ctl{margin:8px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+code{background:#0b1220;padding:2px 6px;border-radius:4px;color:#7dd3fc}
+.bar{height:22px;border-radius:4px;margin:4px 0;color:#000;font-size:12px;line-height:22px;padding-left:6px;white-space:nowrap;transition:width .4s}
+.cell{display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border:1px solid #475569;margin:1px;border-radius:4px;font-size:12px;background:#334155}
+.cell.pad{background:#1e1b4b;color:#818cf8}
+input[type=range]{width:160px}
+</style></head><body>
+<h1>CNN animations</h1>
+<div class="tabs" id="tabs"></div>
+
+<div class="pane" id="p0"><div class="row">
+<div class="card"><h3>Input 6&times;6</h3><table class="g" id="a_in"></table></div>
+<div class="card"><h3>Filter 3&times;3</h3><table class="g" id="a_k"></table></div>
+<div class="card"><h3>Conv 4&times;4</h3><table class="g" id="a_c"></table></div>
+<div class="card"><h3>ReLU 4&times;4</h3><table class="g" id="a_r"></table></div>
+<div class="card"><h3>MaxPool 2&times;2</h3><table class="g" id="a_p"></table></div></div>
+<div class="ctl"><button onclick="A.step()">Step</button><button onclick="A.play()">Play / Pause</button><button onclick="A.reset()">Reset</button></div>
+<div class="msg" id="a_msg"></div></div>
+
+<div class="pane" id="p1"><div class="row">
+<div class="card"><h3>Input 4&times;4, channel 1</h3><table class="g" id="m_i1"></table></div>
+<div class="card"><h3>Input 4&times;4, channel 2</h3><table class="g" id="m_i2"></table></div>
+<div class="card"><h3>Kernel ch1 (3&times;3)</h3><table class="g" id="m_k1"></table></div>
+<div class="card"><h3>Kernel ch2 (3&times;3)</h3><table class="g" id="m_k2"></table></div>
+<div class="card"><h3>Output 2&times;2 (one filter = one channel)</h3><table class="g" id="m_o"></table></div></div>
+<div class="ctl"><button onclick="M.step()">Step</button><button onclick="M.play()">Play / Pause</button><button onclick="M.reset()">Reset</button></div>
+<div class="msg" id="m_msg"></div></div>
+
+<div class="pane" id="p2">
+<div class="ctl">n <input type="range" id="s_n" min="4" max="16" value="8"><span id="s_nv"></span>
+k <input type="range" id="s_k" min="1" max="7" value="3"><span id="s_kv"></span>
+p <input type="range" id="s_p" min="0" max="3" value="0"><span id="s_pv"></span>
+s <input type="range" id="s_s" min="1" max="4" value="1"><span id="s_sv"></span>
+C_in <input type="range" id="s_ci" min="1" max="256" value="3"><span id="s_civ"></span>
+C_out <input type="range" id="s_co" min="1" max="256" value="16"><span id="s_cov"></span>
+<button onclick="S.play()">Play / Pause</button></div>
+<div class="card"><div id="s_row"></div></div>
+<div class="msg" id="s_msg"></div></div>
+
+<div class="pane" id="p3">
+<div class="ctl"><button onclick="R.play()">Play / Pause</button><button onclick="R.reset()">Reset</button>
+Neuron in Conv3: <input type="range" id="r_j" min="0" max="2" value="0"><span id="r_jv">0</span></div>
+<div id="r_net"></div><div class="msg" id="r_msg"></div></div>
+
+<div class="pane" id="p4">
+<div class="ctl">Layers <input type="range" id="g_L" min="5" max="50" value="20"><span id="g_Lv"></span>
+Local derivative <input type="range" id="g_d" min="30" max="95" value="50"><span id="g_dv"></span>
+<button onclick="G.play()">Play backprop</button></div>
+<div id="g_bars"></div><div class="msg" id="g_msg"></div></div>
+
+<div class="pane" id="p5">
+<div class="ctl">z1 <input type="range" id="z0" min="-40" max="40" value="20"><span id="z0v"></span>
+z2 <input type="range" id="z1" min="-40" max="40" value="10"><span id="z1v"></span>
+z3 <input type="range" id="z2" min="-40" max="40" value="1"><span id="z2v"></span>
+<button onclick="Z.add()">Add +10 to all</button><button onclick="Z.dbl()">Double all</button><button onclick="Z.rst()">Reset</button></div>
+<div id="z_bars"></div><div class="msg" id="z_msg"></div></div>
+
+<div class="pane" id="p6">
+<div class="ctl">Input 28&times;28&times;192, 5&times;5 conv, 32 filters. Reduce to <input type="range" id="b_r" min="4" max="96" value="16"><span id="b_rv"></span> channels with 1&times;1</div>
+<div id="b_bars"></div><div class="msg" id="b_msg"></div></div>
+
+<div class="pane" id="p7">
+<div class="ctl">Input x = [4, −2, 3]. Size of F(x) <input type="range" id="e_f" min="0" max="100" value="100"><span id="e_fv"></span>%
+<button onclick="E.play()">Play / Pause</button><button onclick="E.reset()">Reset</button></div>
+<div id="e_flow" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"></div>
+<div class="msg" id="e_msg"></div>
+<div class="card" style="max-width:900px"><h3>Bottleneck block (ResNet-50)</h3>256 → 1×1,64 → 3×3,64 → 1×1,256: 256·64 + 9·64·64 + 64·256 = <b>69,632</b> (about 70K) vs plain 3×3, 256→256: 9·256·256 = <b>589,824</b> (about 590K). About 8.5× fewer. When dimensions change, a 1×1 conv with stride 2 on the skip path (projection shortcut) matches the shapes.</div></div>
+
+<div class="pane" id="p8">
+<div class="ctl"><b>Dataset size:</b><button onclick="T.set(0,null)">Small</button><button onclick="T.set(1,null)">Large</button>
+<b>Similar to ImageNet?</b><button onclick="T.set(null,0)">Similar</button><button onclick="T.set(null,1)">Different</button></div>
+<div class="row"><div class="card"><h3>Decision grid (source model: ImageNet)</h3><table class="g" id="t_g" style="width:520px"></table></div>
+<div class="card" style="max-width:420px"><h3>Try the deck's cases</h3><div id="t_cases"></div></div></div>
+<div class="msg" id="t_msg"></div></div>
+
+<div class="pane" id="p9">
+<div class="ctl"><button onclick="I.play()">Play / Pause</button><button onclick="I.reset()">Reset</button></div>
+<div id="i_flow"></div><div class="msg" id="i_msg"></div></div>
+
+<div class="pane" id="p10">
+<div class="ctl">Kernel k <input type="range" id="d_k" min="2" max="5" value="3"><span id="d_kv"></span>
+Dilation r <input type="range" id="d_r" min="1" max="4" value="2"><span id="d_rv"></span>
+<button onclick="D.play()">Slide / Pause</button></div>
+<div class="card"><div id="d_grid"></div></div><div class="msg" id="d_msg"></div></div>
+
+<div class="pane" id="p11">
+<div class="ctl">Channels C <input type="range" id="v_c" min="8" max="256" value="64"><span id="v_cv"></span></div>
+<div id="v_bars"></div><div class="msg" id="v_msg"></div></div>
+
+<div class="pane" id="p12">
+<div class="row"><div class="card"><h3>Input 4×4</h3><table class="g" id="q_i"></table></div>
+<div class="card"><h3>Max pool 2×2, s=2</h3><table class="g" id="q_m"></table></div>
+<div class="card"><h3>Average pool 2×2, s=2</h3><table class="g" id="q_a"></table></div></div>
+<div class="ctl"><button onclick="Q.step()">Next window</button><button onclick="Q.back()">Show backprop for max pool</button><button onclick="Q.reset()">Reset</button></div>
+<div class="msg" id="q_msg"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const names=['Conv → ReLU → Pool','Multi-channel conv','Output size & params','Receptive field','Skip connection gradient','Softmax','1×1 bottleneck','Residual block','Transfer learning','Inception module','Dilated conv','Why stack 3×3','Max vs avg pool'];
+names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>show(i);$('tabs').appendChild(b);});
+function show(i){document.querySelectorAll('.pane').forEach((p,k)=>p.classList.toggle('on',k==i));[...$('tabs').children].forEach((b,k)=>b.classList.toggle('on',k==i));}
+function mk(id,M,pre){const t=$(id);t.innerHTML='';M.forEach((r,i)=>{const tr=t.insertRow();r.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v===null?'':v;td.dataset.k=i+'_'+j;});});}
+function mark(id,r0,c0,h,w,cls){const t=$(id);for(let i=r0;i<r0+h;i++)for(let j=c0;j<c0+w;j++){const q=t.querySelector('[data-k="'+i+'_'+j+'"]');if(q)q.classList.add(cls);}}
+function clr(id){$(id).querySelectorAll('td').forEach(t=>t.classList.remove('a','b','c'));}
+function player(obj,ms){let h=null;return ()=>{if(h){clearInterval(h);h=null;}else{h=setInterval(()=>{if(!obj.step())clearInterval(h),h=null;},ms);}}}
+
+/* 0: conv relu pool */
+const A={I:[[1,0,0,0,0,1],[0,1,0,0,1,0],[0,0,1,1,0,0],[1,0,0,0,1,0],[0,1,0,0,1,0],[0,0,1,0,1,0]],K:[[-1,1,-1],[-1,1,-1],[-1,1,-1]],s:0,
+ init(){this.C=[];this.R=[];for(let i=0;i<4;i++){this.C.push([]);this.R.push([]);for(let j=0;j<4;j++){let v=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++)v+=this.I[i+a][j+b]*this.K[a][b];this.C[i].push(v);this.R[i].push(Math.max(0,v));}}
+ this.P=[[0,1],[2,3]].map((r,i)=>r.map((_,j)=>Math.max(this.R[2*i][2*j],this.R[2*i][2*j+1],this.R[2*i+1][2*j],this.R[2*i+1][2*j+1])));mk('a_in',this.I,'');mk('a_k',this.K,'');this.reset();},
+ reset(){this.s=0;const e=(n)=>Array.from({length:n},()=>Array(n).fill(null));this.dc=e(4);this.dr=e(4);this.dp=e(2);this.draw('Press Step. Each step moves the filter one pixel (stride 1).');},
+ draw(m){mk('a_c',this.dc);mk('a_r',this.dr);mk('a_p',this.dp);clr('a_in');$('a_msg').innerHTML=m;},
+ step(){if(this.s>=21)return false;this.s++;const s=this.s;
+  if(s<=16){const p=s-1,i=Math.floor(p/4),j=p%4;this.dc[i][j]=this.C[i][j];this.draw('');mark('a_in',i,j,3,3,'a');mark('a_c',i,j,1,1,'b');
+   let t=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)t.push(this.I[i+a][j+b]+'×'+this.K[a][b]);$('a_msg').innerHTML='<b>Conv at ('+i+','+j+')</b>: '+t.join(' + ')+' = <b>'+this.C[i][j]+'</b>. Output size = (6−3)/1+1 = 4.';}
+  else if(s==17){this.dr=this.R.map(r=>r.slice());this.draw('<b>ReLU</b>: every negative value becomes 0, positives stay.');mark('a_r',0,0,4,4,'c');}
+  else{const p=s-18,i=Math.floor(p/2),j=p%2;this.dp[i][j]=this.P[i][j];this.draw('');this.dr=this.R.map(r=>r.slice());mk('a_r',this.dr);mark('a_r',2*i,2*j,2,2,'a');mark('a_p',i,j,1,1,'b');
+   const v=[this.R[2*i][2*j],this.R[2*i][2*j+1],this.R[2*i+1][2*j],this.R[2*i+1][2*j+1]];$('a_msg').innerHTML='<b>MaxPool at ('+i+','+j+')</b>: max{'+v.join(', ')+'} = <b>'+this.P[i][j]+'</b>. Size = (4−2)/2+1 = 2. Zero parameters.';}
+  return s<21;},play:null};
+A.play=player(A,500);A.init();
+
+/* 1: multi-channel */
+const M={I1:[[1,2,0,1],[0,1,3,1],[2,1,0,0],[1,0,1,2]],I2:[[0,1,1,0],[1,0,2,1],[0,2,1,1],[1,1,0,0]],K1:[[1,0,-1],[1,0,-1],[1,0,-1]],K2:[[0,1,0],[1,1,1],[0,1,0]],b:1,s:0,
+ init(){mk('m_i1',this.I1);mk('m_i2',this.I2);mk('m_k1',this.K1);mk('m_k2',this.K2);this.reset();},
+ reset(){this.s=0;this.O=[[null,null],[null,null]];mk('m_o',this.O);clr('m_i1');clr('m_i2');$('m_msg').innerHTML='Input depth 2 means the filter depth is 2. Output size (4−3)/1+1 = 2. Parameters = (3×3×2+1)×1 = 19.';},
+ step(){if(this.s>=4)return false;const p=this.s++,i=Math.floor(p/2),j=p%2;let s1=0,s2=0;for(let a=0;a<3;a++)for(let b=0;b<3;b++){s1+=this.I1[i+a][j+b]*this.K1[a][b];s2+=this.I2[i+a][j+b]*this.K2[a][b];}
+  const o=s1+s2+this.b;this.O[i][j]=o;mk('m_o',this.O);clr('m_i1');clr('m_i2');mark('m_i1',i,j,3,3,'a');mark('m_i2',i,j,3,3,'a');mark('m_o',i,j,1,1,'b');
+  $('m_msg').innerHTML='<b>Position ('+i+','+j+')</b>: channel 1 sum = '+s1+', channel 2 sum = '+s2+', bias = '+this.b+'. Total = '+s1+' + '+s2+' + '+this.b+' = <b>'+o+'</b>. Each channel uses its own kernel slice, the results add up, and one bias is added.';return this.s<4;},play:null};
+M.play=player(M,900);M.init();
+
+/* 2: size calc */
+const S={h:null,pos:0,
+ get(){return{n:+$('s_n').value,k:+$('s_k').value,p:+$('s_p').value,s:+$('s_s').value,ci:+$('s_ci').value,co:+$('s_co').value};},
+ draw(){const v=this.get();['n','k','p','s','ci','co'].forEach(x=>$('s_'+x+'v').textContent=v[x]);
+  const tot=v.n+2*v.p,out=Math.floor((tot-v.k)/v.s)+1;if(out<1){$('s_row').innerHTML='';$('s_msg').textContent='Kernel is larger than the padded input.';return;}
+  this.out=out;this.v=v;const w=Math.min(this.pos,out-1);let h='';for(let i=0;i<tot;i++){const pad=i<v.p||i>=v.p+v.n;const on=i>=w*v.s&&i<w*v.s+v.k;h+='<span class="cell'+(pad?' pad':'')+'" style="'+(on?'background:#f59e0b;color:#000':'')+'">'+(pad?0:i-v.p)+'</span>';}
+  h+='<br>Window position '+(w+1)+' of '+out+':<br>';for(let i=0;i<out;i++)h+='<span class="cell" style="'+(i<=w?'background:#ef4444;color:#fff':'')+'">'+i+'</span>';$('s_row').innerHTML=h;
+  const par=(v.k*v.k*v.ci+1)*v.co;$('s_msg').innerHTML='Output = floor(('+v.n+' + 2×'+v.p+' − '+v.k+')/'+v.s+') + 1 = <b>'+out+'</b>. Parameters = ('+v.k+'×'+v.k+'×'+v.ci+' + 1) × '+v.co+' = <b>'+par.toLocaleString()+'</b>, independent of image size.';},
+ step(){this.pos=(this.pos+1)%this.out;this.draw();return true;},play:null};
+S.play=player(S,600);['n','k','p','s','ci','co'].forEach(x=>$('s_'+x).oninput=()=>{S.pos=0;S.draw();});S.draw();
+
+/* 3: receptive field */
+const L=[{name:'Input pixels',n:16},{name:'Conv1 k=3,s=1',k:3,s:1},{name:'MaxPool k=2,s=2',k:2,s:2},{name:'Conv2 k=3,s=1',k:3,s:1},{name:'Conv3 k=3,s=1',k:3,s:1}];
+for(let l=1;l<5;l++)L[l].n=Math.floor((L[l-1].n-L[l].k)/L[l].s)+1;
+const RF=[1],J=[1];for(let l=1;l<5;l++){RF[l]=RF[l-1]+(L[l].k-1)*J[l-1];J[l]=J[l-1]*L[l].s;}
+const els=[];[4,3,2,1,0].forEach(l=>{const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;margin:8px 0';
+ row.innerHTML='<div style="width:200px;font-size:13px"><b style="color:#fbbf24">'+L[l].name+'</b><br>RF='+RF[l]+', jump='+J[l]+'</div>';const c=document.createElement('div');c.style.cssText='position:relative;height:34px;width:640px';els[l]=[];
+ for(let i=0;i<L[l].n;i++){const d=document.createElement('div');const w=28,ct=(i*J[l]+(RF[l]-1)/2+0.5)/16*640;d.style.cssText='position:absolute;height:30px;width:'+w+'px;left:'+(ct-w/2)+'px;background:#334155;border-radius:6px;text-align:center;line-height:30px;font-size:12px;transition:.3s';d.textContent=i;c.appendChild(d);els[l].push(d);}
+ row.appendChild(c);$('r_net').appendChild(row);});
+const R={lv:4,rng:null,reset(){els.forEach(a=>a.forEach(e=>{e.style.background='#334155';e.style.color='#e2e8f0'}));this.lv=4;this.lo=null;this.hi=null;$('r_msg').innerHTML='Press Play. The red neuron looks down through the layers and lights up everything it depends on.';},
+ step(){const j=+$('r_j').value;if(this.lo===null){this.lo=j;this.hi=j;els[4][j].style.background='#ef4444';$('r_msg').innerHTML='Conv3 neuron '+j+' is selected.';this.lv=4;return true;}
+  if(this.lv<1)return false;const m=this.lv;this.lo=this.lo*L[m].s;this.hi=this.hi*L[m].s+L[m].k-1;for(let t=this.lo;t<=this.hi;t++){els[m-1][t].style.background='#f59e0b';els[m-1][t].style.color='#000';}
+  $('r_msg').innerHTML='Through <b>'+L[m].name+'</b> it needs '+L[m-1].name+' neurons '+this.lo+' to '+this.hi+' ('+(this.hi-this.lo+1)+' wide). Formula: RF = '+RF[m]+'.'+(m==1?' <b>Final RF = '+(this.hi-this.lo+1)+' input pixels.</b>':'');this.lv--;return this.lv>=1;},play:null};
+R.play=player(R,900);$('r_j').oninput=()=>{$('r_jv').textContent=$('r_j').value;R.reset();};R.reset();
+
+/* 4: gradient */
+const G={t:0,h:null,calc(){const Ln=+$('g_L').value,d=+$('g_d').value/100;$('g_Lv').textContent=Ln;$('g_dv').textContent=d.toFixed(2);return[Ln,d];},
+ draw(k){const[Ln,d]=this.calc();let h='';const rows=[];for(let q=0;q<=Ln;q+=Math.max(1,Math.floor(Ln/10)))rows.push(q);if(rows[rows.length-1]!=Ln)rows.push(Ln);
+  rows.forEach(q=>{if(q>k)return;const pl=Math.pow(d,q);const wp=Math.max(2,(1+Math.log10(Math.max(pl,1e-12))/12)*420);h+='<div style="font-size:12px">'+q+' layers back</div><div class="bar" style="width:'+wp+'px;background:#ef4444">plain: '+pl.toExponential(2)+'</div><div class="bar" style="width:420px;background:#22c55e">residual: ≥ 1 (the "+1" path)</div>';});
+  $('g_bars').innerHTML=h;const pl=Math.pow(d,Ln);$('g_msg').innerHTML='Plain network: '+Ln+' layers × '+d.toFixed(2)+' each gives <b>'+pl.toExponential(2)+'</b> of the gradient at layer 1 (vanishing). Residual block: y = x + F(x), so ∂y/∂x = 1 + ∂F/∂x. The 1 is a direct path, so the gradient cannot shrink to zero just because F is small. If identity is best, F only needs to go to 0.';},
+ step(){const[Ln]=this.calc();this.t++;this.draw(this.t);return this.t<Ln;},play:null};
+G.play=()=>{G.t=0;if(G.h)clearInterval(G.h);G.h=setInterval(()=>{if(!G.step()){clearInterval(G.h);G.h=null;}},250);};
+['g_L','g_d'].forEach(i=>$(i).oninput=()=>G.draw(999));G.draw(999);
+
+/* 5: softmax */
+const Z={get(){return[0,1,2].map(i=>+$('z'+i).value/10);},
+ draw(){const z=this.get();z.forEach((v,i)=>$('z'+i+'v').textContent=v.toFixed(1));const mx=Math.max(...z),e=z.map(v=>Math.exp(v-mx)),s=e.reduce((a,b)=>a+b),p=e.map(v=>v/s);
+  $('z_bars').innerHTML=p.map((v,i)=>'<div class="bar" style="width:'+(v*500+30)+'px;background:'+['#38bdf8','#fbbf24','#a78bfa'][i]+'">class '+(i+1)+': '+v.toFixed(3)+'</div>').join('');
+  $('z_msg').innerHTML='softmax(zᵢ) = e^zᵢ / Σe^zⱼ. Sum of probabilities = '+p.reduce((a,b)=>a+b).toFixed(3)+'. Default [2.0, 1.0, 0.1] gives [0.659, 0.242, 0.099]. Try "Add +10": probabilities do not change. Try "Double all": the distribution gets sharper.';},
+ add(){[0,1,2].forEach(i=>$('z'+i).value=Math.min(40,+$('z'+i).value+10));this.draw();},dbl(){[0,1,2].forEach(i=>$('z'+i).value=Math.max(-40,Math.min(40,+$('z'+i).value*2)));this.draw();},
+ rst(){$('z0').value=20;$('z1').value=10;$('z2').value=1;this.draw();}};
+[0,1,2].forEach(i=>$('z'+i).oninput=()=>Z.draw());Z.draw();
+
+/* 6: bottleneck */
+const B={draw(){const r=+$('b_r').value;$('b_rv').textContent=r;const H=28,Ci=192,Co=32,k=5;const direct=H*H*Co*k*k*Ci,red=H*H*r*Ci,conv=H*H*Co*k*k*r,tot=red+conv;
+  $('b_bars').innerHTML='<div class="bar" style="width:500px;background:#ef4444">Direct 5×5: '+(direct/1e6).toFixed(1)+'M multiplications</div>'+
+  '<div class="bar" style="width:'+Math.max(4,500*tot/direct)+'px;background:#22c55e">With 1×1 reduction: '+(tot/1e6).toFixed(1)+'M</div>';
+  $('b_msg').innerHTML='1×1 reduce: 28×28×'+r+'×192 = '+(red/1e6).toFixed(1)+'M. Then 5×5 conv: 28×28×32×25×'+r+' = '+(conv/1e6).toFixed(1)+'M. Total '+(tot/1e6).toFixed(1)+'M, about <b>'+(direct/tot).toFixed(1)+'×</b> cheaper, same 28×28×32 output. At 16 channels the deck gets 120.4M vs 12.4M. Squeezing too far can lose information.';}};
+$('b_r').oninput=()=>B.draw();B.draw();
+
+/* 7: residual */
+const E={X:[4,-2,3],st:0,h:null,
+ stages:['Input x','Conv 3×3 + BN + ReLU','Conv 3×3 + BN','Skip: identity copy of x','Add: F(x) + x','ReLU → y'],
+ build(){$('e_flow').innerHTML=this.stages.map((s,i)=>'<div id="e_s'+i+'" class="box" style="padding:10px 12px;border-radius:8px;background:#334155;font-size:13px;transition:.3s">'+s+'</div>'+(i<5?'<span style="color:#64748b">→</span>':'')).join('');},
+ F(){const f=+$('e_f').value/100;$('e_fv').textContent=Math.round(f*100);return this.X.map((v,i)=>+(f*[1.5,2,-1][i]).toFixed(2));},
+ reset(){this.st=0;this.build();this.show();$('e_msg').textContent='Press Play. The skip path carries x unchanged, so the block only learns the residual F(x) = H(x) − x.';},
+ show(){for(let i=0;i<6;i++){const e=$('e_s'+i);if(e){e.style.background=i<this.st?'#22c55e':'#334155';e.style.color=i<this.st?'#000':'#e2e8f0';}}},
+ step(){if(this.st>=6)return false;this.st++;this.show();const f=this.F(),x=this.X,sum=x.map((v,i)=>+(v+f[i]).toFixed(2)),y=sum.map(v=>Math.max(0,v));
+  const m=['x = ['+x+'].','F path computes F(x) = ['+f+'] (first conv).','F(x) = ['+f+'] after second conv + BN.','x = ['+x+'] copied unchanged along the shortcut.','F(x) + x = ['+sum+'].','y = ReLU(F(x) + x) = ['+y+'].'];
+  $('e_msg').innerHTML='<b>Step '+this.st+':</b> '+m[this.st-1]+(this.st==6&&+$('e_f').value==0?' With F(x) = 0 the block is exactly the identity, which is why learning identity is easy for a residual block.':'');return this.st<6;},play:null};
+E.play=player(E,900);$('e_f').oninput=()=>E.reset();E.reset();
+
+/* 8: transfer */
+const T={sz:null,sm:null,
+ cell:[['Feature extraction<br>Freeze conv layers, train classifier only','Selective fine-tuning<br>Freeze early layers, retrain later ones (or scratch)'],['Fine-tuning<br>All layers, small learning rate','Train from scratch<br>Pre-trained weights only as initialisation']],
+ cases:[['500 photos of 5 dog breeds',0,0],['1 million product photos',1,0],['800 thermal-camera images of machine faults',0,1],['2 million multispectral satellite tiles',1,1]],
+ init(){$('t_cases').innerHTML=this.cases.map((c,i)=>'<button style="display:block;margin:4px 0;background:#334155;color:#e2e8f0;border:0;border-radius:8px;padding:8px;cursor:pointer;width:100%;text-align:left" onclick="T.set('+c[1]+','+c[2]+',\''+c[0]+'\')">'+c[0]+'</button>').join('');this.draw();},
+ set(a,b,c){if(a!==null)this.sz=a;if(b!==null)this.sm=b;this.cs=c||null;this.draw();},
+ draw(){const t=$('t_g');t.innerHTML='<tr><td></td><td><b>Similar data</b></td><td><b>Different data</b></td></tr>';
+  [0,1].forEach(r=>{const tr=t.insertRow();tr.insertCell().innerHTML='<b>'+(r?'Large dataset':'Small dataset')+'</b>';[0,1].forEach(c=>{const td=tr.insertCell();td.innerHTML=this.cell[r][c];td.style.cssText='width:200px;height:80px;font-size:13px;padding:6px;'+(this.sz===r&&this.sm===c?'background:#22c55e;color:#000':'');});});
+  $('t_msg').innerHTML=(this.sz!==null&&this.sm!==null)?(this.cs?'<b>'+this.cs+'</b><br>':'')+'Strategy: '+this.cell[this.sz][this.sm].replace('<br>',' — '):'Choose a dataset size and similarity, or click a case.';}};T.init();
+
+/* 9: inception */
+const I={st:0,h:null,H:28,
+ br:[['1×1 conv, 64',784*256*64,'#38bdf8',64],['1×1 reduce 96 → 3×3 conv, 128',784*256*96+784*96*128*9,'#fbbf24',128],['1×1 reduce 16 → 5×5 conv, 32',784*256*16+784*16*32*25,'#a78bfa',32],['3×3 pool → 1×1 conv, 32',784*256*32,'#34d399',32]],
+ reset(){this.st=0;this.draw();},
+ draw(){const naive=784*256*128*9+784*256*32*25;let h='<div class="card" style="max-width:900px"><h3>Input 28×28×256 → four parallel branches → concatenate</h3>';
+  this.br.forEach((b,i)=>{const on=i<this.st;h+='<div class="bar" style="width:'+(on?Math.max(30,b[1]/1e6*3.5):30)+'px;background:'+(on?b[2]:'#334155')+';color:'+(on?'#000':'#94a3b8')+'">'+b[0]+(on?' : '+(b[1]/1e6).toFixed(1)+'M ops, '+b[3]+' ch':'')+'</div>';});
+  const tot=this.br.slice(0,this.st).reduce((a,b)=>a+b[1],0),ch=this.br.slice(0,this.st).reduce((a,b)=>a+b[3],0);
+  h+='<br>Running total with 1×1 reductions: <b>'+(tot/1e6).toFixed(1)+'M</b> ops, '+ch+' output channels'+(this.st==4?' (concatenated 28×28×256)':'')+'.<br>';
+  h+='<div class="bar" style="width:'+naive/1e6*1.2+'px;background:#ef4444">Naive 3×3 (128) + 5×5 (32) directly on 256 channels: '+(naive/1e6).toFixed(0)+'M ops</div></div>';$('i_flow').innerHTML=h;
+  $('i_msg').innerHTML=this.st==4?'1×1 convs shrink the channels before the expensive 3×3 and 5×5 convs. The deck quotes about 390M without reduction and about 118M with it (about 3.3× less); exact counts here are '+(naive/1e6).toFixed(0)+'M and '+(tot/1e6).toFixed(0)+'M.':'Branches let the network see multiple scales at once. Press Play to add them one by one.';},
+ step(){if(this.st>=4)return false;this.st++;this.draw();return this.st<4;},play:null};
+I.play=player(I,1000);I.reset();
+
+/* 10: dilated */
+const D={pos:0,h:null,N:11,
+ draw(){const k=+$('d_k').value,r=+$('d_r').value;$('d_kv').textContent=k;$('d_rv').textContent=r;const ke=k+(k-1)*(r-1),N=this.N,max=Math.max(1,N-ke+1);const p=this.pos%max;
+  let h='';for(let i=0;i<N;i++){for(let j=0;j<N;j++){let tap=false,span=false;const a=i-p,b=j-p;if(a>=0&&a<ke&&b>=0&&b<ke){span=true;if(a%r==0&&b%r==0)tap=true;}
+   h+='<span class="cell" style="'+(tap?'background:#ef4444;color:#fff':span?'background:#f59e0b44':'')+'"></span>';}h+='<br>';}
+  $('d_grid').innerHTML=h;const par=k*k;
+  $('d_msg').innerHTML='Effective kernel k_eff = k + (k−1)(r−1) = '+k+' + '+(k-1)+'×'+(r-1)+' = <b>'+ke+'×'+ke+'</b>. Red cells are the '+par+' weights actually used. Parameters stay at '+par+'. Example from the deck: k=3, r=2 gives 5×5, and a 32×32 map with p=2, s=1 stays 32×32 (32+4−5+1), so no resolution is lost. Strided conv would shrink the map instead.';},
+ step(){this.pos++;this.draw();return true;},play:null};
+D.play=player(D,500);['d_k','d_r'].forEach(i=>$(i).oninput=()=>{D.pos=0;D.draw();});D.draw();
+
+/* 11: VGG */
+const V={draw(){const C=+$('v_c').value;$('v_cv').textContent=C;const p5=25*C*C,t3=2*9*C*C,p7=49*C*C,u3=3*9*C*C;const mx=p7;const bar=(l,v,c)=>'<div class="bar" style="width:'+Math.max(40,v/mx*600)+'px;background:'+c+'">'+l+': '+v.toLocaleString()+'</div>';
+  $('v_bars').innerHTML='<b>Same receptive field 5×5</b>'+bar('One 5×5 (1 ReLU)',p5,'#ef4444')+bar('Two 3×3 (2 ReLUs)',t3,'#22c55e')+'<br><b>Same receptive field 7×7</b>'+bar('One 7×7 (1 ReLU)',p7,'#ef4444')+bar('Three 3×3 (3 ReLUs)',u3,'#22c55e');
+  $('v_msg').innerHTML='Parameters = k²·C² (bias ignored). Two 3×3 save <b>'+(100*(1-t3/p5)).toFixed(0)+'%</b> vs one 5×5, and three 3×3 save <b>'+(100*(1-u3/p7)).toFixed(0)+'%</b> vs one 7×7, and they add extra non-linearities. At C=64 these are 102,400 vs 73,728 and 200,704 vs 110,592, matching the deck. This is VGG\'s key design rule.';}};
+$('v_c').oninput=()=>V.draw();V.draw();
+
+/* 12: pooling */
+const Q={X:[[2,4,7,4],[6,6,9,8],[3,4,8,3],[7,5,3,6]],w:-1,
+ init(){mk('q_i',this.X);this.reset();},
+ reset(){this.w=-1;this.Mx=[[null,null],[null,null]];this.Av=[[null,null],[null,null]];this.rd();$('q_msg').textContent='Press "Next window" to pool block by block.';},
+ rd(){mk('q_m',this.Mx);mk('q_a',this.Av);},
+ step(){this.w=(this.w+1)%4;if(this.w==0){this.Mx=[[null,null],[null,null]];this.Av=[[null,null],[null,null]];}const i=Math.floor(this.w/2),j=this.w%2;const v=[this.X[2*i][2*j],this.X[2*i][2*j+1],this.X[2*i+1][2*j],this.X[2*i+1][2*j+1]];
+  this.Mx[i][j]=Math.max(...v);this.Av[i][j]=+(v.reduce((a,b)=>a+b)/4).toFixed(2);this.rd();mk('q_i',this.X);mark('q_i',2*i,2*j,2,2,'a');mark('q_m',i,j,1,1,'b');mark('q_a',i,j,1,1,'b');
+  $('q_msg').innerHTML='Window {'+v.join(', ')+'}: max = <b>'+this.Mx[i][j]+'</b>, average = <b>'+this.Av[i][j]+'</b>. Max asks "did the feature appear anywhere here?", average gives a smoother summary. Both have 0 parameters.';return true;},
+ back(){mk('q_i',this.X);const g=[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];for(let i=0;i<2;i++)for(let j=0;j<2;j++){let bi=0,bj=0,m=-1;for(let a=0;a<2;a++)for(let b=0;b<2;b++)if(this.X[2*i+a][2*j+b]>m){m=this.X[2*i+a][2*j+b];bi=2*i+a;bj=2*j+b;}g[bi][bj]=1;}
+  mk('q_i',g);for(let i=0;i<4;i++)for(let j=0;j<4;j++)mark('q_i',i,j,1,1,g[i][j]?'b':'a');$('q_msg').innerHTML='Backprop through max pool: only the maximum in each window receives the gradient (1 here); the other three inputs get 0. The left grid now shows those gradients.';}};
+Q.init();
+
+show(0);
+</script></body></html>

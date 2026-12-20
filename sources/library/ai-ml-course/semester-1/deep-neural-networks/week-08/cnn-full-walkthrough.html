@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Complete CNN walkthrough</title>
+<style>
+body{font-family:system-ui,Arial;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+h1{margin:0 0 4px}.sub{color:#94a3b8;margin-bottom:12px;font-size:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px}
+button{background:#334155;color:#e2e8f0;border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+button.on{background:#0ea5e9;color:#00131f;font-weight:700}
+.stages{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#1e293b;border-radius:12px;padding:12px}.card h3{margin:0 0 6px;font-size:14px;color:#fbbf24}
+table.g{border-collapse:collapse}table.g td{min-width:30px;height:30px;text-align:center;border:1px solid #1e293b;font-size:11px;color:#0b1220;font-weight:600}
+table.g td.hl{outline:3px solid #ef4444;outline-offset:-3px}
+.msg{background:#1e293b;border-radius:10px;padding:12px 14px;margin:10px 0;line-height:1.6;font-size:14px;max-width:1000px}
+table.t{border-collapse:collapse;font-size:13px;margin-top:6px}table.t th,table.t td{border:1px solid #334155;padding:5px 10px}table.t th{background:#334155}
+table.t tr.cur td{background:#0c4a6e}
+code{background:#0b1220;padding:2px 6px;border-radius:4px;color:#7dd3fc}
+.bar{height:24px;border-radius:4px;margin:4px 0;color:#000;font-size:12px;line-height:24px;padding-left:6px;white-space:nowrap;transition:width .5s}
+</style></head><body>
+<h1>One image, one full CNN pass</h1>
+<div class="sub">Image &rarr; Conv &rarr; ReLU &rarr; MaxPool &rarr; Conv &rarr; ReLU &rarr; Global avg pool &rarr; FC &rarr; Softmax &rarr; Loss &rarr; Backprop. All numbers are computed live.</div>
+<div class="ctl"><b>Image:</b><button id="im0" class="on" onclick="setImg(0)">Vertical line</button><button id="im1" onclick="setImg(1)">Horizontal line</button>
+<b>Padding of conv1:</b><button id="pd1" class="on" onclick="setPad(1)">p=1 (same)</button><button id="pd0" onclick="setPad(0)">p=0 (valid)</button>
+<button onclick="playAll()">Play all</button><button onclick="go(cur+1)">Next &rarr;</button><button onclick="go(cur-1)">&larr; Back</button></div>
+<div class="stages" id="stages"></div>
+<div class="row" id="maps"></div>
+<div class="msg" id="msg"></div>
+<div class="card" style="max-width:1000px"><h3>Running ledger: shape, parameters, receptive field</h3><table class="t" id="led"></table></div>
+<script>
+const $=id=>document.getElementById(id);
+const F=[[[-1,2,-1],[-1,2,-1],[-1,2,-1]],[[-1,-1,-1],[2,2,2],[-1,-1,-1]]];
+const names=['Input','Conv1','ReLU','MaxPool','Conv2','ReLU','GAP','FC','Softmax','Loss','Backprop'];
+let img=0,pad=1,cur=0,timer=null,S={};
+function mkImg(t){const m=Array.from({length:8},()=>Array(8).fill(0));for(let k=1;k<=6;k++){if(t==0)m[k][3]=1;else m[3][k]=1;}return m;}
+function conv(inp,ker,p,b=0){const n=inp.length,k=ker.length,o=n+2*p-k+1,out=[];for(let i=0;i<o;i++){out.push([]);for(let j=0;j<o;j++){let s=b;for(let a=0;a<k;a++)for(let c=0;c<k;c++){const y=i+a-p,x=j+c-p;if(y>=0&&y<n&&x>=0&&x<n)s+=inp[y][x]*ker[a][c];}out[i].push(s);}}return out;}
+const relu=m=>m.map(r=>r.map(v=>Math.max(0,v)));
+function pool(m){const n=m.length/2,o=[],arg=[];for(let i=0;i<n;i++){o.push([]);arg.push([]);for(let j=0;j<n;j++){let b=-1e9,bi=0,bj=0;for(let a=0;a<2;a++)for(let c=0;c<2;c++){const v=m[2*i+a][2*j+c];if(v>b){b=v;bi=2*i+a;bj=2*j+c;}}o[i].push(b);arg[i].push([bi,bj]);}}return{o,arg};}
+function compute(){S.X=mkImg(img);S.c1=F.map(f=>conv(S.X,f,pad));S.r1=S.c1.map(relu);const P=S.r1.map(pool);S.p=P.map(q=>q.o);S.arg=P.map(q=>q.arg);
+ const box=[[.25,.25,.25],[.25,.25,.25],[.25,.25,.25]];S.c2=S.p.map(m=>conv(m,box,0));S.r2=S.c2.map(relu);S.g=S.r2.map(m=>m.flat().reduce((a,b)=>a+b)/m.flat().length);
+ S.W=[[0.25,-0.25],[-0.25,0.25]];S.z=[0,1].map(i=>S.W[i][0]*S.g[0]+S.W[i][1]*S.g[1]);const mx=Math.max(...S.z),e=S.z.map(v=>Math.exp(v-mx)),s=e[0]+e[1];S.pr=e.map(v=>v/s);
+ S.y=[1,0];S.loss=-Math.log(S.pr[img==0?0:1]);S.y=img==0?[1,0]:[0,1];S.dz=S.pr.map((v,i)=>v-S.y[i]);}
+function col(v,mx){if(mx==0)mx=1;const t=Math.max(-1,Math.min(1,v/mx));if(t>=0){const a=Math.round(255-t*155);return'rgb('+a+','+Math.round(255-t*60)+',255)';}const a=Math.round(255+t*120);return'rgb(255,'+a+','+a+')';}
+function grid(M,title,hl){let mx=0;M.forEach(r=>r.forEach(v=>mx=Math.max(mx,Math.abs(v))));let h='<div class="card"><h3>'+title+'</h3><table class="g">';
+ M.forEach((r,i)=>{h+='<tr>';r.forEach((v,j)=>{const isH=hl&&hl.some(q=>q[0]==i&&q[1]==j);h+='<td class="'+(isH?'hl':'')+'" style="background:'+col(v,mx)+'">'+(Number.isInteger(v)?v:(+v.toFixed(2)))+'</td>';});h+='</tr>';});return h+'</table></div>';}
+function shapes(){const n1=8+2*pad-3+1,p1=n1/2,n2=p1-3+1;return{n1,p1,n2};}
+function ledger(upto){const sh=shapes();const rows=[['Input','8×8×1','–','1','1'],['Conv1 3×3, 2 filters, p='+pad,sh.n1+'×'+sh.n1+'×2','(9+1)×2 = 20','3','1'],['ReLU',sh.n1+'×'+sh.n1+'×2','0','3','1'],['MaxPool 2×2, s=2',sh.p1+'×'+sh.p1+'×2','0','4','2'],['Conv2 3×3, 2→2, p=0',sh.n2+'×'+sh.n2+'×2','(18+1)×2 = 38','4+2×2 = 8','2'],['ReLU',sh.n2+'×'+sh.n2+'×2','0','8','2'],['Global avg pool','1×1×2','0','8','–'],['FC 2→2','2','2×2+2 = 6','–','–'],['Softmax','2','0','–','–']];
+ const stageIdx=[0,1,2,3,4,5,6,7,8,8,8];const last=stageIdx[upto];let h='<tr><th>Layer</th><th>Output shape</th><th>Parameters</th><th>RF</th><th>Jump</th></tr>';
+ rows.forEach((r,i)=>{if(i<=last)h+='<tr'+(i==last?' class="cur"':'')+'><td>'+r.join('</td><td>')+'</td></tr>';});if(last==8)h+='<tr><td><b>Total</b></td><td></td><td><b>20+38+6 = 64</b></td><td></td><td></td></tr>';$('led').innerHTML=h;}
+function render(){compute();const sh=shapes();let m='',t='',hl=null;
+ const full=(sh.n1==8);
+ switch(cur){
+ case 0:m=grid(S.X,'Input image 8×8 (1 = bright)');t='A grayscale image is a grid of pixel intensities. A fully connected layer on 64 pixels with 2 outputs needs 130 parameters; a conv filter needs 10 whatever the image size.';break;
+ case 1:m=grid(S.c1[0],'Conv1, filter A (vertical-line detector)')+grid(S.c1[1],'Conv1, filter B (horizontal-line detector)');t='Output size = floor((8 + 2×'+pad+' − 3)/1) + 1 = <b>'+sh.n1+'</b>. Each filter has 3×3×1 weights + 1 bias = 10, so 2 filters = 20 parameters. Filter A responds strongly (value up to 6) along the vertical line; filter B is weaker, since a vertical line gives it only +2 and −1 values.'+(pad==0?' With p=0 the border is lost: the map shrinks by k−1 = 2.':' With p=1 ("same") the size is preserved.');break;
+ case 2:m=grid(S.r1[0],'ReLU of filter A')+grid(S.r1[1],'ReLU of filter B');t='ReLU keeps positive values and sets negatives to 0, which adds non-linearity and makes maps sparse. No parameters.';break;
+ case 3:m=grid(S.p[0],'MaxPool of A')+grid(S.p[1],'MaxPool of B');t='Size = ('+sh.n1+' − 2)/2 + 1 = <b>'+sh.p1+'</b>. The map is halved, keeping the strongest response in every 2×2 block, and it tolerates small shifts. Zero parameters. Receptive field: 3 + (2−1)×1 = 4, and the jump becomes 2.';break;
+ case 4:m=grid(S.c2[0],'Conv2, output channel A')+grid(S.c2[1],'Conv2, output channel B');t='Conv2 filters are 3×3×2 (depth matches the 2 input channels). Here each output channel averages its own channel over a 3×3 window. Size = ('+sh.p1+' − 3)/1 + 1 = <b>'+sh.n2+'</b>, parameters (3·3·2 + 1)×2 = 38. RF = 4 + (3−1)×2 = <b>8</b>, so each neuron now sees the whole 8×8 image.';break;
+ case 5:m=grid(S.r2[0],'ReLU channel A')+grid(S.r2[1],'ReLU channel B');t='Another ReLU. Spatial size is now only '+sh.n2+'×'+sh.n2+'.';break;
+ case 6:m=grid([[S.g[0]],[S.g[1]]],'GAP: [A, B] (average of each map)');t='Global average pooling turns each H×W map into one number: A = '+S.g[0].toFixed(3)+', B = '+S.g[1].toFixed(3)+'. No parameters, and no huge Flatten→FC layer. (Flatten would give '+(sh.n2*sh.n2*2)+' inputs instead of 2.)';break;
+ case 7:m=grid([[S.z[0]],[S.z[1]]],'Logits z')+grid(S.W,'FC weights 2×2');t='z = W·g + b with W = [[0.25,−0.25],[−0.25,0.25]], b = 0. z₁ = 0.25×'+S.g[0].toFixed(3)+' − 0.25×'+S.g[1].toFixed(3)+' = '+S.z[0].toFixed(3)+'; z₂ = −z₁ = '+S.z[1].toFixed(3)+'. Parameters: 2×2 + 2 = 6.';break;
+ case 8:m='<div class="card"><h3>Softmax probabilities</h3><div class="bar" style="width:'+(S.pr[0]*400+30)+'px;background:#38bdf8">Vertical: '+S.pr[0].toFixed(3)+'</div><div class="bar" style="width:'+(S.pr[1]*400+30)+'px;background:#fbbf24">Horizontal: '+S.pr[1].toFixed(3)+'</div></div>';t='softmax(zᵢ) = e^zᵢ / Σe^zⱼ gives <b>'+(S.pr[0]>S.pr[1]?'Vertical':'Horizontal')+'</b> with probability '+Math.max(...S.pr).toFixed(3)+'. Probabilities sum to 1.';break;
+ case 9:m='<div class="card"><h3>Cross-entropy loss</h3><div class="bar" style="width:'+Math.min(500,S.loss*200+20)+'px;background:#ef4444">L = '+S.loss.toFixed(4)+'</div></div>';t='True class = '+(img==0?'Vertical':'Horizontal')+'. Loss L = −ln(p<sub>true</sub>) = −ln('+S.pr[img].toFixed(3)+') = <b>'+S.loss.toFixed(4)+'</b>. Lower is better.';break;
+ case 10:{const hlA=[];S.arg[0].forEach(r=>r.forEach(q=>hlA.push(q)));const hlB=[];S.arg[1].forEach(r=>r.forEach(q=>hlB.push(q)));
+  m='<div class="card"><h3>Gradient at logits (p − y)</h3><div class="bar" style="width:'+(Math.abs(S.dz[0])*400+30)+'px;background:#a78bfa">dL/dz₁ = '+S.dz[0].toFixed(3)+'</div><div class="bar" style="width:'+(Math.abs(S.dz[1])*400+30)+'px;background:#a78bfa">dL/dz₂ = '+S.dz[1].toFixed(3)+'</div></div>'+grid(S.r1[0],'Where pool gradient goes (A): red outlines',hlA)+grid(S.r1[1],'Where pool gradient goes (B): red outlines',hlB);
+  t='Backprop runs the chain rule backwards: softmax+loss gives <b>p − y</b>; the FC layer sends it to the GAP outputs; GAP spreads it equally over every cell (÷'+(sh.n2*sh.n2)+'); ReLU blocks cells that were ≤ 0; conv2 passes it through its kernel; and <b>max pool sends it only to the argmax cell of each 2×2 block</b> (red outlines), with 0 for the other three. Conv filters then update by gradient descent, w ← w − η·∂L/∂w, summing contributions from every position because the weights are shared.';}break;}
+ $('maps').innerHTML=m;$('msg').innerHTML='<b>Stage '+cur+': '+names[cur]+'.</b> '+t;ledger(cur);
+ [...$('stages').children].forEach((b,i)=>b.className=i==cur?'on':'');}
+function go(i){cur=Math.max(0,Math.min(10,i));render();}
+function setImg(t){img=t;$('im0').className=t==0?'on':'';$('im1').className=t==1?'on':'';render();}
+function setPad(p){pad=p;$('pd1').className=p==1?'on':'';$('pd0').className=p==0?'on':'';render();}
+function playAll(){if(timer){clearInterval(timer);timer=null;return;}cur=-1;timer=setInterval(()=>{if(cur>=10){clearInterval(timer);timer=null;return;}go(cur+1);},1800);}
+names.forEach((n,i)=>{const b=document.createElement('button');b.textContent=i+'. '+n;b.onclick=()=>go(i);$('stages').appendChild(b);});
+render();
+</script></body></html>

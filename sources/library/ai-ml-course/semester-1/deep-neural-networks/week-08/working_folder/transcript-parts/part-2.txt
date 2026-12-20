@@ -1,0 +1,80 @@
+[00:18:52] Instructor: It will be. Suppose we are taking a...
+[00:19:08] Instructor: Five plus five. So let me explain you style that padding. Disney input.
+[00:19:28] Instructor: Now, the filter is say 3 cross three. So, what will what will happen to the filter with stride equal to 1?
+[00:19:51] Instructor: Or sometimes this pink color is not coming, so this three cross three filtered. That means this portion of the image I am just shading out. So, that is where the kernel will be. Now, if you have a stride equal to 1, so in the next step, kernel will move this way. This portion. Right. And, in the next step, it will be something like this. Getting it that is tried equal to 1. Now, what happens in tried equal to two after this? After this, it will not immediately come here, but it will start from this place. So, these particular pixels are skipped. when stride is equal to 2. That means you are jumping, you are not looking into every pixel because again you know that this works
+[00:20:54] Instructor: because convolution neural networks, they work on spatial coherence. So even if you miss some pixels in between, they are neighboring pixels, they are having the same features. So, even if you skip some pixels and move into the next pixel in line, then also the feature map so generated is not much difference different, so that is why we could use this. So, in stride equal to two, it moves by two steps, so initially it was here, it moves by two steps, it's come here. That is, that is say, stride equal to two. That is tried equal to two. OK, so this is.
+[00:21:39] Student 2: Sir, and but vertically it will move like a when we when it go down it will be one step, right?
+[00:21:47] Instructor: Yeah, yeah, vertically there is, yeah, yeah.
+[00:21:48] Student 2: Oh, okay.
+[00:21:52] Instructor: So, that is what stride equal to one and two means, and padding means that when padding is equal to 0. So, let's do it with 4 + 4.
+[00:22:19] Instructor: So, you have this, so this is the this is the convolution. OK, now with padding equal to 1, you have. .. You have these portions as zero. So, this is what padding padding is. So you have to you have to do the padding in case it is not a perfect square. The image you have some leftover sometimes in the kernels. The image in real life may not be always a square image, right? So then there you have to use the padding. You have to go with some pixels. So this is padding. So you have marked. The ages of the pixel and zero. So, this is with Daddy. So, P equal to 1. That is valid, Betty.
+[00:23:19] Instructor: The other type of padding is same. Where P equal to 0, so in this particular case, the kernel will use all the all the pixels. OK, all the pixels, but when you are doing some padding, then these edges they are marked as zeros, so this is what these layers in the outer edge of the images are padded. And this is particularly beneficial when the dimension of the kernel does not match exactly with the dimension of the kernel. Yes, please go ahead.
+[00:24:04] Student 2: Yeah, so that means in a complete image, if there is a one also, then we consider one as a zero, right? If it is, and the...
+[00:24:14] Instructor: Yeah, yeah, because because you are actually ignoring, you are just trying to pad it, so this will be marked at zero, yes.
+[00:24:23] Student 2: Why we do this?
+[00:24:26] Instructor: Yeah, that is what I am telling. Suppose we are having an image, okay, of a particular dimension and our kernel is of another dimension. Now, in this particular case, what was happening? The kernel is exactly covering everything, all the pixels, right? But sometimes it may happen that the kernel may not cover all the pixels. So there will be some leftovers because the image, because this operation is very symmetrical. You can see that the kernel is just being mirror imaged within the particular portion of the image, then moving one at a time, one at a time, and gradually down. sampling it into a smaller size, right? Because out of this product 3 cross 3 filter, you are getting one value out of this. one value out of this, one value out of this, one value out of this. So this is how it goes.
+[00:25:30] Instructor: And vertically, again, you are moving one step down, so this portion will give you one value. This portion will give you one, right? This is how you are moving in that case when the image is very, very symmetrical, but when the image is not symmetrical. What happened?
+[00:26:10] Instructor: When the when the image is when the image is symmetrical, in that in that case, then no problem arises, but when the when the image is not symmetrical, then there are some leftovers, there are some leftovers, right? So, those leftovers are to be tackled with the help of adding. Are you getting me?
+[00:26:31] Student 2: Yes, yes.
+[00:26:33] Instructor: That is the that is the idea.
+[00:26:35] Student 1: Okay, sir, like I get the general idea of the padding, but one question like let's say our metrics or rather the input image was not so symmetric dimension wise and when we
+[00:26:50] Instructor: Mm.
+[00:26:51] Student 1: are setting like I feel like if The filter is small enough and we are using stride equals to one then we won't require the padding because
+[00:27:00] Instructor: No, when the when the filter is very small, then then you have to learn a lot of parameters.
+[00:27:04] Student 1: Time. Okay, right.
+[00:27:09] Instructor: Because you will get more values, the down sampling is not as desired, so using a very small filter won't help, because that will again slow down the process. The whole purpose of CNN is to reduce the number of parameters which your model is learning during training.
+[00:27:26] Student 1: Okay, okay.
+[00:27:26] Instructor: So if you use a too small parameter just to accommodate all the pixel in the input image, then in any case, your network will be slow because your number of parameters will increase.
+[00:27:40] Student 1: Right, right. OK, like so.
+[00:27:41] Instructor: Yeah, so that is why, that is why we are doing so. Your process is also correct, whatever you have suggested, but again, by doing that, our number of parameters minimization won't be as successful as we are expecting.
+[00:27:58] Student 1: Okay, okay, I understand. I mean, so what I was going to ask was like for this padding, is it like, let's say our filter is moving from left to right and like our matrix was not so symmetric and at the end we are seeing
+[00:28:10] Instructor: Mhm.
+[00:28:15] Student 1: maybe. our let's say the filter width was 5 pixel and at that end we are remaining with two. So we would pad those extra three just so
+[00:28:24] Instructor: Hmm.
+[00:28:26] Student 1: that our filter can proceed. That is how padding works.
+[00:28:28] Instructor: Yeah, that is what that, yeah, that is the that is the fundamental. That is why I was telling you that that is why you are padding, but that padding cannot be done in one direction, right? So that is why we will have to do the padding everywhere.
+[00:28:42] Student 1: Oh, okay, okay.
+[00:28:43] Instructor: Yeah, we cannot we cannot do the padding for the last three pixels randomly, not like this. If we do this,
+[00:28:49] Student 1: You have to do it throughout the picture.
+[00:28:50] Instructor: we have to we have to do it throughout the parts of the image, right?
+[00:28:55] Student 1: Okay, okay, okay, okay.
+[00:28:56] Instructor: OK, that is why that is why we are using that. That is the point. You have understood it correctly. Only thing is that we have to pad every every portion. We cannot just do it in one direction.
+[00:29:09] Student 1: Okay, okay, that was my question.
+[00:29:11] Instructor: Yes, got it, yeah.
+[00:29:15] Student 2: Sir, and it was always the last row and column, where we can have two last rows, or if it required.
+[00:29:21] Instructor: Yeah, that you can do also two and follow also, but in that case, the padding will be two.
+[00:29:27] Student 2: Oh, okay.
+[00:29:28] Instructor: OK, so that is why the value of P will change, like the value of strides are changing from is equal to 1, two, three,
+[00:29:36] Student 2: Yeah, so...
+[00:29:36] Instructor: so similarly for padding also, you can you can change the amount of
+[00:29:39] Student 2: So, so that means if it is a more, that means if it is more asymmetric and
+[00:29:40] Instructor: padding you require.
+[00:29:45] Student 2: filter is bigger, then we need to increase the padding,
+[00:29:48] Instructor: Yes, yes, yes, yes, you can, you can increase it to two words,
+[00:29:49] Student 2: yeah.
+[00:29:52] Instructor: no matter. Okay. So, this is 1 important concept regarding padding, I mean padding and stripe. So, other important concept, another important concept here in CNN is the receptive field. OK, we will then we will understand the problems, because just giving you the base of everything, then we can understand the problem. Now, what is a receptive field? Receptive field is basically that how many or what portion? Of the image. The. neurons are actually looking into. OK, so.
+[00:30:53] Instructor: That is, that is what I mean, receptive field is all about. Now, let's look into this, that will help you to understand it, even. Better. Uh, yes. Let's go into the receptive field portion. This is very interesting. You will understand it very easy. Just I am going to the relevant diagram because in the slide it is given in a very good manner.
+[00:31:38] Instructor: So, this is the convolution operations, right, which we did.
+[00:31:57] Instructor: Yeah, that is what you see that this kernel, when you are using a vertical edge detector, the kernel is something like this. Minus 1 minus 1 minus 1000111 and for filter 2 you see that we are using two filters. One is doing the vertical edge detection and another one is doing the horizontal edge detection. So you can see that the two filters are different because they are doing two different kinds of task. One is 1 is doing the vertical edge and another one is doing the horizontal edge. So these two different filters are being used.
+[00:32:34] Student 1: Ohh.
+[00:32:36] Instructor: So that is why the filter may change depending on what purpose you are serving. So for the numerical purpose, I used only one filter just to Give you the idea, but in reality, we can use different filters to do different kind of work, right?
+[00:32:53] Student 2: Yeah, and this, so this filter will go one after another, right? So, first, OK.
+[00:33:02] Instructor: And this is the feature map. With input size, these 32 plus 32 plus 32, you are using 64 filters of 3 cross 3 each, and each of the each of the feature maps which are so formed, right? So the feature map is nothing the result of the convolution operations. So, the matrix which we got after the convolution operation, that is the feature map. So, obviously, for the 64 filters, we will get that many feature maps. You will get 64 feature maps, because each of the filters, as we saw in the multi-channel case, each of the filters will give you one output. From the input image, so they are stacked one after another, so sixty-four filters will give you sixty-four different feature maps. stacked one after another. And regarding this dimension, we will see that how this dimension have changed from 32 cross 32 cross 33 to 30
+[00:34:04] Instructor: cross 30 cross 64. Now, now you can see that this clause 3 is coming because of the RGB channels and this clause 64 is coming because of the... 64 filters, right? But how this 32 have changed into 30? There is a particular formula we've been looking to it. But the idea is that for each of the input you are using for the input, 32 plus 32 input, you are using 64 filters. So for each of these three cross three. Filter, you will get one output. As I showed you in the animation, now, if there are sixty-four filters, we will get sixty-four such feature maps, and the feature map is nothing but the result of the convolution operation that will give you the feature map. Because that is the feature, yes, yes, please.
+[00:34:50] Student 2: Sir, any, sorry, any in input also there are like a three layers, right? One.
+[00:34:58] Instructor: Hmm, three, I mean, not not clear that that that three is coming because of the channels RGB channel one is for that.
+[00:35:04] Student 2: OK, so the all, but these channels are one stacked or one over other, right?
+[00:35:11] Instructor: No, I, you, you see, you see, uh, we that wing.
+[00:35:12] Student 2: Okay.
+[00:35:17] Instructor: Do you say? One second.
+[00:35:29] Instructor: Where is it gone? We were doing one second.
+[00:35:46] Instructor: We are doing these calculations, so... This is done with one channel, right? So that is why you have used one filter. Now, for this channel, you see there are, now this way in multi-channel convolution, what was happening. For one channel, one kernel. For second channel, another kernel. Now, if there are three channels, there will be 3 input channels, and this operation will be done
+[00:36:08] Student 2: Ohh.
+[00:36:10] Instructor: separately, right?
+[00:36:13] Student 2: Correct, correct.
+[00:36:14] Instructor: Yeah, that is the thing, same thing, yeah, no.
+[00:36:15] Student 2: So, but but this channel are three, but image is 1, right? So that is combined 3 channel, OK?
+[00:36:21] Instructor: Yeah, that image is 4 + 4 in this example, and in our example in the slide, it is 32 plus 32. That is image dimension, this cross 3, cross 64, they are coming because of the channel for the number of filters you were using.
+[00:36:38] Student 2: So this channel is just like a filtering the three RGB colors separately.
+[00:36:38] Instructor: That is. Yes, yes, yes, and from each of the three channels,
+[00:36:44] Student 2: That is okay.
