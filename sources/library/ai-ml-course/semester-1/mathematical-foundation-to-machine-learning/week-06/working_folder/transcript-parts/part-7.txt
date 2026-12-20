@@ -1,0 +1,47 @@
+[01:55:33] Instructor: How we are defining the differentiate the differentiation divided by D by DF by DX? Generally, it is D by DX, D by DX of F. We are differentiating F with respect to two X, that is D by DX of if we write, and how we are defining this one is limiter, this H tends to zero. F of X plus H minus F of X by H, as I told you, when we are having this construction, somewhere X we are having somewhere X plus H, I told you, so we are approximating with Bayes strike line. When this H is approaching 0, when H is approaching 0 means this point is moving towards to the X. Yes, H is approaching 0, this point B is approaching the point A, yes, so that's what here we got, we consider limit H tends to 0, yes, so this is the formula we will use to find the differentiation of the function, otherwise the slope of tangent.
+[01:56:35] Instructor: That we are using now, we have to find the... Differentiation of X power EMF. To find D by DX of X power N, where this N belongs to the set of natural numbers, yes? So, divide X of F of X, so the given function is F of X is X over here. So, in the formula, what is the formula we are having? E by DX of F is nothing but... F of X + h -, F of X by H. Limit to. Then, then they say, hey, limit interest to zero. So we require F of H + CH.
+[01:57:43] Instructor: Therefore, from the definition. F of X + H is X + H one power N. Minus this is X4 N by H and the limit. So, from this definition, we can write this one. So, when we are having a power N minus B power N, how to express this one? A power NC, when this is a square minus B square, have you read this one? A minus B times. A + B isn't it? Now, a cube minus B cube is equal, you can write a - b times. A square plus a b + b square. You can write like this multiply these two things you will get a cube minus B cube a power 4 -, B power 4 is equal also a -, b * a cube plus a square b + a B square plus B cube. Now can you give a power 5 minus B power 5?
+[01:58:49] Instructor: Can you give, by looking into these things, can you give? See, when this is a square, oh, right.
+[01:58:55] Student 1: Do you manage B?
+[01:58:57] Instructor: A minus B times.
+[01:58:59] Student 1: A to the power 4 + a cube B.
+[01:59:04] Instructor: So, A powers gradually decrease by one, B powers gradually, yeah.
+[01:59:05] Student 1: It could be good. It could be good. Plus B cube a square.
+[01:59:12] Instructor: A BQ.
+[01:59:13] Student 1: No, no, okay, okay, okay. A term gradually decreases and B term gradually increases.
+[01:59:18] Instructor: Yeah, A powers gradually decrease by one, B powers gradually decrease by increase by one.
+[01:59:23] Student 1: Incasement.
+[01:59:24] Instructor: Yes, like that. Here, a power four, a cube, a square, a power zero, yeah, B power zero, BB square, B cube, B power four, like that. So, if I keep this point in mind, now we can write this as... Limit H tends to 0, say this x + h is the a. A minus B, a - b, first I have written, then see when this is power five, power five, here we have started with power four, means one less than 30 N, so... X plus CH whole power N minus 1. Plus. X plus H whole power N -2 into X. x + h whole power n - 3 into x ^2. Plus, plus, plus. X power N -1 by H so plus X -, X get cancelled. So finally this H this H also will get cancelled.
+[02:00:26] Instructor: So now we are going to get limit H tends to 0. X plus CH whole power N -1 plus. X plus CH whole power N minus 2 into X
+[02:00:50] Instructor: Now, there is no danger to get 0 by 0 form or something by 0 form. In the denominator, there is no H. Here, when we are going to substitute H is equal to 0, we are saying that H is approaching 0. So H is equal 0 we can put. If we put H is equal 0, there is no difficulty. We can get a. Yes, in the denominator 0 or otherwise numerator denominator getting zero. We are not having that problem now. So now we can replace this H by zero. So this is X power N -1 plus this term. This term also will become now X power N -2 into X. plus X power N minus 3 into X square plus plus plus X power N minus 1. So, the first term is X power N minus 1. Basis are equal we can add the powers. Basis are equal, we can add the powers. Now, the question is, how many such X power N minus ones are
+[02:01:52] Instructor: there? In a square minus B square, how many terms here you got? In a cube minus B cube, how many terms you got in the second bracket? In a power 4 minus B power 4, the second bracket, you got four terms. In a power 5 minus B power 5, you got five terms here. So like that in the second bracket here, we will get N terms. These are N terms. So, these are N terms now. So, when we are having N terms, the same number is repeated N times, so that is north into X power N -1, so the D by DX of... X power N is equal N into X power. I need to explore N minus one; this is the formula now onwards. Yes, so how we got this formula? Not only this, so what is D by DX of sine X, you know?
+[02:02:54] Instructor: Recall, recall your formulae D by DX of sine X. Don't go to Chart GPT, just you try to recall from your memory.
+[02:03:02] Student 5: Of silence.
+[02:03:04] Instructor: Yeah, call CX. This also we can prove by taking these things into. By taking this definition, with this definition, we can find a D by DX of sine X is equal cos X, and here D by DX of X for N is equal what I'm writing here, D by DX of. X power N is equal N into X power N minus 1. Now can you tell D by DX of X power 5?
+[02:03:33] Student 1: 5U X 4, 5U into X to the power 4.
+[02:03:37] Instructor: Explore 4, isn't it?
+[02:03:38] Student 1: Food.
+[02:03:43] Instructor: D by X of X power -2.
+[02:03:49] Student 5: My name is Chris.
+[02:03:50] Instructor: Same thing. Minus 2 into X power -2 - 1, wherever you are having N, replace that north by this -2, so that is -2 into X power -3, that is equal -2 by X cube. D by DX of root DX. Root X is nothing but X power one by two. Here North is equal to 1 by two, so one by two into X power one by 2 - 1, we have to write one by two into X power this is minus of, so one by two into this is 1 by X power of because minus only because of minus, so one by two root X, so D by DX of root X. One by two root X, this is the formula again, so these are the things we can see. So, here I am going to give you the formulae of differentiation.
+[02:04:54] Instructor: No need to give me, this should be given by me. Here, you can take any standard Btech level higher engineering mathematics. So the first page, it will, the first page will give you the formulae of the differentiation and the corresponding integration. Yes, so differentiation of a constant is 0. Differentiation of a constant zero, and when the functions are in addition, yes, this is the thing, and when F of X is multiplied by K, K into F dash of X, when these two functions are in multiplication, we call this one as product row. Product rule, so these are things in the next class I will be discussing, yes, and we will be solving some problems. After finding these ones, yes, the Taylor series and the Taylor polynomial, such things we'll be discussing in the
+[02:05:55] Instructor: next class. And this Saturday probably because I will request them, they told one more thing also. Within weekdays, it is not possible to conduct the class because they are afraid of you people. The students, they may complain, we are working professionals again, why you are conducting the classes within the weekdays. Like that, the students will complain. So because of you, they are not ready to conduct the classes within the weekdays. So next Saturday, because we are having on Sunday, Sunday, they don't conduct the class. Because on the same day, they don't conduct. So Saturday, next coming Saturday, we will be having one extra class.
+[02:06:35] Student 4: That will be okay, sir. Saturday is okay. Yeah.
+[02:06:37] Instructor: Yeah, Saturday, yeah, Saturday you will be, yeah, yeah.
+[02:06:40] Student 1: So, next Saturday, you are seeing?
+[02:06:42] Instructor: Yeah, next Saturday, coming, you put, yeah.
+[02:06:47] Student 1: Sir, the problem problems solve problems CT you have shown, will it be available for us to miss on
+[02:06:53] Instructor: No.
+[02:06:57] Student 1: Teams?
+[02:06:58] Instructor: These formulas, these formulas.
+[02:07:00] Student 1: No, no, no, for not for solved problems, ****, but of **** that you have shown.
+[02:07:03] Instructor: Yeah, the. This one, this should you want? I, I, I will probably giving the Teams itself.
+[02:07:07] Student 1: Yes, yes, yes.
+[02:07:11] Instructor: Now, I am going to now, now I am going to give you.
+[02:07:11] Student 1: Okay, sir, okay, okay. Okay, sir, okay.
+[02:07:16] Instructor: The spectral arm under this one, the other problem also, yes, these are, I'm going to provide you to you people, so this problem also,
+[02:07:24] Student 1: Okay, Saurabh.
+[02:07:25] Instructor: the rank problem also.
+[02:08:17] Instructor: Lecture 4 and the lecture 5. Lecture 6, I'm not sharing because just OK. Lecture 6, so for whatever we have discussed, I'm giving you along with these things.
+[02:08:38] Instructor: matrix approximation, this figure also I'm providing, the spectral norm also I'm giving you.
+[02:09:01] Instructor: Now, you can get those things. You know, now you can leave the class because it is almost 10:30. I think you have another class.
