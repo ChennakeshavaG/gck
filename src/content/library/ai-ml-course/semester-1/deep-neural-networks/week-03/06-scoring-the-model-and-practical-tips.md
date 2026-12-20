@@ -138,7 +138,7 @@ X_train_s = scaler.fit_transform(X_train)  # learns min and max, then scales
 X_test_s = scaler.transform(X_test)        # reuses the training min and max
 ```
 
-A test value outside the training range lands below 0 or above 1, which is expected. Fitting the scaler on the test rows as well would let test data shape the model ([post 05](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/)).
+A test value outside the training range lands below 0 or above 1, which is expected. Fitting the scaler on the test rows as well would let test data shape the model ([post 05](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/)); that mistake is called data leakage ([Data leakage](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#data-leakage)).
 
 ## The debugging checklist
 

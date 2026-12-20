@@ -180,7 +180,7 @@ b &= 0 - 0.1 \times (-2.667) = 0.267
 \end{aligned}
 $$
 
-The new predictions are 3.533, 5.167 and 3.533, the errors 1.467, 0.833 and 0.467, and the cost falls from 3.667 to 0.511. This is epoch 1 of the 0.1 curve in the figure of cost against epochs. One update that reads every row is batch gradient descent, and [All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) writes the same step for any number of rows as one matrix product. A larger worked problem, three patients with two features each, is in [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/); week 4 of this subject returns to it.
+The new predictions are 3.533, 5.167 and 3.533, the errors 1.467, 0.833 and 0.467, and the cost falls from 3.667 to 0.511. This is epoch 1 of the 0.1 curve in the figure of cost against epochs. One update that reads every row is batch gradient descent, and [All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) writes the same step for any number of rows as one matrix product. A larger worked problem, three patients with two features each, is in [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/); week 4 of this subject returns to it in [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/).
 
 ## When to stop
 

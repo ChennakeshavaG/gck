@@ -163,7 +163,7 @@ for (int t = 0; t < maxIterations; t++) {
 }
 ```
 
-Each update reads every row of $X$, the whole batch of data, so this is called **batch gradient descent**. With millions of rows, one update costs a pass over all of them. Updating from one row at a time, or from a small group of rows, is stochastic and mini-batch gradient descent, which come in week 4 ([Batch, stochastic and mini-batch gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)).
+Each update reads every row of $X$, the whole batch of data, so this is called **batch gradient descent**. With millions of rows, one update costs a pass over all of them. Updating from one row at a time, or from a small group of rows, is stochastic and mini-batch gradient descent, which come in week 4 ([Batch, stochastic and mini-batch gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/); in this subject, [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)).
 
 ## Two steps by hand on three houses
 
