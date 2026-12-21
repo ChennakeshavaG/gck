@@ -121,7 +121,7 @@ z^{(2)} &= (0.1 + 0.4 - 0.1,\; -0.1 + 0.2 + 0.2,\; 0.2 - 0.2 + 0.1) = (0.4,\; 0.
 \end{aligned}
 $$
 
-The superscript in brackets numbers the example, and the three entries are the logits of classes 1, 2 and 3. The first term of every sum is the bias, row 1 of $W^{(0)}$, multiplied by the 1 at the front of each row of $X_B$. That column of ones is why no separate "$+ b$" is needed: $Z_B = X_B W^{(0)}$ already includes the biases.
+The superscript in brackets numbers the example, and the three entries are the logits of classes 1, 2 and 3. The first term of every sum is the bias, from the top row of $W^{(0)}$ (row 0), multiplied by the 1 at the front of each row of $X_B$. That column of ones is why no separate "$+ b$" is needed: $Z_B = X_B W^{(0)}$ already includes the biases.
 
 The sizes check out: $X_B$ is $2 \times 3$ and $W^{(0)}$ is $3 \times 3$, so $Z_B$ is $2 \times 3$, one row per example and one column per class. Example 1's largest logit is class 2's, and example 2's is class 1's, so before any training the model would get both examples wrong.
 
@@ -306,12 +306,12 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
 > 4. SGD: $X_B$ is $1 \times 3$, $E$ is $1 \times 3$, $\nabla J$ is $3 \times 3$. Batch: $X_B$ is $4 \times 3$, $E$ is $4 \times 3$, $\nabla J$ is $3 \times 3$. The gradient keeps the shape of $W$ whatever $B$ is, because the product $X_B^T E$ adds over the examples, the inner size.
 > 5. Entry $(j, k)$ of the gradient, $x_j(\hat{y}_k - y_k)$ averaged over the batch, has the same form. What changed is that there are $K$ outputs, so each input has $K$ weights and $K$ errors, and the error comes from softmax instead of the sigmoid.
 > 6. Logits with $W^{(1)}$: example 3 gets $(0.373, 0.793, 0.034)$ and example 4 gets $(0.618, 0.745, -0.163)$. $W^{(2)}$ has rows $(0.132, -0.131, 0.199)$, $(0.210, 0.034, -0.044)$, $(0.018, 0.081, 0.101)$. The loss on examples 3 and 4 falls from 1.454 to 1.089. On all four examples the loss goes 1.272, 1.263, 1.138 over the epoch's two iterations.
-> 7. Forward, solid: $W$ and $X_B$ give $Z_B = X_B W$; softmax gives $\hat{Y}_B$; with $Y_B$ it gives $E = \hat{Y}_B - Y_B$; $E$ gives the loss $J$. Backward, dashed: $E$ times $X_B^T$, divided by $B$, gives the gradient; minus $\eta$ times the gradient is added to $W$ to give the new $W$. Compare with the first figure.
+> 7. Forward, solid: $W$ and $X_B$ give $Z_B = X_B W$; softmax gives $\hat{Y}_B$; $\hat{Y}_B$ with $Y_B$ gives both the error $E = \hat{Y}_B - Y_B$ and the loss $J$. Backward, dashed: $E$ times $X_B^T$, divided by $B$, gives the gradient; minus $\eta$ times the gradient is added to $W$ to give the new $W$. Compare with the first figure.
 
 ## Figures
 
 ```html figure=graph
-<svg viewBox="0 0 300 284" role="img" aria-label="One iteration of mini-batch SGD as a computational graph. On the left, solid arrows run down a chain of boxes: W and the batch X_B; the logits Z_B = X_B W; softmax gives Y-hat_B; with the labels Y_B coming in from the left, the error E = Y-hat_B minus Y_B, highlighted; the loss J. On the right, dashed accent arrows run backward: from the error box to the gradient, X_B transpose times E over B; from the gradient, times minus eta and added to W, up to the new W, highlighted.">
+<svg viewBox="0 0 300 284" role="img" aria-label="One iteration of mini-batch SGD as a computational graph. On the left, solid arrows run down a chain of boxes: W and the batch X_B; the logits Z_B = X_B W; softmax gives Y-hat_B. The labels Y_B come in from the left and join Y-hat_B, and the pair feeds two boxes: the error E = Y-hat_B minus Y_B, highlighted, straight below, and the loss J at the bottom, reached by a line down the left side. On the right, dashed accent arrows run backward: from the error box to the gradient, X_B transpose times E over B; from the gradient, times minus eta and added to W, up to the new W, highlighted.">
   <style>.graph-hi { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; } .graph-back { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; } .graph-tip { fill: var(--accent); }</style>
   <defs><marker id="graph-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker><marker id="graph-head" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="graph-tip" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <text class="fig-note" x="100.5" y="14" text-anchor="middle">forward</text>
@@ -330,9 +330,11 @@ Each post of this week takes one piece of the method on its own; [Regression, bi
   <path class="fig-line" d="M100.5 60.5 V82.5" marker-end="url(#graph-arrow)" data-to="graph-b1"/>
   <path class="fig-line" d="M100.5 108.5 V134.5" marker-end="url(#graph-arrow)" data-to="graph-b2"/>
   <path class="fig-line" d="M100.5 160.5 V186.5" marker-end="url(#graph-arrow)" data-to="graph-b3"/>
-  <path class="fig-line" d="M100.5 212.5 V238.5" marker-end="url(#graph-arrow)" data-to="graph-b4"/>
-  <path class="fig-line" d="M8 199.5 H36.5" marker-end="url(#graph-arrow)" data-to="graph-b3"/>
-  <text class="fig-note" x="6" y="190">Y<tspan dy="3">B</tspan><tspan dy="-3"></tspan></text>
+  <path class="fig-line" d="M8 173.5 H100.5"/>
+  <path class="fig-line" d="M22 173.5 V251.5 H36.5" marker-end="url(#graph-arrow)" data-to="graph-b4"/>
+  <circle class="fig-arrowhead" cx="22" cy="173.5" r="2.5"/>
+  <circle class="fig-arrowhead" cx="100.5" cy="173.5" r="2.5"/>
+  <text class="fig-note" x="8" y="167">Y<tspan dy="3">B</tspan><tspan dy="-3"></tspan></text>
   <rect class="graph-hi" id="graph-w" x="184.5" y="22.5" width="108" height="38" rx="4"/>
   <text class="fig-text" x="238.5" y="38" text-anchor="middle">new W</text>
   <text class="fig-text" x="238.5" y="53" text-anchor="middle">W − eta × grad</text>

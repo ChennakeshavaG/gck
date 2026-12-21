@@ -17,7 +17,7 @@ count
 Drawn to one scale, a table of 300 columns is a sliver next to the 50,176 pixels of one small image.
 ```
 
-In an image each pixel is a feature, and in text each token is one, and in a bag-of-words table each distinct word is a column ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)). A 224 by 224 image has $224 \times 224 = 50{,}176$ pixels, while a typical table for machine learning has 200 to 500 columns. A single weighted sum of the pixels, one weight each, is one straight-line rule over them. A network combines many such sums through layers with bends between them, so it can respond to patterns of pixels together.
+In an image each pixel is a feature, and in text each token is one, and in a bag-of-words table each distinct word is a column ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)). A 224 by 224 image has $224 \times 224 = 50{,}176$ pixels, while a typical table for machine learning has tens to a few hundred columns, rarely more than 500. A single weighted sum of the pixels, one weight each, is one straight-line rule over them. A network combines many such sums through layers with bends between them, so it can respond to patterns of pixels together.
 
 ### Patterns made of many features
 
@@ -210,7 +210,7 @@ print(w1.grad, w2.grad)        # tensor(6.) tensor(4.)
 <svg viewBox="0 0 300 120" role="img" aria-label="Two bars drawn to one scale. A typical table has about 300 columns, a bar so short it is almost invisible. One 224 by 224 image has 50,176 pixels, a bar across the whole figure, about 170 times as long.">
   <style>.count-table { fill: var(--muted); } .count-img { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; }</style>
   <text class="fig-note" x="10" y="18">a table: about 300 columns</text>
-  <rect class="count-table" x="10" y="26" width="1.67" height="20" data-value="300" data-dim="w"/>
+  <rect class="count-table" x="10" y="26" width="1.67" height="20"/>
   <text class="fig-text" x="10" y="76">a 224 by 224 image: 50,176 pixels</text>
   <rect class="count-img" x="10.75" y="84.75" width="278.5" height="18.5" data-value="50176" data-dim="w"/>
 </svg>
@@ -543,16 +543,16 @@ print(w1.grad, w2.grad)        # tensor(6.) tensor(4.)
   <rect class="vanish-bar" x="70" y="110" width="5.62" height="12" data-value="0.015625" data-dim="w"/>
   <text class="fig-note" x="81.6" y="120">0.016</text>
   <text class="fig-note" x="62" y="136" text-anchor="end">layer 4</text>
-  <rect class="vanish-bar" x="70" y="126" width="2.81" height="12" data-value="0.007812" data-dim="w"/>
+  <rect class="vanish-bar" x="70" y="126" width="2.81" height="12"/>
   <text class="fig-note" x="78.8" y="136">0.008</text>
   <text class="fig-note" x="62" y="152" text-anchor="end">layer 3</text>
-  <rect class="vanish-bar" x="70" y="142" width="1.41" height="12" data-value="0.003906" data-dim="w"/>
+  <rect class="vanish-bar" x="70" y="142" width="1.41" height="12"/>
   <text class="fig-note" x="77.4" y="152">0.004</text>
   <text class="fig-note" x="62" y="168" text-anchor="end">layer 2</text>
-  <rect class="vanish-bar" x="70" y="158" width="0.70" height="12" data-value="0.001953" data-dim="w"/>
+  <rect class="vanish-bar" x="70" y="158" width="0.70" height="12"/>
   <text class="fig-note" x="76.7" y="168">0.002</text>
   <text class="fig-text" x="62" y="184" text-anchor="end">layer 1</text>
-  <rect class="vanish-last" x="70" y="174" width="0.35" height="12" data-value="0.000977" data-dim="w"/>
+  <rect class="vanish-last" x="70" y="174" width="0.35" height="12"/>
   <text class="fig-text" x="76.4" y="184">0.001</text>
   <path class="fig-line" d="M70.5 24 V190"/>
   <text class="fig-note" x="70" y="204">next to the input: barely moves</text>

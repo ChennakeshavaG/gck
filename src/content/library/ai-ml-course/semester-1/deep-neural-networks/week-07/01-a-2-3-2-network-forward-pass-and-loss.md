@@ -8,7 +8,7 @@ One training step of a network has four parts: the forward pass computes the out
 
 ## Where this sits
 
-[A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) worked a 2-3-2-1 network with a sigmoid in every neuron and half the squared error as its loss, because its target, 0.9, was a number to come close to. The network here differs in two ways, and the table puts them side by side.
+[A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) worked a 2-3-2-1 network with a sigmoid in every neuron and half the squared error as its loss, because its target, 0.9, was a number to come close to. The network here differs in two main ways, the hidden activation and the loss, and the table sets these beside the smaller changes.
 
 | | The 2-3-2-1 network | The 2-3-2 network here |
 | --- | --- | --- |

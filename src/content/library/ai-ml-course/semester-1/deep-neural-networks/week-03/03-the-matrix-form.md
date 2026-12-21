@@ -46,7 +46,7 @@ $$
 X = \begin{bmatrix} 1 & x_1^{(1)} & \cdots & x_d^{(1)} \\ 1 & x_1^{(2)} & \cdots & x_d^{(2)} \\ \vdots & \vdots & \ddots & \vdots \\ 1 & x_1^{(N)} & \cdots & x_d^{(N)} \end{bmatrix}, \quad y = \begin{bmatrix} y^{(1)} \\ y^{(2)} \\ \vdots \\ y^{(N)} \end{bmatrix}, \quad w = \begin{bmatrix} w_0 \\ w_1 \\ \vdots \\ w_d \end{bmatrix}
 $$
 
-Here $N$ is the number of examples, $d$ the number of features, $x_j^{(i)}$ the value of feature $j$ in example $i$, and $y^{(i)}$ the target of example $i$. The bracketed superscript picks the row and the subscript picks the column, as in post 01. In the table, $x_1^{(1)} = 2$, $x_1^{(3)} = 4$, $x_1^{(5)} = 6$, $x_2^{(4)} = 20$, $y^{(4)} = 4$ and $y^{(1)} = -1$.
+Here $N$ is the number of examples, $d$ the number of features, $x_j^{(i)}$ the value of feature $j$ in example $i$, and $y^{(i)}$ the target of example $i$. The bracketed superscript picks the row and the subscript picks the column, as in [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/). In the table, $x_1^{(1)} = 2$, $x_1^{(3)} = 4$, $x_1^{(5)} = 6$, $x_2^{(4)} = 20$, $y^{(4)} = 4$ and $y^{(1)} = -1$.
 
 A matrix's size is written rows by columns. $X$ has one row per example and one column per input, so it is $N \times (d + 1)$, here $5 \times 3$: five examples, two features and the column of ones. Counted the other way, $3 \times 5$ is the size of its transpose $X^T$, the same numbers with rows and columns swapped, which turns up in the gradient below. The vector $y$ is $N \times 1$ and $w$ is $(d + 1) \times 1$: with $d$ features the neuron learns $d + 1$ numbers, so $w_0$ and $w_1$ for one feature, and $w_0$, $w_1$, $w_2$ for two.
 
@@ -54,7 +54,7 @@ $X$ and $y$ come from the data and stay fixed while the neuron trains. Only $w$ 
 
 ## The column of ones
 
-Post 01 draws the neuron that $X$ feeds, with the constant 1 as its first input and the bias as that input's weight ([the neuron figure](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-neuron)). Each column of $X$ is one of those inputs.
+[One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-neuron) draws the neuron that $X$ feeds, with the constant 1 as its first input and the bias as that input's weight. Each column of $X$ is one of those inputs.
 
 The data has no column $x_0$. It is added when $X$ is built, because the model is $\hat y = w_0 x_0 + w_1 x_1 + \cdots + w_d x_d$, and the bias needs an input to multiply. With $x_0 = 1$ the first term is just $w_0$:
 
@@ -68,7 +68,7 @@ Three things about this column are easy to mix up.
 2. The 1 is the input, not the parameter. The input $x_0$ is always 1; its weight $w_0$ is the bias $b$, learned like every other weight, and it can end up at any value. So the weights $[w_0, w_1, \ldots, w_d]$ are $[b, w_1, \ldots, w_d]$.
 3. It is the same column that the closed form solution of linear regression puts in front of the data ([The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)).
 
-Network libraries usually keep the bias apart, as $\hat y = Xw + b$ with $w$ holding only the feature weights: the same calculation, in the second form that post 01 shows.
+Network libraries usually keep the bias apart, as $\hat y = Xw + b$ with $w$ holding only the feature weights: the same calculation, in the second form that [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) shows.
 
 ## Every prediction at once
 
@@ -78,7 +78,13 @@ $$
 \hat y = Xw
 $$
 
-A matrix times a column works row by column: each entry of the result is one row of the matrix times the column, multiplied pair by pair and added ([Matrix times a column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Row $i$ of $X$ times $w$ is $w_0 \cdot 1 + w_1 x_1^{(i)} + \cdots + w_d x_d^{(i)}$, which is $w^T x^{(i)}$, the prediction for example $i$. So $Xw$ stacks the $N$ predictions in a column, $\hat y$, the same size as $y$.
+A matrix times a column works row by column: each entry of the result is one row of the matrix times the column, multiplied pair by pair and added ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#matrix-times-a-column-a-refresher)). Row $i$ of $X$ times $w$ is
+
+$$
+w_0 \cdot 1 + w_1 x_1^{(i)} + \cdots + w_d x_d^{(i)}
+$$
+
+which is $w^T x^{(i)}$, the prediction for example $i$. So $Xw$ stacks the $N$ predictions in a column, $\hat y$, the same size as $y$.
 
 Try it on the table with a trial weight vector $w = [0, 1, 0]^T$: no bias, a weight of 1 on $x_1$ and 0 on $x_2$, so each prediction should equal that row's $x_1$.
 
@@ -102,7 +108,7 @@ The errors form a vector too, $e = y - \hat y = y - Xw$, one entry per example. 
 | 5 | 5 | 6 | $-1$ | 1 |
 | sum | | | | 13 |
 
-The cost is the average of the losses $L_i = e_i^2 / 2$ of post 02. In matrix form:
+The cost is the average of the losses $L_i = e_i^2 / 2$ of [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). In matrix form:
 
 $$
 J(w) = \frac{1}{2N} \sum_{i=1}^{N} e_i^2 = \frac{1}{2N} \lVert y - Xw \rVert^2 = \frac{1}{2N} \, e^T e
@@ -112,7 +118,7 @@ The **norm** $\lVert e \rVert = \sqrt{e_1^2 + \cdots + e_N^2}$ is the length of 
 
 ## The gradient for every weight at once
 
-For one example, post 02 found $\partial L_i / \partial w_j = -e_i \, x_j^{(i)}$. For the bias, $x_0^{(i)} = 1$ and this is $-e_i$. The cost is the average of the $L_i$, and the derivative of a sum is the sum of the derivatives, so
+For one example, [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) found $\partial L_i / \partial w_j = -e_i \, x_j^{(i)}$. For the bias, $x_0^{(i)} = 1$ and this is $-e_i$. The cost is the average of the $L_i$, and the derivative of a sum is the sum of the derivatives, so
 
 $$
 \frac{\partial J}{\partial w_j} = -\frac{1}{N} \sum_{i=1}^{N} e_i \, x_j^{(i)}
@@ -163,7 +169,7 @@ for (int t = 0; t < maxIterations; t++) {
 }
 ```
 
-Each update reads every row of $X$, the whole batch of data, so this is called **batch gradient descent**. With millions of rows, one update costs a pass over all of them. Updating from one row at a time, or from a small group of rows, is stochastic and mini-batch gradient descent, which come in week 4 ([Batch, stochastic and mini-batch gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/); in this subject, [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)).
+Each update reads every row of $X$, the whole batch of data, so this is called **batch gradient descent**. With millions of rows, one update costs a pass over all of them. Updating from one row at a time, or from a small group of rows, is stochastic and mini-batch gradient descent, which come in week 4 ([Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/); in this subject, [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)).
 
 ## Two steps by hand on three houses
 
@@ -218,7 +224,7 @@ The predictions are kept as the column $Xw$; the row $w^T X^T = (Xw)^T$ holds th
 
 ```figure
 lines
-The three houses and the line after each step, on the same axes. The error of each house is the line with end ticks from the dot to the line. The errors shrink with each step, and the best line passes close to all three.
+The three houses and the line after each step, on the same axes. The error of each house is the line with end ticks from the dot to the line; errors too short to see are left out. The errors shrink with each step, and the best line passes close to all three.
 ```
 
 The best line for these houses is $\hat y = 0.667 + 1.5\,x$, with $J = 0.028$. The cost cannot reach 0, because the three points do not lie on one line. The closed form finds it in one calculation ([The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)); gradient descent walks to it. The cost falls fast at first and then slowly: 7.5, 1.510, 0.322, 0.086, 0.039, 0.030, 0.028.
@@ -232,7 +238,7 @@ Gradient descent on a made-up cost with two weights, seen from above as rings of
 
 The cost $J$ is a function of the weights. With one weight it is a curve, and for a linear neuron with squared error it is a bowl with one lowest point; post 04 draws it, with the steps shrinking near the bottom ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)).
 
-With two weights, $w_0$ and $w_1$, the cost is a surface over a plane. Seen from above, it is drawn as **contours**, rings that join weights of equal cost, like the height lines of a map. The gradient points straight across the rings, uphill, so each step leaves its ring at a right angle, downhill. The rings are usually stretched: the cost is steep in one direction and shallow in the other. The walk creeps along the shallow direction; with a larger learning rate it also zigzags across the steep one (post 04). The figure is a made-up bowl, stretched, with a learning rate large enough for the zigzag to show.
+With two weights, $w_0$ and $w_1$, the cost is a surface over a plane. Seen from above, it is drawn as **contours**, rings that join weights of equal cost, like the height lines of a map. The gradient points straight across the rings, uphill, so each step leaves its ring at a right angle, downhill. The rings are usually stretched: the cost is steep in one direction and shallow in the other. The walk creeps along the shallow direction; with a larger learning rate it also zigzags across the steep one ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). The figure is a made-up bowl, stretched, with a learning rate large enough for the zigzag to show.
 
 The walk stops where the tolerance or the iteration limit says, short of the best point, and how far short depends on $\epsilon$. On the three houses the walk stops very close to the best point, and its cost already matches the best to four decimal places (Test yourself 5).
 
@@ -243,7 +249,7 @@ graph
 One update as a chain. The solid arrows run forward and compute the cost. The dashed arrows run backward, each multiplying by the local derivative written beside it, and end at the gradient.
 ```
 
-A **computational graph** draws a calculation as a chain of values, each computed from the ones before it. The forward pass runs down the chain: $\hat y = Xw$, then $e = y - \hat y$, then $J = \lVert e \rVert^2 / (2N)$. The backward pass runs back up, multiplying by one local derivative at each link, as the chain rule says: $e / N$ from $J$ to $e$ (since $\partial J / \partial e_i = e_i / N$), $-1$ from $e$ to $\hat y$, and $X^T$ from $\hat y$ to $w$, which adds over the examples, each error times its own inputs. The product is $X^T \cdot (-1) \cdot e / N = -X^T e / N$, the gradient. These are the three local derivatives of post 02, $e_i$, $-1$ and $x_i$, now for all the examples at once: the $1/N$ comes from averaging, and $X^T$ does the adding. A deep network has a longer chain, one block per layer, and the backward pass through all of them is backpropagation ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)), taken through the layers in week 6 (worked by hand in week 7). Libraries build the graph as the forward pass runs and do the backward pass for you, as [The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) shows.
+A **computational graph** draws a calculation as a chain of values, each computed from the ones before it. The forward pass runs down the chain: $\hat y = Xw$, then $e = y - \hat y$, then $J = \lVert e \rVert^2 / (2N)$. The backward pass runs back up, multiplying by one local derivative at each link, as the chain rule says: $e / N$ from $J$ to $e$ (since $\partial J / \partial e_i = e_i / N$), $-1$ from $e$ to $\hat y$, and $X^T$ from $\hat y$ to $w$, which adds over the examples, each error times its own inputs. The product is $X^T \cdot (-1) \cdot e / N = -X^T e / N$, the gradient. These are the three local derivatives of [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), $e_i$, $-1$ and $x_i$, now for all the examples at once: the $1/N$ comes from averaging, and $X^T$ does the adding. A deep network has a longer chain, one block per layer, and the backward pass through all of them is backpropagation ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)), taken through the layers in week 6 (worked by hand in week 7). Libraries build the graph as the forward pass runs and do the backward pass for you, as [The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) shows.
 
 ## What to remember
 
@@ -259,7 +265,7 @@ A **computational graph** draws a calculation as a chain of values, each compute
 1. Four examples with features $(x_1, x_2)$ of $(1, 0)$, $(2, 1)$, $(0, 3)$, $(1, 1)$ and targets 3, 5, 4, 2. Write $X$ and $y$. With $w = [1, 1, 1]^T$, work out $\hat y$, $e$, $J$ and $\nabla J$, then one update with $\eta = 0.1$.
 2. A data set has $N = 1000$ examples and $d = 20$ features. Give the sizes of $X$, $w$, $Xw$, $X^T$ and $\nabla J$. Which of $wX$, $Xw$, $X^T e$ and $e X^T$ can be computed?
 3. To save memory, someone drops the column of ones from $X$, since every entry in it is the same. What can the model no longer do? For the three houses, the best line without a bias is $\hat y = 1.786\,x$ with $J = 0.060$. Compare it with the best line with a bias.
-4. Show from $\nabla J = -X^T e / N$ that the slope for $w_0$ is minus the mean error (post 02 gives the one-example version). Check it against step 1 of the houses. If most predictions are too high, which way does the bias move?
+4. Show from $\nabla J = -X^T e / N$ that the slope for $w_0$ is minus the mean error ([Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) gives the one-example version). Check it against step 1 of the houses. If most predictions are too high, which way does the bias move?
 5. On the three houses, the loop with $\epsilon = 0.001$ stops after 12 updates at $(0.662, 1.502)$, not at the best $(0.667, 1.5)$. Why? What changes with $\epsilon = 0.0001$?
 6. Draw from memory the computational graph of one update: the four values of the forward pass, the three backward links with their local derivatives, and where the gradient comes out.
 
@@ -510,7 +516,7 @@ A **computational graph** draws a calculation as a chain of values, each compute
 ```
 
 ```html figure=lines
-<svg viewBox="0 0 300 268" role="img" aria-label="Four small plots on the same axes, each with the three houses as dots at size 1, 2, 3 and price 2, 4, 5. Start: w = (0, 0), the line lies flat on zero and the errors are long; J = 7.5. After step 1 the line has risen and tilted; J = 1.510. After step 2 it is closer; J = 0.322. The best line, 0.667 plus 1.5 times size, passes close to all three; J = 0.028. The error of each house is drawn as a line with end ticks from the dot to the line.">
+<svg viewBox="0 0 300 268" role="img" aria-label="Four small plots on the same axes, each with the three houses as dots at size 1, 2, 3 and price 2, 4, 5. Start: w = (0, 0), the line lies flat on zero and the errors are long; J = 7.5. After step 1 the line has risen and tilted; J = 1.510. After step 2 it is closer; J = 0.322. The best line, 0.667 plus 1.5 times size, passes close to all three; J = 0.028. The error of each house is drawn as a line with end ticks from the dot to the line, except where it is too short to see: house 1 after step 2, and houses 1 and 3 on the best line.">
   <style>.lines-fit { fill: none; stroke: var(--accent); stroke-width: 1.5; } .lines-dot { fill: var(--fg); } .lines-err { fill: none; stroke: var(--muted); }</style>
   <text class="fig-note" x="10" y="16">start: J = 7.5</text>
   <path class="fig-line" d="M22 28 V116 H146"/>

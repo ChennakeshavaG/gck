@@ -302,7 +302,7 @@ For the whole 5 by 5 image and its 15 outputs the three counts are:
 
 Add one bias for the kernel and the convolution has 4 parameters. Each idea cuts the count by a large factor, local connectivity by about 8 here and sharing by 15 more, and sharing is what makes the count the same for an image of any size. None of the saving depends on the map being smaller: with padding, the map would be 5 by 5, the same size as the image, and the layer would still have 3 weights. In code terms, a fully connected layer is a separate function, with its own constants, for every output, and a convolution is one small function called on every window.
 
-The smaller map does help later. A CNN ends with fully connected layers ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)), and the fewer numbers reach them, the fewer weights those layers need. That is a second, smaller effect, and most of it comes from pooling, not from the convolution.
+The smaller map does help later. A CNN ends with fully connected layers ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)), and the fewer numbers reach them, the fewer weights those layers need. That is a second, smaller effect, and most of it comes from pooling, a step that shrinks each map by keeping one number per small block ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)), not from the convolution.
 
 ## Who chooses the kernel
 

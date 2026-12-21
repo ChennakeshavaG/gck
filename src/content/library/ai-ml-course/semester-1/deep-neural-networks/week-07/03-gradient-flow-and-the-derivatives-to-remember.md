@@ -562,7 +562,7 @@ The error at the output is the probabilities minus the one-hot target (1 for the
 ```
 
 ```html figure=softmax
-<svg viewBox="0 0 300 174" role="img" aria-label="A worked table for four classes with logits 2.0, 1.0, 0.1 and -1.0. Subtracting the largest, 2, gives 0, -1, -1.9 and -3. Their exponentials are 1.0000, 0.3679, 0.1496 and 0.0498, adding to 1.5672. Dividing gives p = 0.638, 0.235, 0.095 and 0.032. The true class, class 2, is highlighted, with y = 1. The gradient p minus y is 0.638, -0.765, 0.095 and 0.032. The loss is minus ln 0.2347, which is 1.449.">
+<svg viewBox="0 0 300 174" role="img" aria-label="A worked table for four classes with scores 2.0, 1.0, 0.1 and -1.0. Subtracting the largest, 2, gives 0, -1, -1.9 and -3. Their exponentials are 1.0000, 0.3679, 0.1496 and 0.0498, adding to 1.5672. Dividing gives p = 0.638, 0.235, 0.095 and 0.032. The true class, class 2, is highlighted, with y = 1. The error p minus y is 0.638, -0.765, 0.095 and 0.032. The loss is minus ln 0.2347, which is 1.449.">
   <style>.softmax-true { fill: var(--accent); fill-opacity: 0.16; stroke: var(--accent); stroke-width: 1.5; }</style>
   <rect class="softmax-true" x="8.5" y="59.5" width="283" height="22" rx="4"/>
   <text class="fig-text" x="26" y="22" text-anchor="middle">class</text>

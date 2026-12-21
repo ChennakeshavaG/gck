@@ -44,7 +44,7 @@ Added beyond the class, to confirm you want them:
 
 Things a writer or checker was unsure of:
 
-- Page 03 writes the batch size as $m$, because B already names a layer of its network; other pages write $B$.
+- The batch size is written $m$ on every page of this week, because B already names a layer of the worked network. The owner can still choose $B$ instead.
 - The two sizing rules (depth from the data size, parameters at most a fifth of the examples) come only from the numerical deck; page 06 calls them rough guides.
 - The demos have been checked in a browser at phone width but not yet on a phone by touch.
 

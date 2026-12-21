@@ -74,7 +74,7 @@ The loss for one positive example as the predicted chance falls. Nearly right co
 
 The bars grow slowly at first and then fast. Dropping $\hat{y}$ from 0.9 to 0.6 adds 0.41 to the loss; dropping it from 0.1 to 0.01 adds 2.30. Each time the predicted chance is divided by 10, the loss grows by the same amount, $\log 10 = 2.303$, and there is no ceiling. So a model that is sure of the wrong answer is punished far more than one that is unsure.
 
-Drawn as curves against $\hat{y}$, the two cases are mirror images: $-\log \hat{y}$ for $y = 1$ falls to 0 at $\hat{y} = 1$, and $-\log(1 - \hat{y})$ for $y = 0$ rises without limit as $\hat{y}$ nears 1 ([the figure in How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/#fig-bce)). They cross at $\hat{y} = 0.5$, where both losses are $\log 2 = 0.693$. The loss rises without limit, but it does not rise exponentially.
+Drawn as curves against $\hat{y}$, the two cases are mirror images: $-\log \hat{y}$ for $y = 1$ falls to 0 at $\hat{y} = 1$, and $-\log(1 - \hat{y})$ for $y = 0$ rises without limit as $\hat{y}$ nears 1 ([the figure in How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/#fig-bce)). They cross at $\hat{y} = 0.5$, where both losses are $\log 2 = 0.693$. The loss is sometimes said to grow exponentially; it does rise without limit, but slowly, like a logarithm.
 
 ## Building the formula from two penalties
 
@@ -97,7 +97,7 @@ $$
 J(w) = -\frac{1}{N} \sum_{i=1}^{N} \left[\, y^{(i)} \log \hat{y}^{(i)} + (1 - y^{(i)}) \log (1 - \hat{y}^{(i)}) \,\right]
 $$
 
-$J(w)$ is written as a function of the weights $w$ because the weights are what training can change: every $\hat{y}^{(i)} = \sigma(w^\top x^{(i)})$ depends on them, and the labels $y^{(i)}$ are fixed by the data. The goal of training is
+$J(w)$ is written as a function of the weights $w$ because the weights are what training can change: every $\hat{y}^{(i)} = \sigma(w^T x^{(i)})$ depends on them, and the labels $y^{(i)}$ are fixed by the data. The goal of training is
 
 $$
 w^* = \arg\min_{w} J(w)
@@ -135,7 +135,7 @@ The cost for four students who studied 1 to 4 hours, as one weight changes, with
 
 The students are the four of [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/): the first two failed and the last two passed. Changing only the weight on hours gives a slice through the cost. The BCE slice is lowest at a weight of about 2.13, where the cost is 0.174. The squared-error slice dips near the same place, but it stays at about 0.25 all the way from the left edge to a weight of about 0, and a start there gives gradient descent almost no slope to follow.
 
-Gradient descent works well on a loss shaped like one bowl: start anywhere, keep stepping downhill, and the steps reach the bottom ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). A function shaped like that is convex: any low point it has is the lowest, and there are no smaller dips where training could stop (defined in [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/); see also [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). A curve that is flat and then bends down, like the squared-error slice, is not convex. The two curves of $\hat{y}$ above are not what needs to be a bowl, and they are never added for one example, since the label switches one of them off. What needs to be a bowl is the cost $J$ as a function of the weights, because the weights are what gradient descent moves.
+Gradient descent works well on a loss shaped like one bowl: start anywhere, keep stepping downhill, and the steps reach the bottom ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). A function shaped like that is convex: any low point it has is the lowest, and there are no smaller dips where training could stop (defined in [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/); see also [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). A curve that is flat and then bends down, like the squared-error slice, is not convex. It is tempting to think that the two curves of the loss against $\hat{y}$ add up to a bowl. They are never added for one example, since the label switches one of them off, and they are not what needs to be a bowl. What needs to be a bowl is the cost $J$ as a function of the weights, because the weights are what gradient descent moves.
 
 Write each case of the loss in terms of $z$. Since $\hat{y} = 1/(1 + e^{-z})$,
 
@@ -157,7 +157,7 @@ $$
 \end{aligned}
 $$
 
-The derivative of $\log(1 + u)$ is the derivative of $u$ divided by $1 + u$. The first fraction is $1 - \hat{y}$ with a minus sign, since $1 - \hat{y} = e^{-z}/(1 + e^{-z})$; the second is $\hat{y}$ after dividing top and bottom by $e^{z}$. The two slopes, $\hat{y} - 1$ and $\hat{y}$, differ by a constant, so differentiating again gives the same result for both: the sigmoid's slope $\hat{y}(1 - \hat{y})$, the last line, which is positive for every $z$. A function whose second derivative is never negative curves upward everywhere, so both cases are convex in $z$. Two facts finish the argument. $z = w^\top x$ is a straight-line function of the weights, and a convex function of a straight-line function is still convex. A sum of convex functions is convex. So $J(w)$, the average over all the examples, is convex in the weights.
+The derivative of $\log(1 + u)$ is the derivative of $u$ divided by $1 + u$. The first fraction is $1 - \hat{y}$ with a minus sign, since $1 - \hat{y} = e^{-z}/(1 + e^{-z})$; the second is $\hat{y}$ after dividing top and bottom by $e^{z}$. The two slopes, $\hat{y} - 1$ and $\hat{y}$, differ by a constant, so differentiating again gives the same result for both: the sigmoid's slope $\hat{y}(1 - \hat{y})$, the last line, which is positive for every $z$. A function whose second derivative is never negative curves upward everywhere, so both cases are convex in $z$. Two facts finish the argument. $z = w^T x$ is a straight-line function of the weights, and a convex function of a straight-line function is still convex. A sum of convex functions is convex. So $J(w)$, the average over all the examples, is convex in the weights.
 
 Convex means there is no false bottom, but on data that can be split perfectly, such as these four students, the bottom lies at infinity once the bias can change too; [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/#checking-progress-after-two-steps) shows the weights growing without end and why training is stopped early.
 
@@ -183,7 +183,7 @@ $$
 w \leftarrow w - \eta \, \frac{\partial J}{\partial w}
 $$
 
-Here $\eta$ is the learning rate and $\partial J / \partial w$ is the **gradient**, the slope of the cost with respect to each weight. The slope for one example comes from the chain rule, as it did for a linear neuron in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). The weight $w_j$ reaches the loss through two steps: $z = w^\top x$, then $\hat{y} = \sigma(z)$. So three local slopes are multiplied.
+Here $\eta$ is the learning rate and $\partial J / \partial w$ is the **gradient**, the slope of the cost with respect to each weight. The slope for one example comes from the chain rule, as it did for a linear neuron in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). The weight $w_j$ reaches the loss through two steps: $z = w^T x$, then $\hat{y} = \sigma(z)$. So three local slopes are multiplied.
 
 ```figure
 chain
@@ -229,7 +229,7 @@ $$
 \frac{\partial J}{\partial w_j} = \frac{1}{N} \sum_{i=1}^{N} (\hat{y}^{(i)} - y^{(i)})\, x_j^{(i)}
 $$
 
-where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gradient of the squared-error cost for linear regression in [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/). Only the meaning of $\hat{y}$ has changed: there it was $w^\top x$, here it is $\sigma(w^\top x)$. So the training loop of week 3 carries over to classification with one extra line, the sigmoid. [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) uses this gradient one example at a time, which is stochastic gradient descent.
+where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gradient of the squared-error cost for linear regression in [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/). Only the meaning of $\hat{y}$ has changed: there it was $w^T x$, here it is $\sigma(w^T x)$. So the training loop of week 3 carries over to classification with one extra line, the sigmoid. [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) uses this gradient one example at a time, which is stochastic gradient descent.
 
 ## What to remember
 
@@ -261,24 +261,24 @@ where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gr
 > 2. BCE: loss $-\log 0.2 = 1.609$, slope $\hat{y} - y = -0.8$. Squared error: loss $0.8^2 / 2 = 0.32$, slope $(\hat{y} - y)\,\hat{y}(1 - \hat{y})$, which is $-0.8 \times 0.2 \times 0.8 = -0.128$. BCE pushes about 6 times harder.
 > 3. Penalties $-\log \hat{y}$ and $-\log(1 - \hat{y})$; times $y$ and $1 - y$; added; minus sign outside. That gives
 >
-> $$
-> -\left[\, y \log \hat{y} + (1 - y)\log(1 - \hat{y}) \,\right]
-> $$
+>    $$
+>    -\left[\, y \log \hat{y} + (1 - y)\log(1 - \hat{y}) \,\right]
+>    $$
 >
-> Averaged over $N$ examples, it gives $J$.
+>    Averaged over $N$ examples, it gives $J$.
 >
 > 4. $\min J = 0.181$, the lowest cost. $\arg\min J = 2$, the weight that gives it.
 > 5. The weighted sum is $z = -0.25 + (-0.25)(4)$, which is $-1.25$, and $\hat{y} = \sigma(-1.25) = 0.223$. The error is $0.2227 - 1 = -0.7773$. The gradient and the new weights are
 >
-> $$
-> \begin{aligned}
-> \nabla J &= -0.7773 \times [1, 4] = [-0.777, -3.109] \\
-> w &= [-0.25, -0.25] - 0.5 \times [-0.777, -3.109] \\
-> &= [0.139, 1.305]
-> \end{aligned}
-> $$
+>    $$
+>    \begin{aligned}
+>    \nabla J &= -0.7773 \times [1, 4] = [-0.777, -3.109] \\
+>    w &= [-0.25, -0.25] - 0.5 \times [-0.777, -3.109] \\
+>    &= [0.139, 1.305]
+>    \end{aligned}
+>    $$
 >
-> 6. $-(y - \hat{y})\,x = (\hat{y} - y)\,x$, the same expression. What differs is $\hat{y}$: for the linear neuron it is $w^\top x$ and the loss is squared error; for logistic regression it is $\sigma(w^\top x)$ and the loss is binary cross-entropy. The sigmoid's slope cancels against the loss, which is why the result looks the same.
+> 6. $-(y - \hat{y})\,x = (\hat{y} - y)\,x$, the same expression. What differs is $\hat{y}$: for the linear neuron it is $w^T x$ and the loss is squared error; for logistic regression it is $\sigma(w^T x)$ and the loss is binary cross-entropy. The sigmoid's slope cancels against the loss, which is why the result looks the same.
 
 ## Figures
 

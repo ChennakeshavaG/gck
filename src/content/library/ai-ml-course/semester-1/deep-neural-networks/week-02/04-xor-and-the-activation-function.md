@@ -41,7 +41,7 @@ The squares (output 0) sit on one diagonal and the triangles (output 1) on the o
 
 Line 1 cuts $(0, 0)$ off from the rest but leaves $(1, 1)$ with the triangles. Line 2 does the opposite. Line 3 splits the square into left and right, with one point of each class on each side. Turning and shifting a line only trades one wrong point for another. The demo in [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) shows the same thing: choose XOR and move the three sliders, and at least one corner always stays an outline, the mark of a wrong answer.
 
-So XOR is not linearly separable, and no single perceptron computes it. This is called the **XOR problem**. XOR is the smallest logic gate a single perceptron cannot compute, with two inputs and four rows.
+So XOR is not linearly separable, and no single perceptron computes it. This is called the **XOR problem**. XOR and its opposite, XNOR (1 when the two inputs are equal), are the smallest logic gates a single perceptron cannot compute, with two inputs and four rows.
 
 ## Why no line can work
 
@@ -480,7 +480,7 @@ The result is flat and then rises with slope 6. A straight line has the same slo
   <text class="fig-note" x="95" y="28" text-anchor="middle">w<tspan dy="3">1</tspan><tspan dy="-3"> = 2</tspan></text>
   <text class="fig-note" x="205" y="28" text-anchor="middle">w<tspan dy="3">2</tspan><tspan dy="-3"> = 3</tspan></text>
   <text class="fig-note" x="150" y="66" text-anchor="middle">b<tspan dy="3">1</tspan><tspan dy="-3"> = 1</tspan></text>
-  <text class="fig-note" x="260" y="66" text-anchor="middle">b<tspan dy="3">2</tspan><tspan dy="-3"> = -4</tspan></text>
+  <text class="fig-note" x="260" y="66" text-anchor="middle">b<tspan dy="3">2</tspan><tspan dy="-3"> = −4</tspan></text>
   <rect class="fig-box" x="12.5" y="96.5" width="84" height="68" rx="4"/>
   <path class="fig-line" d="M16 130 H92 M54 100 V160"/>
   <path class="stack-ln" d="M16 136 L92 118"/>
@@ -490,12 +490,12 @@ The result is flat and then rises with slope 6. A straight line has the same slo
   <path class="fig-line" d="M112 130 H188 M150 100 V160"/>
   <path class="stack-ln" d="M112 155.5 L188 128.5"/>
   <text class="fig-note" x="114" y="126">h</text>
-  <text class="fig-note" x="150.0" y="184" text-anchor="middle">ŷ = 3h - 4</text>
+  <text class="fig-note" x="150.0" y="184" text-anchor="middle">ŷ = 3h − 4</text>
   <rect class="fig-box" x="204.5" y="96.5" width="84" height="68" rx="4"/>
   <path class="fig-line" d="M208 130 H284 M246 100 V160"/>
   <path class="stack-res" d="M208 160 L284 106"/>
   <text class="fig-note" x="210" y="126">x</text>
-  <text class="fig-text" x="246.0" y="184" text-anchor="middle">ŷ = 6x - 1</text>
+  <text class="fig-text" x="246.0" y="184" text-anchor="middle">ŷ = 6x − 1</text>
 </svg>
 ```
 
@@ -541,7 +541,7 @@ The result is flat and then rises with slope 6. A straight line has the same slo
   <path class="curves-c" d="M28 78.5 H88 M88 48.5 H148"/>
   <path class="curves-jump" d="M88 78.5 V48.5"/>
   <text class="fig-note" x="24" y="52.5" text-anchor="end">1</text>
-  <text class="fig-note" x="24" y="112.5" text-anchor="end">-1</text>
+  <text class="fig-note" x="24" y="112.5" text-anchor="end">−1</text>
   <text class="fig-text" x="28" y="18">step</text>
   <text class="fig-note" x="148" y="18" text-anchor="end">0 or 1</text>
   <rect class="fig-box" x="172.5" y="26.5" width="120" height="90" rx="3"/>
@@ -549,7 +549,7 @@ The result is flat and then rises with slope 6. A straight line has the same slo
   <path class="fig-line" d="M172 78.5 H292 M232 26 V116"/>
   <path class="curves-c" d="M172 78 L173.5 77.9 L175 77.8 L176.5 77.8 L178 77.7 L179.5 77.6 L181 77.5 L182.5 77.4 L184 77.3 L185.5 77.2 L187 77.1 L188.5 76.9 L190 76.8 L191.5 76.6 L193 76.4 L194.5 76.2 L196 76 L197.5 75.8 L199 75.5 L200.5 75.2 L202 74.9 L203.5 74.6 L205 74.2 L206.5 73.9 L208 73.5 L209.5 73 L211 72.6 L212.5 72.1 L214 71.6 L215.5 71 L217 70.4 L218.5 69.8 L220 69.2 L221.5 68.5 L223 67.9 L224.5 67.2 L226 66.5 L227.5 65.7 L229 65 L230.5 64.2 L232 63.5 L233.5 62.8 L235 62 L236.5 61.3 L238 60.5 L239.5 59.8 L241 59.1 L242.5 58.5 L244 57.8 L245.5 57.2 L247 56.6 L248.5 56 L250 55.4 L251.5 54.9 L253 54.4 L254.5 54 L256 53.5 L257.5 53.1 L259 52.8 L260.5 52.4 L262 52.1 L263.5 51.8 L265 51.5 L266.5 51.2 L268 51 L269.5 50.8 L271 50.6 L272.5 50.4 L274 50.2 L275.5 50.1 L277 49.9 L278.5 49.8 L280 49.7 L281.5 49.6 L283 49.5 L284.5 49.4 L286 49.3 L287.5 49.2 L289 49.2 L290.5 49.1 L292 49"/>
   <text class="fig-note" x="168" y="52.5" text-anchor="end">1</text>
-  <text class="fig-note" x="168" y="112.5" text-anchor="end">-1</text>
+  <text class="fig-note" x="168" y="112.5" text-anchor="end">−1</text>
   <text class="fig-text" x="172" y="18">sigmoid</text>
   <text class="fig-note" x="292" y="18" text-anchor="end">0 to 1</text>
   <rect class="fig-box" x="28.5" y="156.5" width="120" height="90" rx="3"/>
@@ -557,15 +557,15 @@ The result is flat and then rises with slope 6. A straight line has the same slo
   <path class="fig-line" d="M28 208.5 H148 M88 156 V246"/>
   <path class="curves-c" d="M28 238.5 L29.5 238.5 L31 238.5 L32.5 238.5 L34 238.5 L35.5 238.4 L37 238.4 L38.5 238.4 L40 238.4 L41.5 238.4 L43 238.4 L44.5 238.3 L46 238.3 L47.5 238.2 L49 238.2 L50.5 238.1 L52 238 L53.5 237.9 L55 237.8 L56.5 237.6 L58 237.4 L59.5 237.2 L61 236.9 L62.5 236.6 L64 236.2 L65.5 235.7 L67 235.1 L68.5 234.4 L70 233.5 L71.5 232.5 L73 231.3 L74.5 230 L76 228.4 L77.5 226.6 L79 224.6 L80.5 222.4 L82 219.9 L83.5 217.2 L85 214.4 L86.5 211.5 L88 208.5 L89.5 205.5 L91 202.6 L92.5 199.8 L94 197.1 L95.5 194.6 L97 192.4 L98.5 190.4 L100 188.6 L101.5 187 L103 185.7 L104.5 184.5 L106 183.5 L107.5 182.6 L109 181.9 L110.5 181.3 L112 180.8 L113.5 180.4 L115 180.1 L116.5 179.8 L118 179.6 L119.5 179.4 L121 179.2 L122.5 179.1 L124 179 L125.5 178.9 L127 178.8 L128.5 178.8 L130 178.7 L131.5 178.7 L133 178.6 L134.5 178.6 L136 178.6 L137.5 178.6 L139 178.6 L140.5 178.6 L142 178.5 L143.5 178.5 L145 178.5 L146.5 178.5 L148 178.5"/>
   <text class="fig-note" x="24" y="182.5" text-anchor="end">1</text>
-  <text class="fig-note" x="24" y="242.5" text-anchor="end">-1</text>
+  <text class="fig-note" x="24" y="242.5" text-anchor="end">−1</text>
   <text class="fig-text" x="28" y="148">tanh</text>
-  <text class="fig-note" x="148" y="148" text-anchor="end">-1 to 1</text>
+  <text class="fig-note" x="148" y="148" text-anchor="end">−1 to 1</text>
   <rect class="fig-box" x="172.5" y="156.5" width="120" height="90" rx="3"/>
   <path class="curves-guide" d="M172 178.5 H292 M172 238.5 H292"/>
   <path class="fig-line" d="M172 208.5 H292 M232 156 V246"/>
   <path class="curves-c" d="M172 208.5 L173.5 208.5 L175 208.5 L176.5 208.5 L178 208.5 L179.5 208.5 L181 208.5 L182.5 208.5 L184 208.5 L185.5 208.5 L187 208.5 L188.5 208.5 L190 208.5 L191.5 208.5 L193 208.5 L194.5 208.5 L196 208.5 L197.5 208.5 L199 208.5 L200.5 208.5 L202 208.5 L203.5 208.5 L205 208.5 L206.5 208.5 L208 208.5 L209.5 208.5 L211 208.5 L212.5 208.5 L214 208.5 L215.5 208.5 L217 208.5 L218.5 208.5 L220 208.5 L221.5 208.5 L223 208.5 L224.5 208.5 L226 208.5 L227.5 208.5 L229 208.5 L230.5 208.5 L232 208.5 L233.5 205.5 L235 202.5 L236.5 199.5 L238 196.5 L239.5 193.5 L241 190.5 L242.5 187.5 L244 184.5 L245.5 181.5 L247 178.5 L248.5 175.5 L250 172.5 L251.5 169.5 L253 166.5 L254.5 163.5 L256 160.5 L257.5 157.5 L258.2 156"/>
   <text class="fig-note" x="168" y="182.5" text-anchor="end">1</text>
-  <text class="fig-note" x="168" y="242.5" text-anchor="end">-1</text>
+  <text class="fig-note" x="168" y="242.5" text-anchor="end">−1</text>
   <text class="fig-text" x="172" y="148">ReLU</text>
   <text class="fig-note" x="292" y="148" text-anchor="end">0 and up</text>
 </svg>
@@ -587,8 +587,8 @@ The result is flat and then rises with slope 6. A straight line has the same slo
   <path class="bend-ghost" d="M30 228 L113.3 200"/>
   <path class="bend-res" d="M30 200 L113.3 200 L280 144"/>
   <circle class="bend-dot" cx="113.3" cy="200" r="3.5"/>
-  <text class="fig-note" x="30" y="194">flat at -4</text>
+  <text class="fig-note" x="30" y="194">flat at −4</text>
   <text class="fig-note" x="196" y="158" text-anchor="end">slope 6</text>
-  <text class="fig-text" x="121.3" y="214">bend at x = -0.5</text>
+  <text class="fig-text" x="121.3" y="214">bend at x = −0.5</text>
 </svg>
 ```

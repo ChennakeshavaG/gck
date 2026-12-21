@@ -21,7 +21,7 @@ The bias has no $x$ beside it because the bias is the weight on an input that is
 
 ## What really differs
 
-Take the rule of post 02 and apply it after each example instead of after the sum. The loss of one example is $L_i = \frac{1}{2} e_i^2$, its slope is $\partial L_i / \partial w = -e_i x_i$, and one step down that slope is
+Take the rule of [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) and apply it after each example instead of after the sum. The loss of one example is $L_i = \frac{1}{2} e_i^2$, its slope is $\partial L_i / \partial w = -e_i x_i$, and one step down that slope is
 
 $$
 w \leftarrow w - \eta\,(-e_i x_i) = w + \eta\,(y_i - \hat y_i)\,x_i
@@ -38,7 +38,7 @@ The perceptron passes its sum z through a step, which is flat on both sides, so 
 
 The perceptron's output is a step: $\hat y = 1$ when its weighted sum $z$ is at least 0, and $\hat y = 0$ otherwise ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). Its error can therefore only be $-1$, 0 or 1, so after a wrong answer its rule moves by the fixed amount $\eta x_i$, however wrong the answer was, while the linear neuron's step grows with its error.
 
-The step also means the perceptron rule cannot be derived the way post 02 derived the update: the step's slope is 0 on both flat parts and not defined at the jump, so the chain's product is 0 and gradient descent on the squared error would never move a step neuron's weights ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#why-the-perceptron-rule-is-not-gradient-descent) works this through). The perceptron rule was written down instead as a rule that corrects mistakes, and it is proven to finish when a straight line can separate the classes, and never to finish when none can. This is the sense in which the perceptron rule is not gradient descent: it has the shape of the LMS update, used one example at a time with an error of only $-1$, 0 or 1, but the squared error does not produce it. It is gradient descent on a different loss, the perceptron criterion, which counts only the wrong answers.
+The step also means the perceptron rule cannot be derived the way [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) derived the update: the step's slope is 0 on both flat parts and not defined at the jump, so the chain's product is 0 and gradient descent on the squared error would never move a step neuron's weights ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#why-the-perceptron-rule-is-not-gradient-descent) works this through). The perceptron rule was written down instead as a rule that corrects mistakes, and it is proven to finish when a straight line can separate the classes, and never to finish when none can. This is the sense in which the perceptron rule is not gradient descent: it has the shape of the LMS update, used one example at a time with an error of only $-1$, 0 or 1, but the squared error does not produce it. It is gradient descent on a different loss, the perceptron criterion, which counts only the wrong answers.
 
 | | Perceptron rule | Gradient descent |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ The same comparison shows where the plus sign and the extra $x$ belong: next to 
 
 ## The notebook in one picture
 
-The program is a Jupyter notebook: Python cells run one after another, each showing its output. It uses TensorFlow, a Python library for building and training neural networks, to train one neuron with no hidden layer and the identity activation, $\hat y = wx + b$ (post 01).
+The program is a Jupyter notebook: Python cells run one after another, each showing its output. It uses TensorFlow, a Python library for building and training neural networks, to train one neuron with no hidden layer and the identity activation, $\hat y = wx + b$ ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)).
 
 ```figure
 pipeline
@@ -125,7 +125,7 @@ $$
 L = \frac{1}{N} \sum_{i=1}^{N} (y_i - \hat y_i)^2
 $$
 
-with $N = 313$. This loss has no $\frac{1}{2}$, unlike the week's $J = \frac{1}{2N} \sum e_i^2$. Without the half, the slope of $e^2$ is $2e$ instead of $e$, so every gradient is twice as large as in post 03: $\partial L / \partial w = -\frac{2}{N} \sum e_i x_i$. The notebook's learning rate of 0.05 therefore moves the weights exactly as far as a rate of 0.1 would with the half. The lowest point is the same either way.
+with $N = 313$. This loss has no $\frac{1}{2}$, unlike the week's $J = \frac{1}{2N} \sum e_i^2$. Without the half, the slope of $e^2$ is $2e$ instead of $e$, so every gradient is twice as large as in [All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/): $\partial L / \partial w = -\frac{2}{N} \sum e_i x_i$. The notebook's learning rate of 0.05 therefore moves the weights exactly as far as a rate of 0.1 would with the half. The lowest point is the same either way.
 
 ## The training loop, and what GradientTape does
 
@@ -143,14 +143,14 @@ for epoch in range(1, epochs + 1):
 
 Each time round the loop, the neuron predicts all 313 training cars, the loss is measured, the two gradients are found, and both parameters take one step: `assign_sub` subtracts in place, so `w.assign_sub(eta * dw)` is `w -= eta * dw`, the update $w \leftarrow w - \eta\, \partial L / \partial w$. (The full cell also stores each loss and prints it at epoch 1 and every 20th epoch.)
 
-`tf.GradientTape` does the calculus. Inside the `with` block it records every operation that touches `w` and `b`, as a list of steps. `tape.gradient(loss, [w, b])` then walks that list backwards and multiplies the local slope of each step, the chain rule of post 02. Working out derivatives this way, from a record of the computation, is called **automatic differentiation**. Every deep learning library has it, and it is backpropagation done for you.
+`tf.GradientTape` does the calculus. Inside the `with` block it records every operation that touches `w` and `b`, as a list of steps. `tape.gradient(loss, [w, b])` then walks that list backwards and multiplies the local slope of each step, the chain rule of [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). Working out derivatives this way, from a record of the computation, is called **automatic differentiation**. Every deep learning library has it, and it is backpropagation done for you.
 
 ```figure
 tape
 What the tape records for this neuron. Solid arrows are the forward pass; dashed arrows go back, each carrying the local slope beside it. Multiplied together and summed over the rows, they give the gradient.
 ```
 
-So `tape.gradient` is built in, and it computes what post 02 derived by hand. The same loop without TensorFlow, with the hand-derived gradients, is a few lines of NumPy:
+So `tape.gradient` is built in, and it computes what [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) derived by hand. The same loop without TensorFlow, with the hand-derived gradients, is a few lines of NumPy:
 
 ```python
 x, y = X_train_s[:, 0], y_train_s[:, 0]   # 313 standardized values each
@@ -178,9 +178,9 @@ The strip is the 313 training rows; a diamond marks one update of the weights. B
 
 The notebook uses batch descent, so one epoch is one update, and 200 epochs are 200 updates. The one-point example of [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) was one epoch of a data set with one row.
 
-To compare learning rates, each rate gets its own full run: start again from the same weights, train for the same 200 epochs, and compare the loss curves. This is the grid search of post 04.
+To compare learning rates, each rate gets its own full run: start again from the same weights, train for the same 200 epochs, and compare the loss curves. This is the grid search of [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
 
-Values such as 0.1, 0.01 and 0.001, taken from the first set that post 04 gives, are common first tries because they have worked on many problems; they are habits, not standards. A rule of thumb says a small data set wants a small rate and a large one can take a larger rate. The scale of the features sets the safe range more directly: the loss is a mean, so adding rows does not by itself change how large a step is safe. On these standardized columns any rate below 1 settles, and above 1 the loss grows. With raw horsepower the numbers are very different. Without the half, the bowl's steepness in $w$ is twice the mean of $x^2$, and a step stays safe only while $\eta$ is below 2 divided by that steepness, that is below 1 over the mean of $x^2$. Horsepower values are around 100, so the mean of $x^2$ is about 10,000 and the rate would have to be below about 0.0001. The bowl is about 10,000 times less steep in $b$ (its input is always 1), so at such a rate each epoch moves the bias only a tiny part of the way, and it would take a very long time to settle. That is why the notebook standardizes first.
+Values such as 0.1, 0.01 and 0.001, taken from the first set that the same post gives, are common first tries because they have worked on many problems; they are habits, not standards. A rule of thumb says a small data set wants a small rate and a large one can take a larger rate. The scale of the features sets the safe range more directly: the loss is a mean, so adding rows does not by itself change how large a step is safe. On these standardized columns any rate below 1 settles, and above 1 the loss grows. With raw horsepower the numbers are very different. Without the half, the bowl's steepness in $w$ is twice the mean of $x^2$, and a step stays safe only while $\eta$ is below 2 divided by that steepness, that is below 1 over the mean of $x^2$. Horsepower values are around 100, so the mean of $x^2$ is about 10,000 and the rate would have to be below about 0.0001. The bowl is about 10,000 times less steep in $b$ (its input is always 1), so at such a rate each epoch moves the bias only a tiny part of the way, and it would take a very long time to settle. That is why the notebook standardizes first.
 
 ## Reading the output
 
@@ -215,7 +215,7 @@ loss
 The training loss over 200 epochs, from the notebook's printed values. It falls fast from 1.020, looks flat on the dashed line at 0.388 from about epoch 40, and stops changing at six decimals from epoch 80.
 ```
 
-The curve is flat long before epoch 200, so training could have stopped much earlier; when to stop is part of post 06.
+The curve is flat long before epoch 200, so training could have stopped much earlier; when to stop is part of [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#when-to-stop).
 
 ```figure
 fit
@@ -554,8 +554,8 @@ The made-up cars are a little closer to a straight line than the real ones, so t
 > 2. Batch descent updates once per epoch: 200 updates. The LMS rule updates after every row: $313 \times 200 = 62{,}600$ updates.
 > 3. (a) Too small a rate: raise it, or run longer. (b) Converged: 0.388 is the lowest MSE a straight line can reach here, so more epochs or a different rate change nothing; a better fit needs a different model. (c) Too large a rate: lower it (for these standardized columns, below 1).
 > 4. The gradients halve. The lowest point does not move, since halving every value of the loss leaves the same best $w$ and $b$. Each step is half as long, so training is slower: the distance to the best weight shrinks by $1 - \eta = 0.95$ per epoch instead of 0.9. A rate of 0.1 gives back the original run.
-> 5. The extra loss above the floor is the distance from the best weight, squared. The starting weight is about $+0.013$, on the wrong side of 0, so the distance is $0.013 + 0.78 = 0.795$ and the extra loss is $0.795^2 \approx 0.632$: $0.388 + 0.632 = 1.020$. From $w = 0$ the distance is 0.78, the extra loss is $r^2 = 0.612$, and the first loss is $0.388 + 0.612 = 1$ exactly, the variance of a standardized column.
-> 6. Forward: $w, x, b \to \hat y = wx + b \to e = y - \hat y \to L = e^2$ (for one row of the notebook's loss). Backward slopes: $\partial L / \partial e = 2e$, $\partial e / \partial \hat y = -1$, $\partial \hat y / \partial w = x$ (and $\partial \hat y / \partial b = 1$). Product: $\partial L / \partial w = 2e \times (-1) \times x = -2ex$. Averaged over the $N$ rows, this is $-\frac{2}{N}\sum e_i x_i$. With the week's $\frac{1}{2}e^2$ it is $-e x$, as in post 02.
+> 5. The extra loss above the floor is the distance from the best weight, squared. The starting weight is about $+0.013$, on the wrong side of 0, so the distance is $0.0128 + 0.782 = 0.795$ and the extra loss is $0.795^2 \approx 0.632$: $0.388 + 0.632 = 1.020$. From $w = 0$ the distance is 0.78, the extra loss is $r^2 = 0.612$, and the first loss is $0.388 + 0.612 = 1$ exactly, the variance of a standardized column.
+> 6. Forward: $w, x, b \to \hat y = wx + b \to e = y - \hat y \to L = e^2$ (for one row of the notebook's loss). Backward slopes: $\partial L / \partial e = 2e$, $\partial e / \partial \hat y = -1$, $\partial \hat y / \partial w = x$ (and $\partial \hat y / \partial b = 1$). Product: $\partial L / \partial w = 2e \times (-1) \times x = -2ex$. Averaged over the $N$ rows, this is $-\frac{2}{N}\sum e_i x_i$. With the week's $\frac{1}{2}e^2$ it is $-e x$, as in [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
 
 ## Figures
 

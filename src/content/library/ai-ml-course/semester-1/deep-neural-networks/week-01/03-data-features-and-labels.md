@@ -1,7 +1,7 @@
 ---
 title: "[Draft] Data, features and labels"
 date: 2026-10-25
-description: "A data set is a table of examples, each a row of features with a label to predict. Text and images fit the same shape once each word or pixel counts as a feature, which gives an image tens of thousands of features. What the labels hold decides the kind of learning and the kind of task."
+description: "A data set is a table of examples, each a row of features with a label to predict. Text and images fit the same shape once each word or pixel counts as a feature, which gives an image tens or hundreds of thousands of features. What the labels hold decides the kind of learning and the kind of task."
 ---
 
 Every model in this course learns from a data set, and the shape of that data explains much of why deep learning is needed. A table of houses has a few columns, a photo has tens of thousands of pixels, and a sentence has as many words as it happens to have.
@@ -43,7 +43,7 @@ $$
 \mathcal{D} = \{X, t\}
 $$
 
-$\mathcal{D}$ is the data set. $X$ holds the features: $N$ rows, one per example, and $d$ columns, one per feature, so it is a matrix of $N$ by $d$ numbers ([Why linear algebra](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/)). $t$ holds the targets, one per example, so it is a list of $N$ numbers. For the houses in the figure, $N = 4$ and $d = 3$. Books differ in their letters: the Machine Learning subject writes the label as $y$ and counts columns with $p$, so $t$ and $y$ name the same thing, and so do $d$ and $p$.
+$\mathcal{D}$ is the data set. $X$ holds the features: $N$ rows, one per example, and $d$ columns, one per feature, so it is a matrix of $N$ by $d$ numbers ([Why machine learning needs linear algebra](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/)). $t$ holds the targets, one per example, so it is a list of $N$ numbers. For the houses in the figure, $N = 4$ and $d = 3$. Books differ in their letters: the Machine Learning subject writes the label as $y$ and counts columns with $p$, so $t$ and $y$ name the same thing, and so do $d$ and $p$.
 
 The number of features $d$ is also called the number of **dimensions**, because each feature is one axis and each example is a point in a space with $d$ axes. As features are added, the **dimensionality** of the data grows. Many features bring problems of their own, such as columns that match the target by chance ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)).
 
@@ -74,7 +74,7 @@ That gives images far more features than tables. An image of 224 by 224 pixels, 
 | One example | Features |
 | --- | --- |
 | a house in the table above | 3 |
-| a row of a typical business table | tens, or a few hundred at most |
+| a row of a typical business table | tens to a few hundred, rarely more than 500 |
 | the sentence above | 6 |
 | a grey image, 224 by 224 | 50,176 |
 | a colour image, 224 by 224 | 150,528 |
@@ -91,7 +91,7 @@ The kind of learning follows from what each example holds ([Three kinds of learn
 | Unsupervised | features only, $x_i$ | clustering, making synthetic data |
 | Reinforcement | no examples at the start: an agent acts and is scored | learning by trial and error |
 
-In supervised learning the model learns to give the label from the features. In unsupervised learning no labels are given, and the model finds the pattern the data follows, such as groups of similar examples, which is clustering. Making new data that looks real, such as faces of nobody, is also unsupervised; one network for it is the generative adversarial network (GAN), which comes in a later course. In reinforcement learning an agent acts in an environment over a series of steps and receives a reward or a penalty, so it learns by trial and error ([Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/)). It has a subject of its own next semester. This course is mostly about supervised learning, which runs in two stages.
+In supervised learning the model learns to give the label from the features. In unsupervised learning no labels are given, and the model finds the pattern the data follows, such as groups of similar examples, which is clustering. Making new data that looks real, such as faces of nobody, is also unsupervised; one network for it is the generative adversarial network (GAN), which this subject does not cover. In reinforcement learning an agent acts in an environment over a series of steps and receives a reward or a penalty, so it learns by trial and error ([Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/)). It has a subject of its own next semester. This course is mostly about supervised learning, which runs in two stages.
 
 ```figure
 supervised
@@ -137,7 +137,7 @@ The last five are **sequence learning**: the input, the output or both are seque
 - A data set is a table: each row is an example, each column a feature, and one column is the label (target) to predict. A column that only names the row, such as an ID, is not a feature.
 - $\mathcal{D} = \{X, t\}$: $X$ is $N$ examples by $d$ features, and $t$ holds the $N$ targets. $d$ is the number of dimensions.
 - Features must be numbers. In text each token is a feature, in an image each pixel. A grey pixel is one number from 0 to 255, a colour pixel three, one per channel.
-- A colour image of 224 by 224 pixels has 150,528 features, against tens, or a few hundred at most, in a typical table.
+- A colour image of 224 by 224 pixels has 150,528 features, against tens to a few hundred, rarely more than 500, in a typical table.
 - Supervised data holds $(x_i, y_i)$ pairs and unsupervised data only $x_i$; reinforcement learning learns from rewards for its actions.
 - Regression predicts an amount and classification a category: binary, multi-class (exactly one of many) or multi-label (any number of many). Sequence learning has a sequence as its input, its output or both.
 
@@ -171,27 +171,27 @@ The last five are **sequence learning**: the input, the output or both are seque
   <text class="fig-note" x="94" y="52" text-anchor="middle">Bedrooms</text>
   <text class="fig-note" x="157" y="52" text-anchor="middle">Location</text>
   <text class="fig-note" x="215" y="52" text-anchor="middle">Sq ft</text>
-  <text class="fig-note" x="265" y="52" text-anchor="middle">Price</text>
+  <text class="fig-text" x="265" y="52" text-anchor="middle">Price</text>
   <text class="fig-note" x="50" y="72" text-anchor="middle">1</text>
   <text class="fig-note" x="94" y="72" text-anchor="middle">3</text>
   <text class="fig-note" x="157" y="72" text-anchor="middle">Urban</text>
   <text class="fig-note" x="215" y="72" text-anchor="middle">1500</text>
-  <text class="fig-note" x="265" y="72" text-anchor="middle">350K</text>
+  <text class="fig-text" x="265" y="72" text-anchor="middle">350K</text>
   <text class="fig-note" x="50" y="92" text-anchor="middle">2</text>
   <text class="fig-note" x="94" y="92" text-anchor="middle">2</text>
   <text class="fig-note" x="157" y="92" text-anchor="middle">Suburban</text>
   <text class="fig-note" x="215" y="92" text-anchor="middle">1200</text>
-  <text class="fig-note" x="265" y="92" text-anchor="middle">280K</text>
+  <text class="fig-text" x="265" y="92" text-anchor="middle">280K</text>
   <text class="fig-note" x="50" y="112" text-anchor="middle">3</text>
   <text class="fig-note" x="94" y="112" text-anchor="middle">4</text>
   <text class="fig-note" x="157" y="112" text-anchor="middle">Urban</text>
   <text class="fig-note" x="215" y="112" text-anchor="middle">2000</text>
-  <text class="fig-note" x="265" y="112" text-anchor="middle">520K</text>
+  <text class="fig-text" x="265" y="112" text-anchor="middle">520K</text>
   <text class="fig-note" x="50" y="132" text-anchor="middle">4</text>
   <text class="fig-note" x="94" y="132" text-anchor="middle">3</text>
   <text class="fig-note" x="157" y="132" text-anchor="middle">Rural</text>
   <text class="fig-note" x="215" y="132" text-anchor="middle">1800</text>
-  <text class="fig-note" x="265" y="132" text-anchor="middle">310K</text>
+  <text class="fig-text" x="265" y="132" text-anchor="middle">310K</text>
   <path class="fig-line" d="M67 34 V28 H237 V34"/>
   <text class="fig-text" x="152" y="20" text-anchor="middle">features, d = 3</text>
   <path class="fig-line" d="M243 34 V28 H287 V34"/>
@@ -207,24 +207,24 @@ The last five are **sequence learning**: the input, the output or both are seque
   <defs><marker id="features-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <text class="fig-text" x="8" y="20">house: 3</text>
   <rect class="features-cell" x="8.5" y="28.5" width="20" height="23" rx="3"/>
-  <text class="fig-note" x="18.5" y="44" text-anchor="middle">3</text>
+  <text class="fig-text" x="18.5" y="44" text-anchor="middle">3</text>
   <rect class="features-cell" x="34.5" y="28.5" width="46" height="23" rx="3"/>
-  <text class="fig-note" x="57.5" y="44" text-anchor="middle">Urban</text>
+  <text class="fig-text" x="57.5" y="44" text-anchor="middle">Urban</text>
   <rect class="features-cell" x="86.5" y="28.5" width="39" height="23" rx="3"/>
-  <text class="fig-note" x="106" y="44" text-anchor="middle">1500</text>
+  <text class="fig-text" x="106" y="44" text-anchor="middle">1500</text>
   <text class="fig-text" x="8" y="76">sentence: 6</text>
   <rect class="features-cell" x="8.5" y="84.5" width="20" height="23" rx="3"/>
-  <text class="fig-note" x="18.5" y="100" text-anchor="middle">I</text>
+  <text class="fig-text" x="18.5" y="100" text-anchor="middle">I</text>
   <rect class="features-cell" x="34.5" y="84.5" width="39" height="23" rx="3"/>
-  <text class="fig-note" x="54" y="100" text-anchor="middle">love</text>
+  <text class="fig-text" x="54" y="100" text-anchor="middle">love</text>
   <rect class="features-cell" x="79.5" y="84.5" width="26" height="23" rx="3"/>
-  <text class="fig-note" x="92.5" y="100" text-anchor="middle">to</text>
+  <text class="fig-text" x="92.5" y="100" text-anchor="middle">to</text>
   <rect class="features-cell" x="111.5" y="84.5" width="46" height="23" rx="3"/>
-  <text class="fig-note" x="134.5" y="100" text-anchor="middle">learn</text>
+  <text class="fig-text" x="134.5" y="100" text-anchor="middle">learn</text>
   <rect class="features-cell" x="163.5" y="84.5" width="39" height="23" rx="3"/>
-  <text class="fig-note" x="183" y="100" text-anchor="middle">deep</text>
+  <text class="fig-text" x="183" y="100" text-anchor="middle">deep</text>
   <rect class="features-cell" x="208.5" y="84.5" width="66" height="23" rx="3"/>
-  <text class="fig-note" x="241.5" y="100" text-anchor="middle">learning</text>
+  <text class="fig-text" x="241.5" y="100" text-anchor="middle">learning</text>
   <text class="fig-text" x="8" y="132">image: 16 pixels</text>
   <rect class="features-hi" x="8" y="140" width="11" height="11"/>
   <rect class="features-hi" x="20" y="140" width="11" height="11"/>
@@ -368,16 +368,16 @@ The last five are **sequence learning**: the input, the output or both are seque
   <rect class="supervised-back" x="14.5" y="8.5" width="71" height="39" rx="3"/>
   <rect class="supervised-back" x="11.5" y="11.5" width="71" height="39" rx="3"/>
   <rect class="fig-box" id="supervised-in" x="8.5" y="14.5" width="71" height="39" rx="3"/>
-  <text class="fig-note" x="44" y="31" text-anchor="middle">training</text>
-  <text class="fig-note" x="44" y="45" text-anchor="middle">inputs</text>
+  <text class="fig-note" x="44" y="29" text-anchor="middle">training</text>
+  <text class="fig-note" x="44" y="42" text-anchor="middle">inputs</text>
   <rect class="supervised-back" x="220.5" y="8.5" width="71" height="39" rx="3"/>
   <rect class="supervised-back" x="217.5" y="11.5" width="71" height="39" rx="3"/>
   <rect class="fig-box" id="supervised-lab" x="214.5" y="14.5" width="71" height="39" rx="3"/>
-  <text class="fig-note" x="250" y="31" text-anchor="middle">training</text>
-  <text class="fig-note" x="250" y="45" text-anchor="middle">labels</text>
+  <text class="fig-note" x="250" y="29" text-anchor="middle">training</text>
+  <text class="fig-note" x="250" y="42" text-anchor="middle">labels</text>
   <rect class="fig-box" id="supervised-sl" x="110.5" y="14.5" width="79" height="39" rx="3"/>
-  <text class="fig-note" x="150" y="31" text-anchor="middle">supervised</text>
-  <text class="fig-note" x="150" y="45" text-anchor="middle">learning</text>
+  <text class="fig-note" x="150" y="29" text-anchor="middle">supervised</text>
+  <text class="fig-note" x="150" y="42" text-anchor="middle">learning</text>
   <path class="fig-line" d="M87 34 H110" marker-end="url(#supervised-arrow)" data-to="supervised-sl"/>
   <path class="fig-line" d="M214 34 H190" marker-end="url(#supervised-arrow)" data-to="supervised-sl"/>
   <path class="fig-line" d="M150 54 V80" marker-end="url(#supervised-arrow)" data-to="supervised-model"/>
@@ -414,12 +414,12 @@ The last five are **sequence learning**: the input, the output or both are seque
   <text class="fig-text" x="98" y="58" text-anchor="middle">350K</text>
   <text class="fig-text" x="8" y="84">binary</text>
   <rect class="outputs-on" x="8.5" y="92.5" width="95" height="23" rx="3"/>
-  <text class="fig-note" x="56" y="108" text-anchor="middle">dog</text>
+  <text class="fig-text" x="56" y="108" text-anchor="middle">dog</text>
   <rect class="outputs-off" x="112.5" y="92.5" width="95" height="23" rx="3"/>
   <text class="fig-note" x="160" y="108" text-anchor="middle">not dog</text>
   <text class="fig-text" x="8" y="140">multi-class</text>
   <rect class="outputs-on" x="8.5" y="148.5" width="63" height="23" rx="3"/>
-  <text class="fig-note" x="40" y="164" text-anchor="middle">dog</text>
+  <text class="fig-text" x="40" y="164" text-anchor="middle">dog</text>
   <rect class="outputs-off" x="80.5" y="148.5" width="63" height="23" rx="3"/>
   <text class="fig-note" x="112" y="164" text-anchor="middle">cat</text>
   <rect class="outputs-off" x="152.5" y="148.5" width="63" height="23" rx="3"/>
@@ -428,11 +428,11 @@ The last five are **sequence learning**: the input, the output or both are seque
   <text class="fig-note" x="256" y="164" text-anchor="middle">fish</text>
   <text class="fig-text" x="8" y="196">multi-label</text>
   <rect class="outputs-on" x="8.5" y="204.5" width="63" height="23" rx="3"/>
-  <text class="fig-note" x="40" y="220" text-anchor="middle">dog</text>
+  <text class="fig-text" x="40" y="220" text-anchor="middle">dog</text>
   <rect class="outputs-on" x="80.5" y="204.5" width="63" height="23" rx="3"/>
-  <text class="fig-note" x="112" y="220" text-anchor="middle">ball</text>
+  <text class="fig-text" x="112" y="220" text-anchor="middle">ball</text>
   <rect class="outputs-on" x="152.5" y="204.5" width="63" height="23" rx="3"/>
-  <text class="fig-note" x="184" y="220" text-anchor="middle">grass</text>
+  <text class="fig-text" x="184" y="220" text-anchor="middle">grass</text>
   <rect class="outputs-off" x="224.5" y="204.5" width="63" height="23" rx="3"/>
   <text class="fig-note" x="256" y="220" text-anchor="middle">car</text>
 </svg>

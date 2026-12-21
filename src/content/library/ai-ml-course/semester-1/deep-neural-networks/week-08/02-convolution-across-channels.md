@@ -36,7 +36,7 @@ Y(i, j) &= \sum_{c=1}^{C_{in}} O_c(i, j) + b
 \end{aligned}
 $$
 
-$O_c$ is the partial map of channel $c$, the middle column of the figure above.
+$O_c$ is the partial map of channel $c$, in the column of partial maps in the figure above.
 
 The parameters of one filter follow from its shape. A slice of $k$ by $k$ has $k \times k$ weights, there are $C_{in}$ slices, and there is one bias:
 
@@ -69,7 +69,7 @@ $$
 
 The other three positions work the same way, with the window moved one column right, one row down, or both. Channel 1 gives the partial map with rows $-6, 12$ and $-6, 8$. Channel 2 gives rows $4, 0$ and $0, 4$: on two of the windows the centre is a 1 and its four neighbours are 0s. The two maps add to the output, with rows $-2, 12$ and $-6, 12$.
 
-The demo runs the same steps. Press step to move the window and watch the three small maps fill: what channel 1 gives, what channel 2 gives, and their sum plus the bias. In the output map a negative value is tinted orange, a positive one blue, and a 0 is left plain. The second example is another input with a bias of 1, and the third is the 2 by 2 filter worked next. Before pressing step on the third, predict the size of its output.
+The demo runs the same steps. Press step to move the window and watch the three small maps fill: what channel 1 gives, what channel 2 gives, and their sum plus the bias. In the output map a negative value is tinted orange, a positive one blue, and a 0 is left plain. The second example is another input, with a 1 in the centre of slice 2 and a bias of 1, and the third is the 2 by 2 filter worked next. Before pressing step on the third, predict the size of its output.
 
 ```js canvas title="One filter across two channels" size=340x520 hide-code
 // One filter on a two-channel input. Each channel is drawn with the
@@ -261,7 +261,7 @@ A slice 2 wide fits $4 - 2 + 1 = 3$ times along each side, so the whole output i
 
 ```figure
 many
-A layer of 64 filters on a 32 by 32 colour image, with no padding. Each filter is 3 deep because the input has 3 channels, and filter k gives map k. Stacked in filter order, the 64 maps are the output, 30 by 30 by 64.
+A layer of 64 filters on a 32 by 32 colour image, with no padding. Each filter is 3 deep because the input has 3 channels, and filter 1 gives map 1, filter 2 gives map 2, and so on. Stacked in filter order, the 64 maps are the output, 30 by 30 by 64.
 ```
 
 One filter gives one map, so a layer that should give many maps has many filters. Each filter has its own weights, slides over the whole input, and gives its own map, and the maps are stacked one behind another in a fixed order. The number of maps in the stack is the number of **output channels** of the layer, and it equals the number of filters. On a 32 by 32 by 3 image, 64 filters of 3 by 3 at stride 1 with no padding give an output of $30 \times 30 \times 64$: the 3 is the colour channels of the input, the 64 comes from the 64 filters, and the 30 is the number of positions a 3 wide kernel has across 32 pixels, $32 - 3 + 1$ ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) gives the general rule).
@@ -344,7 +344,7 @@ $$
 \end{aligned}
 $$
 
-The output size along each side comes from the output-size formula of [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/):
+The output size along each side comes from the output-size formula of [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#the-output-size-formula):
 
 $$
 \begin{aligned}
@@ -352,6 +352,8 @@ $$
 &= \lfloor 111.5 \rfloor + 1 = 112
 \end{aligned}
 $$
+
+The brackets $\lfloor \cdot \rfloor$, the floor, round down to a whole number; that post explains why.
 
 So each image gives $112 \times 112 \times 64$ values:
 

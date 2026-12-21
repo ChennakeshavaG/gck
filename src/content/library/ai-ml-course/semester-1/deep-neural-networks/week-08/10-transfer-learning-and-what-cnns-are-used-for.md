@@ -43,7 +43,7 @@ model.fc = nn.Linear(model.fc.in_features, 5)       # new head, 2048 -> 5, train
 
 ```figure
 strategies
-The same network four ways. Plain layers are frozen and keep their ImageNet weights; filled layers train. Feature extraction trains only the head, selective fine-tuning also the later layers, fine-tuning every layer with small steps, and training from scratch every layer, from a random start or from pre-trained weights.
+Three ways to reuse the network, and training every layer for comparison. Plain layers are frozen and keep their ImageNet weights; filled layers train. Feature extraction trains only the head, selective fine-tuning also the later layers, fine-tuning every layer with small steps, and the last row trains every layer, from a random start or from pre-trained weights.
 ```
 
 **Feature extraction** freezes all the pre-trained layers and trains only the new head. The kept layers turn each image into a list of features, and the head learns to classify those features, the way a small network is trained on a table of columns. Frozen layers give the same output for the same image every time, so their output for each training image can be computed once and stored, and training then only runs the head over the stored features. This rules out random augmentation (described under practice below), since each changed copy of an image gives new features. That is the same trade as a cached query result: compute the expensive part once and read it many times.
@@ -76,10 +76,10 @@ grid
 How much to retrain, by the size of the data set (across) and its similarity to ImageNet (down). Each cell holds the strategy that suits it.
 ```
 
-- The 500 dog photos are small and similar: feature extraction. ImageNet holds more than a hundred dog breeds, so the frozen features already separate them, and 500 images are enough for a head of a few thousand weights.
+- The 500 dog photos are small and similar: feature extraction. ImageNet holds more than a hundred dog breeds, so the frozen features already separate them, and 500 images are enough for a head of about ten thousand weights.
 - The million shop photos are large and similar: fine-tune all layers with a small learning rate. That much data can adjust every layer without overfitting, and the pre-trained start shortens training.
 - The 800 thermal images are small and different: selective fine-tuning. They show heat, not visible light, so the later features fit badly and need retraining, while the early ones still find edges. Training a whole network from scratch on 800 images would overfit them.
-- The 2 million satellite tiles are large and different: train from scratch, meaning every layer retrains. With 2 million images there is enough data to learn every layer, and pre-trained weights may still be the starting point. Multispectral tiles record more bands of light than red, green and blue, so the pre-trained first layer, whose filters must have the depth of their input ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)), does not fit them; a common fix widens that one layer and keeps the rest pre-trained.
+- The 2 million satellite tiles are large and different: train every layer. With 2 million images there is enough data to learn every layer, either from random weights (from scratch) or from pre-trained weights as a starting point, if they fit. Started from pre-trained weights, this differs from fine-tuning in how far the weights may move: fine-tuning keeps them close with a small learning rate, while 2 million different images can carry every layer a long way from where it started. Multispectral tiles record more bands of light than red, green and blue, so the pre-trained first layer, whose filters must have the depth of their input ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)), does not fit them; a common fix widens that one layer and keeps the rest pre-trained.
 
 The grid has no fixed numbers on its edges: whether 800 images is "small" depends on how many classes there are and how hard they are to tell apart. A data set between small and large moves the choice towards the middle: the more data, the more layers are unfrozen.
 
@@ -102,7 +102,7 @@ CNNs are used for much more:
 
 | Use | Input | Output |
 | --- | --- | --- |
-| face recognition | a face | whose face it is ([Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/)) |
+| face recognition | a face | whose face it is ([Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face)) |
 | style transfer | a photo and a painting | the photo in the painting's style |
 | image generation (GANs, VAEs) | random numbers | a new image |
 | super-resolution | a small or blurred image | a sharper, larger one |
@@ -111,7 +111,7 @@ CNNs are used for much more:
 | time series | a sequence of readings | a forecast or a class, with 1D convolution |
 | graphs | nodes and their links | a class per node, with graph convolution |
 
-A 1D convolution slides a kernel along one axis only, time, in place of the two axes of an image. A graph convolution combines each node's values with its neighbours' values, the way an image convolution combines each pixel with the pixels around it.
+GANs (generative adversarial networks) and VAEs (variational autoencoders) are networks that learn to generate new images like the ones they were trained on. A 1D convolution slides a kernel along one axis only, time, in place of the two axes of an image. A graph convolution combines each node's values with its neighbours' values, the way an image convolution combines each pixel with the pixels around it.
 
 ## Training a CNN well in practice
 
@@ -120,7 +120,7 @@ augment
 One training image and four changed copies: flipped, rotated, cropped and dimmer. Each copy keeps the label "house", so the network sees five examples where there was one.
 ```
 
-**Data augmentation** makes more training examples from the ones there are, by changes that keep the label: flipping, rotating, cropping, shifting, and changing brightness, contrast or colour (colour jittering). A network that has seen houses at slight angles and in dim light recognises them that way at test time, so augmentation reduces overfitting. It is usually applied at random as images are loaded, so each epoch sees slightly different copies, and only to the training set. A change must keep the label: a photo of a cat flipped left to right is still a cat, but a handwritten 6 turned upside down is a 9.
+**Data augmentation** makes more training examples from the ones there are, by changes that keep the label: flipping, rotating, cropping, shifting, and changing brightness, contrast or colour (colour jittering). A network that has seen houses at slight angles and in dim light recognises them that way at test time, so augmentation reduces overfitting. It is usually applied at random as images are loaded, so each epoch (one pass through all the training images, as in [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/#generalising-on-the-four-points)) sees slightly different copies, and only to the training set. A change must keep the label: a photo of a cat flipped left to right is still a cat, but a handwritten 6 turned upside down is a 9.
 
 The rest of the practice is mostly what earlier weeks taught, applied to images:
 
@@ -147,7 +147,7 @@ To practise, build a small CNN from scratch on CIFAR-10, try a few architectures
 - It works because early layers learn general features (edges, colours, textures) that suit almost any image task; later layers are more specific to the source task.
 - The recipe: keep the pre-trained layers, replace the head with one that has an output per new class, and train. Frozen layers keep their weights.
 - Feature extraction trains only the head; selective fine-tuning also the later layers; fine-tuning every layer with a small learning rate, so the trained weights are adjusted and not wiped out.
-- Small and similar data: feature extraction. Large and similar: fine-tune all. Small and different: selective fine-tuning. Large and different: train from scratch.
+- Small and similar data: feature extraction. Large and similar: fine-tune all. Small and different: selective fine-tuning. Large and different: train every layer.
 - How many parameters train depends on the network: 10,245 of about 25 million for a 5-class head on ResNet-50, but 73% for a small CNN whose fully connected end holds most of its parameters.
 - Classification gives one label per image, detection a box and a label per object, segmentation a class per pixel. Detection and segmentation usually sit on a pre-trained backbone.
 - Data augmentation makes new training images by changes that keep the label, and reduces overfitting.
@@ -217,7 +217,7 @@ To practise, build a small CNN from scratch on CIFAR-10, try a few architectures
 ```
 
 ```html figure=strategies
-<svg viewBox="0 0 300 264" role="img" aria-label="Four rows, each the same network of conv 1 to conv 4 and a head, drawn as five segments, with a key under the column names: plain means frozen, filled means trains. Feature extraction: four frozen segments and a training head. Selective fine-tuning: conv 1 and conv 2 frozen, conv 3, conv 4 and the head training. Fine-tuning: all five training, with small steps. From scratch: all five training, from a random start or from pre-trained weights.">
+<svg viewBox="0 0 300 264" role="img" aria-label="Four rows, each the same network of conv 1 to conv 4 and a head, drawn as five segments, with a key under the column names: plain means frozen, filled means trains. Feature extraction: four frozen segments and a training head. Selective fine-tuning: conv 1 and conv 2 frozen, conv 3, conv 4 and the head training. Fine-tuning: all five training, with small steps. Train every layer: all five training, from a random start or from pre-trained weights.">
   <style>.strategies-on { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; }</style>
   <text class="fig-note" x="38" y="16" text-anchor="middle">conv 1</text>
   <text class="fig-note" x="94" y="16" text-anchor="middle">conv 2</text>
@@ -248,8 +248,8 @@ To practise, build a small CNN from scratch on CIFAR-10, try a few architectures
   <rect class="strategies-on" x="124.5" y="158.5" width="51" height="24" rx="3"/>
   <rect class="strategies-on" x="180.5" y="158.5" width="51" height="24" rx="3"/>
   <rect class="strategies-on" x="236.5" y="158.5" width="51" height="24" rx="3"/>
-  <text class="fig-text" x="12" y="206">from scratch</text>
-  <text class="fig-note" x="288" y="206" text-anchor="end">random or pre-trained start</text>
+  <text class="fig-text" x="12" y="206">train every layer</text>
+  <text class="fig-note" x="288" y="206" text-anchor="end">random or pre-trained</text>
   <rect class="strategies-on" x="12.5" y="214.5" width="51" height="24" rx="3"/>
   <rect class="strategies-on" x="68.5" y="214.5" width="51" height="24" rx="3"/>
   <rect class="strategies-on" x="124.5" y="214.5" width="51" height="24" rx="3"/>
@@ -260,7 +260,7 @@ To practise, build a small CNN from scratch on CIFAR-10, try a few architectures
 ```
 
 ```html figure=grid
-<svg viewBox="0 0 300 136" role="img" aria-label="A two by two grid. Across: small data set, large data set. Down: similar to ImageNet, different. Small and similar: feature extraction. Large and similar: fine-tune all layers. Small and different: selective fine-tuning. Large and different: train from scratch.">
+<svg viewBox="0 0 300 136" role="img" aria-label="A two by two grid. Across: small data set, large data set. Down: similar to ImageNet, different. Small and similar: feature extraction. Large and similar: fine-tune all layers. Small and different: selective fine-tuning. Large and different: train every layer.">
   <text class="fig-text" x="98" y="16" text-anchor="middle">small data set</text>
   <text class="fig-text" x="230" y="16" text-anchor="middle">large data set</text>
   <text class="fig-text" x="20" y="50" text-anchor="middle" transform="rotate(-90 20 50)">similar</text>
@@ -275,8 +275,8 @@ To practise, build a small CNN from scratch on CIFAR-10, try a few architectures
   <text class="fig-text" x="174" y="60">all layers</text>
   <text class="fig-text" x="42" y="98">selective</text>
   <text class="fig-text" x="42" y="112">fine-tuning</text>
-  <text class="fig-text" x="174" y="98">train from</text>
-  <text class="fig-text" x="174" y="112">scratch</text>
+  <text class="fig-text" x="174" y="98">train every</text>
+  <text class="fig-text" x="174" y="112">layer</text>
 </svg>
 ```
 

@@ -306,14 +306,14 @@ The neurons of a layer do not depend on each other, so they all compute at once.
 
 Inside one neuron, the products $w_1 x_1, w_2 x_2, \dots, w_n x_n$ do not depend on each other, so they can all be computed at the same time and then added. The neurons of one layer do not depend on each other either: each reads the same inputs through its own weights. So a whole layer can be computed at once. What has to wait is the next layer, which needs every output of this layer before it can start. The same holds at the end of each neuron: the activation function can only be applied once the whole sum, bias included, is ready.
 
-In a computer, the weighted sums of a whole layer are written as one matrix product, one row of weights per neuron ([Matrices and row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)), and a graphics card (GPU), which has thousands of small cores, computes the products all at once. In Java terms, a layer is a fork-join: each neuron is an independent task submitted to a thread pool, and the next layer starts only after `CompletableFuture.allOf(...)` completes for the whole layer.
+In a computer, the weighted sums of a whole layer are written as one matrix product, one row of weights per neuron ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)), and a graphics card (GPU), which has thousands of small cores, computes the products all at once. In Java terms, a layer is a fork-join: each neuron is an independent task submitted to a thread pool, and the next layer starts only after `CompletableFuture.allOf(...)` completes for the whole layer.
 
 An artificial neuron is a much simpler thing than a brain cell. The two compare like this:
 
 | | Biological neuron | Artificial neuron |
 | --- | --- | --- |
 | How it works | complex chemical processes | a simple formula |
-| Its signals | analog: they vary continuously | digital: numbers in a computer |
+| Its signals | analogue: they vary continuously | digital: numbers in a computer |
 | What learning changes | the strength of its synapses | its weights |
 | Parallel work | many cells process in parallel | a layer can be computed in parallel |
 | How it learns | from experience | by a learning algorithm |

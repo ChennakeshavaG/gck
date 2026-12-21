@@ -4,7 +4,7 @@ date: 2026-11-29
 description: "Categorical cross-entropy scores a model's K class probabilities against the one-hot label by reading only the chance it gave the true class: each example's loss is minus the log of that chance. With two classes it is exactly binary cross-entropy."
 ---
 
-Softmax turns the K scores of a multi-class model into K probabilities that add to 1 ([Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). With random weights those probabilities are wrong, so training needs a loss: one number that says how wrong they are, which gradient descent can make smaller. For a model with K classes that loss is the categorical cross-entropy. It is the binary cross-entropy of week 4 with the two classes widened to K.
+Softmax turns the $K$ scores of a multi-class model into $K$ probabilities that add to 1 ([Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). With random weights those probabilities are wrong, so training needs a loss: one number that says how wrong they are, which gradient descent can make smaller. For a model with $K$ classes that loss is the categorical cross-entropy. It is the binary cross-entropy of week 4 with the two classes widened to $K$.
 
 ## One bar is read
 
@@ -13,7 +13,7 @@ read
 The true class is 2, so the one-hot label is 1 there and 0 elsewhere. The loss reads only the predicted bar above that 1: minus the log of 0.8, which is 0.22.
 ```
 
-The label of each example is stored as a one-hot vector: K entries, a 1 for the true class and a 0 for every other class ([From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). The prediction $\hat{y}$ has the same shape: K entries, the chance the model gives to each class. The loss pairs the two vectors entry by entry, and because the label is 0 everywhere except at the true class, only one pair counts. The loss of an example is minus the log of the chance the model gave its true class.
+The label of each example is stored as a one-hot vector: $K$ entries, a 1 for the true class and a 0 for every other class ([From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). The prediction $\hat{y}$ has the same shape: $K$ entries, the chance the model gives to each class. The loss pairs the two vectors entry by entry, and because the label is 0 everywhere except at the true class, only one pair counts. The loss of an example is minus the log of the chance the model gave its true class.
 
 Throughout, $\log$ is the natural logarithm, as in week 4.
 
@@ -35,13 +35,13 @@ The categorical form keeps every one of these jobs. Only the number of classes c
 
 ## The categorical form
 
-With K classes there are K true values and K predicted chances for each example, so the bracket of two terms becomes a sum of K terms. The **categorical cross-entropy** is
+With $K$ classes there are $K$ true values and $K$ predicted chances for each example, so the bracket of two terms becomes a sum of $K$ terms. The **categorical cross-entropy** is
 
 $$
 J(W) = -\frac{1}{N} \sum_{i=1}^{N} \sum_{k=1}^{K} y_k^{(i)} \log \hat{y}_k^{(i)}
 $$
 
-Here $N$ is the number of examples and $K$ the number of classes. The superscript $(i)$ says which example, and the subscript $k$ says which class. $y_k^{(i)}$ is entry $k$ of example $i$'s one-hot label, so it is 1 if example $i$ belongs to class $k$ and 0 otherwise. $\hat{y}_k^{(i)}$ is the chance the model gives example $i$ for class $k$, one output of softmax. The cost is written $J(W)$ because the weight matrix $W$ is what training can change: every $\hat{y}$ comes from the logits $XW$ (the K weighted sums of the inputs, one score per class, [From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)) through softmax, and the labels are fixed by the data.
+Here $N$ is the number of examples and $K$ the number of classes. The superscript $(i)$ says which example, and the subscript $k$ says which class. $y_k^{(i)}$ is entry $k$ of example $i$'s one-hot label, so it is 1 if example $i$ belongs to class $k$ and 0 otherwise. $\hat{y}_k^{(i)}$ is the chance the model gives example $i$ for class $k$, one output of softmax. The cost is written $J(W)$ because the weight matrix $W$ is what training can change: every $\hat{y}$ comes from the logits $XW$ (the $K$ weighted sums of the inputs, one score per class, [From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)) through softmax, and the labels are fixed by the data.
 
 The two sums do two different jobs. The inner sum, over $k$ from 1 to $K$, adds up the terms of one example across its classes and gives that example's loss. The outer sum, over $i$ from 1 to $N$, adds the examples' losses, and the $\frac{1}{N}$ in front turns the total into an average, as in the binary loss.
 
@@ -94,7 +94,7 @@ The curve shows how the loss penalises in practice. A sure and right answer cost
 
 This growth is logarithmic, not exponential: each tenfold drop adds the same fixed amount, where an exponential would multiply the loss at each equal step ([the ladder figure](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#fig-ladder) in the binary post shows the same steps).
 
-The loss looks at one probability, but the others still matter through it. Softmax makes the K chances add to 1, so the only way to raise the true class's chance is to lower the others. What the loss does not care about is how the wrong share is divided among the wrong classes. An example of class 1 predicted as $(0.3, 0.6, 0.1)$ or as $(0.3, 0.35, 0.35)$ costs $-\log 0.3 = 1.20$ either way.
+The loss looks at one probability, but the others still matter through it. Softmax makes the $K$ chances add to 1, so the only way to raise the true class's chance is to lower the others. What the loss does not care about is how the wrong share is divided among the wrong classes. An example of class 1 predicted as $(0.3, 0.6, 0.1)$ or as $(0.3, 0.35, 0.35)$ costs $-\log 0.3 = 1.20$ either way.
 
 ## One batch, worked
 
@@ -153,9 +153,9 @@ The model side matches too: softmax over two logits gives $\hat{y}_2 = \sigma(z_
 
 | | Binary cross-entropy | Categorical cross-entropy |
 | --- | --- | --- |
-| Task | two classes | K classes |
-| Label $y$ | 0 or 1 | a one-hot vector of K entries |
-| Prediction $\hat{y}$ | one chance, for class 1 | K chances that add to 1 |
+| Task | two classes | $K$ classes |
+| Label $y$ | 0 or 1 | a one-hot vector of $K$ entries |
+| Prediction $\hat{y}$ | one chance, for class 1 | $K$ chances that add to 1 |
 | Output activation | sigmoid | softmax |
 | Loss of one example | $-\log$ of the chance of the true class | $-\log$ of the chance of the true class |
 
@@ -173,7 +173,7 @@ It pairs with softmax to give a simple gradient. The slope of an example's loss 
 
 ## What to remember
 
-- The categorical cross-entropy is $J(W) = -\frac{1}{N}\sum_i \sum_k y_k^{(i)} \log \hat{y}_k^{(i)}$. The inner sum runs over the K classes and gives one example's loss; the outer sum and the $\frac{1}{N}$ average over the examples.
+- The categorical cross-entropy $J(W)$, written out in [The categorical form](#the-categorical-form), has two sums. The inner sum runs over the $K$ classes and gives one example's loss; the outer sum and the $\frac{1}{N}$ average over the examples.
 - Because the label is one-hot, each example's loss is $-\log \hat{y}_t$, minus the log of the chance given to the true class $t$.
 - The loss is 0 for a sure, right answer and has no ceiling: each tenfold drop in the true class's chance adds 2.30. It grows logarithmically, not exponentially.
 - A model that gives every class $\frac{1}{K}$ has loss $\log K$: 0.693 for two classes, 1.099 for three. The first loss of training should be near it.

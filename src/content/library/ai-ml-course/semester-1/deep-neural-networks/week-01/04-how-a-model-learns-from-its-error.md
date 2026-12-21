@@ -37,7 +37,7 @@ To find out whether a model is any good, ask it a question whose answer is known
 
 The learned function takes only the features: $\hat{y} = f(x)$. The labels are used in training, to build $f$, but a model in use is never given the answer: finding it is its job. Written as $f(x_i, y_i)$, the model would need the price in order to predict the price.
 
-The row kept back is a test set of one row ([Judging a model and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). It works like a test the code was not written from, but only while the row stays out of training: once the parameters are changed to shrink Jadavpur's error of 300, Jadavpur is being trained on and is no longer a test. Done properly, the error that drives the changes comes from the training rows, and the test row is left untouched and checked only at the end.
+The row kept back is a test set of one row ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). It works like a test the code was not written from, but only while the row stays out of training: once the parameters are changed to shrink Jadavpur's error of 300, Jadavpur is being trained on and is no longer a test. Done properly, the error that drives the changes comes from the training rows, and the test row is left untouched and checked only at the end.
 
 ## The form stays, the numbers change
 
@@ -74,7 +74,7 @@ $$
 \text{MSE} = \frac{1}{N} \sum_{i=1}^{N} \left( \hat{y}_i - y_i \right)^2
 $$
 
-Here $N$ is the number of rows, $\hat{y}_i$ the prediction for row $i$ and $y_i$ its true value. Squaring stops errors above and below the truth from cancelling, and makes a large error count for much more than a small one ([Why the residuals cannot simply be added](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). Dividing by $N$ makes it an average.
+Here $N$ is the number of rows, $\hat{y}_i$ the prediction for row $i$ and $y_i$ its true value. Squaring stops errors above and below the truth from cancelling, and makes a large error count for much more than a small one (the section "Why the residuals cannot simply be added" in [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). Dividing by $N$ makes it an average.
 
 ```figure
 mse
@@ -98,7 +98,7 @@ Training is a loop. The model predicts, the loss is measured, and if the loss is
 
 The model starts from random parameters. For the houses, each pass measures the error on Dum Dum and Garia and moves the parameters to shrink it; Jadavpur is scored once, at the end.
 
-Training stops when the loss is within a small threshold $\epsilon$ (epsilon), such as 0.001, set by how much error the task can accept. A common test compares the loss before and after a pass and stops when it changes by less than $\epsilon$ (the section on stopping in [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). Each pass may read all the rows or a fresh handful of them ([Batch, stochastic and mini-batch gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)).
+Training stops when the loss is within a small threshold $\epsilon$ (epsilon), such as 0.001, set by how much error the task can accept. A common test compares the loss before and after a pass and stops when it changes by less than $\epsilon$ (the section on stopping in [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). Each pass may read all the rows or a fresh handful of them (the section "What one update reads: all rows, one row, or a few" in [Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)).
 
 Teaching a child to write the letter A follows the same loop: the teacher compares each attempt with a correct A and corrects the next one, until it is close enough and the lesson moves on to B.
 
@@ -124,7 +124,7 @@ To build one, the input and output are pinned down, a family of models is chosen
 
 ## A loss for yes or no: binary cross-entropy
 
-The wake word model answers yes or no, which makes it a classifier ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Its label $y$ is 1 for yes and 0 for no, and its output $\hat{y}$ is a number between 0 and 1, the predicted chance that the answer is yes. MSE is a poor loss here: with labels of 0 and 1 a row's squared error never passes 1, so a confident wrong answer costs far less than under cross-entropy, which grows without limit. And when the output comes from a sigmoid, an S-shaped function that squeezes any number into 0 to 1, MSE gives a loss surface with flat stretches where training stalls. For yes or no, the usual loss is the **binary cross-entropy** (BCE):
+The wake word model answers yes or no, which makes it a classifier ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Its label $y$ is 1 for yes and 0 for no, and its output $\hat{y}$ is a number between 0 and 1, the predicted chance that the answer is yes. MSE is a poor loss here: with labels of 0 and 1 a row's squared error never passes 1, so a confident wrong answer costs far less than under cross-entropy, which grows without limit. And when the output comes from a sigmoid, an S-shaped function that squeezes any number into 0 to 1, MSE gives a loss surface (the loss plotted against the parameters) with flat stretches where training stalls. For yes or no, the usual loss is the **binary cross-entropy** (BCE):
 
 $$
 \text{BCE} = -\frac{1}{N} \sum_{i=1}^{N} \left[ y_i \log \hat{y}_i + (1 - y_i) \log (1 - \hat{y}_i) \right]
@@ -170,7 +170,7 @@ In a neural network the parameters are the weights on the connections and a bias
 > **Answers.**
 >
 > 1. The errors are 1, 0 and $-2$, the squares 1, 0 and 4. MSE $= 5 / 3 \approx 1.667$, and RMSE $= \sqrt{1.667} \approx 1.291$.
-> 2. The no at 0.9 costs $-\log(1 - 0.9)$, which is $-\log 0.1 = 2.303$. The yes at 0.5 costs $-\log 0.5 = 0.693$. BCE $= (2.303 + 0.693) / 2 \approx 1.498$. The first row costs more: the model gave the wrong answer a chance of 0.9, a confident mistake, while at 0.5 it was only unsure.
+> 2. The no at 0.9 costs $-\log(1 - 0.9)$, which is $-\log 0.1 = 2.303$. The yes at 0.5 costs $-\log 0.5 = 0.693$. BCE is their mean, $2.996 / 2 \approx 1.498$. The first row costs more: the model gave the wrong answer a chance of 0.9, a confident mistake, while at 0.5 it was only unsure.
 > 3. (a) Training can fix it by raising $c$. (b) Training can fix it by changing the sign of $m$. (c) No straight line follows a curve, so training cannot fix it. Widen the family by adding a term such as $x^2$, as polynomial regression does, or choose a different kind of model.
 > 4. The model has already seen those answers, so a low error there says nothing about homes it has not seen. With three parameters and three rows, an equation of this form can usually pass through all three exactly. A row held back from training, and never tuned on, is the honest test.
 > 5. Training changes the parameters: the weights on the connections and the bias of each node after the input layer. The form stays: the number of layers, the nodes in each and how they are connected.
@@ -267,7 +267,7 @@ In a neural network the parameters are the weights on the connections and a bias
 
 ```html figure=mse
 <svg viewBox="0 0 300 300" role="img" aria-label="A worked table of three rows. Row 1: actual 3, predicted 3.2, error plus 0.2, drawn as a square of side 0.2 with area 0.04. Row 2: actual 2, predicted 1.9, error minus 0.1, a square of area 0.01. Row 3: actual 5, predicted 4.7, error minus 0.3, a square of area 0.09. Below, highlighted: the mean square, 0.14 divided by 3, about 0.047.">
-  <style>.mse-sq { fill: var(--muted); fill-opacity: 0.18; stroke: var(--muted); } .mse-mean { fill: var(--accent); fill-opacity: 0.2; stroke: var(--accent); stroke-width: 1.5; }</style>
+  <style>.mse-sq { fill: var(--muted); fill-opacity: 0.18; } .mse-edge { fill: none; stroke: var(--muted); } .mse-mean { fill: var(--accent); fill-opacity: 0.2; stroke: var(--accent); stroke-width: 1.5; }</style>
   <text class="fig-note" x="28" y="16" text-anchor="middle">y</text>
   <text class="fig-note" x="76" y="16" text-anchor="middle">ŷ</text>
   <text class="fig-note" x="132" y="16" text-anchor="middle">ŷ − y</text>
@@ -276,16 +276,19 @@ In a neural network the parameters are the weights on the connections and a bias
   <text class="fig-note" x="76" y="66" text-anchor="middle">3.2</text>
   <text class="fig-text" x="132" y="66" text-anchor="middle">+0.2</text>
   <rect class="mse-sq" x="176.5" y="42" width="40" height="40" data-value="40" data-dim="w"/>
+  <rect class="mse-edge" x="176.5" y="42" width="40" height="40"/>
   <text class="fig-text" x="250" y="66">0.04</text>
   <text class="fig-note" x="28" y="134" text-anchor="middle">2</text>
   <text class="fig-note" x="76" y="134" text-anchor="middle">1.9</text>
   <text class="fig-text" x="132" y="134" text-anchor="middle">−0.1</text>
   <rect class="mse-sq" x="176.5" y="120" width="20" height="20" data-value="20" data-dim="w"/>
+  <rect class="mse-edge" x="176.5" y="120" width="20" height="20"/>
   <text class="fig-text" x="250" y="134">0.01</text>
   <text class="fig-note" x="28" y="202" text-anchor="middle">5</text>
   <text class="fig-note" x="76" y="202" text-anchor="middle">4.7</text>
   <text class="fig-text" x="132" y="202" text-anchor="middle">−0.3</text>
   <rect class="mse-sq" x="176.5" y="168" width="60" height="60" data-value="60" data-dim="w"/>
+  <rect class="mse-edge" x="176.5" y="168" width="60" height="60"/>
   <text class="fig-text" x="250" y="202">0.09</text>
   <path class="fig-line" d="M8 236.5 H292"/>
   <text class="fig-note" x="16" y="260">sum 0.14</text>
@@ -337,7 +340,7 @@ In a neural network the parameters are the weights on the connections and a bias
 ```
 
 ```html figure=bce
-<svg viewBox="0 0 300 224" role="img" aria-label="The loss for one row against the predicted chance of yes, y-hat, from 0 to 1. The highlighted curve, for a row whose answer is yes, falls from about 3 near y-hat = 0 to 0 at y-hat = 1. The other curve, for a row whose answer is no, is its mirror image. Marked: 0.11 for yes at y-hat 0.9, 0.22 for no at y-hat 0.2, and 2.30 for yes at y-hat 0.1.">
+<svg viewBox="0 0 300 224" role="img" aria-label="The loss for one row against the predicted chance of yes, y-hat, from 0 to 1. The highlighted curve, for a row whose answer is yes, falls from about 3 near y-hat = 0 to 0 at y-hat = 1. The other curve, for a row whose answer is no, is its mirror image. Marked: 0.105 for yes at y-hat 0.9, 0.223 for no at y-hat 0.2, and 2.303 for yes at y-hat 0.1.">
   <style>.bce-yes { fill: none; stroke: var(--accent); stroke-width: 2; } .bce-no { fill: none; stroke: var(--muted); stroke-width: 1.5; } .bce-ring { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }</style>
   <path class="fig-line" d="M44.5 28 V188.5 H288"/>
   <path class="fig-line" d="M41 136.5 H44.5" />
@@ -357,10 +360,10 @@ In a neural network the parameters are the weights on the connections and a bias
   <text class="fig-text" x="66" y="40">y = 1</text>
   <text class="fig-note" x="262" y="40" text-anchor="end">y = 0</text>
   <circle class="bce-ring" cx="260" cy="182.5" r="4"/>
-  <text class="fig-text" x="260" y="172.5" text-anchor="middle">0.11</text>
+  <text class="fig-text" x="260" y="172.5" text-anchor="middle">0.105</text>
   <circle class="bce-ring" cx="92" cy="176.4" r="4"/>
-  <text class="fig-text" x="92" y="166.4" text-anchor="middle">0.22</text>
+  <text class="fig-text" x="92" y="166.4" text-anchor="middle">0.223</text>
   <circle class="bce-ring" cx="68" cy="68.3" r="4"/>
-  <text class="fig-text" x="77" y="72.3" text-anchor="start">2.30</text>
+  <text class="fig-text" x="77" y="72.3" text-anchor="start">2.303</text>
 </svg>
 ```

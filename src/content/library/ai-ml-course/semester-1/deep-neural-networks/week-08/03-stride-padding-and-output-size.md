@@ -373,7 +373,7 @@ The last problem computes the values. The input is 4 by 4, holding 1 to 16 row b
 
 ```figure
 strided
-At stride 2 the 2 by 2 kernel visits the four 2 by 2 blocks of the input once each. Every block gives -5.
+At stride 2 the 2 by 2 kernel visits the four 2 by 2 blocks of the input once each. Every block gives −5.
 ```
 
 The kernel multiplies each pixel of a window by the weight above it and adds the products. With weights 1 and $-1$ on the diagonal and 0 elsewhere, that is the top left pixel minus the bottom right one:
@@ -409,11 +409,47 @@ The output is 2 by 2 with $-5$ in every cell. All four are the same because in t
 
 > **Answers.**
 >
-> 1. $p = (5 - 1)/2 = 2$, and the output is $64 \times 64 \times 32$. At stride 2, $\lfloor (64 + 4 - 5)/2 \rfloor + 1 = \lfloor 31.5 \rfloor + 1 = 32$, so $32 \times 32 \times 32$.
-> 2. $\lfloor (100 - 3)/3 \rfloor + 1 = \lfloor 32.33 \rfloor + 1 = 33$, so $33 \times 33 \times 16$, and $33 \times 33 \times 16 = 17{,}424$ activations. The kernel starts at columns 0, 3, ..., 96, and its last position covers columns 96 to 98, so 1 column, column 99, is never covered (and likewise 1 row).
+> 1. $p = (5 - 1)/2 = 2$, and the output is $64 \times 64 \times 32$. At stride 2:
+>
+>    $$
+>    \begin{aligned}
+>    &\lfloor (64 + 4 - 5)/2 \rfloor + 1 \\
+>    &= \lfloor 31.5 \rfloor + 1 = 32
+>    \end{aligned}
+>    $$
+>
+>    so $32 \times 32 \times 32$.
+> 2. The output size is:
+>
+>    $$
+>    \begin{aligned}
+>    &\lfloor (100 - 3)/3 \rfloor + 1 \\
+>    &= \lfloor 32.33 \rfloor + 1 = 33
+>    \end{aligned}
+>    $$
+>
+>    so $33 \times 33 \times 16$, and $33 \times 33 \times 16 = 17{,}424$ activations. The kernel starts at columns 0, 3, ..., 96, and its last position covers columns 96 to 98, so 1 column, column 99, is never covered (and likewise 1 row).
 > 3. The $+ 1$ counts the position the kernel starts at. The rest of the formula counts the jumps the kernel can make, and the positions are the jumps plus the start. The bias belongs to the parameter count, where each filter adds 1 to its weights.
-> 4. (a) $(56 - 2)/2 + 1 = 28$, so $28 \times 28 \times 64$. (b) $\lfloor (56 + 2 - 3)/2 \rfloor + 1 = \lfloor 27.5 \rfloor + 1 = 28$, so $28 \times 28 \times 64$ as well. The convolution learns, since its kernel weights are trained; pooling has no weights and always takes the maximum.
-> 5. Each filter has $7 \times 7 \times 3 = 147$ weights and a bias, so $(147 + 1) \times 64 = 148 \times 64 = 9{,}472$ parameters. Neither the stride nor the padding changes it: they change how many positions each filter visits, and every position uses the same weights.
+> 4. (a) $(56 - 2)/2 + 1 = 28$, so $28 \times 28 \times 64$. (b)
+>
+>    $$
+>    \begin{aligned}
+>    &\lfloor (56 + 2 - 3)/2 \rfloor + 1 \\
+>    &= \lfloor 27.5 \rfloor + 1 = 28
+>    \end{aligned}
+>    $$
+>
+>    so $28 \times 28 \times 64$ as well. The convolution learns, since its kernel weights are trained; pooling has no weights and always takes the maximum.
+> 5. Each filter has $7 \times 7 \times 3 = 147$ weights and a bias, so:
+>
+>    $$
+>    \begin{aligned}
+>    &(147 + 1) \times 64 \\
+>    &= 148 \times 64 = 9{,}472
+>    \end{aligned}
+>    $$
+>
+>    parameters. Neither the stride nor the padding changes it: they change how many positions each filter visits, and every position uses the same weights.
 > 6. With no padding: positions at pixels 1 to 3, 3 to 5 and 5 to 7, and $(7 - 3)/2 + 1 = 3$. With padding 1 the row is 9 cells, zero, pixels 1 to 7, zero: positions start at the first zero and then at pixels 2, 4 and 6, the last one ending on the right-hand zero, and $(7 + 2 - 3)/2 + 1 = 4$. Both are exact, so no cell is left over.
 
 ## Figures

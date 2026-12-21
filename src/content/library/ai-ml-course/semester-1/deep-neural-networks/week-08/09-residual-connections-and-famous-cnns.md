@@ -122,7 +122,7 @@ The **basic block** of ResNet-18 and ResNet-34 has two 3 by 3 convolutions, with
 
 ### A residual block on three numbers
 
-Take an input with three values, $x = [4, -2, 3]$, and suppose the block's layers give $F(x) = [1.5, 2, -1]$. The second column shrinks $F$ to zero, the case of a block that has learned to do nothing.
+Take an input with three values, $x = [4, -2, 3]$, and suppose the block's layers give $F(x) = [1.5, 2, -1]$. The last column shrinks $F$ to zero, the case of a block that has learned to do nothing.
 
 | Step | $F$ as given | $F = 0$ |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ Take an input with three values, $x = [4, -2, 3]$, and suppose the block's layer
 | $F(x) + x$ | $[5.5, 0, 2]$ | $[4, -2, 3]$ |
 | $y = \text{ReLU}$ | $[5.5, 0, 2]$ | $[4, 0, 3]$ |
 
-The first column adds value by value: $4 + 1.5 = 5.5$, $-2 + 2 = 0$ and $3 - 1 = 2$, and ReLU changes nothing, since no value is negative. In the second column, $F(x) + x$ is $x$ itself, but the final ReLU turns the $-2$ into 0, so $y$ is not exactly $x$. Inside a real ResNet this case does not arise: the input to every block is the output of the ReLU that ends the block before it, so it has no negative values, and $F = 0$ gives $y = x$ exactly.
+The middle column adds value by value: $4 + 1.5 = 5.5$, $-2 + 2 = 0$ and $3 - 1 = 2$, and ReLU changes nothing, since no value is negative. In the last column, $F(x) + x$ is $x$ itself, but the final ReLU turns the $-2$ into 0, so $y$ is not exactly $x$. Inside a real ResNet this case does not arise: the input to every block is the output of the ReLU that ends the block before it, so it has no negative values, and $F = 0$ gives $y = x$ exactly.
 
 ## Why the shortcut helps the gradient
 
@@ -219,7 +219,7 @@ $$
 
 The ratio is $1{,}180{,}160 / 70{,}016 \approx 16.9$, so the bottleneck block has about a seventeenth of the parameters.
 
-The work is counted in multiply-adds, one multiplication and the addition that follows it ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#multiplications-as-well-as-weights)). One output value of a filter of $K \times K \times C_{in}$ weights takes $K \cdot K \cdot C_{in}$ of them, so one output position of a layer takes $K \cdot K \cdot C_{in} \cdot C_{out}$. Each map has $56 \times 56 = 3{,}136$ positions, and biases are left out:
+The work is counted in multiply-adds, one multiplication and the addition that follows it ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#multiplications-as-well-as-weights)). One output value of a filter of $K \times K \times C_{in}$ weights takes $K \cdot K \cdot C_{in}$ of them, so one output position of a layer takes $K \cdot K \cdot C_{in} \cdot C_{out}$. Each map has $56 \times 56 = 3{,}136$ positions, and biases are left out.
 
 For one output position:
 
@@ -341,7 +341,7 @@ Try each case before reading the answer column.
 > **Answers.**
 >
 > 1. $F(x) + x = [1, 3, 1.5]$, and ReLU leaves it as it is, so $y = [1, 3, 1.5]$. With $F(x) = 0$, $F(x) + x = [2, 0, 1]$ and ReLU leaves it unchanged, since no value is negative. So $y = x$ exactly; it would differ only if $x$ had a negative value.
-> 2. $0.6^{30} \approx 2.2 \times 10^{-7}$, about a five-millionth. In the residual network each block's factor is $1.02$, and $1.02^{30} \approx 1.81$: the gradient keeps a usable size.
+> 2. $0.6^{30} \approx 2.2 \times 10^{-7}$, about one in 4.5 million. In the residual network each block's factor is $1.02$, and $1.02^{30} \approx 1.81$: the gradient keeps a usable size.
 > 3. Using $(K \cdot K \cdot C_{in} + 1) \cdot C_{out}$:
 >
 >    $$

@@ -19,7 +19,7 @@ $$
 z = w^T x + w_0
 $$
 
-Here $x$ is the list of feature values of one example, $w$ holds one weight per feature, the T means transpose, the column $w$ laid on its side as a row ([Matrices and row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#two-rules-used-later-the-transpose-and-the-inverse-of-a-product)), so $w^T x$ is their dot product: multiply matching entries and add ([Inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/#the-dot-product-worked); [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) uses it the same way), and $w_0$ is the bias. Second, it squeezes $z$:
+Here $x$ is the list of feature values of one example, $w$ holds one weight per feature, the T means transpose, the column $w$ laid on its side as a row ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#two-rules-used-later-the-transpose-and-the-inverse-of-a-product)), so $w^T x$ is their dot product: multiply matching entries and add ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/#the-dot-product-worked); [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) uses it the same way), and $w_0$ is the bias. Second, it squeezes $z$:
 
 $$
 \hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}}
@@ -273,7 +273,7 @@ The three logits from the matrix product above, 0.3, 0.5 and $-0.1$, turn into p
 | 0.5 | 0.607 | 1.607 | 0.622 | 1 |
 | $-0.1$ | 1.105 | 2.105 | 0.475 | 0 |
 
-The class uses the rule that comes below: class 1 when $\hat{y} \ge 0.5$. Logits near 0 give probabilities near 0.5, so the model is unsure about all three. Larger logits give values close to 1: $\sigma(5) = 1 / 1.0067 = 0.993$ and $\sigma(7) = 0.999$. However large the input, the output stays below 1. A raw linear score of 50 would be far outside the range of a probability, while $\sigma(50) = 1 - 1.9 \times 10^{-22}$, which a calculator shows as 1 but which is not 1.
+The class column uses the rule given further down: class 1 when $\hat{y} \ge 0.5$. Logits near 0 give probabilities near 0.5, so the model is unsure about all three. Larger logits give values close to 1: $\sigma(5) = 1 / 1.0067 = 0.993$ and $\sigma(7) = 0.999$. However large the input, the output stays below 1. A raw linear score of 50 would be far outside the range of a probability, while $\sigma(50) = 1 - 1.9 \times 10^{-22}$, which a calculator shows as 1 but which is not 1.
 
 ## The properties, and the slope in four lines
 

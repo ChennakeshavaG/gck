@@ -12,7 +12,7 @@ $$
 
 Here $w$ is the weight, $L$ is the loss, $\partial L / \partial w$ is the slope of the loss as $w$ changes (a partial derivative, with everything else held fixed), and $\eta$ (eta) is a positive number called the learning rate. The bias $b$ has the same rule with $\partial L / \partial b$. The error is $e = y - \hat{y}$, the target minus the prediction, and the loss for one example is $L = \frac{1}{2} e^2$.
 
-Two parts of that rule have not been explained yet: why the loss is half the squared error, and what $\eta$ does. Both come down to the shape of the loss. Once the shape is clear, one step can be worked by hand and checked.
+Two parts of that rule get a closer look here: why the loss is half the squared error, which [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) first explains, and what $\eta$ does. Both come down to the shape of the loss. Once the shape is clear, one step can be worked by hand and checked.
 
 ## Why the loss is half the squared error
 
@@ -109,7 +109,7 @@ One step with real numbers shows that the update rule lowers the loss. The examp
 - starting weight $w = 1$ and bias $b = 0$, as if picked at random;
 - learning rate $\eta = 0.1$.
 
-The two slopes come from [the previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/): $\partial L / \partial w = -e\,x$ and $\partial L / \partial b = -e$. Before reading the panels, decide whether the new prediction will land above 5 or below it.
+The two slopes come from [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/): $\partial L / \partial w = -e\,x$ and $\partial L / \partial b = -e$. Before reading the panels, decide whether the new prediction will land above 5 or below it.
 
 ```figure
 step
@@ -139,7 +139,13 @@ $$
 \end{aligned}
 $$
 
-The plus signs come from $-\eta \times (-e\,x) = +\eta\,e\,x$, and line 3 collects $w x + b$, the old prediction. So the new error is $e_{\text{new}} = y - \hat{y}_{\text{new}} = e\,(1 - \eta\,(x^2 + 1))$, and with $x = 2$ every step multiplies the error by $1 - 5\eta$.
+The plus signs come from $-\eta \times (-e\,x) = +\eta\,e\,x$, and line 3 collects $w x + b$, the old prediction. So the new error is
+
+$$
+e_{\text{new}} = y - \hat{y}_{\text{new}} = e\,(1 - \eta\,(x^2 + 1))
+$$
+
+and with $x = 2$ every step multiplies the error by $1 - 5\eta$.
 
 | $\eta$ | Error after | $\hat{y}$ after | Loss after |
 | --- | --- | --- | --- |
@@ -205,7 +211,8 @@ In practice "close" is decided by a stopping rule (a small gradient, a small cha
 3. One example has $x = 1$ and $y = 4$. Start from $w = 1$, $b = 1$ with $\eta = 0.1$. Work out one step: prediction, error, loss, both slopes, new weight and bias, and the new loss. Then use $e_{\text{new}} = e\,(1 - \eta\,(x^2 + 1))$ to find the rates that lower the loss on this example.
 4. Three training runs on the same data record these losses after each epoch. A: 3.67, 3.62, 3.57, 3.53. B: 3.67, 113, 3584. C: 3.67, 0.51, 0.15, 0.11. The rates were 0.001, 0.1 and 1.0. Match each run to its rate, and say what to change for the two that are not right.
 5. In the step, $\partial L / \partial w = -e\,x$. Which of the three local derivatives of the chain rule gives the minus sign, and why is $y$ treated as a constant there?
-6. From memory, draw the loss bowl against $w$. Mark a starting point to the right of the bottom, draw the tangent there and give the sign of its slope, then draw the step for a small rate and for a rate that is too large.
+6. Someone leaves $\eta$ out of the update rule. What learning rate does that amount to, and what does one step do on the example of "One step by hand" ($x = 2$, $y = 5$, $w = 1$, $b = 0$)?
+7. From memory, draw the loss bowl against $w$. Mark a starting point to the right of the bottom, draw the tangent there and give the sign of its slope, then draw the step for a small rate and for a rate that is too large.
 
 > **Answers.**
 >
@@ -214,7 +221,8 @@ In practice "close" is decided by a stopping rule (a small gradient, a small cha
 > 3. $\hat{y} = 1 \times 1 + 1 = 2$, $e = 2$, $L = \frac{1}{2} \times 2^2 = 2$. $\partial L / \partial w = -2 \times 1 = -2$ and $\partial L / \partial b = -2$. $w = 1 + 0.2 = 1.2$ and $b = 1 + 0.2 = 1.2$. New $\hat{y} = 1.2 + 1.2 = 2.4$, error 1.6, loss $\frac{1}{2} \times 1.6^2 = 1.28$. Check: $2 \times (1 - 0.1 \times 2) = 1.6$. The factor is $1 - 2\eta$, which lies between $-1$ and 1 for rates between 0 and 1, so any rate below 1 lowers the loss here; 0.5 lands exactly on the target.
 > 4. A is 0.001: it falls, but very slowly, so raise the rate. B is 1.0: the loss rises, so lower the rate. C is 0.1, the one to keep. (These are the first epochs of the curves in the figure of cost against epochs.)
 > 5. The middle one, $\partial e / \partial \hat{y} = -1$, because $e = y - \hat{y}$. $y$ is a number from the data, fixed for that example, and a partial derivative holds everything except the one variable fixed, so $y$ differentiates to 0 ([Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)).
-> 6. To the right of the bottom the tangent rises, so the slope is positive and the step moves $w$ left. A small rate gives a short step that stays on the right arm, closer to the bottom. A rate that is too large jumps over the bottom to a point on the left arm higher than the start.
+> 6. Leaving $\eta$ out is the same as $\eta = 1$. The error is multiplied by $1 - 5 \times 1 = -4$, so it goes from 3 to $-12$: the weight becomes $1 + 3 \times 2 = 7$ and the bias 3, the prediction jumps from 2 to 17, far past the target of 5, and the loss rises from 4.5 to 72.
+> 7. To the right of the bottom the tangent rises, so the slope is positive and the step moves $w$ left. A small rate gives a short step that stays on the right arm, closer to the bottom. A rate that is too large jumps over the bottom to a point on the left arm higher than the start.
 
 ## Figures
 

@@ -14,7 +14,7 @@ Three properties make a CNN suit images:
 
 - **Translation invariance:** an object is recognised wherever it sits in the image. Translation here means moving the whole object along, without turning or resizing it.
 - **Local patterns:** each value is computed from a small patch, so small details such as an edge are found on their own.
-- Hierarchical features: simple features are found first and combined into more complex ones, layer by layer, the hierarchical representation of [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#what-depth-buys-features-built-on-features).
+- **Hierarchical features:** simple features are found first and combined into more complex ones, layer by layer, the hierarchical representation of [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#what-depth-buys-features-built-on-features).
 
 A CNN is also efficient: it has far fewer parameters than a fully connected network on the same image, and the convolutions at different positions can be computed in parallel.
 
@@ -141,7 +141,7 @@ A CNN from input to output. Convolution, ReLU and pooling are repeated N times, 
 
 A CNN repeats one block, convolution then activation then pooling, $N$ times, and then hands over to a fully connected network.
 
-The activation, usually ReLU, goes after each convolution. A convolution is a weighted sum, so two of them in a row with nothing between would be one weighted sum, and the whole stack would collapse into one linear step ([XOR and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) shows the same collapse for fully connected layers).
+The activation, usually ReLU, goes after each convolution. A convolution is a weighted sum, so two of them in a row with nothing between would be one weighted sum, and the whole stack would collapse into one linear step ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) shows the same collapse for fully connected layers).
 
 Each round shrinks the grid, and with it some information is lost. Any reduction of dimensions does this; principal component analysis (PCA) in the Machine Learning subject also keeps fewer numbers and loses some detail ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)). Too few rounds leave a large grid and a large fully connected end; too many lose so much that the object can no longer be recognised. A simple image needs fewer rounds, and more only throw information away. So $N$ is a design choice, made per problem.
 
@@ -162,7 +162,7 @@ A network that classifies images does not scale its result back up to the size o
 
 ```figure
 shapes
-A small CNN, its feature maps drawn to scale: a 32 by 32 colour image, six maps of 28 by 28 after the first convolution and 14 by 14 after pooling; then sixteen maps of 10 by 10, pooled to 5 by 5, a fully connected layer of 120 and an output of 10.
+A small CNN, its feature maps drawn to scale: a 32 by 32 colour image, six maps of 28 by 28 after the first convolution and 14 by 14 after pooling; then sixteen maps of 10 by 10, pooled to 5 by 5, a fully connected layer of 120 and an output of 10. LeNet-5 itself has a second fully connected layer, of 84, before the output.
 ```
 
 The input is a colour image of 32 by 32 pixels, $32 \times 32 \times 3$. The first convolution gives $28 \times 28 \times 6$. Six maps mean six filters. The size 28 comes from 5 by 5 filters at stride 1 with no padding: a filter 5 wide fits in $32 - 5 + 1 = 28$ positions across and the same down ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) has the rule). Each filter spans the three channels, so it has $5 \times 5 \times 3 = 75$ weights and a bias, and the layer has this many parameters:
@@ -171,7 +171,7 @@ $$
 (5 \times 5 \times 3 + 1) \times 6 = 76 \times 6 = 456
 $$
 
-That is the whole first layer: 456 parameters, against 3,073,000 for one fully connected layer of 1,000 neurons on the same 32 by 32 colour image: $3{,}072 \times 1{,}000$ weights, one for each of the $32 \times 32 \times 3 = 3{,}072$ input values per neuron, and 1,000 biases. Max pooling in 2 by 2 blocks then halves each side, to $14 \times 14 \times 6$, with no weights. A second convolution of sixteen 5 by 5 filters gives $10 \times 10 \times 16$, and a second pooling $5 \times 5 \times 16$. A fully connected layer of 120 neurons and an output of 10 scores, one per class, end the network. This is a network of LeNet's shape (LeNet itself reads 32 by 32 grayscale images), traced to the end in [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/#lenet-5-traced-layer-by-layer); the parameters of every layer are counted in [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/).
+That is the whole first layer: 456 parameters, against 3,073,000 for one fully connected layer of 1,000 neurons on the same 32 by 32 colour image: $3{,}072 \times 1{,}000$ weights, one for each of the $32 \times 32 \times 3 = 3{,}072$ input values per neuron, and 1,000 biases. Max pooling in 2 by 2 blocks then halves each side, to $14 \times 14 \times 6$, with no weights. A second convolution of sixteen 5 by 5 filters gives $10 \times 10 \times 16$, and a second pooling $5 \times 5 \times 16$. A fully connected layer of 120 neurons and an output of 10 scores, one per class, end the network. This is a network of LeNet's shape (LeNet-5 itself reads 32 by 32 grayscale images and has a second fully connected layer, of 84 neurons, before the 10 outputs), traced to the end in [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/#lenet-5-traced-layer-by-layer); the parameters of every layer are counted in [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/).
 
 The demo works out these shapes for any settings. Each stage shows the shape it gives and the parameters it learns, weights and biases together. Before tapping, work out what changes if conv 1 uses stride 2, then tap its stride box and check. Then change the input to 224 by 224 and watch the conv parameters stay the same while the flattened length grows. Stride is taught in full in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), and whole networks are counted layer by layer in [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/).
 
@@ -183,7 +183,7 @@ var SIDES = [28, 32, 64, 224], CHANS = [1, 3];
 var SIZES = [1, 3, 5, 7], COUNTS = [1, 3, 6, 8, 12, 16, 32, 64], STRIDES = [1, 2];
 
 // The settings, as positions in the lists above.
-var start = { side: 1, chan: 1, f1: 2, n1: 2, s1: 0, p1: 1, f2: 1, n2: 4, s2: 0, p2: 1 };
+var start = { side: 1, chan: 1, f1: 2, n1: 2, s1: 0, p1: 1, f2: 2, n2: 5, s2: 0, p2: 1 };
 var set = {};
 function reset() { for (var k in start) set[k] = start[k]; picked = null; }
 var picked = null;

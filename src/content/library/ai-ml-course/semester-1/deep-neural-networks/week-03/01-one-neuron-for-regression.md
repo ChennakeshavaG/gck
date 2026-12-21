@@ -13,7 +13,7 @@ parts
 The four parts of a learning problem, filled in for regression. The model, highlighted, is one neuron. Training goes round the loop: the neuron predicts, the objective measures the loss, and gradient descent sends back new weights.
 ```
 
-Week 1 described every learning problem as four parts: data, a model, an objective that measures how badly the model does, and a learning algorithm that changes the model's parameters to make the objective small ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). For regression with one neuron each part has a definite form. The data are rows whose target is a number. The model is one neuron that adds up its weighted inputs. The objective is half the squared error, and the learning algorithm is gradient descent.
+Week 1 described every learning problem as four parts: data, a model, an objective that measures how badly the model does, and a learning algorithm that changes the model's parameters to make the objective small ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). For regression with one neuron each part has a definite form. The data are rows whose target is a number. The model is one neuron that adds up its weighted inputs and passes the sum out with no bend: no activation function turns its straight line into a curve ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). The objective is half the squared error, and the learning algorithm is gradient descent.
 
 The data and the model come first, below. The objective and the update rule are derived step by step in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
 
@@ -380,7 +380,7 @@ The squared-error loss used this week is the standard loss for regression. A net
 ```
 
 ```html figure=hidden
-<svg viewBox="0 0 300 180" role="img" aria-label="Two networks side by side. Left, this week: three inputs joined straight to one output neuron, with no hidden layer. Right, a later week: three inputs, a highlighted hidden layer of three nodes, and one output. An arrow under both points forward.">
+<svg viewBox="0 0 300 180" role="img" aria-label="Two networks side by side. Left, this week: three inputs joined straight to one output neuron, with no hidden layer. Right, week 6: three inputs, a highlighted hidden layer of three nodes, and one output. An arrow under both points forward.">
   <style>.hidden-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .hidden-hid { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; } .hidden-wire { fill: none; stroke: var(--muted); stroke-opacity: 0.7; }</style>
   <defs><marker id="hidden-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <path class="hidden-wire" d="M38.4 55.2 L101.6 78.8 M39.0 82.0 L101.0 82.0 M38.4 108.8 L101.6 85.2 M173.0 52.0 L215.0 52.0 M172.0 56.0 L216.0 78.0 M170.4 58.4 L217.6 105.6 M172.0 78.0 L216.0 56.0 M173.0 82.0 L215.0 82.0 M172.0 86.0 L216.0 108.0 M170.4 105.6 L217.6 58.4 M172.0 108.0 L216.0 86.0 M173.0 112.0 L215.0 112.0 M232.0 56.1 L274.0 77.9 M233.0 82.0 L273.0 82.0 M232.0 107.9 L274.0 86.1"/>

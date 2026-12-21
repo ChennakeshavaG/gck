@@ -10,7 +10,7 @@ The networks so far read a short list of numbers, such as two features or a few 
 
 ```figure
 image-shape
-The shape of an image is height by width by channels. A grayscale image is one grid; a colour image of the same size is three, red in front, then green, then blue. The outlined pixel is red: a high number in the red grid and low ones in the other two.
+The shape of an image is height by width by channels. A grayscale image is one grid; a colour image of the same size is three, red (R) in front, then green (G), then blue (B). The outlined pixel is red: a high number in the red grid and low ones in the other two.
 ```
 
 Each pixel of an image holds a number from 0 for black to 255 for white, and a colour pixel holds three, one per colour channel, as [Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/#fig-pixels) shows. The range comes from how the numbers are stored: usually in 8 bits, which give $2^8 = 256$ possible values. In a **grayscale** image, one made only of shades of grey, the number is the pixel's **intensity**, how bright it is. The intensity at row $r$ and column $c$ is written $I(r, c)$, with $I$ for the image. Before training, the values are often divided by 255, so that they run from 0 to 1 and every input is on the same small scale.
@@ -235,7 +235,7 @@ Neighbouring pixels are nearly always alike. Pixel (10, 10), at row 10 and colum
 
 > **A similar term from computing.** In computer systems, locality of reference means that a program that reads one memory address soon reads the addresses next to it, which is why a cache loads a whole line at once. In an image the closeness is in space, and the term used is locality.
 
-A fully connected layer makes no use of this. Flattening a grayscale image 224 pixels wide works like storing a two-dimensional Java array `pixels[r][c]` in a flat array, `flat[(r - 1) * 224 + c]` when rows and columns are counted from 1. Pixel (10, 10) becomes input 2,026 and its right-hand neighbour becomes input 2,027, but the pixel directly below it becomes input 2,250. To the layer these are three separate inputs, each with its own weight. It learns how they relate from the training images, if it learns it at all, and it has to learn it again at every place in the image: weights that recognise an ear in the top left corner are no use for an ear in the bottom right.
+A fully connected layer makes no use of this. Flattening a grayscale image 224 pixels wide works like storing a two-dimensional Java array `pixels[r][c]` in a flat array, `flat[r * 224 + c]` with r and c counted from 0. Counting rows, columns and inputs from 1, as here, pixel (r, c) becomes input $(r - 1) \times 224 + c$. Pixel (10, 10) becomes input 2,026 and its right-hand neighbour becomes input 2,027, but the pixel directly below it becomes input 2,250. To the layer these are three separate inputs, each with its own weight. It learns how they relate from the training images, if it learns it at all, and it has to learn it again at every place in the image: weights that recognise an ear in the top left corner are no use for an ear in the bottom right.
 
 The gap between what the numbers are and what the image means is called the **semantic gap**. A person sees a dog; the network receives 150,528 numbers, and nothing in them says which belong together. Using the closeness of pixels is the first step in closing it.
 
@@ -378,7 +378,7 @@ The fix also changes who designs the features. Before CNNs, an image classifier 
 ```
 
 ```html figure=image-shape
-<svg viewBox="0 0 300 186" role="img" aria-label="Left, a grayscale image of 7 rows by 5 columns drawn as one grid: shape 7 by 5 by 1, one channel. Right, a colour image of the same size drawn as three grids stacked one behind another, red in front, then green, then blue: shape 7 by 5 by 3, three channels. The top left pixel is outlined in all three grids; it is a red pixel, with 230 in the red grid, 30 in the green grid and 20 in the blue grid.">
+<svg viewBox="0 0 300 186" role="img" aria-label="Left, a grayscale image of 7 rows by 5 columns drawn as one grid: shape 7 by 5 by 1, one channel. Right, a colour image of the same size drawn as three grids stacked one behind another, red in front, then green, then blue, each labelled R, G or B beside its top left pixel: shape 7 by 5 by 3, three channels. The top left pixel is outlined in all three grids; it is a red pixel, with 230 in the red grid, 30 in the green grid and 20 in the blue grid.">
   <style>.image-shape-grid { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .image-shape-line { fill: none; stroke: var(--line); } .image-shape-one { fill: none; stroke: var(--fg); stroke-width: 2; }</style>
   <text class="fig-text" x="8" y="18">grayscale</text>
   <rect class="image-shape-grid" x="8.5" y="28.5" width="60" height="84"/>
@@ -395,6 +395,9 @@ The fix also changes who designs the features. Before CNNs, an image classifier 
   <rect class="image-shape-grid" x="124.5" y="52.5" width="60" height="84"/>
   <path class="image-shape-line" d="M136.5 52.5 V136.5 M148.5 52.5 V136.5 M160.5 52.5 V136.5 M172.5 52.5 V136.5 M124.5 64.5 H184.5 M124.5 76.5 H184.5 M124.5 88.5 H184.5 M124.5 100.5 H184.5 M124.5 112.5 H184.5 M124.5 124.5 H184.5"/>
   <rect class="image-shape-one" x="124.5" y="52.5" width="12" height="12"/>
+  <text class="fig-text" x="145" y="38" text-anchor="end">B</text>
+  <text class="fig-text" x="133" y="50" text-anchor="end">G</text>
+  <text class="fig-text" x="121" y="62" text-anchor="end">R</text>
   <text class="fig-text" x="124" y="160">7 x 5 x 3</text>
   <text class="fig-note" x="124" y="176">3 channels</text>
   <text class="fig-note" x="220" y="60">one pixel:</text>

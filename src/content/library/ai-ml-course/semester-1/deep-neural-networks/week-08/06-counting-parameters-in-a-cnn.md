@@ -158,7 +158,7 @@ The next network has four layers with parameters. Each convolution uses padding 
 3. fully connected, 128 outputs, on the flattened $8 \times 8 \times 64$;
 4. fully connected, 10 outputs, on 128.
 
-The shapes are the ones worked in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#the-shape-after-each-of-five-layers). The count needs only the channels and the flattened length, since pooling adds nothing:
+The shapes up to the second pooling, $8 \times 8 \times 64$, are the ones worked in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#the-shape-after-each-of-five-layers). The count needs only the channels and the flattened length, since pooling adds nothing:
 
 | Layer | Working | Parameters |
 | --- | --- | --- |

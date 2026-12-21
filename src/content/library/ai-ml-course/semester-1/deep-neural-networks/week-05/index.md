@@ -15,7 +15,7 @@ By the end of the week you should be able to:
 - say why the gradient is $\hat{y} - y$ with no log in it
 - use a trained model on a new input, and tell underfitting from overfitting
 - build a multi-class confusion matrix, score each class one against the rest, and compute macro and weighted averages and top-K accuracy
-- set regression, binary and multi-class classification side by side, and read the breast cancer and Iris notebooks
+- set regression, binary and multi-class classification side by side, and read the notebook's breast cancer and Iris models
 
 **Next:** week 6 adds hidden layers: deep feedforward networks and backpropagation.
 

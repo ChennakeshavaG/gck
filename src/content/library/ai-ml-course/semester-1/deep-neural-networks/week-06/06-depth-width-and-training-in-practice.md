@@ -137,7 +137,7 @@ which is less than one layer with weights. The parameter limit is $5000 / 5 = 1{
 | $[784, 16, 10]$ | 12,730 | no |
 | $[784, 10]$, no hidden layer | 7,850 | no |
 
-No useful network meets the rules here. The way out is to pick a modest network, such as $[784, 32, 10]$, and lean on regularization, such as dropout and weight decay, to keep it from overfitting. Networks built for images, which share their weights across the picture, are the better answer ([Why images need a different network](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)).
+No useful network meets the rules here. The way out is to pick a modest network, such as $[784, 32, 10]$, and lean on regularization, such as dropout and weight decay, to keep it from overfitting. Networks built for images, which share their weights across the picture, are the better answer ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)).
 
 **Example 3: a large text set.** Documents described by $d = 1{,}000$ word scores, $N = 50{,}000$ of them and $C = 5$ sentiment classes. The depth rule gives
 
@@ -189,7 +189,7 @@ Regularization is any change to training that keeps a network from fitting its t
 | Setting | Where to start | What it trades |
 | --- | --- | --- |
 | Learning rate $\eta$ | 0.001, 0.01 or 0.1; Adam usually 0.001 | too large and the loss jumps or turns NaN (not a number); too small and it crawls |
-| Batch size $B$ | 32, 64, 128 or 256, as the GPU's memory allows | larger is faster per epoch but may generalise worse; smaller is slower and often generalises better |
+| Batch size $m$ | 32, 64, 128 or 256, as the GPU's memory allows | larger is faster per epoch but may generalise worse; smaller is slower and often generalises better |
 | Epochs | 50 to 200 for a moderate data set | too few underfits, too many overfits, so stop on the validation loss |
 
 The settings table for one-layer classifiers in [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#tips-and-a-checklist-for-classifiers) starts higher and shorter; deep networks start lower and train longer. Choosing a learning rate by trying values a power of ten apart and watching the loss is in [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/), and batch sizes in [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).

@@ -201,7 +201,7 @@ Week 1 described every learning problem by four components ([How a model learns 
 
 - A multi-class classifier puts each example in exactly one of $K > 2$ classes and gives a probability for every class. The $K$ probabilities add to 1, and the prediction is the class with the largest.
 - It has one output neuron per class. Each neuron computes a logit $z_k$, a weighted sum of the inputs, and softmax turns the $K$ logits into probabilities.
-- The data is the design matrix $X$, $N \times (d+1)$, with a column of ones for the bias. The labels are a vector of class numbers $y$, or for computing a one-hot matrix $Y$, $N \times K$, which has no false order and the same shape as the output.
+- The data is the design matrix $X$, $N \times (d+1)$, with a column of ones for the bias. The labels are a vector of class numbers $y$ or, for computation, a one-hot matrix $Y$, $N \times K$, which has no false order and the same shape as the output.
 - The weight matrix $W$ is $(d+1) \times K$: row 0 holds the biases and column $k$ the weights of class $k$. The model has $(d+1) \times K$ parameters.
 - One example gives $z = W^T x$; many examples give $Z = XW$, one row of $K$ logits per example.
 - The model is linear: the boundary between two classes is where their logits are equal, a straight line, plane or hyperplane.

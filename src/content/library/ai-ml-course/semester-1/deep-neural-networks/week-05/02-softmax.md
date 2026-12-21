@@ -86,7 +86,7 @@ $$
 \hat{k} = \arg\max_k \hat{y}_k = 1
 $$
 
-$\hat{k}$ is the predicted class. Argmax returns the position of the largest value, a class, and not the value 0.659 itself ([The Naive Bayes classifier, worked on a spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/)). In Java terms, it is the index found by a loop that keeps the index of the best value seen so far. Because softmax keeps the order of the logits, the largest logit always gives the largest probability. So choosing a class needs only the logits. The exponentials give the probabilities, and the loss in [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) post uses those.
+$\hat{k}$ is the predicted class. Argmax returns the position of the largest value, a class, and not the value 0.659 itself ([The Naive Bayes classifier, worked on a spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/)). In Java terms, it is the index found by a loop that keeps the index of the best value seen so far. Because softmax keeps the order of the logits, the largest logit always gives the largest probability. So choosing a class needs only the logits. The exponentials give the probabilities, and the loss in [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) uses those.
 
 ## The six properties
 
@@ -138,7 +138,7 @@ The first line has the same form as the sigmoid's slope, $\sigma(1 - \sigma)$. T
 $$
 \begin{aligned}
 \frac{\partial \hat{y}_1}{\partial z_1} &= 0.659 \times 0.341 = 0.225 \\
-\frac{\partial \hat{y}_1}{\partial z_2} &= -0.6590 \times 0.2424 = -0.160
+\frac{\partial \hat{y}_1}{\partial z_2} &= -0.659 \times 0.242 = -0.160
 \end{aligned}
 $$
 
@@ -552,7 +552,7 @@ The TensorFlow version for the Iris model ([Regression, binary and multi-class s
   <path class="shift-sep" d="M263.9 86 V102"/>
   <rect class="shift-whole" x="8.5" y="86.5" width="283" height="15"/>
   <text class="fig-note" x="8" y="118">ŷ = 0.659, 0.242, 0.099</text>
-  <text class="fig-text" x="8" y="138">all x 2</text>
+  <text class="fig-text" x="8" y="138">all × 2</text>
   <text class="fig-note" x="292" y="138" text-anchor="end">z = (4.0, 2.0, 0.2)</text>
   <rect class="shift-c1" x="8.00" y="146" width="245.38" height="16" data-value="0.864" data-dim="w"/>
   <rect class="shift-c2" x="253.38" y="146" width="33.23" height="16" data-value="0.117" data-dim="w"/>

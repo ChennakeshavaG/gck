@@ -28,7 +28,7 @@ Each $z$ is $w_1x_1 + w_2x_2 + b$ for the rows in table order, and $\hat{y}$ is 
 
 The figure shows where each set of numbers puts its line, the decision boundary $z = 0$ ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). OR mirrors AND: AND has three rows of class 0 and one of class 1, and OR has one of class 0 and three of class 1, so its line cuts off the corner (0, 0) where AND's cut off (1, 1).
 
-NAND and NOR show a general rule. Multiplying all three numbers by $-1$ turns every $z$ into $-z$, so every output flips, while the line $z = 0$ stays where it was. Multiplying all three by a positive number changes nothing, as [the perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) showed for AND, so OR also works with $w_1 = w_2 = 2$ and $b = -1$, the first set doubled.
+NAND and NOR show a general rule. Multiplying all three numbers by $-1$ turns every $z$ into $-z$, so every output flips, while the line $z = 0$ stays where it was. This holds as long as no row sits exactly on the line: a row with $z = 0$ keeps $z = 0$ and still gives 1. Multiplying all three by a positive number changes nothing, as [the perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) showed for AND, so OR also works with $w_1 = w_2 = 2$ and $b = -1$, the first set doubled.
 
 ### NOT has one input
 
@@ -58,7 +58,7 @@ Choosing weights by hand works for two inputs and four rows. With a hundred inpu
 1. Set every weight and the bias to 0, or to small random numbers. Choose a learning rate $\eta$.
 2. Take the rows one at a time. For each, compute $z$ and $\hat{y}$.
 3. If $\hat{y}$ equals the target $y$, change nothing. If not, change every weight and the bias by the rule below.
-4. After the last row, if any weight changed, go through all the rows again. If a whole pass changed nothing, stop.
+4. After the last row, if any weight or the bias changed, go through all the rows again. If a whole pass changed nothing, stop.
 
 One pass through all the rows is an **epoch**. The rule in step 3 is:
 
@@ -359,7 +359,7 @@ On the gates so far the algorithm stopped after a few epochs. The **perceptron c
 
 When no line can split the classes, the guarantee is gone. On XOR, which says 1 when exactly one input is 1, some row is always wrong, every epoch makes changes, and the algorithm never stops on its own ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) shows why no line exists). A program running it needs a limit on the number of epochs.
 
-The demo notebook for this topic runs the algorithm in Python on AND, OR and XOR. Its training loop is the rule above:
+A short notebook trains the perceptron in Python on AND, OR and XOR. Its training loop is the rule above:
 
 ```python
 for epoch in range(epochs):
@@ -396,11 +396,11 @@ $$
 
 $E$ is the error, and $\partial E / \partial w_j$ is its partial derivative with respect to $w_j$: how fast the error changes as $w_j$ alone changes. The minus sign makes the step go downhill. Where the error rises as $w_j$ grows, the slope is positive and $w_j$ is lowered; where it falls, the slope is negative and $w_j$ is raised (the section "Why the minus sign does the right thing on both sides" of the gradient descent post).
 
-A common slip writes this rule with a plus sign and an extra input on the end, $w_j + \eta\,\frac{\partial E}{\partial w_j}\,x_j$. That version is wrong twice: the plus sign makes the step go uphill, and the extra $x_j$ multiplies the step by the input a second time, since the derivative already contains it (shown below).
+A common slip writes this rule with a plus sign and an extra input on the end, $w_j + \eta\,(\partial E/\partial w_j)\,x_j$. That version is wrong twice: the plus sign makes the step go uphill, and the extra $x_j$ multiplies the step by the input a second time, since the derivative already contains it (shown below).
 
 ### Where the input belongs
 
-Take a linear neuron, with no step, $\hat{y}_i = \sum_j w_jx_{ij}$, where $x_{ij}$ is input $j$ of row $i$ and $x_{i0} = 1$ carries the bias, and its mean squared error over $N$ rows, $E = \frac{1}{N}\sum_i (\hat{y}_i - y_i)^2$. Every partial derivative can be worked out, because $\hat{y}_i$ is written in terms of the weights and each $y_i$ is a known number from the data. The chain rule ([refreshed in week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)) gives it in two lines, using $\partial \hat{y}_i / \partial w_j = x_{ij}$:
+Take a linear neuron, with no step, $\hat{y}_i = \sum_j w_jx_{ij}$, where $x_{ij}$ is input $j$ of row $i$ and $x_{i0} = 1$ carries the bias, and its mean squared error over $N$ rows, $E = (1/N)\sum_i (\hat{y}_i - y_i)^2$. Every partial derivative can be worked out, because $\hat{y}_i$ is written in terms of the weights and each $y_i$ is a known number from the data. The chain rule ([refreshed in week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)) gives it in two lines, using $\partial \hat{y}_i / \partial w_j = x_{ij}$:
 
 $$
 \begin{aligned}
@@ -457,10 +457,10 @@ For a linear neuron with the mean squared error, the error plotted against a wei
 
 ## What to remember
 
-- One perceptron computes AND, OR, NAND, NOR and NOT; only the weights and the bias change. Multiplying all of them by $-1$ flips every output, and by a positive number changes nothing.
+- One perceptron computes AND, OR, NAND, NOR and NOT; only the weights and the bias change. Multiplying all of them by $-1$ flips every output that is not exactly on the line, and by a positive number changes nothing.
 - The bias is a weight $w_0$ on an input $x_0 = 1$, so $z = \mathbf{w}^\top \tilde{x}$, and it is updated like any other weight.
 - The perceptron learning algorithm visits the rows in turn and, after each wrong one, sets $w_i \leftarrow w_i + \eta(y - \hat{y})x_i$ and $b \leftarrow b + \eta(y - \hat{y})$. One pass through the rows is an epoch, and it stops after an epoch with no change.
-- Each update moves that row's $z$ the right way, by $\eta(y - \hat{y})(x_1^2 + \dots + x_n^2 + 1)$. An input of 0 leaves its weight alone.
+- Each update moves that row's $z$ the right way, by $d(x_1^2 + \dots + x_n^2 + 1)$, where $d = \eta(y - \hat{y})$. An input of 0 leaves its weight alone.
 - On linearly separable data the algorithm always stops, on some correct line, which may touch a row. On XOR it never stops.
 - Gradient descent is $w_j \leftarrow w_j - \eta\,\partial E/\partial w_j$: a minus sign, and no extra $x_j$. The input appears next to the error, $(y - \hat{y})x_j$, after the derivative is worked out.
 - The step has slope 0, so gradient descent on the squared error cannot train a perceptron through it; a smooth activation such as the sigmoid fixes that.

@@ -189,7 +189,7 @@ $$
 
 Here $\hat{y}^{(i)}$ is the vector of probabilities that softmax gives for example $i$, $\text{Top-}K(\hat{y}^{(i)})$ is the set of the $K$ classes with the largest of them, and $\in$ means "is one of". Top-1 accuracy is ordinary accuracy. When $K$ equals the number of classes, every true class is in the set, and top-K accuracy is always 1.
 
-The worked inference in [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) gave a new example the probabilities 0.187 for class 1, 0.687 for class 2 and 0.126 for class 3.
+The worked inference in [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) gave a new example the probabilities 0.187 for class 1, 0.687 for class 2 and 0.126 for class 3. Suppose its true class is class 1.
 
 ```figure
 topk

@@ -4,7 +4,7 @@ date: 2026-12-06
 description: "Why deep sigmoid networks stop learning in their first layers, and why ReLU's slope of 1 fixes it."
 ---
 
-Backpropagation carries the error from the output back to every weight, one layer at a time ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/)). At each hidden neuron it multiplies the error coming back by a weight and by the slope of that neuron's activation function. So the activation function decides two things: the bend that lets the network fit curves ([XOR and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)), and how much of the error survives each layer on the way back. The second decides whether a deep network can learn at all. With sigmoids in every layer, the first layers of a deep network barely learn; with ReLU, the usual choice for hidden layers today, they do.
+Backpropagation carries the error from the output back to every weight, one layer at a time ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/)). At each hidden neuron it multiplies the error coming back by a weight and by the slope of that neuron's activation function. So the activation function decides two things: the bend that lets the network fit curves ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)), and how much of the error survives each layer on the way back. The second decides whether a deep network can learn at all. With sigmoids in every layer, the first layers of a deep network barely learn; with ReLU, the usual choice for hidden layers today, they do.
 
 ## Four functions, one table
 
@@ -13,7 +13,7 @@ slopes
 Each function, with its slope underneath on one shared scale. The sigmoid's slope never rises above 0.25. Tanh reaches 1 only at z = 0. ReLU and leaky ReLU have a slope of 1 for every positive z.
 ```
 
-The sigmoid squeezes $z$ into 0 to 1, tanh into $-1$ to 1, and ReLU, $\max(0, z)$, passes positive values and turns negative ones into 0. Their formulas and values are in [XOR and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). The fourth is new. **Leaky ReLU** is ReLU with a small slope on the negative side:
+The sigmoid squeezes $z$ into 0 to 1, tanh into $-1$ to 1, and ReLU, $\max(0, z)$, passes positive values and turns negative ones into 0. Their formulas and values are in [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). The fourth is new. **Leaky ReLU** is ReLU with a small slope on the negative side:
 
 $$
 \text{LeakyReLU}(z) = \begin{cases} z & \text{if } z > 0 \\ \alpha z & \text{if } z \le 0 \end{cases}
@@ -49,7 +49,7 @@ $$
 \end{aligned}
 $$
 
-Here $\sigma(z)$ is the sigmoid's output and $\tanh^2(z)$ means $\tanh(z)$ squared. The sigmoid's formula is derived in [The sigmoid and logistic regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), and the tanh one in [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
+Here $\sigma(z)$ is the sigmoid's output and $\tanh^2(z)$ means $\tanh(z)$ squared. The sigmoid's formula is derived in [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), and the tanh one in [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
 
 The first two are written in terms of the function's own output, which the forward pass has already computed, as [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/#the-error-term-d-and-three-rules) showed for the sigmoid. A tanh neuron uses $1 - \text{out}^2$, and a ReLU neuron needs only the sign of its $z$. Each layer uses the slope of its own activation function: in a network with tanh hidden layers and a sigmoid output, the hidden neurons take $1 - \text{out}^2$ and the output neuron takes $o(1 - o)$.
 
@@ -343,7 +343,7 @@ Very deep networks have a third problem, **degradation**: past some depth, addin
 > 3. (a) ReLU, or leaky ReLU if many neurons die; not the sigmoid or tanh, whose slopes would multiply over 30 layers. (b) Softmax, which gives three probabilities that add up to 1. (c) The identity, so the output can be any number. (d) Tanh or ReLU both work; with one hidden layer the vanishing gradient is not a concern.
 > 4. ReLU avoids the vanishing gradient because its slope is exactly 1 for $z > 0$, so it passes the error back unchanged. Its slope is also cheap to compute, which makes training faster, but a cheap slope of 0.25 would still shrink the gradient.
 > 5. Its $z = x_1 - 2x_2 - 0.5$ is at most $1 - 0 - 0.5 = 0.5$, at $x_1 = 1, x_2 = 0$. So $z$ is positive for some inputs, and the neuron is alive: for those inputs its slope is 1 and its weights get gradients. It is inactive, with zero gradient, only for inputs that make $z \le 0$. If its largest $z$ were negative it would be dead, and leaky ReLU would give it a slope of 0.01 on every input, so its weights would still get a small gradient.
-> 6. Slope $= 0.9 \times (1 - 0.9) = 0.09$. $d = 0.02 \times 0.09 = 0.0018$ ([The sigmoid and logistic regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) shows why the slope can be read off the output).
+> 6. Slope $= 0.9 \times (1 - 0.9) = 0.09$. $d = 0.02 \times 0.09 = 0.0018$ ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) shows why the slope can be read off the output).
 > 7. The sigmoid's slope is a low bell centred on $z = 0$, peaking at 0.25 and near 0 by $z = \pm 4$. ReLU's slope is 0 for every negative $z$ and jumps to 1 for every positive $z$, a step of height 1.
 
 ## Figures

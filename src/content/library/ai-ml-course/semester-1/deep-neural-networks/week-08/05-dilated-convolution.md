@@ -236,7 +236,7 @@ Missing fine detail is acceptable when the task needs wide context more than the
 
 Stacking layers with the same rate means each output reads only an evenly spaced subset of the inputs in its receptive field, and neighbouring outputs read separate subsets. This is called the **gridding effect**. Mixing the rates fixes it, as the stack of rates 1, 2 and 4 below shows.
 
-Dilated layers also use slightly more memory during the forward pass. The reason is the same one that makes them useful: the maps stay at full size, and the memory a layer's output needs grows with its height times its width times its channels ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)).
+Dilated layers also use more memory during the forward pass than a design that shrinks the map. Against a plain convolution of the same size the memory is about the same, but a strided or pooled layer halves the height and the width, so each halving a dilated design avoids keeps 4 times as many values. The reason is the same one that makes dilation useful: the maps stay at full size, and the memory a layer's output needs grows with its height times its width times its channels ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)).
 
 ## Several dilated layers in a row
 

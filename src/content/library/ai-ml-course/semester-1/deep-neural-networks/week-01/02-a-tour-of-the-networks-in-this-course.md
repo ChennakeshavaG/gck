@@ -10,7 +10,7 @@ A feedforward network ([What deep learning is](/library/ai-ml-course/semester-1/
 
 ```figure
 plan
-The 16 sessions of the course in order. Sessions 6 to 13, highlighted, are the network families described below. The mid-semester exam covers sessions 1 to 8.
+The 16 sessions of the course in order. Sessions 6 to 13, highlighted, are the network families described below.
 ```
 
 The first five sessions build the network of [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) from its smallest part: the artificial neuron, modelled loosely on a neuron of the brain; the perceptron, a single neuron that answers yes or no; networks with no hidden layer for regression and classification ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)); then layers stacked into a deep feedforward network. Sessions 6 to 13 are the families built for images and sequences, sessions 14 and 15 are about training any deep network well, and session 16 is a review.
@@ -91,7 +91,7 @@ A **long-term dependency** is an answer that depends on an item far back in the 
 
 ## LSTMs: adding a memory cell
 
-An **LSTM**, short for long short-term memory, is an RNN that carries a second list of numbers from step to step, the **memory cell**, which changes only through three gates.
+An **LSTM**, short for long short-term memory, is an RNN that carries a second list of numbers from step to step, the **memory cell**, which is controlled by three gates: two change it and one reads it.
 
 ```figure
 lstm
@@ -173,7 +173,7 @@ Other tasks of the kind: predicting tomorrow's weather from satellite images and
 - Each family of network suits one shape of data: feedforward networks rows of a table, CNNs images, RNNs, LSTMs and transformers sequences.
 - A CNN slides a small kernel of learned weights over every position of an image to make a feature map, and pooling shrinks the map by keeping the largest number (or the mean) of each block. Convolution and pooling layers alternate.
 - An RNN reads a sequence one item at a time with one cell, $h_t = f(h_{t-1}, x_t)$. It struggles with long-term dependencies, and in training with the vanishing gradient.
-- An LSTM adds a memory cell of fixed length, changed only through the forget, input and output gates. The cell never grows; its contents change.
+- An LSTM adds a memory cell of fixed length, changed only through the forget and input gates, and read through the output gate. The cell never grows; its contents change.
 - Attention lets each position look directly at the other positions (in a decoder such as GPT, only at the earlier ones), so long-range links are easy and all positions are computed in parallel. A transformer is built from attention layers; BERT uses its encoder and GPT its decoder.
 - Transformers are very large, so they are usually pre-trained once and then fine-tuned for a new task (transfer learning).
 
@@ -198,8 +198,8 @@ Other tasks of the kind: predicting tomorrow's weather from satellite images and
 ## Figures
 
 ```html figure=plan
-<svg viewBox="0 0 300 370" role="img" aria-label="The sessions of the course from top to bottom: 1 introduction; 2 the artificial neuron and the perceptron; 3 and 4 linear networks; 5 deep feedforward networks; 6 CNNs; 7 and 8 deep CNNs and transfer learning; then a dashed line, the mid-semester exam; 9 RNNs; 10 LSTMs and deep RNNs; 11 attention; 12 transformers; 13 vision transformers; 14 optimisation; 15 regularisation; 16 review. Sessions 6 to 13, the network families, are highlighted.">
-  <style>.plan-on { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; } .plan-mid { stroke-dasharray: 5 3; }</style>
+<svg viewBox="0 0 300 348" role="img" aria-label="The sessions of the course from top to bottom: 1 introduction; 2 the artificial neuron and the perceptron; 3 and 4 linear networks; 5 deep feedforward networks; 6 CNNs; 7 and 8 deep CNNs and transfer learning; 9 RNNs; 10 LSTMs and deep RNNs; 11 attention; 12 transformers; 13 vision transformers; 14 optimisation; 15 regularisation; 16 review. Sessions 6 to 13, the network families, are highlighted.">
+  <style>.plan-on { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; }</style>
   <rect class="fig-box" x="44.5" y="8.5" width="240" height="20" rx="4"/>
   <text class="fig-note" x="36" y="22" text-anchor="end">1</text>
   <text class="fig-note" x="54" y="22">introduction</text>
@@ -214,36 +214,34 @@ Other tasks of the kind: predicting tomorrow's weather from satellite images and
   <text class="fig-note" x="54" y="94">deep feedforward</text>
   <rect class="plan-box plan-on" x="44.5" y="104.5" width="240" height="20" rx="4"/>
   <text class="fig-note" x="36" y="118" text-anchor="end">6</text>
-  <text class="fig-note" x="54" y="118">CNNs</text>
+  <text class="fig-text" x="54" y="118">CNNs</text>
   <rect class="plan-box plan-on" x="44.5" y="128.5" width="240" height="20" rx="4"/>
   <text class="fig-note" x="36" y="142" text-anchor="end">7, 8</text>
-  <text class="fig-note" x="54" y="142">deep CNNs, transfer learning</text>
-  <text class="fig-text" x="54" y="166">mid-sem exam</text>
-  <path class="fig-line plan-mid" d="M144 162.5 H284"/>
-  <rect class="plan-box plan-on" x="44.5" y="174.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="188" text-anchor="end">9</text>
-  <text class="fig-note" x="54" y="188">RNNs</text>
-  <rect class="plan-box plan-on" x="44.5" y="198.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="212" text-anchor="end">10</text>
-  <text class="fig-note" x="54" y="212">LSTMs, deep RNNs</text>
-  <rect class="plan-box plan-on" x="44.5" y="222.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="236" text-anchor="end">11</text>
-  <text class="fig-note" x="54" y="236">attention</text>
-  <rect class="plan-box plan-on" x="44.5" y="246.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="260" text-anchor="end">12</text>
-  <text class="fig-note" x="54" y="260">transformers</text>
-  <rect class="plan-box plan-on" x="44.5" y="270.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="284" text-anchor="end">13</text>
-  <text class="fig-note" x="54" y="284">vision transformers</text>
-  <rect class="fig-box" x="44.5" y="294.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="308" text-anchor="end">14</text>
-  <text class="fig-note" x="54" y="308">optimisation</text>
-  <rect class="fig-box" x="44.5" y="318.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="332" text-anchor="end">15</text>
-  <text class="fig-note" x="54" y="332">regularisation</text>
-  <rect class="fig-box" x="44.5" y="342.5" width="240" height="20" rx="4"/>
-  <text class="fig-note" x="36" y="356" text-anchor="end">16</text>
-  <text class="fig-note" x="54" y="356">review of sessions 1 to 15</text>
+  <text class="fig-text" x="54" y="142">deep CNNs, transfer learning</text>
+  <rect class="plan-box plan-on" x="44.5" y="152.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="166" text-anchor="end">9</text>
+  <text class="fig-text" x="54" y="166">RNNs</text>
+  <rect class="plan-box plan-on" x="44.5" y="176.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="190" text-anchor="end">10</text>
+  <text class="fig-text" x="54" y="190">LSTMs, deep RNNs</text>
+  <rect class="plan-box plan-on" x="44.5" y="200.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="214" text-anchor="end">11</text>
+  <text class="fig-text" x="54" y="214">attention</text>
+  <rect class="plan-box plan-on" x="44.5" y="224.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="238" text-anchor="end">12</text>
+  <text class="fig-text" x="54" y="238">transformers</text>
+  <rect class="plan-box plan-on" x="44.5" y="248.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="262" text-anchor="end">13</text>
+  <text class="fig-text" x="54" y="262">vision transformers</text>
+  <rect class="fig-box" x="44.5" y="272.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="286" text-anchor="end">14</text>
+  <text class="fig-note" x="54" y="286">optimisation</text>
+  <rect class="fig-box" x="44.5" y="296.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="310" text-anchor="end">15</text>
+  <text class="fig-note" x="54" y="310">regularisation</text>
+  <rect class="fig-box" x="44.5" y="320.5" width="240" height="20" rx="4"/>
+  <text class="fig-note" x="36" y="334" text-anchor="end">16</text>
+  <text class="fig-note" x="54" y="334">review of sessions 1 to 15</text>
 </svg>
 ```
 
@@ -478,7 +476,7 @@ Other tasks of the kind: predicting tomorrow's weather from satellite images and
 ```
 
 ```html figure=timeline
-<svg viewBox="0 0 300 408" role="img" aria-label="A timeline from 1940 at the top to 2025 at the bottom. Filled dots, the ideas this course teaches: the first artificial neuron, by McCulloch and Pitts, 1943, the perceptron 1958, the XOR problem 1969, backpropagation 1974, early RNNs in the 1980s, LeNet, a CNN, 1989, LSTM 1997, the transformer 2017 and BERT 2018. Hollow dots, not taught as topics: AlexNet 2012, GANs 2014 and ChatGPT 2022. Long gaps early on; the events crowd together after 2010.">
+<svg viewBox="0 0 300 408" role="img" aria-label="A timeline from 1940 at the top to 2025 at the bottom. Filled dots, the ideas this course teaches: the first artificial neuron, by McCulloch and Pitts, 1943, the perceptron 1958, the XOR problem 1969, backpropagation 1974, early RNNs in the 1980s, LeNet, a CNN, 1989, LSTM 1997, AlexNet 2012, the transformer 2017 and BERT 2018. Hollow dots, not taught as topics: GANs 2014 and ChatGPT 2022. Long gaps early on; the events crowd together after 2010.">
   <style>.timeline-on { fill: var(--accent); stroke: var(--accent); } .timeline-off { fill: var(--bg); stroke: var(--muted); stroke-width: 1.5; } .timeline-lead { fill: none; stroke: var(--muted); stroke-opacity: 0.6; stroke-width: 1; }</style>
   <path class="fig-line" d="M40.5 16 V396"/>
   <path class="fig-line" d="M36 60.7 H40"/>
@@ -518,9 +516,9 @@ Other tasks of the kind: predicting tomorrow's weather from satellite images and
   <text class="fig-note" x="82" y="270.8">1997</text>
   <text class="fig-text" x="122" y="270.8">LSTM</text>
   <path class="timeline-lead" d="M43 337.9 L78 320.4"/>
-  <circle class="timeline-off" cx="40.5" cy="337.9" r="2.4"/>
+  <circle class="timeline-on" cx="40.5" cy="337.9" r="2.4"/>
   <text class="fig-note" x="82" y="324.4">2012</text>
-  <text class="fig-note" x="122" y="324.4">AlexNet</text>
+  <text class="fig-text" x="122" y="324.4">AlexNet</text>
   <path class="timeline-lead" d="M43 346.8 L78 337.4"/>
   <circle class="timeline-off" cx="40.5" cy="346.8" r="2.4"/>
   <text class="fig-note" x="82" y="341.4">2014</text>

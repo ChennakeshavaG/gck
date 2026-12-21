@@ -112,7 +112,7 @@ Some parts were chosen before any numbers were tried: the weighted sum plus a bi
 
 ```figure
 andline
-The AND perceptron's boundary, x1 + x2 = 1.5. Only the corner (1, 1), the triangle, lies on the tinted side, where z is at least 0 and the output is 1. The dashed line comes from the second set of weights, 0.75, 0.75 and -1, and splits the corners just as well.
+The AND perceptron's boundary, x1 + x2 = 1.5. Only the corner (1, 1), the triangle, lies on the tinted side, where z is at least 0 and the output is 1. The dashed line comes from the second set of weights, 0.75, 0.75 and −1, and splits the corners just as well.
 ```
 
 The perceptron's output changes where $z$ changes sign, so the border between its two answers is the set of points where $z = 0$. For the AND weights that is
@@ -419,9 +419,9 @@ The perceptron's sum $z$ is an ordinary number that can take any value; the step
 
 A threshold turns a regression output into a class. Take the rule "a price below 3,000 rupees per square foot gives 0, and a price of 3,000 or more gives 1", with 1 meaning a premium home. Every price falls on one side of 3,000, so a model that predicts prices now answers a question with two classes. The perceptron does the same to $z$, with its cut at 0. If it gave out $z$ itself, it would be doing regression; with the step on $z$, it does classification.
 
-The examples so far, logic gates split by a line, are all classification, and the same neuron without the step predicts a number. Predicting tomorrow's price of a stock is regression, and deciding whether a photo shows a dog, a cat or a tiger is classification. Networks do both: [week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) builds one neuron for regression, and week 4 builds networks for classification.
+The examples so far, logic gates split by a line, are all classification, and the same neuron without the step predicts a number. Predicting tomorrow's price of a stock is regression, and deciding whether a photo shows a dog, a cat or a tiger is classification. Networks do both: week 3 builds one neuron for regression ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)), and week 4 trains one neuron for classification ([From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/)).
 
-Cutting the raw sum at 0 is the perceptron's way. The classification networks of week 4 first pass the sum through a sigmoid, an S-shaped function that turns any number into one between 0 and 1, read as a probability, and cut that at 0.5. The sigmoid is 0.5 exactly when $z = 0$, so the cut lands in the same place, and the output also says how sure the neuron is.
+Cutting the raw sum at 0 is the perceptron's way. The classifying neuron of week 4 first passes the sum through a sigmoid, an S-shaped function that turns any number into one between 0 and 1, read as a probability, and cut that at 0.5. The sigmoid is 0.5 exactly when $z = 0$, so the cut lands in the same place, and the output also says how sure the neuron is.
 
 ## The four parts, for a perceptron
 
@@ -450,7 +450,7 @@ The right output for a row is often written $t$, for **target**, in place of $y$
 1. A perceptron has $w_1 = 1$, $w_2 = 1$ and $b = -0.5$. Work out $z$ and $\hat{y}$ for the four rows of the AND table. Does it compute AND? Which gate does it compute?
 2. Find the decision boundary of $w_1 = 2$, $w_2 = 1$, $b = -3$: its equation, and where it crosses each axis. Which corners of the unit square get $\hat{y} = 1$?
 3. All three of $w_1 = 1$, $w_2 = 1$ and $b = -1.5$ are multiplied by 10. What happens to each $z$, to each $\hat{y}$ and to the line?
-4. Using the bias from [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/): show that no perceptron without a bias ($b = 0$) can compute AND with the rule $z \ge 0$ gives 1.
+4. Using the bias from [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/): show that no perceptron without a bias ($b = 0$) can compute AND with the rule "1 when $z \ge 0$".
 5. Say whether each is regression or classification: (a) a model that predicts a stock's closing price tomorrow; (b) the same model followed by the rule "up if above today's price, down otherwise"; (c) a model that says which of 0 to 9 a handwritten digit is.
 6. Draw from memory the four corners of the AND table, the boundary $x_1 + x_2 = 1.5$, and mark the side where the perceptron says 1.
 
@@ -643,8 +643,8 @@ The right output for a row is often written $t$, for **target**, in place of $y$
   <path class="step-ink" d="M30 110 H146.5 M150 50 H270"/>
   <circle class="step-open" cx="150" cy="110" r="3.5"/>
   <circle class="step-shut" cx="150" cy="50" r="3.5"/>
-  <text class="fig-note" x="70" y="126" text-anchor="middle">-2</text>
-  <text class="fig-note" x="110" y="126" text-anchor="middle">-1</text>
+  <text class="fig-note" x="70" y="126" text-anchor="middle">−2</text>
+  <text class="fig-note" x="110" y="126" text-anchor="middle">−1</text>
   <text class="fig-note" x="150" y="126" text-anchor="middle">0</text>
   <text class="fig-note" x="190" y="126" text-anchor="middle">1</text>
   <text class="fig-note" x="230" y="126" text-anchor="middle">2</text>
@@ -673,13 +673,13 @@ The right output for a row is often written $t$, for **target**, in place of $y$
   <text class="fig-note" x="36" y="44" text-anchor="end">bias</text>
   <text class="fig-note" x="36" y="94" text-anchor="end">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-note" x="36" y="144" text-anchor="end">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="74" y="36">b = -1.5</text>
+  <text class="fig-note" x="74" y="36">b = −1.5</text>
   <text class="fig-note" x="108" y="84" text-anchor="middle">w<tspan dy="3">1</tspan><tspan dy="-3"> = 1</tspan></text>
   <text class="fig-note" x="74" y="152">w<tspan dy="3">2</tspan><tspan dy="-3"> = 1</tspan></text>
   <text class="fig-text" x="160" y="94" text-anchor="middle">0.5</text>
   <text class="fig-text" x="256" y="94">ŷ = 1</text>
   <text class="fig-note" x="220.5" y="126" text-anchor="middle">step</text>
-  <text class="fig-text" x="150" y="168" text-anchor="middle">1×1 + 1×1 + 1×(-1.5) = 0.5</text>
+  <text class="fig-text" x="150" y="168" text-anchor="middle">1×1 + 1×1 + 1×(−1.5) = 0.5</text>
   <path class="fig-line" d="M56 180 H256" marker-end="url(#androw-arrow)"/>
   <text class="fig-note" x="156" y="200" text-anchor="middle">forward</text>
 </svg>
@@ -733,8 +733,8 @@ The right output for a row is often written $t$, for **target**, in place of $y$
   <circle class="cut-dot" cx="117.5" cy="132" r="4"/>
   <circle class="cut-dot" cx="117.5" cy="122" r="4"/>
   <circle class="cut-dot" cx="182.5" cy="132" r="4"/>
-  <text class="fig-note" x="52.5" y="122" text-anchor="middle">-1.5</text>
-  <text class="fig-note" x="117.5" y="112" text-anchor="middle">-0.5</text>
+  <text class="fig-note" x="52.5" y="122" text-anchor="middle">−1.5</text>
+  <text class="fig-note" x="117.5" y="112" text-anchor="middle">−0.5</text>
   <text class="fig-text" x="182.5" y="122" text-anchor="middle">0.5</text>
   <text class="fig-note" x="85" y="158" text-anchor="middle">ŷ = 0</text>
   <text class="fig-text" x="150" y="158" text-anchor="middle">0</text>

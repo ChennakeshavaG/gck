@@ -114,7 +114,7 @@ which passes a positive $z$ through unchanged and turns every negative $z$ into 
 
 Only the three positive values survive, the places where the filter's pattern was at least partly present. ReLU has no weights and keeps the map's shape. It goes after every convolution because a convolution is a weighted sum, and two weighted sums in a row with nothing between them are one weighted sum, so without it a stack of layers would collapse into one linear step ([How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#the-whole-pipeline)).
 
-ReLU is the default in CNNs for the reasons in [Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/): it costs one comparison, many of its outputs are exactly 0, and its slope of 1 for positive $z$ does not shrink the gradient, while its drawbacks are the dying ReLU and outputs that are never negative, so not centred on 0. It also scales: for any $a > 0$, $\text{ReLU}(a z) = a\, \text{ReLU}(z)$.
+ReLU is the default in CNNs for the reasons in [Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/): it costs one comparison, many of its outputs are exactly 0, and its slope of 1 for positive $z$ does not shrink the gradient, while its drawbacks are the dying ReLU (a neuron whose input is negative for every example, so it outputs 0, its slope is 0 and it never learns again) and outputs that are never negative, so not centred on 0. It also scales: for any $a > 0$, $\text{ReLU}(a z) = a\, \text{ReLU}(z)$.
 
 ## Pooling the map
 
@@ -167,7 +167,7 @@ At stride 1 the window fits in $(4 - 2)/1 + 1 = 3$ positions across and 3 down (
 
 ## The whole block, live
 
-The demo runs everything above on the 6 by 6 image. Step through filter 2 first and check each value against the panels, then tap the map cell at $(1, 3)$ to see its multiply-and-add. Turn ReLU on, then set pooling to max and to average and compare with the figure. Then switch to filter 1, work out its max-pooled result by hand with ReLU on, and press "all" to check. Last, turn ReLU off with max pooling on, and see which block changes.
+The demo runs everything above on the 6 by 6 image. Step through filter 2 first and check each value against the panels, then tap the map cell at $(1, 3)$ to see its multiply-and-add. Turn ReLU on, then set pooling to max and to average and compare with the figure. Then switch to filter 1, work out its max-pooled result by hand with ReLU on, and press "all" to check. Last, switch back to filter 2, turn ReLU off with max pooling on, and see which block changes.
 
 ```js canvas title="Convolution, ReLU and pooling" size=340x556 hide-code
 // Convolution, ReLU and pooling on the 6 x 6 image. The image and the

@@ -15,7 +15,7 @@ The 2-3-2-1 network with its starting values. The number on each line is that co
 
 The network has two inputs, $x_1$ and $x_2$, so each example has two features. Hidden layer A has three neurons, $a_1$, $a_2$ and $a_3$; hidden layer B has two, $b_1$ and $b_2$; and one output neuron, $o$, gives the prediction. A network is often named by its layer sizes, so this one is a **2-3-2-1 network**. It is fully connected: every neuron reads every neuron of the layer before ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). Every neuron, the output included, uses the sigmoid $\sigma(z) = 1/(1 + e^{-z})$ ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)).
 
-The example to learn from is the input $x_1 = 0.5$, $x_2 = 0.8$ with the target $t = 0.9$. The loss is half the squared error, $(o - t)^2 / 2$, as for the single neuron, and the learning rate is $\eta = 0.5$, which the backward pass uses.
+The example to learn from is the input $x_1 = 0.5$, $x_2 = 0.8$ with the target $t = 0.9$. The loss is half the squared error, $(o - t)^2 / 2$, as for the single neuron, and the learning rate is $\eta = 0.5$, which the update uses.
 
 The letter $b$ already names the neurons of layer B, so here a bias is written $\beta$ (beta), with the layer as a subscript: $\beta_A$ holds the three biases of layer A. Most texts write a bias as $b$.
 
@@ -99,7 +99,7 @@ The symbols, and what they are for this network:
 
 The layer count is $M$ because $L$ is kept for the loss, as in the next post.
 
-A row times a matrix gives a row: entry $j$ of $hW$ is $h$ multiplied pair by pair with column $j$ of $W$ and added up ([Matrix times a column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Column $j$ of $W$ holds the weights into neuron $j$, so entry $j$ is that neuron's weighted sum. The sizes must fit: $1 \times n_{\ell-1}$ times $n_{\ell-1} \times n_\ell$ gives $1 \times n_\ell$, one number per neuron.
+A row times a matrix gives a row: entry $j$ of $hW$ is $h$ multiplied pair by pair with column $j$ of $W$ and added up ([Matrix times a column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#matrix-times-a-column-a-refresher)). Column $j$ of $W$ holds the weights into neuron $j$, so entry $j$ is that neuron's weighted sum. The sizes must fit: $1 \times n_{\ell-1}$ times $n_{\ell-1} \times n_\ell$ gives $1 \times n_\ell$, one number per neuron.
 
 ```figure
 shapes

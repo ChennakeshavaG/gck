@@ -74,7 +74,7 @@ Here $s_l$ is the stride of layer $l$, and the other symbols are as before, star
 
 ```figure
 jump
-Three neighbouring values after a pooling layer, at jump 2. Each sees 4 inputs, they start 2 inputs apart, and together they cover 4 + 2 x 2 = 8.
+Three neighbouring values after a pooling layer, at jump 2. Each sees 4 inputs, they start 2 inputs apart, and together they cover 4 + 2 × 2 = 8.
 ```
 
 The same rule is often written with the product of the earlier strides, $s_1 \times s_2 \times \cdots \times s_{l-1}$, in place of $J_{l-1}$; the two are the same number.
@@ -142,7 +142,7 @@ In the top stack each layer's addition depends only on its own kernel. In the bo
 
 ## Why stack small kernels
 
-A stack of small kernels and one large kernel can reach the same receptive field. One 7 by 7 layer sees 7 by 7 pixels; three 3 by 3 layers at stride 1 see 7 by 7 too (3, 5, 7). The large kernel gets there in one layer, and the small ones need three. Most CNNs still use the stack, for two reasons the figure shows: fewer weights and more activations.
+A stack of small kernels and one large kernel can reach the same receptive field. One 7 by 7 layer sees 7 by 7 pixels; three 3 by 3 layers at stride 1 see 7 by 7 too (3, 5, 7). The large kernel gets there in one layer, and the small ones need three. Most CNNs still use the stack, for two reasons the figure shows: fewer weights and more ReLUs.
 
 ```figure
 cost
@@ -162,7 +162,7 @@ $$
 
 Two 3 by 3 layers save $1 - 18/25 = 28$ percent against one 5 by 5, and three save $1 - 27/49$, about 45 percent, against one 7 by 7. The $C^2$ cancels in each ratio, so the savings are the same for any number of channels.
 
-The second reason is the activation. Each stacked layer has its own ReLU, so three layers bend the function three times where one bends it once ([XOR and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)).
+The second reason is the activation function. Each stacked layer has its own ReLU, so three layers bend the function three times where one bends it once ([XOR and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)).
 
 A 7 by 7 kernel can learn a small pattern too, by keeping its outer weights near zero, but it pays 49 weights per pair of channels to do so. For these reasons VGG uses 3 by 3 kernels throughout ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)). A dilated convolution is a third way to widen the view, by spreading a kernel's weights apart; in the rule above it uses its effective kernel size as $k$ ([Dilated convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/)).
 
@@ -281,12 +281,12 @@ function draw() {
   //
   ctx.font = '14px monospace';
   ctx.fillStyle = TEXT;
-  var msg = last ? 'one value sees ' + rf + ' x ' + rf + ' inputs' : 'no layers: a pixel sees itself';
+  var msg = last ? 'one value sees ' + rf + ' × ' + rf + ' inputs' : 'no layers: a pixel sees itself';
   ctx.fillText(msg, 8, 292);
   if (rf > GN) {
     ctx.font = '13px monospace';
     ctx.fillStyle = DIM;
-    ctx.fillText('(wider than this 40 x 40 input)', 8, 310);
+    ctx.fillText('(wider than this 40 × 40 input)', 8, 310);
   }
   //
   // The running table: kernel, stride, jump after the layer, receptive field.
@@ -302,7 +302,7 @@ function draw() {
   // The step that made the last row.
   if (last) {
     ctx.fillStyle = ORANGE;
-    ctx.fillText('RF = ' + last.before + ' + (' + last.k + ' - 1) x ' + last.jBefore + ' = ' + last.rf, 8, 460);
+    ctx.fillText('RF = ' + last.before + ' + (' + last.k + ' - 1) × ' + last.jBefore + ' = ' + last.rf, 8, 460);
   }
   //
   buttons.forEach(function (b) {
@@ -324,7 +324,7 @@ draw();
 
 - The receptive field of a value is the patch of the input that affects it. Early layers have small ones (edges); deep layers have large ones (context).
 - At stride 1 each layer adds its kernel size minus 1: three 3 by 3 layers give 3, 5, 7; four give 9. This works only when every stride is 1.
-- In general, $RF_l = RF_{l-1} + (k_l - 1) \times J_{l-1}$ and $J_l = J_{l-1} \times s_l$, starting from $RF_0 = 1$ and $J_0 = 1$. The jump is the product of the strides so far.
+- In general, $RF_l = RF_{l-1} + (k_l - 1) J_{l-1}$ and $J_l = J_{l-1} \times s_l$, starting from $RF_0 = 1$ and $J_0 = 1$. The jump is the product of the strides so far.
 - A pooling layer counts as a layer ($k = 2$, $s = 2$). It adds little itself, but it doubles the jump, so every later layer grows the receptive field twice as fast: 3, 4, 8, 12 with a pool, against 3, 5, 7 without.
 - Two 3 by 3 layers see what one 5 by 5 sees, and three see what one 7 by 7 sees, with 28 and about 45 percent fewer weights and one ReLU per layer.
 
@@ -561,11 +561,11 @@ draw();
   <text class="fig-note" x="58" y="18" text-anchor="middle">input</text>
   <text class="fig-note" x="168" y="18" text-anchor="middle">layer 1</text>
   <text class="fig-text" x="258" y="18" text-anchor="middle">layer 2</text>
-  <text class="fig-note" x="58" y="146" text-anchor="middle">10 x 10</text>
-  <text class="fig-note" x="168" y="146" text-anchor="middle">8 x 8</text>
-  <text class="fig-note" x="258" y="146" text-anchor="middle">6 x 6</text>
-  <text class="fig-text" x="168" y="162" text-anchor="middle">sees 3 x 3</text>
-  <text class="fig-text" x="258" y="162" text-anchor="middle">sees 5 x 5</text>
+  <text class="fig-note" x="58" y="146" text-anchor="middle">10 × 10</text>
+  <text class="fig-note" x="168" y="146" text-anchor="middle">8 × 8</text>
+  <text class="fig-note" x="258" y="146" text-anchor="middle">6 × 6</text>
+  <text class="fig-text" x="168" y="162" text-anchor="middle">sees 3 × 3</text>
+  <text class="fig-text" x="258" y="162" text-anchor="middle">sees 5 × 5</text>
 </svg>
 ```
 
@@ -594,7 +594,7 @@ draw();
   <text class="fig-note" x="196" y="67">1 apart</text>
   <rect class="why-bar" x="83.5" y="71.5" width="45" height="8" rx="2" data-value="3" data-dim="w"/>
   <rect class="why-all" x="53.5" y="87.5" width="75" height="12" rx="2" data-value="5" data-dim="w"/>
-  <text class="fig-text" x="196" y="97">3 + 2 x 1 = 5</text>
+  <text class="fig-text" x="196" y="97">3 + 2 × 1 = 5</text>
 </svg>
 ```
 
@@ -623,7 +623,7 @@ draw();
   <text class="fig-note" x="196" y="67">2 apart</text>
   <rect class="jump-bar" x="98.5" y="71.5" width="60" height="8" rx="2" data-value="4" data-dim="w"/>
   <rect class="jump-all" x="38.5" y="87.5" width="120" height="12" rx="2" data-value="8" data-dim="w"/>
-  <text class="fig-text" x="196" y="97">4 + 2 x 2 = 8</text>
+  <text class="fig-text" x="196" y="97">4 + 2 × 2 = 8</text>
 </svg>
 ```
 
@@ -741,20 +741,20 @@ draw();
 <svg viewBox="0 0 300 150" role="img" aria-label="Weights of a layer stack with 64 channels in and out, bias left out, as bars to scale. For a receptive field of 5: one 5 by 5 layer has 102,400 weights and 1 ReLU; two 3 by 3 layers have 73,728 and 2 ReLUs. For a receptive field of 7: one 7 by 7 layer has 200,704 weights and 1 ReLU; three 3 by 3 layers have 110,592 and 3 ReLUs.">
   <style>.cost-one { fill: var(--surface); stroke: var(--muted); stroke-width: 1; } .cost-stack { fill: var(--accent); fill-opacity: 0.3; stroke: var(--accent); stroke-width: 1; }</style>
   <text class="fig-text" x="8" y="15">RF 5</text>
-  <text class="fig-note" x="8" y="35">one 5 x 5</text>
+  <text class="fig-note" x="8" y="35">one 5 × 5</text>
   <rect class="cost-one" x="88.5" y="22.5" width="76.5" height="18" data-value="102400" data-dim="w"/>
   <text class="fig-text" x="93" y="35">102,400</text>
   <text class="fig-note" x="246" y="35">1 ReLU</text>
-  <text class="fig-note" x="8" y="59">two 3 x 3</text>
+  <text class="fig-note" x="8" y="59">two 3 × 3</text>
   <rect class="cost-stack" x="88.5" y="46.5" width="55.1" height="18" data-value="73728" data-dim="w"/>
   <text class="fig-text" x="93" y="59">73,728</text>
   <text class="fig-note" x="246" y="59">2 ReLUs</text>
   <text class="fig-text" x="8" y="87">RF 7</text>
-  <text class="fig-note" x="8" y="107">one 7 x 7</text>
+  <text class="fig-note" x="8" y="107">one 7 × 7</text>
   <rect class="cost-one" x="88.5" y="94.5" width="150" height="18" data-value="200704" data-dim="w"/>
   <text class="fig-text" x="93" y="107">200,704</text>
   <text class="fig-note" x="246" y="107">1 ReLU</text>
-  <text class="fig-note" x="8" y="131">three 3 x 3</text>
+  <text class="fig-note" x="8" y="131">three 3 × 3</text>
   <rect class="cost-stack" x="88.5" y="118.5" width="82.7" height="18" data-value="110592" data-dim="w"/>
   <text class="fig-text" x="93" y="131">110,592</text>
   <text class="fig-note" x="246" y="131">3 ReLUs</text>

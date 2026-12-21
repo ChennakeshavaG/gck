@@ -381,7 +381,7 @@ Regularization is any change to training that keeps a model from fitting its tra
 | early stopping | stops training when the loss on held-back rows starts to rise ([Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/)) |
 | dropout | switches off a random set of nodes at each training step, so no node can rely on a few others; at inference every node is used |
 
-Batch normalization is often named alongside these. It rescales the values inside a network, for each mini-batch, so that each layer receives inputs with a steady mean and spread. Its main purpose is to make training faster and more stable; it also has a mild regularizing effect as a side effect.
+Batch normalization is often named alongside these. It rescales the values inside a network, for each mini-batch, so that each layer receives inputs with a steady mean and spread. Its main purpose is to make training faster and more stable; it also has a mild regularizing effect.
 
 ## Learning from known points
 

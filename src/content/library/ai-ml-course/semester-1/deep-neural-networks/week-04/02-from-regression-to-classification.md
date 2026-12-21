@@ -40,7 +40,7 @@ threshold
 The same three predictions, cut once and cut twice. One cut at 2.5 gives two classes; cuts at 2 and 3, chosen for the picture, give three.
 ```
 
-With the threshold at 2.5, a risk below 2.5 means the patient is not expected to get heart disease and a risk of 2.5 or more means they are. So 1.2 becomes no, and 2.8 and 3.2 become yes. Only the side of the cut matters, and there are two sides, so $K = 2$. A second cut, at 2 and 3 in the figure (any two values would do), gives three ranges, such as no, maybe and yes, so $K = 3$. In general, $K - 1$ cuts split one number into $K$ classes in order. Classes made this way do have an order, unlike cat, dog and car.
+With the threshold at 2.5, a risk below 2.5 means the patient is not expected to get heart disease and a risk of 2.5 or more means they are. So 1.2 becomes no, and 2.8 and 3.2 become yes. Only the side of the cut matters, and there are two sides, so $K = 2$. Two cuts, at 2 and 3 in the figure (any two values would do), give three ranges, such as no, maybe and yes, so $K = 3$. In general, $K - 1$ cuts split one number into $K$ classes in order. Classes made this way do have an order, unlike cat, dog and car.
 
 [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/#fig-cut) cut a predicted price the same way. This route needs a number behind the classes. Many data sets hold only the class: an email is marked spam or not spam, and no "spam score" was ever recorded. Then the model has to learn the class straight from the features, which is the subject of the rest of this week.
 

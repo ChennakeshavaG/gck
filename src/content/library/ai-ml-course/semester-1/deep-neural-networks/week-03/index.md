@@ -23,7 +23,7 @@ By the end of the week you should be able to:
 
 Every page of this week is a draft until you approve it.
 
-No handwritten notes were shared. The ten board slides are redrawn as figures; none is copied. The three-patient problem in this week's materials is worked in week 4, where class worked it, and in the Machine Learning post [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/).
+No handwritten notes were shared. The ten board slides are redrawn as figures; none is copied. The three-patient problem in this week's materials is worked in week 4, where the class worked it, and in the Machine Learning post [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/).
 
 Where the pages differ from what was said in class, on purpose:
 

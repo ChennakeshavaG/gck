@@ -73,7 +73,7 @@ $$
 \frac{\partial z^{[1]}}{\partial W^{[1]}}
 $$
 
-The first two factors make $\delta^{[2]}$ (rule 1). The next two turn it into $\delta^{[1]}$ (rule 2). The last is the input $x$ (rule 3). Each $\delta$ is worked out once and reused by every weight that needs it, so the backward pass costs about as much as the forward pass and a whole training step about two forward passes, about three by a closer count of the matrix products ([Why backpropagation is fast](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/#why-backpropagation-is-fast)).
+The first two factors make $\delta^{[2]}$ (rule 1). The next two turn it into $\delta^{[1]}$ (rule 2). The last is the input $x$ (rule 3). Each $\delta$ is worked out once and reused by every weight that needs it, so the backward pass costs about as much as the forward pass and a whole training step about two forward passes; a closer count of the matrix products puts the backward pass at about two and the step at about three ([Why backpropagation is fast](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/#why-backpropagation-is-fast)).
 
 ## Step 1: the output error
 
@@ -132,7 +132,7 @@ hidden
 Panel 1: each hidden neuron collects the output errors along its connections. Panel 2: the ReLU slope keeps or wipes out what was collected. Hidden neuron 2 collected the largest amount, and loses all of it.
 ```
 
-The collecting step, for all three neurons at once, is a product with the transpose of $W^{[2]}$, the matrix with its rows written as columns ([Matrices and row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)):
+The collecting step, for all three neurons at once, is a product with the transpose of $W^{[2]}$, the matrix with its rows written as columns ([Writing a system as a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)):
 
 $$
 \begin{aligned}
