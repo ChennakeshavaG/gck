@@ -550,6 +550,13 @@ The lecturer set the priorities in this order: first parameter counts, how pooli
 
 The lecturer said that the details of LeNet and AlexNet are not needed beyond an overview, but asked the class to know roughly how many layers and parameters each well-known network has: LeNet, AlexNet, VGG, ResNet-50 and ResNet-152.
 
+No mid-sem paper has asked about CNNs, but every one of the 7 end-sem papers from 2022 to March 2026 did, with a question of 5 to 20 marks in papers marked out of 30 to 120. Their questions show how a CNN numerical tends to be set:
+
+- A table to fill for a network written as layer codes, such as INPUT 128 × 128 × 3, CONV-9-32, POOL-2, FC-64: the output size, the weights and the biases of every row, one mark a row. Give weights and biases separately when the table asks for both.
+- A network given as PyTorch or Keras code, such as `Conv2d(1, 5, 3, 1, 1)` (input channels, filters, kernel, stride, padding): the size after each layer, the counts, and the input size that the first `Linear` layer needs. One paper's code had that size wrong on purpose.
+- A design change: an extra input channel, a fully connected end replaced by global average pooling or a 1 by 1 convolution, a pre-trained network's last layer replaced for a new task. Say which counts change and by how much.
+- A short reason: what pooling gives, max against average, why a CNN suits images, why ReLU is preferred.
+
 Where to learn it: [Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) and [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), then week 8: [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), [Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/), [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), [The receptive field: how much of the image one value sees](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/), [Dilated convolution: a wider view for the same weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/), [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) and [How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/). The problems shared in class are worked in the week 8 pages, each in the page whose idea it tests. The well-known networks, with their sizes, are in [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/).
 
 **Practice.**
@@ -575,6 +582,20 @@ $$
 3. Count the parameters of every layer and the total. Which layer holds most of them?
 4. Find the receptive field of one value after conv2, and after pool2.
 5. A 5 by 5 kernel with dilation rate 2 runs over a 64 by 64 input at stride 1 with no padding. Find its effective size and its output size. What padding would keep the output at 64? Compare its weights with those of a plain kernel of the same effective size.
+6. This PyTorch model takes a 32 by 32 grayscale image. Find the size after each layer, the number that replaces `?`, and the parameters of each layer with weights. `Conv2d(a, b, k)` has `a` input channels, `b` filters, a `k` by `k` kernel, stride 1 and no padding, and `MaxPool2d(2)` is 2 by 2 pooling at stride 2.
+
+   ```text
+   Conv2d(1, 6, 5)
+   ReLU
+   MaxPool2d(2)
+   Conv2d(6, 16, 5)
+   ReLU
+   MaxPool2d(2)
+   Flatten
+   Linear(?, 10)
+   ```
+
+7. A network for 224 by 224 colour photos starts with 32 filters of 5 by 5. An infrared channel is added, so each image has 4 channels. How many parameters does the first layer have before and after, and by what percentage does it grow? Does any later layer change?
 
 > **Answers.**
 >
@@ -628,6 +649,10 @@ $$
 > One value after conv2 sees a 10 by 10 patch of the image, and one after pool2 sees 12 by 12. conv2 added 4 pixels to the width, not 2, because pool1 had already doubled the jump.
 >
 > 5. $k_{eff} = 1 + 4 \times 2 = 9$, so the output is $(64 - 9)/1 + 1 = 56$. Same padding for an effective size of 9 is $p = (9 - 1)/2 = 4$. The dilated kernel sees a 9 by 9 patch with 25 weights per input channel, where a plain 9 by 9 kernel needs 81.
+>
+> 6. The sizes go 28 × 28 × 6 after the first convolution ($32 - 5 + 1$), 14 × 14 × 6 after pooling, 10 × 10 × 16 after the second convolution ($14 - 5 + 1$) and 5 × 5 × 16 after pooling. Flatten gives $5 \times 5 \times 16 = 400$ values, so `?` is 400. The first convolution has $(5 \times 5 \times 1 + 1) \times 6 = 156$ parameters, the second $(5 \times 5 \times 6 + 1) \times 16 = 2{,}416$, and the fully connected layer $400 \times 10 + 10 = 4{,}010$: 6,582 in all.
+>
+> 7. Before: $(5 \times 5 \times 3 + 1) \times 32 = 2{,}432$. After: $(5 \times 5 \times 4 + 1) \times 32 = 3{,}232$. That is 800 more, about 33%. No later layer changes: the second layer still sees 32 channels, one per filter of the first, whatever the image had.
 
 ## Likely
 
