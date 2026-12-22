@@ -1,0 +1,128 @@
+# Rewrite by Opus 4.6: progress
+
+The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written again from the sources by Opus 4.6, one post at a time. How: `.claude/skills/ln/SKILL.md`, Step 3. For each post: facts (`briefs/facts.md`), write (`scripts/write-posts.py`), check (`briefs/check-draft.md`), commit, tick. Continue at the first unticked line.
+
+## 1. MFML weeks 5 to 8 (new)
+
+- [ ] mathematical-foundation-to-machine-learning/week-05/01-diagonal-matrices-and-diagonalization
+- [ ] mathematical-foundation-to-machine-learning/week-05/02-the-eigendecomposition
+- [ ] mathematical-foundation-to-machine-learning/week-05/03-the-singular-value-decomposition
+- [ ] mathematical-foundation-to-machine-learning/week-05/04-computing-an-svd-by-hand
+- [ ] mathematical-foundation-to-machine-learning/week-05/05-low-rank-approximation-and-the-spectral-norm
+- [ ] mathematical-foundation-to-machine-learning/week-05: week page and link check
+- [ ] mathematical-foundation-to-machine-learning/week-06/01-the-derivative-and-its-rules
+- [ ] mathematical-foundation-to-machine-learning/week-06/02-the-taylor-polynomial
+- [ ] mathematical-foundation-to-machine-learning/week-06/03-taylor-series-and-the-maclaurin-series
+- [ ] mathematical-foundation-to-machine-learning/week-06/04-the-chain-rule
+- [ ] mathematical-foundation-to-machine-learning/week-06/05-partial-derivatives-and-the-gradient
+- [ ] mathematical-foundation-to-machine-learning/week-06/06-the-chain-rule-with-several-variables
+- [ ] mathematical-foundation-to-machine-learning/week-06/07-the-gradient-of-a-vector-valued-function
+- [ ] mathematical-foundation-to-machine-learning/week-06: week page and link check
+- [ ] mathematical-foundation-to-machine-learning/week-07/01-useful-gradient-identities
+- [ ] mathematical-foundation-to-machine-learning/week-07/02-why-backpropagation
+- [ ] mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation
+- [ ] mathematical-foundation-to-machine-learning/week-07/04-backpropagation-through-a-sigmoid-layer
+- [ ] mathematical-foundation-to-machine-learning/week-07: week page and link check
+- [ ] mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem
+- [ ] mathematical-foundation-to-machine-learning/week-08/02-taylor-series-in-two-variables
+- [ ] mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian
+- [ ] mathematical-foundation-to-machine-learning/week-08/04-finding-extreme-values-worked
+- [ ] mathematical-foundation-to-machine-learning/week-08: week page and link check
+
+## 2. MFML weeks 1 to 4 (rewrite)
+
+- [x] mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra
+- [ ] mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes
+- [ ] mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is
+- [ ] mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions
+- [ ] mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations
+- [ ] mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables
+- [ ] mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions
+- [ ] mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions
+- [ ] mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants
+- [ ] mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems
+- [ ] mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan
+- [ ] mathematical-foundation-to-machine-learning/week-01: week page and link check
+- [ ] mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups
+- [ ] mathematical-foundation-to-machine-learning/week-02/02-vector-spaces
+- [ ] mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space
+- [ ] mathematical-foundation-to-machine-learning/week-02/04-linear-independence
+- [ ] mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension
+- [ ] mathematical-foundation-to-machine-learning/week-02: week page and link check
+- [ ] mathematical-foundation-to-machine-learning/week-03/01-norms
+- [ ] mathematical-foundation-to-machine-learning/week-03/02-inner-products
+- [ ] mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance
+- [ ] mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality
+- [ ] mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices
+- [ ] mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt
+- [ ] mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu
+- [ ] mathematical-foundation-to-machine-learning/week-03: week page and link check
+- [ ] mathematical-foundation-to-machine-learning/week-04/01-determinants
+- [ ] mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants
+- [ ] mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors
+- [ ] mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity
+- [ ] mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem
+- [x] mathematical-foundation-to-machine-learning/week-04/06-the-cholesky-decomposition
+- [ ] mathematical-foundation-to-machine-learning/week-04: week page and link check
+
+## 3. DNN weeks 1 to 8 (rewrite)
+
+- [ ] deep-neural-networks/week-01/01-what-deep-learning-is
+- [ ] deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course
+- [ ] deep-neural-networks/week-01/03-data-features-and-labels
+- [ ] deep-neural-networks/week-01/04-how-a-model-learns-from-its-error
+- [ ] deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains
+- [ ] deep-neural-networks/week-01: week page and link check
+- [ ] deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron
+- [ ] deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line
+- [ ] deep-neural-networks/week-02/03-how-a-perceptron-learns
+- [ ] deep-neural-networks/week-02/04-xor-and-the-activation-function
+- [ ] deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary
+- [ ] deep-neural-networks/week-02: week page and link check
+- [ ] deep-neural-networks/week-03/01-one-neuron-for-regression
+- [ ] deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule
+- [ ] deep-neural-networks/week-03/03-the-matrix-form
+- [ ] deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate
+- [ ] deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook
+- [ ] deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips
+- [ ] deep-neural-networks/week-03: week page and link check
+- [ ] deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients
+- [ ] deep-neural-networks/week-04/02-from-regression-to-classification
+- [ ] deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression
+- [ ] deep-neural-networks/week-04/04-binary-cross-entropy
+- [ ] deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand
+- [ ] deep-neural-networks/week-04/06-judging-a-classifier
+- [ ] deep-neural-networks/week-04: week page and link check
+- [ ] deep-neural-networks/week-05/01-from-two-classes-to-many
+- [ ] deep-neural-networks/week-05/02-softmax
+- [ ] deep-neural-networks/week-05/03-categorical-cross-entropy
+- [ ] deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand
+- [ ] deep-neural-networks/week-05/05-inference-and-generalising
+- [ ] deep-neural-networks/week-05/06-scoring-a-multi-class-model
+- [ ] deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code
+- [ ] deep-neural-networks/week-05: week page and link check
+- [ ] deep-neural-networks/week-06/01-what-a-hidden-layer-adds
+- [ ] deep-neural-networks/week-06/02-one-neuron-trained-by-hand
+- [ ] deep-neural-networks/week-06/03-a-2-3-2-1-network-forward
+- [ ] deep-neural-networks/week-06/04-backpropagation-by-three-rules
+- [ ] deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient
+- [ ] deep-neural-networks/week-06/06-depth-width-and-training-in-practice
+- [ ] deep-neural-networks/week-06: week page and link check
+- [ ] deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss
+- [ ] deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network
+- [ ] deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember
+- [ ] deep-neural-networks/week-07/04-why-images-need-a-different-network
+- [ ] deep-neural-networks/week-07/05-convolution-by-hand
+- [ ] deep-neural-networks/week-07/06-how-a-cnn-is-built
+- [ ] deep-neural-networks/week-07: week page and link check
+- [ ] deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step
+- [ ] deep-neural-networks/week-08/02-convolution-across-channels
+- [ ] deep-neural-networks/week-08/03-stride-padding-and-output-size
+- [ ] deep-neural-networks/week-08/04-the-receptive-field
+- [ ] deep-neural-networks/week-08/05-dilated-convolution
+- [ ] deep-neural-networks/week-08/06-counting-parameters-in-a-cnn
+- [ ] deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels
+- [ ] deep-neural-networks/week-08/08-one-by-one-convolution-and-inception
+- [ ] deep-neural-networks/week-08/09-residual-connections-and-famous-cnns
+- [ ] deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for
+- [ ] deep-neural-networks/week-08: week page and link check
