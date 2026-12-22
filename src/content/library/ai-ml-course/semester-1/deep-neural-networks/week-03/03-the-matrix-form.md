@@ -78,7 +78,7 @@ $$
 \hat y = Xw
 $$
 
-A matrix times a column works row by column: each entry of the result is one row of the matrix times the column, multiplied pair by pair and added ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#matrix-times-a-column-a-refresher)). Row $i$ of $X$ times $w$ is
+A matrix times a column works row by column: each entry of the result is one row of the matrix times the column, multiplied pair by pair and added ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#how-matrix-times-column-works)). Row $i$ of $X$ times $w$ is
 
 $$
 w_0 \cdot 1 + w_1 x_1^{(i)} + \cdots + w_d x_d^{(i)}

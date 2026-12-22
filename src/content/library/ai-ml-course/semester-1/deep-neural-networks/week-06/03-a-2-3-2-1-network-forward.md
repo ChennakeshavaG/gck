@@ -99,7 +99,7 @@ The symbols, and what they are for this network:
 
 The layer count is $M$ because $L$ is kept for the loss, as in the next post.
 
-A row times a matrix gives a row: entry $j$ of $hW$ is $h$ multiplied pair by pair with column $j$ of $W$ and added up ([Matrix times a column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#matrix-times-a-column-a-refresher)). Column $j$ of $W$ holds the weights into neuron $j$, so entry $j$ is that neuron's weighted sum. The sizes must fit: $1 \times n_{\ell-1}$ times $n_{\ell-1} \times n_\ell$ gives $1 \times n_\ell$, one number per neuron.
+A row times a matrix gives a row: entry $j$ of $hW$ is $h$ multiplied pair by pair with column $j$ of $W$ and added up ([Matrix times a column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#how-matrix-times-column-works)). Column $j$ of $W$ holds the weights into neuron $j$, so entry $j$ is that neuron's weighted sum. The sizes must fit: $1 \times n_{\ell-1}$ times $n_{\ell-1} \times n_\ell$ gives $1 \times n_\ell$, one number per neuron.
 
 ```figure
 shapes
