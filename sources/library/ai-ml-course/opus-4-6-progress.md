@@ -27,7 +27,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-08/02-taylor-series-in-two-variables
 - [x] mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian
 - [x] mathematical-foundation-to-machine-learning/week-08/04-finding-extreme-values-worked
-- [ ] mathematical-foundation-to-machine-learning/week-08: week page and link check
+- [x] mathematical-foundation-to-machine-learning/week-08: week page and link check
 
 ## 2. MFML weeks 1 to 4 (rewrite)
 

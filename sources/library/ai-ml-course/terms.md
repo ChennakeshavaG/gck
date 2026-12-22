@@ -321,6 +321,24 @@ link back to those posts.
 | reverse mode, forward mode | Automatic differentiation from the output back, which suits one output and many inputs; from the inputs forward, which suits few inputs and many outputs |  | mfml/week-07/03-computation-graphs-and-automatic-differentiation |
 | error signal | The slope of the loss by a layer's output a or by its pre-activation Z, sent back through the layer | delta^(a), delta^(Z) | mfml/week-07/04-backpropagation-through-a-sigmoid-layer |
 | diagonal Jacobian | The Jacobian of an activation applied entry by entry: its slopes on the diagonal and 0 elsewhere | diag(a odot (1 - a)) | mfml/week-07/04-backpropagation-through-a-sigmoid-layer |
+| continuous (function) | Having no breaks or jumps in its graph; a function with a slope at a point is always continuous there |  | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
+| mean value theorem | If f is continuous on [a, b] and differentiable on (a, b), some point c between has a tangent parallel to the chord | f'(c) = (f(b) - f(a))/(b - a) | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
+| Rolle's theorem | The mean value theorem when f(a) = f(b): the slope is 0 somewhere between | f'(c) = 0 | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
+| stationary point | A point where the slope is 0, or every partial derivative is 0; only a candidate for a maximum or minimum. For two variables: mfml/week-08/03-maxima-minima-and-the-hessian | f'(x) = 0; f_x = f_y = 0 | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
+| corner | A sharp point of a graph, where the function has no slope. Class says cusp |  | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
+| remainder (Lagrange form), Taylor's theorem | The exact error after n terms of a Taylor series: the next term, with its derivative taken at an unknown c between a and b; the theorem that says so | R_n = f^(n)(c)/n! (b - a)^n | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
+| second partial derivative, mixed partial derivative | A partial derivative differentiated once more; one taken by two different variables, the same in either order when the second derivatives are continuous | f_xx, f_yy; f_xy = f_yx | mfml/week-08/02-taylor-series-in-two-variables |
+| Taylor series in two variables | A function of x and y written from its value and all its partial derivatives at one point (a, b) | f(a + h, b + k) = f + h f_x + k f_y + 1/2! (h^2 f_xx + 2hk f_xy + k^2 f_yy) + ... | mfml/week-08/02-taylor-series-in-two-variables |
+| h and k (steps) | How far the point wanted is from the centre, in x and in y | h = x - a, k = y - b | mfml/week-08/02-taylor-series-in-two-variables |
+| order (of a term in two variables) | The powers of (x - a) and (y - b) added |  | mfml/week-08/02-taylor-series-in-two-variables |
+| local minimum, local maximum; strict | A point with no lower, or no higher, value close by; strict when every other point close by is higher, or lower |  | mfml/week-08/03-maxima-minima-and-the-hessian |
+| saddle point | A stationary point with higher and lower values as near to it as you like | A_2 < 0 for two variables | mfml/week-08/03-maxima-minima-and-the-hessian |
+| Hessian matrix | The matrix of all second partial derivatives, rows and columns labelled by the variables; symmetric when they are continuous | H | mfml/week-08/03-maxima-minima-and-the-hessian |
+| second derivative test (D) | The sign of D, then of f_xx, at a stationary point tells a minimum, a maximum or a saddle; D = 0 decides nothing. D is the determinant of H, also written A_2 | D = f_xx f_yy - f_xy^2 | mfml/week-08/03-maxima-minima-and-the-hessian |
+| leading principal minor | The determinant of the top-left k by k block. All positive: minimum; minus, plus, minus and so on: maximum | A_k | mfml/week-08/03-maxima-minima-and-the-hessian |
+| Sylvester's criterion | A symmetric matrix is positive definite exactly when all its leading principal minors are positive |  | mfml/week-08/03-maxima-minima-and-the-hessian |
+| extreme values | The maximum and minimum values of a function, taken together |  | mfml/week-08/04-finding-extreme-values-worked |
+| global minimum, global maximum | The lowest, or highest, value anywhere the function is defined; the Hessian test finds only local ones. Local and global lowest points of a cost curve: ml/week-04/01-finding-the-lowest-point |  | mfml/week-08/04-finding-extreme-values-worked |
 
 ## Introduction to Statistical Methods
 
