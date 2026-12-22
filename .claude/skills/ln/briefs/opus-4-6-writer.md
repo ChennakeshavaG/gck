@@ -11,6 +11,9 @@ Rules:
 - The post never mentions a lecture, class, instructor or slides, and names no people from the course.
 - No em dashes or en dashes. Never "not just X, it's Y". No drawings made of characters.
 - A formula inside a sentence stays under about 28 characters. Longer ones go between `$$` lines, broken with `aligned` so that no line is wider than about 30 characters: the page must fit a 320 px screen.
+- The page must not scroll sideways at 320 px anywhere. A table has at most three narrow columns, with short cells and no long formula in them. A matrix product with three or more matrices is split over lines.
+- Never mention the facts list, its section letters, or a figure's or demo's code name in the text.
+- When the reader is asked to predict something, the question comes before the figure or text that answers it.
 - Front matter has exactly `title: "[Draft] {TITLE}"`, `date: {DATE}` and a one-line `description`.
 
 Your whole reply is the Markdown file, starting with `---`. No comments before or after it, and no code fence around it.
