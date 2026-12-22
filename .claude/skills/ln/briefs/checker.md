@@ -19,8 +19,8 @@ already passed. Spend your time on what a careful reader would notice.
    (site rules).
 2. `/Users/keshava-13944/gck/.claude/skills/ln/SKILL.md`, sections "Who the posts are for"
    and "Questions asked in the lecture" (who the reader is).
-3. `/Users/keshava-13944/.claude/skills/plain-writing/signs-of-ai-writing.md` (how the
-   owner wants posts written).
+3. `/Users/keshava-13944/.claude/skills/plain-writing/how-to-explain.md` and
+   `signs-of-ai-writing.md` beside it (how the owner wants posts written).
 4. `{WORKING FOLDER}/briefs/writer.md` (what the writer was told, including the owner's
    decisions for this week).
 
@@ -39,13 +39,19 @@ Each finding with the line of the post and the place in the source.
   Check code snippets for errors. For a figure or a demo, read its code and check that what
   it draws matches what the prose says (coordinates, counts, labels).
 - **B. Missing.** Anything of substance in the post's transcript range and slides that is
-  absent and that this reader would want. Kept questions listed for this post in the topic
+  absent and that this reader would want. Say whether it belongs on the main path or under
+  "Going deeper" (most belong there). Kept questions listed for this post in the topic
   map that are not answered.
 - **C. Order of terms.** A term of the field used before it is explained in this post, or
   without a one-line reminder and link when another post introduces it.
 - **D. The reader.** Anything that would lose this reader: a jump, an unexplained symbol, a
   missing refresher. Anything that talks down to them about software. An analogy that
   misleads, or one that is not needed. Writing that tries to sound clever.
+- **D2. Ease of reading.** Read the post once from the top, as the reader, before you open
+  any source. List every sentence you had to read twice, every paragraph carrying more than
+  one point, and every exception or proof that interrupts the main path. Suggest a split or a
+  move to "Going deeper". Never suggest adding a caveat to a sentence on the main path unless
+  the reader would get a wrong answer without it. This is not a style preference: report it.
 - **E. Site rules.** More than the four front matter fields; drawing with characters; a
   colour, size or font written directly in a figure (geometry attributes such as `r`, `x`,
   `width` are fine; a hex colour or a `font-size` is not); a tall formula inside a

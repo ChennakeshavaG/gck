@@ -13,9 +13,9 @@ the same time; yours is named in your own prompt.
 
 ## Read first, in this order
 
-1. `/Users/keshava-13944/.claude/skills/plain-writing/signs-of-ai-writing.md`, all of it.
-   This is the style guide. The owner wants plain, straightforward explanation: what a
-   thing is, what it does, how it works, an example, where it fails.
+1. `/Users/keshava-13944/.claude/skills/plain-writing/how-to-explain.md`, all of it. This is the style
+   guide. The owner found earlier posts correct but heavy, with too much in each sentence.
+   Then `signs-of-ai-writing.md` in the same folder: habits to keep out.
 2. `{SAMPLE POST}`: the sample post of this week, approved by the owner. It is the target
    voice. Match how it explains, how plain it is, how many analogies it uses.
 3. `/Users/keshava-13944/gck/CLAUDE.md` (rules of the repository).
@@ -77,8 +77,16 @@ the reader will understand, not a list of what the post contains.
 
 ## How to write it
 
-- Plain explanation in order, in full sentences. Each paragraph says its point in its first
-  sentence.
+- Write as a good school textbook does (NCERT, HC Verma). Each section starts from a
+  familiar situation or a small case with numbers, works through it, says what we notice,
+  gives the name, states the rule exactly, then gives worked examples with full solutions.
+- Calm, complete sentences, mostly 12 to 22 words, one thought each, joined by words (so,
+  because, thus, however). "We" works the problem with the reader. No contractions, no
+  clipped fragments, no remarks to the reader.
+- Main path first. Exceptions, edge cases, proofs and extra names go under "Going deeper"
+  near the end, before "What to remember". Everything the topic map lists is still in the
+  post; this only decides where it sits.
+- At most one link per paragraph on the main path, at the end of a sentence.
 - Never "not just X, it's Y" or its family. No slogans, punchy fragments, reveals ("the
   answer is ..."), rhetorical questions in the prose, clever metaphors, or talk about the
   post itself ("this post explains", "keep that in mind").
@@ -86,7 +94,7 @@ the reader will understand, not a list of what the post contains.
   one or two sentences. A few in a post is plenty. See "Analogies" in the guide.
 - Bold a term where it is defined, and little else. The marker `==words==` only for a key
   term, if at all.
-- Whole picture first (where the topic sits and what it is for), then the detail. Each idea
+- Whole picture first, in two or three sentences with no unexplained terms, then the detail. Each idea
   gets the tool that suits it: a figure, a worked example with small numbers, a table, a
   formula, a short Java snippet.
 - Maths: short expressions inside a sentence between single dollar signs; anything tall
@@ -94,7 +102,8 @@ the reader will understand, not a list of what the post contains.
   symbol means.
 - End with a short "What to remember" and, where it suits, a few questions to test
   yourself, with answers.
-- Length follows depth: do not pad, do not trim.
+- Length follows depth. Never shorten by packing more into a sentence: extra words that make
+  a sentence easier are welcome.
 - The post never mentions the lecture, the instructor, the class or the slides. Where the
   lecture was wrong or vague, state the correct version plainly and list it in your report.
 - No exam hints, no course administration, no names of people.
@@ -141,7 +150,8 @@ By default no slide picture is copied: what a slide shows is redrawn as a figure
 ## Before you report
 
 1. `python3 -I ~/.claude/skills/plain-writing/scripts/check.py <your file>`, and look at
-   every hit. Fix it, or say why the sentence is right as it is.
+   every hit. Fix it, or say why the sentence is right as it is. Most "heavy sentence" hits
+   should be split.
 2. Check your own file: front matter, no dashes, every figure named in the prose has its
    code under `## Figures` and the reverse, every link uses a file name from the list.
 3. `cd /Users/keshava-13944/gck && npm test` must pass. If it fails on a file that is not

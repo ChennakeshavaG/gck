@@ -12,7 +12,7 @@ Fill in the four values below, then hand the whole brief to one agent per post.
 The owner reads these study notes on a phone and learns best from pictures that the words
 make clearer. They found the text versions too long to read ("15 minutes of reading so
 much text") and chose "picture first": each idea seen first and read second, the same
-depth of ideas, far fewer words. Week 2 post 09 (`src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like.md`)
+depth of ideas, with figures doing the work of the sentences they replace. Week 2 post 09 (`src/content/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like.md`)
 is the approved example of the result; read it, and look at it in the browser, before you
 start.
 
@@ -20,7 +20,7 @@ start.
 
 1. `/Users/keshava-13944/gck/.claude/skills/visuals/SKILL.md`, all of it. It is the method.
 2. `/Users/keshava-13944/gck/CLAUDE.md` and `/Users/keshava-13944/gck/src/content/CLAUDE.md`.
-3. `~/.claude/skills/plain-writing/SKILL.md` and its guide, for every sentence.
+3. `~/.claude/skills/plain-writing/how-to-explain.md`, then `signs-of-ai-writing.md` beside it.
 4. The post itself (it is still the text version when you start), its week's other posts
    (to keep terms and links consistent), and `sources/library/ai-ml-course/terms.md`.
 
@@ -51,9 +51,9 @@ Rewrite the post in place, following the skill:
   the answers in an aside labelled `**Answers.**` (the site shows it closed);
 - every demo keeps `hide-code`; keep the post's existing demos unless the skill says
   otherwise, and keep the front matter (four fields, the `[Draft]` title, the date);
-- aim for about two thirds of the text version's prose or less (post 09 went from about
-  5,100 words to 3,600 and the owner accepted that), with worked examples and numbers on
-  figures rather than in paragraphs.
+- cut the sentences a figure makes unnecessary, and leave the rest at a natural length.
+  There is no word target: never pack two points into one sentence to save words. Put worked examples and numbers on
+  figures where they fit.
 
 ## Faults found in post 09, to avoid from the start
 

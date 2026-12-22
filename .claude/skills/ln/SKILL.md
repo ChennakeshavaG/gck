@@ -48,9 +48,13 @@ this field and keen to understand it properly.
 
 How to write for this reader:
 
-- **Write plainly.** Use the `plain-writing` skill (`~/.claude/skills/plain-writing/`) and
-  read its guide before writing; give its path to every writer and checker. Explain in
-  order, in full sentences that say what a thing is, what it does and why. No slogans,
+- **Write so it goes in the first time.** Use the `plain-writing` skill
+  (`~/.claude/skills/plain-writing/`) and read `how-to-explain.md` in it before writing; give
+  its path to every writer and checker. The model is a
+  good school textbook (the owner named NCERT, the AP state board and HC Verma on
+  2026-12-23): a familiar situation first, then the name, the rule and worked examples, in
+  calm, connected sentences. Earlier posts were correct but heavy, because each sentence
+  carried too much. No slogans,
   reveals, rhetorical questions, clever metaphors or talk about the post itself. Never
   "not just X, it's Y". The owner found the first draft of week 1 "quirky" and hard to
   learn from because it was written to sound smart; the guide shows what that looked like.
@@ -98,7 +102,7 @@ How to write for this reader:
   on the equals sign. After a formula, say what each symbol means.
 - **Let length follow depth.** A post is as long as its topic needs. The owner is happy to
   read a long article when the topic is deep, so cover it properly and do not trim an
-  explanation to hit a size. Split a post only where the topic itself divides.
+  explanation to hit a size. What is not on the main path goes under "Going deeper". Split a post only where the topic itself divides.
 - **Answer the why.** When a method is introduced, say what problem it solves, what the
   simpler option would have been, and why that was not enough. Spend the words on why it
   works and where it breaks.
@@ -280,19 +284,21 @@ two posts defining the same terms.
 
 ## Step 3: structure, then words
 
-**First, one sample post.** Write one post on its own, before any other writer starts.
-Pick the post that shows the most of the week's voice: usually the first, unless it is very
-short. Check it as in Step 4, show it to the owner at phone width, and wait. The owner
-approves the voice (how it explains, how plain it is, how many analogies, how long) or
-says what to change. Change it until they approve. In week 1 all eight posts were written
-at once, the owner did not like the voice, and all eight had to be rewritten.
+**Opus 4.6 writes, from facts, through the terminal** (the owner's choice, 2026-12-23,
+after comparing versions of two posts: it is the easiest to read). For each post:
 
-The approved sample is then the voice reference: every writer's brief names its path and
-says to match it.
-
-**Then the rest, one writer per post, run at the same time.** Each writer is given its
-part of the map, the whole list of posts with their file names, the shared terms, the
-path of the sample post, and the paths of the working files.
+1. A helper on Opus 5.5 makes a job folder, `working_folder/jobs/NN-name/`, from
+   `briefs/facts.md`: `notes.md` (facts in fragments, never sentences), `figures.md` (the
+   figures' code) and `job.json` (title and date). Everything the topic map lists is in it.
+2. `python3 -I .claude/skills/ln/scripts/write-posts.py JOB ...` writes `draft.md` in each
+   folder, three at a time. The writer sees the facts, the figures and the typing rules,
+   and has no tools. Never show it an older version of a post: it copies the sentences. It
+   does not use the plain-writing skill.
+3. A stronger model (the main session, or a separate Opus 5.5 checker) checks every fact
+   and formula and corrects only what is wrong, leaving the wording. Then the draft is
+   copied to the blog folder. Opus 4.6 reviewing its own work missed real mistakes, so
+   this step is never dropped. Its worked numbers have been right; its general statements
+   are where it slips (a gradient's direction, a condition left out), so read those first.
 
 How a writer goes about it is its own choice, made to suit the content. For a long or
 tangled topic it often helps to lay out the structure first (every heading, a line on
@@ -333,8 +339,6 @@ What makes a good post here:
 **Mechanical checks first.** They are cheap and certain, so run them before any checking
 agent, and fix what they find:
 
-- `python3 -I ~/.claude/skills/plain-writing/scripts/check.py POST.md` on every post. Read
-  each hit: a hit is a sentence to look at, not an automatic error.
 - `npm test`, which builds the real site: a formula that cannot be read, a broken figure or
   a broken link stops it and names the file.
 - A search for em and en dashes in the week's files.
@@ -379,7 +383,10 @@ post's voice (waiting, approved).
 Start from the templates in `.claude/skills/ln/briefs/`, written from what worked in
 week 1:
 
-- `writer.md`: one post, from the approved topic map and the sample post.
+- `facts.md`: the facts list and figures for one post.
+- `opus-4-6-writer.md`: the prompt the terminal writer sends. The script fills it in.
+- `writer.md`: the older writer's brief. No longer used to write posts; its lessons about
+  figures and demos still hold.
 - `checker.md`: one post, read against its sources, report only.
 - `revise.md`: one post rewritten after the owner's feedback, with every fact kept.
 
@@ -388,7 +395,8 @@ brackets, and add the owner's decisions for that week. Keep the filled briefs th
 are the record of what each agent was told.
 
 **Models.** Helper agents (unpacking, writing, checking, revising) run on Opus
-(`model: "opus"`) unless the owner asks for another. Writers run at high effort
+(`model: "opus"`) unless the owner asks for another. Posts are written by Opus 4.6 (Step 3)
+since 2026-12-23. Before that, writers were Opus agents at high effort
 (`effort: "high"`); the check and fix agents run on Opus as well (the owner's choice on
 2026-12-06, when usage was over limits; Fable wrote posts from 2026-12-05 until then). In
 week 1 Opus rewrote the posts for about 60 percent of what Fable cost for the first draft.

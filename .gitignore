@@ -29,3 +29,7 @@ sources/**/*.zip
 # Past exam papers, as shared by the course. Some answer keys carry classmates'
 # names. They stay on this machine for revision and are never committed.
 sources/**/past-papers/
+
+# Logs of the terminal writer (.claude/skills/ln/scripts/write-posts.py)
+sources/**/run.jsonl
+sources/**/run.err

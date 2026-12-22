@@ -17,7 +17,8 @@ all stay.
 
 ## Read first, in this order
 
-1. `/Users/keshava-13944/.claude/skills/plain-writing/signs-of-ai-writing.md`, all of it.
+1. `/Users/keshava-13944/.claude/skills/plain-writing/how-to-explain.md`, all of it: it says how the
+   post should read. Then `signs-of-ai-writing.md` in the same folder.
    The table "What the reader saw in our own drafts" shows habits to remove, each with a
    plain version.
 2. `{SAMPLE POST}`: a post the owner has approved. It is the target voice.
@@ -27,8 +28,12 @@ all stay.
 
 ## How it should read
 
-- Plain explanation in order: what a thing is, what it does, how it works, an example,
-  where it fails. Full sentences. Each paragraph says its point in its first sentence.
+- As a good school textbook does: a familiar situation worked through, what we notice, the
+  name, the exact rule, worked examples. Calm, complete sentences, one thought each, joined
+  by words. No contractions and no runs of very short sentences.
+- Main path first. Exceptions, edge cases and proofs move to "Going deeper" near the end.
+- Rewrite a heavy passage from its idea. Trimming words from it makes it denser. When a
+  checker's finding adds a fact, give it its own sentence, never a clause in another one.
 - Never "not just X, it's Y" or its family ("it isn't X, it's Y", "not only X but Y").
 - No slogans, punchy fragments, reveals, rhetorical questions in the prose (questions are
   fine in a quiz), clever metaphors, or talk about the post itself.

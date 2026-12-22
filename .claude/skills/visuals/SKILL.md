@@ -65,8 +65,9 @@ and pictures together than from either alone. The words move onto and beside the
   the figure, before the last panel of a step series, or before a demo; then show or state
   the answer. Answering first helps even when the first answer is wrong. A question under a
   static figure whose answer is already on screen gives the reader nothing to do.
-- **Length:** about 2,000 to 2,500 words of prose for a topic that took 4,000 to 6,000 in
-  text. Most sections need one figure; some need two, some none. Every idea with a shape
+- **Length:** a figure replaces the sentences it makes unnecessary, and the prose that
+  remains keeps its natural length. There is no word target: squeezing the same points into
+  fewer words is what made earlier posts heavy to read (the owner, 2026-12-22). Most sections need one figure; some need two, some none. Every idea with a shape
   gets a figure, every figure has one job its caption can name, and no figure is added
   only to break up text. The words that remain are the ones a picture cannot carry (see
   "Keep in words").
@@ -76,8 +77,8 @@ and pictures together than from either alone. The words move onto and beside the
 - **Across the series:** later posts may drop labels for parts taught in earlier weeks, with
   a link back to where they were taught. A small map of how a week's ideas connect, at the
   start or end of the week, helps them hang together.
-- Plain writing still applies (`~/.claude/skills/plain-writing/`). Short does not mean
-  punchy: no slogans, fragments, reveals or rhetorical questions.
+- The `plain-writing` skill still applies: read its `how-to-explain.md`. Short does not mean
+  dense or punchy: one idea per sentence, no slogans, fragments, reveals or rhetorical questions.
 
 ## Test yourself
 
