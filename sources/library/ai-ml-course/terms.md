@@ -286,6 +286,28 @@ link back to those posts.
 | Eckart-Young theorem | No matrix of rank at most k is closer to A in the spectral norm than its rank-k approximation; the gap is sigma_(k+1) |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
 | power iteration | Multiplying a vector by A^T A and rescaling, again and again, until it points along the first right singular vector |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
 | Frobenius norm | The square root of the sum of the squares of all entries of a matrix |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
+| derivative | The slope of the tangent to a curve at a point: the value the chord slope approaches as the gap h shrinks to 0 | f'(x), df/dx | mfml/week-06/01-the-derivative-and-its-rules |
+| limit | The value an expression gets as close to as wanted when h is close enough to 0 | lim h -> 0 | mfml/week-06/01-the-derivative-and-its-rules |
+| chord, tangent | The straight line through two points of a curve; the line that touches the curve at one point and runs in its direction there |  | mfml/week-06/01-the-derivative-and-its-rules |
+| power rule | Bring the power down in front, then lower it by one | d/dx x^n = n x^(n-1) | mfml/week-06/01-the-derivative-and-its-rules |
+| constant, constant multiple, sum rules | A constant has derivative 0; a constant factor stays in front; a sum is differentiated term by term | (c f)' = c f' | mfml/week-06/01-the-derivative-and-its-rules |
+| product rule, quotient rule | The derivative of two functions multiplied; of one divided by another | (f g)' = f g' + g f'; (f/g)' = (g f' - f g') / g^2 | mfml/week-06/01-the-derivative-and-its-rules |
+| k-th derivative | A function differentiated k times; differentiate first, then put the number in | f^(k)(x) | mfml/week-06/02-the-taylor-polynomial |
+| Taylor polynomial, order, centre | A polynomial with the same value and first n derivatives as f at one chosen point; n, where the sum stops; that point | T_n, n, x_0 | mfml/week-06/02-the-taylor-polynomial |
+| linearisation | Replacing a function near a point by its tangent there, which is T_1 |  | mfml/week-06/02-the-taylor-polynomial |
+| factorial | The product of the whole numbers from 1 to k; 0! is 1 | k! | mfml/week-06/02-the-taylor-polynomial |
+| Taylor series | The Taylor polynomial with no last term | T_infinity | mfml/week-06/03-taylor-series-and-the-maclaurin-series |
+| Maclaurin series | The Taylor series about 0 | x_0 = 0 | mfml/week-06/03-taylor-series-and-the-maclaurin-series |
+| converge, diverge (of a series) | The partial sums settle towards one number; they do not |  | mfml/week-06/03-taylor-series-and-the-maclaurin-series |
+| composition | One function applied to the result of another | f o g, f(g(x)) | mfml/week-06/04-the-chain-rule |
+| chain rule (of calculus) | The slope of a function inside a function: the outer slope, taken at the inner value, times the inner slope. Not the chain rule of probability | df/dx = df/dg dg/dx | mfml/week-06/04-the-chain-rule |
+| partial derivative | The derivative when one input changes and the others are held fixed | f_x, df/dx with curly d | mfml/week-06/05-partial-derivatives-and-the-gradient |
+| gradient (as a row) | All the partial derivatives of a function with one output, in order, in a 1 by n row; it points in the direction of steepest ascent | nabla f | mfml/week-06/05-partial-derivatives-and-the-gradient |
+| tangent plane | The flat sheet that touches a surface at a point, with the two partial derivatives as its slopes |  | mfml/week-06/05-partial-derivatives-and-the-gradient |
+| multivariable chain rule, path diagram | Multiply the slopes along each path and add over the paths, which is the gradient row times a column or matrix; the drawing of which variable depends on which | df/dt = sum of f_xi dx_i/dt | mfml/week-06/06-the-chain-rule-with-several-variables |
+| real-valued, vector-valued function | A function that gives one number; one that gives a column of m numbers | f: R^n -> R^m | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
+| domain, codomain | The set the inputs come from; the set the outputs lie in | R^n, R^m | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
+| Jacobian | The m by n matrix of all first partial derivatives of a vector-valued function, one row per output and one column per input; this course also calls it the gradient | df/dx, J | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
 
 ## Introduction to Statistical Methods
 
@@ -339,7 +361,7 @@ remind the reader of each and link back.
 | conditional probability, given, conditioning event | The chance of B once A is known to have happened, read "B given A": the chance of both over the chance of A; A, the event after the bar, is the conditioning event | P(B \| A) = P(A n B) / P(A), also written P(B/A) | ism/week-03/01-conditional-probability |
 | unconditional probability | The chance of an event with no condition, as against its chance given another event | P(B) | ism/week-03/01-conditional-probability |
 | reduced (new effective) sample space | The condition taken as the whole: once it is known to have happened, every outcome outside it is excluded |  | ism/week-03/01-conditional-probability |
-| multiplication rule (chain rule of probability) | The chance of several events together: the chance of the first, times the chance of each next one given all the earlier ones. Not the chain rule of calculus | P(A n B n C) = P(A) P(B \| A) P(C \| A n B) | ism/week-03/02-the-multiplication-rule |
+| multiplication rule (chain rule of probability) | The chance of several events together: the chance of the first, times the chance of each next one given all the earlier ones. Not the chain rule of calculus (mfml/week-06/04-the-chain-rule) | P(A n B n C) = P(A) P(B \| A) P(C \| A n B) | ism/week-03/02-the-multiplication-rule |
 | pairwise, mutually independent | Each pair of events passes the product test; every group of two or more passes it, all of them together included. Pairwise is not enough for mutual |  | ism/week-03/02-the-multiplication-rule |
 | contingency table | A table of counts of two categorical variables, one along the rows and one along the columns; each cell counts the cases with one value of each |  | ism/week-03/03-conditional-probability-on-a-table-of-counts |
 | subset, set difference | Every outcome of B is also in A; the outcomes of A with those of B taken away | B ⊆ A, A - B | ism/week-03/04-conditional-probability-with-venn-regions |
@@ -418,8 +440,8 @@ posts remind the reader of each and link back.
 | sigmoid | A function squeezing any number into 0 to 1. Named only |  | dnn/week-01/04-how-a-model-learns-from-its-error |
 | linear neuron | A node computing a weighted sum of its inputs plus a bias, with no bend | w_1 x_1 + ... + w_n x_n + b | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | linearly separable | Data whose classes one straight line (or flat boundary) can split |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
-| backpropagation, gradient | The backward pass that works out each weight's slope with the chain rule; those slopes taken together |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
-| chain rule, partial derivative (refresher) | The slope through a chain is the product of the slopes; a slope with respect to one variable, others held fixed |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| backpropagation, gradient | The backward pass that works out each weight's slope with the chain rule; those slopes taken together. Gradient in full: mfml/week-06/05-partial-derivatives-and-the-gradient |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| chain rule, partial derivative (refresher) | The slope through a chain is the product of the slopes; a slope with respect to one variable, others held fixed. In full: mfml/week-06/04-the-chain-rule and 05-partial-derivatives-and-the-gradient |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | black box | A model whose hidden values nothing in the data can check |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | vanishing gradient | The slope shrinking as it is passed back through many layers, so early layers barely learn |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | dendrite, cell body (soma), axon, synapse | The short branches of a brain cell that receive signals; the part that combines them; the long fibre that carries the cell's output away; the point where one cell's axon meets the next cell |  | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
