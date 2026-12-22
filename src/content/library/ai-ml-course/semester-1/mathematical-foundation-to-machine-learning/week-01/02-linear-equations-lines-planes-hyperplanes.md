@@ -1,151 +1,157 @@
 ---
 title: "[Draft] Linear equations: lines, planes and hyperplanes"
 date: 2026-10-25
-description: "What makes an equation linear, why a linear equation draws a straight line in two unknowns, a flat plane in three and a hyperplane in more, and how a classifier and a layer of neurons are both built from linear equations."
+description: "What makes an equation linear, the shapes those equations draw from two dimensions to many, and where they appear in classifiers and neural networks."
 ---
 
-Linear algebra is the mathematics of linear equations and of the tables of numbers built from them. Machine learning uses linear equations everywhere: linear regression fits a straight line to data ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)), a linear classifier splits two classes with a line or a flat plane, and every neuron of a network starts by computing a weighted sum, which makes a linear equation. Before solving many linear equations together, it helps to know which equations are linear and what shape each one draws.
+[Linear algebra](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/) is the mathematics of linear equations and of the tables of numbers built from them. Before we start solving many equations together, we need to settle two things: which equations count as linear, and what shape each one draws. Those shapes turn up everywhere in machine learning. A [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) model fits a straight line to data. A linear classifier splits two [classes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) with a line or a flat surface. Every neuron in a network starts with a [weighted sum](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) of its inputs. All of these rest on the same idea, so it is worth getting that idea clear.
 
-## What "linear" means
+## What makes an equation linear
 
-An equation is about unknowns: the letters whose values are not known yet, here $x$, $y$ and $z$. The other letters, $a$, $b$, $c$ and $d$, stand for fixed numbers, such as 3 or $-\tfrac12$. The word "linear" sorts equations into two kinds, by what is done to the unknowns.
+An equation has **unknowns**, letters whose values are not known yet, such as $x$, $y$, $z$. Everything else is a **fixed number**: $a$, $b$, $c$, $d$, concrete values like $3$ or $-\tfrac{1}{2}$. Whether an equation is linear or not depends entirely on what is done to the unknowns.
 
-These two equations are linear:
+The test is the **power** of each term that holds an unknown, after the equation is simplified. A term with one unknown has that unknown's exponent as its power: $y^2$ has power 2. When unknowns are multiplied together, their powers add: $xy$ has power $1 + 1 = 2$. Constant terms (those with no unknown) are not tested.
 
-$$
-\begin{aligned}
-ax + by &= c \\
-ax + by + cz &= d
-\end{aligned}
-$$
-
-These two are not. In the first, $y$ is squared; in the second, $x$ and $y$ are multiplied together.
-
-$$
-\begin{aligned}
-y^2 &= 4ax \\
-ax + by + cxy &= d
-\end{aligned}
-$$
-
-The test is the **power** of each term that holds an unknown. For a single unknown it is the exponent: $y^2$ has power 2. When unknowns are multiplied, their powers add: in $xy$ each unknown has power 1, so the term has power $1 + 1 = 2$.
+An equation is **nonlinear** if any term containing an unknown has a power other than 1. A single such term is enough.
 
 ```figure
 powers
-The power of each unknown term, written under it. A boxed term has power 2, and one such term is enough to make the equation not linear.
+Five equations with the power of each unknown term underneath; the power-2 terms are boxed.
 ```
 
-An equation in which some term with an unknown has a power other than 1 is called **nonlinear**. $y^2 = 4ax$ and $x^2 = 4ay$ are parabolas: they draw curves, not straight lines.
+The equations $ax + by = c$ and $ax + by + cz = d$ are linear: every term with an unknown has power 1. Now look at $y^2 = 4ax$ and $x^2 = 4ay$ (with $a \neq 0$). These are parabolas, curves and not straight lines. In each one, one unknown has power 2 and the other has power 1, so both are nonlinear. And in $ax + by + cxy = d$, the term $cxy$ has power $1 + 1 = 2$ because two unknowns are multiplied together.
 
-In general, an equation in the unknowns $x_1, x_2, \dots, x_n$ (said "x one, x two, up to x n"; the small number only tells the unknowns apart) is a **linear equation** when it can be rearranged into this form:
+The **general form** of a linear equation in $n$ unknowns $x_1, x_2, \dots, x_n$ (said "x one, x two, up to x n"; the small number is only a label) is:
 
 $$
-a_1x_1 + a_2x_2 + \dots + a_nx_n = d
+a_1x_1 + a_2x_2 + \dots
+  + a_nx_n = d
 $$
 
-Here $a_1$ to $a_n$ are fixed numbers, called the **coefficients**, and $d$ is a fixed number on the right side. The form asks for two things:
+The fixed numbers $a_1, \dots, a_n$ are called the **coefficients**, and $d$ is the **right side**. A linear equation is any equation that can be rearranged into this form.
 
-1. Every unknown has power 1. Not $x^2$, not $\sqrt{x}$ (power $\tfrac12$), not $\tfrac1x$ (power $-1$).
-2. The terms are joined only by plus or minus. No unknown multiplies or divides another.
+Two conditions must hold:
 
-The form puts no limit on the fixed numbers or the right side: $\sqrt{2}\,x + \pi y = 1$ is linear, and in $y^2 = 4ax$ the trouble is $y^2$, not the fixed number $4a$. The right side $d$ can be any number, so the line or plane need not pass through the point where all unknowns are 0. An equation written another way still counts if it can be rearranged: $y = 3x + 2$ is linear, because it is $-3x + y = 2$.
+1. Every unknown appears at power 1. This rules out $x^2$ (power 2), $\sqrt{x}$ (power $\tfrac{1}{2}$), and $\tfrac{1}{x}$ (power $-1$). An unknown inside another function, such as $\sin x$, also fails.
+2. Terms are joined only by plus or minus. No unknown multiplies or divides another unknown.
 
-Sort these six before opening the answers: (a) $3x - 7y = 2$; (b) $x_1x_2 + x_3 = 4$; (c) $\sqrt{2}\,x + \pi y = 1$; (d) $y = 5x^2$; (e) $\tfrac{x}{4} + y = 1$; (f) $\tfrac{4}{x} + y = 1$.
+There is no restriction on the fixed numbers: $\sqrt{2}\,x + \pi y = 1$ is linear, because $\sqrt{2}$ and $\pi$ are just fixed numbers multiplying the unknowns. In $y^2 = 4ax$, the trouble is $y^2$, not the fixed number $4a$.
 
-> **Answers.**
->
-> Linear: (a), (c) and (e). In (e), $\tfrac{x}{4}$ is $\tfrac14 x$, a fixed number times $x$. Not linear: (b), where $x_1$ multiplies $x_2$; (d), where $x$ has power 2; and (f), where $\tfrac4x$ is $4x^{-1}$, power $-1$.
+The right side $d$ can be any number. The line or surface drawn by the equation need not pass through the point where all unknowns are zero. It does exactly when $d = 0$.
+
+Rearranging is allowed. For example, $y = 3x + 2$ is linear, because it is the same as $-3x + y = 2$.
+
+**Sort these six.** Which are linear, which are not?
+
+(a) $3x - 7y = 2$, (b) $x_1x_2 + x_3 = 4$, (c) $\sqrt{2}\,x + \pi y = 1$, (d) $y = 5x^2$, (e) $\tfrac{x}{4} + y = 1$, (f) $\tfrac{4}{x} + y = 1$
+
+> **Answers.** Linear: (a), (c), (e). In (e), $\tfrac{x}{4} = \tfrac{1}{4}x$, a fixed number times $x$. Not linear: (b), because $x_1$ multiplies $x_2$; (d), because $x$ has power 2; (f), because $\tfrac{4}{x} = 4x^{-1}$, so $x$ has power $-1$.
 
 ## Two unknowns: a line
 
-A linear equation in two unknowns, $ax + by = c$, draws a straight line: the line is every point $(x, y)$ that makes the equation true. Before looking at the figure, decide which of $(0, 2)$, $(2, 1)$ and $(4, 2)$ lie on $x + 2y = 4$.
+The equation $ax + by = c$, with $a$ and $b$ not both zero, draws a **straight line**. The line is the set of every point $(x, y)$ that makes the equation true.
+
+Before looking at the picture, try this: which of $(0, 2)$, $(2, 1)$, $(4, 2)$ lie on the line $x + 2y = 4$?
+
+Check each one by substituting. $(0, 2)$: $0 + 4 = 4$, true, so it is on the line. $(2, 1)$: $2 + 2 = 4$, on the line. $(4, 0)$: $4 + 0 = 4$, also on. But $(4, 2)$: $4 + 4 = 8 \neq 4$, so this point is off the line.
 
 ```figure
 line
-Three points on the line x + 2y = 4, each with x + 2y worked out: all three give 4. At (4, 2) the sum is 8, so that point is off the line.
+The line x plus 2y equals 4 with three points on it and one point off it, alongside the check sums.
 ```
 
-The points of such a line live on a flat page with an $x$ axis and a $y$ axis. Mathematics names that page $\mathbb{R}^2$, said "R two". $\mathbb{R}$, said "R", is the set of real numbers: every number on the number line, such as $-3$, $0$, $\tfrac12$ and $\sqrt2$. $\mathbb{R}^2$ is every pair $(x, y)$ of real numbers. It is called two-dimensional because two numbers fix a point.
+A few terms for the spaces these shapes live in. $\mathbb{R}$ (said "R") is the **real numbers**, every number on the number line: $-3$, $0$, $\tfrac{1}{2}$, $\sqrt{2}$, and so on. $\mathbb{R}^2$ (said "R two") is every pair $(x, y)$ of real numbers. It is the flat page with an $x$ axis and a $y$ axis. It is **two-dimensional**: two numbers fix a point. A line in $\mathbb{R}^2$ is one-dimensional, one dimension fewer than the space it lives in.
 
-Every linear equation in two unknowns, with $a$ and $b$ not both 0, is a straight line in $\mathbb{R}^2$, whatever the numbers are. Changing $c$ moves the line without turning it; changing $a$ or $b$ (while the other is not 0) turns it.
+If you change $c$, the line moves but does not turn. If you change $a$ or $b$ while the other is not zero, the line turns. (When the other coefficient is zero the line does not turn. For instance, $by = c$ is horizontal for every $b \neq 0$.) If $a = b = 0$ there is no line at all: the equation $0 = c$ is either true everywhere or true nowhere.
 
 ## Three unknowns: a plane
 
-With three unknowns there are three directions, $x$, $y$ and $z$. The corner of a room shows them: two run along the floor where it meets the walls, and the third runs up the corner. Every point in the room is fixed by three numbers, its distances along the three directions. The set of all such triples is $\mathbb{R}^3$, said "R three", the three-dimensional space.
+Add a third direction, $z$. Picture the corner of a room: two directions run along the floor where it meets the walls, and the third runs straight up the corner.
 
 ```figure
 room
-The floor and the two walls meeting at a corner. Each is a plane with its own linear equation: every point of the floor has height z = 0.
+The corner of a room, with x, y and z along the edges where the floor and two walls meet.
 ```
 
-One linear equation in three unknowns, $ax + by + cz = d$, is a flat **plane** in $\mathbb{R}^3$, not the whole space. The floor is the plane $z = 0$; a plane can also be tilted, such as $x + 2y + 2z = 4$.
+$\mathbb{R}^3$ (said "R three") is all triples of real numbers, three-dimensional space. A point in the room is fixed by three numbers, one distance along each direction. The floor, the back wall, and the side wall are each a plane with its own linear equation. The floor, for example, is $z = 0$: every floor point has height zero. But each of these surfaces is a flat surface *inside* the space, not the whole space itself.
 
-The quickest way to sketch a tilted plane is to find where it meets each axis: on an axis, the other two unknowns are 0.
+The equation $ax + by + cz = d$, with the coefficients not all zero, draws a **flat plane** in $\mathbb{R}^3$.
 
-$$
-\begin{aligned}
-y = z = 0: &\quad x = 4 \\
-x = z = 0: &\quad 2y = 4, \ \text{so } y = 2 \\
-x = y = 0: &\quad 2z = 4, \ \text{so } z = 2
-\end{aligned}
-$$
+Planes can tilt. Take $x + 2y + 2z = 4$. A quick way to sketch it is to find where it meets each axis. The reason this works is that on an axis the other two unknowns are zero, leaving one easy equation:
+
+- Set $y = z = 0$: $x = 4$, giving the point $(4, 0, 0)$.
+- Set $x = z = 0$: $2y = 4$, so $y = 2$, giving $(0, 2, 0)$.
+- Set $x = y = 0$: $2z = 4$, so $z = 2$, giving $(0, 0, 2)$.
+
+This gives three separate points only when all three coefficients and $d$ are nonzero. If a coefficient is zero and $d \neq 0$, the plane never meets that axis. If $d = 0$, the plane passes through the origin $(0, 0, 0)$ and you need other points to sketch it.
 
 ```figure
 tilt
-The plane x + 2y + 2z = 4 through the three points where it meets the axes. The triangle is the part where no unknown is negative; the plane goes on past its edges.
+The plane x plus 2y plus 2z equals 4, drawn as a triangle through the three points where it meets the axes.
 ```
 
-A plane is flat like a razor blade: seen edge on, it looks like a straight line, though it is still a plane.
+The triangle in the figure is only the part of the plane where no unknown is negative. The actual plane goes on past the triangle's edges in every direction.
+
+Think of a razor blade. It is flat, but seen edge on it looks like a single straight line. That does not make it a line. It is still a flat surface, still a plane.
 
 ```figure
 edge
-One plane turned step by step. Seen edge on, it looks like a single straight line.
+One flat plane shown at an angle, then turned further, then seen edge on as a single line.
 ```
 
-Two planes that are not parallel meet along a straight line, and a third plane can cut that line at one point. Those meetings are the solutions of systems of equations in three unknowns, worked in [Systems of linear equations: none, one or infinitely many solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/).
+When two planes in $\mathbb{R}^3$ are not parallel they meet along a straight line. A third plane can cut that line at a single point. These meetings are exactly the [solutions of systems of equations in three unknowns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/).
 
 ## Four or more unknowns: a hyperplane
 
-With four unknowns, such as $ax + by + cz + dw = e$, a point needs four numbers, and the space it lives in, $\mathbb{R}^4$, has four dimensions. People can picture two and three dimensions, but not four. The shape such an equation draws is still flat, and it has a name: a **hyperplane**.
+With four unknowns, say $x$, $y$, $z$, $w$, a point needs four numbers and lives in $\mathbb{R}^4$ (four dimensions). The equation $ax + by + cz + dw = e$ (here $d$ is a coefficient and $e$ the right side) still draws a flat shape, but we can no longer picture it. We call it a **hyperplane**.
+
+More generally, $\mathbb{R}^n$ (said "R n") is all lists of $n$ real numbers $(x_1, x_2, \dots, x_n)$. If you think in Java, a point of $\mathbb{R}^n$ is roughly a `double[n]`. A **hyperplane** in $\mathbb{R}^n$ is the set of all points satisfying one linear equation $a_1x_1 + \dots + a_nx_n = d$, with the coefficients not all zero.
 
 ```figure
 kinds
-One linear equation in each case. The shape is always flat; only the number of unknowns changes, and from four on there is no picture.
+Three rows: two unknowns give a line, three give a plane, four or more give a hyperplane with no picture.
 ```
 
-$\mathbb{R}^n$, said "R n", is the set of all lists of $n$ real numbers $(x_1, x_2, \dots, x_n)$. In code, a point of $\mathbb{R}^n$ is a `double[n]`. A hyperplane in $\mathbb{R}^n$ is the set of points that satisfy one linear equation $a_1x_1 + \dots + a_nx_n = d$, with the coefficients not all 0. Two rules hold for every $n$, so they can be used where nothing can be drawn:
+Two properties hold for every $n$, so they remain useful in spaces too large to draw:
 
-- The shape is flat: if two points satisfy the equation, so does every point on the straight line through them.
-- One equation takes away one dimension. A line in $\mathbb{R}^2$ has one dimension, a plane in $\mathbb{R}^3$ has two, and a hyperplane in $\mathbb{R}^n$ has $n - 1$.
+- **Flat.** If two points satisfy the equation, then every point on the straight line through them satisfies it too.
+- **One dimension fewer.** One linear equation removes one dimension from the space. A line in $\mathbb{R}^2$ has $2 - 1 = 1$ dimension. A plane in $\mathbb{R}^3$ has $3 - 1 = 2$ dimensions. A hyperplane in $\mathbb{R}^n$ has $n - 1$ dimensions.
 
-So "hyperplane" is one word for all three cases: in $\mathbb{R}^2$ a hyperplane is a line, in $\mathbb{R}^3$ it is a plane. Machine learning uses the word because data usually has many more than three columns.
+"Hyperplane" is the single word that covers all cases. In $\mathbb{R}^2$ a hyperplane is a line. In $\mathbb{R}^3$ a hyperplane is a plane. Machine learning uses the word because real data usually has many more than three [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) (columns of the [data matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/)).
 
-## Why hyperplanes matter: a line that splits two classes
+## Where these shapes appear in machine learning
 
-A classifier sorts points into classes. Here each point has two features, $x_1$ and $x_2$ (columns of the data, [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)), and belongs to one of two classes, drawn as triangles and squares. A linear classifier draws one straight line between them, called the decision boundary ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)).
+### A line that splits two classes
+
+A **classifier** sorts data points into [classes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). Suppose each point has two [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) $x_1$ and $x_2$, and belongs to one of two classes: triangle or square. A **linear classifier** draws a single straight line between them. This line is the [decision boundary](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
+
+The classifier computes $w_1x_1 + w_2x_2 + b$, where $w_1$ and $w_2$ are the [weights](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) (what each feature is multiplied by) and $b$ is the [bias](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) (the number added). The sign of the result gives the class: above zero means square, below zero means triangle.
+
+Take $w_1 = 1$, $w_2 = 1$, $b = -7$. For the point $(6, 4)$: $6 + 4 - 7 = 3$, positive, so it is a square. For $(1, 1)$: $1 + 1 - 7 = -5$, negative, so it is a triangle. The figure uses these numbers, and both values are written beside their points.
 
 ```figure
 split
-Six triangles and six squares, split by the line x1 + x2 − 7 = 0. Every triangle gives a value below 0 (−5 at (1, 1)), every square a value above 0 (3 at (6, 4)).
+Triangles below zero and squares above zero, separated by the line x1 plus x2 minus 7 equals zero.
 ```
 
-The classifier works out $w_1x_1 + w_2x_2 + b$ for a point, and the sign of the result gives the class: above 0, square; below 0, triangle. Here $w_1$ and $w_2$ are the weights, the numbers the features are multiplied by, and $b$ is the bias, the number added ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). In the figure $w_1 = 1$, $w_2 = 1$ and $b = -7$.
-
-The boundary is where the value is exactly 0:
+The boundary itself is where the value is exactly zero: $w_1x_1 + w_2x_2 + b = 0$. Every term with an unknown is at power 1, and the terms are added, so this is a linear equation. With the weights not all zero, it draws a line. With three features the boundary is a plane. With $n$ features it is a hyperplane in $\mathbb{R}^n$:
 
 $$
-w_1x_1 + w_2x_2 + b = 0
+\begin{aligned}
+& w_1x_1 + w_2x_2 + \dots \\
+& \quad + w_nx_n + b = 0
+\end{aligned}
 $$
 
-That is a linear equation, so the boundary is a line. With three features it is a plane, and with $n$ features it is a hyperplane in $\mathbb{R}^n$:
+This is the general form with $a_i = w_i$ and $d = -b$.
 
-$$
-w_1x_1 + w_2x_2 + \dots + w_nx_n + b = 0
-$$
+**Training** a linear classifier means choosing [weights and bias](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) so that the hyperplane turns and shifts until the classes fall on their own sides, as far as possible. A perfect split is only possible when some hyperplane actually separates the classes.
 
-This is the general form from the first section with $a_i = w_i$ and $d = -b$. Training a linear classifier means choosing the weights and the bias, which turns and shifts the hyperplane until the classes fall on their own sides.
+One detail: if you multiply $w_1$, $w_2$, and $b$ all by the same positive number, you get the same line and the sides keep their signs. (A negative number gives the same line but swaps the signs.)
 
-In the demo the line is $w_1x_1 + w_2x_2 + b = 0$. The turn slider sets the direction of the line (it sets $w_1$ and $w_2$), and the shift slider moves it without turning (it sets $b$). Multiplying $w_1$, $w_2$ and $b$ by the same positive number gives the same line, so the demo keeps $w_1^2 + w_2^2 = 1$: at turn 45 the figure's line shows up as about $0.71x_1 + 0.71x_2 - 5 = 0$. Points on the wrong side get a ring, and the bars under each slider count the wrong points at every setting of that slider. Start from the flat line and find a turn and a shift with no point on the wrong side.
+The demo below shows the same twelve points from the figure. Use the **turn** slider to change the direction of the line (it sets $w_1$ and $w_2$), and the **shift** slider to move the line without turning it (it sets $b$). Since multiplying all three numbers by the same positive number changes nothing, the demo keeps $w_1^2 + w_2^2 = 1$. At turn 45 and shift 5, the readout is about $0.71x_1 + 0.71x_2 - 5 = 0$ (weights rounded), which is close to the line in the figure; that line would have shift about 4.95. A ring marks each point on the wrong side. The bars under each slider show how many points are wrong at every setting of that slider, with the other slider held fixed; a dot means none wrong.
+
+It starts at turn 90 and shift 3, a flat line with 3 of the 12 points wrong. Try to find a turn and a shift with no point wrong. More than one setting works, but at turn 90, no shift does.
 
 ```js canvas title="Turn and shift the boundary" size=340x468 hide-code
 // A linear classifier with two features. The boundary is the line
@@ -356,74 +362,108 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
-## A layer of neurons is a set of linear equations
+### A layer of neurons
 
-A neural network is built from layers of neurons. Each neuron takes the input $x$, multiplies it by its weight, and adds its bias. The output is written $\hat{y}$, said "y hat"; the hat marks a value the model computes, as in the Machine Learning subject. The figure shows one input and a layer of three neurons.
+A neural network is built from layers of neurons. Each neuron takes its inputs, multiplies each by a weight, adds them up, and adds a bias. Its output is written $\hat{y}$ (said "y hat"); the hat means it is a value the model computes, not observed data.
 
 ```figure
 layer
-An input x feeds three neurons. Each neuron has its own weight and bias, so each has its own equation.
+One input x feeding three neurons, each with its own weight and bias and its own output equation.
 ```
 
-$W_1$ is the weight of neuron 1 and $b_1$ its bias. With one input, $W_1$ is one number. With several inputs $x_1, \dots, x_n$, $W_1$ is a row of weights, one per input, and $W_1x$ means the weighted sum $w_{11}x_1 + \dots + w_{1n}x_n$.
+Each neuron has its own linear equation. Neuron 1 has $\hat{y}_1 = W_1x + b_1$. Here $W_1$ and $b_1$ are the weight and bias of that neuron. With one input, $W_1$ is a single number. With inputs $x_1, \dots, x_n$, the weight $W_1$ is a row of numbers, and $W_1 x$ means $w_{11}x_1 + \dots + w_{1n}x_n$ (the second subscript labels the input: $w_{12}$ is neuron 1, input 2).
 
-Each of these equations is linear. Rewriting the first so that it has the shape of a line, $ax + by + c = 0$, shows it:
+The weights and biases are fixed numbers here; the unknowns are $x$ and $\hat{y}_1$. To show that this is a linear equation, rewrite it into the form $ax + by + c = 0$. Subtract $\hat{y}_1$ from both sides:
+
+$$
+W_1 x - \hat{y}_1 + b_1 = 0
+$$
+
+Now match the two term by term, with $\hat{y}_1$ playing the role of $y$.
 
 ```figure
 match
-Step 2 moves y-hat 1 to the left side. Step 3 lines the result up with ax + by + c = 0, term by term.
+Three steps showing the neuron equation rearranged and matched term by term with ax plus by plus c equals zero.
 ```
 
-The letter $b$ appears twice here with two meanings: in $ax + by + c = 0$ it is the number before $y$, which is $-1$, while the bias $b_1$ takes the place of $c$. Every term has power 1 and the terms are added, so the equation is linear: plotted with $x$ across and $\hat{y}_1$ up, it is a straight line. With $n$ inputs the same rewriting gives a linear equation in $n + 1$ unknowns, a hyperplane in $\mathbb{R}^{n+1}$.
+The match gives $a = W_1$, $b = -1$, $c = b_1$. Notice that $c$ sits on the left side here, so it is minus the right side of the general form. Watch the two meanings of $b$: in $ax + by + c = 0$ it is the number before $y$ (here $-1$), while the bias $b_1$ takes the role of $c$.
 
-Now do the same for neuron 2: rewrite $\hat{y}_2 = W_2x + b_2$ and match it with $ax + by + c = 0$.
+Every term with an unknown is at power 1, and the terms are added, so the equation is linear. With one input, $x$ runs across and $\hat{y}_1$ runs up: a straight line. With $n$ inputs, it is a linear equation in $n + 1$ unknowns, a hyperplane in $\mathbb{R}^{n+1}$.
 
-> **Answers.**
->
-> Subtracting $\hat{y}_2$ from both sides gives $W_2x - \hat{y}_2 + b_2 = 0$. Matched with $ax + by + c = 0$: $a = W_2$, $b = -1$ and $c = b_2$.
+Can you do the same for neuron 2, whose equation is $\hat{y}_2 = W_2x + b_2$?
 
-The three equations of the layer must all hold at once, so together they are a [system of linear equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/). [Writing a system as a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) shows how such a system is written as one matrix equation.
+> **Answers.** Subtract $\hat{y}_2$ from both sides: $W_2x - \hat{y}_2 + b_2 = 0$. The match gives $a = W_2$, $b = -1$, $c = b_2$.
 
-A layer is linear only up to this point. After the weighted sum, each neuron applies an **activation function**, a fixed function that is not linear, such as $\max(0, s)$, where $s$ is the neuron's weighted sum, which turns every negative $s$ into 0. Without it, a stack of layers would still be one linear function of the input, and the whole network could only draw flat boundaries. With the activation, a network can draw curved boundaries as well.
+The three neuron equations, all true at once, form a [system of linear equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/). That system can be [written as one matrix equation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/).
+
+### Where linearity ends
+
+Everything so far is linear, but most networks do not stop here. Each neuron's weighted sum $s$ (bias included) is passed through a fixed nonlinear function, the [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). For example, $\max(0, s)$ sets every negative value to zero and leaves others unchanged.
+
+Without any activation function, stacking layers collapses to a single weighted sum of the inputs plus a number. The network could only draw flat boundaries. With activations between layers, boundaries can bend. The activation $\max(0, s)$ produces straight pieces joined at corners; smooth activations give smooth curves.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\mathbb{R}$ | "R" | the real numbers |
-| $\mathbb{R}^2$, $\mathbb{R}^3$ | "R two", "R three" | all pairs, all triples of real numbers |
-| $\mathbb{R}^n$ | "R n" | all lists of $n$ real numbers |
-| $x_1, \dots, x_n$ | "x one" to "x n" | the unknowns |
-| $a_1, \dots, a_n$, $d$ | "a one", "d" | the coefficients, and the right side |
-| $w_1, \dots, w_n$, $b$ | "w one", "b" | the weights and the bias of a classifier |
-| $\hat{y}_1$ | "y hat one" | the output neuron 1 computes |
-| $W_1$, $b_1$ | "W one", "b one" | the weight and the bias of neuron 1 |
+| Symbol | Said | Meaning |
+|---|---|---|
+| $\mathbb{R}$ | "R" | real numbers |
+| $\mathbb{R}^2$, $\mathbb{R}^3$ | "R two", "R three" | all pairs, all triples |
+| $\mathbb{R}^n$ | "R n" | all lists of $n$ reals |
+| $x_1$ to $x_n$ | "x one" to "x n" | unknowns; features |
+| $a_1$ to $a_n$, $d$ | "a one", "d" | coefficients, right side |
+| $w_1$ to $w_n$, $b$ | "w one", "b" | weights, bias |
+| $\hat{y}_1$ | "y hat one" | output of neuron 1 |
+| $W_1$, $b_1$ | "W one", "b one" | weight, bias of neuron 1 |
+| $s$ | "s" | weighted sum, bias included |
 
 ## What to remember
 
-- An equation is linear when every term with an unknown has power 1 and the terms are only added or subtracted; the fixed numbers and the right side can be any numbers. A product of two unknowns, such as $xy$, has power 2.
-- One linear equation is a line in two unknowns ($\mathbb{R}^2$), a plane in three ($\mathbb{R}^3$) and a hyperplane in four or more ($\mathbb{R}^n$). It is always flat, and it has one dimension fewer than the space.
-- A plane seen edge on looks like a line; it is still a plane.
-- A linear classifier's boundary is the hyperplane $w_1x_1 + \dots + w_nx_n + b = 0$; the sign of $w_1x_1 + \dots + w_nx_n + b$ gives the class.
-- Each neuron's equation $\hat{y}_1 = W_1x + b_1$ is linear, and a layer is a system of such equations. The activation function after it is what makes a network nonlinear.
+- **Linear** means every term with an unknown is at power 1, terms only added or subtracted. Fixed numbers and the right side can be anything. A product like $xy$ has power 2.
+- One linear equation with coefficients not all zero draws a line in $\mathbb{R}^2$, a plane in $\mathbb{R}^3$, a hyperplane in $\mathbb{R}^n$. The shape is flat and has one dimension fewer than the space.
+- A plane seen edge on looks like a line, but it is still a plane.
+- A linear classifier's boundary is $w_1x_1 + \dots + w_nx_n + b = 0$, and the sign of the left side gives the class.
+- The neuron equation $\hat{y}_1 = W_1x + b_1$ is linear. A layer is a system of such equations. The activation function is what makes a network nonlinear.
 
 ## Test yourself
 
-1. Find where the plane $x + 2y + 4z = 8$ meets each axis, and sketch it.
-2. The boundary is $x_1 + x_2 - 7 = 0$, with squares where the value is above 0. Which class does the classifier give $(3, 5)$ and $(2, 2)$? What happens at $(3.5, 3.5)$?
+1. Where does $x + 2y + 4z = 8$ meet each axis? Sketch it.
+
+2. The boundary is $x_1 + x_2 - 7 = 0$, with squares above zero. What is the class of $(3, 5)$? Of $(2, 2)$? What about $(3.5, 3.5)$?
+
 3. Find the error: "A plane in three dimensions is a straight line, because seen from the side it looks like a line."
-4. Write a linear equation in five unknowns that the point $(1, 1, 1, 1, 1)$ satisfies. What shape does it draw, in which space, and with how many dimensions?
-5. A neuron has four inputs $x_1, \dots, x_4$. Write its equation, then rearrange it into the form $a_1x_1 + \dots = d$. How many unknowns does it have, and what shape is it?
-6. From the Machine Learning subject: simple linear regression predicts $h(x) = \theta_0 + \theta_1x$. Is the equation $h = \theta_0 + \theta_1x$ linear in $x$ and $h$? Write it in the form $ax + by = c$.
+
+4. Write a linear equation in five unknowns that is satisfied by $(1, 1, 1, 1, 1)$. What shape does it draw, in what space, with how many dimensions?
+
+5. A neuron has four inputs $x_1, \dots, x_4$. Write its equation, then put it into the form $a_1x_1 + \dots = d$. How many unknowns does it have, and what shape does it draw?
+
+6. Simple [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) predicts $h(x) = \theta_0 + \theta_1 x$. Is $h = \theta_0 + \theta_1 x$ linear in $x$ and $h$? Write it as $ax + by = c$, with $h$ in the place of $y$.
 
 > **Answers.**
 >
-> 1. On the $x$ axis $y = z = 0$, so $x = 8$; on the $y$ axis $2y = 8$, so $y = 4$; on the $z$ axis $4z = 8$, so $z = 2$. The sketch is a triangle through $(8, 0, 0)$, $(0, 4, 0)$ and $(0, 0, 2)$.
-> 2. $(3, 5)$ gives $3 + 5 - 7 = 1$, above 0: square. $(2, 2)$ gives $2 + 2 - 7 = -3$, below 0: triangle. $(3.5, 3.5)$ gives exactly 0: the point lies on the boundary, and the classifier needs a rule for ties.
-> 3. The conclusion is wrong: a plane seen edge on only looks like a line, as a razor blade does; it is still a flat surface.
-> 4. One answer: $x_1 + x_2 + x_3 + x_4 + x_5 = 5$, since $1 + 1 + 1 + 1 + 1 = 5$. It is a hyperplane in $\mathbb{R}^5$, with $5 - 1 = 4$ dimensions.
-> 5. $\hat{y} = w_1x_1 + w_2x_2$ $+ w_3x_3 + w_4x_4 + b$, which rearranges to $w_1x_1 + w_2x_2 + w_3x_3$ $+ w_4x_4 - \hat{y} = -b$. It has five unknowns, $x_1$ to $x_4$ and $\hat{y}$, so it is a hyperplane in $\mathbb{R}^5$.
-> 6. Yes: $x$ and $h$ each have power 1 and are only added, while $\theta_0$ and $\theta_1$ are fixed numbers once the model is trained. It rearranges to $-\theta_1x + h = \theta_0$, so $a = -\theta_1$, $b = 1$ and $c = \theta_0$: a straight line.
+> 1. Set the other two unknowns to zero each time. $y = z = 0$: $x = 8$. $x = z = 0$: $2y = 8$, so $y = 4$. $x = y = 0$: $4z = 8$, so $z = 2$. The triangle joins $(8, 0, 0)$, $(0, 4, 0)$, $(0, 0, 2)$.
+> 2. $(3, 5)$: $3 + 5 - 7 = 1 > 0$, square. $(2, 2)$: $2 + 2 - 7 = -3 < 0$, triangle. $(3.5, 3.5)$: $3.5 + 3.5 - 7 = 0$, exactly on the boundary; a rule for ties is needed.
+> 3. It only *looks* like a line when seen edge on, the way a razor blade does. It is still a flat surface, a plane.
+> 4. One answer: $x_1 + x_2 + x_3 + x_4 + x_5 = 5$. It is a hyperplane in $\mathbb{R}^5$, with $5 - 1 = 4$ dimensions.
+> 5. The equation is
+>
+>    $$
+>    \begin{aligned}
+>    \hat{y} = {} & w_1x_1 + w_2x_2 \\
+>      & + w_3x_3 + w_4x_4 + b
+>    \end{aligned}
+>    $$
+>
+>    Rearranged:
+>
+>    $$
+>    \begin{aligned}
+>    & w_1x_1 + w_2x_2 + w_3x_3 \\
+>    & \quad + w_4x_4 - \hat{y} = -b
+>    \end{aligned}
+>    $$
+>
+>    Five unknowns ($x_1$ through $x_4$ and $\hat{y}$), so it is a hyperplane in $\mathbb{R}^5$.
+> 6. Yes. Both $x$ and $h$ are at power 1 and are only added. The parameters $\theta_0$ and $\theta_1$ are fixed numbers once the model is trained. Rearranging: $-\theta_1 x + h = \theta_0$, so $a = -\theta_1$, $b = 1$, $c = \theta_0$. This is a straight line.
 
 ## Figures
 

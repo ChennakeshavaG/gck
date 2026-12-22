@@ -32,7 +32,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 ## 2. MFML weeks 1 to 4 (rewrite)
 
 - [x] mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra
-- [ ] mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes
+- [x] mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes
 - [ ] mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is
 - [ ] mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions
 - [ ] mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations
