@@ -308,6 +308,19 @@ link back to those posts.
 | real-valued, vector-valued function | A function that gives one number; one that gives a column of m numbers | f: R^n -> R^m | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
 | domain, codomain | The set the inputs come from; the set the outputs lie in | R^n, R^m | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
 | Jacobian | The m by n matrix of all first partial derivatives of a vector-valued function, one row per output and one column per input; this course also calls it the gradient | df/dx, J | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
+| gradient identity, layout | A ready answer for a gradient that comes up often; the choice of writing a gradient by a column vector as a row (as here) or as a column | d/dx (x^T a) = a^T | mfml/week-07/01-useful-gradient-identities |
+| gradient by a matrix | The partial derivatives of one number by every entry of a matrix, laid out in the shape of that matrix | d/dX (a^T X b) = a b^T | mfml/week-07/01-useful-gradient-identities |
+| quadratic form | x^T B x, a number in which every term has two entries of x multiplied; its gradient is x^T (B + B^T), or 2 x^T B when B is symmetric | x^T B x | mfml/week-07/01-useful-gradient-identities |
+| weighted squared error | A squared error in which a symmetric matrix W weighs the errors; making it smallest is weighted least squares | (x - As)^T W (x - As) | mfml/week-07/01-useful-gradient-identities |
+| parameter set (of a network) | All the weights and biases of a network together; theta_j is the pair of one layer | theta = {A_0, b_0, ..., A_(K-1), b_(K-1)} | mfml/week-07/02-why-backpropagation |
+| carry back, branch off | The two rules of backpropagation by layers: the slope by a layer's output times one factor gives the slope by its input; times another, the gradient by its parameters | dL/df_i, dL/dtheta_i | mfml/week-07/02-why-backpropagation |
+| computation graph, elementary function | A calculation drawn as variables (circles) joined by small steps (boxes); a step whose derivative is known. Class says computational table; dnn/week-03/03-the-matrix-form says computational graph |  | mfml/week-07/03-computation-graphs-and-automatic-differentiation |
+| intermediate variable, parent, child | A variable between the inputs and the output; a variable that goes straight into a step; a variable computed straight from this one | x_i, Pa(x_i) | mfml/week-07/03-computation-graphs-and-automatic-differentiation |
+| local slope | The slope of one step's result by one of that step's own inputs, the rest of the graph ignored | dg_j/dx_i | mfml/week-07/03-computation-graphs-and-automatic-differentiation |
+| forward propagation function | The elementary function that gives one variable of a graph from its parents | x_i = g_i(x_Pa(x_i)) | mfml/week-07/03-computation-graphs-and-automatic-differentiation |
+| reverse mode, forward mode | Automatic differentiation from the output back, which suits one output and many inputs; from the inputs forward, which suits few inputs and many outputs |  | mfml/week-07/03-computation-graphs-and-automatic-differentiation |
+| error signal | The slope of the loss by a layer's output a or by its pre-activation Z, sent back through the layer | delta^(a), delta^(Z) | mfml/week-07/04-backpropagation-through-a-sigmoid-layer |
+| diagonal Jacobian | The Jacobian of an activation applied entry by entry: its slopes on the diagonal and 0 elsewhere | diag(a odot (1 - a)) | mfml/week-07/04-backpropagation-through-a-sigmoid-layer |
 
 ## Introduction to Statistical Methods
 
@@ -437,10 +450,10 @@ posts remind the reader of each and link back.
 | root mean squared error | The square root of the mean squared error | RMSE | dnn/week-01/04-how-a-model-learns-from-its-error |
 | binary cross-entropy | The loss for yes-or-no outputs, which grows without limit for a confident wrong answer | BCE | dnn/week-01/04-how-a-model-learns-from-its-error |
 | learning algorithm, the four core components | The procedure that searches for the best parameters; data, model, objective function and learning algorithm |  | dnn/week-01/04-how-a-model-learns-from-its-error |
-| sigmoid | A function squeezing any number into 0 to 1. Named only |  | dnn/week-01/04-how-a-model-learns-from-its-error |
+| sigmoid | A function squeezing any number into 0 to 1. In full: dnn/week-04/03-the-sigmoid-and-logistic-regression; its slope, a(1 - a), worked out in mfml/week-07/04-backpropagation-through-a-sigmoid-layer |  | dnn/week-01/04-how-a-model-learns-from-its-error |
 | linear neuron | A node computing a weighted sum of its inputs plus a bias, with no bend | w_1 x_1 + ... + w_n x_n + b | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | linearly separable | Data whose classes one straight line (or flat boundary) can split |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
-| backpropagation, gradient | The backward pass that works out each weight's slope with the chain rule; those slopes taken together. Gradient in full: mfml/week-06/05-partial-derivatives-and-the-gradient |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
+| backpropagation, gradient | The backward pass that works out each weight's slope with the chain rule; those slopes taken together. Backpropagation through any number of layers: mfml/week-07/02-why-backpropagation. Gradient in full: mfml/week-06/05-partial-derivatives-and-the-gradient |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | chain rule, partial derivative (refresher) | The slope through a chain is the product of the slopes; a slope with respect to one variable, others held fixed. In full: mfml/week-06/04-the-chain-rule and 05-partial-derivatives-and-the-gradient |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | black box | A model whose hidden values nothing in the data can check |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | vanishing gradient | The slope shrinking as it is passed back through many layers, so early layers barely learn |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
@@ -480,7 +493,7 @@ posts remind the reader of each and link back.
 | diverge | Training in which each step lands higher than the last, so the loss grows and the weights run off without limit |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
 | grid search | Trying every value on a fixed list, or every combination of several settings, and keeping the best |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
 | LMS (Widrow-Hoff) rule | Gradient descent for a linear neuron that updates after every example; LMS stands for least mean squares |  | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
-| automatic differentiation | Working out derivatives from a record of the computation, as every deep learning library does; backpropagation done for you | GradientTape | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
+| automatic differentiation | Working out derivatives from a record of the computation, as every deep learning library does; backpropagation done for you. In full: mfml/week-07/03-computation-graphs-and-automatic-differentiation | GradientTape | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
 | mean absolute error | The average size of a miss, nothing squared, so less sensitive to outliers | MAE | dnn/week-03/06-scoring-the-model-and-practical-tips |
 | R-squared | How much better the model does than predicting the mean for every row: 1 is a perfect fit, 0 no better than the mean | R^2 = 1 - SS_res / SS_tot | dnn/week-03/06-scoring-the-model-and-practical-tips |
 | early stopping | Ending training when the validation loss turns upward, the first sign the model has begun to fit noise |  | dnn/week-03/06-scoring-the-model-and-practical-tips |

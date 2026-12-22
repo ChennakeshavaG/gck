@@ -41,11 +41,12 @@ Added beyond the class:
 - a boat picture made for this page, in place of the textbook picture shown in class, and the count of numbers stored (page 05)
 - why the spectral norm equals $\sigma_1$, power iteration, the Eckart-Young theorem (stated without proof), and the Frobenius norm (page 05)
 
+The lecture 5 slides and the notebook pages are not in the sources. The pages were written from the recording and what it showed on screen.
+
 Open questions:
 
 - Three interactive demos were proposed: moving the columns of $P$ and watching $P^{-1}AP$; changing a matrix and watching the circle become an ellipse; and an image rebuilt at rank $k$. The pages use still figures for now. Should any of the three be built?
 - Page 04 shows the $AA^\top$ route in an aside, and page 05 says either product gives the norm. Both are correct, but class said $AA^\top$ gets 0 marks. The pages do not mention this exam rule; it is only in the course notes below. Should the route stay?
-- The lecture 5 slides and the notebook pages are not in the sources. The pages were written from the recording and what it showed on screen.
 
 ## Course notes
 

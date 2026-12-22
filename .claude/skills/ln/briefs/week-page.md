@@ -18,3 +18,6 @@ pointing at the posts, and rows that said "named only" or "preview" for what is 
 Then run at the same time `npm test` and `python3 -I .claude/skills/ln/scripts/check-anchors.py`,
 and fix what is yours. No other files, no git, no dev server, no sub-agents. Report in under
 100 words.
+
+Slides or notebook pages that were never supplied are not an open question: no more are
+coming for MFML. Say in one line above "Open questions:" what the pages were written from.

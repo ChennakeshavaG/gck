@@ -42,12 +42,13 @@ Added beyond the class:
 - the growing rectangle, why the paths add, a case where the rule fails, and the last example worked to the end, which class left as an exercise (page 06)
 - examples with numbers, the Jacobian as an estimate of small changes, and the chain rule as a product of Jacobians (page 07)
 
+The lecture 6 slides, the notebook pages, the sheet of differentiation formulas and the file on gradients of matrices are not in the sources. The pages were written from the recordings and what they showed on screen.
+
 Open questions:
 
 - Three interactive demos were proposed: dragging $h$ towards 0 and watching the chord turn into the tangent (page 01); a slider for the number of terms in the series of $\sin x + \cos x$ (page 03); and a contour map with a point to drag and its gradient arrow (page 05). The pages use still figures for now. Should any of the three be built?
 - Should the picture of the two walls stay on page 04?
 - Should the "or becomes plus" memory aid stay on page 06, now that it is corrected?
-- The lecture 6 slides, the notebook pages, the sheet of differentiation formulas and the file on gradients of matrices are not in the sources. The pages were written from the recordings and what they showed on screen.
 
 ## Course notes
 
