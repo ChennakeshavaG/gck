@@ -34,7 +34,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra
 - [x] mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes
 - [x] mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is
-- [ ] mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions
+- [x] mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions
 - [ ] mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations
 - [ ] mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables
 - [ ] mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions

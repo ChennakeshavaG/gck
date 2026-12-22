@@ -1,28 +1,34 @@
 ---
 title: "[Draft] Systems of linear equations: none, one or infinitely many solutions"
 date: 2026-10-25
-description: "How a problem becomes a set of linear equations, why such a set has exactly one solution, none or infinitely many, what each case looks like as lines and planes, and why the pictures stop working past three unknowns."
+description: "Several linear equations in the same unknowns, solved together: when there is one solution, none, or infinitely many, and how elimination tells the cases apart."
 ---
 
-A system of linear equations is a set of linear equations that must all hold at the same time. Machine learning meets one whenever a model is fitted by a formula: the closed form solution of linear regression sets one equation for each parameter and solves them together ([The closed form solution: the best line from one formula](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)). Every such system has exactly one solution, no solution, or infinitely many. With two or three unknowns the three cases can be drawn as lines and planes; the algebra drawn beside each picture is what still works with fifty unknowns.
+When you fit a linear regression model using the [closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/), you set the slope of the cost to zero in each weight and solve the resulting equations together. Each equation is linear in the weights, and there is one equation per parameter. The question that sits behind the whole calculation is: given several linear conditions on the same unknowns, all required to hold at once, which values work, if any?
 
-## Turning a problem into equations
+There are only three possible outcomes: exactly one solution, no solution, or infinitely many solutions. Nothing else can happen, for any number of unknowns, for any number of equations. This post works through all three, starting with two unknowns where the cases can be drawn, then three unknowns where planes take the place of lines, and finally the signs that tell the cases apart when there is nothing left to draw.
 
-A furniture company makes three kinds of kit: a basic chair kit, a table kit and a cabinet kit. Each kit uses a fixed amount of four resources (wood, labour, shipping, and machine time, which is limited because a machine cannot run without stopping). The company has a fixed stock of each, and the stock must be used up exactly. If some stock may be left unused, the question becomes which mix earns the most, an optimization problem met later in the course. Before reading on, try to find how many kits of each kind to make.
+## From a problem to equations
+
+A furniture company makes three kits: a basic chair, a table, and a cabinet. Each kit uses a known amount of four resources: wood, labour, machine time, and shipping capacity. Machine time is limited because a machine cannot run without stopping. The company has a fixed stock of each resource and wants to use it up exactly. The question: how many kits of each kind should it make?
+
+Before reading on, look at the table below and try to write the equations yourself.
 
 ```figure
 kits
-What one kit of each kind uses, and the stock of each resource. Each row is a limit that must be met exactly.
+Resources used per kit and the stock available.
 ```
 
-The first step is to give each unknown count a name. The second is to turn each row of the table into one equation.
+**Step 1: name the unknowns.** Call the number of chair kits $x_1$, the number of table kits $x_2$, and the number of cabinet kits $x_3$. These are said "x one", "x two", "x three". The small number is a label, like an array index: $x_1$ is `x[0]` in code.
+
+**Step 2: write one equation per row.** Take the wood row. One chair kit uses 1 unit of wood, so $x_1$ chair kits use $1 \cdot x_1$ units. Table kits use $2x_2$ units. Cabinet kits use $1 \cdot x_3$ units. The total wood used must equal the stock, which is 9.
 
 ```figure
 model
-Step 1 names the three unknown counts. Step 2 turns the wood row into an equation: each number in the row multiplies the count of its own kit, and the total equals the stock.
+Naming the unknowns and building the wood equation from the table.
 ```
 
-$x_1$, said "x one", is the number of chair kits, $x_2$ the number of table kits and $x_3$ the number of cabinet kits. The small number only tells the unknowns apart, as an index does in an array: $x_1$ is `x[0]` in code. The four rows, in the order of the table (wood, labour, machine time, shipping), give four equations, with each unknown kept in its own column:
+The same reasoning for all four resources gives four equations. Each unknown lines up in its own column:
 
 $$
 \begin{alignedat}{4}
@@ -33,50 +39,70 @@ x_1 &{}+{}& x_2 &{}+{}& 2x_3 &{}={}& 7 \\
 \end{alignedat}
 $$
 
-Each equation is linear: every unknown appears to the power 1, multiplied only by a number, and the terms are added ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) explains this in full). A set of linear equations that must all hold together is a **system of linear equations**. A **solution** is one value for each unknown that makes every equation of the system true at once. Turning a situation into equations like these is called **mathematical modelling**.
+Each equation is [linear](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/): every unknown appears at power 1, multiplied by a fixed number, and the terms are added. A **system of linear equations** is a set of linear equations in the same unknowns, all required to hold at the same time. A **solution** is one value for each unknown that makes every equation true at once. If even one equation fails, the values are not a solution.
 
-The method for solving it is easiest to see with two unknowns, where each equation can be drawn.
+This step of turning a situation into equations is called **mathematical modelling**. If the stock were allowed to be left over rather than used up exactly, the question changes: which mix earns the most? That is an optimization problem, which comes later in the course.
 
-## Two lines that meet at one point
+The answer to this system comes later in the post. First, the method, with two unknowns, where it can be drawn.
 
-With two unknowns, written $x$ and $y$, a linear equation is a line: the line is every point $(x, y)$ that makes the equation true. Where two lines cross, both equations are true, so the crossing point is the solution of the pair. Before looking at the panels, try to find where $x - 2y = 4$ and $x + 2y = 2$ cross.
+## Two lines crossing once
+
+With two unknowns $x$ and $y$, a linear equation (with coefficients not both zero) draws a [line](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/): all the points $(x, y)$ that make it true. A point that lies on both lines makes both equations true. So the crossing point of two lines is the solution of the pair.
+
+Take the pair $x - 2y = 4$ and $x + 2y = 2$. Before reading the next paragraph, try it yourself: where do they cross?
+
+**Add the two equations.** The $-2y$ from the first and the $+2y$ from the second cancel, leaving $2x = 6$, so $x = 3$.
+
+**Put $x = 3$ back** into the second equation: $3 + 2y = 2$, so $y = -\tfrac{1}{2}$.
+
+The solution is $(3, -\tfrac{1}{2})$. Check it in the first equation: $3 - 2(-\tfrac{1}{2}) = 3 + 1 = 4$. It holds. The figure shows what each step does to the picture: every new line passes through the same crossing point.
 
 ```figure
 elim
-Each step on the equations, with what it does to the picture. Adding the two equations gives x = 3, a new line through the crossing point. Putting x = 3 back gives y = −1/2, a third line through the same point.
+Elimination on two lines, in three panels. Adding the equations gives x equals 3, a vertical line through the crossing point. Putting that back gives y equals minus one half, a horizontal line through the same point.
 ```
 
-The solution is $(x, y) = (3, -\tfrac12)$. Removing an unknown by adding or subtracting equations is called **elimination**. Each step keeps one equation and adds a new one made from the pair. The new pair is true at exactly the same points as the old pair, which is why each new line passes through the crossing point.
+This technique is called **elimination**: removing an unknown by adding or subtracting equations, or multiples of them. In a later post, the same idea is packaged as a fixed procedure with [three row operations on a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/).
 
-One question on step 2: why is it allowed to add two equations?
+**Why the solution survives.** We kept the second equation and replaced the first with the sum. The new pair is true at exactly the same points as the old pair, because the swapped-out equation comes back by subtracting. The new equation on its own is true along a whole line, not only at the crossing point. But the two together still pin down the same single point. One condition when using multiples: the equation being replaced must not be multiplied by zero.
 
-> **Answers.**
->
-> At the solution, the left side of each equation equals its right side. Adding equal amounts to equal amounts gives equal amounts, so the sum of the two equations is true at that point too.
+One question before moving on: why may two equations be added at all?
 
-## Parallel lines, and one line drawn twice
+> **Answers.** At the solution, the left side equals the right side in each equation. Equal amounts added to equal amounts stay equal. So the sum holds at the solution too.
 
-Keep $x + 2y = 4$ and change the second equation: to $x - 2y = 0$, to $x + 2y = 6$ and to $2x + 4y = 8$. Try elimination on all three pairs, and see what is left, before looking at the figure.
+## Parallel lines, and one line twice
+
+Keep $x + 2y = 4$ as the first equation and try three different second equations. Before looking at the figure, try elimination on each pair yourself.
+
+**Second equation: $x - 2y = 0$.** Subtract the first from the second: $-4y = -4$, so $y = 1$, then $x = 2$. The lines cross at $(2, 1)$. One solution.
+
+**Second equation: $x + 2y = 6$.** Subtract the first from the second: $0 = 2$. Both unknowns cancelled, and what remains is false for every $x$ and $y$. No point lies on both lines. The left side is the same in both equations, but it cannot equal 4 and 6 at once. The lines are parallel. No solution. The symbol $\nexists$, said "there does not exist", is used to write that no solution exists. It is a crossed-out $\exists$, the backwards E for "there exists".
+
+**Second equation: $2x + 4y = 8$.** Subtract twice the first from the second: $0 = 0$. This is true for every $x$ and $y$, so the second equation adds no condition. It is the first equation times 2. The two equations describe the same line, and every point on it is a solution. Infinitely many solutions.
 
 ```figure
 three
-The same kind of step on three pairs of lines that share x + 2y = 4. Where the lines cross, one unknown is left with one value. With parallel lines both unknowns cancel and leave 0 = 2. With one line drawn twice they cancel and leave 0 = 0.
+Three pairs sharing the first line, with elimination beside each plot. One point, no point, and the whole line.
 ```
 
-In the last two pairs every unknown cancels, and what is left decides the case. $0 = 2$ is false whatever $x$ and $y$ are, so no point is on both lines: they are parallel, and the pair has no solution. This is written $\nexists$ a solution, said "there does not exist"; it is the crossed-out form of $\exists$, a backwards E, said "there exists".
+In the last two cases, both unknowns cancel. What is left on the right side decides: a nonzero number means no solution, zero means infinitely many.
 
-$0 = 0$ is true whatever $x$ and $y$ are, so $2x + 4y = 8$ adds no condition: it is $x + 2y = 4$ multiplied by 2. Both equations draw the same line, and every one of its infinitely many points solves the pair.
+Infinitely many does not mean "any values work". The solutions are the points of that one line. Choose $x$ freely, and then $y = (4 - x)/2$ is fixed. For instance, $(-2, 3)$, $(0, 2)$, $(2, 1)$, and $(4, 0)$ all solve both equations. But $(2, 3)$ is off the line: $x + 2y = 2 + 6 = 8$, not 4. It solves neither equation.
 
 ```figure
 oneline
-Every point on the line x + 2y = 4 solves both equations of the third pair. A point off the line, such as (2, 3), solves neither: there x + 2y is 8.
+Four points on the line, each solving both equations, and one point off it that solves neither.
 ```
 
-Infinitely many solutions does not mean that any values will do. The solutions are the points of one line: choose $x$, and $y$ is fixed by $y = (4 - x)/2$.
+**Telling the cases by looking**, for a pair in two unknowns where each equation draws a line:
 
-The left sides tell the cases apart before any working. When the left side of one equation is a multiple of the other's, the lines point the same way. If the right sides are in the same ratio as well, the lines are one line; if not, they are parallel. Otherwise the lines cross at exactly one point.
+- If the left sides are not multiples of each other, the lines cross at exactly one point.
+- If one left side is a multiple of the other and the right side has the same multiple, it is one line.
+- If one left side is a multiple of the other but the right side does not have the same multiple, the lines are parallel.
 
-The demo keeps $x + 2y = 4$ and moves a second line, $x + by = c$, where the sliders set $b$ and $c$. Under each slider a strip shows the case for every value of that slider, with the other one held where it is. Start at the default, which crosses at $(4, 0)$, and find the setting of $b$ where the crossing point disappears.
+The demo below shows this in action. The white line is $x + 2y = 4$. The orange dashed line is $x + by = c$. Use the sliders to change $b$ and $c$. Under the plot, you can see what subtracting the first equation from the second leaves, and which case applies. The strip under each slider shows the case at every stop of that slider, with the other slider held where it is: blue for one point, dashed grey for no point, thick white for the same line.
+
+Start with $b = -2$ and $c = 4$: the lines cross at $(4, 0)$. With $c = 4$, try changing $b$ until the single crossing point disappears. At $b = 2$ the two lines become one. Then move $c$ away from 4: the lines become parallel, with no common point. Whenever $b$ is not 2, there is one crossing point for every value of $c$, though sometimes it falls off the edge of the plot.
 
 ```js canvas title="Move the second line" size=340x460 hide-code
 // Two lines. The first, x + 2y = 4, stays where it is. The second,
@@ -300,27 +326,35 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
-## Three unknowns: planes, and where two planes meet
+## Three unknowns: planes
 
-With three unknowns, a linear equation is a plane in three dimensions: every point $(x_1, x_2, x_3)$ that makes it true (planes are defined in [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). The word linear describes the form of the equation: with two unknowns that form draws a straight line, and with three it draws a flat plane.
+A linear equation in three unknowns (with coefficients not all zero) draws a flat [plane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) in space: all the points $(x_1, x_2, x_3)$ that make it true. The word "linear" names the form of the equation, not a straight line: two unknowns give a line, three unknowns give a plane.
 
 ```figure
 plane
-The plane x1 + x2 + x3 = 3. The triangle is the part where no unknown is negative; the plane goes on past its edges. The point (1, 1, 1) is on it, since 1 + 1 + 1 = 3.
+The plane x1 plus x2 plus x3 equals 3, shown as a triangle through the axis points. The point (1, 1, 1) lies on it.
 ```
 
-Two planes that are not parallel meet along a straight line. So two equations in three unknowns, on their own, have no solution (parallel planes) or infinitely many: a line, or a whole plane when the two equations are the same.
+The equation $x_1 + x_2 + x_3 = 3$ passes through $(3, 0, 0)$, $(0, 3, 0)$, and $(0, 0, 3)$ on the axes. The point $(1, 1, 1)$ is on it: $1 + 1 + 1 = 3$. The triangle in the figure is the part with no negative unknown; the plane goes on past it.
+
+Two planes that are not parallel meet along a straight line. Every point of that line solves both equations.
 
 ```figure
 book
-Two planes meet along one line, like the pages of an open book at the spine. The line is every solution of the pair.
+Two planes meeting along a line, like two pages of an open book sharing a spine.
 ```
+
+This means two equations in three unknowns (each drawing a plane) have either no solution (the planes are parallel and separate), or infinitely many (a line of common points, or a whole plane if both equations describe the same plane). There is never exactly one solution from two equations in three unknowns.
 
 ## Does every system have a solution?
 
-A linear system has exactly one solution, no solution, or infinitely many. It never has exactly two: if two different points solved every equation, so would every point on the straight line through them, because each equation is a line or a plane and holds along that whole line.
+No. For any number of unknowns, the only possibilities are one solution, no solution, or infinitely many.
 
-Two planes are parallel when the left side of one equation is a multiple of the other's. In this system the left sides have the numbers $(1, 1, 1)$, $(1, -1, 2)$ and $(2, 0, 3)$, none a multiple of another, so no two of its planes are parallel. Before working it, decide whether three planes can have no point in common when no two of them are parallel.
+**Why never exactly two.** If two different points both satisfy a linear equation, the whole straight line through them lies on the line, plane, or [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) that the equation defines. This is true for every equation in the system. So if two solutions exist, the entire straight line through them consists of solutions, which is infinitely many.
+
+Now consider three planes. Two planes are parallel (or are the same plane) when the left side of one is a multiple of the other's.
+
+Can three planes have no common point even when no two of them are parallel? Try to decide before reading on, with this system:
 
 $$
 \begin{alignedat}{4}
@@ -330,74 +364,102 @@ x_1 &{}-{}& x_2 &{}+{}& 2x_3 &{}={}& 2 \\
 \end{alignedat}
 $$
 
-Elimination on this system sets one quantity equal to two different numbers, 5 and 1. One amount cannot be both, in the same way that a price of five lakh rupees cannot equal a price of one lakh, so the system has no solution.
+The left-side coefficients are $(1, 1, 1)$, $(1, -1, 2)$, and $(2, 0, 3)$. None is a multiple of another, so no two planes are parallel.
+
+Add equation 1 and equation 2. The purpose is to see what the first two equations force on $x_1$ and $x_3$ together: the $x_2$ terms cancel, giving $2x_1 + 3x_3 = 5$. Now look at equation 3: $2x_1 + 3x_3 = 1$. The same expression cannot equal both 5 and 1 (like a price that cannot be five lakh rupees and one lakh rupees at once; 1 lakh is 100,000). Subtracting: $0 = 4$. No solution.
 
 ```figure
 third
-The first two equations always add up to 2x1 + 3x3 = 5. Only the third equation changes, and the case changes with it. Where the third has the same left side as the sum, only its boxed number decides: 1 leaves 0 = 4 and no point, 5 leaves 0 = 0 and a whole line.
+Two fixed equations whose sum is 2x1 plus 3x3 equals 5, paired with three different third equations. One gives a single point, one gives no point, and one gives a whole line.
 ```
 
-All three systems have three equations in three unknowns, and each has a different number of solutions. What decides the case is what the equations leave after elimination.
+In the figure, the same first two equations are paired with three different third equations. With $x_2 + x_3 = 2$, there is one point, $(1, 1, 1)$, worked below. With $2x_1 + 3x_3 = 1$, elimination gives $0 = 4$, no solution. With $2x_1 + 3x_3 = 5$, elimination gives $0 = 0$, and a whole line of solutions remains.
+
+Three equations in three unknowns each time, three different outcomes. The number of equations alone does not decide the case. What elimination leaves decides.
 
 ```figure
 tent
-A sketch of the middle system, where the third equation equals 1. Each pair of planes meets in a line: the ridge and the two bottom edges of a tent. The three lines are parallel, so no point is on all three planes. The planes go on past the lines; only the tent part is drawn.
+The tent: three planes with no two parallel, each pair meeting along a line, the three lines parallel and never meeting. No point lies on all three planes.
 ```
 
-Each pair of these planes meets in a line, and all three lines point the same way, along $(3, -1, -2)$. Moving from any point by $(3, -1, -2)$ adds $3 - 1 - 2 = 0$ to the first left side, $3 + 1 - 4 = 0$ to the second and $6 + 0 - 6 = 0$ to the third, so a point on any of the planes stays on it: each plane contains that direction. Three parallel lines never meet, so there is no point common to all three planes. The third left side is the sum of the first two, which is why the three planes line up this way.
+The middle system (the one with no solution) arranges the three planes like a tent: a ridge and two bottom edges. Each pair of planes meets along a line, so no two are parallel, yet the three lines of intersection are parallel, and they never meet. The planes extend beyond the drawn part.
+
+Why are the three lines parallel? All three run along the direction $(3, -1, -2)$. Moving from any point by that amount adds $3 - 1 - 2 = 0$ to the first left side, $3 + 1 - 4 = 0$ to the second, and $6 + 0 - 6 = 0$ to the third. Nothing changes, so a point on a plane stays on it. Every plane contains this direction. The underlying cause: the third left side is the sum of the first two.
 
 ```figure
 edge
-Three planes seen edge on, so each plane looks like a line. Through one point: the planes share a line, seen end on. A triangle: the tent, with no common point. Two parallel lines crossed by a third: no common point either.
+Three planes seen edge on, each appearing as a line. Three through one point: a shared line seen end on. A triangle: the tent, no answer. Two parallel cut by a third: also no answer.
 ```
 
-No solution therefore has two pictures in three dimensions: two parallel planes, or three planes that meet in pairs along parallel lines without any two being parallel.
+When three planes share no common point, only two arrangements are possible: at least two of them are parallel and separate, or no two are parallel but their pairwise intersections are three parallel lines. In the figure these are the third panel and the second.
 
 ## One solution in three dimensions
 
-Changing the third equation to $x_2 + x_3 = 2$ gives a system with exactly one solution.
+Change the third equation to $x_2 + x_3 = 2$ and keep the first two from before:
+
+$$
+\begin{alignedat}{4}
+x_1 &{}+{}& x_2 &{}+{}& x_3 &{}={}& 3 \\
+x_1 &{}-{}& x_2 &{}+{}& 2x_3 &{}={}& 2 \\
+& & x_2 &{}+{}& x_3 &{}={}& 2
+\end{alignedat}
+$$
+
+**Step 1.** Subtract equation 2 from equation 1 to cancel $x_1$. The reason for targeting $x_1$ is that equation 3 has no $x_1$ term, so after this step there will be two equations in $x_2$ and $x_3$ only. The result is $2x_2 - x_3 = 1$.
+
+**Step 2.** Add equation 3 to that result. The $x_3$ terms cancel, giving $3x_2 = 3$, so $x_2 = 1$.
+
+**Step 3.** Put $x_2 = 1$ into equation 3: $1 + x_3 = 2$, so $x_3 = 1$.
+
+**Step 4.** Put both values into equation 1: $x_1 + 1 + 1 = 3$, so $x_1 = 1$.
 
 ```figure
 uniq
-Elimination on the changed system, one step per panel, each step labelled with what it does. Step 1 removes x1, step 2 removes x3 and leaves x2 = 1, and two substitutions give x3 and x1.
+The four elimination steps, one per panel, from the original system to x1 equals 1, x2 equals 1, x3 equals 1.
 ```
 
-Other orders reach the same solution: subtracting equation 3 from equation 1 gives $x_1 = 1$ at once, and then the remaining two equations give $x_2$ and $x_3$.
+The solution is $(1, 1, 1)$. Check: $1 + 1 + 1 = 3$; $1 - 1 + 2 = 2$; $1 + 1 = 2$. All three hold.
 
-One question on step 3: $x_2 = 1$ goes into equation 3 of the original system, not into the new equation of step 2. Why is that allowed?
+A different order of elimination gives the same answer. For instance, equation 1 minus equation 3 gives $x_1 = 1$ at once.
 
-> **Answers.**
->
-> The solution makes every equation true: the three original ones and every equation made from them. Any equation that still contains $x_3$ gives the same value for it.
+One question on step 3: $x_2 = 1$ went into the original equation 3, not into the new equation from step 1. Why is that allowed?
+
+> **Answers.** The solution makes every equation true: the originals and anything derived from them. Any equation that still contains $x_3$ will give the same value. Using the new one: $2(1) - x_3 = 1$, so $x_3 = 1$ too.
 
 ```figure
 corner
-A sketch of the three planes. Each pair meets in a line, and the three lines run into one corner, (1, 1, 1), the only point on all three planes.
+Three planes like two walls and a floor, meeting in pairs along three lines that run into one corner at (1, 1, 1).
 ```
 
-Each pair of equations alone has infinitely many solutions, a line; only the corner solves all three. The sketch draws the planes as two walls and a floor; the real planes lean, but they meet in the same way.
+Each pair of equations alone has a whole line of solutions. The single corner point is the only point that lies on all three. The figure is a sketch: the real planes lean, but they meet in the same way.
 
 ## Back to the furniture kits
 
-The furniture system is solved the same way, with three of its four equations. Steps 1 and 2 are done; finish step 3, then check your answer.
+Return to the furniture system and use three of the four equations: wood, labour, and machine time.
+
+**Step 1.** Subtract 2 times the wood equation from the labour equation to cancel $x_1$: $-3x_2 - x_3 = -10$.
+
+**Step 2.** Subtract the wood equation from the machine time equation to cancel $x_1$: $-x_2 + x_3 = -2$.
 
 ```figure
 solve
-Two steps remove x1 from the labour and machine equations. The last step is left to you: add the two new equations to remove x3, find x2, then go back for x3 and x1.
+Two elimination steps done. The third step is left for the reader: add the two new equations and find x2, x3, x1.
 ```
 
-> **Answers.**
->
-> Adding the two new equations gives $-4x_2 = -12$, so $x_2 = 3$. Then $-x_2 + x_3 = -2$ gives $x_3 = 1$, and the wood equation $x_1 + 6 + 1 = 9$ gives $x_1 = 2$. Make 2 chair kits, 3 table kits and 1 cabinet kit.
+Try the last step yourself: add the two new equations, then find $x_2$, $x_3$, and $x_1$.
 
-The answer was found from three equations, so it must also be checked against the fourth.
+> **Answers.** Adding: $-4x_2 = -12$, so $x_2 = 3$. Into the second new equation: $-3 + x_3 = -2$, so $x_3 = 1$. Into the wood equation: $x_1 + 6 + 1 = 9$, so $x_1 = 2$. That is 2 chair kits, 3 table kits, and 1 cabinet kit.
+
+The shipping equation was not used yet, so it must be checked separately: $3(2) + 1(3) + 2(1) = 6 + 3 + 2 = 11$. It fits.
 
 ```figure
 check
-The answer put into all four equations. Each row adds up to its stock, the shipping row included.
+The answer (2, 3, 1) tested in all four equations. Each row adds up correctly.
 ```
 
-Four equations in three unknowns usually have no solution. Three of them already fix the answer, and the fourth agrees only if its numbers happen to fit; these were chosen so that they do. The same check in code is a loop over the rows:
+Four equations and three unknowns usually means no solution. Here, three of the four equations already fix the answer. The fourth holds only if its numbers are consistent with the other three. The shipping stock was chosen to fit: any value other than 11 would give no solution.
+
+The same check in code, looping over the rows:
 
 ```js
 // A system is an array of rows: the coefficients, then the right side.
@@ -420,94 +482,111 @@ solves(furniture, [2, 3, 1]); // true
 solves(furniture, [3, 2, 1]); // false: the wood row gives 8, not 9
 ```
 
-When the data are measurements, more equations than unknowns almost never agree, and there is no exact solution. Linear regression is the answer to that case: it finds the values that come closest to satisfying every equation ([The closed form solution, derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/11-the-closed-form-derived-in-full/)).
+The `===` comparison is fine here because all the numbers are whole. With decimals, rounding errors creep in, and you would compare within a small tolerance instead.
+
+When the data is measured rather than designed, more equations than unknowns almost never all agree, and there is no exact solution. Linear regression finds the values that come closest, minimizing the total squared error. The [full derivation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/11-the-closed-form-derived-in-full/) shows how that works.
 
 ## The three cases again
 
-Here are three more pairs, in the unknowns $x_1$ and $x_2$. Say which case each one is before reading on.
+Name the case for each pair before working it out.
 
-$$
-\begin{aligned}
-\text{A:} \quad 2x_1 - 4x_2 &= 1 \\
-4x_1 + 4x_2 &= 5 \\[6pt]
-\text{B:} \quad 4x_1 + 4x_2 &= 5 \\
-4x_1 + 4x_2 &= 5 \\[6pt]
-\text{C:} \quad 4x_1 + 4x_2 &= 5 \\
-x_1 + x_2 &= 10
-\end{aligned}
-$$
+- **A:** $2x_1 - 4x_2 = 1$, $4x_1 + 4x_2 = 5$
+- **B:** $4x_1 + 4x_2 = 5$, $4x_1 + 4x_2 = 5$
+- **C:** $4x_1 + 4x_2 = 5$, $x_1 + x_2 = 10$
+
+**A.** Add the two equations. The $x_2$ terms cancel: $6x_1 = 6$, so $x_1 = 1$. Put that into the first: $2 - 4x_2 = 1$, so $x_2 = \tfrac{1}{4}$. One solution: $(1, \tfrac{1}{4})$. Check in the second: $4 + 1 = 5$.
+
+**B.** The same equation twice. One line. Every point of it is a solution. Infinitely many.
+
+**C.** Divide the first by 4: $x_1 + x_2 = \tfrac{5}{4}$. The second says $x_1 + x_2 = 10$. One sum, two values. Parallel, no solution.
+
+The first figure draws the three pairs, and the second sets out the working for A and C.
 
 ```figure
 again
-The three pairs drawn on axes x1 and x2. In A the lines cross at (1, 1/4), in B the two lines are one line, and in C, drawn at a smaller scale, they are parallel. The dashed line is 4x1 + 4x2 = 5 in all three.
+The three pairs drawn on axes x1 and x2. In A the lines cross, in B they overlap, in C, drawn at a smaller scale, they are parallel. The dashed line is 4x1 plus 4x2 equals 5 in all three panels.
 ```
 
 ```figure
 againsteps
-The working for A and C, one step per row. In A one value is left for each unknown. In C the same sum is set to two different numbers.
+The working for A and C, one step per row.
 ```
 
-In B both equations are the same, so every point of the line is a solution. In C the sum $x_1 + x_2$ cannot be both $\tfrac54$ and 10, so the lines are parallel and there is no solution.
+## Where pictures stop
 
-## Why a picture stops working
-
-Lines and planes can be drawn for two and three unknowns. An equation in four or more unknowns, such as
+One linear equation in fifty unknowns:
 
 $$
 \begin{aligned}
-a_1 x_1 &+ a_2 x_2 + a_3 x_3 \\
-&+ a_4 x_4 + \dots \\
-&+ a_{50} x_{50} = b_1
+a_1 x_1 + a_2 x_2
+  + \dots \\
+  + a_{50} x_{50}
+  &= b_1
 \end{aligned}
 $$
 
-where $a_1$ to $a_{50}$ and $b_1$ are fixed numbers, is a hyperplane (the flat shape a linear equation gives in four or more unknowns; see [post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)) in a space of fifty dimensions, and nothing past three dimensions can be drawn. Elimination needs no picture and works the same way for any number of unknowns. The three cases keep their algebraic signs: $0 = c$ with $c$ not zero means no solution; $0 = 0$ means one equation added nothing new, since it can be made from the others; and when the system is reduced as far as it goes, the case is one solution if every unknown ends up fixed, and infinitely many if some unknowns stay free, able to take any value while the others follow from them.
+Here $a_1$ through $a_{50}$ and $b_1$ are fixed numbers, with the $a$'s not all zero. This equation draws a [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/): the flat shape of one linear equation in four or more unknowns, living in a space of fifty dimensions. Nothing past three dimensions can be drawn.
+
+Elimination does not need a picture. The same steps work for any number of unknowns. Here are the signs to watch for:
+
+- $0 = c$ where $c$ is not zero: **no solution**. A contradiction, so no values can satisfy the system.
+- $0 = 0$: one equation added nothing new; it can be made from the others. This alone does not settle the case. Another equation may still produce $0 = c$, or every unknown may still be fixed.
+- When elimination has gone as far as it can and no $0 = c$ has appeared: if every unknown is determined, there is **one solution**. If some unknown is free (it can take any value, with the others following), there are **infinitely many**.
+
+The figure shows the first sign appearing in a system with four unknowns, where no picture is possible.
 
 ```figure
 four
-Four unknowns cannot be drawn, but elimination still decides. Two steps leave 0 = 5, so this system has no solution.
+A system in four unknowns. Adding the first two equations gives 2x1 plus 2x3 equals 4. The third equation says the same expression equals 9. Subtracting gives 0 equals 5: no solution.
 ```
 
-Done by hand, elimination needs a choice at every step of which equations to combine. Written as a matrix, a system can be reduced by a fixed procedure that works on any system, with the same three row operations every time ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Rank then counts the equations that carry new information and tells the three cases apart without a picture ([Rank, and telling how many solutions a system has](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)).
+By hand, elimination involves a choice at every step: which equations to combine, and what to target. When the system is [written as a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), those choices become a fixed procedure with three row operations, so the work can be done mechanically.
+
+The [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) of a matrix counts how many equations carry genuinely new information and tells the three cases apart without any picture at all.
 
 ## Symbols
 
-| Symbol | Said | Means |
+| Symbol | Said | Meaning |
 | --- | --- | --- |
-| $x$, $y$ | "x", "y" | the unknowns of a two-unknown system |
-| $x_1$, $x_2$, $x_3$ | "x one", "x two" | the unknowns, told apart by an index |
+| $x$, $y$ | "x", "y" | the two unknowns |
+| $x_1, x_2, x_3$ | "x one" etc. | unknowns by index |
 | $\exists$ | "there exists" | at least one exists |
 | $\nexists$ | "there does not exist" | none exists |
-| $a_1 \dots a_{50}$, $b_1$ | "a one", "b one" | the fixed numbers of one equation |
-| $b$, $c$ | "b", "c" | in the demo, the second line's number before $y$, and its right side |
+| $a_1 \dots a_{50}$, $b_1$ | "a one", "b one" | fixed numbers in one equation |
+| $b$, $c$ | "b", "c" | in the demo: coefficient of $y$, right side |
 
 ## What to remember
 
-- A system of linear equations is a set of linear equations that must hold together; a solution makes every one of them true.
-- With two unknowns each equation is a line, and with three a plane. The solutions are the points on all of them.
-- There are three cases: one solution (lines cross at one point), none (parallel lines, parallel planes, or three planes meeting in parallel lines), and infinitely many (a whole line or plane of points).
-- Elimination shows the case: one value left means one solution, $0 = c$ with $c$ not zero means none, and $0 = 0$ means an equation added nothing new.
-- Infinitely many solutions are the points of a line or plane, not any values at all.
-- Counting equations does not decide the case: three equations in three unknowns can have one solution, none or infinitely many.
-- Past three unknowns nothing can be drawn, and elimination, made systematic with matrices, does the work.
+- A **system** is linear equations that must all hold together. A **solution** makes every one true.
+- Two unknowns: lines. Three unknowns: planes. Solutions are the points on all of them.
+- **One** solution: a single common point. **None**: parallel lines, parallel planes, or three planes meeting in pairs along parallel lines. **Infinitely many**: a whole line or plane of common points.
+- Elimination: $0 = c$ with $c$ nonzero means none. $0 = 0$ means that equation added nothing new. Every unknown fixed with no contradiction means one.
+- Infinitely many still means points of a line or plane, not any values at all.
+- The number of equations alone does not decide: three equations in three unknowns can produce any of the three cases.
+- Past three unknowns there is no drawing. Elimination with matrices carries on.
 
 ## Test yourself
 
-1. Say which case each pair is, without drawing, and how you know. (a) $x + y = 3$ and $2x + 2y = 6$. (b) $x - y = 1$ and $x + y = 5$. (c) $3x + 6y = 2$ and $x + 2y = 1$.
-2. A workshop makes $x_1$ chairs and $x_2$ tables. A chair uses 1 unit of wood and 2 hours of labour, a table 2 units of wood and 1 hour. There are 7 units of wood and 8 hours, to be used exactly. Write the system, solve it, and say the answer in words.
-3. Sketch three planes whose common points form exactly one line. Then sketch three planes with no common point where no two are parallel.
-4. One step of this reasoning is wrong: "Elimination on a pair of equations left $0 = 0$. Every unknown cancelled, so there is no solution." Which step, and what is right?
-5. Write three equations in three unknowns that have no solution, with no two of the planes parallel.
-6. From machine learning: a linear model has three weights and no bias. Its closed form sets the slope of the cost in each weight to zero, and each of those conditions is linear in the weights. How many equations and how many unknowns does that system have?
+1. Which case, without drawing, and how do you know? (a) $x + y = 3$ and $2x + 2y = 6$. (b) $x - y = 1$ and $x + y = 5$. (c) $3x + 6y = 2$ and $x + 2y = 1$.
+
+2. A workshop makes $x_1$ chairs and $x_2$ tables. A chair uses 1 unit of wood and 2 hours of labour. A table uses 2 units of wood and 1 hour of labour. There are 7 units of wood and 8 hours of labour, to be used exactly. Write the system, solve it, and state the answer in words.
+
+3. Sketch three planes sharing exactly one line. Then sketch three planes with no common point where no two are parallel.
+
+4. Find the error: "Elimination on a pair of equations left $0 = 0$. Every unknown cancelled, so there is no solution."
+
+5. Build three equations in three unknowns that have no solution, with no two planes parallel.
+
+6. A linear model has three weights and no bias. The [closed form](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) sets the slope of the cost in each weight to zero, and each condition is linear in the weights. How many equations, how many unknowns?
 
 > **Answers.**
 >
-> 1. (a) Infinitely many: the second equation is the first times 2, so both draw one line. (b) One: adding gives $2x = 6$, so $x = 3$ and $y = 2$. (c) None: dividing the first by 3 gives $x + 2y = \tfrac23$, but the second says $x + 2y = 1$; the lines are parallel.
-> 2. $x_1 + 2x_2 = 7$ (wood) and $2x_1 + x_2 = 8$ (labour). Twice the first minus the second gives $3x_2 = 6$, so $x_2 = 2$ and $x_1 = 3$: make 3 chairs and 2 tables. Check: $3 + 4 = 7$ and $6 + 2 = 8$.
-> 3. One line: three pages of a book that share the spine. No common point: the tent, three planes that meet in pairs along three parallel lines.
-> 4. The conclusion is wrong. $0 = 0$ is always true, so it means one equation repeated the other, and the pair is one line with infinitely many solutions. Only $0 = c$ with $c$ not zero means no solution.
-> 5. One way: $x_1 + x_2 + x_3 = 1$, $x_1 - x_2 = 0$, and $2x_1 + x_3 = 5$. The first two add up to $2x_1 + x_3 = 1$, which contradicts the third, and no left side is a multiple of another.
-> 6. Three equations, one for each weight, in three unknowns, the weights.
+> 1. (a) Infinitely many. The second equation is 2 times the first, so it is one line. (b) One solution. Add the equations: $2x = 6$, $x = 3$, $y = 2$. (c) None. Divide the first by 3: $x + 2y = \tfrac{2}{3}$. The second says $x + 2y = 1$. Same left side, different right side, so the lines are parallel.
+> 2. $x_1 + 2x_2 = 7$ and $2x_1 + x_2 = 8$. Twice the first minus the second: $3x_2 = 6$, $x_2 = 2$, $x_1 = 3$. Three chairs and two tables. Check: $3 + 4 = 7$, $6 + 2 = 8$.
+> 3. Three pages of a book on one spine: a shared line. For the tent: three planes, each pair meeting along a line, the three lines parallel and never meeting.
+> 4. The conclusion is wrong. $0 = 0$ is always true. It means one equation of the pair repeats the other. The pair describes one line, and the system has infinitely many solutions. Only $0 = c$ with $c$ not zero means no solution.
+> 5. One answer: $x_1 + x_2 + x_3 = 1$, $x_1 - x_2 = 0$, $2x_1 + x_3 = 5$. The first two add to $2x_1 + x_3 = 1$, which contradicts the third (which says 5). No left side is a multiple of another.
+> 6. Three equations, one per weight. Three unknowns, the weights. Equal counts alone do not promise one solution.
 
 ## Figures
 
