@@ -1,70 +1,99 @@
 ---
 title: "[Draft] What a vector is"
 date: 2026-10-25
-description: "Why an arrow with a length and a direction is too narrow a picture for machine learning, the test that makes something a vector (adding two and scaling one give back the same kind of thing), why columns of data, polynomials and matrices pass it, and three ways to write one point."
+description: "A vector is anything you can add and scale without leaving its collection. Arrows pass that test, and so do columns of data, polynomials and matrices."
 ---
 
-Linear algebra is the study of vectors and of the rules for working with them. In machine learning a vector is usually a list of numbers: one column of a data set (one feature, recorded for every case; see [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)), one row, or the weights of a model. To call all of these vectors, the school definition of a vector has to be replaced by a wider one, and the wider one is a test: add two members, scale one, and see whether the result is the same kind of thing.
-
-## The school answer: magnitude and direction
-
-Asked what a vector is, most people who met vectors in school answer: something with a magnitude and a direction. A force or a velocity is drawn as an arrow. The length of the arrow is the magnitude (how much), and the way it points is the direction.
+What is a vector? If you think back to school, the answer is probably: something with a magnitude and a direction.
 
 ```figure
 arrow
-The school picture: an arrow. Its length says how much, and the angle it makes says which way.
+A force drawn as an arrow, with its length and direction marked.
 ```
 
-This picture works for physics in two and three dimensions. It is the one met in school mathematics, where a vector in the plane is written $a\hat{i} + b\hat{j}$ and in space $a\hat{i} + b\hat{j} + c\hat{k}$ where $\hat{i}$, $\hat{j}$ and $\hat{k}$ are arrows of length 1 along the three axes.
+Forces, velocities, displacements: all drawn as arrows. The length of the arrow tells you how much. Where it points tells you which way. In two dimensions you write $a\hat{i} + b\hat{j}$, in three dimensions $a\hat{i} + b\hat{j} + c\hat{k}$, where $\hat{i}$, $\hat{j}$, $\hat{k}$ (said "i hat", "j hat", "k hat") are arrows of length 1 along the x, y, and z axes.
 
-## Why it is not enough
+That picture works for physics. It is too narrow for machine learning.
 
-A real estate company gives its data scientist a data set of houses: the features $x_1$ (number of bedrooms), $x_2$ (number of toilets) and $x_3$ (distance from a prime location such as a railway station, a bus station or a school), and the cost. The company wants conclusions from it, such as which mix of features gives the best price.
+Linear algebra is the study of vectors and the rules for working with them. In machine learning a vector is usually a list of numbers: one column of a data set (one feature, recorded for every case), one row, or the weights of a model. To cover these, we need a wider definition, and it takes the form of a test: add two members, scale one, and see whether you get the same kind of thing back.
+
+## A column of data points nowhere
+
+Suppose a real estate company collects data on houses. Each house has a number of bedrooms ($x_1$), a number of toilets ($x_2$), a distance from a prime location such as a railway station, a bus station or a school ($x_3$), and a cost. The company wants to find which mix of [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) gives the best price.
 
 ```figure
 house
-Four example houses. The cost column is a list of four numbers, one per house. Each of the four columns is called a vector.
+Four made-up houses, with columns for bedrooms, toilets, distance, and cost in lakh rupees (1 lakh is 100,000). The cost column is outlined.
 ```
 
-Each column is called a vector, and so is each row. But a column of costs or of bedroom counts does not point anywhere: no arrow in the world goes with it. So magnitude and direction cannot be what makes it a vector. What the column shares with an arrow is what can be done with it: two columns of the same length can be added, entry by entry, and a column can be multiplied by a number, entry by entry. Both give back a column of the same length.
+Each column is called a vector. Each row is too. But the column of costs, 48, 85, 92, 30, points nowhere in the world. No arrow goes with it. If magnitude and direction are what make something a vector, a column of house prices should not count. It does count, so the definition has to rest on something else.
+
+What a column of numbers does share with an arrow is what you can *do* with it. Take two columns of the same length and add them entry by entry: you get another column of the same length. Multiply every entry by a number: same length again.
 
 ```figure
 cols
-Step 1 adds a made-up fees column (one more number per house) to the cost column; step 2 raises every cost by 10 percent. Each result is again a column of four numbers, one per house.
+Adding the cost column to a made-up fees column, and scaling the cost column by 1.1. Both results are again four numbers.
 ```
 
-A vector is often written with a bar over its letter, $\bar{x}$, said "x bar", to show that it stands for a whole vector and not for one number.
+Add the cost column (48, 85, 92, 30) to a column of per-house fees (2, 3, 3, 1) and you get (50, 88, 95, 31): four numbers, one per house. Multiply every cost by 1.1 to raise prices 10 percent: (52.8, 93.5, 101.2, 33). Four numbers again, one per house. The result is always the same kind of thing as the inputs.
 
-## The definition: adding and scaling give back the same kind
+We write $\bar{x}$ (said "x bar") for a whole vector, to distinguish it from a single number.
 
-The question the definition answers is which collections of objects behave like the columns above. Take a collection of objects, with at least one member, and call it $A$. It is a collection of vectors when two operations never lead out of it:
+## The real definition: closed under adding and scaling
 
-1. **Adding.** Take any two members $\bar{x}$ and $\bar{y}$ of $A$. Their sum $\bar{x} + \bar{y}$ must be a member of $A$.
-2. **Scaling.** Take any member $\bar{x}$ of $A$ and any real number $\lambda$. The product $\lambda\bar{x}$ must be a member of $A$.
+The arrow picture describes what some vectors look like. The definition that covers columns, arrows, and much more describes what you can do with a vector.
 
-A real number used to scale a vector is called a **scalar**. Written with symbols, the two rules read:
+Start with a collection $A$ that has at least one member, together with a way to add two members and a way to multiply a member by a real number. (In every example here, adding and scaling are ordinary entry-by-entry operations.) The collection has to pass two tests:
+
+**Adding.** Pick any two members $\bar{x}$ and $\bar{y}$ of $A$ (picking the same one twice is allowed). Their sum $\bar{x} + \bar{y}$ is also in $A$.
+
+**Scaling.** Pick any member $\bar{x}$ of $A$ and any real number $\lambda$. The product $\lambda\bar{x}$ is also in $A$.
+
+In symbols:
 
 $$
 \begin{aligned}
-&\text{adding:} \\
-&\quad \text{if } \bar{x}, \bar{y} \in A, \text{ then } \bar{x} + \bar{y} \in A \\
-&\text{scaling:} \\
-&\quad \text{if } \lambda \in \mathbb{R},\ \bar{x} \in A, \text{ then } \lambda\bar{x} \in A
+&\text{if } \bar{x}, \bar{y} \in A \\
+&\text{then } \bar{x} + \bar{y} \in A
 \end{aligned}
 $$
 
-Here $\in$, said "is in", means "is a member of", and $\lambda$ is the Greek letter lambda, used for the scalar. $\mathbb{R}$ is the set of all real numbers (met in post 02 of this week as the line behind $\mathbb{R}^2$ and $\mathbb{R}^3$). A collection that is never left by an operation is **closed** under it, so the two rules together are called **closure**. The place where such vectors live is called a **vector space**; closure is its first requirement, and the full list of rules comes in week 2.
+$$
+\begin{aligned}
+&\text{if } \lambda \in \mathbb{R},\;
+\bar{x} \in A \\
+&\text{then } \lambda\bar{x} \in A
+\end{aligned}
+$$
 
-> **Zero is allowed.** The scalar $\lambda$ can be any real number, zero included. Scaling any vector by 0 gives the zero vector (a column of zeros, the origin in a picture), so every vector space must contain the zero vector. Multiplying a whole equation by zero is a different matter: it is not allowed as a row operation, because it throws the equation away ([post 05 of this week](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)).
+Here $\in$ (said "is in") means "is a member of", $\lambda$ is the Greek letter lambda, and [$\mathbb{R}$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) is the set of all real numbers.
 
-Each rule rules something out. The figure shows two collections of points in the plane, each passing one rule and failing the other.
+When both tests hold for every possible choice, the members of $A$ are called **vectors**. A real number used to scale a vector is called a **scalar**.
+
+A collection is **closed** under an operation when the operation never leads out of it. The two rules together are called **closure**. A **vector space** is a collection where closure holds and where adding and scaling also obey [some further rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) (the full list has eight; closure under adding is the first, and $\bar{x} + \bar{y} = \bar{y} + \bar{x}$ is another). Those other rules hold by themselves for ordinary entry-by-entry adding and scaling of columns, polynomials, and matrices, so closure is the part you actually need to check in these examples.
+
+> **A note on zero.** The scalar $\lambda$ can be any real number, including 0 and negatives. Any vector times 0 gives the zero vector (a column of zeros, or the origin in a picture). So every vector space contains the zero vector. This gives a quick check: if the zero vector is missing, the collection cannot be a vector space. (The zero vector being present proves nothing on its own.) This is a different matter from [multiplying a whole equation by zero](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), which is not allowed as a row operation because it throws the equation away.
+
+## Each rule excludes something
+
+Both rules are needed. A collection can pass one and fail the other.
 
 ```figure
 nonex
-Left: the points on the two axes. Scaling keeps a point on its axis, but (1, 0) plus (0, 1) is (1, 1), on neither axis. Right: the first quadrant, the points with no negative coordinate. Adding keeps them there, but −1 times (2, 1) is (−2, −1), outside.
+Two panels. Left: points on the two axes pass scaling but fail adding. Right: the first quadrant passes adding but fails scaling.
 ```
 
-In Java terms, closure is a method on a type that always returns that same type, as `BigDecimal.add` returns a `BigDecimal`:
+**Points on the two axes.** Scaling keeps a point on its axis (multiply every coordinate, the zero stays zero). But adding can leave both axes: $(1, 0) + (0, 1) = (1, 1)$, which lies on neither axis. Adding fails.
+
+**The first quadrant** (points with no negative coordinate, edges included). Adding two such points keeps every coordinate non-negative. But scaling can leave: $-1 \times (2, 1) = (-2, -1)$, which is outside the quadrant. Scaling fails.
+
+One failing case is enough to say no. To say yes, every pair and every scalar must work.
+
+## Closure in Java
+
+If you write Java, closure has a familiar shape. It is like a method on a type that always returns the same type. `BigDecimal.add` takes a `BigDecimal` and returns a `BigDecimal`.
+
+The comparison is only structural: the type signature says what kind of object comes back, but it does not check the numbers inside.
 
 ```java
 // A type is closed under plus and times
@@ -75,140 +104,166 @@ interface Vec<V extends Vec<V>> {
 }
 ```
 
-Before reading on, sort these four collections: which are closed under both operations, and which rule fails for the others? (a) All columns of four real numbers. (b) The points on the line $y = x + 1$. (c) The points whose coordinates are both whole numbers. (d) The points on the line $y = 2x$.
+## Quick check: four collections
+
+Which of these are closed under both adding and scaling, and which rule or rules fail for the others?
+
+(a) All columns of four real numbers.
+
+(b) Points on the line $y = x + 1$.
+
+(c) Points with both coordinates integers.
+
+(d) Points on the line $y = 2x$.
 
 > **Answers.**
 >
-> (a) Closed: adding or scaling columns of four numbers gives a column of four numbers. (b) Not closed under either rule: $(0, 1)$ and $(1, 2)$ are on the line, and their sum $(1, 3)$ is not, since $1 + 1 = 2$, not 3; scaling $(0, 1)$ by 0 gives $(0, 0)$, also off the line. (c) Closed under adding, but not under scaling: $\tfrac12 \times (1, 1) = (\tfrac12, \tfrac12)$. (d) Closed: if $y_1 = 2x_1$ and $y_2 = 2x_2$, then $y_1 + y_2 = 2(x_1 + x_2)$, and $\lambda y_1 = 2(\lambda x_1)$.
+> (a) Closed under both. Add or scale a column of four real numbers and you still have four real numbers.
+>
+> (b) Fails both. $(0, 1)$ and $(1, 2)$ are on the line. Their sum is $(1, 3)$, but $1 + 1 = 2$, not 3, so it is off the line. And $0 \times (0, 1) = (0, 0)$, but $0 + 1 = 1$, not 0, so it is off the line too.
+>
+> (c) Closed under adding, not scaling. $\tfrac{1}{2} \times (1, 1) = (\tfrac{1}{2}, \tfrac{1}{2})$, which has non-integer coordinates.
+>
+> (d) Closed under both. If $y_1 = 2x_1$ and $y_2 = 2x_2$, then $y_1 + y_2 = 2(x_1 + x_2)$, so the sum is on the line. And $\lambda y_1 = 2(\lambda x_1)$, so a scaled point is on the line too.
 
 ## Polynomials are vectors
 
-The definition needs this width because some objects that are worth adding and scaling are not lists of numbers at all. A **polynomial** of degree at most 2 (the degree is the highest power of $x$ with a coefficient other than 0) has the form $ax^2 + bx + c$, where $a$, $b$ and $c$ are real numbers. Before looking at the figure, add $-x^2 + 3x + 1$ and $2x^2 + x - 3$.
+The definition is deliberately wide. Some things worth adding and scaling are not lists of numbers at all.
+
+The **degree** of a polynomial is the highest power of $x$ whose coefficient is not zero. A polynomial of degree at most 2 has the form $ax^2 + bx + c$, where $a$, $b$, $c$ are any real numbers (zeros allowed, so the zero polynomial is included).
+
+Can you add $-x^2 + 3x + 1$ and $2x^2 + x - 3$ and stay in this collection?
 
 ```figure
 poly
-Each polynomial written in columns, one for each power of x. Adding and scaling work column by column, and each result has the same form.
+Adding two polynomials column by column, and scaling one by 2. The coefficients are shown in three columns.
 ```
 
-The sum is $x^2 + 4x - 2$, and twice the first polynomial is $-2x^2 + 6x + 2$: both are of the form $ax^2 + bx + c$ again. This works for any two, since the coefficients add column by column:
+Match up the powers. The $x^2$ coefficients: $-1 + 2 = 1$. The $x$ coefficients: $3 + 1 = 4$. The constant terms: $1 - 3 = -2$. The sum is $x^2 + 4x - 2$, which still has the form $ax^2 + bx + c$.
+
+Scale the first polynomial by 2: $-2x^2 + 6x + 2$. Again the same form.
+
+For any two polynomials of this kind:
 
 $$
 \begin{aligned}
-&(a_1x^2 + b_1x + c_1) \\
-&\quad + (a_2x^2 + b_2x + c_2) \\
-&= (a_1 + a_2)x^2 \\
-&\quad + (b_1 + b_2)x + (c_1 + c_2)
+&(a_1 x^2 + b_1 x + c_1) \\
++\; &(a_2 x^2 + b_2 x + c_2) \\
+=\; &(a_1 + a_2)x^2 \\
+&+ (b_1 + b_2)x \\
+&+ (c_1 + c_2)
 \end{aligned}
 $$
 
-Scaling multiplies each coefficient by the same number. So the polynomials of degree at most 2 are closed under adding and scaling, and each of them is a vector. Written in columns, a polynomial behaves exactly like its list of three numbers $(a, b, c)$.
+Each pair of coefficients adds, and the result is still of the form $ax^2 + bx + c$. Scaling by $\lambda$ multiplies each coefficient ($\lambda a$, $\lambda b$, $\lambda c$), keeping the form. So polynomials of degree at most 2 are closed under both operations, and each one is a vector. Under adding and scaling, a polynomial behaves exactly like its list of coefficients $(a, b, c)$.
 
-"At most 2" is needed. The polynomials of degree exactly 2 are not closed under adding, because the $x^2$ terms can cancel:
+The phrase "at most" matters. Polynomials of degree *exactly* 2 are not closed under adding, because the $x^2$ terms can cancel: $(x^2 + 1) + (-x^2 + x) = x + 1$, which has degree 1. They are not closed under scaling either: multiplying by 0 gives the zero polynomial, which has no $x^2$ term.
 
-$$
-\begin{aligned}
-&(x^2 + 1) + (-x^2 + x) \\
-&= x + 1
-\end{aligned}
-$$
+## Matrices of one shape are vectors
 
-The sum has degree 1, so it is not a polynomial of degree exactly 2. Scaling by 0 fails the same way: it gives the zero polynomial, which has no $x^2$ term.
-
-## Matrices are vectors too
-
-A **matrix** is a table of numbers in rows and columns (post 01 of this week; a data set is one). Two matrices of the same shape add entry by entry, and a matrix is scaled by multiplying every entry:
+A [matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/) is a table of numbers in rows and columns; a data set is one. Two matrices of the same shape add entry by entry. Scaling multiplies every entry.
 
 $$
 \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}
-+
-\begin{bmatrix} 2 & -1 \\ 4 & 1 \end{bmatrix}
-=
-\begin{bmatrix} 3 & 1 \\ 4 & 4 \end{bmatrix}
++ \begin{bmatrix} 2 & -1 \\ 4 & 1 \end{bmatrix}
+= \begin{bmatrix} 3 & 1 \\ 4 & 4 \end{bmatrix}
 $$
+
+The entries: $1 + 2$, $2 - 1$, $0 + 4$, $3 + 1$.
 
 $$
 3 \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}
-=
-\begin{bmatrix} 3 & 6 \\ 0 & 9 \end{bmatrix}
+= \begin{bmatrix} 3 & 6 \\ 0 & 9 \end{bmatrix}
 $$
 
-Working entry by entry, adding or scaling always gives a matrix of the same shape, here 2 rows by 2 columns, so the matrices of one shape are closed under adding and scaling and are vectors too. The shape has to be fixed: a matrix of 2 rows and 2 columns cannot be added to one of 2 rows and 3 columns, since some entries would have no partner.
+The result always has the same shape as the input, here 2 rows by 2 columns. So all matrices of one fixed shape, with real entries, are closed under both operations. They are vectors too.
 
-## A point, its position vector, its column vector
+The shape must be fixed. A 2-by-2 matrix plus a 2-by-3 matrix is not defined: some entries have no partner.
 
-The school arrow and the column of numbers are two ways of writing the same thing. Take the point $P(3, 2)$ in the plane, with the origin $O$ where the axes cross.
+## One point, three ways to write it
+
+The school arrow and the column of numbers are really the same thing, written differently.
+
+Take the point $P(3, 2)$ and the origin $O$ where the axes cross. Move 3 units along the x axis: that is $3\hat{i}$. From there, 2 units up: that is $2\hat{j}$. The arrow from $O$ to $P$ is their sum, written $\overline{OP} = 3\hat{i} + 2\hat{j}$ (said "vector O P"). This arrow is the **position vector** of the point: the arrow from the origin to it.
 
 ```figure
 point
-The point P(3, 2) reached by 3 steps along the x axis and 2 steps up. The arrow from O to P is its position vector, and the column holds the same two numbers.
+The point P at (3, 2), reached by 3 i hat along the x axis and 2 j hat upward. The same thing written as a point, a position vector, and a column vector.
 ```
 
-$\hat{i}$, said "i hat", is the vector of length 1 along the $x$ axis, and $\hat{j}$, said "j hat", the vector of length 1 along the $y$ axis. Going 3 units along the $x$ axis is the vector $3\hat{i}$; going 2 units up is $2\hat{j}$. Adding the two gives the arrow from $O$ to $P$, written $\overline{OP}$ and said "vector O P". The arrow from the origin to a point is that point's **position vector**. For any point $P(a, b)$ the three forms are:
+A **column vector** stacks the same numbers in one column, the way a matrix holds them. For any point in the plane:
 
 $$
-P(a, b)
-\;\to\;
-\overline{OP} = a\hat{i} + b\hat{j}
-\;\to\;
-\begin{bmatrix} a \\ b \end{bmatrix}
+\begin{aligned}
+&P(a, b) \to \overline{OP} = a\hat{i} + b\hat{j} \\
+&\to \begin{bmatrix} a \\ b \end{bmatrix}
+\end{aligned}
 $$
 
-The last form is a **column vector**: the numbers stacked in a column, the way a matrix holds them. The point says where, the position vector draws the arrow from $O$ to there, and the column vector keeps only the numbers. In three dimensions $P(a, b, c)$ becomes $a\hat{i} + b\hat{j} + c\hat{k}$, with $\hat{k}$ the unit vector along the third axis, and a column of three numbers.
+The point says *where*. The position vector gives an *arrow to there*. The column vector keeps only *the numbers*.
 
-Adding arrows (the tip of one at the tail of the other) and adding columns entry by entry give the same result:
+Adding arrows works geometrically: place the tail of the second at the tip of the first. The result is the same as adding columns:
 
 $$
 \begin{bmatrix} 3 \\ 0 \end{bmatrix}
-+
-\begin{bmatrix} 0 \\ 2 \end{bmatrix}
-=
-\begin{bmatrix} 3 \\ 2 \end{bmatrix}
++ \begin{bmatrix} 0 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 3 \\ 2 \end{bmatrix}
 $$
 
-This is the sum drawn for $P$ above: the arrow $3\hat{i}$, then the arrow $2\hat{j}$ from its tip, ends at $P(3, 2)$. It holds for any two arrows, since adding two columns of two numbers entry by entry always gives a column of two numbers, and so does scaling one. So the school vectors pass the closure test, and the new definition includes them.
+This is the sum drawn in the figure. The same is true for any two arrows in the plane, and columns of two numbers are closed under both adding and scaling. So school vectors pass the new test: the wider definition includes them.
 
-With more than three numbers no arrow can be drawn, and only the column is left. One house, a row of the table above, written as a column of four numbers, is a point in four dimensions that no picture can show. The column vector is the form the rest of the course uses: each column of a matrix is a vector.
+In three dimensions the point $P(a, b, c)$ gives a column of three numbers, matching $a\hat{i} + b\hat{j} + c\hat{k}$. Past three dimensions, no arrow can be drawn, but the column still works. One house from the table, written as a column (2, 1, 4.5, 48), is a point in four dimensions. Each column of a matrix is a vector, and the column form is the one used from here on.
 
-## Where this goes next
+## What comes later
 
-The course works mostly with column vectors of $n$ real numbers, the space written $\mathbb{R}^n$: the data, the features and the weights of a model are all vectors in this sense. The full definition of a vector space has eight rules on how adding and scaling must behave, closure under adding the first of them and $\bar{x} + \bar{y} = \bar{y} + \bar{x}$ another, and comes in week 2 ([Vector spaces: the eight rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/)). Collections such as the line $y = 2x$, which sit inside a bigger vector space and are closed themselves, are the subspaces of [week 2, post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/).
+Most of this course works with column vectors of $n$ real numbers, the space [$\mathbb{R}^n$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/): data, features, model weights.
+
+The [full definition of a vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) has eight rules. Closure under adding is the first in that list; $\bar{x} + \bar{y} = \bar{y} + \bar{x}$ is another.
+
+The line $y = 2x$ lives inside the plane, a bigger vector space, and is closed under adding and scaling itself. A smaller vector space sitting inside a bigger one is called a [subspace](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/).
 
 ## Symbols
 
-| Symbol | Said | Means |
+| Symbol | Said | Meaning |
 | --- | --- | --- |
-| $\bar{x}$, $\bar{y}$ | "x bar" | a vector |
+| $\bar{x}$, $\bar{y}$ | "x bar", "y bar" | a vector |
 | $\in$ | "is in" | is a member of |
-| $\lambda$ | "lambda" | a scalar, a real number |
+| $\lambda$ | "lambda" | a scalar |
 | $\mathbb{R}$ | "R" | all real numbers |
-| $\hat{i}$, $\hat{j}$, $\hat{k}$ | "i hat, j hat, k hat" | length 1 along each axis |
-| $\overline{OP}$ | "vector O P" | the arrow from $O$ to $P$ |
+| $\hat{i}$, $\hat{j}$, $\hat{k}$ | "i hat", "j hat", "k hat" | length 1 along each axis |
+| $\overline{OP}$ | "vector O P" | arrow from O to P |
 
 ## What to remember
 
-- A vector is a member of a collection that is closed under adding and scaling: adding two members, or multiplying one by any real number, gives a member of the same collection.
-- Such a collection is where vectors live, a vector space, once the rules of week 2 also hold. The scalar may be zero, so every vector space contains the zero vector.
-- Columns of data, arrows, polynomials of degree at most 2, and matrices of one shape all pass the test. Points on the axes, points with no negative coordinate, whole-number points and polynomials of degree exactly 2 do not.
-- A point $P(a, b)$, its position vector $a\hat{i} + b\hat{j}$ and its column vector $\begin{bmatrix} a \\ b \end{bmatrix}$ hold the same two numbers.
-- Past three dimensions only the column is left, and the course works with columns.
+- A vector is a member of a collection closed under adding and scaling, with any real number as the scalar.
+- A vector space is such a collection, once the further rules hold too. It always contains the zero vector, since the scalar may be 0.
+- Pass the test: columns of one length, arrows in the plane or in space, polynomials of degree at most 2, matrices of one shape.
+- Fail the test: points on the two axes, points with no negative coordinate, integer-coordinate points, polynomials of degree exactly 2.
+- $P(a, b)$, $a\hat{i} + b\hat{j}$, and the column of $a$ and $b$ are three ways to write the same two numbers.
+- Past three dimensions, only the column is left.
 
 ## Test yourself
 
-1. For each collection, say whether it is closed under adding and under scaling, and give a failing case where one fails. (a) The points with $y \ge 0$. (b) All matrices of 2 rows and 3 columns. (c) The polynomials $ax^2 + bx + c$ with $c = 0$. (d) The polynomials $ax^2 + bx + c$ with $c = 1$.
-2. Add $3x^2 - x + 4$ and $-3x^2 + 2x + 1$, then scale the sum by $-2$. Is the result in the collection of polynomials of degree at most 2?
-3. Sketch the point $P(-1, 2)$, the two arrows along the axes that reach it, and its position vector. Write the position vector with $\hat{i}$ and $\hat{j}$, and as a column vector.
+1. For each collection, say whether it is closed under adding and whether it is closed under scaling. Where one fails, give a failing case. (a) Points in the plane with $y \ge 0$. (b) All matrices with 2 rows and 3 columns. (c) Polynomials $ax^2 + bx + c$ with $c = 0$. (d) The same polynomials but with $c = 1$.
+
+2. Add $3x^2 - x + 4$ and $-3x^2 + 2x + 1$, then scale the sum by $-2$. Are both results in the collection of polynomials of degree at most 2? Are they in the collection of degree exactly 2?
+
+3. Sketch $P(-1, 2)$, the two arrows along the axis directions that reach it, and its position vector. Write it with $\hat{i}$ and $\hat{j}$, and as a column vector.
+
 4. Find the error: "The polynomials of degree exactly 2 are closed under adding, because $(x^2 + 1) + (x^2 + 2) = 2x^2 + 3$, which has degree 2."
-5. Build a collection of points in the plane that is closed under adding but not under scaling, other than the first quadrant and the points with whole-number coordinates.
-6. From [post 02 of this week](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/): are the points on the line $x + 2y = 4$ closed under adding? The points on $x + 2y = 0$?
+
+5. Build a collection of points in the plane that is closed under adding but not under scaling. Do not use the first quadrant or the integer-coordinate points.
+
+6. Are points on the line [$x + 2y = 4$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) closed under adding? What about points on $x + 2y = 0$?
 
 > **Answers.**
 >
-> 1. (a) Closed under adding, not under scaling: $-1 \times (0, 1) = (0, -1)$. (b) Closed under both: entry by entry, the result is again 2 by 3. (c) Closed under both: adding or scaling keeps the constant term at 0. (d) Neither: $(x^2 + 1) + (x + 1)$ has constant term 2, and scaling by 3 gives constant term 3.
-> 2. The sum is $x + 5$, and $-2$ times it is $-2x - 10$. Both are in the collection, with $a = 0$; neither has degree exactly 2.
-> 3. One unit to the left along the $x$ axis, then 2 units up. The position vector is $-\hat{i} + 2\hat{j}$, and the column vector has entries $-1$ and $2$, top to bottom.
-> 4. One example that works shows nothing about every pair. $(x^2 + 1) + (-x^2 + x) = x + 1$ has degree 1, so the collection is not closed under adding.
-> 5. One way: the points whose coordinates are both even integers (such as −2, 0 and 4). Adding two of them gives even integers again; scaling $(2, 2)$ by $\tfrac12$ gives $(1, 1)$, which is not.
-> 6. For $x + 2y = 4$, no: $(4, 0)$ and $(0, 2)$ are on the line, and their sum $(4, 2)$ gives $4 + 4 = 8$, not 4. For $x + 2y = 0$, yes: if two points each give 0, their sum gives $0 + 0 = 0$, and $\lambda$ times a point gives $\lambda \times 0 = 0$. A system whose right sides are all zero always has this property ([post 10 of this week](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/)).
+> 1. (a) Closed under adding (non-negative plus non-negative stays non-negative), not under scaling: $-1 \times (0, 1) = (0, -1)$, which has $y < 0$. (b) Closed under both; the result is always 2 rows by 3 columns. (c) Closed under both; the constant term stays 0 through adding and scaling. (d) Neither. Adding: $(x^2 + 1) + (x + 1) = x^2 + x + 2$, constant term 2. Scaling: times 3 gives constant term 3.
+> 2. Add the coefficients: $3 - 3 = 0$, $-1 + 2 = 1$, $4 + 1 = 5$. The sum is $x + 5$. Scaled by $-2$: $-2x - 10$. Both have $a = 0$, so both are in the collection of degree at most 2. Neither has degree exactly 2.
+> 3. One unit to the left along the x axis, then 2 units up. The position vector is $-\hat{i} + 2\hat{j}$. The column vector is $-1$ above $2$.
+> 4. The sum is correct, but one working example does not prove that every pair works. A single counterexample disproves it: $(x^2 + 1) + (-x^2 + x) = x + 1$, which has degree 1, not 2.
+> 5. One answer: all points where both coordinates are even integers. Even plus even is even, so adding stays inside. But $\tfrac{1}{2} \times (2, 2) = (1, 1)$, which does not have even coordinates, so scaling fails.
+> 6. Points on $x + 2y = 4$ are not closed under adding. $(4, 0)$ and $(0, 2)$ are on the line, but their sum $(4, 2)$ gives $4 + 4 = 8$, not 4. Points on $x + 2y = 0$ are closed under both: any point on the line gives $x + 2y = 0$, so a sum gives $0 + 0 = 0$ and a scaled point gives $\lambda \times 0 = 0$. Solutions of any linear system with [every right side zero](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/) have this property.
 
 ## Figures
 
