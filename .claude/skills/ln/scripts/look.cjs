@@ -21,6 +21,7 @@ setTimeout(() => { console.log('! stopped after 80 seconds'); process.exit(1); }
     page.on('pageerror', (e) => { if (!/node_modules|\.vite/.test(e.message)) errors.push(e.message); });
     const reply = await page.goto('http://localhost:4322' + address, { waitUntil: 'load' });
     await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     await page.waitForTimeout(700);
     const found = await page.evaluate(() => ({
       page: document.documentElement.scrollWidth > innerWidth,
