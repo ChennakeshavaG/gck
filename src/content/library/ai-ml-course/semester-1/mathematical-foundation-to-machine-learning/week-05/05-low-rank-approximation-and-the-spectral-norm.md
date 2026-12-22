@@ -397,7 +397,7 @@ If a symmetric matrix has a negative eigenvalue, the two decompositions differ: 
 >
 > 1. $C^\top C$ has rows $(25,\;20)$ and $(20,\;25)$. Trace 50, determinant 225. Eigenvalues 45 and 5. Norm $\sqrt{45} = 3\sqrt{5} \approx 6.708$. Check: $\sqrt{45} \times \sqrt{5} = 15 = |\!\det C|$.
 >
-> 2. $v_1 = (1,\;1)/\!\sqrt{2}$. $Cv_1 = (3,\;9)/\!\sqrt{2}$. The rank-1 approximation is $\sigma_1 u_1 v_1^\top = (Cv_1)v_1^\top = (1/2)(3,\;9)(1,\;1)^\top =$ rows $(1.5,\;1.5)$ and $(4.5,\;4.5)$. Error $\sigma_2 = \sqrt{5} \approx 2.236$. Check: $C$ minus the approximation is rows $(1.5,\;-1.5)$ and $(-0.5,\;0.5)$, rank 1, norm $\sqrt{2.5} \times \sqrt{2} = \sqrt{5}$.
+> 2. $v_1 = (1,\;1)/\!\sqrt{2}$. $Cv_1 = (3,\;9)/\!\sqrt{2}$. The rank-1 approximation is $\sigma_1 u_1 v_1^\top$, which equals $(Cv_1)v_1^\top$. That is half of the column $(3,\;9)$ times the row $(1,\;1)$, which gives rows $(1.5,\;1.5)$ and $(4.5,\;4.5)$. Error $\sigma_2 = \sqrt{5} \approx 2.236$. Check: $C$ minus the approximation is rows $(1.5,\;-1.5)$ and $(-0.5,\;0.5)$, rank 1, norm $\sqrt{2.5} \times \sqrt{2} = \sqrt{5}$.
 >
 > 3. $10 \times 1401 = 14{,}010$ numbers against $480{,}000$, about 2.9%. Largest $k$: $480{,}000 / 1401 \approx 342.6$, so $k$ is at most 342.
 >
