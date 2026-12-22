@@ -10,7 +10,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-05/04-computing-an-svd-by-hand
 - [x] mathematical-foundation-to-machine-learning/week-05/05-low-rank-approximation-and-the-spectral-norm
 - [x] mathematical-foundation-to-machine-learning/week-05: week page and link check
-- [ ] mathematical-foundation-to-machine-learning/week-06/01-the-derivative-and-its-rules
+- [x] mathematical-foundation-to-machine-learning/week-06/01-the-derivative-and-its-rules
 - [ ] mathematical-foundation-to-machine-learning/week-06/02-the-taylor-polynomial
 - [ ] mathematical-foundation-to-machine-learning/week-06/03-taylor-series-and-the-maclaurin-series
 - [ ] mathematical-foundation-to-machine-learning/week-06/04-the-chain-rule
