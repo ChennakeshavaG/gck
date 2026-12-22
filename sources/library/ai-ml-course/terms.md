@@ -258,7 +258,7 @@ link back to those posts.
 | LU decomposition | Writing a square matrix as a lower triangular matrix times an upper triangular one | A = LU | mfml/week-03/07-elementary-matrices-and-lu |
 | forward substitution | Solving a lower triangular system from the top row down |  | mfml/week-03/07-elementary-matrices-and-lu |
 | matrix decomposition (factorization) | Writing a matrix as a product of simpler matrices |  | mfml/week-04/01-determinants |
-| Cholesky decomposition | A symmetric positive definite matrix written as a lower triangular matrix times its transpose. Named only so far | A = L L^T | mfml/week-04/01-determinants |
+| Cholesky decomposition | A symmetric positive definite matrix written as a lower triangular matrix times its transpose | A = L L^T | mfml/week-04/06-the-cholesky-decomposition |
 | determinant | One number from a square matrix; not 0 exactly when the matrix has an inverse; in 2 by 2, the signed area its columns span (named in mfml/week-01/11-the-inverse-by-gauss-jordan) | det(A), \|A\| | mfml/week-04/01-determinants |
 | minor, cofactor | The determinant left after deleting row i and column j; the minor with the sign (-1)^(i+j) | M_ij, C_ij | mfml/week-04/01-determinants |
 | cofactor expansion | A determinant as the sum of each entry of one row times its cofactor |  | mfml/week-04/01-determinants |

@@ -1,14 +1,12 @@
 ---
 title: "[Draft] Why machine learning needs linear algebra"
 date: 2026-10-25
-description: "Why a machine learning course starts with linear algebra: a model learns from a table of examples, that table is a matrix, and each later topic answers a question about such tables."
+description: "From a hand-written rule to a learned pattern, and the maths that holds data, compresses images and trains models."
 ---
 
-Linear algebra is the mathematics of tables of numbers: how to solve the equations they hold, how to measure and compare their columns, and how to store them in less space. Machine learning needs it because a model learns from examples, and the examples arrive as a table with one row for each case ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)).
+## Rules and patterns
 
-## Rules written by hand, and patterns learned from data
-
-An ordinary program follows rules that a person wrote. This one, in Python, says whether a number is even or odd:
+Suppose you need a program that tells whether a number is even or odd. In Python you would write it directly:
 
 ```python
 n = int(input("Enter a number: "))
@@ -18,88 +16,76 @@ else:
     print("Odd number")
 ```
 
-`input` reads what the user types as text, and `int` turns it into an integer. `n % 2` is the remainder after dividing by 2, as in Java, so `n % 2 == 0` means that 2 divides $n$ exactly. In Python the line that starts an `if` or an `else` ends with a colon. The programmer knows the rule and writes it down; the computer only follows it.
+The program reads a line of text, converts it to an integer with `int()`, and checks the remainder when divided by 2. The `%` operator works the same way as in Java. If the remainder is zero the number is even; otherwise it is odd. You knew the rule before you wrote the code.
 
-Machine learning starts from the other end: from examples and their answers, with no rule given. The examples are a table, as in a spreadsheet, with one column for the number and one for whether it is even. Before reading on, find the rule from the first six rows and fill in the last two.
+Now imagine you did not know the rule. Instead, someone hands you a table of examples: six numbers with their answers, and two more whose answers are hidden.
 
 ```figure
 evenodd
-Six numbers with their answers, used for learning, and two whose answers are hidden, used for testing.
+Numbers with their answers. The first six rows are for learning; the last two are for testing.
 ```
 
-The rule is the form of the number. An even number can be written as $2m$, two times a whole number; an odd number as $2m + 1$. Here $m$, said "m", stands for an integer (a whole number, positive, negative or zero).
+This is [how machine learning works](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): instead of writing the rule yourself, you give the computer examples and let it find a pattern. The rows the model learns from are called the **training set**. The rows held back, where the model's answers are compared with the true ones, are the **test set**. (More on [judging a model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).)
 
-| Number | Written as | $m$ whole? | So |
-| --- | --- | --- | --- |
-| 16 | $2 \times 8$ | yes, 8 | even |
-| 5 | $2 \times \tfrac{5}{2}$ | no | not $2m$ |
-| 5 | $2 \times 2 + 1$ | yes, 2 | odd |
+The exact pattern here is straightforward once you see it. A number is even when it equals $2m$ for some whole number $m$, and odd when it equals $2m + 1$. So 16 is even because $16 = 2 \times 8$, and 5 is odd because $5 = 2 \times 2 + 1$. The condition "for some whole number $m$" matters: any number at all can be written as $2 \times \text{something}$ (for instance $5 = 2 \times 2.5$), but $2.5$ is not a whole number, so that does not make 5 even.
 
-The second row shows why the rule says "whole number". Every number is 2 times something, so the condition that $m$ is whole is what makes the test say anything. Rows 7 and 8 of the table are $7 = 2 \times 3 + 1$, odd, so no, and $8 = 2 \times 4$, even, so yes.
+One thing to notice: the raw number alone is hard for a model to work with, because the answer alternates (no, yes, no, yes, ...). If you gave the model a second column holding just the last digit, the job becomes much easier. Choosing which columns to give the model is called **feature engineering**, and it is a large part of [preparing data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/).
 
-A learning algorithm is given the rows with their answers and has to find a pattern like this one itself. The rows it learns from are the **training set**. The rows held back are the **test set**: the trained model labels them without seeing their answers, and its labels are compared with the true ones ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). From here on the starting point is a data set, not a list of instructions.
+## Data as a matrix
 
-> **What the model is given.** Odd and even numbers alternate, so a model that sees only the number finds this pattern hard; given the last digit as a column of its own, it finds it easily. Choosing the columns a model sees is feature engineering ([Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/)).
-
-## A data set is a matrix
-
-A **matrix** is a set of numbers arranged in rows and columns. Take the headings off the table, write each answer as 1 for yes and 0 for no, which a computer can calculate with, and a matrix is left.
+Machine learning works with numbers, so the first step is to turn everything into numbers. "Yes" becomes 1 and "no" becomes 0. The table now looks like a grid of numbers arranged in rows and columns. That grid is called a **matrix**.
 
 ```figure
 matrix
-The same eight rows as a matrix, with every answer filled in. One row is one case; the first column is the feature and the second the label. Rows 1 to 6 train the model and rows 7 and 8 test it.
+The same eight numbers, with yes/no replaced by 1/0. Each row is one case; the first column is the feature, the second is the label.
 ```
 
-This matrix has 8 rows and 2 columns, and is called an 8 by 2 matrix: rows are counted first. A column the model learns from is a **feature**, and the column of answers is the **label** ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Every data set a model learns from has this shape: one row for each case and one column for each thing recorded.
+This matrix has 8 rows and 2 columns, so its size is "8 by 2" (rows first, then columns). The column the model learns from is a **feature**. The column it tries to predict is the **label**. These terms come up throughout [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
 
-A timetable is a table of the same kind, and so is any list where each row stands for one thing. Each row is one session, and its columns hold the start time, the end time and the subject, such as 8:20, 10:20 and Mathematical Foundations for Machine Learning. Linear algebra calculates with numbers, so a column of words, such as the subject, becomes part of a matrix once each word is coded as a number, the way label encoding and one hot encoding do ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)).
+If you have worked with Java, you can think of a matrix as a two-dimensional array: `double[][] data`, where `data[i]` is case $i$ and `data[i][j]` is feature $j$ of that case. The difference is that a matrix comes with calculation rules (adding, multiplying, transposing) that a bare array does not.
 
-In Java, a data set held in memory is often a `double[][] data`, where `data[i]` is the record for case `i` and `data[i][j]` is its feature `j`. A matrix is that array, together with the rules for calculating with it. The same grid of numbers also holds a system of equations: the table of what each furniture kit uses, in [the post on systems of equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/), is a matrix, and [post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) writes every system this way.
+Real data sets have more columns than two. Consider a timetable: each row is a session, and the columns might be the start time (8:20), end time (10:20), and subject ("Mathematical Foundations for Machine Learning"). The subject column holds words, not numbers, so it needs to be converted. Two common ways are label encoding and one-hot encoding, covered in [feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/).
 
-## Where the course is going
+Matrices hold more than data sets. A system of linear equations, the kind where several conditions must all be true at the same time, can be written as a matrix too. The course covers this starting with a [furniture-kits example](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) and then moves to the [matrix form of any system](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/).
 
-Each part of the course answers a question that machine learning asks about matrices like this one.
+## What the course covers, and why
+
+The course is built around seven topics. Each one has a specific use in machine learning.
 
 ```figure
 map
-Each part of the course, on the left, and what it does in machine learning, on the right. The first row, solving linear systems, is the subject of this week.
+The seven topics and what each one is used for. This week covers linear systems, highlighted at the top.
 ```
 
-### Solving systems of linear equations
+Here is what each topic is about and where it leads.
 
-A system of linear equations is a set of equations that must all hold at once, and solving one is the first thing the course teaches. Many engineers met it, with matrices, in their degree; the course starts again from the basics. Solving a system needs what "linear" means ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)), what a vector is ([post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)), why a system has one solution, none or infinitely many ([post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/)), and a method that finds them and counts them ([post 07](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)).
+**Linear systems.** A linear system is a set of equations that must all hold at the same time. "Linear" means each variable is only multiplied by a number, and the results are added. No variable is squared, put inside a function such as a sine, or multiplied by another variable. The course starts here, starting from the basics that many engineering graduates have already seen. It covers what ["linear" means](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), what a [vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) is, whether a system has [one solution, no solution, or infinitely many](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/), and a method that [finds and counts the solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/).
 
-### Vector spaces, independence and basis
-
-In a large data set some columns can be worked out from the others. Such a column takes space and adds no information.
+**Vector spaces, independence, and basis.** This is about spotting redundant columns. Consider four days of sales data:
 
 ```figure
 sales
-Sales on four days. In every row the total is the sum of the other two columns, so the total column tells nothing new.
+Sales on four days. The total column is highlighted because it equals online plus store in every row.
 ```
 
-The total column is a **linear combination** of the other two: each of them multiplied by a number, then added (here both numbers are 1). A set of columns in which none is a linear combination of the others is **linearly independent**, and a **basis** is an independent set from which every column can be built. Finding a basis is how redundant columns are found. Understanding a basis needs linear independence, and that needs the idea of a vector space, the setting in which columns are added and scaled. Principal component analysis (PCA), named in the Machine Learning subject, builds on these ideas to turn many columns into a few new ones ([Feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)).
+The total column adds nothing new: it is always online + store. If you know the first two columns, you can calculate the third. In linear algebra, a column made by multiplying other columns by numbers and adding the results is called a **linear combination** of them. Here the total equals $1 \times \text{online} + 1 \times \text{store}$: a linear combination with both multipliers equal to 1.
 
-The total column is like a stored computed column in a database table: it can always be recomputed from the columns it was made from.
+Columns are **linearly independent** when none of them can be written as a combination of the others. A **basis** is a set of independent columns that is large enough to build every other column from. The setting where you add and scale columns this way is called a **vector space**.
 
-### Length, distance and angle
+If you work with databases, the analogy is a stored computed column: it takes up space but carries no information that the other columns did not already have. In machine learning, a technique called PCA (principal component analysis) uses this idea to replace many columns with a smaller set of new ones, keeping most of the information. (PCA is a form of [feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/).)
 
-To say how similar two features are, or how much they repeat each other, one needs the length of a column, the distance between two columns, and the angle between them. Once each column's average is subtracted from it, two columns that rise and fall together point in nearly the same direction when drawn as arrows, so the angle between them is small. How a column becomes an arrow is in [post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/).
+**Length, distance, and angle.** These let you measure how similar two columns are. If you treat each column as an arrow (the [vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) idea again), the angle between two arrows tells you whether the columns rise and fall together. Before measuring that angle, you subtract each column's average so the comparison is fair.
 
-### Matrix decompositions
+**Decompositions.** A decomposition breaks a matrix into a product of simpler matrices, the same way you break 12 into $2 \times 2 \times 3$. Two decompositions come up often in machine learning: eigen decomposition and singular value decomposition (SVD). SVD is among the most widely used tools in the field. The names are enough for now; the course builds up to them.
 
-A decomposition writes a matrix as a product of simpler matrices, much as $12 = 2 \times 2 \times 3$ writes a number as a product of primes. The course covers two: the eigen decomposition and the singular value decomposition (SVD), which is among the most used in machine learning. Both are named here only.
-
-### Matrix approximation
-
-A large matrix can be replaced by a smaller description that is close to it. Pictures show this well, since a grey picture is a matrix: one number for each pixel, here from 0 (blank) to 9 (fully inked).
+**Approximation.** This is about making a smaller, close-enough version of something. Think of a greyscale picture as a matrix: one number per pixel, where 0 is blank and 9 is full ink.
 
 ```figure
 lowrank
-A made-up 5 by 5 picture of a house, on the right, and two approximations of it. The rank 1 version is a blur. Rank 2 gets the walls and the door right and blurs the roof. Values above 9 are shown as 9.
+A 5-by-5 house picture at three levels of detail. Rank 1 is a blur, stored with 10 numbers. Rank 2 gets the walls and door right but blurs the roof, stored with 20. The full picture needs rank 3 and all 25 numbers.
 ```
 
-The **rank** of a matrix is the largest number of its rows that are linearly independent, none a linear combination of the others; [post 07](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) shows how to count it. A matrix of rank 1 is one column times one row: the entry in row $i$ and column $j$ is the $i$-th number of the column times the $j$-th number of the row. The rank 1 house is this product, rounded and capped at 9:
+The word **rank** here means the largest number of linearly independent rows in the matrix. (Counting it is what [this later post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) is about.) A rank-1 matrix is one column times one row. Each entry at position $(i, j)$ is just the $i$-th value of the column multiplied by the $j$-th value of the row. For the house picture, the rank-1 approximation looks like this:
 
 $$
 \begin{aligned}
@@ -116,59 +102,74 @@ $$
 \end{aligned}
 $$
 
-The whole picture is stored in those 10 numbers instead of 25.
+(The results are rounded, and values above 9 are shown as 9.) That is a blur, but it took only 10 numbers to store (5 in the column plus 5 in the row) instead of 25.
 
-An approximation of rank $k$ adds $k$ such layers, so it stores $k$ columns and $k$ rows. For a photograph of 1,000 by 1,000 pixels, rank 5 stores $5 \times (1{,}000 + 1{,}000) = 10{,}000$ numbers instead of 1,000,000, one hundredth of the space, and in a simple photograph the main objects can often be made out at rank 5. The SVD is what finds the best layers to keep.
+A rank-$k$ approximation adds $k$ such layers, so it stores $k$ columns and $k$ rows. For a photo that is 1,000 pixels by 1,000 pixels, a rank-5 approximation needs $5 \times (1{,}000 + 1{,}000) = 10{,}000$ numbers instead of $1{,}000{,}000$. That is 1% of the original, and for a simple photo the main objects are often still visible. SVD is the tool that finds the best layers.
 
-### Vector calculus and optimization
+**Vector calculus and optimization.** When a model makes predictions, its errors are summed up into a single number called the **loss**. Training means adjusting the model's settings to make the loss as small as possible. The adjustments use the **gradient**, which is the direction in which the loss rises fastest. Each step moves the settings the opposite way, because that is where the loss drops fastest. (More on [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/).)
 
-Training a model means making its loss, one number for how wrong it is, as small as possible. Each step of training changes the weights and biases in the direction opposite to the gradient, the way the loss falls fastest ([Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). In a neural network the weights are held in matrices, so the course covers the gradient of a function with respect to a vector, of a matrix with respect to a vector, and of a matrix with respect to a matrix. Then come backpropagation, which applies these layer by layer, automatic differentiation, which lets the computer work the gradients out, and continuous optimization, the general methods for finding a minimum: convex (a loss shaped like one bowl, [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)) and nonlinear.
+In a neural network, the settings (called weights and biases) are stored in matrices. Computing the gradient means taking derivatives with respect to vectors and matrices, not single numbers. Backpropagation works out these gradients layer by layer. Automatic differentiation lets a computer handle the work. The course then covers two kinds of optimization: convex, where the loss is shaped like [a single bowl](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/), and general nonlinear, where the shape can be more complicated.
 
-### PCA and support vector machines
+**PCA and SVMs.** These come at the end of the course and combine everything before them. PCA reduces columns using vector spaces and decompositions. SVMs (support vector machines) classify data by finding the widest gap between two classes. SVMs involve an optimization problem with primal and dual forms, Karush-Kuhn-Tucker (KKT) conditions, and kernels for nonlinear boundaries. These are names to file away for now.
 
-The last part of the course puts the earlier parts together in two methods. PCA reduces the number of columns, using vector spaces and decompositions. Support vector machines (SVMs) are classifiers that separate two classes with the widest possible gap between them. They are set up as an optimization problem, with its primal and dual forms and the Karush-Kuhn-Tucker (KKT) conditions, and then extended to the nonlinear SVM with kernels. These terms are only named here; each is explained when its turn comes.
+## Why understand the maths when a library does the work
 
-## Why the maths is worth knowing
+Most machine learning code looks like a library call: you pass in data and get a result. The library runs an algorithm, the algorithm is built on maths, and the code is how that maths is executed. So why learn what happens inside?
 
-The aim of the course is to teach linear algebra and the other maths as a base for machine learning, so that the reader sees where it is used. A library call such as "fit a model" runs an algorithm, and mathematics is the backbone of that algorithm; code is how it is run. An engineer who can also say what the mathematics does is easier to trust in an interview or with a client, and a bug explained in mathematical terms is one the client can follow.
+Consider running linear regression on the sales table, using all three columns (online, store, total) as features. The [closed-form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) needs the inverse of $X^T X$, where $X$ is the data matrix and $X^T$ is $X$ transposed (rows and columns swapped). An inverse undoes a matrix the way $1/2$ undoes multiplication by 2. A square matrix that has no inverse is called **singular**.
 
-One such bug comes from the sales table. Fit a linear regression to the sales table with all three columns as features, using the closed form solution ([The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)). The formula needs the inverse of the matrix $X^TX$, built from the data matrix $X$; $X^T$, said "X transpose", is $X$ with its rows and columns swapped. The inverse undoes a matrix the way $\tfrac{1}{2}$ undoes 2, and a matrix with no inverse is called singular. Because the total column is a linear combination of the other two, $X^TX$ is singular, and the library stops with an error about a singular matrix, returns very large weights that swing with small changes in the data, or picks one of infinitely many sets of weights without a warning. In mathematical terms the columns are linearly dependent, and the fix is to drop the total column.
+Here is the problem: the total column is a linear combination of the other two. That makes $X^T X$ singular. A library that hits this might stop with a "singular matrix" error. Or it might give very large weights that swing wildly with small changes in the data. Or it might silently pick one of infinitely many weight sets and return it without warning.
 
-## Symbols
+If you understand the maths, the cause is clear: the columns are linearly dependent. The fix is to drop the total column. Without that understanding, you are left guessing at an error message.
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $n$ | "n" | the number the program reads |
-| $m$ | "m" | a whole number, in $2m$ and $2m + 1$ |
-| $k$ | "k" | the rank of an approximation |
-| $X$, $X^T X$ | "X", "X transpose X" | the data matrix, and the matrix the closed form inverts |
+An engineer who can explain the maths behind a result is trusted more in interviews and by clients. When something goes wrong, they can find the reason instead of trying things at random.
+
+## Symbols used in this post
+
+| Symbol | Meaning |
+| --- | --- |
+| $n$ | the number the program reads |
+| $m$ | a whole number used to define even ($2m$) and odd ($2m + 1$) |
+| $k$ | rank of the approximation |
+| $X$ | a data matrix |
+| $X^T X$ | $X$ transposed, multiplied by $X$; appears in the closed-form solution |
 
 ## What to remember
 
-- A program written by hand follows rules a person wrote; a learning algorithm finds a pattern from examples and their answers.
-- The examples are a table: one row for each case, one column for each feature, and a column for the label. Rows it learns from are the training set; rows held back are the test set.
-- A matrix is numbers arranged in rows and columns, so a data set of numbers is a matrix, described as rows by columns.
-- A column that is a linear combination of others adds no information; vector spaces, independence and basis are the tools that find it.
-- A matrix of rank $k$ can be stored as $k$ columns and $k$ rows, which is why low rank approximations save space.
-- Training uses gradients, which come from vector calculus; PCA and SVMs are built from all of these parts.
+- Machine learning finds patterns from examples instead of using rules written by hand.
+- A data set is a matrix: rows are cases, columns are features, and one column is the label.
+- A column that can be built from other columns adds no information and can cause errors.
+- A matrix can be approximated by a few layers, each one a column times a row. The rank tells you how many layers the full matrix needs.
+- Training a model means stepping in the direction opposite to the gradient, to lower the loss. The gradient is a derivative with respect to vectors and matrices, not single numbers.
+- Understanding the maths lets you explain what a library does, spot why it fails, and fix the cause.
 
 ## Test yourself
 
-1. Say whether each is a rule written by hand or a pattern learned from data: (a) a tax calculator that applies the published tax rates; (b) a spam filter trained on emails that people marked as spam.
-2. A data set has 500 houses. For each it records the number of bedrooms, the number of toilets, the distance to the city centre and the price, and the price is to be predicted. As a matrix, how many rows and columns does it have, and which column is the label?
-3. Find the error: "$21 = 2 \times 10.5$, so 21 has the form $2m$ and is even."
-4. A table has three columns: length in metres, length in centimetres, and width in metres. (a) Which column is redundant, and as which linear combination of another column? (b) Build a three-column table of two rows in which the third column is a linear combination of the first two, with multipliers other than 1.
-5. A grey photograph has 600 rows and 800 columns of pixels. How many numbers does a rank 10 approximation store, and how many does the full picture have?
-6. From the Machine Learning subject: gradient descent changes the weights step by step. Which part of this course explains the gradients it follows, and what does each step try to make smaller?
+1. A hand-written rule and a learned model both classify numbers as even or odd. What is the difference in how they arrive at the answer?
+
+2. A data set has 500 rows and 7 columns, where the last column is the label. What is the size of the matrix, and how many features does it have?
+
+3. Someone claims that 21 is even because $21 = 2 \times 10.5$. What is wrong with this argument?
+
+4. A table has four columns: width in metres, width in centimetres, height in metres, and area in square metres. Which column is redundant, and why? Can you build a dependent column using multipliers other than 1?
+
+5. A photo is 600 pixels wide and 800 pixels tall. How many numbers does a rank-10 approximation store, and how does that compare to the full picture?
+
+6. What are gradients used for in training a model?
 
 > **Answers.**
 >
-> 1. (a) A rule written by hand: the rates are known and coded directly. (b) A pattern learned from data: no one writes down what makes an email spam; the filter finds it from the marked examples.
-> 2. 500 rows, one for each house, and 4 columns: three features (bedrooms, toilets, distance) and the label, price. It is a 500 by 4 matrix.
-> 3. In $2m$ the number $m$ must be whole, and 10.5 is not. Every number is 2 times something. $21 = 2 \times 10 + 1$, so 21 has the form $2m + 1$ and is odd.
-> 4. (a) Length in centimetres is 100 times length in metres, a linear combination with one term, so one of the two length columns is redundant. (b) For example, third = 2 times first + 3 times second: rows (1, 2, 8) and (4, 1, 11).
-> 5. $10 \times (600 + 800) = 14{,}000$ numbers, against $600 \times 800 = 480{,}000$ for the full picture, about 3 percent.
-> 6. Vector calculus, which covers gradients with respect to vectors and matrices. Each step tries to make the loss smaller.
+> 1. The hand-written rule is coded directly by the programmer (check the remainder when divided by 2). The learned model is given examples (the training set) and finds the pattern on its own. The programmer never writes the classification logic.
+>
+> 2. The matrix is 500 by 7. It has 6 features (the first 6 columns); the 7th column is the label.
+>
+> 3. The definition requires $m$ to be a whole number. Since $10.5$ is not a whole number, writing $21 = 2 \times 10.5$ does not satisfy the form $2m$. In fact $21 = 2 \times 10 + 1$, so 21 is odd.
+>
+> 4. One of the two width columns is redundant: width in centimetres equals width in metres times 100. It is a linear combination of another column, with multiplier 100 instead of 1. Another dependent column would be $2 \times \text{width} + 3 \times \text{height}$, both in metres. Area ($\text{width} \times \text{height}$) is in general not a linear combination, because it multiplies two columns together, so it is not redundant in the linear algebra sense.
+>
+> 5. A rank-10 approximation stores $10 \times (600 + 800) = 14{,}000$ numbers. The full picture has $600 \times 800 = 480{,}000$ numbers. That is about 2.9%, roughly 3% of the original.
+>
+> 6. The gradient gives the direction in which the loss rises fastest. Each training step moves the weights and biases the opposite way, to make the loss as small as possible.
 
 ## Figures
 

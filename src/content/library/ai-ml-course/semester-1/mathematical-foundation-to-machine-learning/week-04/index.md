@@ -1,9 +1,9 @@
 ---
 title: "Week 4"
-description: "Determinants and what row operations do to them, the trace, eigenvalues and eigenvectors worked on 2 by 2 and 3 by 3 matrices, and the spectral theorem for symmetric matrices."
+description: "Determinants and what row operations do to them, the trace, eigenvalues and eigenvectors worked on 2 by 2 and 3 by 3 matrices, the spectral theorem for symmetric matrices, and the Cholesky decomposition."
 ---
 
-These notes continue [week 3](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/). Read the pages in order. The week holds lecture 4 as far as the recordings go: it was taught on 22 November and the morning of 29 November.
+These notes continue [week 3](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/). Read the pages in order. The week holds lecture 4, taught on 22 November, the morning of 29 November and 6 December.
 
 By the end of the week you should be able to:
 
@@ -15,13 +15,14 @@ By the end of the week you should be able to:
 - say what an eigenvalue and an eigenvector are, find them from the characteristic polynomial, and describe the eigenspace of each eigenvalue
 - work a 3 by 3 eigenvalue problem from start to end, and count a repeated eigenvalue in the two ways called algebraic and geometric multiplicity
 - state the spectral theorem: a real symmetric matrix has real eigenvalues and eigenvectors at right angles to each other, and check it on an example
+- write a symmetric positive definite matrix as $LL^\top$, and use this to test whether a matrix is positive definite
 
 Two pages have demos:
 
 - [The determinant](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/): drag the two columns and watch the signed area change.
 - [Trace, eigenvalues and eigenvectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/): turn a vector round the circle and find where $Ax$ lines up with it.
 
-**Coming next:** an extra class on the evening of 29 November finished lecture 4, with the rest of the spectral theorem and the Cholesky decomposition, and started lecture 5, on eigendecomposition and the singular value decomposition (SVD). That class is not in the sources yet, so the notes stop here for now.
+**Coming next:** lecture 5, on eigendecomposition and the singular value decomposition (SVD).
 
 ## To check
 
@@ -36,14 +37,13 @@ Where the pages differ from what was said in class, on purpose:
 
 Added beyond the class:
 
-- what a determinant measures, the signed area (page 01), and the Cholesky decomposition named in one line, since class only listed it (page 01)
+- what a determinant measures, the signed area (page 01) (page 01)
 - $\det A = \det A^\top$, stated once because later pages rely on it (page 02)
 - a matrix whose two multiplicities differ although its determinant is not 0, and the name "defective" for a matrix short of eigenvectors (page 04)
 - the eigendecomposition $A = Q \Lambda Q^\top$, as a preview of lecture 5 (page 05)
 
 Open questions:
 
-- The extra class of 29 November (7 to 9 pm) is not in the sources. If it was recorded, put the video and the `.vtt` transcript in a new `week-06` sources folder. It holds the rest of the spectral theorem, the Cholesky decomposition and the start of lecture 5.
 - The lecture 4 deck is not in the sources.
 
 Every demo needs to be tried with a finger on a phone.
@@ -55,6 +55,7 @@ Every demo needs to be tried with a finger on a phone.
 - The mid-semester exam comes after session 8 of 16 and covers the first half of the course.
 - In the exam, use one method for a determinant, not two. Proofs are not asked; the results are what matter. Remember the rules of the trace.
 - The characteristic polynomial matters for the quiz and the written exam. The course material has only one worked eigenvalue problem, and a 3 by 3 one may be asked in the mid exam.
-- The extra class was held on 29 November, 7 to 9 pm, to finish lecture 4 and cover lecture 5.
+- The extra class planned for the evening of 29 November was not held. The end of lecture 4 was taught on 6 December.
+- A 3 by 3 matrix is the usual size for a Cholesky question.
 - An assignment is due on 5 December, with a question on lecture 4. It is written by hand and sent as a PDF.
 - The notes for lectures 1 to 4 and a practice sheet were shared; the slides are on the course page.
