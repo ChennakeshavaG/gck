@@ -5,7 +5,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 ## 1. MFML weeks 5 to 8 (new)
 
 - [x] mathematical-foundation-to-machine-learning/week-05/01-diagonal-matrices-and-diagonalization
-- [ ] mathematical-foundation-to-machine-learning/week-05/02-the-eigendecomposition
+- [x] mathematical-foundation-to-machine-learning/week-05/02-the-eigendecomposition
 - [ ] mathematical-foundation-to-machine-learning/week-05/03-the-singular-value-decomposition
 - [ ] mathematical-foundation-to-machine-learning/week-05/04-computing-an-svd-by-hand
 - [ ] mathematical-foundation-to-machine-learning/week-05/05-low-rank-approximation-and-the-spectral-norm
