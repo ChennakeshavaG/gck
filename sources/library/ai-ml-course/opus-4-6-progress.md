@@ -20,7 +20,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-06: week page and link check
 - [x] mathematical-foundation-to-machine-learning/week-07/01-useful-gradient-identities
 - [x] mathematical-foundation-to-machine-learning/week-07/02-why-backpropagation
-- [ ] mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation
+- [x] mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation
 - [ ] mathematical-foundation-to-machine-learning/week-07/04-backpropagation-through-a-sigmoid-layer
 - [ ] mathematical-foundation-to-machine-learning/week-07: week page and link check
 - [ ] mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem
