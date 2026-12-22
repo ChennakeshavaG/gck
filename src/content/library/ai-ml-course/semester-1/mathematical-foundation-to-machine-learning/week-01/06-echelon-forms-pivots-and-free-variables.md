@@ -1,14 +1,14 @@
 ---
 title: "[Draft] Echelon form, reduced echelon form, pivots and free variables"
 date: 2026-10-25
-description: "Where elimination stops: the staircase shape called row echelon form, its reduced version, how to tell by eye whether a matrix is in either, and how pivots split the unknowns into basic and free variables."
+description: "Where elimination stops, what the staircase shape tells you, and how pivots split unknowns into basic and free."
 ---
 
-Elimination on a matrix ([post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)) clears the entries below each leading number, one column at a time, and stops at a staircase shape called echelon form. Two things can be read from that shape: the pivots, whose count is the rank that tells how many solutions a system has ([post 07](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)), and the free variables, the unknowns that can take any value when there are infinitely many. In machine learning the same reading finds a [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), one that can be worked out from the others: a column of a data set that is a sum of multiples of the columns before it gets no pivot, and then the closed form of linear regression has no single answer ([The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)).
+[Gaussian elimination](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) clears entries below each key element, column by column. But when is it finished? The answer is a shape: a staircase. Once the matrix has that shape, you can read off the pivots, count the [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/), and tell which unknowns are free to take any value when there are infinitely many solutions. This post works through the shape, the rules that define it, and what you can learn from it.
 
-## Where elimination stops
+## A worked elimination
 
-Elimination picks the first non-zero entry of a row and uses it to clear every entry below it, then moves one row down and one or more columns right. Before looking at the panels, decide which entry of this system's third row must be cleared first, and with what multiple of row 1.
+Take this system of three equations in three unknowns:
 
 $$
 \begin{alignedat}{4}
@@ -18,40 +18,73 @@ x_1 &{}-{}& 2x_2 &{}+{}& x_3 &{}={}& 0 \\
 \end{alignedat}
 $$
 
+Written as an [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), the rows are $1, {-2}, 1 \mid 0$ and $0, 2, {-8} \mid 8$ and $5, 0, {-5} \mid 10$.
+
+Row 2 already starts with a zero, so there is nothing to clear in column 1 except the 5 in row 3. Before reading on, try it yourself: what multiple of row 1 do you subtract from row 3, and why that number?
+
+**Step 1.** $R_3 \to R_3 - 5R_1$. The multiple is 5 because $5 - 5 \cdot 1 = 0$, which zeros out the first entry of row 3. Row 3 becomes $0, 10, {-10} \mid 10$, the equation $10x_2 - 10x_3 = 10$.
+
+Now column 1 is done: only the leading 1 sits there. Move to column 2. Rows 2 and 3 both have a non-zero entry in column 2 (the 2 and the 10), and the 10 needs to be cleared.
+
+**Step 2.** $R_3 \to R_3 - 5R_2$. The multiple is 5 because $10 - 5 \cdot 2 = 0$. Row 3 becomes $0, 0, 30 \mid {-30}$, the equation $30x_3 = -30$.
+
 ```figure
 deck
-Each step changes only row 3, shown in the matrix and as its equation, with the row operation written above it. What is left is a staircase, which back substitution solves from the bottom row up.
+Elimination on the system, shown as equations and as an augmented matrix at each step. Only row 3 changes. In the final matrix the entries 1, 2 and 30 form a staircase, and back substitution solves upward.
 ```
 
-The last matrix is the system's **echelon form**. Each row starts further right than the row above, so the leading numbers form a staircase, and every entry under the staircase is zero. The last row is one equation in one unknown, and **back substitution** (solve the last row, then put each value found into the row above) gives $(x_1, x_2, x_3) = (1, 0, -1)$. The third equation checks it: $5 \cdot 1 - 5 \cdot (-1) = 10$.
+The last matrix is an **echelon form** of the original matrix. The one right before it is not: rows 2 and 3 both start in column 2, so there is no staircase step between them. The staircase is the signal that forward elimination is done.
 
-Post 05 described the target for a square matrix: zeros below the diagonal. That fits only when every step falls on the diagonal. The staircase is the general rule and applies to any matrix: a system with more unknowns than equations has a wide matrix, one with more equations than unknowns a tall one, and both reduce to a staircase. A step can also be more than one column wide: when a column has only zeros from the current row down, it gets no leading entry, as column 3 in the next figure.
+### Back substitution
+
+Once the matrix is in echelon form, solve from the bottom up. The last row has one equation in one unknown:
+
+$$
+\begin{aligned}
+30x_3 = -30
+  &\;\Rightarrow\; x_3 = -1 \\
+2x_2 = 8 + 8x_3 = 0
+  &\;\Rightarrow\; x_2 = 0 \\
+x_1 = 2x_2 - x_3
+  &= 1
+\end{aligned}
+$$
+
+Each value you find gets substituted into the rows above, which is why the process is called back substitution. The solution is $(x_1, x_2, x_3) = (1, 0, -1)$. As a quick check in the third original equation: $5 \cdot 1 - 5 \cdot (-1) = 10$.
+
+## The staircase shape
+
+For a square matrix, the target of elimination was zeros below the main diagonal. That works only when every step falls exactly on the diagonal. The staircase is the general rule, and it applies to any matrix: more unknowns than equations (a wide coefficient matrix), more equations than unknowns (a tall one), or a square one. All of them reduce to a staircase.
+
+Each row's first non-zero entry must be to the right of the one in the row above. Sometimes a column has only zeros from the current row downward. When that happens, no leading entry can go there: the staircase skips that column and moves to the next one, staying on the same row. That makes a step wider than one column, as column 3 does in the figure.
 
 ```figure
 stairs
-The shape of an echelon form, here 4 rows by 6 columns. Each filled square is a leading entry and is never 0. The staircase runs under the leading entries, every entry under it is 0, and the zero row comes last.
+The shape of a matrix in echelon form. Filled squares are leading entries, which are never zero. Outlined squares can be any number. Everything under the staircase is zero, and the last row is all zeros.
 ```
 
 ## Row echelon form
 
-To judge any matrix by eye, the staircase needs a definition that can be checked row by row. The **leading entry** of a row is its first non-zero entry, reading from the left; zeros before it do not count, and a row of zeros has none. A matrix is in **row echelon form**, written REF, when it has these three properties:
+The **leading entry** of a row is its first non-zero entry, counting from the left. The zeros before it do not count. A zero row (every entry is 0) has no leading entry.
 
-1. Every row of zeros is below every row that has a non-zero entry.
-2. Each leading entry is in a column to the right of the leading entry of the row above it.
-3. Every entry in a column below a leading entry is zero.
+A matrix is in **row echelon form** (REF) when all three of these properties hold:
 
-"Echelon" means an arrangement in steps. Nothing in the definition asks for the leading entries to be 1, or for the staircase to start in column 1. The figure shows one matrix with all three properties, and two made from it that each break one.
+1. Every zero row is below every row that has a non-zero entry.
+2. Each leading entry is in a column to the right of the leading entry of the row above.
+3. Every entry in a column below a leading entry is 0.
+
+The word "echelon" means an arrangement in steps, which is exactly the staircase. Note what is *not* required: the leading entries do not have to equal 1, and the staircase does not have to start in column 1.
 
 ```figure
 rules
-Left, an echelon form: the leading entries 2 and 3 step right and the zero row is last. Middle, the zero row moved up breaks property 1. Right, a last row that leads in column 2, to the left of the 3 above it, breaks property 2.
+Three matrices. The left one is in echelon form, with leading entries 2 and 3 stepping right and the zero row last. The middle one breaks property 1 because the zero row sits above a non-zero row. The right one breaks property 2 because the last row leads in column 2, to the left of the leading 3 in the row above.
 ```
 
-Property 3 has no non-example of its own, because properties 1 and 2 already force it: each lower row starts further right, so its entry under a leading entry is one of the zeros before its own leading entry. Property 3 is listed anyway because it is the quickest to check: look straight down from each leading entry.
+Property 3 has no separate example in the figure because properties 1 and 2 already force it. Each lower row starts further to the right, so its entry in a column under a higher leading entry is one of the zeros before its own leading entry, or the row is a zero row. Property 3 is listed because it gives a quick visual check: look straight down from each leading entry and confirm that everything below it is zero.
 
 ## A matrix that fails
 
-Find the leading entry of each row of this matrix, and decide which property fails, before reading the figure.
+Consider this matrix:
 
 $$
 \begin{bmatrix}
@@ -62,26 +95,31 @@ $$
 \end{bmatrix}
 $$
 
+Before looking at the figure below, find the leading entry of each row and decide which property fails.
+
+The leading entries are: row 1 in column 1, row 2 in column 4, row 3 in column 3, and row 4 has none (zero row). Row 3 leads to the left of row 2, so property 2 fails. On top of that, the $-1$ sits straight under the leading 4 of row 2, so property 3 fails too. The zero row in last place is fine.
+
+The fix is a single row swap, $R_2 \leftrightarrow R_3$. After the swap, the leading entries fall in columns 1, 3 and 4: echelon form. A swap only changes the order of the equations, so the system has the same solutions.
+
 ```figure
 fail
-Top, the leading entry of each row is boxed and the entries that break a property are shaded. Below, the same matrix after one row swap.
+Top: the matrix with leading entries boxed and offending entries shaded. Bottom: the same matrix after one row swap.
 ```
-
-Row 3 leads in column 3, to the left of row 2's column 4, so property 2 fails, and the −1 under the leading 4 breaks property 3 too. The zero row in the last place is allowed. Swapping two rows only changes the order in which the equations are written, so the system keeps the same solutions.
 
 ## Reduced row echelon form
 
-An echelon form is enough to solve a system by back substitution, but each row still mixes several unknowns. Two more properties give a form in which every unknown that owns a leading entry can be read off its own row. A matrix is in **reduced row echelon form**, written RREF, when it is in echelon form and also:
+Echelon form is enough for back substitution, but each row can still mix several unknowns together. Two more properties make each unknown that owns a leading entry readable directly from its own row.
+
+A matrix is in **reduced row echelon form** (RREF) when it is in echelon form and also satisfies:
 
 4. The leading entry of every non-zero row is 1.
 5. Each leading 1 is the only non-zero entry in its column.
 
-Property 4 comes from dividing a row by its leading entry. Property 5 comes from subtracting multiples of a row from the rows above it; the entries below are zero already. Take the first three rows of the swapped matrix (the zero row adds nothing) and decide which entries must change before looking at the steps.
+To get property 4, divide each non-zero row by its leading entry. The leading entry is non-zero by definition, so the division is always allowed. To get property 5, subtract suitable multiples of each row from the rows above it. The entries below each leading entry are already zero from the echelon form.
 
-```figure
-rref
-Each step is one row operation, and the changed row is outlined. Step 1 makes the last leading entry 1. Steps 2 to 4 clear the entries above each leading 1, starting from the bottom. The 2 in row 1 stays.
-```
+### Worked example
+
+Start from the first three rows of the swapped matrix above (the zero row adds nothing):
 
 $$
 \begin{bmatrix}
@@ -89,47 +127,85 @@ $$
 0 & 0 & 1 & -1 \\
 0 & 0 & 0 & 4
 \end{bmatrix}
-\sim
-\begin{bmatrix}
+$$
+
+Which entries need to change to reach reduced form? Try it before reading on.
+
+**Step 1.** $R_3 \to \tfrac14 R_3$: row 3 becomes $0, 0, 0, 1$. This makes the last leading entry a 1 (property 4).
+
+**Step 2.** $R_2 \to R_2 + R_3$: row 2 becomes $0, 0, 1, 0$. This clears the $-1$ above the new leading 1 in column 4 (property 5).
+
+**Step 3.** $R_1 \to R_1 - 4R_3$: row 1 becomes $1, 2, 3, 0$. This clears the 4 above the leading 1 in column 4.
+
+**Step 4.** $R_1 \to R_1 - 3R_2$: row 1 becomes $1, 2, 0, 0$. This clears the 3 above the leading 1 in column 3.
+
+```figure
+rref
+The echelon form and the four steps to reduced form. At each step the changed row is outlined.
+```
+
+The result:
+
+$$
+\begin{aligned}
+&\begin{bmatrix}
+1 & 2 & 3 & 4 \\
+0 & 0 & 1 & -1 \\
+0 & 0 & 0 & 4
+\end{bmatrix} \\[4pt]
+\sim\;
+&\begin{bmatrix}
 1 & 2 & 0 & 0 \\
 0 & 0 & 1 & 0 \\
 0 & 0 & 0 & 1
 \end{bmatrix}
+\end{aligned}
 $$
 
-The sign $\sim$, said "is row equivalent to", joins two matrices when row operations turn one into the other. Two row equivalent augmented matrices stand for systems with the same solutions.
+The symbol $\sim$ means "is row equivalent to": a sequence of row operations turns one matrix into the other. Row equivalent augmented matrices represent systems with the same solutions.
 
-The 2 stays because property 5 is about the columns that hold a leading 1. Column 2 holds none, so its entries can be any number. Every column that does hold a leading 1 ends up as a single 1 with zeros above and below it, like a column of the identity matrix (the square matrix with 1 on the diagonal and 0 everywhere else, met again in [post 11](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)).
+Notice that the 2 in row 1, column 2 stays. Property 5 only applies to columns that hold a leading 1. Column 2 has no leading 1, so its entries can be any numbers the echelon shape allows. Each column that does hold a leading 1 has a single 1 and zeros everywhere else, like a column of the [identity matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/) (the square matrix with 1s from top left to bottom right and 0s elsewhere).
 
-One question on step 2: it adds all of $R_3$ to $R_2$. Why does that leave the 1 in the third column of $R_2$ as it was?
+Step 2 adds all of $R_3$ to $R_2$. Why does the 1 in column 3 of $R_2$ not change?
 
-> **Answers.**
->
-> $R_3$ is $(0, 0, 0, 1)$: it is zero in the first three columns, so adding it changes only the last entry of $R_2$. This is why the clearing works from the bottom leading entry upwards: each row used has zeros in every column before its own leading 1.
+> **Answers.** $R_3$ is $0, 0, 0, 1$: it has zeros in the first three columns, so only the last entry of $R_2$ is affected. This is the reason for working from the bottom leading entry upward: each row you use for clearing has zeros in every column before its own leading 1, so it cannot disturb the leading entries above it.
 
-A matrix can have many echelon forms, since different choices of row operations lead to different numbers on the same staircase. It has only one reduced echelon form, so reducing all the way always ends at the same matrix. The leading entries of every echelon form of a matrix sit in the same columns.
+### Many echelon forms, one reduced form
 
-## Practise: echelon or not, reduced or not
+A single matrix can have many echelon forms, because different choices of row operations produce different numbers along the same staircase. For a quick example: multiply any non-zero row of an echelon form by 2, and the result is still in echelon form but has different entries.
 
-For each matrix, decide whether it is in echelon form and, if it is, whether it is also reduced; for one that fails, name the property it breaks. Check echelon form first, since a matrix that is not in echelon form cannot be reduced.
+However, every matrix has exactly one reduced echelon form, no matter what order you perform the operations in. (This fact is stated here without proof.) All echelon forms of the same matrix, including the reduced one, have their leading entries in the same columns.
+
+## Practice: echelon or not?
+
+For each of these six matrices, decide: is it in echelon form? If so, is it reduced? If it fails, which property breaks? Check echelon first, because a matrix that is not echelon cannot be reduced.
 
 ```figure
 judge
-Six matrices to sort: echelon or not, and if echelon, reduced or not.
+Six matrices labelled (a) to (f) for the reader to classify.
 ```
 
 > **Answers.**
 >
-> - (a) Not echelon. Row 2 leads with a 1 in column 2, and row 3 also leads in column 2, with a 2 straight under that 1: properties 2 and 3 both fail.
-> - (b) Echelon, not reduced. The leading entries 2 and 3 are not 1 (property 4), and the 1 above the leading 3 is not zero (property 5).
-> - (c) Reduced. Each leading entry is 1 and alone in its column. As an augmented matrix it reads $x_1 = 4$, $x_2 = -2$, $x_3 = 3$.
-> - (d) Reduced. The 5 in column 2 and the numbers in column 4 are allowed, because neither column holds a leading 1, and the zero row is last.
-> - (e) Not echelon. The zero row is on top (property 1).
-> - (f) Echelon, not reduced. The staircase may start in column 2, and both leading entries are 1, but the 2 above the leading 1 of row 2 breaks property 5.
+> (a) Not echelon. Rows 2 and 3 both lead in column 2, with a 2 straight under the 1: properties 2 and 3 fail.
+>
+> (b) Echelon, not reduced. The leading entries 2 and 3 are not 1 (property 4), and the 1 above the leading 3 is not 0 (property 5).
+>
+> (c) Reduced. Each leading entry is 1, and each is alone in its column. Read as an augmented matrix, the system gives $x_1 = 4$, $x_2 = -2$, $x_3 = 3$.
+>
+> (d) Reduced. The 5 in column 2 and the numbers in column 4 are allowed, because neither column holds a leading 1. The zero row is in last place.
+>
+> (e) Not echelon. The zero row is on top, which breaks property 1.
+>
+> (f) Echelon, not reduced. Starting in column 2 is allowed, and both leading entries are 1, but the 2 above the leading 1 of row 2 breaks property 5.
 
 ## Pivots and pivot columns
 
-In an echelon form each leading entry is called a **pivot**, and a column that holds a pivot is a **pivot column**. Find the pivots of this matrix before looking at the figure, and decide: is column 3 a pivot column?
+A **pivot** is a leading entry of a matrix that is in echelon form. A **pivot column** is a column that holds a pivot.
+
+The [key elements](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) that elimination uses to clear entries sit exactly in the pivot positions. The last pivot may have nothing below it to clear, like the 30 in the first example.
+
+Consider this echelon matrix:
 
 $$
 \begin{bmatrix}
@@ -140,116 +216,194 @@ $$
 \end{bmatrix}
 $$
 
+Before looking at the figure, find the pivots. Is column 3 a pivot column?
+
+The pivots are 3 (column 1), 2 (column 2), 5 (column 4) and 1 (column 5). The pivot columns are 1, 2, 4 and 5. Columns 3 and 6 are not pivot columns. Column 3 holds the values 4 and 6, but neither of those is the first non-zero entry of its row, so neither is a pivot.
+
 ```figure
 pivots
-The pivots are boxed and the pivot columns shaded; the bottom line answers yes or no for each column.
+The echelon matrix with pivots boxed and pivot columns shaded. Each column is marked yes or no.
 ```
 
-Column 3 holds a 4 and a 6, but neither is the first non-zero entry of its row, so it is not a pivot column. Pivots are read from an echelon form, never from the matrix a system starts with, because row operations change which entry comes first in a row. The number of pivots is the rank of the matrix ([post 07](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)).
+Read pivots only after the matrix is in echelon form. Row operations change which entry comes first in a row, so the leading entries of the original matrix are not necessarily the pivots.
 
-The check by eye is a loop over the rows. In code, with a matrix as an array of rows:
+The number of pivots equals the [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) of the matrix.
+
+## The checks as code
+
+Checking these properties by hand is fine for small matrices. For larger ones, or to build intuition by testing examples, here is a direct translation of the rules into code. The matrix is an array of rows.
 
 ```js
-// The leading entry of a row is its first non-zero entry.
-// A zero row has none: findIndex then gives -1.
+// The leading entry of a row is its first
+// non-zero entry. A zero row has none:
+// findIndex then gives -1.
 function leadingColumn(row) {
   return row.findIndex(v => v !== 0);
 }
 
-// Echelon form: zero rows last (property 1), and each leading
-// entry to the right of the one above (property 2).
-// Property 3 follows from these two.
+// Echelon form: zero rows last (property 1),
+// and each leading entry to the right of the
+// one above (property 2). Property 3 follows
+// from these two.
 function isEchelon(m) {
   let above = -1, zeroRowSeen = false;
   for (const row of m) {
     const c = leadingColumn(row);
     if (c === -1) { zeroRowSeen = true; continue; }
-    if (zeroRowSeen) return false;   // breaks 1
-    if (c <= above) return false;    // breaks 2
+    if (zeroRowSeen) return false; // breaks 1
+    if (c <= above) return false;  // breaks 2
     above = c;
   }
   return true;
 }
 
-// Reduced: also every leading entry is 1 (property 4) and is
-// the only non-zero entry in its column (property 5).
+// Reduced: also every leading entry is 1
+// (property 4) and is the only non-zero
+// entry in its column (property 5).
 function isReduced(m) {
   return isEchelon(m) && m.every((row, i) => {
     const c = leadingColumn(row);
     if (c === -1) return true;
-    return row[c] === 1 && m.every((r, k) => k === i || r[c] === 0);
+    return row[c] === 1
+      && m.every((r, k) => k === i || r[c] === 0);
   });
 }
 
-// The pivot columns, counted from 1, of a matrix in echelon form.
+// The pivot columns, counted from 1, of a
+// matrix in echelon form.
 function pivotColumns(m) {
-  return m.map(leadingColumn).filter(c => c !== -1).map(c => c + 1);
+  return m.map(leadingColumn)
+    .filter(c => c !== -1)
+    .map(c => c + 1);
 }
-
-isEchelon([[1, 2, 3, 4], [0, 0, 0, 4], [0, 0, 1, -1], [0, 0, 0, 0]]); // false
-isReduced([[1, 2, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]);               // true
-pivotColumns([[3, 1, 4, 2, 0, 5], [0, 2, 6, 1, 3, 1],
-              [0, 0, 0, 5, 2, 4], [0, 0, 0, 0, 1, 2]]);              // [1, 2, 4, 5]
 ```
+
+`leadingColumn` returns the index of the first non-zero entry, or $-1$ for a zero row. `isEchelon` walks the rows and checks properties 1 and 2 (property 3 follows from them). `isReduced` adds property 4 (leading entry is 1) and property 5 (the only non-zero in its column). `pivotColumns` lists the pivot columns, numbered from 1.
+
+A few calls to try:
+
+```js
+isEchelon([
+  [1, 2, 3, 4],
+  [0, 0, 0, 4],
+  [0, 0, 1, -1],
+  [0, 0, 0, 0]
+]);
+// false
+
+isReduced([
+  [1, 2, 0, 0],
+  [0, 0, 1, 0],
+  [0, 0, 0, 1]
+]);
+// true
+
+pivotColumns([
+  [3, 1, 4, 2, 0, 5],
+  [0, 2, 6, 1, 3, 1],
+  [0, 0, 0, 5, 2, 4],
+  [0, 0, 0, 0, 1, 2]
+]);
+// [1, 2, 4, 5]
+```
+
+This code compares with exactly 0 and 1, which is correct for whole numbers. After decimal arithmetic, tiny rounding leftovers should be [treated as zero first](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/).
 
 ## Free variables
 
-Each column of a coefficient matrix belongs to one unknown: column 1 to $x_1$, column 2 to $x_2$, and so on. The pivot columns split the unknowns into two kinds. An unknown whose column holds a pivot is a **basic variable**. An unknown whose column holds no pivot is a **free variable**: it can take any real number, and the equations then fix the basic variables.
+Each column of the coefficient matrix belongs to one unknown: column 1 to $x_1$, column 2 to $x_2$, and so on. (The $b$ column of the augmented matrix belongs to no unknown, so it is left out of this classification.)
+
+A **basic variable** is one whose column holds a pivot. A **free variable** is one whose column does not. When the system has a solution, the free variables can take any real numbers, and the equations then determine the basic variables.
 
 ```figure
 free
-The pivot columns x1, x3 and x4 are shaded: these are the basic variables. x2 and x5 have no pivot and are free. Each row of the reduced form gives one basic variable in terms of the free ones.
+An augmented matrix in reduced echelon form. Pivot columns are shaded and labelled basic. Non-pivot columns are labelled free. Below, each row is solved for its basic variable.
 ```
 
-Each choice of values for the free variables gives one solution:
+The augmented matrix in the figure has five unknowns and three pivots (in columns 1, 3 and 4). The basic variables are $x_1$, $x_3$ and $x_4$. The free variables are $x_2$ and $x_5$.
+
+Row 1 reads as the equation $x_1 + 3x_2 + 2x_5 = 4$. Because the matrix is in reduced form, the only basic variable in this row is $x_1$. Move the free terms to the right side:
 
 $$
 \begin{aligned}
-x_2 = 0,\ x_5 = 0 &\text{ gives } (4, 0, 1, 2, 0) \\
-x_2 = 1,\ x_5 = 1 &\text{ gives } (-1, 1, 2, -1, 1)
+x_1 &= 4 - 3x_2 - 2x_5 \\
+x_3 &= 1 + x_5 \\
+x_4 &= 2 - 3x_5
 \end{aligned}
 $$
 
-The second one checks in row 1: $-1 + 3 \cdot 1 + 2 \cdot 1 = 4$. Only the free variables can be anything; the basic ones follow from them, which is why the solutions of [post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) lay on one line and not all over the plane.
+Each choice of free values gives one solution, written in the order $(x_1, x_2, x_3, x_4, x_5)$:
 
-Because a free variable can take any value, a system with at least one has infinitely many solutions, provided it has a solution at all. If elimination leaves a row $(0, \dots, 0 \mid c)$ with $c$ not zero, that row reads $0 = c$ and there is no solution, whatever the free variables are. Post 07 counts pivots to tell these cases apart, and [post 08](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/) writes out the whole set of solutions with the free variables as its parameters.
+$$
+\begin{aligned}
+x_2 = 0,\ x_5 = 0
+  &: (4, 0, 1, 2, 0) \\
+x_2 = 1,\ x_5 = 1
+  &: (-1, 1, 2, -1, 1)
+\end{aligned}
+$$
+
+Check the second one in row 1: $-1 + 3 \cdot 1 + 2 \cdot 1 = 4$.
+
+Only the free variables can be chosen freely; the basic ones follow. This is the same reason the [infinitely many solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) of $x + 2y = 4$, $2x + 4y = 8$ were the points of one line, not the whole plane: one variable was free to move, and the other was locked to it.
+
+If the system has a solution and there is at least one free variable, the system has infinitely many solutions. The condition "has a solution" matters: a row $0 \;\; \dots \;\; 0 \mid c$ with $c \neq 0$ reads as $0 = c$, which means no solution, regardless of how many free variables there are.
+
+Telling the cases apart by counting pivots is covered in the post on [rank and solution count](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/). Writing the full set of solutions with the free variables as parameters is covered in the post on [particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/).
+
+## Why this matters for machine learning
+
+In a data set represented as a matrix, each column is a feature. A [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is one that can be computed from the others. When you reduce the matrix, a column that is a sum of multiples of the columns before it gets no pivot. In a system with this matrix as its coefficient matrix, that column's unknown is a free variable.
+
+This has a practical consequence. The [closed form solution of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) requires solving a system of equations. If the feature matrix has a column without a pivot, the system has free variables, and the closed form has no single answer.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| REF | "R E F" | row echelon form |
-| RREF | "R R E F" | reduced row echelon form |
-| $\sim$ | "is row equivalent to" | row operations turn one matrix into the other |
-| $R_3 \to R_3 - 5R_1$ | "R three becomes R three minus five R one" | a row operation (post 05) |
-| $(0, \dots, 0 \mid c)$ | "zeros, bar c" | a row of an augmented matrix that reads $0 = c$ |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| REF | "R E F": row echelon form |
+| RREF | "R R E F": reduced row echelon form |
+| $\sim$ | "is row equivalent to": row operations turn one matrix into the other |
+| $R_3 \to R_3 - 5R_1$ | "R three becomes R three minus five R one": a row operation |
+| $R_2 \leftrightarrow R_3$ | "swap R two and R three": the rows change places |
+| $0 \;\; \dots \;\; 0 \mid c$ | "zeros, bar, c": a row that reads $0 = c$ |
 
 ## What to remember
 
-- Elimination stops at a staircase, the row echelon form, and it applies to any matrix, square or not.
-- The leading entry of a row is its first non-zero entry. Echelon form: zero rows last, each leading entry to the right of the one above, zeros below each leading entry.
-- Reduced echelon form adds: every leading entry is 1, and it is the only non-zero entry in its column. Columns without a leading 1 may hold any numbers.
-- A matrix has many echelon forms but one reduced echelon form, and the leading entries of all of them sit in the same columns.
-- In an echelon form the leading entries are the pivots, and the columns that hold them are the pivot columns. Read pivots only after reducing.
-- Unknowns with a pivot column are basic; the others are free and can take any value. A system with a solution and at least one free variable has infinitely many solutions.
+- Elimination stops at a staircase: row echelon form. It works for any matrix, square or not.
+- Leading entry = first non-zero entry of a row. Echelon: zero rows last; each leading entry to the right of the one above; zeros below each leading entry.
+- Reduced adds: every leading entry is 1, and it is the only non-zero entry in its column. Columns without a leading 1 can hold other numbers.
+- One matrix can have many echelon forms but has exactly one reduced form. The leading entries are always in the same columns.
+- Pivots = leading entries of an echelon form. Their columns = pivot columns. Read them only after reducing to echelon form.
+- Pivot column: basic variable. No pivot: free variable. If the system has a solution and at least one free variable, there are infinitely many solutions.
 
 ## Test yourself
 
-1. For each matrix, given by its rows, say echelon, reduced echelon or neither, and why: (a) $(1, 0, 2)$, $(0, 1, 3)$; (b) $(0, 3, 1)$, $(0, 0, 0)$, $(0, 0, 2)$; (c) $(1, 4, 0)$, $(0, 0, 2)$.
-2. Reduce the matrix with rows $(2, 4, -2, 6)$ and $(0, 0, 3, 9)$ to reduced echelon form, naming each row operation.
-3. Find the error: "In the matrix with rows $(1, 2, 1)$ and $(2, 4, 5)$ both rows lead in column 1, so column 1 is the only pivot column."
-4. An augmented matrix in reduced form, for the unknowns $x_1$ to $x_4$, has the rows $(1, 0, 2, 0 \mid 5)$, $(0, 1, -1, 0 \mid 2)$ and $(0, 0, 0, 1 \mid 3)$. Which unknowns are basic and which free? Give two solutions.
-5. Sketch the shape of a $3 \times 4$ matrix in reduced echelon form with exactly two pivots, the second in column 3, and then fill it with numbers.
-6. From post 04: write the augmented matrix of $x + 2y = 4$, $2x + 4y = 8$, reduce it, and say which unknown is free and what the solutions are.
+1. Each matrix is given by its rows. Classify each as echelon, reduced echelon or neither, and say why. (a) $1, 0, 2$; $0, 1, 3$. (b) $0, 3, 1$; $0, 0, 0$; $0, 0, 2$. (c) $1, 4, 0$; $0, 0, 2$.
+
+2. Reduce the matrix with rows $2, 4, -2, 6$ and $0, 0, 3, 9$ to reduced echelon form. Name each row operation.
+
+3. Find the error: "In the matrix with rows $1, 2, 1$ and $2, 4, 5$, both rows lead in column 1, so column 1 is the only pivot column."
+
+4. The augmented matrix is in reduced form, with unknowns $x_1$ to $x_4$ and rows $1, 0, 2, 0 \mid 5$; $0, 1, -1, 0 \mid 2$; $0, 0, 0, 1 \mid 3$. Which variables are basic and which are free? Give two solutions.
+
+5. Sketch the shape of a $3 \times 4$ matrix in reduced echelon form with exactly two pivots, the second in column 3. Then fill it with numbers.
+
+6. Write the augmented matrix of $x + 2y = 4$, $2x + 4y = 8$, reduce it, say which unknown is free, and describe the solutions.
 
 > **Answers.**
 >
-> 1. (a) Reduced: leading 1s in columns 1 and 2, each alone in its column; column 3 has no leading entry, so its 2 and 3 are allowed. (b) Neither: the zero row is above a non-zero row (property 1). (c) Echelon, not reduced: the leading entry of row 2 is 2, not 1 (property 4).
-> 2. $R_1 \to \tfrac12 R_1$ gives $(1, 2, -1, 3)$; $R_2 \to \tfrac13 R_2$ gives $(0, 0, 1, 3)$; $R_1 \to R_1 + R_2$ gives $(1, 2, 0, 6)$. The result has rows $(1, 2, 0, 6)$ and $(0, 0, 1, 3)$.
-> 3. Pivots are read only from an echelon form. $R_2 \to R_2 - 2R_1$ gives the row $(0, 0, 3)$, so the pivot columns are 1 and 3.
-> 4. Basic: $x_1$, $x_2$, $x_4$; free: $x_3$. The rows give $x_1 = 5 - 2x_3$, $x_2 = 2 + x_3$, $x_4 = 3$. With $x_3 = 0$: $(5, 2, 0, 3)$; with $x_3 = 1$: $(3, 3, 1, 3)$.
-> 5. Row 1 has its leading 1 in column 1 or 2, row 2 has its leading 1 in column 3, and row 3 is all zeros. Column 3 is 0 above its leading 1. For example, rows $(1, 7, 0, 2)$, $(0, 0, 1, 5)$, $(0, 0, 0, 0)$: the 7, the 2 and the 5 can be any numbers.
-> 6. The rows are $(1, 2 \mid 4)$ and $(2, 4 \mid 8)$, and $R_2 \to R_2 - 2R_1$ gives the rows $(1, 2 \mid 4)$ and $(0, 0 \mid 0)$, already reduced. $x$ is basic and $y$ is free: $x = 4 - 2y$, the points of the line $x + 2y = 4$. The zero row is the $0 = 0$ that elimination left in post 04.
+> 1. (a) Reduced. The leading 1s are in columns 1 and 2, each alone in its column. Column 3 has no leading entry, so the 2 and 3 there are allowed. (b) Neither. A zero row sits above a non-zero row: property 1 fails. (c) Echelon, not reduced. The leading entry of row 2 is 2, not 1: property 4 fails.
+>
+> 2. $R_1 \to \tfrac12 R_1$: row 1 becomes $1, 2, -1, 3$. $R_2 \to \tfrac13 R_2$: row 2 becomes $0, 0, 1, 3$. $R_1 \to R_1 + R_2$: row 1 becomes $1, 2, 0, 6$. Result: rows $1, 2, 0, 6$ and $0, 0, 1, 3$.
+>
+> 3. The matrix is not in echelon form yet, so you cannot read off pivots. Apply $R_2 \to R_2 - 2R_1$ to get row 2 as $0, 0, 3$. Now it is echelon, and the pivot columns are 1 and 3.
+>
+> 4. Basic: $x_1$, $x_2$, $x_4$ (pivot columns 1, 2 and 4). Free: $x_3$. From the rows: $x_1 = 5 - 2x_3$, $x_2 = 2 + x_3$, $x_4 = 3$. With $x_3 = 0$: $(5, 2, 0, 3)$. With $x_3 = 1$: $(3, 3, 1, 3)$.
+>
+> 5. Row 1 has a leading 1 in column 1 or 2. Row 2 has a leading 1 in column 3. Row 3 is all zeros. Column 3 must have a 0 above its leading 1. One example: rows $1, 7, 0, 2$; $0, 0, 1, 5$; $0, 0, 0, 0$. The 7, 2 and 5 can be any numbers.
+>
+> 6. Augmented matrix: rows $1, 2 \mid 4$ and $2, 4 \mid 8$. Apply $R_2 \to R_2 - 2R_1$: rows $1, 2 \mid 4$ and $0, 0 \mid 0$. This is already reduced. $x$ is basic, $y$ is free. $x = 4 - 2y$, which traces the [line $x + 2y = 4$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/). The zero row corresponds to the $0 = 0$ found there by hand. In that post $x$ was the variable chosen freely and $y$ followed: the same set of points, with the other unknown playing the free role.
 
 ## Figures
 
@@ -791,4 +945,3 @@ Because a free variable can take any value, a system with at least one has infin
   <text class="fig-note" x="292" y="168" text-anchor="end">x<tspan dy="3">2</tspan><tspan dy="-3">, x</tspan><tspan dy="3">5</tspan><tspan dy="-3">: any numbers</tspan></text>
 </svg>
 ```
-
