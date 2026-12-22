@@ -35,6 +35,16 @@ Write in the job folder:
 4. `job.json`: `{"title": "...", "date": "YYYY-MM-DD"}`: the existing post's title without
    `[Draft] ` and its date, or the map's.
 
+Also:
+
+- Skim the earlier posts of the week, already on the site, so that you link to what they
+  explain and do not repeat it. The job folder of the post before shows the kind of files wanted.
+- State the condition on every general fact: the writer drops it otherwise.
+- No section letters or numbers the writer could quote.
+- A live demo the map proposes for a new post is left out for now: draw a still figure.
+- No mention of marks or exam rules.
+- A matrix or symbol has the same name in the figures as in the facts.
+
 New figures are measured before you finish: put them in a temporary post in the week's blog
 folder, run `python3 -I .claude/skills/visuals/scripts/figure-check.py FILE` and
 `node .claude/skills/ln/scripts/look.cjs ADDRESS OUTDIR` (dev server on port 4322 is running),

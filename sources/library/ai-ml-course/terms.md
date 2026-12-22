@@ -270,9 +270,22 @@ link back to those posts.
 | algebraic, geometric multiplicity | How many times an eigenvalue is a root of the characteristic polynomial; the dimension of its eigenspace, never larger |  | mfml/week-04/04-a-3x3-eigen-example-and-multiplicity |
 | defective matrix | A matrix with some eigenvalue whose geometric multiplicity is below its algebraic one, so it has too few independent eigenvectors |  | mfml/week-04/04-a-3x3-eigen-example-and-multiplicity |
 | spectral theorem | A real symmetric matrix has real eigenvalues and an orthonormal basis of eigenvectors |  | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
-| eigendecomposition | A matrix written from its eigenvectors and eigenvalues. Preview only so far | A = Q Lambda Q^T | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
+| eigendecomposition | A square matrix written from its eigenvectors (columns of P) and eigenvalues (diagonal of D); exists when there are n independent eigenvectors (previewed for symmetric matrices, as A = Q Lambda Q^T, in mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem) | A = P D P^-1 | mfml/week-05/02-the-eigendecomposition |
 | complex conjugate, conjugate transpose | a + bi turned into a - bi; the transpose with every entry conjugated | z-bar, x^H | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
 | Hermitian matrix | A complex matrix equal to its conjugate transpose; the complex form of symmetric | A^H = A | mfml/week-04/05-symmetric-matrices-and-the-spectral-theorem |
+| strictly, unit lower (upper) triangular | A triangular matrix whose diagonal is all 0; one whose diagonal is all 1 |  | mfml/week-05/01-diagonal-matrices-and-diagonalization |
+| negative definite, negative semi-definite, indefinite | x^T A x below 0 for every non-zero x; never above 0; above 0 for some x and below 0 for others. For a diagonal matrix the signs of the diagonal decide |  | mfml/week-05/01-diagonal-matrices-and-diagonalization |
+| diagonalizable | Said of a square matrix A that some invertible P turns into a diagonal D; true exactly when A has n independent eigenvectors | D = P^-1 A P | mfml/week-05/01-diagonal-matrices-and-diagonalization |
+| similar matrices | A and B with B = P^-1 A P for some invertible P; they share eigenvalues, trace and determinant |  | mfml/week-05/01-diagonal-matrices-and-diagonalization |
+| cofactor matrix, adjugate | The grid of all cofactors; its transpose, which divided by the determinant gives the inverse | adj(P) | mfml/week-05/02-the-eigendecomposition |
+| singular value decomposition (SVD) | Any m by n matrix written as an orthogonal matrix, a diagonal-shaped one and another orthogonal one: turn, stretch, turn | A = U Sigma V^T | mfml/week-05/03-the-singular-value-decomposition |
+| singular value | The square root of an eigenvalue of A^T A, never negative; a stretch factor of A | sigma_i | mfml/week-05/03-the-singular-value-decomposition |
+| left, right singular vectors | The columns of U, eigenvectors of A A^T; the columns of V, eigenvectors of A^T A | u_i, v_i | mfml/week-05/03-the-singular-value-decomposition |
+| rank-one matrix (layer) | A matrix of rank 1: a non-zero column times a non-zero row | sigma_i u_i v_i^T | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
+| rank-k (low-rank) approximation | The first k layers of the SVD added up, a copy of A stored in fewer numbers (first met in mfml/week-01/01-why-linear-algebra) | A-hat(k) | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
+| Eckart-Young theorem | No matrix of rank at most k is closer to A in the spectral norm than its rank-k approximation; the gap is sigma_(k+1) |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
+| power iteration | Multiplying a vector by A^T A and rescaling, again and again, until it points along the first right singular vector |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
+| Frobenius norm | The square root of the sum of the squares of all entries of a matrix |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
 
 ## Introduction to Statistical Methods
 
@@ -515,7 +528,7 @@ posts remind the reader of each and link back.
 | numerically unstable | A calculation that breaks down, as when a value overflows to infinity or NaN and spreads to every value computed from it |  | dnn/week-06/06-depth-width-and-training-in-practice |
 | switched off, dead (ReLU neuron) | A ReLU neuron whose output is 0 for one input; one whose output is 0 for every input, so it never learns again |  | dnn/week-07/01-a-2-3-2-network-forward-pass-and-loss |
 | outer product | A column times a row: a grid whose entry (k, j) is entry k of the column times entry j of the row | delta^[2] (a^[1])^T | dnn/week-07/02-backpropagation-through-the-2-3-2-network |
-| spectral norm | The largest factor by which a matrix stretches any vector | \|\|W\|\| = max \|Wv\| / \|v\| | dnn/week-07/03-gradient-flow-and-the-derivatives-to-remember |
+| spectral norm | The largest factor by which a matrix stretches any vector; equal to its largest singular value (shown in mfml/week-05/05-low-rank-approximation-and-the-spectral-norm) | \|\|W\|\| = max \|Wv\| / \|v\| | dnn/week-07/03-gradient-flow-and-the-derivatives-to-remember |
 | sign function | +1 for a positive number and -1 for a negative one; code uses 0 at 0 | sign(e) | dnn/week-07/03-gradient-flow-and-the-derivatives-to-remember |
 | grayscale, intensity | An image made only of shades of grey; the number of one pixel, how bright it is |  | dnn/week-07/04-why-images-need-a-different-network |
 | shape (of an image) | An image's size written as height by width by channels | H x W x C | dnn/week-07/04-why-images-need-a-different-network |

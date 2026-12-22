@@ -4,6 +4,11 @@ Opus 4.6 wrote `draft.md` in the job folder your prompt names. You are the techn
 owner likes its style: **correct only what is wrong and leave the wording alone.** Do not run
 or follow the plain-writing skill, and do not smooth, shorten or improve prose.
 
+0. If your prompt says to write the draft first: run
+   `python3 -I .claude/skills/ln/scripts/write-posts.py JOB` in the foreground with a 600000 ms
+   timeout (2 to 5 minutes), and read the rules and sources meanwhile or after. `LOOK` lists
+   things to fix by hand. Run it once more only if the draft is missing or cut off. Never write
+   or rewrite the post yourself: after two failures, stop and report the exact error.
 1. Read the draft against `notes.md`, the week's `topic-map.md` section and, for doubts, the
    transcript or slides. For a rewritten post, also against the old one
    (`git show HEAD:PATH`), for lost facts only.
