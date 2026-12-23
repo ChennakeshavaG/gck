@@ -1,7 +1,6 @@
 ---
 title: "The perceptron: a neuron that draws a line"
 date: 2026-11-01
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A single neuron with a step function splits data points with a straight line, enough to compute AND by hand."
 ---
 

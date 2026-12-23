@@ -1,7 +1,6 @@
 ---
 title: "Convolution by hand: a kernel, its feature map, and why it needs so few weights"
 date: 2026-12-13
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The arithmetic of convolution on a 5 by 5 image, the size of the feature map, and how local connectivity and parameter sharing cut hundreds of weights to a handful."
 ---
 

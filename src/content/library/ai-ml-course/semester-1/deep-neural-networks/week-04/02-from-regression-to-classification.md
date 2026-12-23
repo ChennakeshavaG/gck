@@ -1,7 +1,6 @@
 ---
 title: "From regression to classification"
 date: 2026-11-22
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A regression model gives a number; a classifier picks a category. A threshold connects them, but a straight line has problems that need a new kind of function."
 ---
 

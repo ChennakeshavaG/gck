@@ -1,7 +1,6 @@
 ---
 title: "Week 3"
 description: "Linear regression as one neuron trained by gradient descent, derived, computed, and checked by hand."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/) ended with a problem: the step function inside the perceptron has no useful slope, so gradient descent cannot work with it. This week removes that step function. The same neuron, with the identity in its place, predicts a number instead of a class. That is linear regression written as a single neuron, and it is the smallest network that gradient descent can train.

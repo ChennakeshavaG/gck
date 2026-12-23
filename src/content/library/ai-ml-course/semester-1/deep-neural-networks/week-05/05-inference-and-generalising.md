@@ -1,7 +1,6 @@
 ---
 title: "Using the trained model, and learning that generalises"
 date: 2026-11-29
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Inference with the trained weights, decision regions, underfitting, overfitting, and regularization."
 ---
 

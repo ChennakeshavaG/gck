@@ -1,7 +1,6 @@
 ---
 title: "Logic gates, and how a perceptron learns its weights"
 date: 2026-11-01
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Finding perceptron weights for OR, NAND, NOR and NOT by hand, then letting the perceptron learning algorithm find them on its own."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Depth, width and designing a network that trains well"
 date: 2026-12-06
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How to choose the shape, starting weights, and training settings of a deep network, and how to tell from the loss curves whether it is working."
 ---
 

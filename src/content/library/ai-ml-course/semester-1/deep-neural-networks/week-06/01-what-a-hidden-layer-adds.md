@@ -1,7 +1,6 @@
 ---
 title: "What a hidden layer adds: learned features and the bend"
 date: 2026-12-06
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A hidden layer gives a network two things a single neuron cannot have: features it learns for itself, and a non-linear bend between layers."
 ---
 

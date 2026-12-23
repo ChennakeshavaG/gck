@@ -1,7 +1,6 @@
 ---
 title: "How a CNN is built: layers of features, pooling, and the fully connected end"
 date: 2026-12-13
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Convolution finds small patterns, pooling shrinks the grid, the two repeat so later layers see larger parts of the image, and what is left becomes one row for a fully connected network that gives the class scores."
 ---
 

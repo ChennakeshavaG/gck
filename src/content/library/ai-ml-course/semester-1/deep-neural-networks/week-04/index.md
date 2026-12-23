@@ -1,7 +1,6 @@
 ---
 title: "Week 4"
 description: "A single neuron learns to classify: the sigmoid, binary cross-entropy, stochastic gradient descent, and scoring a classifier."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/) trained one neuron for regression by gradient descent, with the update derived by the chain rule and written in matrix form. This week starts with one more regression step, worked on three patients with two features.

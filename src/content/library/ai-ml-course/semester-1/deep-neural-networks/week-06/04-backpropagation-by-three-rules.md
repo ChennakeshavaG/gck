@@ -1,7 +1,6 @@
 ---
 title: "Backpropagation through the network: three rules, the update, and why it is fast"
 date: 2026-12-06
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The three rules of backpropagation applied to a 2-3-2-1 network, every gradient worked by hand, the weight update, the training loop in NumPy, and why it costs only about two forward passes."
 ---
 

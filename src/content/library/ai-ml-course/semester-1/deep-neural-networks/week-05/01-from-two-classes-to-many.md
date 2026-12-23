@@ -1,7 +1,6 @@
 ---
 title: "From two classes to many: the multi-class model"
 date: 2026-11-29
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Widening the binary classifier to K classes: one output neuron per class, the weight matrix, logits from a single matrix product, and why the boundaries stay straight."
 ---
 

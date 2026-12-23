@@ -1,7 +1,6 @@
 ---
 title: "A network with two hidden layers: the forward pass, the parameters, and predictions"
 date: 2026-12-06
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Every number in the forward pass of a 2-3-2-1 network, from inputs to prediction, then parameter counting, batches, and inference."
 ---
 

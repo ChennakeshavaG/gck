@@ -1,7 +1,6 @@
 ---
 title: "Backpropagation by hand: errors, gradients and one update"
 date: 2026-12-13
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Working backward through a small network to find every gradient by hand, then updating the weights once."
 ---
 

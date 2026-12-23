@@ -1,7 +1,6 @@
 ---
 title: "Convolution, ReLU and pooling, one step at a time"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "One 3 by 3 filter on a 6 by 6 image, every value by hand, then ReLU and pooling."
 ---
 

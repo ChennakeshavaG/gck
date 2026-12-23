@@ -1,7 +1,6 @@
 ---
 title: "From a brain cell to an artificial neuron: weights and the bias"
 date: 2026-11-01
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "What one neuron computes, which of its numbers training can change, and why it needs a bias."
 ---
 

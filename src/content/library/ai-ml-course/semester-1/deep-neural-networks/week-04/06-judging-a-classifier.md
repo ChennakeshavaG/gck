@@ -1,7 +1,6 @@
 ---
 title: "Judging a classifier: the confusion matrix, precision, recall and F1"
 date: 2026-11-22
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Four counts, four scores, and a threshold: how to tell whether a classifier is doing its job."
 ---
 

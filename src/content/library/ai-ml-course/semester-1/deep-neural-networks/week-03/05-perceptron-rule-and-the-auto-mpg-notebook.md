@@ -1,7 +1,6 @@
 ---
 title: "The perceptron rule against gradient descent, and one neuron trained in TensorFlow"
 date: 2026-11-15
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The perceptron update and gradient descent look identical on paper. This post shows where they differ, then trains a single neuron on real car data in TensorFlow."
 ---
 

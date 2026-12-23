@@ -1,7 +1,6 @@
 ---
 title: "Week 6"
 description: "Hidden layers, backpropagation through a deep network, activation functions, and practical choices for depth and width."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/) ended with softmax, categorical cross-entropy and mini-batches, but every model trained so far has been a single layer of weights, with no hidden layer to learn features of its own. This week adds hidden layers, and with them the ability to learn representations from data. The subject is deep feedforward networks.

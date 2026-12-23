@@ -1,7 +1,6 @@
 ---
 title: "Softmax: turning K scores into probabilities"
 date: 2026-11-29
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The softmax function takes K real-valued scores and returns K numbers that are all positive and add to 1, ready to be used as probabilities."
 ---
 

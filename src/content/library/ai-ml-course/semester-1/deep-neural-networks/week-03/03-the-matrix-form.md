@@ -1,7 +1,6 @@
 ---
 title: "All examples at once: the design matrix and the gradient in matrix form"
 date: 2026-11-15
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How matrices turn a loop over training examples into one product for predictions and one for the gradient."
 ---
 

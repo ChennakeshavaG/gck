@@ -1,7 +1,6 @@
 ---
 title: "How a CNN learns its kernels: backpropagation through convolution and pooling"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Kernel values are weights trained by gradient descent; their gradient sums one share per position, and that sum is itself a convolution. Pooling has no weights and sends the gradient back to the cells that made its output."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "One neuron trained by hand: the forward pass, the chain rule and the update"
 date: 2026-12-06
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Every number of one training step, worked by hand on a sigmoid neuron: forward pass, backward pass, update, and a second pass to check the loss fell."
 ---
 

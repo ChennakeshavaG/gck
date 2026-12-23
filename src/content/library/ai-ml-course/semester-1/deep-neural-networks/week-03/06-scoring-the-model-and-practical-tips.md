@@ -1,7 +1,6 @@
 ---
 title: "Scoring a regression network, and making training work"
 date: 2026-11-15
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Four scores for a regression model, what makes an RMSE acceptable, and the practical side of gradient descent: learning rate, stopping, scaling, and debugging."
 ---
 

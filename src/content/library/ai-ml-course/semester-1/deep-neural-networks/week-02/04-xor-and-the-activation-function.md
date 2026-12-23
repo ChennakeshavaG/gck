@@ -1,7 +1,6 @@
 ---
 title: "XOR, the limit of one line, and the activation function"
 date: 2026-11-01
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A single perceptron draws one straight line. XOR needs more. Stacking linear layers does not help, but a bend between the layers does."
 ---
 

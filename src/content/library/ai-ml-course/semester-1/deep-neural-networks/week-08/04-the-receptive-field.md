@@ -1,7 +1,6 @@
 ---
 title: "The receptive field: how much of the image one value sees"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How large a patch of the input one value of a CNN depends on, counted from kernel sizes and strides, and why most CNNs stack small kernels."
 ---
 

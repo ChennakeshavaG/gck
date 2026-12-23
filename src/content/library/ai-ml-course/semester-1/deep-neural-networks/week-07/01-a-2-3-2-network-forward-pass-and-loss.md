@@ -1,7 +1,6 @@
 ---
 title: "A 2-3-2 network by hand: the forward pass and the loss"
 date: 2026-12-13
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Every number in the forward pass and loss of a small network with ReLU, sigmoid, and binary cross-entropy, worked by hand."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Gradient descent for one neuron, derived with the chain rule"
 date: 2026-11-15
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The chain rule applied step by step to a linear neuron's loss, arriving at the gradient descent update rules for weight and bias."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "A tour of the networks this course covers"
 date: 2026-10-25
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A first look at four families of neural network: CNN, RNN, LSTM and transformer, what problem each one solves, and where they are used."
 ---
 

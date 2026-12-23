@@ -1,7 +1,6 @@
 ---
 title: "One step of mini-batch SGD, by hand"
 date: 2026-11-29
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Walking through one weight update of mini-batch gradient descent on a three-class softmax model, with every matrix written out."
 ---
 

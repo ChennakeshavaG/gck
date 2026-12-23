@@ -1,7 +1,6 @@
 ---
 title: "Week 1"
 description: "What deep learning is, the families of network, how any model learns from its error, and why some data needs a deep network."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 This is the first week of Deep Neural Networks. It assumes the [Machine Learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/) subject up to its week 5, where you worked with supervised learning, linear regression, cost functions, gradient descent and overfitting. It also assumes the early weeks of [Mathematical Foundations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/); ideas from both subjects get a short reminder and a link when they come up.

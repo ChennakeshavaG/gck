@@ -1,7 +1,6 @@
 ---
 title: "Binary cross-entropy: the loss for one neuron that says yes or no"
 date: 2026-11-22
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Where binary cross-entropy comes from, why it beats squared error for a sigmoid neuron, and the gradient that makes training simple."
 ---
 

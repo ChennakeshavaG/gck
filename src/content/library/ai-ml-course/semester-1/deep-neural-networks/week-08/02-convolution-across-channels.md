@@ -1,7 +1,6 @@
 ---
 title: "Convolution across colour channels, and stacks of feature maps"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A filter on a colour image reaches through all three channels, giving one feature map. Many filters give a stack of maps. Through a network, maps shrink and channels grow, and that decides the memory of each layer."
 ---
 

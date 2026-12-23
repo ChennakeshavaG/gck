@@ -1,7 +1,6 @@
 ---
 title: "Scoring a multi-class model: per-class metrics, averages and top-K"
 date: 2026-11-29
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How to read a K-by-K confusion matrix, extract precision, recall and F1 for each class, combine them with macro and weighted averages, and measure top-K accuracy."
 ---
 

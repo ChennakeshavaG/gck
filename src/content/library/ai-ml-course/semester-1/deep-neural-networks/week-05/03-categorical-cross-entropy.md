@@ -1,7 +1,6 @@
 ---
 title: "Categorical cross-entropy: the loss for K classes"
 date: 2026-11-29
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The loss function that trains a classifier with any number of classes, built from the same ideas as binary cross-entropy."
 ---
 

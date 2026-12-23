@@ -1,7 +1,6 @@
 ---
 title: "Data, features and labels"
 date: 2026-10-25
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "What counts as one example, one feature and one label, from a table of houses to an image of 150,000 numbers."
 ---
 

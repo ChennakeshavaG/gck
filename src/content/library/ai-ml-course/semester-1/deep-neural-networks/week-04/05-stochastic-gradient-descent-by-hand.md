@@ -1,7 +1,6 @@
 ---
 title: "Batch, stochastic and mini-batch, and SGD worked by hand"
 date: 2026-11-22
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The three ways to time a weight update, two SGD steps worked through, and the same neuron in NumPy."
 ---
 

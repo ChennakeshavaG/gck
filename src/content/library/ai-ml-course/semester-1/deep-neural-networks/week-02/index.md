@@ -1,7 +1,6 @@
 ---
 title: "Week 2"
 description: "One neuron up close: its weights, bias, activation function, the line it draws, how it learns, and the problem that needs a hidden layer."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/) looked at the network as a whole: what deep learning is, the families of network, how any model learns from its error, and why some data needs a deep network. This week looks at a single neuron up close.

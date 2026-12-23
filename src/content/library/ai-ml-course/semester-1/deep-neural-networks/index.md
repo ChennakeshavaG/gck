@@ -1,4 +1,4 @@
 ---
 title: "Deep Neural Networks"
-ai: "Generated with Opus 5.5. Knowledge sourced from lecture materials."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---

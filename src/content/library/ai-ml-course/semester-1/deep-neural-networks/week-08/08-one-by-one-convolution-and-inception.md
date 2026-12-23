@@ -1,7 +1,6 @@
 ---
 title: "The 1 x 1 convolution, bottlenecks and the Inception module"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How a single-pixel filter mixes channels, cuts the cost of a larger convolution about ten times, and makes Network in Network, the Inception module and ResNet's bottleneck block affordable."
 ---
 

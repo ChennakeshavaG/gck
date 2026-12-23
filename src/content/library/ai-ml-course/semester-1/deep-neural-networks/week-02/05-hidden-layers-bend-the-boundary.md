@@ -1,7 +1,6 @@
 ---
 title: "How hidden layers bend the boundary"
 date: 2026-11-01
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A hidden layer moves every input point to new coordinates, where one straight cut may be able to split the classes."
 ---
 

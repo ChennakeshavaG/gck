@@ -1,7 +1,6 @@
 ---
 title: "Regression, binary and multi-class side by side, and in code"
 date: 2026-11-29
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The three single-layer models compared in one table, one shared training loop, and two TensorFlow programs on real data."
 ---
 

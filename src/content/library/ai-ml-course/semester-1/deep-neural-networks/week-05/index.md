@@ -1,7 +1,6 @@
 ---
 title: "Week 5"
 description: "Classification with many classes: softmax, categorical cross-entropy, one step of mini-batch SGD by hand, and how to score the model."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 4](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/) worked with two classes: one sigmoid neuron, binary cross-entropy, SGD by hand, and the scores of a classifier. This week moves to more than two classes. One output neuron per class replaces the single neuron, softmax takes the place of the sigmoid, and categorical cross-entropy takes the place of binary cross-entropy. The training loop stays the same. With two classes, softmax reduces to the sigmoid and the new loss reduces to the old one, so week 4's model is a special case of this week's.

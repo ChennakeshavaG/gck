@@ -1,7 +1,6 @@
 ---
 title: "Residual connections, and the CNNs everyone builds on"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "LeNet to VGG shared one pipeline, deeper each time. Then extra layers made training worse. ResNet's shortcut, which adds a block's input to its output, lets 50 to 152 layers train. A new image model usually starts from one of these designs."
 ---
 

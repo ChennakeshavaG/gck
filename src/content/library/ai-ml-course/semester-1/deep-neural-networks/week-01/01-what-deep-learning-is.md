@@ -1,7 +1,6 @@
 ---
 title: "What deep learning is: layers, depth and where it sits"
 date: 2026-10-25
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Neural networks, layers, depth, feedforward chains, and where deep learning fits among AI, machine learning and data science."
 ---
 

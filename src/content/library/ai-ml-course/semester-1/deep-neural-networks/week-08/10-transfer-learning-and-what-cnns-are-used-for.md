@@ -1,7 +1,6 @@
 ---
 title: "Transfer learning, and what CNNs are used for"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A CNN trained on a million photos already knows edges, textures and parts. A new image task reuses that network and trains only the layers it needs. How much to retrain depends on data size and similarity."
 ---
 

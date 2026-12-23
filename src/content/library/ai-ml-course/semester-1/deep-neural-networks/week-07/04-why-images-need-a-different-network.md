@@ -1,7 +1,6 @@
 ---
 title: "Images as numbers, and why a fully connected network fails on them"
 date: 2026-12-13
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "What a network actually receives when you give it an image, and the two reasons a fully connected layer is the wrong tool for the job."
 ---
 

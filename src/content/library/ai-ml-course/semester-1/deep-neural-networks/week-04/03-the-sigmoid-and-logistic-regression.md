@@ -1,7 +1,6 @@
 ---
 title: "The sigmoid, and logistic regression as one neuron"
 date: 2026-11-22
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The sigmoid function turns a linear score into a probability, which makes one neuron a binary classifier with a straight boundary."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Why deep learning, and how a deep network trains"
 date: 2026-10-25
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Three traits of data that call for a deep network, how one neuron computes, why linear layers collapse, and how backpropagation sends the error backward through every weight."
 ---
 

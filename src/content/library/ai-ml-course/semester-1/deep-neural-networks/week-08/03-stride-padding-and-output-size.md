@@ -1,7 +1,6 @@
 ---
 title: "Stride, padding and the output-size formula"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How stride and padding set the size of a feature map, where the floor and the + 1 in the output-size formula come from, and reading the sizes of a whole network forwards and backwards."
 ---
 

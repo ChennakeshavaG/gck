@@ -1,7 +1,6 @@
 ---
 title: "The loss bowl, the learning rate, and one step by hand"
 date: 2026-11-15
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Why the loss is half the squared error, what the learning rate does, and a gradient descent step worked through with every number."
 ---
 

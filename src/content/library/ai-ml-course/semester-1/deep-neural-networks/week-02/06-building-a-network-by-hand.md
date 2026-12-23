@@ -1,7 +1,6 @@
 ---
 title: "Building a small network by hand"
 date: 2026-11-01
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Weights and biases for logic gates, truth tables, regions on a map, and multi-input XOR, all worked out without training."
 ---
 

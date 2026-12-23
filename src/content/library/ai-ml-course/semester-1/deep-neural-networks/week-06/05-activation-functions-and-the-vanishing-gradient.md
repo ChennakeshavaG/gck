@@ -1,7 +1,6 @@
 ---
 title: "Choosing activation functions: slopes, the vanishing gradient and ReLU"
 date: 2026-12-06
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Why sigmoid shrinks the gradient at every layer, how ReLU avoids it, and what can go wrong with each choice."
 ---
 

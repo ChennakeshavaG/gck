@@ -1,7 +1,6 @@
 ---
 title: "How a model learns from its error"
 date: 2026-10-25
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The training loop behind both a straight line and a deep network: predict, measure the loss, update the parameters, repeat."
 ---
 

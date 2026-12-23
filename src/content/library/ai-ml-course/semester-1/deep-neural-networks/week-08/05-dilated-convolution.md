@@ -1,7 +1,6 @@
 ---
 title: "Dilated convolution: a wider view for the same weights"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Spreading a kernel's weights apart so one layer sees a 5 by 5 or 7 by 7 patch with only nine weights, while the feature map keeps its full size. That is what a network needs when it must label every pixel and still see wide context."
 ---
 

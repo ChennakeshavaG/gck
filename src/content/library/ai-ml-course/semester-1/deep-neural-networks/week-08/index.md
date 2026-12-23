@@ -1,7 +1,6 @@
 ---
 title: "Week 8"
 description: "Finishing convolutional networks: numerical problems, architectures from LeNet to ResNet, and transfer learning."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 7](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/) introduced convolutional networks (CNNs): images as grids of numbers, a kernel worked by hand, and how a CNN is built. This week finishes the topic, mostly through numbers. Every numerical problem shared for CNNs is worked in the post whose idea it tests. Ideas from week 7 get a one-line reminder and a link; read the pages in order.

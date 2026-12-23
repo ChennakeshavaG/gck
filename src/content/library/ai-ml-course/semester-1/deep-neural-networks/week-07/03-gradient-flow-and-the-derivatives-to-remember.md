@@ -1,7 +1,6 @@
 ---
 title: "How gradients shrink with depth, and the derivatives to remember"
 date: 2026-12-13
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Why errors fade as they travel backward through layers, and the activation and loss derivatives that every backward pass needs."
 ---
 

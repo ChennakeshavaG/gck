@@ -1,7 +1,6 @@
 ---
 title: "Week 7"
 description: "A full training step by hand, the derivatives to remember, and the first look at convolutional networks."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 This week has two halves. The first finishes fully connected networks. You work one complete training step of a small network by hand, from the forward pass and the loss to the backward pass and the update. Then you see how the error shrinks on its way back through many layers, and collect the derivatives worth knowing by heart.

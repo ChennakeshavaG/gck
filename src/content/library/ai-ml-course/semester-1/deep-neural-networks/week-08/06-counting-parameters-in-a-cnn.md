@@ -1,7 +1,6 @@
 ---
 title: "Counting the parameters of a CNN, layer by layer"
 date: 2026-12-20
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "One counting rule per kind of layer, worked examples from small networks to VGG-16, and why most weights sit in the fully connected end."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "One neuron for regression: the model and its symbols"
 date: 2026-11-15
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A single neuron with the identity activation gives linear regression, the smallest network trained by gradient descent."
 ---
 

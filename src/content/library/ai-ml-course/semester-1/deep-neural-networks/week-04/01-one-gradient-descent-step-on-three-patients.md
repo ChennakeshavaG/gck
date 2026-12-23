@@ -1,7 +1,6 @@
 ---
 title: "One step of gradient descent on three patients"
 date: 2026-11-22
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "One gradient descent step on two medical features, checking the cost before and after, and seeing what happens when inputs are not scaled."
 ---
 
