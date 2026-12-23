@@ -1,533 +1,1081 @@
 ---
-title: "Mathematical Foundations: what the mid-sem asks"
-date: 2026-12-19
-description: "The topics past MFML mid-sem papers ask most, each with a fresh practice question and a worked answer, and an order to practise them in."
+title: "Mathematical Foundations: mid-sem revision"
+date: 2026-12-23
+description: "A topic-by-topic revision guide for the mid-semester exam, with counts from past papers, formulas to know, worked practice and common mistakes."
 ---
 
-The mid-semester exam for Mathematical Foundations for Machine Learning (MFML) is on 26 December 2026. It covers lecture sessions 1 to 8: linear systems, vector spaces, inner products, eigenvalues, matrix factorizations and the calculus of functions of several variables.
+This page covers weeks 1 through 8, from systems of linear equations to maxima and minima without constraints. Every topic has the formula to know by heart, a practice question with a full worked answer, and a mistake that costs marks.
 
-The counts below come from 10 past mid-sem papers, from 2020 to January 2026. Each paper is out of 30 marks. A topic's count is the number of those 10 papers that ask it at least once, so "8 of 10" means eight papers have a question or part on it.
+There is also a [practice paper](/library/ai-ml-course/semester-1/mid-sem-revision/05-mathematical-foundations-practice-paper/) on its own page. Work through it in two hours, without notes, once the topics below feel solid.
 
-Answer keys for these papers are passed around among students, and some of them have mistakes: an arithmetic slip in a worked solution, or critical points classified as the wrong kind. Check each step yourself before you trust a key.
+**Convention.** Vectors written inside a sentence appear as rows, like $(1, 2, -1)$, but they mean column vectors. This keeps the sentences readable without changing any calculation.
 
-## How the newest papers are set
+## The exam
 
-The four newest papers (June 2025, July 2025, December 2025 and January 2026) follow one plan. The question numbers move around from paper to paper, but each has these parts:
+The exam is on 26 December 2026, for 30 marks. Ten past mid-semester papers were read for this page, each of 30 marks. The newest four were closed book, with five or six questions made of short parts with numbers. In those papers a single matrix or function often runs through an entire question. The June and July 2025 papers state two hours. Older papers lean more toward proofs and true-or-false reasoning.
 
-1. **A linear system.** Row reduce to echelon form (each row starts further right than the one above), give the rank (the number of pivots, the first non-zero entries of the rows), solve or classify, and often read the determinant off the echelon form. 4 to 5 marks.
-2. **Vectors and subspaces.** Test independence, show a set is a subspace, find a basis and the dimension, often of a null space. 5 to 6 marks.
-3. **A matrix factorization.** An SVD by hand, or diagonalize a matrix. 5 to 6 marks.
-4. **The inner product question.** Show a matrix $A$ is symmetric positive definite, write the inner product $x^\top A y$, then use it for a norm, a distance or an angle. 4 to 6 marks.
-5. **Gradients.** In June and July 2025 this was a question of its own, a gradient at a point and then the chain rule (5 marks). In December 2025 and January 2026 it was only the gradient, as the first part of the critical point question (2 marks).
-6. **Critical points and a Taylor polynomial.** Classify critical points with the Hessian test, and write a Taylor polynomial: about 5 to 7 marks for the two together.
+## How the topics are rated
 
-Older papers, from 2020 to January 2025, ask the same topics in a less routine way, often as short proofs, for example that a product of matrices is positive definite.
+Each question part from ten past mid-semester papers was tagged with the topic that earns its marks (split across two topics when both were needed). The newest four papers (June 2025, July 2025, December 2025, January 2026) count twice, because the style of questions changes over the years. "Marks" is the weighted average number of marks over all ten papers, where a paper that did not ask the topic counts as zero.
 
-## Must practise
+"Asked in" is the number of the ten papers that asked the topic. The number in brackets is how many of the newest four.
 
-These topics are asked in 8 or more of the 10 papers. Each comes with one practice question in the style of the papers, with new numbers, and a worked answer that stays closed until you tap it.
+| Topic | Asked in | Marks |
+|---|---|---|
+| [Independence, basis, null space](#independence-basis-and-null-space) | 10 (4) | 4.2 |
+| [Positive definite matrices](#positive-definite-matrices-and-inner-products) | 8 (4) | 3.2 |
+| [Linear systems](#linear-systems) | 8 (4) | 3.1 |
+| [SVD](#the-singular-value-decomposition) | 6 (3) | 2.6 |
+| [Gradient, chain rule](#the-gradient-and-the-chain-rule) | 8 (4) | 2.5 |
+| [Stationary points](#stationary-points-and-the-hessian) | 8 (4) | 2.5 |
+| [Taylor polynomial](#the-taylor-polynomial) | 5 (3) | 1.8 |
+| [Eigenvalues](#eigenvalues-and-eigenvectors) | 6 (0)* | 1.7 |
+| [Diagonalization](#diagonalization) | 5 (2) | 1.7 |
+| [Length, distance, angle](#length-distance-and-angle) | 6 (4) | 1.4 |
+| [Vector spaces, subspaces](#vector-spaces-and-subspaces) | 5 (2) | 1.1 |
+| [Orthogonal matrices](#orthogonal-matrices-and-gram-schmidt) | 3 (0) | 0.9 |
+| [Jacobians](#jacobians-and-matrix-gradients) | 4 (0) | 0.8 |
+| [Low-rank approximation](#low-rank-approximation) | 3 (0) | 0.6 |
+| [Taylor, two variables](#approximation-in-several-variables) | 3 (0) | 0.6 |
+| [Determinants](#determinants) | 4 (3) | 0.5 |
+| [The inverse](#the-inverse) | 2 (1) | 0.4 |
+| [Norms and metrics](#norms-and-metrics) | 2 (0) | 0.3 |
+| [LU and Cholesky](#lu-and-cholesky) | 1 (0) | 0.1 |
+| [Groups](#groups) | 0 (0) | 0 |
+| [Mean value theorem](#the-mean-value-theorem) | 0 (0) | 0 |
+| [Backprop](#backpropagation) | 0 (0) | 0 |
 
-### Gradients, partial derivatives and the chain rule
+\* A note on eigenvalues: no question of their own appears in the newest four papers, yet every one of those four papers needs eigenvalues as a step. They show up inside diagonalization in June 2025, inside the SVD in July 2025 and January 2026, and inside both in December 2025. For that reason they come before those two topics here, and they carry more weight than their row alone suggests.
 
-Asked in 10 of 10 papers, usually about 5 marks (between 2 and 9).
+Row reduction is similar. It is a step inside null space, basis, determinant, and inverse questions, so its importance is spread across several rows.
 
-The gradient $\nabla f$ of a function of several variables is the vector of its partial derivatives. The usual questions:
+The topics with zero appearances are in the syllabus but were not asked in any of these ten papers. A past count is not a statement about the next paper.
 
-- The gradient of a function of two or three variables, and its value at a point.
-- $df/dt$ or $\partial f / \partial r$ by the chain rule, when $x$ and $y$ are themselves functions of other variables.
-- The Jacobian (the matrix of all partial derivatives) of a map from $\mathbb{R}^3$ to $\mathbb{R}^2$.
-- In older papers, the derivative of a matrix expression, such as $a^\top X a$, with respect to the matrix $X$.
+## An order for the days left
 
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
+Two and a half days remain. Each topic below is placed after the ones it depends on. For each topic: read the section on this page, do the practice question on paper before opening the answer, and go back to the full post only if the question did not work out.
 
-**Practice question (5 marks).**
+| When | Topics |
+|---|---|
+| 23 Dec, evening | Linear systems, determinants, the inverse, independence and null space, vector spaces |
+| 24 Dec, morning | Positive definite matrices, length and distance, eigenvalues |
+| 24 Dec, afternoon | Diagonalization, the SVD |
+| 24 Dec, evening | Gradient and chain rule, stationary points |
+| 25 Dec, morning | Taylor polynomial, then the shorter ones: orthogonal matrices, Jacobians, low-rank approximation, approximation in several variables |
+| 25 Dec, afternoon | Norms, LU and Cholesky, groups, mean value theorem, backpropagation (key fact and short question each); then the practice paper in two hours, without notes |
+| 25 Dec, evening | Only the questions that went wrong |
 
-(a) Let $f(x, y, z) = x^2 y + y z^3$. Find $\nabla f$, and its value at the point $(1, 2, -1)$. [2]
+If time runs short: the first thirteen topic sections, from linear systems through the Taylor polynomial, held about 27 of the 30 average marks in the past papers.
 
-(b) Let $g(x, y) = x y^2$, where $x = e^t$ and $y = t^2 + 1$. Use the chain rule to find $dg/dt$ at $t = 1$. [3]
+## Linear systems
+
+Eight of the ten papers ask this, including all four of the newest. The questions ask for the echelon form and rank of a matrix, often 3-by-4 or 4-by-4, for all solutions with free unknowns, or for how many solutions exist.
+
+**Know by heart.** The three allowed row operations are: swap two rows; multiply a row by a non-zero number; add a multiple of one row to another. The rank is the number of non-zero rows in echelon form. Compare rank $A$ with rank $[A \mid b]$:
+
+- Different: no solution.
+- Equal and equal to $n$ (the number of unknowns): exactly one solution.
+- Equal and less than $n$: infinitely many, with $n$ minus the rank free unknowns.
+
+Before computing, look for a row that is a sum or multiple of others.
+
+**Practice.** Let
+
+$$
+A = \begin{bmatrix}
+1 & 2 & -1 & 3 \\
+2 & 4 & 1 & 0 \\
+3 & 6 & 0 & 3
+\end{bmatrix}
+$$
+
+(a) Find the echelon form and the rank of $A$.
+
+(b) Find all solutions of $Ax = b$ where $b = (4, 5, 9)$.
+
+(c) What changes when $b = (4, 5, 8)$?
 
 > **Answers.**
 >
-> (a) $\nabla f = (2xy,\ x^2 + z^3,\ 3yz^2)$. At $(1, 2, -1)$ this is $(4,\ 1 - 1,\ 6) = (4, 0, 6)$.
+> By inspection, row 3 equals row 1 plus row 2, and $4 + 5 = 9$, so row 3 will add nothing to the augmented matrix.
 >
-> (b) The chain rule adds one term for each inner variable:
+> **(a)** $R_3 - R_1$, then $R_3 - R_2$, with the original row 2: a zero row with right side $0$.
+>
+> $R_2 - 2R_1$: $(0, 0, 3, -6 \mid -3)$.
+>
+> $$
+> \begin{bmatrix}
+> 1 & 2 & -1 & 3 \\
+> 0 & 0 & 3 & -6 \\
+> 0 & 0 & 0 & 0
+> \end{bmatrix}
+> $$
+>
+> The rank is 2. The pivots sit in columns 1 and 3. The free unknowns are $x_2 = s$ and $x_4 = t$.
+>
+> **(b)** From row 2: $3x_3 = -3 + 6t$, so $x_3 = -1 + 2t$.
+>
+> From row 1: $x_1 = 4 - 2s + x_3 - 3t$, which is $3 - 2s - t$.
 >
 > $$
 > \begin{aligned}
-> \frac{dg}{dt} &= \frac{\partial g}{\partial x}\frac{dx}{dt} + \frac{\partial g}{\partial y}\frac{dy}{dt} \\
-> &= y^2 \cdot e^t + 2xy \cdot 2t
+> x &= (3, 0, -1, 0) \\
+>   &\quad + s(-2, 1, 0, 0) \\
+>   &\quad + t(-1, 0, 2, 1)
 > \end{aligned}
 > $$
 >
-> At $t = 1$: $x = e$ and $y = 2$, so $dg/dt = 4e + 8e = 12e \approx 32.6$.
+> **Check:** $(3, 0, -1, 0)$ in the original equations gives $3 + 0 + 1 + 0 = 4$, $6 + 0 - 1 + 0 = 5$, $9 + 0 + 0 + 0 = 9$.
+>
+> **(c)** The same two operations on row 3 now give the right side $8 - 4 - 5 = -1$, so the last row reads $0 = -1$. The rank of $[A \mid b]$ exceeds the rank of $A$: no solution.
 
-### Linear independence, span, basis, dimension and null space
+**The mistake that costs marks.** A sign error on a free term when moving it across the equals sign (an official answer key contains exactly this slip). Always put the answer back into at least one original equation. Also: forgetting to carry $b$ through each row operation.
 
-Asked in 10 of 10 papers, usually about 5 marks (between 3 and 10).
+Read more: [Echelon forms, pivots and free variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/), [Rank and how many solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/), [Particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/), [Systems with unknown constants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants/)
 
-The null space of a matrix $A$ is the set of all $x$ with $Ax = 0$. The usual questions:
+## Determinants
 
-- Decide, by row reduction, whether some given vectors are independent or form a basis.
-- Write one vector as a combination of others, or decide whether a vector lies in the span of others.
-- Find a basis and the dimension of a null space or a span, and check it with rank-nullity: the rank plus the dimension of the null space equals the number of columns.
-- In older papers, rank arguments with no numbers, and the dimension of a space of matrices, such as the symmetric $3 \times 3$ matrices.
+Four of the ten papers, three of the newest four. Worth half a mark to one mark, nearly always immediately after an echelon form.
 
-Where to learn it: [Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/), [Linear combinations and linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/) and [Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/).
+**Know by heart.** The determinant is defined only for square matrices. Reduce by adding multiples of rows (the determinant is unchanged) and swaps (each swap multiplies it by $-1$). Then the determinant equals the product of the diagonal entries times $(-1)^{(\text{number of swaps})}$. Scaling a row by $k$ multiplies the determinant by $k$. The determinant is non-zero exactly when the rank equals $n$, exactly when the matrix is invertible. For two square matrices of the same size, $\det(AB) = \det A \det B$.
 
-**Practice question (6 marks).**
-
-(a) Do the vectors $u_1 = (1, 0, 2)$, $u_2 = (2, 1, 3)$ and $u_3 = (0, 1, -1)$ form a basis of $\mathbb{R}^3$? If they do not, write $u_3$ as a combination of $u_1$ and $u_2$. [3]
-
-(b) Find a basis and the dimension of the null space of the matrix below, and check your answer with rank-nullity. [3]
+**Practice.** Find the determinant and the rank of
 
 $$
-A = \begin{bmatrix} 1 & 2 & 0 & -1 \\ 2 & 4 & 1 & 1 \\ 1 & 2 & 1 & 2 \end{bmatrix}
+D = \begin{bmatrix}
+1 & 2 & 0 & 1 \\
+2 & 4 & 1 & 3 \\
+1 & 3 & 2 & 0 \\
+0 & 1 & 1 & 2
+\end{bmatrix}
 $$
+
+through its echelon form.
 
 > **Answers.**
 >
-> (a) No. The matrix with columns $u_1, u_2, u_3$ has determinant $1(-1 - 3) - 2(0 - 2) = 0$, so the vectors are dependent. Solve $a u_1 + b u_2 = u_3$: the second entries give $b = 1$, the first give $a + 2b = 0$, so $a = -2$. The third entries check: $2(-2) + 3(1) = -1$. So $u_3 = -2u_1 + u_2$.
+> $R_2 - 2R_1$: $(0, 0, 1, 1)$.
 >
-> (b) $R_2 - 2R_1$, $R_3 - R_1$, then $R_3 - R_2$:
+> $R_3 - R_1$: $(0, 1, 2, -1)$.
 >
-> $$
-> \begin{bmatrix} 1 & 2 & 0 & -1 \\ 0 & 0 & 1 & 3 \\ 0 & 0 & 0 & 0 \end{bmatrix}
-> $$
+> Swap $R_2$ and $R_3$ (one sign change).
 >
-> The pivots are in columns 1 and 3, so the rank is 2 and $x_2 = s$, $x_4 = t$ are free. Then $x_3 = -3t$ and $x_1 = -2s + t$, so
+> $R_4 - R_2$: $(0, 0, -1, 3)$.
 >
-> $$
-> x = s\begin{bmatrix} -2 \\ 1 \\ 0 \\ 0 \end{bmatrix} + t\begin{bmatrix} 1 \\ 0 \\ -3 \\ 1 \end{bmatrix}
-> $$
+> $R_4 + R_3$: $(0, 0, 0, 4)$.
 >
-> These two vectors are a basis, and the dimension is 2. Rank-nullity: $2 + 2 = 4$, the number of columns.
+> Diagonal: $1, 1, 1, 4$. Product: $4$.
+>
+> One swap, so $\det D = -(1 \cdot 1 \cdot 1 \cdot 4) = -4$.
+>
+> Four non-zero rows: rank 4.
 
-### Symmetric and positive definite matrices
+**The mistake that costs marks.** Forgetting the sign change from the swap.
 
-Asked in 9 of 10 papers, usually about 5 marks (between 2 and 8).
+Read more: [Determinants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/), [Properties of determinants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/)
 
-A symmetric matrix $A$ is positive definite when $x^\top A x > 0$ for every non-zero vector $x$. The usual questions:
+## The inverse
 
-- Prove that a $3 \times 3$ or $4 \times 4$ matrix is symmetric positive definite, either by writing $x^\top A x$ as a sum of squares, or by checking that the leading principal minors are all positive. These are the determinants of the top-left $1 \times 1$, $2 \times 2$, $3 \times 3$ (and so on) corners of the matrix.
-- Find the values of a parameter that make a matrix positive definite.
-- In older papers, short proofs about products such as $B^\top B$.
+Two of the ten papers, one of the newest four. One asks for the inverse of a 4-by-4 and then uses it to solve $AX = b$. The other asks for the 2-by-2 matrix that maps given points to given points.
 
-Where to learn it: [Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/); the sum of squares test is in [The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/). The test by leading principal minors is not in the Library yet (later in sessions 1 to 8).
+**Know by heart.** For a 2-by-2 $\begin{bmatrix} a & b \\ c & d \end{bmatrix}$: swap the diagonal entries, negate the other two, divide by $ad - bc$. This requires $ad - bc \ne 0$. For a larger matrix: reduce $[A \mid I]$ to $[I \mid A^{-1}]$. If a zero row appears on the left, the matrix has no inverse. Then $x = A^{-1} b$.
 
-**Practice question (6 marks).**
-
-(a) Show that $S$ below is symmetric positive definite in two ways: by its leading principal minors, and by writing $x^\top S x$ as a sum of squares. [4]
+**Practice.** Let
 
 $$
-S = \begin{bmatrix} 4 & 2 & 0 \\ 2 & 3 & 1 \\ 0 & 1 & 2 \end{bmatrix}
-\qquad
-K = \begin{bmatrix} 2 & 1 & 0 \\ 1 & k & 1 \\ 0 & 1 & 2 \end{bmatrix}
+A = \begin{bmatrix}
+1 & 2 & 0 \\
+0 & 1 & 3 \\
+1 & 2 & 1
+\end{bmatrix}
 $$
 
-(b) For which values of $k$ is $K$ positive definite? [2]
+Find $A^{-1}$, then solve $Ax = b$ for $b = (1, 2, 3)$.
 
 > **Answers.**
 >
-> (a) $S^\top = S$, so $S$ is symmetric. The leading principal minors are $4$, then $4 \cdot 3 - 2 \cdot 2 = 8$, then $\det S$, which is $4(6 - 1) - 2(4 - 0)$, or $12$. All three are positive. As a sum of squares:
+> Start from row 3, which is already close to a standard basis row.
+>
+> $R_3 - R_1$: $(0, 0, 1 \mid -1, 0, 1)$.
+>
+> $R_2 - 3R_3$: $(0, 1, 0 \mid 3, 1, -3)$.
+>
+> $R_1 - 2R_2$: $(1, 0, 0 \mid -5, -2, 6)$.
+>
+> $$
+> A^{-1} = \begin{bmatrix}
+> -5 & -2 & 6 \\
+> 3 & 1 & -3 \\
+> -1 & 0 & 1
+> \end{bmatrix}
+> $$
+>
+> Then $x = A^{-1}b$, one row at a time:
 >
 > $$
 > \begin{aligned}
-> x^\top S x &= 4x_1^2 + 3x_2^2 + 2x_3^2 + 4x_1x_2 + 2x_2x_3 \\
-> &= (2x_1 + x_2)^2 + 2x_2^2 + 2x_2x_3 + 2x_3^2 \\
-> &= (2x_1 + x_2)^2 + 2\left(x_2 + \tfrac{1}{2}x_3\right)^2 + \tfrac{3}{2}x_3^2
+> x_1 &= -5 - 4 + 18 = 9 \\
+> x_2 &= 3 + 2 - 9 = -4 \\
+> x_3 &= -1 + 0 + 3 = 2
 > \end{aligned}
 > $$
 >
-> No term is negative, and the sum is 0 only if $x_3 = 0$, then $x_2 = 0$, then $x_1 = 0$. So $x^\top S x > 0$ for every non-zero $x$.
+> **Check:** $9 - 8 = 1$; $-4 + 6 = 2$; $9 - 8 + 2 = 3$.
+
+**The mistake that costs marks.** Applying a row operation to the left half of the augmented matrix but forgetting to apply it to the right half.
+
+Read more: [The inverse by Gauss-Jordan](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)
+
+## Independence, basis and null space
+
+All ten papers ask this, the highest frequency in the table. Questions include: a basis and dimension for the null space; whether a set is independent or forms a basis; whether a vector lies in a span; the basis of a span; rank arguments that need no numbers.
+
+**Know by heart.** A set of vectors is independent when the only linear combination giving the zero vector has all weights zero. To test: place the vectors as columns, reduce to echelon form, and check for a pivot in every column. Any $n$ independent vectors in $\mathbb{R}^n$ form a basis.
+
+For the null space ([recall](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/): all $x$ with $Ax = 0$): reduce, name the free unknowns, and write $x$ as free unknowns times vectors. Those vectors are the basis. The rank-nullity theorem says: rank plus nullity equals the number of columns. A matrix whose columns all lie in the span of $k$ vectors has rank at most $k$.
+
+**Practice 1.** Let
+
+$$
+N = \begin{bmatrix}
+1 & -2 & 0 & 3 \\
+2 & -4 & 1 & 4
+\end{bmatrix}
+$$
+
+Find a basis and the dimension of $\{x : Nx = 0\}$.
+
+> **Answers.**
 >
-> (b) The minors are $2$, then $2k - 1$, then $\det K$, which is $2(2k - 1) - 1(2 - 0)$, or $4k - 4$. All are positive when $k > 1$ (which also gives $2k - 1 > 0$).
+> $R_2 - 2R_1$: $(0, 0, 1, -2)$.
+>
+> Pivots in columns 1 and 3. Free unknowns $x_2 = s$, $x_4 = t$.
+>
+> From row 2: $x_3 = 2t$.
+>
+> From row 1: $x_1 = 2s - 3t$.
+>
+> $x = s(2, 1, 0, 0) + t(-3, 0, 2, 1)$.
+>
+> Basis: $\{(2, 1, 0, 0),\; (-3, 0, 2, 1)\}$. Dimension $2 = 4 - 2$.
+>
+> **Check:** $(-3, 0, 2, 1)$ in the rows of $N$: $-3 + 0 + 0 + 3 = 0$; $-6 + 0 + 2 + 4 = 0$.
 
-### Linear systems: echelon form, rank, solving
+**Practice 2.** Let $v_1 = (1, 2, -1)$, $v_2 = (2, 1, 3)$, $w = (4, 5, 1)$.
 
-Asked in 8 of 10 papers, usually about 5 marks (between 1.5 and 7).
+(a) Write $w$ as a combination of $v_1$ and $v_2$. What does this tell us about $\{v_1, v_2, w\}$?
 
-- Reduce a $3 \times 4$ or $4 \times 4$ matrix to echelon form, give the rank, and write the general solution with its free variables.
-- Show that a new right-hand side gives no solution.
-- Say from the pivots whether $Ax = b$ has no solution, one solution or infinitely many.
+(b) Find a basis and the dimension of their span.
 
-Where to learn it: [Echelon form, reduced echelon form, pivots and free variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/), [Rank, and telling how many solutions a system has](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) and [Infinitely many solutions: particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/). Systems with an unknown constant, asked once, are in [Systems with unknown constants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants/).
+(c) Is $(4, 5, 2)$ in the span?
 
-**Practice question (5 marks).** Take the system
+> **Answers.**
+>
+> **(a)** We need $w = av_1 + bv_2$. From the first two entries: $a + 2b = 4$ and $2a + b = 5$. Solving: $a = 2$, $b = 1$. Third entry: $-2 + 3 = 1$, which agrees. So $w = 2v_1 + v_2$.
+>
+> This means $2v_1 + v_2 - w = 0$ with weights not all zero, so $\{v_1, v_2, w\}$ is dependent.
+>
+> **(b)** $v_1$ and $v_2$ are not multiples of each other, so they are independent. Since $w$ adds nothing new, a basis is $\{v_1, v_2\}$ and the dimension is 2.
+>
+> **(c)** The first two entries force $a = 2$, $b = 1$ again, giving a third entry of $1$, not $2$. So $(4, 5, 2)$ is not in the span.
+
+**The mistake that costs marks.** A sign error when moving $w$ across the equals sign (an official key writes $+$ where it should be $-$). Writing "dependent" without exhibiting a combination whose weights are not all zero. Including the zero vector in a basis.
+
+Read more: [Linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/), [Basis, span and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/), [Homogeneous systems](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/)
+
+## Vector spaces and subspaces
+
+Five of the ten papers, two of the newest four. Questions ask: prove that a null space or a span is a subspace; decide whether a given set is a subspace.
+
+**Know by heart.** A subspace of $\mathbb{R}^n$ is a non-empty subset that is closed under addition (sums stay in) and scalar multiplication (multiples stay in). Test the zero vector first: if it is not in the set, the answer is no immediately. A null space or a span is always a subspace. To show a set is not a subspace, one numerical counterexample is enough. To show it is one, use letters.
+
+**Practice.** (a) Let $V$ be the set of all $x \in \mathbb{R}^3$ with $x_1 + 2x_2 - x_3 = 0$. Show that $V$ is a subspace. Give a basis and its dimension. (b) Is $W = \{x : x_1 + 2x_2 - x_3 = 1\}$ a subspace?
+
+> **Answers.**
+>
+> **(a)** Write $a = (1, 2, -1)$. Then $V$ is the null space of $a$, the set of all $x$ with $ax = 0$.
+>
+> The zero vector satisfies $0 + 0 - 0 = 0$, so it is in $V$.
+>
+> If $ax = 0$ and $ay = 0$, then $a(x + y) = ax + ay = 0$, so $x + y \in V$.
+>
+> If $ax = 0$, then $a(cx) = c(ax) = 0$, so $cx \in V$.
+>
+> Since $x_3 = x_1 + 2x_2$, we can write $x = x_1(1, 0, 1) + x_2(0, 1, 2)$. A basis is $\{(1, 0, 1),\; (0, 1, 2)\}$ and the dimension is 2.
+>
+> **(b)** No. The zero vector gives $0 + 0 - 0 = 0 \ne 1$, so the zero vector is not in $W$.
+
+**The mistake that costs marks.** Naming the two closure rules without writing the line of algebra that proves each one.
+
+Read more: [Vector spaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/), [Subspaces and the null space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/)
+
+## Positive definite matrices and inner products
+
+Eight of the ten papers, all four of the newest, worth 2 to 4 marks there. Questions ask: prove a matrix is symmetric positive definite so that $x^T A y$ is an inner product; write that inner product out explicitly.
+
+**Know by heart.** The expression $x^T A y$ is an inner product ([recall](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/): a function that is linear in each argument, symmetric, and with $\langle x, x \rangle > 0$ for every non-zero $x$) exactly when $A$ is symmetric and positive definite, meaning $x^T A x > 0$ for every non-zero $x$.
+
+Two accepted proofs that a symmetric $A$ is positive definite:
+
+1. Every leading principal minor (the determinant of the top-left 1-by-1, 2-by-2, ..., $k$-by-$k$ block) is positive.
+2. Write $x^T A x$ as a sum of squares and show it is zero only when $x = 0$.
+
+A third way: a symmetric $A$ is positive definite exactly when every eigenvalue is positive. And $B^T B$ is always positive semi-definite because $x^T B^T B x = \lVert Bx \rVert^2 \ge 0$; it is positive definite when $B$ has independent columns.
+
+To read off the inner product from $A$: a diagonal entry $a_{ii}$ produces $x_i y_i$, and an off-diagonal entry $a_{ij}$ produces $x_i y_j$. In $x^T A x$ the off-diagonal terms double (each pair $a_{ij}$ and $a_{ji}$ contributes once).
+
+**Practice.** Let
+
+$$
+S = \begin{bmatrix}
+2 & 1 & 0 \\
+1 & 2 & 1 \\
+0 & 1 & 3
+\end{bmatrix}
+$$
+
+(a) Prove $S$ is symmetric positive definite.
+
+(b) Write the inner product $\langle x, y \rangle = x^T S y$ in full.
+
+> **Answers.**
+>
+> **(a)** $S^T = S$, so $S$ is symmetric.
+>
+> Leading principal minors: the 1-by-1 is $2$; the 2-by-2 is $4 - 1 = 3$; the 3-by-3 is $2(6 - 1) - 1(3 - 0) = 7$. All positive, so $S$ is positive definite.
+>
+> Second method: expand $x^T S x$:
+>
+> $$
+> \begin{aligned}
+> x^T S x &= 2x_1^2 + 2x_1 x_2 \\
+>         &\quad + 2x_2^2 + 2x_2 x_3 \\
+>         &\quad + 3x_3^2
+> \end{aligned}
+> $$
+>
+> Complete the squares:
+>
+> $$
+> \begin{aligned}
+> &= x_1^2 + (x_1 + x_2)^2 \\
+> &\quad + (x_2 + x_3)^2 + 2x_3^2
+> \end{aligned}
+> $$
+>
+> Setting this to zero requires $x_1 = 0$, $x_3 = 0$, then $x_2 = 0$. So $x^T S x > 0$ for every non-zero $x$.
+>
+> **(b)**
+>
+> $$
+> \begin{aligned}
+> \langle x, y \rangle
+> &= 2x_1 y_1 + x_1 y_2 \\
+> &\quad + x_2 y_1 + 2x_2 y_2 \\
+> &\quad + x_2 y_3 + x_3 y_2 \\
+> &\quad + 3x_3 y_3
+> \end{aligned}
+> $$
+
+**The mistake that costs marks.** Leaving out the check that $A$ is symmetric. Showing only $x^T A x \ge 0$ without also showing when equality holds.
+
+Read more: [Inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/), [Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/), [The Cholesky decomposition](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/06-the-cholesky-decomposition/)
+
+## Length, distance and angle
+
+Six of the ten papers, all four of the newest, worth 1 to 3 marks there. In those four papers it follows the positive definite part and uses the same matrix.
+
+**Know by heart.** Under a symmetric positive definite matrix $A$:
+
+- Length: $\sqrt{x^T A x}$.
+- Distance between $u$ and $v$: the length of $u - v$.
+- Angle: $\cos \theta = \frac{u^T A v}{\lVert u \rVert \lVert v \rVert}$, where both lengths are computed under $A$ and both vectors are non-zero.
+- Orthogonal when $u^T A v = 0$.
+
+The practical shortcut: compute $A$ times the vector first, then take a single dot product.
+
+**Practice**, with $S$ from the previous section. (a) Distance between $p = (1, 0, 2)$ and $q = (0, 1, 1)$. (b) Are $u = (1, -1, 1)$ and $w = (2, 5, -1)$ orthogonal under $S$? (c) Angle between $u$ and $v = (1, 0, 1)$.
+
+> **Answers.**
+>
+> **(a)** $d = p - q = (1, -1, 1)$.
+>
+> $Sd = (2 - 1,\; 1 - 2 + 1,\; -1 + 3)$ $= (1, 0, 2)$.
+>
+> $d^T S d = 1 + 0 + 2 = 3$.
+>
+> Distance $= \sqrt{3}$.
+>
+> **(b)** $u = d$, so $Su = (1, 0, 2)$ from part (a). Then $u^T S w = 2 + 0 - 2 = 0$. Yes, orthogonal under $S$.
+>
+> (For comparison, the plain dot product is $2 - 5 - 1 = -4$, which is not zero. The inner product defined by $S$ gives a different geometry.)
+>
+> **(c)** $u^T S v$: we already have $Su = (1, 0, 2)$, so $u^T S v = 1 + 0 + 2 = 3$.
+>
+> $\lVert u \rVert = \sqrt{3}$ from part (a).
+>
+> $Sv = (2, 1 + 1, 0 + 3) = (2, 2, 3)$. $v^T S v = 2 + 0 + 3 = 5$. $\lVert v \rVert = \sqrt{5}$.
+>
+> $\cos \theta = 3 / \sqrt{15} \approx 0.775$, about 39 degrees.
+
+**The mistake that costs marks.** Using the plain dot product instead of the inner product defined by $S$. Forgetting the square root on the length (an official answer key does this).
+
+Read more: [Cauchy-Schwarz and distance](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/), [Angles and orthogonality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/)
+
+## Eigenvalues and eigenvectors
+
+Their own question in six of the ten papers. Not in the newest four as a standalone, but required as a step in all four of them (in diagonalization or the SVD).
+
+**Know by heart.** $Ax = \lambda x$ with $x \ne 0$. Solve $\det(A - \lambda I) = 0$. For a 2-by-2 matrix, $\lambda^2 - (\text{trace})\lambda + \det = 0$, so look for two numbers with that sum and product.
+
+Useful shortcuts:
+
+- Sum of eigenvalues $=$ trace; product $=$ determinant (repeats and complex ones counted).
+- Triangular matrix: the eigenvalues are the diagonal entries.
+- $\begin{bmatrix} a & b \\ b & a \end{bmatrix}$: eigenvalues $a + b$ and $a - b$, eigenvectors $(1, 1)$ and $(1, -1)$.
+- If every row adds to the same number $c$, then $c$ is an eigenvalue with eigenvector $(1, \dots, 1)$.
+- Real symmetric: eigenvalues are real; eigenvectors for different eigenvalues are perpendicular.
+- $vv^T$ for a non-zero column $v$: one eigenvalue $v^T v$ (with eigenvector $v$), zero the other $n - 1$ times.
+- If $Ax = \lambda x$, then $A^k x = \lambda^k x$: every eigenvector of $A$ is also one of $A^k$.
+
+Multiplicities: algebraic $=$ how often the root repeats in the characteristic polynomial; geometric $= n - \text{rank}(A - \lambda I)$.
+
+**Practice.** (a) Find the eigenvalues and eigenvectors of $\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$. (b) Without computing a determinant, find those of
+
+$$
+\begin{bmatrix}
+1 & 2 & 2 \\
+2 & 4 & 4 \\
+2 & 4 & 4
+\end{bmatrix}
+$$
+
+> **Answers.**
+>
+> **(a)** Trace $= 7$, determinant $= 12 - 2 = 10$. We need two numbers with sum 7 and product 10: $\lambda = 5$ and $\lambda = 2$.
+>
+> Rows add to 5, so $(1, 1)$ is an eigenvector for $\lambda = 5$.
+>
+> For $\lambda = 2$: $A - 2I$ has first row $(2, 1)$, so the null space is spanned by $(1, -2)$.
+>
+> **Check:** $A(1, -2) = (4 - 2,\; 2 - 6)$ $= (2, -4) = 2(1, -2)$.
+>
+> **(b)** The matrix equals $vv^T$ where $v = (1, 2, 2)$. So $Av = v(v^T v) = 9v$: eigenvalue 9, eigenvector $v$.
+>
+> The rank is 1, so the null space has dimension 2: eigenvalue 0 with algebraic and geometric multiplicity 2. Any non-zero vector satisfying $x_1 + 2x_2 + 2x_3 = 0$ is an eigenvector for 0. For instance, $(-2, 1, 0)$ and $(-2, 0, 1)$.
+>
+> **Check:** trace $= 1 + 4 + 4 = 9 = 9 + 0 + 0$.
+
+**The mistake that costs marks.** For a matrix of low rank such as $vv^T$, forgetting that the remaining eigenvalues are 0, so that the determinant is 0. Giving the zero vector as an eigenvector.
+
+Read more: [Trace, eigenvalues and eigenvectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/), [A 3x3 eigen example and multiplicity](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/)
+
+## Diagonalization
+
+Five of the ten papers, two of the newest four. Questions ask: find $P$ and $D$; is the matrix diagonalizable, and why; compute a power.
+
+**Know by heart.** $A = PDP^{-1}$, where the columns of $P$ are eigenvectors and $D$ has the corresponding eigenvalues in the same order. This is possible exactly when $n$ independent eigenvectors exist.
+
+- $n$ distinct real eigenvalues: always diagonalizable.
+- Real symmetric: always diagonalizable, and $P$ can be taken orthogonal.
+- Repeated eigenvalue: compare algebraic with geometric multiplicity for each eigenvalue. All equal: yes. Geometric strictly smaller for even one eigenvalue: no.
+- Over the reals, the eigenvalues must all be real for real diagonalization.
+- $A^k = P D^k P^{-1}$.
+- $A^T A$ is symmetric, so it is always diagonalizable.
+- Invertible and diagonalizable are separate questions: a matrix can be one without the other.
+
+**Practice.** (a) Find $P$ and $D$ for $G = \begin{bmatrix} 3 & 2 \\ 2 & 6 \end{bmatrix}$. (b) Is $B = \begin{bmatrix} 5 & 1 \\ -1 & 3 \end{bmatrix}$ diagonalizable? (c) For $C = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}$, find $C^5$.
+
+> **Answers.**
+>
+> **(a)** Trace $= 9$, determinant $= 14$: eigenvalues 7 and 2.
+>
+> $G - 7I$ has first row $(-4, 2)$: eigenvector $(1, 2)$.
+>
+> $G$ is symmetric, so the other eigenvector is perpendicular: $(2, -1)$.
+>
+> $P = \begin{bmatrix} 1 & 2 \\ 2 & -1 \end{bmatrix}$, $D = \begin{bmatrix} 7 & 0 \\ 0 & 2 \end{bmatrix}$.
+>
+> **Check:** $G(2, -1) = (6 - 2,\; 4 - 6)$ $= (4, -2) = 2(2, -1)$.
+>
+> **(b)** Trace $= 8$, determinant $= 15 + 1 = 16$: $\lambda = 4$ twice.
+>
+> $B - 4I = \begin{bmatrix} 1 & 1 \\ -1 & -1 \end{bmatrix}$, rank 1. Only one independent eigenvector.
+>
+> Geometric multiplicity 1 $<$ algebraic multiplicity 2: not diagonalizable.
+>
+> **(c)** Triangular, so eigenvalues are 1 and 3.
+>
+> For $\lambda = 1$: $C - I$ has row $(0, 2)$, eigenvector $(1, 0)$.
+>
+> For $\lambda = 3$: $C - 3I$ has row $(-2, 2)$, eigenvector $(1, 1)$.
+>
+> $P = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$, $P^{-1} = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}$.
+>
+> $$
+> \begin{aligned}
+> C^5 &= P \begin{bmatrix} 1 & 0 \\
+>     0 & 243 \end{bmatrix} P^{-1} \\
+>     &= \begin{bmatrix} 1 & 242 \\
+>     0 & 243 \end{bmatrix}
+> \end{aligned}
+> $$
+
+**The mistake that costs marks.** Saying "repeated eigenvalue, so not diagonalizable." The identity matrix is a counterexample: every eigenvalue is 1, and it is already diagonal. The correct check is geometric versus algebraic multiplicity. Also: putting the columns of $P$ in a different order from the diagonal entries of $D$.
+
+Read more: [Diagonal matrices and diagonalization](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/01-diagonal-matrices-and-diagonalization/), [The eigendecomposition](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/02-the-eigendecomposition/)
+
+## The singular value decomposition
+
+Six of the ten papers. A full SVD, or $\Sigma$ and $V$, appears in three of the newest four, worth 4 to 6 marks. It was the largest single part in each of those three papers.
+
+**Know by heart.** The numbered steps, each worth about a mark:
+
+1. Compute $A^T A$.
+2. Find its eigenvalues, largest first. The singular values are their square roots.
+3. Unit eigenvectors of $A^T A$ become the columns of $V$.
+4. $u_i = A v_i / \sigma_i$ for each $\sigma_i > 0$.
+5. If $U$ needs more columns, extend with unit vectors perpendicular to those already found.
+6. $\Sigma$ has the same shape as $A$ (not necessarily square). Write $A = U \Sigma V^T$.
+
+By inspection: if $A^T A = \begin{bmatrix} a & b \\ b & a \end{bmatrix}$, eigenvalues are $a + b$ and $a - b$. If the columns of $A$ are already perpendicular, $A^T A$ is diagonal and $V$ is the identity or a column swap. For rank 1, write $A$ as a column times a row; the only non-zero singular value is the product of the two lengths.
+
+Changing the sign of a $v_i$ and its matching $u_i$ together gives an equally valid SVD.
+
+**Practice 1.** Full SVD of
+
+$$
+A = \begin{bmatrix}
+1 & 0 \\ 1 & 1 \\ 0 & 1
+\end{bmatrix}
+$$
+
+> **Answers.**
+>
+> $A^T A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$: eigenvalues $3$ and $1$.
+>
+> $\sigma_1 = \sqrt{3}$, $\sigma_2 = 1$.
+>
+> $v_1 = (1, 1)/\sqrt{2}$, $v_2 = (1, -1)/\sqrt{2}$.
+>
+> $Av_1 = (1, 2, 1)/\sqrt{2}$. Divide by $\sqrt{3}$: $u_1 = (1, 2, 1)/\sqrt{6}$.
+>
+> $Av_2 = (1, 0, -1)/\sqrt{2}$. Divide by 1: $u_2 = (1, 0, -1)/\sqrt{2}$.
+>
+> For $u_3$, we need a unit vector perpendicular to both $(1, 2, 1)$ and $(1, 0, -1)$. Setting $x = z$ from the second constraint, then $x + 2y + z = 0$ gives $y = -x$: the direction is $(1, -1, 1)$. So $u_3 = (1, -1, 1)/\sqrt{3}$.
+>
+> $$
+> \Sigma = \begin{bmatrix}
+> \sqrt{3} & 0 \\
+> 0 & 1 \\
+> 0 & 0
+> \end{bmatrix}
+> $$
+>
+> $V = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$
+>
+> $U$ has $u_1$, $u_2$, $u_3$ as its columns.
+>
+> **Check:** $\sigma_1^2 + \sigma_2^2 = 3 + 1 = 4$, which equals the sum of squared entries of $A$: $1 + 1 + 1 + 1 = 4$.
+
+**Practice 2.** SVD of $R = \begin{bmatrix} 2 & 4 \\ 1 & 2 \end{bmatrix}$ by inspection.
+
+> **Answers.**
+>
+> $R$ is rank 1: it equals column $(2, 1)$ times row $(1, 2)$. Lengths $\sqrt{5}$ and $\sqrt{5}$, so $\sigma_1 = 5$, $\sigma_2 = 0$.
+>
+> $u_1 = (2, 1)/\sqrt{5}$, $v_1 = (1, 2)/\sqrt{5}$.
+>
+> Perpendicular: $u_2 = (1, -2)/\sqrt{5}$, $v_2 = (2, -1)/\sqrt{5}$.
+>
+> $\Sigma = \begin{bmatrix} 5 & 0 \\ 0 & 0 \end{bmatrix}$.
+>
+> **Check:** $25 = 4 + 16 + 1 + 4$.
+>
+> In an exam, write $R^T R = \begin{bmatrix} 5 & 10 \\ 10 & 20 \end{bmatrix}$ with eigenvalues 25 and 0 beside it, because the marking keys give marks for that step.
+
+**The mistake that costs marks.** Making $\Sigma$ square when $A$ is tall (here 3-by-2, so $\Sigma$ is also 3-by-2). Leaving $\sigma$ as the eigenvalue without taking the square root. Making the columns of $V$ non-unit. Stopping without the extra $u$ columns.
+
+Read more: [The singular value decomposition](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/03-the-singular-value-decomposition/), [Computing an SVD by hand](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/04-computing-an-svd-by-hand/)
+
+## The gradient and the chain rule
+
+Eight of the ten papers, all four of the newest. The gradient of a formula or at a point is typically worth 2 marks. The chain rule question has $x$ and $y$ depend on one variable $t$, or on two variables $r$ and $s$.
+
+**Know by heart.** The gradient ([recall](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/05-partial-derivatives-and-the-gradient/): a vector of all partial derivatives, each computed by holding the others constant). The posts on this site write it as a row and the official keys write it as a column. The numbers are the same.
+
+Chain rule along a path: $\frac{df}{dt} = f_x x' + f_y y' + f_z z'$. With two bottom variables:
 
 $$
 \begin{aligned}
-x_1 + 2x_2 - x_3 &= 3 \\
-2x_1 + 5x_2 + x_3 &= 10 \\
-x_1 + 3x_2 + 2x_3 &= 7
+f_r &= f_x x_r + f_y y_r \\
+f_s &= f_x x_s + f_y y_s
 \end{aligned}
 $$
 
-(a) Reduce the augmented matrix to echelon form, give the rank of the coefficient matrix, and write the general solution. [4]
+The final answer must be entirely in the bottom variables ($t$, or $r$ and $s$). No $x$ or $y$ left over.
 
-(b) The right-hand side of the third equation is changed from 7 to 8. Show that the system now has no solution. [1]
+**Practice.** Let $f = x^2 y + yz + z^2$.
 
-> **Answers.**
->
-> (a) $R_2 - 2R_1$, $R_3 - R_1$, then $R_3 - R_2$:
->
-> $$
-> \left[\begin{array}{ccc|c} 1 & 2 & -1 & 3 \\ 0 & 1 & 3 & 4 \\ 0 & 0 & 0 & 0 \end{array}\right]
-> $$
->
-> Two pivots, so the rank is 2 and $x_3 = t$ is free. Back substitution gives $x_2 = 4 - 3t$ and $x_1 = 3 - 2(4 - 3t) + t$, which is $-5 + 7t$:
->
-> $$
-> x = \begin{bmatrix} -5 \\ 4 \\ 0 \end{bmatrix} + t\begin{bmatrix} 7 \\ -3 \\ 1 \end{bmatrix}
-> $$
->
-> (b) The same steps now end with the row $[\,0\ \ 0\ \ 0 \mid 1\,]$, which says $0 = 1$. No solution.
+(a) Gradient at $(1, 2, 1)$.
 
-### Inner products
+(b) Is $(1, 0, -1)$ orthogonal to it?
 
-Asked in 8 of 10 papers, usually about 3 marks (between 2 and 5).
+(c) With $x = t$, $y = t^2$, $z = 2t$: find $df/dt$ using the chain rule.
 
-An inner product $\langle x, y \rangle$ turns two vectors into a number. It must be symmetric, linear in each vector, and give $\langle x, x \rangle > 0$ for every non-zero $x$. The usual questions:
-
-- Name and prove the properties a matrix $A$ needs for $x^\top A y$ to be an inner product: it must be symmetric and positive definite.
-- Write the inner product out in full for a given matrix.
-- In older papers, decide whether a given formula on $\mathbb{R}^2$ is an inner product.
-
-Where to learn it: [The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/).
-
-**Practice question (4 marks).** On $\mathbb{R}^2$, let $\langle x, y \rangle = x^\top A y$ with
-
-$$
-A = \begin{bmatrix} 3 & -2 \\ -2 & 2 \end{bmatrix}
-$$
-
-(a) Write $\langle x, y \rangle$ in terms of $x_1, x_2, y_1, y_2$. [1]
-
-(b) Which two properties of $A$ make this an inner product? Prove that $A$ has them. [2]
-
-(c) Is $\langle x, y \rangle = x_1y_1 + 2x_1y_2$ plus $2x_2y_1 + 4x_2y_2$ an inner product on $\mathbb{R}^2$? [1]
+(d) Let $g = x^2 y$, with $x = r + 2s$ and $y = rs$. Find $g_r$ and $g_s$.
 
 > **Answers.**
 >
-> (a) $\langle x, y \rangle$ is $3x_1y_1 - 2x_1y_2$ plus $-2x_2y_1 + 2x_2y_2$.
+> **(a)** $\nabla f = (2xy,\; x^2 + z,\; y + 2z)$. At $(1, 2, 1)$: $(4, 2, 4)$.
 >
-> (b) Symmetric: $A^\top = A$, so $\langle x, y \rangle = \langle y, x \rangle$. Positive definite: the leading principal minors are $3 > 0$ and $\det A = 6 - 4 = 2 > 0$. As a sum of squares, $x^\top A x$ is $3x_1^2 - 4x_1x_2 + 2x_2^2$, which is $x_1^2 + 2(x_1 - x_2)^2$, and that is 0 only when $x_1 = x_2 = 0$.
+> **(b)** $(4, 2, 4) \cdot (1, 0, -1) = 4 - 4 = 0$. Yes.
 >
-> (c) No. Its matrix is $\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$, with determinant 0. For $x = (2, -1)$, $\langle x, x \rangle = 4 - 4 - 4 + 4 = 0$ although $x \neq 0$.
-
-### Hessian, critical points, maxima and minima
-
-Asked in 8 of 10 papers, usually about 3 marks (between 2 and 5).
-
-A critical point of $f$ is a point where $\nabla f = 0$. The Hessian $H$ is the matrix of second partial derivatives. For a function of two variables, at a critical point:
-
-- $\det H > 0$ and $f_{xx} > 0$: a minimum.
-- $\det H > 0$ and $f_{xx} < 0$: a maximum.
-- $\det H < 0$: a saddle point (a minimum along one direction and a maximum along another).
-- $\det H = 0$: the test cannot decide.
-
-The usual questions: set the gradient to zero, find every critical point and classify each one; say whether the test can decide at a given point; and smaller parts such as writing down the Hessian of a simple function, or the largest and smallest values of $f$ along a line.
-
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
-
-**Practice question (5 marks).** Let $f(x, y) = x^3 - 12x + 2y^3 - 6y$.
-
-(a) Find all the critical points of $f$. [2]
-
-(b) Classify each one as a minimum, a maximum or a saddle point. [2]
-
-(c) For $g(x, y) = x^4 + y^2$, can the Hessian test classify the critical point $(0, 0)$? [1]
-
-> **Answers.**
->
-> (a) $f_x = 3x^2 - 12 = 0$ gives $x = \pm 2$, and $f_y = 6y^2 - 6 = 0$ gives $y = \pm 1$. The four critical points are $(2, 1)$, $(2, -1)$, $(-2, 1)$ and $(-2, -1)$.
->
-> (b) $H = \begin{bmatrix} 6x & 0 \\ 0 & 12y \end{bmatrix}$, so $\det H = 72xy$ and $f_{xx} = 6x$.
->
-> - $(2, 1)$: $\det H = 144 > 0$ and $f_{xx} = 12 > 0$, a minimum, with $f = -20$.
-> - $(-2, -1)$: $\det H = 144 > 0$ and $f_{xx} = -12 < 0$, a maximum, with $f = 20$.
-> - $(2, -1)$ and $(-2, 1)$: $\det H = -144 < 0$, saddle points.
->
-> (c) No. $\nabla g = (4x^3, 2y)$ is zero at the origin, and there $H = \begin{bmatrix} 0 & 0 \\ 0 & 2 \end{bmatrix}$, with $\det H = 0$. (Looking at $g$ itself, $g \ge 0 = g(0, 0)$, so the origin is a minimum, but the test does not show it.)
-
-### Eigenvalues and eigenvectors
-
-Asked in 8 of 10 papers, usually about 5 marks (between 2 and 8). Only 2 of the 4 newest papers ask it as a question of its own, but every SVD question needs the eigenvalues of $A^\top A$, so you use it in nearly every paper.
-
-A number $\lambda$ is an eigenvalue of $A$, with eigenvector $v \neq 0$, when $Av = \lambda v$. The usual questions:
-
-- The eigenvalues and eigenvectors of a $2 \times 2$ or $3 \times 3$ matrix.
-- Use that the trace (the sum of the diagonal) is the sum of the eigenvalues, and the determinant is their product.
-- Special matrices: $rr^\top$ for a column vector $r$, a rotation, a nilpotent matrix (one with some power equal to zero).
-- General facts: a symmetric matrix has real eigenvalues; distinct eigenvalues make a matrix diagonalizable, though not always invertible.
-
-Where to learn it: [Trace, eigenvalues and eigenvectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/) and [A 3 by 3 example, and algebraic and geometric multiplicity](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/).
-
-**Practice question (6 marks).**
-
-(a) Find the eigenvalues and eigenvectors of $E = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$, and check them with the trace and the determinant. [3]
-
-(b) Two of the three eigenvalues of a $3 \times 3$ matrix $B$ are 1 and 2, and the trace of $B$ is 7. Find the third eigenvalue and $\det B$. Is $B$ invertible? [1]
-
-(c) Let $r = (1, 2, 2)$, as a column. Without the characteristic polynomial $\det(rr^\top - \lambda I)$, find the eigenvalues of the $3 \times 3$ matrix $rr^\top$ and an eigenvector for each. [2]
-
-> **Answers.**
->
-> (a) $\det(E - \lambda I)$ is $(4 - \lambda)(3 - \lambda) - 2$, which is $\lambda^2 - 7\lambda + 10$, or $(\lambda - 5)(\lambda - 2)$. For $\lambda = 5$, $E - 5I = \begin{bmatrix} -1 & 1 \\ 2 & -2 \end{bmatrix}$, so $v = (1, 1)$. For $\lambda = 2$, $E - 2I = \begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}$, so $v = (1, -2)$. Check: $5 + 2 = 7$ is the trace, and $5 \cdot 2 = 10 = 12 - 2$ is the determinant.
->
-> (b) The third eigenvalue is $7 - 1 - 2 = 4$, and $\det B = 1 \cdot 2 \cdot 4 = 8$. $B$ is invertible, because 0 is not an eigenvalue.
->
-> (c) $(rr^\top)r = r(r^\top r) = 9r$, so 9 is an eigenvalue with eigenvector $r$. For any $x$ orthogonal to $r$, $(rr^\top)x = r(r^\top x) = 0$, so 0 is an eigenvalue twice, with eigenvectors such as $(2, -1, 0)$ and $(2, 0, -1)$. Check: the trace is $1 + 4 + 4 = 9 = 9 + 0 + 0$.
-
-## Likely
-
-These topics are asked in 5 to 7 of the 10 papers.
-
-### SVD and low-rank approximation
-
-Asked in 7 of 10 papers, usually about 4 marks (between 3 and 6).
-
-The singular value decomposition (SVD) writes any matrix as $A = U \Sigma V^\top$, where $U$ and $V$ are orthogonal (their columns are unit vectors at right angles to each other) and $\Sigma$ holds the singular values $\sigma_1 \ge \sigma_2 \ge \dots$ on its diagonal. The singular values are the square roots of the eigenvalues of $A^\top A$. The usual questions:
-
-- The full SVD of a $2 \times 2$ or $3 \times 2$ matrix by hand: the eigenvalues of $A^\top A$, then $V$, $\Sigma$ and $U$, with $u_i = Av_i / \sigma_i$.
-- Only $\Sigma$ and $V$.
-- The best rank-1 approximation, $\sigma_1 u_1 v_1^\top$: the matrix of rank 1 closest to $A$.
-- In older papers, the SVD of $PA$ when $P$ is orthogonal, or the singular values of $rr^\top$.
-
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
-
-**Practice question (6 marks).** Let
-
-$$
-A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}
-$$
-
-(a) Find an SVD $A = U \Sigma V^\top$. [5]
-
-(b) Find the best rank-1 approximation of $A$. [1]
-
-> **Answers.**
->
-> (a) $A^\top A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, with trace 4 and determinant 3, so its eigenvalues are 3 and 1, and $\sigma_1 = \sqrt{3}$, $\sigma_2 = 1$. Unit eigenvectors: $v_1 = \tfrac{1}{\sqrt{2}}(1, 1)$ and $v_2 = \tfrac{1}{\sqrt{2}}(1, -1)$. Then $u_1 = Av_1/\sigma_1 = \tfrac{1}{\sqrt{6}}(2, 1, 1)$ and $u_2 = Av_2/\sigma_2 = \tfrac{1}{\sqrt{2}}(0, -1, 1)$. $U$ is $3 \times 3$, so it needs a third unit vector orthogonal to both: $u_3 = \tfrac{1}{\sqrt{3}}(1, -1, -1)$.
->
-> $$
-> U = \begin{bmatrix} \frac{2}{\sqrt{6}} & 0 & \frac{1}{\sqrt{3}} \\ \frac{1}{\sqrt{6}} & -\frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{3}} \\ \frac{1}{\sqrt{6}} & \frac{1}{\sqrt{2}} & -\frac{1}{\sqrt{3}} \end{bmatrix}
-> $$
->
-> $$
-> \Sigma = \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \\ 0 & 0 \end{bmatrix}
-> \quad
-> V = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}
-> $$
->
-> (b) $u_1 v_1^\top$ carries the factor $\tfrac{1}{\sqrt{6}} \cdot \tfrac{1}{\sqrt{2}} = \tfrac{1}{\sqrt{12}}$, and $\sigma_1 = \sqrt{3}$, so the factor in front is $\sqrt{3}/\sqrt{12} = \tfrac{1}{2}$:
->
-> $$
-> \sigma_1 u_1 v_1^\top = \frac{1}{2}\begin{bmatrix} 2 & 2 \\ 1 & 1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ \tfrac{1}{2} & \tfrac{1}{2} \\ \tfrac{1}{2} & \tfrac{1}{2} \end{bmatrix}
-> $$
-
-### Taylor polynomials and linear approximation
-
-Asked in 7 of 10 papers, usually about 4 marks (between 1 and 5).
-
-The Taylor polynomial of degree $n$ of $f$ about $a$ is the polynomial that has the same value and the same first $n$ derivatives as $f$ at $a$:
-
-$$
-T_n(x) = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \dots + \frac{f^{(n)}(a)}{n!}(x - a)^n
-$$
-
-For a function of two variables, the degree 2 polynomial about $x_0$ is $f(x_0) + \nabla f \cdot (x - x_0)$ plus the term $\tfrac{1}{2}(x - x_0)^\top H (x - x_0)$, with $H$ the Hessian at $x_0$. The usual questions:
-
-- The degree 2 or 3 polynomial of a function of one variable about a point, often a composite function such as an exponential of a sine.
-- A function of two variables held on a line, such as $g(x) = f(x, 1)$, expanded as a function of $x$.
-- The linear approximation of a function of several variables, or its degree 2 polynomial.
-
-Where to learn it: Not in the Library yet (later in sessions 1 to 8).
-
-**Practice question (5 marks).**
-
-(a) Find the Taylor polynomial of degree 3 of $f(x) = e^x \cos x$ about $x = 0$. [3]
-
-(b) Find the Taylor polynomial of degree 2 of $h(x, y) = x e^y$ about $(1, 0)$. Use its linear part to estimate $h(1.1, 0.1)$. [2]
-
-> **Answers.**
->
-> (a) $f(0) = 1$. $f' = e^x(\cos x - \sin x)$, so $f'(0) = 1$. $f'' = -2e^x \sin x$, so $f''(0) = 0$. $f''' = -2e^x(\sin x + \cos x)$, so $f'''(0) = -2$. Then $T_3(x) = 1 + x + 0 - \tfrac{2}{6}x^3$, which is $1 + x - \tfrac{1}{3}x^3$.
->
-> (b) At $(1, 0)$: $h = 1$, $h_x = e^y = 1$, $h_y = xe^y = 1$, $h_{xx} = 0$, $h_{xy} = e^y = 1$, $h_{yy} = xe^y = 1$.
+> **(c)** Each term of the chain rule gives:
 >
 > $$
 > \begin{aligned}
-> T_2 &= h + h_x(x - 1) + h_y\, y \\
-> &\quad + \tfrac{1}{2}h_{xx}(x - 1)^2 + h_{xy}(x - 1)y \\
-> &\quad + \tfrac{1}{2}h_{yy}\, y^2 \\
-> &= 1 + (x - 1) + y + (x - 1)y + \tfrac{1}{2}y^2
+> \frac{df}{dt}
+> &= 2xy \cdot 1 \\
+> &\quad + (x^2 + z)(2t) \\
+> &\quad + (y + 2z)(2)
 > \end{aligned}
 > $$
 >
-> The linear part gives $h(1.1, 0.1) \approx 1 + 0.1 + 0.1$, which is $1.2$. The true value is $1.1\,e^{0.1} \approx 1.216$.
-
-### Norm, distance, angle and orthogonality under an inner product
-
-Asked in 6 of 10 papers, usually about 2 marks (between 2 and 5). It is always the second half of the inner product question.
-
-With an inner product $\langle x, y \rangle = x^\top A y$, the norm is $\|x\| = \sqrt{\langle x, x \rangle}$, the distance between $u$ and $v$ is $\|u - v\|$, and the angle $\theta$ between them has $\cos\theta = \langle u, v \rangle / (\|u\|\,\|v\|)$. Two vectors are orthogonal when $\langle u, v \rangle = 0$. The usual questions ask for one or two of these four.
-
-Where to learn it: [The Cauchy-Schwarz inequality, distance and metrics](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) and [Angles between vectors, and orthogonality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/).
-
-**Practice question (4 marks).** Use $\langle x, y \rangle = x^\top A y$ on $\mathbb{R}^2$, where $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ (you may take as given that this is an inner product). Let $u = (1, 1)$, $v = (2, -1)$ and $w = (0, 1)$.
-
-(a) Find $\|u\|$ and $\|v\|$. [1]
-
-(b) Find the distance between $u$ and $v$. [1]
-
-(c) Find the angle between $u$ and $v$. [1]
-
-(d) Show that $v$ and $w$ are orthogonal under this inner product, although their dot product is not zero. [1]
-
-> **Answers.**
->
-> (a) $u^\top A = (3, 3)$, so $\langle u, u \rangle = 3 + 3 = 6$ and $\|u\| = \sqrt{6}$. $v^\top A = (3, 0)$, so $\langle v, v \rangle = 6$ and $\|v\| = \sqrt{6}$.
->
-> (b) $u - v = (-1, 2)$, and $(-1, 2)A = (0, 3)$, so $\langle u - v, u - v \rangle = 0 + 6 = 6$. The distance is $\sqrt{6}$.
->
-> (c) $\langle u, v \rangle = (3, 3) \cdot (2, -1) = 3$, so $\cos\theta = 3/(\sqrt{6}\sqrt{6}) = \tfrac{1}{2}$ and $\theta = 60$ degrees ($\pi/3$).
->
-> (d) $\langle v, w \rangle = (3, 0) \cdot (0, 1) = 0$, so they are orthogonal. Their dot product is $2 \cdot 0 + (-1) \cdot 1 = -1$.
-
-### Determinants
-
-Asked in 5 of 10 papers, usually about 2 marks (between 1 and 7.5).
-
-- Read the determinant of a $4 \times 4$ matrix off its echelon form: the product of the pivots, with the sign changed once for each row swap.
-- Find the values of a parameter that make a determinant zero.
-- Get a determinant as the product of the eigenvalues, or from $\det(AB) = \det(A)\det(B)$.
-
-Where to learn it: [The determinant: minors, cofactors and expansion](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) and [What row operations do to a determinant, and full rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/).
-
-**Practice question (4 marks).**
-
-(a) Reduce $B$ below to echelon form, and use it to find $\det B$. [2]
-
-$$
-B = \begin{bmatrix} 0 & 2 & 1 & 3 \\ 1 & 1 & 0 & 2 \\ 2 & 2 & 3 & 1 \\ 0 & 4 & 2 & 5 \end{bmatrix}
-\qquad
-C = \begin{bmatrix} 1 & k & 0 \\ k & 1 & 0 \\ 0 & 0 & 2 \end{bmatrix}
-$$
-
-(b) For which values of $k$ is $\det C = 0$? [1]
-
-(c) $P$ and $Q$ are $3 \times 3$ matrices with $\det P = 3$ and $\det Q = -2$. Find $\det(2PQ^{-1})$. [1]
-
-> **Answers.**
->
-> (a) Swap $R_1$ and $R_2$ (one swap), then $R_3 - 2R_1$ and $R_4 - 2R_2$:
->
-> $$
-> \begin{bmatrix} 1 & 1 & 0 & 2 \\ 0 & 2 & 1 & 3 \\ 0 & 0 & 3 & -3 \\ 0 & 0 & 0 & -1 \end{bmatrix}
-> $$
->
-> The product of the pivots is $1 \cdot 2 \cdot 3 \cdot (-1) = -6$. One swap changes the sign, so $\det B = 6$.
->
-> (b) Expanding along the third row, $\det C = 2(1 - k^2)$, which is 0 when $k = 1$ or $k = -1$.
->
-> (c) $\det(2PQ^{-1})$ is $2^3 \cdot \det P / \det Q$, which is $8 \cdot 3 / (-2)$, or $-12$. The factor is $2^3$ because each of the three rows is multiplied by 2.
-
-### Vector spaces and subspaces
-
-Asked in 5 of 10 papers, usually about 3 marks (between 2 and 5).
-
-A subspace is a subset of a vector space that contains the zero vector and is closed under addition and scalar multiplication: adding two of its vectors, or multiplying one by a number, gives a vector still in the subset. The usual questions:
-
-- Show that a null space or a span is a subspace.
-- Decide which subsets of $\mathbb{R}^3$, or which sets of polynomials or matrices, are subspaces.
-- Give a one-dimensional subspace inside a given subspace.
-- Nearly always followed by "find a basis and the dimension".
-
-Where to learn it: [Vector spaces: the eight rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) and [Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/).
-
-**Practice question (4 marks).**
-
-(a) Which of these are subspaces of $\mathbb{R}^3$? Give a reason for each. [2]
-
-- $W_1$: all $(x, y, z)$ with $x - 2y + z = 0$
-- $W_2 = \{(x, y, z) : x + y = 1\}$
-- $W_3 = \{(x, y, z) : xy = 0\}$
-
-(b) For each one that is a subspace, find a basis and the dimension, and give a one-dimensional subspace inside it. [2]
-
-> **Answers.**
->
-> (a) $W_1$ is a subspace: it is the null space of the $1 \times 3$ matrix $[\,1\ \ {-2}\ \ 1\,]$, and a null space is always a subspace. $W_2$ is not: it does not contain the zero vector, since $0 + 0 \neq 1$. $W_3$ is not: $(1, 0, 0)$ and $(0, 1, 0)$ are in it, but their sum $(1, 1, 0)$ has $xy = 1$.
->
-> (b) Only $W_1$. Write $x = 2y - z$ with $y$ and $z$ free: $(x, y, z)$ is $y(2, 1, 0) + z(-1, 0, 1)$. A basis is $\{(2, 1, 0), (-1, 0, 1)\}$, and the dimension is 2. One one-dimensional subspace inside it is the line $\operatorname{span}\{(2, 1, 0)\}$.
-
-### Diagonalization, matrix powers and multiplicities
-
-Asked in 5 of 10 papers, usually about 5 marks (between 2 and 10).
-
-To diagonalize $A$ is to find an invertible $P$ and a diagonal $D$ with $A = PDP^{-1}$, or $AP = PD$. The columns of $P$ are eigenvectors and $D$ holds the eigenvalues. This works only when $A$ has as many independent eigenvectors as columns. The algebraic multiplicity of an eigenvalue is the number of times it is a root of the characteristic polynomial; the geometric multiplicity is the dimension of its eigenspace. The usual questions:
-
-- Find $P$ and $D$.
-- Decide whether a matrix is diagonalizable by comparing the two multiplicities of each eigenvalue.
-- Say why $A^\top A$ is always diagonalizable (it is symmetric).
-- Compute a high power, using $A^n = PD^nP^{-1}$ or the characteristic equation.
-
-Where to learn it: multiplicities are in [A 3 by 3 example, and algebraic and geometric multiplicity](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/), and the symmetric case $A = Q \Lambda Q^\top$ in [Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/). Diagonalizing a general matrix and matrix powers are not in the Library yet (later in sessions 1 to 8).
-
-**Practice question (5 marks).**
-
-(a) Diagonalize $A = \begin{bmatrix} 5 & -2 \\ 1 & 2 \end{bmatrix}$: find $P$ and $D$. [3]
-
-(b) Use your answer to find $A^3$. [1]
-
-(c) Is $C = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}$ diagonalizable? [1]
-
-> **Answers.**
->
-> (a) $\det(A - \lambda I)$ is $\lambda^2 - 7\lambda + 12$, which is $(\lambda - 3)(\lambda - 4)$. For $\lambda = 3$, $A - 3I = \begin{bmatrix} 2 & -2 \\ 1 & -1 \end{bmatrix}$, so $v = (1, 1)$. For $\lambda = 4$, $A - 4I = \begin{bmatrix} 1 & -2 \\ 1 & -2 \end{bmatrix}$, so $v = (2, 1)$.
->
-> $$
-> P = \begin{bmatrix} 1 & 2 \\ 1 & 1 \end{bmatrix}
-> \qquad
-> D = \begin{bmatrix} 3 & 0 \\ 0 & 4 \end{bmatrix}
-> $$
->
-> (b) $\det P = -1$, so $P^{-1} = \begin{bmatrix} -1 & 2 \\ 1 & -1 \end{bmatrix}$. Multiplying the columns of $P$ by 27 and 64 gives $PD^3 = \begin{bmatrix} 27 & 128 \\ 27 & 64 \end{bmatrix}$. Then
+> Substituting $x = t$, $y = t^2$, $z = 2t$:
 >
 > $$
 > \begin{aligned}
-> A^3 = PD^3P^{-1} &= \begin{bmatrix} 27 & 128 \\ 27 & 64 \end{bmatrix}\begin{bmatrix} -1 & 2 \\ 1 & -1 \end{bmatrix} \\
-> &= \begin{bmatrix} 101 & -74 \\ 37 & -10 \end{bmatrix}
+> &= 2t^3 + (t^2 + 2t)(2t) \\
+> &\quad + (t^2 + 4t)(2) \\
+> &= 4t^3 + 6t^2 + 8t
 > \end{aligned}
 > $$
 >
-> (c) No. Its only eigenvalue is 2, with algebraic multiplicity 2. $C - 2I = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$ has a null space spanned by $(1, 0)$ alone, so the geometric multiplicity is 1. There are not two independent eigenvectors.
+> **Check by substitution:** $f = t^4 + 2t^3 + 4t^2$, whose derivative is $4t^3 + 6t^2 + 8t$.
+>
+> **(d)**
+>
+> $$
+> \begin{aligned}
+> g_r &= 2xy \cdot 1 + x^2 \cdot s \\
+>     &= 2(r{+}2s)(rs) + (r{+}2s)^2 s
+> \end{aligned}
+> $$
+>
+> $$
+> \begin{aligned}
+> g_s &= 2xy \cdot 2 + x^2 \cdot r \\
+>     &= 4(r{+}2s)(rs) + (r{+}2s)^2 r
+> \end{aligned}
+> $$
+>
+> **Check at $r = s = 1$:** $x = 3$, $y = 1$, $g = 9$. $g_r = 6 + 9 = 15$. $g_s = 12 + 9 = 21$.
 
-## Occasional
+**The mistake that costs marks.** Leaving $x$ and $y$ in the final answer instead of substituting back. Dropping an inner derivative (the $x'$ or $y'$).
 
-These topics are asked in 1 to 3 of the 10 papers, and none of them in more than one of the four newest. One look at the Library post for each is enough.
+Read more: [Partial derivatives and the gradient](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/05-partial-derivatives-and-the-gradient/), [The chain rule with several variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/06-the-chain-rule-with-several-variables/)
 
-| Topic | Papers | The usual question |
-| --- | --- | --- |
-| Orthonormal sets, orthogonal matrices, projections | 3 of 10 | Show a matrix is orthogonal or symmetric; project onto an orthonormal set |
-| Rotation and shear matrices, and other one-off questions | 3 of 10 | Build a matrix that rotates or shears given points |
-| Inverse by Gauss-Jordan | 2 of 10 | Invert a matrix, then use it to solve $Ax = b$ |
-| Norm and metric axioms | 2 of 10 | Check whether a given formula is a norm or a distance |
-| Cholesky decomposition | 1 of 10 | Write a positive definite matrix as $LL^\top$, with $L$ lower triangular |
-| LU decomposition | 1 of 10 | Elementary matrices and $A = LU$ for a $2 \times 2$ |
+## Stationary points and the Hessian
 
-No mid-sem paper has asked about backpropagation, the Gram-Schmidt process or fields (the number systems a vector space is built over), but end-sem papers have, and all three are in sessions 1 to 8. One practice run at each is worth the time if the rest is done.
+Eight of the ten papers, all four of the newest, worth 2 to 5 marks there. Questions ask: find and classify all stationary points; just the Hessian; or what happens when the test cannot decide.
 
-## A practice order for the week
+**Know by heart.**
 
-1. Linear systems, with the determinant read off the echelon form.
-2. Independence, subspaces, basis, dimension and null space.
-3. The inner product question in full: prove positive definite, write $x^\top A y$, then a norm, distance or angle.
-4. Eigenvalues, eigenvectors and diagonalization. The SVD is built on them, so do these before it.
-5. The SVD by hand, including a $3 \times 2$ matrix that needs a third column in $U$.
-6. Gradients and the chain rule.
-7. Critical points and the Hessian test, with four critical points to classify.
-8. Taylor polynomials, in one variable and in two.
-9. If time is left, the proof-style questions in the older papers, and the occasional topics above.
+1. Set both partial derivatives to zero. Keep every combination that solves both.
+2. At each point, compute $D = f_{xx} f_{yy} - f_{xy}^2$.
+3. $D < 0$: saddle. $D > 0$ with $f_{xx} > 0$: local minimum. $D > 0$ with $f_{xx} < 0$: local maximum. $D = 0$: the test does not decide; look at $f$ near the point.
 
-For each step, do the practice question above first without looking at the answer, then two or three past-paper questions of the same kind, starting with the newest papers.
+Check $D$ before looking at $f_{xx}$.
+
+**Practice.** (a) Find and classify the stationary points of $f = x^3 + y^2 - 6xy$. (b) For $g = x^4 + y^2$ at $(0, 0)$: what does the second derivative test say, and what is the point actually?
+
+> **Answers.**
+>
+> **(a)** $f_x = 3x^2 - 6y$, $f_y = 2y - 6x$.
+>
+> From the second: $y = 3x$. Into the first: $3x^2 - 18x = 0$, so $x(x - 6) = 0$.
+>
+> The stationary points are $(0, 0)$ and $(6, 18)$.
+>
+> The Hessian is $H = \begin{bmatrix} 6x & -6 \\ -6 & 2 \end{bmatrix}$, so $D = 12x - 36$.
+>
+> At $(0, 0)$: $D = -36 < 0$. Saddle point.
+>
+> At $(6, 18)$: $D = 36 > 0$ and $f_{xx} = 36 > 0$. Local minimum.
+>
+> Value: $216 + 324 - 648 = -108$.
+>
+> **(b)** $H = \begin{bmatrix} 0 & 0 \\ 0 & 2 \end{bmatrix}$, $D = 0$. The test gives no decision.
+>
+> But $g = x^4 + y^2 \ge 0 = g(0, 0)$, so the origin is a minimum (and in fact a global one).
+
+**The mistake that costs marks.** Classifying by $f_{xx}$ alone without computing $D$ first (an official answer key calls two saddle points maxima this way). Dividing both sides by $x$, which silently loses the root $x = 0$.
+
+Read more: [Maxima, minima and the Hessian](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/), [Finding extreme values, worked](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/04-finding-extreme-values-worked/)
+
+## The Taylor polynomial
+
+Five of the ten papers, three of the newest four, worth 2 to 4 marks. Questions ask for the polynomial of a given degree about a point, or whether a given quadratic could come from $e^{ax+b}$.
+
+**Know by heart.**
+
+$$
+T_n(x) = \sum_{k=0}^{n}
+\frac{f^{(k)}(a)}{k!}(x - a)^k
+$$
+
+Standard series at 0 ([recall](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/02-the-taylor-polynomial/)):
+
+$$
+\begin{aligned}
+e^u &= 1 + u + \tfrac{u^2}{2} + \cdots \\
+\sin u &= u - \tfrac{u^3}{6} + \cdots \\
+\cos u &= 1 - \tfrac{u^2}{2} + \cdots \\
+\ln(1{+}u) &= u - \tfrac{u^2}{2} + \cdots
+\end{aligned}
+$$
+
+The last one is valid for $-1 < u \le 1$.
+
+The fast route for a composition $f(g(x))$ at 0, when $g(0) = 0$: substitute the inner series into the outer one and discard terms beyond degree $n$. Use derivative values as the check, or as the method if the question asks for them. For a polynomial about a point $a$: set $x = a + h$ and expand.
+
+**Practice.** (a) Degree 3 Taylor polynomial of $xe^x$ about $x = 1$. (b) Degree 2 of $e^{\sin 2x}$ at 0. (c) Can $1 + 4x + 8x^2$ be the degree 2 Taylor polynomial of $e^{ax + b}$ at 0?
+
+> **Answers.**
+>
+> **(a)** Let $f(x) = xe^x$.
+>
+> $f' = (x + 1)e^x$, $f'' = (x + 2)e^x$, $f''' = (x + 3)e^x$.
+>
+> At $x = 1$: $f = e$, $f' = 2e$, $f'' = 3e$, $f''' = 4e$.
+>
+> $$
+> \begin{aligned}
+> T_3 &= e + 2e(x{-}1) \\
+>     &\quad + \tfrac{3e}{2}(x{-}1)^2 \\
+>     &\quad + \tfrac{2e}{3}(x{-}1)^3
+> \end{aligned}
+> $$
+>
+> **(b)** $\sin 2x = 2x + \text{(degree 3 and up)}$. Substitute into $e^u = 1 + u + u^2/2$:
+>
+> $T_2(x) = 1 + 2x + (2x)^2/2$ $= 1 + 2x + 2x^2$
+>
+> (all higher-degree terms are discarded).
+>
+> **Check via derivatives:** $f' = 2\cos(2x)\, e^{\sin 2x}$, so $f'(0) = 2$. The product rule gives $f'' = (4\cos^2 2x - 4\sin 2x)\, f$, so $f''(0) = 4$. Then $4/2! = 2$. This matches.
+>
+> **(c)** At $x = 0$: $e^b = 1$, so $b = 0$. The linear coefficient is $a = 4$. The quadratic coefficient should be $a^2/2 = 16/2 = 8$. It matches, so yes.
+
+**The mistake that costs marks.** Forgetting the factorial in the denominator. Using powers of $x$ instead of powers of $(x - 1)$ when the centre is 1.
+
+Read more: [The Taylor polynomial](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/02-the-taylor-polynomial/), [Taylor series and the Maclaurin series](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/03-taylor-series-and-the-maclaurin-series/)
+
+## Orthogonal matrices and Gram-Schmidt
+
+Three of the ten papers, none of the newest four. Questions include: is $I - 2ww^T$ orthogonal; rotation matrices; the leftover after a projection is perpendicular. Gram-Schmidt with numbers was asked in one end-semester paper, but not on any of these ten mid-semester papers.
+
+**Know by heart.** A square matrix $Q$ is orthogonal when $Q^T Q = I$. Then $Q^{-1} = Q^T$, and $Q$ preserves lengths. The Gram-Schmidt process, starting from independent vectors $v_1, v_2, \dots$:
+
+$$
+\begin{aligned}
+u_1 &= v_1 \\
+u_2 &= v_2
+  - \frac{v_2 \cdot u_1}{u_1 \cdot u_1}\, u_1
+\end{aligned}
+$$
+
+A third vector loses its part along $u_1$ and its part along $u_2$ in the same way. Then divide each $u_i$ by its length to get an orthonormal basis.
+
+**Practice.** (a) Find an orthonormal basis of $\text{span}\{(1, 1, 0),\; (1, 0, 1)\}$. (b) Let $w = (3/5,\; 4/5)$ and $Q = I - 2ww^T$. Is $Q$ orthogonal? Is it symmetric?
+
+> **Answers.**
+>
+> **(a)** $u_1 = (1, 1, 0)$.
+>
+> $v_2 \cdot u_1 = 1$, $u_1 \cdot u_1 = 2$.
+>
+> $u_2 = (1, 0, 1) - \tfrac{1}{2}(1, 1, 0)$ $= (\tfrac{1}{2}, -\tfrac{1}{2}, 1)$, in the same direction as $(1, -1, 2)$.
+>
+> Orthonormal basis: $(1, 1, 0)/\sqrt{2}$ and $(1, -1, 2)/\sqrt{6}$.
+>
+> **Check:** $1 - 1 + 0 = 0$.
+>
+> **(b)** $(ww^T)^T = ww^T$, so $Q^T = I - 2ww^T = Q$, so $Q$ is symmetric.
+>
+> $$
+> \begin{aligned}
+> Q^T Q &= Q^2 \\
+>   &= I - 4ww^T \\
+>   &\quad + 4w(w^T w)w^T
+> \end{aligned}
+> $$
+>
+> Since $w^T w = 9/25 + 16/25 = 1$, the last term is $4ww^T$. So $Q^T Q = I$. Orthogonal.
+>
+> In numbers: $Q = \tfrac{1}{25}\begin{bmatrix} 7 & -24 \\ -24 & -7 \end{bmatrix}$.
+
+**The mistake that costs marks.** Using $w^T w = 1$ when the question does not state that $w$ has unit length.
+
+Read more: [Orthogonal matrices](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/), [Orthonormal basis and Gram-Schmidt](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/)
+
+## Jacobians and matrix gradients
+
+Four of the ten papers, none of the newest four. Questions ask for a Jacobian at a point, the gradient of $x^T M x$ or $a^T X a$, or the derivative of $A^T A$ with respect to $A$.
+
+**Know by heart.** The Jacobian has one row per output, one column per input. For a linear map, $d(Ax)/dx = A$.
+
+The gradient of $x^T M x$ with respect to $x$ is $x^T(M + M^T)$. This simplifies to $2x^T M$ only when $M$ is symmetric. The gradient of $a^T X b$ with respect to $X$ is $ab^T$. For matrix-by-matrix derivatives, write each output entry as a sum, then list outputs down and inputs across.
+
+**Practice.** (a) Find the Jacobian of $F(x, y) = (x^2 y,\; xy + y^2)$ at $(1, 2)$. (b) Gradient of $x^T M x$ at $x = (1, 1)$ with $M = \begin{bmatrix} 1 & 3 \\ 1 & 2 \end{bmatrix}$. (c) Let $A$ be the column $(a, b)$ and $K = AA^T$. Find $dK/dA$, with outputs $K_{11}, K_{12}, K_{21}, K_{22}$.
+
+> **Answers.**
+>
+> **(a)** The Jacobian is
+>
+> $\begin{bmatrix} 2xy & x^2 \\ y & x + 2y \end{bmatrix}$
+>
+> At $(1, 2)$: $\begin{bmatrix} 4 & 1 \\ 2 & 5 \end{bmatrix}$.
+>
+> **(b)** $M + M^T = \begin{bmatrix} 2 & 4 \\ 4 & 4 \end{bmatrix}$.
+>
+> $x^T(M + M^T) = (2 + 4,\; 4 + 4)$ $= (6, 8)$.
+>
+> **Check:** $x^T M x = x_1^2 + 4x_1 x_2 + 2x_2^2$. Partials at $(1,1)$: $2 + 4 = 6$ and $4 + 4 = 8$.
+>
+> **(c)** $K = \begin{bmatrix} a^2 & ab \\ ab & b^2 \end{bmatrix}$.
+>
+> Differentiating each entry by $a$ and $b$:
+>
+> $$
+> \frac{dK}{dA} = \begin{bmatrix}
+> 2a & 0 \\ b & a \\ b & a \\ 0 & 2b
+> \end{bmatrix}
+> $$
+>
+> a 4-by-2 matrix.
+
+**The mistake that costs marks.** Using $2x^T M$ when $M$ is not symmetric (here that would give $(4, 10)$ instead of $(6, 8)$). Leaving rows and columns unlabelled.
+
+Read more: [The gradient of a vector-valued function](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/07-the-gradient-of-a-vector-valued-function/), [Useful gradient identities](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/01-useful-gradient-identities/)
+
+## Low-rank approximation
+
+Three of the ten papers, none of the newest four. All three ask for the best rank-1 approximation.
+
+**Know by heart.** From the SVD, $A = \sum \sigma_i u_i v_i^T$. The best rank-1 approximation is $\sigma_1 u_1 v_1^T$, and the error in the spectral norm (the most a matrix can stretch a vector of length 1) is $\sigma_2$. The spectral norm of $A$ itself is $\sigma_1$. For a symmetric matrix, the singular values are the absolute values of the eigenvalues, so take the eigenvalue largest in absolute value.
+
+**Practice.** Let $K = \begin{bmatrix} 3 & 1 \\ 1 & 3 \end{bmatrix}$.
+(a) Spectral norm of $K$.
+
+(b) Best rank-1 approximation, and the error.
+
+(c) The same for $K^2$.
+
+> **Answers.**
+>
+> Eigenvalues: $4$ with $(1, 1)/\sqrt{2}$, and $2$ with $(1, -1)/\sqrt{2}$. Both positive, so the singular values are also 4 and 2.
+>
+> **(a)** Spectral norm $= \sigma_1 = 4$.
+>
+> **(b)** Best rank 1:
+>
+> $$
+> \begin{aligned}
+> &4 \cdot \frac{1}{2}
+>   \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} \\
+> &= \begin{bmatrix} 2 & 2 \\ 2 & 2 \end{bmatrix}
+> \end{aligned}
+> $$
+>
+> Error $= \sigma_2 = 2$.
+>
+> **(c)** $K^2$ has eigenvalues $16$ and $4$, same eigenvectors.
+>
+> Best rank 1: $\begin{bmatrix} 8 & 8 \\ 8 & 8 \end{bmatrix}$, error $= 4$.
+
+**The mistake that costs marks.** When working with powers of an eigenvalue $\lambda$, $\lambda^2$ versus $\lambda^4$: which is larger depends on whether $\lvert \lambda \rvert$ is above or below 1.
+
+Read more: [Low-rank approximation and the spectral norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/05-low-rank-approximation-and-the-spectral-norm/)
+
+## Approximation in several variables
+
+Three of the ten papers, none of the newest four. Two papers ask for the linear approximation at a point; one asks for degree 2 in two variables.
+
+**Know by heart.** Linear:
+
+$$
+\begin{aligned}
+L &= f(a, b) + f_x(x - a) \\
+  &\quad + f_y(y - b)
+\end{aligned}
+$$
+
+Degree 2 adds:
+
+$$
+\begin{aligned}
+&\tfrac{1}{2}\bigl[
+  f_{xx}(x{-}a)^2 \\
+&\quad + 2f_{xy}(x{-}a)(y{-}b) \\
+&\quad + f_{yy}(y{-}b)^2
+\bigr]
+\end{aligned}
+$$
+
+All derivatives are evaluated at $(a, b)$.
+
+**Practice.** $f = x^2 y$ at $(1, 2)$: find the linear and degree 2 approximations, and compare them with the true value at $(1.1, 2.1)$.
+
+> **Answers.**
+>
+> At $(1, 2)$: $f = 2$, $f_x = 2xy = 4$, $f_y = x^2 = 1$.
+>
+> $f_{xx} = 2y = 4$, $f_{xy} = 2x = 2$, $f_{yy} = 0$.
+>
+> $$
+> \begin{aligned}
+> L &= 2 + 4(x - 1) + (y - 2) \\
+> Q &= L + 2(x - 1)^2 \\
+>   &\quad + 2(x - 1)(y - 2)
+> \end{aligned}
+> $$
+>
+> At $(1.1, 2.1)$:
+>
+> True value: $1.21 \times 2.1 = 2.541$.
+>
+> $L = 2 + 0.4 + 0.1 = 2.5$.
+>
+> $Q = 2.5 + 0.02 + 0.02 = 2.54$.
+
+**The mistake that costs marks.** Forgetting the $\frac{1}{2}$ factor, or the 2 in the cross term $2f_{xy}$.
+
+Read more: [Taylor series in two variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/02-taylor-series-in-two-variables/)
+
+## Norms and metrics
+
+Two of the ten papers. Each asks to check the rules one by one, one for a proposed norm and one for a metric.
+
+**Know by heart.** A norm satisfies: $\lVert cx \rVert = \lvert c \rvert \lVert x \rVert$ (scaling); $\lVert x + y \rVert \le \lVert x \rVert + \lVert y \rVert$ (triangle inequality); $\lVert x \rVert \ge 0$, with equality only for $x = 0$. A metric satisfies: positive except $d(x, x) = 0$; symmetric; triangle inequality. The Cauchy-Schwarz inequality is $\lvert \langle x, y \rangle \rvert \le \lVert x \rVert \lVert y \rVert$.
+
+**Practice** on $\mathbb{R}^2$. (a) Is $\lvert x_1 \rvert + 2\lvert x_2 \rvert$ a norm? (b) Is $\lvert x_1 + x_2 \rvert$?
+
+> **Answers.**
+>
+> **(a)** Scaling: $\lvert cx_1 \rvert + 2\lvert cx_2 \rvert = \lvert c \rvert(\lvert x_1 \rvert + 2\lvert x_2 \rvert)$. Triangle: $\lvert x_1 + y_1 \rvert + 2\lvert x_2 + y_2 \rvert$ is at most $\lvert x_1 \rvert + \lvert y_1 \rvert$ $+\, 2\lvert x_2 \rvert + 2\lvert y_2 \rvert$, which is the sum of the two norms. Positivity: zero forces $x_1 = 0$ and $x_2 = 0$. Yes, it is a norm.
+>
+> **(b)** No. The vector $(1, -1)$ gives $\lvert 1 + (-1) \rvert = 0$, but $(1, -1)$ is not the zero vector.
+
+**The mistake that costs marks.** Checking the triangle inequality with specific numbers instead of with general vectors.
+
+Read more: [Norms](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/), [Cauchy-Schwarz and distance](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/)
+
+## LU and Cholesky
+
+One of the ten papers: an LU factorization of a 2-by-2.
+
+**Know by heart.** When no row swaps are needed, $A = LU$ where $U$ is the echelon form and $L$ has ones on the diagonal with the multipliers sign-flipped below (if row reduction used $R_2 - 3R_1$, then $L$ has $+3$ in position $(2, 1)$). For a symmetric positive definite matrix, $A = LL^T$ with positive diagonal entries; this Cholesky $L$ is not the same matrix as the $L$ of LU in general.
+
+**Practice.** Find the LU factorization of $\begin{bmatrix} 2 & 1 \\ 6 & 7 \end{bmatrix}$ and the Cholesky factorization of $\begin{bmatrix} 4 & 2 \\ 2 & 5 \end{bmatrix}$.
+
+> **Answers.**
+>
+> **LU:** $R_2 - 3R_1$: $U = \begin{bmatrix} 2 & 1 \\ 0 & 4 \end{bmatrix}$, $L = \begin{bmatrix} 1 & 0 \\ 3 & 1 \end{bmatrix}$.
+>
+> **Check:** row 2 of $LU$: $3(2, 1) + (0, 4) = (6, 7)$.
+>
+> **Cholesky:** $l_{11} = 2$. $l_{21} = 2/2 = 1$. $l_{22} = \sqrt{5 - 1} = 2$.
+>
+> $L = \begin{bmatrix} 2 & 0 \\ 1 & 2 \end{bmatrix}$.
+
+**The mistake that costs marks.** Putting $-3$ in $L$ instead of $+3$.
+
+Read more: [Elementary matrices and LU](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu/), [The Cholesky decomposition](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/06-the-cholesky-decomposition/)
+
+## Groups
+
+Not asked in any of the ten papers.
+
+**Know by heart.** A set with an operation is a group when it is closed, associative, has an identity element in the set, and every element has an inverse in the set. If the operation is also commutative, the group is abelian.
+
+**Practice.** Is $\mathbb{Z}$ with $a * b = a + b - 1$ a group?
+
+> **Answers.**
+>
+> Closed: $a + b - 1 \in \mathbb{Z}$.
+>
+> Associative: $(a * b) * c = (a + b - 1) + c - 1$ $= a + b + c - 2$, and $a * (b * c) = a + (b + c - 1) - 1$ $= a + b + c - 2$. Equal.
+>
+> Identity $e$: $a + e - 1 = a$ gives $e = 1$, and $1 \in \mathbb{Z}$.
+>
+> Inverse of $a$: $a + b - 1 = 1$ gives $b = 2 - a$, and $2 - a \in \mathbb{Z}$.
+>
+> Yes, it is a group. Also abelian, since $a + b - 1 = b + a - 1$.
+
+**The mistake that costs marks.** Assuming the identity is 0.
+
+Read more: [From operations to groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/)
+
+## The mean value theorem
+
+Not asked in any of the ten papers.
+
+**Know by heart.** If $f$ is continuous on $[a, b]$ and differentiable on $(a, b)$, then there exists some $c$ in $(a, b)$ with
+
+$$
+f'(c) = \frac{f(b) - f(a)}{b - a}
+$$
+
+Rolle's theorem is the special case $f(a) = f(b)$, giving $f'(c) = 0$.
+
+The Taylor remainder after degree $n$, for a function with $n + 1$ derivatives: there exists $c$ between $a$ and $x$ such that the error is $\frac{f^{(n+1)}(c)}{(n+1)!}(x - a)^{n+1}$.
+
+**Practice.** (a) Find $c$ for $f(x) = x^3$ on $[0, 3]$. (b) Bound the error of $1 + x + x^2/2$ as an approximation of $e^x$ at $x = 0.1$.
+
+> **Answers.**
+>
+> **(a)** The chord slope is $(27 - 0)/(3 - 0) = 9$. We need $3c^2 = 9$, so $c = \sqrt{3}$. This lies in $(0, 3)$. (The other root $-\sqrt{3}$ is not in the interval.)
+>
+> **(b)** The approximation is the degree 2 Taylor polynomial. The remainder involves $f'''(c) = e^c$ for some $c$ between 0 and 0.1.
+>
+> Error $= \frac{e^c}{6}(0.1)^3$ with $c < 0.1$. Since $e^{0.1} < 1.106$:
+>
+> Error $< 1.106 \times 0.001 / 6 \approx 0.000185$.
+>
+> The true error is about 0.000171.
+
+**The mistake that costs marks.** Keeping a value of $c$ that falls outside the open interval. Forgetting to state the two conditions (continuity on the closed interval, differentiability on the open interval).
+
+Read more: [Mean value theorem and Rolle's theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem/)
+
+## Backpropagation
+
+Not asked in any of the ten mid-semester papers. End-semester papers have asked it.
+
+**Know by heart.** Forward pass: compute values left to right. Backward pass: starting from the loss, multiply by local slopes moving right to left.
+
+The sigmoid's local slope at output $a$ is $a(1 - a)$. For a node $z = wx + b$: $dL/dw = (dL/dz)\, x$ and $dL/db = dL/dz$.
+
+**Practice.** $x = 3$, $w = 1$, $b = -3$, $z = wx + b$, $a = \sigma(z)$, $L = \tfrac{1}{2}(a - y)^2$, $y = 1$. Find $dL/dw$ and $dL/db$.
+
+> **Answers.**
+>
+> Forward: $z = 3 - 3 = 0$, $a = 0.5$.
+>
+> $dL/da = a - y = -0.5$.
+>
+> $da/dz = a(1 - a) = 0.25$ (sigmoid slope).
+>
+> $dL/dz = (-0.5)(0.25) = -0.125$.
+>
+> $dL/dw = (dL/dz)\, x$ $= -0.125 \cdot 3 = -0.375$.
+>
+> $dL/db = dL/dz = -0.125$.
+
+**The mistake that costs marks.** Leaving out the $a(1 - a)$ factor for the sigmoid.
+
+Read more: [Why backpropagation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/02-why-backpropagation/), [Computation graphs and automatic differentiation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation/), [Backpropagation through a sigmoid layer](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/04-backpropagation-through-a-sigmoid-layer/)
+
+The [practice paper](/library/ai-ml-course/semester-1/mid-sem-revision/05-mathematical-foundations-practice-paper/) puts all this together in one sitting.
