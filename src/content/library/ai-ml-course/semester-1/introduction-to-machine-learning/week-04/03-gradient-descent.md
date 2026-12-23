@@ -1,154 +1,240 @@
 ---
-title: "[Draft] Gradient descent: walking down the cost curve"
+title: "Gradient descent: walking down the cost curve"
 date: 2026-11-21
-description: "Gradient descent finds the lowest cost by repeating one step: measure the slope of the cost at the current parameters and move them against it. The learning rate scales each step, and a stopping rule ends the walk."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How gradient descent finds the best parameters by stepping downhill on the cost function, one iteration at a time."
 ---
 
-The best line for a data set is the one with the lowest cost $J(\theta)$ ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). [The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) finds it with one formula, which becomes slow when the data has many features. **Gradient descent** finds it by search: it starts from any parameters, measures the slope of the cost there, moves the parameters a little way downhill, and repeats. It needs only the slope at the current point, so it works with any number of features and with models whose cost has no formula to solve. Most trained models learn their parameters this way, inside a library that hides the steps.
+The [cost function $J(\theta)$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) measures how far a line is from the data: lower cost, better fit. Finding the parameters that make it lowest is the whole game. We already know that [the slope of $J$ at any point tells us which direction is downhill](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/). One option is [the closed-form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/), a single formula that gives the answer directly, but it slows down when the data has many features.
 
-The parameters $\theta$ are also written $\beta$ or $w$, and called regression coefficients or weights.
+**Gradient descent** is the alternative: a search. Start from some parameters, measure the slope of $J$ there, move a little downhill, repeat. It needs only the slope at the current point. That means it works with any number of features, and also with models whose cost has no formula to solve, as long as the cost has a slope at every point along the way. Most models trained today that learn weights learn them this way, or by a variant of it. Libraries hide the steps, which is why they are worth knowing.
 
-The example is the five deliveries of [Finding the lowest point](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/): the distance in kilometres, $x$, and the time taken in minutes, $y$.
+A note on names: the parameters $\theta$ are also written $\beta$ or $w$, and also called regression coefficients or weights. They all mean the same thing.
 
-## The idea: start anywhere, step downhill, repeat
+## The idea
 
-```figure
-start
-Top: the five deliveries, a starting line and the best line. Bottom: the starting line is one point on the cost curve. The slope of the curve at that point is all that is known about the way down.
-```
+Think of walking downhill in fog. You cannot see the valley, but the ground underfoot tells you which way slopes down. That is gradient descent: feel the slope, take a small step against it, feel the slope again.
 
-Every line in the figure passes through $(3, 7)$, the mean distance and the mean time, so its slope $\theta_1$ alone decides it. The cost against that slope is $J(\theta_1) = (\theta_1 - 2)^2 + 1$, and the slope of that curve is $dJ/d\theta_1 = 2(\theta_1 - 2)$; the post linked above works out both. Where the slope of $J$ is positive the lowest point is to the left, and where it is negative, to the right.
+The loop has four parts:
 
-Gradient descent makes a loop of that rule:
-
-1. Choose starting parameters. Any values will do, and they are usually picked at random.
+1. Choose starting parameters. Any values will do. Often they are random.
 2. Compute the slope of $J$ at the current parameters.
 3. Move each parameter a small amount against its slope.
 4. Repeat steps 2 and 3 until the cost stops falling.
 
-One pass through steps 2 and 3 is an **iteration**. The method is like walking downhill in fog: the ground underfoot shows which way is down, though the valley cannot be seen.
+One pass through steps 2 and 3 is called an **iteration**.
 
-The start here is the flat line at 7 minutes, $\theta_1 = 0$, with a cost of 5. A random start is a weakness on a cost with several valleys, where it decides which valley is reached. The cost of linear regression is convex, so every start reaches the same lowest point and decides only how many iterations that takes. A start that plainly does not fit has one use: as the line improves, it shows that the method works.
-
-## Why the cost has a half in front
-
-```figure
-half
-The cost of the deliveries with and without the half. Halving every height leaves the lowest point at the same place, a slope of 2.
-```
-
-The cost is half the average squared gap between prediction and truth:
-
-$$
-J(\theta) = \frac{1}{2n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} \right)^2
-$$
-
-Here $n$ is the number of rows, $h_\theta(x^{(i)})$ is the prediction for row $i$ and $y^{(i)}$ is its actual value. The $1/2$ is there for the derivative that gradient descent takes in every iteration. The derivative of $u^2$ is $2u$, so differentiating a squared gap brings a 2 to the front:
+To make this concrete, recall [the five deliveries](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/): $x$ is distance in km, $y$ is time in minutes, and the five data points are $(1, 4)$, $(2, 3)$, $(3, 7)$, $(4, 11)$, $(5, 10)$. Only [lines through the mean point $(3, 7)$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) are considered, so the slope $\theta_1$ alone decides the line. Its cost function and cost-curve slope were worked out in that earlier post:
 
 $$
 \begin{aligned}
-\frac{\partial J}{\partial \theta} &= \frac{1}{2n} \cdot 2 \sum_{i=1}^{n} \left( \theta^T x^{(i)} - y^{(i)} \right) x^{(i)} \\
-&= \frac{1}{n} \sum_{i=1}^{n} \left( \theta^T x^{(i)} - y^{(i)} \right) x^{(i)}
+J(\theta_1) &= (\theta_1 - 2)^2 + 1 \\
+\frac{dJ}{d\theta_1} &= 2(\theta_1 - 2)
 \end{aligned}
 $$
 
-$\partial J / \partial \theta$ is a partial derivative, the slope of $J$ for one parameter with the others held fixed ([The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/)). $\theta^T x^{(i)}$ is the prediction written as a weighted sum of the inputs ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). The gap's own derivative with respect to $\theta$ is $x^{(i)}$, because $y^{(i)}$ is a fixed number from the data and the derivative of a constant is 0. The 2 that comes down cancels the 2 underneath, which leaves the average of each gap times its input (derived line by line in that post).
+Be careful with two different slopes here. $\theta_1$ is the slope of the line through the dots. The slope of $J$ is the steepness of the cost curve. The slope of $J$ tells us where to go: [when it is positive the lowest point is to the left, and when it is negative the lowest point is to the right](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/).
 
-Without the half the cost of the deliveries is $2(\theta_1 - 2)^2 + 2$, with a slope of $4(\theta_1 - 2)$; with it, $(\theta_1 - 2)^2 + 1$ and $2(\theta_1 - 2)$. Both slopes are zero at $\theta_1 = 2$. The half also halves every slope, so with the same $\alpha$ each step is half as long as without it.
+Start with a flat line at 7 minutes: $\theta_1 = 0$, giving $J = 5$. The slope of $J$ there is $2(0 - 2) = -4$, so the way down is to the right.
 
-The lowest cost is 0 only when every dot lies on the line; here it is 1. Gradient descent uses only the slope, never that value.
+```figure
+start
+Top: five deliveries, the flat starting line and the best line. Bottom: the starting point on the cost curve with its tangent, showing that the slope is all that is known about the way down.
+```
+
+Does the starting point matter? When the cost has [several valleys](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/), a random start is a weakness, because it determines which valley the walk reaches. But linear regression with squared errors has a [convex](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) cost function, so every start reaches the same lowest cost, as long as the learning rate is suitable. The start decides only how many iterations the walk takes.
+
+One reason to start from a line that plainly does not fit: as the line improves, you can see that the method is working.
+
+## Why the cost has a half in front
+
+The cost function for linear regression is written with a factor of $\frac{1}{2}$:
+
+$$
+J(\theta) = \frac{1}{2n}
+  \sum_{i=1}^{n}
+  \left( h_\theta(x^{(i)})
+  - y^{(i)} \right)^2
+$$
+
+Here $n$ is the number of rows, $h_\theta(x^{(i)})$ is the prediction for row $i$, and $y^{(i)}$ is the actual value. This is half the average squared gap between predictions and actual values.
+
+The half is there for the derivative, which gradient descent computes at every iteration. When you differentiate $u^2$ you get $2u$, so a factor of 2 appears at the front. Each prediction is a [weighted sum $\theta^T x^{(i)}$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/).
+
+A [partial derivative](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/) $\partial J / \partial \theta_j$ gives the slope of $J$ for one parameter while the others are held fixed. Taking that derivative:
+
+$$
+\begin{aligned}
+&\frac{\partial J}{\partial \theta} \\
+&= \frac{1}{2n} \cdot 2
+  \sum_{i=1}^{n}
+  \left( \theta^T x^{(i)}
+  - y^{(i)} \right) x^{(i)} \\
+&= \frac{1}{n}
+  \sum_{i=1}^{n}
+  \left( \theta^T x^{(i)}
+  - y^{(i)} \right) x^{(i)}
+\end{aligned}
+$$
+
+The 2 from the derivative cancels the 2 underneath. What remains is the average of the gap times the input. The extra $x^{(i)}$ factor appears because the gap $\theta^T x^{(i)} - y^{(i)}$ has its own derivative with respect to $\theta$: since $y^{(i)}$ is a fixed number from the data, its derivative is 0, and the derivative of $\theta^T x^{(i)}$ with respect to $\theta$ is $x^{(i)}$. The full derivation is [worked out line by line in the full algorithm post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/).
+
+Does the half move the lowest point? No. Without it the cost for the deliveries would be $2(\theta_1 - 2)^2 + 2$ with slope $4(\theta_1 - 2)$. With it the cost is $(\theta_1 - 2)^2 + 1$ with slope $2(\theta_1 - 2)$. Both slopes are zero at $\theta_1 = 2$, so the lowest point is in the same place. The lowest value differs (2 against 1), but the position does not.
+
+```figure
+half
+Two U-shaped cost curves. The upper one is the cost without the half, the lower one with it. Every height is halved, but both are lowest at the same point.
+```
+
+The half does halve every slope: with the same learning rate $\alpha$, each step is half as long as it would be without the half. The learning rates in the rest of this post assume the half is present.
+
+One more thing: the lowest cost is 0 only when every dot lies exactly on the line. Here it is 1. Gradient descent uses only the slope, never that value itself.
 
 ## One step: the update rule
 
+The rule that changes a parameter in each iteration is called the **update rule**:
+
+$$
+\theta_1 := \theta_1
+  - \alpha \frac{dJ}{d\theta_1}
+$$
+
+The symbol $:=$ means "becomes": the right side is computed with the old value of $\theta_1$, and the result is stored as the new one. In Java that would be `theta1 = theta1 - alpha * slope;`. The slope of $J$ is always taken at the old value, before the update.
+
+The number $\alpha$ (alpha) is called the **learning rate**: a small positive number that scales the step. Here are three iterations starting from the flat line, with $\alpha = 0.25$, one row for each:
+
+| old $\theta_1$ | slope | new $\theta_1$ | $J$ |
+|-----------------|-------|-----------------|-----|
+| 0 | $-4$ | 1 | 2 |
+| 1 | $-2$ | 1.5 | 1.25 |
+| 1.5 | $-1$ | 1.75 | 1.0625 |
+
+At the start $J$ was 5. Step 1: $0 - 0.25 \times (-4) = 1$. Step 2: $1 - 0.25 \times (-2) = 1.5$. Step 3: $1.5 - 0.25 \times (-1) = 1.75$.
+
+The learning rate is often called the step size, but the actual size of the step changes: it is $\alpha$ times the slope, so the steps here are 1, 0.5, and 0.25, because the slope of $J$ halves each time. Near the bottom the slope is near 0, so steps shrink by themselves even though $\alpha$ stays the same. This holds when the rate is small enough to settle and the cost is smooth.
+
 ```figure
 steps
-Three iterations from the flat line, with a learning rate of 0.25. Each step is the learning rate times the slope of J, so the steps shrink as the curve flattens.
+Three panels, one per iteration. Each shows the cost curve, the old point, and the new point after the update, with the calculation written out.
 ```
 
-The **update rule** computes the new value of a parameter from its old value:
+When there are more parameters, each $\theta_j$ has its own partial derivative, and the same rule applies to every one of them:
 
 $$
-\theta_1 := \theta_1 - \alpha \frac{dJ}{d\theta_1}
+\theta_j := \theta_j
+  - \alpha
+  \frac{\partial J}{\partial \theta_j}
 $$
 
-The sign $:=$ means "becomes": the right side is computed with the old $\theta_1$ and stored as the new one, as `theta1 = theta1 - alpha * slope;` does in Java. $dJ/d\theta_1$ is the slope of the cost at the old value. $\alpha$ (alpha) is the **learning rate**, a small positive number that scales the step.
-
-The learning rate is often called the step size, though a step is $\alpha$ times the slope, so its size is not fixed. The three steps in the figure are 1, 0.5 and 0.25 wide, because the slope of $J$ halves each time. Near the bottom the slope approaches 0 and the steps shrink by themselves, with no change to $\alpha$.
-
-With more than one parameter, each $\theta_j$ has its own slope, the partial derivative $\partial J / \partial \theta_j$, and the rule is the same for each:
-
-$$
-\theta_j := \theta_j - \alpha \frac{\partial J}{\partial \theta_j}
-$$
-
-Here $j$ runs from 0 to $d$: the intercept and one weight for each of the $d$ features.
+Here $j$ runs from 0 to $d$: the intercept $\theta_0$, plus one weight for each of the $d$ features. All slopes are computed from the old values before any parameter is changed. This is covered in [the full algorithm post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/).
 
 ## Why the minus sign does the right thing on both sides
 
+Since $\alpha$ is always positive, the direction of the step comes entirely from the sign of the slope.
+
+To the right of the lowest point the slope is positive, so a positive number is subtracted, and $\theta_1$ moves down (to the left). To the left of the lowest point the slope is negative, and minus times minus is plus, so $\theta_1$ moves up (to the right). Both directions point towards the lowest point.
+
+With $\alpha = 0.25$: starting at $\theta_1 = 1$ where the slope is $-2$, the update gives $1 - 0.25 \times (-2) = 1.5$. Starting at $\theta_1 = 3$ where the slope is $+2$, it gives $3 - 0.25 \times (+2) = 2.5$. Another example: a slope of $+1.73$ (about the tangent of 60 degrees) produces $\theta_1 - 1.73\alpha$, which is smaller, while a slope of $-1.73$ produces $\theta_1 + 1.73\alpha$, which is larger.
+
+At the lowest point the slope is 0, so nothing changes.
+
 ```figure
 minus
-One rule on both sides of the lowest point. Subtracting a negative slope raises the line's slope, and subtracting a positive slope lowers it.
+The cost curve with two points, one on each side of the lowest point. Both arrows point inward, towards the bottom.
 ```
-
-$\alpha$ is positive, so the direction of a step comes from the sign of the slope. Right of the lowest point the slope of $J$ is positive: the rule subtracts a positive number and $\theta_1$ goes down. Left of it the slope is negative: minus times minus is plus, and $\theta_1$ goes up.
-
-With a slope of $+1.73$, the tan of 60 degrees, the new value is $\theta_1 - 1.73\alpha$, which is smaller. With a slope of $-1.73$ it is $\theta_1 + 1.73\alpha$, which is larger. At the lowest point the slope is 0 and the rule changes nothing.
 
 ## Each step on the contour map is a new line
 
-The line $\hat{y} = 10 - x$ falls as the distance grows, while the delivery times rise. On the contour map of the cost it lies on the ring of cost 10. Decide whether its next point should be inside that ring or outside it before looking at the figure.
+With both the intercept $\theta_0$ and slope $\theta_1$ free, every line corresponds to one point on the [contour map](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) of the cost. A larger ring means a higher cost.
+
+Start with $\hat{y} = 10 - x$, so $\theta_0 = 10$ and $\theta_1 = -1$. This line falls with distance, while the actual delivery times rise. It sits on the ring of cost 10.
+
+Before looking at the figure: will the next point land inside that ring, or outside it?
+
+It lands inside. With a suitable learning rate the update lowers the cost, and a lower cost means a smaller ring.
+
+With $\alpha = 0.1$:
+
+| step | line (rounded) | $J$ |
+|------|----------------|-----|
+| 0 | $10 - x$ | 10 |
+| 1 | $10 - 0.4x$ | about 8.4 |
+| 20 | $7.5 + 0.2x$ | about 4.8 |
+| 60 | $4.3 + 1.1x$ | about 2.0 |
+| 300 | $1.05 + 1.98x$ | about 1.00 |
 
 ```figure
 map
-Top: four of the lines that gradient descent passes through, from the start to step 300. Bottom: the same four as points on the contour map of the cost, on the path that joins them.
+Top: four lines over the five deliveries, from the falling start to nearly the best line at step 300. Bottom: the same four as points on the contour rings, with the path from the outer ring to the centre.
 ```
 
-With the intercept $\theta_0$ and the slope $\theta_1$ both free, each line is one point on the contour map, where a larger ring means a higher cost. The start is at $\theta_0 = 10$ and $\theta_1 = -1$.
+The first step changes only $\theta_1$. At the start the five gaps (prediction minus actual: $5, 5, 0, -5, -5$) add to 0, so the partial derivative for $\theta_0$ is 0. By step 20 the line is nearly flat and misses most of the dots. By step 60 it rises. By step 300 it is almost the best line, $\hat{y} = 1 + 2x$.
 
-The point has to move inside, because the cost falls towards the centre. With $\alpha = 0.1$ the first step lifts $\theta_1$ from $-1$ to $-0.4$. At step 20 the line is nearly flat, $7.5 + 0.2x$, and still misses most of the dots. At step 60 it rises, $4.3 + 1.1x$, with a cost of about 2. At step 300 it is $1.05 + 1.98x$ with a cost of 1.00, almost the best line, $\hat{y} = 1 + 2x$.
+Why does it take hundreds of steps? After the first step the path runs along the floor of a long narrow valley, where the slope is small. [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) makes the contour rings rounder and [the walk shorter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/).
 
-After the first step the path runs along the floor of a long, narrow valley, so it needs hundreds of steps. [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) makes the rings rounder and the walk shorter; [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/) shows why.
+A question readers sometimes ask: at the centre of the rings, is $\theta_1$ zero? No. The centre is where $J$ is smallest. On this path $\theta_1$ passes through 0 near step 14 and keeps rising to 2. The parameter $\theta_1$ is a weight: it multiplies $x$ in $\hat{y} = \theta_0 + \theta_1 x$. Its best value is whatever the data needs, which here is 2 minutes per km.
 
-The centre of the rings is the point where $J$ is smallest, and the parameters there are not zero. On this path $\theta_1$ passes 0 near step 14 and keeps rising to 2. A parameter is a weight: $\theta_1$ multiplies $x$ in $\hat{y} = \theta_0 + \theta_1 x$, and its best value is whatever the data needs, here 2 minutes for each kilometre.
-
-House prices in thousands of dollars against size in square feet give the same picture: a walk can start at $900 - 0.1x$, a line that falls while the prices rise, pass through a flat line, and end near $250 + 0.1x$.
+The same picture applies with other data. Imagine house prices (thousands of dollars against square feet, rough numbers): start with $\hat{y} = 900 - 0.1x$, a line that falls while prices rise. Later the line flattens. Near the end it becomes something like $\hat{y} = 250 + 0.1x$.
 
 ## The learning rate: too small, too large, about right
 
-The steps can be made large or small through $\alpha$. Decide which is better before looking at the figure.
+Which is better: large steps or small steps? Small steps are safe but slow. Large steps are quick but risk missing the bottom.
+
+Using the same starting point ($\theta_1 = 0$, $J = 5$), here are three different rates:
+
+**Too small, $\alpha = 0.05$.** Every step goes the right way, but there are very many iterations. After ten steps $\theta_1$ is about 1.30 and $J$ about 1.49.
+
+**Too large, $\alpha = 1.1$.** The walk jumps past the lowest point to the other arm, and each landing is higher than the last. $\theta_1$ goes 0, 4.4, $-0.88$, 5.46, with $J$ at 5, 6.76, 9.29, 12.9.
+
+**About right, $\alpha = 0.25$.** After ten steps $J$ is 1.00.
+
+This is sometimes called the Goldilocks principle: neither too small nor too large.
 
 ```figure
 rates
-The same start with three learning rates. Small steps crawl, steps of a suitable size settle at the bottom, and steps that are too large land higher each time.
+Three panels of the cost curve, one per learning rate. Too small: steps packed together on one arm. About right: steps that reach the bottom. Too large: steps that bounce between the arms, climbing higher each time.
 ```
 
-- **Too small.** Every step goes the right way, but the walk needs very many iterations. With $\alpha = 0.05$ the cost after ten steps is still 1.49.
-- **Too large.** A step can jump past the lowest point and land on the other arm of the curve. With $\alpha = 1.1$ each jump lands higher than the last: $J$ goes 5, 6.76, 9.29, 12.9.
-- **About right.** With $\alpha = 0.25$ the cost is 1.00 after ten steps. Neither too small nor too large is sometimes called the Goldilocks principle.
+A walk that settles at the lowest point **converges**. A walk that moves away without limit **diverges**.
 
-A walk **converges** when it settles at the lowest point and **diverges** when it moves away without limit. On this curve each update multiplies the distance to the lowest point by $1 - 2\alpha$, which gives exact borders:
+On this curve each update multiplies the distance to the lowest point, $\theta_1 - 2$, by $1 - 2\alpha$. You can see why by subtracting 2 from both sides of the update rule $\theta_1 := \theta_1 - \alpha \times 2(\theta_1 - 2)$. That gives [exact borders for the learning rate](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/):
 
 | $\alpha$ | Each step | The walk |
-| --- | --- | --- |
+|-----------|-----------|----------|
 | below 0.5 | stops short | converges |
+| exactly 0.5 | lands on the lowest point | done in one step |
 | above 0.5, below 1 | overshoots, lands lower | converges |
 | exactly 1 | overshoots, same height | never settles |
 | above 1 | overshoots, lands higher | diverges |
 
-These borders belong to this curve. A steeper curve has smaller ones, so a suitable rate depends on the data.
+Jumping past the bottom is not by itself a failure. With $\alpha$ between 0.5 and 1 the walk overshoots every time, yet it still converges. With $\alpha$ exactly 1 from $\theta_1 = 0$, the values bounce: 0, 4, 0, 4, with $J = 5$ each time.
 
-The learning rate is a hyperparameter, a setting chosen before training that training cannot learn from the data ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). It is found by trial: train with several rates and keep the one that gives the best fit. A common first try is 0.01, the default starting rate of scikit-learn's `SGDRegressor`; 0.05 is another, too small for the deliveries. In scikit-learn this rate is called `eta0`. Its `alpha` is the strength of the regularization penalty ([Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)). Neither number is a rule, and no rule gives good hyperparameters. To check a rate, print $J$ after every iteration: it should fall each time. If it rises, lower $\alpha$; if it is far from settled after many iterations, raise it. Some books write the learning rate as $\eta$ (eta).
+These borders belong to this curve only. A steeper curve has smaller borders. So a suitable rate depends on the data.
+
+How is it chosen? The learning rate is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): it is set before training, and training cannot learn it from the data. The usual approach is trial: train with several rates, keep the one with the best fit.
+
+Is 0.01 a sensible default? It is a common first try when nothing else is known, and the default starting rate of scikit-learn's `SGDRegressor`. The value 0.05 is another common try, though it would be too small for the deliveries. Neither is a rule. No rule gives good hyperparameters for every problem.
+
+A name clash to watch for: in scikit-learn the learning rate parameter is called `eta0`. Its `alpha` is something else entirely, the strength of the [regularization penalty](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/). Some textbooks write the learning rate as $\eta$ (eta).
+
+How to check whether a rate is working: print $J$ after every iteration. When every update uses all the rows and the rate suits, $J$ falls each time. If it rises, lower $\alpha$. If it is still far from settled after many iterations, raise $\alpha$.
 
 ## How the learning rate changes the fitted line
 
+Each iteration gives one line. The three rates produce very different sequences of lines.
+
+With $\alpha = 0.05$ the lines fan out slowly from the flat start. The tenth line has a slope of about 1.30, still well short of the best slope of 2.
+
+With $\alpha = 0.25$ the fourth line (slope 1.875) is hard to tell from the best one.
+
+With $\alpha = 1.1$ the lines swing to slopes of 4.4, $-0.88$, and 5.46, each further from the best line than the one before.
+
 ```figure
 fits
-The line after each step, for the same three learning rates. The dashed line is the start.
+Lines after each step for the three rates, with a dashed starting line. Too small: lines fan slowly. About right: lines converge quickly. Too large: lines swing wider each time.
 ```
 
-Each iteration gives one line. With $\alpha = 0.05$ the lines fan out slowly, and the tenth is still well short of the dots. With $\alpha = 0.25$ the fourth line is hard to tell from the best one. With $\alpha = 1.1$ the lines swing to slopes of 4.4, $-0.88$ and 5.46, further from the best line each time.
-
-In the demo, set the learning rate on the track or with "lower" and "higher", then tap "step" for one update. A new rate starts the walk again. The upper plot is the path on the cost curve and the lower plot the line. Find the rate that reaches the bottom in one step, a rate that jumps past the bottom and still gets there, and the smallest rate that makes $J$ grow.
+The demo below shows this in action. Set the learning rate on the track, or with "lower" and "higher" (from 0.05 to 1.2, in steps of 0.05). Press "step" to do one update. "Start again", or choosing a new rate, restarts the walk from the flat line. The upper plot shows the path on the cost curve; the lower plot shows the line over the dots.
 
 ```js canvas title="One update at a time" size=340x504 hide-code
 // Gradient descent on the cost curve of the five deliveries,
@@ -259,6 +345,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 // A number short enough to print, whatever its size.
 function show(v) {
@@ -425,47 +512,94 @@ function draw() {
 draw();
 ```
 
-At a rate of 0.5 the first step lands on the lowest point, because $1 - 2\alpha$ is 0. That is special to this curve: with more than one parameter, in general no single rate does it for all of them.
+Try to find: the rate that reaches the bottom in exactly one step; a rate that jumps past the bottom and still converges; and the smallest rate on the track that makes $J$ grow.
+
+> **Answers.** 0.5 reaches the bottom in one step. Anything from 0.55 to 0.95 jumps past and still converges. 1.05 is the smallest rate on the track that makes $J$ grow. Why does 0.5 work in one step? Because $1 - 2\alpha = 0$ when $\alpha = 0.5$, so the distance to the lowest point is multiplied by zero. This is special to this curve. With more than one parameter, in general no single rate lands on the best values for all of them in one step.
 
 ## When to stop
 
+With $\alpha = 0.25$ each step halves the distance to the lowest point. The walk gets ever closer but never arrives exactly. A **stopping rule** ends the walk. Three are in common use.
+
+**A score that is good enough.** Train until the score reaches a target. For a classifier this might be accuracy; for regression it might be an error such as [RMSE, or R-squared](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/). The score should be taken on rows kept out of training, because a near-perfect score on the training rows can be [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
+
+**A fixed number of epochs.** An **epoch** is one pass over all the training rows. Here every update uses all the rows, so one epoch is one iteration. That is [not so when an update reads only some rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/). The number of epochs, perhaps 100 or 200, comes from experience with similar runs.
+
+**A threshold $\epsilon$ (epsilon).** Compare the cost before and after an iteration. Stop when the change is smaller than $\epsilon$, a small number set by how much error the application can accept.
+
+With $\epsilon = 0.01$ and $\alpha = 0.25$:
+
+| step | $J$ | fell by |
+|------|-----|---------|
+| 1 | 2 | 3 |
+| 2 | 1.25 | 0.75 |
+| 3 | 1.0625 | 0.1875 |
+| 4 | 1.0156 | 0.0469 |
+| 5 | 1.0039 | 0.0117 |
+| 6 | 1.0010 | 0.0029 |
+
+Step 5 still fell by more than 0.01. The walk stops at step 6.
+
 ```figure
 stop
-The cost after each iteration, with a learning rate of 0.25. It falls fast and then flattens. The walk stops at the first step that lowers it by less than the threshold.
+The cost after each iteration, falling fast then flattening. Step 6 is marked where the fall drops below the threshold.
 ```
 
-With $\alpha = 0.25$ each step halves the distance to the lowest point, so the walk gets closer for ever and never arrives. A **stopping rule** ends it, and three are in use.
+Stopping there counts as convergence: close enough to the lowest point, not exactly on it.
 
-1. **A score that is good enough.** Train until the model's score reaches a target. For a classifier the score is the accuracy; for a regression it is an error such as RMSE, or R-squared ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). The score is taken on rows kept out of training, because a score close to perfect on the training rows can be overfitting ([Fitting too little and too much](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)).
-2. **A fixed number of epochs.** An epoch is one pass over all the training rows. Every update here uses all the rows, so an epoch is one iteration. The number, perhaps 100 or 200, comes from experience with similar runs.
-3. **A threshold $\epsilon$ (epsilon).** Compare the cost before and after an iteration, and stop when the change is smaller than $\epsilon$, a small number set by how much error the application can accept. With $\epsilon = 0.01$ the walk in the figure stops at step 6, where the cost fell by only 0.003.
+A caution: a small change shows that the steps have become small, not necessarily that the bottom is near. A tiny learning rate gives tiny changes from the start. With $\alpha = 0.0005$ the first step lowers $J$ from 5 by about 0.008, which is already under 0.01. The walk would stop after one step, still almost at the flat line.
 
-Stopping there is taken as convergence: the walk is close enough to the lowest point. The usual form of the test is in [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/).
+[The usual form of the convergence test](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/) looks at how far the parameters moved, rather than how much the cost changed.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|--------|----------------------------------|
+| $\theta_0$, $\theta_1$, $\theta_j$ | "theta nought", "theta one", "theta j": intercept, slope of the line, any one parameter |
+| $J(\theta)$ | "J of theta": the cost, half the average squared gap |
+| $dJ/d\theta_1$ | "d J by d theta one": slope of the cost curve |
+| $\partial J / \partial \theta_j$ | "partial J by partial theta j": slope of $J$ for that parameter, others held fixed |
+| $:=$ | "becomes": store the right side as the new value |
+| $\alpha$ | "alpha": learning rate |
+| $\epsilon$ | "epsilon": stopping threshold |
+| $h_\theta(x^{(i)})$, $y^{(i)}$ | "h theta of x i", "y i": prediction and actual value for row $i$ |
+| $n$, $d$ | number of rows, number of features |
 
 ## What to remember
 
-- Gradient descent starts from any parameters and repeats one update: $\theta_j := \theta_j - \alpha \, \partial J / \partial \theta_j$.
-- The minus sign moves a parameter against the slope of $J$. A step is the learning rate $\alpha$ times the slope, so the steps shrink near the bottom.
-- Too small a learning rate needs very many iterations. Too large a rate jumps past the lowest point and can diverge. $J$ should fall in every iteration. The rate is a hyperparameter, found by trying several values.
-- The walk stops on a good enough score, after a fixed number of epochs, or when the cost changes by less than $\epsilon$.
+- Start from some parameters, then repeat $\theta_j := \theta_j - \alpha \, \partial J / \partial \theta_j$.
+- The minus sign points against the slope of $J$. The step is $\alpha$ times the slope, so steps shrink near the bottom.
+- Rate too small: very many iterations. Too large: jumps past the lowest point, can diverge.
+- When every update uses all the rows and the rate suits, $J$ falls in every iteration.
+- The rate is a hyperparameter, found by trying several values.
+- Stop on a good enough score, after a fixed number of epochs, or when the cost changes by less than $\epsilon$.
 
 ## Test yourself
 
-1. For the deliveries the slope of $J$ is $2(\theta_1 - 2)$. Start at $\theta_1 = 4$ with $\alpha = 0.25$ and do two updates. Give $\theta_1$ and $J$ after each.
-2. From $\theta_1 = 0$ with $\alpha = 0.75$, work out $\theta_1$ after each of three updates. Say whether this walk converges, and how its path differs from the one with $\alpha = 0.25$.
-3. Three runs on other data print $J$ after each iteration. A: 40, 39.6, 39.2. B: 40, 55, 81. C: 40, 22, 13. Say what each shows about its learning rate, and how a better rate is found.
-4. With $\alpha = 0.25$ from $\theta_1 = 0$ the cost goes 5, 2, 1.25, 1.0625, 1.0156. With a threshold of $\epsilon = 0.1$ on the change in cost, at which step does the walk stop?
-5. On a contour map of the cost, a point moves from a large ring to a small one. What has happened to the line it stands for, and what are $\theta_0$ and $\theta_1$ at the centre of the rings for the deliveries?
-6. Draw from memory a U-shaped cost curve twice. On the first, mark four steps with a learning rate that is too small. On the second, mark three steps with a rate that is too large.
+1. Deliveries, slope of $J$ is $2(\theta_1 - 2)$. Start $\theta_1 = 4$, $\alpha = 0.25$, two updates. What are $\theta_1$ and $J$ after each?
+
+2. From $\theta_1 = 0$ with $\alpha = 0.75$, three updates. What is $\theta_1$ after each? Does it converge? How does the path differ from $\alpha = 0.25$?
+
+3. Three runs on other data, every update on all rows. $J$ after each iteration. A: 40, 39.6, 39.2. B: 40, 55, 81. C: 40, 22, 13. What does each show about its rate? How would you find a better one?
+
+4. $\alpha = 0.25$ from $\theta_1 = 0$: cost 5, 2, 1.25, 1.0625, 1.0156. With $\epsilon = 0.1$ on the change in cost, the walk stops at which step?
+
+5. On a contour map of the cost a point moves from a large ring to a small one. What happened to its line? What are $\theta_0$ and $\theta_1$ at the centre for the deliveries?
+
+6. Draw from memory a U-shaped cost curve twice. First: four steps with a rate that is too small. Second: three steps with a rate that is too large.
 
 > **Answers.**
 >
-> 1. The slope at 4 is $+4$, so $\theta_1 = 4 - 1 = 3$ and $J = 2$. The slope at 3 is $+2$, so $\theta_1 = 3 - 0.5 = 2.5$ and $J = 1.25$.
-> 2. The slopes are $-4$, $+2$ and $-1$, so $\theta_1$ goes 3, 1.5, 2.25. It converges: each step jumps past 2 and lands half as far from it. With 0.25 the path stays on one side.
-> 3. A: the cost falls very slowly, so the rate is too small. B: the cost rises, so the rate is too large. C: the cost falls fast and the falls shrink, so the rate is suitable. The rate is a hyperparameter, which training cannot learn: run again with other values.
-> 4. The falls are 3, 0.75, 0.1875 and so on. The first below 0.1 is the fourth, 0.047, so the walk stops at step 4.
-> 5. Its cost has fallen, so the line fits the dots better. At the centre $\theta_0 = 1$ and $\theta_1 = 2$: $J$ is smallest there, and the parameters are not zero.
-> 6. First: four points close together on one arm, far from the bottom. Second: three points on alternate arms, each higher than the last.
+> 1. Slope $+4$, so $\theta_1 = 4 - 0.25 \times 4 = 3$, $J = (3-2)^2 + 1 = 2$. Slope $+2$, so $\theta_1 = 3 - 0.25 \times 2 = 2.5$, $J = (0.5)^2 + 1 = 1.25$.
+>
+> 2. Slopes: $-4$, $+2$, $-1$. Values of $\theta_1$: 3, 1.5, 2.25. It converges: each step jumps past 2 and lands half as far from it. With 0.25 the path stays on one side of the lowest point.
+>
+> 3. A: falls very slowly, rate probably too small. B: rises, rate too large. C: falls fast and the falls shrink, rate is suitable. The rate is a hyperparameter, not learned from the data: run again with other values.
+>
+> 4. The falls are 3, 0.75, 0.1875, 0.0469. The first fall below 0.1 is the fourth (0.0469), so the walk stops at step 4.
+>
+> 5. The cost fell, so the line fits the dots better. At the centre, $\theta_0 = 1$ and $\theta_1 = 2$. That is where $J$ is smallest; the parameters themselves are not zero.
+>
+> 6. First: four points close together on one arm of the U, far from the bottom. Second: points on alternate arms, each higher than the last.
 
 ## Figures
 

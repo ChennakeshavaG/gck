@@ -201,7 +201,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-machine-learning/week-03: week page and link check
 - [x] introduction-to-machine-learning/week-04/01-finding-the-lowest-point
 - [ ] introduction-to-machine-learning/week-04/02-the-closed-form-solution
-- [ ] introduction-to-machine-learning/week-04/03-gradient-descent
+- [x] introduction-to-machine-learning/week-04/03-gradient-descent
 - [ ] introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm
 - [ ] introduction-to-machine-learning/week-04/05-one-step-by-hand
 - [ ] introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch
