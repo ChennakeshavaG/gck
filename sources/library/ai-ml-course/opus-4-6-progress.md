@@ -257,7 +257,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 ### New ISM posts, written alongside weeks 1 to 5
 
-- [ ] introduction-to-statistical-methods/week-06/01-expectation-rules-and-variance
+- [x] introduction-to-statistical-methods/week-06/01-expectation-rules-and-variance
 - [ ] introduction-to-statistical-methods/week-06/02-the-cumulative-distribution-function
 - [ ] introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density
 - [ ] introduction-to-statistical-methods/week-06/04-joint-and-marginal-distributions
