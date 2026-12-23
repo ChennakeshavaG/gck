@@ -1,71 +1,94 @@
 ---
 title: "[Draft] Orthonormal bases and the Gram-Schmidt process"
 date: 2026-11-21
-description: "What an orthonormal basis is, why coordinates in one are plain dot products, and how the Gram-Schmidt process turns any basis into one, by the matrix method and by projections."
+description: "An orthonormal basis lets you find coordinates with dot products. The Gram-Schmidt process turns any basis into one, by a matrix method or by projections."
 ---
 
-An orthonormal basis is a basis whose vectors are at right angles to each other and each of length 1. Machine learning uses one in principal component analysis (PCA), which describes a data set along new directions that form an orthonormal basis and keeps only the most useful of them (PCA is first named in [Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)). The Gram-Schmidt process turns any basis into an orthonormal one. Below it is worked two ways: by a matrix method and by projections.
+## Why some bases are easier than others
 
-## What an orthonormal basis is
+The $x$ and $y$ axes have two properties that make them pleasant to work with: they meet at a right angle, and one step along each has length 1. Most bases have neither property. Finding the coordinates of a vector in a general [basis](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) means solving a system of equations. An **orthonormal basis** is a basis that has both properties, and coordinates in it are plain dot products, one per direction.
 
-A basis of a vector space is a set of vectors that is linearly independent and spans the space, so every vector of the space is exactly one combination of them ([Basis, span and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/)). $\mathbb{R}^2$ holds infinitely many vectors, yet the two vectors $(1, 0)$ and $(0, 1)$ describe every one of them: $(a, b) = a(1, 0) + b(0, 1)$.
+The **Gram-Schmidt process** takes any basis and produces an orthonormal basis of the same space. This post works through two ways to do it: a matrix method built on Gauss-Jordan elimination, and a projection method that shows, for two vectors, why the matrix method works.
 
-A basis does not by itself reduce dimensionality: every vector of $\mathbb{R}^2$ needs both basis vectors. Reducing dimensionality, as PCA does, means keeping fewer directions than the space has and accepting that a little information is lost. An orthonormal basis makes that step easy, for the reason in the section on coordinates below.
+Where this matters in machine learning: [principal component analysis (PCA)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/) describes data along new directions, which form an orthonormal basis. Only the most useful directions are kept, and the rest are dropped. An orthonormal basis makes that step easy, because each coordinate depends on its own direction alone.
 
-An orthonormal basis is a basis as easy to work with as the $x$ and $y$ axes. The axes meet at a right angle, and each step along them has length 1. The figure shows two bases with both properties, and two that fail one each. The dotted circle has radius 1, so an arrow whose tip touches it has length 1.
+## Quick reminder: what a basis is
 
-```figure
-onb
-Top: two orthonormal bases of the plane, each a pair of unit arrows at a right angle. Bottom: two pairs that are not. On the left the arrows are at a right angle, but one has length 2. On the right both have length 1, but they meet at 45 degrees.
-```
+A [basis](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) of a vector space is a set of vectors that are [linearly independent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/) and span the space. Every vector in the space can be written as exactly one combination of them. In $\mathbb{R}^2$ there are infinitely many vectors, but all of them are described by two:
 
-**Definition.** Let $V$ be an $n$-dimensional vector space with basis vectors $b_1, b_2, \ldots, b_n$. The basis is an **orthonormal basis** (ONB) when, for all $i$ and $j$, it is (1) orthogonal and (2) normalised:
+$$
+(a, b) = a(1, 0) + b(0, 1)
+$$
+
+A basis alone does not reduce dimensionality: a general vector of $\mathbb{R}^2$ needs both basis vectors. Reducing dimensionality, as PCA does, means keeping fewer directions than the space has, usually losing some information. An orthonormal basis makes that step easy, because the coordinates separate cleanly.
+
+## Definition of an orthonormal basis
+
+Let $V$ be an $n$-dimensional vector space with an inner product, and let $b_1, \dots, b_n$ be a basis of $V$. This basis is called an **orthonormal basis** (ONB for short) when, for all $i$ and $j$ from 1 to $n$:
 
 $$
 \begin{aligned}
-(1) \quad \langle b_i, b_j \rangle &= 0 \quad \text{for } i \neq j \\
-(2) \quad \langle b_i, b_i \rangle &= 1
+\langle b_i, b_j \rangle &= 0
+  \quad \text{for } i \neq j \\
+\langle b_i, b_i \rangle &= 1
 \end{aligned}
 $$
 
-$\langle b_i, b_j \rangle$, said "the inner product of $b_i$ and $b_j$", is the inner product of [post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/); in $\mathbb{R}^n$ it is the dot product. Clause (1) says every two different vectors are perpendicular. Clause (2) says each vector has length 1, since $\langle b_i, b_i \rangle$ is the squared length $\lVert b_i \rVert^2$. Vectors with both properties are orthonormal ([post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/)).
+The first condition says the vectors are orthogonal: every two different vectors are [perpendicular](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/). The second says they are normalised: each has [length](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) 1, because $\langle b_i, b_i \rangle = \|b_i\|^2$. The notation $\langle b_i, b_j \rangle$ is read "the [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) of $b_i$ and $b_j$." Everything below takes place in $\mathbb{R}^n$ with the dot product as the inner product.
 
-The naming differs between a matrix and a set. A square matrix with orthonormal columns is called an **orthogonal matrix**. A basis is a set of vectors, not a matrix, so a basis with the same property is called an orthonormal basis.
+Vectors that satisfy both conditions are called [orthonormal](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/). A note on naming: a square matrix whose columns are orthonormal is called an [orthogonal matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/). A basis is a set of vectors, not a matrix, so it is called an ortho**normal** basis.
 
-For an orthonormal set the span need not be checked, and independence comes free. Orthogonal vectors that are not zero are always independent: suppose some combination of them is the zero vector, and take the dot product of both sides with one of them, $b_i$.
+The figure below shows four pairs of arrows, each with a dashed unit circle. The two on the top are orthonormal bases: the standard one on the left, a turned one on the right. The two on the bottom are not. Bottom left has a right angle but one arrow has length 2. Bottom right has both arrows of length 1 but 45 degrees between them.
+
+```figure
+onb
+Four pairs of arrows with unit circles. Top row: two orthonormal bases. Bottom row: two pairs that fail one condition each.
+```
+
+Which of these three pairs are orthonormal bases of $\mathbb{R}^2$?
+
+- $\{(0, 1),\; (1, 0)\}$
+- $\{(0.6, 0.8),\; (0.8, 0.6)\}$
+- $\{(0.6, 0.8),\; (-0.8, 0.6)\}$
+
+> **Answers.** The first is an ONB: it is the standard basis written in the other order. The second is not: both vectors have length 1 (since $0.36 + 0.64 = 1$), but their dot product is $0.48 + 0.48 = 0.96$, not 0. The third is an ONB: both have length 1, and the dot product is $-0.48 + 0.48 = 0$.
+
+## Orthonormal vectors are independent for free
+
+To show that a general set of vectors is a basis, you need two things: independence, and spanning. For $n$ orthonormal vectors in an $n$-dimensional space, neither needs a separate check.
+
+Orthogonal vectors, as long as none of them is zero, are always linearly independent. Here is why. Suppose some combination gives the zero vector. Take the inner product of both sides with one of the vectors, $b_i$:
 
 $$
 \begin{aligned}
-c_1 b_1 + c_2 b_2 + \dots + c_n b_n &= 0 \\
-c_1 \langle b_1, b_i \rangle + \dots + c_n \langle b_n, b_i \rangle &= 0 \\
+c_1 b_1 + \dots + c_n b_n &= 0 \\
+c_1 \langle b_1, b_i \rangle + \dots \quad & \\
+{} + c_n \langle b_n, b_i \rangle &= 0 \\
 c_i \langle b_i, b_i \rangle &= 0 \\
 c_i &= 0
 \end{aligned}
 $$
 
-Every term with $j \neq i$ vanishes by clause (1), and $\langle b_i, b_i \rangle \neq 0$ because $b_i \neq 0$ (here it is 1), so each $c_i$ is 0. And $n$ independent vectors in an $n$-dimensional space always span it ([week 2, post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/)). So $n$ orthonormal vectors in an $n$-dimensional space are a basis, with nothing more to check.
+Every term with $j \neq i$ vanishes because the vectors are orthogonal. The last step holds because $\langle b_i, b_i \rangle \neq 0$ (the vector is not zero; here it equals 1). The same argument works for each $i$, so all the $c_i$ are 0, which means the vectors are independent.
 
-Sort these three pairs before opening the answers: $\{(0, 1), (1, 0)\}$, $\{(0.6, 0.8), (0.8, 0.6)\}$ and $\{(0.6, 0.8), (-0.8, 0.6)\}$.
+And $n$ independent vectors in an $n$-dimensional space [always span it](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/). So $n$ orthonormal vectors in an $n$-dimensional space are always a basis. Fewer than $n$ orthonormal vectors are independent, but they do not span.
 
-> **Answers.**
->
-> The first is an ONB: it is the standard basis written in the other order. The second is not: both vectors have length 1, since $0.36 + 0.64 = 1$, but their dot product is $0.48 + 0.48 = 0.96$, not 0. The third is an ONB: the lengths are 1 and the dot product is $-0.48 + 0.48 = 0$.
+## How many orthonormal bases are there?
 
-## More than one orthonormal basis
+Two questions to think about. Can you name an orthonormal basis of $\mathbb{R}^n$ straight away? And is it the only one?
 
-Two questions come with the definition: whether an orthonormal basis of $\mathbb{R}^n$ can be named straight away, and whether it is the only one.
+The first is straightforward: the columns of the [identity matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/) $I_n$. For $\mathbb{R}^3$ these are $(1, 0, 0)$, $(0, 1, 0)$ and $(0, 0, 1)$. Each column has a single 1, so each has length 1. Two different columns never have the 1 in the same position, so their dot product is 0. This is called the **standard** (or **canonical**) [basis](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/), and every $\mathbb{R}^n$ has one, built in the same way.
 
-The first has a quick answer: the columns of the identity matrix $I_n$. For $\mathbb{R}^3$ they are $(1, 0, 0)$, $(0, 1, 0)$ and $(0, 0, 1)$; each has a single 1, so each has length 1, and two different columns never have their 1 in the same place, so every dot product between them is 0. This is the **standard** or **canonical basis**, and every $\mathbb{R}^n$ has one in the same way.
-
-It is not the only one. In $\mathbb{R}^2$ the top right panel of the figure is a second:
+The second: no, it is not the only one. For $n \ge 2$ there are infinitely many orthonormal bases. (In $\mathbb{R}^1$ there are only two: $\{1\}$ and $\{-1\}$.) Here is another one in $\mathbb{R}^2$, the turned pair in the top right of the figure above:
 
 $$
-\left\{ \tfrac{1}{\sqrt2}(1, 1),\ \tfrac{1}{\sqrt2}(1, -1) \right\}
+\tfrac{1}{\sqrt2}(1, 1), \quad
+\tfrac{1}{\sqrt2}(1, -1)
 $$
 
-Each vector has length $\sqrt{\tfrac12 + \tfrac12} = 1$, and the dot product is $\tfrac12 - \tfrac12 = 0$. Turning the standard basis through any angle gives another, which is what a rotation matrix does ([post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/)), and changing the sign of a vector gives another again. A space has infinitely many orthonormal bases.
+The length of each is $\sqrt{\tfrac12 + \tfrac12} = 1$, and their dot product is $\tfrac12 - \tfrac12 = 0$. You can get more orthonormal bases from one you already have: turn it through any angle (in $\mathbb{R}^2$ with a [rotation matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/)), or change the sign of a vector.
 
-In $\mathbb{R}^3$ a second one is
+Here is one in $\mathbb{R}^3$:
 
 $$
 \begin{aligned}
@@ -75,170 +98,286 @@ b_3 &= \tfrac{1}{\sqrt2}(0, 1, -1)
 \end{aligned}
 $$
 
-The first vector has no part in the second and third places, so its dot product with each of the others is 0, and the last two give $\tfrac12(0 + 1 - 1) = 0$.
+The vector $b_1$ is zero in positions two and three, and the other two are zero in position one, so their dot products with $b_1$ are 0. Between themselves: $b_2 \cdot b_3 = \tfrac12(0 + 1 - 1) = 0$. All three have length 1.
 
-Dividing a vector by its length gives it length 1, but it does not turn it. The set $(1, 0, 0)$, $\tfrac{1}{\sqrt2}(1, 1, 0)$, $\tfrac{1}{\sqrt3}(1, 1, 1)$ has three vectors of length 1, and it is a basis, but it is not orthonormal: $(1, 0, 0) \cdot \tfrac{1}{\sqrt2}(1, 1, 0) = \tfrac{1}{\sqrt2}$, which is not 0. Making vectors perpendicular takes the Gram-Schmidt process below; run on this set, it gives back the standard basis.
+### Length 1 alone is not enough
 
-## Why an orthonormal basis is convenient
+Dividing a vector by its length changes the length, not the direction. So making every vector of length 1 does not make them perpendicular. For example, $(1, 0, 0)$, $\tfrac{1}{\sqrt2}(1, 1, 0)$ and $\tfrac{1}{\sqrt3}(1, 1, 1)$ each have length 1, and they are a basis of $\mathbb{R}^3$, but they are not orthonormal: the dot product of the first and second is $\tfrac{1}{\sqrt2}$, not 0. Making vectors perpendicular is exactly what the Gram-Schmidt process does. Run on this set, in this order, it gives the standard basis.
 
-In an orthonormal basis, the coordinates of a vector are dot products. In a general basis, finding the coordinates of a vector means solving a system of equations ([week 2, post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/)). With an orthonormal basis $q_1, \ldots, q_n$, write $x = c_1 q_1 + \dots + c_n q_n$ and take the dot product of both sides with $q_i$. As in the proof above, every term but one vanishes:
+## Coordinates are dot products
+
+With a general basis, finding the coordinates of a vector means [solving a system of equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/). With an orthonormal basis the work collapses to a single dot product per coordinate.
+
+Let $q_1, \dots, q_n$ be an orthonormal basis of $\mathbb{R}^n$, and let $x$ be any vector. Then $x = c_1 q_1 + \dots + c_n q_n$ for some coefficients. Take the dot product of both sides with $q_i$. By the same argument as in the independence proof, every term but one vanishes, and $q_i \cdot q_i = 1$, so:
 
 $$
 c_i = x \cdot q_i
 $$
 
-Here $x$ is any vector of the space, $q_i$ the $i$-th basis vector, and $c_i$ the coordinate of $x$ along $q_i$: the signed length of the shadow $x$ casts on that direction, negative when the shadow points against $q_i$.
+Here $x$ is the vector, $q_i$ is the $i$-th basis vector, and $c_i$ is the coordinate of $x$ along $q_i$. Its meaning: the signed length of the [shadow](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) of $x$ on the direction $q_i$. It is negative when the shadow points against $q_i$. This formula fails for a basis that is not orthonormal: the other terms do not vanish, or $q_i \cdot q_i$ is not 1.
+
+**Worked example.** Take $x = (3, 1)$ with the turned basis $q_1 = \tfrac{1}{\sqrt2}(1, 1)$ and $q_2 = \tfrac{1}{\sqrt2}(1, -1)$:
+
+$$
+\begin{aligned}
+c_1 &= x \cdot q_1
+  = \tfrac{4}{\sqrt2} \approx 2.83 \\
+c_2 &= x \cdot q_2
+  = \tfrac{2}{\sqrt2} \approx 1.41
+\end{aligned}
+$$
+
+Putting them back as a check:
+
+$$
+\begin{aligned}
+c_1 q_1 + c_2 q_2
+  &= (2, 2) + (1, -1) \\
+  &= (3, 1) = x
+\end{aligned}
+$$
+
+The figure below shows $x = (3, 1)$ in the turned basis. Dashed lines drop from $x$, at right angles, onto the two directions. The feet land at $(2, 2)$, a distance of 2.83 along $q_1$, and at $(1, -1)$, a distance of 1.41 along $q_2$.
 
 ```figure
 coords
-The vector x = (3, 1) in the turned basis q1, q2. Each coordinate is the dot product of x with one basis vector: the distance along that direction to the foot of the dashed drop.
+The vector x in the turned basis. Dashed drops at right angles show the two coordinates as distances along each direction.
 ```
 
-With $x = (3, 1)$, $q_1 = \tfrac{1}{\sqrt2}(1, 1)$ and $q_2 = \tfrac{1}{\sqrt2}(1, -1)$:
-
-$$
-\begin{aligned}
-c_1 &= x \cdot q_1 = \tfrac{4}{\sqrt2} \approx 2.83 \\
-c_2 &= x \cdot q_2 = \tfrac{2}{\sqrt2} \approx 1.41 \\
-x &= c_1 q_1 + c_2 q_2 \\
-&= (2, 2) + (1, -1) = (3, 1)
-\end{aligned}
-$$
-
-The last two lines check the answer. Each coordinate needs one dot product, and dropping one direction leaves the other coordinates as they were. PCA relies on this when it keeps only some of the directions.
+Each coordinate uses one dot product and its own $q_i$ only. Drop one direction and the other coordinates stay as they were. This is what PCA relies on when it keeps some directions and discards the rest.
 
 ## Gram-Schmidt: the idea
 
-The **Gram-Schmidt process** (in full, Gram-Schmidt orthogonalization) turns any basis into an orthonormal basis of the same space. The matrix method below comes from Gauss-Jordan elimination, which finds an inverse by row reducing $A$ beside the identity until the left side is $I$ ([Finding the inverse: the Gauss-Jordan method](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)):
+The **Gram-Schmidt process** (in full, Gram-Schmidt orthogonalization) takes any basis and produces an orthonormal basis of the same space. The order of the input vectors matters: a different order usually gives a different orthonormal basis. For example, starting from $(3, 1)$ and $(2, 2)$ gives $\tfrac{1}{\sqrt{10}}(3, 1)$ and $\tfrac{1}{\sqrt{10}}(-1, 3)$, but starting from $(2, 2)$ and $(3, 1)$ gives $\tfrac{1}{\sqrt2}(1, 1)$ and $\tfrac{1}{\sqrt2}(1, -1)$.
+
+The matrix method starts from [Gauss-Jordan elimination](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/). To find the inverse of an invertible matrix $A$, you place $A$ beside the identity and row-reduce:
 
 $$
-[A \mid I] \;\longrightarrow\; [I \mid A^{-1}]
+[A \mid I]
+  \;\longrightarrow\; [I \mid A^{-1}]
 $$
 
-Multiplying both halves of $[A \mid I]$ on the left by $A^\top$, the transpose of $A$ (its rows written as columns), gives a new augmented matrix:
+Multiply both halves on the left by $A^\top$ (read "A [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)," $A$ with its rows written as columns):
 
 $$
-A^\top [A \mid I] = [A^\top A \mid A^\top]
+\begin{aligned}
+A^\top [A \mid I]
+  = [A^\top A \mid A^\top]
+\end{aligned}
 $$
 
-[Row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) on this augmented matrix go on until the left side is upper triangular with ones on its diagonal, and zeros below it. At that point the rows of the right side are orthogonal to each other. Why that happens needs row operations written as matrices, and is shown in [post 07](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu/).
+Now apply [row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) to this new augmented matrix, but stop early: reduce only until the left side is upper triangular, with ones on the diagonal and zeros below it. Do not go all the way to the identity. The rows of the right side are then orthogonal to each other.
+
+Why this works for any number of vectors requires [row operations written as matrices](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu/). For two vectors, the projection form later in this post will make it visible.
 
 ## The four steps
 
-1. Put the vectors of the given basis into the columns of a matrix $A$. With $n$ vectors of $n$ entries each, $A$ is square, $n \times n$.
+1. Put the given basis vectors as the columns of a matrix $A$. With $n$ vectors of $n$ entries, $A$ is $n \times n$.
 2. Form the augmented matrix $[A^\top A \mid A^\top]$.
-3. Apply row operations until the left side is upper triangular, with 1 in each diagonal place and 0 below it.
-4. The rows of the right side are now orthogonal: they form an orthogonal basis. Divide each by its length to get the orthonormal basis.
+3. Use row operations until the left side is upper triangular, with 1 in each diagonal place and 0 below it. Only two kinds, working downward: multiply a row by a non-zero number, and subtract a multiple of a row from a row **below** it.
+4. Read off the rows of the right side: they are an orthogonal basis. Divide each by its length to get the orthonormal basis.
 
-Step 2 is where the method usually goes wrong. The left side is $A^\top A$, in that order, and the right side is $A^\top$. $AA^\top$ is a different matrix, and with it the rows at the end are in general not orthogonal (question 4 of Test yourself works this through).
+The given vectors must be independent, as they are in every basis. Then no diagonal place is ever 0 when its turn comes, so no row swap is needed.
 
-## A worked example: (3, 1) and (2, 2)
+**Why only downward.** A row swap, or clearing a non-zero entry above the diagonal, in general breaks the result. On the worked example below, clearing the 0.8 above the diagonal with $R_1 - 0.8R_2$ gives right-side rows $(0.5, -0.5)$ and $(-0.25, 0.75)$, whose dot product is $-0.5$, not 0. Those rows are the rows of $A^{-1}$: that is what full Gauss-Jordan computes.
 
-Take the basis $v_1 = (3, 1)$, $v_2 = (2, 2)$ of $\mathbb{R}^2$. Step 1 puts them in the columns of $A$:
+**A common mistake in step 2.** The left side must be $A^\top A$, in that order, and the right side $A^\top$. Using $AA^\top$ instead gives a different matrix in general, and the rows at the end are in general not orthogonal. The two products are equal when $A$ is symmetric, so no harm in that special case. Question 4 of "Test yourself" works through this error.
+
+## Worked example: (3, 1) and (2, 2)
+
+Take the basis $v_1 = (3, 1)$ and $v_2 = (2, 2)$ of $\mathbb{R}^2$.
+
+**Step 1.** Vectors as columns:
 
 $$
-A = \begin{bmatrix} 3 & 2 \\ 1 & 2 \end{bmatrix}, \qquad
+A = \begin{bmatrix} 3 & 2 \\ 1 & 2 \end{bmatrix}, \quad
 A^\top = \begin{bmatrix} 3 & 1 \\ 2 & 2 \end{bmatrix}
 $$
 
-For step 2, work out the bottom right entry of $A^\top A$ before looking at the figure.
+Before reading on, try this: what is the bottom-right entry of $A^\top A$?
+
+Each entry of $A^\top A$ is a row of $A^\top$ times a column of $A$. The figure breaks them out: $3 \cdot 3 + 1 \cdot 1 = 10$, $3 \cdot 2 + 1 \cdot 2 = 8$, $2 \cdot 3 + 2 \cdot 1 = 8$, and $2 \cdot 2 + 2 \cdot 2 = 8$. The bottom-right entry is $4 + 4 = 8$.
 
 ```figure
 ata
-A transpose times A, one entry at a time: a row of A transpose times a column of A.
+Computing A transpose times A entry by entry. The bottom-right entry is 4 plus 4, not 4 plus 2.
 ```
 
-Each entry of $A^\top A$ is the dot product of two of the given vectors: the top left is $v_1 \cdot v_1 = 10$, the corners off the diagonal are $v_1 \cdot v_2 = 8$, and the bottom right is $v_2 \cdot v_2 = 8$. Step 3 reduces the left side in three row operations, (a) to (c), each written above its panel; the changed row is boxed.
+Notice that each entry of $A^\top A$ is a dot product of two of the given vectors: $v_1 \cdot v_1 = 10$, $v_1 \cdot v_2 = 8$ (appearing twice), and $v_2 \cdot v_2 = 8$.
+
+**Step 2.** The [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/):
+
+$$
+\left[\begin{array}{cc|cc}
+  10 & 8 & 3 & 1 \\
+  8 & 8 & 2 & 2
+\end{array}\right]
+$$
+
+**Step 3.** Three row operations, labelled (a), (b), (c) in the figure. These are operations within step 3, not separate steps.
+
+**(a)** $R_1 \div 10$: the first diagonal entry becomes 1. Row 1 is now $1,\; 0.8 \mid 0.3,\; 0.1$.
+
+**(b)** $R_2 - 8R_1$: clears the 8 below the diagonal. Row 2 becomes $0,\; 1.6 \mid {-0.4},\; 1.2$. The arithmetic: $8 - 8 \times 0.8 = 1.6$, $2 - 8 \times 0.3 = -0.4$, $2 - 8 \times 0.1 = 1.2$.
+
+**(c)** $R_2 \div 1.6$: the second diagonal entry becomes 1. Row 2 becomes $0,\; 1 \mid {-0.25},\; 0.75$.
+
+The figure shows all four panels: start, and the matrix after each operation. The changed row is boxed in each panel.
 
 ```figure
 gs
-The matrix method on the augmented matrix. Operation (a) makes the first diagonal entry 1, (b) clears the 8 below it, and (c) makes the second diagonal entry 1. The left side is then upper triangular.
+The augmented matrix through three operations, reaching upper-triangular form on the left side.
 ```
 
-Step 4 reads the right side: each row of the right block is a new vector, written as a column vector.
+**Step 4.** Read the rows of the right block, written as column vectors:
 
 $$
-u_1 = \begin{bmatrix} 0.3 \\ 0.1 \end{bmatrix}, \qquad
+u_1 = \begin{bmatrix} 0.3 \\ 0.1 \end{bmatrix}, \quad
 u_2 = \begin{bmatrix} -0.25 \\ 0.75 \end{bmatrix}
 $$
 
-Rows become vectors because the right side started as $A^\top$, whose rows are the given vectors $v_1$ and $v_2$. Each row operation scales a row or adds a multiple of one row to another, so every row of the right side stays a combination of $v_1$ and $v_2$, a vector of the same space. The dot product confirms they are orthogonal:
+Why do rows of a matrix become vectors of the original space? The right side started as $A^\top$, whose rows are $v_1$ and $v_2$. Each operation either scales a row or adds a multiple of one row to another, so every right-side row stays a combination of $v_1$ and $v_2$, a vector of the same space.
+
+Check that they are orthogonal:
 
 $$
 \begin{aligned}
-u_1 \cdot u_2 &= 0.3 \times (-0.25) \\
-&\quad + 0.1 \times 0.75 \\
-&= -0.075 + 0.075 = 0
+u_1 \cdot u_2
+  &= 0.3 \times (-0.25) \\
+  &\quad + 0.1 \times 0.75 \\
+  &= -0.075 + 0.075 = 0
 \end{aligned}
 $$
 
-One question on step 4: $u_1$ points the same way as $v_1 = (3, 1)$. Why?
+Notice that $u_1$ points the same way as $v_1 = (3, 1)$. Why?
 
-> **Answers.**
->
-> The first row was only divided by 10 (operation (a)); no other row was ever added to it. So $u_1 = \tfrac{1}{10}(3, 1)$, a shorter copy of $v_1$. The method always keeps the direction of the first vector.
+> **Answers.** Row 1 was only divided by 10 in operation (a). No other row was ever added to it, so $u_1 = \tfrac{1}{10}(3, 1)$, a shorter copy of $v_1$. The method always keeps the direction of the first vector: row 1 is only divided by $v_1 \cdot v_1$, which is a positive number.
 
 ## From orthogonal to orthonormal
 
-$u_1$ and $u_2$ are orthogonal, but neither has length 1, so they are an orthogonal basis and not yet an orthonormal one. The unit vector of any vector is the vector divided by its length. For $\mathbf v = \mathbf i + 2\mathbf j$, where $\mathbf i$ and $\mathbf j$ are the unit vectors along the axes, the length is $\|\mathbf v\| = \sqrt{1^2 + 2^2} = \sqrt5$, so the unit vector is
+The vectors $u_1$ and $u_2$ are orthogonal, but neither has length 1. They form an orthogonal basis, not yet an orthonormal one. The [unit vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) of a non-zero vector is the vector divided by its length.
+
+A simple case first. Take $\mathbf v = \mathbf i + 2\mathbf j$, where $\mathbf i$ and $\mathbf j$ are unit vectors along the axes. Its length is $\|\mathbf v\| = \sqrt{1^2 + 2^2} = \sqrt5$:
 
 $$
-\hat{\mathbf v} = \frac{\mathbf v}{\|\mathbf v\|} = \frac{1}{\sqrt5}(\mathbf i + 2\mathbf j)
+\hat{\mathbf v}
+  = \frac{\mathbf v}{\|\mathbf v\|}
+  = \frac{1}{\sqrt5}(\mathbf i + 2\mathbf j)
 $$
 
-$\hat{\mathbf v}$, said "v hat", is the unit vector in the direction of $\mathbf v$; the factor in front is one over the length. The same for $u_1$ and $u_2$:
+The notation $\hat{\mathbf v}$ is read "v hat," the unit vector in the direction of $\mathbf v$. The factor in front is one over the length.
 
-$$
-\begin{aligned}
-\lVert u_1 \rVert &= \sqrt{0.3^2 + 0.1^2} \\
-&= \sqrt{0.1} \approx 0.316 \\
-q_1 &= \frac{u_1}{\lVert u_1 \rVert} = \frac{1}{\sqrt{10}} \begin{bmatrix} 3 \\ 1 \end{bmatrix}
-\end{aligned}
-$$
+Now normalise $u_1$:
 
 $$
 \begin{aligned}
-\lVert u_2 \rVert &= \sqrt{(-0.25)^2 + 0.75^2} \\
-&= \sqrt{0.625} \approx 0.791 \\
-q_2 &= \frac{u_2}{\lVert u_2 \rVert} = \frac{1}{\sqrt{10}} \begin{bmatrix} -1 \\ 3 \end{bmatrix}
+\|u_1\|
+  &= \sqrt{0.3^2 + 0.1^2} \\
+  &= \sqrt{0.1} \approx 0.316 \\
+q_1
+  &= \frac{u_1}{\|u_1\|}
+  = \frac{1}{\sqrt{10}}
+    \begin{bmatrix} 3 \\ 1 \end{bmatrix}
 \end{aligned}
 $$
 
-So the orthonormal basis is $q_1 \approx (0.949, 0.316)$, $q_2 \approx (-0.316, 0.949)$. The factor that turns $u_1$ into $q_1$ is $1/\sqrt{0.1} = \sqrt{10} \approx 3.16$. A slip here is easy to make: $0.3^2$ is $0.09$, and taking it as $0.03$ gives a length of 0.2 and the vector $(1.5, 0.5)$, whose length is $\sqrt{2.5} \approx 1.58$. Checking that each result has length 1 catches it.
-
-Now one for you to finish. Run the method on $v_1 = (1, 1)$ and $v_2 = (1, 0)$. The start and the first row operation are done:
+And $u_2$:
 
 $$
 \begin{aligned}
-&\left[\begin{array}{cc|cc} 2 & 1 & 1 & 1 \\ 1 & 1 & 1 & 0 \end{array}\right] \\
-\xrightarrow{R_1 \div 2} \; &\left[\begin{array}{cc|cc} 1 & 0.5 & 0.5 & 0.5 \\ 1 & 1 & 1 & 0 \end{array}\right]
+\|u_2\|
+  &= \sqrt{(-0.25)^2 + 0.75^2} \\
+  &= \sqrt{0.625} \approx 0.791 \\
+q_2
+  &= \frac{u_2}{\|u_2\|}
+  = \frac{1}{\sqrt{10}}
+    \begin{bmatrix} -1 \\ 3 \end{bmatrix}
 \end{aligned}
 $$
 
-Clear the 1 below the diagonal, make the second diagonal entry 1, read off $u_1$ and $u_2$, and normalise.
+Rounded: $q_1 \approx (0.949, 0.316)$, $q_2 \approx (-0.316, 0.949)$. The factor from $u_1$ to $q_1$ is $1/\sqrt{0.1} = \sqrt{10}$, about 3.16.
 
-> **Answers.**
->
-> $R_2 - R_1$ gives the row $0, 0.5 \mid 0.5, -0.5$, and $R_2 \div 0.5$ gives $0, 1 \mid 1, -1$. So $u_1 = (0.5, 0.5)$ and $u_2 = (1, -1)$, with $u_1 \cdot u_2 = 0.5 - 0.5 = 0$. Their lengths are $\sqrt{0.5}$ and $\sqrt2$, so the orthonormal basis is $\tfrac{1}{\sqrt2}(1, 1)$, $\tfrac{1}{\sqrt2}(1, -1)$: the turned basis of the first figure.
+**An easy slip.** It is tempting to write $0.3^2 = 0.03$ instead of $0.09$. That gives a length of $\sqrt{0.04} = 0.2$, so the resulting vector is $(1.5, 0.5)$, whose length is $\sqrt{2.5} \approx 1.58$. Always check that each result has length 1.
+
+### For you to finish: (1, 1) and (1, 0)
+
+Take $v_1 = (1, 1)$ and $v_2 = (1, 0)$. Here is the start, and the first operation:
+
+$$
+\begin{aligned}
+&\left[\begin{array}{cc|cc}
+  2 & 1 & 1 & 1 \\
+  1 & 1 & 1 & 0
+\end{array}\right] \\
+&\text{after } R_1 \div 2: \\
+&\left[\begin{array}{cc|cc}
+  1 & 0.5 & 0.5 & 0.5 \\
+  1 & 1 & 1 & 0
+\end{array}\right]
+\end{aligned}
+$$
+
+Clear the 1 below the diagonal, make the second diagonal entry 1, read off $u_1$ and $u_2$, and normalise them.
+
+> **Answers.** $R_2 - R_1$: row 2 becomes $0,\; 0.5 \mid 0.5,\; {-0.5}$. Then $R_2 \div 0.5$: row 2 becomes $0,\; 1 \mid 1,\; {-1}$. The orthogonal vectors are $u_1 = (0.5, 0.5)$ and $u_2 = (1, -1)$. Their dot product is $0.5 - 0.5 = 0$. Their lengths are $\sqrt{0.5}$ and $\sqrt{2}$. The orthonormal basis is $\tfrac{1}{\sqrt2}(1, 1)$ and $\tfrac{1}{\sqrt2}(1, -1)$, the turned basis from the top right of the first figure.
 
 ## The same answer by projections
 
-Most textbooks write Gram-Schmidt as projections instead of a matrix. The lecture taught only the matrix method, and in the exam that is the method to use. The projection form is added here because it is the one most books use, and because it shows why the matrix method works. The projection of $v_2$ on $v_1$ is the shadow $v_2$ casts on the line of $v_1$ ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)):
+The projection form of Gram-Schmidt is the one found in most textbooks. It also shows, for two vectors, why the matrix method works.
+
+The [projection](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) of $v_2$ on $v_1$ (with $v_1 \neq 0$) is the shadow of $v_2$ on the line of $v_1$:
 
 $$
-\operatorname{proj}_{v_1} v_2 = \frac{v_1 \cdot v_2}{v_1 \cdot v_1}\, v_1
+\operatorname{proj}_{v_1} v_2
+  = \frac{v_1 \cdot v_2}{v_1 \cdot v_1}\, v_1
 $$
 
-$\operatorname{proj}_{v_1} v_2$, said "the projection of $v_2$ on $v_1$", is a vector along $v_1$. Taking it away from $v_2$ leaves the part of $v_2$ that is perpendicular to $v_1$. The figure runs the process on the same two vectors.
+This is read "the projection of $v_2$ on $v_1$." It is a vector along $v_1$. Subtract the shadow from $v_2$ and what remains, called $w$, is the part of $v_2$ perpendicular to $v_1$.
+
+The figure shows three panels, using the same vectors $v_1 = (3, 1)$ and $v_2 = (2, 2)$.
+
+**Panel 1, shadow.** The fraction $\tfrac{v_1 \cdot v_2}{v_1 \cdot v_1} = \tfrac{8}{10} = 0.8$. The shadow is $0.8 v_1 = (2.4, 0.8)$.
+
+**Panel 2, subtract.** Take the shadow away from $v_2$:
+
+$$
+\begin{aligned}
+w &= v_2 - 0.8 v_1 \\
+  &= (2, 2) - (2.4, 0.8) \\
+  &= (-0.4, 1.2)
+\end{aligned}
+$$
+
+Check the right angle: $3 \times (-0.4) + 1 \times 1.2 = 0$. These are the same numbers as the right side of row 2 after operation (b), $R_2 - 8R_1$.
+
+**Panel 3, normalise.** Divide $v_1$ and $w$ by their lengths. The result is $q_1 \approx (0.95, 0.32)$ and $q_2 \approx (-0.32, 0.95)$, the same as the matrix method.
 
 ```figure
 proj
-The projection form on v1 = (3, 1) and v2 = (2, 2). The shadow of v2 on v1 is 0.8 v1. Subtracting it leaves w = (−0.4, 1.2), at a right angle to v1. Dividing by lengths gives the same q1 and q2 as the matrix method.
+The projection form in three panels: shadow, subtract, normalise. Same vectors, same result as the matrix method.
 ```
 
-The two methods compute the same numbers. In the matrix method, the 0.8 in row 1 after operation (a) is $\tfrac{8}{10} = \tfrac{v_1 \cdot v_2}{v_1 \cdot v_1}$, the size of the shadow. Operation (b), $R_2 - 8R_1$, turns the right side of row 2 into $v_2 - 0.8\,v_1 = (-0.4, 1.2)$, which is $w$. Operation (c) only rescales it. So the matrix method is the projection form done inside one augmented matrix.
+### Why the two methods give the same numbers
 
-With more vectors the projection form goes one vector at a time: each new vector has its shadows on every direction already found subtracted, then is divided by its length. Each $q$ already has length 1, so a shadow's size is the plain dot product $v \cdot q$, as in the section on coordinates. As code, with the lines named like the panels:
+The 0.8 in row 1 after operation (a) is $\tfrac{8}{10} = \tfrac{v_1 \cdot v_2}{v_1 \cdot v_1}$, the multiple of $v_1$ that makes the shadow.
+
+Operation (b), $R_2 - 8R_1$: the right side of row 2 becomes $v_2 - 0.8 v_1 = (-0.4, 1.2) = w$. (The subtracted $8R_1$ contains $8 \times \tfrac{1}{10} v_1 = 0.8 v_1$.)
+
+Operation (c) only rescales $w$: $w / 1.6 = (-0.25, 0.75) = u_2$.
+
+A deeper detail: 1.6 is the squared length of $w$, since $0.16 + 1.44 = 1.6$.
+
+In short, the matrix method is the projection form carried out inside one augmented matrix.
+
+### More than two vectors
+
+For more than two vectors, the projection form works one vector at a time. From each new vector, subtract its shadows on all the directions already found, then divide by the length. Because each $q$ found so far has length 1, the signed length of the shadow along it is the plain dot product $v \cdot q$, just as for coordinates.
+
+Both methods, applied to the same vectors in the same order, produce the same orthonormal basis, signs included.
+
+### Code
+
+The projection form translates directly to code. The comments number the lines like the three panels of the figure above. The function needs independent input vectors: otherwise the length is 0 (or a tiny rounding error), and the division gives nonsense.
 
 ```js
 // Gram-Schmidt, projection form. vectors: the given basis, as arrays.
@@ -261,9 +400,13 @@ gramSchmidt([[3, 1], [2, 2]]);
 // [[0.949, 0.316], [-0.316, 0.949]], to three places
 ```
 
-## Moving the two vectors
+### Try it live
 
-The demo draws a basis $v_1$, $v_2$ in orange and the orthonormal pair $q_1$, $q_2$ that Gram-Schmidt makes from it in blue. $q_1$ always lies along $v_1$, and $q_2$ is at a right angle to it, on the same side of the line of $v_1$ as $v_2$. Drag the handles at the tips of $v_1$ and $v_2$, or tap a point to move the nearer one there. Try putting $v_2$ on the line through $v_1$.
+The demo below shows two vectors $v_1$ and $v_2$ (orange), starting at $(3, 1)$ and $(2, 2)$, and the orthonormal pair $q_1$, $q_2$ (blue) built from them. A dashed circle of radius 1 and a dashed drop from $v_2$ to the line of $v_1$ complete the picture. The numbers appear below the plot.
+
+Drag the handles at the tips of $v_1$ and $v_2$, or tap a point and the nearer tip moves there. The tips move in halves. Watch how $q_1$ always points along $v_1$, and $q_2$ sits at a right angle to it, on the same side of the line of $v_1$ as $v_2$.
+
+Before trying it: what happens if you put $v_2$ on the line through $v_1$?
 
 ```js canvas title="Gram-Schmidt on two vectors" size=340x400 hide-code
 // Two basis vectors v1 and v2 (orange, the things you move) and the orthonormal
@@ -418,51 +561,68 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', function (e) { if (Date.now() - lastTouch >= 800) release(e); });
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing is left to make $q_2$: the two vectors are dependent and were never a basis. In the matrix method the same case shows as a 0 in the second diagonal place after operation (b), which no division can turn into 1.
+When $v_2$ lies on the line of $v_1$, the shadow of $v_2$ is all of $v_2$. That means $w = 0$, and there is nothing left to make $q_2$ from. This is the case where $v_1$ and $v_2$ are dependent, and they were never a basis. In the matrix method (with $v_1 \neq 0$), the same thing shows up as the second diagonal place being 0 after operation (b): no division can turn 0 into 1.
 
 ## Symbols
 
-| Symbol | Said, and means |
+| Symbol | How to say it, and what it means |
 | --- | --- |
-| $\langle b_i, b_j \rangle$ | "inner product of b i and b j": the dot product in $\mathbb{R}^n$ |
+| $\langle b_i, b_j \rangle$ | "inner product of b i and b j": in $\mathbb{R}^n$ here, the dot product |
 | $\lVert u \rVert$ | "norm of u": the length of $u$ |
 | $\hat{\mathbf v}$ | "v hat": the unit vector along $\mathbf v$ |
-| $A^\top$ | "A transpose": $A$ with its rows written as columns |
+| $c_i$ | "c i": the coordinate along the $i$-th basis vector |
+| $A^\top$ | "A transpose": $A$ with rows written as columns |
 | $I_n$ | "I n": the $n \times n$ identity matrix |
+| $v_1$, $v_2$ | "v one," "v two": the given basis |
 | $\operatorname{proj}_{v_1} v_2$ | "projection of v 2 on v 1": the shadow of $v_2$ on the line of $v_1$ |
-| $u_1, u_2$ | "u one", "u two": the orthogonal vectors read off the matrix |
-| $q_1, q_2$ | "q one", "q two": orthonormal vectors |
+| $w$ | "w": $v_2$ minus its shadow |
+| $u_1$, $u_2$ | "u one," "u two": the orthogonal vectors read off the matrix |
+| $q_1$, $q_2$ | "q one," "q two": orthonormal vectors |
 
 ## What to remember
 
-- An orthonormal basis is a basis whose vectors are pairwise orthogonal and each of length 1: $\langle b_i, b_j \rangle = 0$ for $i \neq j$ and $\langle b_i, b_i \rangle = 1$. Length 1 alone is not enough.
+- An orthonormal basis is a basis whose vectors are perpendicular in pairs and each of length 1. Length 1 alone is not enough.
 - $n$ orthonormal vectors in an $n$-dimensional space are always a basis: orthogonal non-zero vectors are independent, and $n$ independent vectors span.
-- The columns of $I_n$ are the standard orthonormal basis of $\mathbb{R}^n$, and there are infinitely many others.
-- In an orthonormal basis each coordinate is one dot product, $c_i = x \cdot q_i$.
-- Gram-Schmidt by the matrix method: put the vectors in the columns of $A$, reduce $[A^\top A \mid A^\top]$ until the left is upper triangular, read the rows of the right as orthogonal vectors, divide each by its length. The order is $A^\top A$, not $AA^\top$.
-- The rows come out orthogonal; they are orthonormal only after dividing by their lengths. Check that each result has length 1.
-- The projection form subtracts from each vector its shadows on the directions already found; it gives the same basis.
+- The columns of $I_n$ are the standard orthonormal basis of $\mathbb{R}^n$. For $n \ge 2$ there are infinitely many others.
+- In an orthonormal basis, each coordinate is one dot product: $c_i = x \cdot q_i$.
+- Matrix method: put vectors in the columns of $A$, reduce $[A^\top A \mid A^\top]$ working downward only, until the left side is upper triangular. The order is $A^\top A$, not $AA^\top$. Rows of the right side are orthogonal vectors. Divide each by its length to get orthonormal vectors. Check: each result should have length 1.
+- Projection form: from each vector, subtract its shadows on the directions already found, then normalise. Same basis as the matrix method.
 
 ## Test yourself
 
-1. Which of these are orthonormal bases of $\mathbb{R}^2$? (a) $(0, -1), (1, 0)$. (b) $\tfrac{1}{\sqrt5}(1, 2), \tfrac{1}{\sqrt5}(2, 1)$. (c) $\tfrac15(3, 4), \tfrac15(-4, 3)$.
-2. In the orthonormal basis $q_1 = (0.6, 0.8)$, $q_2 = (-0.8, 0.6)$, find the coordinates of $x = (2, 3)$, and check them.
-3. Use the matrix method to turn the basis $(1, 2), (3, 1)$ into an orthonormal basis. Then check $q_2$ with the projection form.
-4. Find the error. To run Gram-Schmidt on $(3, 1), (2, 2)$, someone forms $[AA^\top \mid A^\top]$ and reduces the left side to upper triangular. Show that the rows on the right are not orthogonal.
-5. Find the error: "$(1, 0, 0)$, $\tfrac{1}{\sqrt2}(1, 1, 0)$ and $\tfrac{1}{\sqrt3}(1, 1, 1)$ all have length 1, so they are an orthonormal basis of $\mathbb{R}^3$." Then write down an orthonormal basis of $\mathbb{R}^3$ other than the standard one.
-6. From post 05: put the $q_1$ and $q_2$ of the worked example into the columns of a matrix $Q$. What is $Q^\top Q$, and what is $Q^{-1}$?
+**1.** Which of these are orthonormal bases of $\mathbb{R}^2$?
 
-> **Answers.**
+(a) $(0, -1),\; (1, 0)$
+
+(b) $\tfrac{1}{\sqrt5}(1, 2),\; \tfrac{1}{\sqrt5}(2, 1)$
+
+(c) $\tfrac15(3, 4),\; \tfrac15(-4, 3)$
+
+**2.** Let $q_1 = (0.6, 0.8)$ and $q_2 = (-0.8, 0.6)$ be an orthonormal basis. Find the coordinates of $x = (2, 3)$ and check by reconstruction.
+
+**3.** Use the matrix method on $(1, 2)$ and $(3, 1)$ to find an orthonormal basis. Then check $q_2$ with the projection form.
+
+**4.** Find the error: someone runs Gram-Schmidt on $(3, 1)$ and $(2, 2)$ but forms $[AA^\top \mid A^\top]$ instead of $[A^\top A \mid A^\top]$. They reduce the left side to upper-triangular form. Show that the right-side rows are not orthogonal.
+
+**5.** Find the error: "$(1, 0, 0)$, $\tfrac{1}{\sqrt2}(1, 1, 0)$ and $\tfrac{1}{\sqrt3}(1, 1, 1)$ all have length 1, so they are an orthonormal basis of $\mathbb{R}^3$." Then write an orthonormal basis of $\mathbb{R}^3$ other than the standard one.
+
+**6.** Place $q_1$ and $q_2$ from the worked example as the columns of a matrix $Q$. What is $Q^\top Q$? What is [$Q^{-1}$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/)?
+
+> **Answers.** **(1)** (a) Yes. Lengths 1, dot product 0. (b) No. Lengths 1, but the dot product is $\tfrac15(2 + 2) = \tfrac45$. (c) Yes. Lengths $\tfrac15\sqrt{9 + 16} = 1$, dot product $\tfrac{1}{25}(-12 + 12) = 0$.
 >
-> 1. (a) Yes: both have length 1 and the dot product is 0. (b) No: both have length 1, but the dot product is $\tfrac15(2 + 2) = \tfrac45$. (c) Yes: the lengths are $\tfrac15\sqrt{9 + 16} = 1$ and the dot product is $\tfrac{1}{25}(-12 + 12) = 0$.
-> 2. $c_1 = 1.2 + 2.4 = 3.6$ and $c_2 = -1.6 + 1.8 = 0.2$. Check: $3.6(0.6, 0.8) + 0.2(-0.8, 0.6)$ is $(2.16 - 0.16,\ 2.88 + 0.12)$, which is $(2, 3)$.
-> 3. $A^\top A$ has rows $5, 5$ and $5, 10$, so the start is $5, 5 \mid 1, 2$ over $5, 10 \mid 3, 1$. $R_1 \div 5$ gives $1, 1 \mid 0.2, 0.4$; $R_2 - 5R_1$ gives $0, 5 \mid 2, -1$; $R_2 \div 5$ gives $0, 1 \mid 0.4, -0.2$. So $u_1 = (0.2, 0.4)$ and $u_2 = (0.4, -0.2)$, with dot product $0.08 - 0.08 = 0$. Both have length $\sqrt{0.2}$, and the orthonormal basis is $\tfrac{1}{\sqrt5}(1, 2), \tfrac{1}{\sqrt5}(2, -1)$. Projection form: $\tfrac{v_1 \cdot v_2}{v_1 \cdot v_1} = \tfrac55 = 1$, so $w = (3, 1) - (1, 2) = (2, -1)$, the same direction.
-> 4. $AA^\top$ has rows $13, 7$ and $7, 5$. $R_1 \div 13$ and then $R_2 - 7R_1$ leave the right side with rows $\tfrac{1}{13}(3, 1)$ and $\tfrac{1}{13}(5, 19)$. Their dot product is $\tfrac{1}{169}(15 + 19) = \tfrac{34}{169}$, not 0, and further scaling of row 2 cannot change that.
-> 5. Length 1 is only half of the definition. $(1, 0, 0) \cdot \tfrac{1}{\sqrt2}(1, 1, 0) = \tfrac{1}{\sqrt2} \neq 0$, so the vectors are not orthogonal. One correct second basis: $(1, 0, 0)$, $\tfrac{1}{\sqrt2}(0, 1, 1)$, $\tfrac{1}{\sqrt2}(0, 1, -1)$.
-> 6. $Q^\top Q = I$, because its entries are the dot products $q_i \cdot q_j$: 1 on the diagonal and 0 elsewhere. So $Q^{-1} = Q^\top$, and no inverse needs to be computed.
+> **(2)** $c_1 = 1.2 + 2.4 = 3.6$. $c_2 = -1.6 + 1.8 = 0.2$. Check: $3.6 q_1 = (2.16, 2.88)$, $0.2 q_2 = (-0.16, 0.12)$, sum $(2, 3)$.
+>
+> **(3)** $A^\top A$ has rows $5, 5$ and $5, 10$. Start: $5, 5 \mid 1, 2$ over $5, 10 \mid 3, 1$. $R_1 \div 5$: $1, 1 \mid 0.2, 0.4$. $R_2 - 5R_1$: $0, 5 \mid 2, -1$. $R_2 \div 5$: $0, 1 \mid 0.4, -0.2$. So $u_1 = (0.2, 0.4)$ and $u_2 = (0.4, -0.2)$, dot product $0.08 - 0.08 = 0$, both of length $\sqrt{0.2}$. The ONB is $\tfrac{1}{\sqrt5}(1, 2)$ and $\tfrac{1}{\sqrt5}(2, -1)$. Projection check: $\tfrac{v_1 \cdot v_2}{v_1 \cdot v_1} = \tfrac55 = 1$, so $w = (3, 1) - (1, 2) = (2, -1)$, the same direction as $u_2$.
+>
+> **(4)** $AA^\top$ has rows $13, 7$ and $7, 5$. After $R_1 \div 13$ and $R_2 - 7R_1$, the right-side rows are $\tfrac{1}{13}(3, 1)$ and $\tfrac{1}{13}(5, 19)$. Their dot product is $\tfrac{1}{169}(15 + 19) = \tfrac{34}{169}$, not 0. Scaling row 2 by any non-zero number cannot make it 0.
+>
+> **(5)** Length 1 is half the definition. The dot product of the first and second vectors is $\tfrac{1}{\sqrt2}$, not 0. One correct ONB of $\mathbb{R}^3$: $(1, 0, 0)$, $\tfrac{1}{\sqrt2}(0, 1, 1)$, $\tfrac{1}{\sqrt2}(0, 1, -1)$.
+>
+> **(6)** $Q^\top Q = I$: entries are $q_i \cdot q_j$, which give 1 on the diagonal and 0 elsewhere. Because $Q$ is square, [$Q^{-1} = Q^\top$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/), and no inverse computation is needed.
 
 ## Figures
 
@@ -495,7 +655,7 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
   <path class="onb-vec" d="M196 210 L236 210" marker-end="url(#onb-ah)"/>
   <path class="onb-acc" d="M196 210 L224.3 181.7" marker-end="url(#onb-ah2)"/>
   <path class="onb-acc" d="M214 210 A18 18 0 0 0 208.7 197.3"/>
-  <text class="fig-text" x="218" y="206">45°</text>
+  <text class="fig-text" x="240" y="200">45°</text>
   <path class="fig-line" d="M8 128 H292"/>
 </svg>
 ```
@@ -516,7 +676,7 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
   <text class="fig-text" x="36.3" y="79.7">q<tspan dy="3">1</tspan></text>
   <text class="fig-text" x="38.3" y="154.3">q<tspan dy="3">2</tspan></text>
   <text class="fig-note" x="106" y="24" text-anchor="end">x·q<tspan dy="3">1</tspan><tspan dy="-3"> = 2.83</tspan></text>
-  <text class="fig-note" x="80" y="166">x·q<tspan dy="3">2</tspan><tspan dy="-3"> = 1.41</tspan></text>
+  <text class="fig-note" x="92" y="162">x·q<tspan dy="3">2</tspan><tspan dy="-3"> = 1.41</tspan></text>
 </svg>
 ```
 
@@ -552,12 +712,12 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
 <svg viewBox="0 0 300 288" role="img" aria-label="Four panels of the augmented matrix. Start: 10 8 bar 3 1, and 8 8 bar 2 2. Operation a, R1 divided by 10: row 1 becomes 1 0.8 bar 0.3 0.1. Operation b, R2 minus 8 R1: row 2 becomes 0 1.6 bar minus 0.4 1.2. Operation c, R2 divided by 1.6: row 2 becomes 0 1 bar minus 0.25 0.75. The left side is now upper triangular.">
   <style>.gs-vec { fill: none; stroke: var(--fg); stroke-width: 1.5; } .gs-acc { fill: none; stroke: var(--accent); stroke-width: 2; } .gs-ahacc { fill: var(--accent); } .gs-dash { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; } .gs-axis { fill: none; stroke: var(--line); stroke-width: 1; } .gs-box { fill: var(--surface); stroke: var(--accent); } </style>
   <text class="fig-text" x="8" y="18">start</text>
-  <text class="fig-note" x="16" y="40">R<tspan dy="3">1</tspan></text>
+  <text class="fig-note" x="5" y="40">R<tspan dy="3">1</tspan></text>
   <text class="fig-note" x="48" y="40" text-anchor="middle">10</text>
   <text class="fig-note" x="86" y="40" text-anchor="middle">8</text>
   <text class="fig-note" x="140" y="40" text-anchor="middle">3</text>
   <text class="fig-note" x="186" y="40" text-anchor="middle">1</text>
-  <text class="fig-note" x="16" y="58">R<tspan dy="3">2</tspan></text>
+  <text class="fig-note" x="5" y="58">R<tspan dy="3">2</tspan></text>
   <text class="fig-note" x="48" y="58" text-anchor="middle">8</text>
   <text class="fig-note" x="86" y="58" text-anchor="middle">8</text>
   <text class="fig-note" x="140" y="58" text-anchor="middle">2</text>
@@ -566,12 +726,12 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
   <path class="fig-line" d="M8 72 H292"/>
   <text class="fig-text" x="8" y="90">(a)  R<tspan dy="3">1</tspan><tspan dy="-3"> ÷ 10</tspan></text>
   <rect class="gs-box" x="28" y="99" width="184" height="17" rx="3" pointer-events="none"/>
-  <text class="fig-note" x="16" y="112">R<tspan dy="3">1</tspan></text>
+  <text class="fig-note" x="5" y="112">R<tspan dy="3">1</tspan></text>
   <text class="fig-text" x="48" y="112" text-anchor="middle">1</text>
   <text class="fig-text" x="86" y="112" text-anchor="middle">0.8</text>
   <text class="fig-text" x="140" y="112" text-anchor="middle">0.3</text>
   <text class="fig-text" x="186" y="112" text-anchor="middle">0.1</text>
-  <text class="fig-note" x="16" y="130">R<tspan dy="3">2</tspan></text>
+  <text class="fig-note" x="5" y="130">R<tspan dy="3">2</tspan></text>
   <text class="fig-note" x="48" y="130" text-anchor="middle">8</text>
   <text class="fig-note" x="86" y="130" text-anchor="middle">8</text>
   <text class="fig-note" x="140" y="130" text-anchor="middle">2</text>
@@ -582,12 +742,12 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
   <path class="fig-line" d="M8 144 H292"/>
   <text class="fig-text" x="8" y="162">(b)  R<tspan dy="3">2</tspan><tspan dy="-3"> − 8R</tspan><tspan dy="3">1</tspan></text>
   <rect class="gs-box" x="28" y="189" width="184" height="17" rx="3" pointer-events="none"/>
-  <text class="fig-note" x="16" y="184">R<tspan dy="3">1</tspan></text>
+  <text class="fig-note" x="5" y="184">R<tspan dy="3">1</tspan></text>
   <text class="fig-note" x="48" y="184" text-anchor="middle">1</text>
   <text class="fig-note" x="86" y="184" text-anchor="middle">0.8</text>
   <text class="fig-note" x="140" y="184" text-anchor="middle">0.3</text>
   <text class="fig-note" x="186" y="184" text-anchor="middle">0.1</text>
-  <text class="fig-note" x="16" y="202">R<tspan dy="3">2</tspan></text>
+  <text class="fig-note" x="5" y="202">R<tspan dy="3">2</tspan></text>
   <text class="fig-text" x="48" y="202" text-anchor="middle">0</text>
   <text class="fig-text" x="86" y="202" text-anchor="middle">1.6</text>
   <text class="fig-text" x="140" y="202" text-anchor="middle">−0.4</text>
@@ -598,12 +758,12 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
   <path class="fig-line" d="M8 216 H292"/>
   <text class="fig-text" x="8" y="234">(c)  R<tspan dy="3">2</tspan><tspan dy="-3"> ÷ 1.6</tspan></text>
   <rect class="gs-box" x="28" y="261" width="184" height="17" rx="3" pointer-events="none"/>
-  <text class="fig-note" x="16" y="256">R<tspan dy="3">1</tspan></text>
+  <text class="fig-note" x="5" y="256">R<tspan dy="3">1</tspan></text>
   <text class="fig-note" x="48" y="256" text-anchor="middle">1</text>
   <text class="fig-note" x="86" y="256" text-anchor="middle">0.8</text>
   <text class="fig-note" x="140" y="256" text-anchor="middle">0.3</text>
   <text class="fig-note" x="186" y="256" text-anchor="middle">0.1</text>
-  <text class="fig-note" x="16" y="274">R<tspan dy="3">2</tspan></text>
+  <text class="fig-note" x="5" y="274">R<tspan dy="3">2</tspan></text>
   <text class="fig-text" x="48" y="274" text-anchor="middle">0</text>
   <text class="fig-text" x="86" y="274" text-anchor="middle">1</text>
   <text class="fig-text" x="140" y="274" text-anchor="middle">−0.25</text>
@@ -615,7 +775,7 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
 ```
 
 ```html figure=proj
-<svg viewBox="0 0 300 312" role="img" aria-label="Three panels. Shadow: v2 equals 2 2 casts a shadow on v1 equals 3 1, the vector 0.8 v1 equals 2.4 0.8. Subtract: w equals v2 minus 0.8 v1 equals minus 0.4 1.2, at right angles to v1, the same numbers as row 2 of the matrix after R2 minus 8 R1. Normalise: v1 and w divided by their lengths give q1 equals 3 1 over root 10 and q2 equals minus 1 3 over root 10, both on the unit circle.">
+<svg viewBox="0 0 300 338" role="img" aria-label="Three panels. Shadow: v2 equals 2 2 casts a shadow on v1 equals 3 1, the vector 0.8 v1 equals 2.4 0.8. Subtract: w equals v2 minus 0.8 v1 equals minus 0.4 1.2, at right angles to v1, the same numbers as row 2 of the matrix after R2 minus 8 R1. Normalise: v1 and w divided by their lengths give q1 equals 3 1 over root 10 and q2 equals minus 1 3 over root 10, both on the unit circle.">
   <style>.proj-vec { fill: none; stroke: var(--fg); stroke-width: 1.5; } .proj-acc { fill: none; stroke: var(--accent); stroke-width: 2; } .proj-ahacc { fill: var(--accent); } .proj-dash { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; } .proj-axis { fill: none; stroke: var(--line); stroke-width: 1; } .proj-box { fill: var(--surface); stroke: var(--accent); } .proj-circ { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }</style>
   <defs><marker id="proj-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker><marker id="proj-ah2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="proj-ahacc" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <path class="proj-axis" d="M8 90.2 H150.8 M42 8 V98.7"/>
@@ -662,4 +822,3 @@ When $v_2$ lies on the line through $v_1$, its shadow is all of it and nothing i
   <text class="fig-text" x="27.2" y="263.9" text-anchor="end">q<tspan dy="3">2</tspan></text>
 </svg>
 ```
-

@@ -54,7 +54,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance
 - [x] mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality
 - [x] mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices
-- [ ] mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt
+- [x] mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt
 - [ ] mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu
 - [ ] mathematical-foundation-to-machine-learning/week-03: week page and link check
 - [ ] mathematical-foundation-to-machine-learning/week-04/01-determinants
