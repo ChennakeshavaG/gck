@@ -223,6 +223,20 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 ### New ML posts, written first
 
+- [ ] introduction-to-machine-learning/week-05/03-classification-and-decision-theory
+- [ ] introduction-to-machine-learning/week-05/04-generative-and-discriminative-models
+- [ ] introduction-to-machine-learning/week-05/05-a-line-as-a-classifier
+- [ ] introduction-to-machine-learning/week-05/06-the-sigmoid-and-the-log-odds
+- [ ] introduction-to-machine-learning/week-05/07-the-boundary-and-the-cost-of-logistic-regression
+- [ ] introduction-to-machine-learning/week-06/01-gradient-descent-for-logistic-regression
+- [ ] introduction-to-machine-learning/week-06/02-reading-and-regularizing-logistic-regression
+- [ ] introduction-to-machine-learning/week-06/03-sentiment-analysis-with-logistic-regression
+- [ ] introduction-to-machine-learning/week-06/04-validation-and-cross-validation
+- [ ] introduction-to-machine-learning/week-06/05-the-measures-of-a-classifier
+- [ ] introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance
+- [ ] introduction-to-machine-learning/week-06/07-the-roc-curve-and-auc
+- [ ] introduction-to-machine-learning/week-06/08-more-than-two-classes
+- [ ] introduction-to-machine-learning/week-06: week page and link check
 - [ ] introduction-to-machine-learning/week-07/01-what-a-decision-tree-is
 - [ ] introduction-to-machine-learning/week-07/02-entropy
 - [ ] introduction-to-machine-learning/week-07/03-choosing-the-root-by-weighted-entropy
