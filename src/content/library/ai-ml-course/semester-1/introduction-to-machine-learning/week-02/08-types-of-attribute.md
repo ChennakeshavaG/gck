@@ -1,39 +1,52 @@
 ---
-title: "[Draft] Types of attribute"
+title: "Types of attribute"
 date: 2026-10-31
-description: "A column can hold names, ranks or amounts. Its type decides which comparisons, averages and distances mean something for that column."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Why the kind of value a column holds decides what arithmetic means something, which average works, and how to compare two rows."
 ---
 
-A shop records each customer's zip code and the amount the customer spent, and both columns hold digits. Work out the mean of each column before looking at the last row.
+A shop has two customers. Their zip codes are 560001 and 560034. They spent 300 and 600 rupees. Both columns hold digits. What is the mean of each column?
+
+The mean amount spent is 450 rupees, which is a real amount of money. The mean zip code is 560017.5, which means nothing: it is not a zip code, and it says nothing about where the two customers live.
 
 ```figure
 zipcode
-The mean amount spent, 450 rupees, is an amount. The mean zip code, 560017.5, outlined, means nothing.
+Two customers with zip codes and amounts spent. The mean of the amounts is 450 rupees. The mean of the zip codes is 560017.5, outlined, which means nothing.
 ```
 
-Each column is an **attribute**: one property recorded for every row, such as a student's Maths mark or a customer's card type. [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) introduces it under its other name, feature. An attribute holds the names of groups, ranks or amounts, and that kind of value is its **type**. The type decides whether two values can be put in order, subtracted or divided, which average means something, and how the distance between two rows is measured.
+Both columns looked like numbers, but only one of them was a number in the sense that arithmetic on it means something. The other column held names that happened to be written in digits. The difference is the column's **type**.
 
-The type cannot be read off the stored values, as the zip codes show. A learning algorithm sees only numbers and does arithmetic on them, so a person has to know each column's type and prepare the column to suit it.
+An **attribute** is one property recorded for every row in a table: a student's Maths mark, a customer's card type. It is another name for [feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), the word used when talking about inputs to a model. The **type** of an attribute is the kind of value it holds: names of groups, ranks, or amounts. The type decides three things:
+
+- whether two values can be put in order, subtracted, or divided,
+- which average means something for the column, and
+- how to measure the distance between two rows.
+
+A type cannot be read off the stored values. Zip codes look like numbers, but a larger zip code is not more of anything. A learning algorithm sees only the numbers and does arithmetic on them. So a person has to know each column's type and prepare the column to suit it.
 
 ```figure
 types
-The types form a small tree. A quantitative attribute is described twice: as discrete or continuous by the values it can take, and as interval or ratio by what its zero means. A categorical attribute is always discrete, so that split is drawn only under quantitative. A binary attribute has two values; it is discrete, and usually treated like a nominal one.
+A tree of attribute types. Attribute splits into categorical and quantitative. Categorical splits into nominal and ordinal. Quantitative is split two ways: by its values into discrete and continuous, and by its zero into interval and ratio. Below the tree, binary stands on its own as a special case.
 ```
 
-## Categorical attributes: nominal and ordinal
+The statistics course covers [the same four levels with more examples](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/).
 
-A **categorical** attribute (also called qualitative) takes values that name a group, or category. They can be stored as words or as numbers, and a number then only names the group.
+## Categorical: nominal and ordinal
+
+A **categorical** attribute (also called qualitative) has values that name a group, a category. The values may be stored as words or as numbers, but a number then only names the group.
+
+**Nominal** means there is no order between values. Two values can only be the same or different. Eye colour is nominal: blue, brown, and black are three groups, and none is more than another. ID numbers and zip codes are nominal too. A larger zip code is not more of anything, which is why a database designer stores a zip code as text: the digits are names. We saw this same point with [zip codes treated as names rather than quantities](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/).
+
+**Ordinal** means the values have a meaningful order, but the gaps between them are not measured. Shirt sizes S, M, L, XL have an order: M is smaller than XL. But the step from S to M need not equal the step from L to XL. Grades A, B, C work the same way, and so does height recorded as short, medium or tall. So does a potato-chip taste rating from 1 to 10: an 8 is not twice as good as a 4.
+
+The test to tell them apart: do "greater than" and "less than" mean something between the values? If yes, the attribute is ordinal. If no, it is nominal.
 
 ```figure
 order
-Eye colours have no line to be placed on. Shirt sizes have an order, but the gaps between them are not measured: the step from S to M need not equal the step from L to XL.
+Nominal, eye colour: three colours placed with no line to put them on. Ordinal, shirt size: four sizes in order along a line, with a question mark in each gap because the gaps are not measured.
 ```
 
-A **nominal** attribute has no order between its values: two values can only be the same or different. Eye colour is nominal, and so are ID numbers and zip codes, although they are written in digits: a larger zip code says nothing about the place. A database designer stores a zip code as text for that reason: its digits are names, not amounts.
-
-An **ordinal** attribute has a meaningful order, as shirt sizes do. Grades (A, B, C), height recorded as short, medium or tall, and potato chips rated for taste from 1 to 10 are ordinal too, and a taste rating of 8 is not twice as good as a 4. To tell the two apart, ask whether "greater than" and "less than" mean something between the values: if they do, the attribute is ordinal, and if not, nominal.
-
-A Java enum shows the difference: Java compares any two constants by the order they were declared in, and the result means something only when that order is real.
+If you work in Java, this maps directly to enums. Java lets you compare any two enum constants by declaration order, but that comparison means something only when the declaration order reflects a real order.
 
 ```java
 enum EyeColour { BLUE, BLACK, BROWN }  // nominal: the order is arbitrary
@@ -44,164 +57,252 @@ boolean b = EyeColour.BLUE.compareTo(EyeColour.BROWN) < 0; // true, and meaningl
 int gap = ShirtSize.XL.ordinal() - ShirtSize.S.ordinal();  // 3, which is not a size
 ```
 
-Here `ordinal()` gives a constant's position in the declaration, counting from 0, so the 3 says only that XL is declared three places after S. The compiler cannot tell which comparison means something; only the person who declared the enums knows, and the same holds for the columns of a table.
+The `ordinal()` method returns a constant's position in the declaration, counted from 0. The 3 in the last line means XL was declared three places after S, nothing more. The compiler cannot tell which comparison means something. Only the person who declared the enums knows. The same is true for the columns of a data table.
 
-## Quantitative attributes: discrete and continuous
+## Quantitative: discrete and continuous
 
-A **quantitative** attribute (also called numeric) holds numbers that measure an amount: a count, a length, a sum of money. Arithmetic on these numbers can mean something, which separates them from categorical values written in digits. Quantitative attributes are divided in two ways, and the first is by the values they can take.
+A **quantitative** attribute (also called numeric) holds numbers that measure an amount: a count, a length, a sum of money. Arithmetic on these values can mean something, unlike categorical values that happen to be written in digits.
+
+Quantitative attributes are divided in two ways. The first way is by the values an attribute can take.
+
+A **discrete** attribute takes separate values that can be listed one by one, with nothing between neighbours. The number of children in a family is discrete: a family can have 0, 1, 2, 3, and so on, but not 2.5. Tickets sold in a day and medals won by a country are discrete too. There need not be a largest value: visits in a month can be 0, 1, 2, and so on without bound. Discrete values are usually stored as integers.
+
+A **continuous** attribute can take any value in a range. Temperature, height, and weight are continuous. A height stored to the nearest centimetre is still continuous: the rounding comes from the measuring instrument, not from the quantity itself. Continuous values are usually stored as floating point, a `double` in Java.
 
 ```figure
 values
-The accent marks the values each attribute can take: separate values with nothing between them and no largest one, or every value along the line.
+Discrete, number of children: separate marks at 0 through 6, with no family at 2.5. Continuous, height in centimetres: the whole line from 170 to 176 is filled in, and a height of 172.4 is stored as 172.
 ```
 
-A **discrete** attribute takes separate values that can be counted out one by one: the number of children in a family, tickets sold in a day, medals won by a country. It needs no largest value: the visits a customer makes in a month, 0, 1, 2 and so on, are discrete. Discrete values are usually stored as integers.
+A categorical attribute is always discrete, because its categories are separate values that can be listed, such as a few eye colours. Continuous occurs only among quantitative attributes. That is why the tree draws the discrete/continuous split only under quantitative.
 
-A **continuous** attribute can take any value in a range: temperature, height, weight. A height stored to the nearest centimetre is still continuous, because the rounding comes from the measuring. Continuous values are usually stored as floating-point numbers, a `double` in Java.
+## Quantitative: interval and ratio
 
-A categorical attribute is always discrete, since eye colour, for example, has a few separate values. Both kinds occur only among quantitative attributes, which is why the tree splits only those.
+The second way to divide quantitative attributes is by what their zero means. This decides whether one value can be called twice another.
 
-## Interval and ratio: what zero means
+An **interval** attribute has a zero that is an agreed point on the scale, not the absence of the thing being measured. On the Celsius scale, 0 °C is the temperature at which water freezes. It was chosen for convenience; colder temperatures lie below it.
 
-The second way of dividing quantitative attributes is by what their zero means. That decides whether one value can be called twice another.
+Differences on an interval scale are real amounts. The gap from 10 °C to 20 °C is 10 degrees, the same size as the gap from 20 °C to 30 °C. But ratios mean nothing. Here is why.
 
 ```figure
 zero
-On the Celsius scale zero is a point partway along, and colder temperatures go below it. On the rupee scale zero means no money, and the bar for 100 is twice the bar for 50.
+Interval, degrees Celsius: zero is a point partway along the scale, with colder temperatures below it. Ratio, rupees: zero is the start of the scale and means no money, so a bar for 100 rupees is twice as long as a bar for 50.
 ```
 
-An **interval** attribute has a zero that is an agreed point on the scale, and not the absence of the thing measured: 0 °C is the temperature at which water freezes, chosen for convenience. Differences are real amounts, since 10 °C to 20 °C is 10 degrees, the same as 20 °C to 30 °C. Ratios mean nothing. Decide whether 20 °C is twice as hot as 10 °C before looking at the next figure.
+Is 20 °C twice as hot as 10 °C?
 
 ```figure
 kelvin
-Measured from absolute zero, the bars for 10 °C and 20 °C are almost the same length. Their highlighted tips past the 0 °C line are the differences from 0 °C, 10 and 20 degrees: real amounts, one twice the other. The same two temperatures give a different ratio on each scale.
+Two bars from absolute zero on the kelvin scale. The bar for 10 °C reaches 283.15 K and the bar for 20 °C reaches 293.15 K, so they are almost the same length. Only the highlighted tips past 0 °C differ: 10 and 20 units long. A table shows the ratio on three scales: Celsius 2, Fahrenheit 1.36, kelvin about 1.035.
 ```
 
-**Absolute zero** is the lowest temperature there can be. The kelvin scale (K) measures from it in steps the size of one degree Celsius, so 0 °C is 273.15 K. The 2 from dividing the Celsius readings comes only from where that scale put its zero. The Fahrenheit scale (°F) is interval too, with its zero somewhere else, and gives 1.36. A ratio that changes from scale to scale is not a fact about the temperatures.
+**Absolute zero** is the lowest temperature there can be. The kelvin scale (K) measures temperature from absolute zero in steps the size of one Celsius degree, so 0 °C equals 273.15 K.
 
-Calendar dates and IQ scores are interval too. The 30th of a month is not twice the 15th, because both are points in time counted from an agreed start. An IQ of 140 is not twice an IQ of 70, because an IQ of 0 would not mean no intelligence.
+Consider 10 °C and 20 °C on three scales. In Celsius the ratio is 2. Convert to Fahrenheit: 50 and 68, ratio 1.36. Convert to kelvin: 283.15 and 293.15, ratio about 1.035. The ratio of 2 came only from where Celsius placed its zero. Fahrenheit is also an interval scale, with its zero elsewhere, and gives yet another ratio. A ratio that changes from scale to scale is not a fact about the temperatures. Only the kelvin ratio, measured from a true zero, is.
 
-A **ratio** attribute has a true zero, which means none of the thing measured, so ratios mean something as well as differences. Money, temperature in kelvin, length, weight, counts and elapsed time, such as the time taken to run a race, are ratio. A ratio stays the same when the unit changes: in paise, 50 and 100 rupees are 5,000 and 10,000, and one is still half the other. The quick test is that zero means none and "twice as much" makes sense.
+Calendar dates are interval: the 30th of a month is not twice the 15th, because both are points in time counted from an agreed start. IQ scores are usually treated as interval: an IQ of 140 is not twice as intelligent as 70, because an IQ of 0 would not mean no intelligence.
 
-The difference between two interval values is a ratio quantity: the time between two dates is elapsed time, so 30 days is twice 15 days, and a rise of 20 degrees is twice a rise of 10. The two ways of dividing quantitative attributes are independent of each other.
+A **ratio** attribute has a true zero that means none of the thing being measured. Both ratios and differences mean something. Money, temperature in kelvin, length, weight, counts, and elapsed time (such as the time to run a race) are all ratio attributes.
+
+A quick test: if zero means none, and "twice as much" makes sense, the attribute is ratio.
+
+For a ratio attribute, the ratio of two values stays the same when the unit changes, because a change of unit only multiplies every value by one constant, which cancels. 50 and 100 rupees equal 5,000 and 10,000 paise. The ratio is still one half.
+
+One useful consequence: the difference between two interval values is a ratio quantity. The time between two dates is elapsed time. 30 days is twice 15 days, even though the dates themselves cannot be compared by ratio. A rise of 20 degrees is twice a rise of 10 degrees.
+
+The two ways of dividing quantitative attributes, by values and by zero, are independent. Every combination occurs.
 
 ```figure
 grid
-Every combination of the two ways occurs. Number of children and tickets sold are discrete and ratio; calendar year is discrete and interval.
+A grid showing all four combinations. Discrete and interval: calendar year. Discrete and ratio: children, tickets sold. Continuous and interval: temperature in degrees Celsius. Continuous and ratio: height, weight, elapsed time.
 ```
 
 ## What each type allows
 
+The four types form a ladder. Each level, from nominal to ratio, allows everything the level before it allows, plus one new thing.
+
 ```figure
 levels
-Each level allows everything the level above it allows, and one thing more: the new block. The average that makes sense grows in the same way, and ratio adds no new average.
+Four levels stacked. Nominal: same or different, and the mode. Ordinal adds more or less, and the median. Interval adds how much more, and the mean. Ratio adds twice as much, and no new average among these three.
 ```
 
-For eye colour the only sensible summary is the most common colour, the **mode**. Shirt sizes can also be sorted and the middle one taken, the **median**: of five customers who wear S, M, M, L and XL, the median size is M. The **mean**, the sum of the values divided by how many there are, needs differences that are real amounts, so it starts at the interval level: the mean of 10 °C and 20 °C is 15 °C.
+The [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) (the most common value) is the only one of the three standard averages that works for a nominal attribute like eye colour.
 
-## Binary attributes: symmetric and asymmetric
+The [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) (the middle value once the data is sorted) needs an order, so it starts at ordinal. Five customers with shirt sizes S, M, M, L, XL have median M. When there is an even number of values, the two middle ones may differ, such as M and L. For an ordinal attribute there is no value halfway between M and L, so either one is given, or both are reported.
 
-A **binary** attribute has exactly two values, usually stored as 0 and 1: yes or no, true or false, present or absent. It is a special case of a discrete attribute, usually treated as categorical, like a nominal attribute with two values; in Java it would be a `boolean`. Its two kinds differ in what a shared value says about two rows.
+The [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) (the sum divided by how many) needs differences that are real amounts, so it starts at interval. The mean of 10 °C and 20 °C is 15 °C.
+
+## Binary attributes
+
+A **binary** attribute has exactly two values, usually stored as 0 and 1: yes or no, true or false, present or absent. In Java it is a `boolean`. Binary is a special case of discrete and is usually treated as categorical, like nominal with two values.
+
+Binary attributes come in two kinds, which differ in what a shared value says about two rows.
+
+A **symmetric** binary attribute is one where a match on either value counts equally as likeness. It makes no difference which value is coded 0. Gender, on a form that records one of two values, is symmetric. The usual sign is that both values are common.
+
+An **asymmetric** binary attribute is one where only matches on one value count as likeness. By convention, that value is coded 1. It is usually the rarer one. The attribute often records that something is present or happened.
+
+Think of two shopping baskets that both contain caviar. They share an unusual purchase, which says something about their similarity. But nearly every basket lacks caviar, so two baskets that both lack it are not alike because of that. Similarly, two people who both test negative for a rare disease are not alike because of that shared negative.
+
+Asymmetric is sometimes described as "one value is more important." What this means is that rows sharing that value have something in common. It says nothing about 1 being greater than 0.
 
 ```figure
 share
-Which matches count decides the kind: in a symmetric attribute two rows that share either value are alike, and in an asymmetric one only a shared 1 counts. A rare 1, as for caviar, is the usual sign of an asymmetric attribute.
+Twenty rows for each of two binary attributes. Symmetric, gender: half the squares are filled. Asymmetric, caviar bought: one square in 20 is filled. Two rows that are both 1 are alike in either case. Two rows that are both 0 are alike for the symmetric attribute but not for the asymmetric one.
 ```
 
-A binary attribute is **symmetric** when a match on either value counts equally as likeness, so which value is coded 0 makes no difference. Gender, on a form that records one of two values, is an example, and the usual sign is that both values are common.
+The usual sign that a binary attribute is asymmetric is that the 1 value is rare. But rarity is a sign, not the definition. The definition is: which matches count as likeness.
 
-It is **asymmetric** when only matches on one value count. By convention that value is coded 1; it is usually the rarer one, and it often records that something is present or happened. Two baskets that both hold caviar share an unusual purchase, but almost every basket lacks caviar, so two baskets are not alike because both lack it. Two people who both tested negative for a rare disease are not alike because of it either. Asymmetric is sometimes put as "one value is more important": rows that share it have something in common. That says nothing about 1 being greater than 0.
+## Comparing rows of binary attributes
 
-The two kinds need different ways of comparing rows. A shop sells eight items; basket A holds tea, milk and eggs, and basket B holds tea and jam. Count the items on which the two baskets agree before looking at the figure.
+Suppose a shop sells eight items: tea, milk, eggs, jam, rice, salt, soap, and caviar. Basket A contains tea, milk, and eggs. Basket B contains tea and jam. On how many of the eight items do the two baskets agree?
 
 ```figure
 baskets
-Each item falls into one of four groups, by what the two baskets did. The lines with end ticks span the items each measure counts: simple matching all eight, the outlined neither group included, and Jaccard only the first four.
+The eight items split into four groups. Both bought: tea, count 1. A only: milk and eggs, count 2. B only: jam, count 1. Neither bought: rice, salt, soap and caviar, count 4, outlined. Simple matching spans all eight items. Jaccard spans only the first four, leaving out the neither group.
 ```
 
-The four counts are written $m_{11}$ (both), $m_{10}$ (A only), $m_{01}$ (B only) and $m_{00}$ (neither): the first digit is basket A's value and the second is basket B's. **Simple matching** is the share of items on which the baskets agree. **Jaccard similarity** is the share of the items in either basket that are in both.
+For each item, two baskets give a pair of values, one from each basket. There are four possible pairs:
+
+- $m_{11}$: both bought the item. Tea. Count: 1.
+- $m_{10}$: only A bought it. Milk, eggs. Count: 2.
+- $m_{01}$: only B bought it. Jam. Count: 1.
+- $m_{00}$: neither bought it. Rice, salt, soap, caviar. Count: 4.
+
+**Simple matching** is the share of items on which the two baskets agree. It counts both shared ones and shared zeros as agreements, then divides by the total number of items.
 
 $$
 \begin{aligned}
-\text{simple matching} &= \frac{m_{11} + m_{00}}{m_{11} + m_{10} + m_{01} + m_{00}} \\[6pt]
-\text{Jaccard} &= \frac{m_{11}}{m_{11} + m_{10} + m_{01}}
+&\text{simple matching} \\
+  &\quad = \frac{m_{11} + m_{00}}
+          {m_{11} + m_{10}
+           + m_{01} + m_{00}}
 \end{aligned}
 $$
 
+For these baskets: $(1 + 4) / 8 = 0.625$.
+
+**Jaccard similarity** asks a different question: of the items that appear in at least one basket, what share appear in both? It leaves out the items neither basket contains.
+
+$$
+\begin{aligned}
+\text{Jaccard}
+  &= \frac{m_{11}}
+          {m_{11} + m_{10} + m_{01}}
+\end{aligned}
+$$
+
+For these baskets: $1 / 4 = 0.25$. Jaccard similarity is not defined when both baskets are empty, because the denominator is zero.
+
+Now imagine the same two baskets in a shop of 2,000 items. They still share only tea, but both lack 1,996 items. Simple matching becomes $(1 + 1996) / 2000 = 0.9985$. Jaccard is still $1 / 4 = 0.25$.
+
 ```figure
 bigshop
-The same two baskets in a shop of 8 items and in a shop of 2,000. Simple matching climbs to almost 1; Jaccard stays at 0.25.
+Bars for simple matching and Jaccard in the shop of 8 items and in the shop of 2,000. Simple matching climbs to nearly 1. Jaccard stays at 0.25.
 ```
 
-In the shop of 2,000 items the baskets still share only tea, but they agree on 1,996 items that neither bought, so simple matching becomes $(1 + 1996) / 2000 = 0.9985$, and any two small baskets would look almost the same. Simple matching suits symmetric attributes, where a shared 0 is as much an agreement as a shared 1. Asymmetric attributes need a measure that leaves out shared zeros, such as Jaccard similarity. A table of baskets is mostly zeros: [What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) calls such data sparse, and shows how a shop's sales become a table like this.
+Any two small baskets in a large shop look almost the same by simple matching, because they agree on all the items that neither contains. Simple matching suits symmetric attributes, where a shared 0 is as much an agreement as a shared 1. Asymmetric attributes need a measure that ignores shared zeros, such as Jaccard. A table of baskets that is mostly zeros is [sparse](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).
 
-Symmetry and order are separate properties. Order asks whether one value is more than the other; symmetry asks whether two rows that share a value are alike because of it. A pass or fail result has an order, and when both results are common it is symmetric: two students who both failed are as much alike as two who both passed. So an order does not make a binary attribute asymmetric, and an asymmetric binary attribute is not a kind of ordinal attribute.
+## Symmetry and order are separate
+
+Order asks: is one value more than the other? Symmetry asks: are two rows alike because they share a value? These are independent questions.
+
+Consider pass or fail. It has an order: pass is better than fail. But when both results are common, the attribute is symmetric: two students who both failed are as alike as two who both passed.
+
+An order does not make a binary attribute asymmetric. And an asymmetric binary attribute is not a kind of ordinal attribute.
 
 ## Reading a real table
 
-A table with one row per person or thing and one column per property is **relational data**, also called object data: the kind kept in a relational database and drawn in an entity relationship (ER) model. Each row is an entity, one of the names for a row that [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) lists. Below, a bank's table of three customers is listed column by column, as a database lists its columns. Give each column a type before reading the line under its name.
+One row per person or thing, one column per property: this is **relational data**, also called object data. It is kept in a relational database and drawn in an entity-relationship (ER) model. Each row is an [entity](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), one of the standard names for a row.
+
+Look at the table below. Before reading the types, try to decide each column's type yourself.
 
 ```figure
 bank
-Each column with its values for C1, C2 and C3, and its type in the line beneath. A filled square is a yes.
+A bank table with three customers, C1, C2, C3, showing six columns with their types. A filled square is a yes. Customer is nominal. Service rating is discrete and ordinal. Priority customer is binary and asymmetric if priority customers are few. Card type is ordinal. Credit score is continuous and interval at most. Multiple accounts is binary with its symmetry depending on the data.
 ```
 
-The Customer column holds IDs, so it is nominal. A model leaves it out, because like the Student column in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) it only names the row, and a model can learn nothing from it about a customer.
+**Customer** (C1, C2, C3) is an ID, so it is nominal. It is left out of a model because it only [names the row](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), telling nothing about the customer.
 
-Service rating takes whole numbers, so it is discrete. It is ordinal like the taste rating: a 9 is better than a 5, but nothing says the step from 5 to 6 equals the step from 8 to 9. Ratings are often averaged in practice, and an average assumes that the steps are equal.
+**Service rating** (5, 2, 9) takes whole numbers, so it is discrete. It is ordinal, like the taste rating: 9 is better than 5, but the step from 5 to 6 is not known to equal the step from 8 to 9. In practice, ratings like these are often averaged, which quietly assumes equal steps.
 
-Card type is ordinal, because card tiers are ranked and Platinum is above Gold. A column holding the card network, such as Visa or RuPay, would be nominal.
+**Card type** (Platinum, Gold, Gold) is ordinal. The tiers are ranked: Platinum above Gold. A card-network column such as Visa or RuPay would be nominal, because networks have no inherent ranking.
 
-Credit score is continuous: a stored 7.5 is a rounded value. A score of 0 would not mean no creditworthiness, and 8 is not twice as creditworthy as 4, so it is not ratio, and at most it is interval.
+**Credit score** (7.5, 8.2, 7) is continuous: a stored 7.5 is a rounded value. A score of 0 would not mean no creditworthiness, and 8 is not twice as creditworthy as 4. So it is not ratio; it is interval at most.
 
-Priority customer is binary and can be treated as nominal, but the bank ranks its priority customers above the others, so calling it ordinal is fair too. Separately, if priority customers are few, only a shared "yes" counts as likeness, and it is asymmetric: the two labels describe the separate properties of order and symmetry.
+**Priority customer** (yes, no, no) is binary and can be treated as nominal. The bank ranks priority customers above others, so calling it ordinal is fair too. Separately, if priority customers are few, only a shared yes counts as likeness, making it asymmetric. Order and symmetry are two labels describing two separate properties.
+
+**Multiple accounts** (yes, no, yes) is binary, but whether it is symmetric or asymmetric depends on the data.
 
 ```figure
 twobanks
-Multiple accounts in two banks. Where few customers hold several accounts, only a shared yes makes two of them alike, so the column is asymmetric. Where about half do, a shared no says as much as a shared yes, and it is symmetric. Rarity is the usual sign of asymmetry; what defines it is which matches count as likeness.
+The column multiple accounts in two banks. Bank 1: 3 of 20 hold several accounts, so the attribute is asymmetric. Bank 2: 10 of 20, so it is symmetric.
 ```
 
-Whether multiple accounts is symmetric depends on the customers, because rarity is the usual sign of an asymmetric attribute. So the type of a binary column can depend on the data, as well as on what the column records.
+In Bank 1, only 3 of 20 customers have multiple accounts: the 1 value is rare, and only a shared yes makes two customers alike. The attribute is asymmetric. In Bank 2, 10 of 20 have multiple accounts: a shared no says as much as a shared yes, so it is symmetric. The type of a binary column can depend on the data, as well as on what the column records. Rarity is the usual sign; the definition is which matches count as likeness.
 
-Any of these columns could be the label, the column a model is trained to give, and the label's type decides the kind of problem ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)): a categorical label, such as priority customer, makes it classification, and a quantitative one, such as credit score, makes it regression.
+Any column in the table could become the [label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), the column a model is trained to predict. Its type decides the kind of problem: a categorical label such as priority customer gives a [classification](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) problem; a quantitative label such as credit score gives a [regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) problem.
 
 ## Why a learning algorithm needs the type
 
-Many learning algorithms take only numbers and do arithmetic on them, so each type needs its own preparation for the arithmetic to mean something. Euclidean distance, the straight-line distance between two rows treated as points, subtracts the rows' values column by column. That works for interval and ratio attributes, where a difference is an amount. Suppose eye colour is stored as blue = 1, black = 2 and brown = 3, and find the colour nearest to blue by these numbers.
+Many learning algorithms take only numbers and do arithmetic on them, so each type needs its own preparation for the arithmetic to mean something.
+
+[Euclidean distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) is the straight-line distance between two rows treated as points. It subtracts the rows' values column by column. This subtraction is meaningful for interval and ratio attributes, where a difference is an amount. When columns have different units or ranges, they usually need [scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) first.
+
+Suppose eye colour is stored as blue = 1, black = 2, brown = 3. Which colour is nearest to blue by these numbers?
 
 ```figure
 codes
-Each line with end ticks is the distance between two codes. Subtracting the codes puts blue nearer to black than to brown, but the codes are only names, so the distances mean nothing.
+Eye colours on a number line. Blue at 1, black at 2, brown at 3. The distance from blue to black is 1 and from blue to brown is 2, so the codes make blue look closer to black.
 ```
 
-[Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) notes the same for zip codes. A later week shows how columns like these are turned into numbers that a learning algorithm can use.
+Black looks nearer, with a distance of 1 instead of 2. But the codes are only names. A different numbering would give a different answer. The distances mean nothing because eye colour is nominal. The same problem arises with [zip codes used as numbers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). Turning such columns into numbers a learning algorithm can use is called [encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/).
+
+## Symbols
+
+| Symbol | How to read it |
+|---|---|
+| $m_{11}$ | "m one one": attributes where both rows are 1 |
+| $m_{10}$ | "m one zero": where only the first row is 1 |
+| $m_{01}$ | "m zero one": where only the second row is 1 |
+| $m_{00}$ | "m zero zero": where both rows are 0 |
 
 ## What to remember
 
-- A type cannot be read off the stored values: digits can be names.
-- Nominal: no order (eye colour, zip code). Ordinal: an order, but unmeasured gaps (shirt size, ratings).
-- Discrete: separate values that can be counted (children). Continuous: any value in a range (height).
-- Interval: an agreed zero, so differences mean something and ratios do not (°C, dates, IQ). Ratio: a true zero, so "twice as much" makes sense (rupees, kelvin, length, counts).
-- Each level adds one thing: order, then difference, then ratio. The mode works from nominal up, the median from ordinal, the mean from interval.
-- Symmetric binary: a match on either value counts as likeness. Asymmetric: only a shared 1, usually the rarer value, counts, so rows are compared with Jaccard similarity. Order and symmetry are separate: an asymmetric attribute is not ordinal.
+- A type cannot be read off stored values: digits can be names.
+- Nominal: no order (eye colour, zip code). Ordinal: order, unmeasured gaps (shirt size, ratings).
+- Discrete: separate values that can be listed (children). Continuous: any value in a range (height).
+- Interval: agreed zero, differences mean something, ratios do not (°C, dates, IQ). Ratio: true zero, "twice as much" makes sense (rupees, kelvin, length, counts).
+- Each level adds one thing: order, then difference, then ratio. Mode works from nominal up, median from ordinal, mean from interval.
+- Symmetric binary: a match on either value counts. Asymmetric: only a shared 1, usually the rarer value, counts, so compare rows with Jaccard. Order and symmetry are separate: asymmetric does not mean ordinal.
 
 ## Test yourself
 
-1. Give the type of each attribute: a zip code; the number of rooms in a house; the time taken to run 100 metres; satisfaction recorded as unhappy, neutral or happy; year of birth.
-2. A table codes three cities as 1, 2 and 3, and a report gives the average city as 2.1. What is wrong?
-3. Yesterday's high was 15 °C and today's is 30 °C. Was today twice as hot? What can be said correctly?
-4. Two patients are tested for 50 rare conditions. Patient P tests positive for conditions 3 and 17, patient Q for conditions 17 and 40, and every other result is negative. Work out the simple matching and the Jaccard similarity. Which one describes how alike the two patients are?
-5. A bank trains a model to give each customer's credit score from the other columns of its table. Is that classification or regression, and which column of the table would make it the other kind?
-6. Draw the four levels from memory: for each, what it allows that the level before does not, and the average that first makes sense there.
+1. What is the type of each: zip code; number of rooms in a house; time to run 100 metres; satisfaction recorded as unhappy, neutral, happy; year of birth.
+
+2. Three cities are coded 1, 2, 3. A report gives the average city as 2.1. What is wrong?
+
+3. Yesterday's high was 15 °C. Today's is 30 °C. Is today twice as hot? What can be said correctly?
+
+4. Two patients are tested for 50 rare conditions. P is positive for conditions 3 and 17. Q is positive for conditions 17 and 40. All other results are negative. What are the simple matching and the Jaccard similarity? Which better describes how alike the patients are?
+
+5. A bank trains a model to predict each customer's credit score from the other columns. Is this classification or regression? Which column, used as the label instead, would make it the other kind?
+
+6. Draw the four levels from memory: what each allows that the one before does not, and the average that first makes sense there.
 
 > **Answers.**
 >
-> 1. Zip code: nominal (and discrete), because its digits are not an amount. Number of rooms: discrete and ratio, since 0 rooms means none and 4 rooms is twice 2. Time to run 100 metres: continuous and ratio. Satisfaction: ordinal. Year of birth: discrete and interval, because year numbers count from an agreed start. Age, the time between two dates, is ratio.
-> 2. The city codes are names, so the attribute is nominal and an average of the codes means nothing. The most common city, the mode, is a summary that works.
-> 3. No. Celsius is an interval scale, so the ratio $30 / 15 = 2$ means nothing. Measured from absolute zero, the temperatures are 288.15 K and 303.15 K, and $303.15 / 288.15 \approx 1.05$. What can be said is that today was 15 degrees warmer, because differences are real amounts on an interval scale.
-> 4. Both positive: condition 17, so $m_{11} = 1$. P only: condition 3, so $m_{10} = 1$. Q only: condition 40, so $m_{01} = 1$. Both negative: the other 47, so $m_{00} = 47$. Simple matching is $(1 + 47) / 50 = 0.96$, and Jaccard is $1 / 3 \approx 0.33$. A test result is asymmetric: two negative results do not make the patients alike. So Jaccard describes them, and simple matching makes them look far more alike than they are.
-> 5. Regression, because a credit score is a number. A categorical label, such as priority customer, would make it classification.
-> 6. Nominal: same or different, the mode. Ordinal: more or less, the median. Interval: how much more, the mean. Ratio: twice as much, no new average.
+> 1. Zip code: nominal (also discrete); digits are names, not amounts. Number of rooms: discrete, ratio; zero rooms means none, and 4 rooms is twice 2. Time to run 100 metres: continuous, ratio. Satisfaction: ordinal. Year of birth: discrete, interval; years are counted from an agreed start. Note that age, the time between two dates, would be ratio.
+>
+> 2. The codes are names. The attribute is nominal. An average of the codes means nothing. The [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/), the most common city, is the right summary.
+>
+> 3. No. Celsius is an interval scale, so $30 / 15 = 2$ means nothing. From absolute zero the temperatures are 288.15 K and 303.15 K, giving $303.15 / 288.15 \approx 1.05$. What can be said correctly: today is 15 degrees warmer. Differences are real amounts on an interval scale.
+>
+> 4. $m_{11} = 1$ (condition 17). $m_{10} = 1$ (condition 3). $m_{01} = 1$ (condition 40). $m_{00} = 47$. Simple matching: $(1 + 47) / 50 = 0.96$. Jaccard: $1 / 3 \approx 0.33$. Test results for rare conditions are asymmetric: two negatives do not make patients alike. So Jaccard is the better measure. Simple matching makes them look far more alike than they are.
+>
+> 5. Regression, because credit score is a quantitative label. A categorical label such as priority customer would give a classification problem.
+>
+> 6. Nominal: same or different; mode. Ordinal: adds more or less; median. Interval: adds how much more; mean. Ratio: adds twice as much; no new average among these three.
 
 ## Figures
 
