@@ -36,3 +36,6 @@ sources/**/past-papers/
 # Logs of the terminal writer (.claude/skills/ln/scripts/write-posts.py)
 sources/**/run.jsonl
 sources/**/run.err
+
+# Throwaway files of a long run (page pictures, screenshots): on this machine only.
+sources/library/ai-ml-course/working_folder/temp/

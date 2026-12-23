@@ -24,3 +24,4 @@ git add $paths
 git commit -qm "feat(library): $2, written by Opus 4.6" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" -- $paths
 git log --oneline -1
 echo "done $(grep -c '^- \[x\] .*/[0-9]' $list), next: $(grep -m1 '^- \[ \]' $list)"
+git push -q origin HEAD || echo "not pushed: try again later"

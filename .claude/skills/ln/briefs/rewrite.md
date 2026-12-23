@@ -8,7 +8,7 @@ names your job (FACTS or CHECK), the subject folder, the week folder and the pos
 - topic map and sources: `sources/B/working_folder/`; the job folder: `jobs/POST/` inside it (make it)
 - `sources/B/working_folder/file-comparison.md`, if it exists: what the professor's files hold that
   the posts miss. Every item it gives this post goes in, and every wrong statement it reports is put right.
-- temporary files: `/private/tmp/claude-502/s/576760034983/scratchpad/p/WEEK-POST-JOB/`
+- temporary files: `sources/library/ai-ml-course/working_folder/temp/WEEK-POST-JOB/` (not in git)
 
 The post exists and is mostly correct, but heavy to read. It is written again by Opus 4.6.
 

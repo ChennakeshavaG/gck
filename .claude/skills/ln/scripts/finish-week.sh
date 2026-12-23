@@ -11,3 +11,4 @@ paths=(src/content/$base/$1 $w sources/library/ai-ml-course/terms.md $list "${@:
 git add $paths
 git commit -qm "feat(library): $2, the week page and terms" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" -- $paths
 git log --oneline -1; echo "next: $(grep -m1 '^- \[ \]' $list)"
+git push -q origin HEAD || echo "not pushed: try again later"

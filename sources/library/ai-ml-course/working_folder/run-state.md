@@ -1,0 +1,34 @@
+# The full rewrite: how to pick it up after a stop
+
+Started 2026-12-23. The owner's request: every page of the AI / ML course written again by Opus
+4.6; the professor's files compared with every week; ML and ISM weeks 6 to 8 added; every open
+question settled for the learner's sake and every draft mark gone; then the mid-sem revision page
+rebuilt from nothing. Push to GitHub regularly (allowed 2026-12-23). Deploy only when asked.
+
+**Where things stand** is on disk, never only in a chat:
+
+- `../opus-4-6-progress.md`: the list of posts and week pages. Ticked = committed.
+- For one post, its job folder (`<week>/working_folder/jobs/NN-name/`):
+  - no `notes.md`: the facts are not made. Run FACTS (`.claude/skills/ln/briefs/rewrite.md`).
+  - `notes.md`, `figures.md`, `job.json`, no `draft.md`: ready. Run CHECK, which writes the draft first.
+  - `draft.md`, no `checked.md`: the check stopped midway. Run CHECK again without step 0.
+  - `checked.md`, line not ticked: run `.claude/skills/ln/scripts/finish-post.sh`.
+- For a new week: `transcript.md` and `slides.md`, then `topic-map.md` (`briefs/topic-map.md`), then posts.
+- For a week page: `jobs/00-week-page/` and `settled.md` (`briefs/week-page.md`), then `finish-week.sh`.
+- `python3 -I .claude/skills/ln/scripts/run-status.py` prints all of this in one table.
+
+**Order.** Each subject is its own line of work, one post at a time: MFML week pages, DNN, ISM, ML.
+While a post is being written and checked, the facts of the next are prepared.
+
+**Decisions**
+
+- Posts carry the day the lecture was held (owner, 2026-12-23: "looks fine"). MFML posts carry the day their lecture began.
+- ISM: the owner's syllabus image says "up to Hypothesis Testing"; the class said t, F, chi-square,
+  confidence intervals and tests are not asked. All get posts; the revision page says which is which.
+- Syllabus for the mid-sem, from the owner's image: ISM up to hypothesis testing; ML up to decision
+  trees; MFML up to maxima and minima for unconstrained optimization; DNN up to convolutional neural networks.
+- `npm test` runs through `.claude/skills/ln/scripts/test.sh`: two builds at once break each other.
+- Demo listeners (`touchcancel`), links and pages of all subjects are checked at the end.
+
+**Temporary files** go in `temp/` here (not in git), one folder per job. Page pictures of the
+professor's files are in `temp/pages/`.
