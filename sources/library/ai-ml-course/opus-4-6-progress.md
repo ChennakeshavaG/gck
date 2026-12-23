@@ -131,7 +131,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 - [x] introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement
 - [x] introduction-to-statistical-methods/week-01/02-the-mean
-- [ ] introduction-to-statistical-methods/week-01/03-the-mode
+- [x] introduction-to-statistical-methods/week-01/03-the-mode
 - [ ] introduction-to-statistical-methods/week-01/04-the-median
 - [ ] introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions
 - [ ] introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough

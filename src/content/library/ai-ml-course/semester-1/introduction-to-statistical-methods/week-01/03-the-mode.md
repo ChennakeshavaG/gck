@@ -1,36 +1,48 @@
 ---
-title: "[Draft] The mode: the value that turns up most often"
+title: "The mode: the value that turns up most often"
 date: 2026-10-24
-description: "How to find the value that turns up most often, why it describes a usual day when one bad day pulls the mean away, what it means when a data set has two modes or none, and why it is the one centre that works for categories."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The mode picks out the most common value in a data set, works for names as well as numbers, and stays put when one extreme value pulls the mean away."
 ---
 
-The mode is the second of the three measures of central tendency, single numbers that stand for the centre of a data set, after the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), which is the total divided by the count. The mode is the value that turns up most often. Machine learning uses it in two places: the [majority-class baseline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) always answers the most common class, which is the mode of the label column, and a gap in a column of names, such as a missing zip code, is often filled with the column's most common value ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)).
+The [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) answers "what is the total shared equally?" by dividing the sum by the count. The mode answers a different question: "what usually happens?" It gives one value, or sometimes one category name, that stands for the centre of a data set. It is the second of the three measures of central tendency, single numbers (or, for the mode, a category) that represent the centre of the data.
 
-## The most frequent value
+Two places in machine learning rely on exactly this idea. A [majority-class baseline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) is a rule that always answers with the most common class, the mode of the label column. A real model has to beat it. And when a column of names or labels has a gap, such as a missing zip code, a common repair is to [fill it with the column's most common value](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/).
 
-A systems manager in charge of a company's network records how many server failures happen each day. These are 13 days of the record, in the order they happened: 1, 3, 0, 3, 26, 2, 7, 4, 2, 3, 3, 6 and 3 failures. Before reading the figure, find the number of failures that comes up most often.
+## Finding the mode in 13 days of failures
+
+A systems manager in charge of a company's network records the number of server failures each day. Over 13 days the counts, in the order they happened, are:
+
+1, 3, 0, 3, 26, 2, 7, 4, 2, 3, 3, 6, 3
+
+Before reading on: which number of failures comes up most often?
 
 ```figure
 failures
-Finding the mode of the 13 days. Sorting puts equal values side by side, and stacking them shows one tallest stack, five dots high at 3.
+The 13 daily failure counts shown three ways: as recorded, sorted so that equal values sit together, and stacked as dots. The tallest stack is at 3, five dots high. The 26 sits alone, far to the right.
 ```
 
-The value 3 appears on five of the 13 days, more often than any other value: 2 appears twice, and every other value once. So the mode is 3, and the manager can say that the most common day has three server failures.
+Sorting is a help for the eye, but only the counts matter. The value 3 appears on five days. The value 2 appears on two days. The values 0, 1, 4, 6, 7 and 26 each appear on one day. The most common count is 3, so the mode is 3. The manager can say: the most common day has three server failures.
 
-## What the mode is, and what it is not
+## What the mode is (and two mistakes to avoid)
 
-The mode names the most common value in a data set. The number of times a value appears is its frequency, the same frequency that weighted each value in a table of counts in [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/). Written as a frequency table, the 13 days give one row per value that occurs.
+The **mode** is the value, or for data made of names the category, with the largest [frequency](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/). Frequency is the number of times a value occurs.
+
+This is the same as saying it has the largest share of the whole. A share of this kind is a [proportion](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/). The value 3 appears on 5 of the 13 days, about 38 percent. The value with the largest share is always the value with the largest count, because every count is divided by the same total.
 
 ```figure
 counts
-The 13 days as a frequency table, one row per value that occurs. The mode is the value in the row with the largest count: 3, whose frequency is 5. The 26 is the largest value, and it occurs once.
+Frequency table of the 13 days, one row per value that occurs, with value and count. The row for 3 is marked as the mode with frequency 5. The row for 26 shows the largest value, which appears only once.
 ```
 
-Two other numbers in the table are easy to give in place of the mode. The 26 is the largest value, which answers a different question: how bad was the worst day. The 5 is the frequency of the mode, how often it occurs. If 1 had appeared ten times and 3 five times, the data would have one mode, 1, with frequency 10; nothing would be "mode 10" or "mode 5".
+Two numbers are easily given by mistake:
 
-The **mode** is the value, or for data made of names the category, with the largest frequency. The frequency may also be given as a share of the whole: 3 occurs on 5 of the 13 days, about 38 percent, and the value with the largest share is always the value with the largest count.
+- **26**, the largest value. That answers a different question: how bad was the worst day?
+- **5**, the frequency of the mode. That tells how often, not which value.
 
-In SQL, with one row per day in a table `daily`, the mode is the top row of a grouped count:
+If 1 had appeared ten times and 3 five times, would 1 have "mode 10" and 3 "mode 5"? No. There would be one mode, 1, with frequency 10. A data set has one mode (or sometimes more than one, or none, as we will see), not a separate mode for each value.
+
+In SQL, with one row per day in a table called `daily`, the mode is the top row of a grouped count:
 
 ```sql
 SELECT failures,
@@ -42,121 +54,179 @@ ORDER BY days DESC
 LIMIT 1;
 ```
 
-The grouped value is the mode, and `days` beside it is its frequency.
+The `failures` column of the result is the mode. The `days` column is its frequency. The `WHERE` line is there because `GROUP BY` puts all nulls in one group and `COUNT(*)` counts them, so with many missing days the top row could be null.
 
-## Why the manager wants the mode here
+## Why the mode suits this data
 
-The manager could also use the mean of the 13 days. Before looking at the figure, guess which of the two measures moves when the day with 26 failures is left out.
+The manager could also take the mean of the 13 days. Before looking at the figure: leave out the day with 26 failures. Which measure moves, the mean or the mode?
 
 ```figure
 pull
-The same days with the 26 and without it, on an axis broken between 7 and 26. The mean moves from 4.85 to 3.08, and the mode stays at 3.
+Two dot plots on the same axis, broken between 7 and 26. With the 26, the mean is 4.85 and the mode is 3. Without the 26, the mean drops to 3.08 but the mode is still 3.
 ```
+
+The total of all 13 days is 63. Without the 26, that leaves $63 - 26 = 37$ over 12 days:
 
 $$
 \begin{aligned}
-\bar{x} &= \frac{63}{13} \approx 4.85 \\
-\bar{x}' &= \frac{37}{12} \approx 3.08
+\bar{x} &= \frac{63}{13}
+         \approx 4.85 \\
+\bar{x}' &= \frac{37}{12}
+          \approx 3.08
 \end{aligned}
 $$
 
-Here $\bar{x}$ is the mean of the list, the sum of the values divided by how many there are, and $\bar{x}'$ is the mean of the 12 days left once the 26 is out. The 13 days add up to 63 failures, and without the 26 they add up to $63 - 26 = 37$. One day moves the mean by almost two failures. With the 26 in, the mean of 4.85 is more than the failures on 10 of the 13 days, so it describes neither a usual day nor the bad one.
+Here $\bar{x}$ is the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) of all 13 days, the sum divided by the count, and $\bar{x}'$ is the mean of the 12 days left once the 26 is out. One day moves the mean by about 1.76, almost two failures. With the 26 included, 4.85 is above the count on 10 of the 13 days. It describes neither a usual day nor the bad one.
 
-The manager's question decides the measure. The question is what usually happens: how many failures a normal day brings. The mode answers it directly, three. The 26 occurs once, so it adds one to its own count and changes no other count, and the mode would still be 3 if that day had brought 260 failures, or if it were left out. A question about totals is different: the number of failures to expect over a month needs the mean, and [Which measure to report](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/#which-measure-to-report) works it out for these same days.
+The question decides the measure. "What usually happens, how many failures on a normal day?" calls for the mode: 3.
+
+The mode does not move because the 26 occurs once. It adds one to its own count and changes no other count. The mode would still be 3 if that day had brought 260 failures, and still 3 with the day left out entirely.
+
+A question about totals is different. The number of failures to expect over a month needs the mean, bad days included. That calculation is worked through in the post on [skewed and symmetric distributions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
 
 ## Two modes
 
-A data set has exactly one mean, but it can have more than one mode, because two values can tie for the largest frequency. To see a tie, change the record: suppose there were four more days with one failure each, and the day with 26 is left out. Before looking, count how many values are now the most common.
+A list of numbers has exactly one mean. It can have more than one mode: two values can tie for the largest frequency.
+
+Change the record: add four more days with one failure each, and leave out the day with 26. Before looking at the figure: how many values are now the most common?
 
 ```figure
 two
-Above, the 13 days as recorded, with one tallest stack. Below, four more days of 1 failure and no 26: 16 days, with two stacks of five.
+Above, the original 13 days with one tallest stack at 3. Below, the changed record of 16 days with two stacks of five, at 1 and at 3.
 ```
 
-The changed data has 16 days, with 1 and 3 each appearing five times. Leaving out the 26 changes only the mean: with it kept, 1 and 3 would still tie at five. Both are modes, and data with two modes is called **bimodal**. Its mean is still a single number, $41/16 \approx 2.56$.
+The changed record has 16 days. The value 1 appears five times and the value 3 appears five times. Both are modes. Data with two modes is called **bimodal**.
 
-Two modes say exactly what the definition says: one failure and three failures are both the most common numbers of failures in a day. They do not say whether a typical day has one failure or three, and nothing in the mode can choose between them. Two separate peaks often mean that two kinds of day are mixed in one record, such as weekdays and weekends; [Two or more peaks](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/#two-or-more-peaks) looks at that shape. For the record as it was, with its one day of 26, the mode is still a better guide to a usual day than the mean.
+Leaving out the 26 plays no part in the tie: even with it kept, 1 and 3 still tie at five each. It changes only the mean.
 
-The SQL query above keeps only the top row with `LIMIT 1`, so on this data it would return one of the two modes, with no fixed rule for which, and hide the other. A query for the mode has to check for a tie, for example by keeping every row whose count equals the largest count.
+The mean of the 16 days is a single number: $41/16 \approx 2.56$ (since $37 + 4 = 41$). Two modes say that one failure and three failures are both the most common numbers of failures in a day. Nothing more. They do not say whether a typical day has one or three. Nothing in the mode can choose between them.
+
+Two separate peaks often mean two kinds of day mixed in one record, such as weekdays and weekends. Often, not always. The post on [skewed and symmetric distributions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) looks at data with two or more peaks.
+
+For the record with its one day of 26, the mode is still a better guide to a usual day than the mean.
+
+The SQL query shown earlier uses `LIMIT 1`. On tied data it returns one of the modes, with no fixed rule for which, and hides the other. A query for the mode has to check for a tie, for example by keeping every row whose count equals the largest count.
+
+Here is a second example. Eight heights in centimetres: 165, 170, 162, 158, 155, 130, 170, 180. The value 170 appears twice, all others once, so the mode is 170. Now correct the 130 to 180: the value 170 appears twice and 180 appears twice, giving two modes, 170 and 180. One changed value was enough, because the largest count was only 2. When counts are small, the mode is easily changed.
 
 ## When no value repeats
 
-When every value appears once, every value has frequency 1 and all of them tie. Read word for word, the definition then makes every value a mode, which tells nothing about the data, so many textbooks say such data has **no mode**. The same holds whenever all the values share one frequency: ten different values that each appear twice, twenty numbers in all, have no value more common than the others.
+What is the mode if no value repeats?
 
-Measured data meets this case all the time. Times, weights and temperatures are continuous, and when they are recorded finely, to the millisecond or the gram, two readings are rarely exactly equal. The mode is then read from ranges: group the values, count each range, and take the range with the most values, which is the tallest bar of a histogram ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)).
+Every value appears once (assuming two or more different values). Every frequency is 1 and all values tie. Reading the definition word for word, every value is a mode. That tells nothing about the data. Many textbooks say there is **no mode**. Books differ; this post says no mode.
+
+The same applies whenever there are two or more different values and all share one frequency. Ten different values each appearing twice, twenty numbers in all: none is more common than the others.
+
+This is common with measured data. Times, weights, temperatures are continuous. Recorded finely, to the millisecond or the gram, two readings are rarely exactly equal. With coarse rounding, repeats do happen.
+
+The remedy is to group the values into ranges, count each range, and take the range with the most values. That range is the tallest bar of a [histogram](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/), when the ranges are equally wide.
+
+Ten page load times in seconds: 1.2, 1.7, 2.1, 2.3, 2.4, 2.6, 2.8, 3.1, 3.9, 4.6. Each appears once.
 
 ```figure
 measured
-Ten page load times in seconds. As dots, each time appears once, so none is the mode. Grouped into one-second ranges, five fall from 2 up to 3 seconds, the tallest bar.
+Above, the ten load times as dots on a number line, none repeated. Below, the same times grouped into one-second ranges with counts of 2, 5, 2 and 1. The tallest bar is the range from 2 to 3 seconds.
 ```
 
-The range with the tallest bar is called the **modal class**. Here a range runs from its lower end up to, but not including, the next whole second. Where the ranges start and how wide they are can change which bar is tallest, so the modal class is a rougher answer than the mode of counted data such as failures.
+Each range runs from its lower end up to, but not including, the next whole second, so every time falls in exactly one range.
 
-## The 26: a first look at an outlier
+The **modal class** is the range with the most values, when all ranges are equally wide. Here it is 2 to 3 seconds.
 
-The 26 stands apart from the other twelve days without any test. Apart from it, the largest value is 7, and nothing lies between 7 and 26.
+Where the ranges start and how wide they are can change which bar is tallest. The same ten times, with one-second ranges starting at 0.5 instead of 1: the tallest bar is 1.5 to 2.5, with four values. So the modal class is rougher than the mode of counted data such as failures.
+
+## The 26, a first look at an outlier
+
+The value 26 stands apart without any test. The largest of the other twelve values is 7. There is nothing between 7 and 26.
 
 ```figure
 gap
-Twelve days lie between 0 and 7. The 26 lies 19 failures beyond the 7, with no day in between.
+The 13 days on a scale from 0 to 26, with a bracket showing a gap of 19 failures between 7 and 26, with nothing in it.
 ```
 
-A value far from the rest is an **outlier** ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)), and [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) showed how one pulls the mean. A precise rule for when a value counts as an outlier comes later; the box plot's fences in [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/), limits that flag values far beyond the middle half of the data, are one such rule. A day like this usually has a cause of its own, such as a power cut that took several servers down at once. Such days are rare, which is why the value sits alone.
+An **[outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)** is a value far from the rest. How the 26 pulls the mean was shown above, and the post on [the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) shows the same pull on other data. A precise rule for detecting outliers comes later. One such rule uses the [box plot's fences](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/), limits that flag values far beyond the middle half of the data.
 
-An outlier and noise are different things. **Noise** is random error in the data: values changed from the true ones, or records that do not belong. If most of the 26 came from a planned test, with servers shut down on purpose and each shutdown logged as a failure, those records do not belong in a count of failures: they are noise, and they are corrected or removed. If there really were 26 failures that day, the 26 is a true case, and it is the day the manager most needs to look into. Only a check of the logs tells which. Either way the mode stays 3.
+A day like this usually has a cause of its own, such as a power cut taking several servers down at once. Such days are rare, so the value sits alone.
+
+Outlier and [noise](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) are different things. **Noise** is random error in the data: values changed from the true ones, or records that do not belong. Suppose most of the 26 came from a planned test, servers shut down on purpose, each shutdown logged as a failure. Those are records that do not belong in a count of real failures. That is noise, and it should be corrected or removed. But if there really were 26 failures that day, it is a true case, and the day the manager most needs to look into. It is an outlier, not noise. Only a check of the logs tells which.
+
+The mode is 3 either way.
 
 ## The mode for categories
 
-Of the three centres, the mode is the only one that needs nothing but counting. So it can be found at every level of measurement ([Types of data and the four levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/)), nominal, ordinal, interval and ratio, and for qualitative data, names and labels, as well as for numbers.
+The mode needs only counting. No adding, no sorting. So it can be used at every [level of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/): nominal (names with no order), ordinal (names or grades with an order), interval and ratio (numbers with equal steps, ratio with a true zero as well). It works for qualitative data (names, labels) and for numbers.
 
 ```figure
 vehicles
-Thirty vehicles in a car park, by type. Car has the longest bar, so the mode is car.
+Thirty vehicles in a car park by type: car 14, motorbike 9, bicycle 5, bus 2. The car bar is the longest.
 ```
 
-Vehicle type is nominal: the types are names, with no order and no numbers. There is no mean vehicle, because a car and a bus cannot be added, and no median vehicle, because the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) needs the values sorted and the types have no order. The bars could be drawn in any order. The mode, car, is the only one of the three centres this column has. For ordinal data, such as ratings from poor to excellent, the mode works too, and so does the median, because ratings can be sorted.
+The mode is car. The number 14 is its frequency, not the mode.
+
+Vehicle type is nominal. There is no mean vehicle: a car and a bus cannot be added. There is no [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) vehicle: the median needs sorted values, and types have no order. The bars could be drawn in any arrangement. The mode is the only one of the three centres this column has.
+
+Ordinal data, such as ratings from poor to excellent, allows both the mode and the median, since ratings can be sorted.
 
 ## Properties, and when to use the mode
 
-Each property of the mode, with the example that shows it:
-
 | Property | Seen where |
-| --- | --- |
-| works for categories as well as numbers | vehicle type has a mode, car |
-| may not be unique | four more 1s give two modes |
-| may not exist | ten load times, each once |
-| not moved by an extreme value | 26 or 260, the mode is 3 |
+|---|---|
+| Works for categories as well as numbers | Vehicle type has a mode, car |
+| May not be unique | Four more 1s give two modes |
+| May not exist | Ten load times, each once |
+| Not moved by an extreme value | 26 or 260, the mode is 3 |
 
-The last property needs one condition. Making an extreme value larger or smaller, while it stays apart from the rest, does not change the mode, because the value still occurs once. The other side of the same property is that the mode uses only the counts: the sizes of 6, 7 and 26 play no part in it, so it says nothing about how far the values spread.
+The last property holds when a lone extreme value, occurring once, is made larger or smaller while it stays apart from the rest. It still occurs once, so no other count changes. This needs a mode that already occurs at least twice.
 
-The mode is the measure to use in two cases. The first is data measured on a nominal scale, where it is the only centre there is. The second is a decision that rests on what happens most often: the manager planning staff for a usual day, or a shop ordering more of the shoe size it sells most.
+The other side of the same property: the mode uses only the counts. The sizes of 6, 7 and 26 play no part. So it says nothing about how far the values spread.
+
+Two cases for using the mode:
+
+- Data on a nominal scale, where it is the only one of the three centres there is.
+- A decision resting on what happens most often: staffing for a usual day, or a shop ordering more of the shoe size it sells most.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $\bar{x}$ | "x bar": the mean of the list, sum divided by count |
+| $\bar{x}'$ | "x bar prime": the mean once the 26 is left out |
 
 ## What to remember
 
-- The mode is the value with the largest frequency. It is a value of the data, never the frequency itself and never simply the largest value.
-- For the 13 days of server failures the mode is 3, and the mean is $63/13 \approx 4.85$, pulled up by the one day of 26. Without that day the mean is $37/12 \approx 3.08$ and the mode is still 3.
-- A data set has one mean, but it can have two modes (bimodal) or more. Two modes say only that both values are the most common.
-- When every value appears once, the data has no mode. For measured data, the mode is read as the tallest bar of a histogram, the modal class.
+- The mode is the value with the largest frequency. It is a value (or category) of the data, never the frequency itself, and not the largest value just because it is large.
+- 13 days of failures: mode 3. Mean $63/13 \approx 4.85$, pulled up by one day of 26. Without that day: mean $37/12 \approx 3.08$, mode still 3.
+- One mean for a list of numbers, but possibly two modes (bimodal) or more. Two modes say only that both values are the most common.
+- Every value appearing once: no mode. For measured data: the modal class, the tallest bar of a histogram with equal ranges.
 - The mode is the only one of the three centres that works for nominal data.
-- An outlier is a value far from the rest. It is noise only if it is a recording error; a real bad day is a true case to look into.
+- An outlier is a value far from the rest. It is noise only if it is an error in the record. A real bad day is a true case to look into.
 
 ## Test yourself
 
-1. Failed sign-ins on 11 days: 4, 2, 7, 2, 5, 4, 2, 9, 4, 3, 40. Find the mode, or modes, and the mean, and say which describes a usual day.
+1. Failed sign-ins on 11 days: 4, 2, 7, 2, 5, 4, 2, 9, 4, 3, 40. Find the mode or modes, the mean, and say which describes a usual day.
+
 2. Find the error: "In 5, 8, 8, 8, 12, 12, 30 the most common value appears three times, so the mode is 3."
-3. For each column, say which of the mean, the median and the mode can be found: the operating system of each server; ticket priority low, medium, high, critical; request time in milliseconds.
-4. Write six whole numbers with no mode. Then change two of them so the set has exactly two modes.
-5. From [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/): check that the deviations from the mean of 2, 3, 3, 8 add up to zero, and give the mode of the same four values.
-6. Sketch the dot plot of the 13 days of server failures from memory. Mark the mode with a dotted line and the mean with a solid one, and mark the value that pulls the mean.
+
+3. For each column, which of mean, median and mode can be found? (a) Operating system of each server. (b) Ticket priority: low, medium, high, critical. (c) Request time in milliseconds.
+
+4. Write six whole numbers with no mode. Then change two of them so that the set has exactly two modes.
+
+5. From the [mean post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/): check that the deviations from the mean of 2, 3, 3, 8 (each value minus the mean) add up to zero, and give the mode.
+
+6. Sketch the dot plot of the 13 days from memory. Mark the mode with a dotted line, the mean with a solid line, and the value that pulls the mean.
 
 > **Answers.**
 >
-> 1. Sorted: 2, 2, 2, 3, 4, 4, 4, 5, 7, 9, 40. Both 2 and 4 appear three times, so the data is bimodal, with modes 2 and 4. The sum is 82, so the mean is $82/11 \approx 7.45$, larger than 9 of the 11 days because of the 40. The modes describe a usual day better, though they cannot say whether it has two failed sign-ins or four.
-> 2. The mode is the value that appears most often, 8. Three is its frequency.
-> 3. Operating system is nominal: only the mode. Priority is ordinal: the mode and the median, since priorities can be sorted but not added. Request time is a ratio quantity: all three, with the mode best read from ranges, as for the page load times, since finely measured times rarely repeat exactly.
-> 4. One answer: 1, 2, 3, 4, 5, 6 has no mode. Change the 4 to 1 and the 6 to 3, which gives 1, 1, 2, 3, 3, 5, with modes 1 and 3.
-> 5. The mean is $16/4 = 4$. The deviations are $-2$, $-1$, $-1$ and $4$, and they add up to 0. The mode is 3.
-> 6. Stacks of dots at 0, 1, 2 (two dots), 3 (five dots), 4, 6 and 7, and one dot far out at 26. The dotted mode line is at 3, through the tallest stack, and the solid mean line is at 4.85, to its right. The 26 pulls the mean.
+> 1. Sorted: 2, 2, 2, 3, 4, 4, 4, 5, 7, 9, 40. The values 2 and 4 each appear three times: bimodal, modes 2 and 4. Sum 82, mean $82/11 \approx 7.45$, larger than 9 of the 11 days because of the 40. The modes describe a usual day better, but cannot say whether it has two or four.
+>
+> 2. The mode is the value, 8. Three is its frequency.
+>
+> 3. (a) Operating system is nominal: only the mode. (b) Priority is ordinal: mode and median, since priorities can be sorted, but not the mean, since they cannot be added. (c) Request time is ratio: all three. The mode is best read from ranges, since finely measured times rarely repeat exactly.
+>
+> 4. One answer: 1, 2, 3, 4, 5, 6 has no mode. Change the 4 to 1 and the 6 to 3: 1, 1, 2, 3, 3, 5. Modes 1 and 3.
+>
+> 5. Mean $16/4 = 4$. Deviations: $-2$, $-1$, $-1$, $4$. Sum $0$. Mode 3.
+>
+> 6. Stacks at 0, 1, 2 (two dots), 3 (five dots), 4, 6, 7, and one dot far out at 26. Dotted line at 3, through the tallest stack. Solid line at 4.85, to its right. The 26 pulls the mean.
 
 ## Figures
 
@@ -483,4 +553,3 @@ The mode is the measure to use in two cases. The first is data measured on a nom
   <text class="fig-note" x="91" y="85">2</text>
 </svg>
 ```
-
