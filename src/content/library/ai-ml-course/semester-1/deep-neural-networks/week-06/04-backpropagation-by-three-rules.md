@@ -1,164 +1,425 @@
 ---
-title: "[Draft] Backpropagation through the network: three rules, the update, and why it is fast"
+title: "Backpropagation through the network: three rules, the update, and why it is fast"
 date: 2026-12-06
-description: "Backpropagation gives every weight its gradient from three short rules: an error term at the output, the same error carried back one layer at a time through the weights, and each weight's gradient as its input times the error it feeds."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The three rules of backpropagation applied to a 2-3-2-1 network, every gradient worked by hand, the weight update, the training loop in NumPy, and why it costs only about two forward passes."
 ---
 
-[One neuron trained by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/) found the slope of the loss for one weight by writing out its chain of derivatives, link by link. A network with hidden layers has many weights, and a weight near the input reaches the loss through every layer after it, so its chain is long. Writing out a separate chain for each of the 20 parameters of the 2-3-2-1 network in [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) would be slow and easy to get wrong. The chains share most of their links, though, and that shared pattern can be written once as three rules. Those rules are backpropagation, met in brief in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). With them, every gradient comes from numbers the forward pass has already produced.
+When we [trained a single neuron by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/), the gradient of the loss for one weight was a chain of derivatives, written out link by link. That chain was short: input, weighted sum, activation, loss.
 
-## From the output back to the input
+A network with hidden layers makes the chain long. A weight near the input reaches the loss through every layer after it. The [2-3-2-1 network from the previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) has 20 parameters. Writing a separate chain for each of them would be slow and easy to get wrong.
+
+The chains share most of their links. That shared pattern, written once, gives three rules. Those three rules are backpropagation, which we [met in brief in Week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). Every gradient then comes from numbers the forward pass has already produced, plus the weights and the target.
+
+## The network and the forward pass
+
+We use the same 2-3-2-1 network with the same starting values as the [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/). The names follow that post: layer A is layer $[1]$, with neurons $a_1$, $a_2$, $a_3$. Layer B is layer $[2]$, with neurons $b_1$, $b_2$. The output $o$ is layer $[3]$. Every neuron uses the sigmoid.
+
+A note on the name $b$: $b_1$ and $b_2$ (no square brackets) are the neurons of layer B. $b^{[2]}$ (square brackets) is the column of biases of layer 2, and $b^{[2]}_1$ is the bias of neuron $b_1$.
+
+$W^{[l]}_{kj}$ is the weight into neuron $k$ of layer $l$, from neuron $j$ of the layer before. Each row of $W^{[l]}$ holds the weights going into one neuron; each column holds the weights coming from one neuron of the previous layer.
+
+The starting weights and biases:
+
+$$
+\begin{aligned}
+W^{[1]} &= \begin{bmatrix}
+0.2 & 0.5 \\
+-0.4 & 0.1 \\
+0.3 & -0.2
+\end{bmatrix}, \\
+b^{[1]} &= \begin{bmatrix}
+0.1 \\ -0.1 \\ 0.2
+\end{bmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+W^{[2]} &= \begin{bmatrix}
+0.3 & 0.1 & -0.5 \\
+-0.2 & 0.4 & 0.2
+\end{bmatrix}, \\
+b^{[2]} &= \begin{bmatrix}
+0.05 \\ -0.05
+\end{bmatrix}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+W^{[3]} &= \begin{bmatrix}
+0.6 & -0.3
+\end{bmatrix}, \\
+b^{[3]} &= 0.1
+\end{aligned}
+$$
+
+The [forward pass](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) with input $(0.5, 0.8)$ gives these outputs:
+
+$$
+\begin{aligned}
+a_1 &= 0.645656 \\
+a_2 &= 0.445221 \\
+a_3 &= 0.547358
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+b_1 &= 0.503635 \\
+b_2 &= 0.527081
+\end{aligned}
+$$
+
+$$
+o = 0.560713
+$$
+
+The target is $t = 0.9$. The loss is half the squared error:
+
+$$
+\begin{aligned}
+L &= \tfrac{1}{2}(o - t)^2 \\
+&= 0.0576
+\end{aligned}
+$$
+
+The figure below shows the network twice. The top panel is the forward pass: each neuron's output, computed left to right, ending in the loss. The bottom panel is the backward pass: each neuron's error term $d$, starting at the output and moving right to left. Every neuron outside the input layer gets one number, its error term, found from the output back to layer A.
 
 ```figure
 whole
-The same network twice. On top, the forward pass writes each neuron's output, left to right, and ends with the loss. Below, the backward pass writes each neuron's error term d, starting at the output and moving left.
+The network drawn twice. Top: forward pass, each neuron labelled with its output, left to right, ending in the loss. Bottom: backward pass, each neuron labelled with its error term d, right to left.
 ```
-
-The top panel is the forward pass of [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/): input $(0.5, 0.8)$, output 0.561, target 0.9, and the loss $L = (o - t)^2/2 = 0.0576$. Every neuron uses the sigmoid. As in that post, a bias is written $\beta$ (beta), because $b_1$ and $b_2$ name the neurons of layer B.
-
-The bottom panel is what the backward pass adds: one number for each neuron outside the input layer, called its error term, found from the output back to layer A.
 
 ## The error term d, and three rules
 
-The **error term** of a neuron, written $d$ (the matrix form writes $\delta$, delta), is how much the loss changes when that neuron's weighted sum $z$ changes a little:
+The **error term** of a neuron, written $d$, measures how much the loss changes when that neuron's weighted sum $z$ changes a little:
 
 $$
 d_j = \frac{\partial L}{\partial z_j}
 $$
 
-Here $z_j$ is neuron $j$'s weighted sum before the sigmoid (its pre-activation, from [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). A negative $d$ means the loss falls if $z_j$ rises; a large $d$ means the neuron has a large effect on the error. One way to read it: $d$ is the neuron's share of the blame for the error, handed back from the output in proportion to the weights.
+Here $z_j$ is neuron $j$'s [pre-activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/): the weighted sum before the activation function is applied. We name $d$ by the neuron: $d_o$, $d_{b_1}$, $d_{a_1}$. The column of all error terms of a whole layer is $\delta^{[l]}$, so $\delta^{[2]}$ holds $d_{b_1}$ and $d_{b_2}$.
 
-The three rules give every $d$ and every gradient:
+A negative $d$ means the loss falls if $z_j$ rises. A large $d$ in size means this neuron's weighted sum has a large effect on the loss. One way to read it: the neuron's share of the blame for the error, handed back from the output in proportion to the weights.
 
-1. Rule 1, the output neuron: $d_o$ is $\partial L / \partial o$, the slope of the loss at the output, times the slope of the output. For this network's loss, half the squared error, that is the output minus the target, times the slope. Another loss changes only this rule ([How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/#the-error-at-the-output-for-each-pairing) has each case).
-2. Rule 2, a hidden neuron: add up, over the neurons of the next layer, each one's $d$ times the weight that joins it to this neuron; then multiply by the slope of this neuron. The sum is the **carried error**, the part of the error that reaches this neuron.
-3. Rule 3, any weight: its gradient is the output of the neuron it comes from, times the $d$ of the neuron it goes into. A bias's gradient is the $d$ of its neuron.
+Three rules find every error term and every gradient in the network.
 
-In symbols, with $f$ the activation function and $\text{out}_i$ the output of neuron $i$:
+**Rule 1 (output neuron).** Take the slope of the loss at the output and multiply by the slope of the output neuron's activation:
 
 $$
 \begin{aligned}
 d_o &= \frac{\partial L}{\partial o}\, f'(z_o) \\
-&= (o - t)\, f'(z_o) \quad \text{(half squared error)} \\
-d_j &= \Big(\sum_k d_k\, w_{jk}\Big) f'(z_j) \\
-\frac{\partial L}{\partial w_{ij}} &= \text{out}_i \, d_j \\
-\frac{\partial L}{\partial \beta_j} &= d_j
+&= (o - t)\, f'(z_o)
 \end{aligned}
 $$
 
-In Rule 2, $k$ runs over the neurons of the next layer and $w_{jk}$ is the weight from neuron $j$ to neuron $k$. In Rule 3, $w_{ij}$ is the weight from neuron $i$ to neuron $j$.
+The second line holds only for half the squared error. A different loss, or a different output activation, changes only this rule. Each standard pairing is covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
 
-The **slope of a neuron** is $f'(z)$, the derivative of its activation function at its own $z$. For a sigmoid it is $\sigma(z)(1 - \sigma(z))$, derived in [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/). The neuron's output is $\sigma(z)$, so the slope is out $\times$ (1 $-$ out). The forward pass has already computed every output, so no derivative has to be taken again: for $b_2$, with output 0.527081, the slope is 0.527081 times 0.472919, which is 0.249267.
+**Rule 2 (hidden neuron).** For each neuron in the next layer, take its error term $d_k$ and multiply by the weight $W_{kj}$ that joins it to this neuron. Add all those products. That sum is the **carried error**: the part of the total error that reaches this neuron through its outgoing connections. Then multiply by this neuron's own slope:
+
+$$
+d_j = \Big(\sum_k W_{kj}\, d_k\Big)
+f'(z_j)
+$$
+
+Here $k$ runs over the neurons of the next layer, and $W_{kj}$ is a weight in the next layer's matrix. Because $W_{kj}$ means "into $k$ from $j$", the sum runs down column $j$ of that matrix, which collects all the weights out of neuron $j$.
+
+When a neuron feeds more than one neuron in the next layer, there are [several paths to the loss, and the chain rule adds their slopes](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). That addition is the sum in Rule 2: one term per outgoing connection.
+
+**Rule 3 (any weight or bias).** The gradient of the loss for a weight is the error term of the neuron it goes into, times the output of the neuron it comes from (for the first layer, that output is the input $x$). For a bias, the gradient is simply the error term of its neuron:
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial W_{kj}} &= d_k\, h_j \\
+\frac{\partial L}{\partial b_k} &= d_k
+\end{aligned}
+$$
+
+Here $j$ is in the layer before and $k$ is in the layer whose weights these are. Compare this with [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), where each weight's gradient is the error times its feature. Rule 3 is the same idea: the error term stands in for the error, and the output of the previous neuron stands in for the feature.
+
+**Conditions.** These rules assume fully connected layers, one example at a time, and an activation function applied to each neuron on its own. Rule 1 in this form does not fit softmax, where every output depends on every $z$. However, softmax paired with categorical cross-entropy still ends in prediction minus target (covered in the [later post on output error pairings](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/)).
+
+### The slope of a neuron
+
+The term $f'(z)$ in Rules 1 and 2 is the **slope of a neuron**: the derivative of its activation function at its own $z$. For a sigmoid neuron, [the slope is](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/):
+
+$$
+\sigma'(z) = \sigma(z)(1 - \sigma(z))
+$$
+
+The output of a sigmoid neuron is $\sigma(z)$, so its slope is just its output times one minus its output. Every output is already known from the forward pass: no derivative needs to be taken again. For example, $b_2$ has output 0.527081, so its slope is $0.527081 \times 0.472919 = 0.249267$.
 
 ## Where the rules come from
 
+Each rule is the [chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), applied once and then reused.
+
+**Rule 1** is the [single-neuron chain](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/), stopped at $z$. The loss $L$ depends on the output $o$, and $o$ depends on $z_o$. With $L = \tfrac{1}{2}(o - t)^2$, the first factor is $o - t$. For a sigmoid output, the second factor is $o(1 - o)$.
+
+**Rule 2** follows a hidden neuron forward. Take $b_1$: it reaches the loss only through the output neuron's weighted sum:
+
+$$
+z_o = 0.6\, b_1 - 0.3\, b_2 + 0.1
+$$
+
+If we raise $z_{b_1}$ a little, $b_1$ changes by its slope $b_1(1 - b_1)$. Then $z_o$ changes by 0.6 for each unit of $b_1$. And the loss changes by $d_o$ for each unit of $z_o$. Multiplying those three links:
+
+$$
+\begin{aligned}
+d_{b_1} &= d_o \times 0.6 \\
+&\quad \times b_1(1 - b_1)
+\end{aligned}
+$$
+
+Neuron $a_1$ feeds both $b_1$ and $b_2$, so it has two paths to the loss. The chain rule adds the slopes of the two paths, which is the sum in Rule 2. Each term is a next-layer error term times the weight on that connection.
+
 ```figure
 hidden
-Rule 2 at neuron a1. The error terms of b1 and b2 come back along a1's two outgoing connections, each multiplied by that connection's weight. Their sum, times a1's slope, is a1's error term.
+Rule 2 at neuron a1. Error terms of b1 and b2 come back along the two outgoing connections, each multiplied by its weight. Their sum, times the slope of a1, gives the error term of a1.
 ```
 
-Each rule is the chain rule, applied once and then reused.
-
-Rule 1 is the chain of [One neuron trained by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/), stopped at $z$. The loss depends on $o$, and $o$ depends on $z_o$, so $d_o$ is $\partial L / \partial o$ times $\partial o / \partial z_o$. With $L = (o - t)^2/2$ the first factor is $o - t$, and for a sigmoid output the second is $o(1 - o)$.
-
-Rule 2 follows one hidden neuron's effect forward. Neuron $b_1$ reaches the loss only through the output's weighted sum, $z_o = 0.6\, b_1 - 0.3\, b_2 + 0.1$. Raising $z_{b_1}$ changes $b_1$ by its slope, $b_1(1 - b_1)$; that changes $z_o$ by 0.6 for each unit of $b_1$; and that changes the loss by $d_o$ for each unit of $z_o$. Multiplying the three links:
+**Rule 3** comes from what a weight multiplies. Neuron $k$'s weighted sum is:
 
 $$
-d_{b_1} = d_o \times 0.6 \times b_1(1 - b_1)
+z_k = \sum_j W_{kj}\, h_j + b_k
 $$
 
-Neuron $a_1$ feeds both $b_1$ and $b_2$, so a change in $a_1$ reaches the loss along two paths. When a quantity affects the loss along several paths, the chain rule adds the slopes of the paths. That is the sum in Rule 2: one term for each outgoing connection, each the next neuron's $d$ times the weight on that connection, as the figure shows.
-
-Rule 3 looks at what a weight multiplies. Neuron $j$'s weighted sum is
-
-$$
-z_j = \sum_i \text{out}_i\, w_{ij} + \beta_j
-$$
-
-Only one term contains $w_{ij}$, and its slope with respect to $w_{ij}$ is $\text{out}_i$, the input that the weight multiplies. So $\partial L / \partial w_{ij}$ is $d_j$ times $\text{out}_i$. The bias is added with nothing multiplying it, so its slope is 1, and its gradient is $d_j$ itself.
-
-In linear regression each weight's gradient is the error times the feature it multiplies ([The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/)); Rule 3 is the same, with the neuron's error term for the error and the output feeding the weight for the feature.
+Only one term contains $W_{kj}$. The slope of $z_k$ with respect to $W_{kj}$ is $h_j$, the number it multiplies. So the gradient is $d_k$ times $h_j$. For a bias, nothing multiplies it, the slope is 1, and the gradient is $d_k$ alone.
 
 ## The backward pass, worked
 
-The forward values come from [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/), so every number below can be read off the top panel of the first figure.
+Every number below can be read from the forward pass values and the weight matrices. Before we begin: will $d_o$ be positive or negative? The output is 0.561 and the target is 0.9, so the output is below the target.
 
-At the output, Rule 1 applies, with $o = 0.560713$:
+### Output, Rule 1
 
 $$
 \begin{aligned}
 o(1 - o) &= 0.246314 \\
 o - t &= -0.339287 \\
-d_o &= -0.339287 \times 0.246314 \\
+d_o &= -0.339287 \\
+&\quad \times 0.246314 \\
 &= -0.083571
 \end{aligned}
 $$
 
-$d_o$ is negative because the output, 0.561, is below the target, 0.9. Raising $z_o$ would lower the loss, so the gradients that follow will push the network's output up.
+Negative, as expected. Raising $z_o$ would lower the loss, so the update will push the output up towards the target.
 
-In layer B, Rule 2 applies. Each neuron of layer B has one outgoing connection, to the output, with weight 0.6 from $b_1$ and $-0.3$ from $b_2$. So the carried error is $d_o$ times that weight, and the sum has one term:
+### Layer B, Rule 2
 
-| Neuron | Carried error | Slope, out(1 $-$ out) | $d$ |
-| --- | --- | --- | --- |
-| $b_1$ | −0.083571 × 0.6 = −0.050143 | 0.249987 | $-0.012535$ |
-| $b_2$ | −0.083571 × (−0.3) = 0.025071 | 0.249267 | 0.006249 |
+Each neuron in layer B has one outgoing connection to the output. The weight from $b_1$ is 0.6; from $b_2$ it is $-0.3$. Each carried error is a single term:
 
-In layer A, Rule 2 applies again. Each neuron of layer A feeds both $b_1$ and $b_2$, so its carried error has two terms. For $a_1$, the error $-0.012535$ comes back from $b_1$ through the weight 0.3, and the error 0.006249 comes back from $b_2$ through the weight $-0.2$. The weighted sum, $-0.005010$, is the total error that reaches $a_1$:
+$$
+\begin{aligned}
+&\text{carried to } b_1 \\
+&= 0.6 \times (-0.083571) \\
+&= -0.050143 \\
+&\text{carried to } b_2 \\
+&= -0.3 \times (-0.083571) \\
+&= 0.025071
+\end{aligned}
+$$
 
-| Neuron | Carried error | Slope | $d$ |
-| --- | --- | --- | --- |
-| $a_1$ | −0.012535 × 0.3 + 0.006249 × (−0.2) = −0.005010 | 0.228784 | $-0.001146$ |
-| $a_2$ | −0.012535 × 0.1 + 0.006249 × 0.4 = 0.001246 | 0.246999 | 0.000308 |
-| $a_3$ | −0.012535 × (−0.5) + 0.006249 × 0.2 = 0.007517 | 0.247757 | 0.001862 |
+Multiply each carried error by the neuron's slope to get $d$:
 
-Rule 1 is used once, at the output. Rule 2 is used in each hidden layer, one layer at a time, from the last hidden layer back to the first. Rule 3 is used for every weight and bias in the network, the output's and layer B's included, once all the error terms are known.
+| Neuron | Slope | $d$ |
+| --- | --- | --- |
+| $b_1$ | 0.249987 | −0.012535 |
+| $b_2$ | 0.249267 | 0.006249 |
 
-The error terms shrink by about ten times with each layer back, from 0.08 to 0.01 to 0.001, because each step multiplies by a weight below 1 and a sigmoid slope of at most 0.25. That is the start of the vanishing gradient, the subject of [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/).
+### Layer A, Rule 2 again
+
+Each neuron in layer A feeds both $b_1$ and $b_2$, so the carried error has two terms. For $a_1$: the error term $-0.012535$ comes back from $b_1$ through the weight 0.3, and 0.006249 comes from $b_2$ through the weight $-0.2$.
+
+$$
+\begin{aligned}
+&\text{carried to } a_1 \\
+&= 0.3(-0.012535) \\
+&\quad - 0.2(0.006249) \\
+&= -0.005010
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+&\text{carried to } a_2 \\
+&= 0.1(-0.012535) \\
+&\quad + 0.4(0.006249) \\
+&= 0.001246
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+&\text{carried to } a_3 \\
+&= -0.5(-0.012535) \\
+&\quad + 0.2(0.006249) \\
+&= 0.007517
+\end{aligned}
+$$
+
+| Neuron | Slope | $d$ |
+| --- | --- | --- |
+| $a_1$ | 0.228784 | −0.001146 |
+| $a_2$ | 0.246999 | 0.000308 |
+| $a_3$ | 0.247757 | 0.001862 |
+
+### Which rule where
+
+Rule 1 is used once, at the output. Rule 2 is used in each hidden layer, one layer at a time, from the last hidden layer back to the first. Rule 3 is used for every weight and bias in the network (including the output's and layer B's) once all the error terms are known.
+
+Notice how the error terms shrink roughly ten times per layer back: about 0.08, then 0.01, then 0.001. Each step multiplies by weights that are below 1 in size and by a sigmoid slope, which is at most 0.25. This is the beginning of the vanishing gradient, explored in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/).
+
+## A whole layer at once
+
+The carried errors for all neurons of a layer can be computed as a single [matrix product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/). Rule 2 needs the weights out of each neuron, which are the columns of the next layer's weight matrix. [Transposing](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) turns columns into rows, giving us:
+
+$$
+\begin{aligned}
+&\big(W^{[2]}\big)^T \delta^{[2]} \\
+&= \begin{bmatrix}
+0.3 & -0.2 \\
+0.1 & 0.4 \\
+-0.5 & 0.2
+\end{bmatrix}
+\begin{bmatrix}
+-0.012535 \\
+0.006249
+\end{bmatrix} \\
+&= \begin{bmatrix}
+-0.005010 \\
+0.001246 \\
+0.007517
+\end{bmatrix}
+\end{aligned}
+$$
+
+These are the same three carried errors we computed by hand. Each is then multiplied by its own neuron's slope, entry by entry.
+
+That entry-by-entry product has a name. The **Hadamard product**, written $\odot$, multiplies two matrices (or columns) of the same shape element by element, with no sums: $(2, 3) \odot (4, 5) = (8, 15)$. It is the right operation here because a neuron's slope multiplies only its own carried error, not any other neuron's.
+
+Putting the three rules together for one example, with all quantities as columns. $M$ is the number of layers with weights (here 3; $L$ is already taken for the loss). $h^{[0]} = x$:
+
+$$
+\begin{aligned}
+\delta^{[M]} &= \frac{\partial L}{\partial h^{[M]}}
+\odot f'\big(z^{[M]}\big)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\delta^{[l]} &= \Big(\big(W^{[l+1]}\big)^T
+\delta^{[l+1]}\Big) \\
+&\quad \odot f'\big(z^{[l]}\big)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial W^{[l]}}
+&= \delta^{[l]}
+\big(h^{[l-1]}\big)^T
+\end{aligned}
+$$
+
+$$
+\frac{\partial L}{\partial b^{[l]}}
+= \delta^{[l]}
+$$
+
+The second equation runs for $l = M - 1$ down to 1: matrix product first, then $\odot$. The third and fourth are computed for every layer.
+
+In the forward pass, $W$ times a column reads the matrix by rows. In the backward pass, $W^T$ times a column reads it by columns. The same weights, the other direction.
+
+The third equation is a column times a row, producing a grid: entry $(k, j)$ is $\delta_k h_j$, which is exactly Rule 3. Its shape is $n_l \times n_{l-1}$, the same as $W^{[l]}$: one gradient per weight. This is called an outer product. It is [worked in full in a later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/), which uses these same rules with $a^{[l]}$ for the outputs $h^{[l]}$.
 
 ## The gradients and the update
 
-Rule 3 now gives all 20 gradients. Two examples: the weight from $x_1$ to $a_1$ has gradient $x_1 \times d_{a_1}$, that is 0.5 times $-0.001146$, or $-0.000573$; the weight from $b_1$ to the output has gradient $b_1 \times d_o$, that is 0.503635 times $-0.083571$, or $-0.042089$. Each parameter then moves against its gradient, with the learning rate $\eta = 0.5$:
+With all error terms known, Rule 3 gives all 20 gradients. Two worked in full:
+
+$W^{[1]}_{11}$ (into $a_1$ from $x_1$):
+
+$$
+-0.001146 \times 0.5 = -0.000573
+$$
+
+$W^{[3]}_{11}$ (into $o$ from $b_1$):
+
+$$
+\begin{aligned}
+&-0.083571 \times 0.503635 \\
+&= -0.042089
+\end{aligned}
+$$
+
+Each parameter moves against its gradient. With $\eta = 0.5$ as the [learning rate](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/):
 
 $$
 \text{new} = \text{old} - \eta \times \text{gradient}
 $$
 
-| Parameter | Gradient | Old | New |
-| --- | --- | --- | --- |
-| $b_1$ to $o$ | $-0.042089$ | 0.6 | 0.621045 |
-| $b_2$ to $o$ | $-0.044049$ | $-0.3$ | $-0.277976$ |
-| $\beta$ of $o$ | $-0.083571$ | 0.1 | 0.141786 |
-| $a_1$ to $b_1$ | $-0.008093$ | 0.3 | 0.304047 |
-| $a_1$ to $b_2$ | 0.004035 | $-0.2$ | $-0.202017$ |
-| $a_2$ to $b_1$ | $-0.005581$ | 0.1 | 0.102790 |
-| $a_2$ to $b_2$ | 0.002782 | 0.4 | 0.398609 |
-| $a_3$ to $b_1$ | $-0.006861$ | $-0.5$ | $-0.496569$ |
-| $a_3$ to $b_2$ | 0.003421 | 0.2 | 0.198290 |
-| $\beta$ of $b_1$ | $-0.012535$ | 0.05 | 0.056267 |
-| $\beta$ of $b_2$ | 0.006249 | $-0.05$ | $-0.053125$ |
-| $x_1$ to $a_1$ | $-0.000573$ | 0.2 | 0.200287 |
-| $x_1$ to $a_2$ | 0.000154 | $-0.4$ | $-0.400077$ |
-| $x_1$ to $a_3$ | 0.000931 | 0.3 | 0.299534 |
-| $x_2$ to $a_1$ | $-0.000917$ | 0.5 | 0.500459 |
-| $x_2$ to $a_2$ | 0.000246 | 0.1 | 0.099877 |
-| $x_2$ to $a_3$ | 0.001490 | $-0.2$ | $-0.200745$ |
-| $\beta$ of $a_1$ | $-0.001146$ | 0.1 | 0.100573 |
-| $\beta$ of $a_2$ | 0.000308 | $-0.1$ | $-0.100154$ |
-| $\beta$ of $a_3$ | 0.001862 | 0.2 | 0.199069 |
+A negative gradient raises the parameter; a positive gradient lowers it.
+
+In the tables, gradients have six decimals and new values five.
+
+**Layer 3 (the output):**
+
+| | Gradient | Old to new |
+| --- | --- | --- |
+| $W^{[3]}_{11}$ | −0.042089 | 0.6 to 0.62104 |
+| $W^{[3]}_{12}$ | −0.044049 | −0.3 to −0.27798 |
+| $b^{[3]}$ | −0.083571 | 0.1 to 0.14179 |
+
+**Layer 2 (B).** Row 1 is into $b_1$; row 2 is into $b_2$. Columns are from $a_1$, $a_2$, $a_3$:
+
+| | Gradient | Old to new |
+| --- | --- | --- |
+| $W^{[2]}_{11}$ | −0.008093 | 0.3 to 0.30405 |
+| $W^{[2]}_{12}$ | −0.005581 | 0.1 to 0.10279 |
+| $W^{[2]}_{13}$ | −0.006861 | −0.5 to −0.49657 |
+| $b^{[2]}_1$ | −0.012535 | 0.05 to 0.05627 |
+| $W^{[2]}_{21}$ | 0.004035 | −0.2 to −0.20202 |
+| $W^{[2]}_{22}$ | 0.002782 | 0.4 to 0.39861 |
+| $W^{[2]}_{23}$ | 0.003421 | 0.2 to 0.19829 |
+| $b^{[2]}_2$ | 0.006249 | −0.05 to −0.05312 |
+
+**Layer 1 (A).** Rows are into $a_1$, $a_2$, $a_3$. Columns are from $x_1$, $x_2$:
+
+| | Gradient | Old to new |
+| --- | --- | --- |
+| $W^{[1]}_{11}$ | −0.000573 | 0.2 to 0.20029 |
+| $W^{[1]}_{12}$ | −0.000917 | 0.5 to 0.50046 |
+| $b^{[1]}_1$ | −0.001146 | 0.1 to 0.10057 |
+| $W^{[1]}_{21}$ | 0.000154 | −0.4 to −0.40008 |
+| $W^{[1]}_{22}$ | 0.000246 | 0.1 to 0.09988 |
+| $b^{[1]}_2$ | 0.000308 | −0.1 to −0.10015 |
+| $W^{[1]}_{31}$ | 0.000931 | 0.3 to 0.29953 |
+| $W^{[1]}_{32}$ | 0.001490 | −0.2 to −0.20074 |
+| $b^{[1]}_3$ | 0.001862 | 0.2 to 0.19907 |
+
+Every neuron outside the input layer has an error term, and every bias is updated along with the weights: both are parameters.
+
+The figure below shows how much each of the 20 parameters changed in this one update, all on the same scale. The output's three parameters move the most (at most 0.042). Layer B's move a few thousandths (at most 0.0063). Layer A's barely move (at most 0.00093), too small to see at this scale.
 
 ```figure
 changes
-The change in each of the 20 parameters, all on one scale, up for an increase. The output's three parameters move most; layer B's move a few thousandths; layer A's barely move at all.
+Change in each of the 20 parameters after one update, all on one scale, up for an increase. The output parameters move the most; layer A parameters are too small to see.
 ```
 
-Every neuron has an error term, and every bias is updated along with the weights, since both are parameters. A negative gradient raises its parameter, and a positive one lowers it. The four parameters into $b_1$ rise and the four into $b_2$ fall: $b_1$ feeds the output through $+0.6$, so raising $b_1$ raises the output, while $b_2$ feeds it through $-0.3$, so lowering $b_2$ raises the output.
+Look at the direction of the changes. All four parameters into $b_1$ rise; all four into $b_2$ fall. Why? Neuron $b_1$ feeds the output through the positive weight $+0.6$, so raising $b_1$ raises the output towards the target. Neuron $b_2$ feeds it through the negative weight $-0.3$, so lowering $b_2$ also raises the output.
 
-To check the update, run the forward pass again. A second forward pass with the new values gives $o = 0.576979$ and $L = 0.052171$, against 0.560713 and 0.057558 before. The output moved towards 0.9 and the loss fell, so the update went the right way.
+### Checking the update
 
-With $\eta = 0.1$ instead of 0.5, the same gradients give new values one fifth as far from the old ones. The second forward pass then gives $o = 0.563977$ and $L = 0.056456$: the loss falls by 0.0011 where $\eta = 0.5$ took it down by 0.0054. A learning rate too small makes training slow; one too large makes the loss bounce or blow up ([Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#the-settings-to-tune)).
+Run the forward pass again with the new parameter values. The output becomes 0.576979 and the loss becomes 0.052171. Before the update they were 0.560713 and 0.057558. The output moved towards 0.9 and the loss fell: the right direction.
 
-One update is a small step. Before using the demo below, guess how many updates of this size it takes to bring the output from 0.561 to about 0.86.
+With $\eta = 0.1$ instead of 0.5, the same gradients apply but the changes are one fifth as large. Then $o = 0.563977$ and $L = 0.056456$. The loss dropped by 0.0011, against 0.0054 with $\eta = 0.5$. A learning rate [too small makes training slow; too large makes the loss bounce or blow up](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
 
-The demo runs the same network. Press "forward", "backward" and "update" in turn: the forward pass writes each neuron's output above it, the backward pass writes each error term $d$ below it in orange, and the update moves all 20 parameters. Press "forward" again to see the new output, 0.576979. "10 steps" and "100 steps" run whole steps (forward, backward, update) at once, and the chart plots the output after every update.
+## Training the 2-3-2-1 network
+
+One update is a small step. Before trying the demo below, predict: how many updates of this size does it take to bring the output from 0.561 to about 0.86?
+
+The demo below trains the same network with the same starting values and $\eta = 0.5$. Press "forward" to write each neuron's output above it. Press "backward" to write each error term below it in orange. Press "update" to move all 20 parameters. Press "forward" again to see the new output: 0.576979. Use "10 steps" or "100 steps" to run whole forward-backward-update cycles at once. "Reset" starts over. The chart tracks the output after every update.
 
 ```js canvas title="Train the 2-3-2-1 network" size=340x532 hide-code
 // The 2-3-2-1 sigmoid network of this post, trained on its one example:
@@ -175,19 +436,19 @@ var P, steps, phase, fw, bk, outs;
 var PHASES = ['forward', 'backward', 'update'];
 function startValues() {
   return {
-    WA: [[0.2, -0.4, 0.3], [0.5, 0.1, -0.2]], bA: [0.1, -0.1, 0.2],
-    WB: [[0.3, -0.2], [0.1, 0.4], [-0.5, 0.2]], bB: [0.05, -0.05],
-    Wo: [[0.6], [-0.3]], bo: [0.1]
+    WA: [[0.2, 0.5], [-0.4, 0.1], [0.3, -0.2]], bA: [0.1, -0.1, 0.2],
+    WB: [[0.3, 0.1, -0.5], [-0.2, 0.4, 0.2]], bB: [0.05, -0.05],
+    Wo: [[0.6, -0.3]], bo: [0.1]
   };
 }
 function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
 // One layer: each neuron adds input times weight over its inputs, adds
-// its bias, and applies the sigmoid. W[i][j] is the weight from i to j.
+// its bias, and applies the sigmoid. W[k][j] is the weight into k from j.
 function layer(hIn, W, b) {
   var out = [];
-  for (var j = 0; j < b.length; j++) {
-    var z = b[j];
-    for (var i = 0; i < hIn.length; i++) z += hIn[i] * W[i][j];
+  for (var k = 0; k < b.length; k++) {
+    var z = b[k];
+    for (var j = 0; j < hIn.length; j++) z += W[k][j] * hIn[j];
     out.push(sigmoid(z));
   }
   return out;
@@ -204,7 +465,7 @@ function rule2(hOut, W, dNext) {
   var d = [];
   for (var j = 0; j < hOut.length; j++) {
     var carried = 0;
-    for (var k = 0; k < dNext.length; k++) carried += dNext[k] * W[j][k];
+    for (var k = 0; k < dNext.length; k++) carried += W[k][j] * dNext[k];
     d.push(carried * hOut[j] * (1 - hOut[j]));
   }
   return d;
@@ -219,9 +480,9 @@ function backward(f) {
 // Rule 3 and the update: each weight moves by eta times the output it
 // comes from times the d it goes into; each bias by eta times its d.
 function move(W, b, hIn, d) {
-  for (var j = 0; j < d.length; j++) {
-    for (var i = 0; i < hIn.length; i++) W[i][j] -= ETA * hIn[i] * d[j];
-    b[j] -= ETA * d[j];
+  for (var k = 0; k < d.length; k++) {
+    for (var j = 0; j < hIn.length; j++) W[k][j] -= ETA * d[k] * hIn[j];
+    b[k] -= ETA * d[k];
   }
 }
 function update(f, g) {
@@ -366,123 +627,261 @@ reset();
 draw();
 ```
 
-The output climbs quickly at first and then more and more slowly: 0.683 after 10 updates, 0.823 after 50, 0.864 after 100, and 0.899 after 500. Each step is the learning rate times the gradient, and the gradient shrinks as the output nears the target, because the factor $o - t$ in Rule 1 shrinks, and the output's slope $o(1 - o)$ shrinks too, from 0.246 at $o = 0.56$ to 0.09 at $o = 0.9$.
+About 100 updates. The output reaches 0.683 after 10 updates, 0.823 after 50, 0.864 after 100, and 0.899 after 500. Training is quick at first, then slower and slower. The reason is that the step size equals the learning rate times the gradient, and the gradient shrinks near the target. The factor $o - t$ in Rule 1 shrinks as the output approaches the target. The slope $o(1 - o)$ shrinks too, from 0.246 at $o = 0.56$ to about 0.09 at $o = 0.9$.
 
 ## Checking a gradient by nudging
 
-A gradient is a slope, so it can be measured without any rules: change one parameter by a tiny amount, run the forward pass again, and divide the change in the loss by the change in the parameter. This is the nudge check of [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), now on a weight two layers from the loss. Comparing that measured slope with the one backpropagation computed is called **gradient checking**.
+A gradient is a slope, so it can be measured without any rules at all: change one parameter by a tiny amount, run the forward pass again, and divide the change in loss by the change in parameter. This is the same [nudge check](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) we used for a single neuron, now applied to a weight two layers further from the loss.
 
-Take the weight from $x_1$ to $a_1$, whose gradient by Rule 3 is $-0.000573$. Raising it from 0.2 to 0.201 and running the forward pass again changes the loss from 0.0575578 to 0.0575572, a change of $-5.731 \times 10^{-7}$. Divided by the nudge of 0.001, that is $-0.000573$, the same as Rule 3.
+Take $W^{[1]}_{11}$, whose gradient by Rule 3 is $-0.000573$. Raise it from 0.2 to 0.201 and rerun the forward pass. The loss changes from 0.0575578 to 0.0575572, a change of $-5.731 \times 10^{-7}$. Divide by 0.001: $-0.000573$. It agrees.
 
-A gradient check is the unit test for a backpropagation implementation. It costs one or two forward passes for each parameter checked, far too slow for training, so it is run once, on a small network or a few parameters, to confirm that the backward pass is right. A mistake in a backward pass does not crash anything: the network still trains, only badly, so without a check the mistake can go unnoticed.
+Comparing the measured slope with backpropagation's answer is called **gradient checking**. The cost is one extra forward pass per parameter checked (two if you nudge both up and down, which is more accurate). That is far too slow for training. You run it once, on a small network or a few parameters, to test your code.
 
-## The same rules for a whole batch, in matrices
-
-The three rules above are for one example. Training usually works on a mini-batch of $m$ examples at a time ([One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)), and the rules then become matrix products, one row per example. The batch size is written $m$ because B already names a layer.
-
-Write $H^{(\ell)}$ for the outputs of layer $\ell$ ($m$ rows, one column per neuron, with $H^{(0)}$ the inputs), $Z^{(\ell)}$ for its weighted sums, and $\delta^{(\ell)}$ for its error terms, also $m$ rows. $W^{(\ell)}$ is the weight matrix into layer $\ell$, one row for each neuron the weights come from, as in [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/). Write $M$ for the number of layers with weights (the letter $L$ is taken by the loss), so layer $M$ is the output layer (three for the worked network). The rules become:
-
-$$
-\begin{aligned}
-\delta^{(M)} &= \text{Rule 1, row by row} \\
-\delta^{(\ell)} &= \big(\delta^{(\ell+1)} W^{(\ell+1)T}\big) \\
-&\qquad \odot f'(Z^{(\ell)}) \\
-\frac{\partial J}{\partial W^{(\ell)}} &= \frac{1}{m}\, H^{(\ell-1)T} \delta^{(\ell)} \\
-\frac{\partial J}{\partial \beta^{(\ell)}} &= \frac{1}{m}\, \mathbf{1}^T \delta^{(\ell)}
-\end{aligned}
-$$
-
-Here $J$ is the average loss over the batch, and $\mathbf{1}^T \delta^{(\ell)}$ adds the rows of $\delta^{(\ell)}$, one sum per neuron.
-
-The second line is Rule 2. The product $\delta^{(\ell+1)} W^{(\ell+1)T}$ gives, in each row, every neuron's carried error: entry $(n, j)$ is the sum over $k$ of $d_k\, w_{jk}$ for example $n$. Then $\odot$ multiplies by the slopes. The **Hadamard product** $\odot$ multiplies two matrices of the same shape entry by entry, with no sums: $(2, 3) \odot (4, 5) = (8, 15)$. The slope of each neuron for each example multiplies only that neuron's carried error for that example, so the entry-by-entry product is the right one here. [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) writes the same rule with one column per example, so there it reads $W^T \delta$ instead of $\delta W^T$.
-
-The third line is Rule 3 for all the weights of a layer and all the examples at once. It is the product $X_B^T E$, divided by the batch size, of [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/#fig-gradient), with $H^{(\ell-1)}$ in place of $X_B$ and $\delta^{(\ell)}$ in place of $E$: entry $(i, j)$ is $\text{out}_i\, d_j$ averaged over the batch, and the gradient has the shape of the weight matrix it updates.
-
-Divide by $m$ once. Rule 1 here gives one row per example with no $1/m$ in it, and the average is taken once, in the gradient. Another common way of writing it divides Rule 1's rows by $m$ inside $\delta^{(M)}$, which is also correct, provided the gradient then has no second $1/m$. Doing both divides twice, and every gradient comes out $m$ times too small: 32 times too small for a batch of 32.
+Gradient checking is the unit test of a backpropagation implementation. A mistake in the backward pass crashes nothing: the network may still train, only badly, so the mistake can go unnoticed without this check.
 
 ## Any loss: only Rule 1 changes
 
-The loss enters backpropagation only through $\partial L / \partial o$, which sits in Rule 1, so a different loss changes only Rule 1; Rules 2 and 3 and the update stay as they are. For the three standard pairs, squared error with no output activation, binary cross-entropy (BCE) with a sigmoid, and categorical cross-entropy (CCE) with a softmax, the output's error term comes out as prediction minus target; [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/#the-error-at-the-output-for-each-pairing) has the table and shows the slope cancelling.
+The loss enters the rules only through $\partial L / \partial o$ in Rule 1. A different loss function changes only Rule 1; Rules 2 and 3, and the update, stay exactly the same.
 
-The worked network is not one of these pairs: it uses squared error with a sigmoid output, so its $d_o$ keeps the slope, $(o - t)\,o(1 - o)$. [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) works a full network with BCE.
+Three standard pairings each simplify the output's error term to prediction minus target: half the squared error with no output activation, [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) (BCE) with a sigmoid, and categorical cross-entropy (CCE) with a softmax. The table of these pairings, and why the slope cancels, is in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
+
+The network in this post is none of these three: it uses the squared error with a sigmoid output. That is why $d_o$ keeps the extra slope factor: $(o - t)\,o(1 - o)$. A [full network worked with BCE](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) is in a later post.
+
+## The same rules for a whole batch, in matrices
+
+So far we have worked with one example, with all quantities as columns. Training usually takes a [mini-batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) of $m$ examples at once.
+
+The layout follows the [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/): one row per example. $H^{[l]}$ is the matrix of outputs, $Z^{[l]}$ the matrix of weighted sums, both $m \times n_l$. $H^{[0]}$ is the batch of inputs. $n_l$ is the number of neurons in layer $l$.
+
+The new matrix is $\Delta^{[l]}$, which holds the error terms of layer $l$ for the whole batch, also $m \times n_l$. Row $i$ is the $\delta^{[l]}$ of example $i$, laid on its side.
+
+Because each column became a row, the matrix product turns around. The column form $W^T \delta$ has its [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $\delta^T W$, so there is no transpose on $W$ in the row form. (In the forward pass it was the other way: $Wh$ for a column, $HW^T$ for rows.)
+
+Let $J$ be the average over the batch of each example's loss $L$. The batch rules:
+
+$$
+\Delta^{[M]} = \text{Rule 1, row by row}
+$$
+
+$$
+\begin{aligned}
+\Delta^{[l]} &= \big(\Delta^{[l+1]}
+W^{[l+1]}\big) \\
+&\quad \odot f'\big(Z^{[l]}\big)
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{\partial J}{\partial W^{[l]}}
+&= \frac{1}{m}
+\big(\Delta^{[l]}\big)^T
+H^{[l-1]}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{\partial J}{\partial b^{[l]}}
+&= \frac{1}{m}
+\big(\Delta^{[l]}\big)^T
+\mathbf{1}_m
+\end{aligned}
+$$
+
+Here $\mathbf{1}_m$ is a column of $m$ ones. The last line adds the rows of $\Delta^{[l]}$, one sum per neuron, written as a column to match $b^{[l]}$.
+
+The second equation is Rule 2. Entry $(i, j)$ of $\Delta^{[l+1]} W^{[l+1]}$ is the sum over $k$ of $d_k W_{kj}$ for example $i$: the carried error of neuron $j$. Then $\odot$ multiplies in the slopes.
+
+The third equation is Rule 3 for all weights of the layer and all examples. Entry $(k, j)$ of the result is $d_k h_j$ averaged over the batch.
+
+The sizes confirm that everything fits:
+
+| Product | Sizes |
+| --- | --- |
+| $\Delta^{[l+1]} W^{[l+1]}$ | $m \times n_{l+1}$ times $n_{l+1} \times n_l$ gives $m \times n_l$ |
+| $(\Delta^{[l]})^T H^{[l-1]}$ | $n_l \times m$ times $m \times n_{l-1}$ gives $n_l \times n_{l-1}$ |
+
+A check worth making: a gradient matrix has the same shape as the weight matrix it updates.
+
+The [mini-batch gradient from Week 5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) was written as $X^T E$ over the batch size (there the batch size was called $B$, and $E$ held the errors, one row per example). That is the same rule. Its $W$ has one column per output neuron, the transpose of the layout here, so its gradient is the transpose too: $H^T \Delta$ there, $\Delta^T H$ here.
+
+One important caution: divide by $m$ once. Rule 1 gives one row per example with no $1/m$. The average is taken once, in the gradient formula. Another correct approach is to divide Rule 1's rows by $m$ inside $\Delta^{[M]}$, and then leave out $1/m$ in the gradient. Doing both divides every gradient by $m$ twice. With a batch of 32, that makes every gradient 32 times too small.
 
 ## The training loop
 
-Training repeats two passes. The forward pass computes the output and then the loss, with whichever loss the task uses. The backward pass finds every gradient and adjusts the weights and biases to reduce the loss. Written out for mini-batches, with NumPy:
+Each iteration repeats two passes, then an update. The forward pass computes the output and the loss (whichever loss the task uses). The backward pass finds every gradient. Then the weights and biases are adjusted to lower the loss.
+
+Here is the loop in NumPy, for mini-batches. It runs as written on the one example from this post: one example, one epoch, one [update](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/#the-update-and-one-epoch):
 
 ```python
-# Layers counted from 0 here, so W[0] is W^(1). W[l] is (n_l, n_{l+1}); beta[l] is (n_{l+1},). Sigmoid neurons, squared error.
-# rng = np.random.default_rng(0); sigmoid(z) = 1 / (1 + np.exp(-z))
+import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+# W[l] holds the weights into layer l+1, because Python
+# counts from 0: W[0] is layer 1's matrix, one row per
+# neuron, one column per input. b[l] holds its biases.
+W = [np.array([[0.2, 0.5], [-0.4, 0.1], [0.3, -0.2]]),
+     np.array([[0.3, 0.1, -0.5], [-0.2, 0.4, 0.2]]),
+     np.array([[0.6, -0.3]])]
+b = [np.array([0.1, -0.1, 0.2]),
+     np.array([0.05, -0.05]),
+     np.array([0.1])]
+
+X_all = np.array([[0.5, 0.8]])   # one row per example
+Y_all = np.array([[0.9]])
+N, m, eta, epochs = 1, 1, 0.5, 1
+rng = np.random.default_rng(0)
+
 for epoch in range(epochs):
-    order = rng.permutation(N)                       # shuffle every epoch
+    order = rng.permutation(N)   # shuffle every epoch
     for start in range(0, N, m):
         rows = order[start:start + m]
         X, Y = X_all[rows], Y_all[rows]
-        H = [X]                                      # forward: keep every layer's output
+
+        # Forward: keep every layer's outputs.
+        H = [X]
         for l in range(len(W)):
-            H.append(sigmoid(H[-1] @ W[l] + beta[l]))
-        d = (H[-1] - Y) * H[-1] * (1 - H[-1])        # Rule 1, one row per example
+            H.append(sigmoid(H[-1] @ W[l].T + b[l]))
+
+        # Rule 1, one row per example.
+        D = (H[-1] - Y) * H[-1] * (1 - H[-1])
+
         for l in reversed(range(len(W))):
-            gW = H[l].T @ d / len(rows)              # Rule 3, averaged once
-            gb = d.mean(axis=0)
+            # Rule 3, averaged over the batch once.
+            gW = D.T @ H[l] / len(rows)
+            gb = D.mean(axis=0)
             if l > 0:
-                d = (d @ W[l].T) * H[l] * (1 - H[l]) # Rule 2, with W[l] before its update
+                # Rule 2, with W[l] before its update.
+                D = (D @ W[l]) * H[l] * (1 - H[l])
             W[l] -= eta * gW
-            beta[l] -= eta * gb
+            b[l] -= eta * gb
+
+h = X_all
+for l in range(len(W)):
+    h = sigmoid(h @ W[l].T + b[l])
+print(h.round(6))
 ```
 
-The forward pass keeps every layer's output, because the backward pass needs them for the slopes and for Rule 3. Rule 2 for layer $l$ uses `W[l]` before it is updated, which is why the new `d` is computed before the update line. The starting weights are small random numbers, for reasons [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) covers.
+Output:
 
-The worked network learned from one example per update, which is stochastic gradient descent (SGD, from [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)). With mini-batches the loop above runs several updates per epoch: 1,000 examples in batches of 250 give 4, as [One neuron trained by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/#the-update-and-one-epoch) works out.
+```text
+[[0.576979]]
+```
+
+That matches our hand calculation: 0.576979 after one update.
+
+A few things to notice in the code. `@` is the matrix product. `*` is entry-by-entry multiplication, the $\odot$. `.T` is the transpose. `D` holds $\Delta$.
+
+`W[l]` counts from 0, so `W[0]` is $W^{[1]}$ and `W[2]` is $W^{[3]}$. `H[0]` is the input, so `H[l]` is what `W[l]` reads. At the start of each step of the backward loop, `D` belongs to the layer that `W[l]` leads into.
+
+The forward pass keeps every layer's outputs in the list `H`. The backward pass needs them for the sigmoid slopes and for Rule 3.
+
+Rule 2 uses `W[l]` before its update: those weights produced the forward pass. So the new `D` is computed before the update line, and `gW` is computed before `D` is replaced.
+
+The guard `if l > 0` skips Rule 2 at the input layer: inputs have no error term and nothing there to train.
+
+The bias gradient is `D.mean(axis=0)`: the mean down the rows handles both the sum and the $1/m$ together.
+
+The loss itself is not computed inside the loop; only its slope is needed. A real training loop would print the loss to watch training progress.
+
+Starting weights in practice are small random numbers ([why is covered later](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/)). Here we use the post's own values so the numbers can be compared.
+
+One example per update is [stochastic gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) (SGD). With mini-batches, there are several updates per epoch: 1,000 examples in batches of 250 give [4 updates per epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/#the-update-and-one-epoch). The last batch may hold fewer than $m$ rows, which is why the code divides by `len(rows)`.
 
 ## Why backpropagation is fast
 
+To find all 20 gradients by nudging, how many forward passes would you need?
+
 ```figure
 cost
-The cost of finding all 20 gradients of the worked network, counted in passes through the network. Nudging needs one forward pass for the starting loss and one more for each parameter; backpropagation needs one pass each way, and the backward pass costs about as much as a forward pass, so about two in all.
+Cost of all 20 gradients, in passes through the network. Nudging: 21 forward passes. Backpropagation: one forward pass and one backward pass, about two forward passes of work.
 ```
 
-The gradients could all be found by nudging, as in the gradient check: one extra forward pass for each parameter. For $P$ parameters that is about $P$ forward passes, 21 for the worked network and 235,147 for the 784-256-128-10 digit network of [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/), with its 235,146 parameters, and all of that for every update.
+Nudging needs one forward pass for the starting loss, then one more for each parameter: 21 forward passes for 20 gradients. In general, with $P$ parameters, nudging costs about $P$ forward passes ($P + 1$ to be precise). The [digit network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) with layers $784 \to 256 \to 128 \to 10$ has 235,146 parameters: that would be 235,147 forward passes, for every single update.
 
-Backpropagation needs one forward pass and one backward pass. The usual estimate is that the backward pass costs about as much as the forward pass, since it works through the same weight matrices once more, layer by layer. So a whole training step, forward and backward, costs about two forward passes, however many parameters there are. Nudging costs about $P$, so the speed-up is about $P/2$: for $P = 200{,}000$, backpropagation is about 100,000 times faster than nudging.
+Backpropagation needs one forward pass and one backward pass. The backward pass works through the same weight matrices once more, so the usual estimate is that it costs about as much as the forward pass. The whole training step costs about two forward passes, however many parameters.
 
-A closer count of the matrix products gives a little more. Going forward, each layer does one multiplication by its weight matrix; going back, Rule 2 does one multiplication by the transpose of the same matrix and Rule 3 one more of about the same size. By that count the backward pass costs about two forward passes, a step about three, and the speed-up is about $P/3$, about 67,000 for $P = 200{,}000$. Either way the speed-up grows with the number of parameters.
+The speed-up is about $P / 2$. With $P = 200{,}000$, that is about 100,000 times faster.
 
-The saving comes from reusing results. Each neuron's $d$ is computed once and stored. Every weight into that neuron uses it in Rule 3, and every neuron of the layer before uses it in Rule 2. Without the stored values, the gradient of a weight near the input would recompute the whole chain from the loss back to that weight, and the weights next to it would recompute the same chain again.
+A closer count of the matrix products in fully connected layers: the forward pass uses one product per layer. The backward pass uses one product of the same size per layer for Rule 3, and one more for Rule 2 in every layer except the first (inputs need no error term). So the backward pass costs between one and two forward passes, the whole step between two and three, and the speed-up is between $P / 3$ and $P / 2$. With $P = 200{,}000$: about 67,000 to 100,000 times faster. For the digit network, most weights are in the first layer, whose Rule 2 product is skipped, so the step costs about 2.1 forward passes. For the 2-3-2-1 network: about 2.6. Either way, the speed-up grows with the number of parameters.
 
-Backpropagation is often called dynamic programming applied through the chain rule. Dynamic programming solves a problem by building on stored answers to smaller problems, the way 100! is 99! times 100 when 99! is already known. Here the smaller problems are the error terms: layer $\ell$'s $\delta$ is built from layer $\ell + 1$'s, which is already stored. Storing each result once so that later steps reuse it is called **memoisation**; backpropagation fills its stored values in a fixed order, from the last layer back, which is the bottom-up, table-filling form usually called tabulation. In code it is like caching a computed value in a `HashMap` on its first call, so that later calls read it instead of recomputing it.
+### Where the saving comes from
+
+The saving comes from reuse. Each neuron's error term $d$ is computed once and stored. Every weight into that neuron uses it in Rule 3. Every neuron of the layer before uses it in Rule 2. Without storing, the gradient of a weight near the input would recompute the whole chain from the loss, and so would the weight next to it.
+
+This is often called dynamic programming applied to the chain rule. Dynamic programming solves a problem from stored answers to smaller ones: $100! = 100 \times 99!$ when $99!$ is already known. Here the smaller problems are the error terms: $\delta^{[l]}$ is built from the already-stored $\delta^{[l+1]}$.
+
+Storing each result once so later steps can reuse it is called **memoisation**. Backpropagation fills its stored values in a fixed order, last layer back to first: the bottom-up, table-filling form of dynamic programming, usually called tabulation. In code, it is like caching a computed value in a `HashMap` on the first call so that later calls can read it instead of recomputing.
+
+The price is memory. Every layer's outputs must be kept until the backward pass has used them.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $d_j$ | "d j": error term of neuron $j$, slope of the loss by its $z$ |
+| $\delta^{[l]}$ | "delta of layer l": column of all error terms of layer $l$ |
+| $\Delta^{[l]}$ | "capital delta of layer l": error terms for a whole batch, one row per example |
+| $W^{[l]}_{kj}$ | "W k j": weight into neuron $k$ of layer $l$ from neuron $j$ of the layer before |
+| $b^{[l]}$ | "b of layer l": biases of layer $l$ |
+| $z^{[l]}$, $h^{[l]}$ | "z of layer l", "h of layer l": weighted sums, outputs; $h^{[0]} = x$ |
+| $Z^{[l]}$, $H^{[l]}$ | "capital Z", "capital H of layer l": the same for a batch, one row per example |
+| $M$, $n_l$ | "capital M", "n l": number of layers with weights, number of neurons in layer $l$ |
+| $f'$ | "f prime": slope of the activation function |
+| $\odot$ | "Hadamard product": multiply entry by entry |
+| $W^T$ | "W transpose": rows written as columns |
+| $o$, $t$ | "o", "t": the output, the target |
+| $L$, $J$ | "capital L", "capital J": loss of one example, its average over a batch |
+| $\eta$, $m$ | "eta", "m": learning rate, number of examples in a batch |
+| $P$ | "capital P": number of parameters |
 
 ## What to remember
 
-- The error term of a neuron is $d = \partial L / \partial z$: how much the loss changes when the neuron's weighted sum changes.
-- Rule 1, output: $d_o$ is $\partial L / \partial o$ times the slope of $o$; for this network's loss, half the squared error, that is $(o - t) \times$ slope of $o$. Rule 2, hidden neuron: the carried error (each next-layer $d$ times its connecting weight, added up) times this neuron's slope. Rule 3, any weight: output it comes from times $d$ it goes into; a bias's gradient is its $d$.
-- A sigmoid neuron's slope is out(1 $-$ out), read off the forward pass.
-- In the worked network: $d_o = -0.083571$; layer B $-0.012535$ and 0.006249; layer A $-0.001146$, 0.000308 and 0.001862. After one update with $\eta = 0.5$, $o = 0.576979$ and $L = 0.052171$.
-- Nudging a parameter and rerunning the forward pass measures its gradient: a gradient check, the test of a backward pass.
-- For a batch, Rule 2 is the next layer's $\delta$ times the transposed weights, multiplied entry by entry ($\odot$) by the slopes, and the weight gradient is $H^{(\ell-1)T}\delta^{(\ell)}$, divided by $m$ once. A gradient has the shape of its weight matrix.
-- Only Rule 1 depends on the loss. With squared error and no output activation, BCE and a sigmoid, or CCE and softmax, $d_o$ is prediction minus target.
-- A training step with backpropagation costs about two forward passes for all $P$ gradients (about three by a closer count of the matrix products), against about $P$ for nudging, because each layer's $d$ is computed once and reused. The speed-up is about $P/2$ (or $P/3$), and grows with $P$.
+- The error term $d = \partial L / \partial z$ measures how much the loss changes when the neuron's weighted sum changes.
+- Rule 1 (output): $\partial L / \partial o$ times the slope of the output neuron. For half the squared error: $(o - t)$ times the slope. Rule 2 (hidden): carried error (each next-layer $d$ times its connecting weight, summed) times the neuron's own slope. Rule 3 (any weight): $d$ of the neuron it goes into, times the output it comes from. For a bias: just $d$.
+- A sigmoid neuron's slope is its output times one minus its output, read straight from the forward pass.
+- Worked network: $d_o = -0.083571$. Layer B: $-0.012535$, 0.006249. Layer A: $-0.001146$, 0.000308, 0.001862. One update with $\eta = 0.5$: $o = 0.576979$, $L = 0.052171$.
+- Nudge a parameter, rerun the forward pass: measures its gradient. Gradient checking is the test of a backward pass.
+- One example, columns: $(W^{[l+1]})^T \delta^{[l+1]}$, then $\odot$ with the slopes. Gradient: $\delta^{[l]} (h^{[l-1]})^T$. Batch, rows: $\Delta^{[l+1]} W^{[l+1]}$, then $\odot$ with the slopes. Gradient: $(\Delta^{[l]})^T H^{[l-1]}$, divided by $m$ once. The shape of a gradient equals the shape of its weight matrix.
+- Only Rule 1 depends on the loss. Half the squared error with no output activation, BCE with sigmoid, CCE with softmax: each gives prediction minus target.
+- A training step costs about two forward passes for all $P$ gradients (up to three by a closer count), against about $P$ for nudging. Each $d$ is computed once and reused. Speed-up about $P / 2$, growing with $P$.
 
 ## Test yourself
 
-1. A 2-2-1 network has sigmoid neurons everywhere and the loss $(o - t)^2/2$. Its input is $(1, 2)$ and its target is 1. The hidden neurons have outputs $h_1 = 0.6682$ and $h_2 = 0.5$; the output weights are 0.5 from $h_1$ and $-0.5$ from $h_2$; the output is $o = 0.5210$. Using only these values, find $d_o$, $d_{h_1}$ and $d_{h_2}$.
-2. In the same network, find the gradients of the weight from $h_1$ to $o$ and of the weight from $x_2$ to $h_1$. Then give the new value of the weight from $h_1$ to $o$ with $\eta = 0.1$.
-3. A hidden neuron's error term comes out exactly 0, although the loss is not 0. Name two things in Rule 2 that could make this happen.
-4. The worked network is changed to use BCE, still with a sigmoid output. Which of the three rules changes, and what is the new $d_o$? Does $d_{b_1}$ change too?
-5. A network has 235,146 parameters. About how many forward passes would nudging need to find all its gradients, how many passes does backpropagation need, and what is the speed-up?
-6. Draw the 2-3-2-1 network from memory. Mark which rule gives the numbers at the output, in layer B, in layer A, and on the connections.
+1. A 2-2-1 network, sigmoid everywhere, loss $\tfrac{1}{2}(o - t)^2$. Input $(1, 2)$, target 1. Hidden outputs $h_1 = 0.6682$, $h_2 = 0.5$. Output weights 0.5 from $h_1$ and $-0.5$ from $h_2$. Output $o = 0.5210$. From these values alone: what are $d_o$, $d_{h_1}$, and $d_{h_2}$?
+
+2. Same network: what is the gradient of the weight into $o$ from $h_1$, and of the weight into $h_1$ from $x_2$? What is the new value of the first weight with $\eta = 0.1$?
+
+3. A hidden neuron's error term is exactly 0 although the loss is not 0. What two things in Rule 2 could cause this?
+
+4. The worked network from this post, but with [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) instead of half the squared error (still a sigmoid output). Which rule changes? What is the new $d_o$? Does $d_{b_1}$ change?
+
+5. A network with 235,146 parameters. How many forward passes does nudging need for all gradients? How many passes does backpropagation need? What is the speed-up?
+
+6. Draw the 2-3-2-1 network from memory. Mark which rule gives the numbers at the output, at layer B, at layer A, and on the connections.
+
+7. A batch of $m = 32$ through the 2-3-2-1 network, one row per example. What are the shapes of $\Delta^{[2]}$, $\Delta^{[2]} W^{[2]}$, and $(\Delta^{[2]})^T H^{[1]}$? Which rule is each product part of?
 
 > **Answers.**
 >
-> 1. The output's slope is $0.5210 \times 0.4790 = 0.2496$, so $d_o$ is $(0.5210 - 1) \times 0.2496$, that is $-0.1195$ (Rule 1). Each hidden neuron has one outgoing connection, so its carried error is $d_o$ times one weight: $-0.1195 \times 0.5 = -0.0598$ for $h_1$ and $-0.1195 \times (-0.5) = 0.0598$ for $h_2$. The slopes are $0.6682 \times 0.3318 = 0.2217$ and $0.5 \times 0.5 = 0.25$. So $d_{h_1} = -0.01325$ and $d_{h_2} = 0.01494$ (Rule 2).
-> 2. By Rule 3, the weight from $h_1$ to $o$ has gradient $h_1 \times d_o$, that is $0.6682 \times (-0.1195) = -0.0799$, and the weight from $x_2$ to $h_1$ has gradient $x_2 \times d_{h_1}$, that is $2 \times (-0.01325) = -0.0265$. The new output weight is $0.5 - 0.1 \times (-0.0799)$, which is 0.5080.
-> 3. The carried error can be 0: every outgoing weight is 0, or the products $d_k\, w_{jk}$ cancel in the sum. Or the slope can be 0 (in practice nearly 0): a sigmoid neuron whose output is very close to 0 or 1 has out(1 $-$ out) near 0, and a ReLU neuron with negative $z$ has slope exactly 0, as [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) explains.
-> 4. Only Rule 1 changes. With BCE and a sigmoid output, $d_o = o - t$, which is $0.5607 - 0.9 = -0.3393$, about 4.06 times the squared-error value $-0.0836$. Rule 2 itself does not change, but $d_{b_1}$ is built from $d_o$, so its value changes: it becomes $-0.3393 \times 0.6 \times 0.249987$, which is $-0.0509$, also about 4.06 times larger, and so do all the other error terms and gradients.
-> 5. Nudging needs one forward pass for the starting loss and one for each parameter, 235,147 in all. Backpropagation needs one forward and one backward pass. With the usual estimate, that the backward pass costs about one forward pass, that is about two in all, and the speed-up is about $235{,}147 / 2 \approx 118{,}000$. Counting the matrix products, the backward pass costs about two forward passes, about three in all, and the speed-up is about $235{,}147 / 3 \approx 78{,}000$.
-> 6. Four columns: 2 inputs, 3 neurons in layer A, 2 in layer B, 1 output, each neuron joined to every neuron of the next column. Rule 1 gives the output's $d$. Rule 2 gives the $d$ of $b_1$ and $b_2$, then of $a_1$, $a_2$ and $a_3$. Rule 3 gives the gradient on every one of the 14 connections and of all 6 biases.
+> 1. Slope of $o$: $0.5210 \times 0.4790 = 0.2496$. $d_o = (0.5210 - 1) \times 0.2496$, which is $-0.1195$ (Rule 1). One outgoing connection each: carried $0.5 \times (-0.1195) = -0.0598$ to $h_1$, $-0.5 \times (-0.1195) = 0.0598$ to $h_2$. Slopes: $0.6682 \times 0.3318 = 0.2217$ and $0.5 \times 0.5 = 0.25$. $d_{h_1} = -0.01325$, $d_{h_2} = 0.01494$ (Rule 2, from unrounded values).
+>
+> 2. Rule 3. $-0.1195 \times 0.6682 = -0.0799$. $-0.01325 \times 2 = -0.0265$. New weight: $0.5 - 0.1 \times (-0.0799) = 0.5080$.
+>
+> 3. The carried error is 0: every outgoing weight is 0, or the products $W_{kj} d_k$ cancel in the sum (or every next-layer $d$ is 0). Or the slope is 0: in practice nearly 0 for a sigmoid neuron with output very close to 0 or 1, and exactly 0 for a [ReLU neuron with negative $z$](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/).
+>
+> 4. Only Rule 1 changes. $d_o = o - t$, which is $0.5607 - 0.9 = -0.3393$, about 4.06 times the old $-0.0836$. Rule 2 itself is unchanged, but $d_{b_1}$ is built from $d_o$: $0.6 \times (-0.3393) \times 0.249987$, which is $-0.0509$, also about 4.06 times larger. So are all other error terms and gradients.
+>
+> 5. $235{,}146 + 1 = 235{,}147$ forward passes. One forward and one backward, about two forward passes of work. Speed-up: $235{,}147 / 2 \approx 118{,}000$. Closer count: at most three passes, so at least $235{,}147 / 3 \approx 78{,}000$.
+>
+> 6. Four columns: 2 inputs, 3, 2, 1, every neuron connected to every neuron of the next column. Rule 1: the output's $d$. Rule 2: $d$ of $b_1$ and $b_2$, then of $a_1$, $a_2$, $a_3$. Rule 3: the gradient on each of the 14 connections and all 6 biases.
+>
+> 7. $\Delta^{[2]}$ is $32 \times 2$. $\Delta^{[2]} W^{[2]}$ is $32 \times 3$: carried errors of layer A, Rule 2. $(\Delta^{[2]})^T H^{[1]}$ is $2 \times 3$: gradient of $W^{[2]}$ before dividing by 32, Rule 3, same shape as $W^{[2]}$.
 
 ## Figures
-
 
 ```html figure=whole
 <svg viewBox="0 0 300 396" role="img" aria-label="The 2-3-2-1 network drawn twice, one panel above the other. Panel 1, forward: inputs 0.5 and 0.8; layer A outputs 0.646, 0.445 and 0.547; layer B outputs 0.504 and 0.527; output 0.561 against target 0.9, loss 0.0576. A solid arrow under it points forward. Panel 2, backward, with the hidden and output neurons highlighted: error terms d of -0.0836 at the output, -0.0125 and 0.00625 in layer B, and -0.00115, 0.00031 and 0.00186 in layer A. A dashed arrow under it points backward, from output to input.">
