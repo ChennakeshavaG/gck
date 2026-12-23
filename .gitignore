@@ -19,6 +19,9 @@ sources/**/*.m4v
 # readable copy in working_folder/transcript.md has no names and is kept.
 sources/**/*.vtt
 
+# The same transcripts cut into parts: first names are still spoken in them.
+sources/**/transcript-parts/
+
 # Assignments are graded coursework, with other people's names and work beside
 # them. They stay on this machine and are never committed.
 sources/**/assignments/

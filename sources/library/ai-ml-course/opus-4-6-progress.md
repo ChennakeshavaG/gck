@@ -127,6 +127,114 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for
 - [ ] deep-neural-networks/week-08: week page and link check
 
+## 4. Statistics (ISM) weeks 1 to 5 (existing), then 6 to 8 (new, listed once mapped)
+
+- [ ] introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement
+- [ ] introduction-to-statistical-methods/week-01/02-the-mean
+- [ ] introduction-to-statistical-methods/week-01/03-the-mode
+- [ ] introduction-to-statistical-methods/week-01/04-the-median
+- [ ] introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions
+- [ ] introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough
+- [ ] introduction-to-statistical-methods/week-01: week page and link check
+- [ ] introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation
+- [ ] introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary
+- [ ] introduction-to-statistical-methods/week-02/03-box-plots-and-outliers
+- [ ] introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events
+- [ ] introduction-to-statistical-methods/week-02/05-three-definitions-of-probability
+- [ ] introduction-to-statistical-methods/week-02/06-probability-worked-examples
+- [ ] introduction-to-statistical-methods/week-02/07-independent-and-dependent-events
+- [ ] introduction-to-statistical-methods/week-02: week page and link check
+- [ ] introduction-to-statistical-methods/week-03/01-conditional-probability
+- [ ] introduction-to-statistical-methods/week-03/02-the-multiplication-rule
+- [ ] introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts
+- [ ] introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions
+- [ ] introduction-to-statistical-methods/week-03/05-conditional-probability-explorer
+- [ ] introduction-to-statistical-methods/week-03/06-independent-events-worked-examples
+- [ ] introduction-to-statistical-methods/week-03/07-the-law-of-total-probability
+- [ ] introduction-to-statistical-methods/week-03/08-the-binary-channel
+- [ ] introduction-to-statistical-methods/week-03: week page and link check
+- [ ] introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof
+- [ ] introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples
+- [ ] introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior
+- [ ] introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts
+- [ ] introduction-to-statistical-methods/week-04/05-conditional-independence
+- [ ] introduction-to-statistical-methods/week-04: week page and link check
+- [ ] introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence
+- [ ] introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier
+- [ ] introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing
+- [ ] introduction-to-statistical-methods/week-05/04-naive-bayes-for-text
+- [ ] introduction-to-statistical-methods/week-05/05-random-variables
+- [ ] introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value
+- [ ] introduction-to-statistical-methods/week-05: week page and link check
+
+## 5. Machine Learning weeks 1 to 5 (existing), then 6 to 8 (new, listed once mapped)
+
+- [ ] introduction-to-machine-learning/week-01/01-what-machine-learning-is
+- [ ] introduction-to-machine-learning/week-01/02-where-machine-learning-is-used
+- [ ] introduction-to-machine-learning/week-01/03-when-the-data-is-wrong
+- [ ] introduction-to-machine-learning/week-01/04-kinds-of-learning
+- [ ] introduction-to-machine-learning/week-01/05-supervised-learning
+- [ ] introduction-to-machine-learning/week-01/06-unsupervised-learning
+- [ ] introduction-to-machine-learning/week-01: week page and link check
+- [ ] introduction-to-machine-learning/week-02/01-choosing-a-clustering
+- [ ] introduction-to-machine-learning/week-02/02-reinforcement-learning
+- [ ] introduction-to-machine-learning/week-02/03-semi-supervised-learning
+- [ ] introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning
+- [ ] introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning
+- [ ] introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow
+- [ ] introduction-to-machine-learning/week-02/07-data-and-iid
+- [ ] introduction-to-machine-learning/week-02/08-types-of-attribute
+- [ ] introduction-to-machine-learning/week-02/09-what-real-data-looks-like
+- [ ] introduction-to-machine-learning/week-02: week page and link check
+- [ ] introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers
+- [ ] introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture
+- [ ] introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values
+- [ ] introduction-to-machine-learning/week-03/04-finding-outliers
+- [ ] introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data
+- [ ] introduction-to-machine-learning/week-03/06-feature-scaling
+- [ ] introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding
+- [ ] introduction-to-machine-learning/week-03/08-the-words-of-the-textbook
+- [ ] introduction-to-machine-learning/week-03/09-linear-regression-the-setup
+- [ ] introduction-to-machine-learning/week-03/10-the-cost-function
+- [ ] introduction-to-machine-learning/week-03: week page and link check
+- [ ] introduction-to-machine-learning/week-04/01-finding-the-lowest-point
+- [ ] introduction-to-machine-learning/week-04/02-the-closed-form-solution
+- [ ] introduction-to-machine-learning/week-04/03-gradient-descent
+- [ ] introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm
+- [ ] introduction-to-machine-learning/week-04/05-one-step-by-hand
+- [ ] introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch
+- [ ] introduction-to-machine-learning/week-04/07-scoring-a-regression-model
+- [ ] introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions
+- [ ] introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting
+- [ ] introduction-to-machine-learning/week-04/10-l1-and-l2-norms-in-depth
+- [ ] introduction-to-machine-learning/week-04/11-the-closed-form-derived-in-full
+- [ ] introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full
+- [ ] introduction-to-machine-learning/week-04: week page and link check
+- [ ] introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python
+- [ ] introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python
+- [ ] introduction-to-machine-learning/week-04-webinar/04-polynomial-regression-in-python
+- [ ] introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice
+- [ ] introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach
+- [ ] introduction-to-machine-learning/week-04-webinar: week page and link check
+- [ ] introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression
+- [ ] introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing
+- [ ] introduction-to-machine-learning/week-05: week page and link check
+
+## 6. MFML week pages again (settled, final, written by Opus 4.6)
+
+- [ ] mathematical-foundation-to-machine-learning/week-01: week page, final
+- [ ] mathematical-foundation-to-machine-learning/week-02: week page, final
+- [ ] mathematical-foundation-to-machine-learning/week-03: week page, final
+- [ ] mathematical-foundation-to-machine-learning/week-05: week page, final
+- [ ] mathematical-foundation-to-machine-learning/week-06: week page, final
+- [ ] mathematical-foundation-to-machine-learning/week-07: week page, final
+- [ ] mathematical-foundation-to-machine-learning/week-08: week page, final
+
+## 7. The rest
+
+- [ ] ML assignment 1 pages
+- [ ] mid-sem revision, rebuilt from nothing
+
 ## After the last post
 
 - Demos in MFML and DNN with a `touchend` listener and no `touchcancel`: add one that does the same (a cancelled touch can leave a slider dragging). Then try each demo by touch at 375.

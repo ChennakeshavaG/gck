@@ -1,23 +1,39 @@
-# Brief: the week page
+# Brief: settle a week and write its page
 
-Write the week's `index.md` in the blog folder (keep its title), after all its posts are on
-the site. Read `CLAUDE.md`, `src/content/CLAUDE.md` and Step 5 of the `ln` skill. Model: MFML
-`week-05/index.md`: description, opening with the lecture and its date, what the reader can do
-by the end, demos if any, Next, To check (where the pages differ from what was said in class on
-purpose; added beyond the class; open questions), Course notes. Plain, short sentences.
+Every post of the week is on the site. You settle what is still open, then have Opus 4.6 write
+the final week page. The owner's words (2026-12-23): resolve the open points "in ways that feel
+best for the learner, no need to justify", close them, and keep only finished pages.
 
-Sources: the posts in the folder; the week's `topic-map.md` (Course notes, Shared terms, Needs
-the owner); each `jobs/*/checked.md` and `notes.md`. List interactive demos that were proposed
-and drawn as still figures under open questions. No names of people, no em or en dashes, links
-by post title with full addresses. For a page that exists, keep what is still true and change
-only what the rewritten posts changed.
+Read `CLAUDE.md`, `src/content/CLAUDE.md`, the present week page (`index.md`), every post of the
+week, `working_folder/topic-map.md`, `file-comparison.md` if there is one, and `jobs/*/checked.md`.
 
-Then update `sources/library/ai-ml-course/terms.md`: the week's new terms in its format,
-pointing at the posts, and rows that said "named only" or "preview" for what is now taught.
+1. **Save the old page**: copy it to `working_folder/week-page-before.md`. It keeps the record.
+2. **Settle every open point** on the old page and in those files. Choose what makes the reader
+   understand the subject correctly and keep it for years; the exam comes second. In general:
+   - Correct mathematics wins over what was said in class. Where class gives a rule for marks
+     that is stricter than the truth, the post teaches the truth and the week page's exam section
+     states the rule.
+   - Extra explanation that a post holds stays if it is right.
+   - A demo that was proposed and is a still figure now: the figure stays. Closed.
+   - A gap marked `must` in `file-comparison.md` that no post fills yet: add it to its post, in a
+     few sentences or one worked example that sound like the text around them. A `small` one:
+     add it if it is one line.
+   - Check facts yourself, with Python for numbers. If two sources disagree, work out which is right.
+   Change posts only for this. Write what you decided, one line each, in `working_folder/settled.md`.
+3. **Prepare the page's facts** in `working_folder/jobs/00-week-page/`: `job.json`
+   (`{"kind": "week", "title": "<the page's present title>"}`), `figures.md` holding only
+   `## Figures`, and `notes.md`, in fragments: the week before and after with links; what the reader
+   can do; points where class or the professor's files differ and the reader could be misled
+   (skip trivial slips); what the exam asks (from the course notes and the subject's
+   `past-papers/working_folder/recurring-topics.md`). Leave out dates, admin and announcements.
+4. Run `python3 -I .claude/skills/ln/scripts/write-posts.py JOB` (600000 ms timeout), check the
+   draft against your facts, correct only what is wrong, and put it at `index.md`. Look at it with
+   `node .claude/skills/ln/scripts/look.cjs ADDRESS OUTDIR` (375 and 320, light and dark).
+5. Take `[Draft] ` off the title of every post in the week.
+6. `sources/library/ai-ml-course/terms.md`: the week's terms in its format, pointing at the posts.
+7. Run together: `.claude/skills/ln/scripts/test.sh` and
+   `python3 -I .claude/skills/ln/scripts/check-anchors.py`. Fix what is yours. Write `checked.md`
+   in the job folder.
 
-Then run at the same time `npm test` and `python3 -I .claude/skills/ln/scripts/check-anchors.py`,
-and fix what is yours. No other files, no git, no dev server, no sub-agents. Report in under
-100 words.
-
-Slides or notebook pages that were never supplied are not an open question: no more are
-coming for MFML. Say in one line above "Open questions:" what the pages were written from.
+No git, no dev server, no sub-agents. No names of people, no em or en dashes. Report in under 150
+words: what you settled that changes what a reader learns, every file changed, the test result.

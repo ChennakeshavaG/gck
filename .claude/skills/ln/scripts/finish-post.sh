@@ -13,7 +13,7 @@ sed -i '' "s#^- \[ \] $post\$#- [x] $post#" $list
 rm -f $job/run.jsonl $job/run.err
 # The post's own "AI use" line, unless its subject's page already names Opus 4.6.
 f=src/content/$base/$post.md; subject=src/content/$base/${post%%/*}/index.md
-sed -i '' '/^ai: .*Opus 5/d' $f
+sed -i '' -e '/^ai: .*Opus 5/d' -e 's/^title: "\[Draft\] /title: "/' $f
 if ! grep -q '^ai:.*Opus 4\.6' $subject && ! grep -q '^ai:' $f; then
   sed -i '' '1,/^date:/s/^date:.*$/&\
 ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."/' $f

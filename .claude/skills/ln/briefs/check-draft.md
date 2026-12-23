@@ -19,11 +19,11 @@ or follow the plain-writing skill, and do not smooth, shorten or improve prose.
    - A fact, example, question or link from the notes that is missing: add it, in one or two
      sentences that sound like the text around them.
    - Captions match their figures. Links go to the right post. Answers follow from the text.
-2. Site rules: exactly `title` (starting `[Draft] `), `date`, `description`; no em or en dashes;
+2. Site rules: exactly `title` (no `[Draft] `: posts are finished when they go in), `date`, `description`; `ai` is added at commit; no em or en dashes;
    no lecture, class, instructor or people; no exam hints; nothing drawn with characters;
    answers in a `> **Answers.**` aside; never "not just X, it's Y".
 3. Copy the corrected draft to the post's address in `src/content/`. Then, at the same time:
-   `npm test`, and `node .claude/skills/ln/scripts/look.cjs ADDRESS OUTDIR` (the dev server is
+   `.claude/skills/ln/scripts/test.sh` (npm test, waiting for its turn), and `node .claude/skills/ln/scripts/look.cjs ADDRESS OUTDIR` (the dev server is
    running). Fix anything that scrolls sideways at 375 or 320 (split formulas over lines), and
    script errors. Look at the saved pictures once.
 4. For a rewritten post: `grep -rn 'POST-FOLDER-NAME/#' src/content`. If another page links to a

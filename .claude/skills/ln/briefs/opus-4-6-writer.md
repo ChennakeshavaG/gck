@@ -18,6 +18,6 @@ Rules:
 - Inside a table, write a norm with `\lVert x \rVert` and an absolute value with `\lvert x \rvert`: a `|` breaks the table.
 - Never mention the facts list, its section letters, or a figure's or demo's code name in the text.
 - When the reader is asked to predict something, the question comes before the figure or text that answers it.
-- Front matter has exactly `title: "[Draft] {TITLE}"`, `date: {DATE}` and a one-line `description`.
+- Front matter has exactly `title: "{TITLE}"`, `date: {DATE}` and a one-line `description`.
 
 Your whole reply is the Markdown file, starting with `---`. No comments before or after it, and no code fence around it.

@@ -3,6 +3,7 @@
 
 Each job is a folder holding notes.md (facts), figures.md (figure code) and job.json:
     {"title": "...", "date": "2026-12-06"}
+A week's own page has {"kind": "week", "title": "Week 6"} and no date.
 Optional demos.md holds live demos: a line `=== name`, then the whole `js canvas` code block.
 The writer only places `<!-- DEMO: name -->`; this script puts the code there.
 The writer gets the prompt, the site's typing rules and the facts, and no tools, so it
@@ -39,8 +40,9 @@ def demos_of(job):
 
 def prompt_for(job):
     info = json.loads((job / "job.json").read_text())
-    text = (HERE.parent / "briefs/opus-4-6-writer.md").read_text()
-    text = text.replace("{TITLE}", info["title"]).replace("{DATE}", info["date"])
+    brief = "opus-4-6-week-page.md" if info.get("kind") == "week" else "opus-4-6-writer.md"
+    text = (HERE.parent / "briefs" / brief).read_text()
+    text = text.replace("{TITLE}", info["title"]).replace("{DATE}", info.get("date", ""))
     names = ", ".join(demos_of(job))
     if names:
         text += ("\nThis post has live demos: " + names + ". The facts say what each does. Put each one once, "
