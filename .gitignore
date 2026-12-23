@@ -39,3 +39,6 @@ sources/**/run.err
 
 # Throwaway files of a long run (page pictures, screenshots): on this machine only.
 sources/library/ai-ml-course/working_folder/temp/
+
+# Test pages an agent puts beside the posts while it draws figures; it deletes them itself.
+src/content/**/9[0-9]-temp-*.md
