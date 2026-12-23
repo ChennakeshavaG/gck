@@ -1,30 +1,14 @@
 ---
 title: "[Draft] Angles between vectors, and orthogonality"
 date: 2026-11-21
-description: "How an inner product gives the angle between two vectors, what 0, 90 and 180 degrees say about two features, why the zero vector is orthogonal to everything, and why the angle depends on the inner product chosen."
+description: "The angle between two vectors from the Cauchy-Schwarz inequality, why it uses cosine, orthogonality, and how the choice of inner product changes the answer."
 ---
 
-The angle between two vectors measures how alike their directions are. In machine learning each feature of a data set is a column, and a column is a vector with one entry per row. Two features whose vectors point the same way carry the same information, so one of them can be dropped ([a redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is one that can be worked out from the others). The angle comes from the inner product and the norm, through the Cauchy-Schwarz inequality.
+## Why direction matters
 
-## Why the angle between two vectors matters
+A feature of a data set is a column: one entry per row, stored as a vector. When two feature vectors point the same way, one is a multiple of the other, so they carry the same information. One of them is [redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) and can be dropped.
 
-```figure
-why
-Left: the unit vectors on the two axes are at 90 degrees, and their dot product is 0. Right: y is x stretched by 2, so both point the same way.
-```
-
-The unit vector on the x-axis is $a = (1, 0)$ and the one on the y-axis is $b = (0, 1)$. Together they form a basis of $\mathbb{R}^2$: every vector of the plane is a combination of the two ([Basis, span and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/)). Their dot product is 0:
-
-$$
-\begin{aligned}
-a^\top b &= \begin{bmatrix} 1 & 0 \end{bmatrix} \begin{bmatrix} 0 \\ 1 \end{bmatrix} \\
-&= 1 \cdot 0 + 0 \cdot 1 = 0
-\end{aligned}
-$$
-
-Here $a^\top b$, said "a transpose b", is the dot product written as a row times a column ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)). The two vectors are at 90 degrees: $a$ carries information only in the x direction and $b$ only in the y direction, so knowing one tells nothing about the other.
-
-Two vectors that point the same way are the opposite case. In this table each house has its price written twice, once in rupees and once in lakh (one lakh is 100,000 rupees).
+[Distance between two features](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) can flag this, but it fails when the units differ. Consider a data set where every house has its price written twice: once in rupees, once in lakh (1 lakh = 100,000 rupees).
 
 | House | Price (rupees) | Price (lakh) |
 | --- | ---: | ---: |
@@ -32,85 +16,142 @@ Two vectors that point the same way are the opposite case. In this table each ho
 | 2 | 400,000 | 4 |
 | 3 | 300,000 | 3 |
 
-As vectors, the two columns are $(250000, 400000, 300000)$ and $(2.5, 4, 3)$. The first is the second multiplied by 100,000, so they point the same way, and a model gains nothing from having both: one can be deleted. The grid of distances in [post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) finds redundancy when two features are close together. These two columns are about 560,000 apart, because their units differ; the angle between them is 0 all the same, and the angle is what shows that they carry the same information.
+As vectors these are $(250000, 400000, 300000)$ and $(2.5, 4, 3)$. The first is 100,000 times the second, so they point in the same direction and the angle between them is 0. A model gains nothing from having both. But the distance between the two columns is about 559,011, large only because the units differ. A small distance would have flagged them; the large distance hides them. The angle of 0 shows it plainly.
 
-The cosine of the angle, defined below, is used directly in machine learning as a score of how alike two vectors are, under the name **cosine similarity**: it compares documents, users or features by direction and ignores their length.
+The angle between two vectors measures how alike their directions are. Building it needs three tools from earlier posts: the [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) (one number from two vectors), the [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) (the length of a vector), and the [Cauchy-Schwarz inequality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) (a bound that ties them together).
 
-## From Cauchy-Schwarz to an angle
+## Two extreme cases
 
-The Cauchy-Schwarz inequality ([post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/)) says that, for any two vectors $x$ and $y$ in an inner product space,
+Take two unit vectors in $\mathbb{R}^2$: $a = (1, 0)$ along the x-axis and $b = (0, 1)$ along the y-axis. Together they form a [basis](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) of $\mathbb{R}^2$: every vector in the plane is a combination of the two.
+
+Their [dot product, written as a row times a column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/):
 
 $$
-|\langle x, y \rangle| \le \|x\|\,\|y\|
+\begin{aligned}
+a^\top b &= \begin{bmatrix} 1 & 0 \end{bmatrix}
+\begin{bmatrix} 0 \\ 1 \end{bmatrix} \\
+&= 1 \cdot 0 + 0 \cdot 1 = 0
+\end{aligned}
 $$
 
-where $\langle x, y \rangle$, said "the inner product of x and y", is one number made from the two vectors, and $\|x\|$, said "the norm of x", is the length of $x$ ([Norms](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/)). The bars $|\ |$ around the inner product are the absolute value.
+Here $a^\top b$ is said "a transpose b." The two vectors sit at 90 degrees. $a$ has no part along the y direction, $b$ has no part along the x direction. Neither has any part along the other, and the dot product is 0.
 
-Before reading on: if $|a| = 1$, what values can $a$ take? And if $|a| \le k$ for some number $k$?
+The opposite case is the house-price pair above: two vectors pointing the same way, angle 0.
+
+```figure
+why
+Left: a and b at 90 degrees, with a transpose b equal to 0. Right: x, and y = 2x, drawn from one point along the same line: same direction.
+```
+
+The cosine of the angle between two non-zero vectors is used directly in machine learning as a score of how alike they are. Its name is **cosine similarity**. It compares documents, users, or features by direction and ignores length.
+
+Two limits are worth knowing. First, an angle of 0 catches a multiple only, not a multiple plus an offset. The same temperatures in Celsius and Fahrenheit, $(21, 25, 30)$ and $(69.8, 77, 86)$, carry the same information, but the angle between them is about 3.4 degrees, not 0. Second, an angle of 90 degrees is about direction, not proof that two columns are unrelated. The vectors $(-1, 0, 1)$ and $(1, 0, 1)$ have dot product $-1 + 0 + 1 = 0$, yet the second column is the square of the first.
+
+## From Cauchy-Schwarz to a number between -1 and 1
+
+The [Cauchy-Schwarz inequality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) says that for any two vectors $x$, $y$ in a real inner product space, with the [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) taken from the same [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/):
+
+$$
+|\langle x, y \rangle|
+\le \|x\|\,\|y\|
+$$
+
+Here $\langle x, y \rangle$ is "the inner product of x and y," one number from two vectors. $\|x\|$ is "the norm of x," the length of $x$, equal to $\sqrt{\langle x, x \rangle}$. The single bars are the absolute value.
+
+Before going further, a question. If $|a| = 1$, which values can $a$ take? And if $|a| \le k$, for a number $k \ge 0$?
 
 > **Answers.**
+> $|a| = 1$: two values, $1$ or $-1$. More generally, $|a| = k$ means $a = k$ or $a = -k$.
 >
-> $|a| = 1$ gives two values, $a = 1$ or $a = -1$. In the same way $|a| = k$ gives $a = k$ or $a = -k$, and $|a| \le k$ means $a$ lies between them: $-k \le a \le k$.
+> $|a| \le k$: $a$ can be anywhere in the range $-k \le a \le k$.
+
+One inequality with the absolute value is the same as two without it. For $k \ge 0$:
+
+$$
+\begin{aligned}
+&|a| \le k \\
+&\iff -k \le a \le k
+\end{aligned}
+$$
+
+The symbol $\iff$ is said "if and only if": each side follows from the other.
 
 ```figure
 band
-On a number line, |a| at most k is the band from −k to k. Its two ends are the case |a| = k. With k = 1 the band runs from −1 to 1.
+A number line with the band from minus k to k shaded. The two ends are where the absolute value equals k. With k equal to 1 the band runs from minus 1 to 1.
 ```
 
-Removing the absolute value turns one inequality into two: $|a| \le k \iff -k \le a \le k$. The sign $\iff$, said "if and only if", means each side follows from the other. Applied to Cauchy-Schwarz, it takes two steps, each with its reason beside the arrow:
+Now apply this to Cauchy-Schwarz, in two steps. Both require $x$ and $y$ to be non-zero.
+
+**Step 1.** Divide both sides by $\|x\|\,\|y\|$:
 
 $$
-\begin{gathered}
-|\langle x, y \rangle| \le \|x\|\,\|y\| \\
-\big\downarrow \ \text{divide by } \|x\|\,\|y\| \\
-\frac{|\langle x, y \rangle|}{\|x\|\,\|y\|} \le 1 \\
-\big\downarrow \ \text{the band, with } k = 1 \\
--1 \le \frac{\langle x, y \rangle}{\|x\|\,\|y\|} \le 1
-\end{gathered}
+\frac{|\langle x, y \rangle|}
+{\|x\|\,\|y\|} \le 1
 $$
 
-The division needs $x$ and $y$ to be non-zero, since the norm of the zero vector is 0. So the number $\langle x, y \rangle / (\|x\|\,\|y\|)$ is defined for two non-zero vectors, and it always lies between $-1$ and $1$, whatever the vectors and whatever the inner product.
+**Step 2.** Remove the absolute value using the band with $k = 1$. This is allowed because $\|x\|\,\|y\|$ is positive, so the size of the fraction equals the size of its numerator divided by the same denominator:
 
-One question on step 2: dividing both sides of an inequality can turn $\le$ into $\ge$. Why does it stay $\le$ here?
+$$
+-1 \le
+\frac{\langle x, y \rangle}
+{\|x\|\,\|y\|}
+\le 1
+$$
+
+So for any two non-zero vectors, with any inner product and the norm taken from it, the fraction $\langle x, y \rangle / (\|x\|\,\|y\|)$ is always between $-1$ and $1$. It is not defined when either vector is the zero vector, because the norm of the zero vector is 0 and the formula would divide by 0.
+
+A question about step 1: dividing an inequality by a number can turn $\le$ into $\ge$. Why does that not happen here?
 
 > **Answers.**
->
-> $\|x\|\,\|y\|$ is positive when both vectors are non-zero, because a norm is positive for every non-zero vector. Dividing both sides by a positive number keeps the direction of an inequality; only a negative number turns it round.
+> The norm of a non-zero vector is positive, so $\|x\|\,\|y\|$ is positive. Dividing by a positive number keeps the direction of the inequality. Only dividing by a negative number reverses it.
 
-## Why cosine, and not sine
+## Why cosine and not sine
 
-The angle between the two vectors is written $\theta$, the Greek letter theta. Both $\sin\theta$ and $\cos\theta$ lie between $-1$ and $1$, so either could stand for the number just found. The values at three angles show one difference:
+Let $\theta$ (the Greek letter theta) be the angle between two vectors. Both $\sin\theta$ and $\cos\theta$ lie between $-1$ and $1$, so either looks like a candidate for the fraction just found. A quick table shows the difference:
 
-| $\theta$ | $0^\circ$ | $45^\circ$ | $90^\circ$ |
-| --- | --- | --- | --- |
-| $\sin\theta$ | $0$ | $\tfrac{1}{\sqrt 2}$ | $1$ |
-| $\cos\theta$ | $1$ | $\tfrac{1}{\sqrt 2}$ | $0$ |
+| $\theta$ | $\sin\theta$ | $\cos\theta$ |
+| --- | --- | --- |
+| $0^\circ$ | $0$ | $1$ |
+| $45^\circ$ | $\tfrac{1}{\sqrt 2}$ | $\tfrac{1}{\sqrt 2}$ |
+| $90^\circ$ | $1$ | $0$ |
 
-For a small angle the sine is near 0 and the cosine near 1. Two vectors at a small angle point almost the same way, so the cosine gives them a score near the top of the range.
+The value $\tfrac{1}{\sqrt 2}$ is about 0.71. At a small angle, sine is near 0 and cosine is near 1. Two vectors pointing almost the same way should give a score near the top of the range, and cosine does that.
 
-The full reason comes from the range of angles. The angle between two vectors runs from 0 to 180 degrees, never more, because it is measured the short way round.
+The full reason comes from the range of angles. The angle between two vectors is measured the short way round, so it runs from 0 to 180 degrees, never more. On that range, cosine falls from $1$ to $-1$ and takes every value in between exactly once. One number fixes one angle, and the cosine is negative exactly when the angle is wider than 90 degrees.
+
+Sine on 0 to 180 degrees is never negative, and every value from 0 up to (but not including) 1 comes twice. For example, $\sin 30^\circ = \sin 150^\circ = \tfrac{1}{2}$, so sine alone cannot tell 30 degrees from 150 degrees. The cosines at those angles are about $0.87$ and $-0.87$, clearly different.
 
 ```figure
 sincos
-Cosine and sine from 0 to 180 degrees. The cosine falls from 1 to −1 and meets each height once. The sine rises and falls back, never below 0: 30 and 150 degrees have the same sine, 1/2, and cosines of opposite sign.
+Cosine (solid) and sine (dashed) from 0 to 180 degrees. At 30 and 150 degrees, sine equals 1/2 both times; cosine is 0.87 and minus 0.87.
 ```
 
-On 0 to 180 degrees the cosine takes every value from $-1$ to $1$ exactly once, so the number fixes one angle. It is negative exactly when the angle is wider than 90 degrees. The sine is never negative there and repeats each value, so it cannot tell 30 degrees from 150. The angle between two non-zero vectors is therefore defined by
+## The definition
+
+For two non-zero vectors $x$ and $y$:
 
 $$
 \begin{gathered}
-\cos\theta = \frac{\langle x, y \rangle}{\|x\|\,\|y\|} \\
+\cos\theta =
+\frac{\langle x, y \rangle}
+{\|x\|\,\|y\|} \\
 0^\circ \le \theta \le 180^\circ
 \end{gathered}
 $$
 
-where $\langle x, y \rangle$ is the inner product of the two vectors and $\|x\|$, $\|y\|$ their lengths under that inner product. With the dot product, $\langle x, y \rangle = x^\top y$, and the formula is
+The norms are taken under the same inner product that appears in the numerator.
+
+With the dot product, $\langle x, y \rangle = x^\top y$, so:
 
 $$
-\cos\theta = \frac{x^\top y}{\|x\|\,\|y\|}
+\cos\theta =
+\frac{x^\top y}{\|x\|\,\|y\|}
 $$
 
-$x^\top y$ and $x \cdot y$ are the same number: the dot is the notation of vectors, and the transpose the notation of matrices, which is how matrix libraries write it, for example `x.T @ y` in NumPy. In code:
+The notations $x^\top y$ and $x \cdot y$ give the same number. The dot is vector notation; the transpose is matrix notation, the form matrix libraries use, such as `x.T @ y` in NumPy.
+
+Here is the angle in code:
 
 ```js
 // The dot product: multiply matching entries and add.
@@ -129,20 +170,42 @@ angle([1, 0], [0, 1]);  // 90
 angle([1, 1], [2, 2]);  // 0 (up to rounding)
 ```
 
-## The three cases: 90, 0 and 180 degrees
+The clamp to $[-1, 1]$ is there because of floating-point arithmetic. With exact numbers the fraction never leaves that range (Cauchy-Schwarz guarantees it), but rounding can push it just past 1. For a pair like $(3, 3)$ and $(6, 6)$, that makes `Math.acos` return `NaN`.
 
-Three angles are special cases. Before looking at the figure, recall $\cos 90^\circ$, $\cos 0^\circ$ and $\cos 180^\circ$, and say what $x^\top y$ must be in each case.
+## The three special angles
+
+What are $\cos 90^\circ$, $\cos 0^\circ$, and $\cos 180^\circ$? And what must $x^\top y$ be in each case?
+
+Each answer follows by putting the cosine into the formula and multiplying both sides by $\|x\|\,\|y\|$. For non-zero $x$ and $y$:
+
+| angle | cosine | $x^\top y$ |
+| --- | --- | --- |
+| $90^\circ$ | $0$ | $0$ |
+| $0^\circ$ | $1$ | $\lVert x \rVert \lVert y \rVert$ |
+| $180^\circ$ | $-1$ | $-\lVert x \rVert \lVert y \rVert$ |
 
 ```figure
 cases
-One pair of vectors for each case, with its numbers beside it. At 90 degrees the dot product is 0. At 0 degrees it equals the two lengths multiplied, and at 180 degrees minus that.
+Three pairs, each with x equal to (1, 1). At 90 degrees, y is (1, minus 1) and x transpose y is 0. At 0 degrees, y is (2, 2) and x transpose y equals the product of the two lengths. At 180 degrees, y is (minus 2, minus 2) and x transpose y is the negative of that product.
 ```
 
-At 90 degrees $\cos\theta = 0$, and multiplying both sides by $\|x\|\,\|y\|$ leaves $x^\top y = 0$. The pair $(1, 1)$ and $(1, -1)$ is an example: $1 \cdot 1 + 1 \cdot (-1) = 0$. Such vectors are **perpendicular**, written $x \perp y$ and said "x is perpendicular to y". In linear algebra the word is **orthogonal**, and it is defined by the inner product itself: $x$ and $y$ are orthogonal when $\langle x, y \rangle = 0$.
+Take $x = (1, 1)$ each time, with length $\sqrt{2}$.
 
-At 0 degrees $\cos\theta = 1$, so $x^\top y = \|x\|\,\|y\|$: the two vectors point the same way. At 180 degrees $\cos\theta = -1$, so $x^\top y = -\|x\|\,\|y\|$: they point in opposite directions. These are the two cases where Cauchy-Schwarz holds with equality. Between them the sign of $x^\top y$ says which side of 90 degrees the angle is on: positive for an angle under 90 degrees, negative for one over.
+**90 degrees:** $y = (1, -1)$. The dot product is $1 \cdot 1 + 1 \cdot (-1) = 0$.
 
-The demo has two arrows that start at the origin. Drag either tip, or tap a point to move the nearer tip there. Find a position for $y$ that is perpendicular to $x = (2, 1)$, then one at 180 degrees.
+**0 degrees:** $y = (2, 2)$, with length $2\sqrt{2}$. The dot product is $2 + 2 = 4$, and indeed $\sqrt{2} \cdot 2\sqrt{2} = 4$.
+
+**180 degrees:** $y = (-2, -2)$, with length $2\sqrt{2}$. The dot product is $-2 - 2 = -4$.
+
+The cases at 0 and 180 degrees are exactly where the [Cauchy-Schwarz inequality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) holds with equality, for non-zero vectors. Between them, the sign of $x^\top y$ tells you which side of 90 degrees the angle falls on: positive for an angle under 90, negative for one over 90.
+
+At 90 degrees, the two vectors are **perpendicular**, written $x \perp y$ and said "x is perpendicular to y." The word used in linear algebra is **orthogonal**. The definition works for any two vectors, not only non-zero ones: $x$ and $y$ are orthogonal when $\langle x, y \rangle = 0$.
+
+## Try it
+
+The demo below draws two arrows from the origin on a grid from $-4$ to $4$. The white solid arrow is $x$, starting at $(2, 1)$. The orange dashed arrow is $y$, starting at $(1, 3)$, at 45 degrees. Drag either tip, or tap a point to move the nearer tip there. Tips snap to whole-number points.
+
+Below the plot, you can see $x$, $y$, $x^\top y$, the product of the two lengths, $\cos\theta$, $\theta$, and the name of the case. A strip from $-1$ to $1$ shows a dot at $\cos\theta$, with 180, 90, and 0 degrees marked under it. If a tip is moved to the origin, the demo says there is no angle, because the zero vector has no direction.
 
 ```js canvas title="Two arrows and their angle" size=340x470 hide-code
 // Two vectors from the origin. The reader drags a tip (or taps a point
@@ -299,115 +362,214 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
+Keeping $x = (2, 1)$: can you find a $y$ perpendicular to $x$? Then a $y$ at 180 degrees?
+
 > **Answers.**
+> Perpendicular: every $y = (-k, 2k)$ with $k \neq 0$, such as $(-1, 2)$ or $(1, -2)$. Check: $2(-k) + 1(2k) = 0$.
 >
-> With $x = (2, 1)$, every $y = (-k, 2k)$ is perpendicular, such as $(-1, 2)$ or $(1, -2)$: $-2k + 2k = 0$. Every $y = (-2k, -k)$ with $k > 0$, such as $(-2, -1)$, is at 180 degrees.
+> 180 degrees: every $y = (-2k, -k)$ with $k > 0$, such as $(-2, -1)$.
 
-## Parallel is not the same as on top of each other
+## Parallel does not mean on top of each other
 
-At 0 or 180 degrees the two vectors are **parallel**. They need not lie on one line: drawn from different starting points, they can sit apart and never meet. A vector has a length and a direction and no fixed place, so an arrow moved parallel to itself is the same vector.
+At 0 or 180 degrees, two non-zero vectors are **parallel**. But parallel vectors need not lie on the same line. Drawn from different starting points, they can sit apart and never meet.
+
+A vector, thought of as an arrow, has a length and a direction but no fixed place. An arrow moved without turning is the same vector.
+
+The parallelogram law uses this idea. Two people pull one object, one along $u$ and the other along $v$. If the object starts at rest, it moves along the diagonal $u + v$, called the resultant. Place a copy of $v$ at the tip of $u$, and a copy of $u$ at the tip of $v$: the four arrows close into a parallelogram. Each pair of opposite sides is one vector drawn in two places.
 
 ```figure
 para
-Two pulls u and v on one object, and the parallelogram they close. Each side is the same vector as the side opposite it. The object moves along the diagonal, u + v.
+A parallelogram. From the object, u and v are drawn. Moved copies (dashed) of v from the tip of u and of u from the tip of v meet at the far corner. The diagonal u plus v runs from the object to that corner.
 ```
 
-The parallelogram law uses this. When one person pulls an object along $u$ and another along $v$, the object moves along the diagonal $u + v$, called the resultant. Copy $v$ to the tip of $u$, and $u$ to the tip of $v$: the copies close a parallelogram, and each pair of opposite sides is one vector drawn in two places.
-
-Stated without a picture: two non-zero vectors are parallel when one is a number times the other, $y = c\,x$. The angle is 0 degrees when $c > 0$ and 180 degrees when $c < 0$.
+Without a picture: two non-zero vectors are parallel when one is a number times the other, $y = c\,x$ with $c \neq 0$. The angle is 0 when $c > 0$ and 180 when $c < 0$.
 
 ## The zero vector
 
-The zero vector $\bar 0$, said "zero vector" or "null vector", has every entry 0. Before reading on, work out $x^\top \bar 0$ for any $x$.
+The zero vector $\bar{0}$, said "zero vector" or "null vector", has every entry equal to 0. What is $x^\top \bar{0}$ for any vector $x$?
 
 > **Answers.**
 >
 > $$
 > \begin{aligned}
-> x^\top \bar 0 &= x_1 \cdot 0 + \dots + x_n \cdot 0 \\
+> &x^\top \bar 0 \\
+> &= x_1 \cdot 0 + \dots + x_n \cdot 0 \\
 > &= 0
 > \end{aligned}
 > $$
 
-Its dot product with every vector is 0, so by the definition of orthogonal ($\langle x, y \rangle = 0$), the zero vector is orthogonal to every vector, itself included. It still has no angle with any vector: its norm is 0, and the angle formula would divide by 0.
+By the definition of orthogonality ($\langle x, y \rangle = 0$), the zero vector is orthogonal to every vector, including itself. This is true under every inner product.
 
-## One pair of vectors, two inner products
+Yet it has no angle with any vector: its norm is 0, so the angle formula would divide by 0. Both facts fit together: orthogonality is defined for all vectors, but an angle is defined only for non-zero ones.
 
-A vector space can have any number of inner products. Each symmetric positive definite matrix $A$ gives one, $\langle x, y \rangle = x^\top A y$ ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)), and the dot product is the case $A = I$. Lengths and angles both come from the inner product, so the angle between two fixed vectors can change when the inner product does.
+## Same two vectors, two inner products
 
-Take $x = (1, 1)$ and $y = (-1, 1)$, and two inner products: the dot product $x^\top y$, and $x^\top A y$ with
+A vector space other than $\{\bar{0}\}$ has any number of inner products. On $\mathbb{R}^n$, each symmetric positive definite matrix $A$ gives one ([inner products post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)):
 
 $$
-A = \operatorname{diag}(2, 1) = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}
+\langle x, y \rangle = x^\top A y
 $$
 
-$\operatorname{diag}(2, 1)$, said "diag two one", is the matrix with 2 and 1 on its diagonal and 0 elsewhere. It is symmetric, and $a^\top A a = 2a_1^2 + a_2^2$ is positive for every non-zero $a$, so it gives an inner product.
+A positive definite matrix is one where $a^\top A a > 0$ for every non-zero $a$. The dot product is the special case $A = I$, the identity matrix.
 
-Under the dot product, $x^\top y = 1 \cdot (-1) + 1 \cdot 1 = 0$, so the angle is 90 degrees. The norms are not needed: a numerator of 0 makes the cosine 0.
+Both lengths and angles come from the inner product, so the angle between two fixed vectors can change when you switch to a different inner product.
 
-Under the second inner product every length and the inner product itself are computed with $A$ in the middle.
+### A worked example
+
+Take $x = (1, 1)$ and $y = (-1, 1)$. Under the dot product:
+
+$$
+x^\top y = 1 \cdot (-1) + 1 \cdot 1 = 0
+$$
+
+The numerator of the cosine formula is 0, so the cosine is 0 and the angle is 90 degrees. The norms are not needed.
+
+Now use a second inner product, $\langle x, y \rangle = x^\top A y$, with:
+
+$$
+\begin{aligned}
+A &= \operatorname{diag}(2, 1) \\
+&= \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}
+\end{aligned}
+$$
+
+The notation $\operatorname{diag}(2, 1)$ is said "diag two one": 2 and 1 on the diagonal, 0 elsewhere. This matrix gives a valid inner product: it is symmetric, and $a^\top A a = 2a_1^2 + a_2^2$, which is positive for every non-zero $a$.
+
+Under this inner product, lengths and the inner product are all computed with $A$ in the middle. The calculation has five steps.
+
+**Step 1.** Compute $Ay$ first, because $x^\top A y$ then becomes an ordinary dot product of $x$ with $Ay$:
+
+$$
+Ay = (2 \cdot (-1),\; 1 \cdot 1) = (-2, 1)
+$$
+
+**Step 2.** The inner product:
+
+$$
+x^\top A y = 1 \cdot (-2) + 1 \cdot 1 = -1
+$$
+
+**Step 3.** The length of $x$. Under this inner product, $\|x\|^2 = x^\top A x$, not $x^\top x$. With $Ax = (2, 1)$:
+
+$$
+\|x\|^2 = x^\top A x = 2 + 1 = 3
+$$
+
+**Step 4.** The length of $y$:
+
+$$
+\begin{aligned}
+\|y\|^2 &= y^\top A y \\
+&= (-1)(-2) + 1 \cdot 1 = 3
+\end{aligned}
+$$
+
+**Step 5.** The product of the lengths is $\sqrt{3}\,\sqrt{3} = 3$. The cosine:
+
+$$
+\cos\theta =
+\frac{-1}{\sqrt3\,\sqrt3}
+= -\frac{1}{3}
+$$
+
+The angle $\theta$ is about 109.47 degrees.
 
 ```figure
 calc
-The angle under x transpose A y, one step per row. The inner product of x and y is −1, both squared lengths are 3, and the cosine is −1/3.
+Five steps of the calculation. A times y gives (minus 2, 1). The inner product is minus 1. The squared lengths of x and y are both 3. The cosine is minus 1 over 3.
 ```
 
-$\cos\theta = -\tfrac13$ gives $\theta \approx 109.47^\circ$. The same two vectors are orthogonal under one inner product and not under the other.
+The same two vectors are orthogonal under the dot product and not orthogonal under $x^\top A y$.
 
 ```figure
 twoip
-The same pair under the two inner products. Under the second, a step along the first axis counts the square root of 2 times as long, so the plane is drawn stretched that way, and the angle opens to about 109.5 degrees.
+Left: under the dot product, x and y at 90 degrees, cosine 0. Right: under x transpose A y, the plane stretched along the first axis, the same pair at about 109.5 degrees, cosine minus 1/3.
 ```
 
-The stretched drawing is exact. With $S = \operatorname{diag}(\sqrt2, 1)$, $S^\top S = A$, so $x^\top A y = (Sx)^\top (Sy)$: the new inner product of $x$ and $y$ is the ordinary dot product of the stretched vectors $Sx = (\sqrt2, 1)$ and $Sy = (-\sqrt2, 1)$.
+The right side of the figure shows the plane stretched along the first axis. Under the second inner product, a step along the first axis counts $\sqrt{2}$ times as long: $(1, 0)$ has squared length 2.
 
-Try one, using the pair from the three cases. Under the same $A$, find the angle between $x = (1, 1)$ and $y = (1, -1)$. The first step is done: $Ay = (2, -1)$. Finish it.
+The stretching is exact. If $S = \operatorname{diag}(\sqrt{2}, 1)$, then $S^\top S = A$, so:
+
+$$
+\begin{aligned}
+x^\top A y
+&= x^\top S^\top S y \\
+&= (Sx)^\top (Sy)
+\end{aligned}
+$$
+
+The new inner product of $x$ and $y$ equals the ordinary dot product of the stretched vectors $Sx = (\sqrt{2}, 1)$ and $Sy = (-\sqrt{2}, 1)$: $-2 + 1 = -1$.
+
+### One for the reader to finish
+
+Using the same $A = \operatorname{diag}(2, 1)$, take $x = (1, 1)$ and $y = (1, -1)$, the pair that was at 90 degrees in the three-cases section above. Given: $Ay = (2, -1)$. What is the angle under $x^\top A y$?
 
 > **Answers.**
+> $x^\top A y = 1 \cdot 2 + 1 \cdot (-1) = 1$.
 >
-> $x^\top A y = 1 \cdot 2 + 1 \cdot (-1) = 1$. $\|x\|^2 = 3$ as before, and $\|y\|^2 = y^\top A y$, which is $1 \cdot 2 + (-1)(-1) = 3$. So $\cos\theta = \tfrac{1}{3}$ and $\theta \approx 70.53^\circ$, where the dot product gave 90 degrees.
+> $\|x\|^2 = 3$ as before. $\|y\|^2 = y^\top A y$, which is $1 \cdot 2 + (-1)(-1) = 3$.
+>
+> $\cos\theta = \tfrac{1}{3}$, and $\theta$ is about 70.53 degrees. The dot product gave 90.
 
-$\operatorname{diag}(2, 1)$ is not an orthogonal matrix (orthogonal matrices are the subject of [post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/)): its columns are perpendicular, but the first has length 2, and an orthogonal matrix needs columns of length 1. Putting an orthogonal matrix $Q$ in the middle does not keep the angles either, because $x^\top Q y$ is in general not an inner product. The rotation by 90 degrees, $Q = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, gives $x^\top Q x = -x_1 x_2 + x_2 x_1 = 0$ for every $x$, which fails positive definite. The only matrix that is both orthogonal and symmetric positive definite is $I$. What an orthogonal matrix keeps is the angle between the moved vectors $Qx$ and $Qy$; post 05 shows why.
+### An orthogonal matrix in the middle
+
+An [orthogonal matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/) is a square matrix whose columns are perpendicular to each other and each have length 1. The matrix $\operatorname{diag}(2, 1)$ is not one: its columns are perpendicular, but the first has length 2.
+
+Putting an orthogonal matrix $Q$ in the middle, $x^\top Q y$, does not in general give an inner product, so there is no angle to speak of. For example, take the rotation by 90 degrees:
+
+$$
+Q = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+$$
+
+$$
+\begin{aligned}
+x^\top Q x &= -x_1 x_2 + x_2 x_1 \\
+&= 0
+\end{aligned}
+$$
+
+This is 0 for every $x$, including non-zero ones, so it is not positive definite. The only real matrix that is both orthogonal and symmetric positive definite is $I$, which gives back the dot product.
+
+What an orthogonal matrix does preserve, under the dot product, is angles: the angle between the moved vectors $Qx$ and $Qy$ equals the angle between $x$ and $y$. The reason is in the [post on orthogonal matrices](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/05-orthogonal-matrices/).
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\langle x, y \rangle$ | "inner product of x and y" | one number from two vectors |
-| $\lVert x \rVert$ | "norm of x" | the length of $x$ |
-| $x^\top y$ | "x transpose y" | the dot product |
-| $\theta$ | "theta" | the angle, 0 to 180 degrees |
-| $\iff$ | "if and only if" | each side follows from the other |
-| $x \perp y$ | "x perpendicular to y" | $\langle x, y \rangle = 0$ |
-| $\bar 0$ | "zero vector" | every entry 0 |
-| $\operatorname{diag}(2, 1)$ | "diag two one" | 2 and 1 on the diagonal, 0 elsewhere |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\langle x, y \rangle$ | "inner product of x and y": one number from two vectors |
+| $\lVert x \rVert$ | "norm of x": the length of $x$, $\sqrt{\langle x, x \rangle}$ |
+| $x^\top y$ | "x transpose y": the dot product |
+| $\theta$ | "theta": the angle between two non-zero vectors, 0 to 180 degrees |
+| $\iff$ | "if and only if": each side follows from the other |
+| $x \perp y$ | "x is perpendicular to y": $\langle x, y \rangle = 0$ |
+| $\bar 0$ | "zero vector": every entry 0 |
+| $\operatorname{diag}(2, 1)$ | "diag two one": 2 and 1 on the diagonal, 0 elsewhere |
 
 ## What to remember
 
-- For non-zero $x$ and $y$, Cauchy-Schwarz puts $\langle x, y \rangle / (\|x\|\,\|y\|)$ between $-1$ and $1$, and that number is $\cos\theta$.
-- Cosine is used because on 0 to 180 degrees it meets each value once and is negative for wide angles; sine repeats and is never negative there.
-- 90 degrees: $x^\top y = 0$, orthogonal, the directions share no information. 0 degrees: $x^\top y = \|x\|\,\|y\|$. 180 degrees: $x^\top y = -\|x\|\,\|y\|$.
-- Parallel vectors are multiples of each other; they need not lie on one line. Two parallel features carry the same information, and one can be dropped.
-- The zero vector is orthogonal to every vector, but has no angle with any.
-- A space has any number of inner products, and the angle between two vectors depends on which one is used.
+- For non-zero $x$ and $y$, Cauchy-Schwarz puts $\langle x, y \rangle / (\|x\|\,\|y\|)$ between $-1$ and $1$. That number is $\cos\theta$.
+- Why cosine: on 0 to 180 degrees it takes each value exactly once, and it is negative for wide angles. Sine repeats values and is never negative there.
+- 90 degrees: $x^\top y = 0$, orthogonal, neither vector has a part along the other. 0 degrees: $x^\top y = \|x\|\,\|y\|$. 180 degrees: $x^\top y = -\|x\|\,\|y\|$.
+- Parallel non-zero vectors are multiples of each other and need not lie on the same line. Two parallel features carry the same information; one can be dropped.
+- The zero vector is orthogonal to every vector but has no angle with any.
+- A vector space can carry any number of inner products. The angle between two vectors depends on which one you use.
 
 ## Test yourself
 
-1. Say which case each pair is: (a) $(2, -1)$ and $(1, 2)$; (b) $(-3, 6)$ and $(1, -2)$; (c) $(1, 0)$ and $(1, 1)$.
+1. Under the dot product, which case is each pair? (a) $(2, -1)$ and $(1, 2)$. (b) $(-3, 6)$ and $(1, -2)$. (c) $(1, 0)$ and $(1, 1)$.
 2. Find the angle between $(3, 4)$ and $(4, 3)$ under the dot product, as a cosine and in degrees.
 3. Find the error: "$x = (1, 1)$ and $y = (-1, 1)$ have $x^\top y = 0$, so they are orthogonal under every inner product."
-4. Build two columns of a data set, with three rows each, that are not equal but where one is a multiple of the other. What is the angle between them?
-5. Sketch two vectors at 180 degrees that do not lie on one line.
-6. From post 01: the formula for $\cos\theta$ divides by two norms. Which property of a norm guarantees that the division is safe for non-zero vectors?
+4. Make two columns of a data set, three rows each, not equal, where one is a positive multiple of the other. What is the angle between them?
+5. Sketch two vectors at 180 degrees that do not lie on the same line.
+6. The formula for $\cos\theta$ divides by two [norms](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/). Which property of a norm makes that safe for non-zero vectors?
 
 > **Answers.**
->
-> 1. (a) $2 - 2 = 0$: perpendicular. (b) $-3 - 12 = -15$, and $\|x\|\,\|y\| = \sqrt{45}\sqrt5 = 15$, so $\cos\theta = -1$: opposite directions, $(-3, 6) = -3\,(1, -2)$. (c) $1 > 0$ and the vectors are not multiples: an angle under 90 degrees (it is 45).
-> 2. $x^\top y = 12 + 12 = 24$ and both lengths are 5, so $\cos\theta = \tfrac{24}{25} = 0.96$ and $\theta \approx 16.26^\circ$.
-> 3. Orthogonal depends on the inner product. Under $x^\top \operatorname{diag}(2, 1)\, y$ the same pair has inner product $-1$ and an angle of about 109.47 degrees.
-> 4. For example temperatures in degrees and in tenths of a degree: $(21, 25, 30)$ and $(210, 250, 300)$. One is 10 times the other, so the angle is 0 degrees.
-> 5. For example $u$ drawn from $(0, 0)$ to $(2, 1)$, and $-u$ drawn from $(0, 2)$ to $(-2, 1)$: they point in opposite directions and sit on two different lines.
-> 6. Positive definite: $\|x\| \ge 0$, and $\|x\| = 0$ only for the zero vector, so the product of two norms of non-zero vectors is positive and never 0.
+> 1. (a) $2 - 2 = 0$, perpendicular. (b) $-3 - 12 = -15$. Lengths: $\sqrt{45}\,\sqrt{5} = 15$. Cosine is $-1$, so the vectors point in opposite directions. Indeed $(-3, 6) = -3\,(1, -2)$. (c) $1 > 0$ and the vectors are not multiples of each other, so the angle is above 0 and under 90 degrees. It is 45.
+> 2. $x^\top y = 12 + 12 = 24$. Both lengths are 5. $\cos\theta = \tfrac{24}{25} = 0.96$. $\theta$ is about 16.26 degrees.
+> 3. Orthogonality depends on the inner product. Under $x^\top A y$ with $A = \operatorname{diag}(2, 1)$, the inner product is $-1$ and the angle is about 109.47 degrees.
+> 4. For example, temperatures in degrees and in tenths of a degree: $(21, 25, 30)$ and $(210, 250, 300)$. One is 10 times the other, so the angle is 0.
+> 5. For example, $u = (2, 1)$ drawn from $(0, 0)$ to $(2, 1)$, and $-u$ drawn from $(0, 2)$ to $(-2, 1)$. Opposite directions, two different lines.
+> 6. Positive definite: $\|x\| \ge 0$, and $\|x\| = 0$ only for the zero vector. The product of the norms of two non-zero vectors is positive, never 0, so dividing by it is safe.
 
 ## Figures
 
@@ -421,7 +583,7 @@ $\operatorname{diag}(2, 1)$ is not an orthogonal matrix (orthogonal matrices are
   <path class="why-a" d="M40 112 H116" marker-end="url(#why-ah)"/>
   <path class="why-f" d="M40 112 V36" marker-end="url(#why-af)"/>
   <path class="fig-line" d="M50 112 V102 H40"/>
-  <text class="fig-text" x="116" y="128" text-anchor="end">a</text>
+  <text class="fig-text" x="116" y="102" text-anchor="end">a</text>
   <text class="fig-text" x="48" y="42">b</text>
   <text class="fig-text" x="64" y="64">aᵀb = 0</text>
   <path class="why-f" d="M172 112 L276 60" marker-end="url(#why-af)"/>
@@ -467,7 +629,7 @@ $\operatorname{diag}(2, 1)$ is not an orthogonal matrix (orthogonal matrices are
   <circle class="sincos-pc" cx="81.7" cy="34.4" r="3.5"/>
   <circle class="sincos-ps" cx="248.3" cy="60" r="3.5"/>
   <circle class="sincos-pc" cx="248.3" cy="155.6" r="3.5"/>
-  <text class="fig-text" x="48" y="16">cosine</text>
+  <text class="fig-text" x="42" y="16">cosine</text>
   <text class="fig-text" x="165" y="16" text-anchor="middle">sine</text>
   <text class="fig-note" x="165" y="54" text-anchor="middle">sin = 1/2</text>
   <text class="fig-note" x="89.7" y="26.4">0.87</text>
@@ -476,7 +638,7 @@ $\operatorname{diag}(2, 1)$ is not an orthogonal matrix (orthogonal matrices are
   <text class="fig-note" x="81.7" y="186" text-anchor="middle">30°</text>
   <text class="fig-note" x="165" y="186" text-anchor="middle">90°</text>
   <text class="fig-note" x="248.3" y="186" text-anchor="middle">150°</text>
-  <text class="fig-note" x="290" y="186" text-anchor="end">180°</text>
+  <text class="fig-note" x="296" y="186" text-anchor="end">180°</text>
 </svg>
 ```
 
