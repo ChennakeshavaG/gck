@@ -1,24 +1,33 @@
 ---
-title: "[Draft] Where machine learning is used, and when to use it"
+title: "Where machine learning is used, and when to use it"
 date: 2026-10-24
-description: "Machine learning suits decisions made many times, from plenty of examples, by a rule nobody can write down. What a wrong answer costs decides how a model is used, and a pattern a model finds shows that two things go together, which does not mean that one causes the other."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A tour of common uses of machine learning, from spam filters to self-driving cars, with the two questions that tell you whether to use it."
 ---
 
-Machine learning is used where a decision is made many times, from data, by a rule that nobody can write down in full: unlocking a phone with a face, sorting mail into spam, flagging a card payment that may be fraud. Behind each use is a model trained on past cases, which gives an answer for each new case. Some of those answers are wrong, and what a wrong answer costs decides how the model is used and whether a person checks its answers.
+Machine learning suits a particular kind of problem: a decision made many times, from data, by a rule nobody can write down in full. Unlocking a phone with a face, sorting mail into spam, flagging a card payment that may be fraud. Behind each of these is a model trained on past cases, giving an answer for each new case.
 
-## Uses, area by area
+Some of those answers are wrong. What a wrong answer costs decides how the model is used, and whether a person checks its answers.
 
-Most uses give one of three kinds of answer.
+## Three kinds of answer
+
+Most uses of machine learning give one of three kinds of answer. A few, such as self-driving cars, combine several models.
 
 ```figure
 answers
-The three kinds of answer. A category is one of a few named classes, a number can be any value on a scale, and groups of alike cases are found with no answer given in advance.
+Three kinds of answer a model can give: a category, a number, or groups.
 ```
 
-The table lists common uses by area. Most give one of the three kinds of answer; a few, such as self-driving cars, combine several models.
+A **category** is one of a few named classes. Face unlock decides "owner" or "not owner"; a fraud check decides "fraud" or "genuine." This is [classification](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
+
+A **number** is any value on a scale. A route planner predicts each road's travel time; a pricing model predicts demand. This is [regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
+
+**Groups** of alike cases, found with no answer given in advance. Customer segmentation sorts customers by behaviour; photo tagging finds which photos show the same person. This is [clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/).
+
+Here are common uses, across several fields:
 
 | Use | What the model works out |
-| --- | --- |
+|---|---|
 | Phones: face unlock | Whether the face is the owner's |
 | Phones: autocorrect, next word | The word meant, or the next one |
 | Phones: photo tagging | Which photos show the same person |
@@ -35,102 +44,177 @@ The table lists common uses by area. Most give one of the three kinds of answer;
 | Security: video surveillance | Unusual movement of people or vehicles |
 | Finance: card fraud detection | Whether a payment fits the usual pattern |
 | Finance: credit scoring, loans | How likely a borrower is to repay |
-| Finance: forecasting | Inflation, budgets and revenue |
+| Finance: forecasting | Inflation, budgets, revenue |
 | Finance: anti-money laundering | Transactions that look like criminal money moving |
 | Customer support: voice assistants, chatbots | What a spoken or typed question asks for |
 
-Each row is a learning problem as [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) describes it: a task, data about past cases, and a way to score the answers. For card fraud the task is to flag fraud, the data is past payments each labelled fraud or genuine, and the score counts false alarms and missed frauds separately. Giving a category is classification and giving a number is regression, both explained in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/); finding groups is clustering, explained in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). The groups of a customer segmentation are then used to decide what to offer each one, or to predict what each will buy. A recommendation is usually a predicted score for how much a person will like each item, and the highest-scoring items are shown.
+Each row is a learning problem. It has a [task, data about past cases (the experience), and a way to score the answers (the performance measure)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). Card fraud, spelled out: the task is to flag fraud. The data is past payments, each labelled fraud or genuine. The score counts false alarms and missed frauds separately.
 
-A model is often one part of a larger program. In route finding, a search algorithm that learns nothing from data finds the path, using the minutes the model predicts.
+A model is often one part of a larger program. The next section shows what that looks like.
+
+## A model inside a larger system
+
+Consider driving from home to work. There are two routes, one through A and one through B. A model predicts each road's travel time at this hour, using past traffic data. Then a search algorithm, which [learns nothing from data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), adds up the minutes and finds the fastest path.
 
 ```figure
 route
-The model predicts how long each road will take at this hour, from past traffic. A search adds up the minutes and finds the fastest path: 21 minutes through A, although the first road through B is quicker (7 minutes against 12).
+Two routes from home to work, with predicted travel times on each road.
 ```
 
-Dynamic pricing is a fare that follows demand, lower in the low season and higher when many people want to travel; a model predicts the demand for each date.
+Through A the model predicts 12 + 9 = 21 minutes, the fastest. Through B it predicts 7 + 18 = 25 minutes. The first road through B is quicker (7 against 12), but the whole path is not. The model provides the numbers; the search provides the route.
 
-Recommendation engines are on shopping, film, music, book, travel and food delivery sites, and banks use them for their own products. Two common approaches use different evidence: guess which film each one suggests to viewer B before reading the last row of each panel.
+Dynamic pricing works in a similar way. A fare follows demand: lower in the low season, higher when many want to travel. The model predicts demand for each date, and a pricing rule turns that prediction into a fare.
+
+## Recommendations
+
+Recommendation engines appear on shopping, film, music, book, travel, and food delivery sites. Banks use them for their own products too. A recommendation is usually a predicted score: how much this person will like each item. The highest-scoring items are shown.
+
+Two common approaches use different evidence. Suppose viewer A watched films 1, 2, and 3, and viewer B watched films 1 and 2. Which film does each approach suggest to viewer B?
 
 ```figure
 recommend
-Recommending from similar people suggests film 3, because viewer A watched the same films as B, and film 3 as well. Recommending from similar items suggests film 4, a crime film like film 1.
+Two approaches to recommending films to viewer B.
 ```
 
-Recommending from what similar people chose is called **collaborative filtering**; the people need not know each other. **Content-based recommendation** suggests items like those a person already chose. Association rules link items a third way, people who buy one item tending to buy another, and a real site combines several such models.
+**Collaborative filtering** recommends from what similar people chose. Viewers A and B overlap on films 1 and 2, so A's other choice, film 3, is suggested to B. The two viewers need not know each other.
 
-Sentiment analysis sorts text, such as a review or a short post, into positive, negative or neutral, so that a phone maker can see what people praise and what they complain about. Neutral is the hardest class: a post of two or three words, or a hashtag alone, often has no clear word of praise or complaint, and even people disagree about it. Text is [unstructured data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), with no fixed set of columns, so this belongs to a later subject of the course.
+**Content-based recommendation** suggests items like those the person already chose. If the films' genres are crime, drama, comedy, and crime, and viewer B watched films 1 (crime) and 2 (drama), then film 4 is suggested because it is crime, like film 1.
 
-Voice assistants and chatbots have machine learning inside them, and a phone payment app's fraud check is the same kind of model as the card fraud check.
+A third way uses [association rules](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/): people who buy one item tend to buy another. A real site combines several such models.
+
+## Sentiment analysis and other text uses
+
+Sentiment analysis sorts text (a review, a short post) into positive, negative, or neutral. A phone maker can see what people praise and what they complain about.
+
+Neutral is often the hardest class. A post of two or three words, or a hashtag alone, often has no clear word of praise or complaint. Even people disagree about it. Text is [unstructured data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), with no fixed set of columns, so it belongs to a later subject.
+
+Voice assistants and chatbots have machine learning inside them. The fraud check in a phone payment app uses the same kind of model as the card fraud check discussed below.
+
+Customer segmentation deserves a note too. The groups the model finds are then used to decide what to offer each one, or to predict what each group will buy.
 
 ## How many mistakes are acceptable
 
-Every model gives some wrong answers, and their cost differs by use. A film recommendation that misses costs nothing, since the viewer scrolls past it. A wrongly flagged card payment costs a message and some annoyance, and a missed fraud costs the bank money. An airport face check that accepts the wrong person, or a military radar that misses an aircraft, can cost far more. So how many mistakes are acceptable depends on the use, and on which kind of mistake it is.
+Every model in the table of uses gives some wrong answers. The cost differs by use:
 
-A model that answers yes or no can be wrong in two ways. In a fraud check the answer "fraud" is called **positive**: positive names the answer the system is looking for, and does not mean good.
+- A film recommendation that misses: costs almost nothing, the viewer scrolls past.
+- A genuine card payment flagged as fraud: a message and some annoyance. A missed fraud: costs the bank money.
+- An airport face check that accepts the wrong person, or military radar that misses an aircraft: can cost far more.
+
+The acceptable number of mistakes depends on the use, and on which kind of mistake.
+
+A yes-or-no model can be wrong in two ways. The word **positive** means the answer the system is looking for. In a fraud check, "fraud" is the positive. It does not mean good.
 
 ```figure
 outcomes
-The four outcomes of a fraud check. The two outlined in colour are the mistakes.
+The four outcomes of a fraud check, with the two mistakes outlined in colour.
 ```
 
-A **false positive** is a case the model flags that is really fine: a genuine payment called fraud, or a genuine mail sent to spam. A **false negative** is a case the model lets through that it should have flagged: an unnoticed fraud, or a spam mail in the inbox. The two cost different amounts, so they are counted separately. [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) shows a model that is right 99 times in 100 and misses every case of the rare class, which only separate counts reveal.
+A **false positive** means the model flagged a case that was fine. A genuine payment called fraud, or genuine mail sent to spam. A **false negative** means it let through a case that should have been flagged. Unnoticed fraud, or spam in the inbox.
 
-So an acceptable rate is stated for one kind of mistake at a time. Roughly, a card fraud check can live with one false alarm in 10,000 genuine payments, while an airport face check must accept the wrong person only about once in 100 million checks, and a military radar must miss an aircraft as rarely. At the gate the other mistake is cheap: a traveller wrongly stopped is checked by an officer, much like the bank's message.
+These two mistakes cost different amounts, so they are counted separately. One total accuracy number can hide a model that is [right 99 times in 100 yet misses every case of the rare class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). An acceptable rate is therefore stated for one kind of mistake at a time.
 
-A rate times the number of checks gives the mistakes a day. Suppose a bank checks 1,000,000 card payments a day and an airport 100,000 travellers (made-up volumes). Work out the bank's false alarms a day before looking.
+Some rough figures, to show the scale:
+
+- Card fraud check: about one false alarm in 10,000 genuine payments.
+- Airport face check: the wrong person accepted only about once in 100 million checks. Military radar: an aircraft missed as rarely.
+- At the gate, the other mistake is cheap: a traveller wrongly stopped is checked by an officer, much like the bank's message to the customer.
+
+For the airport gate, say "wrong person let in" rather than false positive or false negative. Which name fits depends on what the check is looking for.
+
+### Mistakes in a day
+
+The number of mistakes in a day equals the rate times the number of checks in a day. Suppose a bank processes 1,000,000 card payments a day (nearly all genuine), and an airport checks 100,000 travellers a day.
+
+How many false alarms does the bank see in a day?
 
 ```figure
 perday
-Mistakes in one day, one dot each. The bank counts false alarms, the cheap kind: 100 messages about payments the customers did make, a cost it can carry. The gate counts wrong people let in, the costly kind: 10 a day at the bank's rate, and at its own rate one in about 1,000 days, nearly three years.
+Mistakes in one day, one dot per mistake, for the bank and the airport gate.
 ```
 
-Most systems that answer yes or no can be set to flag more cases or fewer: they usually give each case a score and flag those above a cut-off. Before looking, say which way the cut-off must move to miss fewer frauds, and at what cost.
+The bank: $1{,}000{,}000 / 10{,}000 = 100$ false alarms. That is fine. Each is the cheap kind of mistake: 100 messages about payments the customers did make.
+
+Now apply the bank's rate to the airport gate. At one wrong person in 10,000 checks, the gate would let in $100{,}000 / 10{,}000 = 10$ wrong people a day. That is far too many, because at the gate this is the costly kind of mistake.
+
+At the gate's own rate of one in 100 million:
+
+$$
+\frac{100{,}000}{100{,}000{,}000}
+= 0.001 \text{ per day}
+$$
+
+That is one wrong person let in about every 1,000 days, nearly three years.
+
+### Setting the cut-off
+
+Most yes-or-no systems give each case a score and flag those above a **cut-off**. The cut-off can be moved to flag more or fewer cases. If you want to miss fewer frauds, which way must the cut-off move, and at what cost?
 
 ```figure
 cutoff
-The same twelve payments with the cut-off in two places. Flagging more misses no fraud and raises three false alarms; flagging fewer raises none and misses two frauds. The mistakes are filled.
+The same twelve payments at two different cut-offs, showing the trade-off between missed frauds and false alarms.
 ```
 
-Where frauds and genuine payments overlap, moving the cut-off trades one kind of mistake for the other. Where to set it depends on what each kind costs, and the people who run the system decide. [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) returns to measuring each kind.
+A low cut-off flags more: 0 frauds missed, but 3 false alarms. A high cut-off flags fewer: 2 frauds missed, but 0 false alarms. So to miss fewer frauds the cut-off must move down, and the cost is more false alarms.
+
+Where the scores of frauds and genuine payments overlap, moving the cut-off trades one kind of mistake for the other. If there were no overlap, a cut-off between them would make neither mistake.
+
+Where to set it depends on what each kind of mistake costs. That is decided by the people who run the system, not by the model. Measuring each kind of mistake, and [weighing interpretability against accuracy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), is a subject of its own.
 
 ## A flag starts a check by a person
 
-Card fraud detection looks for payments that do not fit a customer's usual pattern.
+Card fraud detection looks for payments that do not fit the customer's usual pattern.
 
 ```figure
 coffee
-A customer who has bought one coffee every morning for two years buys ten in one morning. The model flags that payment because it does not fit the pattern.
+Coffees bought each morning for 14 days, with the last day flagged.
 ```
 
-Finding cases that do not fit the usual pattern is called **anomaly detection**. The answer is still a category, fraud or not, as in the first figure; anomaly detection is how the model finds it. A flag does not prove fraud: the coffees may be for friends. Blocking the card for that would annoy a good customer, who might move to another bank, so the bank checks first.
+A customer has bought one coffee every morning for two years. On the last morning, ten coffees. That does not fit the pattern, so the system flags it. This is **anomaly detection**: finding cases that do not fit the usual pattern. The answer is still a category (fraud or not); anomaly detection is one way of reaching it.
+
+But a flag does not prove fraud. The coffees may be for friends. Blocking the card would annoy a good customer, who might move to another bank. So the bank asks first.
 
 ```figure
 checkflow
-A bank and a sign-in system handle a flag the same way: they ask before they block. The bank sends a text or app message asking whether the payment was the customer's. A sign-in from a new device or an unusual country must pass a second factor, a second proof such as a code sent to the phone. Usually only a "no", or a wrong or missing code, leads to a block.
+Two flows: an unusual card payment triggers a question, and an unusual sign-in triggers a second factor.
 ```
 
-Anti-money laundering works the same way on a larger scale. **Money laundering** is making money from crime look as if it came from a legal source, by passing it through accounts until its origin is hard to trace. In the United States, for example, banks must report every cash transaction over \$10,000, so criminals split large sums into deposits below that limit, which is itself a crime called **structuring**.
+An unusual card payment triggers a message: "Was it you?" If the answer is yes, carry on. Usually only a "no" leads to a block. An unusual sign-in (a new device, an unusual country) triggers a **second factor**: a second proof, such as a code sent to the phone. Usually only a wrong or missing code leads to a block.
+
+Where a wrong action against a customer is too costly to leave to a model, a flag starts a check by a person. [People still check a learned system and answer for it.](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)
+
+### Money laundering
+
+**Money laundering** is making money from crime look as if it came from a legal source, by passing it through accounts until its origin is hard to trace. Anti-money laundering works the same way: flag, then check, on a larger scale.
+
+In the United States, banks must report cash transactions over \$10,000 in a day. Several on one day are added together when the bank knows they are by or for the same person. So criminals split a large sum into deposits below the limit, on different days. This is **structuring**: splitting to avoid the report. It is itself a crime.
 
 ```figure
 structuring
-The same 36,000 dollars paid in at once, which is reported, or split into four deposits just under the 10,000 dollar limit, none of which is reported by itself.
+The same 36,000 dollars deposited at once versus four deposits just under the limit.
 ```
 
-Criminals also use **mule accounts**: accounts, often in someone else's name, used only to pass money on. Banks run models over the very many transactions of each day to flag such patterns: many deposits just under the limit, or money moving quickly through new accounts. Every flag goes to an investigator, who studies the accounts before anything is reported or anyone is accused. Most flags turn out to be innocent, and the review weeds out these false positives. In finance a person reviewing each flag is normal, because a wrong action against a customer costs too much to leave to a model; as [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) says, people still check a learned system and answer for it.
+One deposit of \$36,000 crosses the limit and is reported. Four deposits of \$9,000, on different days, each stay just under. $4 \times 9{,}000 = 36{,}000$, the same total, none reported under this rule.
 
-> **Self-driving cars and hard choices.** A self-driving car can meet a moment where every choice harms someone: braking hard may hurt its passenger, and driving on may hit a pedestrian. Nobody agrees whether it should protect the people inside or the person outside, or whether age, disability or numbers should count. This is a modern form of the trolley problem, in which a runaway tram can be switched onto a track where it kills one person instead of five. Who answers for the choice (the maker, the software developer, the owner or the passenger) is open too. Choices about values cannot be learned from data, because training needs examples with a right answer and here people do not agree on one. People make them as fixed rules, such as keeping to traffic law and putting safety first, and answer for them.
+**Mule accounts** are accounts, often in someone else's name, used only to pass money on. Banks run models over the very many transactions of each day. Patterns flagged include many deposits just under the limit, and money moving quickly through new accounts. Flagged cases go to an investigator, who studies the accounts before anyone is accused. Most flags turn out innocent. The review weeds out these false positives. A person reviewing flags is normal in finance.
+
+> **Self-driving cars and hard choices.** A self-driving car can face a moment where every choice harms someone. Braking hard may hurt the passenger; driving on may hit a pedestrian. There is no agreement on who to protect: the people inside or the person outside, and whether age, disability, or numbers should count. This is a modern form of the **trolley problem**, where a runaway tram can be switched onto a track where it kills one person instead of five. Who answers for the choice is open too: the maker, the software developer, the owner, the passenger. Data cannot settle a choice about values. Training needs examples with a right answer, and here people do not agree on one. So people set fixed rules (keep to traffic law, safety first) and answer for them.
 
 ## A spam filter built two ways
 
-A spam filter can be written as rules by a person, or learned from mail that people have labelled. Both are built with the same cycle of work.
+Spam filters illustrate the difference between writing rules by hand and learning them. Both follow the same cycle of work; only the second step differs.
 
 ```figure
 spamtwo
-The cycle for both filters. Only the second step differs. Evaluating means counting how much spam the filter catches and how much genuine mail it wrongly catches.
+One cycle of work, with a choice at the second step: write rules by hand, or train a model.
 ```
 
-Built by hand, the second step means writing rules. A person can list signs of spam: words of urgency ("urgent", "immediately"), of distress or fear, a push to "click the link" (often to an address that does not match the sender), offers that play on the fear of missing out, and words such as "free", "credit card", "4U" and "amazing". Each sign becomes a rule:
+The cycle is: study the spam, then either write rules by hand or train a model on labelled mail, then evaluate. Evaluating means counting how much spam is caught and how much genuine mail is wrongly caught. If the result is good enough, launch. If not, analyse the errors and go back to studying the spam.
+
+### By hand
+
+A person studies spam and lists the signs. Urgency ("urgent", "immediately"). Distress or fear. A push to "click the link", often to an address that does not match the sender. Offers that play on the fear of missing out. Words such as "free", "credit card", "4U", "amazing".
+
+Each sign becomes a rule:
 
 ```java
 // Written by a person: each sign of spam is one rule.
@@ -150,143 +234,195 @@ static boolean isSpam(String text) {
 }
 ```
 
-Run the rule on the three mails below in your head before reading where each went.
+Run the code in your head on three mails. "Are you free on Friday?", "Your credit card statement", "Win a fr3e phone today". Where does each go?
 
 ```figure
 rulesfail
-The word list fails both ways. The first two mails are genuine and go to spam because of a listed word, underlined: false positives. The third is spam and reaches the inbox, because "fr3e" is not on the list: a false negative.
+Three mails and where the word-list filter sends them.
 ```
 
-Each problem is fixed with another rule or exception: trust mail from contacts, trust the bank's address, add "fr3e". After a few months the filter is a long list in which a new rule can break an old one and nobody remembers why line 212 is there. The rules also describe last month's spam, because a rule can only be written after someone has seen the spam it blocks.
+"Are you free on Friday?" contains "free" and goes to the spam folder. It is genuine: a false positive. "Your credit card statement" contains "credit card" and goes to spam. Also genuine: a false positive. "Win a fr3e phone today" spells it "fr3e", which is not in the list, so it reaches the inbox. It is spam: a false negative.
 
-Learned, the second step means training a model on mail labelled as spam or genuine; genuine mail is called **ham**. The learning algorithm looks for words that are unusually common in spam compared with ham. In a made-up pile of 100 spam and 100 ham mails, guess which of these four words points to spam and which says nothing, then look.
+Each problem is fixed by another rule or exception: trust mail from contacts, trust the bank's address, add "fr3e". Months later, the list is long. A new rule can break an old one. Nobody remembers why line 212 is there. And rules describe last month's spam: a rule is written only after someone has seen the spam it blocks.
+
+### Learned
+
+The other approach is to train on mail labelled spam or genuine. Genuine mail is called **ham**. The learning algorithm looks for words unusually common in spam compared with ham.
+
+Take a made-up pile of 100 spam and 100 ham mails. Of the words "free", "urgent", "meeting", and "the", which point to spam, and which say nothing?
 
 ```figure
 words
-How many of the 100 spam and the 100 ham mails contain each word, and the share of spam among the mails that contain it. "free" and "urgent" point to spam, "meeting" points away from it, and "the" is in almost every mail, so it says nothing either way.
+How many mails of each kind contain each word, and the spam share.
 ```
 
-The share for "free" is the spam mails that contain it over all the mails that contain it:
+"Free" and "urgent" point to spam. "Meeting" points away from it. "The" appears in almost every mail of both kinds and says nothing either way.
+
+The spam share for "free" is the number of spam mails containing it, divided by all mails containing it:
 
 $$
 \frac{60}{60 + 5} \approx 0.92
 $$
 
-So in this pile a mail with "free" is spam about 92 times in 100. Nobody typed "free is suspicious" or "ignore the word the": these facts were counted from labelled mail. A real learning algorithm combines the evidence from many words, and from other features such as the sender, measuring each one from the data in the same way.
+In this pile, a mail with "free" is spam about 92 times in 100. That holds for this pile, which is half spam and half ham. A different mix would give a different share.
 
-The learned filter is a much shorter program, easier to maintain, and usually more accurate. The special cases are still there, in the labelled mail and in the numbers training produced from it.
+The important thing is that nobody typed "free is suspicious" or "ignore the word the." Those patterns were counted from the labelled mail. A real learning algorithm combines evidence from many words and other features such as the sender, each measured from the data.
+
+### Hand-written versus learned
 
 | | By hand | Learned |
-| --- | --- | --- |
-| Who works out the logic | A person, by reading spam | Training, by counting labelled mail |
-| Where the logic is kept | In the code | In the data, and the numbers training produced |
-| When spam changes | A person writes and tests new rules | The model is trained again on new labelled mail |
+|---|---|---|
+| Who works out the logic | A person, reading spam | Training, from labelled mail |
+| Where the logic is kept | In the code | In the data and the trained numbers |
+| When spam changes | A person writes and tests new rules | Trained again on new labelled mail |
 | Why a mail was caught | The rule that fired | Often hard to say |
 | What it needs to start | Someone who knows spam | Many correctly labelled mails |
 | What it misses | Anything no rule covers | Anything the labelled mail lacked |
 
-How easily a person can see why a model gave its answer, the fourth row, is called **interpretability**; [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) weighs it against accuracy.
+The learned filter is a much shorter program, easier to maintain, and usually more accurate, given enough correctly labelled mail like the mail it will meet. The special cases are still there, in the labelled mail and in the numbers that training produced.
 
-## Retraining the filter as spam changes
+The "why a mail was caught" row is about **interpretability**: how easily a person can see why a model gave its answer. It is [weighed against accuracy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
 
-A learned filter keeps up with new tricks through new data. When readers report mails that say "fr3e" as spam, those mails join the labelled mail, and after the next training "fr3e" is one more counted pattern.
+## Retraining as spam changes
+
+A learned filter keeps up with new spam through new data. Readers report "fr3e" mails as spam. Those mails join the labelled mail. After the next training run, "fr3e" is one more learned pattern.
 
 ```figure
 retrain
-The retraining loop. None of its four steps needs a person to understand the new trick, so the loop can be automated, for example to run every night.
+The retraining loop: labelled mail, train, evaluate and launch, new reports.
 ```
 
-The loop is like a deployment pipeline with a test gate: a new model goes out only when its evaluation is good enough, as a build goes out only when it passes its tests.
+No step needs a person to understand the new trick, so the loop can be automated, for example every night. Think of it like a deployment pipeline with a test gate: a new model goes out only when its evaluation is good enough.
 
-An automated loop still depends on people. A person designs it, decides what counts as good enough, and watches the labels coming in: if many readers mark newsletters they are tired of as spam, the filter learns to treat those newsletters as spam. The loop also learns a trick only after mails that use it have been labelled, so a filter always runs a little behind the spammers, as [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) explains. [Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/) compares ways of retraining as data keeps arriving.
+The loop still depends on people. They design it, decide what counts as good enough, and watch the labels coming in. If many readers mark newsletters they are tired of as spam, the filter learns to treat those newsletters as spam.
+
+A trick is learned only after mails using it are labelled, so the filter [always runs a little behind the spammers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/). How often and how much to retrain is a design choice with [several approaches](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/).
 
 ## When to use machine learning
 
-Machine learning is the right tool when people cannot write the rule by hand, and there are many examples with known answers to learn it from.
+Machine learning is the right tool when two things hold: people cannot write the rule by hand, and there are many examples to learn from. For category and number uses, the examples need known answers. For finding groups, many cases are needed but no answers.
 
 ```figure
 when
-Two questions decide. A rule that is known and fixed is written by hand; an unknown rule with few examples gives a model too little to learn from.
+Two questions that decide whether to use machine learning.
 ```
 
-Payroll needs no learning: its rules are written down and exact (so many days, at such a rate, with this much tax), and a model learned from past payslips would be a slower, less exact copy that is sometimes wrong. The pass or fail rule in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is the same. At the other end, a handful of recorded cases is too little to learn from, because a few rows fit many different rules.
+If the rule is known and fixed, write it by hand. Payroll is the clearest example: so many days, at such a rate, this much tax. A model learned from past payslips would be slower, less exact, and sometimes wrong. The same goes for any [pass-or-fail rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) that can be written out completely.
 
-People cannot write the rule in six typical situations. The first is a task people can do for one case but not for all: sorting the objects in one photo into people, chairs and toys is easy, but cameras in 100 kindergarten rooms, each taking a photo a minute, make 100 × 60 × 8 = 48,000 photos in an eight-hour day. Medical scans are a harder case. An MRI scan is a stack of two-dimensional images, called slices, that together make a three-dimensional picture, and one scan can hold hundreds. Segmenting an organ means marking it in every slice.
+If you have only a handful of recorded cases, that is too little. A few rows fit many different rules, and the model cannot tell which one is right.
+
+When people cannot write the rule and enough data exists, machine learning fits. Here are six typical situations.
+
+### 1. People can do it for one case, not for all
+
+Sorting the objects in one photo into people, chairs, and toys is easy. But cameras in 100 kindergarten rooms, one photo a minute, over an eight-hour day: $100 \times 60 \times 8 = 48{,}000$ photos a day.
+
+A harder version is medical scans. An MRI scan is a stack of two-dimensional images called **slices**, which together form a three-dimensional picture. One scan can hold hundreds. **Segmenting** an organ means marking it in every slice.
 
 ```figure
 slices
-The organ marked in colour, inside the outline of the body. In one scan its shape changes from slice to slice, and the same slice differs in size, shape and position from one person to the next.
+Top: five slices from one scan, where the organ changes shape. Bottom: the same slice in three people, where the organ differs in size, shape, and position.
 ```
 
-By hand that is far too slow, and a fixed rule fails for both reasons the figure shows. A model trained on scans that experts have marked segments new scans, the same way every time.
+By hand, this is far too slow. A fixed rule fails because the organ's shape changes from slice to slice within one scan, and differs in size, shape, and position across people. A model trained on scans that experts have marked can segment new scans, by the same method every time.
 
-The second is a skill people have but cannot explain: recognising a friend's face, matching a fingerprint or a face to a person (biometrics), recognising speech, reading handwriting. Try to say what makes a handwritten 2 before looking.
+### 2. People have the skill, cannot explain it
+
+Recognising a friend's face, matching a fingerprint or face to a person (**biometrics**), recognising speech, reading handwriting. What makes a handwritten 2?
 
 ```figure
 twos
-Five shapes, each written by someone as a 2: a plain one, one with a loop, three straight strokes, a long tail, and one that could be read as a 7.
+Five shapes, each written by someone as a 2.
 ```
 
-Every rule either leaves out a real 2 or lets in something that is not one. The only definition that works is a large collection of shapes people wrote meaning 2, and a model learns from it. Its answers are not always right, and neither are a person's or a hand-written program's.
+A plain one, one with a loop, three straight strokes, a long tail, one that could be read as a 7. Any rule people have tried to write leaves out a real 2 or lets in something that is not one. What works is a large collection of shapes people wrote meaning 2 and a model that learns from it. The model is not always right. Neither is a person, nor a hand-written program.
 
-The third is a problem nobody has expertise in. Nobody has driven the ground a rover meets on Mars, and a radio signal takes about 3 to 22 minutes each way, so the rover cannot be steered live: it must judge the ground from its own camera images, and learning from images of terrain is one way to do that. Its images are also too many for people to study, which is the first situation again.
+### 3. Nobody has the expertise
 
-The fourth is a problem where each person needs a different answer. In personalised medicine the right treatment depends on a patient's history and the treatments already tried, and nobody can write separate rules for a million patients; a model with each patient's history among its features can suit its answer to each one. Recommendations are the same, and so is what each person counts as spam.
+Consider the ground a rover meets on Mars. Nobody has driven it. The radio signal takes about 3 to 22 minutes each way, so there is no live steering. While it drives itself, the rover must judge the ground from its own camera images. Learning from terrain images is one way. The images are also too many for people to study, which brings in situation 1 as well.
 
-The fifth is a pattern hidden in large data, which shows only across thousands of cases and many features: signs of a disease spread over dozens of test results, or structure in DNA. People cannot find it by reading the data, so they cannot write it as rules. Forecasting sales, prices or demand from years of records belongs here.
+### 4. Each person needs a different answer
 
-The sixth is a problem whose rules keep changing, as spammers and fraudsters change their methods; a model can be trained again on new examples.
+Personalised medicine: the right treatment depends on a patient's history and treatments already tried. Nobody can write separate rules for a million patients. A model with the history among its features can suit its answer to each one. The same applies to recommendations, and to what each person counts as spam.
+
+### 5. The pattern is hidden in large data
+
+Some patterns show only across thousands of cases and many features. Signs of disease spread over dozens of test results. Structure in DNA. People cannot find them by reading, so they cannot write them as rules. The same applies to forecasting sales, prices, and demand from years of records.
+
+### 6. The rules keep changing
+
+Spammers and fraudsters change their methods. A model can be trained again on new examples, as the retraining loop showed.
 
 ## A pattern is not a cause
 
-A model finds patterns: things that tend to occur together in the data. Two quantities are **correlated** when they tend to change together across cases.
+A model finds patterns: things that tend to occur together in its data. Two quantities that tend to change together across cases are called **correlated**.
 
 ```figure
 correlation
-Each dot is one case. In a positive correlation the two values rise together; in a negative one, one falls as the other rises; with no correlation there is no pattern.
+Three scatter plots: positive, negative, and no correlation.
 ```
 
-One thing causes another (**causation**) when changing the first changes the second. A correlation does not show which of the two causes the other, or whether either does.
+In a positive correlation, both quantities rise together. In a negative one, one falls as the other rises. With no correlation, neither tendency shows.
 
-In 2012 a short paper in the New England Journal of Medicine compared countries by chocolate eaten and Nobel prizes won, both per head of population, and found a strong correlation, with Switzerland top on both. The numbers are real, and eating chocolate does not help anyone win a Nobel prize. Think of a third thing that could raise both before looking.
+**Causation** means that changing the first quantity changes the second. A correlation does not show which causes the other, or whether either does. It can also be chance, which is more likely with few cases.
+
+In 2012, a short paper in the New England Journal of Medicine compared countries by chocolate eaten and Nobel prizes won, both per head. There was a strong correlation, with Switzerland top on both. The numbers are real, but they do not show that eating chocolate helps anyone win a Nobel prize.
+
+What third thing could raise both?
 
 ```figure
 confounder
-Wealth raises both chocolate eating and Nobel prizes, so the two go together (the dashed line) although neither causes the other. An arrow here means "raises".
+Wealth raises both chocolate consumption and Nobel prizes. The two go together, but neither causes the other.
 ```
 
-Rich countries can afford chocolate, a luxury, and spend more on research and universities, which leads to prizes. A hidden common cause like this is called a **confounder**. Engineers meet the same thing in monitoring: if two unrelated services slow down every night at 2 a.m., the cause is usually something that loads both, such as a backup job, and restarting one does nothing for the other.
+The likely reason is wealth. Rich countries can afford chocolate, a luxury, and spend more on research and universities, which leads to prizes. A hidden common cause like this is called a **confounder**.
 
-A model uses whatever correlations its data contains, and cannot tell a cause from a common cause. For prediction that is often fine: chocolate sales would estimate the prizes of countries like the ones the model learned from fairly well, because the link through wealth is real. For deciding what to change it fails: more chocolate would not raise a country's wealth, or its prizes. Knowing what a change will do needs the cause, which usually takes an experiment or knowledge of the field.
+The same thing happens in monitoring. Two unrelated services slow every night at 2 a.m. The likely cause is something that loads both, such as a backup job. Restarting one does nothing for the other.
 
-In a famous story from shopping data, shoppers who bought diapers on Friday evenings often bought beer too: young parents sent out for diapers picked up something for the weekend. It is traced to a United States drugstore chain's receipts in the early 1990s, but accounts differ and the chain is said never to have moved the products together, so it is best read as an illustration. A rule "people who buy X tend to buy Y" is an association rule, which [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) explains; plainer examples are milk with bread, or milk with butter and eggs.
+A model uses whatever correlations its data holds. It cannot tell a cause from a common cause.
 
-An association rule is a correlation between purchases: it says that two items go together, and nothing about why. Here the likely common cause is the shopper, a young parent at the end of the week. A shop can still place the items together, or suggest one to buyers of the other, because those uses need only that the items go together; it would be wrong to conclude that one purchase makes people buy the other.
+- **For prediction**, this is often fine. Chocolate sales would estimate prizes fairly well, for countries like those the model learned from, as long as the link through wealth holds.
+- **For deciding what to change**, it fails. More chocolate would not raise a country's wealth, or its prizes.
+- Knowing what a change will do needs the cause. That usually requires an experiment, or knowledge of the field.
+
+A famous shopping story: people who bought diapers on Friday evenings often bought beer too. Young parents sent out for diapers picked up something for the weekend. The story is traced to a 1992 study of a United States drugstore chain's receipts, which is said to have found the two bought together between 5 and 7 in the evening. The Friday and the young parents seem to have been added in the retelling. Accounts differ on whether any data stood behind it, and the chain is said never to have moved the products together. It is best read as an illustration.
+
+"People who buy X tend to buy Y" is an [association rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). Plainer examples: milk with bread, milk with butter and eggs. An association rule says two items go together, nothing about why. In the story, the likely common cause is the shopper, a young parent at the end of the week.
+
+A shop can still place the items together, or suggest one to buyers of the other. Those uses need only that the items go together. It would be wrong to conclude that one purchase makes people buy the other.
 
 ## What to remember
 
-- Machine learning suits decisions made many times, from data, by a rule nobody can write in full. Most uses give a category, a number or groups.
-- A false positive flags a case that is fine; a false negative misses one that should be flagged. Each kind has its own acceptable rate, set by its cost, and a rate times the number of checks gives the mistakes a day.
+- Machine learning suits decisions made many times, from data, by a rule nobody can write in full. Most uses give a category, a number, or groups.
+- A false positive flags a case that is fine. A false negative misses one that should be flagged. Each has its own acceptable rate, set by its cost. Rate times number of checks equals mistakes in a day.
 - Where a wrong action is costly, a flag starts a check by a person.
-- A hand-written and a learned spam filter share one cycle; only the build step differs. Retraining can be automated, and people still design and watch it.
-- Write the rule by hand when it is known and fixed; learn it when it is not, from many examples with answers.
-- A correlation can come from a confounder. It is enough to predict with, and not enough to decide what to change.
+- A hand-written and a learned spam filter follow the same cycle; only the build step differs. Retraining can be automated, but people still design and watch it.
+- Rule known and fixed: write it by hand. Rule not known, many examples: learn it.
+- A correlation can come from a confounder. That is often enough to predict with, but not enough to decide what to change.
 
 ## Test yourself
 
-1. A hospital uses a model to flag X-rays that may show a broken bone, and a doctor looks at every flagged X-ray. Which mistake is worse here, a false positive or a false negative, and how should the model be set?
-2. Would you use machine learning for each of these: working out the tax on an invoice; spotting faulty parts in photos from a production line that takes ten pictures a second; suggesting the next song for one listener?
-3. Spammers start writing "fr3e" instead of "free". What has to happen in each kind of spam filter before such mail is caught?
-4. People who carry a lighter are more likely to get lung cancer than people who do not. Does carrying a lighter cause lung cancer? Would "carries a lighter" still help a model predict who gets it?
-5. Draw from memory the four outcomes of a spam filter as a two by two table, and mark the false positive and the false negative. Then name the filter's task, performance measure and experience, as the first post of this week defines them.
+1. A hospital model flags X-rays that may show a broken bone. A doctor looks at every flagged one. Which mistake is worse, a false positive or a false negative? How should the model be set?
+
+2. Machine learning or not? (a) Tax on an invoice. (b) Faulty parts in photos from a production line, ten pictures a second. (c) The next song for one listener.
+
+3. Spammers write "fr3e" for "free". What has to happen in each kind of filter before such mail is caught?
+
+4. People who carry a lighter get lung cancer more often than people who do not. Does the lighter cause it? Would "carries a lighter" still help a model predict lung cancer?
+
+5. Draw from memory the four outcomes of a spam filter, in a two-by-two grid. Mark the false positive and the false negative. Then name the task, the performance measure, and the experience.
 
 > **Answers.**
 >
-> 1. A false negative is worse. A missed fracture leaves a patient untreated, while a false positive costs a doctor a minute to look at the X-ray and clear it. Since a doctor checks every flag anyway, the model should be set to flag generously: more false alarms, fewer missed fractures.
-> 2. The tax: no. Its rules are known and exact, so write them by hand. The faulty parts: yes. There are far too many photos for people to check, and what a fault looks like is hard to put into rules. The songs: yes, because each listener needs a different answer.
-> 3. In the hand-written filter, a person must notice the trick, write a rule for it, test the rule and deploy it. In the learned filter, mails containing "fr3e" must be labelled as spam, for example when readers report them, and the model must be trained again on the updated mail. If the retraining loop is automated, that happens on its next run.
-> 4. No. Smoking causes both: smokers carry lighters, and smoking causes lung cancer, so smoking is the confounder. The feature would still help a model predict, because the correlation is real, but taking people's lighters away would not lower their risk.
-> 5. Columns: sent to spam, or let into the inbox. Rows: the mail is spam, or ham. Ham sent to spam is the false positive; spam in the inbox is the false negative. The task is sorting mail into spam or ham, the performance measure is how much spam it catches and how much ham it wrongly catches, and the experience is the labelled mail.
+> 1. A false negative is worse. A missed fracture leaves the patient untreated. A false positive costs a minute of a doctor's time to clear it. So set the model to flag generously: more false alarms, fewer missed fractures.
+>
+> 2. (a) Tax: no. The rules are known and exact. (b) Faulty parts: yes. Too many photos for people, and a fault is hard to put into rules. (c) Next song: yes. Each listener needs a different answer.
+>
+> 3. By hand: a person notices the trick, writes a rule for "fr3e", tests it, and deploys it. Learned: such mails get labelled spam (for example, reported by readers), and the model is trained again on the updated mail. In an automated loop, it is caught on a later run, once enough are labelled.
+>
+> 4. The lighter does not cause it. Smoking is behind both: smokers carry lighters, and smoking causes lung cancer. Smoking is the confounder. "Carries a lighter" would still help a model predict, because the correlation is real. But taking lighters away would not lower the risk.
+>
+> 5. Columns: sent to spam, let into the inbox. Rows: spam, ham. Ham sent to spam is a false positive. Spam in the inbox is a false negative. Task: sort mail into spam or ham. Performance measure: how much spam is caught, and how much ham is wrongly caught. Experience: the labelled mail.
 
 ## Figures
 
@@ -348,7 +484,7 @@ An association rule is a correlation between purchases: it says that two items g
 ```
 
 ```html figure=recommend
-<svg viewBox="0 0 300 222" role="img" aria-label="A table of four films and two viewers. Top panel, similar people: viewer A watched films 1, 2 and 3; viewer B watched films 1 and 2, and film 3 is suggested to B. Bottom panel, similar items: the genres are crime, drama, comedy and crime; viewer B watched films 1 and 2, and film 4, a crime film like film 1, is suggested.">
+<svg viewBox="0 0 300 228" role="img" aria-label="A table of four films and two viewers. Top panel, similar people: viewer A watched films 1, 2 and 3; viewer B watched films 1 and 2, and film 3 is suggested to B. Bottom panel, similar items: the genres are crime, drama, comedy and crime; viewer B watched films 1 and 2, and film 4, a crime film like film 1, is suggested.">
   <style>.recommend-on { fill: var(--fg); }</style>
   <text class="fig-note" x="8" y="16">film</text>
   <text class="fig-note" x="122" y="16" text-anchor="middle">1</text>
@@ -390,7 +526,7 @@ An association rule is a correlation between purchases: it says that two items g
   <rect class="recommend-on" x="165" y="189" width="10" height="10"/>
   <rect class="fig-box" x="196" y="184" width="44" height="20"/>
   <rect class="fig-box fig-focus" x="244" y="184" width="44" height="20"/>
-  <text class="fig-text" x="266" y="218" text-anchor="middle">suggest</text>
+  <text class="fig-text" x="292" y="218" text-anchor="end">suggest</text>
 </svg>
 ```
 
@@ -557,8 +693,8 @@ An association rule is a correlation between purchases: it says that two items g
   <path class="fig-line" d="M8 120 H292" stroke-dasharray="4 3"/>
   <text class="fig-note" x="60" y="34" text-anchor="middle">$36,000 at once</text>
   <text class="fig-note" x="60" y="166" text-anchor="middle">reported</text>
-  <text class="fig-text" x="224" y="90" text-anchor="middle">structuring</text>
-  <text class="fig-note" x="224" y="104" text-anchor="middle">four of $9,000</text>
+  <text class="fig-text" x="224" y="82" text-anchor="middle">structuring</text>
+  <text class="fig-note" x="224" y="96" text-anchor="middle">four of $9,000</text>
   <text class="fig-note" x="224" y="166" text-anchor="middle">none reported</text>
   <text class="fig-note" x="92" y="115">$10,000 limit</text>
 </svg>
@@ -646,8 +782,8 @@ An association rule is a correlation between purchases: it says that two items g
   <text class="fig-text" x="8" y="149">the</text>
   <rect class="words-spam" x="64" y="134" width="133" height="10" data-value="95" data-dim="w"/>
   <rect class="words-ham" x="64.5" y="146.5" width="133.4" height="9"/>
-  <text class="fig-note" x="201" y="143">95</text>
-  <text class="fig-note" x="202.4" y="155">96</text>
+  <text class="fig-note" x="201" y="141">95</text>
+  <text class="fig-note" x="202.4" y="157">96</text>
   <text class="fig-note" x="292" y="149" text-anchor="end">0.50</text>
 </svg>
 ```
