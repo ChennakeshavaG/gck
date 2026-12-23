@@ -173,7 +173,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 - [x] introduction-to-machine-learning/week-01/01-what-machine-learning-is
 - [ ] introduction-to-machine-learning/week-01/02-where-machine-learning-is-used
-- [ ] introduction-to-machine-learning/week-01/03-when-the-data-is-wrong
+- [x] introduction-to-machine-learning/week-01/03-when-the-data-is-wrong
 - [ ] introduction-to-machine-learning/week-01/04-kinds-of-learning
 - [ ] introduction-to-machine-learning/week-01/05-supervised-learning
 - [ ] introduction-to-machine-learning/week-01/06-unsupervised-learning

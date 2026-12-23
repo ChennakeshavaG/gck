@@ -1,140 +1,190 @@
 ---
-title: "[Draft] When the training data is wrong"
+title: "When the training data is wrong"
 date: 2026-10-24
-description: "A model learns whatever its training rows hold, so a rare class, rows that do not represent the real cases, labels that copy biased past decisions, or wrong values give a model that scores well and fails in use. Looking at the data before training finds most of these problems."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Four problems in training data that produce models with good scores and bad results, and how to spot them before training."
 ---
 
-A model is built from its training data, so it can be no better than that data. Four problems with training data are common, and each enters at a different point.
+A [model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is built from its training data. It can be no better than that data. This post covers four common problems that can each give a model a good overall score while it fails on the cases it was built for. Most of them can be found by looking at the data before any model is trained.
+
+Each problem enters at a different point on the path from the real world to the finished model.
 
 ```figure
 stages
-The arrows show the data flowing from the cases in the world to the training rows, and the last one is training, which builds the model from those rows. Each problem is joined to the step where it enters, and the model learns whatever reaches it.
+Path from the world to the model, showing where each data problem enters.
 ```
 
-Each problem can give a model with a good overall score that fails on the cases it was built for. Most of them can be found by looking at the data before any model is trained.
+The world itself may have one class that is rare: class imbalance. When rows are collected, the mix of cases may differ from what the model will meet: a biased sample. When those rows are labelled, the labels may copy decisions people made in the past. A wrong label can also slip in at that step. And when values are entered, typing mistakes creep in: wrong values. The last arrow is [training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): the model learns whatever reaches it.
 
 ## A model learns only what its examples show
 
-The model is the program that training produces, and the learning algorithm is the procedure that training runs ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). The algorithm searches for a model that gives the known answers for the training rows, so the model learns whatever the rows hold: a real pattern, a quirk of how the data was collected, or a mistyped label. The rows are its only evidence, so it cannot tell these apart.
+Recall that a model is the program that training produces, and a [learning algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is the procedure training runs. The algorithm searches for a model that gives the known answers for the training rows. So it learns whatever the rows hold: a real pattern, a quirk of how the data was collected, a mistyped label. The rows are its only evidence. It cannot tell these apart.
 
-A different learning algorithm does not fix a problem in the data on its own, because every algorithm learns from the same rows. The fix is in the data, usually found with someone who knows the domain well enough to say whether the rows look like the real cases.
+A different learning algorithm, on its own, does not fix a data problem. It still learns from the same rows. The fix is in the data, and it usually needs someone who knows the domain well enough to say whether the rows look like the real cases.
 
 ## Class imbalance
 
-The label is the column the model is trained to give. When its values are categories, each value is a class, such as pass or fail ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). **Class imbalance** means that one class is far more common in the data than another.
+A [label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is the column the model is trained to give. When its values are categories, each value is a [class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), such as pass or fail. **Class imbalance** means one class is far more common in the data than another.
+
+Take a running example: 10,000 product reviews, each labelled with a sentiment. 9,900 are positive and 100 are negative. Only one review in a hundred is negative.
 
 ```figure
 classcount
-10,000 product reviews, each labelled with its sentiment. Each mark stands for 100 reviews: 9,900 are positive and 100 negative, one in a hundred.
+Ten thousand reviews shown as a grid of marks, one per hundred reviews. Ninety-nine are positive; one is negative.
 ```
 
-Positive and negative here are only class names. In [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/), "positive" is the answer a check looks for, such as "fraud": a **false positive** is a case flagged that is really fine, and a **false negative** is a case missed that should have been flagged. In that sense the class looked for here is the negative reviews, which a company most wants to find because they point at problems with the product.
+The words "positive" and "negative" here are only class names. They are different from the "[positive](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)" of a check, which is the answer being looked for, such as "fraud." A [false positive](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) is a case flagged that is really fine; a [false negative](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) is a case missed that should have been flagged. In that sense, the class being looked for in this example is the negative reviews: the company most wants to find them because they point at problems with the product.
 
-Most learning algorithms look for the model whose total error over the training rows is smallest, and every row counts the same. A model that answers "positive" for every review is wrong only on the 100 negative rows. Before reading the figure, decide: model B catches 60 of the 100 negative reviews and wrongly calls 80 positive reviews negative. Does it make fewer mistakes than "always positive"?
+### Why training drifts to the common class
+
+Most learning algorithms look for the model with the smallest total error over the training rows. Every row counts the same, unless the algorithm is told otherwise.
+
+Consider a model that always says "positive." It is wrong only on the 100 negative rows, so its total mistakes on the training set are 100.
+
+Now suppose model B catches 60 of the 100 negative reviews, but it wrongly calls 80 positive reviews negative. Does model B make fewer mistakes than "always positive"?
+
+No. It makes more. Model B misses 40 negative reviews (the 100 it should catch minus 60) and adds 80 false calls, for a total of 120 mistakes. That is worse than 100.
 
 ```figure
 mistakes
-Mistakes on the 10,000 training rows. Model B makes more mistakes than "always positive" and model C fewer: a model beats "always positive" only if it catches more negative reviews than the positive ones it wrongly calls negative.
+Total mistakes on the training rows for three models: always positive, model B, and model C. The dashed line marks the 100 mistakes of always positive.
 ```
 
-With only 100 negative examples to learn from, a rule like model C's, one that picks out negative reviews without catching many positive ones, is hard to find. So the algorithm often settles on a model close to "always positive", and in the extreme case the model says "positive" every time.
+Model C also catches 60, but it wrongly calls only 30 positive reviews negative. Its total is 40 missed plus 30 false, which is 70. That is better than "always positive."
 
-Suppose the reviews are split in the usual way: three quarters for training, and one quarter held back as the **test set**, rows the model never learns from and that are used only to score it. A model's **accuracy** is the share of its predictions that are correct:
+When every mistake counts the same, a model beats "always positive" only if it catches more negative reviews than the positive ones it wrongly calls negative. Model B scores 60 catches against 80 false calls. Model C scores 60 catches against 30 false calls.
+
+There are only 100 negative examples to learn from. A rule like model C's, which picks out negative reviews without catching many positive ones, is hard to find. So the algorithm often settles close to "always positive." In the extreme case, it says "positive" every time.
+
+### Why accuracy hides it
+
+The usual split is three quarters of the data for training, one quarter held back. The held-back part is the **test set**: rows the model never learns from, used only to score it. **Accuracy** is the share of predictions that are correct:
 
 $$
-\text{accuracy} = \frac{\text{correct predictions}}{\text{all predictions}}
+\text{accuracy} = \frac{
+\text{correct predictions}
+}{
+\text{all predictions}
+}
 $$
 
-Guess the accuracy of "always positive" on the test set before reading the figure.
+Before looking at the numbers, think: what is the accuracy of "always positive" on the test set?
 
 ```figure
 accuracy
-The accuracy of "always positive", worked out on the test set: 99 percent, with none of the 25 negative reviews found.
+The split, the test predictions, and the final score for a model that always says positive.
 ```
 
-Accuracy adds the mistakes of both classes into one number, and 25 negative reviews are too few to move it. An alert that never fires behaves the same way: it is correct in every minute when nothing is wrong, which is almost every minute, and it misses every outage.
+The split keeps about the same mix in both parts: 7,500 training rows with 75 negative, and 2,500 test rows with 25 negative. The model says positive to all 2,500. It is right on 2,475 and wrong on all 25 negative reviews. The accuracy is $2{,}475 / 2{,}500 = 0.99$, or 99 percent. Negative reviews found: 0 out of 25.
 
-Counting the mistakes for each class, on the same test rows, shows the problem. A **confusion matrix** counts, for each actual class, how many rows the model put in each class. The four outcomes of a fraud check in the previous post form one too.
+Accuracy adds the mistakes of both classes into one number. The 25 negative reviews are too few to move it. The same behaviour shows up in other settings: an alert that never fires is correct in every minute when nothing is wrong, which is almost every minute, and misses every outage.
+
+### What shows it: the confusion matrix and recall
+
+Count the mistakes for each class, on the same test rows. A **confusion matrix** shows, for each actual class, how many rows the model put in each class. (The [four outcomes of a fraud check](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) form a confusion matrix too.)
 
 ```figure
 matrix
-The confusion matrix of "always positive" on the 2,500 test reviews. The correct answers lie on the diagonal from top left to bottom right. The "says negative" column is empty: the model never gives the rare class.
+Confusion matrix for the always-positive model on the 2,500 test reviews, with recall for each class. The shaded cells, from top left to bottom right, are the correct answers.
 ```
 
-The **recall** for a class is the share of that class's rows that the model labels correctly:
+The "says negative" column is empty: the model never gives the rare class.
+
+**Recall** for a class is the share of that class's rows that the model labels correctly. It needs at least one row of the class in the test set.
 
 $$
-\text{recall} = \frac{\text{correct in the class}}{\text{rows in the class}}
+\text{recall} = \frac{
+\text{correct in the class}
+}{
+\text{rows in the class}
+}
 $$
 
-For the negative class it is $0 / 25 = 0$, and for the positive class $2{,}475 / 2{,}475 = 1$. A recall of 0 means the model is no use for finding that class, whatever its accuracy. Compare any accuracy, too, with the share of the most common class: always giving that class scores exactly that share, here 99 percent. [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) does this with 45 cats and 5 dogs.
+For the negative class, recall is $0 / 25 = 0$. For the positive class, recall is $2{,}475 / 2{,}475 = 1$. A recall of 0 means the model is no use for finding that class, whatever the accuracy says.
 
-Class imbalance is normal in many uses. Genuine card payments far outnumber fraudulent ones, and most medical scans show no disease. In fraud detection the rare class is the one that counts.
+A good check: compare any accuracy with the share of the most common class in the same rows. Always giving that class scores exactly that share. Here the most common class is 99 percent of the test rows, so a model that always picks it reaches 99 percent. This is the same comparison used for the [45 cats and 5 dogs](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
+
+Class imbalance is normal in many real uses. Genuine card payments far outnumber fraudulent ones. Most medical scans show no disease. In fraud detection the rare class is the one that counts.
 
 ## Biased samples
 
-In statistics the **population** is every case of interest, and a **sample** is the part of it that was collected. Here a sample is the whole set of rows, not one row. For a model, the population is the cases it will meet once it is in use. A **biased sample** is training data whose mix of cases differs from that population because of how the data was collected: some kinds of case are common in the data and rare in use, or the other way round.
+**Population**, in statistics, is every case of interest. For a model, that means the cases it will meet once it is in use. A **sample** is the part of the population that was collected; here it means the whole set of rows, not a single row.
+
+A **biased sample** is training data whose mix of cases differs from that population because of how the data was collected. Some kinds of case end up common in the data and rare in use, or the other way round.
 
 ```figure
 mix
-Class imbalance can be true to the world: negative reviews are as rare in use as in training. A biased sample is not: the shares differ. The face shares are made up for the drawing.
+Share bars comparing training and use for class imbalance and for a biased sample. The face shares are made up.
 ```
 
-Class imbalance is about the label column. A biased sample can be skewed in any property of the rows, the label or anything else. In a collection of face photos used to recognise people, the label is the person's name. Every person can have plenty of photos, so no class is rare, and yet dark-skinned faces can still be few.
+Class imbalance is about the label column: negative reviews are 1 in 100 in both training and use. The shares match; the rarity can be true to the world. A biased sample can be skewed in any property of the rows, label or anything else. Consider face photos used to recognise people. The label is the person's name. Every person can have plenty of photos, so no class is rare. But dark-skinned faces can still be few in the training data while making up a large share of the people the system will serve.
 
-A biased sample also hides from the usual check, because the test rows are normally taken from the same collection as the training rows and have the same gap. Guess how far the overall score falls when a model is wrong on one in five of the dark-skinned faces in such a test set.
+The usual check hides the problem. Test rows are normally taken from the same collection as the training rows, so they carry the same gap.
+
+Suppose the test set has 1,000 faces from that collection, and the model is wrong on one in five of the dark-skinned faces. How far does the overall score fall?
 
 ```figure
 pergroup
-Made-up scores on 1,000 test faces from the same collection, 50 of them dark-skinned. Wrong on 10 of those 50, the model still scores 97 percent overall. Scored per group, it is 98 percent against 80.
+Per-group accuracy on 1,000 test faces, with made-up numbers.
 ```
 
-So the way to see the problem is to score the model separately for each group of people it must work for. A sign-up form tested only with plain English names fails in the same way: every test passes, and then it rejects the first real name with an apostrophe or an accent.
+Hardly at all. With 950 light-skinned faces (19 wrong, 98 percent) and 50 dark-skinned faces (10 wrong, 80 percent), the overall score is about 97 percent. The 10 mistakes on a group of 50 barely dent a total of 1,000.
 
-Two real cases:
+The way to see it: score the model separately for each group of people it must work for. This needs enough test rows of each group to make the score meaningful.
 
-- In 2015 the automatic labelling in Google Photos tagged photos of two Black people as gorillas. Google published no cause; the usual explanation is that the photos the model learned from held too few dark-skinned faces. The fix reported in 2018 was to stop the app from using the labels gorilla, chimp, chimpanzee and monkey.
-- In 2019 the US National Institute of Standards and Technology (NIST) tested 189 face recognition algorithms. Many made false matches 10 to 100 times more often for Asian and Black faces than for white faces. A false match is a false positive: the system says two photos show the same person when they do not. Some algorithms developed in Asia showed a much smaller gap for Asian faces. NIST did not study the cause but named the training data as a possible one, and found the most even-handed algorithms among the most accurate. Such systems have improved since.
+The same kind of failure happens in software. A sign-up form tested only with plain English names passes every test. It rejects the first real name with an apostrophe or an accent.
 
-A biased sample breaks the IID assumption, short for independent and identically distributed: the training rows and the rows met in use do not come from the same distribution, the same chances for each possible value ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)).
+Two real cases show what this looks like at scale.
+
+In 2015, automatic labelling in Google Photos tagged photos of two Black people as gorillas. Two former Google employees later said that the photos the model learned from included too few of Black people. The fix reported in 2018: the app stopped using the labels gorilla, chimp, chimpanzee, and monkey.
+
+In 2019, the US National Institute of Standards and Technology (NIST) tested 189 face recognition algorithms. Many made false matches 10 to 100 times more often for Asian and Black faces than for white faces. A **false match** is a false positive: the system says two photos show the same person when they do not. Some algorithms developed in Asia showed a much smaller gap for Asian faces. NIST did not study the cause but named training data as a possible one. The most even-handed algorithms were also among the most accurate. Later NIST tests still find differences between groups.
+
+A biased sample breaks the [IID assumption](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). IID (independent and identically distributed) requires that training rows and the rows met in use come from the same [distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), the same chances for each possible value. When the training mix differs from the mix in use, the "identically distributed" part is what fails.
 
 ## Labels that copy past decisions
 
-Sometimes the rows do match the real cases, and the problem is in the labels. When a label records a decision people made in the past, such as whom to hire or whom to lend to, the model learns to repeat those decisions, including any preference for one group over another.
+The rows can match the real cases, and the problem can still be in the labels.
+
+When a label records a decision people made in the past (whom to hire, whom to lend to), the model learns to repeat those decisions, including any preference for one group over another.
 
 ```figure
 copied
-An experimental tool that Amazon built from 2014 to score job applicants' CVs. The rows matched the past applicants; the label most likely held past hiring decisions, and the tool learned their preference for men.
+An experimental tool trained on past CVs, showing how past decisions, most likely on whom to hire, are copied into the model.
 ```
 
-The tool learned from ten years of the company's CVs, most of them from men. That was true of the people who had applied, so the rows were not a biased sample of past applicants. What the tool was trained to predict was never made public. The company dropped the tool, and the story was reported in 2018.
+Amazon built an experimental tool from 2014 to score job applicants' CVs. It was trained on past CVs spanning 10 years, most of which came from men. This was true of the people who had applied, so the data was not a biased sample of past applicants. The news report does not say what the tool was trained to predict, but it was most likely the past decisions on whom to hire. The model learned to prefer men. A new CV that included "women's chess club captain" was marked down. Amazon dropped the tool. The story was reported in 2018.
 
-More data of the same kind does not cure this, because more past decisions carry the same preference. A model copies a pattern in past decisions as readily as any other pattern.
+More data of the same kind does not cure this. More past decisions carry the same preference. A model copies this pattern as readily as any other.
 
 ## Wrong values
 
-**Wrong values** are entries that do not record what really happened: an age of 250, a height in feet in a column of centimetres, a price in the wrong currency, the same row stored twice, or a clearly unhappy review labelled positive. A missing value, a blank where something should have been recorded, causes similar trouble.
+**Wrong values** are entries that do not record what really happened: an age of 250, a height in feet in a column of centimetres, a price in the wrong currency, the same row stored twice, a clearly unhappy review labelled positive. A **missing value** is a blank where something should have been recorded, and it causes similar trouble.
 
 ```figure
 wrong
-Five rows of a patient table. Rows 2, 3 and 5 hold wrong values, and row 4 has a missing value.
+A patient table with five rows, showing an impossible age, a height in the wrong unit, a missing height, and a duplicate row.
 ```
 
-A model learns from a wrong label as readily as from a right one, because it has no way to tell them apart. A few wrong values among thousands of rows do little harm. Many of them, or wrong values that follow a pattern, such as every record from one hospital entered in a different unit, teach the model something false. Fixing or removing them is part of cleaning the data, one of the steps of preparing it.
+A model learns from a wrong label as readily as from a right one. It has no way to tell them apart. A few wrong values among thousands of rows usually do little harm. Many wrong values, or wrong values that follow a pattern (every record from one hospital in a different unit), teach the model something false.
+
+Fixing or removing wrong values is part of [cleaning the data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/), one of the steps of preparing it. [Missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) and ways to fill a gap are covered there too.
 
 ## Look at the data before training
 
-None of these problems makes itself known. A model trained on imbalanced, biased or wrong data runs without errors and reports a score, which may be excellent, like the 99 percent above. The problems are found by looking at the data before a model is chosen.
+None of these problems makes itself known. Training on such data runs without errors and reports a score, maybe an excellent one, like the 99 percent above. They are found by looking at the data before a model is chosen.
 
-**Exploratory data analysis** (EDA) is looking at a data set, with counts, summary numbers and charts, to learn what it holds before choosing or training a model. There is no fixed checklist with limits that make a model's output acceptable: what a data set needs depends on what it holds and what the model is for. A few first steps apply to almost every table:
+**Exploratory data analysis** (EDA) is looking at a data set, with counts, summary numbers, and charts, to learn what it holds before choosing or training a model.
+
+Is there a fixed checklist, with limits that make a model's output acceptable? No. What a data set needs depends on what it holds and what the model is for. But there are first steps that apply to almost every table:
 
 1. Count the rows of each class. This finds class imbalance.
-2. For each feature, a column the model uses as input, look at its smallest and largest values, its average, how many values are missing, and a **histogram**: a bar chart of how many rows fall in each range of values. This finds impossible values and mixed units, and shows the shape of each feature's distribution.
-3. Read some rows, picked at random, with their labels. This finds wrong labels, which no count or chart shows: a wrong label is still a valid class, so it counts and plots like a right one.
-4. Compare the data with the cases the model will meet: where, when and from whom the rows were collected, how many rows there are for each group, and how the labels differ between groups. This finds biased samples and labels that copy past decisions, and usually needs someone who knows the domain.
-5. Check what the learning algorithm assumes about the data, and whether the data fits it.
+2. For each feature (a column the model uses as input): look at the smallest and largest values, the average, the number missing, and a histogram. A **histogram** is a bar chart of how many rows fall in each range of values. This finds impossible values and mixed units, and shows the shape of each feature's distribution.
+3. Read some rows, picked at random, with their labels. This finds wrong labels. Usually no count or chart shows these: a wrong label is still a valid class and counts and plots like a right one.
+4. Compare the data with the cases the model will meet: where, when, and from whom it was collected, how many rows exist for each group, and how labels differ between groups. This finds biased samples and labels that copy past decisions. It usually needs someone who knows the domain.
+5. Check what the learning algorithm assumes about the data, and whether the data fits.
 
-The first step is one line of code. In Python, pandas is the usual library for tables:
+Step 1 is one line of code. pandas is the usual Python library for tables:
 
 ```python
 import pandas as pd
@@ -153,64 +203,95 @@ positive    9900
 negative     100
 ```
 
-In database terms it is `SELECT sentiment, COUNT(*) FROM reviews GROUP BY sentiment`. Counted first, the 9,900 to 100 split would have been seen, and dealt with, before any model was trained.
+In database terms: `SELECT sentiment, COUNT(*) FROM reviews GROUP BY sentiment`.
 
-A histogram of one feature can show several things at once.
+Counted first, the 9,900-to-100 split is seen, and dealt with, before any model is trained.
+
+Step 2, the histogram, can show several things at once.
 
 ```figure
 incomes
-Made-up monthly incomes of a bank's customers. The first bar includes 180 rows of exactly 0, and a few very high incomes make a long tail to the right.
+Histogram of made-up monthly incomes, showing a cluster of zeros, a peak, and a long right tail.
 ```
 
-Some of the 180 may be people with no income, but often 0 has been typed where the value was not known, and a model would treat it as a real income. Someone who knows how the data was collected can say which.
+This histogram shows made-up monthly incomes of a bank's customers. The first band, 0 to 10 thousand, has 240 rows, and 180 of them are exactly 0. After that first band, the bars rise to a peak between 30 and 40 thousand, with 217 rows. To the right, a long tail stretches toward a few very high incomes.
 
-The tail is what the fifth step looks for. Some learning algorithms assume that each feature follows a normal distribution, the bell-shaped curve in which most values sit near the average. Incomes like these are not wrong, but they do not suit such an algorithm: the feature has to be transformed into a shape closer to the bell curve, or a different algorithm chosen.
+The 180 zeros raise a question. Some may be people with no income. But often 0 was typed where the value was not known. A model would treat it as a real income. Someone who knows how the data was collected can say which it is.
+
+The long tail is what step 5 looks for. Some learning algorithms assume each feature follows a [normal distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/): the bell-shaped curve where most values cluster near the average. These incomes are not wrong. They simply do not suit an algorithm that makes that assumption. The fix is to transform the feature to a shape closer to the bell curve, or to choose a different algorithm.
 
 ## What is done about each problem
 
-The four problems have different fixes, and later weeks teach them properly. For class imbalance:
+Different problems call for different fixes. Later posts cover [resampling for imbalanced data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/) and [cleaning data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) in detail. Here is a summary of each.
 
-- Collect more rows of the rare class, where that is possible.
-- Resample the training rows so that the classes are closer in size: copy rows of the rare class (oversampling), or leave out rows of the common class (undersampling).
+### Class imbalance
+
+- Collect more rows of the rare class, where possible.
+- **Resample** the training rows so the classes are closer in size. **Oversampling** copies rows of the rare class. **Undersampling** leaves out rows of the common class.
 - Weight the classes: tell the learning algorithm that a mistake on the rare class counts more than one on the common class.
-- Split the data in a stratified way: keep each class's share the same in the training and test sets, so the test set is sure to hold rows of the rare class.
-- Judge the model by its results for each class, such as the recall for the rare class, and never by accuracy alone.
+- Use a **stratified split**: each class's share is kept the same, as nearly as whole rows allow, in both training and test sets. This way the test set holds rows of the rare class. It requires that the data has more than a handful of rows of the rare class.
+- Judge by results for each class, such as recall for the rare class. Never by accuracy alone.
 
 ```figure
 resample
-Each mark is a row, and the squares are the rare class. Dashed squares are copies and dashed triangles are left out. Resampling evens out the classes in the training rows only; the test rows keep the real mix.
+Training rows as collected, then oversampled and undersampled, with test rows left at the real mix. Squares are the rare class. Dashed squares are copies, and dashed triangles are left out.
 ```
 
 Resampling and weighting change only the training. The test rows keep the real mix, because the test score is meant to say how the model will do on real cases.
 
-For a biased sample, collect rows for the missing groups, so the training data has the mix met in use, and check the model's results for each group before use, such as the rate of false matches for each skin tone. For labels that copy past decisions, more of the same data does not help: question what the label records, and compare the results for each group before use. Correct a wrong value where the true value can be found; otherwise remove it, or fill it in by a stated rule.
+Split first, then resample the training part. Resampling before the split can put copies of one row in both training and test, which can inflate the score.
+
+### Biased sample
+
+Collect rows for the missing groups, so the training data has the mix met in use. Check results for each group before use, such as the rate of false matches for each skin tone.
+
+### Labels that copy past decisions
+
+More of the same data does not help. Question what the label records. Compare results for each group before use.
+
+### Wrong values
+
+Correct a wrong value where the true value can be found. Otherwise remove it, or fill it in by a stated rule.
 
 ## What to remember
 
-- A model learns only what its training rows show. Another learning algorithm on the same rows meets the same problem; the fix is in the data.
-- Class imbalance: one class is far rarer than another. Always saying "positive" to 9,900 positive and 100 negative reviews is 99 percent accurate and finds no negative review. Compare any accuracy with the share of the most common class, and look at the confusion matrix and the recall for the rare class.
-- A biased sample has a different mix from the cases met in use, and the test rows share the gap: score the model for each group.
-- Labels that copy past decisions repeat their preference, and more of the same data does not cure it.
+- A model learns only what its training rows show. Another learning algorithm on the same rows meets the same problem. The fix is in the data.
+- Class imbalance: one class is far rarer. "Always positive" on 9,900 positive and 100 negative reviews is 99 percent accurate and finds no negative review. Compare accuracy with the share of the most common class. Look at the confusion matrix and the recall for the rare class.
+- Biased sample: different mix from the cases met in use. Test rows from the same collection share the gap. Score for each group.
+- Labels that copy past decisions repeat their preference. More of the same data does not cure it.
 - Wrong values are learned like any other value.
-- Before training, count the classes, look at every feature, read some rows, compare the data with the real cases, and check what the algorithm assumes.
+- Before training: count the classes, look at every feature, read some rows, compare with the real cases, check what the algorithm assumes.
 
 ## Test yourself
 
-1. In a table of card payments, 1 in 500 is a fraud. A model is 99.8 percent accurate on the test rows. What does that show, and what would you look at next? Is a fraud the model misses a false positive or a false negative?
-2. Name the problem in each case. (a) A speech recognition system learned from recordings of adults and makes many mistakes with children's voices. (b) In a table of patients, 3 in 100 have a disease, the same share as among the patients the model is for. (c) A column of heights in centimetres has a few values between 5 and 7.
-3. The training rows are resampled so that both classes are the same size. Why are the test rows left with their real mix?
-4. A face recognition model scores 99 percent on a test set taken from the same collection as its training photos. Why can that score hide a biased sample, and how would you check for one?
-5. A bank trains a loan model on its staff's past approvals, and the applicants in the data match today's. Which problem can the data still have, and would ten times as many past approvals help?
+1. A table of card payments has 1 fraud in every 500. A model is 99.8 percent accurate on the test rows. What does that tell you? What should you look at next? Is a missed fraud a false positive or a false negative?
+
+2. Name the problem.
+   (a) A speech recognition system learned from recordings of adults makes many mistakes with children's voices.
+   (b) A table of patients where 3 in 100 have a disease, and the same share holds among the patients the model is for.
+   (c) A column of heights in centimetres has a few values between 5 and 7.
+
+3. The training rows are resampled so both classes are the same size. Why are the test rows left with their real mix?
+
+4. A face recognition model scores 99 percent on a test set from the same collection as its training photos. Why can that hide a biased sample? How would you check?
+
+5. A bank trains a loan model on its staff's past approvals. The applicants in the data match today's applicants. Which problem can the data still have? Would ten times as many past approvals help?
+
 6. Sketch from memory the path from the cases in the world to the training rows, and mark where each of the four problems enters.
 
 > **Answers.**
 >
-> 1. On its own it shows nothing: calling every payment genuine is right on 499 of every 500, also 99.8 percent. Look at the confusion matrix and the recall for the fraud class, how many of the frauds in the test rows the model caught. A missed fraud is a false negative.
-> 2. (a) A biased sample: children's voices were missing from the training data but are met in use. (b) Class imbalance. The data is true to the world, so it needs per-class measures and perhaps weighting, not a different collection. (c) Wrong values: most likely heights in feet in a column of centimetres.
-> 3. The test score is meant to say how the model will do on real cases, which come with the real mix. A test set evened out by resampling would score the model on a mix it will never meet.
-> 4. Few photos of a group in the collection means few in the test set, so mistakes on that group barely move the overall score. Score the model for each group, for example its rate of false matches for each skin tone.
-> 5. Labels that copy past decisions: if the staff favoured one group, the model favours it too. More past approvals carry the same preference, so they do not help.
-> 6. The world (class imbalance), collecting the rows (biased sample), labelling them (labels that copy past decisions), entering the values (wrong values), then the training rows and the model.
+> 1. On its own, the 99.8 percent tells you nothing: calling every payment genuine is right on 499 of every 500, which is also 99.8 percent. Look at the confusion matrix and recall for the fraud class: how many of the frauds in the test rows were caught. A missed fraud is a false negative.
+>
+> 2. (a) Biased sample: children's voices are missing from the training data but are met in use. (b) Class imbalance: the 3-in-100 share is true to the world, so it needs per-class measures and perhaps weighting, not a different collection. (c) Wrong values: those are most likely heights in feet, entered into a column of centimetres.
+>
+> 3. The test score is meant to say how the model does on real cases, which come with the real mix. An evened-out test set scores the model on a mix it will not meet.
+>
+> 4. Few photos of a group in the collection means few in the test set, so mistakes on that group barely move the overall score. Score for each group, for example the rate of false matches for each skin tone.
+>
+> 5. Labels that copy past decisions: if staff favoured one group, the model favours it too. No, more approvals carry the same preference.
+>
+> 6. The world (class imbalance), collecting the rows (biased sample), labelling them (labels that copy past decisions, and wrong labels), entering the values (wrong values), then training rows, then model.
 
 ## Figures
 
