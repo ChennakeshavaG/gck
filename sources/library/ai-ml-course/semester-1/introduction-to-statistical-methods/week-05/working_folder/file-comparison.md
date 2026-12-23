@@ -141,3 +141,10 @@ For the week 6 posts.
 - Page 63, Problem 4: the printed 0.6321 is $1 - e^{-1}$, and is right.
 - Page 64, Problem 5: $Kxy$ on $0 < x, y < 2$: $K = \frac14$, $P(\frac12 < X < \frac32, 1 < Y < 2) = \frac38$.
 - Page 64, Problem 6: $x + y$ on the unit square: marginals $x + \frac12$ and $y + \frac12$, not independent.
+
+## Added 2026-12-23, for the rewrite of post 06
+
+- The week 1 page no longer names the distributions to come. Where post 06 says it does (Bernoulli;
+  binomial, Poisson, normal, t), link to the posts instead: `week-06/07-the-bernoulli-and-binomial-distributions`,
+  `week-07/01-the-poisson-distribution`, `week-07/02-the-normal-distribution`,
+  `week-08/06-the-t-chi-square-and-f-distributions` (name without a link any that does not exist yet).
