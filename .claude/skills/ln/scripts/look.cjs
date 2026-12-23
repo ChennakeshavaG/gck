@@ -11,7 +11,7 @@ const build = fs.readdirSync(cache).filter((d) => /^firefox-\d+$/.test(d)).sort(
 const apps = path.join(cache, build, 'firefox');
 const app = fs.readdirSync(apps).find((d) => d.endsWith('.app'));
 const geometry = fs.readFileSync(path.join(__dirname, '../../visuals/scripts/figure-geometry.js'), 'utf8').trim().replace(/;$/, '');
-setTimeout(() => { console.log('! stopped after 80 seconds'); process.exit(1); }, 80000);
+setTimeout(() => { console.log('! stopped after 200 seconds'); process.exit(1); }, 200000);
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await firefox.launch({ executablePath: path.join(apps, app, 'Contents/MacOS/firefox') });
@@ -19,7 +19,15 @@ setTimeout(() => { console.log('! stopped after 80 seconds'); process.exit(1); }
     const page = await browser.newPage({ viewport: { width, height: 812 }, colorScheme: theme, deviceScaleFactor: 2 });
     const errors = [];
     page.on('pageerror', (e) => { if (!/node_modules|\.vite/.test(e.message)) errors.push(e.message); });
-    const reply = await page.goto('http://localhost:4322' + address, { waitUntil: 'load' });
+    // The local site refuses connections, or answers 503, while it is busy: try for two minutes.
+    let reply;
+    for (let left = 24; ; left--) {
+      reply = await page.goto('http://localhost:4322' + address, { waitUntil: 'load' }).catch((e) => {
+        if (!left || !/REFUSED|RESET|TIMED?_?OUT|Timeout/i.test(e.message)) throw e;
+      });
+      if (reply && (reply.status() !== 503 || !left)) break;
+      await new Promise((r) => setTimeout(r, 5000));
+    }
     await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
     await page.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     await page.waitForTimeout(700);
