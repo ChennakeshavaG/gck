@@ -1,196 +1,262 @@
 ---
-title: "[Draft] Binary cross-entropy: the loss for one neuron that says yes or no"
+title: "Binary cross-entropy: the loss for one neuron that says yes or no"
 date: 2026-11-22
-description: "Why a neuron that says yes or no is trained with binary cross-entropy, where each part of the formula comes from, and why its slope is prediction minus label, times the input."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Where binary cross-entropy comes from, why it beats squared error for a sigmoid neuron, and the gradient that makes training simple."
 ---
 
-The logistic regression neuron of [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) turns a weighted sum $z$ into $\hat{y} = \sigma(z)$, a number between 0 and 1 read as the chance that the example belongs to class 1. With random weights those chances are wrong, so training needs a loss: one number that says how wrong they are, which gradient descent can make smaller. For a neuron that answers yes or no, that loss is the binary cross-entropy.
+A [logistic regression neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) computes a weighted sum $z$, then passes it through a sigmoid to get $\hat{y} = \sigma(z)$, a number between 0 and 1 read as the chance of class 1. With random weights those chances are wrong. Training needs a loss: one number for how wrong the chances are, which gradient descent can make smaller. For a neuron that answers yes or no, that loss is **binary cross-entropy** (BCE).
 
 ## One loss for each kind of problem
 
-Each kind of problem in this subject has its own loss:
+Different problems call for different losses.
 
-| Problem | What the model outputs | Loss |
-| --- | --- | --- |
-| Regression | a number | mean squared error (MSE) |
-| Binary classification | the chance of class 1 | binary cross-entropy (BCE) |
-| Multi-class classification | a chance for each class | categorical cross-entropy |
+| Problem, and the model's output | Usual loss |
+| --- | --- |
+| Regression: a number | mean squared error |
+| Binary classification: the chance of class 1 | binary cross-entropy |
+| Multi-class classification: a chance for each class | categorical cross-entropy |
 
-Linear regression used the mean squared error, the average of the squared gaps between predictions and true values ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). Binary cross-entropy was first shown in [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/), with a two-row example and its curve. Categorical cross-entropy is the same loss with a small change for more than two classes ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)).
+[Mean squared error](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) (MSE) averages the squared gaps between prediction and true value. We [first met BCE in week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) with two rows, its two curves, and facts about logs. This post is about where each part comes from. [Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) extends the same idea to more than two classes (week 5).
 
-## Two terms, one for each class
+## Two classes, one number
 
-For one example $i$, the **binary cross-entropy** loss is
-
-$$
-\ell^{(i)} = -\left[\, y^{(i)} \log \hat{y}^{(i)} + (1 - y^{(i)}) \log (1 - \hat{y}^{(i)}) \,\right]
-$$
-
-The superscript $(i)$ numbers the example, as in week 3; a subscript is kept for a feature, as in $x_j^{(i)}$. Here $y^{(i)}$ is the true label of the example, 1 for the positive class and 0 for the negative class. It is always exactly 0 or 1. $\hat{y}^{(i)}$ is what the model predicts: the chance it gives to class 1, a number between 0 and 1 and not a class. $\log$ is the natural logarithm. The bracket matters: the minus sign in front applies to both terms.
-
-The model gives one number, but it describes both classes: if $\hat{y}$ is the chance of class 1, then $1 - \hat{y}$ is the chance of class 0, because the two must add to 1.
+The model outputs one number, $\hat{y}$. Where is the chance of class 0? There are only two classes, and the chances add to 1, so the chance of class 0 is $1 - \hat{y}$.
 
 ```figure
 split
-A model that gives a student a 0.8 chance of passing gives a 0.2 chance of a re-sit. At 0.95 the re-sit chance shrinks to 0.05. The output ŷ fills one part of the bar and 1 − ŷ the rest.
+Two bars showing how one number gives both class chances.
 ```
 
-The true label is a pair in the same way, $y$ for class 1 and $1 - y$ for class 0, and the formula matches each with the log of its own class's predicted chance. A model 80% sure of a pass has $\hat{y} = 0.8$; whether the student really passes is $y$, which is 1 or 0 and becomes known only from the data.
+If the model says there is an 80 percent chance of passing, the chance of a re-sit is 0.2. At 95 percent, the re-sit chance falls to 0.05. One number carries all the information.
 
-Because $y$ is 0 or 1, one of the two terms is always multiplied by 0.
+The true label works the same way. $y$ is 1 for class 1, and $1 - y$ is 1 for class 0. Each class has a true value and a predicted chance: $y$ paired with $\hat{y}$ for class 1, and $1 - y$ paired with $1 - \hat{y}$ for class 0.
+
+Before we look at the formula, a question. A model is 80 percent sure a student passes. Which number is $y$ and which is $\hat{y}$? The predicted chance is $\hat{y} = 0.8$. The true label $y$ is whether the student really passes, 1 or 0, known only from the data.
+
+## The loss of one example
+
+The loss for one example $i$ is:
+
+$$
+\begin{aligned}
+&\ell^{(i)} = \\
+&\;-\big[\, y^{(i)} \log \hat{y}^{(i)} \\
+&\quad + (1 - y^{(i)}) \log (1 - \hat{y}^{(i)}) \,\big]
+\end{aligned}
+$$
+
+The superscript [$(i)$ is the number of the example](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), not a power. A subscript is kept for a feature: $x_j^{(i)}$ means feature $j$ of example $i$.
+
+Here $y^{(i)}$ is the true label: 1 for the positive class, 0 for the negative class, and always exactly one of the two. $\hat{y}^{(i)}$ is the chance the model gives to class 1, strictly between 0 and 1 for a sigmoid output, so both logarithms exist. It is a chance, not a class. $\log$ means the natural logarithm throughout this post. The bracket matters: the minus in front applies to both terms.
+
+Each term is a true value times the log of its own class's predicted chance. $y$ multiplies the log for class 1, and $1 - y$ multiplies the log for class 0.
+
+Since $y$ is always 0 or 1, one of the two terms is always multiplied by zero.
 
 ```figure
 switch
-Put in the true label and one term vanishes. For a positive example only −log ŷ is left; for a negative example only −log(1 − ŷ).
+The label switches one term off. When y is 1 only the first term survives. When y is 0 only the second survives.
 ```
 
-The formula is two losses in one line, and the label picks which one applies:
+What remains in each case:
 
-- if $y = 1$, the loss is $-\log \hat{y}$, which is large when $\hat{y}$ is far from 1;
-- if $y = 0$, the loss is $-\log(1 - \hat{y})$, which is large when $\hat{y}$ is far from 0.
+- $y = 1$: only $-\log \hat{y}$. Large when $\hat{y}$ is far from 1.
+- $y = 0$: only $-\log(1 - \hat{y})$. Large when $\hat{y}$ is far from 0.
 
-In code it is an `if` written as arithmetic: `y == 1 ? -log(yHat) : -log(1 - yHat)`. Writing it with multiplications instead of a branch gives one formula that can be summed over many examples and differentiated.
-
-The five examples at the end of [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#fig-labels) show which term each one uses. The first three are classified correctly by the 0.5 rule. The fourth is a positive example predicted negative, and the fifth a negative example predicted positive.
-
-| Example | $y$ | $\hat{y}$ | Predicted class | Term that counts | Loss |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 1 | 0.599 | 1, right | $-\log 0.599$ | 0.512 |
-| 2 | 0 | 0.401 | 0, right | $-\log 0.599$ | 0.512 |
-| 3 | 1 | 0.599 | 1, right | $-\log 0.599$ | 0.512 |
-| 4 | 1 | 0.198 | 0, wrong | $-\log 0.198$ | 1.619 |
-| 5 | 0 | 0.646 | 1, wrong | $-\log 0.354$ | 1.038 |
-
-The two wrong examples cost about 3 times and 2 times as much as a right one. The right ones still cost something, because the model was barely sure of them: only $\hat{y} = 1$ for a positive example gives a loss of exactly 0. The mean over the five, the binary cross-entropy of this small data set, is 0.839.
+Two losses in one line, and the label picks which one applies. If you are used to Java, you can read it as an `if` written as arithmetic: `y == 1 ? -log(yHat) : -log(1 - yHat)`. The reason for multiplying instead of branching is that one formula can be summed over many examples and differentiated.
 
 ## How the log punishes a wrong answer
 
-The log of a number between 0 and 1 is negative, $\log 1 = 0$, and the log falls without limit as the number nears 0 (the reminder in [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). That is why the formula has a minus sign: it makes every loss positive or zero, so that lower means better, as for every loss. So $-\log \hat{y}$ is 0 for a perfect answer and grows without limit as the answer gets worse.
+The natural log of a number between 0 and 1 is negative, and $\log 1 = 0$ ([a reminder from week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). As the input approaches 0 the log falls without limit. The minus sign in front flips this: every loss is positive or zero, and lower is better, as for every loss.
+
+For a positive example, $-\log \hat{y}$ is 0 for a perfect answer and grows without limit as $\hat{y}$ nears 0.
 
 ```figure
 ladder
-The loss for one positive example as the predicted chance falls. Nearly right costs 0.105. A coin toss costs 0.693. Confidently wrong, at 0.01, costs 4.605, and lower predictions cost more still.
+Bars of the loss for a positive example at five predicted chances, from nearly right to confidently wrong.
 ```
 
-The bars grow slowly at first and then fast. Dropping $\hat{y}$ from 0.9 to 0.6 adds 0.41 to the loss; dropping it from 0.1 to 0.01 adds 2.30. Each time the predicted chance is divided by 10, the loss grows by the same amount, $\log 10 = 2.303$, and there is no ceiling. So a model that is sure of the wrong answer is punished far more than one that is unsure.
+At $\hat{y} = 0.9$ the loss is only 0.105, nearly right. At $\hat{y} = 0.6$ it is 0.511, and at $\hat{y} = 0.5$ (a coin toss) it is 0.693. Drop to $\hat{y} = 0.1$ and the loss jumps to 2.303. At $\hat{y} = 0.01$, confidently wrong, it reaches 4.605.
 
-Drawn as curves against $\hat{y}$, the two cases are mirror images: $-\log \hat{y}$ for $y = 1$ falls to 0 at $\hat{y} = 1$, and $-\log(1 - \hat{y})$ for $y = 0$ rises without limit as $\hat{y}$ nears 1 ([the figure in How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/#fig-bce)). They cross at $\hat{y} = 0.5$, where both losses are $\log 2 = 0.693$. The loss is sometimes said to grow exponentially; it does rise without limit, but slowly, like a logarithm.
+From 0.9 down to 0.6 the loss rises by 0.41. From 0.1 down to 0.01 it rises by 2.30. Each time $\hat{y}$ is divided by 10 the loss grows by the same amount, $\log 10 = 2.303$. There is no ceiling. A model that is sure of the wrong answer is punished far more than one that is merely unsure. The growth is logarithmic, not exponential, though it has no upper bound.
+
+The two cases are mirror images (the [curves drawn in week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/#fig-bce)). $-\log \hat{y}$ falls to 0 at $\hat{y} = 1$. $-\log(1 - \hat{y})$ starts at 0 at $\hat{y} = 0$ and rises without limit near 1. They cross at $\hat{y} = 0.5$, where both equal $\log 2 = 0.693$.
+
+## Five examples
+
+Here are the five examples from the [sigmoid post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#fig-labels), classified right or wrong by the 0.5 rule (class 1 when $\hat{y}$ is 0.5 or more):
+
+| Ex. | $y$ | $\hat{y}$ | Loss |
+| --- | --- | --- | --- |
+| 1 | 1 | 0.599 | 0.512, right |
+| 2 | 0 | 0.401 | 0.512, right |
+| 3 | 1 | 0.599 | 0.512, right |
+| 4 | 1 | 0.198 | 1.619, wrong |
+| 5 | 0 | 0.646 | 1.038, wrong |
+
+For example 1, $y = 1$, so the loss is $-\log 0.599 = 0.512$. For example 2, $y = 0$, so the log is of $1 - 0.401 = 0.599$, giving the same 0.512. For example 5, a negative predicted as class 1, $1 - 0.646 = 0.354$, and $-\log 0.354 = 1.038$. For example 4, a positive predicted as class 0, $-\log 0.198 = 1.619$. These losses are computed from the rounded predictions shown in the table; the unrounded ones give 0.513, 1.620 and 1.037.
+
+The wrong ones cost about 3 times (example 4) and 2 times (example 5) as much as a right one. The right ones still cost something: the model was barely sure. A loss of exactly 0 happens only at $\hat{y} = 1$ for a positive or $\hat{y} = 0$ for a negative, and a sigmoid gets close to these but never reaches them.
+
+The mean over all five is the BCE of this small data set: 0.839.
 
 ## Building the formula from two penalties
 
-The formula does not need to be memorised. It can be built in five steps from the idea of a penalty for each class.
+There is no need to memorise the formula. Five steps, one per box of the figure, with the new part highlighted from step 2 on:
 
 ```figure
 build
-Five steps from two penalties to the full cost. Each step adds the highlighted part: the labels that switch a penalty on, the sum, one minus sign outside a bracket, and the average over the examples.
+Five boxes building the binary cross-entropy formula one step at a time.
 ```
 
-1. A wrong answer about class 1 is penalised by $-\log \hat{y}$, and a wrong answer about class 0 by $-\log(1 - \hat{y})$.
-2. Each penalty should count only for examples of its own class, so it is multiplied by that class's true value: $y$ or $1 - y$.
-3. Both kinds of mistake add to the loss, so the two products are added.
-4. Both terms carry a minus sign, so it is taken outside a bracket.
-5. One example gives $\ell^{(i)}$. Over a data set of $N$ examples the losses are averaged.
+1. A penalty for each class: $-\log \hat{y}$ for class 1, $-\log(1 - \hat{y})$ for class 0.
+2. Each penalty applies only to examples of its own class: multiply by that class's true value, $y$ or $1 - y$.
+3. Both kinds of mistake add to the loss: add the two products.
+4. Both terms carry a minus sign: take it outside a bracket. One example's loss $\ell^{(i)}$ is now complete.
+5. A data set of $N$ examples: average the losses.
 
-The average is the cost $J$ that training makes small:
+The average is the cost $J$, the number that training makes small:
 
 $$
-J(w) = -\frac{1}{N} \sum_{i=1}^{N} \left[\, y^{(i)} \log \hat{y}^{(i)} + (1 - y^{(i)}) \log (1 - \hat{y}^{(i)}) \,\right]
+\begin{aligned}
+&J(w) = -\frac{1}{N} \sum_{i=1}^{N} \\
+&\;\big[\, y^{(i)} \log \hat{y}^{(i)} \\
+&\quad + (1 - y^{(i)}) \log (1 - \hat{y}^{(i)}) \,\big]
+\end{aligned}
 $$
 
-$J(w)$ is written as a function of the weights $w$ because the weights are what training can change: every $\hat{y}^{(i)} = \sigma(w^T x^{(i)})$ depends on them, and the labels $y^{(i)}$ are fixed by the data. The goal of training is
+This is a function of the weights $w$, because every $\hat{y}^{(i)} = \sigma(w^T x^{(i)})$ depends on them. The labels and inputs are fixed by the data. Here $x$ starts with a 1 and $w$ starts with the bias $w_0$.
+
+The goal of training is to find the weights that make $J$ as low as possible:
 
 $$
 w^* = \arg\min_{w} J(w)
 $$
 
-**Argmin** means "the argument that gives the minimum": the value of $w$ at which $J$ is lowest, not the lowest value of $J$ itself. $\min_w J(w)$ is a loss, a number such as 0.17; $\arg\min_w J(w)$ is a set of weights. The difference is the one between `Collections.min(list)`, which returns the smallest element, and the index of that element. The star on $w^*$ marks the best weights.
+**Argmin** means the argument that gives the minimum: the $w$ at which $J$ is lowest, not the lowest $J$ itself. $\min_w J(w)$ is a loss, a number such as 0.17. $\arg\min_w J(w)$ is a set of weights. In Java, `Collections.min(list)` returns the smallest element; argmin would return the index of that element. The star on $w^*$ marks the best weights.
 
-## Why not squared error
+## Why not squared error?
 
-Squared error can be computed on chances as easily as on prices, and these chances are continuous values between 0 and 1. What rules squared error out is the sigmoid the chances come from. With a sigmoid output, squared error goes wrong in two ways. Its slope almost vanishes when the model is confidently wrong, and as a function of the weights it is not a single bowl (the next section).
+Squared error served linear regression. Why not use it here? It can be computed, since the chances are continuous values between 0 and 1. The trouble is the sigmoid they come from.
 
-The slope that matters is the slope of the loss with respect to $z$, the weighted sum, because every weight's slope is that number times the weight's input ([The gradient, and why the update is so simple](#the-gradient-and-why-the-update-is-so-simple), below). For squared error, $L = (\hat{y} - y)^2 / 2$, the chain rule gives
+There are two faults. First, the slope is almost zero when the model is confidently wrong. Second, the cost is not shaped like one bowl in the weights.
+
+The slope that matters is the slope of the loss against $z$. Every weight's slope is that number times the weight's input (derived further down in this post). With squared error $L = \frac{1}{2}(\hat{y} - y)^2$, the [chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) gives:
 
 $$
 \frac{\partial L}{\partial z} = (\hat{y} - y) \cdot \hat{y}(1 - \hat{y})
 $$
 
-Here $\hat{y} - y$ is the slope of the loss with respect to $\hat{y}$, and $\hat{y}(1 - \hat{y})$ is the slope of the sigmoid, derived in [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/). For binary cross-entropy the same slope is just $\hat{y} - y$, as that section shows. For a positive example, $y = 1$:
+The first factor, $\hat{y} - y$, is the slope of $L$ against $\hat{y}$. The second, $\hat{y}(1 - \hat{y})$, is the [slope of the sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/). With BCE the same slope turns out to be $\hat{y} - y$ alone. Here are the two slopes against $z$ for a positive example ($y = 1$), from confidently wrong at 0.01 to nearly right at 0.9. In brackets is how many times stronger the BCE slope is:
 
-| $\hat{y}$ | Squared error, slope with respect to $z$ | BCE, slope with respect to $z$ | BCE is stronger by |
-| --- | --- | --- | --- |
-| 0.01 (confidently wrong) | $-0.0098$ | $-0.99$ | 101 times |
-| 0.1 | $-0.081$ | $-0.9$ | 11 times |
-| 0.5 | $-0.125$ | $-0.5$ | 4 times |
-| 0.9 (nearly right) | $-0.009$ | $-0.1$ | 11 times |
+| $\hat{y}$ | Sq. error | BCE |
+| --- | --- | --- |
+| 0.01 | $-0.0098$ | $-0.99$ (101 times) |
+| 0.1 | $-0.081$ | $-0.9$ (11 times) |
+| 0.5 | $-0.125$ | $-0.5$ (4 times) |
+| 0.9 | $-0.009$ | $-0.1$ (11 times) |
 
-The first row is the problem. When the model gives a positive example only a 1% chance, squared error gives almost no slope, because the sigmoid is nearly flat out there and its slope $\hat{y}(1 - \hat{y})$ multiplies everything. Gradient descent then moves the weights by almost nothing, at the moment the model most needs correcting. Binary cross-entropy gives its largest slope there. [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) gave a second sign of the same problem: with labels of 0 and 1, a squared error can never pass 1, so even a completely wrong answer costs little.
+The first row is the problem. The model gives a 1 percent chance to a true positive, the prediction is completely wrong, and yet squared error gives almost no slope. The sigmoid is nearly flat out there, and its slope multiplies everything. The weights then hardly move, just when the model most needs correcting. The BCE slope is largest in size there, close to $-1$.
+
+A second sign of trouble ([week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)): labels are 0 and 1, so $(\hat{y} - y)^2$ never passes 1. A completely wrong answer costs little.
 
 ## One bowl in the weights
 
+Consider four students who studied 1, 2, 3, and 4 hours. The first two failed, the last two passed. (The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) works them by hand.)
+
 ```figure
 bowl
-The cost for four students who studied 1 to 4 hours, as one weight changes, with the bias held at −5. Binary cross-entropy makes one bowl with its lowest point near 2.1. Squared error on the same data has flat stretches at both ends, where its slope is almost zero.
+Cost against the weight on hours, with the bias held at minus 5. Binary cross-entropy makes one bowl. Squared error is flat on the left, dips, and is still rising at the right edge.
 ```
 
-The students are the four of [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/): the first two failed and the last two passed. Changing only the weight on hours gives a slice through the cost. The BCE slice is lowest at a weight of about 2.13, where the cost is 0.174. The squared-error slice dips near the same place, but it stays at about 0.25 all the way from the left edge to a weight of about 0, and a start there gives gradient descent almost no slope to follow.
+The figure shows a slice through the cost, with the bias held at $-5$ and only the weight on hours changing.
 
-Gradient descent works well on a loss shaped like one bowl: start anywhere, keep stepping downhill, and the steps reach the bottom ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). A function shaped like that is convex: any low point it has is the lowest, and there are no smaller dips where training could stop (defined in [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/); see also [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). A curve that is flat and then bends down, like the squared-error slice, is not convex. It is tempting to think that the two curves of the loss against $\hat{y}$ add up to a bowl. They are never added for one example, since the label switches one of them off, and they are not what needs to be a bowl. What needs to be a bowl is the cost $J$ as a function of the weights, because the weights are what gradient descent moves.
+The BCE slice is one bowl. It has its lowest point at a weight of about 2.13, where the cost is 0.174. The squared-error slice (using the half, averaged over the four students) has a lowest point near the same place, at about 2.07. But from the left edge ($-2$) to a weight of about 0 the squared-error cost stays flat, at about 0.25. On the right side it climbs and is still rising at the edge of the picture. It levels off towards 0.25 again mostly beyond that edge. Start on that flat left part and gradient descent has almost no slope to follow.
 
-Write each case of the loss in terms of $z$. Since $\hat{y} = 1/(1 + e^{-z})$,
+Gradient descent works well on [one bowl](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/): with a small enough learning rate, steps downhill from any start head for the bottom. A function shaped like one bowl is [**convex**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/): any low point is the lowest of all, with no smaller dips to get stuck in. The squared-error slice, flat then bending down, is not convex.
 
-$$
-\begin{aligned}
--\log \hat{y} &= \log(1 + e^{-z}) \\
--\log(1 - \hat{y}) &= \log(1 + e^{z})
-\end{aligned}
-$$
+It is tempting to think that the two curves of the loss against $\hat{y}$ add up to the bowl we need. But they are never added for one example, because the label switches one off. What has to be a bowl is $J$ as a function of the weights, because gradient descent moves the weights.
 
-The first line is the loss of a positive example, since $-\log(1/a) = \log a$. The second is for a negative example: $1 - \hat{y} = e^{-z}/(1 + e^{-z})$, and dividing top and bottom by $e^{-z}$ gives $1/(1 + e^{z})$. Now differentiate each with respect to $z$:
-
-$$
-\begin{aligned}
-\frac{d}{dz} \log(1 + e^{-z}) &= \frac{-e^{-z}}{1 + e^{-z}} \\
-&= -(1 - \hat{y}) = \hat{y} - 1 \\
-\frac{d}{dz} \log(1 + e^{z}) &= \frac{e^{z}}{1 + e^{z}} = \hat{y} \\
-\frac{d}{dz}\, \hat{y} &= \hat{y}(1 - \hat{y})
-\end{aligned}
-$$
-
-The derivative of $\log(1 + u)$ is the derivative of $u$ divided by $1 + u$. The first fraction is $1 - \hat{y}$ with a minus sign, since $1 - \hat{y} = e^{-z}/(1 + e^{-z})$; the second is $\hat{y}$ after dividing top and bottom by $e^{z}$. The two slopes, $\hat{y} - 1$ and $\hat{y}$, differ by a constant, so differentiating again gives the same result for both: the sigmoid's slope $\hat{y}(1 - \hat{y})$, the last line, which is positive for every $z$. A function whose second derivative is never negative curves upward everywhere, so both cases are convex in $z$. Two facts finish the argument. $z = w^T x$ is a straight-line function of the weights, and a convex function of a straight-line function is still convex. A sum of convex functions is convex. So $J(w)$, the average over all the examples, is convex in the weights.
-
-Convex means there is no false bottom, but on data that can be split perfectly, such as these four students, the bottom lies at infinity once the bias can change too; [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/#checking-progress-after-two-steps) shows the weights growing without end and why training is stopped early.
-
-> **Where the formula comes from.** Binary cross-entropy comes from maximum likelihood. The model gives each example a chance of having the label it really has: $\hat{y}$ if $y = 1$ and $1 - \hat{y}$ if $y = 0$. Both cases fit in one expression, $\hat{y}^{y}(1 - \hat{y})^{1 - y}$, since a power of 0 is 1. This is the Bernoulli distribution, a variable with the values 0 and 1 ([Discrete probability distributions, and the expected value](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/)). Treating the examples as independent, the chance of the whole data set is the product, called the **likelihood** of the weights:
+> **Deeper.** Why BCE is convex in the weights. Write each case of the loss in terms of $z$, using $\hat{y} = 1/(1 + e^{-z})$:
 >
 > $$
-> \mathcal{L}(w) = \prod_{i=1}^{N} \left(\hat{y}^{(i)}\right)^{y^{(i)}} \left(1 - \hat{y}^{(i)}\right)^{1 - y^{(i)}}
+> \begin{aligned}
+> -\log \hat{y} &= \log(1 + e^{-z}) \\
+> -\log(1 - \hat{y}) &= \log(1 + e^{z})
+> \end{aligned}
 > $$
 >
-> **Maximum likelihood** picks the weights that make the data most likely. A product of many small numbers is awkward, so take the log: the product becomes a sum:
+> The first follows from $-\log(1/a) = \log a$. For the second, $1 - \hat{y} = e^{-z}/(1 + e^{-z})$; dividing top and bottom by $e^{-z}$ gives $1/(1 + e^{z})$.
+>
+> The slopes against $z$ use the fact that the derivative of $\log(1 + u)$ is the derivative of $u$ divided by $1 + u$:
 >
 > $$
-> \sum_i \left[\, y^{(i)} \log \hat{y}^{(i)} + (1 - y^{(i)}) \log(1 - \hat{y}^{(i)}) \,\right]
+> \begin{aligned}
+> \frac{d}{dz} \log(1 + e^{-z})
+> &= \frac{-e^{-z}}{1 + e^{-z}} \\
+> &= -(1 - \hat{y}) \\
+> &= \hat{y} - 1 \\
+> \frac{d}{dz} \log(1 + e^{z})
+> &= \frac{e^{z}}{1 + e^{z}} \\
+> &= \hat{y}
+> \end{aligned}
 > $$
 >
-> The log rises whenever its input rises, so the best weights do not change. Flipping the sign turns "make it largest" into "make it smallest", and dividing by $N$ makes it an average. The result is $J(w)$. For the four students with all weights at 0, every $\hat{y}$ is 0.5, the likelihood is $0.5^4 = 0.0625$, and $J = -\log(0.0625)/4 = 0.693$.
+> The last step of the second: dividing top and bottom by $e^{z}$. Both results are $\hat{y} - y$, with $y = 1$ and $y = 0$ respectively. These are the BCE slopes used in the table above.
+>
+> $\hat{y} - 1$ and $\hat{y}$ differ by a constant, so the second derivative is the same for both: the slope of the sigmoid, $\hat{y}(1 - \hat{y})$, which is positive for every $z$. A second derivative that is never negative means the function curves upward everywhere, which means it is convex. So both cases are convex in $z$.
+>
+> Since $z = w^T x$ is a straight-line function of the weights, and a convex function of a straight-line function is convex, both cases are convex in the weights. A sum of convex functions is convex, and dividing by $N$ keeps it so. Therefore $J(w)$ is convex in the weights, for any data.
+
+> **Deeper.** Convex does not promise a lowest point at finite weights. Data that a straight boundary splits perfectly, such as these four students with the bias free too, lets the cost keep falling towards 0 as training makes the weights grow, never reaching a bottom. In the slice above the bias is fixed at $-5$, so the slice does have a bottom. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) shows the weights growing, and stopping the training early.
+
+## Where the formula comes from
+
+> **Deeper.** The source is **maximum likelihood**. The chance the model gives to an example's true label is $\hat{y}$ if $y = 1$, or $1 - \hat{y}$ if $y = 0$. Both can be written in one expression, since a power of 0 gives 1:
+>
+> $$
+> \hat{y}^{y}(1 - \hat{y})^{1 - y}
+> $$
+>
+> This is the [Bernoulli distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/), the distribution of a variable with values 0 and 1.
+>
+> If the examples are independent of each other, the chance of all the labels is the product over the examples. This product is the **likelihood** of the weights:
+>
+> $$
+> \begin{aligned}
+> &\mathcal{L}(w) = \\
+> &\prod_{i=1}^{N} \left(\hat{y}^{(i)}\right)^{y^{(i)}} \left(1 - \hat{y}^{(i)}\right)^{1 - y^{(i)}}
+> \end{aligned}
+> $$
+>
+> Here $\prod$ means multiply over all $i$, as $\sum$ means add. Maximum likelihood asks for the weights that make the observed labels most likely.
+>
+> A product of many small numbers is awkward. Taking the log turns it into a sum:
+>
+> $$
+> \begin{aligned}
+> &\log \mathcal{L}(w) = \sum_{i=1}^{N} \\
+> &\;\big[\, y^{(i)} \log \hat{y}^{(i)} \\
+> &\quad + (1 - y^{(i)}) \log(1 - \hat{y}^{(i)}) \,\big]
+> \end{aligned}
+> $$
+>
+> The log rises whenever its input rises, so the best weights stay the same. Flipping the sign turns the largest into the smallest. Dividing by $N$ makes it an average. The result is $J(w)$.
+>
+> As a check: four students, all weights 0, so every $\hat{y} = 0.5$. The likelihood is $0.5^4 = 0.0625$, and $J = -\log(0.0625)/4 = 0.693$.
 
 ## The gradient, and why the update is so simple
 
-Training uses the same update rule as before: move each weight a small step against the slope of the cost.
+Training uses the same [update rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) as before:
 
 $$
 w \leftarrow w - \eta \, \frac{\partial J}{\partial w}
 $$
 
-Here $\eta$ is the learning rate and $\partial J / \partial w$ is the **gradient**, the slope of the cost with respect to each weight. The slope for one example comes from the chain rule, as it did for a linear neuron in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). The weight $w_j$ reaches the loss through two steps: $z = w^T x$, then $\hat{y} = \sigma(z)$. So three local slopes are multiplied.
+Here $\eta$ is the learning rate, a positive number, and $\partial J / \partial w$ is the **gradient**: one slope of the cost for each weight.
 
-```figure
-chain
-The forward pass runs down: the weights give z, z gives ŷ, ŷ gives the loss. The backward pass runs up the dashed arrows, multiplying by each local slope. The numbers are the first step of the four-student example in Batch, stochastic and mini-batch, and SGD worked by hand: a failed student, x = [1, 1], with all weights at 0.
-```
-
-The three local slopes are:
+The slope for one example follows the [chain rule as for the linear neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), with one more link. Weight $w_j$ reaches the loss through $z = w^T x$, then $\hat{y} = \sigma(z)$. Three local slopes are multiplied:
 
 $$
 \begin{aligned}
@@ -200,85 +266,133 @@ $$
 \end{aligned}
 $$
 
-The first comes from the loss: the derivative of $\log \hat{y}$ is $1/\hat{y}$, and the derivative of $\log(1 - \hat{y})$ is $-1/(1 - \hat{y})$. Putting the two fractions over the common bottom $\hat{y}(1 - \hat{y})$:
+The first comes from differentiating the loss. The derivative of $\log \hat{y}$ is $1/\hat{y}$, and the derivative of $\log(1 - \hat{y})$ is $-1/(1 - \hat{y})$. Putting them over a common denominator:
 
 $$
 \begin{aligned}
-\frac{\partial \ell}{\partial \hat{y}} &= -\frac{y}{\hat{y}} + \frac{1 - y}{1 - \hat{y}} \\
+\frac{\partial \ell}{\partial \hat{y}}
+&= -\frac{y}{\hat{y}} + \frac{1 - y}{1 - \hat{y}} \\
 &= \frac{-y(1 - \hat{y}) + (1 - y)\hat{y}}{\hat{y}(1 - \hat{y})} \\
 &= \frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}
 \end{aligned}
 $$
 
-On the top, the two $y\hat{y}$ terms cancel and leave $\hat{y} - y$. The second is the sigmoid's slope. The third holds because $z = w_0 x_0 + w_1 x_1 + \dots$, and only one term contains $w_j$; for the bias $w_0$, $x_0 = 1$.
+In the numerator the two $y\hat{y}$ terms cancel, leaving $\hat{y} - y$.
 
-Multiplying the three, $\hat{y}(1 - \hat{y})$ appears once on the bottom and once on top, and cancels:
+The second slope is the [derivative of the sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/).
+
+The third comes from $z = w_0 x_0 + w_1 x_1 + \cdots + w_d x_d$: only one term contains $w_j$, and its derivative is $x_j$. For the bias $w_0$, the input $x_0 = 1$.
+
+Multiply the three together. The factor $\hat{y}(1 - \hat{y})$ appears once below (from the loss) and once above (from the sigmoid), and they cancel:
 
 $$
 \begin{aligned}
-\frac{\partial \ell}{\partial w_j} &= \frac{\hat{y} - y}{\hat{y}(1 - \hat{y})} \cdot \hat{y}(1 - \hat{y}) \cdot x_j \\
+\frac{\partial \ell}{\partial w_j}
+&= \frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}
+  \cdot \hat{y}(1 - \hat{y})
+  \cdot x_j \\
 &= (\hat{y} - y)\, x_j
 \end{aligned}
 $$
 
-This is the result that makes binary cross-entropy and the sigmoid a natural pair. The sigmoid's slope, which shrank squared error's slope in the table above, is cancelled exactly by the loss. What is left is the error, prediction minus label, times the input. In the figure: $\hat{y} = 0.5$ and $y = 0$, so the three slopes are 2, 0.25 and 1, and their product is $0.5 = (0.5 - 0) \times 1$. With $x = [1, 1]$ both weights get the slope 0.5, the first step worked in [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
+This is why the sigmoid and BCE are paired: the sigmoid's slope, which shrank the squared-error gradient in the table above, is cancelled exactly by the loss. What remains is the error, prediction minus label, times the input.
 
-Over $N$ examples the cost is an average, so its slope is the average of the examples' slopes:
+```figure
+chain
+The chain rule for one example, with numbers from a failed student.
+```
+
+The figure shows the forward pass (solid arrows going down) and backward pass (dashed arrows going up), each dashed arrow labelled with its local slope. The numbers are for a failed student: $x = [1, 1]$ (the 1 for the bias, 1 hour studied), $y = 0$, both weights 0. So $z = 0$, $\hat{y} = 0.5$, and the loss is 0.693. The three local slopes are $0.5 / 0.25 = 2$, then 0.25, then 1. Their product is $0.5 = (0.5 - 0) \times 1$. Both inputs are 1, so both weights get the slope 0.5. This is the [first step of the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
+
+The cost is the average over $N$ examples, so its slope is the average of their slopes:
 
 $$
-\frac{\partial J}{\partial w_j} = \frac{1}{N} \sum_{i=1}^{N} (\hat{y}^{(i)} - y^{(i)})\, x_j^{(i)}
+\frac{\partial J}{\partial w_j} = \frac{1}{N}
+  \sum_{i=1}^{N}
+  (\hat{y}^{(i)} - y^{(i)})\, x_j^{(i)}
 $$
 
-where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gradient of the squared-error cost for linear regression in [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/). Only the meaning of $\hat{y}$ has changed: there it was $w^T x$, here it is $\sigma(w^T x)$. So the training loop of week 3 carries over to classification with one extra line, the sigmoid. [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) uses this gradient one example at a time, which is stochastic gradient descent.
+Here $x_j^{(i)}$ is feature $j$ of example $i$.
+
+This has the [same form as the gradient for linear regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/) with squared error (using the half in front). Only $\hat{y}$ differs: there it was $w^T x$, here it is $\sigma(w^T x)$. So the training loop from [week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) carries over with one extra line, the sigmoid.
+
+The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) applies this gradient one example at a time: stochastic gradient descent.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $y$ | "y": the true label, 0 or 1 |
+| $\hat{y}$ | "y hat": the predicted chance of class 1 |
+| $\log$ | "log": the natural logarithm here |
+| $\ell^{(i)}$ | "l of example i": the loss of example $i$ |
+| $J(w)$ | "J of w": the cost, the average loss over the $N$ examples |
+| $\arg\min_w$ | "arg min over w": the weights at which the cost is lowest |
+| $w^*$ | "w star": those best weights |
+| $\mathcal{L}(w)$ | "L of w": the likelihood of the weights |
+| $\prod$ | "product": multiply over all examples |
+| $\eta$ | "eta": the learning rate |
+| $\partial J / \partial w$ | "partial J by partial w": the gradient, one slope per weight |
+| $x_j^{(i)}$ | "x j of example i": feature $j$ of example $i$ |
+| $N$, $d$ | number of examples, number of features |
 
 ## What to remember
 
-- For one example, the loss is
+- One example, $y$ the label (0 or 1), $\hat{y}$ the predicted chance of class 1:
 
-  $$
-  \ell = -\left[\, y \log \hat{y} + (1 - y)\log(1 - \hat{y}) \,\right]
-  $$
+$$
+\begin{aligned}
+\ell = -\big[\, & y \log \hat{y} \\
+& + (1 - y)\log(1 - \hat{y}) \,\big]
+\end{aligned}
+$$
 
-  where $y$ is the true label (0 or 1) and $\hat{y}$ the predicted chance of class 1. The label switches one term off: the loss is $-\log \hat{y}$ for $y = 1$ and $-\log(1 - \hat{y})$ for $y = 0$.
-- The loss is 0 only for a perfect answer and grows without limit for a confident wrong one. The minus sign makes it positive.
-- The cost is the average over the examples, $J(w)$, and training looks for $w^* = \arg\min_w J(w)$, the weights at which it is lowest.
-- With a sigmoid output, squared error gives almost no slope when the model is confidently wrong and is not one bowl. Binary cross-entropy is convex in the weights.
-- It comes from maximum likelihood: the log of the chance the model gives to the true labels, with the sign flipped and averaged.
-- Its gradient is $(\hat{y} - y)\,x_j$ for each weight, because the sigmoid's slope cancels. It has the same form as the gradient for linear regression.
+- The label switches one term off. $y = 1$: $-\log \hat{y}$. $y = 0$: $-\log(1 - \hat{y})$.
+- Zero only for a perfect answer, no limit for a confident wrong one. The minus makes it positive.
+- Cost $J(w)$ = average over the examples. Training looks for $w^* = \arg\min_w J(w)$.
+- Sigmoid with squared error: almost no slope when confidently wrong, not one bowl. BCE: convex in the weights.
+- Comes from maximum likelihood: log of the chance given to the true labels, sign flipped, averaged.
+- Gradient for one example: $(\hat{y} - y)\,x_j$ per weight, because the sigmoid's slope cancels. Same form as linear regression.
 
 ## Test yourself
 
-1. A model gives $\hat{y} = 0.7$ to two examples, one with $y = 1$ and one with $y = 0$. Work out the loss of each and the binary cross-entropy of the pair.
-2. A positive example gets $\hat{y} = 0.2$. Work out its loss and its slope with respect to $z$ under binary cross-entropy and under $(\hat{y} - y)^2 / 2$. Which loss pushes the weights harder?
-3. Write the binary cross-entropy from memory by building it from two penalties, saying what each step adds.
-4. In the bowl figure, the BCE cost is 0.877 at a weight of 1, 0.181 at 2 and 0.365 at 3. Among these three weights, what is $\min J$ and what is $\arg\min J$?
-5. In the four-student example of [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/), after the first step the weights are $w = [-0.25, -0.25]$. Take the student who studied 4 hours and passed, $x = [1, 4]$, $y = 1$. Work out $z$, $\hat{y}$, the gradient, and the new weights with $\eta = 0.5$.
-6. From week 3: the gradient of $(y - \hat{y})^2 / 2$ for a linear neuron is $-(y - \hat{y})\,x$. Show that it is the same expression as the BCE gradient, and say what differs between the two neurons.
+1. $\hat{y} = 0.7$ for two examples, one with $y = 1$ and one with $y = 0$. What is the loss of each, and the BCE of the pair?
+
+2. Positive example, $\hat{y} = 0.2$. What is the loss and the slope against $z$ under BCE and under $\frac{1}{2}(\hat{y} - y)^2$? Which pushes the weights harder?
+
+3. Write BCE from memory, building it from two penalties. Say what each step adds.
+
+4. In the cost-against-weight figure, BCE cost is 0.877 at weight 1, 0.181 at weight 2, and 0.365 at weight 3. Among these three weights: what is $\min J$? What is $\arg\min J$?
+
+5. Four students, after the first step $w = [-0.25, -0.25]$. Take the student with 4 hours who passed: $x = [1, 4]$, $y = 1$, $\eta = 0.5$. Find $z$, $\hat{y}$, the gradient, and the new weights.
+
+6. In week 3, the gradient of $\frac{1}{2}(y - \hat{y})^2$ for a linear neuron is $-(y - \hat{y})\,x$. Show it is the same expression as the BCE gradient. What differs between the two neurons?
 
 > **Answers.**
 >
-> 1. For $y = 1$: $-\log 0.7 = 0.357$. For $y = 0$: $-\log(1 - 0.7)$, which is $-\log 0.3 = 1.204$. The binary cross-entropy is their mean, $(0.357 + 1.204)/2 = 0.780$.
-> 2. BCE: loss $-\log 0.2 = 1.609$, slope $\hat{y} - y = -0.8$. Squared error: loss $0.8^2 / 2 = 0.32$, slope $(\hat{y} - y)\,\hat{y}(1 - \hat{y})$, which is $-0.8 \times 0.2 \times 0.8 = -0.128$. BCE pushes about 6 times harder.
-> 3. Penalties $-\log \hat{y}$ and $-\log(1 - \hat{y})$; times $y$ and $1 - y$; added; minus sign outside. That gives
+> 1. $-\log 0.7 = 0.357$. $-\log 0.3 = 1.204$. Mean: $(0.357 + 1.204)/2 = 0.780$.
 >
->    $$
->    -\left[\, y \log \hat{y} + (1 - y)\log(1 - \hat{y}) \,\right]
->    $$
+> 2. BCE: loss $-\log 0.2 = 1.609$, slope $0.2 - 1 = -0.8$. Squared error: loss $0.8^2/2 = 0.32$, slope $-0.8 \times 0.2 \times 0.8 = -0.128$. BCE pushes about 6 times harder.
 >
->    Averaged over $N$ examples, it gives $J$.
+> 3. Penalties $-\log \hat{y}$ and $-\log(1 - \hat{y})$. Times $y$ and $1 - y$. Added. Minus outside a bracket. Averaged over $N$: $J$.
 >
 > 4. $\min J = 0.181$, the lowest cost. $\arg\min J = 2$, the weight that gives it.
-> 5. The weighted sum is $z = -0.25 + (-0.25)(4)$, which is $-1.25$, and $\hat{y} = \sigma(-1.25) = 0.223$. The error is $0.2227 - 1 = -0.7773$. The gradient and the new weights are
 >
->    $$
->    \begin{aligned}
->    \nabla J &= -0.7773 \times [1, 4] = [-0.777, -3.109] \\
->    w &= [-0.25, -0.25] - 0.5 \times [-0.777, -3.109] \\
->    &= [0.139, 1.305]
->    \end{aligned}
->    $$
+> 5. $z = -0.25 - 0.25 \times 4 = -1.25$. $\hat{y} = \sigma(-1.25) = 0.2227$. Error: $0.2227 - 1 = -0.7773$. Then:
 >
-> 6. $-(y - \hat{y})\,x = (\hat{y} - y)\,x$, the same expression. What differs is $\hat{y}$: for the linear neuron it is $w^T x$ and the loss is squared error; for logistic regression it is $\sigma(w^T x)$ and the loss is binary cross-entropy. The sigmoid's slope cancels against the loss, which is why the result looks the same.
+> $$
+> \begin{aligned}
+> &\text{gradient} \\
+> &= -0.7773 \times [1, 4] \\
+> &= [-0.777, -3.109] \\
+> &\text{new } w \\
+> &= [-0.25, -0.25] \\
+> &\quad - 0.5 \times [-0.777, -3.109] \\
+> &= [0.139, 1.305]
+> \end{aligned}
+> $$
+>
+> 6. $-(y - \hat{y})\,x = (\hat{y} - y)\,x$, the same expression. What differs: $\hat{y}$ is $w^T x$ with squared error, $\sigma(w^T x)$ with BCE. The sigmoid's slope cancels against the loss, so the result looks the same.
 
 ## Figures
 
@@ -301,7 +415,7 @@ where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gr
   <style>.switch-live { fill: var(--accent); }</style>
   <rect class="fig-box" x="8.5" y="8.5" width="283" height="72" rx="4"/>
   <text class="fig-text" x="20" y="28">true label y = 1</text>
-  <text class="fig-note" x="20" y="48">loss = −[</text>
+  <text class="fig-note" x="17" y="48">loss = −[</text>
   <text class="fig-text switch-live" x="86" y="48">1 · log ŷ</text>
   <text class="fig-note" x="155" y="48">+</text>
   <text class="fig-note" x="169" y="48">0 · log(1 − ŷ)</text>
@@ -310,7 +424,7 @@ where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gr
   <text class="fig-note" x="169" y="66">drops out</text>
   <rect class="fig-box" x="8.5" y="92.5" width="283" height="72" rx="4"/>
   <text class="fig-text" x="20" y="112">true label y = 0</text>
-  <text class="fig-note" x="20" y="132">loss = −[</text>
+  <text class="fig-note" x="17" y="132">loss = −[</text>
   <text class="fig-note" x="86" y="132">0 · log ŷ</text>
   <text class="fig-note" x="155" y="132">+</text>
   <text class="fig-text switch-live" x="169" y="132">1 · log(1 − ŷ)</text>
@@ -371,7 +485,7 @@ where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gr
 ```
 
 ```html figure=bowl
-<svg viewBox="0 0 300 272" role="img" aria-label="Two panels sharing one horizontal axis, the weight on hours from minus 2 to 7, with the bias held at minus 5. Top, binary cross-entropy: a single bowl, about 6 at weight minus 2, lowest at weight 2.13 with cost 0.174, rising to about 2.8 at weight 7. Bottom, squared error on its own vertical scale from 0 to 0.25: flat at 0.25 from minus 2 to about 0, a dip to 0.018 near weight 2.07, then rising and levelling off towards 0.25.">
+<svg viewBox="0 0 300 272" role="img" aria-label="Two panels sharing one horizontal axis, the weight on hours from minus 2 to 7, with the bias held at minus 5. Top, binary cross-entropy: a single bowl, about 6 at weight minus 2, lowest at weight 2.13 with cost 0.174, rising to about 2.8 at weight 7. Bottom, squared error on its own vertical scale from 0 to 0.25: flat at 0.25 from minus 2 to about 0, a dip to 0.018 near weight 2.07, then rising to 0.222 at weight 7, where it is still rising.">
   <style>.bowl-bce { fill: none; stroke: var(--accent); stroke-width: 2; } .bowl-mse { fill: none; stroke: var(--muted); stroke-width: 1.5; } .bowl-ring { fill: var(--bg); stroke: var(--fg); stroke-width: 1.5; }</style>
   <text class="fig-text" x="8" y="14">binary cross-entropy: one bowl</text>
   <path class="fig-line" d="M44.5 20 V124.5 H284"/>
@@ -382,14 +496,14 @@ where $x_j^{(i)}$ is feature $j$ of example $i$. This is the same form as the gr
   <path class="fig-line" d="M154 74 V116"/>
   <circle class="bowl-ring" cx="154.1" cy="121.3" r="4"/>
   <text class="fig-note" x="154" y="70" text-anchor="middle">lowest point</text>
-  <text class="fig-text" x="8" y="152">squared error: flat at the ends</text>
+  <text class="fig-text" x="8" y="152">squared error: flat on the left</text>
   <path class="fig-line" d="M44.5 160 V234.5 H284"/>
   <text class="fig-note" x="38" y="168" text-anchor="end">0.25</text>
-  <text class="fig-note" x="38" y="238" text-anchor="end">0</text>
+  <text class="fig-note" x="38" y="234" text-anchor="end">0</text>
   <path class="fig-line" d="M41 164 H44.5"/>
   <path class="bowl-mse" d="M44.0 164.0 L46.7 164.0 L49.3 164.0 L52.0 164.0 L54.7 164.0 L57.3 164.0 L60.0 164.0 L62.7 164.0 L65.3 164.0 L68.0 164.0 L70.7 164.0 L73.3 164.0 L76.0 164.1 L78.7 164.1 L81.3 164.1 L84.0 164.2 L86.7 164.2 L89.3 164.3 L92.0 164.5 L94.7 164.7 L97.3 164.9 L100.0 165.3 L102.7 165.9 L105.3 166.6 L108.0 167.7 L110.7 169.2 L113.3 171.3 L116.0 174.2 L118.7 177.9 L121.3 182.5 L124.0 188.1 L126.7 194.3 L129.3 200.7 L132.0 206.9 L134.7 212.6 L137.3 217.4 L140.0 221.3 L142.7 224.4 L145.3 226.6 L148.0 228.0 L150.7 228.8 L153.3 228.9 L156.0 228.5 L158.7 227.6 L161.3 226.4 L164.0 224.8 L166.7 223.1 L169.3 221.1 L172.0 219.0 L174.7 216.9 L177.3 214.8 L180.0 212.7 L182.7 210.8 L185.3 208.9 L188.0 207.2 L190.7 205.7 L193.3 204.3 L196.0 203.0 L198.7 201.8 L201.3 200.7 L204.0 199.7 L206.7 198.8 L209.3 197.9 L212.0 197.0 L214.7 196.1 L217.3 195.3 L220.0 194.4 L222.7 193.5 L225.3 192.6 L228.0 191.7 L230.7 190.7 L233.3 189.7 L236.0 188.7 L238.7 187.7 L241.3 186.7 L244.0 185.6 L246.7 184.6 L249.3 183.5 L252.0 182.4 L254.7 181.4 L257.3 180.4 L260.0 179.4 L262.7 178.4 L265.3 177.4 L268.0 176.5 L270.7 175.6 L273.3 174.8 L276.0 174.0 L278.7 173.2 L281.3 172.5 L284.0 171.9"/>
   <text class="fig-note" x="52" y="182">flat</text>
-  <text class="fig-note" x="284" y="216" text-anchor="end">levels off</text>
+  <text class="fig-note" x="284" y="216" text-anchor="end">still rising</text>
   <path class="fig-line" d="M44.5 234.5 V238 M97.3 234.5 V238 M150.7 234.5 V238 M204 234.5 V238 M257.3 234.5 V238 M97.3 124.5 V128 M150.7 124.5 V128 M204 124.5 V128 M257.3 124.5 V128"/>
   <text class="fig-note" x="44" y="250" text-anchor="middle">−2</text>
   <text class="fig-note" x="97.3" y="250" text-anchor="middle">0</text>
