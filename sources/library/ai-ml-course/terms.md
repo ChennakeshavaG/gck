@@ -21,6 +21,7 @@ of the course explains them.
 | Term | Meaning | Symbol | First explained in |
 | --- | --- | --- | --- |
 | machine learning | Building a program by learning it from examples, instead of writing it |  | ml/week-01/01-what-machine-learning-is |
+| artificial intelligence (AI), data science | Computers doing things that need intelligence when people do them, with machine learning as one part; getting useful knowledge from data, which overlaps both |  | ml/week-01/01-what-machine-learning-is |
 | program (in machine learning) | The mapping from input to output; what comes out of learning |  | ml/week-01/01-what-machine-learning-is |
 | model | The learned thing that turns a new input into an answer |  | ml/week-01/01-what-machine-learning-is |
 | training | Building the model from the data |  | ml/week-01/01-what-machine-learning-is |
@@ -49,7 +50,7 @@ of the course explains them.
 | clustering, cluster | Sorting rows into groups nobody defined; one such group |  | ml/week-01/06-unsupervised-learning |
 | Euclidean distance | Straight-line distance between two rows treated as points |  | ml/week-01/06-unsupervised-learning |
 | intra-cluster, inter-cluster distance | Distance inside a group (kept small); between groups (kept large) |  | ml/week-01/06-unsupervised-learning |
-| association | Finding rules of the form "people who buy X tend to buy Y" |  | ml/week-01/06-unsupervised-learning |
+| association, association rule | Finding rules of the form "people who buy X tend to buy Y" |  | ml/week-01/06-unsupervised-learning |
 | dimensionality reduction | Turning many features into fewer |  | ml/week-02/01-choosing-a-clustering |
 | centroid | The centre of a cluster: the average of its rows, feature by feature |  | ml/week-01/06-unsupervised-learning |
 | semi-supervised learning | Learning from a few labelled rows and many unlabelled ones |  | ml/week-01/04-kinds-of-learning |
@@ -82,11 +83,13 @@ of the course explains them.
 | exploratory data analysis (EDA) | Looking at the data before training: counts, ranges, distributions |  | ml/week-01/03-when-the-data-is-wrong |
 | recall | The share of the cases of one class that the model finds |  | ml/week-01/03-when-the-data-is-wrong |
 | goal (reinforcement learning) | The largest total reward the agent can collect |  | ml/week-01/04-kinds-of-learning |
+| delayed feedback | A reward that arrives long after the action that earned it |  | ml/week-01/04-kinds-of-learning |
 | redundant feature | A feature that can be worked out from others, so it adds nothing |  | ml/week-01/05-supervised-learning |
 | feature extraction | Turning raw data into the columns a model learns from, done the same way in training and in use |  | ml/week-01/05-supervised-learning |
 | hard, soft clustering | Each row in one cluster; each row with a share in every cluster |  | ml/week-01/06-unsupervised-learning |
 | Gaussian mixture model | A clustering method that gives soft results from a bell-shaped curve per cluster |  | ml/week-01/06-unsupervised-learning |
 | sum of squared errors (SSE) | The squared distances from each row to its cluster's centroid, added up; smaller means tighter clusters |  | ml/week-01/06-unsupervised-learning |
+| elbow | The bend in the curve of lowest SSE against number of clusters, after which more clusters help little |  | ml/week-01/06-unsupervised-learning |
 | dimensionality | The number of columns of the data | p | ml/week-02/01-choosing-a-clustering |
 | hierarchical clustering, DBSCAN | Clustering into groups inside groups; clustering by dense regions, without choosing the number first |  | ml/week-02/01-choosing-a-clustering |
 | reward function | The rule, written by a person, that scores what the agent does |  | ml/week-02/02-reinforcement-learning |
