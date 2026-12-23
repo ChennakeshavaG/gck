@@ -1,81 +1,227 @@
 ---
-title: "[Draft] The sigmoid, and logistic regression as one neuron"
+title: "The sigmoid, and logistic regression as one neuron"
 date: 2026-11-22
-description: "Logistic regression keeps the weighted sum of linear regression and passes it through the sigmoid, which turns any number into a probability between 0 and 1. A threshold at 0.5 then gives the class, and the whole model is a single neuron whose boundary is a straight line."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The sigmoid function turns a linear score into a probability, which makes one neuron a binary classifier with a straight boundary."
 ---
 
-A linear model gives a score that can be any real number, and a probability has to lie between 0 and 1 ([From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/)). Logistic regression keeps the linear score and adds one step after it: the score goes through the sigmoid, a function that turns any real number into a number between 0 and 1. That number is read as the chance that the example belongs to class 1, and a threshold turns it into a class.
+A linear model gives a score that can be any real number. A probability must be between 0 and 1. The [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/) showed that gap: a line fitted to labels of 0 and 1 gave $-0.39$ at one point and 1.46 at another, and neither is a probability. What we need is a function that takes any real number and returns a number between 0 and 1, smoothly, so that gradient descent can work with it.
 
-## A linear score, then a squeeze
+That function is the **sigmoid**.
 
-```figure
-squeeze
-Logistic regression as a chain of stages. The first two are linear regression unchanged. The sigmoid, highlighted, is the only new stage: it turns the score z into a probability, and the threshold turns that into a class.
-```
+## A linear score, then the sigmoid
 
-**Logistic regression** is a linear model for binary classification that passes its weighted sum through the sigmoid function, so that its output is a probability. It works in two steps. First it computes a weighted sum of the features, exactly as linear regression does:
+**Logistic regression** is a linear model for binary classification. It computes a weighted sum, the same one linear regression uses, and then passes it through the sigmoid so that the output is a probability.
+
+Step one is the weighted sum. The features of one example sit in a column $x$, and there is one weight per feature in a column $w$. The [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $w^T$ lays that column on its side as a row. The [dot product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) $w^T x$ multiplies matching entries and adds them. With the bias $w_0$:
 
 $$
 z = w^T x + w_0
 $$
 
-Here $x$ is the list of feature values of one example, $w$ holds one weight per feature, the T means transpose, the column $w$ laid on its side as a row ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#transpose-of-a-product)), so $w^T x$ is their dot product: multiply matching entries and add ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/#the-dot-product); [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) uses it the same way), and $w_0$ is the bias. Second, it squeezes $z$:
+Everything up to $z$ is the same calculation that linear regression does. The number that regression called $\hat{y}$ is called $z$ here, because there is one more step to come.
+
+Step two applies the sigmoid:
 
 $$
 \hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}}
 $$
 
-Here $\sigma$ (the Greek letter sigma) names the sigmoid function, and $e \approx 2.718$ is the base of the natural logarithm. Week 2 named the sigmoid as one of several activation functions ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)); its shape, slope and properties are worked out below.
+Here $\sigma$ is the Greek letter sigma, the name of the sigmoid function, and $e \approx 2.718$ is the base of the natural logarithm. We saw the sigmoid in week 2 as one of several [activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). Its shape, slope, and properties are the subject of this post.
 
-The output is read as a probability: $\hat{y} = P(y = 1 \mid x)$, the probability that the label $y$ is 1 given the features $x$. From here on $\hat{y}$ is this probability, and the class is read from it ([Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) refreshes the bar notation). With two classes, the chance of class 0 is then $1 - \hat{y}$. The loss in [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) uses both.
+The output $\hat{y}$ is read as the probability that the label is 1, given the features: $\hat{y} = P(y = 1 \mid x)$. The vertical bar means "given", as in a [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/). From here on, $\hat{y}$ is this probability. In the post before, in the 0.5 rule, $\hat{y}$ stood for the predicted class.
 
-The values before the squeeze are called **logits**, and after it they are probabilities. The name comes from the logit function, which undoes the sigmoid. The **odds** of class 1 are the chance of class 1 divided by the chance of class 0, $\hat{y} / (1 - \hat{y})$, and if $\hat{y} = \sigma(z)$, then $z = \ln\bigl(\hat{y} / (1 - \hat{y})\bigr)$, the logarithm of the odds. A logit of 0 means even odds, a probability of 0.5. A logit of 2 means odds of $e^2 \approx 7.39$ to 1, a probability of $7.39 / 8.39 = 0.881$.
+Because there are two classes, the chance of class 0 is $1 - \hat{y}$. The loss in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) uses both.
 
-Everything up to $z$ is linear regression: the same weights, the same weighted sum, and the same number that the regression posts called $\hat{y}$, here called $z$. The only new step is the sigmoid. In Java terms, logistic regression is the regression function with one more stage composed after it, `linear.andThen(sigmoid)`, followed by a threshold. The name says regression because of that linear score, but the model is a classifier, as [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) noted.
+If you think in Java, the sigmoid is one more stage composed after the linear function: `linear.andThen(sigmoid)`, then a threshold to get a class label. The name "logistic regression" comes from the linear score inside it; the model itself is a [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), despite the name.
 
-## All examples in one product
+```figure
+squeeze
+The chain from features to class label, with the sigmoid highlighted as the one new step after linear regression.
+```
 
-[All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) stacked the examples as rows of the design matrix $X$, each row with a 1 in front for the bias, and put the weights in one column $w = [w_0, w_1, \ldots, w_d]^T$. With $N$ examples and $d$ features, $X$ has $N$ rows and $d + 1$ columns. Logistic regression uses the same $X$ and the same $w$, so one product gives every logit at once. With one feature, weights $w_0 = -0.5$ and $w_1 = 0.2$, and three examples with $x = 4, 5, 2$:
+## From logits to probabilities
 
-$$
-z = Xw = \begin{bmatrix} 1 & 4 \\ 1 & 5 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} -0.5 \\ 0.2 \end{bmatrix} = \begin{bmatrix} -0.5 + 0.8 \\ -0.5 + 1.0 \\ -0.5 + 0.4 \end{bmatrix} = \begin{bmatrix} 0.3 \\ 0.5 \\ -0.1 \end{bmatrix}
-$$
+The value $z$ before the sigmoid is called the **logit**. After the sigmoid it becomes a probability. Let us walk through the arithmetic for three logits: 0.3, 0.5, and $-0.1$. For $z = -0.1$, the exponent is $-(-0.1) = 0.1$. In the table, $D$ stands for the denominator $1 + e^{-z}$, so $\hat{y} = 1/D$.
 
-The sigmoid is then applied to each entry of $z$ on its own, giving one probability per example: $\hat{y} = \sigma(Xw)$. With the 1 folded into $x$, the model is written $\hat{y} = \sigma(w^T x)$, which is the same as $\sigma(w^T x + w_0)$ with the bias kept outside.
+| $z$ | $e^{-z}$ | $D$ | $\hat{y}$ |
+|---|---|---|---|
+| 0.3 | 0.741 | 1.741 | 0.574 |
+| 0.5 | 0.607 | 1.607 | 0.622 |
+| $-0.1$ | 1.105 | 2.105 | 0.475 |
 
-The one change from regression is the label vector. It is a column $y$ of $N$ entries, each 0 or 1, written $y \in \{0, 1\}^N$. In regression each entry could be any real number.
+The class is 1 when $\hat{y} \ge 0.5$ and 0 otherwise. The first two examples are class 1; the third is class 0. All three logits are near 0, so all three probabilities are near 0.5: the model is unsure about all three.
+
+Larger logits push the probability closer to 1. For $z = 5$: $\sigma(5) = 1 / 1.0067 = 0.993$. For $z = 7$: $\sigma(7) = 0.999$. However large $z$ gets, the output stays below 1. A raw linear score of 50 would be far outside a probability's range, but $\sigma(50) = 1 - 1.9 \times 10^{-22}$, still less than 1. A calculator shows 1.0 only because it runs out of digits: a Java `double` or a NumPy float64 has about 16 significant digits, so $1/(1 + e^{-z})$ rounds to exactly 1.0 from about $z = 37$ upward. That is floating-point rounding, not the mathematics.
 
 ## The shape of the sigmoid
 
-```figure
-shape
-The sigmoid and its slope, drawn on the same vertical scale. The sigmoid passes 0.5 at z = 0. Its slope is largest there, at 0.25, and nearly 0 far from 0.
-```
+The sigmoid is an S-shaped curve. Far to the left it hugs 0. It rises fastest around $z = 0$, where it passes through 0.5. Far to the right it hugs 1.
 
-The sigmoid is an S-shaped curve. Far to the left it is close to 0, it rises fastest around $z = 0$, where it passes 0.5, and far to the right it is close to 1. The right panel is its slope, the derivative $\sigma'(z)$, which is bell-shaped. It is derived further down, and it has a short form:
+Its slope, the derivative $\sigma'(z)$, is bell-shaped: highest at $z = 0$, where it reaches 0.25, and nearly 0 at both ends. The short form, derived later in this post:
 
 $$
 \sigma'(z) = \sigma(z)\,\bigl(1 - \sigma(z)\bigr)
 $$
 
-Both panels share one scale, so the bell looks small: the slope is never more than 0.25. A slope below 1 shrinks a gradient each time it passes through a sigmoid, which is one cause of the vanishing gradient in deep networks ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+```figure
+shape
+The sigmoid on the left and its slope on the right, drawn on the same vertical scale. The bell never rises above 0.25.
+```
 
-Many functions squeeze a number into $(0, 1)$. The sigmoid is the one for which $z$ is the log of the odds, as above; learn the formula $1 / (1 + e^{-z})$ as the definition. What is derived below is its slope.
+Why does each step up in $z$ push $\hat{y}$ up? As $z$ grows, $e^{-z}$ shrinks towards 0. The denominator $1 + e^{-z}$ shrinks towards 1, so the fraction $1/(1 + e^{-z})$ rises towards 1. When $z$ falls, $e^{-z}$ grows without bound, the denominator grows, and the fraction falls towards 0.
 
-The sigmoid is used for two reasons. It turns any score into a number between 0 and 1, so the output can be read as a probability. And it is smooth, with a slope at every point that is simple to compute, so gradient descent can pass a gradient through it. The perceptron's step function also separates two classes, but its slope is 0 everywhere except at the jump, so it gives gradient descent no direction ([The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/)). The identity activation of regression has slope 1 everywhere ([its figure](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-identity)); the sigmoid's slope lies between 0 and 0.25.
+Two reasons make the sigmoid useful here. First, its output is between 0 and 1, so it can be read as a probability. Second, it is smooth, with a slope above 0 at every point, so gradient descent can pass a gradient through it.
+
+The [perceptron's step function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) also separates two classes, but its slope is 0 everywhere except at the jump, where it has no slope at all. There is no direction for gradient descent to follow. The [identity function](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) used in regression has slope 1 everywhere. The sigmoid sits between the two: slope always above 0, but never more than 0.25.
+
+That ceiling of 0.25 matters in deeper networks. On the way back through a network the gradient is multiplied by the sigmoid's slope at every sigmoid layer, so by at most 0.25 each time. The weights multiply it too. Unless the weights compensate, the gradient shrinks layer by layer. This is one cause of the [vanishing gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) in deep networks.
+
+## The properties, and the slope in four lines
+
+- **Range**: strictly between 0 and 1, written $(0,1)$. The sigmoid never reaches 0 or 1.
+- **Monotonic**: always increasing. Larger $z$, larger $\hat{y}$.
+- **Smooth**: has a slope at every $z$.
+- **Symmetry**: $\sigma(-z) = 1 - \sigma(z)$. Example: $\sigma(0.1) = 0.525$ and $\sigma(-0.1) = 0.475$, which is $1 - 0.525$.
+- **Slope**: $\sigma'(z) = \sigma(z)(1 - \sigma(z))$.
+- **Ends**: large $z$, output nearly 1, confident of class 1. Very negative $z$, nearly 0, confident of class 0. At $z = 0$: exactly $1/2$, the most uncertain point.
+
+### Symmetry, worked
+
+We want to show that $1 - \sigma(z) = \sigma(-z)$. The second line rewrites 1 as a fraction with the same denominator and subtracts. The third line multiplies the top and bottom by $e^{z}$:
+
+$$
+\begin{aligned}
+1 - \sigma(z) &= 1 - \frac{1}{1 + e^{-z}} \\
+&= \frac{e^{-z}}{1 + e^{-z}} \\
+&= \frac{1}{e^{z} + 1}
+  = \sigma(-z)
+\end{aligned}
+$$
+
+This symmetry means that once you know $\sigma(z)$ you get $\sigma(-z)$ for free: it is $1 - \sigma(z)$.
+
+### The slope, worked
+
+Two facts from calculus are needed. The derivative of $1/u$ is $-u'/u^2$. The derivative of $e^{-z}$ is $-e^{-z}$: by the chain rule, $e^{u}$ times $u'$, with $u = -z$ and $u' = -1$.
+
+Here $u = 1 + e^{-z}$, so $u' = -e^{-z}$.
+
+$$
+\begin{aligned}
+\sigma'(z) &= -\frac{u'}{u^2}
+  = \frac{e^{-z}}{(1 + e^{-z})^2} \\
+&= \frac{1}{1 + e^{-z}}
+  \cdot \frac{e^{-z}}{1 + e^{-z}} \\
+&= \sigma(z)
+  \cdot \frac{e^{-z}}{1 + e^{-z}} \\
+&= \sigma(z)\,\bigl(1 - \sigma(z)\bigr)
+\end{aligned}
+$$
+
+In the first line, the two minus signs cancel to give a positive fraction. In the second, the square in the denominator is split into two separate fractions. The first of those fractions is $\sigma(z)$. The second is $1 - \sigma(z)$, which we proved in the symmetry working above.
+
+Where is the slope largest? Two numbers that add to 1 have their largest product when both are 0.5. That happens at $z = 0$, and $0.5 \times 0.5 = 0.25$. At $z = 2$: $0.881 \times 0.119 = 0.105$, already less than half the peak.
+
+This formula is cheap to evaluate. Once $\sigma(z)$ is known from the forward pass, the slope costs one subtraction and one multiplication, with no new exponential to compute. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) uses it for the gradient of the loss.
+
+## Why the exponent is minus z
+
+One divided by "1 plus something positive" is below 1 no matter what. The function $1/(1 + e^{z})$, without the minus sign, also lies between 0 and 1. So what is the minus for?
+
+The difference is direction. $1/(1 + e^{z})$ falls as $z$ grows: it equals $\sigma(-z)$, the mirror image of the sigmoid. With it, a larger weighted sum would mean a smaller chance of class 1, the opposite of how we want to read a score. The minus sign in $e^{-z}$ makes the curve rise, so that a larger score means a larger chance of class 1. That is the natural reading, and the reason the minus is part of the definition. It is separate from any minus sign that appears in the gradient descent update rule.
+
+The choice does not limit what can be learned. A model built on $1/(1 + e^{z})$ gives the same probabilities, with the sign of every weight and of the bias flipped. With the standard form, a positive weight means that when that feature rises and the others stay the same, the chance of class 1 rises.
+
+```figure
+flip
+The standard sigmoid, solid and rising, next to the version without the minus sign, dashed and falling. Both pass through 0.5 at z equals 0, and both stay between 0 and 1.
+```
+
+## Logits and odds
+
+The logit $z$ has another interpretation. The **odds** of class 1 are the chance of class 1 divided by the chance of class 0: $\hat{y} / (1 - \hat{y})$. If $\hat{y} = \sigma(z)$, then:
+
+$$
+z = \ln \frac{\hat{y}}{1 - \hat{y}}
+$$
+
+So the logit is the natural log of the odds. The name comes from the logit function, which undoes the sigmoid.
+
+At $z = 0$ the odds are 1 to 1 and the probability is 0.5: perfectly undecided. At $z = 2$ the odds are $e^2 \approx 7.39$ to 1, and the probability is $7.39 / 8.39 = 0.881$.
+
+Does this formula need to be memorized? Take $1/(1 + e^{-z})$ as the definition, worth remembering. Many functions squeeze a number into the range 0 to 1. The sigmoid is the one for which $z$ turns out to be the log of the odds. Its slope, derived above, follows from the definition. There is [more on odds](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/06-the-sigmoid-and-the-log-odds/) in a later post in the Machine Learning subject.
+
+## All examples in one product
+
+In [week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) we arranged examples as rows of the design matrix $X$, with a 1 in front of each row for the bias. All weights go in one column $w = [w_0, w_1, \ldots, w_d]^T$. With $N$ examples and $d$ features, $X$ has $N$ rows and $d + 1$ columns.
+
+The same $X$ and the same $w$ work here. One matrix product gives every logit at once. For example, with one feature, $w_0 = -0.5$, $w_1 = 0.2$, and three examples where $x = 4$, 5, and 2:
+
+$$
+\begin{aligned}
+z = Xw &= \begin{bmatrix}
+  1 & 4 \\ 1 & 5 \\ 1 & 2
+\end{bmatrix}
+\begin{bmatrix}
+  -0.5 \\ 0.2
+\end{bmatrix} \\
+&= \begin{bmatrix}
+  -0.5 + 0.8 \\
+  -0.5 + 1.0 \\
+  -0.5 + 0.4
+\end{bmatrix} \\
+&= \begin{bmatrix}
+  0.3 \\ 0.5 \\ -0.1
+\end{bmatrix}
+\end{aligned}
+$$
+
+Then the sigmoid is applied to each entry of $z$ on its own: $\hat{y} = \sigma(Xw)$, one probability per example. These are the same three logits worked through in the table above.
+
+There are two ways to write the model, both giving the same value. With the bias outside: $\sigma(w^T x + w_0)$, where $w$ holds only the $d$ feature weights. With the bias folded in: $\sigma(w^T x)$, where $x$ starts with a 1 and $w$ starts with $w_0$.
+
+One change from regression: the label vector. The column $y$ has $N$ entries, each 0 or 1, written $y \in \{0, 1\}^N$. In regression each label could be any real number.
+
+## From probability to label
+
+The sigmoid output never reaches exactly 0 or 1, so the label comes from a [threshold at 0.5](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/):
+
+$$
+\text{class} = \begin{cases}
+  1 & \text{if } \hat{y} \ge 0.5 \\
+  0 & \text{if } \hat{y} < 0.5
+\end{cases}
+$$
+
+The 0.5 is on $\hat{y} = \sigma(z)$, the probability, not on $z$.
+
+| $\hat{y}$ | class |
+|---|---|
+| 0.9 | 1 |
+| 0.7 | 1 |
+| 0.3 | 0 |
+| 0.2 | 0 |
+| 0.5 | 1 |
+
+The last row: exactly 0.5, perfectly undecided, assigned to class 1 by the $\ge$.
 
 ## The weight and the bias move the S
 
-With one feature the model is $\hat{y} = \sigma(wx + b)$, with $b$ for the bias. The weight and the bias change where the S sits and how steep it is.
+With one feature the model is $\hat{y} = \sigma(wx + b)$, where $b$ is the bias $w_0$ under its other name. The sigmoid crosses 0.5 where $wx + b = 0$, so the crossing is at $x = -b/w$ (provided $w$ is not 0). That crossing is the [decision boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/) for one feature. On one side $\hat{y} \ge 0.5$ and the model predicts class 1; on the other side, class 0.
+
+The weight controls how fast the probability changes near the boundary. A larger $\lvert w \rvert$ makes a steeper S. Going from probability 0.05 to 0.95 takes about 2 units of $x$ when $w = 3$, but about 12 units when $w = 0.5$.
+
+The bias slides the S sideways without changing its steepness. With $w = 1$: $b = -2$ puts the crossing at $x = 2$, $b = 0$ at $x = 0$, and $b = 2$ at $x = -2$.
 
 ```figure
 steep
-The curve sigmoid(w x + b) at six settings, each with the 0.5 line dashed and a ring where the curve crosses it. A larger w makes the S steeper. Changing b slides it sideways: b = -2 moves the crossing to x = 2.
+Six small plots of the sigmoid. Top row holds b at 0 and varies w through 0.5, 1, and 3. Bottom row holds w at 1 and varies b through minus 2, 0, and 2. A ring marks where each curve crosses 0.5.
 ```
 
-The curve crosses 0.5 where $wx + b = 0$, at $x = -b/w$. That crossing is the decision boundary for one feature: on one side $\hat{y} \ge 0.5$ and the model says class 1, on the other side it says class 0 ([From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/#fig-boundary) defines it). The weight sets how fast the probability changes near the boundary: with $w = 3$ it climbs from 0.05 to 0.95 over about 2 units of $x$, and with $w = 0.5$ the same climb takes about 12. The bias moves the boundary without changing the steepness.
+The two sliders below let you set $w$ and $b$ yourself and watch the curve, the boundary, and the class-1 region move. It starts at $w = 1.5$, $b = -3$, with the boundary at $x = -(-3)/1.5 = 2$.
 
-The demo draws $\hat{y} = \sigma(wx + b)$ with a slider for each. It starts at $w = 1.5$ and $b = -3$, with the boundary at $x = 2$. Before moving anything, predict where the boundary goes when $w$ is doubled to 3. Then try a negative $w$, and $w = 0$.
+Before you move anything: where does the boundary go when $w$ doubles to 3? Try it, then try a negative $w$, then $w = 0$.
 
 ```js canvas title="Move the weight and the bias" size=340x400 hide-code
 // The curve y-hat = sigmoid(w x + b) for one feature x, as in the figure above.
@@ -261,162 +407,135 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-Doubling $w$ to 3 moves the boundary from $x = 2$ to $x = 1$, because $-(-3)/3 = 1$: when $b$ is not 0, the weight moves the boundary as well as the steepness. A negative $w$ turns the S over, so class 1 is on the left. At $w = 0$ the curve is flat at $\sigma(b)$ and there is no boundary: every example gets the same answer.
+With $w = 3$ and $b = -3$ the boundary moves from 2 to $-(-3)/3 = 1$. When $b$ is not 0, changing the weight moves the boundary as well as the steepness. A negative $w$ turns the S over, putting class 1 on the left. And $w = 0$ makes the output flat at $\sigma(b)$: no boundary, the same answer for every example.
 
-## From logits to probabilities, worked
+## Why the sigmoid alone is not enough
 
-The three logits from the matrix product above, 0.3, 0.5 and $-0.1$, turn into probabilities one step at a time. For $-0.1$ the exponent is $-(-0.1) = 0.1$.
-
-| $z$ | $e^{-z}$ | $1 + e^{-z}$ | $\hat{y} = 1 / (1 + e^{-z})$ | class |
-| --- | --- | --- | --- | --- |
-| 0.3 | 0.741 | 1.741 | 0.574 | 1 |
-| 0.5 | 0.607 | 1.607 | 0.622 | 1 |
-| $-0.1$ | 1.105 | 2.105 | 0.475 | 0 |
-
-The class column uses the rule given further down: class 1 when $\hat{y} \ge 0.5$. Logits near 0 give probabilities near 0.5, so the model is unsure about all three. Larger logits give values close to 1: $\sigma(5) = 1 / 1.0067 = 0.993$ and $\sigma(7) = 0.999$. However large the input, the output stays below 1. A raw linear score of 50 would be far outside the range of a probability, while $\sigma(50) = 1 - 1.9 \times 10^{-22}$, which a calculator shows as 1 but which is not 1.
-
-## The properties, and the slope in four lines
-
-The sigmoid has five properties that the rest of the course leans on:
-
-- **Range:** $\sigma(z)$ lies strictly between 0 and 1, written $(0, 1)$. It never reaches 0 or 1.
-- **Monotonic:** it always increases. A larger $z$ always gives a larger $\hat{y}$.
-- **Smooth:** it has a slope at every $z$.
-- **Symmetry:** $\sigma(-z) = 1 - \sigma(z)$. For example $\sigma(-0.1) = 0.475$, which is $1 - 0.525 = 1 - \sigma(0.1)$. The reason is worked out just below the list.
-- **Slope:** $\sigma'(z) = \sigma(z)(1 - \sigma(z))$.
-
-The symmetry takes two lines. The first writes 1 as a fraction with the same bottom; the second multiplies top and bottom by $e^{z}$:
-
-$$
-\begin{aligned}
-1 - \sigma(z) &= 1 - \frac{1}{1 + e^{-z}} = \frac{e^{-z}}{1 + e^{-z}} \\
-&= \frac{1}{e^{z} + 1} = \sigma(-z)
-\end{aligned}
-$$
-
-At the ends, a large $z$ makes $e^{-z}$ nearly 0 and $\sigma(z)$ nearly 1 (confident of class 1), and a very negative $z$ makes $e^{-z}$ huge and $\sigma(z)$ nearly 0 (confident of class 0), as [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) showed. Halfway, $\sigma(0) = 1/2$ is the point of most uncertainty.
-
-The slope needs two facts from calculus. The derivative of $1/u$ is $-u'/u^2$. The derivative of $e^{-z}$ is $-e^{-z}$, by the chain rule: the derivative of $e^{u}$ is $e^{u}$ times $u'$, and here $u = -z$ has derivative $-1$. With $u = 1 + e^{-z}$:
-
-$$
-\begin{aligned}
-\sigma'(z) &= -\frac{u'}{u^2} = -\frac{-e^{-z}}{(1 + e^{-z})^2} = \frac{e^{-z}}{(1 + e^{-z})^2} \\
-&= \frac{1}{1 + e^{-z}} \cdot \frac{e^{-z}}{1 + e^{-z}} \\
-&= \sigma(z) \cdot \frac{e^{-z}}{1 + e^{-z}} \\
-&= \sigma(z)\,\bigl(1 - \sigma(z)\bigr)
-\end{aligned}
-$$
-
-The second line splits the square into two fractions. The last step uses the first line of the symmetry working above, which showed that this second fraction is $1 - \sigma(z)$.
-
-The product of two numbers that add up to 1 is largest when both are 0.5, so the slope peaks at $0.5 \times 0.5 = 0.25$, at $z = 0$. At $z = 2$ it is $0.881 \times 0.119 = 0.105$. Once $\sigma(z)$ has been computed in the forward pass, the slope costs one subtraction and one multiplication, with no new exponential. [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) uses it to find the gradient of the loss.
-
-## Why the exponent is minus z
-
-The fraction $1 / (1 + e^{z})$, without the minus sign, also lies between 0 and 1, so it raises the question of what the minus sign is for.
-
-```figure
-flip
-The sigmoid, highlighted, rises as z grows. The same fraction with e to the plus z, dashed, falls. Both stay between 0 and 1 and pass 0.5 at z = 0.
-```
-
-The version with $e^{z}$ falls as $z$ grows. By the symmetry above it is $\sigma(-z)$, the sigmoid's mirror image. With it, a larger weighted sum would mean a smaller chance of class 1. With $e^{-z}$ the curve rises, so a larger score means a larger chance of class 1, which is how a score is naturally read. The minus sign is part of the definition for that reason. It has nothing to do with gradient descent moving against the gradient: that is a separate minus sign, in the update rule.
-
-The choice does not limit what can be learned. A model built on $1/(1 + e^{z})$ would learn the same probabilities with every weight's sign flipped. The standard sigmoid is defined with $-z$ so that the weights read the natural way: a positive weight means the feature raises the chance of class 1.
-
-## From probability to label, and why training is still needed
-
-The sigmoid's output never equals 0 or 1, so the label comes from the threshold at 0.5 of [From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/#binary-classification-class-1-class-0-and-a-cut-at-05), which also says why exactly 0.5 goes to class 1:
-
-$$
-\text{predicted class} = \begin{cases} 1 & \text{if } \hat{y} \ge 0.5 \\ 0 & \text{if } \hat{y} < 0.5 \end{cases}
-$$
-
-The threshold is on $\hat{y} = \sigma(z)$, the probability, and not on $z$. Five outputs give these labels, the last one by the $\ge$:
-
-| $\hat{y}$ | 0.9 | 0.7 | 0.3 | 0.2 | 0.5 |
-| --- | --- | --- | --- | --- | --- |
-| predicted class | 1 | 1 | 0 | 0 | 1 |
-
-A label is only useful if it matches the true label $y$ from the data. In the next five examples it does not always:
+A label is useful only if it matches the true label $y$ in the data. Here are five examples with their logits, predicted probabilities, predicted classes, and true classes.
 
 ```figure
 labels
-Five examples with their logits, probabilities, predicted labels and true labels. Examples 4 and 5, outlined, are wrong: example 4 is class 1 but gets 0.198, and example 5 is class 0 but gets 0.646.
+Five examples showing the logit, the predicted probability, the predicted class, and the true class. Examples 4 and 5 are outlined because they are wrong.
 ```
 
-Three of the five are right. The sigmoid turned each logit into a probability correctly, and still two predictions are wrong, because the logits came from weights that do not yet fit the data. The sigmoid has no way to fix that: it only converts scores into probabilities. The weights have to be learned. As linear regression did with the mean squared error, logistic regression needs a loss that measures how wrong its probabilities are, and gradient descent to make that loss small. That loss is binary cross-entropy, built in [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
+Three are right; two are wrong. Example 4 is truly class 1 but got a probability of only 0.198. Example 5 is truly class 0 but got 0.646. Every logit was converted correctly by the sigmoid. The errors are not in the conversion; they are in the weights that produced those logits. The weights do not fit the data yet.
 
-The order is training first, then classifying. Training fits the weights on labelled examples. The trained model is then used to classify examples it has not seen. Classifying is not a step that comes before training; during training the probabilities are compared with the true labels to compute the loss.
+Why can the sigmoid not do the job alone? It only converts scores into probabilities. Nothing inside it is learned. The weights are the learned part. To improve them we need a loss that measures how wrong the probabilities are, and gradient descent to make it small. Linear regression used the mean squared error. Here the right loss is binary cross-entropy, the subject of the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
+
+The order matters: training comes first, on labelled examples. During training the probabilities are compared with the true labels to compute the loss. Then the trained model classifies examples it has not seen.
 
 ## Logistic regression is one neuron
 
+The inputs to the neuron are a constant 1 and the features $x_1$ to $x_d$, each multiplied by its weight. The sum gives $z$, and the sigmoid gives $\hat{y}$. With the 1 folded into $x$:
+
+$$
+\begin{aligned}
+z &= w_0 + w_1 x_1
+  + \cdots + w_d x_d \\
+  &= w^T x \\
+\hat{y} &= \sigma(z)
+\end{aligned}
+$$
+
+Why is the sigmoid called an activation? An [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) is the function a neuron applies to its weighted sum before passing the result on. In this neuron that function is the sigmoid. The logit $z$ is the **pre-activation**. The output $\hat{y}$ is the **post-activation**.
+
+The [regression neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) from week 3 is the same drawing with the identity function in place of the sigmoid.
+
 ```figure
 neuron
-Logistic regression as one neuron. The sum node adds the weighted inputs to give z, the pre-activation. The sigmoid node, highlighted, turns z into y-hat, the post-activation: the chance of class 1.
+Logistic regression as one neuron. Inputs on the left, weights on the connections, a sum node producing z the pre-activation, a sigmoid node producing y-hat the post-activation.
 ```
 
-The model is a single artificial neuron. Its inputs are the constant 1 and the features $x_1$ to $x_d$, each with its weight. The neuron adds the weighted inputs to get $z$, then applies the sigmoid to get $\hat{y}$:
+## The decision rule on z alone
+
+Because the sigmoid always increases and $\sigma(0) = 0.5$, the condition $\hat{y} \ge 0.5$ is exactly the same as $z \ge 0$. With the 1 folded into $x$:
 
 $$
-z = w_0 + w_1 x_1 + w_2 x_2 + \cdots + w_d x_d = w^T x, \qquad \hat{y} = \sigma(z)
+\text{class} = \begin{cases}
+  1 & \text{if } w^T x \ge 0 \\
+  0 & \text{if } w^T x < 0
+\end{cases}
 $$
 
-The sigmoid is this neuron's activation function: the function a neuron applies to its weighted sum before passing the result on ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). The value before it, $z$ (the logit), is called the **pre-activation**, and the value after it, $\hat{y}$, the **post-activation**. The regression neuron of week 3 has the same drawing with the identity in place of the sigmoid ([its figure](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-neuron)).
+This 0 on $z$ corresponds to the threshold 0.5 on $\hat{y}$. A different threshold on $\hat{y}$ would cut $z$ at a different value, but the boundary would still be straight.
 
-The sigmoid always increases and $\sigma(0) = 0.5$, so $\sigma(z) \ge 0.5$ exactly when $z \ge 0$. The decision rule can therefore be written on $z$ alone:
-
-$$
-\text{predicted class} = \begin{cases} 1 & \text{if } w^T x \ge 0 \\ 0 & \text{if } w^T x < 0 \end{cases}
-$$
-
-The decision boundary is where $w^T x = 0$. That is one linear equation in the features: a point for one feature (the $x = -b/w$ above), a line for two, a plane for three, and a hyperplane in general ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)).
+The boundary is $w^T x = 0$, one linear equation in the features. With one feature it is a point, $x = -b/w$. With two features it is a line. With three, a plane. In general it is a [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), provided at least one feature weight is not 0.
 
 ```figure
 plane
-A neuron with two features and z = 2 + x1 - x2. Its decision boundary, highlighted, is the line where z = 0. The probability changes steadily across it: the dashed lines parallel to the boundary are where it is 0.12 and 0.88.
+Two features, x1 and x2, with z equal to 2 plus x1 minus x2. The decision boundary is the highlighted line where z equals 0. Dashed lines show where y-hat is 0.88 and 0.12. Class 1 is below and right, class 0 above and left.
 ```
 
-So logistic regression draws a straight boundary, as the perceptron does ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). It differs in two ways: it says how sure it is, through the distance from the boundary, and it has a slope everywhere, so it can be trained by gradient descent.
+Check with two points. At $(4, 4)$: $z = 2 + 4 - 4 = 2$, $\hat{y} = 0.88$, class 1. At $(2, 6)$: $z = 2 + 2 - 6 = -2$, $\hat{y} = 0.12$, class 0.
 
-Week 1 described every learning problem by four components ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). For binary classification with one neuron they are:
+The boundary is straight, like the [perceptron's](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/). Two differences. First, the sigmoid neuron says how sure it is: for a trained neuron, the further an example is from the boundary, the closer the probability is to 0 or 1. Second, the slope is above 0 everywhere, so gradient descent can train it.
 
-| Component | For binary classification |
-| --- | --- |
-| Data | $N$ examples of $d$ features, each with a label 0 or 1 |
-| Model | one neuron with the sigmoid as its activation |
-| Objective | binary cross-entropy ([Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)) |
-| Learning algorithm | stochastic gradient descent ([Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)) |
+## The four parts
 
-Stochastic gradient descent updates the weights after each example instead of after the whole data set, which is quicker on large data. Batch gradient descent would also work for a model this small.
+Recall the [four parts of a learning problem](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/). For binary classification with logistic regression:
+
+| Part | Here |
+|---|---|
+| Data | $N$ examples, $d$ features, label 0 or 1 |
+| Model | one neuron, sigmoid activation |
+| Objective | [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) |
+| Learning | [stochastic gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) |
+
+In stochastic gradient descent the weights are updated after each example rather than after the whole data set. Each update is much cheaper on large data. Batch gradient descent would also work for a model this small. A later post shows [this neuron in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $z$ | "z": the weighted sum; the logit, or pre-activation |
+| $\sigma(z)$ | "sigma of z": the sigmoid of $z$ |
+| $\sigma'(z)$ | "sigma prime of z": the slope of the sigmoid at $z$ |
+| $\hat{y}$ | "y hat": the predicted probability of class 1; the post-activation |
+| $P(y = 1 \mid x)$ | "probability that y is 1, given x" |
+| $w^T x$ | "w transpose x": the dot product of weights and features |
+| $w_0$, $b$ | "w zero", "b": two names for the bias |
+| $e$ | about 2.718, base of the natural logarithm |
+| $\ln$ | "natural log": undoes $e$ to a power |
+| $X$ | "capital X": the design matrix, one example per row, a 1 in front |
+| $N$, $d$ | number of examples, number of features |
 
 ## What to remember
 
-- Logistic regression computes $z = w^T x + w_0$, as linear regression does, then $\hat{y} = \sigma(z) = 1/(1 + e^{-z})$, read as $P(y = 1 \mid x)$. The values $z$ are logits; after the sigmoid they are probabilities.
-- The sigmoid lies strictly between 0 and 1, always increases, is smooth, and passes 0.5 at $z = 0$. Symmetry: $\sigma(-z) = 1 - \sigma(z)$.
-- Its slope is $\sigma'(z) = \sigma(z)(1 - \sigma(z))$, at most 0.25, at $z = 0$.
-- The minus sign in $e^{-z}$ makes the curve rise, so a larger score means a larger chance of class 1.
-- The label is 1 when $\hat{y} \ge 0.5$, which is the same as $z \ge 0$. The boundary $w^T x = 0$ is a hyperplane.
-- The sigmoid only converts scores into probabilities. Good weights come from training: minimising binary cross-entropy.
-- Logistic regression is one neuron: $z$ is the pre-activation and $\hat{y}$ the post-activation.
+- $z = w^T x + w_0$ as in linear regression, then $\hat{y} = 1/(1 + e^{-z})$, read as $P(y = 1 \mid x)$. Before the sigmoid: logits. After: probabilities.
+- The sigmoid is strictly between 0 and 1, always increasing, smooth, and 0.5 at $z = 0$. Symmetry: $\sigma(-z) = 1 - \sigma(z)$.
+- Slope $\sigma(z)(1 - \sigma(z))$, at most 0.25, reached at $z = 0$.
+- The minus sign in $e^{-z}$ makes the curve rise: larger score, larger chance of class 1.
+- Class 1 when $\hat{y} \ge 0.5$, same as $z \ge 0$. Boundary $w^T x = 0$, a hyperplane when at least one feature weight is not 0.
+- The sigmoid only converts scores. Good weights come from training, by making binary cross-entropy small.
+- One neuron: $z$ is the pre-activation, $\hat{y}$ is the post-activation.
 
 ## Test yourself
 
-1. Using $e \approx 2.718$, work out $\sigma(1)$ and $\sigma(-1)$ by hand. Check the symmetry rule on your answers, and give the class of each.
-2. A neuron with one feature has $w_0 = -3$ and $w_1 = 2$. Find $z$, $\hat{y}$ and the class for $x = 1$, 1.5 and 2. Where is the decision boundary? Where does it move if $w_1$ becomes 4?
-3. Given $\sigma(2) = 0.881$, find $\sigma'(2)$. At what $z$ is the slope largest, and what is it there? Why could gradient descent not train the neuron if the sigmoid were replaced by the perceptron's step function (week 2)?
-4. For each task, say whether it needs week 3's regression neuron (identity activation) or the sigmoid neuron, and whether a threshold is applied: the price of a flat; whether a card payment is fraud; tomorrow's temperature; whether an email is spam.
-5. "The model gave this example 0.999, so it must be right." Say what is wrong with this sentence.
-6. Draw logistic regression as one neuron from memory, for three features. Label the weights, the two nodes, the pre-activation and the post-activation, and write the decision rule under it.
+1. Using $e \approx 2.718$, find $\sigma(1)$ and $\sigma(-1)$ by hand. Check the symmetry property. What class does each give?
+
+2. One feature, $w_0 = -3$, $w_1 = 2$. Find $z$, $\hat{y}$, and the class for $x = 1$, $x = 1.5$, and $x = 2$. Where is the decision boundary? Where does it move if $w_1$ becomes 4?
+
+3. Given $\sigma(2) = 0.881$, find $\sigma'(2)$. Where is the slope largest, and what value does it reach? Why could gradient descent not train a neuron that uses the perceptron's step function in place of the sigmoid?
+
+4. For each task, say whether you would use a regression neuron (identity activation) or a sigmoid neuron, and whether a threshold is applied. The tasks: predicting the price of a flat; detecting whether a card payment is fraud; predicting tomorrow's temperature; classifying whether an email is spam.
+
+5. "The model gave this example 0.999, so it must be right." What is wrong with that reasoning?
+
+6. Draw from memory: logistic regression as one neuron with three features. Label the weights, both nodes, the pre-activation, and the post-activation. Write the decision rule underneath.
 
 > **Answers.**
 >
-> 1. $e^{-1} = 1/2.718 = 0.368$, so $\sigma(1) = 1/1.368 = 0.731$. $\sigma(-1) = 1/(1 + 2.718)$, which is $1/3.718 = 0.269$. Symmetry: $0.269 = 1 - 0.731$. Classes: 1 for $z = 1$, 0 for $z = -1$.
-> 2. $z = -3 + 2x$ gives $z = -1$, 0, 1. Then $\hat{y} = 0.269$, 0.5, 0.731, and the classes are 0, 1, 1 (0.5 goes to class 1). The boundary is where $z = 0$: $x = 3/2 = 1.5$. With $w_1 = 4$ it moves to $x = 3/4 = 0.75$, and the S is twice as steep.
-> 3. $\sigma'(2) = 0.881 \times (1 - 0.881)$, which is $0.881 \times 0.119 = 0.105$. The slope is largest at $z = 0$, where it is $0.5 \times 0.5 = 0.25$. The step function is flat on both sides of its jump, so its slope is 0 wherever it exists. The gradient of the loss passes through that slope on its way to the weights, so it would be 0 and gradient descent would never move them.
-> 4. The flat's price and the temperature are numbers on a scale: regression neuron, no threshold. Fraud and spam are yes-or-no answers: sigmoid neuron, with a threshold at 0.5 turning the probability into a class.
-> 5. A high output means the model is confident, not that it is right. Whether it is right depends on the true label. In the five-example table, example 5 gets 0.646 for class 1 and is class 0; with worse weights a wrong answer can get 0.999 too. The loss in [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) punishes such confident wrong answers heavily.
-> 6. Inputs 1, $x_1$, $x_2$, $x_3$, with weights $w_0$ to $w_3$, all joined to a sum node that gives $z = w_0 + w_1 x_1 + w_2 x_2 + w_3 x_3$, the pre-activation (logit). Then a sigmoid node gives $\hat{y} = \sigma(z)$, the post-activation. Rule: class 1 if $\hat{y} \ge 0.5$, which is the same as $z \ge 0$; class 0 otherwise. Compare with the neuron figure.
+> 1. $e^{-1} = 1/2.718 = 0.368$. $\sigma(1) = 1/1.368 = 0.731$. $\sigma(-1) = 1/3.718 = 0.269$. Symmetry checks out: $1 - 0.731 = 0.269$. Classes: 1 and 0.
+>
+> 2. $z = -3 + 2x$, so $z = -1$, 0, 1. $\hat{y} = 0.269$, 0.5, 0.731. Classes: 0, 1, 1 (0.5 goes to class 1 by the $\ge$). Boundary at $x = 3/2 = 1.5$. With $w_1 = 4$: boundary at $x = 3/4 = 0.75$, and the S is twice as steep.
+>
+> 3. $\sigma'(2) = 0.881 \times 0.119 = 0.105$. The slope is largest at $z = 0$, where it is 0.25. The step function is flat on both sides of its jump, with slope 0 wherever the slope exists. The gradient of the loss is multiplied by that slope on its way back to the weights, so the gradient is 0 and the weights never move.
+>
+> 4. Price of a flat and tomorrow's temperature are numbers on a continuous scale: regression neuron, identity activation, no threshold. Fraud detection and spam classification are yes-or-no decisions: sigmoid neuron, threshold at 0.5.
+>
+> 5. A high output means the model is confident, not that it is correct. Whether the answer is right depends on the true label. Example 5 above got 0.646 for class 1 but is truly class 0. With badly fitting weights, a wrong answer can reach 0.999 too. The [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) loss in the next post punishes such confident wrong answers heavily.
+>
+> 6. Inputs: 1, $x_1$, $x_2$, $x_3$, with weights $w_0$ to $w_3$. Sum node giving $z = w_0 + w_1 x_1 + w_2 x_2 + w_3 x_3$ (the pre-activation, or logit). Sigmoid node giving $\hat{y} = \sigma(z)$ (the post-activation). Class 1 if $\hat{y} \ge 0.5$, equivalently $z \ge 0$; otherwise class 0. Compare your drawing with the figure of the neuron above.
 
 ## Figures
 
@@ -440,10 +559,10 @@ Stochastic gradient descent updates the weights after each example instead of af
   <path class="fig-line" d="M76.5 90.5 V140.5" marker-end="url(#squeeze-arrow)" data-to="squeeze-sig"/>
   <path class="fig-line" d="M76.5 166.5 V208.5" marker-end="url(#squeeze-arrow)" data-to="squeeze-thr"/>
   <path class="fig-line" d="M76.5 234.5 V262.5" marker-end="url(#squeeze-arrow)" data-to="squeeze-lab"/>
-  <text class="fig-text" x="148" y="82">z = w<tspan dy="-5">T</tspan><tspan dy="5"></tspan>x + w<tspan dy="3">0</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-text" x="148" y="82">z = w<tspan dy="-5">T</tspan><tspan dy="5">x + w</tspan><tspan dy="3">0</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-note" x="88" y="114">z, the logit:</text>
   <text class="fig-note" x="88" y="128">any number</text>
-  <text class="fig-text" x="148" y="158">ŷ = 1 / (1 + e<tspan dy="-5">-z</tspan><tspan dy="5"></tspan>)</text>
+  <text class="fig-text" x="148" y="158">ŷ = 1 / (1 + e<tspan dy="-5">-z</tspan><tspan dy="5">)</tspan></text>
   <text class="fig-note" x="88" y="186">ŷ: chance of class 1,</text>
   <text class="fig-note" x="88" y="200">between 0 and 1</text>
   <text class="fig-note" x="148" y="226">1 if ŷ is 0.5 or more</text>
@@ -532,8 +651,8 @@ Stochastic gradient descent updates the weights after each example instead of af
   <text class="fig-note" x="34" y="132" text-anchor="end">0</text>
   <path class="flip-down" d="M40 28.2 L46 28.3 L52 28.4 L58 28.6 L64 28.8 L70 29.1 L76 29.5 L82 30 L88 30.7 L94 31.6 L100 32.7 L106 34.3 L112 36.3 L118 38.9 L124 42.2 L130 46.2 L136 51.1 L142 56.9 L148 63.4 L154 70.6 L160 78 L166 85.4 L172 92.6 L178 99.1 L184 104.9 L190 109.8 L196 113.8 L202 117.1 L208 119.7 L214 121.7 L220 123.3 L226 124.4 L232 125.3 L238 126 L244 126.5 L250 126.9 L256 127.2 L262 127.4 L268 127.6 L274 127.7 L280 127.8"/>
   <path class="flip-up" d="M40 127.8 L46 127.7 L52 127.6 L58 127.4 L64 127.2 L70 126.9 L76 126.5 L82 126 L88 125.3 L94 124.4 L100 123.3 L106 121.7 L112 119.7 L118 117.1 L124 113.8 L130 109.8 L136 104.9 L142 99.1 L148 92.6 L154 85.4 L160 78 L166 70.6 L172 63.4 L178 56.9 L184 51.1 L190 46.2 L196 42.2 L202 38.9 L208 36.3 L214 34.3 L220 32.7 L226 31.6 L232 30.7 L238 30 L244 29.5 L250 29.1 L256 28.8 L262 28.6 L268 28.4 L274 28.3 L280 28.2"/>
-  <text class="fig-text" x="278" y="58" text-anchor="end">1 / (1 + e<tspan dy="-5">-z</tspan><tspan dy="5"></tspan>)</text>
-  <text class="fig-note" x="44" y="58">1 / (1 + e<tspan dy="-5">z</tspan><tspan dy="5"></tspan>)</text>
+  <text class="fig-text" x="278" y="58" text-anchor="end">1 / (1 + e<tspan dy="-5">-z</tspan><tspan dy="5">)</tspan></text>
+  <text class="fig-note" x="44" y="58">1 / (1 + e<tspan dy="-5">z</tspan><tspan dy="5">)</tspan></text>
   <text class="fig-note" x="160" y="146" text-anchor="middle">z</text>
 </svg>
 ```
