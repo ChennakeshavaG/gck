@@ -1,170 +1,317 @@
 ---
-title: "[Draft] Why deep learning, and how a deep network trains"
+title: "Why deep learning, and how a deep network trains"
 date: 2026-10-25
-description: "Deep learning earns its cost on data with very many features, patterns spread across them and boundaries no straight line can draw. A network of simple neurons learns such data by measuring its error at the output and working out each weight's slope backward, layer by layer, with the chain rule."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Three traits of data that call for a deep network, how one neuron computes, why linear layers collapse, and how backpropagation sends the error backward through every weight."
 ---
 
-A machine learning model learns by guessing, measuring its error and changing its parameters to make the error smaller ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). A deep network learns the same way. Two things are new: the kind of data that needs a deep network at all, and how the correction reaches parameters buried in hidden layers (the layers between the input and the output, [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)), where the data says nothing about what their values should be.
+A model predicts, measures its error, changes its [parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) to make the error smaller, and repeats. A deep network learns the same way. Two questions remain from the earlier posts. First: which data actually needs a deep network? Linear regression and similar models work well on a table with up to a few hundred columns, when a simple rule fits the data. Second: the [hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) sit between the input and the output, and nothing in the data says what their values should be. How does the correction reach the weights buried inside them?
 
-## Why deep learning is needed
+## Three traits that call for a deep network
 
-Linear regression and the other models of the Machine Learning subject work well on a table with a few hundred columns. Deep learning is needed when the data has one or more of three traits: very many features, patterns spread across many features at once, and classes that no straight line can split.
+Three traits of data, alone or together, point toward needing more than a simple model: very many features, patterns that spread across many features at once, and classes that no straight line can split. These are reasons to consider a deep network. They are not proof that nothing else would work.
 
-### Too many features to take one at a time
+### Very many features
+
+An image treats each pixel as a [feature](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/). A grey image of 224 by 224 pixels has $224 \times 224 = 50{,}176$ inputs. In colour, each pixel carries three numbers (red, green, blue), so the count triples. Text works similarly: each token (roughly a word) is a feature, and in a [bag-of-words table](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/), every distinct word becomes a column.
+
+A typical table for machine learning has tens to a few hundred columns, rarely more than 500. Set that next to 50,176 and the gap is striking.
 
 ```figure
 count
-Drawn to one scale, a table of 300 columns is a sliver next to the 50,176 pixels of one small image.
+Two bars drawn to one scale. A typical table is about 300 columns, barely visible. A single 224 by 224 image is 50,176 pixels, about 170 times as long.
 ```
 
-In an image each pixel is a feature, and in text each token is one, and in a bag-of-words table each distinct word is a column ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)). A 224 by 224 image has $224 \times 224 = 50{,}176$ pixels, while a typical table for machine learning has tens to a few hundred columns, rarely more than 500. A single weighted sum of the pixels, one weight each, is one straight-line rule over them. A network combines many such sums through layers with bends between them, so it can respond to patterns of pixels together.
+A single weighted sum of those pixels, one weight per pixel, amounts to one straight-line rule over all of them. It says very little, because a single pixel on its own says almost nothing. A network arranges many such sums in layers, with a bend between layers, so it can respond to pixels in combination.
 
 ### Patterns made of many features
 
+Meaning in an image comes from which pixels, taken together, form a shape: the tail of a cat, the eye of a dog. One dark pixel in isolation could be part of anything. Put it next to its neighbours and the group becomes recognisable.
+
 ```figure
 pattern
-A single pixel on its own could be part of anything. The same pixel together with its neighbours makes an eye.
+The same 7 by 7 grid of pixels twice. On the left, one pixel is highlighted, part of anything. On the right, that pixel and its neighbours together make the shape of an eye.
 ```
 
-What carries meaning in an image is a pattern: which pixels, taken together, make the tail of a cat or the eye of a dog. Nobody tells the network which combinations matter: it learns them from its errors, as any model does. Once it has learned the patterns, it can recognise them in photos it has never seen. A deep network does this in stages, edges first and whole parts later ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), the section "What each layer learns").
+Nobody tells the network which combinations matter. It learns them from its errors, the same way any model learns. Given enough varied examples, the patterns it learns can be recognised in photos the network has never seen. In image networks this happens in stages: [edges in early layers, parts in later ones, whole faces later still](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
 
-### Data that no straight line can split
+### No straight line splits the classes
+
+Before looking at the next figure, consider this: suppose the squares sit in the middle of the plane and the triangles form a ring around them. Could a single straight line ever separate the ring from its centre?
 
 ```figure
 boundary
-On the left one straight line separates the triangles from the squares. On the right the triangles surround the squares, and no straight line can separate them: the boundary has to be a curve.
+Two panels. Left: triangles low-left, squares upper-right, one straight line separates them. Right: squares in the centre, triangles in a ring around them, only a closed curve separates them.
 ```
 
-Data like the left panel is called **linearly separable**: a straight line (with more features, a flat plane) makes a good decision boundary ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Real data is often like the right panel, **not linearly separable**: the boundary has to bend, and a boundary that bends is called **nonlinear**.
+Data whose two classes one straight line can separate completely is called **linearly separable**. With more than two features, the separator is a flat plane, or its equivalent in higher dimensions. A straight [decision boundary](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is enough for that data.
+
+When no such line exists, the data is **not linearly separable**. Real data is often like this. A boundary that bends is called **nonlinear**.
+
+A deep network is one way to get a bent boundary, but not the only way. For the ring example, a linear model works fine if someone [adds a column](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) for the distance from the centre. A person has to think of that column. A network learns such combinations on its own. And a ring this simple does not need depth: one hidden layer with enough nodes and a bend can do it.
 
 ## More data helps a bigger network
 
 ```figure
 scale
-Made-up curves of the usual shape. With little labelled data all four methods do about equally well. With more, the traditional algorithm levels off first, and each larger network keeps improving for longer.
+Performance against the amount of labelled data, in made-up curves of the usual shape. Four curves: a traditional algorithm, a small network, a medium network, and a large network. With little data, all four are about equal. As data grows, the traditional algorithm levels off first and lowest, each larger network keeps improving for longer, and the large network reaches the highest.
 ```
 
-Performance here means accuracy, the share of answers that are right. A traditional algorithm, such as linear or logistic regression, stops gaining once its simple form has learned what it can hold. A neural network has far more parameters, so it keeps using more examples, and a larger network (more layers or more nodes per layer) uses more than a small one.
+Performance here means accuracy: the share of answers that are right.
 
-Deep learning took off when three things came together:
+A traditional algorithm, such as linear or logistic regression, has few parameters and a simple form. Once that form has learned what it can hold, more examples add little. A neural network has far more parameters, so more examples keep helping. A larger network (more layers, or more nodes per layer) can keep improving even longer.
+
+The condition is that the gain needs a lot of labelled data. With little data, a network has no advantage, and which method wins depends on the problem and on how good its features are.
+
+Ideas of neural networks are decades old. Deep learning took off when three things came together.
 
 | What changed | How |
 | --- | --- |
-| Data and storage | Large amounts of unstructured data (images, text, audio, video), cheap good sensors, cheap storage |
-| Computation | Cheap computing: CPUs, GPUs (graphics chips that do many multiplications at once), clusters of machines |
-| Algorithms | Learning from examples, features generated by the network, better training methods that scale to large data, so advanced analytics can be applied to it |
+| Data and storage | Large amounts of unstructured data (images, text, audio, video). Cheap, good sensors. Cheap storage. |
+| Computation | Cheap computing: CPUs, GPUs (graphics chips that do many multiplications at once), clusters of machines. |
+| Algorithms | Learning from examples, features generated by the network, better training methods that scale to large data, so that advanced analytics can be applied to it. |
 
 ## One neuron
 
-```figure
-neuron
-One neuron with two inputs. It multiplies each input by the weight of its connection, adds the results and its bias, and gives 8.
-```
-
-A network is built from neurons, and a single neuron does a small calculation. With two inputs it computes
+A network is made of many neurons (nodes). One neuron is a small calculation. With two inputs:
 
 $$
 \hat{y} = w_1 x_1 + w_2 x_2 + b
 $$
 
-where $x_1$ and $x_2$ are the inputs, $w_1$ and $w_2$ are the **weights**, one per connection, and $b$ is the **bias**, a number the neuron adds on its own. With $n$ inputs the same calculation is
+$x_1$ and $x_2$ are the inputs. $w_1$ and $w_2$ are the **weights**, one per connection. $b$ is the **bias**, a number the neuron adds on its own. $\hat{y}$ is its output.
+
+```figure
+neuron
+One neuron with two inputs. x1 is 2, x2 is 3, w1 is 0.5, w2 is 2, b is 1. The neuron computes 0.5 times 2 plus 2 times 3 plus 1, which gives y-hat equal to 8.
+```
+
+The arithmetic: $0.5 \times 2 + 2 \times 3 + 1$ is $1 + 6 + 1 = 8$, so $\hat{y} = 8$.
+
+With $d$ inputs, the neuron computes:
 
 $$
-\hat{y} = \sum_{i=1}^{n} w_i x_i + b = \sum_{i=0}^{n} w_i x_i
+\begin{aligned}
+\hat{y} &= \sum_{i=1}^{d} w_i x_i + b \\
+&= \sum_{i=0}^{d} w_i x_i
+\end{aligned}
 $$
 
-The second form treats the bias as one more weight, $w_0 = b$, on an input that is always $x_0 = 1$. A neuron that computes only this weighted sum is called a **linear neuron**.
+The second form treats the bias as one more weight, $w_0 = b$, on an extra input that is always $x_0 = 1$. The sum then starts at 0. This is handy in code and in matrix form: one kind of number in place of two.
 
-This is the hypothesis of linear regression,
+(Many books, and later posts in this course, write $n$ for the number of inputs. This post uses $d$, as in the posts on data and on learning from error.)
+
+A **linear neuron** is a neuron that computes only this weighted sum plus bias, with nothing applied after it. It is the same calculation as [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/):
 
 $$
-h_\theta(x) = \theta_0 + \theta_1 x_1 + \dots + \theta_n x_n
+\begin{aligned}
+h_\theta(x) = \theta_0
+  &+ \theta_1 x_1 \\
+  &+ \dots + \theta_d x_d
+\end{aligned}
 $$
 
-with $\theta_0$ renamed $b$ and each $\theta_i$ renamed $w_i$ ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). The weights and biases are the network's parameters. Training starts the weights at small random values, and the biases often at 0, then changes them all to reduce the error. The weights start random, and not all equal, because two neurons of a layer with the same weights would compute the same value, receive the same slopes and stay copies of each other. A network is many such neurons: in a fully connected layer each one reads every value of the layer before, through its own weights.
+Only the names differ: $\theta_0$ is $b$, and each $\theta_i$ is $w_i$.
+
+A network's parameters are all its weights and biases. At the start of training, the weights are set to small random values and the biases are often set to 0. Training then changes them all to reduce the error.
+
+Why random, and not all equal? Two neurons of the same layer with identical weights and biases, receiving the same inputs and feeding the same outputs, compute the same value, receive the same slopes, and get the same update. They stay copies of each other forever. Random values break the tie. (A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) works through this in detail.)
+
+In a [fully connected](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) layer, each neuron reads every value of the layer before it, through weights of its own.
 
 ## Why a neuron needs a bend
 
-A linear neuron, plotted against its input, is a straight line that never bends. Stacking more of them does not help. Before looking at the figure, work out what $\hat{y}$ is as a function of $x$ when $h = 3x + 1$ and $\hat{y} = 2h - 4$.
+A linear neuron with one input produces a straight line when you plot its output against that input. It never bends. With two inputs, it produces a flat plane. The hope would be that stacking more linear neurons gives a curve. It does not.
+
+Before looking at the figure, try this yourself: if $h = 3x + 1$ and $\hat{y} = 2h - 4$, what is $\hat{y}$ as a function of $x$ alone?
 
 ```figure
 collapse
-Two linear layers in a chain give one linear function. Putting 3x + 1 in place of h gives 6x − 2, a single straight line.
+Top: two linear layers in a chain, h equals 3x plus 1 and y-hat equals 2h minus 4. Bottom, highlighted: they collapse into one layer, y-hat equals 6x minus 2.
 ```
 
-This holds for any weights. Putting one linear function inside another gives
+Substitute $h$ into the second equation:
 
 $$
-w_2 (w_1 x + b_1) + b_2 = (w_2 w_1)\, x + (w_2 b_1 + b_2)
+\begin{aligned}
+\hat{y} &= 2(3x + 1) - 4 \\
+&= 6x + 2 - 4 \\
+&= 6x - 2
+\end{aligned}
 $$
 
-which is again a weight times $x$ plus a constant. However many linear layers are stacked, the whole network is one linear function, and its decision boundary is a straight line. It could not split the ring of triangles above.
+One straight line.
 
-The bend comes from the activation function: a fixed function that is not linear, applied to each neuron's weighted sum before the value is passed on. One common choice is $\max(0, s)$, where $s$ is the weighted sum, which turns every negative sum into 0 ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), the section "A layer of neurons is a set of linear equations"). With a bend in every neuron, the stack no longer collapses into one line, and the network can draw curved boundaries. Later weeks of this subject cover activation functions in full.
+For any weights and biases:
+
+$$
+\begin{aligned}
+&w_2 (w_1 x + b_1) + b_2 \\
+&= (w_2 w_1)\, x \\
+&\quad + (w_2 b_1 + b_2)
+\end{aligned}
+$$
+
+This is again a constant times $x$ plus a constant. The result holds for any number of linear layers, and for layers of many neurons. A network made entirely of linear layers, however deep, computes one linear function. Its decision boundary is straight (flat, with more inputs). It cannot split the ring of triangles.
+
+An **activation function** is a fixed, nonlinear function applied to a neuron's weighted sum (bias included) before the value is passed on. "Fixed" means it is chosen beforehand and training does not change it.
+
+A common choice is $\max(0, s)$, where $s$ is the neuron's weighted sum. A negative sum becomes 0; a positive one passes through unchanged. For example, $\max(0, -3) = 0$ and $\max(0, 5) = 5$. Its graph is flat to the left of zero, then rises with a corner at zero. (This is the [bend](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) that turns a set of linear equations into something more.)
+
+With a bend in the neurons of the hidden layers, the layers no longer collapse into one. The boundary can bend. With $\max(0, s)$ it is made of straight pieces joined at corners; with smooth activation functions it is a smooth curve.
+
+The output neuron often stays linear when the network predicts a number. That does no harm: the bend is needed between layers.
+
+A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) gives the full treatment of activation functions and shows in detail why stacked linear layers do not help.
 
 ## Training backwards: backpropagation
 
-Training a network repeats the loop of any model until the loss is small enough. The learning algorithm is gradient descent, which moves each weight against the slope of the loss with respect to it, by the slope times the learning rate $\alpha$, a small number chosen before training ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). The slopes of the loss with respect to all the weights, taken together, are called the **gradient**.
+Training follows the [loop](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) of any model, repeated until the loss is small enough or nearly stops falling. The learning algorithm is [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/): it moves each weight against its slope by subtracting the slope times the [learning rate](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) $\alpha$, a small positive number chosen before training. The slope of the loss with respect to a weight tells you how fast the loss changes as that weight alone changes.
+
+The **gradient** is all those slopes taken together: one slope per weight, one per bias.
+
+Here is the problem. The error is measured only at the output. The data holds only inputs $x$ and right answers $y$, nothing about what a hidden layer should hold. The loss compares $\hat{y}$ with $y$. That one number is all there is to learn from.
+
+**Backpropagation** (short for backward propagation of the error) is the backward pass that works out every weight's slope from that single error. It goes in order: the weights between the last hidden layer and the output first, then the weights one layer back, and so on, to the weights between the input and the first hidden layer.
+
+Why this order? Each layer is a function of the layer before it. The effect of an early weight on the error passes through every later layer, so the slopes at the later layers are needed first and are then reused.
 
 ```figure
 backprop
-The error is measured once, at the output. The dashed arrows are the backward pass over the same network, numbered in the order the slopes are worked out.
+A network with an input layer of two nodes, three hidden layers of three nodes each, and one output node. Dashed backward arrows numbered 1 to 4 from the output end show the order in which the slopes are worked out. A solid arrow underneath points forward.
 ```
 
-The error is measured only at the output, because the data holds only the inputs $x$ and the right answers $y$, and nothing in it says what a hidden layer should hold. The loss compares $\hat{y}$ with $y$, and that one number is all there is to learn from. **Backpropagation**, short for backward propagation of the error, is the backward pass that works out each weight's slope from it: first for the weights between the last hidden layer and the output, then for the weights one layer back, and so on to the weights between the input and the first hidden layer. Gradient descent then uses the slopes to change every weight at once, the network runs the forward pass again (computing $\hat{y}$ from $x$ layer by layer, [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)) and the error is measured again. That whole loop is training.
+One round, as steps:
 
-The order follows from each layer being a function of the layer before. How much a weight in the first hidden layer affects the error depends on every layer after it, so the later layers are worked out first.
+1. **Forward pass**: compute $\hat{y}$ from $x$, [layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
+2. **Measure the loss** at the output.
+3. **Backward pass**: work out all the slopes, last layer to first. Nothing is changed yet.
+4. **Gradient descent**: change every weight and bias at once, using those slopes.
+5. Forward again, measure again.
 
-Take a hidden layer that already gives exactly the right values. Since the error is measured only at the output, training has no way to find that the layer is right. Each weight moves by the learning rate times its slope. When the output is exactly right the error is 0, every slope is 0 and nothing moves. When the output is wrong, every weight that affects it can move, those of the "right" layer included.
+Notice the two separate jobs: backpropagation works out the slopes, and gradient descent changes the weights. They are not the same step.
 
-For the same reason a neural network is often called a **black box**: only its output can be checked against the data. The values in its hidden layers can be looked at, as with the edge detectors found in image networks, but nothing says whether they are right, and in most networks they are hard to name.
+### A hidden layer that is already right
+
+Suppose the second of three hidden layers already gives exactly the right values, but the output is still wrong. Does training leave it alone?
+
+No. The error is measured only at the output, so training has no way to find out that this particular layer is right. Each weight moves by the learning rate times its slope. When the output is wrong, any weight that affects the output can have a slope that is not zero, and then it moves. The weights of the "right" layer are included. When the output is exactly right on every training row, with a squared error, the error is 0, every slope is 0, and nothing moves.
+
+This is why a neural network is often called a **black box**. Only its output can be checked against the data. The values and weights of hidden layers can be looked at (in image networks, people have found edge detectors there), but nothing in the data says whether they are right, and in most networks they are hard to name.
 
 ## The maths it needs: the chain rule
 
-The only calculus backpropagation needs is the chain rule and partial derivatives, both refreshed below and covered in the Machine Learning subject ([The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), [Gradient descent, derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/)), so it does not have to wait for calculus in the Mathematical Foundations subject. The rest is products of matrices and vectors.
+Backpropagation needs two tools: partial derivatives and the chain rule. Both are refreshed below. The rest is products of matrices and vectors. The two tools were already used in the Machine Learning subject ([partial derivatives and the gradient](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), [the chain rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/)), so there is enough here to follow backpropagation now. The Mathematical Foundations subject teaches both in full later ([partial derivatives](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/05-partial-derivatives-and-the-gradient/), [the chain rule](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/04-the-chain-rule/)).
 
-The **chain rule** finds a rate of change through a middle step. If an error $E$ depends on a value $h$, and $h$ depends on a weight $w$, then
+The **chain rule** gives the rate of change through a middle step. If the error $E$ depends on $h$, and $h$ depends on a weight $w$:
 
 $$
 \frac{dE}{dw} = \frac{dE}{dh} \cdot \frac{dh}{dw}
 $$
 
-If $E$ changes 3 times as fast as $h$, and $h$ 2 times as fast as $w$, then $E$ changes 6 times as fast as $w$. A **partial derivative** is the slope of a function along one input while the others are held fixed, written with $\partial$ in place of $d$. The error depends on every weight, so backpropagation needs one partial derivative per weight.
+In words: if $E$ changes 3 times as fast as $h$, and $h$ changes 2 times as fast as $w$, then $E$ changes $3 \times 2 = 6$ times as fast as $w$.
 
-The smallest network that shows backpropagation is a chain of two linear neurons with one weight each: $h = w_1 x$ and $\hat{y} = w_2 h$. The error for one example is $E = (\hat{y} - y)^2$. Take $x = 1$, $y = 5$, $w_1 = 2$ and $w_2 = 3$.
+A **partial derivative** is the slope of a function along one input, with the others held fixed. It is written $\partial$ in place of $d$. For example, $\partial E / \partial w_1$, said "partial E by partial w one." The error depends on every weight and bias, so there is one partial derivative for each.
+
+### Backpropagation on the smallest network
+
+Take a chain of two linear neurons, one weight each, no biases and no activation function, to keep the example short:
+
+$$
+h = w_1 x, \quad \hat{y} = w_2 h
+$$
+
+The error for one example is $E = (\hat{y} - y)^2$.
+
+Set $x = 1$, $y = 5$, $w_1 = 2$, $w_2 = 3$.
+
+**Forward.** $h = 2 \times 1 = 2$. Then $\hat{y} = 3 \times 2 = 6$. The error is $E = (6 - 5)^2 = 1$.
 
 ```figure
 grads
-Panel 1 is the forward pass, with each node's value written on it. Panel 2 is the backward pass over the same chain: each node now shows the slope of E with respect to it, and the weights get theirs from those.
+Two panels of the same chain. Panel 1, forward: x is 1, h is 2, y-hat is 6, E is 1. Panel 2, backward with dashed arrows: the slope of E with respect to itself is 1, with respect to y-hat is 2, with respect to h is 6, with respect to w2 is 4, and with respect to w1 is 6.
 ```
 
-The forward pass gives $h = 2$, $\hat{y} = 6$ and $E = 1$. The backward pass starts at the error and uses the chain rule at each step:
+**Backward**, from the error, applying the chain rule at each step:
 
 $$
 \begin{aligned}
-\frac{\partial E}{\partial \hat{y}} &= 2(\hat{y} - y) = 2 \\
-\frac{\partial E}{\partial w_2} &= \frac{\partial E}{\partial \hat{y}} \cdot h = 2 \times 2 = 4 \\
-\frac{\partial E}{\partial h} &= \frac{\partial E}{\partial \hat{y}} \cdot w_2 = 2 \times 3 = 6 \\
-\frac{\partial E}{\partial w_1} &= \frac{\partial E}{\partial h} \cdot x = 6 \times 1 = 6
+\frac{\partial E}{\partial \hat{y}}
+  &= 2(\hat{y} - y) = 2 \\[6pt]
+\frac{\partial E}{\partial w_2}
+  &= \frac{\partial E}{\partial \hat{y}}
+     \cdot h = 2 \times 2 = 4 \\[6pt]
+\frac{\partial E}{\partial h}
+  &= \frac{\partial E}{\partial \hat{y}}
+     \cdot w_2 = 2 \times 3 = 6 \\[6pt]
+\frac{\partial E}{\partial w_1}
+  &= \frac{\partial E}{\partial h}
+     \cdot x = 6 \times 1 = 6
 \end{aligned}
 $$
 
-Each line uses one above it, so the slope for $w_1$, the weight furthest from the output, comes last. Gradient descent then changes both weights at once, here with a learning rate of $\alpha = 0.05$: $w_2 = 3 - 0.05 \times 4 = 2.8$ and $w_1 = 2 - 0.05 \times 6 = 1.7$. Forward again, $h = 1.7$, $\hat{y} = 4.76$ and $E = 0.0576$: one round trip cut the error from 1 to about 0.06. In a real network each activation function adds one more factor to the chain, its own slope.
+Why each line works:
 
-A real layer computes all its weighted sums at once as a matrix product, $h = Wx + b$. Row $j$ of the matrix $W$ holds the weights into neuron $j$, so each entry of $h$ is the dot product of one row with $x$ ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)). The backward pass is written with matrices too.
+- **Line 1.** The error is $(\hat{y} - y)^2$. The slope of a square by its inside is twice the inside: $2(6 - 5) = 2$.
+- **Line 2.** Since $\hat{y} = w_2 h$, the value $\hat{y}$ changes $h$ times as fast as $w_2$. Multiply the slope from line 1 by $h$.
+- **Line 3.** From the same formula, seen from the other variable: $\hat{y}$ changes $w_2$ times as fast as $h$. Multiply the slope from line 1 by $w_2$.
+- **Line 4.** Since $h = w_1 x$, the value $h$ changes $x$ times as fast as $w_1$. Multiply the slope from line 3 by $x$.
+
+Lines 2 and 3 both reuse the result of line 1. Line 4 reuses line 3. Nothing is worked out twice. The slope for $w_1$, the weight furthest from the output, comes last.
+
+**Update**, both weights at once, with $\alpha = 0.05$:
+
+- $w_2 = 3 - 0.05 \times 4 = 2.8$
+- $w_1 = 2 - 0.05 \times 6 = 1.7$
+
+"At once" matters: line 3 of the backward pass used the old value $w_2 = 3$, not the updated 2.8.
+
+**Forward again.** $h = 1.7 \times 1 = 1.7$. Then $\hat{y} = 2.8 \times 1.7 = 4.76$. The new error is $E = (4.76 - 5)^2 = 0.0576$. The error fell from 1 to about 0.06 in one round.
+
+This fall happens because the step is small enough. Too large a learning rate can overshoot and raise the error.
+
+In a real network, several things change from this minimal example:
+
+- Each activation function on the way adds one more factor to the chain: its own slope.
+- Each bias gets a slope too.
+- A node that feeds several nodes affects the error along several paths. You multiply along each path and then add over the paths. (A [later post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/06-the-chain-rule-with-several-variables/) covers the chain rule with several variables.)
+
+A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) works through backpropagation in a full network with many neurons, by hand.
+
+### A whole layer at once
+
+A layer computes all its weighted sums in one [matrix product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/): $h = Wx + b$, then the activation function on each entry.
+
+$x$ is a column of inputs. $b$ is a column of biases, one per neuron. $h$ is a column of results, one per neuron. $W$ is a matrix of weights.
+
+Row $j$ of $W$ holds the weights into neuron $j$. Entry $j$ of the result is the [dot product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) of row $j$ with $x$, plus $b_j$. The backward pass can be written with matrices in the same way.
 
 ## When the slope fades: the vanishing gradient
 
+The slope passed back through a layer is multiplied by a factor. In a chain with one neuron per layer, that factor is the layer's weight times the slope of its activation function.
+
+When those factors are smaller than 1 in size at every layer, the product shrinks quickly. A factor of 0.5 at each of ten layers gives $0.5^{10} \approx 0.001$.
+
 ```figure
 vanish
-If each layer halves the slope it passes back, the first of ten hidden layers gets about a thousandth of it.
+Bars for ten hidden layers. Layer 10, next to the output, gets 0.5. Layer 9 gets 0.25. Each layer halves the slope, down to 0.001 at layer 1, next to the input, a bar too short to see.
 ```
 
-The chain rule multiplies one factor for every layer the slope is passed back through. When those factors are smaller than 1, the product shrinks quickly: with a factor of 0.5 at each of ten layers, $0.5^{10} \approx 0.001$. The weights near the output get large slopes and those near the input get slopes close to 0, so the early layers barely learn. This is the **vanishing gradient** problem, and it is one reason a very deep network is hard to train. The same shrinking makes long-term dependencies (an answer that depends on an item far back in a sequence) hard for recurrent networks, which pass the slope back through every step of the sequence ([A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/)). Later weeks of this subject cover ways around it.
+The effect: weights near the output get larger slopes, while weights near the input get slopes close to zero. The early layers barely learn.
+
+This is the **vanishing gradient** problem. It is one reason a very deep network is hard to train. The slopes are still correct; they are just tiny.
+
+It happens when the factors are mostly below 1, not in every deep network. When the factors are mostly above 1, the opposite occurs: slopes grow layer by layer, the exploding gradient. (A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) covers both the vanishing and exploding gradient, and ways around them.)
+
+The same shrinking is what makes long-term dependencies hard for [recurrent networks](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/). A long-term dependency is an answer that depends on an item far back in a sequence. A recurrent network passes the slope back through every step of the sequence, so a long sequence acts like many layers.
 
 ## Who does this in practice
 
-Small networks are worked by hand, as above, to learn the method. A real network has millions of weights, and a deep learning library such as PyTorch or TensorFlow does the work: the person writes the forward pass, and the library records each step and works out every slope backward. The chain from the figure, in PyTorch:
+Working through small networks by hand teaches the method. Real networks have millions of weights or more, far beyond what anyone could compute by hand.
+
+In practice, a deep learning library such as PyTorch or TensorFlow does the work. The person writes the forward pass. The library records each step and works out every slope backward.
+
+Here is the same chain from the worked example, in PyTorch:
 
 ```python
 import torch
@@ -176,33 +323,63 @@ E.backward()                   # backward pass: every slope
 print(w1.grad, w2.grad)        # tensor(6.) tensor(4.)
 ```
 
-`requires_grad=True` marks the numbers whose slopes are wanted, and `backward()` fills in each one's `grad`.
+`requires_grad=True` marks the numbers whose slopes are wanted. `backward()` fills in each one's `.grad`. The printed values, 6 and 4, are the same slopes worked out by hand.
+
+Notice that `backward()` changes no weight. The update is a separate step, as described above.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x_i$ | "x i": input number $i$ of a neuron |
+| $w_i$ | "w i": the weight on input $i$ |
+| $w_1, w_2$ | "w one", "w two": in the chain, the weight of the first and of the second neuron |
+| $b$ | "b": the bias |
+| $d$ | "d": the number of inputs |
+| $\hat{y}$ | "y hat": the output, the prediction |
+| $y$ | "y": the right answer |
+| $h$ | "h": the value of a hidden neuron, or the column of values of a hidden layer |
+| $s$ | "s": a neuron's weighted sum, bias included |
+| $E$ | "E": the error for one example |
+| $\alpha$ | "alpha": the learning rate |
+| $\partial E / \partial w$ | "partial E by partial w": slope of $E$ along $w$, all else held fixed |
+| $W$ | "capital W": the weights of a layer, one row per neuron |
 
 ## What to remember
 
-- Deep learning is needed for data with very many features, patterns spread across many features, and nonlinear boundaries. It pays off when there is a lot of labelled data.
-- A neuron computes $\sum w_i x_i + b$, the same form as linear regression. Weights start at small random values, biases often at 0, and training changes them.
-- Linear layers stacked together are still one linear function. The activation function adds the bend that lets a network draw curves.
-- The error is measured only at the output. Backpropagation works out the slope for the weights next to the output first, then for each layer further back, using the chain rule. Gradient descent then changes all the weights.
-- Each layer passed back multiplies the slope by another factor. Factors below 1 make it vanish in the early layers of a very deep network.
+- Deep learning suits data with very many features, patterns spread across many features, or boundaries that bend. It pays off when there is a lot of labelled data.
+- A neuron computes $\sum w_i x_i + b$, the same form as linear regression. Weights start small and random, biases often at 0, and training changes them.
+- Linear layers stacked are still one linear function. An activation function adds the bend.
+- The error is measured only at the output. Backpropagation works out the slopes from the output backwards using the chain rule. Gradient descent then changes all the weights at once.
+- Each layer passed back multiplies the slope by a factor. Factors below 1 at every layer: the slope vanishes in the early layers of a very deep network.
 
 ## Test yourself
 
-1. A network has two linear layers, $h = 2x + 3$ and $\hat{y} = -h + 1$. Write $\hat{y}$ as one function of $x$. Say whether adding a third linear layer would let it split the ring of triangles in the figure.
-2. Redo the worked chain with $y = 8$ in place of 5 ($x = 1$, $w_1 = 2$, $w_2 = 3$, $\alpha = 0.05$). Give $E$, the four slopes, the two new weights and the new error.
-3. For each task, say whether a deep network is likely to do better than linear or logistic regression, and why: (a) predicting house prices from 5 columns and 200 rows; (b) finding cats in a million labelled photos; (c) a table of two classes in which one class surrounds the other.
-4. A hidden layer of a network already holds the best possible values, but the output is still wrong. Say whether training changes that layer's weights, and why it cannot tell that the layer is good.
-5. Each layer multiplies the slope it passes back by 0.8. Work out what reaches the first of 20 hidden layers.
+1. Two linear layers: $h = 2x + 3$ and $\hat{y} = -h + 1$. Write $\hat{y}$ as one function of $x$. Would a third linear layer let the network split the ring of triangles?
+
+2. Redo the worked chain with $y = 8$ in place of 5. Keep $x = 1$, $w_1 = 2$, $w_2 = 3$, $\alpha = 0.05$. Give $E$, the four slopes, the two new weights, and the new error.
+
+3. For each case, is a deep network likely to do better than linear or logistic regression, and why? (a) House prices from 5 columns and 200 rows. (b) Finding cats in a million labelled photos. (c) A table with two classes, one surrounding the other.
+
+4. A hidden layer already holds the best possible values, but the output is still wrong. Does training change that layer's weights? Why can it not tell that the layer is good?
+
+5. Each layer multiplies the slope it passes back by 0.8. What reaches the first of 20 hidden layers, counting 20 factors?
+
 6. Draw from memory a network with two hidden layers. Add the forward arrow, and the dashed backward arrows numbered in the order the slopes are worked out.
 
 > **Answers.**
 >
-> 1. $\hat{y} = -(2x + 3) + 1 = -2x - 2$, a straight line. A third linear layer gives another straight line, so it still cannot split the ring. An activation function between the layers is what would let it.
-> 2. $\hat{y} = 6$ and $E = (6 - 8)^2 = 4$. The slopes: $\partial E / \partial \hat{y} = 2(6 - 8) = -4$, $\partial E / \partial w_2 = -4 \times 2 = -8$, $\partial E / \partial h = -4 \times 3 = -12$, $\partial E / \partial w_1 = -12 \times 1 = -12$. New weights: $w_2 = 3 + 0.4 = 3.4$ and $w_1 = 2 + 0.6 = 2.6$. Forward again, $h = 2.6$, $\hat{y} = 8.84$ and $E = 0.7056$, down from 4. The slopes are negative because $\hat{y}$ was too low, so both weights went up.
-> 3. (a) Probably not: few features and little data, where the curves of the chart start together. (b) Yes: very many features, patterns across many pixels, and plenty of labelled data. (c) Yes: a network with activation functions can draw the curved boundary. A linear model could too, given a column built for the ring such as the distance from its centre, but someone has to think of that column.
-> 4. It can change them. Each weight moves in proportion to the slope of the output's error with respect to it, and when the output is wrong those slopes are usually not 0. The data holds only $x$ and $y$, so there is nothing to compare a hidden layer with.
+> 1. $\hat{y} = -(2x + 3) + 1 = -2x - 2$, a straight line. A third linear layer gives another straight line, so no. An activation function between the layers is what would let it bend.
+>
+> 2. $\hat{y} = 6$, so $E = (6 - 8)^2 = 4$. Slopes: $\partial E / \partial \hat{y} = 2(6 - 8) = -4$. $\partial E / \partial w_2 = -4 \times 2 = -8$. $\partial E / \partial h = -4 \times 3 = -12$. $\partial E / \partial w_1 = -12 \times 1 = -12$. New weights: $w_2 = 3 - 0.05 \times (-8) = 3.4$, $w_1 = 2 - 0.05 \times (-12) = 2.6$. Forward again: $h = 2.6$, $\hat{y} = 3.4 \times 2.6 = 8.84$, $E = (8.84 - 8)^2 = 0.7056$, down from 4. The slopes are negative because $\hat{y}$ was too low, so both weights went up.
+>
+> 3. (a) Probably not: few features, little data, the region of the chart where all the curves start together. (b) Yes: very many features (pixels), patterns across many pixels, and plenty of labelled data. (c) A network with activation functions can draw the bent boundary; a linear model on the two columns cannot. One hidden layer may be enough. A linear model could also work if someone adds a column such as the distance from the centre, but someone has to think of that column.
+>
+> 4. It can change them. Each weight moves in proportion to the slope of the output's error with respect to it, and with a wrong output those slopes are usually not zero. The data holds only $x$ and $y$, so there is nothing to compare a hidden layer's values with.
+>
 > 5. $0.8^{20} \approx 0.012$, about a hundredth of the slope.
-> 6. Four columns (input, hidden 1, hidden 2, output), each node joined to every node of the next. A solid arrow under the network points forward. Over it, three dashed arrows point backward: 1 between hidden 2 and the output, 2 between hidden 1 and hidden 2, 3 between the input and hidden 1.
+>
+> 6. Four columns: input, hidden 1, hidden 2, output, each node joined to every node of the next column. A solid arrow under the network points forward. Three dashed arrows over the network point backward, numbered 1 (between hidden 2 and the output), 2 (between hidden 1 and hidden 2), 3 (between the input and hidden 1).
 
 ## Figures
 
