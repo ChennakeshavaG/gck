@@ -1,77 +1,122 @@
 ---
-title: "[Draft] How gradients shrink with depth, and the derivatives to remember"
+title: "How gradients shrink with depth, and the derivatives to remember"
 date: 2026-12-13
-description: "Each layer the error passes back through multiplies its size by the weight matrix's stretch and the activation's slope, so in a deep sigmoid network the first layers get almost nothing. The derivatives of the common activations and losses, and the output error each pairing gives, are short enough to know by heart."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Why errors fade as they travel backward through layers, and the activation and loss derivatives that every backward pass needs."
 ---
 
-Backpropagation sends the error from the output back to the first layer, one layer at a time ([Backpropagation by hand: errors, gradients and one update](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/)). The error that reaches a layer is what its weights learn from, so its size decides how much that layer learns. One number per layer is enough to follow that size, and with it the vanishing gradient can be worked out by hand for a network of any depth. Backward passes by hand also need the derivatives of the activation functions and the losses; they are short, and they fit in a few tables.
+In a [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/), we walked through a backward pass by hand: the error starts at the output and travels back one layer at a time, and each layer's weights learn from whatever error reaches them. That raises a question: how much of the error actually arrives at the early layers? If it shrinks along the way, the first layers barely learn at all.
 
-## How big the error is in each layer
+This post works out that shrinking with one number per layer, so you can follow it at any depth. The second half collects the derivatives of the activations and the losses, the pieces every backward pass needs. There are only a handful, they are short, and they are worth knowing by heart.
+
+## How big is the error in each layer?
+
+Consider a network with four layers of weights: three hidden layers and an output layer (layer 4). The input layer holds $x$, computes nothing, and has no error. Layer 1 is the first hidden layer.
+
+Suppose every layer uses a sigmoid activation, every weight matrix has a spectral norm of 0.8 (defined in a moment), every sigmoid slope is 0.25, and the size of the output's error is 1. The question: what size does the error have in layers 3, 2, and 1?
 
 ```figure
 flow
-A sigmoid network with four layers that have weights. Each step back multiplies the size of the error by 0.2, so the output's 1 becomes 0.008 by layer 1, highlighted. The input layer has no error.
+A network with two inputs, three hidden layers and one output. Dashed arrows carry errors backward, each multiplied by 0.2. The error sizes are 1 at the output, 0.2, 0.04, and 0.008 at layer 1.
 ```
 
-The network has four layers with weights: three hidden layers and the output layer, called layer 4. The input layer holds $x$, computes nothing and has no error of its own, so it is not one of the four. Every layer uses the sigmoid. Every weight matrix has a spectral norm of 0.8 (defined just below), every sigmoid slope is 0.25, and the error at the output has size 1. The question is how big the error is in each of the other layers.
+Recall that $\delta^{[l]}$ is the error of layer $l$: the slope of the loss with respect to that layer's weighted sums $z^{[l]}$, one number per neuron. The superscript $[l]$ is the layer number, not a power. (These errors and the three rules that use them were [introduced here](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).)
 
-The error of a layer, $\delta^{[l]}$, is the slope of the loss with respect to that layer's $z^{[l]}$, one number per neuron ([Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/)). Rule 2 of backpropagation gives it from the layer after:
-
-$$
-\delta^{[l-1]} = (W^{[l]})^\top \delta^{[l]} \odot g'(z^{[l-1]})
-$$
-
-Here $W^{[l]}$ is the weight matrix into layer $l$, the transpose $(W^{[l]})^\top$ carries the errors back along the same connections, $g'$ is the slope of layer $l-1$'s activation function, and $\odot$ multiplies entry by entry ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) works the rule out). So each step back multiplies the error by a matrix and then scales it by the slopes.
-
-The size of a vector is its length ([Norms: measuring the length of a vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/)), written $|\delta|$. To say how much a matrix can change a length, there is the **spectral norm**: the largest factor by which the matrix stretches any vector.
+Rule 2 says how to get layer $l-1$'s error from layer $l$'s:
 
 $$
-\|W\| = \max_{v \neq 0} \frac{|Wv|}{|v|}
+\begin{aligned}
+c &= (W^{[l]})^\top \delta^{[l]} \\
+\delta^{[l-1]} &= c \odot g'(z^{[l-1]})
+\end{aligned}
 $$
 
-Take $W$ with 0.8 and 0.4 on its diagonal and zeros elsewhere. It stretches $(1, 0)$ by 0.8 and $(0, 1)$ by 0.4, and every other vector by something in between, so $\|W\| = 0.8$. For a symmetric matrix the spectral norm is its largest eigenvalue, ignoring the sign ([Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/)). Weight matrices are seldom symmetric, and most are not even square (in the figure, $W^{[1]}$ is 3 by 2), so they have no eigenvalues of their own. For any matrix, the spectral norm is the square root of the largest eigenvalue of $W^\top W$, which is always square and symmetric, so the same post applies. A matrix and its transpose have the same spectral norm, so the transpose in rule 2 stretches by at most $\|W^{[l]}\|$ too.
+Here $c$ is the carried error. $W^{[l]}$ is the weight matrix into layer $l$. The transpose carries errors back along the same connections the forward pass used. $g'$ is the slope of layer $l-1$'s activation, and $\odot$ means multiply entry by entry.
 
-Rule 2, measured in sizes, becomes one multiplication:
+So each step backward does two things: multiply by a weight matrix (transposed), then scale by the activation slopes. To follow the error's size through these steps, we need a way to measure how much a matrix stretches a vector.
+
+### Size of a vector, size of a matrix
+
+The size of a vector is its [length (norm)](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/), written $\lvert\delta\rvert$. The **spectral norm** of a matrix is the largest factor by which it can stretch any vector:
 
 $$
-|\delta^{[l-1]}| \le |\delta^{[l]}| \cdot \|W^{[l]}\| \cdot |g'^{[l-1]}|
+\lVert W \rVert
+= \max_{v \neq 0}
+  \frac{\lvert Wv \rvert}{\lvert v \rvert}
 $$
 
-Here $|g'^{[l-1]}|$ is the slope of layer $l-1$, the same for every neuron in this problem. The formula is an upper bound, hence the $\le$. The matrix stretches most vectors by less than its norm: the diagonal matrix above stretches $(0, 1)$ by 0.4, not 0.8. And 0.25 is the largest slope a sigmoid can have, at $z = 0$ ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#the-properties-and-the-slope-in-four-lines)). So the real errors are this size or smaller, and the shrinking below is the best a sigmoid network with these weights can do.
+For example, take a matrix $W$ with 0.8 and 0.4 on the diagonal and zeros elsewhere. The vector $(1, 0)$ is stretched by 0.8, the vector $(0, 1)$ by 0.4, and every other vector by some factor between 0.4 and 0.8. The spectral norm is 0.8, the largest of those factors.
+
+How do you find it? For a [symmetric matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/), the spectral norm is the largest eigenvalue, ignoring the sign. But weight matrices are seldom symmetric and often not even square ($W^{[1]}$ in the network above is 3 by 2). A non-square matrix has no eigenvalues at all.
+
+For any real matrix, the spectral norm is the square root of the largest eigenvalue of $W^\top W$, which is always square and symmetric. This is the same number as the [largest singular value](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/05-low-rank-approximation-and-the-spectral-norm/).
+
+One useful fact: $W$ and $W^\top$ have the same spectral norm. So the transpose in rule 2 stretches vectors by at most $\lVert W^{[l]} \rVert$.
+
+### Rule 2 in sizes
+
+Putting these together, the size of the error one layer back satisfies:
+
+$$
+\lvert\delta^{[l-1]}\rvert \le
+  \lvert\delta^{[l]}\rvert
+  \cdot \lVert W^{[l]} \rVert
+  \cdot s
+$$
+
+Here $s$ is the largest slope of layer $l-1$'s activation. In this problem every neuron in a layer shares the same activation and the same worst-case slope. When slopes differ from neuron to neuron, taking the largest in size still gives a valid bound. This rule applies to activations that are applied to each neuron on its own (sigmoid, tanh, ReLU in the hidden layers).
+
+The $\le$ is an upper bound, for two reasons. First, a matrix stretches most vectors by less than its spectral norm: the diagonal example stretches $(0, 1)$ by only 0.4. Second, 0.25 is the sigmoid's [largest slope, reached only at $z = 0$](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#the-properties-and-the-slope-in-four-lines). Real slopes are smaller. So the actual error in each layer is this size or smaller. The numbers below represent the best case for a sigmoid network with these weights.
 
 ## The numbers, layer by layer
 
-Each step back multiplies by the same two numbers, $0.8 \times 0.25 = 0.2$. The table works out the bound itself, as if each error were as large as the formula allows:
+Each step back multiplies by $0.8 \times 0.25 = 0.2$. Taking the bound as if each error were as large as allowed:
 
-| Layer | Calculation | $\lvert\delta\rvert$ |
+| Layer | Calculation | Size |
 | --- | --- | --- |
 | 4 (output) | given | 1 |
-| 3 | $1 \times 0.8 \times 0.25$ | 0.2 |
-| 2 | $0.2 \times 0.8 \times 0.25$ | 0.04 |
-| 1 | $0.04 \times 0.8 \times 0.25$ | 0.008 |
+| 3 | $1 \times 0.2$ | 0.2 |
+| 2 | $0.2 \times 0.2$ | 0.04 |
+| 1 | $0.04 \times 0.2$ | 0.008 |
 
-Each row starts from the answer of the row above: layer 3 uses $W^{[4]}$ and layer 3's own slope, and so on down. After three steps back the error is 0.8% of what it was at the output.
+Each row starts from the row above. Layer 3 uses $\lVert W^{[4]} \rVert$ and layer 3's own activation slope. Layer 2 uses $\lVert W^{[3]} \rVert$ and layer 2's slope, and so on.
 
-The weights learn from these errors. Rule 3 gives the gradient of layer 1's weights as $\delta^{[1]}$ times the input, so it carries the factor 0.008 as well, and with the same learning rate layer 1's weights move 125 times less than they would with the output's error. With 50 layers of weights the error passes back 49 times, and layer 1 gets
+After three steps back, only 0.8% of the output's error is left. Why does that matter? Rule 3 says the gradient of layer 1's weights is $\delta^{[1]}$ times the input. That carries the factor 0.008. With the same learning rate and the same input, layer 1's weights move 125 times less than an error of size 1 would move them ($1 / 0.008$).
+
+Now imagine a network with 50 layers of weights. That means 49 steps back (one fewer than the number of layers):
 
 $$
 0.2^{49} \approx 5.6 \times 10^{-35}
 $$
 
-of it. That is zero for any practical purpose: the first layers get almost no learning signal and stay close to their random starting weights. This is the vanishing gradient problem, here as a number; [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) defines it and shows the same effect in a worked network, where the error fell about ten times per layer.
+This is zero for any practical purpose. The first layers get almost no learning signal and stay near their random starting weights. This is the [vanishing gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/), here as a number. In the activation post, a worked network's error fell about ten times per layer.
 
 ## Why the sigmoid, and what tanh and ReLU change
 
+The factor per layer is weight norm times activation slope. Either one can make it small. The [largest slopes](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) are: sigmoid 0.25, tanh 1 (at $z = 0$ only), ReLU 1 (for every $z > 0$).
+
 ```figure
 factors
-The same four layers with three different factors per layer, on one log scale. Bars hang down from 1 when the error shrinks and rise when it grows. Layer 1's bar, highlighted, ends at 0.008, 0.512 and 3.375.
+Three rows of bars on a log scale showing the error size in each layer. With sigmoid the error shrinks to 0.008 at layer 1. With tanh or ReLU it reaches 0.512. With ReLU and a weight norm of 1.5 it grows to 3.375.
 ```
 
-The factor per layer has two parts, the weights' norm and the activation's slope, and either one can make it small. The sigmoid's slope is at most 0.25, while tanh (at $z = 0$ only) and ReLU (when active) reach 1, as [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#many-layers-a-product-of-slopes) shows. With a slope of 1 and the same weight norm of 0.8, the factor becomes 0.8, and after three steps back layer 1 keeps $0.8^3 = 0.512$ of the error instead of 0.008.
+| Row | Factor | Layer 1 |
+| --- | --- | --- |
+| sigmoid, norm 0.8 | 0.2 | 0.008 |
+| tanh or ReLU, 0.8 | 0.8 | 0.512 |
+| ReLU, norm 1.5 | 1.5 | 3.375 |
 
-The weights matter as much as the slope. A norm below 1 shrinks the error even when the slope is 1, only more slowly: $0.8^{49}$ is about $1.8 \times 10^{-5}$. A norm above 1 makes it grow. With ReLU and a norm of 1.5 the factor is 1.5, and layer 1 gets $1.5^3 = 3.375$ times the output's error. Over many layers this is the exploding gradient problem of [When gradients grow instead](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#when-gradients-grow-instead). A deep network trains well when the factor per layer stays close to 1.
+In the middle row: 0.8, 0.64, 0.512 ($0.8^3$). In the bottom row: 1.5, 2.25, 3.375 ($1.5^3$).
 
-The demo in [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) varies $z$ with every weight fixed at 1; this one fixes each slope at its largest and varies the weight norm instead. Before trying it, guess the smallest weight norm at which 50 ReLU layers stop shrinking the error. Then pick sigmoid and find whether any norm in the range keeps layer 1's error from vanishing.
+The weights matter as much as the slopes. A norm below 1 shrinks the error even when the slope is 1, only more slowly. Over 49 steps, $0.8^{49} \approx 1.8 \times 10^{-5}$. A norm above 1 with slope 1 means the error can grow. Over many layers, that is the [exploding gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/).
+
+A word of care: the factor is an upper bound. When it is below 1, the error must shrink. When it is above 1, the error can grow by at most that factor per layer, but it does not have to. The goal is a factor close to 1, so the error neither vanishes nor explodes. That is one condition for training a deep network well, though not the only one.
+
+### Try it yourself
+
+Before using the demo below, predict: what is the smallest weight norm at which 50 ReLU layers stop shrinking the error? And with sigmoid, does any norm in the slider's range save layer 1's error in a deep network?
+
+The demo shows the size of the error in every layer as bars on a log scale, with layer 1 on the left (orange) and the output on the right. A bar hanging below the line for 1 means the error shrank; above means it grew. The text at the top shows the factor (norm times slope) and what layer 1 gets. You can switch between sigmoid, tanh, and ReLU, adjust the number of layers from 1 to 50, and slide the weight norm from 0.50 to 1.50. The slopes are fixed at each function's largest: 0.25, 1, and 1, so tanh and ReLU look the same here. This is the best case for sigmoid and tanh. (This differs from the demo in the [activation post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/), which fixes the weights at 1 and varies $z$. This one fixes the slopes and varies the norm.)
 
 ```js canvas title="How the error's size changes going back" size=340x430 hide-code
 // How the size of the error changes as it is passed back through the
@@ -241,162 +286,341 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-The demo multiplies by the largest slope of each function, so it shows the best case for sigmoid and tanh. A norm of exactly 1 with ReLU keeps every bar at 1; anything below shrinks the error and anything above makes it grow. With sigmoid even the largest norm, 1.5, gives a factor of 0.375, so the error still vanishes; it would take a norm of 4 to balance the slope of 0.25.
+For the answers: with ReLU and norm exactly 1, every bar sits at 1. Below 1 the error shrinks; above 1 it grows. With sigmoid, even a norm of 1.5 gives a factor of $1.5 \times 0.25 = 0.375$, and that still vanishes over depth. You would need a norm of 4 to balance the sigmoid's 0.25 ($4 \times 0.25 = 1$), well outside this range.
 
 ## The derivatives of the activations
 
-Every backward pass needs the slope of each layer's activation function. The range, zero-centring and usual place of the sigmoid (a binary output), tanh and ReLU (hidden layers) are in the table of [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#four-functions-one-table), and their slope curves in [its first figure](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#fig-slopes). Softmax, which is not in that table, gives outputs between 0 and 1 that add up to 1, is not zero-centred, and is used for a multi-class output. The formulas and derivatives, with softmax beside the others:
+Every backward pass needs the slope of each layer's activation. The [activation post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) covers the ranges, zero-centring, typical use, and slope curves of sigmoid, tanh, and ReLU. Here are the formulas.
 
-| Property | Sigmoid | Tanh | ReLU | Softmax |
-| --- | --- | --- | --- | --- |
-| Formula | $\frac{1}{1 + e^{-z}}$ | $\frac{e^z - e^{-z}}{e^z + e^{-z}}$ | $\max(0, z)$ | $\frac{e^{z_j}}{\sum_k e^{z_k}}$ |
-| Derivative | $\sigma(1 - \sigma)$ | $1 - \tanh^2$ | 1 if $z > 0$, else 0 | a matrix |
-| Largest slope | 0.25 | 1 | 1 | 0.25 (each entry) |
-| Outputs add to | no rule | no rule | no rule | 1 |
+The functions:
 
-Three of the derivatives are written in terms of the function's own output, which the forward pass has already computed, so a slope costs one or two operations and no new exponential. Softmax is the exception: each output depends on every $z$, so its derivative is a matrix of slopes, $\partial \hat{y}_i / \partial z_j$, none larger than 0.25 in size, given in [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#the-slope). In practice it is never used on its own, because paired with cross-entropy it gives a very simple error (below).
+$$
+\begin{aligned}
+\sigma(z) &= \frac{1}{1 + e^{-z}} \\[6pt]
+\tanh z &= \frac{e^z - e^{-z}}{e^z + e^{-z}} \\[6pt]
+\text{ReLU}(z) &= \max(0, z)
+\end{aligned}
+$$
 
-A problem needs the results, not the derivations. The sigmoid's is worked in [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#the-properties-and-the-slope-in-four-lines). The tanh one is short enough to give here.
+Their derivatives:
 
-> **The tanh derivative.** Write $\tanh z = u / v$ with $u = e^z - e^{-z}$ and $v = e^z + e^{-z}$. Then $u' = v$ and $v' = u$, and the quotient rule gives
+| Function | Derivative | Max |
+| --- | --- | --- |
+| sigmoid | $\sigma(1 - \sigma)$ | 0.25 |
+| tanh | $1 - \tanh^2$ | 1 |
+| ReLU | 1 if $z > 0$, else 0 | 1 |
+
+ReLU has a corner at exactly $z = 0$, so there is no single slope there. By convention, code uses 0.
+
+Notice that the sigmoid and tanh derivatives are written in terms of their own outputs, which are already computed in the forward pass. That means computing the slope takes one or two operations and no new exponential. ReLU needs only the sign of $z$.
+
+### Softmax beside them
+
+[Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) is used for a multi-class output layer:
+
+$$
+\hat{y}_j
+= \frac{e^{z_j}}{\sum_k e^{z_k}}
+$$
+
+Its outputs lie between 0 and 1 and add up to 1 (no such rule for the other three). They are not zero-centred.
+
+Unlike the other activations, each softmax output depends on every $z$. So its derivative is a [matrix of slopes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) $\partial \hat{y}_i / \partial z_j$, not a single number per neuron. No entry in that matrix is larger than 0.25 in size. The reason: a diagonal entry is $\hat{y}_i(1 - \hat{y}_i)$, and an off-diagonal entry is $-\hat{y}_i \hat{y}_j$. Two numbers that add to at most 1 have a product of at most 0.25.
+
+In hand work, the softmax derivative is seldom needed on its own. When paired with cross-entropy, the error collapses to a very simple form (covered below).
+
+### The tanh derivative, worked
+
+> **Derivation.**
+> Let $u = e^z - e^{-z}$ and $v = e^z + e^{-z}$. Then $\tanh z = u / v$. Their derivatives are $u' = v$ and $v' = u$. By the quotient rule:
 >
 > $$
-> \tanh'(z) = \frac{u'v - uv'}{v^2} = \frac{v^2 - u^2}{v^2} = 1 - \tanh^2 z
+> \begin{aligned}
+> \tanh'(z) &= \frac{u'v - uv'}{v^2} \\
+> &= \frac{v^2 - u^2}{v^2} \\
+> &= 1 - \tanh^2 z
+> \end{aligned}
 > $$
 >
-> The numerator also simplifies on its own:
+> The numerator simplifies further:
 >
 > $$
-> v^2 - u^2 = (e^{2z} + 2 + e^{-2z}) - (e^{2z} - 2 + e^{-2z}) = 4
+> \begin{aligned}
+> v^2 &= e^{2z} + 2 + e^{-2z} \\
+> u^2 &= e^{2z} - 2 + e^{-2z} \\
+> v^2 - u^2 &= 4
+> \end{aligned}
 > $$
 >
-> so $\tanh'(z) = 4 / v^2$ as well. At $z = 0$, $v = 2$ and the slope is 1, its largest value.
+> So $\tanh'(z) = 4 / v^2$ as well. The denominator $v$ is smallest at $z = 0$, where $v = 2$, giving a slope of 1, the largest.
+
+### One input vector through all three
+
+Take $z = [2.0, -1.5, 0.8, -0.3]$ and pass it through each activation.
+
+**Sigmoid:**
+
+| $z$ | $\sigma(z)$ | $\sigma'(z)$ |
+| --- | --- | --- |
+| 2.0 | 0.881 | 0.105 |
+| $-1.5$ | 0.182 | 0.149 |
+| 0.8 | 0.690 | 0.214 |
+| $-0.3$ | 0.426 | 0.244 |
+
+The slope comes straight from the output in the same row: $0.881 \times (1 - 0.881) = 0.105$. For the last entry, keeping unrounded outputs matters: rounded, $0.426 \times 0.574 = 0.2445$, but the exact value gives 0.24446, which rounds to 0.244.
+
+**Tanh:**
+
+| $z$ | $\tanh z$ | $\tanh'(z)$ |
+| --- | --- | --- |
+| 2.0 | 0.964 | 0.071 |
+| $-1.5$ | $-0.905$ | 0.181 |
+| 0.8 | 0.664 | 0.559 |
+| $-0.3$ | $-0.291$ | 0.915 |
+
+Again from the output: $1 - 0.964^2 = 1 - 0.929 = 0.071$ (unrounded 0.0707).
+
+**ReLU:**
+
+| $z$ | ReLU | slope |
+| --- | --- | --- |
+| 2.0 | 2.0 | 1 |
+| $-1.5$ | 0 | 0 |
+| 0.8 | 0.8 | 1 |
+| $-0.3$ | 0 | 0 |
+
+No arithmetic needed. Positive inputs pass through with slope 1; negative inputs give 0 for both.
 
 ```figure
 points
-The slopes of the three functions on one scale, at z = 2.0, -1.5, 0.8 and -0.3. Every sigmoid slope is at most 0.25; tanh's is large near 0 and small at z = 2; ReLU's is 1 or 0.
+Slope curves of sigmoid, tanh, and ReLU on one z axis, with the four input values marked and their slopes labelled.
 ```
 
-One input vector, $z = [2.0, -1.5, 0.8, -0.3]$, shows each function and its slope:
-
-| $z$ | $\sigma(z)$ | $\sigma'(z)$ | $\tanh z$ | $\tanh'(z)$ | ReLU | ReLU$'$ |
-| --- | --- | --- | --- | --- | --- | --- |
-| 2.0 | 0.881 | 0.105 | 0.964 | 0.071 | 2.0 | 1 |
-| $-1.5$ | 0.182 | 0.149 | $-0.905$ | 0.181 | 0 | 0 |
-| 0.8 | 0.690 | 0.214 | 0.664 | 0.559 | 0.8 | 1 |
-| $-0.3$ | 0.426 | 0.244 | $-0.291$ | 0.915 | 0 | 0 |
-
-Each slope comes from the output in the same row: $0.881 \times (1 - 0.881) = 0.105$, and $1 - 0.964^2 = 1 - 0.929 = 0.071$. Unrounded, $\tanh'(2) = 0.0707$, which rounds to 0.071. Work from unrounded outputs: the rounded $0.426 \times 0.574$ gives 0.2445 for $\sigma'(-0.3)$, but the exact value is 0.24446, which rounds to 0.244. ReLU needs no arithmetic at all: the slope is 1 where $z$ is positive and 0 where it is not. At $z = 2$ tanh's slope is already smaller than the sigmoid's, while ReLU's is still 1.
+At $z = 2$, something worth noting: tanh's slope (0.071) is already below the sigmoid's (0.105). Both flatten out away from zero, but tanh flattens at a smaller $z$. ReLU's slope is still 1.
 
 ## The derivatives of the losses
 
-The backward pass starts from the slope of the loss with respect to the prediction, $\partial L / \partial \hat{y}$. For one example, the four common losses give:
+The backward pass starts from $\partial L / \partial \hat{y}$, the slope of the loss with respect to the prediction. Here $\hat{y}$ is the prediction and $y$ is the target. The formulas below are for one example and one output (or, for cross-entropy, one entry per class). A loss that averages over $n$ outputs or examples: divide these slopes by $n$.
 
-| Loss | Formula | Derivative $\partial L / \partial \hat{y}$ | Used for |
-| --- | --- | --- | --- |
-| MSE | $(\hat{y} - y)^2 / 2$ | $\hat{y} - y$ | regression |
-| MAE | $\lvert\hat{y} - y\rvert$ | $\text{sign}(\hat{y} - y)$ | regression with outliers |
-| BCE | $-[y \ln \hat{y} + (1 - y)\ln(1 - \hat{y})]$ | $\frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}$ | binary classification |
-| Cross-entropy | $-\sum_c y_c \ln \hat{y}_c$ | $-\frac{y_j}{\hat{y}_j}$ | multi-class classification |
+There are four to know by heart.
 
-Here $\hat{y}$ is the prediction and $y$ the target. The first row is half the squared error, often still labelled MSE as here: the mean squared error of [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/#measuring-the-error-mean-squared-error) has no half, and the half is added only so that the 2 from differentiating the square cancels. MAE, the mean absolute error of [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#four-scores-on-one-small-example), is the size of the error without its sign. Its derivative uses the **sign function**: $\text{sign}(e)$ is $+1$ when $e$ is positive and $-1$ when $e$ is negative. At $e = 0$ the absolute value has a corner and no slope, and code uses 0 there by convention. BCE is binary cross-entropy ([Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#the-gradient-and-why-the-update-is-so-simple) derives its derivative). For cross-entropy over $C$ classes, only the term of class $j$ contains $\hat{y}_j$, so its derivative is $-y_j / \hat{y}_j$: $-1/\hat{y}_k$ for the true class $k$ and 0 for every other class ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)).
+| Loss | Used for |
+| --- | --- |
+| MSE | regression |
+| MAE | regression, outliers |
+| BCE | two classes |
+| cross-entropy | many classes |
+
+**MSE,** here written as half the squared error:
+
+$$
+L = \frac{(\hat{y} - y)^2}{2}
+$$
+
+Its slope is $\hat{y} - y$. The usual [mean squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) has no half. The half only cancels the 2 that comes from differentiating the square; the loss is often still labelled MSE. Without the half, the slope is $2(\hat{y} - y)$.
+
+**MAE,** [mean absolute error](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/): $L = \lvert\hat{y} - y\rvert$, the size of the error without its sign. Its slope is $\text{sign}(\hat{y} - y)$.
+
+The **sign function** returns $+1$ when its argument is positive, $-1$ when negative. At zero, the absolute value has a corner and no single slope; code uses 0 by convention.
+
+**BCE,** [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) (derivative worked out there), with $0 < \hat{y} < 1$ and $\ln$ the natural log:
+
+$$
+\begin{aligned}
+L = -[&y \ln \hat{y} \\
+&+ (1 - y) \ln(1 - \hat{y})]
+\end{aligned}
+$$
+
+$$
+\frac{\partial L}{\partial \hat{y}}
+= \frac{\hat{y} - y}
+       {\hat{y}(1 - \hat{y})}
+$$
+
+**[Cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)** over $C$ classes, where $y_c$ and $\hat{y}_c$ are the target and predicted probability of class $c$:
+
+$$
+\begin{aligned}
+L &= -\sum_{c=1}^{C}
+      y_c \ln \hat{y}_c \\[6pt]
+\frac{\partial L}{\partial \hat{y}_j}
+  &= -\frac{y_j}{\hat{y}_j}
+\end{aligned}
+$$
+
+Only the term for class $j$ contains $\hat{y}_j$, which is why the derivative is so simple. With a [one-hot target](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), this becomes $-1 / \hat{y}_k$ for the true class $k$, and 0 for every other class.
+
+With these four, the start of any backward pass that uses one of these losses needs no deriving.
+
+### The two regression losses compared
+
+Two predictions of 5. For one, the target is 3 (error $+2$); for the other, the target is 8 (error $-3$).
+
+| Error | MSE: loss, slope | MAE: loss, slope |
+| --- | --- | --- |
+| 2 | 2, 2 | 2, $+1$ |
+| $-3$ | 4.5, $-3$ | 3, $-1$ |
+
+The MSE losses: $2^2 / 2 = 2$ and $3^2 / 2 = 4.5$. A negative slope means the loss falls as the prediction rises, so the prediction should go up.
 
 ```figure
 lossslopes
-Slope against error for the two regression losses, on one scale. MSE's slope is the error itself, so it grows with the error; MAE's is always +1 or -1, whatever the size of the error.
+Slope of MSE and MAE plotted against the error, with the two examples marked. MSE is a straight line equal to the error. MAE is minus one or plus one regardless of the size.
 ```
 
-Two predictions of 5, one for a target of 3 and one for a target of 8, show the difference between the regression losses. MSE gives a loss of $2^2 / 2 = 2$ with slope 2, and $3^2 / 2 = 4.5$ with slope $-3$. MAE gives losses of 2 and 3, with slopes $+1$ and $-1$. A negative slope says the prediction should go up. MSE pushes harder on a larger error, so one far-off point (an outlier) can dominate training; MAE pushes every point equally hard, which is why it is the choice when the data has outliers.
+MSE pushes harder on a larger error: one far-off point (an outlier) can dominate training. MAE pushes every point equally hard, making it the choice when outliers should not dominate.
 
-BCE's slope grows without limit as a prediction becomes confidently wrong. The slope is
+### The slope of BCE
 
-$$
-\frac{\partial L}{\partial \hat{y}} = \frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}
-$$
+| $y$, $\hat{y}$ | Loss | Slope |
+| --- | --- | --- |
+| 1, 0.9 | 0.105 | $-1.11$ |
+| 1, 0.1 | 2.303 | $-10$ |
+| 0, 0.9 | 2.303 | 10 |
 
-| $y$ | $\hat{y}$ | Loss | Slope |
-| --- | --- | --- | --- |
-| 1 | 0.9 | $-\ln 0.9 = 0.105$ | $-0.1 / 0.09 = -1.11$ |
-| 1 | 0.1 | $-\ln 0.1 = 2.303$ | $-0.9 / 0.09 = -10$ |
-| 0 | 0.9 | $-\ln 0.1 = 2.303$ | $0.9 / 0.09 = 10$ |
+Working through the first row: $-\ln 0.9 = 0.105$, and the slope is $(0.9 - 1) / (0.9 \times 0.1)$, which is $-0.1 / 0.09 = -1.11$. Second row: $-\ln 0.1 = 2.303$, and the slope is $(0.1 - 1) / (0.1 \times 0.9)$, which is $-0.9 / 0.09 = -10$. Third row: $1 - \hat{y} = 0.1$, so the loss is $-\ln 0.1 = 2.303$ again, and the slope is $0.9 / (0.9 \times 0.1) = 0.9 / 0.09 = 10$.
 
-A nearly right prediction gets a small push, and a confidently wrong one, in either direction, gets a push nine times larger. These four derivatives are the ones to know by heart. With them, the start of any backward pass can be written down without deriving anything.
+When the prediction is nearly right, the push is small. When it is confidently wrong, in either direction, the push in this table is nine times larger. The slope grows without limit as the prediction approaches the wrong end.
 
 ## The error at the output, for each pairing
 
-The backward pass needs the error at the output, $\delta = \partial L / \partial z$, the slope with respect to the output neuron's $z$. By the chain rule it is the loss's derivative times the output activation's slope:
+What we ultimately need for the backward pass is $\delta = \partial L / \partial z$ at the output neuron. By the chain rule, that is the slope of the loss times the slope of the output activation:
 
 $$
-\delta = \frac{\partial L}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial z}
+\delta = \frac{\partial L}{\partial \hat{y}}
+  \cdot \frac{\partial \hat{y}}{\partial z}
 $$
 
-The usual pairings of output activation and loss give:
+This product applies when the activation is applied to each neuron on its own. Softmax is different: every output depends on every $z$, so a sum over the classes replaces the single product (shown below).
 
-| Output activation | Loss | $\partial L / \partial \hat{y}$ | $\partial \hat{y} / \partial z$ | $\delta$ |
-| --- | --- | --- | --- | --- |
-| none (identity) | MSE | $\hat{y} - y$ | 1 | $\hat{y} - y$ |
-| sigmoid | MSE | $\hat{y} - y$ | $\hat{y}(1 - \hat{y})$ | $(\hat{y} - y)\,\hat{y}(1 - \hat{y})$ |
-| sigmoid | BCE | $\frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}$ | $\hat{y}(1 - \hat{y})$ | $\hat{y} - y$ |
-| softmax | cross-entropy | $-\frac{y_j}{\hat{y}_j}$ | a matrix | $\hat{y} - y$ |
+| Output | Loss | Error $\delta$ |
+| --- | --- | --- |
+| identity | MSE | $\hat{y} - y$ |
+| sigmoid | BCE | $\hat{y} - y$ |
+| softmax | cross-entropy | $\hat{y} - y$ |
+| sigmoid | MSE | keeps the slope |
 
-Three of the four rows end in the same clean $\hat{y} - y$, prediction minus target. For BCE with a sigmoid the slope $\hat{y}(1 - \hat{y})$ sits on the bottom of the loss's derivative and cancels the sigmoid's slope exactly. In [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) the two factors were $[-1.5488, 1.9802]$ and $[0.2288, 0.2500]$, and their product is $a - y = [-0.354, 0.495]$. For softmax with cross-entropy the matrix of softmax slopes does the same, and the error for every class is its probability minus its target ([One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)).
+**Identity with MSE:** identity means no output activation, so the activation's slope is 1. With the half-MSE: $(\hat{y} - y) \times 1 = \hat{y} - y$.
 
-The odd one out is the sigmoid with MSE, the pairing of the worked network in [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/). Its error keeps the slope $\hat{y}(1 - \hat{y})$, which is close to 0 when the prediction is confidently wrong, so a badly wrong output learns slowly ([Why not squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#why-not-squared-error) has the numbers). This is the reason the standard pairs are the identity with MSE for regression, the sigmoid with BCE for two classes, and softmax with cross-entropy for many: each gives an error of $\hat{y} - y$ at the output.
+**Sigmoid with BCE:** the sigmoid's slope is $\hat{y}(1 - \hat{y})$, which is exactly the denominator of the BCE derivative. They cancel, leaving $\hat{y} - y$. In numbers, the network from the [backward-pass post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/): the loss slopes are $[-1.5488, 1.9802]$, the sigmoid slopes are $[0.2288, 0.2500]$, and the product is $[-0.354, 0.495]$, which equals prediction minus target. (There the loss is summed over the two outputs, and $a$ there is $\hat{y}$ here.)
+
+**Softmax with cross-entropy:** the error of each class equals its [probability minus its target](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/), provided the targets add up to 1 (as one-hot targets do).
+
+To see why for one-hot targets with true class $k$: only $\hat{y}_k$ enters the loss, with slope $-1 / \hat{y}_k$. The slope of $\hat{y}_k$ with respect to its own $z_k$ is $\hat{y}_k(1 - \hat{y}_k)$, giving a product of $\hat{y}_k - 1$. With respect to another $z_j$, the slope is $-\hat{y}_k \hat{y}_j$, and the product is $\hat{y}_j$. Both are probability minus target.
+
+**Sigmoid with MSE** is the odd one out, [used in the three-rules post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/):
+
+$$
+\delta = (\hat{y} - y)\,
+  \hat{y}(1 - \hat{y})
+$$
+
+The extra sigmoid slope is close to 0 when the prediction is confidently wrong. That means a [badly wrong output learns slowly](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), which is why this pairing is rarely used.
+
+This is why the standard pairs are standard: identity with MSE for regression, sigmoid with BCE for two classes, softmax with cross-entropy for many classes. Each gives $\hat{y} - y$.
 
 ## A softmax problem, worked
 
-A network with four output classes gives the scores $z = [2.0, 1.0, 0.1, -1.0]$, and the true class is class 2. The figure works out the softmax output, the cross-entropy loss and the error at the output.
+Take 4 output classes with scores $z = [2.0, 1.0, 0.1, -1.0]$ and class 2 as the true class. We want the probabilities, the loss, and the output error.
+
+**Step 1.** Subtract the largest score (2.0): $[0, -1, -1.9, -3]$. This leaves the probabilities unchanged (numerator and denominator are both divided by $e^2$), but now every exponential is at most 1, so [nothing overflows](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/).
+
+**Step 2.** Compute the exponentials: 1.0000, 0.3679, 0.1496, 0.0498. Their sum is 1.5672. (The rounded values shown add to 1.5673, but the sum of the unrounded values is 1.5672.)
+
+**Step 3.** Divide each by the sum:
+
+$$
+\hat{y} = [0.638, 0.235, 0.095, 0.032]
+$$
+
+A rounding note: exponentials cut to three decimal places before dividing would give 0.096 for class 3. From the unrounded exponential, $0.1496 / 1.5672 = 0.0954$, which rounds to 0.095.
+
+**Step 4.** The loss uses only the true class (class 2):
+
+$$
+L = -\ln 0.2347 = 1.449
+$$
+
+Using the rounded 0.235 would give 1.448.
+
+**Step 5.** The error is probabilities minus the one-hot target $[0, 1, 0, 0]$:
+
+$$
+\delta = [0.638, -0.765, 0.095, 0.032]
+$$
 
 ```figure
 softmax
-Softmax and cross-entropy for four classes, column by column; exp is e to the power z - 2. The true class, class 2, is highlighted: its probability is 0.235, its error is 0.235 - 1 = -0.765, and the loss is -ln 0.2347 = 1.449.
+Worked table for four classes showing scores, shifted scores, exponentials, probabilities, targets, and errors, with the true class highlighted. In the figure, p is the predicted probability (y hat in the text), and exp is e to the power z - 2.
 ```
 
-Softmax first subtracts the largest score, 2.0, from every score. This leaves the probabilities unchanged and keeps every exponential at 1 or below, so nothing can overflow ([Computing it safely](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#computing-it-safely)). The exponentials of $[0, -1, -1.9, -3]$ add up to 1.5672 (the rounded exponentials in the figure add to 1.5673), and dividing each by that sum gives the probabilities $[0.638, 0.235, 0.095, 0.032]$.
+The true class is the only negative entry, meaning its score should go up. The others are positive, meaning their scores should go down. As a check: the entries add to 0, because both the probabilities and the target add to 1.
 
-Only the true class enters the loss, so $L = -\ln 0.2347 = 1.449$, using the unrounded probability; the rounded 0.235 gives 1.448. Rounding the exponentials to three places before dividing would give 0.096 for the third probability; unrounded it is 0.0954.
+## Symbols
 
-The error at the output is the probabilities minus the one-hot target (1 for the true class, 0 elsewhere; see [Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)), $[0.638, -0.765, 0.095, 0.032]$. The true class gets the only negative entry, which tells training to raise its score; the others are positive, so their scores go down. The entries add to 0, because both the probabilities and the target add to 1.
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\delta^{[l]}$ | "delta of layer l": the errors of layer $l$, slope of the loss by each $z$ |
+| $\lvert\delta\rvert$ | "size of delta": the length of the vector of errors |
+| $\lVert W \rVert$ | "norm of W": the spectral norm, the most $W$ stretches any vector |
+| $W^{[l]}$, $W^\top$ | "W of layer l", "W transpose": weights into layer $l$; rows written as columns |
+| $z^{[l]}$ | "z of layer l": the weighted sums |
+| $g'$, $\sigma'$ | "g prime", "sigma prime": slope of an activation, of the sigmoid |
+| $s$ | "s": the slope of the activation in the size rule |
+| $\odot$ | "Hadamard product": multiply entry by entry |
+| $L$ | "capital L": the loss |
+| $y$, $\hat{y}$ | "y", "y hat": the target, the prediction |
+| $\text{sign}(e)$ | "sign of e": $+1$, $-1$, or 0 at 0 |
+| $C$ | "capital C": the number of classes |
 
 ## What to remember
 
-- Rule 2 in sizes:
+- **Rule 2 in sizes:** the error one layer back is at most the current error, times the weight matrix's spectral norm, times the activation's largest slope. A bound, not an equality.
+- **Spectral norm** = the most a matrix stretches any vector. Symmetric: largest eigenvalue ignoring the sign. Any matrix: square root of the largest eigenvalue of $W^\top W$.
+- **Vanishing gradient in numbers:** norm 0.8, sigmoid slope 0.25, factor 0.2 per layer. Four layers: 1, 0.2, 0.04, 0.008. Fifty layers: $5.6 \times 10^{-35}$.
+- **Tanh and ReLU:** slope 1 (tanh only at $z = 0$, ReLU for every $z > 0$), and there only the weights change the size. Factor above 1 per layer: the error can explode.
+- **Activation slopes:** $\sigma(1 - \sigma)$, at most 0.25. $1 - \tanh^2$, at most 1. ReLU: 1 or 0.
+- **Loss slopes:** MSE (with the half) $\hat{y} - y$. MAE: $\text{sign}(\hat{y} - y)$. Cross-entropy: $-y_j / \hat{y}_j$. BCE:
 
-  $$
-  |\delta^{[l-1]}| \le |\delta^{[l]}| \cdot \|W^{[l]}\| \cdot |g'|
-  $$
+$$
+\frac{\hat{y} - y}
+     {\hat{y}(1 - \hat{y})}
+$$
 
-  It is an upper bound, since a matrix stretches most vectors by less than its spectral norm.
-- The spectral norm $\|W\|$ is the most a matrix stretches any vector; for a symmetric matrix, its largest eigenvalue ignoring the sign; for any matrix, the square root of the largest eigenvalue of $W^\top W$.
-- With norm 0.8 and sigmoid slope 0.25, each layer back multiplies the error by 0.2: 1, 0.2, 0.04, 0.008, and $0.2^{49} \approx 5.6 \times 10^{-35}$ over 50 layers. That is the vanishing gradient.
-- Tanh (at $z = 0$) and ReLU (when active) have slope 1, so only the weights shrink or grow the error. A factor above 1 per layer makes it explode.
-- Activation slopes: $\sigma(1 - \sigma)$ at most 0.25; $1 - \tanh^2$ at most 1; ReLU 1 or 0.
-- Loss derivatives: MSE $\hat{y} - y$; MAE $\text{sign}(\hat{y} - y)$; cross-entropy $-y_j / \hat{y}_j$; and BCE
-
-  $$
-  \frac{\hat{y} - y}{\hat{y}(1 - \hat{y})}
-  $$
-- The output error is $\hat{y} - y$ for identity with MSE, sigmoid with BCE, and softmax with cross-entropy. Sigmoid with MSE keeps the extra slope.
+- **Output error** is $\hat{y} - y$ for identity with MSE, sigmoid with BCE, and softmax with cross-entropy. Sigmoid with MSE keeps the extra slope.
 
 ## Test yourself
 
-1. A network has five layers with weights, tanh activations with every slope taken as 1, every weight matrix of spectral norm 0.9, and an output error of size 1. What is the largest the error in layer 1 can be? What would it be with sigmoid slopes of 0.25 instead?
-2. A weight matrix has 0.8 and 0.4 on its diagonal and zeros elsewhere, and the error coming back is $(0, 1)$. All slopes are 1. How big is the error after the matrix, and what does the formula $|\delta| \cdot \|W\| \cdot |g'|$ give? Why do they differ?
-3. At $z = 0.5$, give $\sigma(z)$, $\sigma'(z)$, $\tanh'(z)$ and $\text{ReLU}'(z)$.
-4. A binary classifier predicts $\hat{y} = 0.2$ for an example with $y = 0$. Give the BCE loss and its derivative $\partial L / \partial \hat{y}$. If the output is a sigmoid, what is $\delta$ at the output?
-5. Give the output error $\delta$ for each: (a) a house-price network with no output activation, trained with MSE; (b) a spam filter with a sigmoid output and BCE; (c) a digit classifier with softmax and cross-entropy; (d) a sigmoid output trained with MSE.
-6. For scores $z = [1, 2, 3]$ with class 3 true, find the probabilities, the cross-entropy loss and the error at the output.
-7. Draw the network of the first figure from memory with every weight norm 1 instead of 0.8, and write the size of the error under each layer.
+1. Five layers with weights, tanh with every slope taken as 1, every norm 0.9, output error of size 1. What is the largest the error in layer 1 can be? What if sigmoid slopes of 0.25 are used instead?
+
+2. A weight matrix has 0.8 and 0.4 on the diagonal, zeros elsewhere. The error coming back is $(0, 1)$, and all slopes are 1. What is the size after the matrix multiplies it? What does the size rule give? Why are they different?
+
+3. At $z = 0.5$: what are $\sigma$, $\sigma'$, $\tanh'$, and the ReLU slope?
+
+4. A classifier predicts $\hat{y} = 0.2$ and the target is $y = 0$. What are the BCE loss, its slope by $\hat{y}$, and $\delta$ if the output is a sigmoid?
+
+5. What is the output error $\delta$ for each: (a) house price, no output activation, MSE with the half; (b) spam filter, sigmoid output, BCE; (c) digit classifier, softmax output, cross-entropy; (d) sigmoid output with MSE?
+
+6. Scores $[1, 2, 3]$, class 3 is true. Find the probabilities, the loss, and the output error.
+
+7. Draw the four-layer network from memory with every norm 1 in place of 0.8. Write the size of the error under each layer.
 
 > **Answers.**
 >
-> 1. Four steps back, each multiplying by $0.9 \times 1 = 0.9$: $0.9^4 = 0.656$. With sigmoid each step multiplies by $0.9 \times 0.25 = 0.225$, and $0.225^4 = 0.0026$.
-> 2. The matrix turns $(0, 1)$ into $(0, 0.4)$, of size 0.4. The formula gives $1 \times 0.8 \times 1 = 0.8$. The spectral norm is the largest stretch over all vectors, reached by $(1, 0)$; $(0, 1)$ is stretched less, so the formula is an upper bound.
-> 3. $\sigma(0.5) = 0.622$, so $\sigma' = 0.622 \times 0.378 = 0.235$. $\tanh 0.5 = 0.462$, so $\tanh' = 1 - 0.214 = 0.786$. $\text{ReLU}'(0.5) = 1$.
-> 4. Loss $= -\ln(1 - 0.2) = -\ln 0.8 = 0.223$. Derivative $= 0.2 / (0.2 \times 0.8) = 1.25$. With a sigmoid output, $\delta = 1.25 \times 0.16 = 0.2$, which is $\hat{y} - y$.
-> 5. (a) $\hat{y} - y$. (b) $\hat{y} - y$. (c) $\hat{y} - y$, one entry per class. (d) $(\hat{y} - y)\,\hat{y}(1 - \hat{y})$.
-> 6. The exponentials are 2.718, 7.389 and 20.086, adding to 30.193, so the probabilities are $[0.090, 0.245, 0.665]$. The loss is $-\ln 0.665 = 0.408$. The error is $[0.090, 0.245, -0.335]$.
-> 7. Each step back multiplies by $1 \times 0.25 = 0.25$: 1 at layer 4, 0.25 at layer 3, 0.0625 at layer 2 and 0.0156 at layer 1, with no error under the input. Even with weights that do not shrink anything, the sigmoid alone cuts the error to under 2% in three steps.
+> 1. Four steps back. Tanh: $0.9^4 = 0.656$. Sigmoid: $0.9 \times 0.25 = 0.225$ per step, $0.225^4 = 0.0026$.
+>
+> 2. The matrix gives $(0, 0.4)$, size 0.4. The rule gives $1 \times 0.8 \times 1 = 0.8$. The norm is the largest stretch over all vectors, reached by $(1, 0)$. The vector $(0, 1)$ is stretched less. The rule gives an upper bound.
+>
+> 3. $\sigma(0.5) = 0.622$. $\sigma'(0.5) = 0.622 \times 0.378$, which is $0.235$. $\tanh(0.5) = 0.462$, so $\tanh'(0.5) = 1 - 0.214$, which is $0.786$. ReLU slope is 1.
+>
+> 4. Loss: $-\ln(1 - 0.2)$, which is $-\ln 0.8 = 0.223$. Slope: $(0.2 - 0) / (0.2 \times 0.8)$, which is $0.2 / 0.16 = 1.25$. With a sigmoid output, $\delta = 1.25 \times 0.16 = 0.2$, which is $\hat{y} - y$.
+>
+> 5. (a), (b), and (c): $\hat{y} - y$, with one entry per class in (c). (d): $(\hat{y} - y)\,\hat{y}(1 - \hat{y})$.
+>
+> 6. Subtract 3: $[-2, -1, 0]$. Exponentials: $e^{-2} = 0.1353$, $e^{-1} = 0.3679$, $e^0 = 1$. Sum: 1.5032. Probabilities: $[0.090, 0.245, 0.665]$. Loss: $-\ln 0.665 = 0.408$. Target: $[0, 0, 1]$. Error: $[0.090, 0.245, -0.335]$. (Without subtracting 3, the exponentials are 2.718, 7.389 and 20.086, with sum 30.193, and the probabilities are the same.)
+>
+> 7. Factor per step: $1 \times 0.25 = 0.25$. Layer 4: 1. Layer 3: 0.25. Layer 2: 0.0625. Layer 1: 0.0156. No error under the input. Even with weights that shrink nothing, the sigmoid alone cuts the error to under 2% in three steps.
 
 ## Figures
 
@@ -509,7 +733,7 @@ The error at the output is the probabilities minus the one-hot target (1 for the
   <circle class="points-ring" cx="188.4" cy="140.7" r="3.5"/>
   <text class="fig-note" x="195.4" y="136.7">0.559</text>
   <circle class="points-ring" cx="135.6" cy="120.8" r="3.5"/>
-  <text class="fig-note" x="142.6" y="124.8">0.915</text>
+  <text class="fig-note" x="131" y="113" text-anchor="end">0.915</text>
   <text class="fig-text" x="8" y="196">ReLU slope</text>
   <path class="points-guide" d="M30 206 H270 M30 262 H270"/>
   <text class="fig-note" x="278" y="210">1</text>
@@ -542,7 +766,7 @@ The error at the output is the probabilities minus the one-hot target (1 for the
   <circle class="lossslopes-ring" cx="210" cy="46" r="3.5"/>
   <text class="fig-note" x="218" y="60">slope 2</text>
   <circle class="lossslopes-ring" cx="60" cy="96" r="3.5"/>
-  <text class="fig-note" x="68" y="100">slope -3</text>
+  <text class="fig-note" x="70" y="105">slope -3</text>
   <text class="fig-note" x="278" y="70">0</text>
   <text class="fig-text" x="8" y="132">MAE slope</text>
   <path class="lossslopes-axis" d="M30 157 H270 M150 142 V172"/>
@@ -564,7 +788,7 @@ The error at the output is the probabilities minus the one-hot target (1 for the
 ```html figure=softmax
 <svg viewBox="0 0 300 174" role="img" aria-label="A worked table for four classes with scores 2.0, 1.0, 0.1 and -1.0. Subtracting the largest, 2, gives 0, -1, -1.9 and -3. Their exponentials are 1.0000, 0.3679, 0.1496 and 0.0498, adding to 1.5672. Dividing gives p = 0.638, 0.235, 0.095 and 0.032. The true class, class 2, is highlighted, with y = 1. The error p minus y is 0.638, -0.765, 0.095 and 0.032. The loss is minus ln 0.2347, which is 1.449.">
   <style>.softmax-true { fill: var(--accent); fill-opacity: 0.16; stroke: var(--accent); stroke-width: 1.5; }</style>
-  <rect class="softmax-true" x="8.5" y="59.5" width="283" height="22" rx="4"/>
+  <rect class="softmax-true" x="3.5" y="59.5" width="293" height="22" rx="4"/>
   <text class="fig-text" x="26" y="22" text-anchor="middle">class</text>
   <text class="fig-text" x="66" y="22" text-anchor="middle">z</text>
   <text class="fig-text" x="108" y="22" text-anchor="middle">z - 2</text>
@@ -572,7 +796,7 @@ The error at the output is the probabilities minus the one-hot target (1 for the
   <text class="fig-text" x="198" y="22" text-anchor="middle">p</text>
   <text class="fig-text" x="236" y="22" text-anchor="middle">y</text>
   <text class="fig-text" x="270" y="22" text-anchor="middle">p - y</text>
-  <path class="fig-line" d="M8 30 H292"/>
+  <path class="fig-line" d="M3 30 H297"/>
   <text class="fig-note" x="26" y="52" text-anchor="middle">1</text>
   <text class="fig-note" x="66" y="52" text-anchor="middle">2.0</text>
   <text class="fig-note" x="108" y="52" text-anchor="middle">0</text>
