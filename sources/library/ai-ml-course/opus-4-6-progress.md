@@ -67,7 +67,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 ## 3. DNN weeks 1 to 8 (rewrite)
 
-- [ ] deep-neural-networks/week-01/01-what-deep-learning-is
+- [x] deep-neural-networks/week-01/01-what-deep-learning-is
 - [ ] deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course
 - [ ] deep-neural-networks/week-01/03-data-features-and-labels
 - [ ] deep-neural-networks/week-01/04-how-a-model-learns-from-its-error

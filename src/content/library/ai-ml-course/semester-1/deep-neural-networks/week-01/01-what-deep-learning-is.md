@@ -1,141 +1,214 @@
 ---
-title: "[Draft] What deep learning is: layers, depth and where it sits"
+title: "What deep learning is: layers, depth and where it sits"
 date: 2026-10-25
-description: "Deep learning is machine learning done with neural networks that have more than one hidden layer. Each layer computes new features from the layer before, so the whole network is a chain of functions from the input to the answer."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Neural networks, layers, depth, feedforward chains, and where deep learning fits among AI, machine learning and data science."
 ---
 
-Machine learning builds a program from examples instead of writing its rules by hand ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). Deep learning is the part of machine learning in which that program is a neural network with many layers. Most current systems that recognise images or speech, translate text or answer questions in a chat are built this way. The word "deep" refers to one thing about these networks: how many layers they have.
+## The problem deep learning solves
+
+[Machine learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) builds a program from examples, instead of from rules written by hand. Deep learning is the part of machine learning where that program is a neural network with many layers. The word "deep" means one thing only: the number of layers.
+
+Deep learning is behind most current systems that recognise images or speech, translate text, or answer questions in a chat. To see why it needs so many layers, it helps to know where it sits among the fields around it.
 
 ## Where deep learning sits
 
+Artificial intelligence (AI) is the widest field: making computers do tasks that need intelligence when people do them. Some AI learns nothing from data. Finding the shortest route on a map by searching is AI, but it has no training step and no data set.
+
+[Machine learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is the part of AI that learns from data. **Artificial neural networks**, or just neural networks, are one family of machine learning models, built from many small connected units. Deep learning is the part of neural networks where those units are arranged in many layers.
+
+In the figure below, each box sits inside every box around it, so most of what the Machine Learning subject covers carries over to deep learning: training, the [loss](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/), [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/), [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). What is new is the network itself.
+
+[Data science](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is a separate field that overlaps these. It uses parts of AI, machine learning, neural networks and deep learning. It also takes in maths, statistics, probability, programming, data structures, databases and optimisation. Neither data science nor machine learning holds the other. Data science without machine learning: a sales report built from a database query. Machine learning, in turn, has much that data science does not use.
+
 ```figure
 fields
-Each field holds the next: artificial intelligence, machine learning, neural networks, deep learning. Data science, the dashed box, overlaps the inner three and reaches outside AI.
+Four nested boxes from AI to deep learning, with data science overlapping them and reaching outside AI.
 ```
-
-Artificial intelligence (AI) is the widest field: making computers do tasks that need intelligence when people do them. Some of AI learns nothing from data, such as a program that finds the shortest route on a map by searching. Machine learning is the part of AI that learns from data. **Artificial neural networks**, called neural networks for short, are one family of machine learning models, built from many small connected units. Deep learning is the part of neural networks that uses many layers of those units.
-
-Everything inside a box is also inside the boxes around it. So deep learning uses most of what the Machine Learning subject teaches: training, the loss ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)), gradient descent ([Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)) and overfitting ([Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)) all carry over, and what is new is the network itself.
-
-Data science is a separate field that overlaps these. It uses parts of AI, machine learning, neural networks and deep learning, and it also takes in maths, statistics, probability, programming, data structures, databases and optimisation. Neither field holds the other: data science has much that is not machine learning, such as a sales report, and machine learning has much that data science does not use.
-
-## Three definitions
 
 | Field | What it does | Example |
 | --- | --- | --- |
-| AI | Makes machines do tasks that need human intelligence | a robot that cleans a room |
-| Machine learning | Learns to do a task from experience, that is, from data | a spam filter learned from labelled emails |
-| Deep learning | Learns with neural networks of many layers, to recognise patterns | finding a face in a photo |
+| AI | Makes machines do tasks that need human intelligence | Robot cleaning a room |
+| ML | Learns a task from experience, that is, from data | Spam filter learned from labelled emails |
+| DL | Learns with neural networks of many layers, to recognise patterns | Finding a face in a photo |
 
-Each row is one way of doing the row above it. "Recognise patterns" is the part that sets deep learning apart: the network finds for itself which combinations of the raw input matter, such as which pixels together make an eye (why that is needed for images, sound and text is in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+Each row is one way of doing the row above it. "Recognise patterns" is the part that sets deep learning apart: the network finds for itself which combinations of the raw input matter. For a photo, that means discovering which pixels together make an eye, without being told. Images, sound and text all need this ability, which is [why deep learning is needed](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
 
-A longer definition gives more detail: **deep learning** is machine learning with artificial neural networks in which several layers of processing extract progressively higher-level features from the data. A feature is one column of the data, one thing recorded about every case ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). Other common definitions add that the networks were inspired by the neurons of the brain, and that deep learning learns by example, as all machine learning does.
+A fuller definition: **deep learning** is machine learning with artificial neural networks, several layers of processing, extracting progressively higher-level [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) from the data. (A feature is one column of the data, one thing recorded about every case.) Some common definitions add that neural networks are inspired by the neurons of the brain, and that deep learning learns by example, as all machine learning does.
 
 ## A network is built in layers
 
-An artificial neural network is built from simple units called **nodes** (also called neurons), arranged in **layers**. Each node holds one number. The nodes of a layer read the numbers of the layer before, compute their own numbers from them, and pass those on. A small network that predicts the price of a house from its size, number of rooms and age looks like this:
+The simple units of a network are called **nodes**, also called neurons. They are arranged in **layers**, and each node holds one number. The nodes of a layer read the numbers of the layer before them, compute their own numbers from those values, and pass them on.
+
+Consider a small network that predicts the price of a house from its size, number of rooms and age.
 
 ```figure
 layers
-A network with three layers. Every node of one layer is joined to every node of the next. The data gives the values of the input layer and, in training, of the output layer, but never of the hidden layer.
+Three input nodes (size, rooms, age), four hidden nodes and one output node (price), fully connected, with an arrow showing the forward direction.
 ```
 
-A line between two nodes is a **connection**: the node on the right uses the value of the node on the left. A connection is drawn without an arrowhead, because information always moves from left to right, as the arrow under the network shows.
+A line between two nodes is a **connection**: the node on the right uses the value of the node on the left. The lines have no arrowheads, because information always moves left to right, as the arrow under the network shows.
 
-The **input layer** holds the input, one node per feature: here size, rooms and age. It computes nothing and only passes the values on. The **output layer** gives the answer, written $\hat{y}$ ("y hat"), here the predicted price. A **hidden layer** is any layer between the two.
+**Input layer.** Holds the input, one node per feature. It computes nothing; it only passes the values on.
 
-A layer is called hidden because its values never appear in the data. A data set for supervised learning holds the inputs and the right outputs ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), so both ends of the network can be checked against it. The values in between are worked out by the network, and nothing in the data says what they should be. The values a hidden layer holds for one input are a new description of that input, called a **representation**. With four hidden nodes, each house becomes four numbers, a point in a space with four axes ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). That space is called the **latent space**: "latent" means hidden.
+**Output layer.** Gives the answer, $\hat{y}$ ("y hat"), here the predicted price.
 
-Each connection carries a **weight**, a number learned in training, as a linear model has a weight for each feature ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). A node multiplies each value of the layer before by the weight of its connection, adds the results and a number of its own, and usually bends the sum with a function called the activation function (the section "A layer of neurons is a set of linear equations" in [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) works through one node in detail.
+**Hidden layer.** Any layer between those two. Its values never appear in the data, which is why it is called hidden. In [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), the data set has inputs and right outputs. That gives values for the input layer. During training, it also gives the right values for the output layer, so the network's answer can be compared with them. The values in between are worked out by the network. Nothing in the data says what they should be.
 
-When every node of a layer is joined to every node of the next, as here, the layers are **fully connected**. No connection runs from the input layer straight to the output layer: everything passes through the hidden layer.
+The values a hidden layer holds for one input are called a **representation**: a new description of that input. Four hidden nodes means each house becomes four numbers, which is [a point in a space with four axes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/). That space is called the **latent space**. Latent means hidden.
+
+Each connection carries a **weight**: a number learned in training, like the [weight a linear model has for each feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). What one node of a hidden or output layer does breaks into three steps:
+
+1. Multiply each value from the layer before by the weight of its connection.
+2. Add the results together, plus one number of its own, the **bias**.
+3. Usually bend the sum with a function, the **activation function**.
+
+Step 1 and step 2 are the same thing a [layer of linear equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) does. Step 3, the bend, is what makes the network able to learn curves instead of only straight lines. The [single-node detail](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) in a later post works through the first two steps with numbers, then explains the bend.
+
+When every node of a layer is joined to every node of the next, the network is **fully connected**. The figure above is fully connected. The connection count is $3 \times 4 + 4 \times 1 = 16$. Notice that no connection runs straight from the input layer to the output layer. Everything passes through the hidden layer.
 
 ## What makes a network deep
 
+A network is **deep** when it has more than one hidden layer.
+
+The smallest network that has a hidden layer has three layers: input, one hidden, output. It is called **shallow**. Networks with no hidden layer exist too: only an input and an output, for example a single [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) (covered in a later post). Those are not deep.
+
+Add a second hidden layer and the network becomes a **deep neural network**. There is no upper limit; each further hidden layer makes it deeper.
+
 ```figure
 depth
-The same input and output with 1, 2 and 6 hidden layers, drawn to one scale. Each hidden layer adds a column, so the path from input to output gets longer.
+Three networks with the same input and output: one hidden layer (shallow, 3 layers), two hidden layers (deep, 4 layers), six hidden layers (deep, 8 layers). These counts include the input layer.
 ```
 
-A network is **deep** when it has more than one hidden layer. The smallest network with a hidden layer has three layers (input, one hidden, output) and is called shallow. With a second hidden layer it becomes a **deep neural network**, and there is no upper limit: each further hidden layer makes it deeper.
+**Depth** is the number of layers that compute something: hidden layers plus the output layer. Some definitions say "layers that model the data", which means the same thing. The input layer only holds the data, so it is usually left out of the count. A definition sometimes met elsewhere, "three or more layers," agrees with "more than one hidden layer" when the input layer is not counted (2 hidden + 1 output = 3). Counting every layer including the input: shallow is 3, deep is 4 or more.
 
-The **depth** of a network is the number of layers that model the data, which are the layers that compute something: the hidden layers and the output layer. The input layer only holds the data, so it is usually left out of the count. A definition that says a deep network has "three or more layers" matches the rule above when the input layer is not counted. Counting every layer, a shallow network has three and a deep one four or more.
+A real example: ResNet-50, published in 2015, recognises what is in an image. It has 50 layers with weights: 49 [convolution layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) (a kind of layer built for images) and 1 fully connected output layer. So 50 is not the number of hidden layers. The same family includes networks of [up to 152 layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/).
 
-Networks in use are much deeper than these. ResNet-50, a network published in 2015 that recognises what is in an image, has 50 layers with weights: 49 convolution layers (a kind of layer built for images, introduced in [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/)) and one fully connected output layer. The same family goes up to 152 layers. More layers let a network build more complex features, and they also make it harder to train (one reason, the vanishing gradient, is in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+More layers let the network build more complex features. They also make it harder to train. One reason is the [vanishing gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), discussed in a later post.
 
 ## What each layer learns
 
+The fuller definition said "progressively higher-level features." Here is what that means.
+
+A person can build a new feature from existing ones: BMI from weight and height, an example of [feature construction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/). Each hidden node does the same kind of thing: it computes a new feature from the values of the layer before it. The difference is that nobody writes its formula. Training chooses the weights, so training chooses which features the hidden layers compute.
+
 ```figure
 features
-In a network trained on photos of faces, the first hidden layer responds to short edges, the next to parts built from edges, and a later one to whole faces.
+A network trained on photos of faces: from input pixels through short edges (layer 1), parts like eyes and noses (layer 2), to whole faces in a later layer.
 ```
 
-This is what "progressively higher-level features" means. In the Machine Learning subject a feature is a column of the data, and a person can build a new one from others, such as BMI from weight and height; that is called feature construction ([Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/)). Each hidden node does the same: it computes a new feature from the values of the layer before. The difference is that nobody writes its formula. Training chooses the weights, and so it chooses which features the hidden layers compute.
+Each layer builds on the one before: edges found among pixels, edges combined into parts, parts combined into a face. This pattern has been seen in image networks, mostly [convolutional ones](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/), when their layers are examined after training. It is a simplified picture, but it captures the idea well. Nobody told the network to look for edges. It found them because they help give the right answer.
 
-Each layer builds on the one before. In the figure the first hidden layer finds short edges among the pixels, the next combines edges into parts such as an eye or a mouth, and a later one combines parts into a face. This is what is seen in image networks, mostly convolutional networks (the kind built for images), when their layers are examined after training: nobody told the network to look for edges, and it found them because they help it give the right answer. Other networks, such as the house price network above, also build features layer on layer, but their hidden features are harder to name.
+Other networks, such as the house-price one, also build features on features, but the hidden features are harder to name in everyday terms.
 
-So a deep network learns a series of representations of its input, each more useful for the task than the one before. Nothing is added to the input on the way: each layer keeps what helps with the task, drops the rest, and passes it on in a form the next layer can use.
+A deep network learns a series of representations of its input. In a trained network, each representation tends to be more useful for the task than the one before it. Nothing about the input is added along the way: a layer sees only what the layer before passed on. Training pushes each layer to keep what helps the task, drop the rest, and pass it on in a form the next layer can use.
 
 ## Why it is called feedforward
 
-The networks drawn so far are **feedforward networks**: information moves in one direction only, from the input through each hidden layer to the output, and never back to an earlier layer. Each layer reads only the layer just before it. A deep network of this kind is called a deep feedforward network, or a multi-layer perceptron (MLP). The perceptron, a single node with a yes or no output, comes early in this subject.
+A **feedforward network** is one where information moves in one direction only: input, each hidden layer in turn, output. While it computes an answer, nothing is sent back to an earlier layer.
 
-Because each layer reads only the one before, its values are a function of that layer's values. Write $x$ for the input values, $h_1$ for the values of the first hidden layer, $h_2$ for the second, and so on up to $h_n$ for the last of $n$ hidden layers. The figure shows each layer as a function of the one before, and at the bottom $h_2$ written in terms of $x$ alone.
+In the plain networks drawn above, each layer reads only the layer just before it. That means its values are a function of that layer's values. Write $x$ for the input values, $h_1$ for the values of the first hidden layer, $h_2$ for the second, and so on up to $h_n$ for the last of $n$ hidden layers. Each of these is a list of numbers (a vector), one number per node. Layer by layer:
+
+$$
+\begin{aligned}
+h_1 &= f_1(x) \\
+h_2 &= f_2(h_1) \\
+&\;\;\vdots \\
+h_n &= f_n(h_{n-1}) \\
+\hat{y} &= f_{n+1}(h_n)
+\end{aligned}
+$$
+
+Here $f_1$ is what the first hidden layer computes from the input, $f_k$ is what hidden layer $k$ computes from the layer before, and $f_{n+1}$ is what the output layer computes from the last hidden layer. Each layer has its own weights, so each has its own function. That is why the functions are numbered.
+
+Because $h_1$ depends only on $x$, you can put it inside $f_2$: $h_2 = f_2(f_1(x))$. That gives $h_2$ in terms of $x$ alone.
 
 ```figure
 chain
-Each layer is a function of the layer before. Put each function inside the next and the whole network is one function of the input.
+Boxes from input x through hidden layers h1, h2, ..., hn to output y-hat, each labelled with its function. Highlighted at the bottom: h2 equals f2 of f1 of x.
 ```
 
-Putting every layer's function inside the next gives the whole network as one function:
+Put every function inside the next, and the whole network becomes one function of the input:
 
 $$
-\hat{y} = f_{n+1}(f_n(\cdots f_2(f_1(x))\cdots))
+\hat{y} = f_{n+1}(\cdots
+  f_2(f_1(x))\cdots)
 $$
 
-Here $f_1$ is what the first hidden layer computes from the input, $f_k$ is what layer $k$ computes from the layer before it, and $f_{n+1}$ is what the output layer computes from the last hidden layer. The input $x$ and each $h_k$ are lists of numbers (vectors), one number per node. Each layer has its own weights, so each has its own function, and that is why the functions are numbered.
+The number of functions in the chain is $n + 1$, one per layer that computes. That is the depth.
 
-The chain holds $n + 1$ functions, one per layer that computes, and that number is the depth of the network. A shorter notation writes one letter for all of them, as in $h_2 = f(f(x))$. This is a loose shorthand: read literally, it applies one function twice with the same weights, while each layer has its own function.
+You may sometimes see a shorter notation, $h_2 = f(f(x))$, with one letter for all the functions. This is loose shorthand. Read literally, it says one function applied twice with the same weights. In fact each layer has its own function.
 
-This is the shape of a pipeline of stages in Java, where each stage reads only the output of the stage before:
+The chain has the same shape as a pipeline of stages in Java, where each stage reads only the output of the stage before:
 
 ```java
 Function<double[], double[]> network = layer1.andThen(layer2).andThen(output);
 double[] yHat = network.apply(x);  // output.apply(layer2.apply(layer1.apply(x)))
 ```
 
-The difference is where the stages come from. In code a person writes each stage. In a network the form of each stage is fixed, and training sets its weights.
+The difference: in code a person writes each stage. In a network the form of each stage is fixed beforehand, and training sets its weights and biases.
 
-Feedforward describes how the network computes an answer, which is called the **forward pass**. Training also sends information the other way: the error is measured at the output and passed back through the layers to correct the weights. That method is called backpropagation ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)). A network trained this way is still feedforward, because when it computes an answer nothing flows back.
+**Forward pass.** Computing an answer, input to output, is called the forward pass. "Feedforward" describes this direction.
 
-Some deep networks add shortcuts that skip over a few layers, so that a layer reads the one before it and also one further back. ResNet, short for residual network, is named after these shortcuts. Such a network is still feedforward, because the shortcuts point forward too. Networks that do feed values back, to read a sentence one word at a time, are recurrent networks, part of [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/).
+Training also sends information the other way: the error measured at the output is passed back through the layers and used to correct the weights. That method is [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) (covered in a later post). A network trained this way is still feedforward: when it computes an answer, nothing flows back.
+
+### Names for these networks
+
+A deep network of this kind is called a **deep feedforward network**. A feedforward network that is fully connected and has at least one hidden layer, deep or shallow, is called a **multi-layer perceptron (MLP)**. The name comes from the [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/), a single node with a yes-or-no output, described in a later post.
+
+### Shortcuts and other directions
+
+Some deep networks add connections that skip over a few layers. A layer then reads the one before it and also one further back. ResNet (residual network) works this way; its skips are called [residual connections](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/). These networks are still feedforward: shortcuts point forward too. The simple chain of functions above does not describe such a network, because there a layer has more than one source.
+
+Networks that do feed values back, to read a sentence one word at a time, are called [recurrent networks](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) (a later topic).
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $x$ | "x": the input values, one per feature |
+| $\hat{y}$ | "y hat": the network's answer |
+| $n$ | "n": the number of hidden layers |
+| $h_k$ | "h k": the values of hidden layer $k$ |
+| $f_k$ | "f k": what hidden layer $k$ computes from the layer before |
+| $f_{n+1}$ | "f n plus one": what the output layer computes |
 
 ## What to remember
 
-- AI holds machine learning, which holds neural networks, which hold deep learning. Data science overlaps them and reaches outside AI.
-- A neural network has an input layer, one or more hidden layers and an output layer. The data gives values for the input layer and, in training, the output layer, but never for a hidden layer, which is why it is called hidden.
-- The values of a hidden layer for one input are a representation of that input, a point in the latent space.
-- A network with more than one hidden layer is deep. Its depth counts the layers that compute: the hidden layers and the output layer.
-- Each layer computes new features from the layer before, so higher layers hold higher-level features: edges, then parts, then faces.
-- In a feedforward network information moves one way, and the whole network is a chain of functions, $\hat{y} = f_{n+1}(f_n(\cdots f_1(x)\cdots))$.
+- AI holds machine learning, holds neural networks, holds deep learning. Data science overlaps them and reaches outside AI.
+- Layers: input, one or more hidden (a network with none exists too), output. The data gives values for the input layer and, in training, the right answers for the output layer. It never gives values for a hidden layer: that is the reason for the name.
+- The values of a hidden layer for one input are a representation, a point in the latent space.
+- More than one hidden layer means deep. Depth = layers that compute = hidden + output.
+- Each layer computes new features from the layer before. In image networks: edges, then parts, then faces.
+- In a plain feedforward network information moves in one direction, and the network is a chain of functions, one per layer that computes.
 
 ## Test yourself
 
-1. A network has an input layer, four hidden layers and an output layer. Say how many layers it has when every layer is counted, what its depth is, and whether it is deep.
-2. Place each of these in the figure of nested fields: a chess program that searches moves by fixed rules, a linear regression that predicts house prices, a network with one hidden layer, ResNet-50, and a dashboard of monthly sales.
-3. A network has two hidden layers of one node each, with $f_1(x) = 2x + 1$, $f_2(h) = 3h$ and $f_3(h) = h - 4$. Work out $h_1$, $h_2$ and $\hat{y}$ for $x = 2$. Then write $\hat{y}$ as one function of $x$.
-4. "A feedforward network cannot learn from its errors, because nothing in it goes backwards." Say what is wrong with this sentence.
-5. Draw from memory a fully connected network with 2 inputs, two hidden layers of 3 nodes each and 1 output. Mark the hidden layers, and count the connections.
-6. In linear regression, which numbers does training change, and what does it change them to achieve? Name the numbers that play the same part in a neural network.
+1. A network has an input layer, four hidden layers and an output layer. How many layers when all are counted? What is the depth? Is it deep?
+
+2. Place each of these in the nested-fields figure: a chess program that searches moves by fixed rules, a [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) that predicts house prices, a network with one hidden layer, ResNet-50, a dashboard of monthly sales.
+
+3. A network has two hidden layers of one node each. $f_1(x) = 2x + 1$, $f_2(h) = 3h$, $f_3(h) = h - 4$. Find $h_1$, $h_2$ and $\hat{y}$ for $x = 2$. Then write $\hat{y}$ as one function of $x$.
+
+4. What is wrong with this statement? "A feedforward network cannot learn from its errors, because nothing in it goes backwards."
+
+5. Draw from memory: fully connected, 2 inputs, two hidden layers of 3 nodes each, 1 output. Mark the hidden layers and count the connections.
+
+6. In [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), which numbers does training change, and to achieve what? Which numbers play the same part in a neural network?
 
 > **Answers.**
 >
-> 1. Six layers in all. Its depth is 5: four hidden layers and the output layer. It is deep, because it has more than one hidden layer.
-> 2. The chess program is AI outside machine learning, since it learns nothing from data. The linear regression is machine learning outside neural networks. The network with one hidden layer is a neural network outside deep learning: it is shallow. ResNet-50 is deep learning. The sales dashboard is data science outside AI.
-> 3. $h_1 = 5$, $h_2 = 15$ and $\hat{y} = 11$. As one function, $\hat{y} = 3(2x + 1) - 4 = 6x - 1$, and $6 \times 2 - 1 = 11$ checks it. Three straight-line functions in a chain give one straight line, so a network built only from them could fit nothing but straight lines. Real layers add a bend for that reason ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
-> 4. Feedforward describes how an answer is computed, from the input forward to the output. Learning is a separate step: the error is measured at the output and passed back through the layers to correct the weights (backpropagation). Both are true of the same network.
-> 5. Four columns of nodes: 2, 3, 3 and 1, with the two middle columns hidden. Connections: $2 \times 3 + 3 \times 3 + 3 \times 1 = 18$.
-> 6. Training changes the parameters, the intercept $\theta_0$ and the weights $\theta_1, \theta_2, \dots$, to make the cost $J$ as small as it can ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). In a neural network the same part is played by the weights on the connections and the number each node adds.
+> 1. Six layers in all. Depth is 5: four hidden plus the output. It is deep, because it has more than one hidden layer.
+>
+> 2. Chess program: AI, outside machine learning (it learns nothing from data). Linear regression: machine learning, outside neural networks. One hidden layer: neural network, outside deep learning (shallow). ResNet-50: deep learning, the innermost box. Dashboard: data science, outside AI.
+>
+> 3. $h_1 = 2(2) + 1 = 5$. $h_2 = 3(5) = 15$. $\hat{y} = 15 - 4 = 11$. As one function: $\hat{y} = 3(2x + 1) - 4 = 6x - 1$. Check: $6 \times 2 - 1 = 11$. Three straight-line functions in a chain give one straight line, so a network built only from such functions can fit only straight lines (or flat planes with more inputs). Real layers add a [bend](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) for that reason.
+>
+> 4. "Feedforward" describes how the network computes an answer: input to output, one direction. Learning is a separate step. The error measured at the output is passed back through the layers to correct the weights, using backpropagation. Both are true of the same network.
+>
+> 5. Columns of 2, 3, 3 and 1 nodes. The two middle columns are the hidden layers. Connections: $2 \times 3 + 3 \times 3 + 3 \times 1 = 18$.
+>
+> 6. The [parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/): intercept $\theta_0$ ("theta zero") and weights $\theta_1, \theta_2, \dots$ Training changes them to make the [cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) $J$ as small as possible, using [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/). In a neural network: the weights on the connections and the bias of each node.
 
 ## Figures
 
