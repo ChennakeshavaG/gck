@@ -1,97 +1,124 @@
 ---
-title: "[Draft] Random experiments, sample spaces and events"
+title: "Random experiments, sample spaces and events"
 date: 2026-10-31
-description: "The words probability is built on: an action whose result is not known in advance, the set of every result it can give, the events a question picks out of that set, and how to combine events with not, or and and, all drawn on one die."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The words probability is built on: random experiment, sample space, event. Combining events with not, or, and. Mutually exclusive events. All on one die."
 ---
 
-Machine learning describes uncertainty with probability: the IID assumption of [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) that rows are drawn independently from one distribution, talks of events and their chances, and a classifier often gives a probability for each class. Before a probability can be given, three things must be fixed: the action whose result is uncertain, the list of every result it can give, and the group of results a question asks about. The axioms of probability, mutually exclusive and independent events, and the problems later this week all use these words. [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) then gives each group of results a number.
+Some results follow from a fixed law. The speed of an object after time $t$, starting at speed $u$ under constant acceleration $a$, is $v = u + at$. Same inputs, same answer, every time.
 
-## A random experiment
+Other results are uncertain beforehand. A diagnosis from symptoms, the toss of a coin. Probability is the branch of mathematics that describes these uncertain situations, and machine learning uses it constantly. A classifier often gives a probability for each class. Training data is usually assumed to be [IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/): rows drawn independently from one distribution.
 
-Probability describes actions whose result is not settled before they happen. The figure lists five actions and every result each one can give.
+Before any probability can be stated, three things need to be fixed: the action with the uncertain result, the list of every result it can produce, and the group of results the question asks about. This post introduces those three things. No probabilities are worked out here. The [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) gives each group of results a number between 0 and 1.
+
+## Random experiments
+
+A **random experiment** is an action whose outcome is not known in advance. Each individual result of one run is called an **outcome** or **sample point**.
+
+The key test: a random experiment must have at least two possible results, regardless of how likely each one is. A fair coin can land heads or tails, so tossing it is a random experiment. A weighted coin that lands heads more often is still a random experiment, because tails can still come up. But a coin with heads on both sides always gives heads, known before the toss, so it is not one.
 
 ```figure
 experiments
-Four random experiments with every outcome each can give, one tile per outcome. The last row is the non-example: a coin with heads on both sides has one result, known before the toss.
+Four random experiments with their possible outcomes shown as tiles. The last row is not one: a coin with heads on both sides has a single result.
 ```
 
-A fair coin can land heads or tails, and nobody knows which until it lands. A coin with heads on both sides always lands heads, so tossing it tells nothing new. A **random experiment** is any action whose outcome is not known in advance, and an **outcome** is the result of one run of it. An outcome is also called a **sample point**. The first four rows are random experiments; the last is not. A coin weighted so that heads comes up more often is still a random experiment, because tails can still come up. An action is a random experiment when more than one result is possible, whatever the chance of each.
+Here are more examples. Drawing a card from a shuffled deck of 52. Waiting for the next bus at a stop. Counting how many people in an audience are listening. Sending one of several signal waveforms over a noisy channel and seeing which waveform arrives. Testing a new chip against its quality standard: accepted ($a$) or rejected ($r$).
 
-The definition covers far more than coins and dice. Drawing a card from a deck, waiting at a bus stop for the next bus, counting how many people in an audience are listening to a talk, and sending one of several signal waveforms over a noisy channel and seeing which one arrives are all random experiments. So is testing a newly made chip to see whether it meets its quality standard: it is accepted (a) or rejected (r). In the fourth row, three phone calls through an exchange are each classed as a voice call (v) or a data call (d), so each outcome is three letters long, one per call.
+Three phone calls through an exchange, each classed as voice ($v$) or data ($d$), form a random experiment too. One outcome is three letters in order, one per call, such as $vdv$.
 
-Counting how often a word appears in a text such as Shakespeare's *King Lear* is a less obvious case. Before the count is made its result is not known, and that is all the definition asks. Counting the same text again gives the same number, so what makes the count worth repeating is choosing a new text or passage. The count can be 0, 1, 2 and so on, up to the number of words in the passage.
+Even counting how often a word appears in a text, say Shakespeare's *King Lear*, qualifies as a random experiment, because the count is not known before it is made. The same text gives the same number, so "a new run" here means a new text or passage.
 
 ## The sample space
 
-Each row of tiles in the first figure lists every outcome of one experiment. The **sample space** of a random experiment, written $S$, is the set of all its possible outcomes:
+The **sample space**, written $S$, is the set of all possible outcomes of a random experiment.
 
 $$
 \begin{aligned}
-\text{die:}\quad S &= \{1, 2, 3, 4, 5, 6\} \\
-\text{coin:}\quad S &= \{H, T\} \\
-\text{chip test:}\quad S &= \{a, r\}
+\text{die:}\quad S
+  &= \{1, 2, 3, 4, 5, 6\} \\
+\text{coin:}\quad S
+  &= \{H, T\} \\
+\text{chip:}\quad S
+  &= \{a, r\}
 \end{aligned}
 $$
 
-Here $H$ and $T$ stand for heads and tails, and $a$ and $r$ for accepted and rejected. Every run gives exactly one outcome of $S$: a die shows one face, never two at once and never a face missing from the list. The three phone calls have eight outcomes because each of the three calls has two possible types, $2 \times 2 \times 2 = 8$.
+Here $H$ stands for heads, $T$ for tails, $a$ for accepted, and $r$ for rejected.
 
-A sample space can be a short list, a long one, or a whole range of numbers:
+Every run of the experiment gives exactly one outcome from $S$. When you throw a die, one face lands up, never two at once, and the result is never missing from the list.
+
+For the three phone calls, each call has two types, so there are $2 \times 2 \times 2 = 8$ outcomes. More generally, $n$ tosses of a coin, with H or T written down in order, produce $2^n$ outcomes, because each further toss doubles the list. One toss gives 2 outcomes, two tosses give 4 (HH, HT, TH, TT), and three tosses give 8.
+
+Sample spaces vary enormously in size:
 
 | Experiment | Sample space |
-| --- | --- |
+|---|---|
 | draw a card | the 52 cards |
 | people listening | 0, 1, 2, up to the number present |
 | count a word in a passage | 0, 1, 2, up to the words in the passage |
-| wait for a bus | any time from 0 minutes up |
 
-What is recorded decides the sample space as much as the action does. For the three phone calls, recording the type of each call gives the eight outcomes above; recording only how many of the three were voice calls gives $S = \{0, 1, 2, 3\}$, from the same three calls. In the same way, one signal sent over a noisy channel gives one sample space if the waveform that arrives is recorded, and another if the waveform the receiver decides was sent is recorded.
+For the bus wait, $S$ is any time from 0 minutes upward, a continuous range rather than a list.
 
-A set of possible outcomes can have a single element. For a die with a 6 on every face it is $\{6\}$: the only result is 6, and it is certain, a probability of 1. With one possible outcome, throwing that die is not a random experiment, because its result is known before the throw, as with the two-headed coin. A random experiment has at least two possible outcomes.
+What you record decides $S$ as much as the action does. Consider the three phone calls again. If the type of each call is recorded, the sample space has 8 outcomes. If only the number of voice calls is recorded, then $S = \{0, 1, 2, 3\}$. Same three calls, different sample space. Similarly, a signal over a noisy channel gives one sample space if the waveform that arrives is recorded, and another if the waveform the receiver decides was sent is recorded.
+
+Can the set of possible outcomes have one element? Yes. For a die with a 6 on every face it is $\{6\}$, so the result is certain and its [probability is 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/). But then it is not a random experiment, the same as the two-headed coin.
 
 ## Events
 
-A question about a throw, such as "is it less than 4?", is answered yes by some outcomes and no by the others. In the figure, the frame holds the six outcomes of a die, and a loop marks the outcomes that answer yes.
+A question like "less than 4?" splits the outcomes of a die into those that make it true and those that do not. The outcomes that make it true form an event.
+
+An **event** is a subset of the sample space: a set of outcomes. Usually it collects the outcomes for which some statement is true.
 
 ```figure
 events
-Four events on one die. The frame is the sample space S, the loop marks the outcomes in each event, and the last event has no outcome in it.
+Four events on one die, each shown as a frame for S with a loop round the outcomes in the event.
 ```
 
-The bottom panel asks for a 7 or an 8. The set $\{7, 8\}$ is not a subset of $S$, since 7 and 8 are not outcomes of a die. What the question picks out is the set of outcomes of $S$ that are 7 or 8, and there are none: it is the **empty set**, written $\varnothing$.
+The event "all of $S$" contains every outcome. The event "getting 4" is the set $\{4\}$. The event "less than 4" is $\{1, 2, 3\}$.
 
-An **event** is a subset of the sample space: a set of outcomes, usually the outcomes for which some statement is true. For a sample space whose outcomes can be listed, as on a die, every subset counts, from the empty set to the whole of $S$. The empty set is the **null event**, an event that cannot happen, and $S$ is the event that is certain. Each of the six outcomes of a die is either in an event or out of it, so one die has $2^6 = 64$ events in all.
+What about "a 7 or an 8" on a standard die? The set $\{7, 8\}$ is not a subset of $S$, because 7 and 8 are not outcomes of the die. The event is the set of outcomes in $S$ that are 7 or 8, and there are none. This is the **empty set**, written $\varnothing$, and it is called the **null event**. It cannot happen. At the other extreme, $S$ itself is the event that is certain to happen on every run.
 
-Before reading on: the die is thrown and shows 2. Say which of the four events in the figure occurred.
+When the outcomes of $S$ can be listed, as on a die, every subset of $S$ counts as an event, from $\varnothing$ to $S$. A die has 6 outcomes, and each one is either in a given event or out of it. That gives $2^6 = 64$ distinct events in all, including $\varnothing$ and $S$.
 
-An event **occurs** on a run when the outcome is one of its elements, and does not occur when it is not. With a 2, "less than 4" occurred and so did the whole of $S$; "getting 4" and the null event did not. The whole of $S$ occurs on every run and the null event on none, which is why [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) gives them probabilities 1 and 0. One throw has one outcome, yet many events occur at once: the same 2 makes "less than 4", "even" and "at most 2" occur together.
+Before reading on, look at the four events in the figure above. Suppose the die shows 2. Which of the four events occurred?
 
-## The complement of an event
+An event **occurs** on a run when the outcome is one of its elements, and does not occur otherwise. With a 2: "less than 4" occurred, because 2 is in $\{1, 2, 3\}$, and $S$ occurred, because every outcome is in $S$. "Getting 4" did not occur, and the null event did not occur.
 
-Events on one sample space are drawn as a **Venn diagram**: a rectangle stands for $S$, a circle inside it for each event, and each outcome is written in the region where it belongs. Before the figure, name the outcomes of a die that are not less than 4.
+Notice that one outcome can make many events occur at once. A roll of 2 makes "less than 4", "even", and "at most 2" all occur simultaneously.
+
+$S$ occurs on every run and $\varnothing$ on none, which is why they are assigned [probabilities 1 and 0](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
+
+## The complement
+
+A **Venn diagram** draws the sample space as a rectangle and each event as a circle inside it. Every outcome is written in the region where it belongs.
+
+Before looking at the figure below: on a standard die, which outcomes are *not* less than 4?
+
+The **complement** of an event $A$, written $A^c$, is every outcome of $S$ that is not in $A$. It is the set of leftover outcomes, not "all the other events."
 
 ```figure
 complement
-The circle is A, less than 4. The shaded rest of the rectangle is not A, the complement of A, holding 4, 5 and 6.
+Venn diagram of one die with event A, less than 4, and its complement shaded.
 ```
 
-The **complement** of an event $A$, written $A^c$, is the event made of every outcome of $S$ that is not in $A$. For $A = \{1, 2, 3\}$,
+Here $A = \{1, 2, 3\}$ and $A^c = \{4, 5, 6\}$. On every run of the experiment, exactly one of $A$ and $A^c$ occurs, because each outcome is in one of them and not in both.
 
-$$
-A^c = \{4, 5, 6\}
-$$
-
-On every run exactly one of $A$ and $A^c$ occurs, since each outcome is in one of them and not in both. Taking the complement twice gives $A$ back. The complement of $S$ is the null event $\varnothing$, and the complement of $\varnothing$ is $S$.
+Taking the complement twice brings you back: $(A^c)^c = A$. And the two edge cases follow the same logic: $S^c = \varnothing$ and $\varnothing^c = S$.
 
 ## Union and intersection
 
-Two events on the same die are needed now: $A$, less than 4, which is $\{1, 2, 3\}$, and $B$, even, which is $\{2, 4, 6\}$. Before the figure, write down the outcomes in $A$ or $B$, and the outcomes in both.
+Let $A$ be "less than 4", so $A = \{1, 2, 3\}$, and let $B$ be "even", so $B = \{2, 4, 6\}$. Both events are on the same die.
+
+Before looking at the figure: which outcomes are in $A$ or $B$? Which outcomes are in both?
+
+The **union** $A \cup B$ holds all outcomes that are in $A$ or $B$ or both. It occurs when at least one of the two events occurs.
+
+The **intersection** $A \cap B$ holds only the outcomes that are in both $A$ and $B$, the overlap of the two circles in a Venn diagram. It occurs when both events occur.
 
 ```figure
 union
-The same two events twice. On top, everything inside either circle is shaded: A or B. Below, only the overlap is shaded: A and B, which holds just the 2.
+Two Venn diagrams of one die. Top: A or B shaded. Bottom: A and B shaded.
 ```
-
-The **union** of $A$ and $B$, written $A \cup B$, is the event of all outcomes in $A$ or $B$ or both. It occurs when at least one of the two occurs. The **intersection** $A \cap B$ is the event of the outcomes in both $A$ and $B$, the overlap of the two circles, and it occurs when both occur:
 
 $$
 \begin{aligned}
@@ -100,34 +127,73 @@ A \cap B &= \{2\}
 \end{aligned}
 $$
 
-The "or" of a union includes both: 2 is in $A \cup B$ even though it is in $A$ and in $B$. $A$ has three outcomes and $B$ has three, but $A \cup B$ has five, because the 2 would otherwise be counted twice. The addition rule of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) , which gives the chance of $A$ or $B$, subtracts this overlap once for the same reason. The 5 is in neither event, so it lies outside both circles, in the complement of $A \cup B$.
+The word "or" in probability includes both: 2 is in the union, even though it belongs to $A$ and to $B$. Also notice that $A$ has 3 outcomes and $B$ has 3 outcomes, but the union has 5, not 6. Adding $3 + 3$ counts the outcome 2 twice, so the correct count is $3 + 3 - 1 = 5$. The [addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) for probabilities subtracts the overlap once for the same reason.
 
-Events are sets, so these are the set operations of code. In Java, with sets `a`, `b` and `s` for $A$, $B$ and $S$, the methods `addAll`, `retainAll` and `removeAll` change the set they are called on, so each starts from a copy such as `new HashSet<>(a)`. The union is a copy of `a` with `addAll(b)`, the intersection a copy of `a` with `retainAll(b)`, and the complement a copy of `s` with `removeAll(a)`, a set difference. Tested one outcome `x` at a time, with `inA` for `a.contains(x)` and `inB` for `b.contains(x)`, they are `inA || inB`, `inA && inB` and `!inA`.
+The outcome 5 is in neither $A$ nor $B$. It sits outside both circles, in the complement of $A \cup B$.
+
+### In code
+
+Events are sets, so union, intersection, and complement are the set operations you already know. In Java, `addAll`, `retainAll`, and `removeAll` modify the set they are called on, so each operation starts from a copy.
+
+```java
+import java.util.*;
+
+var a = Set.of(1, 2, 3);
+var b = Set.of(2, 4, 6);
+var s = Set.of(1, 2, 3, 4, 5, 6);
+
+var union = new HashSet<>(a);
+union.addAll(b);     // 1 2 3 4 6
+
+var both = new HashSet<>(a);
+both.retainAll(b);   // 2
+
+var notA = new HashSet<>(s);
+notA.removeAll(a);   // 4 5 6
+```
+
+The complement is a set difference: $S$ with the outcomes of $A$ taken out.
+
+You can also think one outcome at a time. For an outcome `x`, let `inA` be `a.contains(x)` and `inB` be `b.contains(x)`. Then the union is `inA || inB`, the intersection is `inA && inB`, and the complement of $A$ is `!inA`.
 
 ## Mutually exclusive events
 
-Some pairs of events can both occur on one throw and some cannot. Before the figure, decide for each pair below whether a single throw can make both occur: odd and even; $\{1, 2, 3, 4\}$ and $\{4, 5, 6\}$; $\{1, 2, 3, 4\}$ and $\{3, 4, 5, 6\}$.
+Look at three pairs of events on one die. Before the figure, ask yourself: can a single throw make both events in the pair occur?
+
+- Odd $\{1, 3, 5\}$ and even $\{2, 4, 6\}$.
+- $\{1, 2, 3, 4\}$ and $\{4, 5, 6\}$.
+- $\{1, 2, 3, 4\}$ and $\{3, 4, 5, 6\}$.
 
 ```figure
 exclusive
-Three pairs of events on one die. Odd and even share no outcome, so their circles stand apart. The other two pairs overlap: they share 4, and 3 and 4.
+Three pairs of events as Venn diagrams, showing whether they share outcomes.
 ```
 
-Two events are **mutually exclusive** when they have no outcome in common:
+Two events are **mutually exclusive** (also called **disjoint**) when they have no outcome in common:
 
 $$
 A \cap B = \varnothing
 $$
 
-Then when one of them occurs, the other cannot. Heads and tails on one toss of a coin are mutually exclusive, since a coin cannot land both ways at once. On a die, odd, $\{1, 3, 5\}$, and even, $\{2, 4, 6\}$, are mutually exclusive. The pair $\{1, 2, 3, 4\}$ and $\{4, 5, 6\}$ is not, because a throw of 4 makes both occur: their intersection is $\{4\}$. The pair $\{1, 2, 3, 4\}$ and $\{3, 4, 5, 6\}$ is not either; its intersection is $\{3, 4\}$.
+When one occurs, the other cannot. One toss of a coin gives heads or tails, and these two events are mutually exclusive.
 
-The second and third pairs each cover the whole die between them, and neither pair is mutually exclusive. Covering $S$ and sharing nothing are separate properties, and only the second decides the question. An event and its complement have both: $A \cap A^c = \varnothing$ and $A \cup A^c = S$. More than two events are mutually exclusive when every pair of them is, so that at most one of them can occur on a run.
+In the figure, odd and even share nothing, so they are mutually exclusive. The pair $\{1, 2, 3, 4\}$ and $\{4, 5, 6\}$ share the outcome 4, so a throw of 4 makes both occur: they are not mutually exclusive. The pair $\{1, 2, 3, 4\}$ and $\{3, 4, 5, 6\}$ share 3 and 4, so they are not mutually exclusive either.
 
-Being mutually exclusive depends only on which outcomes the events contain; no probability is needed to decide it. [Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) is about a different property, which depends on probabilities and is often confused with this one.
+A separate idea is **exhaustive**: events whose union is $S$, so at least one of them occurs on every run. All three pairs above are exhaustive, because each pair covers all six faces of the die. But only the first pair (odd and even) is both exhaustive and mutually exclusive.
+
+These are two separate properties. Only sharing an outcome decides mutually exclusive; only covering $S$ decides exhaustive. For example, $\{1\}$ and $\{2\}$ on a die are mutually exclusive but not exhaustive: a roll of 3 makes neither occur.
+
+An event and its complement always have both properties: $A \cap A^c = \varnothing$ and $A \cup A^c = S$. Events that are both exhaustive and mutually exclusive are put to work in the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
+
+The definition extends beyond two events: a collection of events is mutually exclusive when every pair of them is. Then at most one event in the collection can occur on a single run.
+
+One important point: whether events are mutually exclusive is decided from the outcomes alone. No probability is needed. [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) are a different property that depends on probabilities, and the two are often confused.
 
 ## Build two events
 
-The demo starts with $A = \{1, 2, 3\}$ and $B = \{2, 4, 6\}$. Each tap on a face moves it to the next place: in neither event, in $A$ only, in $B$ only, in both. Before tapping, find a $B$ that is mutually exclusive with $A = \{1, 2, 3\}$ and whose union with $A$ is the whole of $S$.
+With $A = \{1, 2, 3\}$, can you find a $B$ that is mutually exclusive with $A$ and whose union with $A$ is all of $S$?
+
+The demo below shows one die as a Venn picture. Each tap on a face moves it to the next region: neither event, $A$ only, $B$ only, both, then back to neither. The panel lists $A$, $B$, the complement of $A$, the union, the intersection, and whether the two events are mutually exclusive. Try rearranging the faces and watch how the sets change.
 
 ```js canvas title="Build two events" size=340x372 hide-code
 // One die. Tap a face to move it to the next of four places: in neither
@@ -252,33 +318,53 @@ addListener(canvas, 'click', function (e) {
 draw();
 ```
 
-Only $B = \{4, 5, 6\}$ does both, and it is the complement of $A$. Any other $B$ either shares an outcome with $A$ or leaves an outcome outside both circles.
+The only $B$ that works is $\{4, 5, 6\}$, the complement of $A$. From the starting layout, tap 2 twice (to move it out of $A$ and into $B$) and tap 5 twice (to move it into $B$). Any other $B$ either shares an outcome with $A$ or leaves an outcome outside both circles.
+
+## Symbols
+
+| Symbol | How to say it |
+|---|---|
+| $S$ | "the sample space": the set of all possible outcomes |
+| $\varnothing$ | "the empty set": the null event, no outcomes |
+| $A^c$ | "A complement" or "not A": outcomes of $S$ not in $A$ |
+| $A \cup B$ | "A union B" or "A or B": outcomes in $A$ or $B$ or both |
+| $A \cap B$ | "A intersection B" or "A and B": outcomes in both |
 
 ## What to remember
 
-- A random experiment is an action whose outcome is not known in advance. One that always gives the same result, such as a coin with two heads or a die with a 6 on every face, is not one.
-- The sample space $S$ is the set of every possible outcome, and each run gives exactly one of them.
-- An event is a subset of $S$; on a die every subset is one, including the null event $\varnothing$ and $S$ itself. It occurs when the outcome is one of its elements.
-- $A^c$ is every outcome not in $A$; $A \cup B$ is in $A$ or $B$ or both; $A \cap B$ is in both.
-- $A$ and $B$ are mutually exclusive when $A \cap B = \varnothing$. Whether they cover $S$ does not matter.
+- A **random experiment** has an outcome that is not known in advance, with at least two possible results. A two-headed coin or a die with 6 on every face is not one.
+- $S$ is the set of every possible outcome. Each run gives exactly one.
+- An **event** is a subset of $S$. On a die, every subset counts, from $\varnothing$ to $S$. An event occurs when the outcome is one of its elements.
+- $A^c$: not in $A$. $A \cup B$: in $A$ or $B$ or both. $A \cap B$: in both.
+- Mutually exclusive means $A \cap B = \varnothing$. Whether the events cover $S$ is a separate question.
 
 ## Test yourself
 
-1. Three phone calls are each classed voice (v) or data (d). Write the event "exactly one data call" as a set of outcomes, then write its complement and say it in words.
-2. Which of these is a random experiment, and what are its possible outcomes: a die whose faces are 1, 1, 2, 2, 3, 3; a die with a 6 on every face?
+1. Three calls, each voice ($v$) or data ($d$). Write the event "exactly one data call" as a set. Then write its complement as a set, and describe it in words.
+
+2. Which is a random experiment, and what are its possible outcomes? (a) A die with faces 1, 1, 2, 2, 3, 3. (b) A die with a 6 on every face.
+
 3. Find the error: "$A = \{1, 2, 3, 4\}$ and $B = \{4, 5, 6\}$ cover every face of the die between them, so they are mutually exclusive."
-4. A card is drawn from a deck of 52. $A$ is "a heart" and $B$ is "a king". Write $A \cap B$, say whether $A$ and $B$ are mutually exclusive, and count the cards in $A \cup B$.
-5. Two dice are thrown, as in the 36-pair grid of [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). Write the event "the two dice add to 4" as a set of pairs, and say how many outcomes its complement has.
-6. From memory, draw the Venn diagram of $A = \{1, 2, 3\}$ and $B = \{2, 4, 6\}$ on one die with all six outcomes in their regions. Shade the outcomes that are in $B$ but not in $A$.
+
+4. One card drawn from a deck of 52. $A$ is "a heart", $B$ is "a king". What is $A \cap B$? Are $A$ and $B$ mutually exclusive? How many cards are in $A \cup B$?
+
+5. Two dice, using the [36-pair grid](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). Write the event "the two dice add to 4" as a set of pairs. How many outcomes are in its complement?
+
+6. From memory, draw the Venn diagram of $A = \{1, 2, 3\}$ and $B = \{2, 4, 6\}$ on one die, with all six outcomes in their regions. Shade the outcomes in $B$ but not in $A$.
 
 > **Answers.**
 >
-> 1. The event is $\{vvd, vdv, dvv\}$. Its complement holds the other five outcomes, $\{vvv, vdd, dvd, ddv, ddd\}$: no data call, or two or three of them.
-> 2. The die with faces 1, 1, 2, 2, 3, 3 is a random experiment with $S = \{1, 2, 3\}$; each number is written twice, but it is still one outcome. The die with a 6 on every face has the single possible outcome 6 and is not a random experiment, since its result is known before the throw.
-> 3. Covering the die is not the test. The two events share the 4, so $A \cap B = \{4\}$, which is not empty: a throw of 4 makes both occur, and they are not mutually exclusive.
-> 4. $A \cap B$ is the king of hearts, one card, so they are not mutually exclusive. $A \cup B$ has $13 + 4 - 1 = 16$ cards: the 13 hearts and the 4 kings, with the king of hearts counted once.
-> 5. Writing each outcome as (first die, second die), the event is $\{(1, 3), (2, 2), (3, 1)\}$. Its complement has $36 - 3 = 33$ outcomes.
-> 6. One rectangle for $S$ and two overlapping circles. 1 and 3 sit in $A$ only, 2 in the overlap, 4 and 6 in $B$ only, and 5 outside both circles. The shaded outcomes are 4 and 6, the event $B \cap A^c$.
+> 1. $\{vvd, vdv, dvv\}$. The complement is the other five outcomes: $\{vvv, vdd, dvd, ddv, ddd\}$. In words: no data calls, or two or three data calls.
+>
+> 2. (a) Yes. $S = \{1, 2, 3\}$. Each number appears on two faces, but when the number shown is what is recorded, there are three distinct outcomes. (b) The only outcome is 6, known before the throw. Not a random experiment.
+>
+> 3. Covering every face makes them exhaustive, which is a different property. They share the outcome 4, since $A \cap B = \{4\}$. A throw of 4 makes both occur, so they are not mutually exclusive.
+>
+> 4. The king of hearts, one card. They are not mutually exclusive. $13 + 4 - 1 = 16$ cards in the union, because the king of hearts is counted once.
+>
+> 5. Writing each outcome as (first die, second die): $\{(1, 3), (2, 2), (3, 1)\}$. The complement has $36 - 3 = 33$ outcomes.
+>
+> 6. Rectangle for $S$, two overlapping circles. 1 and 3 in $A$ only. 2 in the overlap. 4 and 6 in $B$ only. 5 outside both circles. The shaded outcomes are 4 and 6, the event $B \cap A^c$.
 
 ## Figures
 
