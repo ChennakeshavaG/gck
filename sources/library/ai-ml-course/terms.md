@@ -494,7 +494,7 @@ posts remind the reader of each and link back.
 | black box | A model whose hidden values nothing in the data can check |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | vanishing gradient | The slope shrinking as it is passed back through many layers, so early layers barely learn |  | dnn/week-01/05-why-deep-learning-and-how-a-network-trains |
 | dendrite, cell body (soma), axon, synapse | The short branches of a brain cell that receive signals; the part that combines them; the long fibre that carries the cell's output away; the point where one cell's axon meets the next cell |  | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
-| artificial neuron | A processing element modelled on the brain cell: it multiplies each input by its weight, adds the results and the bias, and passes the number on | z = w_1 x_1 + ... + w_n x_n + b | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
+| artificial neuron | A processing element modelled on the brain cell: it multiplies each input by its weight, adds the results and the bias, and passes the number on | z = w_1 x_1 + ... + w_d x_d + b | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
 | parallel computation | Many units computing at the same time; the neurons of one layer do not depend on each other, so they all compute at once |  | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
 | connectionism, connectionist machine | The idea that intelligence comes from many simple connected units, with the knowledge stored in the weights of the connections; a system built on that idea, such as a neural network |  | dnn/week-02/01-from-brain-cell-to-artificial-neuron |
 | feature space | The space whose axes are the features, in which each row of data is a point |  | dnn/week-02/02-the-perceptron-a-neuron-that-draws-a-line |
@@ -504,8 +504,10 @@ posts remind the reader of each and link back.
 | perceptron learning algorithm, epoch | The procedure that takes the rows one at a time and, after each wrong answer, moves every weight by learning rate times error times input; one pass through all the rows | w_i <- w_i + eta (y - y-hat) x_i | dnn/week-02/03-how-a-perceptron-learns |
 | learning rate | A small positive number that sets the size of each change to the weights; the alpha of the Machine Learning posts | eta | dnn/week-02/03-how-a-perceptron-learns |
 | perceptron convergence theorem | If the rows are linearly separable, the perceptron learning algorithm is sure to stop, with every row on the right side |  | dnn/week-02/03-how-a-perceptron-learns |
+| bipolar (outputs) | The classical form of the perceptron, with targets and outputs -1 and +1 in place of 0 and 1; each change is then twice as large | sign(w^T x-tilde), with sign(0) = +1 | dnn/week-02/03-how-a-perceptron-learns |
 | NOT, NAND, NOR gates | The gate that flips its one input; AND with the output flipped; OR with the output flipped |  | dnn/week-02/03-how-a-perceptron-learns |
 | XOR problem | XOR is not linearly separable, so no single perceptron can compute it |  | dnn/week-02/04-xor-and-the-activation-function |
+| XNOR | XOR with the output flipped: 1 when the two inputs are equal; the only other two-input gate a single perceptron cannot compute |  | dnn/week-02/04-xor-and-the-activation-function |
 | nonlinearity | The property of not being linear; a nonlinear activation between layers keeps the layers from collapsing into one |  | dnn/week-02/04-xor-and-the-activation-function |
 | tanh, ReLU | The hyperbolic tangent, an S-shaped curve from -1 to 1 centred on 0; the rectified linear unit, 0 for a negative z and z itself otherwise | tanh z, ReLU(z) = max(0, z) | dnn/week-02/04-xor-and-the-activation-function |
 | projecting (to a new space) | Moving the data into new coordinates computed by a hidden layer; the exact word is mapping |  | dnn/week-02/05-hidden-layers-bend-the-boundary |

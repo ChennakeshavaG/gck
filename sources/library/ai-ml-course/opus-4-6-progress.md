@@ -78,7 +78,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-02/03-how-a-perceptron-learns
 - [x] deep-neural-networks/week-02/04-xor-and-the-activation-function
 - [x] deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary
-- [ ] deep-neural-networks/week-02: week page and link check
+- [x] deep-neural-networks/week-02: week page and link check
 - [x] deep-neural-networks/week-03/01-one-neuron-for-regression
 - [x] deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule
 - [ ] deep-neural-networks/week-03/03-the-matrix-form

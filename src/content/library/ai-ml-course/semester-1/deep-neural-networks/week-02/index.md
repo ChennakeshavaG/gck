@@ -1,59 +1,69 @@
 ---
 title: "Week 2"
-description: "The artificial neuron and its parts, the perceptron and the line it draws, how a perceptron learns its weights, why XOR needs more than one line, activation functions, and how hidden layers bend the boundary."
+description: "One neuron up close: its weights, bias, activation function, the line it draws, how it learns, and the problem that needs a hidden layer."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
-These notes build on week 1 of this subject and on the Machine Learning posts on lines, the cost function and gradient descent. Ideas taught there get a one-line reminder and a link. Read the pages in order. The week holds the subject's second lecture, taught on 1 November.
+[Week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/) looked at the network as a whole: what deep learning is, the families of network, how any model learns from its error, and why some data needs a deep network. This week looks at a single neuron up close.
 
-By the end of the week you should be able to:
+You will see what it computes, the line it draws in the input space, how it learns that line from its mistakes, and the small problem (XOR) that proves one line is not enough. A hidden layer with a nonlinear activation function bends the boundary and solves it.
 
-- name the parts of a brain cell and the part of an artificial neuron each one became, and say where a network keeps what it has learned
-- compute a neuron's weighted sum and say what the weights and the bias each do to its line
-- say what a perceptron adds to a neuron, set its weights by hand for AND, OR, NAND, NOR and NOT, and draw the line it draws
-- run the perceptron learning algorithm by hand on a small gate, and say when it is sure to stop
-- write the gradient descent update with the right sign, and say why the perceptron's own rule is not gradient descent on the squared error
-- show that no single line can compute XOR, and why stacking layers without a bend stays a single line
-- say what an activation function is, and compute the step, sigmoid, tanh and ReLU at a few values
-- solve XOR with one hidden layer set by hand, and say what a hidden layer does to the points
-- tell parametric from non-parametric models, and say when a network is worth its cost
+Every network in this subject is built from this one unit, so its weights, bias and activation function come first. The week assumes the straight line, the cost function and gradient descent from [Introduction to Machine Learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/); each post gives a short reminder and a link where needed.
 
-**Next:** week 3 trains one neuron for regression by gradient descent, derived with the chain rule.
+The perceptron has its own learning rule, which is not gradient descent. Later weeks train by gradient descent, and this week explains why the step function has to go before that can work.
 
-## To check
+Read the pages in order. [Week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/) continues with one neuron trained for regression by gradient descent, deriving the update with the chain rule.
 
-Every page of this week is a draft until you approve it. The subject's voice was approved on [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) in week 1, so no new sample was written.
+## By the end of this week
 
-No handwritten notes were shared. The seven board slides are redrawn as figures; none is copied.
+- Name the parts of a brain cell and the part of an artificial neuron each one became; say where a network keeps what it has learned.
+- Compute a neuron's weighted sum; say what the weights do to its line (turn it) and what the bias does (move it).
+- Count a neuron's parameters: one weight per input and one bias.
+- Find weights for AND, OR, NAND, NOR and NOT by writing one condition per row of the truth table.
+- Write the equation of the line a perceptron draws, and say which side gets 1.
+- Run the perceptron learning algorithm by hand on a small gate, with outputs 0 and 1 or $-1$ and $+1$, and say when it is sure to stop.
+- Read and write the training loop in NumPy.
+- Write the gradient descent update with the right sign; say why the perceptron's rule is not gradient descent on the squared error.
+- Show in two ways that no line computes XOR.
+- Show that linear layers in a chain collapse into one.
+- Say what an activation function is; compute the step, sigmoid, tanh and ReLU at a few values.
+- Solve XOR with two hidden neurons set by hand; say where each corner lands in the hidden space.
+- Tell a parametric from a non-parametric model; say when a network is worth its cost.
 
-Where the pages differ from what was said in class, on purpose:
+## If your class notes say something else
 
-- [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/): a synapse's strength maps to a weight, as in the deck (class likened the synapse to the activation function). The bias shifts the line and the weights turn it (class said the bias changes its orientation). All the neurons of a layer compute at the same time (class said "learn"). Brain numbers: about 86 billion neurons, each joined to $10^4$ to $10^5$ others, from the deck (class said $10^6$ to $10^7$). The step count uses recognition in about 0.1 s, which gives the deck's 100 steps. The answer to "what is wrong with the origin" is replaced by a better one: the bias moves the whole line, so it affects every prediction.
-- [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/): the AND weights were picked by hand to test the perceptron, not at random. The price threshold is 3,000, as spoken (the board wrote 340), and the $z$ values are the right ones for the AND weights.
-- [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/): the gradient descent update has a minus sign and no extra input on the end. The board wrote it with a plus and an extra $x_j$; the page shows that version makes the error grow (9 to 32.49) while the right one shrinks it (9 to 2.25). The perceptron learning algorithm, skipped in class, is taught from the deck, with NOT and OR run by hand.
-- [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/): ReLU is $\max(0, z)$ and has no upper limit (class said "between -1 and +1" and "max of the value and one"). "The data is non-linear" is written as "not linearly separable".
-- [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/): a hidden layer maps the points into as many dimensions as it has neurons, which may be fewer, and nothing is projected back; the bend is what matters. The exact word for the class's "projecting" is mapping. Not every model turns nonlinear data into linear data (k-nearest neighbours fits nothing), and a decision tree is model-based yet non-parametric.
+- A synapse's strength matches a weight. Class likened the synapse to the activation function. See [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/).
+- The bias moves the line; the weights turn it. Class said the bias changes the line's orientation. See [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/).
+- A brain neuron joins to about $10^4$ to $10^5$ others. Class said $10^6$ to $10^7$. See [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/).
+- For AND with $w_1 = w_2 = 1$ and $b = -1.5$, the four sums are $-1.5, -0.5, -0.5, 0.5$. The board has other values. See [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/).
+- Gradient descent subtracts the slope, and the input is already inside the derivative. The board wrote a plus sign and an extra $x_j$ after the derivative. On the post's example that version makes the error grow from 9 to 32.49. The right one brings it down to 2.25. The perceptron rule does have a plus sign and an $x$, because it uses the error $y - \hat{y}$ and not a derivative. See [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/).
+- Class skipped the perceptron learning algorithm. It is part of the course and past papers ask for it, so the post teaches it. See [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/).
+- ReLU is $\max(0, z)$ and has no upper limit. Class said it lies between $-1$ and $+1$. See [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/).
+- XOR's data is "not linearly separable". Class said "the data is non-linear". See [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/).
+- A hidden layer gives as many new coordinates as it has neurons, which can be more than the inputs, the same, or fewer. Class said it goes to a higher dimension. The bend is what does the work. See [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/).
+- Nothing is projected back to the input space. Class said the points have to be. See [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/).
+- Not every machine learning model turns nonlinear data into linear data. A decision tree and k-nearest neighbours do not. See [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/).
 
-Added beyond the class, to confirm you want them:
+## For the exam
 
-- the fork-join analogy for a layer computing at once, and a demo of a line with and without an intercept (page 01)
-- the line's equation for AND, scaling all the weights, and a demo that moves a perceptron's line over the four corners (page 02)
-- the whole learning algorithm with NOT and OR worked, NAND and NOR weights, the convergence theorem, the one-step example both ways, and a demo that steps through OR (page 03)
-- a proof that no line computes XOR, the matrix form of the collapse, the activation formulas with worked values, and a demo of four activation functions (page 04)
-- the XOR network set by hand, the ring lifted into 3D, a version of XOR with the bend removed, the universal approximation theorem with its limits, and a demo that moves the hidden thresholds (page 05)
+This is session 2 of the mid-semester syllabus (sessions 1 to 8, closed book) and one of the most asked topics. In the two newest of seven past papers, one of the five 20-mark questions is on the perceptron.
 
-Things a writer or checker was unsure of:
+**Running the perceptron rule by hand** (5 of 7 papers). One epoch over a small table, or one step on one row. For each row write $z$, the output, the change, and the new weights, then carry them to the next row. After the epoch, check all rows. Common traps: updating a row that is already right, forgetting the bias, using old weights for the next row, and treating $z = 0$ as class 0 when the paper says $z \ge 0$. On XOR or XNOR the rule never settles.
 
-- Slide 5's new coordinates "(4, 9, 0, 0, ...)" are read as the squares of (2, 3). Page 05 uses squaring only as an example.
-- The y column of the board's first table (3, 4, 5) is read from the ink; the transcript marks it unclear. Nothing else on page 02 depends on it.
-- The demos have been checked in a browser at phone width but not yet on a phone by touch.
-- Most pages run over the 2,500 words aimed for, counting What to remember and Test yourself; the fixers stopped where cutting more would drop facts.
+**Building a network by hand** (5 of 7, none of the two newest). Three forms appear:
 
-## Course notes
+- From a truth table: one hidden neuron for each row whose output is 1, and an OR at the output. For a row neuron, use weight 1 where the row has a 1, weight $-1$ where it has a 0, and bias $0.5$ minus the number of 1s. It fires on that row only. The XOR network in the last post is a close relative: its hidden neurons are OR and AND, and the output combines them.
+- XOR of $n$ inputs: $2^{n-1}$ hidden neurons and one output with one hidden layer, or a chain of two-input XORs with $3(n-1)$ perceptrons. Say which construction the count is for. The marked answers in the papers do not all agree.
+- A rectangle in the plane: one hidden neuron per side, and an AND at the output.
 
-- Stay with one lecturer for at least three or four classes before deciding to switch section.
-- How to study the subject: the lectures and slides first; after three or four lectures, the book *Deep Learning* by Goodfellow, Bengio and Courville; then Stanford Online or Andrew Ng's videos. Send doubts by email. Some classes will include coding demonstrations.
-- Taking Machine Learning and Deep Neural Networks in the same semester needs extra effort; relate the two as you go.
-- The course handout was missing from Taxila; it is to be uploaded to Teams. Last week's notes were also missing from Teams and are to be shared.
-- The lecturer checked the pace partway through; the class said it was fine.
-- The demo notebook is linked from the module 2 deck and opens only with the institute email account.
-- Next class: gradient descent, then regression and classification. The board annotations are to be uploaded.
+**Why one perceptron cannot learn some data** (4 of 7, all of the newest four). One straight line, the two classes on opposite corners, so no weights and no learning rate work. A hidden layer helps only with a nonlinear activation.
+
+**Weights and output of a perceptron** (3 of 7). Weights for a gate from its truth table (NOR was asked): one inequality per row, then numbers that satisfy all of them, then the diagram. To decide which feature matters most from the weights, remember the bias is not a feature.
+
+**The training loop in code** (both newest papers). Fill the blanks, or find three errors. Planted errors to watch for: `>` in place of `>=`, and a minus in the update. The perceptron adds because its error is target minus output.
+
+**Why OR stops sooner than AND** (asked once, 3 marks). The marked answer is that OR has more rows with target 1, so more early updates go the right way. By hand from 0, OR takes 5 updates and ends at bias $-1$; AND takes 11 and has to bring its bias down to $-3$.
+
+**Activation functions** (4 of 7). Questions on ReLU, sigmoid and tanh. [Week 6](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/) teaches the choice between them.
+
+**Practise:** run NAND by hand with outputs $-1$ and $+1$; find NOR's weights by inequalities; prove XOR impossible from its four conditions; draw the XOR network and trace the four corners; write the training loop from memory.
