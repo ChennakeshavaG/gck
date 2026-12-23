@@ -14,7 +14,8 @@ at `/atelier/03-colours/`.
   the owner on 2026-12-05, after a reader could not tell list links from headings on a phone.
 - Do not add or change a token without the owner's yes.
 - A dark value is written twice, under the media query and under `[data-theme='dark']`.
-  Change both together.
+  Change both together. The exception is the AI use band: `--ai-use-bg` and `--ai-use-fg`
+  are written once, because the owner wants it bright in both themes (2026-12-23).
 
 ## Type
 

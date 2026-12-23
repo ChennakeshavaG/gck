@@ -6,8 +6,9 @@ than elsewhere.
 ## What each file owns
 
 - `tree.ts`: turns the flat list of content files into pages. It decides which folders are
-  pages, what each lists and in what order, counts, the path above a title, and Previous
-  and Next. Pages and components ask it questions; they hold no rules of their own.
+  pages, what each lists and in what order, counts, the path above a title, Previous
+  and Next, and which AI use line a page shows. Pages and components ask it questions;
+  they hold no rules of their own.
 - `figures.mjs`, `mark.mjs`: add-ons to Astro's Markdown engine, Sätteri. This is not
   remark: the plugin interface is in `node_modules/satteri/dist/mdast/mdast-visitor.d.ts`.
 - `math.mjs`: maths. The engine's own "math" feature (switched on in `astro.config.mjs`)
@@ -37,4 +38,5 @@ than elsewhere.
 - HTML handed back as `{ raw: ... }` inside a sentence is read as Markdown once more. Any
   text in it that could be taken for markup must be written as character codes first: see
   `shield` in `math.mjs`.
-- No new field in `src/content.config.ts`.
+- No new field in `src/content.config.ts` beyond the five there. (`ai` was added by the
+  owner on 2026-12-23.)

@@ -119,8 +119,9 @@ body {
   overflow-wrap: break-word;
 }
 
-/* One centred column. Header and content share it so their edges line up. */
+/* One centred column. Header, AI use band and content share it so their edges line up. */
 .site-header,
+.ai-use > div,
 main {
   width: 100%;
   max-width: calc(var(--measure) + var(--gutter) * 2);
@@ -552,6 +553,26 @@ mark {
 .theme-switch:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* ── AI use ──
+   The yellow band under the header that says how AI was used on the page. It
+   scrolls away with the page. It is meant to be noticed, so it stays bright
+   in the dark theme too: these two colours are the same in both. */
+:root {
+  --ai-use-bg: #ffe55c;
+  --ai-use-fg: #1c1d1f;
+}
+
+.ai-use {
+  background: var(--ai-use-bg);
+  color: var(--ai-use-fg);
+}
+
+.ai-use p {
+  margin: 0;
+  padding-block: 8px;
+  font-size: 0.9em;
 }
 
 /* ── Footer ── */

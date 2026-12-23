@@ -20,9 +20,10 @@ import monoFont from '../fonts/recursive-mono-latin.woff2?url';
 interface Props {
   title: string;
   description: string;
+  aiUse?: string | null; // how AI was used on this page, if that is known
 }
 
-const { title, description } = Astro.props;
+const { title, description, aiUse } = Astro.props;
 // The not-found page is shown at every unknown address, so it has no address of its own.
 const isNotFound = Astro.url.pathname.startsWith('/404');
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -90,6 +91,13 @@ const links = [
         </script>
       </nav>
     </header>
+    {aiUse && (
+      <div class="ai-use">
+        <div>
+          <p><strong>AI use:</strong> {aiUse}</p>
+        </div>
+      </div>
+    )}
     <main>
       <slot />
     </main>

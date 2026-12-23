@@ -1,5 +1,6 @@
 ---
 title: "Assignment 1"
+ai: "Generated with AI. Knowledge sourced from the assignment and lectures."
 ---
 
 The first graded assignment of the subject: predict a building's energy use 30 minutes ahead

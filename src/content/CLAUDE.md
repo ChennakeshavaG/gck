@@ -54,11 +54,50 @@ title: "Round-robin scheduling"
 date: 2026-11-18
 description: "One line shown under the title and in lists."
 edited: 2026-11-24
+ai: "Written by a human. Opus 4.6 used for grammar."
 ---
 ```
 
 `title` is required everywhere. `date` is required on posts and not used in an `index.md`.
-The other two are optional. There are no other fields.
+The other three are optional. There are no other fields.
+
+## AI use
+
+The `ai` field tells the reader how AI was used on the page. The site shows it in a yellow
+band under the header, after the words "AI use:", which are not typed.
+
+- One or two short sentences, at most 100 characters. A longer one stops the build.
+- A page without the field takes it from the nearest folder above whose `index.md` has it.
+  Write it once on a folder, and on a page only when that page differs.
+- `ai: none` shows nothing, even when a folder above has a sentence.
+- With no field on the page or anywhere above it, nothing is shown.
+
+**AI generates, a human writes.** Use these words, and only for what they mean:
+
+| Words | Use them when |
+| --- | --- |
+| Generated with (model) | AI produced the text, even if the owner gave the facts or asked for changes |
+| Written by a human | The owner wrote the text. Never for AI text |
+| (model) used for (tasks) | The owner wrote it, and AI did only the tasks named: grammar, images |
+| Written by a human, rewritten with (model) | AI rewrote whole sentences of the owner's text, beyond grammar |
+| Knowledge sourced from (source) | Where the facts came from, such as lecture materials |
+| Checked by (model) | A separate AI compared the text with its sources |
+| Reviewed by a human | The owner read the whole page and approved it. Add it only when the owner says so |
+
+Examples:
+
+- `Generated with Opus 4.6. Knowledge sourced from lecture materials.`
+- `Written by a human. Opus 4.6 used for image generation and grammar.`
+- `Written by a human, for humans.`
+
+Rules for Claude:
+
+- Name the model that produced the text, from the records (the week's `status.md`, the
+  commit). Never guess one. If it is not recorded, write "Generated with AI."
+- If you do not know whether a page is AI text or the owner's own, ask. Do not add the field.
+- When another model generates a page again, correct its line in the same commit. If the
+  page now differs from its folder, give the page its own `ai`. When every page in the
+  folder has moved to the new model, change the folder's line and take out the pages' own.
 
 ## What can be typed
 

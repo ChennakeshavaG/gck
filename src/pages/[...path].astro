@@ -36,7 +36,7 @@ const around = post ? tree.neighbours(post) : null;
 const standalone = !path.includes('/') && !SECTIONS.includes(path);
 ---
 
-<Base title={`${title} · gck.sh`} description={description ?? title}>
+<Base title={`${title} · gck.sh`} description={description ?? title} aiUse={tree.aiUseOf(path)}>
   {isFolder ? (
     <>
       {crumbs.length ? <LabelLine crumbs={crumbs} /> : SECTIONS.includes(path) && <p class="label">Section</p>}

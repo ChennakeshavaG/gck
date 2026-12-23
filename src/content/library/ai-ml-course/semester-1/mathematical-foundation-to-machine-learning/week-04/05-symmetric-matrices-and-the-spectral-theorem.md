@@ -2,6 +2,7 @@
 title: "[Draft] Symmetric matrices and the spectral theorem"
 date: 2026-11-22
 description: "Why a real symmetric matrix has only real eigenvalues and perpendicular eigenvectors, checked on a 3 by 3 example, with the complex vectors and Hermitian matrices the proof needs."
+ai: "Generated with Opus 5.5. Knowledge sourced from lecture materials."
 ---
 
 A symmetric matrix is a square matrix equal to its own transpose. Machine learning meets one in every data set: the covariance matrix, which records how each pair of columns varies together, is symmetric, and principal component analysis, the method that turns many columns into a few ([named in Feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)), works from that matrix's eigenvectors. The **spectral theorem** says what makes this possible: a real symmetric matrix has only real eigenvalues, and its eigenvectors can be chosen as perpendicular unit vectors.

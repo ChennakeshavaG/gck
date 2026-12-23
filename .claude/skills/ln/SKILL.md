@@ -331,8 +331,12 @@ What makes a good post here:
 - It is honest about what is uncertain. Where the sources are unclear or disagree, say so
   in the list for the owner and keep it out of the post until it is settled.
 - People in the transcript stay anonymous: no names and no direct quotes.
-- Site rules apply as everywhere: `date` is the day the lecture was held, four fields
-  only, and no em dashes or en dashes.
+- Site rules apply as everywhere: `date` is the day the lecture was held, no fields
+  beyond the five, and no em dashes or en dashes.
+- The writer leaves out `ai`: the post takes it from its subject's or the course's
+  `index.md`. The main session makes sure it is true before the commit: when the model that
+  generated the post is not the one the folder names, give the post its own `ai`. The words
+  to use are in `src/content/CLAUDE.md`, under "AI use".
 
 ## Step 4: check
 
@@ -418,8 +422,8 @@ that can write to the PRD.
 
 ## Adding a semester or subject
 
-Create the folder with an `index.md` holding only a `title` under
-`src/content/library/ai-ml-course/`, named in lower case with hyphens (`semester-2`,
+Create the folder with an `index.md` holding only a `title`, and an `ai` line naming the
+model that generates its posts, under `src/content/library/ai-ml-course/`, named in lower case with hyphens (`semester-2`,
 `deep-learning`). The title, and any words on an index page, are the owner's to choose:
 ask. The matching folder under `sources/` appears with the first week's files.
 

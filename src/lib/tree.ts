@@ -237,6 +237,16 @@ async function build() {
     return steps;
   }
 
+  /** How AI was used on a page: its own `ai` field, or the one from the nearest
+   *  folder above whose index has it. "none" stops the search and shows nothing. */
+  function aiUseOf(path: string): string | null {
+    for (let at = path; at; at = parentOf(at)) {
+      const ai = (posts.get(at)?.entry ?? indexes.get(at))?.data.ai;
+      if (ai) return ai.toLowerCase() === 'none' ? null : ai;
+    }
+    return null;
+  }
+
   /** Previous and next: only for a numbered file, among the numbered files of
    *  its own folder. A number in the name means "part of a sequence"; a file
    *  without one stands alone. The chain never leaves the folder. */
@@ -260,7 +270,7 @@ async function build() {
   /** Folders that get a page. */
   const pages = [...folders].filter(hasPage);
 
-  return { posts, indexes, allPosts, approved, standalone, pages, hasPage, titleOf, listing, countOf, crumbs, neighbours };
+  return { posts, indexes, allPosts, approved, standalone, pages, hasPage, titleOf, listing, countOf, crumbs, aiUseOf, neighbours };
 }
 
 let cached: ReturnType<typeof build> | undefined;

@@ -22,6 +22,8 @@ The palette in the theme you are viewing.
 | line | #dcdee1 | #2a2c30 | Borders and rules |
 | accent | #2b59c3 | #7895d8 | Links, list markers |
 | mark | #ffe55c | #5a5016 | The marker |
+| ai-use-bg | #ffe55c | #ffe55c | The AI use band |
+| ai-use-fg | #1c1d1f | #1c1d1f | Text on that band |
 
 ## Links
 
@@ -33,7 +35,7 @@ The accent colour means "this can be tapped". A heading is never in that colour,
 
 ## Dark theme
 
-The dark theme is deliberately low in contrast so that text does not glare. The five code colours are shown in the figure above.
+The dark theme is deliberately low in contrast so that text does not glare. The AI use band is the exception: it stays bright, because it is meant to be noticed. The five code colours are shown in the figure above.
 
 ## Figures
 
@@ -46,6 +48,7 @@ The dark theme is deliberately low in contrast so that text does not glare. The 
   <div class="palette-chip" style="background: var(--line)"><span>line</span>borders</div>
   <div class="palette-chip" style="background: var(--accent); color: var(--bg)"><span>accent</span>links</div>
   <div class="palette-chip" style="background: var(--mark)"><span>mark</span>marker</div>
+  <div class="palette-chip" style="background: var(--ai-use-bg); color: var(--ai-use-fg)"><span>ai-use</span>AI use band</div>
   <div class="palette-chip" style="color: var(--code-keyword)"><span>code-keyword</span>const, return</div>
   <div class="palette-chip" style="color: var(--code-string)"><span>code-string</span>"text"</div>
   <div class="palette-chip" style="color: var(--code-number)"><span>code-number</span>42, true</div>

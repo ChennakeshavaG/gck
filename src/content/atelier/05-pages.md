@@ -28,6 +28,18 @@ PREVIOUS · 05          NEXT · 07       numbered files only
 
 In the path, the parts in the link colour can be tapped and the grey parts cannot. The intro line is the `description` field. "Edited" appears only when the `edited` field is set.
 
+## AI use
+
+A yellow band under the header says how AI was used on the page. It scrolls away with the page. Every page of the [AI / ML Course](/library/ai-ml-course/) has one.
+
+```text
+AI use: Generated with Opus 4.6.
+Knowledge sourced from lecture
+materials.
+```
+
+The words after "AI use:" are the `ai` field, from the page itself or from the nearest folder above that has one. A page with no such field anywhere above it has no band. "Generated" means that AI produced the text, and "written" means that a person did.
+
 ## Lists
 
 A folder's page lists what is below it in up to three forms.

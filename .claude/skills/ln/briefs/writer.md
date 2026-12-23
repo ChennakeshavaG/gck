@@ -72,8 +72,8 @@ description: "<one line, shown under the title and in lists>"
 ---
 ```
 
-Exactly these fields. Keep `[Draft] ` at the start of the title. The description says what
-the reader will understand, not a list of what the post contains.
+Exactly these fields: leave out `ai`, which comes from the folder. Keep `[Draft] ` at
+the start of the title. The description says what the reader will understand, not a list of what the post contains.
 
 ## How to write it
 

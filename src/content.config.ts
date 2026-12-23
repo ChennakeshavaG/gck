@@ -11,6 +11,14 @@ const day = z
   .union([z.date(), z.string().trim().min(1)], { error: 'must be a date such as 2026-11-29' })
   .pipe(z.coerce.date({ error: 'must be a date such as 2026-11-29' }));
 
+// The AI use line: one sentence, at most 100 characters, so that it takes no
+// more than three lines on a phone. "none" shows nothing.
+const aiUse = z
+  .string({ error: 'must be a sentence in quotes, or none' })
+  .trim()
+  .min(1, { error: 'must be a sentence in quotes, or none' })
+  .max(100, { error: 'must be 100 characters or fewer' });
+
 const content = defineCollection({
   loader: glob({
     // The tests point this at small sample folders; the site always uses src/content.
@@ -38,6 +46,9 @@ const content = defineCollection({
     date: day.optional(),
     description: z.string().optional(),
     edited: day.optional(),
+    // How AI was used. A page without it takes the one from the nearest folder
+    // above that has it: see aiUseOf in tree.ts.
+    ai: aiUse.optional(),
   }),
 });
 

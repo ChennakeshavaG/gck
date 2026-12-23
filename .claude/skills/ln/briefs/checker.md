@@ -52,7 +52,8 @@ Each finding with the line of the post and the place in the source.
   one point, and every exception or proof that interrupts the main path. Suggest a split or a
   move to "Going deeper". Never suggest adding a caveat to a sentence on the main path unless
   the reader would get a wrong answer without it. This is not a style preference: report it.
-- **E. Site rules.** More than the four front matter fields; drawing with characters; a
+- **E. Site rules.** A front matter field other than `title`, `date`, `description`,
+  `edited` and `ai`; drawing with characters; a
   colour, size or font written directly in a figure (geometry attributes such as `r`, `x`,
   `width` are fine; a hex colour or a `font-size` is not); a tall formula inside a
   sentence; a `text` block line of 38 characters or more; any mention of the lecture,

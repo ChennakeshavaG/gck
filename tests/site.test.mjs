@@ -109,6 +109,19 @@ test('structure: one of every case', (t) => {
   assert.match(first, /Lectures 01/);
   assert.doesNotMatch(first, /href="\/library\/subject\/lectures\/"/);
 
+  // The AI use line: a page's own, or the one from the nearest folder above.
+  const aiUse = (path) => /<strong>AI use:<\/strong> ([^<]*)</.exec(site.read(path))?.[1];
+  const above = 'Generated with AI. Knowledge sourced from a sample.';
+  assert.equal(aiUse('library/subject/index.html'), above, 'a folder shows its own');
+  assert.equal(aiUse('library/subject/loose/index.html'), above, 'a post takes it from its folder');
+  assert.equal(aiUse('library/subject/webinars/2026-02-01-talk/index.html'), above, 'through a folder with no index');
+  assert.equal(aiUse('library/subject/deep/inside/index.html'), above, 'through a folder whose index has none');
+  assert.equal(aiUse('library/subject/lectures/01-first/index.html'), 'Written by a human, for humans.', "a post's own wins");
+  assert.equal(aiUse('library/subject/lectures/02-second/index.html'), undefined, '"none" shows nothing');
+  for (const path of ['index.html', 'library/index.html', 'blog/post-a/index.html', 'about/index.html']) {
+    assert.equal(aiUse(path), undefined, `${path} has no AI use line`);
+  }
+
   // Home, Search and the feed list posts in the three sections only.
   for (const path of ['index.html', 'search/index.html', 'rss.xml']) {
     const text = site.read(path);
@@ -145,6 +158,8 @@ test('structure: one of every case', (t) => {
 const MISTAKES = {
   'fail-no-date': /a post needs a date/,
   'fail-empty-date': /must be a date such as/,
+  'fail-ai-empty': /must be a sentence in quotes, or none/,
+  'fail-ai-too-long': /must be 100 characters or fewer/,
   'fail-file-and-folder': /same name as the folder beside it/,
   'fail-file-and-index': /both want the address/,
   'fail-section-name': /same name as the library section/,

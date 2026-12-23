@@ -50,7 +50,7 @@ Rewrite the post in place, following the skill:
 - questions before the figures that answer them; "Test yourself" as the skill says, with
   the answers in an aside labelled `**Answers.**` (the site shows it closed);
 - every demo keeps `hide-code`; keep the post's existing demos unless the skill says
-  otherwise, and keep the front matter (four fields, the `[Draft]` title, the date);
+  otherwise, and keep the front matter (its fields, the `[Draft]` title, the date);
 - cut the sentences a figure makes unnecessary, and leave the rest at a natural length.
   There is no word target: never pack two points into one sentence to save words. Put worked examples and numbers on
   figures where they fit.

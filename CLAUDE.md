@@ -24,7 +24,7 @@ src/
     library/ projects/ blog/     the three sections
     about.md                     a page outside the sections
     atelier/                     the reference, with a live example folder
-  content.config.ts   one collection, four fields, safe addresses
+  content.config.ts   one collection, five fields, safe addresses
   lib/                the rules                          -> src/lib/CLAUDE.md
     tree.ts           folders and files into pages, lists, counts, previous/next
     figures.mjs       a figure's code, placed where the post names it
@@ -69,8 +69,11 @@ design/               build-fonts.py, and research on the old site
 
 ## Rules that do not bend
 
-- **Four fields per post:** `title`, `date`, optional `description`, optional `edited`.
-  No tags, types, categories or a fifth field.
+- **Five fields per post:** `title`, `date`, optional `description`, optional `edited`,
+  optional `ai`. No tags, types, categories or a sixth field.
+- **Say how AI was used, truthfully.** The `ai` field fills the yellow band under the
+  header. AI text is "generated"; only a person's own text is "written". The wording rules
+  are in `src/content/CLAUDE.md`, under "AI use".
 - **No file lists another file.** Lists, counts, paths and previous/next come from where
   files sit.
 - **Tokens only.** No colour, size or font written directly in a style or a figure.
