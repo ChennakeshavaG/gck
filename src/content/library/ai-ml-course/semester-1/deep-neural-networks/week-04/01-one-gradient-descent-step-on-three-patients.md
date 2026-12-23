@@ -1,115 +1,217 @@
 ---
-title: "[Draft] One step of gradient descent on three patients"
+title: "One step of gradient descent on three patients"
 date: 2026-11-22
-description: "One batch gradient descent step for a linear neuron with two features, written as two matrix products and then checked by its cost, which shows why unscaled features need care."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "One gradient descent step on two medical features, checking the cost before and after, and seeing what happens when inputs are not scaled."
 ---
 
-Week 3 wrote a gradient descent step as two matrix products and worked it on three houses; its first step by hand had one row, so the division by the number of rows did not show until [More than one row: where 1/N comes from](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/#more-than-one-row-where-1n-comes-from). Here the same step runs on a real problem: three patients and two measured features, one of them around 30 and the other around 90. The step is drawn as the two products, and then the cost is checked before and after, which shows what goes wrong when features are not scaled. A library that trains by gradient descent runs this arithmetic many times over. (scikit-learn's `LinearRegression` uses the closed form instead: [The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/).)
+In the [matrix-form post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), we saw that one gradient descent step is two matrix products. We worked it there on three houses with one feature and small numbers. Here we do the same step on patient data with two features, one around 30 and the other around 90, and then check whether the cost actually went down. It does not, and the reason is worth seeing.
 
-The Machine Learning subject works the same problem number by number, with three longer walks and a demo, in [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/).
+A library that trains a model by gradient descent repeats this kind of arithmetic many times per training run. scikit-learn's `LinearRegression` skips it entirely: it solves for the best weights directly, with no steps at all ([closed-form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)). The same problem is worked number by number, with longer walks at several learning rates and a demo, in the [Machine Learning post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/).
 
-## The problem
+## The three patients
+
+Three patients have four measurements each: systolic pressure (SP), BMI, diastolic pressure (DP), and waist. Both pressures are in mm Hg. The target $y$ is the relative risk of coronary heart disease. We are told that the risk depends linearly on BMI and DP only. SP and waist are not used.
+
+| Patient | BMI ($x_1$) | DP ($x_2$) | Risk $y$ |
+|---|---|---|---|
+| 1 | 35 | 80 | 1.81 |
+| 2 | 25 | 80 | 1.22 |
+| 3 | 30 | 100 | 1.71 |
 
 ```figure
 patients
-Three patients. The target y is the relative risk of coronary heart disease. Only BMI and diastolic pressure are used; systolic pressure and waist size stay in the table but not in the model.
+Three patients with four measurements each. BMI and diastolic pressure are highlighted as the two features. Systolic pressure and waist are greyed out.
 ```
 
-The task is to predict the relative risk of coronary heart disease. The risk is taken to depend linearly on two of the four measurements only: BMI and diastolic pressure (in mm Hg).
+## The model
 
-## The model as one neuron
+This is a [linear neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) (identity activation, $f(z) = z$) with $d = 2$ features:
+
+$$
+\hat{y} = w_0 + w_1 \cdot \text{BMI}
+  + w_2 \cdot \text{DP}
+$$
+
+$\hat{y}$ is the predicted risk. $w_1$ and $w_2$ are the weights on BMI and DP. $w_0$ is the bias, the weight on the constant input $x_0 = 1$ that every row carries. The activation is the identity, so the weighted sum goes out unchanged.
+
+If you assigned $w_1$ to DP instead of BMI, only the labels would change. Here $w_1$ is always the BMI weight.
 
 ```figure
 neuron
-The model as one neuron with three inputs: the constant 1, BMI and diastolic pressure. Each connection carries its starting weight. The neuron adds the products and passes the sum on unchanged.
+A single neuron with three inputs: the constant 1, BMI, and diastolic pressure. Each connection carries its starting weight. The neuron adds the products and passes the sum through f(z) = z.
 ```
 
-This is the linear neuron of [One neuron for regression: the model and its symbols](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), with two features:
+The starting weights are $w_0 = 5$, $w_1 = -0.03$, $w_2 = -0.03$, and the learning rate is $\eta = 0.02$. (Problems of this kind often write the learning rate as $\alpha$ instead of $\eta$. Same thing.)
 
-$$
-\hat{y} = w_0 + w_1 \cdot \text{BMI} + w_2 \cdot \text{DP}
-$$
-
-Here $\hat{y}$ is the predicted risk, DP is diastolic pressure, $w_1$ and $w_2$ are the weights of the two features, and $w_0$ is the bias, the weight on the input $x_0$, which is 1 in every row. Putting the features the other way round ($w_1$ for DP) changes only the names; here $w_1$ is always the BMI weight.
-
-Training needs a starting point and a step size. The bias starts at $w_0 = 5$, both feature weights at $-0.03$, and the learning rate is $\alpha = 0.02$ (the same thing as the $\eta$ of week 3: [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)).
-
-With two features the model is a plane over the floor of BMI and DP ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)), and training tilts and lifts it towards the three patients.
+With two features the model is a plane hovering above a floor of BMI and DP ([planes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). Training tilts and lifts it towards the three target values.
 
 ## The cost and its gradient
 
-The cost $J$ is half the mean squared error over the $m = 3$ rows ($m$ is the problem's name for the number of rows, the $N$ of the other posts), and the half cancels the 2 that the square brings down ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). By the chain rule, the slope of each weight is the average over the rows of error times that weight's input, with input 1 for the bias ([Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)). With the design matrix $X$ (one row per patient, a 1 in front) and the column of weights $w$, the three slopes are one product, the gradient $\nabla J$, the column of all three slopes ([All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/)):
+We have $N = 3$ rows (some books write $m$ for the number of rows). The cost $J$ is half the mean squared error. The half is there to cancel the 2 that comes from squaring, which keeps the gradient clean ([the loss bowl](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)):
 
 $$
-\nabla J = \frac{1}{m} X^T (Xw - y)
+J = \frac{1}{2N}
+  \sum_{i=1}^{N}
+  (\hat{y}_i - y_i)^2
 $$
 
-Here the error is $\hat{y} - y = Xw - y$, as the problem writes it; week 3's $e = y - \hat{y}$ is its negative, so the minus sign that week 3 keeps in front of the gradient, $-X^T e / m$, moves into the error here, and the vector is the same ([The same rule with the error the other way round](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/#the-same-rule-with-the-error-the-other-way-round)). Each weight then moves against its slope: $w \leftarrow w - \alpha \nabla J$.
+The slope of $J$ with respect to one weight is the average, over all rows, of the error times that weight's input. For the bias, the input is always 1 ([the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)).
 
-## The step, drawn
+Write all three patients as the [design matrix](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) $X$, with a column of ones in front, so $X$ is $3 \times 3$ here. Put the three weights in a column vector $w$, bias first. The gradient, the column of all three slopes, is:
 
-The first half of the step runs forward: every prediction, then every error, all from the starting weights.
+$$
+\nabla J = \frac{1}{N}
+  X^T (Xw - y)
+$$
+
+$X^T$ is $X$ with its rows and columns swapped. The error here is $\hat{y} - y = Xw - y$, prediction minus target. The [chain-rule post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) started from $e = y - \hat{y}$, its negative, and the matrix-form post wrote $-X^T e / N$. The minus sign moves into the error; the resulting vector is the same.
+
+The update rule adjusts every weight against its own slope, all at once:
+
+$$
+w \leftarrow w - \eta \, \nabla J
+$$
+
+## Forward: predictions and errors
+
+Multiply $X$ by $w$ to get the three predictions. For patient 1:
+
+$$
+\begin{aligned}
+\hat{y}_1 &= 5 - 0.03 \times 35 \\
+  &\quad - 0.03 \times 80 \\
+  &= 5 - 1.05 - 2.40 \\
+  &= 1.55
+\end{aligned}
+$$
+
+The three predictions are 1.55, 1.85, and 1.10. Subtract the true values to get the errors: $-0.26$, $0.63$, $-0.61$. Patients 1 and 3 are predicted too low; patient 2 too high.
 
 ```figure
 forward
-Forward. X times w gives the three predictions; patient 1's row gives 5 − 1.05 − 2.40 = 1.55. Subtracting the true values gives the errors: patients 1 and 3 are predicted too low, patient 2 too high.
+The matrix product X times w gives the predictions. Patient 1's row is highlighted: 5 minus 1.05 minus 2.40 equals 1.55. Below, predictions minus true values give the three errors.
 ```
 
-The second half runs backward, from the errors to new weights. Each row of $X^T$ belongs to one weight, so it gives that weight's sum of error times input.
+## Backward: from errors to new weights
+
+Each row of $X^T$ belongs to one weight: the first row is all ones (for the bias), the second is the BMI values, and the third is the DP values. Multiplying a row by the error column gives that weight's total of error-times-input.
+
+Take the DP row as an example:
+
+$$
+\begin{aligned}
+&80 \times (-0.26) \\
+&+ 80 \times 0.63 \\
+&+ 100 \times (-0.61) \\
+&= -20.8 + 50.4 - 61.0 \\
+&= -31.4
+\end{aligned}
+$$
+
+Each sum is divided by $N = 3$ to get the slope, then multiplied by $\eta = 0.02$ to get the step. The new weight is the old weight minus the step. For $w_2$: $-0.03 - (-0.2093) = 0.1793$.
+
+All three slopes are negative, so all three weights go up.
 
 ```figure
 backward
-Backward. X transpose times the errors gives one sum per weight. Divided by 3 they are the slopes; times 0.02 they are the steps; old minus step is the new weight, highlighted.
+X transpose times the errors gives the sums. The diastolic row is highlighted. Below, a table shows each weight's old value, slope, step, and new value.
 ```
 
-One update that reads every row is one epoch of batch gradient descent, one pass over the data ([The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/#epochs-one-pass-over-the-data)). Repeating it ten times, each time from the newest weights, is ten epochs.
+## Epochs
 
-## The check: the cost after the step
+One update that reads every row is one step of batch gradient descent. It is also one [epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/), one complete pass over the data. Ten repetitions of this, each starting from the newest weights, would be ten epochs.
 
-The arithmetic says how the weights moved, and nothing about whether the plane now fits better. Before reading on, decide whether the cost went down. The cost before the step comes from the three errors:
+## Did the cost go down?
+
+The arithmetic gives us new weights. It does not tell us whether the plane fits the data any better. Before reading on: do you expect the cost to fall?
+
+The cost before the step uses the errors we already computed. Add their squares, then divide by $2N$:
 
 $$
-J = \frac{(-0.26)^2 + 0.63^2 + (-0.61)^2}{2 \times 3} = \frac{0.8366}{6} = 0.1394
+\begin{aligned}
+&(-0.26)^2 + 0.63^2 + (-0.61)^2 \\
+&\quad = 0.8366 \\
+J &= \frac{0.8366}{2 \times 3} = 0.1394
+\end{aligned}
 $$
 
-With the new weights the predictions are 21.02, 20.54 and 24.36, against true values between 1.2 and 1.8, and the cost is 209.2.
+After the step, the new weights give predictions of 21.02, 20.54, and 24.36. The true values are still 1.81, 1.22, and 1.71. The errors are now 19.21, 19.32, and 22.65. The cost: 209.2.
+
+The cost went from 0.14 to 209. The step flew past the lowest point of the cost surface and landed much higher on the other side. A second step at the same rate brings the cost to about 5.96 million. Training [diverges](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
+
+A sign that the learning rate is too large: the cost of batch descent rises after a step. (This assumes you computed the gradient correctly. A wrong sign in the update also makes the cost rise.)
 
 ```figure
 after
-Each patient on one scale of risk. Before the step each prediction (grey ring) sits next to the true value (dot). After it, each prediction (accent ring) is about 20 too high. Most of the jump comes from the diastolic weight.
+One scale of risk from 0 to 25. In each row the true value (dot) and the before-step prediction (grey ring) sit close together near 1 to 2. The after-step prediction (accent ring) is around 21 to 24. Each jump is split into a short BMI part and a long diastolic part.
 ```
 
-The step went far past the lowest point of the cost and landed much higher on the other side. A step that raises the cost is the first sign that training diverges ([The learning rate sets the size of each step](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/#the-learning-rate-sets-the-size-of-each-step)), and here a second step takes the cost to about 6 million.
+## Why the step explodes
 
-The reason is the size of the inputs. Each error is multiplied by DP, 80 to 100, so the slope of $w_2$ is the largest, and every prediction then multiplies the change in $w_2$ by DP again. That alone raises each prediction by 16.7 to 20.9, while the true values are all below 2.
+DP values are 80 to 100. Each error is multiplied by DP to form the slope for $w_2$, so here that slope is the largest of the three in size. Each prediction then multiplies the change in $w_2$ (which is 0.2093) by DP again. That alone raises the predictions by 16.7, 16.7, and 20.9. All true values are below 2.
 
-There are two fixes, and the arithmetic of the step stays the same in both:
+The BMI weight adds another 1.9 to 2.7. The bias adds 0.0016.
 
-- **A smaller learning rate.** On these three rows the cost falls at every step only when $\alpha$ is below about 0.000235, and progress at such a rate is very slow. The Machine Learning post walks both rates step by step in [The next steps](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/#the-next-steps).
-- **Scaled features.** Bring BMI and DP to a common scale before training, for example by standardizing each column to mean 0 and standard deviation 1 ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/), [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/)). Then no input dominates the slopes, and a much larger rate is safe.
+Large inputs count twice: once when they amplify the slope, and once when the changed weight is multiplied back by the same large input in the next prediction.
 
-A classifier is trained by the same update, with a slope of the same form; only the model and the loss differ ([Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), worked with numbers in [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)).
+## Two fixes
+
+The forward and backward arithmetic is exactly the same in both cases. Only the numbers going in change.
+
+**A smaller learning rate.** From these starting weights on these three rows, the cost falls at every step only for $\eta$ below about 0.000235. Progress is then very slow. At $\eta = 0.0001$: cost 0.1394, then 0.1323 after 1 step, 0.1315 after 100 steps. The [Machine Learning post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/) shows walks at several rates on the same data.
+
+**Scaled features.** Bring BMI and DP to a common scale before training, for example by [standardizing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) each column to mean 0 and standard deviation 1 ([also covered here](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/)). Then neither feature dominates the slopes because of its units, and a much larger rate is safe.
+
+A check on these patients: both columns standardized, starting from the same plane, $\eta = 0.5$. The cost drops from 0.1394 to 0.0349 in one step, a quarter of what it was. The upper limit on the rate for these scaled columns is about 2, against 0.000235 for the raw ones. A larger rate is safe, but not any rate.
+
+## What comes next
+
+A classifier with a sigmoid output and binary cross-entropy loss is trained by the same update: the slope has the same form, error times input. The model and the loss function differ. The [later post on binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) derives the slope; a [later post on stochastic gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) walks through a classifier's steps with numbers, covering batch, stochastic, and mini-batch variants.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $N$, $d$ | "capital N", "d": number of rows (3), number of features (2) |
+| $X$ | "X": the design matrix, one row per patient, a 1 in front |
+| $X^T$ | "X transpose": rows and columns swapped |
+| $y$, $\hat{y}$ | "y", "y hat": true risk, predicted risk |
+| $w_0$, $w_1$, $w_2$ | "w zero", "w one", "w two": bias, BMI weight, DP weight |
+| $J$ | "J": the cost, half the mean squared error |
+| $\nabla J$ | "nabla J": the gradient, one slope per weight |
+| $\eta$ | "eta": the learning rate, also written $\alpha$ |
 
 ## What to remember
 
-- One batch step is forward then backward: $\hat{y} = Xw$, errors $\hat{y} - y$, slopes $X^T(\hat{y} - y)$ divided by $m$, then $w \leftarrow w - \alpha$ times the slopes. For the bias the input is 1.
+- One batch step, forward then backward: predictions $\hat{y} = Xw$, errors $\hat{y} - y$, slopes $X^T(\hat{y} - y)$ divided by $N$, then $w \leftarrow w - \eta \,\nabla J$. The bias input is always 1.
 - One update over all rows is one epoch of batch gradient descent.
-- Compute the cost before and after a step. Here it rose from 0.14 to 209: the rate is too large for unscaled inputs of size 80 to 100.
-- The fix is a much smaller rate, or scaled features.
+- Compute the cost before and after a step. Here it went from 0.14 to 209: a rate of 0.02 is far too large for unscaled inputs of 80 to 100.
+- Fix: use a much smaller rate, or scale the features first.
 
 ## Test yourself
 
-1. Divide both features by 100, so BMI is 0.35, 0.25, 0.30 and DP is 0.80, 0.80, 1.00. Which starting weights give the same three predictions as before? From them, do one step with $\alpha = 0.02$, and say whether the cost falls.
-2. The same model is trained on 1,000 patients. Give the sizes of $X$, $w$ and $X^T(\hat{y} - y)$, and say what number the sums are divided by.
-3. The update above is repeated ten times. How many epochs is that, and how many updates? If the weights were instead updated after each patient, how many updates would one epoch hold?
-4. Draw the neuron of this problem from memory: its inputs, its starting weights, and what it does with the sum. Mark which weight is the bias and what input it multiplies.
+1. Both features divided by 100: BMI becomes 0.35, 0.25, 0.30 and DP becomes 0.80, 0.80, 1.00. Which starting weights give the same three predictions as before? From those weights, take one step with $\eta = 0.02$. Does the cost fall?
+
+2. Same model, 1,000 patients. What are the sizes of $X$, $w$, and $X^T(\hat{y} - y)$? What are the sums divided by?
+
+3. The update on the three patients repeated ten times: how many epochs, and how many weight updates? If instead the weights were updated after each patient, how many updates in one epoch?
+
+4. Draw the neuron from memory: inputs, starting weights, what it does with the sum. Mark the bias and the input it multiplies.
+
+5. After the step every prediction is about 20 too high. Without working out the numbers: what is the sign of each slope in the second step, and which way does each weight move?
 
 > **Answers.**
 >
-> 1. $w = (5, -3, -3)$: each feature is 100 times smaller, so its weight must be 100 times larger. The errors are unchanged, so the sums are $-0.24$, $-0.1165$ and $-0.314$, the slopes $-0.08$, $-0.03883$ and $-0.10467$, and the new weights $5.0016$, $-2.99922$ and $-2.99791$. The predictions become 1.5535, 1.8535 and 1.1039, and the cost falls from 0.13943 to 0.13906. The rate that blew up on the raw features is safe here, though progress is slow.
-> 2. $X$ is $1000 \times 3$, $w$ is $3 \times 1$, and $X^T(\hat{y} - y)$ is $3 \times 1$, one sum per weight. The sums are divided by $m = 1000$.
-> 3. Ten epochs and ten updates: batch descent updates once per pass. Updating after each patient gives three updates per epoch, which is stochastic gradient descent ([Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)).
-> 4. Three inputs: 1, BMI and DP, with weights 5, $-0.03$ and $-0.03$. The neuron adds the three products and passes the sum on unchanged (the identity activation), so $\hat{y}$ is the sum. The bias is $w_0 = 5$, and it multiplies the constant input 1.
+> 1. $w = (5,\; -3,\; -3)$. Each feature is 100 times smaller, so its weight must be 100 times larger to give the same product. The errors are unchanged, so the cost before the step is still 0.1394. The sums are $-0.24$, $-0.1165$, $-0.314$. The slopes are $-0.08$, $-0.03883$, $-0.10467$. New weights: 5.0016, $-2.99922$, $-2.99791$. Predictions: 1.5535, 1.8535, 1.1039. Cost: 0.13906. It falls. The same rate that blew up on the raw features is safe here, though progress is slow.
+>
+> 2. $X$ is $1000 \times 3$, $w$ is $3 \times 1$, $X^T(\hat{y} - y)$ is $3 \times 1$ (one sum per weight). Divided by $N = 1000$.
+>
+> 3. Ten epochs, ten updates. Batch descent updates once per pass. With per-patient updates: three updates per epoch. That is [stochastic gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
+>
+> 4. Inputs: 1, BMI, DP. Weights: $w_0 = 5$, $w_1 = -0.03$, $w_2 = -0.03$. The neuron adds the three products and passes the sum on unchanged (identity activation), so $\hat{y}$ is the sum. The bias is $w_0 = 5$, and it multiplies the constant input 1.
+>
+> 5. All three errors are positive (predictions too high). All inputs are positive (the constant 1, BMI, and DP). So every product of error times input is positive, every slope is positive, and every weight goes down. The errors are far larger than at the start (about 20 against about 0.6), so the step back is far longer than the first step, overshooting past the lowest point again. The new weights would be approximately 4.594, $-12.18$, $-35.47$, giving predictions around $-3{,}100$ to $-3{,}900$.
 
 ## Figures
 

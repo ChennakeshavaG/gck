@@ -86,7 +86,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook
 - [ ] deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips
 - [ ] deep-neural-networks/week-03: week page and link check
-- [ ] deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients
+- [x] deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients
 - [ ] deep-neural-networks/week-04/02-from-regression-to-classification
 - [ ] deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression
 - [ ] deep-neural-networks/week-04/04-binary-cross-entropy
