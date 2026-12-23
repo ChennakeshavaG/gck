@@ -1,56 +1,86 @@
 ---
-title: "[Draft] The perceptron: a neuron that draws a line"
+title: "The perceptron: a neuron that draws a line"
 date: 2026-11-01
-description: "Each row of data is a point, and a neuron with two inputs draws a straight line among the points. A perceptron adds one rule, output 1 when the weighted sum is at least 0, and with the right weights that line computes the AND gate."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A single neuron with a step function splits data points with a straight line, enough to compute AND by hand."
 ---
 
-[From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/) built one neuron. It multiplies each input by a weight, adds the results and a bias, and gives one number, $z = w_1x_1 + \dots + w_nx_n + b$. The inputs come from the data, so learning can change only the weights and the bias. What changing them does can be drawn: each row of data is a point, a neuron with two inputs draws a straight line among the points, and training moves that line. With one more rule, which turns $z$ into 0 or 1, the neuron becomes a perceptron, and a perceptron can already compute simple logic.
+A neuron takes inputs, multiplies each by a weight, adds the results together with a bias, and produces one number: the [weighted sum](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/) $z = w_1 x_1 + \dots + w_d x_d + b$, where $d$ is the number of inputs. The inputs come from the data. Learning can change only the weights and the bias.
+
+That raises a question: what does changing them actually do? It turns out we can draw the answer. Each row of data becomes a point. For a neuron with two inputs, each setting of the weights and bias becomes a straight line among those points, and training moves the line. Add one more rule, turning $z$ into 0 or 1, and the neuron becomes a **perceptron**, already enough for simple logic such as AND.
 
 ## Every row is a point
 
+A data set with two [features](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/) gives each row an $x_1$ and an $x_2$. Two numbers are the coordinates of a point in a plane. A hundred rows give a hundred points.
+
+| $x_1$ | $x_2$ | $y$ |
+| --- | --- | --- |
+| 2 | 3 | 3 |
+| 5 | 3 | 4 |
+| 7 | 3 | 5 |
+
+The first row is the point (2, 3). The label $y$ is not an axis; it goes with each point as a tag.
+
 ```figure
 points
-The first row of the table, x1 = 2 and x2 = 3, is the point (2, 3) in the plane on the right. The plot has one axis per feature; the label y is not an axis and goes with each point.
+Three rows of data beside a plot of their three points, with the first row and its point highlighted. One axis per feature. The label y tags each point but is not an axis.
 ```
 
-A data set with two features can be drawn. Each row gives two numbers, $x_1$ and $x_2$, and two numbers are the coordinates of a point in a plane. A hundred rows are a hundred points.
+The space whose axes are the features is called the **feature space**. Three features give three axes, three dimensions. $d$ features give $d$ axes and $d$ dimensions. More than three cannot be drawn, but the idea works the same way: [each row is a point with $d$ coordinates](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).
 
-The space whose axes are the features is the **feature space**. Three features need three axes, and $n$ features need $n$ axes: a space of $n$ dimensions, which cannot be drawn but works the same way, with each row a point that has $n$ coordinates ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). A row read into a `double[]` of length $n$ is already that point.
+If you read a row into a `double[]` of length $d$ in Java, you already have that point.
 
 ## Learning is picking a line
 
-When the rows belong to two classes, drawn here as triangles and squares, a straight line can often split them. A neuron with two inputs gives one such line for each setting of $w_1$, $w_2$ and $b$ (shown further down). So the same equation with different numbers gives different lines, all members of one family of models.
+Suppose the rows belong to two classes, drawn as triangles and squares. A straight line can often split them, though not always.
 
-Before reading the error above each panel, pick the line that splits the shapes best.
+A neuron with two inputs produces one such line for each setting of $w_1$, $w_2$ and $b$ (why that is so comes later in this post). The same equation with different numbers gives different lines: one family of models.
+
+Before looking at the figure below, here is a question: six lines are drawn through the same twelve points. Without reading the error above each panel, which line splits the shapes best?
 
 ```figure
 candidates
-Six settings of the same equation give six lines, numbered in the order a search might try them. Each line calls its tinted side triangle and the other side square. A shape drawn as an outline is on the wrong side of its line. Line 4 leaves none on the wrong side and has the smallest error.
+Six small panels, each with the same twelve points, six triangles and six squares. Each panel draws one line, numbered in the order a search might try them. The side the line calls triangle is tinted. A point on the wrong side of its line is drawn as an outline. The error, the share of points wrong, is above each panel.
 ```
 
-A search starts from random weights and a random bias, so its first line can be anywhere: line 1 is far to the left, with every square on the wrong side. Each change of the parameters gives a new line. Lines 2 and 3 come closer, and line 4 splits the shapes exactly. A search that overshoots tips too far, as lines 5 and 6 do, and its error rises again; it comes back to the line with the smallest error, line 4.
+A search starts from random weights and a random bias, so the first line can be anywhere. Line 1 sits far to the left, putting all six squares on the wrong side. Each change of the parameters gives a new line. Lines 2 and 3 come closer. Line 4 splits the shapes exactly.
 
-The error above each panel is the mean squared error ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)):
+| Line | Wrong, of 12 | Error |
+| --- | --- | --- |
+| 1 | 6 | 0.50 |
+| 2 | 4 | 0.33 |
+| 3 | 2 | 0.17 |
+| 4 | 0 | 0.00 |
+| 5 | 1 | 0.08 |
+| 6 | 3 | 0.25 |
+
+A search that overshoots tips too far: lines 5 and 6 have rising error again. Eventually the search comes back to line 4, the line with the smallest error.
+
+The error here is the [mean squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/):
 
 $$
-E = \frac{1}{N} \sum_{i=1}^{N} \left( \hat{y}_i - y_i \right)^2
+E = \frac{1}{N}
+\sum_{i=1}^{N}
+\left( \hat{y}_i - y_i \right)^2
 $$
 
-Here $N$ is the number of points, $y_i$ is the true class of point $i$ (1 for a triangle, 0 for a square) and $\hat{y}_i$ is the class the line gives it. Each prediction is 0 or 1, so each squared difference is 0 for a point on the right side and 1 for a point on the wrong side, and the mean is the share of points on the wrong side. Line 2 puts 4 of the 12 points on the wrong side, an error of $4/12 = 0.33$.
+$N$ is the number of points. $y_i$ is the true class of point $i$: 1 for a triangle, 0 for a square. $\hat{y}_i$ is the class the line gives it, also 1 or 0.
 
-This is what training means for every network: the **objective of training** is to make the loss (the error $E$ above) as small as possible by changing the parameters, the weights and the biases. The inputs stay fixed, because they are the data in which a pattern is being looked for. A real learning algorithm does not try lines at random: it uses the error to work out which way to move each parameter.
+Because every prediction and every true class is 0 or 1, the squared difference is 0 when the point is on the right side and 1 when it is on the wrong side. So the mean is simply the share of points on the wrong side. Line 2, for example: $4/12 = 0.33$. This simplification holds only because both values are restricted to 0 or 1.
+
+The **objective of training** is to make the loss (the error $E$ here) as small as possible by changing the parameters, i.e. the weights and biases. That is true of every network in this course.
+
+The inputs stay fixed: they are the data in which a pattern is being looked for. And a real learning algorithm does not try lines at random. It uses the error to work out which way to move each parameter.
 
 ## The perceptron
 
-```figure
-perceptron
-A perceptron with two inputs. The weighted sum z goes through one more stage, the step, before it leaves as the output.
-```
-
-A **perceptron** is the simplest artificial neuron, introduced by Frank Rosenblatt in 1958. It computes the weighted sum and then applies one rule to it:
+The **perceptron**, introduced by Frank Rosenblatt in 1958, is the simplest neuron with an activation function. It computes the weighted sum, then applies one rule:
 
 $$
-z = w_1 x_1 + w_2 x_2 + b, \qquad
+z = w_1 x_1 + w_2 x_2 + b
+$$
+
+$$
 \hat{y} =
 \begin{cases}
 1 & \text{if } z \ge 0 \\
@@ -58,84 +88,129 @@ z = w_1 x_1 + w_2 x_2 + b, \qquad
 \end{cases}
 $$
 
-Here $x_1$ and $x_2$ are the inputs, $w_1$ and $w_2$ their weights, $b$ the bias (the weight on an input that is always 1), $z$ the weighted sum and $\hat{y}$ the output. With $n$ inputs the sum has $n$ terms and the rule stays the same.
+$x_1$ and $x_2$ are the inputs. $w_1$ and $w_2$ are the weights. $b$ is the [bias, the weight on an input that is always 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/). $z$ is the weighted sum. $\hat{y}$ is the output. With $d$ inputs, there are $d$ products in the sum plus $b$, but the same rule applies.
+
+```figure
+perceptron
+A perceptron drawn left to right. Inputs 1, x1 and x2 carry weights b, w1 and w2 into a node holding z. A highlighted box applies the step function. The output is y-hat. An arrow below points forward.
+```
+
+The rule is called the **step function**. It outputs 0 for every negative $z$, then jumps to 1 at $z = 0$ and stays there. When $z = 0$ exactly, it gives 1.
 
 ```figure
 step
-The step function. Every negative z gives 0; at z = 0 the output jumps to 1 and stays there. The filled dot shows that z = 0 itself gives 1.
+The step function plotted. Zero for every negative z, jumping to one at z equals zero. A hollow dot shows that zero is not reached at that point; a filled dot shows that the output is one.
 ```
 
-This rule is the **step function**. A function applied to the weighted sum before the value leaves a neuron is called an activation function, and the step is the perceptron's. [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) covers activation functions in full.
+An **activation function** is a function applied to the weighted sum before the value leaves the neuron. The step function is the perceptron's activation function. (A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) covers activation functions in full.)
 
-The step is also called a threshold, because it compares the weighted inputs with a cut-off: $z \ge 0$ is the same as $w_1x_1 + w_2x_2 \ge -b$. So the bias sets the cut-off, and the rule can always cut at 0 without losing anything.
+The step function is also called a **threshold**: it compares $z$ with a cut-off. Writing out the condition, $z \ge 0$ is the same as $w_1 x_1 + w_2 x_2 \ge -b$. So the bias sets the cut-off, and the rule can always cut at 0 without losing anything, because $b$ is free to be any number.
 
-The output takes one of two values, so a perceptron is a classifier with two classes. The classical perceptron writes them as 1 and $-1$; here they are 1 and 0, which suit logic gates, and the two forms work the same way.
+Because there are only two output values, a perceptron is a classifier with two classes. The classical perceptron writes those outputs as 1 and $-1$. Here we use 1 and 0, which suit logic gates. The weighted sum, the line, and the two sides are the same; only the names for the answers differ.
 
 ## The AND gate, by hand
 
-A **logic gate** takes inputs that are each 0 or 1 and gives an output of 0 or 1. Its **truth table** lists the output for every combination of inputs. The AND gate gives 1 only when both inputs are 1:
+A **logic gate** takes inputs that are each 0 or 1 and produces an output of 0 or 1. Its **truth table** lists the output for every combination of inputs. AND outputs 1 only when both inputs are 1:
 
-| $x_1$ | $x_2$ | $y$ | Class |
-| --- | --- | --- | --- |
-| 0 | 0 | 0 | $C_0$ |
-| 0 | 1 | 0 | $C_0$ |
-| 1 | 0 | 0 | $C_0$ |
-| 1 | 1 | 1 | $C_1$ |
+| $(x_1, x_2)$ | $y$ | Class |
+| --- | --- | --- |
+| (0, 0) | 0 | $C_0$ |
+| (0, 1) | 0 | $C_0$ |
+| (1, 0) | 0 | $C_0$ |
+| (1, 1) | 1 | $C_1$ |
 
-Read as data, the table has four rows, two features and a label. The rows with output 0 form class $C_0$ and the row with output 1 forms class $C_1$, so this is a classification problem with two classes. The task is to find weights with which $\hat{y} = y$ on every row.
+Read as data, this is four rows, two features, one [label](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/). Output 0 is class $C_0$ (three rows), output 1 is class $C_1$ (one row). So this is [classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/) with two classes.
 
-Take $w_1 = 1$, $w_2 = 1$ and $b = -1.5$. These numbers were picked by hand to test the perceptron; no training has happened yet. For each row, put its $x_1$ and $x_2$ into the sum. The input on the bias is always 1, so the bias adds $1 \times (-1.5)$ on every row.
+The task: find weights and a bias so that $\hat{y} = y$ on every row.
+
+Take $w_1 = 1$, $w_2 = 1$, $b = -1.5$. These are picked by hand to test the perceptron, not random and not trained. For each row, we put its $x_1$ and $x_2$ into the sum. The input on the bias is always 1, so the bias adds $1 \times (-1.5)$ on every row.
 
 ```figure
 androw
-Row 4 of the AND table goes through the perceptron. The sum is 0.5, which is at least 0, so the output is 1, the AND of 1 and 1.
+Row 4 going through the perceptron. Inputs are all 1. The weighted sum is 1 times 1 plus 1 times 1 plus 1 times negative 1.5, equal to 0.5. That is at least 0, so y-hat equals 1, which is AND of 1 and 1.
 ```
 
-All four rows:
+Here are all four rows, with $z = x_1 + x_2 - 1.5$:
 
-| Row | $x_1$ | $x_2$ | $z = x_1 + x_2 - 1.5$ | $\hat{y}$ | $y$ |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 0 | 0 | $-1.5$ | 0 | 0 |
-| 2 | 0 | 1 | $-0.5$ | 0 | 0 |
-| 3 | 1 | 0 | $-0.5$ | 0 | 0 |
-| 4 | 1 | 1 | $0.5$ | 1 | 1 |
+| Row | $z$ | $\hat{y}$ and $y$ |
+| --- | --- | --- |
+| 1: (0, 0) | $-1.5$ | 0 and 0 |
+| 2: (0, 1) | $-0.5$ | 0 and 0 |
+| 3: (1, 0) | $-0.5$ | 0 and 0 |
+| 4: (1, 1) | $0.5$ | 1 and 1 |
 
-To see whether there is any error, apply the step to each $z$: the three negative sums give 0 and the one positive sum gives 1. Then compare each $\hat{y}$ with the true $y$ from the truth table. They agree on all four rows, so the error is 0 and this perceptron computes AND.
+The step function turns three negative sums into 0 and one positive sum into 1. Comparing each $\hat{y}$ with the true $y$: all four agree. The error is 0, and this perceptron computes AND.
 
-These weights are not the only ones that work. With $w_1 = w_2 = 0.75$ and $b = -1$ the sums are $-1$, $-0.25$, $-0.25$ and $0.5$, which give the same outputs. Any setting that keeps the first three sums below 0 and the fourth at 0 or above will do. Multiplying all three numbers by the same positive number, such as $w_1 = w_2 = 10$ and $b = -15$, multiplies every $z$ by it and leaves every sign, and so every output, as it was.
+### Many weights work
 
-Picking the numbers by hand only tests them. Training is the search for weights and a bias with which the rule gives the right output on every row. The next post, [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), runs that search for NOT and OR.
+Where do numbers like $w_1 = 1$, $w_2 = 1$, $b = -1.5$ come from? Write one condition per row, then find numbers that meet all four. Rows with $y = 0$ need $z < 0$, and the row with $y = 1$ needs $z \ge 0$:
 
-Some parts were chosen before any numbers were tried: the weighted sum plus a bias, and the rule that turns it into 0 or 1, follow from two inputs and an answer that is one of two classes (three classes would need a different output rule), while where the cut sits is left to the bias. This form is a hypothesis about what kind of function fits the data, and training looks for numbers that make it fit. When none exist, as for XOR in [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), the form has to change.
+| Row | $z$, and what AND needs |
+| --- | --- |
+| (0, 0) | $b < 0$ |
+| (0, 1) | $w_2 + b < 0$ |
+| (1, 0) | $w_1 + b < 0$ |
+| (1, 1) | $w_1 + w_2 + b \ge 0$ |
+
+For example, pick $b = -1$. That meets the first condition. Then $w_1 < 1$, $w_2 < 1$, and $w_1 + w_2 \ge 1$. Setting $w_1 = w_2 = 0.75$ meets all three. The sums become $-1$, $-0.25$, $-0.25$, $0.5$, and the outputs are 0, 0, 0, 1, the same as before.
+
+Any setting that meets the four conditions computes AND.
+
+You can also multiply all three numbers by the same positive constant: every $z$ is multiplied by that constant, every sign stays the same, and every output stays the same. So $w_1 = 10$, $w_2 = 10$, $b = -15$ also computes AND. (Multiplying by a negative number flips the signs, so that case is not covered by this reasoning.)
+
+Picking weights by hand is testing. **Training** is the search for weights and a bias with which the rule is right on every row. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) runs that search for NOT and OR.
+
+### What was decided before any number
+
+Before we tried a single number, we fixed the form. There are two inputs, so the sum has two weights and a bias. The answer is one of two classes, so the rule gives 0 or 1. Three classes would need a different output rule.
+
+Is the cut-off at 0 chosen for the problem? No. The cut stays at 0 for every problem. Where the cut really falls is set by the bias.
+
+The form is a **hypothesis**: a guess about what kind of function fits the data. Training then looks for numbers that make it fit. Sometimes no such numbers exist, as with XOR (covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). Then the form has to change.
 
 ## The line a perceptron draws
 
+The output changes where $z$ changes sign. The border between the two answers is the set of points where $z = 0$.
+
+For the AND weights, $x_1 + x_2 - 1.5 = 0$, which gives $x_1 + x_2 = 1.5$. That is a straight line through (1.5, 0) and (0, 1.5). On the side away from the origin, $z > 0$ and the perceptron says 1. On the side of the origin, $z < 0$ and it says 0. Points exactly on the line have $z = 0$, so the step gives 1. Which side is which holds for these particular weights, not for every perceptron. The second set of weights, 0.75, 0.75 and $-1$, gives another line, $x_1 + x_2 = 4/3$, dashed in the figure.
+
 ```figure
 andline
-The AND perceptron's boundary, x1 + x2 = 1.5. Only the corner (1, 1), the triangle, lies on the tinted side, where z is at least 0 and the output is 1. The dashed line comes from the second set of weights, 0.75, 0.75 and −1, and splits the corners just as well.
+The four corners of the AND table in the plane. A triangle at (1, 1) has output 1. Squares at the other three corners have output 0. The solid highlighted line from (1.5, 0) to (0, 1.5) separates them, with the tinted side holding only (1, 1). A dashed line from the second set of weights also separates the corners.
 ```
 
-The perceptron's output changes where $z$ changes sign, so the border between its two answers is the set of points where $z = 0$. For the AND weights that is
+That border is the [**decision boundary**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): the border between the region called one class and the region called the other. For a perceptron, the decision boundary is the line $z = 0$.
+
+Every perceptron with two inputs draws one straight line, as long as $w_1$ and $w_2$ are not both 0. The reason is that $w_1 x_1 + w_2 x_2 + b = 0$ is the [equation of a line](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/). If both weights are 0, then $z = b$ everywhere, every point gets the same answer, and there is no line.
+
+To see the slope and intercept, solve for $x_2$ (which requires $w_2 \ne 0$):
 
 $$
-x_1 + x_2 - 1.5 = 0, \quad \text{that is} \quad x_1 + x_2 = 1.5
+x_2 = -\frac{w_1}{w_2}\, x_1
+       - \frac{b}{w_2}
 $$
 
-a straight line through (1.5, 0) and (0, 1.5). On the side away from the origin $z \ge 0$ and the perceptron says 1; on the side of the origin $z < 0$ and it says 0.
+The ratio of the weights sets the tilt of the line. The bias divided by $w_2$ sets where it crosses the $x_2$ axis, at $-b/w_2$. This is the [bias as intercept](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/) once more.
 
-This line is the perceptron's **decision boundary**, the border between the region called one class and the region called the other ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Every perceptron draws one, because $w_1x_1 + w_2x_2 + b = 0$ is the equation of a straight line. Solved for $x_2$ (when $w_2$ is not 0) it shows the slope and the intercept:
+When $w_2 = 0$ and $w_1 \ne 0$, there is no $x_2$ in the equation, and the boundary is a vertical line at $x_1 = -b/w_1$. For example, $w_1 = 1$, $w_2 = 0$, $b = -0.5$ gives the line $x_1 = 0.5$; the output depends on $x_1$ only.
 
-$$
-x_2 = -\frac{w_1}{w_2}\, x_1 - \frac{b}{w_2}
-$$
+With three inputs the boundary is a flat plane. With $d$ inputs it is a [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/). The same condition applies: the weights must not all be 0.
 
-The ratio of the two weights sets the tilt of the line, and the bias, divided by $w_2$, sets where it crosses the $x_2$ axis: the bias as the intercept, as in [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/). The second set of weights gives the dashed line, $x_1 + x_2 = 4/3$. With three inputs the boundary is a flat plane, and with $n$ inputs a hyperplane ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). Whatever its weights, one perceptron draws one straight boundary and nothing else.
+Whatever those weights are, one perceptron draws one straight boundary, never a bent one.
 
-### Try it: move the line
+### Move the line yourself
 
-The demo puts the four corners of a truth table under a perceptron with three sliders, for $w_1$, $w_2$ and $b$. As in the figure above, the tinted side is where the perceptron says 1, a triangle is a row whose true output is 1 and a square a row whose true output is 0. A corner the perceptron gets wrong is drawn as a red outline in place of a filled shape, and the table beside the plot gives $z$, $\hat{y}$ and $y$ for each row.
+The demo below shows a plot with the four corners of a truth table and the line $z = 0$. The tinted side is where the perceptron says 1. A triangle marks a row whose true output is 1; a square marks a row whose true output is 0. A corner the perceptron gets wrong has a red outline and is not filled. Beside the plot, a table shows $z$, $\hat{y}$ and $y$ for each row. Three sliders let you change $w_1$, $w_2$ and $b$, and buttons set the truth table to AND, OR, NAND, NOR or XOR. The reset button goes back to the start.
 
-It starts on AND with $w_1 = w_2 = 1$ and $b = -0.5$, which gets rows 2 and 3 wrong. First work out which values of $b$ fix AND while both weights stay at 1, then check by moving the slider. Then choose OR, NAND (1 unless both inputs are 1) and NOR (1 only when both inputs are 0) and find a setting for each. Moving $b$ slides the line without turning it; moving a weight turns it. Last, choose XOR, which gives 1 when the two inputs differ, and try to get all four rows right.
+It starts on AND with $w_1 = w_2 = 1$ and $b = -0.5$, which gets rows 2 and 3 wrong (only 2 of 4 right).
+
+Try this first: keep both weights at 1. Work out which values of $b$ fix AND, then check with the slider.
+
+Then try OR (1 when at least one input is 1), NAND (1 unless both inputs are 1), and NOR (1 only when both inputs are 0). Find a setting for each. One setting for each gate is in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/).
+
+Notice what the sliders do: moving $b$ slides the line without turning it. Moving one weight turns the line (when the other weight is not 0).
+
+Last, try XOR: 1 when the two inputs differ. Try to get all four rows right.
 
 ```js canvas title="Move the line over the four corners" size=340x420 hide-code
 // The four rows of a two-input truth table, and the true output of each gate.
@@ -166,8 +241,9 @@ var PL = 14, PT = 12, PS = 160;
 function px(x) { return PL + (x + 0.5) / 2 * PS; }
 function py(y) { return PT + PS - (y + 0.5) / 2 * PS; }
 
-// The perceptron: the weighted sum, then the step.
-function zOf(p) { return w1 * p[0] + w2 * p[1] + b; }
+// The perceptron: the weighted sum, then the step. Decimals such as 0.7 are not
+// stored exactly, so the sum is rounded to 0.01: a sum of 0 is then exactly 0.
+function zOf(p) { return Math.round((w1 * p[0] + w2 * p[1] + b) * 100) / 100; }
 function step(z) { return z >= 0 ? 1 : 0; }
 
 // Walk round the plot's four corners and keep the part where z >= 0.
@@ -406,62 +482,101 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-With both weights at 1, AND needs $1 + b < 0$ for rows 2 and 3 and $2 + b \ge 0$ for row 4, so $b$ can be anything from $-2$ up to, but not including, $-1$. No setting gets all four XOR rows right; [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) shows why.
+With both weights at 1, here is the reasoning for AND. Row 1 needs $b < 0$. Rows 2 and 3 need $1 + b < 0$, so $b < -1$. Row 4 needs $2 + b \ge 0$, so $b \ge -2$. Together: $-2 \le b < -1$. The value $-2$ counts (it makes row 4's sum exactly 0, which the step turns into 1), but $-1$ does not (it makes rows 2 and 3's sums exactly 0, which the step turns into 1 instead of the needed 0).
+
+For XOR, no setting gets all four rows right. The [reason](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) comes in a later post.
 
 ## A threshold turns a number into a class
 
+A question worth asking: the gates above are all classification. Does a neural network only classify? No.
+
+The weighted sum $z$ is an ordinary number that can take any value. The step function is what turns it into a class. That is the link between the two kinds of [supervised learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/).
+
+**Regression** predicts a continuous value, anything on a scale. Example: a price of 520, 3,500 or 5,000 rupees per square foot. **Classification** predicts one of a fixed set of values. \{0, 1\} is two classes. \{$-1$, 0, 1\} is three. \{0, 1, 2, 3\} is four.
+
+A threshold on a regression output gives a class. Take this rule: a price below 3,000 rupees per square foot gives 0, and 3,000 or more gives 1. Here 1 means a premium home. Every price falls on one side, with exactly 3,000 included. A model that predicts prices now answers a yes-or-no question: 520 gives 0, while 3,500 and 5,000 give 1.
+
 ```figure
 cut
-Two number lines with the same shape. Prices of 3,000 or more give 1, and lower prices give 0. The perceptron does the same to z, cutting at 0.
+Two number lines, same shape. Top: price per square foot with dots at 520, 3,500 and 5,000, and a cut at 3,000. Bottom: the AND perceptron sums at negative 1.5, negative 0.5, negative 0.5 and 0.5, with a cut at 0. The tinted side gives output 1 in both cases.
 ```
 
-The perceptron's sum $z$ is an ordinary number that can take any value; the step turns it into a class. This is the link between the two kinds of supervised learning ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)). **Regression** predicts a continuous value, one that can be anything on a scale, such as a price of 520, 3,500 or 5,000 rupees per square foot. **Classification** predicts one of a fixed set of values: {0, 1} is a problem with two classes, {$-1$, 0, 1} one with three and {0, 1, 2, 3} one with four.
+The perceptron does the same thing to $z$, cutting at 0. If you give out $z$ itself, that is regression. Apply the step to $z$, and it becomes classification.
 
-A threshold turns a regression output into a class. Take the rule "a price below 3,000 rupees per square foot gives 0, and a price of 3,000 or more gives 1", with 1 meaning a premium home. Every price falls on one side of 3,000, so a model that predicts prices now answers a question with two classes. The perceptron does the same to $z$, with its cut at 0. If it gave out $z$ itself, it would be doing regression; with the step on $z$, it does classification.
+Some applications: tomorrow's closing price of a stock is regression (a number on a scale). Deciding whether a photo shows a dog, a cat or a tiger is classification (three classes).
 
-The examples so far, logic gates split by a line, are all classification, and the same neuron without the step predicts a number. Predicting tomorrow's price of a stock is regression, and deciding whether a photo shows a dog, a cat or a tiger is classification. Networks do both: week 3 builds one neuron for regression ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)), and week 4 trains one neuron for classification ([From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/)).
+Networks do both. [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) comes in week 3. [One neuron trained for classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/) comes in week 4.
 
-Cutting the raw sum at 0 is the perceptron's way. The classifying neuron of week 4 first passes the sum through a sigmoid, an S-shaped function that turns any number into one between 0 and 1, read as a probability, and cut that at 0.5. The sigmoid is 0.5 exactly when $z = 0$, so the cut lands in the same place, and the output also says how sure the neuron is.
+Cutting the raw sum is the perceptron's way. The week 4 neuron first passes $z$ through a [**sigmoid**](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) (covered in a later post): an S-shaped function that takes any number in and returns a number between 0 and 1, read as the probability of class 1. The classification cut then goes at 0.5. The sigmoid is 0.5 exactly at $z = 0$, above 0.5 for $z > 0$, and below 0.5 for $z < 0$, so the cut lands in the same place. The gain is that the output also says how sure the neuron is.
 
 ## The four parts, for a perceptron
 
-[How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) split every learning problem into four parts. For a perceptron on logic gates they are:
+Every [learning problem has four parts](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/): data, model, objective, and learning algorithm. For a perceptron on logic gates:
 
 | Part | For the perceptron |
 | --- | --- |
-| Data | the rows of a truth table: the inputs and the right output |
-| Model | the perceptron: a weighted sum, then the step |
-| Objective | how far the outputs $\hat{y}$ are from the right outputs, such as the share of rows wrong |
-| Learning algorithm | the perceptron learning algorithm, in [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) |
+| Data | rows of a truth table: the inputs and the right output |
+| Model | weighted sum, then the step |
+| Objective | how far the outputs are from the right ones, such as the share of rows wrong |
+| Learning algorithm | the perceptron learning algorithm |
 
-The right output for a row is often written $t$, for **target**, in place of $y$; both mean the ground truth the model is checked against. With $n$ inputs a perceptron has $n + 1$ numbers to learn, the $n$ weights and the bias. AND needed three, and here they were found by hand.
+The perceptron learning algorithm is covered in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/).
+
+The right output of a row is often written $t$, for **target**, in place of $y$. It means the same thing: the ground truth the model is checked against.
+
+With $d$ inputs, a perceptron has $d + 1$ numbers to learn: $d$ weights and the bias. For AND that is 3. Here we found them by hand.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x_1$, $x_2$ | "x one", "x two": the inputs, one per feature |
+| $d$ | "d": the number of inputs |
+| $w_1$, $w_2$ | "w one", "w two": the weights |
+| $b$ | "b": the bias |
+| $z$ | "z": the weighted sum, bias included |
+| $\hat{y}$ | "y hat": the output, 0 or 1 |
+| $y$, $t$ | "y", "t": the right answer, the target |
+| $E$ | "E": the error, here the mean squared error |
+| $N$ | "capital N": the number of points |
+| $C_0$, $C_1$ | "C zero", "C one": the class of rows with output 0, and with output 1 |
 
 ## What to remember
 
-- Each row of data is a point in the feature space, which has one axis per feature.
-- Each setting of the weights and the bias is one line. Training looks for the setting with the smallest loss, and changes only the parameters, never the inputs.
-- A perceptron computes $z = w_1x_1 + w_2x_2 + b$ and outputs 1 if $z \ge 0$ and 0 otherwise. That rule is the step function, the perceptron's activation function.
-- With $w_1 = w_2 = 1$ and $b = -1.5$ a perceptron computes AND: $z = -1.5, -0.5, -0.5, 0.5$. Many other weights work too.
-- Its decision boundary is the line $z = 0$, for AND $x_1 + x_2 = 1.5$. The weights tilt the line and the bias moves it. One perceptron draws only a straight boundary.
-- Giving out $z$ itself is regression; a threshold on $z$ makes it classification, in the same way that a cut at 3,000 turns a price into a class.
+- A row of data is a point in the feature space, one axis per feature.
+- Two inputs: each setting of weights and bias gives one line. Training looks for the setting with the smallest loss. It changes the parameters, never the inputs.
+- Perceptron: $z = w_1 x_1 + w_2 x_2 + b$, output 1 if $z \ge 0$, else 0. That rule is the step function, its activation function.
+- $w_1 = w_2 = 1$, $b = -1.5$ computes AND: $z = -1.5, -0.5, -0.5, 0.5$. Many other weights work too: any that meet one condition per row.
+- The decision boundary is the line $z = 0$. For AND, $x_1 + x_2 = 1.5$. The weights tilt it; the bias moves it. One perceptron can only draw a straight boundary.
+- $z$ itself is regression. A threshold on $z$ is classification. Same idea as a cut at 3,000 turning a price into a class.
 
 ## Test yourself
 
-1. A perceptron has $w_1 = 1$, $w_2 = 1$ and $b = -0.5$. Work out $z$ and $\hat{y}$ for the four rows of the AND table. Does it compute AND? Which gate does it compute?
-2. Find the decision boundary of $w_1 = 2$, $w_2 = 1$, $b = -3$: its equation, and where it crosses each axis. Which corners of the unit square get $\hat{y} = 1$?
-3. All three of $w_1 = 1$, $w_2 = 1$ and $b = -1.5$ are multiplied by 10. What happens to each $z$, to each $\hat{y}$ and to the line?
-4. Using the bias from [From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/): show that no perceptron without a bias ($b = 0$) can compute AND with the rule "1 when $z \ge 0$".
-5. Say whether each is regression or classification: (a) a model that predicts a stock's closing price tomorrow; (b) the same model followed by the rule "up if above today's price, down otherwise"; (c) a model that says which of 0 to 9 a handwritten digit is.
-6. Draw from memory the four corners of the AND table, the boundary $x_1 + x_2 = 1.5$, and mark the side where the perceptron says 1.
+1. A perceptron with $w_1 = 1$, $w_2 = 1$, $b = -0.5$. Compute $z$ and $\hat{y}$ for the four rows of the AND table. Does it compute AND? If not, which gate does it compute?
+
+2. Find the decision boundary of $w_1 = 2$, $w_2 = 1$, $b = -3$: its equation, where it crosses each axis, and which corners of the unit square get $\hat{y} = 1$.
+
+3. Multiply the AND weights $w_1 = 1$, $w_2 = 1$, $b = -1.5$ all by 10. What happens to each $z$, each $\hat{y}$, and the line?
+
+4. Show that no perceptron without a bias ($b = 0$) can compute AND with the rule "1 when $z \ge 0$". (Hint: what does the [bias](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/) do to the line?)
+
+5. Regression or classification? (a) A model that predicts a stock's closing price tomorrow. (b) The same model, then the rule "up if above today's price, down otherwise". (c) A model that says which of 0 to 9 a handwritten digit is.
+
+6. Draw from memory the four corners of the AND table and the boundary $x_1 + x_2 = 1.5$. Mark the side where the perceptron says 1.
 
 > **Answers.**
 >
-> 1. $z = -0.5, 0.5, 0.5, 1.5$, so $\hat{y} = 0, 1, 1, 1$. Rows 2 and 3 disagree with AND, so it does not compute AND. It computes OR, which gives 1 when at least one input is 1. Its line, $x_1 + x_2 = 0.5$, cuts off only the corner (0, 0).
-> 2. The boundary is $2x_1 + x_2 = 3$, which crosses the $x_1$ axis at 1.5 and the $x_2$ axis at 3. The sums are $-3$, $-2$, $-1$ and $0$, so only (1, 1) gets $\hat{y} = 1$, and it lies exactly on the line: $z = 0$ counts as 1. This perceptron also computes AND.
-> 3. Each $z$ is 10 times as large: $-15$, $-5$, $-5$, $5$. Every sign stays the same, so every $\hat{y}$ stays the same. The line $10x_1 + 10x_2 - 15 = 0$ is $x_1 + x_2 = 1.5$ again, the same line.
-> 4. With $b = 0$ the row (0, 0) gives $z = w_1 \times 0 + w_2 \times 0 = 0$, whatever the weights. The rule turns $z = 0$ into 1, but AND needs 0 there. A line with no bias always passes through the origin, so it cannot put (0, 0) on the 0 side.
-> 5. (a) Regression: the output is a number on a scale. (b) Classification: the threshold turns the number into one of two classes, up or down. (c) Classification, with ten classes.
-> 6. Four corners at (0, 0), (0, 1), (1, 0) and (1, 1), with (1, 1) in its own class. The line runs from (1.5, 0) to (0, 1.5), and the side away from the origin, which holds only (1, 1), is where the perceptron says 1.
+> 1. $z = -0.5, 0.5, 0.5, 1.5$. $\hat{y} = 0, 1, 1, 1$. Rows 2 and 3 disagree with AND (which needs 0 there), so it does not compute AND. It computes OR: 1 when at least one input is 1. Its line $x_1 + x_2 = 0.5$ cuts off only the corner (0, 0).
+>
+> 2. The equation is $2x_1 + x_2 = 3$. It crosses the $x_1$ axis at 1.5 and the $x_2$ axis at 3. The sums for (0, 0), (0, 1), (1, 0), (1, 1) are $-3, -2, -1, 0$. Only (1, 1) gets $\hat{y} = 1$. It lies exactly on the line, and $z = 0$ counts as 1 by the step rule. This also computes AND.
+>
+> 3. Each $z$ is ten times as large: $-15, -5, -5, 5$. The signs are the same, so every $\hat{y}$ is the same. The line $10x_1 + 10x_2 - 15 = 0$ simplifies to $x_1 + x_2 = 1.5$, the same line.
+>
+> 4. With $b = 0$, row (0, 0) gives $z = w_1 \times 0 + w_2 \times 0 = 0$, whatever the weights. The rule turns $z = 0$ into 1. But AND needs 0 there. A line with no bias always passes through the origin, so (0, 0) is on the line and gets 1, never 0.
+>
+> 5. (a) Regression: a number on a scale. (b) Classification: the threshold turns the number into "up" or "down". (c) Classification: ten classes.
+>
+> 6. Corners at (0, 0), (0, 1), (1, 0) and (1, 1), with (1, 1) alone in class 1. The line runs from (1.5, 0) to (0, 1.5). The side away from the origin says 1 and holds only (1, 1).
 
 ## Figures
 
@@ -651,7 +766,7 @@ The right output for a row is often written $t$, for **target**, in place of $y$
   <text class="fig-note" x="142" y="54" text-anchor="end">1</text>
   <text class="fig-note" x="288" y="104" text-anchor="end">z</text>
   <text class="fig-note" x="156" y="28">ŷ</text>
-  <text class="fig-text" x="160" y="40">ŷ = 1</text>
+  <text class="fig-text" x="190" y="40">ŷ = 1</text>
   <text class="fig-text" x="140" y="100" text-anchor="end">ŷ = 0</text>
 </svg>
 ```
