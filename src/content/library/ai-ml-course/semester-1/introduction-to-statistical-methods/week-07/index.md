@@ -1,7 +1,6 @@
 ---
 title: "Week 7"
 description: "Poisson and normal distributions, the z table, the normal approximation to the binomial, and the move from populations to samples."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 This week adds two distributions and then turns to samples. The Poisson handles counts where there is no fixed number of trials, only an average rate, and the normal curve fits quantities built from many small effects. Both also stand in for a binomial that is too large to add up by hand, so the three sit together and you choose between them. Everything here rests on [week 6](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/), which introduced densities and the binomial, so read the posts in order.

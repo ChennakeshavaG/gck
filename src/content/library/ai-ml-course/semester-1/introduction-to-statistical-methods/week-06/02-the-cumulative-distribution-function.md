@@ -1,7 +1,6 @@
 ---
 title: "The cumulative distribution function"
 date: 2026-12-05
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A running total of the pmf that turns every range question into one subtraction."
 ---
 

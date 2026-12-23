@@ -1,7 +1,6 @@
 ---
 title: "Working with any normal distribution"
 date: 2026-12-12
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Turning real-world normal questions into z-scores, reading the table, and working backwards to find cutoffs, means, or standard deviations."
 ---
 

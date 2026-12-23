@@ -1,7 +1,6 @@
 ---
 title: "Counting: permutations and combinations"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Counting outcomes without listing them: the product rule, factorials, permutations when order matters, combinations when it does not, and how they give probabilities."
 ---
 

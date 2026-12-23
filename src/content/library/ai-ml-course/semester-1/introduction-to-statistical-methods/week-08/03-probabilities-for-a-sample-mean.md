@@ -1,7 +1,6 @@
 ---
 title: "Probabilities for a sample mean, and the finite population correction"
 date: 2026-12-19
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Using the z table to find probabilities for a sample mean, and adjusting the standard error when the sample is a large part of the population."
 ---
 

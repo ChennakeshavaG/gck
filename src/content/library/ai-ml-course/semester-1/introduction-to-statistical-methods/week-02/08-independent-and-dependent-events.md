@@ -1,7 +1,6 @@
 ---
 title: "Independent events, and how they differ from mutually exclusive ones"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Two events are independent when one happening leaves the chance of the other as it was. The product test for it, worked on one die and on two dice, why it works, and why mutually exclusive events with nonzero probabilities are always dependent."
 ---
 

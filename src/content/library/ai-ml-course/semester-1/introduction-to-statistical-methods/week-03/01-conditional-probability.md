@@ -1,7 +1,6 @@
 ---
 title: "Conditional probability: the chance of B once A is known"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How news that one event happened changes the chance of another: the notation P(B | A), the formula, the condition as the new sample space, the product form, and independence in these terms."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Joint densities: two continuous variables"
 date: 2026-12-05
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Extending density to two continuous variables: joint and marginal densities, independence, and integration over non-rectangular regions."
 ---
 

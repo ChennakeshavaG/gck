@@ -1,7 +1,6 @@
 ---
 title: "Week 4"
 description: "Bayes' theorem: from the chance of an effect under each cause to the chance of each cause once the effect is seen; its machine learning names, a table of counts, and conditional independence."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 Last week built the tools this one needs: [conditional probability, the multiplication rule, and the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/). This week has one main idea. Bayes' theorem takes the chance of an effect under each possible cause and turns it around, giving the chance of each cause once the effect is seen. The known numbers often point the wrong way: a spam filter knows how often a word turns up in spam, but it needs the chance of spam given the word. The week starts with the theorem and its proof, moves to word problems, then gives the names machine learning uses (prior, likelihood, posterior, evidence), then works the same theorem by counting from a table of past days. The last page is conditional independence, the assumption that lets the theorem work with many features. Read in order.

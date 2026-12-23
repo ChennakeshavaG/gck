@@ -1,7 +1,6 @@
 ---
 title: "The box and whisker plot, fences and outliers"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Drawing a box plot by hand from the quartiles, setting fences at 1.5 and 3 IQR outside the box, and checking 77 office noise levels for outliers."
 ---
 

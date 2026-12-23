@@ -1,7 +1,6 @@
 ---
 title: "Week 8"
 description: "Sampling distributions, the central limit theorem, confidence intervals and hypothesis tests."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 7](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/) ended with a fact this week builds on: the mean of a sample is itself a random variable, different each time you draw a new sample. This week works out how that random variable behaves. Its centre is the population mean. Its spread is the standard error, $\sigma / \sqrt{n}$. Its shape, for a large enough sample, is close to normal regardless of the population: the central limit theorem. With these three results the z table from week 7 answers questions about a sample mean or a sample proportion.

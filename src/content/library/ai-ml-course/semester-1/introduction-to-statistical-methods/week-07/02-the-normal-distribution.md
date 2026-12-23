@@ -1,7 +1,6 @@
 ---
 title: "The normal distribution"
 date: 2026-12-12
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The bell curve's formula, what its two numbers control, the 68-95-99.7 rule, and when density heights are enough to compare."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "A noisy binary channel: total probability, and turning a condition round"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A channel that sometimes flips a 0 or a 1. The chance that a 1 arrives, by the law of total probability. The chance that a received 1 was sent as a 1, by turning a conditional probability round."
 ---
 

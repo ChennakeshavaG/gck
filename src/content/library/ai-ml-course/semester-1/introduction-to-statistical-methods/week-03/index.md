@@ -1,7 +1,6 @@
 ---
 title: "Week 3"
 description: "The chance of one event once another is known: from a formula, a table of counts and a Venn diagram; then independent events worked on problems, and the law of total probability."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 Last week covered [events, the addition rule, independent events, and counting](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/), where every chance was worked out with nothing known about the outcome. This week, something is known, and the chance changes.

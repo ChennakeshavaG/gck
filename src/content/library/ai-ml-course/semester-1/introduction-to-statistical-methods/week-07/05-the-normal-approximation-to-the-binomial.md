@@ -1,7 +1,6 @@
 ---
 title: "The normal approximation to the binomial"
 date: 2026-12-12
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "When a binomial has too many terms to add, one z-table lookup can replace them all."
 ---
 

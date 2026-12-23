@@ -1,7 +1,6 @@
 ---
 title: "Symmetric and skewed data: reading the shape from mean, median and mode"
 date: 2026-10-24
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How the order of mean, median and mode tells you whether data leans left, right or neither, and which measure to report."
 ---
 

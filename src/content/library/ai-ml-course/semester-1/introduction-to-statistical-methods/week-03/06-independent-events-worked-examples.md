@@ -1,7 +1,6 @@
 ---
 title: "Independent events, worked: two bags, drawing with and without replacement, and spam features"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "When the chances of several events may be multiplied, worked on cards from two bags, people picked with and without putting them back, two features of an email, and three students taking an exam."
 ---
 

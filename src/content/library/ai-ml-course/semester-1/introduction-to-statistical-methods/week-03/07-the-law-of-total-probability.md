@@ -1,7 +1,6 @@
 ---
 title: "The law of total probability"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The overall chance of an event from its chance inside each group and the size of each group: the conditions on the groups, the law and its proof, the tree diagram, a gas station worked in full, and the law run backwards for an unknown rate or share."
 ---
 

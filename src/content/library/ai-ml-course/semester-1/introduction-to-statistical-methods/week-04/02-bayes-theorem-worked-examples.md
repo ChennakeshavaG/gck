@@ -1,7 +1,6 @@
 ---
 title: "Bayes' theorem worked: managers, a rash and a spam filter"
 date: 2026-11-21
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Five word problems solved with Bayes' theorem: which manager given a bonus, flu or measles given a rash, a flagged email that is not spam, which machine made a defective bolt, and a positive test for a rare disease. Each goes from the wording to notation, then to the answer."
 ---
 

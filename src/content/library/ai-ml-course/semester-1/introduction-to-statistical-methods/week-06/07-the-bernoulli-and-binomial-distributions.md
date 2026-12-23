@@ -1,7 +1,6 @@
 ---
 title: "The Bernoulli and binomial distributions"
 date: 2026-12-05
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The two distributions that count successes: one trial, then many."
 ---
 

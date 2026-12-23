@@ -1,7 +1,6 @@
 ---
 title: "Joint and marginal distributions"
 date: 2026-12-05
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "When two random variables come from the same outcome, their joint distribution tells you what neither one can say alone."
 ---
 

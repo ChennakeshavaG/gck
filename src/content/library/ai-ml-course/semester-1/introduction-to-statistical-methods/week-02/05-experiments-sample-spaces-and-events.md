@@ -1,7 +1,6 @@
 ---
 title: "Random experiments, sample spaces and events"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The words probability is built on: random experiment, sample space, event. Combining events with not, or, and. Mutually exclusive events. All on one die."
 ---
 

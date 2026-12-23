@@ -1,7 +1,6 @@
 ---
 title: "The mean, and what a measure of central tendency is"
 date: 2026-10-24
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The arithmetic mean, built from scratch: its formula for a list and a frequency table, why deviations sum to zero, and how one extreme value can pull it off centre."
 ---
 

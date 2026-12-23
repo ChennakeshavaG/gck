@@ -1,7 +1,6 @@
 ---
 title: "Week 1"
 description: "Types of data, levels of measurement, mean, median, mode, skew, and why the centre alone is not enough."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 This is the first week of the course, and it explains basic statistics from school again from the start. Statistics is the science of collecting, organising and analysing data, drawing conclusions from it, and deciding with it. Machine learning models are judged, and often built, with it. The Machine Learning notes already used some of this week: filling a missing value with the mean, median or mode, and scaling a column.

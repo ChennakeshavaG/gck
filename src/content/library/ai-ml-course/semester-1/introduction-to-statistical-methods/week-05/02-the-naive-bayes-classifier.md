@@ -1,7 +1,6 @@
 ---
 title: "The Naive Bayes classifier, worked on a spam filter"
 date: 2026-11-28
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Training a spam filter by counting 24 labelled emails, scoring a new email with Dear and Friend, and classifying with the MAP rule. Then the same method on a table with several features."
 ---
 

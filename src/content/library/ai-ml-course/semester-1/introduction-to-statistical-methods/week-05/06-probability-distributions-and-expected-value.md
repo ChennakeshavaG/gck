@@ -1,7 +1,6 @@
 ---
 title: "Discrete probability distributions, and the expected value"
 date: 2026-11-28
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "When a list of probabilities or a formula is a valid distribution, finding a missing probability, the uniform distribution of a fair die, the expected value as each value times its probability added: the balance point."
 ---
 

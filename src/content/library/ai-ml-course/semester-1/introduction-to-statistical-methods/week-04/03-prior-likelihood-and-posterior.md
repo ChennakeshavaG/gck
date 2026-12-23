@@ -1,7 +1,6 @@
 ---
 title: "Prior, likelihood, posterior and evidence: Bayes' theorem for a hypothesis"
 date: 2026-11-21
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The names machine learning gives the parts of Bayes' theorem, what each measures, why posteriors add to 1, one word moving the chance of spam from 30 to 77 percent, and choosing a hypothesis with MAP or maximum likelihood."
 ---
 

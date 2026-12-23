@@ -1,7 +1,6 @@
 ---
 title: "The mode: the value that turns up most often"
 date: 2026-10-24
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The mode picks out the most common value in a data set, works for names as well as numbers, and stays put when one extreme value pulls the mean away."
 ---
 

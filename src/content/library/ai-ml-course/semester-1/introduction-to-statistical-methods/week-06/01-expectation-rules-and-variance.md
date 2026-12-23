@@ -1,7 +1,6 @@
 ---
 title: "Expectation rules, and the variance of a random variable"
 date: 2026-12-05
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Rules for computing expected values without rebuilding the table, and variance as the measure of spread for a random variable."
 ---
 

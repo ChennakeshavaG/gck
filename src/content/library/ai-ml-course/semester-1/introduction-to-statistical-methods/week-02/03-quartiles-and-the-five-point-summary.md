@@ -1,7 +1,6 @@
 ---
 title: "Quartiles, the five point summary and the interquartile range"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How to find the median and the quartiles by hand from positions in the sorted list, how to read the value at a position such as 2.25, what the interquartile range and the quartile deviation say about spread, and a second rule that uses the median of each half."
 ---
 

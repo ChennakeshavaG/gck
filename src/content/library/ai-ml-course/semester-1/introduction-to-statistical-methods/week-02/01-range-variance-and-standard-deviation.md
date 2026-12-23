@@ -1,7 +1,6 @@
 ---
 title: "Range, variance and standard deviation: measuring spread"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Three ways to measure how spread out the values in a data set are, worked by hand on two groups with the same mean."
 ---
 

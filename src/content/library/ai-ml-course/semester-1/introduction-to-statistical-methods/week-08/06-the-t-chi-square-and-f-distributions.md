@@ -1,7 +1,6 @@
 ---
 title: "The t, chi-square and F distributions"
 date: 2026-12-19
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Three distributions for inference when the population standard deviation is unknown, or when variances themselves are the question."
 ---
 

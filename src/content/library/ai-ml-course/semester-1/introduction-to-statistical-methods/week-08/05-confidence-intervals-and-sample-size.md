@@ -1,7 +1,6 @@
 ---
 title: "Confidence intervals and sample size"
 date: 2026-12-19
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "From a single sample mean to a range for the population mean with a stated level of confidence, and how many observations that range needs."
 ---
 

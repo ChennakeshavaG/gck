@@ -1,7 +1,6 @@
 ---
 title: "Conditional distributions: one variable given the other"
 date: 2026-12-05
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The probabilities of one variable when the other is already known, for discrete and continuous cases."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Bayes' theorem: turning a conditional probability round"
 date: 2026-11-21
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How to get from the chance of what was seen under each possible cause to the chance of each cause once it has been seen: the statement of Bayes' theorem, what each condition is for, how it differs from the law of total probability, and the proof step by step."
 ---
 

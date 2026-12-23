@@ -1,7 +1,6 @@
 ---
 title: "Hypothesis testing: the z test for a mean and a proportion"
 date: 2026-12-19
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Setting up null and alternative hypotheses, computing the z statistic and the p value, and understanding the two kinds of error."
 ---
 

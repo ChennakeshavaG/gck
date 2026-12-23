@@ -1,7 +1,6 @@
 ---
 title: "Week 5"
 description: "The Naive Bayes classifier built from last week's theorem, then random variables and their distributions."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 This week splits into two halves that can be read independently. The first half takes everything from [Week 4](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/) (Bayes' theorem, priors, likelihoods, posteriors, evidence, and conditional independence) and turns it into a classifier: the class is the hypothesis, the features are the evidence, and the assumption of conditional independence from last week keeps the number of probabilities small enough to learn. Posts 1 through 4 walk through why the assumption is needed, how to train the classifier by counting, how to handle a zero count, and how to classify sentences.

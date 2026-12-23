@@ -1,7 +1,6 @@
 ---
 title: "Conditional probability on a table of counts: loan defaults by age"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How to turn a question with \"given\" in it into notation, and how one count, 27,368 people, gives three different probabilities: over everyone, over a row, over a column."
 ---
 

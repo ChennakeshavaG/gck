@@ -1,7 +1,6 @@
 ---
 title: "The multiplication rule: the chance of several events together"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The chance that several events all happen, as a chain of conditional probabilities, for any number of events, dependent or independent. Why the rule holds, and why independence in pairs is not enough."
 ---
 

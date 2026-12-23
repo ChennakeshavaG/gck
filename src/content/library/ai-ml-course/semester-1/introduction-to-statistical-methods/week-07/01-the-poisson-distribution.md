@@ -1,7 +1,6 @@
 ---
 title: "The Poisson distribution"
 date: 2026-12-12
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A distribution for counts with no fixed number of trials, built from an average alone."
 ---
 

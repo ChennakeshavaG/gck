@@ -1,7 +1,6 @@
 ---
 title: "The median, and which of the three to use"
 date: 2026-10-24
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "The median finds the middle of sorted data, stays put when an extreme value moves further out, and works for ordered categories, where the mean cannot."
 ---
 

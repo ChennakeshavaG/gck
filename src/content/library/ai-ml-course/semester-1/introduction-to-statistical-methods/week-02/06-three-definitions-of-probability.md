@@ -1,7 +1,6 @@
 ---
 title: "Three definitions of probability, and the addition rule"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Three definitions of probability, the addition rule for A or B, the complement rule, and exactly one of two events."
 ---
 

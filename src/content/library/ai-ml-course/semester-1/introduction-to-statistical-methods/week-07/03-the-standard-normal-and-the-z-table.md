@@ -1,7 +1,6 @@
 ---
 title: "The standard normal distribution and the z table"
 date: 2026-12-12
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "One table for every normal distribution: how to standardize, read the z table, and work backwards from an area to a z value."
 ---
 

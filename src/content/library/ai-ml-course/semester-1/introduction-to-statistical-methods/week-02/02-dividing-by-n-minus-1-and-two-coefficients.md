@@ -1,7 +1,6 @@
 ---
 title: "Why a sample divides by n - 1, and two coefficients"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Why sample variance uses n minus 1 instead of n, seen two ways, then the coefficient of variation and the coefficient of skewness."
 ---
 

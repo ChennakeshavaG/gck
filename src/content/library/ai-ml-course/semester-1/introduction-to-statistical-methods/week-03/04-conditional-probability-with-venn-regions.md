@@ -1,7 +1,6 @@
 ---
 title: "Conditional probability with Venn regions: a subset, two credit cards and three sports"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Finding conditional probabilities from Venn diagrams when a problem gives probabilities instead of counts: subsets, complements, unions and three overlapping events."
 ---
 

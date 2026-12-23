@@ -1,7 +1,6 @@
 ---
 title: "The central limit theorem"
 date: 2026-12-19
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Why the sample mean turns normal as n grows, no matter the population's shape."
 ---
 

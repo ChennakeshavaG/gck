@@ -1,7 +1,6 @@
 ---
 title: "Bayes' theorem from a table of counts: will the player play?"
 date: 2026-11-21
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Every piece of Bayes' theorem counted from 14 days of past data, the row-share shortcut, when the theorem is really needed, and why choosing a class needs only the numerators."
 ---
 

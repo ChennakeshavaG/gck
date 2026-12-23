@@ -1,7 +1,6 @@
 ---
 title: "Week 6"
 description: "Expected value rules, variance, densities, joint distributions, and the binomial distribution."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 5](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/) finished Naive Bayes and then introduced random variables: a number attached to every outcome, the probability of each value, and the expected value. This week builds on that foundation in three stages. First, single variables: the rules for expected value and variance, the cumulative distribution function (CDF), and variables that fill an interval instead of taking separate values. Second, two variables at once: joint, marginal, conditional, and independence, first in tables and then in densities. Third, the first named distributions: Bernoulli (one yes-or-no trial) and binomial (the number of successes in a fixed number of trials).

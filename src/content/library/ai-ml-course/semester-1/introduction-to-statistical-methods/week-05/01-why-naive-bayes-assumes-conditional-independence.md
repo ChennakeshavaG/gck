@@ -1,7 +1,6 @@
 ---
 title: "Why Naive Bayes assumes conditional independence: counting the parameters"
 date: 2026-11-28
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "A classifier with n yes-or-no features needs 2(2^n - 1) + 1 probabilities without the Naive Bayes assumption, but only 2n + 1 with it. Why that difference decides whether the probabilities can be learned at all, and what the assumption costs."
 ---
 

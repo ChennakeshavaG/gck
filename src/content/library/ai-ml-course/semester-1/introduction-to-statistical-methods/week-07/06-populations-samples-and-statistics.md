@@ -1,7 +1,6 @@
 ---
 title: "Populations, samples and statistics"
 date: 2026-12-12
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "What a sample can say about the whole, and what it cannot."
 ---
 

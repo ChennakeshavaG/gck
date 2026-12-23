@@ -1,7 +1,6 @@
 ---
 title: "Conditional probability explorer: three events, 49 cases"
 date: 2026-11-14
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "49 cases on 100 students who play cricket, football and tennis, each drawn on three circles, counted region by region and worked out from seven base probabilities, so the formula and the counts check each other."
 ---
 

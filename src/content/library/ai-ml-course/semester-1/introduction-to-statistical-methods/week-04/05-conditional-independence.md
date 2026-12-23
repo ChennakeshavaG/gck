@@ -1,7 +1,6 @@
 ---
 title: "Conditional independence, and the product rule for features given the class"
 date: 2026-11-21
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "When a third variable makes one say nothing more about another, and how that assumption lets a classifier multiply one probability per feature instead of counting every combination."
 ---
 

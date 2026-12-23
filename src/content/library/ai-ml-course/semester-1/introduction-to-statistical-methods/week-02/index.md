@@ -1,7 +1,6 @@
 ---
 title: "Week 2"
 description: "How far a data set spreads, quartiles, box plots and outliers; then the start of probability: events, the addition rule, independence and counting."
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
 [Week 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/) ended with two data sets whose mean, median and mode are equal, but that still differ. What was missing is a measure of spread. This week starts there, with range, variance and standard deviation, then quartiles, box plots and outliers. The second half is a fresh start. It opens with random experiments and events, works through three definitions of probability and the addition rule, and closes with independent events and counting.

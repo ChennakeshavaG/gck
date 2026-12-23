@@ -1,7 +1,6 @@
 ---
 title: "Naive Bayes for text: is a sentence about sports?"
 date: 2026-11-28
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Sorting sentences into classes by counting words. Five tagged sentences, one new one, worked by hand with add-one smoothing. Which prior. Whether smoothing can change the answer. Why programs add logarithms."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Types of data and the four levels of measurement"
 date: 2026-10-24
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Categorical or numerical, nominal through ratio: how to tell what kind of data a column holds, and why it matters before you summarise or model it."
 ---
 

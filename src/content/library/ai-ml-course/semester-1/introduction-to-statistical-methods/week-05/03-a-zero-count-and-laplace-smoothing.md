@@ -1,7 +1,6 @@
 ---
 title: "A zero count, and Laplace smoothing"
 date: 2026-11-28
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "One word never seen in a class makes a Naive Bayes product zero, whatever the other words say. Adding one to every count fixes it. With the corrected table, a message of Lunch and four Moneys is spam."
 ---
 

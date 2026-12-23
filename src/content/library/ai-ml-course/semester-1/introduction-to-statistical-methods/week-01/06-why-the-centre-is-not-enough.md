@@ -1,7 +1,6 @@
 ---
 title: "Same mean, median and mode, different data"
 date: 2026-10-24
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Two groups of nine values share the same mean, median and mode, yet look nothing alike. Why the centre is not the whole story."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "The sampling distribution of the mean"
 date: 2026-12-19
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Why every sample gives a different mean, how the means spread out, and why four times the sample only halves the uncertainty."
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: "Random variables: a number for every outcome"
 date: 2026-11-28
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "What a random variable is, how it assigns one number to every outcome of an experiment, and how that differs from a distribution. Discrete and continuous variables, with two dice worked through five different ways."
 ---
 

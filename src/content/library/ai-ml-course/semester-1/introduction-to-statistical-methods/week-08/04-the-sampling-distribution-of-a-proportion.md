@@ -1,7 +1,6 @@
 ---
 title: "The sampling distribution of a proportion"
 date: 2026-12-19
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How the share in a sample behaves when you repeat the sample, and how to find probabilities for it."
 ---
 

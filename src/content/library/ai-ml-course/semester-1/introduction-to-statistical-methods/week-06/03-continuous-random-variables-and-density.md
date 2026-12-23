@@ -1,7 +1,6 @@
 ---
 title: "Continuous random variables and the density function"
 date: 2026-12-05
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "How probability works when values fill an interval: the density curve, its integral, mean, variance, the CDF, and worked examples with unknown constants."
 ---
 

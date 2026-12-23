@@ -1,7 +1,6 @@
 ---
 title: "Five probability problems, worked"
 date: 2026-10-31
-ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Five worked examples using the three axioms, the addition rule and the complement rule, from valid probability lists to dice, exams, investors and cable tolerances."
 ---
 
