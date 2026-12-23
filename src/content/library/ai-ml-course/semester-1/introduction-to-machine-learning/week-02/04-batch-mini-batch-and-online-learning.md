@@ -1,93 +1,146 @@
 ---
-title: "[Draft] Batch, mini-batch and online learning"
+title: "Batch, mini-batch and online learning"
 date: 2026-10-31
-description: "A model can be trained once and then left unchanged, updated on a schedule, or updated with every new record. Which of the three suits a problem depends mostly on how fast the pattern in its data changes."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Three ways a model can handle new data after it is trained, and how to choose between them."
 ---
 
-A model is trained on the data available at one moment, but in most systems new data keeps arriving afterwards: new emails, new card payments, new share prices. In **batch learning** the model is trained once on all the data available and then left unchanged. In **mini-batch learning** it is updated at regular intervals with the data gathered since the last update. In **online learning** it is updated with each new record as it arrives.
+A model is trained on the data available at one moment. In most systems, new data keeps arriving afterwards: emails, card payments, share prices. The question is what to do with it.
+
+There are three answers:
+
+- **Batch learning.** The model is trained once on all the data available, then left unchanged.
+- **Mini-batch learning.** The model is updated at regular intervals, with the data gathered since the last update.
+- **Online learning.** The model is updated with each new record as it arrives.
+
+This is one way of sorting learning methods. It is independent of the sorting by what the data holds (answers, no answers, rewards), which separates [supervised, unsupervised and reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/). Most supervised models can be trained in any of the three ways. There is also a separate sorting into [instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). Which of batch, mini-batch or online fits a problem depends mostly on how fast the pattern in its data changes.
+
+The figure below shows the same fifteen new records handled all three ways. Each row starts with a first model trained on historical data. The coloured bars mark updates. Batch: zero updates. Mini-batch: three, one at the end of each equal period (holding 3, then 7, then 4 records). Online: fifteen, one after every record. The fifteenth record arrives after the last mini-batch period, so it is picked up only by the online model.
 
 ```figure
 bmo-timelines
-The same new records (grey dots) handled three ways. Each accent bar is an update of the model. The mini-batch periods are equal in time and hold however many records arrived: 3, 7, then 4. All three start from a first model trained on historical data (train).
+Fifteen new records arriving at uneven moments, handled three ways. Batch: no updates. Mini-batch: an update at the end of each period. Online: an update after every record.
 ```
-
-This is one way of sorting learning methods. It is independent of the sorting in [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), by what the data holds: answers, no answers or rewards. So most supervised models can be trained in any of the three ways. [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) gives a third way.
 
 ## Batch learning: train once, then freeze
 
-In batch learning the model is trained on all the training data at once: all of the training set, after the data is split into training, validation and test sets ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
+A batch model is trained on all the training data at once. "All" here means all of the training set, after the [split into training, validation and test sets](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). The first model is rarely the best. A person changes the **hyperparameters** (settings chosen before training, covered in that [same post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)), trains again, and repeats until the result is good enough. Every run reads all the training data again.
 
-The first model is rarely the best, so a person changes the hyperparameters, the settings chosen before training, and trains again until the result is good enough. Each run reads all the training data. Before looking at the figure, work out how long twenty runs take at three hours each over 50 GB.
+Say you have 50 GB of data, each training run takes 3 hours, and it takes twenty runs to get a model you are happy with. How long does that take?
 
 ```figure
 bmo-offline
-Twenty runs of three hours, each over all 50 GB, take 60 hours of computing. The last one, good enough, is frozen and launched.
+Twenty training runs of 3 hours each, 60 hours in all, every run reading all 50 GB. The last run is launched as a frozen model that answers new records and learns nothing.
 ```
 
-Because it is so costly, batch training is done **offline**: away from the live system, before the model is put into use. A **frozen** model's learned numbers no longer change, and every later change to it, even a small one, means another full run. To take in new data, the model is trained again from scratch on the old and the new data together, checked, and swapped in, as the spam filter loop of [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) does every night or every week.
+$20 \times 3 = 60$ hours of computing, every run over all 50 GB. The last run, good enough, is frozen and launched. In production it answers new records and learns nothing. Because of the cost, training is done **offline**: away from the live system, before the model is put to use.
 
-Batch learning suits problems whose pattern stays the same over time: a 7 written next year looks like a 7 written last year, so a model that reads handwritten digits keeps working. It does not suit fast-changing data such as share prices. A model frozen last month knows nothing of what has happened since, and retraining on everything at each move of the market costs too much.
+A **frozen** model is one whose learned numbers no longer change. Any later change to a batch model, even one small setting, means another full run on the whole dataset.
+
+To take in new data you train again from scratch on old and new data together, check the result, and swap the new model in. The [retraining loop of a spam filter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) does exactly this, every night or every week.
+
+Batch learning suits a pattern that stays the same over time. Reading handwritten digits is a good example: a 7 written next year looks like a 7 written last year. It does not suit fast-changing data such as share prices. A model frozen last month knows nothing of what happened since, and full retraining at each move of the market costs too much.
 
 ## Updating after launch
 
-When data flows in all the time and its patterns change, the model has to keep learning after launch. Mini-batch learning collects new records for a period, such as a day, a week or a fortnight, then updates the model with that batch and starts again. The designer chooses the period from how fast the pattern changes and how much data it brings, so no fixed number of records makes a mini-batch. Before looking at the figure, say how much data the fourth weekly update reads.
+When data keeps flowing in and its patterns change, the model has to go on learning after launch. There are two ways to do this.
+
+**Mini-batch learning** collects records for a period (a day, a week, a fortnight), updates the model with that batch, then starts collecting again. The designer chooses the period based on how fast the pattern changes and how much data a period brings. There is no fixed number of records that makes a mini-batch in this sense.
+
+**Online learning**, also called **incremental learning**, changes the model a little with each record. Learning never stops.
+
+Both mini-batch and online updates change the model's **parameters**: the numbers it learned in training. Here they differ only in when the updates happen.
+
+A model is updated every week. How much data does the fourth update read? Think about the answer, then look at the figure.
 
 ```figure
 bmo-reads
-Each bar is the data one run reads. A batch model retrained every week reads everything so far, old and new; a mini-batch update reads only the latest week.
+Batch, retrained weekly, reads everything so far: the bars grow. Mini-batch, weekly, reads only the latest week: the bars stay the same size.
 ```
 
-Online learning, also called **incremental learning**, changes the model a little with each record as it arrives, so learning never stops. Both kinds of update change the model's parameters, the numbers it learned in training. They differ only in when the updates happen.
+The batch model retrained weekly reads everything so far. Its fourth run reads the historical data plus all four weeks. The mini-batch model reads only the latest week. Its fourth update reads week 4 alone.
 
-The three match three kinds of data pipeline job: a batch job that reads the whole table each run, a scheduled job that picks up only the records added since its last run, and a stream processor whose running state is the model.
+This is the key distinction: batch training repeated every week is still batch learning. Mini-batch learning means each update reads only the new records.
 
-The three names describe what comes after the first training run, which is usually batch training on data already held. An online model could start blank, but its first answers would be guesses, which a fraud system cannot afford.
+If you work with data pipelines, the analogy is direct. Batch learning is a job that reads the whole table on each run. Mini-batch learning is a scheduled job that picks up only the records added since its last run. Online learning is a stream processor whose running state is the model.
+
+The three names describe what comes after the first training run. That first run is usually batch training on historical data, for all three. An online model could start blank, but its first answers would be guesses. A fraud detection system cannot afford that, so the fraud model is trained on past payments first.
 
 ## Two meanings of "mini-batch"
 
-Later weeks, when they train models step by step, use "mini-batch" in a second sense, inside one training run: the training data is cut into small pieces, often of 32 records, and the model is adjusted a little after each piece. Before looking at the figure, count the adjustments in one pass through 20 records fed whole, in pieces of 4, and one at a time.
+The word "mini-batch" has a second sense that comes up in later weeks, where models are trained step by step. Inside a single training run, the training data is [cut into small pieces, often of 32 records, and the model is adjusted a little after each piece](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/). The number 32 is a common default, not a rule.
+
+Suppose you have 20 training records and make one pass through them. How many adjustments does the model get if the records are fed as one whole batch? In pieces of 4? One at a time?
 
 ```figure
 bmo-pieces
-The second sense: one pass through 20 training records (dots), fed three ways. Each accent bar is an adjustment of the model. The first row is batch learning in this sense, and the last online learning. Training repeats the pass many times.
+Twenty records fed through one pass three ways. Whole batch: 1 adjustment. Pieces of 4: 5 adjustments. One at a time: 20 adjustments.
 ```
 
-A period of time ("every week") points to the first sense, and a number of records ("32 per batch") to the second.
+Whole batch: 1 adjustment. Pieces of 4: $20 / 4 = 5$ adjustments. One at a time: 20 adjustments. The first row is batch learning in this second sense; the last row is online learning in it. Training typically repeats the pass many times.
 
-| | Update schedule | Inside one training run |
+Telling the two senses apart: a period of time ("every week") points to the update-schedule sense. A number of records ("32 per batch") points to the inside-training-run sense.
+
+| | Update schedule | Inside one run |
 | --- | --- | --- |
 | When | After launch | During training |
-| A batch is | The records of one period | A small piece of the training data |
-| Its size | However many arrived | Chosen in advance, often 32 |
+| A batch is | Records of one period | A piece of training data |
+| Its size | However many arrived | Chosen, often 32 |
 | The model changes | Once per period | After every piece |
 
 ## What can change
 
-"The data keeps changing" can mean three things, each with its own response. Before looking at the figure, say which kind no update schedule can fix.
+"The data keeps changing" can mean three different things, and each one calls for a different response. New records with the same pattern, a pattern that moves, or columns that change. Which one can no update schedule fix? Consider your answer, then read on.
 
 ```figure
 bmo-changes
-Each strip holds new records on one feature, x: triangles are the upper class, squares the lower. The dashed line is where the classes really divide, and the accent mark below is the old model's cut-off; squares outlined in accent are records it now gets wrong. A column that stops being recorded needs a new model too.
+Three kinds of change. Triangles are records of the upper class on one feature, x, and squares the lower class. The dashed line is where the classes really divide, and the coloured mark below is the old model's cut-off. 1, same pattern: model and true cut-off agree. 2, pattern moves: true cut-off has moved, three records between the two are now wrong. 3, columns change: a new column appears, the model has no input for it.
 ```
 
-Records that follow the old pattern only refine a model that already works. A new or missing column needs a new model, whatever the schedule, because the model was built for the old columns. The middle case, the one mini-batch and online learning are mainly for, is **concept drift**: a change over time in the relation between the features and the answer. A model trained before the drift keeps giving the old answers, so its results get worse although the columns are unchanged.
+**Same pattern.** The true cut-off and the model's cut-off agree. The model already works. New records only refine it.
 
-A share price model's features, such as recent prices and trading volumes, are fixed when it is designed. When a prominent politician makes a statement, the market reacts and the learned patterns hold less well, yet the statement is not a feature and feature extraction stays the same: only the pattern in the market data changes. Spam and fraud drift because spammers and fraudsters change their methods once the old ones get caught. Drift breaks an assumption met in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) and explained in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/): that new records come from the same distribution as the training records.
+**Pattern moves.** The true cut-off has moved up, but the model's has not. The three records between the two cut-offs are now classified wrong. The model needs updating.
 
-Reference data that rarely changes, such as the facts in a textbook, suits batch learning, and transaction data often needs updates, but what decides it is whether the pattern drifts. Transactions arrive every second, yet if their pattern holds, a batch model trained again now and then is enough.
+**Columns change.** A new column appears (say, the type of device used). The model has no input for that column. No amount of updating helps; a new model has to be built. The same applies when a column stops being recorded. The model was built for the old columns, whatever the update schedule.
 
-## Three models while the pattern drifts
+The second case is the one mini-batch and online learning are mainly for. It has a name: **concept drift**, a change over time in the relation between the [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) and the answer. A model trained before the drift goes on giving the old answers. Results get worse even though the columns are unchanged.
 
-In the figure and the demo below, each made-up record has one feature, $x$, from 0 to 100, and is in the upper class when $x$ is above a cut-off: the threshold of [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), the simplest classifier. Each day 400 records arrive, for 120 days, while the true cut-off moves.
+Take share prices. The features are fixed when the model is designed: recent prices, trading volumes. Then a prominent politician makes a statement, the market reacts, and the learned patterns hold less well. Do the columns change too? No. The statement is not a feature; the model never reads it. [Feature extraction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) stays the same. Only the pattern in the market data changes.
 
-All three models start from a first model fitted to 30 earlier days. The batch model never changes. Every 7, 14 or 30 days the mini-batch model refits its cut-off to the records gathered since its last update alone. The online model moves its cut-off a small step towards each record it gets wrong. A model's **accuracy** for a day is the share of that day's records it gets right. Before looking at the figure, say which model falls furthest behind.
+Spam and fraud drift in the same way. Spammers and fraudsters change their methods once the old ones get caught. That is [why a spam filter is always a little behind new tricks](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/).
+
+Drift breaks an assumption: that new records come from the same distribution as the training records. That assumption was [first mentioned in week 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) and is [explained under IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/).
+
+You might wonder: is it simply textbook facts for batch, transactions for the other two? That is a rough guide only. **Reference data**, data that rarely changes such as facts in a textbook, suits batch learning. Transaction data often needs updates. But what really decides is whether the pattern drifts. Transactions may arrive every second, but if their pattern holds, a batch model retrained now and then is enough.
+
+## Watching drift happen
+
+To see how the three approaches perform when the pattern drifts, consider a made-up dataset. One feature, $x$, spread evenly from 0 to 100. A record belongs to the upper class when $x$ is above a [cut-off (threshold)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), the simplest possible classifier. There are 400 records a day over 120 days, and the true cut-off moves.
+
+All three models start from the same first model, fitted to 30 earlier days. After that:
+
+- **Batch:** never changes.
+- **Mini-batch:** every 7, 14 or 30 days, its cut-off is fitted again to the records since its last update and no others.
+- **Online:** for each record it gets wrong, its cut-off moves a small step towards that record.
+
+**Accuracy** for a day is the share of that day's 400 records the model gets right.
+
+Under fast drift, which model falls furthest behind?
 
 ```figure
 bmo-run
-Fast drift, and a mini-batch update every 14 days. Top: each model's cut-off, its one parameter. The online model changes after every record; its rings are samples every 12 days, all within one unit of the true cut-off. Bottom: accuracy, which falls over the run for the batch model and drops between updates for the mini-batch model. Records fall evenly across x, so each unit of gap between a model's cut-off and the true one costs about 1 percent.
+Fast drift over 120 days with a mini-batch update every 14 days. Top: the true cut-off climbs from 40 to about 82, the batch model stays flat, the mini-batch climbs in steps, and the online model tracks the true cut-off. Bottom: accuracy for each day.
 ```
 
-The demo opens on the same run. Predict what 30-day updates do to the mini-batch model's drops between updates, then tap "30 days".
+The true cut-off (dashed) climbs from 40 to about 82. The batch model's cut-off stays at 40, so its accuracy falls from 100% to about 60%. The records are spread evenly over 0 to 100, so each unit of gap between a model's cut-off and the true one costs about 1% accuracy. By the end, the batch model's gap is about 42 units, so you would expect about 58% accuracy; the chart shows about 60% on that day's 400 records.
+
+The mini-batch model climbs in steps, ending at about 76. Its accuracy drops between updates and jumps back at each one, but never falls below 90%.
+
+The online model stays within one unit of the true cut-off throughout. Its accuracy never drops below 99%. It can change after any record, whenever it gets one wrong. The rings in the chart are samples every 12 days, not its update moments.
+
+The demo below shows the same run, finished, with controls to explore it. The buttons let you choose the drift speed (none, slow, fast) and the mini-batch interval (every 7, 14 or 30 days). The strip above the chart shows some of that day's records, the true cut-off as a dashed line, and each model's cut-off. Use back, play and step to move through the days.
+
+Before you tap "30 days", predict: what happens to the mini-batch model's accuracy drops?
 
 ```js canvas title="Three models while the pattern drifts" size=340x486 hide-code
 // A made-up stream of records with one feature, x, from 0 to 100.
@@ -400,85 +453,103 @@ compute();
 draw();
 ```
 
-With 30 days the drops grow deeper, and with 7 they shrink. With no drift all three stay near 100 percent, because a model trained once keeps working. The demo leaves out two things that favour slower schedules: in real systems the right answer often arrives days later, and an update costs computing time and checking.
+The drops get deeper. Under fast drift, the lowest daily accuracy of the mini-batch model is about 95% with updates every 7 days, about 90% with updates every 14 days, and about 80% with updates every 30 days. A longer wait means a deeper drop.
 
-## Choosing an approach for a problem
+Switch to no drift: all three models stay near 100%. A model trained once keeps working when the pattern does not move.
 
-Most problems can be handled with any of the three approaches, and the choice depends on what the system is for. Four things decide how often to update:
+Two things left out of the demo that favour slower schedules in real systems: the right answer often arrives days later (in the demo it arrives at once), and an update costs computing time and checking (in the demo it costs nothing).
+
+## Choosing an approach
+
+Most problems can be handled with any of the three. The choice depends on what the system is for, and there are four things to weigh:
 
 | What to weigh | Update less often | Update more often |
 | --- | --- | --- |
-| How fast the pattern drifts | Slowly, or not at all | Quickly |
-| How soon right answers arrive | Late | Soon |
-| Cost of an update: computing, checking | High | Low |
-| Cost of a stale model: missed fraud, spam | Low | High |
+| Drift speed | Slowly, or not at all | Quickly |
+| When answers arrive | Late | Soon |
+| Cost of an update | High | Low |
+| Cost of a stale model | Low | High |
 
-An update needs records with their right answers, so if answers arrive once a fortnight, hourly updates have nothing new to learn from.
+The second row matters because an update needs records with their right answers. If answers come once a fortnight, hourly updates have nothing new to learn from. In the last row, a stale model is one that has fallen behind the pattern, and its cost is the fraud or the spam it misses.
 
-**Try it.** Decide which approach suits each of these before reading the answers.
-
-1. Predicting share prices.
-2. Filtering spam email.
-3. Recommending what to watch next on a video streaming service.
-4. Detecting fraud in card payments.
-5. Recommending things in general: films and books, or shares to buy.
+> **Try it.** Which approach suits each problem? Think through your answers before opening them.
+>
+> 1. Predicting share prices.
+> 2. Filtering spam.
+> 3. Recommending what to watch next on a video streaming service.
+> 4. Detecting fraud in card payments.
+> 5. Recommending things in general: films and books, or shares to buy.
 
 > **Answers.**
 >
-> 1. Online. Prices change by the second and their pattern shifts quickly, as after a public statement. The right answer, the next price, arrives moments later, so the model can learn from every record.
-> 2. Mini-batch, every day or so, or batch training repeated on a schedule. Spammers change their wording, so the pattern drifts, but over days. Labels come from users marking mail as spam; [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) shows why a filter lags behind new tricks.
-> 3. Mostly mini-batch. "Streaming" describes how the video is delivered, not how the model learns, and tastes change slowly. To react at once to what someone has just watched, the model is given that viewing as input and is not changed; online updates are for a model that must itself change quickly.
-> 4. Mini-batch at least, and online where a missed fraud costs enough, since fraudsters adapt.
-> 5. It depends on what is recommended. Tastes in films and books change slowly (batch or mini-batch); share prices change quickly (mini-batch or online).
+> 1. **Online.** Prices change by the second, the pattern shifts quickly (as after a public statement), and the right answer (the next price) arrives moments later, so every record can be learned from.
+> 2. **Mini-batch, every day or so, or batch training repeated on a schedule.** Spammers change their wording, so the pattern drifts, but over days. Labels come from users marking mail as spam. This is [why a filter is always behind new tricks](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/).
+> 3. **Mostly mini-batch.** "Streaming" describes how the video is delivered, not how the model learns. Tastes change slowly. Reacting at once to what was just watched means giving that viewing to the model as input; the model itself is unchanged. Online updates matter only where the model itself must change quickly.
+> 4. **Mini-batch at least. Online where a missed fraud costs enough.** Fraudsters adapt. (More on this below.)
+> 5. **It depends on what is recommended.** Tastes in films and books change slowly: batch or mini-batch. Share prices change quickly: mini-batch or online.
 
 ## Fraud detection, and a new kind of fraud
 
-Fraud detection is the hardest of the five to place, because separate questions meet in it. Drift is the reason to update often: a model trained last year misses this year's tricks. But fraud is rare: at one fraud in 50,000 payments, a bank that handles a million card payments a day sees $1{,}000{,}000 / 50{,}000 = 20$ frauds a day, and their answers come late. Before looking at the figure, say whether an update made today can learn from yesterday's payments.
+Fraud detection is the hardest of the five to place, because several separate questions meet.
+
+**Question 1: drift.** A model trained last year misses this year's tricks. That is the reason to update often.
+
+**Question 2: how fast do answers arrive?** Fraud is rare. One fraud in 50,000 payments, at a bank with a million card payments a day, gives $1{,}000{,}000 / 50{,}000 = 20$ frauds a day. A fraud is often confirmed only when the customer reports it, days or weeks later. A genuine payment is known to be genuine only after time passes with no complaint.
+
+Can an update made today learn from yesterday's payments?
 
 ```figure
 bmo-labels
-Each column is one day's payments, and its filled part the share whose right answer is known (the shape is made up). An update made today can learn only from the filled parts.
+One column per day, from 30 days ago to today. The filled part is the share of payments whose right answer is known. Nearly all for the oldest days, none for today. The shape is made up.
 ```
 
-A fraud is often confirmed only when the customer reports it, days or weeks later, and a genuine payment is known to be genuine only after time passes with no complaint. Whatever the schedule, the model learns only from payments whose answer is known. Beyond that, how often to update is a matter of cost: one company may learn from every confirmed fraud at once and another weekly, and both can be right, since each trains on its own data and weighs its own costs.
+Very little. The figure shows that for the most recent days almost no answers are known yet. Nearly all answers are known only for payments made weeks ago. Whatever the update schedule, the model learns only from payments whose answer is known.
 
-How many false alarms to accept is a separate question. A false positive here is a genuine payment flagged as fraud ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). The model scores each payment and flags those above a cut-off, and a company that would rather check a hundred genuine payments than miss one fraud sets the cut-off low. That decides how many payments are flagged, not how often the model learns.
+**Question 3: cost.** One company may learn from every confirmed fraud at once; another may update weekly. Both can be right. Each trains on its own data and weighs its own costs.
 
-A classifier can only give the classes it was trained with, say genuine (A) and fraud (B). Before looking at the figure, say whether updates can teach it a third class, C, for a new kind of fraud.
+**Question 4: how many [false alarms](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) to accept.** A false positive here is a genuine payment flagged as fraud. The model scores each payment and flags those above a cut-off. A company that would rather check a hundred genuine payments than miss one fraud sets the cut-off low. The cut-off decides how many payments are flagged. It says nothing about how often the model learns. This question is separate from the update schedule.
+
+**Question 5: a new kind of fraud.** A classifier can give only the classes it was trained with. Say class A is genuine and class B is fraud. Can updates teach it a third class, C, for a new kind of fraud?
 
 ```figure
 bmo-newclass
-The same payments, two ways. Updates change the model's parameters, which moves the boundary between the classes it already has; a class of its own for the new kind needs a new model.
+Top: an update moves the boundary to include new fraud as class B. Bottom: a class of its own for the new fraud needs a new model, with three classes and two boundaries.
 ```
 
-Updates move the **decision boundary**, the border between the regions given one class and another, but no schedule adds a class. If the new kind only needs to be caught as fraud, updates can teach the model to call it B once labelled examples arrive. If it must be its own class, labelled examples of C are collected and a new model is trained with three classes. Until then, anomaly detection (week 1), flagging payments that do not fit the usual pattern, often catches the new kind; a person reviews the flags, and the confirmed frauds become the labelled examples the classifier needs.
+The **decision boundary** is the border between the region given one class and the region given another. Updates change the parameters, which moves the boundary. But for a classifier whose list of classes was fixed when it was built, no update schedule adds a class.
+
+If the new kind of fraud only needs to be caught as fraud, updates can teach the model to call it B, once labelled examples arrive. The boundary moves to include the new records.
+
+If the new kind must be a class of its own, you have to collect labelled examples of C and train a new model with three classes and two boundaries.
+
+Until labelled examples exist, [anomaly detection](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) can help: flagging payments that do not fit the usual pattern. It often catches the new kind, though not always. A person reviews the flags. The confirmed frauds become the labelled examples the classifier needs.
 
 ## What to remember
 
-- Batch learning trains once on all the training data, offline. The launched model learns nothing more.
-- Mini-batch learning updates a launched model each period with that period's data; online (incremental) learning updates it with every record. All three start from a first model trained on historical data.
-- "Mini-batch" also means a piece of the training data inside one training run, often 32 records, the sense later weeks use.
-- Concept drift, a change over time in the relation between the features and the answer, is the main reason to update. New features need a new model.
-- How often to update depends on the drift, how soon answers arrive, and what an update and a stale model cost.
-- Updates move a classifier's decision boundary. They cannot add a class.
+- **Batch:** trained once on all the training data, offline. The launched model learns nothing more.
+- **Mini-batch:** a launched model updated each period with that period's data. **Online (incremental):** with every record. All three normally start from a first model trained on historical data.
+- "Mini-batch" also means a piece of the training data inside one training run, often 32 records. That is the sense later weeks use.
+- **Concept drift** is a change over time in the relation between the features and the answer. It is the main reason to update. New columns need a new model, not an update.
+- How often to update depends on: how fast the pattern drifts, how soon answers arrive, the cost of an update, and the cost of a stale model.
+- Updates move a classifier's decision boundary. They do not add a class to a fixed list.
 
 ## Test yourself
 
-1. A model reads the amounts handwritten on bank cheques. Which approach suits it, and why?
-2. A shop's demand forecast was trained by batch learning a year ago. Its columns are unchanged, but its errors have grown month by month. What has most likely happened, and what would you change?
-3. A bank adds a new column to its payment records: the type of device used for the payment. Can its online fraud model start using the column through its normal updates?
-4. One sentence says "the model is updated with a mini-batch every Sunday". Another says "training uses mini-batches of 64". Which sense of mini-batch does each use?
-5. Concept drift breaks an assumption met in week 1 and explained in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). What does it say about the new records a model meets?
+1. A model reads the amounts handwritten on bank cheques. Which approach, and why?
+2. A shop's demand forecast was batch-trained a year ago. The columns are unchanged, but errors have been growing month by month. What has most likely happened, and what should change?
+3. A bank adds a column to its payment records: the type of device used. Can its online fraud model start using the new column through normal updates?
+4. "The model is updated with a mini-batch every Sunday." "Training uses mini-batches of 64." Which sense of mini-batch is each?
+5. Which assumption does concept drift break, and what does that assumption say about the new records a model meets? ([IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/))
 6. Draw the three timelines from memory: the first training run, new records arriving, and when each kind of model is updated.
 
 > **Answers.**
 >
-> 1. Batch learning. The way people write digits does not change from year to year, so the pattern does not drift, and a model trained once keeps working.
-> 2. Concept drift: the relation between the features and demand has changed. Retrain on recent data, then update regularly: weekly by mini-batch, or online if sales figures arrive all the time.
-> 3. In general, no. The model was built for the old columns, and its updates adjust only the parameters it already has. A new model has to be built and trained with the new column.
-> 4. The first uses the update-schedule sense: the batch is a week's records. The second uses the training sense: pieces of 64 records, with an adjustment after each.
-> 5. That new records come from the same distribution as the training records, part of IID.
-> 6. Each starts with a training box, with records arriving after it. Batch has no updates, mini-batch one at the end of each period, online one after every record.
+> 1. **Batch.** The way people write digits does not change from year to year. There is no drift, so a model trained once keeps working.
+> 2. **Concept drift:** the relation between the features and demand has changed over time. Retrain on recent data, then update regularly: weekly by mini-batch, or online if sales figures arrive all the time.
+> 3. **In general, no.** The model was built for the old columns. Updates adjust only the parameters it already has. A new model has to be built and trained with the new column included.
+> 4. First: the update-schedule sense. The batch is a week's worth of records. Second: the inside-training-run sense. Each piece is 64 records, with an adjustment after each.
+> 5. The assumption that new records come from the same distribution as the training records, which is part of IID. Concept drift means the distribution has changed, so the assumption no longer holds.
+> 6. Each starts with a training box, then records arriving over time. Batch: no updates after the training box. Mini-batch: one update at the end of each period. Online: one update after every record.
 
 ## Figures
 
@@ -837,7 +908,7 @@ Updates move the **decision boundary**, the border between the regions given one
 ```
 
 ```html figure=bmo-run
-<svg viewBox="0 0 300 252" role="img" aria-label="One run of 120 days with fast drift and an update every 14 days. Top, the cut-offs: the true cut-off climbs in a straight dashed line from 40 to 82; the batch model stays flat at 40; the mini-batch model climbs in steps, one every 14 days, ending at 76; the online model, which changes after every record, drawn as a ring every 12 days, stays on the true cut-off. Bottom, accuracy from 50 to 100 percent: online stays near 100, mini-batch between 90 and 100, and batch falls from 100 to about 60.">
+<svg viewBox="0 0 300 252" role="img" aria-label="One run of 120 days with fast drift and an update every 14 days. Top, the cut-offs: the true cut-off climbs in a straight dashed line from 40 to 82; the batch model stays flat at 40; the mini-batch model climbs in steps, one every 14 days, ending at 76; the online model, which can change after any record, drawn as a ring every 12 days, stays on the true cut-off. Bottom, accuracy from 50 to 100 percent: online stays near 100, mini-batch between 90 and 100, and batch falls from 100 to about 60.">
   <style>.bmo-run-true { stroke: var(--fg); stroke-dasharray: 4 3; fill: none; } .bmo-run-batch { stroke: var(--muted); fill: none; } .bmo-run-mini { stroke: var(--accent); fill: none; stroke-width: 1.5; } .bmo-run-online { stroke: var(--fg); fill: none; } .bmo-run-ring { fill: var(--bg); stroke: var(--fg); }</style>
   <!-- top: the cut-offs -->
   <text class="fig-text" x="8" y="12">cut-off</text>
