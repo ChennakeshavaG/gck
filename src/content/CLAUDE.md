@@ -71,6 +71,8 @@ band under the header, after the words "AI use:", which are not typed.
   Write it once on a folder, and on a page only when that page differs.
 - `ai: none` shows nothing, even when a folder above has a sentence.
 - With no field on the page or anywhere above it, nothing is shown.
+- About, Atelier and the main Library, Projects and Blog pages have no band (the owner,
+  2026-12-23). So never put `ai` in those three sections' own `index.md`.
 
 **AI generates, a human writes.** Use these words, and only for what they mean:
 
