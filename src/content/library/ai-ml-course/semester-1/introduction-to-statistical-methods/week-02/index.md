@@ -6,7 +6,7 @@ ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 
 [Week 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/) ended with two data sets whose mean, median and mode are equal, but that still differ. What was missing is a measure of spread. This week starts there, with range, variance and standard deviation, then quartiles, box plots and outliers. The second half is a fresh start. It opens with random experiments and events, works through three definitions of probability and the addition rule, and closes with independent events and counting.
 
-The two halves do not depend on each other, but inside each half the pages build on the previous one, so read them in order. Everything here feeds forward: scaling a column before training uses the standard deviation; fences find outliers before the data reaches a model; a classifier often returns a probability for each class; and most methods assume the rows are independent. [Week 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/) picks up with conditional probability and more on independence. Bayes' theorem follows in [week 4](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/), and counting comes back in the binomial distribution.
+The two halves do not depend on each other, but inside each half the pages build on the previous one, so read them in order. Everything here feeds forward: scaling a column before training uses the standard deviation; fences find outliers before the data reaches a model; a classifier often returns a probability for each class; and most methods assume the rows are independent. [Week 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/) picks up with conditional probability and more on independence. Bayes' theorem follows in [week 4](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/), and counting comes back in the [binomial distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions/).
 
 ## By the end of this week
 
@@ -73,7 +73,7 @@ In 5 of the 13, none of the newest four, for 3 or 4 marks.
 
 ### Counting
 
-In 1 of the 13, for 2 marks: the number of defective items in a draw without replacement. The combination is needed again for the binomial distribution. See [Counting: permutations and combinations](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/09-counting-permutations-and-combinations/).
+In 1 of the 13, for 2 marks: the number of defective items in a draw without replacement. The combination is needed again for the [binomial distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions/). See [Counting: permutations and combinations](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/09-counting-permutations-and-combinations/).
 
 ### Practise by hand
 

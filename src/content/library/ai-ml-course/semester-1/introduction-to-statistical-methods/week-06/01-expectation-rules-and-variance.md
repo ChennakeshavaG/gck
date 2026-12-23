@@ -7,7 +7,7 @@ description: "Rules for computing expected values without rebuilding the table, 
 
 An earlier post defined the [expected value of a random variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/) as a weighted average: each value times its probability, added up. It tells you the centre of a distribution, the balance point. But two things are still missing. First, when a variable is built from others (double it, add 3, add two of them together), we need quick rules instead of building a new probability table each time. Second, two distributions can share the same centre and feel completely different. We need a number for the spread.
 
-Everything in this post is for discrete [random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/) with a finite list of values. The same rules hold for continuous random variables, with integrals in place of sums (a later post).
+Everything in this post is for discrete [random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/) with a finite list of values. The same rules hold for continuous random variables, with integrals in place of sums (a [later post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/)).
 
 ## A game of dice
 
@@ -145,7 +145,7 @@ $$
 \end{aligned}
 $$
 
-The full treatment comes in the later post on joint distributions of two variables.
+The full treatment comes in the later post on [joint distributions of two variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/04-joint-and-marginal-distributions/).
 
 For two independent dice: $3.5 \times 3.5 = 12.25$.
 

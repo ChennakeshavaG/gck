@@ -506,7 +506,7 @@ On the $2 \times 1$ rectangle from the $P(X > Y)$ example, a constant density ha
 
 ## Looking ahead
 
-The next post covers conditional distributions: what happens to one variable when you fix or restrict the other. The joint density and the marginals are the ingredients for that.
+The next post covers [conditional distributions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/06-conditional-distributions/): what happens to one variable when you fix or restrict the other. The joint density and the marginals are the ingredients for that.
 
 ## Symbols
 

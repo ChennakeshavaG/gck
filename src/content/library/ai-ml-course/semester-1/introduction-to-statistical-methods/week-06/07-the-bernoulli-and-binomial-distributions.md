@@ -141,7 +141,7 @@ Does the binomial fit each of these situations?
 
 **(a) 100 trains due at a platform in a day, on time or not.** There is a known $n$, and two outcomes per train. But one late train often delays the next, so independence is doubtful. Rush hour may also have a different $p$ than midday. The binomial applies only if you assume all trains are independent with one shared $p$, and that assumption should be stated.
 
-**(b) Cars arriving at a fuel station in an hour.** There is no fixed $n$ and no list of trials. Not binomial. A count like this often suits the Poisson distribution, which is the subject of a later post.
+**(b) Cars arriving at a fuel station in an hour.** There is no fixed $n$ and no list of trials. Not binomial. A count like this often suits the [Poisson distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/01-the-poisson-distribution/), which is the subject of a later post.
 
 **(c) Items drawn from a box without replacement.** Each [draw changes what is left](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/), so the draws are not independent: the chance of drawing a defective item depends on what came out before.
 
@@ -424,9 +424,9 @@ Expected count: $1000 \times 0.3231 \approx 323$ samples.
 
 ## What comes next
 
-The Poisson distribution stands in for the binomial when $n$ is large and $p$ is small. It is not for a single trial: $n = 1$ is Bernoulli, and a Poisson variable assigns positive probabilities to 2, 3, and beyond.
+The [Poisson distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/01-the-poisson-distribution/) stands in for the binomial when $n$ is large and $p$ is small. It is not for a single trial: $n = 1$ is Bernoulli, and a Poisson variable assigns positive probabilities to 2, 3, and beyond.
 
-When $n$ is large, summing binomial terms is tedious. The normal distribution can approximate some of these sums, and that is also the subject of a later post.
+When $n$ is large, summing binomial terms is tedious. The [normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/) can approximate some of these sums, and that is also the subject of a later post.
 
 ## Symbols
 
@@ -464,7 +464,7 @@ When $n$ is large, summing binomial terms is tedious. The normal distribution ca
 
 6. From memory, draw the 8 strings of 3 trials grouped by number of successes. Then compute the chance of exactly 2 successes when $p = 0.2$.
 
-7. From an earlier post: why do the variances of the $n$ individual trials add up, and what would go wrong if the trials were not [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/04-joint-and-marginal-distributions/)?
+7. From [an earlier post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/01-expectation-rules-and-variance/): why do the variances of the $n$ individual trials add up, and what would go wrong if the trials were not [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/04-joint-and-marginal-distributions/)?
 
 > **Answers.**
 >

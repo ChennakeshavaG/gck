@@ -13,7 +13,7 @@ The [probability function](/library/ai-ml-course/semester-1/introduction-to-stat
 
 If you have worked with prefix sums on an array, the idea here is the same. You compute the prefix sum once, and then `prefix[b] - prefix[a]` gives the sum of the elements after position `a` up to position `b`, with no loop. The function in this post does that for probabilities. The comparison stops in one place: an array has positions only at whole numbers, while this function has a value at every real number.
 
-A statement like "95% of requests finish within 200 ms" is one value of such a function: 0.95 at 200 (made-up numbers). Time is continuous, which is the topic of the next post on continuous random variables. The definition, though, is the same.
+A statement like "95% of requests finish within 200 ms" is one value of such a function: 0.95 at 200 (made-up numbers). Time is continuous, which is the topic of the next post on [continuous random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/). The definition, though, is the same.
 
 ## Definition
 
@@ -93,7 +93,7 @@ No matter what random variable you are working with, the CDF has these propertie
 
 It is always between 0 and 1, because it is a probability. It never falls: for $a < b$, $F(b)$ counts everything $F(a)$ counts, and possibly more. It may stay flat, but it never goes down. It goes to 0 on the far left and to 1 on the far right. For a variable that takes a finite list of values, it is exactly 0 below the smallest value and exactly 1 from the largest value onward. With an endless list of values, or a continuous variable, it may only get closer and closer to 1.
 
-For a discrete variable, the CDF is a staircase. Each step sits at a value $x$ and has height $P(X = x)$. The function is flat between neighbouring values. For a continuous variable, the CDF climbs with no jumps, which is the topic of the next post.
+For a discrete variable, the CDF is a staircase. Each step sits at a value $x$ and has height $P(X = x)$. The function is flat between neighbouring values. For a continuous variable, the CDF climbs with no jumps, which is the topic of [the next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/).
 
 These properties make the CDF useful as a quick check on your work. If a running total falls, that means a negative probability somewhere. If the last total is not 1, there is a slip in the addition or in the probabilities themselves.
 

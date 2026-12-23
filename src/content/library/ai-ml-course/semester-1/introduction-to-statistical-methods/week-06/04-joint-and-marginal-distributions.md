@@ -407,7 +407,7 @@ Is this joint independent? No. $f(0, 3) = 0$, but $g(0) = \frac{1}{8}$ and $h(3)
 
 ## What comes next
 
-Later posts this week cover joint densities (two continuous variables) and conditional distributions, which let you ask "given that $X$ has this value, what is the distribution of $Y$?"
+Later posts this week cover [joint densities](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/05-joint-densities/) (two continuous variables) and [conditional distributions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/06-conditional-distributions/), which let you ask "given that $X$ has this value, what is the distribution of $Y$?"
 
 ## Symbols
 

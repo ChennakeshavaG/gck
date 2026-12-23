@@ -27,7 +27,7 @@ Three pages have demos:
 - [Random variables: a number for every outcome](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/): choose a rule, such as the sum or the number of sixes, and see the number it gives each of the 36 outcomes of two dice and the distribution that follows.
 - [Discrete probability distributions, and the expected value](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/): drag a bar of the driving test or the die and watch the expected value, the point where the bars balance, move.
 
-**Next:** week 6 continues random variables, with the rules for the expected value, and the variance.
+**Next:** [week 6](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/) continues random variables, with the rules for the expected value, and the variance.
 
 ## To check
 
