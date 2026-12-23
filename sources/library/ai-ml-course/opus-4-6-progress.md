@@ -143,6 +143,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-statistical-methods/week-02/05-three-definitions-of-probability
 - [ ] introduction-to-statistical-methods/week-02/06-probability-worked-examples
 - [ ] introduction-to-statistical-methods/week-02/07-independent-and-dependent-events
+- [ ] introduction-to-statistical-methods/week-02/08-counting-permutations-and-combinations
 - [ ] introduction-to-statistical-methods/week-02: week page and link check
 - [ ] introduction-to-statistical-methods/week-03/01-conditional-probability
 - [ ] introduction-to-statistical-methods/week-03/02-the-multiplication-rule
