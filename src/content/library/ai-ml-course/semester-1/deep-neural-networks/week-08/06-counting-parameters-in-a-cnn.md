@@ -1,243 +1,582 @@
 ---
-title: "[Draft] Counting the parameters of a CNN, layer by layer"
+title: "Counting the parameters of a CNN, layer by layer"
 date: 2026-12-20
-description: "Each kind of layer in a CNN has one counting rule: a convolution learns (K x K x C_in + 1) x C_out numbers whatever the image size, pooling, flatten, ReLU and softmax learn none, and a fully connected layer learns its inputs times its outputs plus one bias per output. Adding them up for whole networks shows that most of the weights sit in the fully connected end."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "One counting rule per kind of layer, worked examples from small networks to VGG-16, and why most weights sit in the fully connected end."
 ---
 
-A parameter is a number the network learns in training: a weight or a bias ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Counting them tells you how big a network is, how much memory its weights take, and how much data it needs to avoid overfitting. Two counts are already done: a fully connected layer has (inputs times neurons) weights plus one bias per neuron ([A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/)), and 64 filters of 3 by 3 on a colour image have 1,792 ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/)). A CNN mixes several kinds of layer. Each kind has one rule, and a whole network is counted by applying the rule to each layer in turn and adding.
+A [parameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) is a number the network learns during training: a weight or a bias. Counting the parameters of a network tells you its size, how much memory its weights need, and how much training data it takes to avoid [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
+
+Two of the counting rules are already familiar. A [fully connected network with 784 inputs, layers of 256 and 128 neurons, and 10 outputs has 235,146 parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/): inputs times neurons, plus one bias per neuron, for each layer. A convolution layer of [64 filters of 3 by 3 on a colour image has 1,792 parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/), because every filter shares its weights across every position.
+
+A CNN mixes several kinds of layer, and each kind has its own rule. To count the whole network, apply the rule for each layer in turn and add.
 
 ## What each kind of layer learns
 
 ```figure
 rules
-The stages of a CNN from top to bottom, with what each one learns. Only the convolution and the fully connected layer, the highlighted boxes, have parameters. ReLU, pooling, flatten and softmax compute by a fixed rule and learn nothing.
+Stages of a CNN from input to output, with the parameter count beside each. Only convolution and fully connected layers have parameters.
 ```
 
-**Convolution.** A filter on an input with $C_{in}$ channels has one $K \times K$ slice per channel and one bias for the whole filter ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)). A layer has $C_{out}$ such filters, one per output channel, so its **parameter count** is
+### Convolution
 
-$$
-\text{conv} = (K \times K \times C_{in} + 1) \times C_{out}
-$$
-
-where $K$ is the kernel size (the filter is $K$ by $K$), $C_{in}$ is the number of channels of the layer's input, the $1$ is the filter's bias, and $C_{out}$ is the number of filters. A layer built without biases drops the $+ 1$.
-
-The height and width of the input, the stride and the padding do not appear in the formula, so the count is the same for a 32 by 32 image and a 1,024 by 1,024 one (parameter sharing, from [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/)). The count grows with the square of $K$ and in proportion to both $C_{in}$ and $C_{out}$, so deep layers, where both channel counts are large, cost the most.
-
-The $+ 1$ here is the bias. The output-size formula $\lfloor (n + 2p - k)/s \rfloor + 1$ also ends in $+ 1$, and that one counts the kernel's first position ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)). The two have nothing to do with each other.
-
-**Pooling, flatten, ReLU and softmax.** These compute by fixed rules with no weights or biases, so each has 0 parameters ([Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/)). A pooling layer's pool size and stride are hyperparameters, chosen by the designer before training ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)), not learned. A 2 by 2 max pool at stride 2 on $56 \times 56 \times 128$ gives $28 \times 28 \times 128$ and has 0 parameters, and so does a 2 by 2 average pool. Flatten only lays the values out in one row, ReLU computes $\max(0, z)$ for each value, and softmax turns scores into probabilities by a fixed formula.
-
-**Fully connected.** FC is short for fully connected: a layer in which every input is joined to every output by its own weight. In a CNN the first one reads the flattened row and later ones map it to class scores. Its count is the same as in [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/): a weight for every pair of input and output, and one bias per output,
-
-$$
-\text{FC} = n_{in} \times n_{out} + n_{out} = n_{out}\,(n_{in} + 1)
-$$
-
-where $n_{in}$ is the number of inputs and $n_{out}$ the number of outputs. In matrix form the layer computes $\mathbf{y} = f(\mathbf{W}\mathbf{x} + \mathbf{b})$, with one row of the weight matrix $\mathbf{W}$ and one entry of the bias vector $\mathbf{b}$ per output, and $f$ the activation.
-
-The figure works a small one: three inputs, two outputs.
-
-```figure
-fc
-A fully connected layer with 3 inputs and 2 outputs. Each of the 6 lines carries its own weight, and each output, highlighted, has one bias. The outputs before ReLU are 1.6 and -0.6; after ReLU they are 1.6 and 0.
-```
-
-The input is $\mathbf{x} = (2, -1, 3)$, the first row of $\mathbf{W}$ is $(0.5, -0.2, 0.1)$, the second is $(-0.3, 0.4, 0.2)$, and $\mathbf{b} = (0.1, -0.2)$. Each output is one row of $\mathbf{W}$ times $\mathbf{x}$, plus its bias:
+The input has $C_{in}$ channels. Each filter has [one $k \times k$ slice per input channel and one bias for the whole filter](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/). There are $C_{out}$ filters, one per output channel.
 
 $$
 \begin{aligned}
-z_1 &= 0.5(2) + (-0.2)(-1) + 0.1(3) + 0.1 = 1.0 + 0.2 + 0.3 + 0.1 = 1.6 \\
-z_2 &= (-0.3)(2) + 0.4(-1) + 0.2(3) - 0.2 = -0.6 - 0.4 + 0.6 - 0.2 = -0.6
+\text{conv} &= (k \times k \times C_{in} + 1) \\
+            &\quad \times\; C_{out}
 \end{aligned}
 $$
 
-ReLU keeps 1.6 and turns $-0.6$ into 0, so $\mathbf{y} = (1.6, 0)$. The layer has $3 \times 2 = 6$ weights and 2 biases, 8 parameters. The biases sit on the outputs: there is one per output neuron, however many inputs it reads.
+Here $k$ is the kernel size (the filter is $k$ by $k$), $C_{in}$ is the number of channels in this layer's own input, the $+ 1$ is the filter's bias, and $C_{out}$ is the number of filters.
 
-A parameter is not the same as a value the layer computes. A layer's parameters are fixed once training ends and are shared by every image; the values it computes, its activations ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)), are computed again for each image. A convolution with a few hundred parameters can produce tens of thousands of values per image, as the next example shows.
+When weights and biases are asked for separately: weights are $k \times k \times C_{in} \times C_{out}$, biases are $C_{out}$.
 
-## Ten 3 by 3 filters on a 64 by 64 colour image
+Notice what is not in the formula: the height and width of the input, the stride, and the padding. A layer with 10 filters of 3 by 3 on 3 channels has the same parameter count whether the image is 32 by 32 or 1,024 by 1,024, because the filter is [reused at every position](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
 
-A first example asks for both numbers for one layer: the input is $64 \times 64 \times 3$, the layer has 10 filters of 3 by 3, no padding and stride 1. Work out the output shape and the parameter count before reading on.
+The count grows with the square of $k$, and in proportion to both $C_{in}$ and $C_{out}$. So convolution layers deep in a network, where both channel counts are large, usually cost the most among the convolutions.
 
-```figure
-layer
-One layer, start to finish. Each filter spans all 3 channels of the input, so it has 27 weights and a bias. Ten filters give ten maps of 62 by 62. The filter is drawn enlarged.
-```
+If a layer is built without biases, drop the $+ 1$. In code that looks like `use_bias=False` (Keras) or `bias=False` (PyTorch). The default is to include biases.
 
-The output side is $64 - 3 + 1 = 62$, and 10 filters give 10 maps, so the output is $62 \times 62 \times 10$, which is 38,440 values per image. Each filter is $3 \times 3 \times 3$ deep, because the input has 3 channels:
+One thing to watch: the $+ 1$ in the parameter formula is the bias. The $+ 1$ in the [output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) $\lfloor (n + 2p - k)/s \rfloor + 1$ is the kernel's first position. They are unrelated.
 
-$$
-(3 \times 3 \times 3 + 1) \times 10 = 28 \times 10 = 280
-$$
+### Layers with no parameters
 
-The usual wrong answers each drop one term. Leaving out the bias gives $27 \times 10 = 270$. Forgetting that the filter spans the 3 channels as well gives $(9 + 1) \times 10 = 100$, or 90 without the bias. An output of $62 \times 62 \times 3$ confuses the input's channels with the output's: the depth of the output is the number of filters.
+Pooling, flatten, ReLU, [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), and [dropout](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) all use fixed rules and learn nothing: 0 weights, 0 biases, 0 parameters.
 
-## A convolution layer against a fully connected layer on 28 by 28 by 64
+A pool layer's window size and stride are [hyperparameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), chosen before training, not learned. A 2 by 2 max pool with stride 2 on a $56 \times 56 \times 128$ input gives $28 \times 28 \times 128$, 0 parameters. A 2 by 2 average pool: also 0.
 
-The next example compares the two kinds of layer on the same input. The input is $28 \times 28 \times 64$. Count the parameters of a convolution of 128 filters of 5 by 5 with a bias each, then of a fully connected layer that maps the same input to 128 outputs, and find the ratio.
+[Flatten](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/) lays the values out in one row. [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) computes $\max(0, z)$ for each value. Softmax turns scores into probabilities by a fixed formula. Dropout switches off random nodes during training. None of these adds anything to learn.
 
-The convolution: each filter is $5 \times 5 \times 64$, which is 1,600 weights, plus one bias, so 1,601 parameters per filter, and
+### Fully connected
 
-$$
-1{,}601 \times 128 = 204{,}928
-$$
-
-The fully connected layer first flattens the input into $28 \times 28 \times 64 = 50{,}176$ values. Each of the 128 outputs has a weight for every one of them and one bias:
+A fully connected layer (FC for short) connects every input to every output by its own weight. In a CNN, the first FC layer reads the flattened row from the last pooling layer, and later FC layers lead to the class scores. The count is the same as for any [dense layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/):
 
 $$
 \begin{aligned}
-50{,}176 \times 128 + 128 &= 6{,}422{,}528 + 128 \\
-&= 6{,}422{,}656
+\text{FC} &= n_{in} \times n_{out} + n_{out} \\
+           &= n_{out}\,(n_{in} + 1)
+\end{aligned}
+$$
+
+Here $n_{in}$ is the number of inputs, and $n_{out}$ is the number of outputs. Weights are $n_{in} \times n_{out}$, biases are $n_{out}$.
+
+In matrix form, $\mathbf{y} = f(\mathbf{W}\mathbf{x} + \mathbf{b})$. One row of the weight matrix $\mathbf{W}$ and one entry of the bias vector $\mathbf{b}$ belong to each output neuron. $f$ is the activation function.
+
+## A fully connected layer by hand
+
+Take $\mathbf{x} = (2, -1, 3)$ as the input. The weight matrix $\mathbf{W}$ has rows $(0.5, -0.2, 0.1)$ and $(-0.3, 0.4, 0.2)$, and the bias vector is $\mathbf{b} = (0.1, -0.2)$.
+
+```figure
+fc
+Three input nodes holding 2, negative 1 and 3, joined by six weighted lines to two output nodes. Each output has its own bias.
+```
+
+Each output neuron takes a weighted sum of all three inputs, adds its bias, then passes the result through ReLU:
+
+$$
+\begin{aligned}
+z_1 &= 0.5(2) + (-0.2)(-1) \\
+    &\quad + 0.1(3) + 0.1 \\
+    &= 1.0 + 0.2 + 0.3 + 0.1 \\
+    &= 1.6 \\
+z_2 &= (-0.3)(2) + 0.4(-1) \\
+    &\quad + 0.2(3) - 0.2 \\
+    &= -0.6 - 0.4 + 0.6 - 0.2 \\
+    &= -0.6
+\end{aligned}
+$$
+
+ReLU keeps 1.6 as it is and turns $-0.6$ into 0, giving $\mathbf{y} = (1.6,\; 0)$.
+
+There are $3 \times 2 = 6$ weights and 2 biases, so 8 parameters in total. The biases sit on the outputs: one per output neuron, however many inputs there are.
+
+A parameter is not the same thing as a value the layer computes. Parameters are fixed once training ends and shared by every image. [Activations](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) are computed again for each new image.
+
+## Ten 3 by 3 filters on a colour image
+
+Given: an input of $64 \times 64 \times 3$, 10 filters of 3 by 3, no padding, stride 1. Before reading on, try to work out the output shape and the parameter count yourself.
+
+```figure
+layer
+A 64 by 64 by 3 input, one enlarged filter of 3 by 3 by 3 with 28 parameters, ten such filters, and the resulting 62 by 62 by 10 output.
+```
+
+The output side is $64 - 3 + 1 = 62$. There are 10 filters, so the output is $62 \times 62 \times 10$: that is 38,440 values per image.
+
+The parameter count:
+
+$$
+\begin{aligned}
+(3 \times 3 \times 3 + 1) \times 10 &= 28 \times 10 \\
+&= 280
+\end{aligned}
+$$
+
+So 280 parameters produce 38,440 activations.
+
+There are three common wrong answers. Two drop a term of the count. Without the bias: $27 \times 10 = 270$. Forgetting the 3 input channels: $(9 + 1) \times 10 = 100$, or 90 without the bias as well. The third is an output shape of $62 \times 62 \times 3$: the output depth is the number of filters, not the input's channels.
+
+## Convolution against a fully connected layer
+
+Take the same input, $28 \times 28 \times 64$, and feed it to two different layers that both produce 128 outputs. A convolution layer uses 128 filters of 5 by 5, with biases. A fully connected layer has 128 output neurons. How do the counts compare?
+
+For the convolution, each filter has $5 \times 5 \times 64 = 1{,}600$ weights plus 1 bias, giving 1,601 per filter and $1{,}601 \times 128 = 204{,}928$ in total.
+
+For the fully connected layer, flattening gives $28 \times 28 \times 64 = 50{,}176$ inputs.
+
+$$
+\begin{aligned}
+&50{,}176 \times 128 + 128 \\
+&\quad = 6{,}422{,}528 + 128 \\
+&\quad = 6{,}422{,}656
 \end{aligned}
 $$
 
 ```figure
 ratio
-The two counts on one linear scale. The fully connected layer needs 6,422,656 parameters; the convolution, the highlighted sliver, needs 204,928, about 31 times fewer.
+Two bars on one scale, showing 6,422,656 for the fully connected layer and 204,928 for the convolution, a sliver about a thirty-first as long.
 ```
 
-The ratio is $6{,}422{,}656 / 204{,}928 \approx 31.3$, so the convolution needs about 31 times fewer parameters. The reason is in the two formulas. Each output of the fully connected layer has a weight for every one of the 50,176 input values, so its count contains $28 \times 28$. Each filter of the convolution reads only a 5 by 5 patch at a time and is reused at every position, so $28 \times 28$ does not appear in its count. On an input of $56 \times 56 \times 64$ the fully connected layer would need about four times as many parameters, 25,690,240 (the weights grow four times, the 128 biases stay), and the convolution still 204,928.
+The ratio is $6{,}422{,}656 / 204{,}928 \approx 31.3$. The convolution has about 31 times fewer parameters.
 
-## Every layer of a small CNN, counted
+The reason is structural. Each output of the FC layer has a weight for every one of the 50,176 input values, so the spatial dimensions $28 \times 28$ appear in its count. Each convolution filter reads only a $5 \times 5$ patch and is reused at every position, so $28 \times 28$ does not appear. If the input were $56 \times 56 \times 64$ instead, the FC layer would jump to 25,690,240 parameters (about four times as many, since the flattened length is four times longer, while the 128 biases stay the same). The convolution would still be 204,928.
 
-A whole network is counted one layer at a time, with each layer's input taken from the output of the layer before. The network below classifies 32 by 32 colour images into 10 classes:
+## Every layer of a small CNN
 
-1. input $32 \times 32 \times 3$;
-2. convolution, 16 filters of 5 by 5, padding 0, stride 1;
-3. max pooling 2 by 2, stride 2;
-4. convolution, 32 filters of 3 by 3, padding 1, stride 1;
-5. max pooling 2 by 2, stride 2;
-6. flatten;
-7. fully connected to 10 outputs.
+Here is a small network for 32 by 32 colour images and 10 classes, written in Keras. (Keras leaves out the input channels in `Conv2D`. When no stride is given it is 1, when no padding is given it is 0, and a [pooling layer's stride equals its window](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/).)
 
-Before reading the table, guess which layer holds the most parameters.
+```python
+Input((32, 32, 3)),
+Conv2D(16, (5, 5), activation="relu"),
+MaxPooling2D((2, 2)),
+Conv2D(32, (3, 3), padding="same",
+       activation="relu"),
+MaxPooling2D((2, 2)),
+Flatten(),
+Dense(10, activation="softmax"),
+```
 
-| Layer | Output shape | Parameters |
+`Dense` is the Keras name for a fully connected layer. In PyTorch it is called `Linear`.
+
+Before looking at the table below, try to guess: which layer holds the most parameters?
+
+| Layer | Output shape | Params |
 | --- | --- | --- |
-| input | $32 \times 32 \times 3$ | none |
-| conv 5 by 5, 16 filters | $28 \times 28 \times 16$ | $(5 \times 5 \times 3 + 1) \times 16 = 1{,}216$ |
-| max pool | $14 \times 14 \times 16$ | 0 |
-| conv 3 by 3, 32 filters, padding 1 | $14 \times 14 \times 32$ | $(3 \times 3 \times 16 + 1) \times 32 = 4{,}640$ |
-| max pool | $7 \times 7 \times 32$ | 0 |
+| input | $32\!\times\!32\!\times\!3$ | 0 |
+| conv 5x5, 16 | $28\!\times\!28\!\times\!16$ | 1,216 |
+| max pool | $14\!\times\!14\!\times\!16$ | 0 |
+| conv 3x3, 32 | $14\!\times\!14\!\times\!32$ | 4,640 |
+| max pool | $7\!\times\!7\!\times\!32$ | 0 |
 | flatten | 1,568 | 0 |
-| fully connected | 10 | $1{,}568 \times 10 + 10 = 15{,}690$ |
-| total | | 21,546 |
+| FC, 10 out | 10 | 15,690 |
+| **total** | | **21,546** |
 
-The first convolution gives $(32 + 0 - 5)/1 + 1 = 28$. The second keeps the side at 14, because padding 1 is same padding for a 3 by 3 kernel: $(14 + 2 - 3)/1 + 1 = 14$. Its filters read the 16 maps of the layer before, so $C_{in} = 16$, not 3: each filter is $3 \times 3 \times 16 = 144$ weights plus a bias, 145, times 32. Taking $C_{in}$ from the image instead of from the layer just before is the most common slip in these counts.
+The output sides come from the formula: $32 - 5 + 1 = 28$ for the first convolution. The second convolution uses padding 1, which is same padding for a 3 by 3 kernel: $14 + 2 - 3 + 1 = 14$, so the size stays.
+
+The first convolution reads the 3 colour channels, so it has $(5 \times 5 \times 3 + 1) \times 16 = 1{,}216$ parameters.
+
+The second convolution reads the 16 feature maps produced by the first convolution, so $C_{in} = 16$, not 3. That gives $3 \times 3 \times 16 = 144$ weights per filter, plus 1 bias is 145, times 32 filters is 4,640. The most common slip is to use the image's 3 channels for $C_{in}$ when the layer reads a later set of maps.
+
+The fully connected layer reads the flattened $7 \times 7 \times 32 = 1{,}568$ values: $1{,}568 \times 10 + 10 = 15{,}690$.
+
+The counts in this table come from the formula applied to each layer, not from running the code. To check in Keras, `model.summary()` prints every layer's output shape, parameter count, and the total. You can also try different settings in the [calculator for shapes and convolution counts](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#shapes-through-a-small-cnn).
 
 ```figure
 ledger
-The same network as bars of parameters, one bar per layer, on one scale. Pooling and flatten have none. The fully connected layer, highlighted, holds 15,690 of the 21,546, about 73 percent.
+Each layer of the small CNN as a row with its output shape and a bar for its parameter count. The fully connected layer's bar dominates.
 ```
 
-The fully connected layer alone holds $15{,}690 / 21{,}546 \approx 72.8$ percent of the network's parameters, though it is a single layer. The two convolutions, which find the local patterns, hold the other 27 percent. The demo in [How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#shapes-through-a-small-cnn) works out the shapes and convolution counts for settings you choose, if you want to check a network of your own.
+The single fully connected layer holds $15{,}690 / 21{,}546 \approx 72.8$ percent of the total. The two convolution layers, which find the local patterns, account for the other 27 percent.
 
-## Flattening 3 by 3 by 7 into a layer of 10: one bias per output
+## The flatten-to-FC boundary
 
-The step from the last pooling to the first fully connected layer causes most mistakes, so it is worth one more small case. Suppose the last pooling leaves a stack of 7 maps, each 3 by 3, and the network must choose between 10 classes.
+The boundary between the last pooling layer and the first fully connected layer is an easy place to make a mistake. Suppose the last stage gives 7 feature maps of 3 by 3, and the network has 10 output classes.
 
 ```figure
 flat
-The 63 values of the row, drawn as 7 cells, are each joined to all 10 outputs. The weights sit on the lines, 630 of them; the biases sit on the highlighted outputs, one each.
+Seven maps of 3 by 3 flattened into 63 values, all joined to 10 output nodes. 630 weights on the lines, 10 biases on the outputs.
 ```
 
-Flattening lays the $3 \times 3 \times 7$ values out as one row of $3 \times 3 \times 7 = 63$ values, as in [How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/). The fully connected layer joins the 63 values to 10 outputs. Every pair of input and output gets a weight, $63 \times 10 = 630$, and each output gets one bias, so the layer has
+Flattening gives $3 \times 3 \times 7 = 63$ values. The FC layer then has 63 inputs and 10 outputs:
 
 $$
 63 \times 10 + 10 = 640
 $$
 
-parameters. Writing $63 \times 10 + 63 = 693$ gives a bias to each input instead. That is the wrong way round: a bias is the number a neuron adds to its own weighted sum, so there is one per output neuron, as the ten highlighted outputs in the figure each have one.
+A common wrong answer is $63 \times 10 + 63 = 693$, which puts one bias per input. A bias is added to a neuron's own weighted sum, so there is one per output neuron, not one per input.
 
-## A deeper CNN, and where the parameters live
+## Weights and biases in separate columns
 
-The next network has four layers with parameters. Each convolution uses padding 1, so it keeps the side, and a 2 by 2 pooling at stride 2 follows it and halves the side; the list gives each layer's input but does not name the pooling layers:
+Network descriptions often use a shorthand: CONV-k-N means N filters of k by k (stride 1, no padding), POOL-k means k by k pooling with stride k, and FC-N means a fully connected layer with N outputs.
 
-1. convolution, 32 filters of 3 by 3, on $32 \times 32 \times 3$;
-2. convolution, 64 filters of 3 by 3, on $16 \times 16 \times 32$;
-3. fully connected, 128 outputs, on the flattened $8 \times 8 \times 64$;
-4. fully connected, 10 outputs, on 128.
+Consider this network on $96 \times 96 \times 3$ input images: CONV-7-16, POOL-2, CONV-4-32, POOL-2, CONV-6-48, POOL-2, FC-50, FC-4.
 
-The shapes up to the second pooling, $8 \times 8 \times 64$, are the ones worked in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#the-shape-after-each-of-five-layers). The count needs only the channels and the flattened length, since pooling adds nothing:
+Try filling in the shapes, weights and biases yourself before reading the two tables. The method is: work out the output shapes first, all the way down. Then compute the weights from each layer's own input channels (or flattened input length). Then the biases, one per filter or per neuron.
 
-| Layer | Working | Parameters |
+The shapes:
+
+| Layer | Output |
+| --- | --- |
+| INPUT | $96 \times 96 \times 3$ |
+| CONV-7-16 | $90 \times 90 \times 16$ |
+| POOL-2 | $45 \times 45 \times 16$ |
+| CONV-4-32 | $42 \times 42 \times 32$ |
+| POOL-2 | $21 \times 21 \times 32$ |
+| CONV-6-48 | $16 \times 16 \times 48$ |
+| POOL-2 | $8 \times 8 \times 48$ |
+| FC-50 | 50 |
+| FC-4 | 4 |
+
+The output sides: $96 - 7 + 1 = 90$, halved to 45. $45 - 4 + 1 = 42$, halved to 21. $21 - 6 + 1 = 16$, halved to 8.
+
+The weights and biases. The input and the three pooling layers have 0 of both:
+
+| Layer | Weights | Biases |
 | --- | --- | --- |
-| conv 1 | $(3 \times 3 \times 3 + 1) \times 32 = 28 \times 32$ | 896 |
-| conv 2 | $(3 \times 3 \times 32 + 1) \times 64 = 289 \times 64$ | 18,496 |
-| FC 1 | $4{,}096 \times 128 + 128$ | 524,416 |
-| FC 2 | $128 \times 10 + 10$ | 1,290 |
-| total | | 545,098 |
+| CONV-7-16 | 2,352 | 16 |
+| CONV-4-32 | 8,192 | 32 |
+| CONV-6-48 | 55,296 | 48 |
+| FC-50 | 153,600 | 50 |
+| FC-4 | 200 | 4 |
+| **total** | **219,640** | **150** |
 
-FC 1 reads $8 \times 8 \times 64 = 4{,}096$ values. On its own it holds $524{,}416 / 545{,}098 \approx 96.2$ percent of the network, and the two convolutions together hold under 4 percent.
+How each weight count is worked out:
 
-The same pattern holds in large networks. VGG-16, a well-known network of 2014 made of 13 convolution layers of 3 by 3 and three fully connected layers ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)), ends its convolutions with $7 \times 7 \times 512$. Compare its largest convolution layer, 512 channels in and 512 out, with its first fully connected layer, 4,096 outputs on the flattened $7 \times 7 \times 512 = 25{,}088$ values:
+- CONV-7-16: $7 \times 7 \times 3 \times 16 = 2{,}352$
+- CONV-4-32: $4 \times 4 \times 16 \times 32 = 8{,}192$
+- CONV-6-48: $6 \times 6 \times 32 \times 48 = 55{,}296$
+- FC-50: flatten $8 \times 8 \times 48 = 3{,}072$, then $3{,}072 \times 50 = 153{,}600$
+- FC-4: $50 \times 4 = 200$, reading the 50 outputs of the previous layer
+
+All parameters: $219{,}640 + 150 = 219{,}790$. Without biases: 219,640. The biases are almost nothing beside the weights, but they are part of the count unless the layers are built without them.
+
+<details class="answers">
+<summary>Deeper: the same count from PyTorch code</summary>
+
+The network from the [post on output sizes](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), with one input channel and an input 96 high and 128 wide, has a flattened length of 1,120 (worked out there). In PyTorch, only the layers that learn are listed; ReLU, pooling and flatten are left out:
+
+```python
+nn.Conv2d(1, 8, 5, padding=2),
+nn.Conv2d(8, 16, 4),
+nn.Conv2d(16, 32, 2, stride=2),
+nn.Linear(1120, 6),
+```
+
+PyTorch writes $C_{in}$, $C_{out}$, $k$ in the brackets in that order, so the parameter count can be read off without working out any shape. `Linear` takes $n_{in}$, $n_{out}$.
+
+| Layer | Weights | Biases |
+| --- | --- | --- |
+| conv 1 | 200 | 8 |
+| conv 2 | 2,048 | 16 |
+| conv 3 | 2,048 | 32 |
+| linear | 6,720 | 6 |
+| **total** | **11,016** | **62** |
+
+With the biases added, the layers have 208, 2,064, 2,080 and 6,726 parameters, 11,078 in all.
+
+The weights are: $5 \times 5 \times 1 \times 8 = 200$, $4 \times 4 \times 8 \times 16 = 2{,}048$, $2 \times 2 \times 16 \times 32 = 2{,}048$, and $1{,}120 \times 6 = 6{,}720$. The counts come from the formula, not from running the code.
+
+Padding 2 and stride 2 play no part in the parameter count. They determine only the output shapes, and through them the flattened length of 1,120.
+
+</details>
+
+## Where the parameters live
+
+A deeper network makes the pattern clearer. This one has four layers with parameters, 32 by 32 colour input, and 10 classes: a convolution of 32 filters of 3 by 3, one of 64 filters of 3 by 3, an FC layer of 128 outputs, and an FC layer of 10. Each convolution uses padding 1, which keeps the spatial size, and each is followed by a 2 by 2 pooling layer with stride 2 that halves it (0 parameters). The [shapes up to $8 \times 8 \times 64$](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#the-shape-after-each-of-five-layers) were worked out in the post on output sizes.
+
+| Layer | Parameters |
+| --- | --- |
+| conv 1 | 896 |
+| conv 2 | 18,496 |
+| FC 1 | 524,416 |
+| FC 2 | 1,290 |
+| **total** | **545,098** |
+
+The working for each:
+
+- conv 1: $(3 \times 3 \times 3 + 1) \times 32$, which is $28 \times 32 = 896$
+- conv 2: $(3 \times 3 \times 32 + 1) \times 64$, which is $289 \times 64 = 18{,}496$
+- FC 1: $4{,}096 \times 128 + 128 = 524{,}416$
+- FC 2: $128 \times 10 + 10 = 1{,}290$
+
+FC 1 reads $8 \times 8 \times 64 = 4{,}096$ flattened inputs. That single layer holds $524{,}416 / 545{,}098 \approx 96.2$ percent of the network. The two convolutions together account for under 4 percent.
+
+A well-known large network shows the same pattern. [VGG-16](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/), a 2014 architecture with 13 convolution layers of 3 by 3 and three FC layers, ends its convolutions with $7 \times 7 \times 512$. Compare its largest convolution layer (512 channels in, 512 filters) with its first FC layer (4,096 outputs on $7 \times 7 \times 512 = 25{,}088$ inputs):
 
 $$
 \begin{aligned}
-\text{conv, } 512 \text{ to } 512 &: 3 \times 3 \times 512 \times 512 + 512 = 2{,}359{,}808 \\
-\text{FC 1} &: 25{,}088 \times 4{,}096 + 4{,}096 = 102{,}764{,}544
+&\text{conv, } 512 \to 512: \\
+&\quad (3^2 \!\times\! 512 + 1) \times 512 \\
+&\quad = 2{,}359{,}808 \\
+&\text{FC 1:} \\
+&\quad 25{,}088 \times 4{,}096 + 4{,}096 \\
+&\quad = 102{,}764{,}544
 \end{aligned}
 $$
 
-One fully connected layer holds about 43.5 times as many parameters as the largest convolution layer. Adding every layer of VGG-16 the same way (the 13 convolutions with 64, 64, 128, 128, 256, 256, 256, 512, 512, 512, 512, 512 and 512 filters, then fully connected layers of 4,096, 4,096 and 1,000) gives 14,714,688 in the convolutions and 123,642,856 in the fully connected layers, 138,357,544 in all, the network's well-known 138 million. The first fully connected layer alone is $102{,}764{,}544 / 138{,}357{,}544$, about 74 percent of the network; all three fully connected layers together are about 89 percent.
+One FC layer is about 43.5 times the largest convolution layer. Adding up all layers (convolutions with 64, 64, 128, 128, 256, 256, 256, 512, 512, 512, 512, 512, 512 filters on a colour image, then FC layers of 4,096, 4,096, 1,000 outputs): convolutions total 14,714,688, FC layers total 123,642,856, grand total 138,357,544, the well-known 138 million.
+
+FC 1 alone is $102{,}764{,}544 / 138{,}357{,}544$, about 74 percent. All three FC layers together: about 89 percent.
 
 ```figure
 share
-Three networks, each as one bar split into the parameters of its convolutions and of its fully connected layers. The fully connected part, highlighted, is 73, 96 and 89 percent.
+Three networks as bars split into convolution and FC shares. Small CNN 73 percent FC, four-layer CNN 96 percent, VGG-16 89 percent.
 ```
 
-So in a CNN that ends in fully connected layers, most of the weights sit in that end, and mostly in its first layer, where the flattened row meets the first neurons. A large share of weights in one layer has costs. That layer is where the network can overfit most easily ([Fitting too little and too much](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)), its weights take most of the memory, and its size depends on the flattened length, so the network accepts only images of the size it was built for. It also throws away the layout of the maps: once they are flattened, the layer no longer knows which value sat next to which. The convolutions have none of these limits, since their counts do not depend on the image size. Later networks shrink or remove the fully connected end, most often by global average pooling, which reduces each map to its mean and has no parameters, or by 1 x 1 convolutions, which cut the number of channels cheaply and keep the layout ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/)).
+So in a CNN that flattens its feature maps into fully connected layers, most of the parameters usually sit in the fully connected end, and most of those in its first layer. The costs of that heavy first FC layer are real:
 
-All of these parameters, kernel weights included, are learned by backpropagation and gradient descent ([How a CNN learns its kernels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/)).
+- It [overfits](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) most easily.
+- Its weights take most of the memory.
+- Its size depends on the flattened length, so the network accepts only the image size it was built for.
+- Spatial layout is lost: after flattening, the layer no longer knows which value sat next to which.
+
+The convolution layers, by contrast, have counts that do not depend on the image size at all. Many later networks shrink or remove the fully connected end, and [a section below](#making-the-fully-connected-end-smaller) shows how.
+
+All of these parameters, kernel weights included, are [learned by backpropagation and gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/).
+
+## One more input channel
+
+Suppose a camera adds an infrared channel to red, green, and blue, so the input depth goes from 3 to 4. What changes in the parameter count?
+
+Here is a network for $160 \times 160$ images in 8 classes. Each convolution keeps the spatial size (using the padding shown), and each is followed by 2 by 2 pooling with stride 2.
+
+| Layer | Reads | Params |
+| --- | --- | --- |
+| conv 1, 24 of 7x7, pad 3 | $160^2\!\times\!3$ | 3,552 |
+| conv 2, 48 of 3x3, pad 1 | $80^2\!\times\!24$ | 10,416 |
+| conv 3, 96 of 3x3, pad 1 | $40^2\!\times\!48$ | 41,568 |
+| FC 1, 200 out | 38,400 | 7,680,200 |
+| FC 2, 8 out | 200 | 1,608 |
+| **total** | | **7,737,344** |
+
+FC 1 reads the flattened $20 \times 20 \times 96 = 38{,}400$ values. With 3 channels, conv 1 has $(7 \times 7 \times 3 + 1) \times 24$ $= 148 \times 24$ $= 3{,}552$ parameters. With 4 channels: $(7 \times 7 \times 4 + 1) \times 24$ $= 197 \times 24$ $= 4{,}728$.
+
+The increase is $4{,}728 - 3{,}552 = 1{,}176$: one new $7 \times 7$ slice for each of the 24 filters, which is $7 \times 7 \times 24$. As a percentage: $1{,}176 / 3{,}552 \approx 33.1$ percent. It is not exactly a third, because the 24 biases do not grow.
+
+Conv 2 and all later layers are unchanged. Conv 1 still produces 24 feature maps of the same size (its output depth is its number of filters), so conv 2 reads the same input, and so does every layer after it, FC 1 included.
+
+Compare three changes to a network like this one, and what each does to the parameter count:
+
+- **One more input channel:** conv 1 gets more weights. Everything after it stays the same.
+- **A larger image:** every convolution stays the same. The first FC layer after the flatten gets more weights.
+- **More filters in conv 1:** conv 1 gets more weights and biases, and the filters of conv 2 get deeper. Later convolutions and the FC layers stay the same.
+
+The last one holds when there is at least one more convolution after conv 2, as in this network. A stride used in place of a pooling layer, with the same output sizes, gives the same counts.
+
+## Making the fully connected end smaller
+
+In the network above with 3 channels, FC 1 alone is $7{,}680{,}200 / 7{,}737{,}344 \approx 99.3$ percent. If the network must fit on a small device, such as a camera in a forest, the fully connected end is where to cut. Right now it totals $7{,}680{,}200 + 1{,}608 = 7{,}681{,}808$ parameters.
+
+The most direct way is [global average pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/). Instead of flattening, it replaces each of the 96 feature maps with its mean, turning $20 \times 20 \times 96$ into just 96 numbers, with 0 parameters. FC 1 then reads 96 inputs: $96 \times 200 + 200 = 19{,}400$. The fully connected end becomes $19{,}400 + 1{,}608 = 21{,}008$, about 366 times fewer parameters than before.
+
+For a small device, the whole network with global average pooling would be $3{,}552 + 10{,}416 + 41{,}568 + 21{,}008$ $= 76{,}544$ parameters. At 4 bytes each that is about 0.31 MB, against 30.9 MB before (1 MB = 1,000,000 bytes). This is memory for the weights only; activations are extra and unchanged in the convolutions.
+
+Even smaller: skip the hidden layer and feed the 96 means straight into the 8 output neurons, $96 \times 8 + 8 = 776$ parameters.
+
+Flatten and FC can also be replaced by a [convolution as large as the feature map](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), giving the same count.
+
+<details class="answers">
+<summary>Deeper: two other ways to shrink the FC end</summary>
+
+Both keep FC 1 at 200 outputs and FC 2 at 1,608 parameters.
+
+**Way 2: a stride-2 convolution before flattening.** Add a convolution with 96 filters of 3 by 3, stride 2, padding 1. The output side is $\lfloor 19/2 \rfloor + 1 = 10$, so the output is $10 \times 10 \times 96 = 9{,}600$ values. The new layer itself costs $(3 \times 3 \times 96 + 1) \times 96$ $= 83{,}040$ parameters. FC 1 on 9,600 inputs: $9{,}600 \times 200 + 200$ $= 1{,}920{,}200$. The fully connected end plus the new layer: $83{,}040 + 1{,}920{,}200 + 1{,}608$ $= 2{,}004{,}848$.
+
+**Way 3: a [1 by 1 convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) with 24 filters.** The kernel is one pixel wide ($k = 1$), so each filter has just $1 \times 1 \times 96 + 1 = 97$ parameters, times 24 filters: 2,328. The output is $20 \times 20 \times 24 = 9{,}600$ values. FC 1: 1,920,200. The end with the new layer: $2{,}328 + 1{,}920{,}200 + 1{,}608$ $= 1{,}924{,}136$.
+
+| Way | FC end |
+| --- | --- |
+| global average pooling | 21,008 |
+| stride 2 convolution | 2,004,848 |
+| 1 by 1 convolution | 1,924,136 |
+
+What each way gains and costs:
+
+- **Global average pooling** gives the smallest end and works for any image size. Where in the map a feature was is lost.
+- **The stride 2 convolution** learns how to shrink the maps. It is one more layer to compute, and some spatial detail goes.
+- **The 1 by 1 convolution** keeps the height and width of the maps. It squeezes 96 channels into 24, so some information may be lost.
+
+Ways 2 and 3 still require the network to receive a fixed image size. Global average pooling does not.
+
+</details>
+
+<details class="answers">
+<summary>Deeper: replacing the last layer of a trained network</summary>
+
+When a [trained network is reused for a new task](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/), the old last layer is removed and new layers are added. Suppose the trained network produces 512 numbers per image and its last layer maps to 1,000 classes. For a new task with 6 classes, replace that layer with $512 \to 128 \to 6$, with [dropout](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) between them.
+
+Removed: $512 \times 1{,}000 + 1{,}000$ $= 513{,}000$ parameters.
+
+Added: $512 \times 128 + 128 = 65{,}664$ and $128 \times 6 + 6 = 774$. Dropout contributes 0. Together: 66,438.
+
+Net change: $66{,}438 - 513{,}000 = -446{,}562$. The network gets smaller. Two easy mistakes: forgetting the biases of the removed layer, and counting dropout as if it had parameters.
+
+</details>
+
+## A block of convolutions
+
+Some designs group several convolutions into a block. You count each layer with the standard rule and add, the same as always. But there is one thing to settle first: what each layer reads as its input, because that determines $C_{in}$.
+
+Consider a block on a grayscale $128 \times 128 \times 1$ input, all with same padding: a 1 by 1 convolution with 16 filters, two 3 by 3 layers with 40 filters each, and two 5 by 5 layers with 12 filters each. ReLU follows each layer. The parameter counts depend entirely on how the layers are wired.
+
+```figure
+wiring
+The same five convolution layers joined in three ways, with totals: one after another (35,896), all reading the 1 by 1 output (21,256), and all reading the input directly (1,456).
+```
+
+**One after another.** Each layer reads the previous layer's output:
+
+- 1 by 1: $(1 + 1) \times 16 = 32$
+- first 3 by 3, reads 16: $(9 \times 16 + 1) \times 40$ $= 5{,}800$
+- second 3 by 3, reads 40: $(9 \times 40 + 1) \times 40$ $= 14{,}440$
+- first 5 by 5, reads 40: $(25 \times 40 + 1) \times 12$ $= 12{,}012$
+- second 5 by 5, reads 12: $(25 \times 12 + 1) \times 12$ $= 3{,}612$
+
+The total is 35,896.
+
+**Side by side.** The table has the other two wirings. When the other four layers all read the 1 by 1 output, each reads 16 channels: $(9 \times 16 + 1) \times 40$ $= 5{,}800$ for each 3 by 3, and $(25 \times 16 + 1) \times 12$ $= 4{,}812$ for each 5 by 5. When all five layers read the raw input (1 channel), the counts drop sharply: $(9 \times 1 + 1) \times 40 = 400$ for each 3 by 3, and $(25 \times 1 + 1) \times 12 = 312$ for each 5 by 5.
+
+| Layer | Read the 1x1 | Read the input |
+| --- | --- | --- |
+| 1x1 | 32 | 32 |
+| 3x3 | 5,800 | 400 |
+| 3x3 | 5,800 | 400 |
+| 5x5 | 4,812 | 312 |
+| 5x5 | 4,812 | 312 |
+| **total** | **21,256** | **1,456** |
+
+Same filters, up to about 25 times apart. So always read the diagram or the description for what feeds what. If it does not say, state the assumption beside the count.
+
+The output shapes also depend on the wiring. Same padding and stride 1 keep $128 \times 128$. When layers are chained, the depth is the last layer's filter count: 12. When layers run [side by side and their maps are stacked](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/), the depths add: $40 + 40 + 12 + 12 = 104$ when all read the 1 by 1, or $16 + 104 = 120$ when all read the input.
+
+If the block is followed by [global average pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) and softmax on the means, those add 0 parameters, and the block's count is the network's count. That holds only if the block gives one map per class. If an FC layer sits between the block and the output, count it: 12 maps to 5 classes, $12 \times 5 + 5 = 65$.
+
+When a block is described only as "a 1 by 1 layer, two separate 3 by 3 layers, two separate 5 by 5 layers", the word "separate" suggests side-by-side wiring but does not say which input they share. Both readings are in use, so give both counts, each with its reading: 21,256 (all read the 1 by 1) and 1,456 (all read the input).
+
+<details class="answers">
+<summary>Deeper: a Network in Network block</summary>
+
+A [Network in Network (NiN)](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) block in its usual form is one $k \times k$ convolution followed by two 1 by 1 convolutions, one after another. With 32 input channels and 48 filters in each layer, first 3 by 3:
+
+$$
+\begin{aligned}
+&(3 \times 3 \times 32 + 1) \times 48 \\
+&= 13{,}872 \\
+&(48 + 1) \times 48 = 2{,}352 \\
+&\text{twice: } 4{,}704 \\
+&\text{total: } 13{,}872 + 4{,}704 \\
+&= 18{,}576
+\end{aligned}
+$$
+
+The two 1 by 1 layers act as learned, per-pixel nonlinear combinations of the channels, adding relatively few parameters.
+
+</details>
 
 ## The softmax at the end
 
-A classifier ends with softmax, which turns the last layer's scores (logits) into probabilities that add to 1, so $(2.0, 1.0, 0.1)$ becomes $(0.659, 0.242, 0.099)$ ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)):
+[Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) turns the last layer's raw scores (logits) into probabilities that add to 1. For example, scores $(2.0, 1.0, 0.1)$ become $(0.659, 0.242, 0.099)$.
 
 $$
-\hat{y}_i = \frac{e^{z_i}}{\sum_{j} e^{z_j}}
+\hat{y}_i
+= \frac{e^{z_i}}{\sum_{j} e^{z_j}}
 $$
 
-where $z_i$ is the score of class $i$ and the sum runs over every class $j$. Softmax has no weights, so it adds 0 parameters. Its slope is sometimes given as "sigmoid times one minus sigmoid", which is only half of it: the slope of $\hat{y}_i$ with respect to its own score is $\hat{y}_i(1 - \hat{y}_i)$, and with respect to another class's score $z_j$ it is $-\hat{y}_i \hat{y}_j$ ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#the-slope) derives both).
+Here $z_i$ is the score of class $i$, and the sum runs over every class $j$. Because the formula is fixed, softmax has no weights: 0 parameters. In `Dense(10, activation="softmax")`, the 15,690 parameters belong to the weighted sums, none to the softmax step.
+
+<details class="answers">
+<summary>Deeper: the slope of softmax</summary>
+
+The [derivative of $\hat{y}_i$](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#the-slope) with respect to its own score is $\hat{y}_i(1 - \hat{y}_i)$. With respect to another class's score $z_j$ it is $-\hat{y}_i \hat{y}_j$. The phrase "sigmoid times one minus sigmoid" covers only the first case.
+
+</details>
+
+## Symbols
+
+| Symbol | Meaning |
+| --- | --- |
+| $k$ | "k": side of the square kernel |
+| $C_{in}$ | "C in": channels of the layer's input |
+| $C_{out}$ | "C out": number of filters |
+| $n_{in}$ | "n in": inputs of an FC layer |
+| $n_{out}$ | "n out": outputs of an FC layer |
+| $\mathbf{W}$ | "W": weight matrix |
+| $\mathbf{b}$ | "b": bias vector |
+| $\mathbf{x}$ | "x": input of an FC layer |
+| $\mathbf{y}$ | "y": output of an FC layer |
+| $z_i$ | "z i": score of output $i$ before activation |
+| $\hat{y}_i$ | "y hat i": probability of class $i$ |
 
 ## What to remember
 
-- A convolution layer has $(K \times K \times C_{in} + 1) \times C_{out}$ parameters: one filter of $K \times K \times C_{in}$ weights and one bias for each of the $C_{out}$ filters. The image's height and width, the stride and the padding do not change it.
-- $C_{in}$ is the number of channels of the layer's own input, which is the number of filters of the convolution before it, not the 3 of the image.
-- Pooling, flatten, ReLU and softmax have 0 parameters. Pool size and stride are hyperparameters.
-- A fully connected layer has $n_{in} \times n_{out} + n_{out}$: a weight for every pair of input and output, and one bias per output.
-- The $+ 1$ in a parameter count is the bias; the $+ 1$ in the output-size formula counts the kernel's first position.
-- A whole network is counted layer by layer, each layer's input shape coming from the layer before. In a CNN that ends in fully connected layers, the first fully connected layer usually holds most of the parameters: 73 percent in the small CNN, 96 in the deeper one, and 74 percent of VGG-16's 138 million.
+- Convolution: $(k \times k \times C_{in} + 1) \times C_{out}$. Image size, stride, and padding do not change it.
+- $C_{in}$ is the channels of the layer's own input. In a plain chain, that is the number of filters of the convolution before it. It is the image's 3 only for the first layer on a colour image.
+- Pooling, flatten, ReLU, softmax, dropout: 0 parameters.
+- Fully connected: $n_{in} \times n_{out} + n_{out}$, one bias per output.
+- The $+ 1$ in a parameter count is the bias. The $+ 1$ in the output-size formula is the first position.
+- Whole network: shapes first, then each layer from its own input, then add. The first FC layer after a flatten usually holds most: 73 percent, 96 percent, 74 percent of VGG-16's 138 million.
+- Extra input channel: only the first convolution changes. Larger image: only the first FC layer after a flatten.
+- In a block: settle what each layer reads before counting.
 
 ## Test yourself
 
-1. A convolution layer reads $56 \times 56 \times 128$ and has 256 filters of 3 by 3 with biases. Count its parameters. Then count them for a first layer of 64 filters of 5 by 5 on a $224 \times 224 \times 3$ image.
-2. Count every layer of this network and give the total: input $32 \times 32 \times 3$; convolution, 6 filters of 5 by 5, no padding, stride 1; max pool 2 by 2; convolution, 16 filters of 5 by 5, no padding, stride 1; max pool 2 by 2; flatten; fully connected to 120; fully connected to 10. Which layer holds the most?
-3. "Doubling the side of the input image, from 32 to 64, doubles the parameters of every convolution layer and leaves the fully connected layers alone." Say what is wrong with this sentence, for both kinds of layer.
-4. For each layer, say whether it has parameters: (a) a 3 by 3 convolution with padding 1; (b) 2 by 2 average pooling; (c) flatten; (d) a ReLU after a convolution; (e) a fully connected layer of 10 outputs; (f) softmax.
-5. Draw from memory a fully connected layer with 4 inputs and 3 outputs. Mark where the biases go, and count the parameters.
-6. The digit network $784 \to 256 \to 128 \to 10$ of [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) spends 200,960 parameters on its first layer. How many would a first layer of 256 filters of 3 by 3 need on the same 28 by 28 grayscale digit?
-7. The scores $(2.0, 1.0, 0.1)$ give the probabilities $(0.659, 0.242, 0.099)$. What does softmax give for $(102, 101, 100.1)$, and for $(4, 2, 0.2)$? Can a softmax output be exactly 0?
+1. A convolution with 256 filters of 3 by 3, with biases, on $56 \times 56 \times 128$: how many parameters? Then: a first layer with 64 filters of 5 by 5 on a $224 \times 224 \times 3$ input?
+
+2. Fill in every layer, with output shapes, weights and biases in separate columns: input $32 \times 32 \times 3$. Conv 6 filters of 5 by 5, no padding. Max pool 2. Conv 16 filters of 5 by 5, no padding. Max pool 2. Flatten. FC 120. FC 10. What is the total, and which layer holds the most?
+
+3. What is wrong with this claim? "Doubling the side of the input image, from 32 to 64, doubles the parameters of every convolution layer and leaves the fully connected layers alone."
+
+4. Parameters or not: (a) 3 by 3 convolution with padding 1, (b) 2 by 2 average pooling, (c) flatten, (d) ReLU after a convolution, (e) FC layer with 10 outputs, (f) softmax, (g) dropout.
+
+5. Draw from memory an FC layer with 4 inputs and 3 outputs. Mark the biases. Count the parameters.
+
+6. The [digit network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) $784 \to 256 \to 128 \to 10$ has 200,960 parameters in its first layer. What would a first layer of 256 filters of 3 by 3 on the same 28 by 28 grayscale digit cost?
+
+7. Softmax of $(102, 101, 100.1)$? Of $(4, 2, 0.2)$? Can an output be exactly 0?
+
+8. Working backwards: a 3 by 3 convolution with 32 filters and biases has 4,640 parameters. How many channels does it read?
+
+9. Satellite images gain two channels, going from 3 to 5. The first layer has 16 filters of 5 by 5. What are the old and new counts, the increase in percent, and which other layers change?
+
+10. A flattened row of 1,152 values, one hidden FC layer of $h$ neurons, then 10 outputs. What is the largest $h$ that keeps these two layers at or below 100,000 parameters?
+
+11. $8 \times 8$ grayscale input. Conv 2 filters of 3 by 3, padding 1. Max pool 2. Conv 2 filters of 3 by 3, padding 1. Max pool 2. Global average pooling. FC to 2 outputs. What are the shapes and total parameter count?
 
 > **Answers.**
 >
-> 1. Each filter has $3 \times 3 \times 128 + 1 = 1{,}153$ parameters, so the layer has $1{,}153 \times 256 = 295{,}168$. For the first layer each filter has $5 \times 5 \times 3 + 1 = 76$, and $76 \times 64 = 4{,}864$. The 56 by 56 and the 224 by 224 play no part.
-> 2. Conv 1 gives $28 \times 28 \times 6$ with $(5 \times 5 \times 3 + 1) \times 6 = 456$. Pooling gives $14 \times 14 \times 6$, 0. Conv 2 gives $10 \times 10 \times 16$ with $(5 \times 5 \times 6 + 1) \times 16 = 2{,}416$. Pooling gives $5 \times 5 \times 16$, 0. Flatten gives 400 values, 0. The first fully connected layer has $400 \times 120 + 120 = 48{,}120$, and the second $120 \times 10 + 10 = 1{,}210$. The total is 52,202, and the first fully connected layer holds most of it, about 92 percent.
-> 3. Both halves are wrong. A convolution's count does not contain the image's height or width, so it stays the same. The first fully connected layer reads the flattened row, which is four times as long when the side doubles (twice the height times twice the width), so its weights grow four times; its biases, one per output, stay the same. Later fully connected layers, whose inputs do not depend on the image size, stay the same.
-> 4. (a) Yes: padding changes the output size, not the filter. (b) No. (c) No. (d) No. (e) Yes. (f) No.
-> 5. Twelve lines, one weight each, and a bias on each of the 3 outputs: $4 \times 3 + 3 = 15$.
-> 6. Each filter has $3 \times 3 \times 1 + 1 = 10$ parameters, so the layer has $10 \times 256 = 2{,}560$, about 78.5 times fewer than 200,960. The convolution's count does not depend on the 784 pixels.
-> 7. Adding 100 to every score changes nothing: $(0.659, 0.242, 0.099)$, because the factor $e^{100}$ cancels between the top and the bottom. Doubling the scores sharpens the result to $(0.864, 0.117, 0.019)$. No output can be exactly 0, because $e^{z}$ is greater than 0 for every finite $z$.
+> 1. $3 \times 3 \times 128 + 1 = 1{,}153$. Times 256: 295,168. The 56 and 224 play no part. Second: $5 \times 5 \times 3 + 1 = 76$. Times 64: 4,864.
+>
+> 2. Output sizes: $28 \times 28 \times 6$, $14 \times 14 \times 6$, $10 \times 10 \times 16$, $5 \times 5 \times 16$, 400, 120, 10. Weights / biases: conv 1: 450 / 6, conv 2: 2,400 / 16, FC 1 (from 400): 48,000 / 120, FC 2: 1,200 / 10. Per layer: 456, 2,416, 48,120, 1,210. Total: 52,202. FC 1 holds the most, about 92 percent.
+>
+> 3. Both halves are wrong. Convolution counts contain no height or width: they stay the same. The first FC layer after the flatten has a row that is four times as long (twice the height, twice the width, when each layer's side doubles as it does with same padding and halving pools). Its weights multiply by four; its biases stay the same. Later FC layers are unchanged.
+>
+> 4. (a) Yes: padding changes the output size, not the filter. (e) Yes. All others: no.
+>
+> 5. 12 lines, one weight each. One bias on each of the 3 output neurons. $4 \times 3 + 3 = 15$.
+>
+> 6. $(3 \times 3 \times 1 + 1) \times 256$ $= 2{,}560$ parameters, which is $200{,}960 / 2{,}560 = 78.5$ times fewer. The count does not depend on the 784 pixels.
+>
+> 7. $(102, 101, 100.1)$ is the same as $(2, 1, 0.1)$ because a constant factor $e^{100}$ cancels in the numerator and denominator: $(0.659, 0.242, 0.099)$. Doubled scores $(4, 2, 0.2)$: $(0.864, 0.117, 0.019)$, sharper. An output can never be exactly 0, since $e^z > 0$ for every finite $z$.
+>
+> 8. $4{,}640 / 32 = 145$ parameters per filter. Minus the bias: 144 weights. Divided by $3 \times 3 = 9$: 16 channels.
+>
+> 9. Old: $(5 \times 5 \times 3 + 1) \times 16$ $= 76 \times 16$ $= 1{,}216$. New: $(5 \times 5 \times 5 + 1) \times 16$ $= 126 \times 16$ $= 2{,}016$. Increase: $800 / 1{,}216 \approx 65.8$ percent. No other layers change: the first layer still produces 16 maps of the same size.
+>
+> 10. The two FC layers together have $(1{,}152 + 1)h + (h + 1) \times 10$ $= 1{,}163h + 10$ parameters. Setting $1{,}163h + 10 \le 100{,}000$ gives $h \le 85.97$, so $h = 85$. Exact count: 98,865. With $h = 86$: 100,028, which is 28 too many.
+>
+> 11. Sides: 8, 4, 4, 2 wide, then global average pooling gives 2 numbers. Conv 1: $(9 \times 1 + 1) \times 2 = 20$. Conv 2: $(9 \times 2 + 1) \times 2 = 38$. FC: $2 \times 2 + 2 = 6$. Total: 64.
 
 ## Figures
 
 ```html figure=rules
-<svg viewBox="0 0 300 242" role="img" aria-label="Six stages of a CNN from top to bottom, joined by arrows: convolution, ReLU, max pooling, flatten, fully connected, softmax. Beside each, what it learns. Convolution, highlighted: K times K times C in, plus 1, times C out. ReLU: 0. Max pooling: 0. Flatten: 0. Fully connected, highlighted: n in times n out plus n out. Softmax: 0.">
+<svg viewBox="0 0 300 242" role="img" aria-label="Six stages of a CNN from top to bottom, joined by arrows: convolution, ReLU, max pooling, flatten, fully connected, softmax. Beside each, what it learns. Convolution, highlighted: k times k times C in, plus 1, times C out. ReLU: 0. Max pooling: 0. Flatten: 0. Fully connected, highlighted: n in times n out plus n out. Softmax: 0.">
   <style>.rules-learn { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; }</style>
   <defs><marker id="rules-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <rect class="rules-learn" id="rules-b0" x="8.5" y="8.5" width="112" height="26" rx="4"/>
   <text class="fig-text" x="64.5" y="25.5" text-anchor="middle">convolution</text>
-  <text class="fig-text" x="132" y="18">(K x K x C_in + 1)</text>
+  <text class="fig-text" x="132" y="18">(k x k x C_in + 1)</text>
   <text class="fig-text" x="132" y="32">x C_out</text>
   <rect class="fig-box" id="rules-b1" x="8.5" y="48.5" width="112" height="26" rx="4"/>
   <text class="fig-note" x="64.5" y="65.5" text-anchor="middle">ReLU</text>
@@ -416,5 +755,69 @@ where $z_i$ is the score of class $i$ and the sum runs over every class $j$. Sof
   <rect class="share-fc share-fill" x="38.70" y="162.5" width="253.80" height="18" data-value="89.36" data-dim="w"/><rect class="share-fc share-edge" x="38.70" y="162.5" width="253.80" height="18"/>
   <text class="fig-note" x="8" y="196">conv 11%</text>
   <text class="fig-text" x="292" y="196" text-anchor="end">fully connected 89%</text>
+</svg>
+```
+
+```html figure=wiring
+<svg viewBox="0 0 300 258" role="img" aria-label="Three ways to join the same five convolution layers. First, one after another: input, 1x1, 3x3, 3x3, 5x5, 5x5 in a row, 35,896 parameters. Second, all read the 1x1: the input feeds the 1x1, and the 1x1 feeds both 3x3 and both 5x5 layers side by side, 21,256 parameters. Third, all read the input: the input feeds all five layers side by side, 1,456 parameters.">
+  <style>.wiring-hi { fill: var(--accent); fill-opacity: 0.14; stroke: var(--accent); stroke-width: 1.5; }</style>
+  <defs><marker id="wiring-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
+  <text class="fig-note" x="8" y="18">one after another</text>
+  <text class="fig-text" x="292" y="18" text-anchor="end">35,896 parameters</text>
+  <rect class="fig-box" id="wiring-a0" x="8.5" y="30.5" width="44" height="22" rx="4"/>
+  <text class="fig-text" x="30.5" y="45.5" text-anchor="middle">input</text>
+  <rect class="wiring-hi" id="wiring-a1" x="67.5" y="30.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="84" y="45.5" text-anchor="middle">1x1</text>
+  <path class="fig-line" d="M52.5 41.5 L67.5 41.5" marker-end="url(#wiring-arrow)" data-to="wiring-a1"/>
+  <rect class="wiring-hi" id="wiring-a2" x="115.5" y="30.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="132" y="45.5" text-anchor="middle">3x3</text>
+  <path class="fig-line" d="M100.5 41.5 L115.5 41.5" marker-end="url(#wiring-arrow)" data-to="wiring-a2"/>
+  <rect class="wiring-hi" id="wiring-a3" x="163.5" y="30.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="180" y="45.5" text-anchor="middle">3x3</text>
+  <path class="fig-line" d="M148.5 41.5 L163.5 41.5" marker-end="url(#wiring-arrow)" data-to="wiring-a3"/>
+  <rect class="wiring-hi" id="wiring-a4" x="211.5" y="30.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="228" y="45.5" text-anchor="middle">5x5</text>
+  <path class="fig-line" d="M196.5 41.5 L211.5 41.5" marker-end="url(#wiring-arrow)" data-to="wiring-a4"/>
+  <rect class="wiring-hi" id="wiring-a5" x="259.5" y="30.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="276" y="45.5" text-anchor="middle">5x5</text>
+  <path class="fig-line" d="M244.5 41.5 L259.5 41.5" marker-end="url(#wiring-arrow)" data-to="wiring-a5"/>
+  <text class="fig-note" x="8" y="86">all read the 1x1</text>
+  <text class="fig-note" x="164" y="86">all read the input</text>
+  <rect class="fig-box" id="wiring-bin" x="8.5" y="156.5" width="44" height="22" rx="4"/>
+  <text class="fig-text" x="30.5" y="171.5" text-anchor="middle">input</text>
+  <rect class="wiring-hi" id="wiring-b1" x="67.5" y="156.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="84" y="171.5" text-anchor="middle">1x1</text>
+  <path class="fig-line" d="M52.5 167.5 L67.5 167.5" marker-end="url(#wiring-arrow)" data-to="wiring-b1"/>
+  <rect class="wiring-hi" id="wiring-c0" x="119.5" y="114.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="136" y="129.5" text-anchor="middle">3x3</text>
+  <path class="fig-line" d="M100.5 167.5 L119.5 125.5" marker-end="url(#wiring-arrow)" data-to="wiring-c0"/>
+  <rect class="wiring-hi" id="wiring-c1" x="119.5" y="142.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="136" y="157.5" text-anchor="middle">3x3</text>
+  <path class="fig-line" d="M100.5 167.5 L119.5 153.5" marker-end="url(#wiring-arrow)" data-to="wiring-c1"/>
+  <rect class="wiring-hi" id="wiring-c2" x="119.5" y="170.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="136" y="185.5" text-anchor="middle">5x5</text>
+  <path class="fig-line" d="M100.5 167.5 L119.5 181.5" marker-end="url(#wiring-arrow)" data-to="wiring-c2"/>
+  <rect class="wiring-hi" id="wiring-c3" x="119.5" y="198.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="136" y="213.5" text-anchor="middle">5x5</text>
+  <path class="fig-line" d="M100.5 167.5 L119.5 209.5" marker-end="url(#wiring-arrow)" data-to="wiring-c3"/>
+  <rect class="fig-box" id="wiring-din" x="164.5" y="156.5" width="44" height="22" rx="4"/>
+  <text class="fig-text" x="186.5" y="171.5" text-anchor="middle">input</text>
+  <rect class="wiring-hi" id="wiring-e0" x="258.5" y="100.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="275" y="115.5" text-anchor="middle">1x1</text>
+  <path class="fig-line" d="M208.5 167.5 L258.5 111.5" marker-end="url(#wiring-arrow)" data-to="wiring-e0"/>
+  <rect class="wiring-hi" id="wiring-e1" x="258.5" y="128.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="275" y="143.5" text-anchor="middle">3x3</text>
+  <path class="fig-line" d="M208.5 167.5 L258.5 139.5" marker-end="url(#wiring-arrow)" data-to="wiring-e1"/>
+  <rect class="wiring-hi" id="wiring-e2" x="258.5" y="156.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="275" y="171.5" text-anchor="middle">3x3</text>
+  <path class="fig-line" d="M208.5 167.5 L258.5 167.5" marker-end="url(#wiring-arrow)" data-to="wiring-e2"/>
+  <rect class="wiring-hi" id="wiring-e3" x="258.5" y="184.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="275" y="199.5" text-anchor="middle">5x5</text>
+  <path class="fig-line" d="M208.5 167.5 L258.5 195.5" marker-end="url(#wiring-arrow)" data-to="wiring-e3"/>
+  <rect class="wiring-hi" id="wiring-e4" x="258.5" y="212.5" width="33" height="22" rx="4"/>
+  <text class="fig-text" x="275" y="227.5" text-anchor="middle">5x5</text>
+  <path class="fig-line" d="M208.5 167.5 L258.5 223.5" marker-end="url(#wiring-arrow)" data-to="wiring-e4"/>
+  <text class="fig-text" x="8" y="250">21,256 parameters</text>
+  <text class="fig-text" x="164" y="250">1,456 parameters</text>
 </svg>
 ```
