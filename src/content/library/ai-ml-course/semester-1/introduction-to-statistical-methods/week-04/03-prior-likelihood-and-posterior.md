@@ -7,7 +7,7 @@ description: "The names machine learning gives the parts of Bayes' theorem, what
 
 A [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) gives a new case a [class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), such as spam or not spam, from what is observed about it. The observations are the [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). The question is: given the features, which class is most probable?
 
-[Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) turns that question around. From the chance of the observation under each class, it gives the chance of each class given the observation. Machine learning names each part of the theorem. The Naive Bayes classifier is written in those names. This post works through them, mainly with one example, an email containing the word "offer".
+[Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) turns that question around. From the chance of the observation under each class, it gives the chance of each class given the observation. Machine learning names each part of the theorem. The [Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) is written in those names. This post works through them, mainly with one example, an email containing the word "offer".
 
 ## The four names
 

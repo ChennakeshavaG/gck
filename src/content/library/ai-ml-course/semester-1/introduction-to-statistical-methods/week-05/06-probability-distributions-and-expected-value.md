@@ -172,9 +172,9 @@ The main discrete families:
 The main [continuous](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/) families:
 
 - [Normal](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/): measurements that cluster round an average, symmetric.
-- Continuous uniform: every equal stretch of an interval is equally likely.
-- Exponential: waiting time until the next event, at a steady rate.
-- Student's t: used for a mean estimated from a small sample of normal data when the population's spread is not known.
+- [Continuous uniform](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/#a-constant-the-uniform-density): every equal stretch of an interval is equally likely.
+- [Exponential](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/#first-density-the-exponential): waiting time until the next event, at a steady rate.
+- [Student's t](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions/): used for a mean estimated from a small sample of normal data when the population's spread is not known.
 
 ## The expected value
 
