@@ -1,48 +1,65 @@
 ---
-title: "[Draft] Conditional probability on a table of counts: loan defaults by age"
+title: "Conditional probability on a table of counts: loan defaults by age"
 date: 2026-11-14
-description: "How to turn a question with \"given\" in it into notation, and why one count of 27,368 people gives three different probabilities, depending on whether it is divided by everyone, by a row or by a column of the table."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How to turn a question with \"given\" in it into notation, and how one count, 27,368 people, gives three different probabilities: over everyone, over a row, over a column."
 ---
 
-Data that has been counted often ends up as a table. A confusion matrix counts a model's answers by true class and by predicted class ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)), and a model's scores are read off it as shares of one row or one column. Each of those shares is a conditional probability. [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) defined it: $P(B \mid A)$ is the probability of $B$ once $A$ is known to have happened,
+Counted data often comes as a table. A [confusion matrix](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) counts a model's answers by true class and predicted class. The model's scores, such as [recall](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) and [precision](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), are shares of one row or one column of that matrix. Each such share is a conditional probability: the chance of one thing, given that another thing is already known.
+
+This post works through example 1 of the week: a table of 46,687 loan borrowers, broken down by age group and by whether they defaulted. Two questions ask for the probability of one event given another. Same cell of the table, same count on top, but two different totals on the bottom, giving two different answers.
+
+## The formula, briefly
+
+Recall from the [conditional probability post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/): $P(B \mid A)$, read "B given A", is the chance of $B$ once $A$ is known to have happened, defined when $P(A) > 0$:
 
 $$
 P(B \mid A) = \frac{P(A \cap B)}{P(A)}
 $$
 
-defined when $P(A) > 0$. The numerator is the probability of the intersection $A \cap B$, the outcomes in both events ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). The denominator is the probability of the event after the bar, the condition. Knowing the condition shrinks the sample space $S$ to the outcomes inside it. On a table of counts, most of the work is choosing which total to divide by.
+On top is the chance of both: $A \cap B$ is the set of [outcomes that belong to both events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/). On the bottom is the chance of the event after the bar, the condition. Knowing the condition has happened means the [sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $S$ shrinks to the outcomes inside it.
+
+On a table of counts, most of the work is choosing the right total to divide by.
 
 ## Four steps for a question with "given"
 
-A table counts 46,687 people who took a loan, by age group and by whether they defaulted, that is, failed to repay the loan as agreed. Two questions are asked of it:
+Here is the method. It applies to any question where a word like "given" or "if" tells you that one event is already known, and you need the probability of another.
+
+1. **Find the condition.** Words such as "given" or "if" mark it.
+2. **Name each event in words, give it a letter.**
+3. **Write the question in notation, the condition after the bar.**
+4. **Use the formula.**
+
+Step 3 is where most of the work is done. Once you have written $P(A \mid B)$, the formula tells you which two probabilities to find. The rest is reading the table.
+
+The example asks two questions about people who took a loan. To default is to fail to repay the loan as agreed.
 
 - (a) What is the probability that a person will not default on the loan, given he or she is middle-aged?
 - (b) What is the probability that a person is middle-aged, given he or she has not defaulted on the loan?
 
-A conditional probability question can be solved in four steps:
-
-1. Find the condition. Words such as "given" or "if" mark it: "given he or she is middle-aged" means "if the person is middle-aged".
-2. Name each event in words, and give it a letter.
-3. Write the question in notation, with the condition after the bar.
-4. Use the formula.
+To see the four steps in action, take part (a). Step 1: "given he or she is middle-aged" means "if the person is middle-aged", so the condition is being middle-aged. Step 2: let $A$ be "does not default" and $B$ be "is middle-aged". Step 3: the condition, $B$, goes after the bar, so the question asks for $P(A \mid B)$. Step 4: the formula gives $P(A \mid B) = P(A \cap B) / P(B)$, and each piece comes from the table below.
 
 ```figure
 method
-Part (a) in the four steps. The box follows the condition: from the words of the question, to its event, to the place after the bar, to the denominator of the formula.
+Part (a) turned into notation in four steps. The box follows the condition, from the words of the question to the bottom of the formula.
 ```
 
-Step 3 is where most of the work is done. Once $P(A \mid B)$ is on paper, the formula says which two probabilities to find, and the rest is reading a table. With $A$ for not defaulting and $B$ for middle-aged, as in the figure, a natural slip at this step is to write $P(A \cap B)$ for "not defaulting, given middle-aged". The intersection is the chance that a person is both middle-aged and did not default, counted among everyone. "Given" asks for a share of the middle-aged only. The two numbers come out as 0.59 and 0.85.
+A common slip happens at step 3. Someone writes $P(A \cap B)$ for "not defaulting, given middle-aged". But $P(A \cap B)$ is the chance of being both middle-aged and not defaulting, taken among everyone. "Given" asks for a share of the middle-aged only. The two numbers are quite different: about 0.59 and 0.85, as the worked calculations below will show.
 
-## The loan table, a contingency table
+## The loan table
+
+A table counts 46,687 people who took a loan, by age group and by whether they defaulted.
 
 ```figure
 loans
-The 46,687 people counted by age group and by whether they defaulted. The totals, in full contrast, sit at the edges: a row total for each age group, a column total for no and for yes, and the grand total in the corner.
+The loan table, with age groups down the side and default status across.
 ```
 
-Each cell counts the people with one age group and one answer to "defaulted?": of the 14,089 young people, 10,503 did not default and 3,586 did. The table shows how the people are spread over two groupings at once. Counts by age group alone, three numbers adding to 46,687, would be a one-way frequency table ([The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/)): they say how many people are middle-aged, and nothing about how many of them defaulted.
+Each cell counts the people with one age group and one default status. Of the 14,089 young borrowers, 10,503 did not default and 3,586 did.
 
-A **contingency table** is a table of counts of two categorical variables, one along the rows and one along the columns; each cell counts the cases with one value of each. A categorical variable records a category, such as an age group or a yes or no answer ([Types of data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/)). The row totals, the column totals and the grand total, everyone, sit at the edges, and they add up both ways:
+This is a **contingency table**: a table of counts of two [categorical variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/), one along the rows, one along the columns. Each cell counts the cases with one value of each. A categorical variable records a category, such as an age group or a yes-or-no answer.
+
+The row totals by age group alone, 14,089 and 32,219 and 379, add to 46,687. That is a [frequency table of one variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/): it says how many people are middle-aged, but nothing about how many of them defaulted. The totals at the edges add up both ways:
 
 $$
 \begin{aligned}
@@ -53,33 +70,49 @@ $$
 \end{aligned}
 $$
 
-In database terms the table is the result of `SELECT age_group, defaulted, COUNT(*) FROM loans GROUP BY age_group, defaulted`, with the totals added at the edges. A condition then keeps the records of one group only, one row or one column of the table, the `WHERE` clause of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/).
+If you think of the data as a database table, the body of the contingency table (without the totals) is what a grouped count gives you:
 
-The questions need conditional probability because age and default are linked: the share of people who defaulted differs from one age group to another, so learning a person's age changes the chance that they defaulted. The two are dependent, in the sense of [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
+```sql
+SELECT age_group, defaulted, COUNT(*)
+FROM loans
+GROUP BY age_group, defaulted;
+```
+
+A condition keeps the records of one row or one column, like a [`WHERE` clause](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/).
+
+### Why conditional probability is needed here
+
+Age and default are linked. The share who defaulted differs by age group: young 0.2545, middle-aged 0.1506, senior citizens 0.3166. Learning a person's age changes the chance of default. These events are [dependent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
 
 ## Naming the events
 
-The letters used from here on are
+Throughout this post, let $A$ be "the person does not default on the loan" and $B$ be "the person is middle-aged".
 
-- $A$: the person does not default on the loan;
-- $B$: the person is middle-aged.
+The two questions, in this notation:
 
-Part (a) has the condition "middle-aged", so it asks for $P(A \mid B)$. Part (b) has the condition "has not defaulted", so it asks for $P(B \mid A)$.
+- (a) the probability that a person will not default, given he or she is middle-aged. The condition is "middle-aged", which is $B$, so this asks for $P(A \mid B)$.
+- (b) the probability that a person is middle-aged, given he or she has not defaulted. The condition is "has not defaulted", which is $A$, so this asks for $P(B \mid A)$.
 
-The letters carry no meaning of their own. With the other choice, $A$ for middle-aged and $B$ for not defaulting, part (a) becomes $P(B \mid A)$ and part (b) becomes $P(A \mid B)$. That is just as correct and gives the same two numbers, because the condition of each question is the same event whatever letter it has.
+The letters $A$ and $B$ are a free choice. You could just as well let $A$ stand for "middle-aged" and $B$ for "not defaulting". Then part (a) would be $P(B \mid A)$ and part (b) would be $P(A \mid B)$. The two numbers come out the same, because each question's condition is the same event under any letter.
 
-Trouble comes from mixing the two namings: the question written with one, and a value such as $P(A)$ taken from working that used the other. With the letters above, $P(A)$ is the chance of not defaulting, the 38,130 people who did not default over everyone, and part (b) needs it. That total includes the young and the senior citizens as well as the middle-aged, as it should: not defaulting is an event about the loan, whatever the person's age. With the swapped letters, $P(A)$ would be 32,219 over everyone, the chance of being middle-aged. Each value is right for its own naming, so name the events in words first and keep one naming to the end.
+The trouble comes from mixing two namings: writing the question with one set of letters, then plugging in a value like $P(A)$ that belongs to the other. With the letters used here, $P(A)$ is the chance of not defaulting: 38,130 out of everyone. With the letters swapped, $P(A)$ is the chance of being middle-aged: 32,219 out of everyone. Each is right for its own naming.
+
+Notice that $P(A) = 38{,}130 / 46{,}687$ includes the young and the senior citizens too, as it should: not defaulting is an event about the loan, whatever the age.
+
+The safe rule: name events in words first, pick one naming, and stick with it to the end.
 
 ## The chance of both: divide by everyone
 
-$P(A \cap B)$ is the chance that a person chosen at random from all 46,687, each equally likely to be chosen, is both middle-aged and did not default. The table gives the count of such people directly: the cell where the middle-aged row meets the no column holds 27,368. A count is not yet a probability, so it is divided by a total. Before looking at the figure, decide which of three totals 27,368 belongs over: the grand total, 46,687, the middle-aged total, 32,219, or the no-default total, 38,130.
+A person is picked at random from all 46,687, each equally likely. What is $P(A \cap B)$, the chance that this person is both middle-aged and did not default?
+
+The count of such people is the cell where the middle-aged row meets the "no" column: 27,368. A count becomes a probability only when you divide it by a total. Which total goes under 27,368 for the chance of both: the grand total 46,687, the middle-aged total 32,219, or the no-default total 38,130?
 
 ```figure
 totals
-The same count, 27,368, in three boxed groups. Each box is the group the share is taken of, and its total is the denominator: everyone, the middle-aged row, the no column.
+The same cell, 27368, divided by three different totals. Each box is the group the share is taken of, and its total is the bottom of the fraction.
 ```
 
-The chance of both is a share of everyone, because neither event is known to have happened: the person is picked from the whole table. With all 46,687 people equally likely to be picked, the share is a classical probability ([Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)), favourable outcomes over all outcomes. Read as a rate from past data, the same fraction is an empirical probability, an estimate of the chance for the next borrower. The arithmetic is the same either way:
+The answer is 46,687. Neither event is known to have happened. The person is picked from the whole table, so the chance of both is a share of everyone:
 
 $$
 \begin{aligned}
@@ -88,13 +121,15 @@ P(A \cap B) &= \frac{27368}{46687} \\
 \end{aligned}
 $$
 
-Dividing by 32,219 counts only the middle-aged, so it gives the share of the middle-aged who did not default, which is part (a). Dividing by 38,130 counts only the people who did not default, and gives part (b).
+With all 46,687 people equally likely to be picked, this is a [classical probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): favourable outcomes over all outcomes. Read as a rate from past data, the same fraction is a **relative frequency**: the number of times something was seen, divided by the number of cases looked at. That is an [empirical probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), an estimate for the next borrower. The arithmetic is the same either way.
 
-A check before dividing catches a wrong total early. A probability lies between 0 and 1, and here the count is less than the total it is divided by, so expect zero point something. More closely, 27,368 is a little over half of 46,687, so the answer should be a little over 0.5.
+Dividing by 32,219 would count only the middle-aged, giving the share of them who did not default. That answers part (a). Dividing by 38,130 would count only those who did not default. That answers part (b). Each is a conditional probability, not the chance of both.
+
+A quick check before dividing: a probability is between 0 and 1. Here the count is smaller than its total, so the result will be zero point something. More closely, 27,368 is a little over half of 46,687, so a little over 0.5.
 
 ## Part (a): not defaulting, given middle-aged
 
-Part (a) asks for $P(A \mid B)$, so the denominator is $P(B)$, the chance of being middle-aged:
+The question asks for $P(A \mid B)$. The formula's bottom is $P(B)$, the chance of being middle-aged:
 
 $$
 \begin{aligned}
@@ -106,13 +141,15 @@ P(A \mid B) &= \frac{P(A \cap B)}{P(B)} \\
 \end{aligned}
 $$
 
-The two 46,687s cancel, which leaves a count over a count: of the 32,219 middle-aged people, 27,368 did not default. This is the reduced sample space of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) read off a table. Once the person is known to be middle-aged, the middle-aged row is the whole sample space, and the answer is the share of that row in the no column, panel 2 of the figure.
+The two 46,687s cancel, and what is left is a count over a count: of 32,219 middle-aged people, 27,368 did not default.
 
-Dividing the counts also keeps rounding out of the answer. With the probabilities rounded first, $0.59 / 0.69 = 0.855$, which rounds to 0.86. The counts give 0.8494, which rounds to 0.85. Round once, at the end.
+This is the [reduced sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) read straight off the table: the middle-aged row is the whole, and the answer is the share of that row in the "no" column. That is panel 2 of the figure above.
+
+A note on rounding: with the probabilities rounded first, $0.59 / 0.69 = 0.855$, which rounds to 0.86. From the counts, $27{,}368 / 32{,}219 = 0.8494$, which rounds to 0.85, the right value. Divide the counts, and round only once, at the end.
 
 ## Part (b): middle-aged, given not defaulting
 
-Part (b) turns the question round. The condition is now "has not defaulted", so it asks for $P(B \mid A)$, and the denominator is $P(A)$:
+The question is turned round. The condition is now "has not defaulted", so the question asks for $P(B \mid A)$, and the formula's bottom is $P(A)$:
 
 $$
 \begin{aligned}
@@ -124,47 +161,60 @@ P(B \mid A) &= \frac{P(A \cap B)}{P(A)} \\
 \end{aligned}
 $$
 
-Of the 38,130 people who did not default, 27,368 are middle-aged. The reduced sample space is now the no column, panel 3 of the figure. This fraction, $\frac{27368}{38130}$, is easily written by mistake for the chance of both; it is the answer to part (b).
+Of 38,130 people with no default, 27,368 are middle-aged. The reduced sample space is the "no" column, panel 3 of the figure above.
 
-The two parts share their numerator, $P(A \cap B)$, and differ in the denominator. Before looking at the bars, say which group the 27,368 people make the largest share of: everyone, the middle-aged, or those with no default.
+Watch the fraction $27{,}368 / 38{,}130$: it could easily be written by mistake for the chance of both. It is not. It is the answer to part (b).
+
+Both parts have the same numerator, $P(A \cap B)$, but a different denominator. That is the entire difference between them.
+
+Of which group are the 27,368 the largest share: everyone (46,687), the middle-aged (32,219), or those with no default (38,130)?
 
 ```figure
 shares
-The 27,368 middle-aged people with no default, outlined, as a share of three groups on one scale. The outlined part is the same length in each bar; the smaller the whole, the larger the share.
+The same 27368 people, outlined, as a share of three different groups.
 ```
 
-So $P(A \mid B) \ne P(B \mid A)$ in general. The two are equal only when $P(A) = P(B)$, or when $P(A \cap B) = 0$, which makes both of them 0. Recall and precision in machine learning are a pair of this kind. Recall is the share of the truly positive cases that a model calls positive ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)); precision is the share of the cases called positive that really are positive ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). Both divide the same cell of the confusion matrix, the true positives, by a different total.
+The answer is the middle-aged, because that is the smallest whole. The same count divided by a smaller total gives a larger fraction.
 
-Both parts in one place, with the probabilities rounded to two places:
+In general, $P(A \mid B) \ne P(B \mid A)$. When both are defined, they are equal only when $P(A) = P(B)$, or when $P(A \cap B) = 0$ (both then zero).
+
+[Recall](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) and [precision](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) are exactly such a pair, for one class called positive. Recall is the share of the truly positive cases that the model calls positive. Precision is the share of the cases called positive that really are positive. Same cell of the [confusion matrix](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), the true positives, over two different totals.
+
+Here are both parts side by side:
 
 | Probability | From the counts | Value |
-| --- | --- | --- |
-| $P(A \cap B)$ | $\dfrac{27368}{46687}$ | 0.59 |
-| $P(B)$ | $\dfrac{32219}{46687}$ | 0.69 |
-| (a) $P(A \mid B)$ | $\dfrac{27368}{32219}$ | 0.85 |
-| $P(A)$ | $\dfrac{38130}{46687}$ | 0.82 |
-| (b) $P(B \mid A)$ | $\dfrac{27368}{38130}$ | 0.72 |
+|---|---|---|
+| $P(A \cap B)$ | 27368 / 46687 | 0.59 |
+| $P(B)$ | 32219 / 46687 | 0.69 |
+| (a) $P(A \mid B)$ | 27368 / 32219 | 0.85 |
+| $P(A)$ | 38130 / 46687 | 0.82 |
+| (b) $P(B \mid A)$ | 27368 / 38130 | 0.72 |
 
-Part (a) divides the chance of both by $P(B)$, part (b) by $P(A)$.
+Part (a) is the chance of both divided by $P(B)$. Part (b) is the chance of both divided by $P(A)$.
 
 ## Other questions the same table answers
 
-Any number of questions can be set on a table like this, and each goes through the same four steps. Two more, to try before opening the answers: the probability that a person defaults on the loan, given he or she is middle-aged; and the probability that a person does not default, given he or she is a senior citizen.
+Any number of questions can be set on a contingency table, using the same four steps. Try these two before looking at the answers:
+
+1. What is the probability that a person defaults, given he or she is middle-aged?
+2. What is the probability that a person does not default, given he or she is a senior citizen?
 
 > **Answers.**
 >
-> 1. The condition is "middle-aged", so the middle-aged row is the sample space. Of its 32,219 people, 4,851 defaulted: $\frac{4851}{32219} = 0.1506$.
-> 2. The condition is "senior citizen", so the senior citizens' row is the sample space. Of its 379 people, 259 did not default: $\frac{259}{379} = 0.6834$.
+> 1. The condition is middle-aged, so the middle-aged row is the sample space. Of 32,219 middle-aged people, 4,851 defaulted: $4{,}851 / 32{,}219 = 0.1506$.
+> 2. The condition is senior citizen, so the senior citizen row is the sample space. Of 379 senior citizens, 259 did not default: $259 / 379 = 0.6834$.
 
-The first answer and part (a) add to 1: $0.1506 = 1 - 0.8494$. Inside the middle-aged row every person either defaulted or did not, so the complement rule of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) holds inside the condition, with $A^c$, "defaults", the complement of $A$:
+The first answer and part (a) add to 1: $0.1506 = 1 - 0.8494$. Inside the middle-aged row, every person either defaulted or did not. Defaulting is $A^c$, the [complement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) of $A$ (not $A$). The [complement rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) works inside a condition too, as long as $P(B) > 0$:
 
 $$
 P(A^c \mid B) = 1 - P(A \mid B)
 $$
 
-A conditional probability is an ordinary probability on the smaller sample space, so the rules of probability apply to it.
+The same condition appears on both sides. A conditional probability is an ordinary probability on the smaller sample space, so the [usual rules of probability apply to it](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/).
 
-In the demo, tap an age group's row, or the no or yes heading, to make it the condition; tap it again, or the total row, to go back to everyone. Under the table each cell that is left is divided twice: by the condition's total, and by all 46,687 for the chance of both. It starts on the middle-aged row, where the no cell shows 0.8494. Predict what the same cell shows with the no heading as the condition, then tap it.
+The interactive table below lets you pick any row or column as the condition. Tap an age group's row, or the "no" or "yes" heading, to make it the condition. Tap it again, or tap the total row, to go back to everyone. Under the table, each remaining cell is divided twice: by the condition's total (giving the conditional probability), and by all 46,687 (giving the chance of both).
+
+It starts with the middle-aged row selected. The "no" cell shows 0.8494, part (a). Before you tap: predict what that same cell will show when you tap the "no" heading as the condition instead.
 
 ```js canvas title="Condition the table" size=340x400 hide-code
 // The loan table on a canvas. Tap an age group's row, or the "no" or
@@ -336,37 +386,63 @@ addListener(canvas, 'touchstart', press);
 draw();
 ```
 
-The cell keeps its count, 27,368, and only the denominator changes: 0.8494 given middle-aged, 0.7178 given no default. The right-hand figures under the table, the chance of both, do not change, because they are always over 46,687.
+The cell keeps its count of 27,368. Only the bottom changes: 0.8494 when the condition is middle-aged, 0.7178 when the condition is no default. The right-hand numbers, the chance of both, never change for a cell. They are always over 46,687.
 
-The same four steps work when a problem gives probabilities on a Venn diagram in place of counts, which is the subject of [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
+## Next
+
+The same four steps work when a problem gives probabilities on a [Venn diagram instead of counts, with no table: examples 2 and 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
+
+## Symbols
+
+| Symbol | How to read it |
+|---|---|
+| $A \cap B$ | "A and B": both happen. Here, middle-aged and no default |
+| $P(A \mid B)$ | "probability of A given B": chance of $A$ once $B$ is known. Here, no default given middle-aged |
+| $P(B \mid A)$ | "probability of B given A": here, middle-aged given no default |
+| $A^c$ | "A complement" or "not A": here, the person defaults |
 
 ## What to remember
 
-- Find the condition first, from words such as "given" or "if". Name the events in words, write the question in notation with the condition after the bar, then use the formula.
-- On a table of counts, a cell over the grand total is the chance of both. A cell over its row total or its column total is a conditional probability, with that row or column as the condition.
-- "Given" is not "and". On the table, $P(A \mid B)$ and $P(A \cap B)$ take the same count, 27,368, and divide it by different totals.
-- $P(A \mid B)$ and $P(B \mid A)$ share the numerator $P(A \cap B)$ and divide by different probabilities, so they usually differ: here 0.85 and 0.72.
-- The letters are a free choice. Keep one naming through a problem.
-- Divide counts, and round only at the end.
-- Inside a condition the complement rule still holds: $P(A^c \mid B) = 1 - P(A \mid B)$.
+- Condition first, from "given" or "if". Events named in words. Question in notation, condition after the bar. Then the formula.
+- A cell over the grand total is the chance of both, a relative frequency. A cell over its row total or column total is a conditional probability, with that row or column as the condition.
+- "Given" is not "and": $P(A \mid B)$ and $P(A \cap B)$ take the same count 27,368 over different totals.
+- $P(A \mid B)$ and $P(B \mid A)$: same numerator $P(A \cap B)$, different denominators, usually different values. Here 0.85 and 0.72.
+- Letters are a free choice, but pick one naming and keep it through the whole problem.
+- Divide counts, round only at the end.
+- Complement rule inside a condition: $P(A^c \mid B) = 1 - P(A \mid B)$.
 
 ## Test yourself
 
-1. From the loan table, find the probability that a person who defaulted is young, and the probability that a young person defaulted. Which total does each divide by?
-2. Find the error: "The probability that a person is middle-aged and did not default is $\frac{27368}{32219} = 0.85$, because the question is about the middle-aged."
-3. For each question, say whether it asks for the chance of both or for a conditional probability, name the total it divides by, and work it out. (i) Of the senior citizens, what share defaulted? (ii) A person is drawn from everyone; how likely is it that they are a senior citizen who defaulted? (iii) If a person defaulted, how likely is it that they are a senior citizen?
-4. From week 2: are "does not default" and "is middle-aged" independent events? Compare $P(A \cap B)$ with $P(A)\,P(B)$.
-5. Build a contingency table of 100 loans, young or not young by defaulted or not, in which knowing whether a person is young does not change the chance that they defaulted.
-6. Draw the loan table from memory with its totals. Box the group that is the sample space for part (b), and write the fraction for part (b) beside it.
+1. From the loan table: the probability that a person who defaulted is young, and the probability that a young person defaulted. Which total does each divide by?
+
+2. Find the error: "The probability that a person is middle-aged and did not default is $27{,}368 / 32{,}219 = 0.85$, because the question is about the middle-aged."
+
+3. Chance of both, or conditional? Which total? Work it out. (i) Of the senior citizens, what share defaulted? (ii) A person is drawn from everyone: how likely a senior citizen who defaulted? (iii) If a person defaulted, how likely a senior citizen?
+
+4. Are "does not default" and "is middle-aged" [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)? Compare $P(A \cap B)$ with $P(A)\,P(B)$.
+
+5. Build a contingency table of 100 loans, young or not young by defaulted or not, where knowing whether a person is young does not change the chance of default.
+
+6. From memory, draw the loan table with its totals. Box the sample space for part (b), and write its fraction beside it.
+
+7. A sample of 500 people were asked whether they enjoy shopping for clothing. The totals are left for you to add:
+
+   | Enjoys it | Male | Female |
+   |---|---|---|
+   | Yes | 136 | 224 |
+   | No | 104 | 36 |
+
+   (i) The person chosen is female. What is the probability that she does not enjoy shopping for clothing? (ii) The person chosen enjoys shopping for clothing. What is the probability that the person is male?
 
 > **Answers.**
 >
-> 1. A person who defaulted is young: the condition is "defaulted", so divide by the yes column total, $\frac{3586}{8557} = 0.4191$. A young person defaulted: the condition is "young", so divide by the young row total, $\frac{3586}{14089} = 0.2545$. Same cell, different totals.
-> 2. "Middle-aged and did not default" is the chance of both, an intersection, so it is a share of everyone: $\frac{27368}{46687} = 0.59$. Dividing by 32,219 answers a different question, not defaulting given middle-aged.
-> 3. (i) Conditional, given senior citizen: the row total, $\frac{120}{379} = 0.3166$. (ii) The chance of both: the grand total, $\frac{120}{46687} = 0.0026$. (iii) Conditional, given defaulted: the yes column total, $\frac{120}{8557} = 0.0140$.
-> 4. $P(A)\,P(B) = 0.8167 \times 0.6901 = 0.5636$, while $P(A \cap B) = 0.5862$. They differ, so the events are dependent. Equally, $P(A \mid B) = 0.8494$ is above $P(A) = 0.8167$: being middle-aged raises the chance of not defaulting.
-> 5. One answer: young 40, of whom 10 defaulted and 30 did not; not young 60, of whom 15 defaulted and 45 did not. Then $\frac{25}{100} = 0.25$ of all defaulted, and $\frac{10}{40} = 0.25$ of the young. Any table whose two rows have the same share of defaults works.
-> 6. Rows young 10503, 3586 (14089); middle-aged 27368, 4851 (32219); senior citizens 259, 120 (379); column totals 38130 and 8557; grand total 46687. The box goes round the no column, 38,130 people, and part (b) is $\frac{27368}{38130} = 0.7178$.
+> 1. First: the condition is "defaulted", so divide by the yes-column total. $3{,}586 / 8{,}557 = 0.4191$. Second: the condition is "young", so divide by the young row total. $3{,}586 / 14{,}089 = 0.2545$. Same cell, different totals.
+> 2. "And" means the chance of both, a share of everyone: $27{,}368 / 46{,}687 = 0.59$. The fraction $27{,}368 / 32{,}219 = 0.85$ answers a different question: not defaulting given middle-aged.
+> 3. (i) Conditional, given senior citizen, row total: $120 / 379 = 0.3166$. (ii) Chance of both, grand total: $120 / 46{,}687 = 0.0026$. (iii) Conditional, given defaulted, yes-column total: $120 / 8{,}557 = 0.0140$.
+> 4. $P(A)\,P(B) = 0.8167 \times 0.6901$, which is $0.5636$. $P(A \cap B) = 0.5862$. These differ, so the events are dependent. Also $P(A \mid B) = 0.8494$ is above $P(A) = 0.8167$: being middle-aged raises the chance of not defaulting.
+> 5. One answer: young 40 (10 defaulted, 30 did not), not young 60 (15 defaulted, 45 did not). Of all 100, $25/100 = 0.25$ defaulted. Of the young, $10/40 = 0.25$. Of the rest, $15/60 = 0.25$. Any table whose two rows have the same share of defaults works.
+> 6. Young: 10503, 3586, total 14089. Middle-aged: 27368, 4851, total 32219. Senior citizens: 259, 120, total 379. Column totals: 38130 and 8557. Grand total: 46687. Box round the "no" column, 38,130 people. Part (b): $27{,}368 / 38{,}130 = 0.7178$.
+> 7. (i) The condition is "female", so divide by the female column total, $224 + 36 = 260$: $36 / 260 = 0.1385$. (ii) The condition is "enjoys shopping", so divide by the yes row total, $136 + 224 = 360$: $136 / 360 = 0.3778$. Dividing 136 by the male total, $136 + 104 = 240$, gives 0.5667, which answers the reverse question: enjoys shopping, given male.
 
 ## Figures
 
