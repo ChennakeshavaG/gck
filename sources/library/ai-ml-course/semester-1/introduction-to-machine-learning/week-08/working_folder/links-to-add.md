@@ -1,0 +1,1 @@
+- In `04-the-gini-index-and-cart`, "Another way to measure mixture", last paragraph: "gain ratio" is plain words. Link it to `05-gain-ratio` once that post is on the site.
