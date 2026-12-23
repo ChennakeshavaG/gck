@@ -136,7 +136,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions
 - [x] introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough
 - [ ] introduction-to-statistical-methods/week-01: week page and link check
-- [ ] introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation
+- [x] introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation
 - [x] introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients
 - [ ] introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary
 - [ ] introduction-to-statistical-methods/week-02/04-box-plots-and-outliers

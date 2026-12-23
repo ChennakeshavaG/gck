@@ -1,106 +1,142 @@
 ---
-title: "[Draft] Range, variance and standard deviation: measuring spread"
+title: "Range, variance and standard deviation: measuring spread"
 date: 2026-10-31
-description: "How far the values of a data set lie from their mean, measured three ways and worked by hand on two groups of nine values: the range, the variance and the standard deviation, and why a sample divides by one less than its count."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Three ways to measure how spread out the values in a data set are, worked by hand on two groups with the same mean."
 ---
 
-Machine learning measures spread all the time. Z-score standardization subtracts a column's mean and divides by its standard deviation ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)), the 3 sigma rule flags a value more than three standard deviations from the mean ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)), and the cost function of linear regression averages squared errors the way the variance averages squared deviations ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). The measures are built here by hand from the two groups of nine values of week 1. Their mean, median and mode are all 5, yet group 1 stays within 3 of 5 and group 2 has a value, 15, that lies 10 above it ([Same mean, median and mode, different data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/)).
+## Two groups, one mean
 
-## How far the values reach
+In [the last post of week 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/), we looked at two groups of nine values that share the same mean, median and mode:
 
-A **measure of variability** (of dispersion, or of spread) says how far the values lie from their centre, as [Same mean, median and mode, different data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/) set out. It has two uses: it describes the distribution, and it says how well the centre represents it. A mean of 5 represents group 1 well, since no value is more than 3 from it, and group 2 less well, since one value is 10 from it. Four measures of variability are in common use:
+- Group 1: 2, 8, 5, 3, 7, 8, 5, 2, 5
+- Group 2: 1, 15, 5, 5, 6, 3, 5, 2, 3
 
-- the **range**, the largest value minus the smallest;
-- the **variance**, the average squared distance of the values from their mean;
-- the **standard deviation**, the square root of the variance;
-- the **quartile deviation**, half the distance between the first and the third quartile ([Quartiles, the five point summary and the interquartile range](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/)).
+All three [measures of centre](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/) are 5 for both groups. Yet the groups feel different. In group 1 no value is more than 3 away from 5. In group 2 the value 15 sits 10 above it. The centre alone does not tell these groups apart.
 
-The first three follow.
+A **measure of variability** (also called dispersion or spread) describes how spread out the values are. It does two things: it describes the distribution, and it says how well the centre represents it. A [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) of 5 represents group 1 well; it represents group 2 less well, because the values are more scattered.
 
-## The range
+If you are learning machine learning, you will meet spread constantly. [Z-score standardization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) divides by the standard deviation. The [3-sigma rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) flags values more than three standard deviations from the mean. The [cost function of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) averages squared errors, in the same way the variance averages squared deviations.
 
-```figure
-range
-Seven scores with a bar for their range, 5, and the same scores with one value of 25 added, which stretches the range to 23.
-```
+The measures of spread covered in this sequence are:
 
-The range is the largest value minus the smallest:
+- **Range**: largest value minus smallest value.
+- **Variance**: average squared distance from the mean.
+- **Standard deviation**: square root of the variance.
+- **Quartile deviation**: half the distance between first and third quartile, covered in [a later post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/).
+
+This post works through the first three. The [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/) explains why a sample divides by one less than its count, and introduces two numbers built from the standard deviation: one that compares spread with the mean, and one that measures skew.
+
+## Range
+
+The range is the simplest measure of spread:
 
 $$
 \text{range} = X_{\max} - X_{\min}
 $$
 
-Here $X_{\max}$ is the largest value and $X_{\min}$ the smallest. For the scores 7, 2, 7, 6, 5, 6, 2 it is $7 - 2 = 5$.
+$X_{\max}$ is the largest value and $X_{\min}$ is the smallest. For the scores 7, 2, 7, 6, 5, 6, 2 the range is $7 - 2 = 5$.
 
-The range is quick to find, and it rests on two values only. The values between them can move without changing it, and one unusual value can change it a lot: a score of 25 added to the seven raises the range from 5 to 23. That makes the range a poor summary of spread, and a useful check: a range much larger than expected is often the first sign that a value is wrong, such as a reading typed with an extra digit. The two groups have ranges $8 - 2 = 6$ and $15 - 1 = 14$, and most of group 2's range comes from its one 15.
+```figure
+range
+Two dot plots on matching axes. Top: seven scores with range 5. Bottom: a single value of 25 is added and the range jumps to 23.
+```
 
-Some books give a second form for continuous data, data that is measured ([Types of data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/)). A measurement recorded as a whole number stands for an interval: a recorded 7 means anything from 6.5 to 7.5, half a unit either side. The ends of that interval are the value's **real limits**, and the range is then taken from the upper real limit of the largest value to the lower real limit of the smallest. For the seven scores that is $7.5 - 1.5 = 6$. This week uses the simple form, largest minus smallest.
+The range is quick to compute, but it rests on only two values. Everything between the smallest and the largest can move freely without changing it. And one unusual value can change it a great deal: adding a single 25 to those seven scores pushes the range from 5 to 23.
 
-## Deviations from the mean add to zero
+That makes the range a poor summary of spread, but a useful first check. When the range is much larger than expected, it is often the first sign of a wrong value, such as a reading typed with an extra digit.
 
-The range ignores all but two values. A measure that uses every value starts from each value's distance from the mean. The five scores 1, 5, 7, 8 and 9 add to 30, so their mean is $\mu = 30 / 5 = 6$. Before looking at the figure, work out how far each score lies from 6, with a sign, and add the five numbers.
+For our two groups: group 1 has range $8 - 2 = 6$. Group 2 has range $15 - 1 = 14$, much of it driven by the single 15. Without that value, the remaining scores run from 1 to 6, a range of only 5.
+
+> **A second form.** Some books define the range differently for [continuous (measured) data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/). A measurement recorded as a whole number stands for an interval: a recorded 7 really means somewhere from 6.5 to 7.5, half a unit either side. The ends of these intervals are called the **real limits**. The range is then the upper real limit of the largest value minus the lower real limit of the smallest. For those seven scores that gives $7.5 - 1.5 = 6$. This post uses the simple form, largest minus smallest.
+
+## Deviations from the mean
+
+We want a measure that uses every value, not just the two extremes. A natural starting point is each value's distance from the mean.
+
+Take the scores 1, 5, 7, 8, 9 as a whole population. Their total is 30, so $\mu = 30 / 5 = 6$.
+
+Before looking at the figure below, try this: how far is each score from 6, keeping the sign? What do the five distances add to?
 
 ```figure
 dev
-Each score's deviation from the mean, drawn as a line from the score to the mean. The five deviations, −5, −1, +1, +2 and +3, add to 0.
+Five scores on a number line with their mean marked. A labelled line runs from each score to the mean, showing the deviations: minus 5, minus 1, plus 1, plus 2, plus 3. They add to 0.
 ```
 
-A value minus the mean is its **deviation score**, or deviation from the mean:
+Each distance is called a **deviation score** (or deviation from the mean):
 
 $$
 \text{deviation score} = X - \mu
 $$
 
-Here $X$ is a value and $\mu$ (mu) is the mean of a whole population, as the five scores are taken to be here. A negative deviation means the value lies below the mean. The deviations of any data set add to zero, because the mean is the point that balances them ([The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/)). So their average is zero for every data set, and it cannot tell group 1 from group 2.
+$X$ is a value and $\mu$ ("mu") is the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) of the whole population. When a value is below the mean the deviation is negative.
 
-There are two ways past the signs. One drops each deviation's sign and averages the sizes, which gives the **mean absolute deviation**. For the five scores the sizes 5, 1, 1, 2 and 3 add to 12, and $12 / 5 = 2.4$. The other squares each deviation, which makes every term positive. The variance and the standard deviation use squares, which are easier to work with in algebra; the cost function of linear regression squares its errors for the same reason.
+The deviations of any data set from its own mean [add to zero](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), because the mean is the balance point. That means their average is also zero for every data set, so it tells group 1 from group 2 not at all.
 
-## Square, add, average: the variance
+There are two ways past the signs:
+
+1. Drop the sign and average the sizes. This gives the **mean absolute deviation**. The sizes here are 5, 1, 1, 2, 3; they add to 12, and $12 / 5 = 2.4$.
+2. Square each deviation, so no term is negative. This is what the variance and standard deviation do. Squares are easier to work with in algebra, and for the same reason the [cost function of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) uses squared errors rather than absolute ones.
+
+## Variance and standard deviation
+
+Squaring each deviation turns it into an area. The figure below draws each deviation as a square whose side is the size of the deviation.
 
 ```figure
 sq
-Each deviation of the five scores squared, drawn as a square with the deviation as its side. The largest deviation, −5, gives 25 of the total of 40.
+Each deviation drawn as a square with the deviation as its side length. Areas: 25, 1, 1, 4, 9. They add to the sum of squares, 40.
 ```
 
-Squaring makes a large deviation count far more than a small one: a deviation of 5 becomes 25, while a deviation of 1 stays 1. The squares added up are the **sum of squares**, SS. It is the same kind of sum as the sum of squared errors (SSE) of [k-means clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), for one column and with the mean in place of the cluster centres. The sum of squares averaged over the values is the **variance**, written $\sigma^2$ for a population:
+Large deviations count far more than small ones: a deviation of 5 becomes 25, while a deviation of 1 stays 1.
+
+### Sum of squares
+
+The **sum of squares**, written $SS$, is all the squared deviations added up. It is the same kind of sum as the [SSE in k-means clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), computed for a single column with the mean in place of the cluster centres.
+
+### Variance
+
+The **variance** is $SS$ averaged over the values. For a whole population the symbol is $\sigma^2$ ("sigma squared"):
 
 $$
-\sigma^2 = \frac{SS}{N} = \frac{\sum (X - \mu)^2}{N}
+\sigma^2 = \frac{SS}{N}
+  = \frac{\sum (X - \mu)^2}{N}
 $$
 
-Here $\sum$ adds over all the values, $X - \mu$ is each deviation, and $N$ is the number of values. Taking the five scores as a whole population, $\sigma^2 = 40 / 5 = 8$.
+$\sum$ means "add over all values" and $N$ is how many values there are. For our five scores: $\sigma^2 = 40 / 5 = 8$.
 
-The variance is in squared units. If the scores are marks, the variance is 8 marks squared, which cannot be read on the same axis as the marks. Its square root is the **standard deviation**, back in the units of the data:
+The variance is also called the mean squared deviation (MSD). Its unit is the square of the data's unit. If the scores are in marks, the variance is 8 marks squared, a quantity that cannot be laid on the same axis as the marks themselves.
 
-$$
-\sigma = \sqrt{\sigma^2} = \sqrt{8} \approx 2.83
-$$
+### Standard deviation
 
-The standard deviation answers the question: how far, typically, do the values lie from their mean? For the five scores the distances are 5, 1, 1, 2 and 3, and the answer is 2.83 marks, a kind of average of those distances in which the large one counts for more. It is not their plain average, 2.4, and it is not the largest distance, 5. A small standard deviation means the values cluster close to the mean; a large one means they are widely scattered.
-
-## Why the square root
-
-The variance and the standard deviation carry the same information, since either one gives the other. The root is taken for the units. Squaring turns a deviation of 4 into 16; the root undoes that, so the result can be laid against the values and the mean.
-
-Square, add, then take the root is also how the Euclidean distance, the straight-line distance between two points, is computed ([Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)). Treat the five scores as one point with five coordinates, (1, 5, 7, 8, 9), and the mean as the point (6, 6, 6, 6, 6). The distance between the two points is $\sqrt{40}$, the length of the deviations taken as one vector ([Norms](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/)), and dividing it by $\sqrt{5}$ for the five values gives the standard deviation again:
+The **standard deviation** is the square root of the variance, bringing the answer back into the units of the data. It is also called the root mean square deviation (RMSD):
 
 $$
-\begin{aligned}
-\sigma &= \frac{\sqrt{\sum (X - \mu)^2}}{\sqrt{N}} \\
-&= \frac{\sqrt{40}}{\sqrt{5}} \approx 2.83
-\end{aligned}
+\sigma = \sqrt{\sigma^2}
+  = \sqrt{8} \approx 2.83
 $$
 
-## Group 1, worked in full
+What it answers: how far, typically, the values lie from their mean. The five individual distances are 5, 1, 1, 2, 3. The standard deviation is 2.83 marks: a kind of average distance in which large distances count for more. It is not the plain average of the distances (that was 2.4), and it is not the largest distance (that was 5).
 
-A **population** is every case of interest, and a **sample** is the part of it that was measured ([When the data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). The nine values of group 1 are treated as a sample from a larger population, so the sum of squares is divided by $n - 1 = 8$, one less than the count, and not by 9. The reason comes after group 2. Try the five steps before reading the figure: the mean, the deviations, their squares and their sum, the division, the root.
+A small standard deviation means the values cluster close to the mean. A large one means they are widely scattered.
 
-```figure
-g1
-Group 1 in five steps: find the mean, subtract it, square and add, divide by n − 1, take the root. Its standard deviation is 2.345.
-```
+Why take the square root? Only to restore the units. The variance and standard deviation carry the same information; each gives the other. A deviation of 4 becomes 16 when squared, and the root undoes that change of scale.
 
-For a sample the symbols change: $\bar{x}$ for the mean, $n$ for the count, $s^2$ for the variance and $s$ for the standard deviation.
+> **A geometric view.** The sequence square, add, root is exactly how [Euclidean distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) (straight-line distance) is computed. Think of the five scores as a single point $(1, 5, 7, 8, 9)$ and the mean as the point $(6, 6, 6, 6, 6)$. The distance between them is $\sqrt{40}$, which is the [length (norm) of the vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) of deviations. Dividing by $\sqrt{5}$ (for five values) gives the standard deviation:
+>
+> $$
+> \begin{aligned}
+> \sigma &= \frac{\sqrt{\sum (X - \mu)^2}}
+>   {\sqrt{N}} \\
+> &= \frac{\sqrt{40}}{\sqrt{5}}
+>   \approx 2.83
+> \end{aligned}
+> $$
+
+## Working group 1 by hand
+
+Before computing, a word about the divisor. A **population** is every case of interest; a **sample** is the part of it that was [actually measured](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). When the data is a sample drawn from a larger population, we divide $SS$ by $n - 1$ (one less than the count) instead of $n$. The reason is explained in the [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/). For now, the rule: the variance of a sample divides by $n - 1$.
+
+The symbols change too. For a sample: $\bar{x}$ ("x bar") is the mean, $n$ is the count, $s^2$ is the variance, and $s$ is the standard deviation.
 
 $$
 \begin{aligned}
@@ -110,38 +146,58 @@ s &= \sqrt{\frac{SS}{n - 1}}
 \end{aligned}
 $$
 
-The mean is still taken over the complete data, all $n$ values: $45 / 9 = 5$. Only the variance divides by $n - 1$.
+Group 1 (2, 8, 5, 3, 7, 8, 5, 2, 5) is treated as a sample. Try the five steps yourself before looking at the figure.
 
-The order of the last two steps matters: divide first, then take the root. The first line below is the standard deviation; the second takes the root too early.
+```figure
+g1
+Group 1 worked in five steps: the nine values, minus the mean, squared, divided by n minus 1, and the square root. The sum of squares is 44, the variance 5.5, the standard deviation 2.345.
+```
+
+The five steps:
+
+1. **Mean**: $45 / 9 = 5$. The sum runs over all $n$ values. Only the variance divides by $n - 1$.
+2. **Subtract the mean**: $-3, 3, 0, -2, 2, 3, 0, -3, 0$. They add to 0, which serves as a check.
+3. **Square**: 9, 9, 0, 4, 4, 9, 0, 9, 0. The sum of squares is $SS = 44$.
+4. **Divide**: $s^2 = 44 / 8 = 5.5$.
+5. **Square root**: $s = \sqrt{5.5} \approx 2.345$.
+
+The order of the last two steps matters. Divide first, then take the root. Here is the right calculation beside the wrong one:
 
 $$
 \begin{aligned}
-\sqrt{44 / 8} &= \sqrt{5.5} \approx 2.345 \\
+\sqrt{44 / 8} &= \sqrt{5.5}
+  \approx 2.345 \\
 \sqrt{44} / 8 &\approx 0.829
 \end{aligned}
 $$
 
-A typical distance of 0.829 cannot be right when six of the nine values lie 2 or 3 from the mean.
+The wrong answer, 0.829, cannot be a typical distance from the mean: six of the nine values lie 2 or 3 away from it.
 
-## Group 2: one value gives most of the sum
+## Working group 2 by hand
 
-Group 2 has the same mean and the same count, so it goes through the same five steps. Before reading the figure, guess how much of its sum of squares comes from the single 15.
+Group 2 (1, 15, 5, 5, 6, 3, 5, 2, 3) has the same mean, the same count, and the same five steps. Before looking at the figure, try to predict: how much of the sum of squares comes from the single 15?
 
 ```figure
 g2
-Group 2 in the same five steps, with the 15 marked. Its square, 100, is about three quarters of the sum of squares, 134.
+Group 2 worked in five steps, with the 15 marked at each stage. Its squared deviation of 100 makes up most of the sum of squares, 134. The variance is 16.75, the standard deviation 4.093.
 ```
+
+The deviations are $-4, 10, 0, 0, 1, -2, 0, -3, -2$. Squared: 16, 100, 0, 0, 1, 4, 0, 9, 4. The sum of squares is $SS = 134$. The variance is $s^2 = 134 / 8 = 16.75$, and the standard deviation is $s \approx 4.093$.
+
+The 15 alone contributes 100 of the 134, about three quarters. Why so much? Because $10^2 = 100$, while the largest squared deviation from any other value is only $4^2 = 16$. Squaring amplifies large deviations far more than small ones.
+
+## Comparing the two groups
 
 ```figure
 bands
-Both groups with a line reaching one standard deviation either side of the mean. Group 2's reaches further, and its 15 still lies far outside it.
+Both groups as dot plots on matching axes, each with a line one standard deviation either side of the mean. Group 1 spans about 2.7 to 7.3, group 2 about 0.9 to 9.1, and the 15 lies far outside its band.
 ```
 
-Group 2's standard deviation, 4.093, is less than twice group 1's, while its range, 14, is more than twice group 1's 6. Squaring is why the 15 weighs so much: it lies 10 from the mean, and $10^2 = 100$, against at most $4^2 = 16$ for any other value of the group.
+The standard deviations are 2.345 and 4.093. Group 2's is less than twice group 1's. But the ranges are 6 and 14, where 14 is more than twice 6. The range makes the two groups look further apart than the standard deviation does: it depends only on the two end values, one of which is the 15, while the standard deviation uses all nine.
 
 ## Moving the far value
 
-The demo holds the eight close values of group 2 still and lets the ninth, the 15, move anywhere from 0 to 25. Before dragging the slider, predict which grows fastest as the value moves out: the range, the variance or the standard deviation.
+The slider below holds eight values of group 2 fixed and lets you drag the ninth (the 15) from 0 to 25. It shows the range, variance, standard deviation, mean, and that value's share of the sum of squares. Before trying it, predict: as the far value moves outward, which grows fastest, the range, the variance, or the standard deviation?
 
 ```js canvas title="Move the far value" size=340x300 hide-code
 // Group 2 with its far value on a slider. Eight values stay put:
@@ -286,104 +342,72 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 //
 draw();
 ```
 
-With the far value moved out to 25, the range grows from 14 to 24 and the standard deviation from 4.09 to 7.27, each by about three quarters. The variance more than triples, from 16.75 to 52.86, because it grows with the square of the far value's distance from the mean.
+From 15 to 25, the range goes from 14 to 24 and the standard deviation from 4.09 to 7.27, each up by about three quarters. The variance goes from 16.75 to 52.86, more than tripling. The variance is in squared units, so the far value adds the square of its distance, which grows much faster than the distance itself.
 
-## Population or sample
+## Mean and standard deviation together
 
-When the values are the whole population, the sum of squares is divided by $N$. When they are a sample used to judge a population, it is divided by $n - 1$. Here a sample is a set of values, not one row. Every order a shop took last month is a population if the question is about last month; 50 of those orders picked at random are a sample. The working above divided group 1 by 8, which treats it as a sample.
+The mean and the standard deviation form a pair: the centre, and the typical distance from it. Group 1 is summarized by 5 and 2.345; group 2 by 5 and 4.093.
 
-```figure
-div
-Group 1's sum of squares divided two ways. Only the divisor differs, and the sample's standard deviation comes out larger.
-```
+You can place any value by counting how many standard deviations it lies from the mean. The 8 in group 1 is $(8 - 5) / 2.345 \approx 1.28$ standard deviations above the mean. The 15 in group 2 is $(15 - 5) / 4.093 \approx 2.44$ standard deviations above the mean. So the 15 is further out for its group than the 8 is for its own, even after allowing for group 2's larger spread.
 
-The two formulas, the population's first and the sample's second:
+For [bell-shaped data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) specifically, the standard deviation has a concrete meaning: a mean of 80 marks and a standard deviation of 8 means about 68 percent of the values fall between 72 and 88.
 
-$$
-\begin{aligned}
-\sigma^2 &= \frac{\sum (X - \mu)^2}{N} \\
-s^2 &= \frac{\sum (X - \bar{x})^2}{n - 1}
-\end{aligned}
-$$
+One thing is still open: why we divided by 8 (that is, $n - 1$) and not 9. The [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/) answers that.
 
-Here $\mu$ is the population mean and $\bar{x}$ the sample mean. Other measures computed from a sample divide by $n - 1$ in the same way, such as the covariance, which measures how two columns vary together.
+## Symbols
 
-The goal of inferential statistics is to judge a population from a sample, and a sample's variance, computed the way a population's is, comes out too small on average. A population small enough to list shows the shortfall and its repair.
-
-```figure
-draws
-Every way to draw two values from the population 2, 4, 9. Three of the nine pairs have no spread at all. Divided by n − 1, the sums of squares average exactly the population variance, 8.67; divided by n, they average half of it.
-```
-
-The two values are drawn one after the other, with the first put back, so a pair such as 2, 2 is possible; independent draws from a large population behave this way. The reason for the shortfall is the mean. The deviations of a sample are measured from its own mean $\bar{x}$, which sits in the middle of the sample by construction: the sum of squared distances from $\bar{x}$ is smaller than from any other point, the true $\mu$ included. Dividing by $n - 1$ in place of $n$ makes the result larger by the factor $n / (n - 1)$, 2 for these pairs, and when the values are drawn independently that makes up the shortfall exactly, on average. A way to estimate whose estimates, averaged over all possible samples, equal the population value is **unbiased**; dividing by $n$ is a **biased** way. This bias belongs to the way of estimating, unlike a biased sample, which is a set of rows that does not represent the population.
-
-A sample also tends to miss the population's extreme values, so its range is usually narrower: only 2 of the 9 pairs hold both 2 and 9. Strictly, only the variance $s^2$ is unbiased. Its root $s$ tends to come out too small, more so for small samples: over these nine pairs it averages 2.20, against $\sigma \approx 2.94$.
-
-A sample's variance computed with $n$ is systematically below its population's, which means below it on average. A single sample can still spread more: the pair 2, 9 has a variance of $24.5 / 1 = 24.5$, far above 8.67.
-
-## Three quick checks
-
-Answer each before opening the answers.
-
-1. A sample of four scores has a sum of squares of 24. Is the variance 6, 7, 8 or 12?
-2. True or false: a sample systematically has less variability than a population.
-3. True or false: the standard deviation is the distance from the mean to the farthest point of the distribution.
-
-> **Answers.**
->
-> 1. 8. A sample divides by $n - 1 = 3$, and $24 / 3 = 8$. Dividing by the count, 4, gives 6, which is the variance only if the four scores are the whole population.
-> 2. True, on average: computed as for a population, a sample's variance falls short of the population's on average, which is what $n - 1$ corrects. One particular sample can still spread more.
-> 3. False. The standard deviation uses every value's deviation from the mean, and the mean itself is taken over all the values. In group 2 the farthest value, 15, lies 10 from the mean, while the standard deviation is 4.093.
-
-## The mean and the standard deviation together
-
-Two numbers, the mean and the standard deviation, describe a data set's centre and how far its values typically lie from it: 5 and 2.345 for group 1, 5 and 4.093 for group 2. With both, a value can be placed by how many standard deviations it lies from the mean. With the sample's $s$, an 8 in group 1 lies $(8 - 5) / 2.345 \approx 1.28$ standard deviations above it, and the 15 in group 2 lies $(15 - 5) / 4.093 \approx 2.44$ above. That count is the z-score of [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/), where the standard deviation divides by $N$; that gives slightly larger scores here, 1.36 and 2.59. For bell-shaped data the two numbers say more: with a mean of 80 marks and a standard deviation of 8, about 68 percent of the marks lie between 72 and 88 ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)).
-
-For real data a program does the arithmetic, whether there are 200 values or 200 million, and the library functions run the formulas above. The choice that matters here is the divisor, and the defaults differ:
-
-```python
-import statistics as st
-import numpy as np
-
-g1 = [2, 8, 5, 3, 7,
-      8, 5, 2, 5]
-st.stdev(g1)       # 2.345...
-st.pstdev(g1)      # 2.211...
-np.std(g1)         # 2.211...
-np.std(g1, ddof=1) # 2.345...
-```
-
-The first and the last divide by $n - 1$, the middle two by $N$. NumPy divides by $N$ unless told otherwise: its `ddof` sets the divisor to $n$ less `ddof`. The pandas method `Series.std()` divides by $n - 1$ by default. The variance functions `statistics.variance` and `pvariance`, `np.var` and `Series.var()` follow the same rule.
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $X$ | "X", a value in the data set |
+| $X_{\max}$, $X_{\min}$ | "X max", "X min", the largest and smallest values |
+| $\sum$ | "sum of", add over all values |
+| $\mu$ | "mu", the population mean |
+| $\bar{x}$ | "x bar", the sample mean |
+| $N$, $n$ | number of values in the population, in the sample |
+| $SS$ | sum of squares, the squared deviations added up |
+| $\sigma^2$, $\sigma$ | "sigma squared", "sigma", population variance and standard deviation |
+| $s^2$, $s$ | sample variance and standard deviation |
 
 ## What to remember
 
-- The range, largest minus smallest, rests on two values, so one unusual value can change it a lot.
-- Deviations from the mean add to zero. Squared and added they give the sum of squares, SS; averaged, the variance; its square root, the standard deviation, is in the units of the data.
-- The variance and the standard deviation carry the same information. Divide first, then take the root.
-- A population divides SS by $N$ ($\sigma^2$, $\sigma$); a sample divides by $n - 1$ ($s^2$, $s$), because deviations from its own mean come out too small on average.
-- Group 1: range 6, $s = 2.345$. Group 2: range 14, $s = 4.093$, with 100 of its SS of 134 from the single 15.
+- The range uses only two values. One unusual value can change it a lot.
+- Deviations from the mean add to 0. Squared and added: $SS$. Averaged: variance. Square root: standard deviation, back in the units of the data.
+- Variance and standard deviation carry the same information. Divide first, then take the root.
+- For a whole population, divide $SS$ by $N$. For a sample used to judge a population, divide by $n - 1$; the reason comes in the [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/).
+- Group 1: range 6, $s = 2.345$. Group 2: range 14, $s = 4.093$, with 100 of its $SS$ of 134 coming from the single 15.
 
 ## Test yourself
 
-1. A sample has the values 4, 6, 9, 10, 11. Find its range, its sum of squares, its variance and its standard deviation.
+1. A sample of five values: 4, 6, 9, 10, 11. Find the range, $SS$, variance and standard deviation.
+
 2. Find the error: "A sample of five values has $SS = 20$, so $s = \sqrt{20} / 4 \approx 1.12$."
-3. Which divisor fits each case, $N$ or $n - 1$? (a) The response times of every request a service handled yesterday, to report yesterday's spread. (b) The response times of 50 requests picked at random from a month, to judge the month's spread.
-4. Every value of group 1 is doubled. What are the new range, variance and standard deviation? What changes if 10 is added to every value instead?
-5. Build a set of nine values with mean 5 and range 6 whose standard deviation is larger than group 1's 2.345.
-6. Sketch group 2 from memory as a dot plot, with its mean and a line one standard deviation either side of it. Mark the value that lies outside the line.
+
+3. The scores 2, 4, 6, 12 are the whole population. Find the deviations, the mean absolute deviation, the variance and the standard deviation. Which of the two typical distances (mean absolute deviation and standard deviation) is larger, and why?
+
+4. Every value of group 1 is doubled. What are the range, variance and standard deviation? And if 10 is added to every value instead?
+
+5. Build a set of nine values with mean 5, range 6 and standard deviation larger than 2.345.
+
+6. Sketch group 2 from memory as a dot plot, with its mean and a line one standard deviation either side. Which value lies outside?
 
 > **Answers.**
 >
-> 1. The range is $11 - 4 = 7$. The total is 40, so the mean is 8. The deviations are $-4, -2, 1, 2, 3$, their squares 16, 4, 1, 4, 9, and $SS = 34$. The variance is $34 / 4 = 8.5$ and the standard deviation $\sqrt{8.5} \approx 2.92$.
-> 2. The root was taken before dividing. Divide first: $s = \sqrt{20 / 4} = \sqrt{5} \approx 2.24$.
-> 3. (a) $N$: every request of the day is there, and the question is about that day, so the values are the population. (b) $n - 1$: the 50 requests are a sample used to judge the month.
-> 4. Doubling doubles every deviation and multiplies every square by 4: the range becomes 12, the variance $4 \times 5.5 = 22$ and the standard deviation $2 \times 2.345 = 4.69$. Adding 10 moves the mean to 15 and leaves every deviation as it was, so the range, the variance and the standard deviation do not change.
-> 5. One answer: 2, 2, 2, 2, 5, 8, 8, 8, 8. The total is 45, so the mean is 5, and the range is $8 - 2 = 6$. Eight values lie 3 from the mean, so $SS = 8 \times 9 = 72$, the variance is $72 / 8 = 9$ and the standard deviation is 3.
-> 6. Eight dots between 1 and 6, three of them stacked at 5, and one dot far out at 15. A solid line at the mean, 5, and a line from about 0.9 to about 9.1. The 15 lies outside it.
+> 1. Range $11 - 4 = 7$. Total 40, mean 8. Deviations $-4, -2, 1, 2, 3$. Squares 16, 4, 1, 4, 9, so $SS = 34$. Variance $34 / 4 = 8.5$. Standard deviation $s = \sqrt{8.5} \approx 2.92$.
+>
+> 2. The square root was taken before dividing. The correct calculation is $\sqrt{20 / 4} = \sqrt{5} \approx 2.24$.
+>
+> 3. Total 24, $\mu = 6$. Deviations $-4, -2, 0, 6$, sum 0. Sizes add to 12, mean absolute deviation $12 / 4 = 3$. Squares: $16 + 4 + 0 + 36 = 56$, so $SS = 56$. Variance $\sigma^2 = 56 / 4 = 14$. Standard deviation $\sigma = \sqrt{14} \approx 3.74$. The standard deviation is larger because squaring lets the big deviation of 6 count for more.
+>
+> 4. Doubled: range 12, variance $4 \times 5.5 = 22$, standard deviation $\sqrt{22} \approx 4.69$ (twice 2.345). With 10 added: the mean becomes 15 but every deviation stays the same, so the range, variance and standard deviation are unchanged.
+>
+> 5. One example: 2, 2, 2, 2, 5, 8, 8, 8, 8. Total 45, mean 5, range $8 - 2 = 6$. Eight values are 3 from the mean, so $SS = 8 \times 9 = 72$. Variance $72 / 8 = 9$. Standard deviation 3, which is larger than 2.345.
+>
+> 6. Eight dots from 1 to 6 (with three stacked at 5), one dot at 15. The mean is at 5 and the band runs from about 0.9 to about 9.1. The 15 lies well outside it.
 
 ## Figures
 
@@ -728,109 +752,5 @@ The first and the last divide by $n - 1$, the middle two by $N$. NumPy divides b
   <path class="fig-line" d="M264 186 V189"/>
   <text class="fig-note" x="264" y="200" text-anchor="middle">15</text>
   <path class="fig-line" d="M280 186 V189"/>
-</svg>
-```
-
-```html figure=div
-<svg viewBox="0 0 300 150" role="img" aria-label="Group 1's sum of squares, 44, divided two ways. Treated as a whole population, it is divided by N, 9: variance 4.89, standard deviation 2.211. Treated as a sample, it is divided by n minus 1, 8: variance 5.5, standard deviation 2.345. The divisor is the only difference.">
-  <style>.div-dot { fill: var(--muted); } .div-hi { fill: var(--accent); } .div-mean { stroke: var(--fg); stroke-width: 1.5; fill: none; } .div-gap { stroke: var(--fg); fill: none; } .div-acc { stroke: var(--accent); fill: none; stroke-width: 1.5; } .div-acct { fill: var(--accent); } .div-cell { fill: var(--surface); stroke: var(--line); } .div-pick { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }</style>
-  <defs><marker id="div-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
-  <rect class="fig-box" x="90" y="8" width="120" height="26" rx="3"/>
-  <text class="fig-note" x="150" y="25" text-anchor="middle">SS = 44</text>
-  <path class="fig-line" d="M120 34 L76 70" marker-end="url(#div-arrow)"/>
-  <text class="fig-note" x="8" y="56" text-anchor="start">population</text>
-  <rect class="div-pick" x="8" y="72" width="136" height="26" rx="3"/>
-  <text class="fig-text" x="76" y="89" text-anchor="middle">÷ N = 9</text>
-  <text class="fig-note" x="76" y="120" text-anchor="middle">variance 4.89</text>
-  <text class="fig-text" x="76" y="140" text-anchor="middle">sd 2.211</text>
-  <path class="fig-line" d="M180 34 L224 70" marker-end="url(#div-arrow)"/>
-  <text class="fig-note" x="292" y="56" text-anchor="end">sample</text>
-  <rect class="div-pick" x="156" y="72" width="136" height="26" rx="3"/>
-  <text class="fig-text" x="224" y="89" text-anchor="middle">÷ (n − 1) = 8</text>
-  <text class="fig-note" x="224" y="120" text-anchor="middle">variance 5.5</text>
-  <text class="fig-text" x="224" y="140" text-anchor="middle">sd 2.345</text>
-</svg>
-```
-
-```html figure=draws
-<svg viewBox="0 0 300 244" role="img" aria-label="All nine ways to draw two values, one after the other, from the population 2, 4, 9, whose variance is 8.67. Each small axis shows the two values drawn and the sum of squares of the pair: 0 for 2,2, 4,4 and 9,9; 2 for 2,4 and 4,2; 24.5 for 2,9 and 9,2; 12.5 for 4,9 and 9,4. The nine sums add to 78. Divided by n minus 1, which is 1, they average 8.67, the population variance. Divided by n, 2, they average 4.33.">
-  <style>.draws-dot { fill: var(--muted); } .draws-hi { fill: var(--accent); } .draws-mean { stroke: var(--fg); stroke-width: 1.5; fill: none; } .draws-gap { stroke: var(--fg); fill: none; } .draws-acc { stroke: var(--accent); fill: none; stroke-width: 1.5; } .draws-acct { fill: var(--accent); } .draws-cell { fill: var(--surface); stroke: var(--line); } .draws-pick { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }</style>
-  <text class="fig-text" x="8" y="16">population 2, 4, 9; variance 8.67</text>
-  <text class="fig-note" x="8" y="34">every way to draw two values</text>
-  <path class="fig-line" d="M10 64 H98"/>
-  <path class="fig-line" d="M30 64 V67"/>
-  <text class="fig-note" x="30" y="77" text-anchor="middle">2</text>
-  <path class="fig-line" d="M46 64 V67"/>
-  <text class="fig-note" x="46" y="77" text-anchor="middle">4</text>
-  <path class="fig-line" d="M86 64 V67"/>
-  <text class="fig-note" x="86" y="77" text-anchor="middle">9</text>
-  <text class="fig-note" x="54" y="93" text-anchor="middle">SS 0</text>
-  <path class="fig-line" d="M106 64 H194"/>
-  <path class="fig-line" d="M126 64 V67"/>
-  <text class="fig-note" x="126" y="77" text-anchor="middle">2</text>
-  <path class="fig-line" d="M142 64 V67"/>
-  <text class="fig-note" x="142" y="77" text-anchor="middle">4</text>
-  <path class="fig-line" d="M182 64 V67"/>
-  <text class="fig-note" x="182" y="77" text-anchor="middle">9</text>
-  <text class="fig-note" x="150" y="93" text-anchor="middle">SS 2</text>
-  <path class="fig-line" d="M202 64 H290"/>
-  <path class="fig-line" d="M222 64 V67"/>
-  <text class="fig-note" x="222" y="77" text-anchor="middle">2</text>
-  <path class="fig-line" d="M238 64 V67"/>
-  <text class="fig-note" x="238" y="77" text-anchor="middle">4</text>
-  <path class="fig-line" d="M278 64 V67"/>
-  <text class="fig-note" x="278" y="77" text-anchor="middle">9</text>
-  <text class="fig-note" x="246" y="93" text-anchor="middle">SS 24.5</text>
-  <path class="fig-line" d="M10 114 H98"/>
-  <path class="fig-line" d="M30 114 V117"/>
-  <text class="fig-note" x="30" y="127" text-anchor="middle">2</text>
-  <path class="fig-line" d="M46 114 V117"/>
-  <text class="fig-note" x="46" y="127" text-anchor="middle">4</text>
-  <path class="fig-line" d="M86 114 V117"/>
-  <text class="fig-note" x="86" y="127" text-anchor="middle">9</text>
-  <text class="fig-note" x="54" y="143" text-anchor="middle">SS 2</text>
-  <path class="fig-line" d="M106 114 H194"/>
-  <path class="fig-line" d="M126 114 V117"/>
-  <text class="fig-note" x="126" y="127" text-anchor="middle">2</text>
-  <path class="fig-line" d="M142 114 V117"/>
-  <text class="fig-note" x="142" y="127" text-anchor="middle">4</text>
-  <path class="fig-line" d="M182 114 V117"/>
-  <text class="fig-note" x="182" y="127" text-anchor="middle">9</text>
-  <text class="fig-note" x="150" y="143" text-anchor="middle">SS 0</text>
-  <path class="fig-line" d="M202 114 H290"/>
-  <path class="fig-line" d="M222 114 V117"/>
-  <text class="fig-note" x="222" y="127" text-anchor="middle">2</text>
-  <path class="fig-line" d="M238 114 V117"/>
-  <text class="fig-note" x="238" y="127" text-anchor="middle">4</text>
-  <path class="fig-line" d="M278 114 V117"/>
-  <text class="fig-note" x="278" y="127" text-anchor="middle">9</text>
-  <text class="fig-note" x="246" y="143" text-anchor="middle">SS 12.5</text>
-  <path class="fig-line" d="M10 164 H98"/>
-  <path class="fig-line" d="M30 164 V167"/>
-  <text class="fig-note" x="30" y="177" text-anchor="middle">2</text>
-  <path class="fig-line" d="M46 164 V167"/>
-  <text class="fig-note" x="46" y="177" text-anchor="middle">4</text>
-  <path class="fig-line" d="M86 164 V167"/>
-  <text class="fig-note" x="86" y="177" text-anchor="middle">9</text>
-  <text class="fig-note" x="54" y="193" text-anchor="middle">SS 24.5</text>
-  <path class="fig-line" d="M106 164 H194"/>
-  <path class="fig-line" d="M126 164 V167"/>
-  <text class="fig-note" x="126" y="177" text-anchor="middle">2</text>
-  <path class="fig-line" d="M142 164 V167"/>
-  <text class="fig-note" x="142" y="177" text-anchor="middle">4</text>
-  <path class="fig-line" d="M182 164 V167"/>
-  <text class="fig-note" x="182" y="177" text-anchor="middle">9</text>
-  <text class="fig-note" x="150" y="193" text-anchor="middle">SS 12.5</text>
-  <path class="fig-line" d="M202 164 H290"/>
-  <path class="fig-line" d="M222 164 V167"/>
-  <text class="fig-note" x="222" y="177" text-anchor="middle">2</text>
-  <path class="fig-line" d="M238 164 V167"/>
-  <text class="fig-note" x="238" y="177" text-anchor="middle">4</text>
-  <path class="fig-line" d="M278 164 V167"/>
-  <text class="fig-note" x="278" y="177" text-anchor="middle">9</text>
-  <text class="fig-note" x="246" y="193" text-anchor="middle">SS 0</text>
-  <g data-count="18"><circle class="draws-hi" cx="30" cy="60" r="3" data-item/><circle class="draws-hi" cx="30" cy="53.5" r="3" data-item/><circle class="draws-hi" cx="126" cy="60" r="3" data-item/><circle class="draws-hi" cx="142" cy="60" r="3" data-item/><circle class="draws-hi" cx="222" cy="60" r="3" data-item/><circle class="draws-hi" cx="278" cy="60" r="3" data-item/><circle class="draws-hi" cx="46" cy="110" r="3" data-item/><circle class="draws-hi" cx="30" cy="110" r="3" data-item/><circle class="draws-hi" cx="142" cy="110" r="3" data-item/><circle class="draws-hi" cx="142" cy="103.5" r="3" data-item/><circle class="draws-hi" cx="238" cy="110" r="3" data-item/><circle class="draws-hi" cx="278" cy="110" r="3" data-item/><circle class="draws-hi" cx="86" cy="160" r="3" data-item/><circle class="draws-hi" cx="30" cy="160" r="3" data-item/><circle class="draws-hi" cx="182" cy="160" r="3" data-item/><circle class="draws-hi" cx="142" cy="160" r="3" data-item/><circle class="draws-hi" cx="278" cy="160" r="3" data-item/><circle class="draws-hi" cx="278" cy="153.5" r="3" data-item/></g>
-  <text class="fig-text draws-acct" x="8" y="218">SS ÷ (n − 1), averaged: 8.67</text>
-  <text class="fig-note" x="8" y="236">SS ÷ n, averaged: 4.33</text>
 </svg>
 ```
