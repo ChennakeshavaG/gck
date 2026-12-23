@@ -1,168 +1,179 @@
 ---
 title: "[Draft] Subspaces, and the null space of a matrix"
 date: 2026-11-15
-description: "Which parts of a vector space are vector spaces themselves, the two checks that decide it, the subspaces of the plane and of space, and why the solutions of Ax = 0 form one while the solutions of Ax = b do not."
+description: "What a subspace is, how to check for one, and why the solutions of Ax = 0 always form one."
 ---
 
-A subspace is a smaller vector space that sits inside a bigger one and uses the same addition and scaling. Machine learning meets subspaces in dimensionality reduction, which turns a table with many columns into one with fewer ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)). A subspace that comes up again and again is the null space of a matrix, the set of all solutions of $Ax = 0$.
-
-## Why subspaces
-
-Each point below has two coordinates, but all of them lie on one line through the origin.
+A data table with many columns often hides a pattern: the rows sit on or close to a flat piece that has fewer directions than the table has columns. If a table has fifty columns and the flat piece has only three directions, each row can be described with three numbers instead of fifty. That is [dimensionality reduction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/), and it is simplest when the flat piece behaves well under addition and scaling. The name for a set that behaves well in that way is a **subspace**.
 
 ```figure
 flat
-Six data points with two numbers each, all on one line through the origin. Each point is a multiple of (2, 1), so one number, the multiple, says where it is.
+Six data points that all lie on one line through the origin. Each is t times (2, 1), so one number t replaces two coordinates.
 ```
 
-Every point on that line is $t \cdot (2, 1)$ for one number $t$: the point $(1.8, 0.9)$ is $0.9 \cdot (2, 1)$. The rows of a table with many columns often lie close to a flat piece like this, with fewer directions than columns, and describing each row by its place inside the flat piece is dimensionality reduction. To work inside the flat piece, adding two of its points and scaling one must give a point that is still inside. A subspace is a set where that always happens.
+In the figure, six points in the plane all sit on a single line through the origin, in the direction $(2, 1)$. The ringed point is $(1.8, 0.9)$, which is $0.9 \cdot (2, 1)$. Instead of two coordinates per point, the single number $t = 0.9$ says where it is on the line. Two numbers per point become one.
 
-## What a subspace is
+To add and scale points without leaving the flat piece, it needs two properties: the sum of two of its points must stay inside it, and any multiple of one of its points must stay inside it. A subspace is a non-empty set where both of these always hold. It follows that the flat piece must pass through the origin, because 0 times any of its points is the origin. Real data often clusters around some other centre; subtracting each column's mean first moves that centre to the origin.
 
-The definition decides which parts of a vector space are vector spaces on their own, with the same two operations. A **vector space** $(V, +, \cdot)$ is a set $V$ with an addition and a multiplication by real numbers that keep the eight rules of [Vector spaces: the eight rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/). $V$ can be any vector space: $\mathbb{R}^m$, or the $m \times n$ matrices of that post.
+This post defines subspaces, shows how to check whether a set is one, and then introduces the **null space** of a matrix: all solutions of $Ax = 0$, a subspace that comes up again and again.
 
-Two symbols come first. $U \subseteq V$ is said "U is a subset of V": every element of $U$ is in $V$. $U \neq \varnothing$ is said "U is not the empty set": $U$ holds at least one element.
+## Definition
+
+Recall that a [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) $(V, +, \cdot)$ is a set $V$ with addition and multiplication by real numbers, obeying [eight rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/). The examples here work in [$\mathbb{R}^2$ and $\mathbb{R}^3$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), but $V$ can be any vector space, including the space of all $m \times n$ [matrices](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/).
+
+Write $U \subseteq V$, read "U is a subset of V", to mean that every element of $U$ is in $V$. Write $U \neq \varnothing$, read "U is not the empty set", to mean that $U$ holds at least one element.
+
+Given a vector space $(V, +, \cdot)$, a set $U$ is a **subspace** of $V$ (full name: vector subspace) when all three conditions hold:
 
 $$
 \begin{aligned}
 &\text{(i)}\;\; U \subseteq V \\
 &\text{(ii)}\;\; U \neq \varnothing \\
-&\text{(iii)}\;\; (U, +, \cdot) \text{ is a vector space}
+&\text{(iii)}\;\; (U, +, \cdot) \text{ is a} \\
+&\qquad \text{vector space}
 \end{aligned}
 $$
 
-When $(V, +, \cdot)$ is a vector space and a set $U$ meets all three conditions, with the same $+$ and $\cdot$ as $V$, then $U$ is a **subspace** (in full, a vector subspace) of $V$. Each condition can fail on its own:
+The $+$ and $\cdot$ in (iii) are the same operations as in $V$. A subspace is, in short, a smaller vector space sitting inside a bigger one, using the same addition and scaling. It can also be the whole space, or just the zero vector alone.
 
-| Set | Condition that fails |
+Each of the three conditions can be the one that fails:
+
+| Set | What fails |
 | --- | --- |
-| $\mathbb{R}^2$ inside $\mathbb{R}^3$ | (i): a pair of numbers is not a triple |
-| $\varnothing$ inside $\mathbb{R}^2$ | (ii): it holds nothing |
-| the line $x = 1$ in $\mathbb{R}^2$ | (iii): a sum of two of its points leaves it |
+| $\mathbb{R}^2$ inside $\mathbb{R}^3$ | (i): a pair is not a triple |
+| $\varnothing$ inside $\mathbb{R}^2$ | (ii): holds nothing |
+| Line $x = 1$ in $\mathbb{R}^2$ | (iii): sum of two points leaves it |
 
-The $y$-axis in $\mathbb{R}^2$ meets all three (problem 1 below), and so does the null space of any matrix.
+Sets that meet all three: the $y$-axis in $\mathbb{R}^2$ and the null space of any matrix. Both are shown below.
 
-## The two-condition test
+## The two checks
 
-Checking all eight rules for every candidate set would be slow, and most of the work is already done. $U$ uses the operations of $V$, so a rule that is an equation about any elements, such as $u + v = v + u$, holds in $U$ because it holds in $V$. What can go wrong is that a sum or a multiple lands outside $U$. Two checks decide it:
+You do not need to verify all eight vector space rules again. $V$ already obeys them. When $U$ is a non-empty subset of $V$ with the same operations, only two checks decide whether $U$ is a subspace:
 
 $$
 \begin{aligned}
-&\text{(a)}\;\; u, v \in U \;\Rightarrow\; u + v \in U \\
-&\text{(b)}\;\; \lambda \in \mathbb{R},\; u \in U \;\Rightarrow\; \lambda u \in U
+&\text{(a)}\;\; u, v \in U \\
+&\qquad \Rightarrow\; u + v \in U \\
+&\text{(b)}\;\; \lambda \in \mathbb{R},\; u \in U \\
+&\qquad \Rightarrow\; \lambda u \in U
 \end{aligned}
 $$
 
-$u \in U$ is said "u is in U", $\Rightarrow$ is said "implies", and $\lambda$, the Greek letter lambda, is any real number used to scale. (a) says that sums stay in $U$, (b) that multiples do. A set that passes both is **closed** under addition and scaling, in the sense of [Binary operations and groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/).
+Here $u \in U$ is read "u is in U", $\Rightarrow$ is read "implies", and $\lambda$ (lambda) is any real number, including 0 and negatives. Check (a) says sums stay in. Check (b) says multiples stay in. When both hold, $U$ is [closed](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/) under addition and scaling.
+
+Why are two checks enough? Any rule that is an equation, like $u + v = v + u$, is already true for all members of $V$ and therefore for members of $U$. The only danger is that a sum or multiple lands outside $U$, and that is exactly what (a) and (b) test.
 
 | Rule of the eight | Why it holds in $U$ |
 | --- | --- |
-| sum stays in the set | check (a) |
-| order and grouping of sums | true in $V$, so in $U$ |
-| zero vector (rule 3, the additive identity) | (b) with $\lambda = 0$ |
-| negative of each vector | (b) with $\lambda = -1$ |
-| the three scaling rules | true in $V$, so in $U$ |
+| Sum stays in the set | Check (a) |
+| Order, grouping of sums | True in $V$, so in $U$ |
+| Zero vector | (b) with $\lambda = 0$ |
+| Negative of each vector | (b) with $\lambda = -1$ |
+| The scaling rules | True in $V$, so in $U$ |
 
-The zero row gives a quick first check. $U$ holds some element $u$, by (ii), and (b) puts $0 \cdot u = 0$ in $U$, so **every subspace holds the zero vector**. A set without $0$ is not a subspace. A set with $0$ may still fail, so (a) and (b) still have to be checked.
+Look at the zero vector row. Because $U$ is non-empty it holds some $u$. Apply (b) with $\lambda = 0$: $0 \cdot u = 0$, so the [zero vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) is in $U$. Apply (b) with $\lambda = -1$: $(-1) \cdot u = -u$, so the negative of each vector is in $U$ too.
 
-One failing pair shows that a set is not a subspace. Showing that it is one needs (a) and (b) for every pair and every $\lambda$, so the working uses letters that stand for any element, never a few chosen numbers.
+This gives a useful quick first check: **every subspace holds the zero vector of $V$**. If the zero vector is not in a set, the set is not a subspace. But the check only goes one way: a set that does hold the zero vector may still fail (a) or (b).
 
-## The subspaces of the plane and of space
+To show a set is *not* a subspace, one failing pair (for (a)) or one failing multiple (for (b)) is enough. To show a set *is* a subspace, (a) must hold for every pair and (b) for every element and every $\lambda$. That is why proofs use letters, standing for any element, not a few chosen numbers.
 
-A subspace that holds a non-zero vector holds all its multiples, by (b): the whole line through the origin in its direction. If it holds two vectors in different directions, it holds their sums and multiples too, which fill a plane through the origin.
+## Example: the y-axis passes
 
-```figure
-through
-The subspaces of R2 and of R3. Each is the origin alone, a line or a plane through the origin, or the whole space. Every one of them passes through 0.
-```
-
-The subspaces of $\mathbb{R}^2$ are the origin $\{0\}$ alone, every line through the origin, and $\mathbb{R}^2$ itself. The subspaces of $\mathbb{R}^3$ are $\{0\}$, every line through the origin, every plane through the origin, and $\mathbb{R}^3$ itself. A line or a plane that misses the origin is never a subspace. ($\mathbb{R}^n$, all lists of $n$ real numbers, is defined in [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/).)
-
-$\mathbb{R}^2$ is not a subspace of $\mathbb{R}^3$: its elements are pairs, not triples, so it is not a subset. Inside $\mathbb{R}^3$ sits a copy of it, the plane $x_3 = 0$ of all $(x_1, x_2, 0)$, which adds and scales as $\mathbb{R}^2$ does and is a subspace. The $x_1$-axis, all $(x_1, 0, 0)$, is likewise a copy of $\mathbb{R}$.
-
-## Dimension, in one line
-
-The **dimension** of a space is the smallest number of directions needed to reach every point of it; the exact definition is in [Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/). The $y$-axis has one direction, so its dimension is 1; $\mathbb{R}^2$ has two and $\mathbb{R}^3$ three. The origin alone has no direction, so $\{0\}$ has dimension 0. Dimensionality reduction looks for a subspace of low dimension that the data lies on or close to, like the line of data points above, of dimension 1 inside $\mathbb{R}^2$.
-
-## Problem 1: the y-axis
-
-Let $V = \mathbb{R}^2$ and $U$ the $y$-axis: the points with first coordinate 0, such as $(0, 3)$; $(3, 0)$ is on the $x$-axis instead. So
+Let $V = \mathbb{R}^2$ and let $U$ be the $y$-axis: all points whose first coordinate is 0, such as $(0, 3)$. (The point $(3, 0)$ is on the $x$-axis, not the $y$-axis.) Written as a set:
 
 $$
-U = \left\{ \begin{bmatrix} 0 \\ b \end{bmatrix} \;\middle|\; b \in \mathbb{R} \right\}
+U = \left\{ \begin{bmatrix} 0 \\ b \end{bmatrix}
+  \;\middle|\; b \in \mathbb{R} \right\}
 $$
 
-The braces with a bar are said "the set of all $(0, b)$ such that $b$ is a real number": the left of the bar says what each element looks like, the right what $b$ may be. Take any two elements, $u$ with second entry $b_1$ and $v$ with second entry $b_2$.
+This reads "the set of all $(0, b)$ such that $b$ is a real number". To the left of the bar is what an element looks like; to the right is what $b$ may be.
+
+$U$ is not empty: it holds $(0, 0)$. Now take any two elements: $u$ with second entry $b_1$ and $v$ with second entry $b_2$, and any real number $\lambda$.
+
+$$
+\begin{aligned}
+u + v &= \begin{bmatrix} 0 \\ b_1 \end{bmatrix}
+  + \begin{bmatrix} 0 \\ b_2 \end{bmatrix} \\
+&= \begin{bmatrix} 0 \\ b_1 + b_2 \end{bmatrix}
+\end{aligned}
+$$
+
+$$
+\lambda u = \lambda \begin{bmatrix} 0 \\ b_1 \end{bmatrix}
+  = \begin{bmatrix} 0 \\ \lambda b_1 \end{bmatrix}
+$$
+
+The first entry is 0 in both results, so both land on the $y$-axis. Checks (a) and (b) hold, and $U$ is a subspace of $\mathbb{R}^2$.
 
 ```figure
 yaxis
-Check (a) on the left and check (b) on the right, on the y-axis. The sum of two points on the axis, and a multiple of one, land on the axis again.
+Two panels on the y-axis. Left: u and v add to a point still on the axis. Right: minus 2 times u lands on the axis.
 ```
 
-$$
-u + v = \begin{bmatrix} 0 \\ b_1 \end{bmatrix} + \begin{bmatrix} 0 \\ b_2 \end{bmatrix} = \begin{bmatrix} 0 \\ b_1 + b_2 \end{bmatrix}
-$$
+The figure uses $b_1 = 1$, $b_2 = 1.5$, $\lambda = -2$. On the left, $u = (0, 1)$ and $v = (0, 1.5)$ add to $(0, 2.5)$, still on the axis. On the right, $-2u = (0, -2)$, again on the axis.
+
+Why did the working use letters $b_1$, $b_2$, $\lambda$ and not the numbers from the figure?
+
+> **Answers.** The checks must hold for every pair and every $\lambda$. Letters stand for all choices at once. The numbers in the figure show just one particular pair and one particular scalar.
+
+## Example: the line x = 1 fails
+
+Take the $y$-axis and slide it one unit to the right. Now $U$ is all points $(1, b)$ with $b \in \mathbb{R}$.
+
+Before doing any algebra, try the quick first check: does $U$ hold the zero vector?
+
+> **Answers.** The origin $(0, 0)$ has $x = 0$, so it is not on the line $x = 1$. No zero vector means not a subspace. That settles it.
+
+Even though the question is already answered, it is worth seeing where the algebra breaks down. Take $u = (1, b_1)$ and $v = (1, b_2)$:
 
 $$
-\lambda u = \lambda \begin{bmatrix} 0 \\ b_1 \end{bmatrix} = \begin{bmatrix} 0 \\ \lambda b_1 \end{bmatrix}
+\begin{bmatrix} 1 \\ b_1 \end{bmatrix}
+  + \begin{bmatrix} 1 \\ b_2 \end{bmatrix}
+  = \begin{bmatrix} 2 \\ b_1 + b_2 \end{bmatrix}
 $$
 
-Both results have first entry 0, so both are on the $y$-axis: (a) and (b) hold, and the $y$-axis is a subspace of $\mathbb{R}^2$. The figure uses numbers ($b_1 = 1$, $b_2 = 1.5$, $\lambda = -2$) to have something to draw.
-
-One question on the working: why does it use the letters $b_1$, $b_2$ and $\lambda$ and not the numbers of the figure?
-
-> **Answers.**
->
-> The checks must hold for every pair of points and every $\lambda$. Letters stand for all of them at once; numbers would show only that one pair works.
-
-## Problem 2: the line x = 1
-
-Move the $y$-axis one unit to the right: $U$ is now the line $x = 1$, all $(1, b)$ with $b \in \mathbb{R}$. Decide with the quick first check whether it is a subspace, then open the answer.
-
-> **Answers.**
->
-> The origin $(0, 0)$ has $x = 0$, so it is not on the line, and the line is not a subspace.
-
-Check (a) shows where a sum goes. Take $u = (1, b_1)$ and $v = (1, b_2)$, both on the line:
-
-$$
-\begin{bmatrix} 1 \\ b_1 \end{bmatrix} + \begin{bmatrix} 1 \\ b_2 \end{bmatrix} = \begin{bmatrix} 2 \\ b_1 + b_2 \end{bmatrix}
-$$
-
-The sum lies on the line $x = 2$, not on $x = 1$: $u + v \notin U$, where $\notin$ is said "is not in".
+The first entry is 2, putting the sum on the line $x = 2$. So $u + v \notin U$ ($\notin$ is read "is not in"). Check (a) fails for every pair.
 
 ```figure
 xone
-Two points on the line x = 1 add up to a point on the line x = 2. The origin is not on x = 1 either, which settles the question at once.
+The line x = 1 with two points, and their sum on the dashed line x = 2. The origin is marked as not on U.
 ```
 
-Now finish check (b) for this line yourself: take $u = (1, b_1)$ and $\lambda = 2$, and say where $\lambda u$ lands.
+The figure shows $u = (1, 1)$ and $v = (1, 2)$ on $x = 1$. Their sum $(2, 3)$ is on the dashed line $x = 2$. The cross at the origin marks that it does not belong to $U$.
 
-> **Answers.**
->
-> $2u = (2, 2b_1)$, on the line $x = 2$, so (b) fails as well. Only $\lambda = 1$ keeps the point on $x = 1$.
+Take $u = (1, b_1)$ and $\lambda = 2$. Where does $\lambda u$ land?
 
-## Problem 3: the square
+> **Answers.** $2u = (2, 2b_1)$, which is on the line $x = 2$. Check (b) fails too. The only value of $\lambda$ that keeps a point on $x = 1$ is $\lambda = 1$.
 
-Let $U$ be the square of points whose coordinates both lie between $-1$ and $1$:
+## Example: the square fails
+
+Consider all points in the plane with both coordinates between $-1$ and $1$, edges included:
 
 $$
-U = \{ (x, y) \mid -1 \le x \le 1,\; -1 \le y \le 1 \}
+\begin{aligned}
+U = \{ (x, y) \mid {} &-1 \le x \le 1, \\
+&-1 \le y \le 1 \}
+\end{aligned}
 $$
 
-The square holds $(0, 0)$, so the quick check does not decide. Find two points of the square whose sum is outside it, then open the answer.
+The zero vector $(0, 0)$ is inside the square, so the quick check does not decide.
 
-> **Answers.**
->
-> For example $(1, 1)$, a corner, and $(0.5, 0.5)$: their sum $(1.5, 1.5)$ is past 1 in both coordinates, so (a) fails. (b) fails too: $(0.9, 0.8)$ is inside, and $2 \cdot (0.9, 0.8) = (1.8, 1.6)$ is not.
+Can you find two points of the square whose sum is outside it?
+
+> **Answers.** Take $(1, 1)$, a corner, and $(0.5, 0.5)$. Their sum is $(1.5, 1.5)$, past 1 in both coordinates, so it is outside the square. Check (a) fails. Check (b) fails too: $w = (0.9, 0.8)$ is inside, but $2w = (1.8, 1.6)$ is outside.
 
 ```figure
 square
-Two failures in the square. On the left, (1, 1) plus (0.5, 0.5) is (1.5, 1.5), outside. On the right, w = (0.9, 0.8) is inside, and 2w = (1.8, 1.6) is outside.
+Two panels with the square from minus 1 to 1. Left: u = (1, 1) and v = (0.5, 0.5) add to (1.5, 1.5), outside. Right: w = (0.9, 0.8) is inside, and 2w = (1.8, 1.6) is outside.
 ```
 
-Either failure alone shows that the square is not a subspace. The same is true of every set that fits inside some square around the origin (a bounded set), except $\{0\}$: a large enough multiple of any non-zero point leaves the set.
+Some pairs do stay inside: $(0.1, 0.2) + (0.3, 0.1) = (0.4, 0.3)$, safely within the square. But that is not enough. Every pair must stay inside, and one failure alone is enough to disqualify a set.
 
-The demo adds a fourth set to the three above, the two axes together. Drag $u$ and $v$ (or tap to move the nearer one), set $\lambda$ with the slider, and pick the set with the buttons; the text says whether $u + v$ (a ring) and $\lambda u$ (a square) are in the set. On the two axes, $\lambda u$ stays on the axis of $u$, but $(1, 0) + (0, 1) = (1, 1)$ is on neither: a set can hold $0$ and pass (b) and still fail (a). Find a pair on the two axes whose sum stays inside, and one whose sum does not.
+A bounded set is one that fits inside some square around the origin. In $\mathbb{R}^2$, no bounded set is a subspace except $\{0\}$: any non-zero point has a multiple large enough to leave the set.
+
+## Try it yourself
+
+The demo below shows a candidate set in the plane with two movable points $u$ and $v$ and a slider for $\lambda$ (from $-2$ to $2$ in steps of $0.5$). Drag $u$ or $v$, or tap to move the nearer one. The ring marks $u + v$ and the square outline marks $\lambda u$. The text says "in" or "OUT" for each, and whether the set holds 0. Use the buttons to switch between four sets: the $y$-axis, $x = 1$, the square, and the two axes together.
 
 ```js canvas title="Does it stay inside?" size=340x560 hide-code
 // A candidate set in the plane, two points u and v on it, a scalar k
@@ -386,7 +397,13 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
-A program can look for a failure in the same way, by trying sums and multiples of sample points. A failure proves that a set is not a subspace; finding none proves nothing, since the next pair might fail.
+The fourth set, the two axes together, is every point on the $x$-axis or the $y$-axis. It holds 0. It passes (b): $\lambda u$ stays on whichever axis $u$ is on. But it fails (a): $(1, 0) + (0, 1) = (1, 1)$, which is on neither axis. This shows that a set can hold the zero vector, pass (b), and still fail (a).
+
+Try dragging both points onto the same axis, or setting one of them to 0. In those cases the sum does stay inside. Then move them to different axes, with neither at 0, and watch the sum leave.
+
+## The same search in code
+
+A program can try sums and multiples of sample points. If it finds a failure, the set is proved not to be a subspace. If it finds none, that proves nothing: the next pair might be the one that fails.
 
 ```js
 // A set is given by a test: inU(p) is true when the point p = [x, y] is in it.
@@ -415,125 +432,222 @@ findFailure(lineX1, [[1, 1], [1, 2]], [2]);           // check a: [1,1] + [1,1] 
 findFailure(square, [[1, 1], [0.5, 0.5]], [2]);       // check a: [1,1] + [1,1] = [2, 2]
 ```
 
-## The null space of a matrix
+The first call returns `null`: no failure found among those samples on the $y$-axis. The second and third calls both report a check (a) failure. In each case the first failing pair is the point $(1, 1)$ with itself, because check (a) covers the case $u = v$ too.
 
-The **null space** of a matrix $A$ with $n$ columns is the set of all solutions of the homogeneous system $Ax = 0$ ([Homogeneous systems: Ax = 0](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/)):
+## The subspaces of the plane and of space
+
+If a subspace holds a non-zero vector, it must hold all of that vector's multiples, by check (b). Those multiples fill the whole line through the origin in that direction.
+
+If it holds two vectors in different directions (neither a multiple of the other), it must hold all their multiples and all their sums. Those fill an entire plane through the origin. In $\mathbb{R}^2$ that plane is the whole space. In $\mathbb{R}^3$, one more vector outside the plane is enough to fill the whole space.
+
+That accounts for every subspace in two and three dimensions:
+
+- In $\mathbb{R}^2$: $\{0\}$, every line through the origin, and $\mathbb{R}^2$ itself. No others.
+- In $\mathbb{R}^3$: $\{0\}$, every line through the origin, every plane through the origin, and $\mathbb{R}^3$ itself. No others.
+
+A line or plane that misses the origin is never a subspace.
+
+```figure
+through
+Two rows of small sketches: the three kinds of subspace in the plane and the four kinds in space, all passing through the origin.
+```
+
+Notice that $\mathbb{R}^2$ is not a subspace of $\mathbb{R}^3$: its elements are pairs, not triples, so condition (i) fails. But there is a copy of it inside $\mathbb{R}^3$: the plane $x_3 = 0$, all points $(x_1, x_2, 0)$, which adds and scales exactly as $\mathbb{R}^2$ does and is a subspace. In the same way, the $x_1$-axis, all $(x_1, 0, 0)$, is a copy of $\mathbb{R}$ inside $\mathbb{R}^3$.
+
+### Dimension, briefly
+
+The [dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) of a space is the smallest number of directions needed to reach every point of it; the linked post gives the exact definition. $\{0\}$ has dimension 0 (no direction at all). A line through the origin, such as the $y$-axis, has dimension 1. $\mathbb{R}^2$ has dimension 2. $\mathbb{R}^3$ has dimension 3. A plane through the origin in $\mathbb{R}^3$ has dimension 2.
+
+| Space | Subspaces | Dimensions |
+| --- | --- | --- |
+| $\mathbb{R}^2$ | $\{0\}$, lines, $\mathbb{R}^2$ | 0, 1, 2 |
+| $\mathbb{R}^3$ | $\{0\}$, lines, planes, $\mathbb{R}^3$ | 0, 1, 2, 3 |
+
+Every line and plane in this table passes through the origin.
+
+Back to the opening example: dimensionality reduction looks for a subspace of low dimension that the data lies on or close to. In that first figure, the line is a subspace of dimension 1 inside $\mathbb{R}^2$.
+
+## The null space
+
+Let $A$ be an $m \times n$ matrix, with $m$ rows and $n$ columns. The **null space** of $A$ is the set of all solutions of the [homogeneous system](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/) $Ax = 0$:
 
 $$
-N(A) = \{ x \in \mathbb{R}^n \mid Ax = 0 \}
+N(A) = \{ x \in \mathbb{R}^n
+  \mid Ax = 0 \}
 $$
 
-$N(A)$ is said "the null space of A"; it is also called the **kernel** of $A$. $x = [x_1, x_2, \dots, x_n]^T$ is the column of unknowns, one for each column of $A$ (the $T$, transpose, stands the row up as a column), so each solution lies in $\mathbb{R}^n$: in $\mathbb{R}^2$ for two unknowns, $\mathbb{R}^3$ for three. A vector is in $N(A)$ exactly when putting it in place of $x$ makes every equation true, as $x = -2$ solves $x + 2 = 0$ because it gives $0 = 0$.
+$N(A)$ is read "the null space of A". It is also called the kernel of $A$. The vector $x$ is a column of unknowns, one for each column of $A$: $x = [x_1, \dots, x_n]^T$, where $T$ stands for [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) (standing a row up as a column).
 
-**The null space of $A$ is a subspace of $\mathbb{R}^n$.** It holds the zero vector, the trivial solution, so it is not empty. Take any two solutions $u$ and $v$, so that $Au = 0$ and $Av = 0$, and any $\lambda \in \mathbb{R}$. Check (a), then check (b), one step to a line, with the reason on the right:
+Because $x$ has $n$ entries, the null space lives in $\mathbb{R}^n$, where $n$ is the number of columns of $A$. Two unknowns means $\mathbb{R}^2$; three unknowns means $\mathbb{R}^3$.
+
+A vector belongs to $N(A)$ exactly when substituting it for $x$ makes every equation true. The idea is the same as solving $x + 2 = 0$: $x = -2$ is the solution because plugging it in gives $0 = 0$. This reads both ways: $A$ sends every vector in $N(A)$ to 0, and every vector that $A$ sends to 0 is in $N(A)$. The proof below uses the second.
+
+### It is always a subspace of $\mathbb{R}^n$
+
+This holds for every matrix $A$ with $n$ columns.
+
+**Not empty.** The zero vector solves $Ax = 0$. That is the [trivial solution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/), and it means $N(A)$ is never empty.
+
+**Check (a).** Take any two solutions $u$ and $v$, so $Au = 0$ and $Av = 0$. We need to show that $A$ times their sum is also 0:
 
 $$
 \begin{aligned}
-A(u + v) &= Au + Av && \text{expand} \\
-&= 0 + 0 && Au = Av = 0 \\
-&= 0 && \boxed{u + v \in N(A)}
+A(u + v) &= Au + Av \\
+&= 0 + 0 \\
+&= 0
 \end{aligned}
 $$
+
+The first line multiplies out the left side. The second line uses the fact that $u$ and $v$ are both solutions. The third line says $u + v$ is therefore a solution too, so $u + v \in N(A)$.
+
+**Check (b).** Take any $\lambda \in \mathbb{R}$ and any solution $u$:
 
 $$
 \begin{aligned}
-A(\lambda u) &= \lambda (Au) && \text{take out } \lambda \\
-&= \lambda \cdot 0 && Au = 0 \\
-&= 0 && \boxed{\lambda u \in N(A)}
+A(\lambda u) &= \lambda (Au) \\
+&= \lambda \cdot 0 \\
+&= 0
 \end{aligned}
 $$
 
-Each chain ends in $0$, so $u + v$ and $\lambda u$ solve $Ax = 0$ as well. The proof leans on the definition of $N(A)$ read backwards: whatever vector $A$ sends to $0$ is in $N(A)$.
+The first line pulls the scalar $\lambda$ out. The second line uses $Au = 0$. The third line says $\lambda u \in N(A)$.
 
-One question on the step "expand": why is $A(u + v) = Au + Av$ allowed?
+Both checks hold, so $N(A)$ is a subspace of $\mathbb{R}^n$.
 
-> **Answers.**
+Why is $A(u + v) = Au + Av$ allowed?
+
+> **Answers.** Each entry of $A(u + v)$ is a row of $A$ times $u + v$. For two columns:
 >
-> Each entry of $A(u + v)$ is a row of $A$ times $u + v$, such as $a_{11}(u_1 + v_1) + a_{12}(u_2 + v_2)$. Multiplying out and regrouping gives the row times $u$ plus the row times $v$. $\lambda$ comes out of $A(\lambda u)$ the same way, from every product.
+> $$
+> \begin{aligned}
+> &a_{11}(u_1 + v_1) \\
+> &\quad + a_{12}(u_2 + v_2) \\
+> &= (a_{11}u_1 + a_{12}u_2) \\
+> &\quad + (a_{11}v_1 + a_{12}v_2)
+> \end{aligned}
+> $$
+>
+> That is row 1 of $A$ times $u$, plus row 1 of $A$ times $v$. The same works for every row and any number of columns. The scalar $\lambda$ comes out the same way, as a factor of every product. Here $a_{11}$ and $a_{12}$ are entries of row 1 of $A$.
 
-Take $A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$. With the unknowns written $x$ and $y$, both rows of $Ax = 0$ say $x + 2y = 0$ (the second row is twice the first), so $N(A)$ is the line $x + 2y = 0$ through the origin. $u = (2, -1)$ and $v = (-4, 2)$ are on it, and so is their sum $(-2, 1)$, since $-2 + 2 = 0$.
+### One matrix worked
 
-## Solutions of Ax = b are not a subspace
+Take the matrix
 
-When $b$ is not the zero vector, the solutions of $Ax = b$ do not form a subspace, for two reasons, either one enough.
+$$
+A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}
+$$
 
-The first is check (a). If $p$ and $q$ are solutions, then $Ap = b$ and $Aq = b$, and
+and write the unknowns as $x$ and $y$. The rows of $Ax = 0$ give two equations: $x + 2y = 0$ and $2x + 4y = 0$. The second is twice the first, so there is really one equation: $x + 2y = 0$.
+
+The null space $N(A)$ is the line $x + 2y = 0$ through the origin.
+
+Check a few points. $u = (2, -1)$: $2 - 2 = 0$. $v = (-4, 2)$: $-4 + 4 = 0$. Their sum $(-2, 1)$: $-2 + 2 = 0$. All three lie on the line.
+
+## Solutions of Ax = b, with b not zero
+
+For any matrix $A$ and any $b \neq 0$, the set of solutions of $Ax = b$ is never a subspace. Two separate reasons show this, and either one is enough on its own.
+
+**Reason one: the zero vector is missing.** Every subspace holds the zero vector (it is the [additive identity, rule 3](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/)). But $A$ times the zero vector is always the zero vector, not $b$:
+
+$$
+A \begin{bmatrix} 0 \\ \vdots \\ 0 \end{bmatrix}
+  = \begin{bmatrix} 0 \\ \vdots \\ 0 \end{bmatrix}
+  \neq b
+$$
+
+This reason works even when $Ax = b$ has no solution at all.
+
+**Reason two: check (a) fails.** This needs at least one solution. Let $p$ and $q$ be any solutions ($p = q$ is allowed), so $Ap = b$ and $Aq = b$:
 
 $$
 \begin{aligned}
-A(p + q) &= Ap + Aq && \text{expand} \\
-&= b + b && Ap = Aq = b \\
+A(p + q) &= Ap + Aq \\
+&= b + b \\
 &= 2b
 \end{aligned}
 $$
 
-$2b \neq b$ because $b \neq 0$, so $p + q$ is not a solution. With the matrix above and $b = (4, 8)$, both rows say $x + 2y = 4$. $p = (4, 0)$ and $q = (0, 2)$ are solutions, and $A(4, 2) = (8, 16) = 2b$: the sum lies on the line $x + 2y = 8$.
+Since $b \neq 0$, $2b \neq b$. So $p + q$ solves $Ax = 2b$, not $Ax = b$.
+
+Using the same matrix $A$ from above, set $b = (4, 8)$. The rows $x + 2y = 4$ and $2x + 4y = 8$ reduce to the single equation $x + 2y = 4$. Two solutions: $p = (4, 0)$ and $q = (0, 2)$. Their sum is $(4, 2)$: row 1 gives $4 + 4 = 8$ and row 2 gives $8 + 8 = 16$. So $A(4, 2) = (8, 16) = 2b$. The sum lands on the line $x + 2y = 8$, not on $x + 2y = 4$.
 
 ```figure
 nullb
-Top: the null space of A, the line x + 2y = 0 through the origin; the sum of two of its points stays on it. Bottom: the solutions of Ax = b with b = (4, 8), the line x + 2y = 4; the sum of p and q lands on x + 2y = 8, and the origin is not on the line.
+Top: the null space line x + 2y = 0 with u, v, and u + v all on it. Bottom: the solution line x + 2y = 4 with p and q; their sum on the parallel line x + 2y = 8, and the origin marked as not on the solution line.
 ```
 
-The second is the zero vector, the additive identity (rule 3), which every subspace holds. $A$ times the zero vector is always the zero vector:
+The vector $b$ has one entry for each of the $m$ rows. When all entries are 0, the system is $Ax = 0$ again and the solutions are the null space. A single non-zero entry is enough for $b \neq 0$.
 
-$$
-A \begin{bmatrix} 0 \\ \vdots \\ 0 \end{bmatrix} = \begin{bmatrix} 0 \\ \vdots \\ 0 \end{bmatrix} \neq b
-$$
-
-So $0$ does not solve $Ax = b$, and without the additive identity the set cannot be a vector space. If every entry $b_1, \dots, b_m$ of $b$ (one for each of the $m$ rows of $A$) is 0, the system is $Ax = 0$ again, and its solutions are the null space.
-
-In the figure the solution line of $Ax = b$ is the null space line moved to pass through $p$: the general solution of [Particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/), one particular solution plus every vector of the null space.
+When $Ax = b$ does have a solution $p$, its full set of solutions equals $p$ plus every vector of the null space. That is the [general solution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/). In the bottom panel of the figure, the solution line is the null space line moved, without turning, to pass through $p$. Same direction, no longer through the origin.
 
 ## Trivial subspaces
 
-Every vector space $V$ has two **trivial subspaces**: $\{0\}$, the set holding only the zero vector, and $V$ itself. $\{0\}$ passes both checks, since $0 + 0 = 0$ and $\lambda \cdot 0 = 0$; $V$ passes because it is a vector space.
+Every vector space $V$ has two subspaces that are always present, called the **trivial subspaces**: $\{0\}$ and $V$ itself.
 
-The empty set $\varnothing$ is not a subspace, since it does not hold the zero vector. It would pass (a) and (b), having no elements to test, which is why condition (ii) is part of the definition. The smallest subspace is $\{0\}$.
+$\{0\}$ holds only the zero vector. It passes both checks: $0 + 0 = 0$ and $\lambda \cdot 0 = 0$. It is the smallest subspace, sitting inside every other subspace.
+
+$V$ itself is already a vector space, so it is trivially a subspace of itself.
+
+When $V = \{0\}$, the two trivial subspaces are the same set.
+
+The empty set $\varnothing$ is not a subspace: it has no zero vector. It would pass checks (a) and (b) vacuously, having no elements to test. That is precisely why condition (ii), $U \neq \varnothing$, is part of the definition. $\{0\}$ and $\varnothing$ are different things: one element versus none.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $U \subseteq V$ | "U is a subset of V" | every element of $U$ is in $V$ |
-| $\varnothing$ | "the empty set" | the set with no elements |
-| $u \in U$, $u \notin U$ | "u is in U", "is not in" | $u$ is, or is not, an element of $U$ |
-| $\Rightarrow$ | "implies" | if the left holds, so does the right |
-| $\lambda$ | "lambda" | a real number used to scale |
-| $\{ \dots \mid \dots \}$ | "the set of all ... such that ..." | a set given by a rule |
-| $\{0\}$ | "the zero subspace" | the set holding only the zero vector |
-| $N(A)$ | "the null space of A" | all solutions of $Ax = 0$ |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $U \subseteq V$ | "U is a subset of V": every element of $U$ is in $V$ |
+| $\varnothing$ | "the empty set": the set with no elements |
+| $\in$, $\notin$ | "is in", "is not in": is, or is not, an element of |
+| $\Rightarrow$ | "implies": if the left holds, so does the right |
+| $\lambda$ | "lambda": a real number used to scale |
+| $\{ \dots \mid \dots \}$ | "the set of all ... such that ...": a set given by a rule |
+| $\{0\}$ | "the zero subspace": the set holding only the zero vector |
+| $x^T$ | "x transpose": a row stood up as a column, or a column laid as a row |
+| $N(A)$ | "the null space of A": all solutions of $Ax = 0$ |
 
 ## What to remember
 
-- A subspace of $V$ is a non-empty subset of $V$ that is a vector space with the same addition and scaling. Two checks decide it: (a) sums stay in the set, (b) multiples do.
-- Every subspace holds the zero vector; a set with it may still fail. One failing pair shows that a set is not a subspace; showing that it is one needs letters for every element.
-- The subspaces of $\mathbb{R}^2$ are $\{0\}$, lines through the origin and $\mathbb{R}^2$; $\mathbb{R}^3$ adds planes through the origin. Their dimensions are 0, 1, 2 and 3.
-- The null space $N(A)$, all solutions of $Ax = 0$, is a subspace of $\mathbb{R}^n$, $n$ the number of columns of $A$.
-- The solutions of $Ax = b$ with $b \neq 0$ are not: two solutions add up to a solution of $Ax = 2b$, and $0$ is not a solution.
-- The trivial subspaces are $\{0\}$ and $V$. The empty set is not a subspace.
+- A subspace of $V$ is a non-empty subset that is itself a vector space with the same addition and scaling. Two checks: (a) sums stay in, (b) multiples stay in.
+- Every subspace holds the zero vector. A set that holds it may still fail.
+- One failure is enough to say no. To say yes, use letters that stand for every element.
+- In $\mathbb{R}^2$: $\{0\}$, lines through the origin, $\mathbb{R}^2$. In $\mathbb{R}^3$: add planes through the origin and $\mathbb{R}^3$ as the whole space. Dimensions 0, 1, 2, 3.
+- The null space $N(A)$ is all solutions of $Ax = 0$, always a subspace of $\mathbb{R}^n$, where $n$ is the number of columns of $A$.
+- Solutions of $Ax = b$ with $b \neq 0$: never a subspace. The zero vector is not a solution, and two solutions add up to a solution of $Ax = 2b$.
+- The trivial subspaces are $\{0\}$ and $V$ itself. The empty set is not one.
 
 ## Test yourself
 
-1. Which of these are subspaces of $\mathbb{R}^2$? (a) The line $y = 3x$. (b) The line $y = 3x + 1$. (c) The two axes together. (d) The quarter of the plane where $x \ge 0$ and $y \ge 0$.
-2. Let $A = \begin{bmatrix} 1 & 1 & 1 \end{bmatrix}$, one row and three columns. In which $\mathbb{R}^n$ does $N(A)$ lie? Give two vectors in it, and check that their sum is in it too.
+1. Subspace of $\mathbb{R}^2$ or not? (a) The line $y = 3x$. (b) The line $y = 3x + 1$. (c) The two axes together. (d) The quarter plane $x \ge 0$, $y \ge 0$.
+
+2. $A = [\,1 \;\; 1 \;\; 1\,]$, one row and three columns. In which $\mathbb{R}^n$ does $N(A)$ live? Find two vectors in it and check that their sum is also in it.
+
 3. Sketch one subspace of $\mathbb{R}^3$ of each dimension from 0 to 3.
+
 4. Find the error: "The set of points with $y = x^2$ holds $(0, 0)$, so it is a subspace of $\mathbb{R}^2$."
-5. Build a subset of $\mathbb{R}^2$ that passes check (a) and fails check (b), and one that passes (b) and fails (a).
-6. From [Homogeneous systems: Ax = 0](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/): a homogeneous system always has at least one solution. Which one, and which fact about subspaces does it match?
+
+5. Find a subset of $\mathbb{R}^2$ that passes (a) but fails (b), and one that passes (b) but fails (a).
+
+6. From [homogeneous systems](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/): $Ax = 0$ always has at least one solution. Which one, and which fact about subspaces does it match?
 
 > **Answers.**
 >
-> 1. (a) Yes: $(a, 3a) + (c, 3c)$ is $(a + c, 3(a + c))$ and $\lambda(a, 3a) = (\lambda a, 3\lambda a)$. (b) No: $(0, 0)$ is not on it. (c) No: $(1, 0) + (0, 1) = (1, 1)$ is on neither axis. (d) No: $-1 \cdot (1, 1) = (-1, -1)$ is outside.
-> 2. $A$ has three columns, so $N(A)$ lies in $\mathbb{R}^3$: the plane $x_1 + x_2 + x_3 = 0$. For example $(1, -1, 0)$ and $(1, 0, -1)$; their sum $(2, -1, -1)$ gives $2 - 1 - 1 = 0$.
-> 3. Dimension 0: the origin alone. 1: a line through the origin, such as the $x_3$-axis. 2: a plane through the origin, such as $x_3 = 0$. 3: all of $\mathbb{R}^3$.
-> 4. Holding $0$ is needed but not enough: $(1, 1)$ is on the curve, and $(1, 1) + (1, 1) = (2, 2)$ is not, since $2^2 \neq 2$. Check (a) fails.
-> 5. Passes (a), fails (b): the quarter plane $x \ge 0$, $y \ge 0$. Passes (b), fails (a): the two axes together, or any two different lines through the origin.
-> 6. The zero vector, the trivial solution. It matches the fact that every subspace holds the zero vector, since the solutions of $Ax = 0$ form a subspace.
+> 1. (a) Yes: $(s, 3s) + (t, 3t)$ is $(s + t, 3(s + t))$ and $\lambda(s, 3s)$ is $(\lambda s, 3\lambda s)$, both on the line. (b) No: $(0, 0)$ is not on it, since $0 \neq 3 \cdot 0 + 1$. (c) No: $(1, 0) + (0, 1) = (1, 1)$, which is on neither axis. (d) No: $-1 \cdot (1, 1) = (-1, -1)$, which is outside the quarter plane.
+>
+> 2. $N(A)$ lives in $\mathbb{R}^3$ (three columns). The null space is the plane $x_1 + x_2 + x_3 = 0$. Two vectors in it: $(1, -1, 0)$ and $(1, 0, -1)$. Their sum is $(2, -1, -1)$, and $2 - 1 - 1 = 0$.
+>
+> 3. Dimension 0: the origin alone. Dimension 1: a line through the origin, such as the $x_3$-axis. Dimension 2: a plane through the origin, such as $x_3 = 0$. Dimension 3: all of $\mathbb{R}^3$.
+>
+> 4. Holding the zero vector is necessary but not sufficient. Take $(1, 1)$ on the curve: $(1, 1) + (1, 1) = (2, 2)$, and $2^2 = 4 \neq 2$, so $(2, 2)$ is not on the curve. Check (a) fails.
+>
+> 5. Passes (a), fails (b): the quarter plane $x \ge 0$, $y \ge 0$. Passes (b), fails (a): the two axes together (or any two different lines through the origin).
+>
+> 6. The zero vector, the trivial solution. This matches the fact that every subspace holds the zero vector, and the solutions of $Ax = 0$ form a subspace.
 
 ## Figures
 
 ```html figure=flat
-<svg viewBox="0 0 300 160" role="img" aria-label="Six data points in the plane, all on the line through the origin in the direction (2, 1). The point (1.8, 0.9) is 0.9 times (2, 1).">
+<svg viewBox="0 0 300 176" role="img" aria-label="Six data points in the plane, all on the line through the origin in the direction (2, 1). The point (1.8, 0.9) is 0.9 times (2, 1).">
   <style>.flat-line { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 3; } .flat-dot { fill: var(--fg); } .flat-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; }</style>
   <path class="fig-line" d="M12 80 H288 M150 10 V150"/>
   <text class="fig-note" x="284" y="94" text-anchor="end">x</text>
@@ -549,7 +663,7 @@ The empty set $\varnothing$ is not a subspace, since it does not hold the zero v
     <circle data-item class="flat-dot" cx="246" cy="32" r="3.5"/>
   </g>
   <circle class="flat-ring" cx="204" cy="53" r="7"/>
-  <text class="fig-text" x="16" y="24">each point is t · (2, 1)</text>
+  <text class="fig-text" x="16" y="169">each point is t · (2, 1)</text>
   <text class="fig-note" x="214" y="72">t = 0.9</text>
 </svg>
 ```
@@ -618,10 +732,10 @@ The empty set $\varnothing$ is not a subspace, since it does not hold the zero v
 ```html figure=xone
 <svg viewBox="0 0 300 222" role="img" aria-label="Vertical lines x = 0, x = 1 and x = 2. u = (1, 1) and v = (1, 2) on the line x = 1 add up to (2, 3), on the line x = 2. The origin is not on x = 1.">
   <style>.xone-u { fill: none; stroke: var(--accent); stroke-width: 2.5; } .xone-two { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 3; } .xone-dot { fill: var(--fg); } .xone-ring { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; } .xone-zero { fill: none; stroke: var(--fg); stroke-width: 1.5; }</style>
-  <path class="fig-line" d="M20 190 H290 M60 24 V206"/>
-  <path class="xone-u" d="M106 24 V206"/>
-  <path class="xone-two" d="M152 24 V206"/>
-  <text class="fig-note" x="60" y="16" text-anchor="middle">x = 0</text>
+  <path class="fig-line" d="M20 190 H290 M60 24 V197"/>
+  <path class="xone-u" d="M106 24 V197"/>
+  <path class="xone-two" d="M152 24 V197"/>
+  <text class="fig-note" x="68" y="16" text-anchor="end">x = 0</text>
   <text class="fig-text" x="106" y="16" text-anchor="middle">U: x = 1</text>
   <text class="fig-note" x="166" y="16">x = 2</text>
   <circle class="xone-dot" cx="106" cy="144" r="3.5"/>
@@ -634,7 +748,7 @@ The empty set $\varnothing$ is not a subspace, since it does not hold the zero v
   <text class="fig-note" x="196" y="116">= (2, 3)</text>
   <text class="fig-note" x="196" y="132">on x = 2</text>
   <path class="xone-zero" d="M55 185 L65 195 M65 185 L55 195"/>
-  <text class="fig-text" x="68" y="210">0 is not on U</text>
+  <text class="fig-text" x="60" y="214">0 is not on U</text>
 </svg>
 ```
 
@@ -657,10 +771,9 @@ The empty set $\varnothing$ is not a subspace, since it does not hold the zero v
   <text class="fig-note" x="246" y="76" text-anchor="end">w</text>
   <text class="fig-text" x="272" y="30" text-anchor="end">2w</text>
   <text class="fig-note" x="9" y="178">(a) sum: outside</text>
-  <text class="fig-note" x="159" y="178">(b) multiple: outside</text>
+  <text class="fig-note" x="159" y="178">(b) 2w: outside</text>
 </svg>
 ```
-
 
 ```html figure=nullb
 <svg viewBox="0 0 300 308" role="img" aria-label="Top panel: the null space line x + 2y = 0 through the origin, with u = (2, minus 1), v = (minus 4, 2) and their sum (minus 2, 1) on it. Bottom panel: the line x + 2y = 4, the solutions of Ax = b, with p = (4, 0) and q = (0, 2); their sum (4, 2) lies on the parallel line x + 2y = 8. The origin is not on x + 2y = 4.">
