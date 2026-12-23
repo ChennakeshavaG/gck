@@ -259,7 +259,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 - [x] introduction-to-statistical-methods/week-06/01-expectation-rules-and-variance
 - [x] introduction-to-statistical-methods/week-06/02-the-cumulative-distribution-function
-- [ ] introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density
+- [x] introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density
 - [ ] introduction-to-statistical-methods/week-06/04-joint-and-marginal-distributions
 - [ ] introduction-to-statistical-methods/week-06/05-joint-densities
 - [ ] introduction-to-statistical-methods/week-06/06-conditional-distributions
