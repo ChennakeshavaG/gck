@@ -1,136 +1,237 @@
 ---
-title: "[Draft] One neuron for regression: the model and its symbols"
+title: "One neuron for regression: the model and its symbols"
 date: 2026-11-15
-description: "Linear regression is a network of one neuron: it multiplies each input by a weight, adds a bias and passes the sum out unchanged. With the example in a superscript and the feature in a subscript, one dot product gives the prediction for any row."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A single neuron with the identity activation gives linear regression, the smallest network trained by gradient descent."
 ---
 
-The perceptron of week 2 takes a weighted sum of its inputs and answers yes or no, so it can only split two classes with a straight boundary ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). Many problems ask for a number instead: a price, a temperature, a salary. The same neuron gives a number if its output is left as the weighted sum itself. That neuron is linear regression written as a network, and it is the smallest network that can be trained by the method that trains deep ones.
+The [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) takes a weighted sum and answers yes or no. A step function turns the sum into one of two classes, split by a straight boundary, and that is all it can do. But many problems ask for a number: a price, a temperature, a salary. The same neuron, with one change, handles these. Instead of forcing the sum through a step, it gives the sum out as it is. That neuron is linear regression, written as a network. It is the smallest network that can be trained by the same method that trains deep ones.
 
-## Where this sits
+This post covers the model and its symbols. How the weights are found, through the objective and an update rule, comes in [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
+
+## The four parts of a learning problem
+
+Every learning problem trained this way has [four parts](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/): the data, the model, the objective, and the learning algorithm.
+
+| Part | Here |
+|---|---|
+| Data | rows whose target $y$ is a number |
+| Model | one neuron, no bend |
+| Objective | half the squared error |
+| Learning | gradient descent |
+
+"No bend" means that no [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) turns the neuron's straight line into a curve. For one row, half the squared error is $\frac{1}{2}(y - \hat{y})^2$, where $\hat{y}$ is the model's prediction.
 
 ```figure
 parts
-The four parts of a learning problem, filled in for regression. The model, highlighted, is one neuron. Training goes round the loop: the neuron predicts, the objective measures the loss, and gradient descent sends back new weights.
+The four parts as a loop. The model passes its prediction to the objective, the objective passes the loss to the learning algorithm, and the algorithm sends new weights and bias back to the model. The model box is highlighted.
 ```
 
-Week 1 described every learning problem as four parts: data, a model, an objective that measures how badly the model does, and a learning algorithm that changes the model's parameters to make the objective small ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). For regression with one neuron each part has a definite form. The data are rows whose target is a number. The model is one neuron that adds up its weighted inputs and passes the sum out with no bend: no activation function turns its straight line into a curve ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). The objective is half the squared error, and the learning algorithm is gradient descent.
-
-The data and the model come first, below. The objective and the update rule are derived step by step in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
+This post works through the data and the model. The objective and the update rule are derived in [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
 
 ## Regression: predicting a number
 
-**Regression** is supervised learning in which the target is a number on a continuous scale, such as a price, and not a class ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). In symbols:
+[Regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is a kind of supervised learning where the target is a number on a continuous scale, not a class. In symbols:
 
 $$
-x \in \mathbb{R}^d, \qquad y \in \mathbb{R}, \qquad f : \mathbb{R}^d \to \mathbb{R}, \qquad y \approx f(x)
+\begin{aligned}
+&x \in \mathbb{R}^d,
+\quad y \in \mathbb{R} \\
+&f : \mathbb{R}^d \to \mathbb{R},
+\quad y \approx f(x)
+\end{aligned}
 $$
 
-Here $\mathbb{R}$ is the set of real numbers and $\mathbb{R}^d$ the set of lists of $d$ real numbers ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). The input $x$ is the feature vector of one example, one real number for each of its $d$ features. The target $y$ is one real number. The function $f$ is what has to be learned: it takes a list of $d$ numbers and returns one number. A house's price from its size, location and rooms, tomorrow's temperature from past weather, the season and the humidity, and a stock's future price from its past prices and trading volume are all regression problems: each answer is a number on a scale.
+$\mathbb{R}$ is the set of all real numbers, and $\mathbb{R}^d$ is all lists of $d$ real numbers ([lines, planes, hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). The symbol $\in$ means "is in."
 
-The goal is written with $\approx$, "approximately equal", because no function gives the exact target for every example. Real data carry noise. Two people with the same years of experience can earn different salaries, for reasons the data do not record, and no function of experience alone can return both salaries. The aim is an $f$ whose predictions are close to the targets, leaving a small error on most examples, as the figure of a fitted line further down shows.
+$x$ is the feature vector of one example: one real number per feature, $d$ features altogether. $y$ is a single real number, the target. $f$ is what is to be learned. It takes a list of $d$ numbers and returns one number; the notation $f : \mathbb{R}^d \to \mathbb{R}$ says exactly that.
+
+Some examples of regression tasks:
+
+- The price of a house, from size, location (turned into numbers first), and number of rooms.
+- Tomorrow's temperature, from past weather, season, and humidity.
+- The future price of a stock, from past prices and trading volume.
+
+Why does the formula say $y \approx f(x)$ and not $y = f(x)$? Because real data carry noise. Two people with the same years of experience can earn different salaries, for reasons the data do not record. A function gives one output per input, so no function of experience alone returns both salaries. The aim is predictions close to the targets, with a small error left on most examples, as the figure of the fitted line further down shows.
 
 ## The model as one neuron
 
+The model is a single [artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/) with $d + 1$ inputs: the $d$ features and a constant 1.
+
 ```figure
 neuron
-Linear regression as one neuron. Each input is multiplied by the weight on its connection. The neuron adds the products (the sign Σ, for sum) and passes the sum through f, which here changes nothing.
+One neuron drawn left to right. Inputs in a column, with the constant 1 at the top, then the features. Each connection carries a weight. The neuron has two halves, a sum and the activation f, with the identity written underneath. The output is the prediction.
 ```
 
-The neuron has $d + 1$ inputs: the $d$ features and, at the top, the constant 1. It multiplies each input by the weight of its connection and adds the results:
+The first half computes the weighted sum:
 
 $$
-z = w_0 \cdot 1 + w_1 x_1 + w_2 x_2 + \cdots + w_d x_d
+\begin{aligned}
+z = {} & w_0 \cdot 1 + w_1 x_1 \\
+& + w_2 x_2 + \dots + w_d x_d
+\end{aligned}
 $$
 
-Then it applies its activation function $f$, the function a neuron applies to its sum before passing it on ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)), and $\hat y = f(z)$ is the prediction. The weights $w_1$ to $w_d$ belong to the features. The weight $w_0$ multiplies the constant 1, so it is a number the neuron adds whatever the features are: it is the bias $b$. Writing the bias as a weight on an input that is always 1 lets one rule treat all $d + 1$ numbers alike, the same step taken in [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) and in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
+The second half applies the [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) $f$ to that sum before it leaves the neuron. The prediction is $\hat{y} = f(z)$.
 
-For regression the activation is the **identity function**, $f(z) = z$. It hands the sum on unchanged, so $\hat y = z$. An activation that leaves the sum as it is also gets the name linear activation.
+The numbers $w_1$ through $w_d$ are the weights of the features. $w_0$ multiplies the constant 1, so it is added whatever the features are. That makes it the bias $b$. Writing the bias as a weight on an input that is always 1 means [one rule treats all $d + 1$ numbers alike](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/).
+
+For regression, the activation is the **identity function**: $f(z) = z$. Output equals input, so $\hat{y} = z$. Another name for it is the **linear activation**.
+
+### Why the identity suits a number
+
+Before the reasons, a question to think about: what would go wrong if you used the perceptron's step function here instead?
 
 ```figure
 identity
-The identity function and its slope, on the same scale. The output equals the input, so the slope is 1 at every z.
+Two panels on the same scale. Left, the identity function, a straight line through the origin with slope 1. Right, its slope, a flat line at height 1 for every z.
 ```
 
-Two properties make the identity the right activation for predicting a number:
+**The range.** The identity lets the output be any real number: large, small, positive, negative. The [step function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) gives 1 when $z \ge 0$ and 0 otherwise. Two values suit yes or no, but they cannot give a price.
 
-- Its output can be any real number, large or small, positive or negative, and a price or a temperature can take any value on its scale. The perceptron's step function gives 1 when its sum is at least 0 and 0 otherwise ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)), so it has only two values. That suits a yes-or-no answer and cannot give a price.
-- Its slope is 1 at every point, so it is differentiable everywhere. Gradient descent needs the slope of the loss with respect to each weight, and on its way back to the weights that slope passes through the activation. A slope of 1 passes it on unchanged. The step function is flat everywhere except at its jump, so its slope is 0 and gives the weights no direction to move in. [The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/#fig-outputs) draws the two side by side.
+**The slope.** The identity has slope 1 at every point, so it is differentiable everywhere (it has a well-defined slope at every point). Gradient descent needs the slope of the [loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) with respect to each weight. On its way back to the weights, that slope is multiplied by the activation's slope. For the identity, that multiplier is 1: the gradient is passed on unchanged. The step function is flat on both sides of its jump, so its slope is 0 there; at the jump itself there is no slope at all. Multiplying by 0 gives the weights no direction to move in. Both functions are drawn side by side with their slopes in [a later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/).
 
-With the identity activation, one neuron computes exactly the linear regression model: a weighted sum of the features plus a bias.
+One condition: the identity is right for the output neuron that predicts a number. Between layers it would let the layers [collapse into one](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), which is why hidden layers use a different activation.
 
-## A neuron with one input is a line
+A single neuron with the identity activation is exactly the linear regression model: a weighted sum of the features plus a bias.
 
-With a single feature the neuron computes $\hat y = wx + b$, the school equation of a line $y = mx + c$ with new names: the weight $w$ is the slope $m$ and the bias $b$ is the intercept $c$, the value of $\hat y$ at $x = 0$. [From a brain cell to an artificial neuron: weights and the bias](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/#fig-fans) draws this line with and without the bias, and explains why changing $w$ turns it while changing $b$ moves it up or down.
+## One input: a line
 
-The Machine Learning subject ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)) writes the parameters as $\theta$ (theta), with $\theta_0$ as the intercept, the model as $h_\theta(x) = \theta^T x$, and the learning rate as $\alpha$. Deep learning texts, and this week's posts, write $w$ for the weights, $b$ or $w_0$ for the bias and $\eta$ (eta) for the learning rate. Both name the same numbers: $\theta_j$ is $w_j$, and $\theta_0$ is $b$.
+When $d = 1$, the formula is $\hat{y} = wx + b$. This is the school equation $y = mx + c$ with new names.
+
+| Line | Neuron | What it is |
+|---|---|---|
+| $m$ | $w$ | slope |
+| $c$ | $b$ | intercept, the value at $x = 0$ |
+
+Changing $w$ turns the line; changing $b$ moves it up or down. You can try this with the [slider demo in the earlier post on the artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/).
+
+The [Machine Learning subject](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) covers the same model with different letters. Here is how they line up:
+
+| Here | ML posts |
+|---|---|
+| $w_j$ | $\theta_j$ (theta) |
+| $b$ or $w_0$ | $\theta_0$ |
+| $\hat{y} = w^T x$ | $h_\theta(x) = \theta^T x$ |
+| learning rate $\eta$ (eta) | $\alpha$ (alpha) |
+
+The learning rate is the number that sets the size of each training step. It is used from [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) on.
 
 ## From one feature to many
 
-With more features the neuron adds one weighted term per feature:
+With more features, there is one weighted term per feature:
 
 $$
-\hat y = w_0 + w_1 x_1 + w_2 x_2 + \cdots + w_d x_d
+\begin{aligned}
+\hat{y} = {} & w_0 + w_1 x_1 + w_2 x_2 \\
+& + \dots + w_d x_d
+\end{aligned}
 $$
 
-Three tasks with one, two and three features show how the count of learned numbers grows.
+| Task, and its features | Numbers learned |
+|---|---|
+| Salary, from years of experience | 2: $w_0, w_1$ |
+| Crop yield, from rainfall and fertilizer | 3: $w_0, w_1, w_2$ |
+| Energy use, from temperature, hour and day | 4: $w_0$ to $w_3$ |
 
-| Task | Features | Numbers learned |
-| --- | --- | --- |
-| Salary | years of experience | 2: $w_0, w_1$ |
-| Crop yield | rainfall, fertilizer | 3: $w_0, w_1, w_2$ |
-| Energy use | temperature, hour, day | 4: $w_0$ to $w_3$ |
+The bias is learned in every case. With $d$ features, there are $d + 1$ numbers to learn.
 
-The bias $w_0$ is learned in every case, so a model with $d$ features learns $d + 1$ numbers. With one feature the model is a line. With two it is a flat plane over the two feature axes, and with more it is a hyperplane, the same flat shape in more dimensions ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)).
+The shape of the model depends on the number of features. One feature gives a line. Two features give a flat plane over the two feature axes. More give a [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), the same flat shape in more dimensions.
 
 ## Symbols for many examples
 
-A data set holds $N$ examples with $d$ features each, so finding one value takes two numbers: which example and which feature. The feature goes in the subscript and the example goes in brackets above.
+A data set has $N$ examples (rows), each with $d$ [features](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/). To name a single value you need two numbers: which example, and which feature.
+
+The convention: the subscript names the feature, the superscript in brackets names the example.
+
+$x_j^{(i)}$ is the value of feature $j$ in example $i$. $y^{(i)}$ is the target of example $i$.
 
 ```figure
 index
-Four rows of a crop yield table: rainfall in mm as x1, fertilizer in kg as x2, yield in tonnes as y. The highlighted cell is feature 2 of example 3, which holds 40.
+Four rows of a crop yield table: rainfall in mm as feature one, fertilizer in kg as feature two, yield in tonnes as the target. The cell in row 3, column two is highlighted and holds 40.
 ```
 
-So $x_j^{(i)}$ is the value of feature $j$ in example $i$, and $y^{(i)}$ is the target of example $i$. In the figure, $x_2^{(3)} = 40$ and $y^{(3)} = 3.8$. The brackets mark the raised number as a label and not a power: $x^{(2)}$ is example 2, while $x^2$ is $x$ squared. With no subscript, $x^{(i)}$ means the whole row of example $i$, the vector of its $d$ features.
+Before looking at the answer: what are $x_2^{(3)}$ and $y^{(3)}$?
 
-Some texts write the same value as $x_{ij}$, with two subscripts, one counting examples and one counting features. In a sum such as
+$x_2^{(3)} = 40$, the fertilizer in example 3. $y^{(3)} = 3.8$, the yield of example 3.
+
+The brackets matter. They are a label, not a power. $x^{(2)}$ means example 2. $x^2$ means $x$ squared.
+
+When there is no subscript, $x^{(i)}$ means the whole row of example $i$, the vector of its $d$ features.
+
+Another way of writing the same value, used in the [earlier post on how a perceptron learns](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/): $x_{ij}$, with two subscripts, $i$ for the example and $j$ for the feature. It holds the same number as $x_j^{(i)}$. This week's posts use the $x_j^{(i)}$ form.
+
+### A common question about the sum
+
+The prediction for one example is often written:
 
 $$
-\sum_{j=1}^{d} w_j x_{ij} + b
+\hat{y}_i = \sum_{j=1}^{d}
+w_j \, x_{ij} + b
 $$
 
-the extra $i$ can look out of place. The sum runs over $j$, the features, and $i$ stays fixed, because the sum computes the prediction for one example, example $i$. Each feature has one value in each of the $N$ examples, so a second index is needed to say which one. Both ways of writing say the same thing, and this week uses $x_j^{(i)}$.
+Where does the $i$ come from, when the sum runs over $j$ only?
 
-When there is only one feature, its index is dropped and the example number often moves down: $x_i$, $y_i$, $\hat y_i$. [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) uses this short form.
+The sum runs over the features, $j = 1$ to $d$. The index $i$ stays fixed: this is the prediction for one example, example $i$. Feature $j$ has a value in each of the $N$ examples, so a second index has to say which one. The weight $w_j$ has no $i$: the same weights are used for every example.
+
+When there is only one feature, the feature index is dropped and the example number often moves down to a subscript: $x_i$, $y_i$, $\hat{y}_i$. [The next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) uses this short form.
 
 ## One example as a dot product
 
-The weighted sum for one example can be written as one product of two vectors, a row times a column.
+Write the weights as a column vector and the inputs as another column, with the constant 1 first:
+
+$$
+\begin{aligned}
+w &= [w_0, w_1, \dots, w_d]^T \\
+x &= [1, x_1, \dots, x_d]^T
+\end{aligned}
+$$
+
+The $T$ stands for [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/): a row becomes a column, a column becomes a row. Writing $[\dots]^T$ is a way to print a column vector on one line.
+
+Two column vectors cannot be multiplied directly. But $w^T$ is a row vector, and a row times a column of the same length gives the [dot product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/): multiply matching entries and add the products.
+
+$$
+\begin{aligned}
+\hat{y} &= w^T x \\
+&= w_0 \cdot 1 + w_1 x_1
+  + \dots + w_d x_d
+\end{aligned}
+$$
+
+**Worked example.** Let $w = [0.5, 2, -1]^T$ and $x = [1, 3, 2]^T$. Try it before reading on.
+
+The first input is the constant 1, so $w_0 = 0.5$ is the bias. The features are $x_1 = 3$ and $x_2 = 2$, with weights 2 and $-1$.
+
+$$
+\begin{aligned}
+&0.5 \times 1 + 2 \times 3
+  + (-1) \times 2 \\
+&= 0.5 + 6 - 2 = 4.5
+\end{aligned}
+$$
+
+So $\hat{y} = 4.5$.
 
 ```figure
 dot
-A row times a column, with w = [0.5, 2, -1] and x = [1, 3, 2]. Matching entries are multiplied, as the highlighted pair shows, and the three products are added to give 4.5.
+The row of weights times the column of inputs, with one matching pair highlighted. Below, each pair multiplied out and the three products summed to 4.5.
 ```
 
-Put the weights in a column $w = [w_0, w_1, \ldots, w_d]^T$, and the inputs, with the constant 1 first, in a column $x = [1, x_1, \ldots, x_d]^T$. The $T$ means transpose, which turns a row into a column and a column into a row, so a column can be printed on one line as a transposed row ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)).
-
-Two columns cannot be multiplied as they stand. Transposing $w$ makes it a row, and a row times a column of the same length multiplies matching entries and adds the products. That is the dot product ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)):
+There is a second form that keeps the bias outside the dot product. In this form, $w$ and $x$ hold only the $d$ feature entries:
 
 $$
-\hat y = w^T x = w_0 \cdot 1 + w_1 x_1 + \cdots + w_d x_d
+\begin{aligned}
+\hat{y} &= w^T x + b \\
+&= \sum_{j=1}^{d} w_j x_j + b
+\end{aligned}
 $$
 
-In the figure, the first input is the constant 1, so $w_0 = 0.5$ is the bias and $0.5 \times 1$ is the bias term. The features are $x_1 = 3$ and $x_2 = 2$, with weights 2 and $-1$, and the prediction is $\hat y = 4.5$.
+The number is the same: $b$ is $w_0$, and its input is 1. With the example above: $2 \times 3 + (-1) \times 2 + 0.5 = 4.5$.
 
-The bias can also be kept outside the product. Then $w$ and $x$ hold only the $d$ feature entries, and the prediction is
+The form with the 1 inside the vector is useful because it treats every parameter as a weight. It is used later to write [all predictions as one matrix product](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/).
 
-$$
-\hat y = w^T x + b = \sum_{j=1}^{d} w_j x_j + b
-$$
-
-The two forms give the same number, because $b$ is $w_0$ and its input is 1. In the example, $2 \times 3 + (-1) \times 2 + 0.5 = 4.5$ again. The form with the 1 inside makes every parameter a weight, and [All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) uses it to write every prediction as one matrix product.
-
-In Java the dot product is a loop most engineers have written:
+In Java, the dot product is a loop:
 
 ```java
 double yHat = 0;
@@ -139,65 +240,112 @@ for (int j = 0; j < w.length; j++) {
 }
 ```
 
-Numerical libraries compute the vector form much faster than a loop written out by hand.
+Numerical libraries compute the [vector form in one call](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/), much faster than a hand-written loop when the vectors are long.
 
 ## Why the model is called linear
 
-The model is called **linear** because the prediction is a weighted sum of the inputs. Each input is multiplied by a fixed number and the results are added, with no squares, no products of two inputs and no other function of them. One result is that the slope is the same everywhere: raising $x_1$ by 1 always changes $\hat y$ by $w_1$, whatever the values of $x_1$ and the other features. Week 1 called the same form linear for this reason ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)).
+The prediction is a weighted sum of the inputs: each input times a fixed number, the results added, plus the bias. There are no squares of inputs, no products of two inputs, no other function of them. This is what [linear](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) means.
 
-What linear regression assumes about the data is a **linear relationship** between the inputs and the target: apart from noise, the target goes up or down at a steady rate as each feature changes. That is a different idea from linearly separable, which is a term of classification. Data are linearly separable when one straight line or flat boundary can split their classes ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). A regression target has no classes to split, so the term does not apply to it.
+One consequence: if $x_1$ goes up by 1 and the other features stay the same, $\hat{y}$ changes by exactly $w_1$, always, whatever the values of the features. The slope is the same everywhere.
+
+Linear regression assumes a **linear relationship** between inputs and target: apart from noise, the target goes up or down at a steady rate as each feature changes, the others held fixed.
+
+This is not the same as **linearly separable**. That term belongs to classification: two classes, one straight line or flat boundary [splits them](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). A regression target has no classes to split, so the term does not apply.
 
 ## The fitted line and the true line
 
 ```figure
 fit
-Made-up salaries against years of experience. The dashed line is the true relationship that produced the points, and the highlighted line is the one fitted to them. The points sit off both lines; the line with end ticks is one point's error.
+Sixteen made-up points of experience against salary. A dashed line is the true relationship. A solid highlighted line is the fitted one. One vertical gap between a point and the fitted line is marked as the error.
 ```
 
-In made-up data the **true relationship** is known, because it produced the points. Here it is salary = 2 + 1.5 × experience, with random noise added to each point. The **fitted line** is the line a learning algorithm finds from the sixteen points alone, here salary = 2.96 + 1.20 × experience. It differs from the true line because sixteen noisy points do not pin the true line down exactly; with more points the two would usually come closer.
+The **true relationship** is the rule that produced the points. It is known here only because the data are made up: salary = 2 + 1.5 times experience, with random noise added to each point. The **fitted line** is what a learning algorithm finds from the points alone: salary = 2.96 + 1.20 times experience.
 
-The figure shows two kinds of gap. The gap between a point and the fitted line is that point's **error**, the difference between its target $y$ and the prediction $\hat y$. The Machine Learning subject calls the same gap the residual ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). It can be positive or negative, since some points sit above the line and some below. These errors are what the loss measures and what training makes small. The gap between the fitted line and the true line cannot be measured on real data, because there the true relationship is unknown. The data are all there is, and the fitted line is the best estimate of the relationship they allow.
+Why do they differ? Sixteen noisy points do not pin down the true line exactly. With more points, the two usually come closer, provided the true relationship is a line, as it is here.
+
+There are two kinds of gap in the picture.
+
+The gap from a point to the fitted line, measured vertically, is that point's **error**: $y - \hat{y}$, target minus prediction. It is the same thing as the [residual](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) of the Machine Learning posts. It is positive for a point above the line, negative below. The loss is built from these errors, and training makes them small.
+
+The gap from the fitted line to the true line cannot be measured on real data, because the true relationship is unknown. All there is: the data, and the fitted line as an estimate of the relationship.
+
+A note on sign: the [week 1 post](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) wrote the error as $\hat{y} - y$. When squared, both orders give the same loss. This week uses $y - \hat{y}$ (the next post shows that both lead to the same update rule).
 
 ## No hidden layer yet
 
 ```figure
 hidden
-Left, this week's network: the inputs feed one output neuron directly. Right, a network with a hidden layer, which week 6 trains.
+Two networks side by side. Left, this week: three inputs connected straight to one output neuron, no hidden layer. Right, week 6: a hidden layer of three nodes sits between the inputs and the output.
 ```
 
-This week's network has an input layer and a single output neuron, with no hidden layer between them. By the definitions of [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) it is not even a shallow network, which needs one hidden layer, and its depth is 1. Starting here keeps training small enough to work by hand: one weighted sum, one loss, and a slope for each weight found in three short steps.
+This week's network has an input layer and one output neuron, with nothing between. By the [definitions from week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), it is not even shallow, since a shallow network has one hidden layer. Its depth is 1: only the output layer computes.
 
-The squared-error loss used this week is the standard loss for regression. A network that classifies uses a different loss, such as the binary cross-entropy of [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/). In a network with hidden layers it is still measured only at the output, because the output is the only layer whose right value the data give. The hidden layers are trained by passing the error back to them with the chain rule, which is backpropagation ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)). Week 6 works through it layer by layer (worked by hand in week 7). [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) does the same backward pass for this smallest network.
+Why start here? The network is small enough to train by hand. One weighted sum, one loss, and a slope for each weight in three short steps. That is [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
+
+Two questions worth clearing up now.
+
+Is squared error the loss of every neural network? No. It is the standard loss for regression. A classifier uses a different one, such as [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/).
+
+Is the loss measured at every hidden layer? No. It is measured at the output, because only there does the data give the right value to compare against. Hidden layers are trained by passing the error back with the chain rule, which is [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). That process is covered [layer by layer in week 6](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) and [worked by hand on a larger network in week 7](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/). The next post shows the same backward pass for this smallest network. What a hidden layer adds to the model is covered in [a later post in week 6](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $\mathbb{R}$, $\mathbb{R}^d$ | "R", "R d": all real numbers; all lists of $d$ real numbers |
+| $f : \mathbb{R}^d \to \mathbb{R}$ | "f from R d to R": takes $d$ numbers, gives one |
+| $\approx$ | "is approximately equal to" |
+| $d$ | "d": the number of features |
+| $N$ | "capital N": the number of examples |
+| $w_j$ | "w j": the weight of feature $j$ |
+| $w_0$, $b$ | "w zero", "b": the bias |
+| $z$ | "z": the weighted sum, bias included |
+| $f(z) = z$ | "f of z equals z": the identity activation |
+| $y$, $\hat{y}$ | "y", "y hat": the target, the prediction |
+| $x_j^{(i)}$ | "x j of example i": value of feature $j$ in example $i$ |
+| $w^T x$ | "w transpose x": the dot product of weights and inputs |
 
 ## What to remember
 
-- Regression predicts a number: learn $f : \mathbb{R}^d \to \mathbb{R}$ with $y \approx f(x)$. The $\approx$ is there because noise leaves errors that no model removes.
-- Linear regression is one neuron with the identity activation $f(z) = z$. Its output is the weighted sum itself, any real number, and its slope of 1 passes the gradient through unchanged.
-- The bias is the weight $w_0$ on an input that is always 1. A model with $d$ features learns $d + 1$ numbers.
-- With one feature the neuron is a line: the weight is the slope and the bias is the intercept.
-- $x_j^{(i)}$ is feature $j$ of example $i$: the subscript names the feature and the bracketed superscript names the example.
-- One prediction is a dot product, $\hat y = w^T x$: a row times a column, matching entries multiplied and added.
-- "Linear" means a weighted sum of the inputs. "Linearly separable" is a classification term and does not describe a regression model.
+- Regression: predict a number. Learn $f : \mathbb{R}^d \to \mathbb{R}$ with $y \approx f(x)$. The $\approx$ is there because of noise.
+- Linear regression = one neuron, identity activation $f(z) = z$. Any real number can come out. Slope 1 passes the gradient on unchanged.
+- The bias is the weight $w_0$ on an input that is always 1. With $d$ features, $d + 1$ numbers are learned.
+- One feature: a line. The weight is the slope, the bias is the intercept.
+- $x_j^{(i)}$: subscript for the feature, bracketed superscript for the example.
+- One prediction = the dot product $\hat{y} = w^T x$.
+- Linear = weighted sum of the inputs. Linearly separable = a classification term that does not describe a regression model.
 
 ## Test yourself
 
-1. A model predicts a flat's monthly rent from its area, its floor, its distance to the nearest metro station and its age. Write the model as one neuron's formula, and say how many numbers training learns.
-2. With $w = [2, 0.5, -1]^T$ and $x = [1, 6, 1.5]^T$, where the first input is the constant 1, work out $\hat y = w^T x$. Which number is the bias, and what would $\hat y$ be if the bias were 0?
-3. A table holds 100 houses with three features: size, rooms and age, in that order. What is $x_3^{(42)}$? In the sum $w_1 x_{i1} + w_2 x_{i2} + w_3 x_{i3} + b$, which index changes from term to term, and which stays fixed?
-4. Which term fits each case, "linear relationship" or "linearly separable"? (a) Electricity use rises by about the same amount for every extra degree of temperature. (b) On a plot of two blood test results, one straight line puts every healthy patient on one side and every sick patient on the other. (c) A neuron predicts a house price as a weighted sum of its size and age.
-5. A neuron for house prices uses the perceptron's step function in place of the identity. Give two things that go wrong.
-6. How many hidden layers does this week's network have, what is its depth, and is it deep? (Week 1 defined depth.)
-7. From memory, draw the neuron for two features: the inputs including the constant, the weights on the connections, the two halves of the neuron and the output. Mark the weight that is the bias.
+1. You want to predict the monthly rent of a flat from four features: area, floor, distance to the nearest metro station, and age of the building. Write the neuron's formula. How many numbers does training learn?
+
+2. $w = [2, 0.5, -1]^T$, $x = [1, 6, 1.5]^T$, the first input is the constant 1. Work out $w^T x$. Which number is the bias? What would $\hat{y}$ be if the bias were 0?
+
+3. A data set has 100 houses, with features in this order: size, rooms, age. What is $x_3^{(42)}$? In $w_1 x_{i1} + w_2 x_{i2} + w_3 x_{i3} + b$, which index changes from term to term, which stays fixed, and why?
+
+4. Which term fits: "linear relationship" or "linearly separable"? (a) Electricity use rises by about the same amount for every extra degree. (b) A plot of two blood test results, and one straight line puts every healthy patient on one side and every sick patient on the other. (c) A neuron predicts a house price as a weighted sum of size and age.
+
+5. Imagine a house price neuron that uses the step function instead of the identity. Name two things that go wrong.
+
+6. This week's network: how many hidden layers, what depth, is it deep?
+
+7. Draw from memory the neuron for two features: the inputs with the constant, the weights, the two halves of the neuron, and the output. Mark the bias. Then compare with the figure of one neuron in this post.
 
 > **Answers.**
 >
-> 1. $\hat y = w_0 + w_1 x_1 + w_2 x_2 + w_3 x_3 + w_4 x_4$, with $x_1$ the area, $x_2$ the floor, $x_3$ the distance and $x_4$ the age. Training learns five numbers: four weights and the bias $w_0$.
-> 2. $2 \times 1 + 0.5 \times 6 + (-1) \times 1.5 = 2 + 3 - 1.5 = 3.5$. The bias is $w_0 = 2$, the weight on the constant input. With a bias of 0, $\hat y = 3 - 1.5 = 1.5$.
-> 3. $x_3^{(42)}$ is the age of house 42, its third feature. The sum runs over $j$, the features, from 1 to 3. The index $i$ stays fixed, because the sum computes the prediction for one house, house $i$.
-> 4. (a) A linear relationship. (b) Linearly separable: the two classes are split by a straight line. (c) A linear relationship, the assumption behind linear regression. "Linearly separable" does not apply, because a price has no classes.
-> 5. The output can only be 0 or 1, so the neuron cannot give a price. And the step function's slope is 0 everywhere except at the jump, so gradient descent gets no slope to tell it which way to change the weights. The identity has slope 1 everywhere.
-> 6. No hidden layer. Its depth is 1, because only the output layer computes. It is not deep, and not even shallow, which needs one hidden layer.
-> 7. Three input nodes, 1, $x_1$ and $x_2$, joined to the neuron by connections carrying $w_0$, $w_1$ and $w_2$. The neuron has a sum half and an $f$ half, with $f(z) = z$, and its output is $\hat y$. The weight $w_0$ on the constant input 1 is the bias. Check it against the figure under "The model as one neuron".
+> 1. $\hat{y} = w_0 + w_1 x_1 + w_2 x_2$ $+ \; w_3 x_3 + w_4 x_4$, where $x_1$ is area, $x_2$ is floor, $x_3$ is distance, $x_4$ is age. Five numbers: four weights and the bias $w_0$.
+>
+> 2. $2 \times 1 + 0.5 \times 6 + (-1) \times 1.5$ $= 2 + 3 - 1.5 = 3.5$. The bias is $w_0 = 2$. With bias 0: $3 - 1.5 = 1.5$.
+>
+> 3. The age of house 42. The index $j$ (the feature) changes, running from 1 to 3. The index $i$ stays fixed: the sum is the prediction for one house, house $i$.
+>
+> 4. (a) Linear relationship. (b) Linearly separable: two classes split by a line. (c) Linear relationship, assumed by the model. A price has no classes.
+>
+> 5. The output is only 0 or 1, which cannot be a price. The slope is 0 everywhere except at the jump, where there is none, so gradient descent gets no direction for the weights. The identity has slope 1 everywhere.
+>
+> 6. No hidden layers. Depth 1: only the output layer computes. Not deep, not even shallow, which needs one hidden layer.
+>
+> 7. Three input circles: 1, $x_1$, $x_2$. Connections labelled $w_0$, $w_1$, $w_2$. A node with a sum half and an $f$ half, with $f(z) = z$. Output $\hat{y}$. The weight $w_0$, on the constant 1, is the bias.
 
 ## Figures
 
