@@ -146,6 +146,8 @@ def write(job, minutes, quiet):
         return job, ["failed: " + str(reply.get("result") or (job / "run.err").read_text())[:200]], time.time() - start
     used = list(reply.get("modelUsage", {}))
     text = reply["result"].strip() + "\n"
+    # The writer sometimes adds the figures itself. They come from figures.md, so drop its copy.
+    text = re.split(r"^## Figures\s*$", text, maxsplit=1, flags=re.M)[0].rstrip() + "\n"
     figures = (job / "figures.md").read_text().strip()
     demos = demos_of(job)
     full = text
