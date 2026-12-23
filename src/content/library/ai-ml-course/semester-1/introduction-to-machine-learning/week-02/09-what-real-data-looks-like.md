@@ -1,83 +1,141 @@
 ---
-title: "[Draft] What real data looks like"
+title: "What real data looks like"
 date: 2026-10-31
-description: "Data from the real world often has thousands of columns, mostly zero cells and far fewer rows than columns, and much of it has to be turned into a table before a model can use it. Each of these traits limits what a model can learn."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Four traits that separate real data from teaching examples, the curse of dimensionality, and five forms of data that have to become a table."
 ---
 
-The tables used to teach machine learning are small and tidy: a few rows, a handful of columns, and a value that means something in every cell. Real data often differs from them in one or more of four ways.
+The tables used for teaching machine learning are small and tidy: a handful of rows, a handful of columns, a meaningful value in every cell. Real data often differs in one or more of four ways.
+
+1. **Many columns.** Thousands or tens of thousands of features.
+2. **Mostly zeros.** The vast majority of cells are 0.
+3. **Resolution.** The level of detail in the measurements can hide or destroy patterns.
+4. **Size.** Far fewer rows than columns, so a model can memorize the training data without learning anything real.
+
+Not every real data set has all four. But each one limits what a model can learn, so it pays to check a new data set for all four before choosing a learning algorithm.
 
 ```figure
 traits
 Four traits of real data. In the last panel the real table, 200 rows by 20,000 columns, is a strip 100 times wider than it is tall.
 ```
 
-Each trait limits what a model can learn, so a new data set is checked for all four before a learning algorithm is chosen. Much data also arrives in one of five other forms, which have to become a table before the models in this subject can use it: lists of purchases, text, networks, records of places and times, and long sequences such as DNA.
+On top of these four, much data arrives in a form that is not a table at all: lists of purchases, text, networks, records of places and times, long sequences such as DNA. Each has to become a table before the models covered in this subject can use it. This post walks through the four traits first, then the five forms.
+
+The running example is a lung cancer study. Tumour samples were taken from 200 patients. For each sample, about 20,000 genes were measured. A gene is a stretch of DNA that holds the instructions for a product of the cell, usually a protein. The **expression level** of a gene says how much the cell is using those instructions, compared with healthy tissue. A level of 1 means as much as usual; a level of 0.02 means the gene is almost not being used.
 
 ## Many columns
 
-A table's number of columns is its dimensionality ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)), and "dimension" is another name for a column. A table with many columns is called **high-dimensional**. A gene is a stretch of DNA that holds the instructions for one product of the cell, usually a protein. Its expression level says how much the cell is using those instructions, compared with healthy tissue: 1 means as much as usual.
+The number of columns in a table is called its **dimensionality**. Each column is also called a dimension. A table with many columns is **high-dimensional**.
+
+The gene table has 200 rows and about 20,000 columns. Drawn to scale, it is a thin strip, a hundred times wider than it is tall.
 
 ```figure
 wide
-A lung cancer study measures about 20,000 genes in tumour samples from 200 patients. Drawn to scale, the table is a thin strip. The enlarged corner holds one real number per patient and gene.
+The gene expression table drawn to scale, with an enlarged corner showing three patients and three genes.
 ```
+
+### You cannot draw it
+
+Each feature corresponds to one axis. A row with $p$ features is a point in a space of $p$ dimensions. One feature can be shown on a line, two on a plane, three in a space drawn in perspective. A fourth feature can sometimes be shown as colour or size of the dot, and perhaps a few more after that, but then there is nothing left to use. With 20,000 features, there is no picture.
 
 ```figure
 axes
-Each feature is one axis, so a row with p features is a point in a space of p dimensions. Rows can be drawn as points for up to three features, and not for 20,000.
+One feature is a line, two a plane, three a space, 20,000 cannot be drawn.
 ```
 
-A fourth feature can be shown as colour or size, but past that the rows cannot be drawn at all. So looking at the data before training, called [exploratory data analysis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), is done a few columns at a time.
+This means [exploratory data analysis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), looking at the data before training a model, has to be done a few columns at a time.
 
-Many columns also give a model too much to choose from: each column is one more thing it can use to tell the rows apart. With 20,000 genes and few patients, some genes separate the patients by pure chance. Find the gene below that matches the disease column, row for row.
+### Too much to choose from
+
+Each column is one more thing a model can use to tell rows apart. With many columns and few patients, some genes will separate the patients by pure chance.
+
+Look at the table below. Each cell is a 1 (filled square) if the gene's level is above its middle level (median) across many people, or a 0 otherwise. The disease column is filled for patients P1, P3, and P4. Which gene matches the disease column, row for row?
 
 ```figure
 chance
-Gene 6 matches the disease column exactly, by chance, and is wrong for a new patient, P7. A filled square is a 1.
+Six patients, a disease column, and eight genes. Gene 6 matches the disease column exactly, but a new patient P7 shows it is wrong.
 ```
 
-Here a 1 means that the gene's level is above its middle level across many people, so each cell is 1 about half the time. If each cell is 1 or 0 at random, like a coin toss, a gene matches the disease pattern of six patients one time in $2^6 = 64$. Among 20,000 genes, about 300 would then match perfectly with no link to the disease, and a model that relies on one of them fails on the next patient. Removing gene 6 would not help, because the other chance matches remain.
+Gene 6 is filled for exactly the same three patients as the disease column. But a new patient, P7, has gene 6 filled and no disease. Gene 6 happened to match by chance.
 
-Fewer columns help. A **redundant feature** is one that can be worked out from the others, and it can be removed ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)): of two genes whose levels always rise and fall together, one is enough. **Dimensionality reduction** turns many columns into a few new ones that keep most of the information.
+Each cell is 1 about half the time. Suppose each one is 1 or 0 at random, like a coin toss, independent of the disease and of the other patients. Then the chance that any one gene matches six given values is $(1/2)^6 = 1/64$. Among 20,000 such genes, the expected number of perfect matches is:
+
+$$
+20{,}000 / 64 = 312.5
+$$
+
+About 300 genes would match perfectly, with no link to the disease at all. A model that relies on one of them would do no better than a guess on the next patient. And removing gene 6 does not help: the other chance matches remain.
+
+### What helps: fewer columns
+
+A [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is one that can be worked out from the others, so it can be removed. Two genes whose levels always rise and fall together carry the same information: one is enough for prediction.
+
+[Dimensionality reduction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) goes further, turning many columns into a few new ones that keep most of the information.
 
 ## Mostly zeros: sparse data
 
-**Sparse data** is data in which most of the values are zero. A corner shop that sells about 60 items is an example. Its sales form a table with one row per transaction (one purchase) and one column per item ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). A basket holds two to four items, so each row has 56 to 58 zeros.
+**Sparse data** is data in which most of the values are zero.
+
+Think of a corner shop with about 60 items on its shelves. Each purchase is [a row of 1s and 0s, one column per item](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): 1 if the item was bought, 0 otherwise. A typical basket holds two to four items, so each row has 56 to 58 zeros.
 
 ```figure
 sparse
-Ten transactions at the 60-item shop. A filled cell is a 1, and 28 of the 600 cells are filled: about 5 percent.
+Ten transactions across 60 items. 28 of 600 cells are filled, about 5 percent.
 ```
 
-A supermarket with 30,000 items and 30 in a basket fills one cell in a thousand.
+A supermarket with 30,000 items and 30 in a basket is far sparser: one cell in a thousand is a 1.
 
-> **Sparse is a count.** It is the share of cells that are zero, read off the table, so no expert has to judge it. Data in which little is relevant, such as the few hundred of 20,000 genes that matter for lung cancer, is sometimes also called sparse. That is a separate property: a table full of non-zero numbers can still have mostly irrelevant columns, and judging relevance needs knowledge of the field or a careful analysis.
+> **Sparse is a count.** The share of cells that are zero can be read straight off the table, with no expert knowledge needed. Data in which little is relevant, such as a few hundred of 20,000 genes that matter for lung cancer, is sometimes also called sparse, but that is a separate property. A table full of non-zero numbers can still have mostly irrelevant columns. Judging relevance needs knowledge of the field or a careful analysis.
 
-In a basket table the 1s and 0s are the data itself. Other data becomes 1s and 0s only by a choice, called **binarising**: a cut-off turns each number into 1 or 0.
+### Zeros made by a choice
+
+In a basket table the 1s and 0s are the data itself. Other data becomes 1s and 0s only by a choice.
+
+**Binarising** means picking a cut-off and turning each number into 1 (above the cut-off) or 0 (not above it). In the table below, the cut-off is 4, meaning four times as active as in healthy tissue. Values of 6.1, 5.2, 7.4, and 4.6 all become 1; everything else becomes 0.
 
 ```figure
 binarise
-Gene levels above a cut-off of 4, four times as active as in healthy tissue, become 1, and the rest 0.
+Expression levels binarised with a cut-off of 4. Values 7.4 and 4.6 both become 1.
 ```
 
-Here a 1 means the gene is far more active in the tumour than in healthy tissue. That gives perhaps a few hundred 1s among a patient's 20,000 genes, so gene data marked this way is both high-dimensional and sparse, unlike the half-and-half marking of the gene 6 table. Binarising loses the detail on either side of the cut-off, so it is done only where presence is what counts.
+A 1 here means the gene is far more active in the tumour than in healthy tissue. Perhaps a few hundred of a patient's 20,000 genes earn a 1. So gene data marked this way is high-dimensional and sparse, both at once.
 
-The zeros do not make the data useless: the few 1s are what the analysis is after. Rows are compared with Jaccard similarity, which looks only at the items present. Simple matching also counts the zeros two rows share, which makes almost any two baskets look alike ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). Association rules such as "people who buy milk tend to buy bread" are found directly in basket tables.
+Notice that this marking is different from the gene 6 table earlier, where each cell was cut at the gene's middle level and about half the cells were 1. That table was not sparse. Sparsity of binarised data depends on the cut-off.
 
-Software libraries store only the cells that are not zero, each with its row and column, as a Java program might keep a mostly empty array as a map from index to value. A million supermarket baskets make 30 billion cells but only 30 million 1s, a thousand times fewer to store.
+The raw expression levels are real numbers, mostly not zero in these examples. The cost of binarising is that detail on either side of the cut-off is lost: 7.4 and 4.6 both become the same 1. So it is done only where presence is what counts, not degree.
+
+### Working with sparse data
+
+The zeros do not make the data useless. The few 1s are what the analysis is after.
+
+When comparing two rows of a basket table, [Jaccard similarity](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) is the right choice: of the items in at least one of the two baskets, it counts the share that are in both. It looks only at items present. [Simple matching](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/), by contrast, also counts the zeros two rows share, so almost any two baskets look alike because they share so many items neither customer bought.
+
+[Association rules](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), such as "people who buy milk tend to buy bread", can be found directly in basket tables.
+
+For storage, libraries can keep only the cells that are not zero, each with its row and column number. Think of a Java `Map` from index to value for a mostly empty array. A million supermarket baskets would have 30 billion cells, but only 30 million 1s. That is a thousand times fewer values to store. Each stored value also needs its position, so the memory saved is somewhat less than a thousand times, but still enormous.
 
 ## Resolution
 
-**Resolution** is how fine the detail in data is: how often a reading is taken, how many pixels an image has, or how large an area one value of a map covers. The patterns that can be found depend on it.
+**Resolution** is how fine the detail in the data is: how often a reading is taken, how many pixels an image has, how large an area one value of a map covers. The patterns that can be found depend on it.
 
 ```figure
 temps
-One temperature at three resolutions. The top panel is only a 5-minute window of the per-second readings; over hours the same readings show the daily cycle too. It is drawn 20 times larger: its scale bar is half a degree, the others 10 degrees.
+One temperature at three resolutions: every second, every hour, monthly averages.
 ```
 
-Read every second, the change from one reading to the next is mostly the sensor's own small error, called noise ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Over many hours the same readings still show the daily cycle, warm in the afternoon and cool at night, but within five minutes the cycle moves the temperature less than the error does. Too coarse a resolution loses a pattern, too fine a one can bury it in noise, and the right one matches the scale of the pattern being looked for.
+The top panel shows per-second readings over a 5-minute window. It is drawn 20 times larger than the other two panels so the small changes are visible: its scale bar is half a degree, and theirs are 10 degrees. Almost all of what it shows is the sensor's own small random error, that is, [noise](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). In 5 minutes the daily temperature cycle moves the temperature less than the noise does, so the cycle is hidden. The same per-second readings taken over many hours would still show the daily cycle, warm in the afternoon, cool at night.
 
-In medical images the usual problem is detail that is too coarse. A CT scan is a set of cross-section images of the body, and the demo below shows a made-up scan of an organ with a small, bright tumour. Guess the coarsest image in which the tumour still shows, then tap "finer" and "coarser" to change the number of pixels, and "noise" to add random error to every pixel.
+The middle panel, one reading per hour over 3 days, shows the daily cycle clearly, about 8 degrees from low to high.
+
+The bottom panel, monthly averages over 2 years, shows the seasons. But the daily cycle is gone and cannot be recovered from monthly averages.
+
+Too coarse a resolution loses a pattern for good. Too fine a resolution can bury it in noise, though fine readings can always be averaged into coarser ones. The right resolution matches the scale of the pattern being looked for.
+
+### Medical images
+
+A CT scan is a set of cross-section images of the body. The usual problem with medical images is that the detail is too coarse for the smallest things that matter.
+
+Before trying the demo below, guess: how coarse can the image get before a small tumour disappears? The scan is made up, and starts at 32 by 32 pixels. Tap "finer" and "coarser" to change the number of pixels, from 4 by 4 up to 128 by 128, and "noise" to add random error to every pixel. The line at the top gives the number of pixels, which is also the number of columns.
 
 ```js canvas title="One scan at six resolutions" size=340x300 hide-code
 // A made-up scan: an organ with a small bright tumour. Each pixel shows
@@ -222,60 +280,129 @@ function draw() {
 draw();
 ```
 
-At 32 by 32 pixels the tumour is clear, at 8 by 8 it is averaged into the tissue around it, and at 4 by 4 it is gone. With noise on, it can merge into the tissue even in a sharp image. A model cannot learn a pattern that the pixels do not contain, so such scans are made fine enough to show the smallest thing that counts, with as little noise as possible.
+At 32 by 32 pixels, the tumour is clear. At 8 by 8, it is averaged into the tissue around it and hardly differs from its surroundings. At 4 by 4, it is gone. Each pixel shows the average over its square, so a small bright spot is diluted in a large square.
 
-> **Resolution is not colour, and not noise.** A colour pixel stores three numbers, its red, green and blue levels (RGB), each usually from 0 to 255. A CT pixel stores one, and either kind of image can be coarse or fine. A sharp image can still be noisy, so the two are checked separately.
+With noise turned on, the tumour can merge into the tissue even in a fine image.
 
-Resolution also adds columns. With one feature per pixel, the count at the top of the demo is the number of columns: a 512 by 512 image is a row of 262,144 values, and doubling the resolution in each direction makes four times as many.
+A model cannot learn a pattern the pixels do not contain. So scans are made fine enough to show the smallest thing that counts, with as little noise as possible.
+
+> **Resolution, colour, and noise are three separate things.** A colour pixel is three numbers: red, green, and blue levels (RGB), each usually 0 to 255. A CT pixel is a single number. Either kind of image can be coarse or fine. A sharp image can still be noisy. So check resolution and noise separately.
+
+Resolution adds columns. With one feature per pixel, a 512 by 512 single-number image is a row of $512 \times 512 = 262{,}144$ values. Doubling the resolution in each direction means four times as many columns.
 
 ## Size: far more columns than rows
 
-Size covers how much data there is, and how the number of rows compares with the number of columns. The amount decides which methods can be used at all. Comparing every row with every other row takes about $n^2/2$ comparisons for $n$ rows: half a million for 1,000 rows, and 50 trillion for ten million. Some methods suit only small data, and others need a great deal of it.
+Size is how much data there is, and how the number of rows compares with the number of columns.
 
-Rows against columns is the harder problem. With $n$ rows and $p$ columns, the gene table has $n = 200$ and $p = 20{,}000$, written $n \ll p$ and read "$n$ much smaller than $p$". This is the **small $n$, large $p$** problem. It is common where each case is costly to collect and cheap to measure in detail: a medical study can measure thousands of things about each patient but enrol only so many patients. The word "imbalanced" means something else: classes of very unequal size, such as 9,900 positive and 100 negative records ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)).
+### Amount of data
 
-With more columns than rows, a model can usually fit every training row exactly, and in many ways. Take a model that multiplies each gene's level by a weight and adds the results:
+The amount decides which methods can be used at all. Some suit only small data; others need a great deal. Comparing every row with every other requires about $n^2 / 2$ comparisons for $n$ rows. With 1,000 rows that is half a million. With ten million rows it is 50 trillion.
+
+### Rows against columns
+
+Write $n$ for the number of rows and $p$ for the number of columns. The gene table has $n = 200$ and $p = 20{,}000$. This is written $n \ll p$, read "n much smaller than p". There is no fixed threshold.
+
+**Small $n$, large $p$** is common wherever each case is costly to collect but cheap to measure in detail. A medical study measures thousands of things per patient but enrols few patients.
+
+This is not the same as [class imbalance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), which is about classes of very unequal size, such as 9,900 positive and 100 negative reviews.
+
+### Why it causes trouble
+
+With more columns than rows, a flexible enough model, a weighted sum of the features included, can usually fit every training row exactly, and do so in many ways. It fails when rows contradict each other: same features, different answers.
+
+Consider a model that multiplies each gene's level by a weight and adds:
 
 $$
-\hat{y} = w_1 x_1 + w_2 x_2 + w_3 x_3
+\hat{y} = w_1 x_1 + w_2 x_2
+  + w_3 x_3
 $$
 
-Here $x_1$, $x_2$ and $x_3$ are a patient's levels of three genes, and training chooses the weights $w_1$, $w_2$ and $w_3$. The answer $\hat{y}$ should match $y$, the measured size of the tumour in centimetres. A new patient C has levels 1, 1 and 0. Work out C's answer with each set of weights below before reading the last row.
+Here $x_1, x_2, x_3$ are a patient's levels of three genes. $w_1, w_2, w_3$ are weights chosen by training. $\hat{y}$ is the model's answer. $y$ is the measured size of the tumour in centimetres. The aim is for $\hat{y}$ to equal $y$.
+
+Patient A has levels 1, 0, 2 and $y = 4$. Patient B has levels 0, 1, 1 and $y = 3$.
+
+Weights 2, 2, 1:
+
+$$
+\begin{aligned}
+A &: 2 \cdot 1 + 2 \cdot 0
+     + 1 \cdot 2 = 4 \\
+B &: 2 \cdot 0 + 2 \cdot 1
+     + 1 \cdot 1 = 3
+\end{aligned}
+$$
+
+Both exact. Now try weights 0, 1, 2:
+
+$$
+\begin{aligned}
+A &: 0 + 0 + 4 = 4 \\
+B &: 0 + 1 + 2 = 3
+\end{aligned}
+$$
+
+Also exact. Two rows give two conditions, but there are three unknown weights, so infinitely many sets of weights fit A and B. The training data cannot choose between them.
+
+This is like a test suite with two tests: many implementations pass both, and only more tests tell them apart.
+
+A new patient C has levels 1, 1, 0. What does each set of weights predict for C?
 
 ```figure
 weights
-Both sets of weights give A and B exactly their y, and they disagree on the new patient C: 4 against 1.
+Two sets of weights that both fit patients A and B exactly. For a new patient C, one predicts 4 cm, the other 1 cm.
 ```
 
-Infinitely many sets of weights fit A and B, because two rows give two conditions for three unknown weights, and the training data cannot choose between them. It is like a test suite of two tests: many implementations pass both, and only more tests tell them apart.
+The first set gives $2 + 2 + 0 = 4$. The second gives $0 + 1 + 0 = 1$. The answers are 4 cm and 1 cm. Both models got A and B right, yet they disagree wildly on C.
 
-With 200 rows and 20,000 columns the same happens on a large scale: a model can fit all 200 patients and still be wrong about the next one, which is overfitting ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). More rows help, where they can be collected. So do fewer columns, and learning methods that prefer simpler models among those that fit. A score on the training rows says almost nothing, because many models score perfectly there, so the model is scored on rows kept out of training ([Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
+With 200 rows and 20,000 columns, the same thing happens on a large scale. A model can fit all 200 patients and still be wrong about the next one. That is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/).
+
+What helps: collect more rows where possible. Use fewer columns. Choose learning methods that [prefer simpler models](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) among those that fit the data. And a score on the training rows says almost nothing here, because many models score perfectly there. So [score on rows kept out of training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
 
 ## The curse of dimensionality
 
-The **curse of dimensionality** is a group of problems that grow as columns are added: the rows cover the space more and more thinly, and the distances between them become alike. Small $n$, large $p$ is the shape of one table. The curse affects any data as columns are added, even with many rows, and it is felt most when $n \ll p$.
+The **curse of dimensionality** is a group of problems that grow as columns are added. Two matter most here: rows cover the space more and more thinly, and distances between rows become alike.
+
+This is separate from small $n$, large $p$, which describes the shape of one table. The curse affects any data as columns are added, even data with many rows. It is felt most when $n \ll p$.
+
+### Empty space
+
+Suppose each feature is split into 10 parts and every combination of parts is a box. With 1 feature there are 10 boxes. Twenty rows fill them at an average of 2 per box.
+
+Add a second feature and there are $10 \times 10 = 100$ boxes for the same 20 rows. Eighty or more boxes are empty. Add a third and there are 1,000 boxes, with 980 or more empty.
 
 ```figure
 boxes
-Twenty rows on a grid that splits each feature into 10 parts. Each added feature multiplies the number of boxes by 10, so the same rows leave more and more of them empty.
+Twenty rows in 1, 2, and 3 features. Each added feature multiplies the boxes by 10 while the rows stay the same.
 ```
 
-With $p$ features there are $10^p$ boxes. With 20,000 features nearly every box is empty, so a new row almost always lands where no training row has been. The model has to guess there, because no training row says what happens.
+With $p$ features, there are $10^p$ boxes. Each added feature multiplies the count by 10, but the number of rows stays the same. The rows fill at most $n$ boxes. With 20,000 features, nearly every box is empty. When the features are unrelated, a new row almost always lands where no training row has been. No training row says what happens there, so the model has to guess.
 
-The second problem hits methods that compare rows by distance, such as clustering and k-nearest neighbours, which labels a new row by the rows closest to it ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Both use the straight-line (Euclidean) distance ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)), where $a_j$ and $b_j$ are the values of feature $j$ in rows $a$ and $b$:
+### Distances become alike
+
+This problem hits methods that compare rows by distance: [clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), [k-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) (which labels a new row by the rows closest to it). Both commonly use [Euclidean distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), the straight-line distance between two rows:
 
 $$
-d(a, b) = \sqrt{\sum_{j=1}^{p} (a_j - b_j)^2}
+d(a, b) = \sqrt{
+  \sum_{j=1}^{p} (a_j - b_j)^2
+}
 $$
 
-Each added feature adds one more squared difference under the root. Suppose each feature is a random number spread evenly between 0 and 1. Its variance, the average squared distance from its own average, is $1/12$. For two independent such numbers, the average squared difference is the sum of their variances, $1/12 + 1/12 = 1/6$, so a squared distance over $p$ features averages $p/6$. A sum of many random terms varies little compared with its size, as the average of many dice rolls stays close to 3.5. So almost every distance is close to $\sqrt{p/6}$.
+Here $a_j$ and $b_j$ are the values of feature $j$ in rows $a$ and $b$. Each added feature adds one more squared difference under the root.
+
+Take one simple case: every feature is an independent random number spread evenly between 0 and 1. For large $p$, almost every distance is then close to $\sqrt{p/6}$.
+
+> **Deeper: where the 6 comes from.** The [variance](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) of such a number, the average squared distance from the average, is $1/12$. For two independent numbers with the same average, the average of their squared difference is the sum of the two variances: $1/12 + 1/12 = 1/6$. So the squared distance across $p$ features averages $p/6$.
+>
+> A sum of many independent random terms varies little compared with its own size, the same way the average of many dice rolls stays close to 3.5. So for large $p$, almost every squared distance is close to $p/6$.
 
 ```figure
 bunching
-Distances from one random row to the 199 others, on one axis for all four strips. Each line runs from the nearest to the farthest and stays about 1 long while it moves right, so the nearest row ends up almost as far away as the farthest. The ratio is nearest over farthest.
+Distances from one row to the 199 others. Each line runs from the nearest to the farthest and stays about 1 long while it moves right, so the ratio of nearest to farthest climbs towards 1.
 ```
 
-With 1,000 features the distances sit close to $\sqrt{1000/6} \approx 12.9$, and being nearest says little about being alike. The demo below draws the same 200 rows as dots, on an axis from 0 to the farthest distance; the height of a dot means nothing and only keeps the dots apart. Tap "more" and "fewer" to step from 1 to 1,000 features.
+With 1 feature, distances range from 0.00 to 0.98 and the ratio of nearest to farthest is 0.00. With 1,000 features, they range from 12.26 to 13.57 and the ratio is 0.90. The formula gives $\sqrt{1000/6} \approx 12.9$, and all 199 distances sit close to it. The nearest row is almost as far away as the farthest. Being nearest says little about being alike.
+
+The interactive version below shows this in action. It uses the same 200 rows. Each dot is one of the 199 others, placed by its distance from the chosen row, on an axis from 0 to the farthest distance. The nearest dot is drawn larger. The height of a dot means nothing; it only keeps dots apart. Tap "more" and "fewer" to step from 1 to 1,000 features, and watch the dots collapse into a narrow band.
 
 ```js canvas title="Distances as features are added" size=340x300 hide-code
 // 200 rows, each with up to 1,000 features. Every feature is a random
@@ -438,88 +565,147 @@ function draw() {
 draw();
 ```
 
-Real data is less extreme than random numbers. Its columns are related, so its rows lie near a space of far fewer dimensions and form groups, and distances keep more of their meaning. The effect is still there, which is one more reason to remove columns that carry no information before using a method based on distance.
+Real data is less extreme than independent random numbers. Columns are usually related, so rows tend to lie near a space of far fewer dimensions and form groups. Distances keep more of their meaning. But the effect is weaker, not absent.
+
+The lesson: remove columns that carry no information before using a method based on distance.
 
 ## Turning other data into a table
 
-The models in this subject need the same columns in every row. Choosing which measurable properties become the columns is feature extraction ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), done by a person who understands the data. Relational data, the rows of a database table, already has its columns; the forms below do not.
+The models in this subject need the same columns in every row. Relational data, the rows of a database table, already has its columns. The five forms below do not.
+
+Choosing which measurable properties become columns is [feature extraction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), done by a person who understands the data.
+
+### Purchases
+
+A till records each purchase as a list of any length. Customer A buys pen, tea, jam in one visit, then milk, bread, tea, milk in another. Customer B buys rice, milk, then bread, jam.
 
 ```figure
 basket
-A till records each purchase as a list of any length. The table gives every purchase the same columns, one per item.
+Four purchases turned into a table. Each purchase is a row, each item a column, with 1 where the item was bought.
 ```
 
-Each purchase becomes its own row, called a transaction (T1 to T4), and each item a column, holding 1 if the transaction included it. In database terms this is a pivot: the item names, which were values inside the lists, become column names. The table can then be searched for patterns across all customers, such as association rules, or for one customer's habits in that customer's rows. It loses quantities, since milk bought twice is still a 1; where quantities count, a cell can hold the count instead. With all the items of a real shop as columns, this is the sparse table from earlier.
+Each purchase becomes its own row, a [transaction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). Each item becomes a column, holding 1 if the transaction included it and 0 otherwise. In database terms, this is a pivot: item names, which were values inside the lists, become column names.
+
+The table can then be searched for patterns across all customers, such as [association rules](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), or one customer's habits in that customer's rows.
+
+Quantities are lost: milk bought twice in T2 is still a 1. Where quantities count, a cell can hold the count instead. And with all the items of a real shop as columns, this is the sparse table from earlier.
 
 ### Documents
 
+Text is turned into a table by counting words. A **corpus** is a collection of documents, with one row per document. **Tokens** are the units a text is cut into, usually words. Each distinct token is a **term**, and each term gets its own column. The cell holds how often the term appears in the document. The result is called a **document-term matrix**.
+
 ```figure
 terms
-Four short documents turned into a table of word counts.
+Four short documents and their document-term matrix. D3 and D4 have the same row despite meaning different things.
 ```
 
-Text is turned into a table by counting words. A collection of documents, called a corpus, gets one row per document. Each document is split into **tokens**, the units the text is cut into, usually words. Each distinct token, called a term, becomes a column, and a cell counts how often the term appears in the document. The result is a **document-term matrix**. Word order is lost, as D3 and D4 show, but for tasks such as sorting documents by topic or telling spam from ordinary mail, which words appear and how often is enough. A real corpus has tens of thousands of terms and a document uses a few hundred, so the matrix is high-dimensional and sparse. Text with its word order kept comes in later subjects of the course.
+D1 is "the cat sat on the mat." The word "the" appears twice, so its cell holds 2. D1's full row is: cat 1, dog 0, mat 1, on 1, sat 1, saw 0, the 2.
+
+Word order is lost. D3, "the cat saw the dog", and D4, "the dog saw the cat", mean different things but have the same row. For tasks such as sorting documents by topic or telling spam from ordinary mail, which words appear and how often is often enough.
+
+A real corpus has tens of thousands of terms, and a document uses a few hundred of them. So a document-term matrix is high-dimensional and sparse. When word order matters, [later subjects cover networks that read text with its order kept](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/).
 
 ### People and their connections
 
-**Network data**, also called graph data, records things and the links between them: people and who knows whom, or web pages and the links between them. Each thing is called a node, and each link an edge.
+**Network data** (also called graph data) describes things and the links between them: people and who knows whom, web pages and their links. Each thing is a node and each link is an edge.
 
 ```figure
 network
-Four people and their links, then the same links written as rows, one per person. The count of links shows at once that A knows everyone and D knows one person.
+Four people as a network of nodes and edges, and the same links as a table with one row and one column per person.
 ```
 
-Who is linked to whom becomes one column per person, the same form as a basket table. In a large network, where each person knows a tiny share of everyone, that table is just as sparse. Columns that describe the person, such as field of work, are nominal attributes, categories with no order ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). The network does not say which properties are worth turning into columns: they are chosen to suit the question.
+One column per person, 1 where two people are linked: the same form as a basket table. The count of links at the end of each row shows that A knows everyone and D knows only one person. In a large network, each person knows a tiny share of everyone, so the table is just as sparse.
+
+Columns that describe the person can be added, such as field of work. That is a [nominal attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/), categories with no order. The network itself does not say which properties are worth making into columns: that is chosen to suit the question.
 
 ### Places and times
 
+**Spatial data** records where something happened, usually as a latitude and a longitude, as in a phone network's call records. Those are two numeric columns. Each has an agreed zero (the equator, the Greenwich meridian), making them [interval attributes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/). With a time column as well, the data is called spatio-temporal.
+
+A **time series** is a set of the same measurements taken at successive times, such as a company's profit each quarter, share prices, a patient's heart rate read every second, or an ECG (the heart's electrical activity, read hundreds of times a second). The order carries meaning: a value usually depends on the ones before it. A good quarter is usually followed by a fairly good one.
+
 ```figure
 placetime
-Two kinds of data in which position carries meaning. Top: calls by place, triangles for voice calls and squares for texts. Bottom: profit each quarter, in percent.
+Calls plotted by place, with nearby calls alike in type, and quarterly profit as a time series.
 ```
 
-**Spatial data** records where something happened, usually as a latitude and a longitude, as in a phone network's call records. These are two numeric columns like any others. Each has an agreed zero, the equator or the Greenwich meridian, so both are interval attributes ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). With a time as well, the data is spatio-temporal. A **time series** is the same measurements taken at successive times, such as a company's profit each quarter. Its order carries meaning: each value depends on the ones before it, and a good quarter is usually followed by a fairly good one. Share prices, a patient's heart rate read every second and an ECG (the heart's electrical activity, read hundreds of times a second) are time series too.
-
-Rows close in place or time tend to be alike, so they are not independent, and independent rows are one of the two conditions of IID ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). A model that treats a time series as unrelated rows misses the information in its order.
+Rows that are close in place or time tend to be alike, so they are usually not independent. Independent rows are one of the two conditions of [IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). A model that treats a time series as unrelated rows misses the information in its order.
 
 ### Sequences such as DNA
 
-**Sequence data** is an ordered list of symbols with no times attached, such as the letters of DNA or the words of a sentence. Like a time series, its order carries meaning, and the name is sometimes used for both. DNA is a chain of four kinds of building block, called bases (adenine, cytosine, guanine and thymine, written A, C, G and T), in two strands whose bases pair up, so one strand fixes the other.
+**Sequence data** is an ordered list of symbols with no times attached: the letters of DNA, the words of a sentence. As in a time series, order carries meaning. The name "sequence data" is sometimes used for both.
+
+DNA is a chain of four kinds of building block, called bases: adenine, cytosine, guanine, and thymine, written A, C, G, T. The chain has two strands, with bases pairing up: A with T, C with G. So one strand fixes the other.
+
+**Sequencing** means reading the bases in order. The human genome, a full copy of a person's DNA, is about three billion letters long. That is far too long to be a single row. Instead, each gene's activity is measured in steps:
+
+1. A map of the genome marks where each gene starts and ends.
+2. A cell that is using a gene makes working copies of it in RNA. In general, the more it is used, the more copies it makes.
+3. RNA sequencing reads millions of short pieces of these copies. A program matches each piece to its gene using the map, and counts the pieces per gene.
+4. Each count is scaled to the sample's reading depth, the total number of pieces read, so that samples read to different depths can be compared.
+5. The scaled count is divided by the gene's usual count in healthy tissue (scaled the same way). A result of 1 means the gene is as active as usual.
 
 ```figure
 dna
-From a patient's DNA to one number per gene, in three steps. The bars in step 2 are drawn to scale.
+From DNA to expression levels. Gene 1 has 850 pieces counted against a healthy count of 1,000, giving a level of 0.85. Gene 2 has 7 pieces, giving 0.007.
 ```
 
-Reading the bases in order, called sequencing, gives about three billion letters for one human genome, a full copy of a person's DNA. That is far too long to be a row, so instead each gene's activity is measured. A map of the genome marks where each gene starts and ends. A cell that uses a gene makes working copies of it in RNA, more copies the more it is used. RNA sequencing reads millions of short pieces of these copies, and a program matches each piece to its gene by the map and counts the pieces for each gene. Each count is scaled to the sample's reading depth, so that samples read to different depths can be compared, and then divided by the gene's usual count in healthy tissue, so a level of 1 means as active as usual. One row per patient and one column per gene then gives the table of 200 patients by 20,000 genes.
+The counts here are already scaled to reading depth. Gene 1 has 850 RNA pieces. The healthy count is 1,000. The level is $850 / 1000 = 0.85$. Gene 2 has only 7 pieces, giving a level of $7 / 1000 = 0.007$, meaning it is almost not being used.
+
+One row per patient, one column per gene: that gives the table of 200 patients by 20,000 genes. Patient P1's values of 0.85 and 0.007 are the same ones shown in the enlarged corner of the gene table at the start.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $n$ | "n": number of rows |
+| $p$ | "p": number of columns (features) |
+| $n \ll p$ | "n much smaller than p": far fewer rows than columns |
+| $x_1, x_2, x_3$ | "x one, x two, x three": values of the features in one row |
+| $w_1, w_2, w_3$ | "w one, w two, w three": weights the model multiplies them by |
+| $y$ | "y": the measured answer |
+| $\hat{y}$ | "y hat": the model's answer |
+| $a_j$, $b_j$ | "a j", "b j": values of feature $j$ in rows $a$ and $b$ |
+| $d(a, b)$ | "the distance from a to b": straight-line distance between two rows |
 
 ## What to remember
 
-- Real data can have thousands of columns. It cannot be drawn whole, and some columns fit the training rows by chance.
-- Sparse data has mostly zeros, a share counted off the table. The 1s carry the information, so rows are compared by the items present, and only the non-zero cells are stored.
-- Resolution is the scale of measurement. Too coarse loses a pattern, and too fine can bury it in noise.
-- Small $n$, large $p$ means far fewer rows than columns. Many models then fit the training rows exactly and disagree on new ones.
-- The curse of dimensionality: with more columns, the rows cover the space thinly and the distances between them become alike.
-- Purchases become 1s and 0s, documents word counts, networks rows of people with columns from their links, and DNA one level per gene. Rows close in place or time are not independent.
-- Check every new data set for these four traits before choosing a model.
+- Real data can have thousands of columns. It cannot be drawn whole. Some columns fit the training rows by chance.
+- Sparse means mostly zeros, a share counted off the table. In basket-like tables the 1s carry the information: compare rows by items present, store only non-zero cells.
+- Resolution is the scale of measurement. Too coarse loses a pattern; too fine can bury it in noise.
+- Small $n$, large $p$: far fewer rows than columns. Many models can fit the training rows exactly but disagree on new ones.
+- The curse of dimensionality: more columns means rows cover the space more thinly and distances become alike.
+- Purchases become 1s and 0s. Documents become word counts. Networks become rows of people with columns from their links. Places and times become numeric columns. DNA becomes one level per gene.
+- Rows close in place or time are usually not independent.
+- Check a new data set for the four traits before choosing a model.
 
 ## Test yourself
 
-1. A music service has 5 million users and 2 million songs, and a typical user has played 300 songs. In a table of users by songs, with 1 for each song a user has played, what share of the cells is 1? Is the table small $n$, large $p$? Which similarity from [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) should compare two users?
-2. Write the document-term matrix for D1 "red fish blue fish" and D2 "one red car".
-3. With 5 features, each split into 10 parts, how many boxes are there, and at most what share of them can 1,000 rows fill?
-4. A model trained on 50 patients, with 5,000 measurements each, gets all 50 right. Why does that not show that it works, and what would?
-5. A watch records heart rate every second, and a lab writes a protein as a string of letters. Which is a time series and which is sequence data?
-6. Draw from memory two patients, two sets of weights that both fit them exactly, and a new patient on whom the sets disagree.
+1. A music service has 5 million users and 2 million songs. A typical user has played 300 songs. The table has one row per user and one column per song, with 1 meaning "played". What share of cells are 1? Is this small $n$, large $p$? Which [similarity](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) would you use to compare two users?
+
+2. Build the document-term matrix for D1 "red fish blue fish" and D2 "one red car".
+
+3. With 5 features, each split into 10 parts, how many boxes are there? What is the largest share that 1,000 rows can fill?
+
+4. A model trained on 50 patients, 5,000 measurements each, gets all 50 right. Why does that not show it works? What would?
+
+5. A watch records heart rate every second. A lab writes a protein as a string of letters. Which is a time series and which is sequence data?
+
+6. Draw from memory: two patients, two sets of weights that both fit exactly, and a new patient on whom they disagree.
 
 > **Answers.**
 >
-> 1. 300 in 2 million is 0.015 percent: very sparse, and high-dimensional. It is not small $n$, large $p$, since it has more rows than columns. Jaccard, because simple matching would count the millions of songs neither user has played.
-> 2. The terms are blue, car, fish, one and red. D1 is 1, 0, 2, 0, 1 and D2 is 0, 1, 0, 1, 1.
-> 3. $10^5$, which is 100,000 boxes. 1,000 rows fill at most 1 percent of them.
-> 4. With 5,000 columns and 50 rows, many models fit all 50 exactly and give different answers for a new patient. Only a score on patients kept out of training shows whether it works.
-> 5. The heart rate is a time series: values taken at known moments, in time order, each depending on the last. The protein is sequence data: ordered symbols with no times.
-> 6. For example A (1, 0, 2, $y = 4$) and B (0, 1, 1, $y = 3$), fitted by the weights 2, 2, 1 and 0, 1, 2. A new patient (1, 1, 0) gets 4 from one and 1 from the other.
+> 1. $300 / 2{,}000{,}000$ is 0.015 percent, very sparse and high-dimensional. It is not small $n$, large $p$: there are more rows (5 million) than columns (2 million). Use Jaccard similarity. Simple matching would count the millions of songs neither user has played, making almost any two users look alike.
+>
+> 2. Terms (alphabetical): blue, car, fish, one, red. D1: 1, 0, 2, 0, 1. D2: 0, 1, 0, 1, 1.
+>
+> 3. $10^5 = 100{,}000$ boxes. 1,000 rows can fill at most 1,000 of them, which is 1 percent.
+>
+> 4. With 5,000 columns and 50 rows, many models fit all 50 exactly but give different answers for a new patient. A score on patients kept out of training would show whether the model has learned something real.
+>
+> 5. Heart rate: a time series, with values at known moments in time order, each depending on the last. Protein: sequence data, ordered symbols with no times attached.
+>
+> 6. For example: A (1, 0, 2, $y = 4$), B (0, 1, 1, $y = 3$), weights 2, 2, 1 and 0, 1, 2. New patient C (1, 1, 0): 4 from the first set, 1 from the second.
 
 ## Figures
 

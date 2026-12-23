@@ -186,7 +186,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow
 - [x] introduction-to-machine-learning/week-02/07-data-and-iid
 - [x] introduction-to-machine-learning/week-02/08-types-of-attribute
-- [ ] introduction-to-machine-learning/week-02/09-what-real-data-looks-like
+- [x] introduction-to-machine-learning/week-02/09-what-real-data-looks-like
 - [ ] introduction-to-machine-learning/week-02: week page and link check
 - [ ] introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers
 - [ ] introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture
