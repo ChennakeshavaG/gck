@@ -446,3 +446,28 @@ events, which `ml/week-02/07-data-and-iid` used without a row.
    always means the sample space?
 5. Slide pictures: none is proposed for use as it is. The lecturer's ink is typed out and
    redrawn as step panels.
+
+## 09-counting-permutations-and-combinations.md: "Counting: permutations and combinations"
+
+Added 2026-12-23. Not in the recording: from the annotated deck (`slides-annotated.pdf` P39 to P41,
+P44 Q4) and the `must` item in `file-comparison.md`. Week 6's transcript 01:50:35 to 01:56:50 explains
+the same notation ($n$ objects, $x$ chosen, $x \le n$) and belongs here too. Date 2026-10-31.
+
+- Headings: why counting (the classical definition when the outcomes are too many to list); the product
+  rule for choices in steps; factorial, $n! = n(n-1)!$, $0! = 1$; order matters, $^nP_r = \frac{n!}{(n-r)!}$;
+  order does not, $^nC_r = \frac{n!}{r!(n-r)!}$, and why $^nP_r = r! \times {}^nC_r$; the checks $^nC_0$, $^nC_1$,
+  $^nC_n$, $^nC_{n-r}$; arrangements of $k$ heads in $n$ tosses are choices of $k$ positions, which week-06/07
+  (binomial) links here for; probabilities by counting: the committee, the motors, a table of chances for the
+  number of faulty items drawn without replacement.
+- Worked: P41 Example 8, 5 from 8 men and 4 women, women in the majority: $\frac{112 + 8}{792} = \frac{5}{33}$.
+  P44 Q4, 10 motors, 2 bad, 2 picked: both good $\frac{28}{45}$, one of each $\frac{16}{45}$.
+- Past-paper kinds, with fresh numbers: a distribution built by counting defectives drawn without
+  replacement (`2025-01-midsem-regular` Q4b, whose own numbers are already in week-06/01's questions);
+  exactly, at least, at most and both kinds over equally likely heads and tails or boys and girls
+  (`2023-01-midsem-regular-dse` Q5a, `2025-01-midsem-regular-dse` Q6).
+- Corrections: week 6 first said $^nC_1 = 1$; it is $n$.
+- Added: why order must be used on both the top and the bottom or on neither; the "3 women, then any 2"
+  double count (144 for 120); draws with replacement need ordered sequences; 21! overflows a Java `long`.
+- Figures: a tree of 4 x 3; the 24 orders of 3 letters from 4 in 4 rows of 6; the ten sequences with 2
+  heads in 5 tosses; the committee's two cases; bars for the number of faulty chips.
+- Links: posts 05 to 08; week-03/02, week-03/06; week-05/05; `mfml/week-06/02` (factorial).

@@ -145,7 +145,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-02/07-probability-worked-examples
 - [x] introduction-to-statistical-methods/week-02/08-independent-and-dependent-events
 - [x] introduction-to-statistical-methods/week-02/09-counting-permutations-and-combinations
-- [ ] introduction-to-statistical-methods/week-02: week page and link check
+- [x] introduction-to-statistical-methods/week-02: week page and link check
 - [x] introduction-to-statistical-methods/week-03/01-conditional-probability
 - [x] introduction-to-statistical-methods/week-03/02-the-multiplication-rule
 - [x] introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts

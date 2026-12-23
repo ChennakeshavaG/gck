@@ -1,67 +1,85 @@
 ---
 title: "Week 2"
-description: "How far a data set spreads from its centre, how quartiles, box plots and fences find outliers, and the first steps in probability: events, the three definitions, the addition rule and independence."
+description: "How far a data set spreads, quartiles, box plots and outliers; then the start of probability: events, the addition rule, independence and counting."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
-These notes assume you have read [week 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/): the mean, the median, the mode and the shape of a data set. Read the pages in order. The week holds lecture 2, taught on 31 October. It has two halves that do not depend on each other: pages 1 to 3 finish the description of data, and pages 4 to 7 begin probability.
+[Week 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/) ended with two data sets whose mean, median and mode are equal, but that still differ. What was missing is a measure of spread. This week starts there, with range, variance and standard deviation, then quartiles, box plots and outliers. The second half is a fresh start. It opens with random experiments and events, works through three definitions of probability and the addition rule, and closes with independent events and counting.
 
-By the end of the week you should be able to:
+The two halves do not depend on each other, but inside each half the pages build on the previous one, so read them in order. Everything here feeds forward: scaling a column before training uses the standard deviation; fences find outliers before the data reaches a model; a classifier often returns a probability for each class; and most methods assume the rows are independent. [Week 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/) picks up with conditional probability and more on independence. Bayes' theorem follows in [week 4](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/), and counting comes back in the binomial distribution.
 
-- find the range, the variance and the standard deviation of a small data set by hand, and say why the deviations are squared and why the square root is taken at the end
-- say when to divide by $N$ and when by $n - 1$, and what goes wrong if a sample is treated as a population
-- find the quartiles from their positions $\frac{k(n+1)}{4}$, including a position that falls between two values, and give the five point summary, the interquartile range and the quartile deviation
-- draw a box and whisker plot from the five numbers, place the fences at 1.5 and 3 times the interquartile range, and say which values are outliers
-- write the sample space of a random experiment, treat an event as a set of outcomes, and find a complement, a union and an intersection
-- tell the classical, the empirical and the axiomatic definitions of probability apart, and say what the law of large numbers promises
-- use the addition rule and the complement rule on a worked problem, and check whether a list of numbers can be probabilities
-- test whether two events are independent, and explain why two mutually exclusive events with chances above zero are not
+## By the end of this week
 
-Six pages have demos:
+- Find range, variance and standard deviation of a small data set by hand; say why deviations are squared and why the square root is taken at the end.
+- Say when to divide by $N$ and when by $n - 1$, and why dividing a sample's sum of squares by $n$ comes out too small on average.
+- Compare spreads with the coefficient of variation; get the direction of skew from the coefficient of skewness, and name a case where it misleads.
+- Find quartiles from the positions $k(n+1)/4$, including when a position falls between two values; give the five point summary, interquartile range and quartile deviation; do the same by the median of each half.
+- Draw a box plot, place the fences at 1.5 and 3 times the interquartile range, name the outliers and the whisker ends.
+- Write the sample space of a random experiment; treat an event as a set of outcomes; find complement, union and intersection; say whether events are mutually exclusive, and whether they are exhaustive.
+- Tell the classical, empirical and axiomatic definitions of probability apart; say what the law of large numbers promises and what it does not.
+- Use the addition rule and the complement rule; find "only A", "exactly one", "neither" and "not both" for two events.
+- Check whether a list of numbers can be probabilities.
+- Test whether two events are independent; explain why two mutually exclusive events with chances above zero never are.
+- Count with the product rule, permutations (order matters) and combinations (order does not), and turn counts into probabilities.
 
-- [Range, variance and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/): move the far value and watch the three measures respond.
-- [Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/): change how many values there are and watch the three positions move.
-- [The box and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/): push the largest value out until it crosses a fence.
-- [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): tap the faces of a die to build two events.
-- [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): toss a coin more and more times and watch the fraction of heads settle.
-- [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/): choose two events on a die and see whether they are independent.
+## If your class notes say something else
 
-**Next:** independent events continue in week 3, then conditional probability and Bayes theorem.
+- The square root of the variance is taken to get back to the units of the data. Class said it makes the measure more accurate. See [Range, variance and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/).
+- "A sample has less variability than a population" is true on average, as the slide says. One particular sample can spread more. Class called the statement not valid. See [Why a sample divides by n - 1, and two coefficients](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/).
+- When a quartile position ends in .25, add a quarter of the gap to the lower neighbour; when it ends in .75, add three quarters. Class divided the gap by 4 both times. Its answers were right only because the two neighbours were equal. See [Quartiles, the five point summary and the interquartile range](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/).
+- Whiskers stop at the furthest value inside the fences. Some slides draw them to the minimum and maximum. See [The box and whisker plot, fences and outliers](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/).
+- The eight values 11, 12, 13, 16, 16, 17, 17, 18 have fences 5.125 and 24.125. The slide prints 5 and 25, which belong to the nine values that include 21. See [The box and whisker plot, fences and outliers](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/).
+- In the latency example (12 response times, one of them 65) the upper fence is 42.25. A handwritten note has 42.5. See [The box and whisker plot, fences and outliers](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/).
+- A weighted coin still gives both results, so tossing it is a random experiment. Only a coin that cannot give one side, such as one with two heads, is not. Class used a coin so biased that it always lands heads. See [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/).
+- An event is a set of outcomes; one slide calls it an outcome. The complement of $A$ is the set of outcomes not in $A$; a handwritten note says "all events other than A". See [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/).
+- The classical and empirical definitions are two different methods: one counts equally likely outcomes, the other counts results of trials. Class called them the same. See [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
+- The law of large numbers says the fraction of heads comes close to one half. It is seldom exactly one half. See [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
+- Two dice, "neither 7 nor 11": the answer is 28/36 = 7/9. The long sum includes the sum 12, which class left out. See [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/).
+- Passing at least one exam: the chance of passing mathematics is 4/9. The given 5/9 is the chance of not passing, and class first used it as the chance of passing. See [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/).
+- Mutually exclusive events with chances above zero are always dependent. Class said the two ideas have no connection. The slide's comparison table has a misprint in the independent column (it says "mutually exclusive" there) and draws its mutually exclusive events overlapping. See [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
 
-## To check
+## For the exam
 
-Every page of this week is a draft until it is approved. The voice was approved on week 1's [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+The counts are from 13 past mid-semester papers of 30 marks each. The exam is closed book, and any calculator except a programmable one is allowed. Show your steps: they carry marks.
 
-The lecturer shared no slides, so the slides were read off the recording, with the red ink written on them typed out.
+### Quartiles and outliers
 
-Where the pages differ from what was said in class, on purpose:
+In 6 of the 13, all six papers since January 2025, usually for 3 marks.
 
-- [Range, variance and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/): the square root is taken to get back to the units of the data. Class said it makes the measure more accurate. The check "a sample has less variability than a population" is given as true on average, as the slide has it; class called it not valid.
-- [Quartiles](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/): at a position ending in .25 a quarter of the gap is added, and at .75 three quarters. Class divided the gap by 4 both times; the answers agreed only because the two neighbours were equal.
-- [The box and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/): a whisker stops at the furthest value inside the fences, as in the Machine Learning notes. The slide draws the whiskers to the minimum and maximum. The eight values of the outlier example have fences 5.125 and 24.125; the slide prints 5 and 25, which belong to the nine values of the slide before. A lower fence cannot lie above the first quartile, so the example of a fence at 59 for the noise data is replaced.
-- [Random experiments](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): a coin with two heads stands in for "a coin biased so that it always lands heads". A weighted coin still gives both results, so it is still a random experiment.
-- [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): the classical and the empirical definitions are different methods. Class called them one and the same. The fraction of heads tends to one half; it is seldom exactly one half.
-- [Five probability problems](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/): the long sum for "neither 7 nor 11" includes a sum of 12, which the working in class left out. The chance of passing mathematics is $\frac{4}{9}$; $\frac{5}{9}$ was used at first in class.
-- [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/): mutually exclusive events with chances above zero are never independent. Class said the two ideas have no connection. The slide's comparison table has a misprint in its independent column and draws its mutually exclusive events overlapping; both are put right.
+- You get 10 to 15 raw values. Give the five point summary, or the quartiles and the interquartile range, then often the outliers by the 1.5 rule.
+- The mean and the standard deviation are often asked too. Use the sample one, dividing by $n - 1$.
+- One key gives half a mark each for the sorted data, the quartiles, the interquartile range, the lower fence, the upper fence and the conclusion.
+- The two latest papers add 2 marks for a comment in words: centre, spread, outlier, and what they mean for the situation.
+- An older form gives a summary table and asks for three or four remarks. The coefficient of variation is one of them: the smallest is the most consistent.
+- Two papers ask what the five numbers say about the shape. Find the side with the long tail yourself: one key calls a set right-skewed although its median (4.50) is above its mean (4.29) and its long side is the low one.
+- None of the 13 asked for a box plot to be drawn.
 
-Added beyond the class, to confirm you want them:
+Past keys use two quartile rules: the positions $k(n+1)/4$, and the median of each half. Write down which one you use, because the rule can change the answer. The December 2025 paper had 4, 7, 19, 20, 23, 25, 30, 30, 40, 56. By the median of each half the upper fence is 46.5 and 56 is an outlier. By the position rule the upper fence is 57.25 and it is not. That key shows both.
 
-- why $n - 1$, shown on every pair of values drawn from a population of three (page 01)
-- the same quartiles under two other rules, the one in the Machine Learning notes and NumPy's default (page 02)
-- the second and fifth practice problems, worked under Answers (page 03)
-- the Java view of a set and its operations (page 04)
-- a loaded die, where counting faces gives the wrong probability (page 05)
-- one pair of independent events, since every example in class came out dependent (page 07)
+### Unions, complements and Venn regions
 
-One answer is the writer's own reading, because class put the explanation off: why counting a word in a text is a random experiment (page 04). Say if it reads wrong to you.
+In 8 of the 13, three of the newest four among them, for 2 to 5 marks.
 
-Two questions cannot be made out in the recording, at 0:14:09 and 1:00:59, and are in no page.
+- Two events: "only A", "only B", "neither". See [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
+- A table of set probabilities to fill in and check, in two papers. Both is the union minus the two "only" parts. Each event is its "only" part plus both. Give the symbol, the number and the reason.
+- Three events: at least one, exactly two, exactly one, none. In four papers. The chance of $A$ and $B$ includes the cases where all three happen, so it is not "exactly two". These are in week 3: [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/) and [Conditional probability explorer](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-conditional-probability-explorer/).
 
-Every demo needs to be tried with a finger on a phone.
+### Independent against mutually exclusive
 
-## Course notes
+In 5 of the 13, none of the newest four, for 3 or 4 marks.
 
-- This subject and Mathematical Foundations teach the calculations by hand. In practice a library does them; the aim is to know what the library computes.
-- Calculators in the exams: probably non-programmable ones only. The recording is unclear, so check.
-- Two practice problems were shown and left to try: the fat in 20 chicken sandwiches, and waiting times at two bank branches. Both are worked on [the box and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/).
-- Set for the next class: find two events that are independent and mutually exclusive, and two that are independent and not mutually exclusive. The answers are on [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
-- Still to come: the unbiased estimate in full, examples of the word-count kind, and independent events in more depth in the next class.
+- True or false with a reason, such as "mutually exclusive events are independent". In three papers. Give an example of each kind, such as odd and even on one die, and heads on each of two coins.
+- The chance of both, one and neither of two independent events. If you multiply chances and the question does not say the events are independent, write that you assume it.
+
+### Counting
+
+In 1 of the 13, for 2 marks: the number of defective items in a draw without replacement. The combination is needed again for the binomial distribution. See [Counting: permutations and combinations](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/09-counting-permutations-and-combinations/).
+
+### Practise by hand
+
+- The five point summary, fences and sample standard deviation of 10 to 15 unsorted values, with two sentences on what they say.
+- $A$ or $B$ has chance 0.40, only $A$ 0.15, only $B$ 0.10. Find the chance of both, of $A$ and of $B$. (Answers: 0.15, 0.30, 0.25.)
+- A short proof that mutually exclusive events with chances above zero are not independent.
+- The chances of 0, 1, 2 and 3 defectives when 4 items are drawn from 10, of which 3 are defective. (Answers: 1/6, 1/2, 3/10, 1/30.)
+
+All topics, ranked, with practice questions: [Statistical Methods: mid-sem revision](/library/ai-ml-course/semester-1/mid-sem-revision/03-statistical-methods/).

@@ -217,7 +217,7 @@ $$
 10 \times 0.02304 = 0.2304
 $$
 
-The combination $\binom{n}{k}$ counts the sequences, and the powers give the chance of any single one. A later post builds the binomial distribution on exactly this idea.
+The combination $\binom{n}{k}$ counts the sequences, and the powers give the chance of any single one. The [binomial distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions/) is built on exactly this idea.
 
 ## Probabilities by counting: a committee
 
