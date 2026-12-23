@@ -1,114 +1,179 @@
 ---
 title: "[Draft] Trace, eigenvalues and eigenvectors"
 date: 2026-11-22
-description: "The trace of a square matrix and its four rules, then the directions a matrix only stretches or shrinks: what eigenvalues and eigenvectors are, why they come from a determinant, and a 2 by 2 example worked in full."
+description: "The trace of a matrix, the eigenvalue equation, the characteristic polynomial, and a four-step procedure for finding eigenvalues and eigenvectors of a square matrix."
 ---
 
-An eigenvector of a square matrix is a direction that the matrix only stretches or shrinks: multiplying the vector by the matrix gives a multiple of the same vector, and that multiple is its eigenvalue. Principal component analysis (PCA) in machine learning keeps the directions in which the data spread out most ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)), and those directions are eigenvectors of a matrix built from the data. First comes the trace, a number that reappears in the eigenvalue equation; eigenvalues are then found with the determinant ([The determinant: minors, cofactors and expansion](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/)).
+Multiply a matrix by a vector and you usually get a vector that points in a new direction. But some directions are special: the matrix sends the vector straight back along the same line, only stretched, shrunk, flipped, or collapsed to zero. Those special directions are called **eigenvectors**, and the multiplier for each one is its **eigenvalue**.
 
-## The trace
+Where does this come up in machine learning? Principal component analysis, [PCA](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/), keeps the directions in which the data spread out most. Those directions turn out to be eigenvectors of a symmetric matrix built from the data.
 
-The **trace** of a square matrix is the sum of the entries on its main diagonal, the entries whose row number equals their column number. It is written $\operatorname{tr}(A)$, said "trace of A". Like the determinant, it exists only for square matrices.
+This post works through how to find eigenvalues and eigenvectors by hand, starting from a simpler idea, the trace, that appears inside the eigenvalue equation. Throughout, matrices are square with real entries unless a specific size is given, and $(2, 1)$ written in a line of text means the column vector with entries 2 and 1.
+
+## Trace
+
+The **trace** of a square matrix is the sum of the entries on its main diagonal, where the row number equals the column number. It is written $\operatorname{tr}(A)$ and read "trace of A."
+
+For an $n \times n$ matrix $A$, with $a_{ii}$ meaning the entry in row $i$, column $i$:
+
+$$
+\begin{aligned}
+\operatorname{tr}(A)
+&= \sum_{i=1}^{n} a_{ii} \\
+&= a_{11} + a_{22}
+  + \dots + a_{nn}
+\end{aligned}
+$$
+
+The $\sum$ notation means: add up the terms for every value of $i$ from 1 to $n$.
+
+Like the [determinant](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/), the trace is defined only for square matrices. A $2 \times 3$ matrix has no trace, because it is not square.
 
 ```figure
 trace
-The boxed entries of the square matrix are its diagonal, and their sum is the trace. The 2 by 3 matrix is not square, so it has no trace.
+Left: a 3 by 3 matrix with its diagonal boxed, trace 6. Right: a 2 by 3 matrix, not square, so no trace.
 ```
 
-For an $n \times n$ matrix $A$ with entries $a_{ij}$,
+### Four rules for the trace
 
-$$
-\operatorname{tr}(A) = \sum_{i=1}^{n} a_{ii} = a_{11} + a_{22} + \dots + a_{nn}
-$$
+Each rule needs certain conditions on the matrices involved.
 
-where $a_{ii}$ is the entry in row $i$ and column $i$, and $\sum$ adds the terms for $i = 1$ up to $n$.
+**Rule 1.** If $A$ and $B$ are both $n \times n$, then $\operatorname{tr}(A + B) = \operatorname{tr}(A) + \operatorname{tr}(B)$. The reason: matrices add entry by entry, so their diagonals add entry by entry.
 
-Four rules follow. Matrices of the same size add entry by entry, so their diagonals add; a number $\alpha$ multiplies every entry, the diagonal included ($\alpha = 0$ too); and the identity $I_n$ has $n$ ones on its diagonal.
+**Rule 2.** For any number $\alpha$ (including 0) and any square matrix $A$, $\operatorname{tr}(\alpha A) = \alpha \operatorname{tr}(A)$. Every entry is multiplied by $\alpha$, including the diagonal ones. For a $2 \times 2$ matrix: $\alpha a_{11} + \alpha a_{22} = \alpha(a_{11} + a_{22})$.
 
-$$
-\begin{aligned}
-\operatorname{tr}(A + B) &= \operatorname{tr}(A) + \operatorname{tr}(B) \\
-\operatorname{tr}(\alpha A) &= \alpha \operatorname{tr}(A) \\
-\operatorname{tr}(I_n) &= n \\
-\operatorname{tr}(AB) &= \operatorname{tr}(BA)
-\end{aligned}
-$$
+**Rule 3.** $\operatorname{tr}(I_n) = n$, where $I_n$ is the $n \times n$ identity matrix (1 on every diagonal entry, 0 elsewhere). The diagonal has $n$ ones, and they add to $n$.
 
-In the fourth rule $A$ and $B$ need not be square: if $A$ is $n \times k$ and $B$ is $k \times n$, then $AB$ is $n \times n$ and $BA$ is $k \times k$, and their traces are still equal. Predict the size of each product before looking.
+**Rule 4.** If $A$ is $n \times k$ and $B$ is $k \times n$, then $\operatorname{tr}(AB) = \operatorname{tr}(BA)$. Neither $A$ nor $B$ needs to be square. The product $AB$ is $n \times n$ and $BA$ is $k \times k$, so when $n \neq k$ the two products have different sizes, yet the same trace. If the sizes do not match the pattern ($n \times k$ and $k \times n$), at least one of the two products either does not exist or is not square, and the rule says nothing.
+
+Why does rule 4 hold? Both $\operatorname{tr}(AB)$ and $\operatorname{tr}(BA)$ add up exactly the same products $a_{ij} b_{ji}$, for every $i$ from 1 to $n$ and every $j$ from 1 to $k$, in a different grouping order.
+
+Before the example below: if $A$ is $2 \times 3$ and $B$ is $3 \times 2$, what are the sizes of $AB$ and $BA$?
+
+Take $A$ with rows $(1, 2, 0)$ and $(0, 1, 3)$, and $B$ with rows $(1, 0)$, $(2, 1)$, $(0, 1)$.
+
+$AB$ is $2 \times 2$ with rows $(5, 2)$ and $(2, 4)$. Its trace is $5 + 4 = 9$.
+
+$BA$ is $3 \times 3$ with rows $(1, 2, 0)$, $(2, 5, 3)$, $(0, 1, 3)$. Its trace is $1 + 5 + 3 = 9$.
+
+Different sizes, same trace.
 
 ```figure
 trab
-A 2 by 3 matrix times a 3 by 2 matrix, in both orders. AB is 2 by 2 and BA is 3 by 3, and both diagonals add up to 9.
+A is 2 by 3, B is 3 by 2. AB is 2 by 2 with trace 9, BA is 3 by 3 with trace 9.
 ```
-
-If the sizes do not match in this way, one product does not exist and the rule says nothing.
 
 ## One matrix, two vectors
 
-Multiplying a vector by a matrix usually turns it to a new direction. Take
+Consider the matrix
 
 $$
-A = \begin{bmatrix} 3 & -2 \\ 1 & 0 \end{bmatrix}, \qquad
-u = \begin{bmatrix} -1 \\ 1 \end{bmatrix}, \qquad
+A = \begin{bmatrix}
+3 & -2 \\ 1 & 0
+\end{bmatrix}
+$$
+
+and two vectors:
+
+$$
+u = \begin{bmatrix} -1 \\ 1 \end{bmatrix},
+\quad
 v = \begin{bmatrix} 2 \\ 1 \end{bmatrix}
 $$
 
-and work out $Au$ and $Av$ before reading on: each entry is a row of $A$ times the column vector.
+Before reading on, try computing $Au$ and $Av$ yourself. Each entry of the result is one row of $A$ times the column vector.
 
 $$
 \begin{aligned}
-Au &= \begin{bmatrix} 3(-1) + (-2)(1) \\ 1(-1) + 0(1) \end{bmatrix} = \begin{bmatrix} -5 \\ -1 \end{bmatrix} \\[6pt]
-Av &= \begin{bmatrix} 3(2) + (-2)(1) \\ 1(2) + 0(1) \end{bmatrix} = \begin{bmatrix} 4 \\ 2 \end{bmatrix} = 2v
+Au &= \begin{bmatrix}
+3(-1) + (-2)(1) \\
+1(-1) + 0(1)
+\end{bmatrix} \\
+&= \begin{bmatrix} -5 \\ -1 \end{bmatrix}
+\\[6pt]
+Av &= \begin{bmatrix}
+3(2) + (-2)(1) \\
+1(2) + 0(1)
+\end{bmatrix} \\
+&= \begin{bmatrix} 4 \\ 2 \end{bmatrix}
+= 2v
 \end{aligned}
 $$
 
+Look at $Au = (-5, -1)$. Is that a multiple of $u = (-1, 1)$? The first entry would need the multiplier to be 5, but the second entry would need it to be $-1$. No single number works, so $Au$ is not a multiple of $u$. The matrix sent $u$ to a completely new direction.
+
+Now look at $Av = (4, 2) = 2v$. The result lands right back on $v$, only twice as long. That is the kind of vector we care about.
+
 ```figure
 uv
-The same matrix on two vectors, on the same axes. u, in the second quadrant, is sent to (−5, −1) in the third: a new direction. v is sent to (4, 2), on its own line and twice as long.
+Top: u and Au point in different directions. Bottom: v and Av lie on the same line through the origin, with Av twice as long.
 ```
 
-$Au$ is not a multiple of $u$: it would need the factor 5 in the first entry and $-1$ in the second.
-
-The vectors of interest are the ones like $v$, which the matrix only stretches or shrinks. Another matrix could give $Av = 10v$ or $Av = 0.3v$. A negative multiple turns the vector to point the opposite way along the same line, and the multiple 0 sends it to the zero vector.
+The multiplier does not have to be 2. For other matrices or other special vectors, $Av$ could be $10v$ (stretched far out), $0.3v$ (shrunk), $-v$ (flipped to the opposite direction along the same line), $0$ (the zero vector), or simply $v$ itself (multiplier 1, unchanged). Every scalar multiple of $v$ stays on the line through the origin and $v$.
 
 ```figure
 line
-Multiples of v laid along the line through 0 and v. Every multiple, larger, smaller or negative, stays on that one line.
+The line through the origin and v, with multiples marked: minus v (flipped), 0, 0.3v (shrunk), v, 2v (stretched), and 10v further along.
 ```
 
-## Eigenvalues and eigenvectors
+## Definition
 
-A square matrix $A$, an $n \times n$ matrix, has an **eigenvector** $x$ with **eigenvalue** $\lambda$ (the Greek letter lambda, a number) when
+Let $A$ be an $n \times n$ matrix. A non-zero vector $x$ is an **eigenvector** of $A$ with **eigenvalue** $\lambda$ (a number; $\lambda$ is the Greek letter lambda) when
 
 $$
 Ax = \lambda x, \qquad x \neq 0
 $$
 
-The two conditions are: (1) $Ax$ is a multiple of $x$, and the multiple is $\lambda$; (2) $x$ is not the zero vector. Eigenvalues are also called **characteristic values**. In the example, $v = (2, 1)$ is an eigenvector of $A$ with eigenvalue 2.
+The eigenvalue is also called a **characteristic value**.
 
-Each condition rules something out. $u = (-1, 1)$ fails condition 1, since $Au$ is not a multiple of $u$. The zero vector fails condition 2: $A0 = \lambda 0$ is true for every number $\lambda$, so allowing it would make every number an eigenvalue and the word would mean nothing.
+In the example above, $v = (2, 1)$ is an eigenvector of $A$ with eigenvalue 2.
 
-The eigenvalue need not be a real number even when every entry of $A$ is. The matrix $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ turns every vector of the plane by 90 degrees, so no non-zero vector stays on its own line, and it has no real eigenvalue; its eigenvalues are the complex numbers $i$ and $-i$. A symmetric matrix, one equal to its own transpose ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)), always has real eigenvalues ([Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/)).
+Two conditions are built into the definition, and each one rules something out:
 
-Sort these before opening the answers: which of $(1, 1)$, $(4, 2)$, $(0, 0)$ and $(1, 0)$ are eigenvectors of $A = \begin{bmatrix} 3 & -2 \\ 1 & 0 \end{bmatrix}$, and with what eigenvalue?
+1. $Ax$ must be a scalar multiple of $x$. The vector $u = (-1, 1)$ fails this condition.
+2. $x$ must not be the zero vector. Why? Because $A \cdot 0 = \lambda \cdot 0$ is true for every number $\lambda$, so every number would count as an eigenvalue and the word would carry no information.
+
+An eigenvalue is allowed to be 0 (you will see one shortly). An eigenvector is never the zero vector.
+
+### Multiples of an eigenvector
+
+If $x$ is an eigenvector of $A$ with eigenvalue $\lambda$, then $cx$ is also an eigenvector with the same eigenvalue, for every $c \neq 0$:
+
+$$
+\begin{aligned}
+A(cx) &= c(Ax) \\
+&= c(\lambda x)
+  = \lambda(cx)
+\end{aligned}
+$$
+
+The first step uses the fact that a scalar can be moved out of a matrix product. The requirement $c \neq 0$ keeps $cx$ from being the zero vector.
+
+So $2x$, $-3x$, $10x$, $100x$ are all eigenvectors with the same eigenvalue. Any one of them can serve as the answer. Note that scaling the eigenvalue instead (asking about $Ax = 5\lambda x$, for instance) does not give you a new eigenvector in general; only the vector itself can be scaled.
+
+### Can eigenvalues be complex?
+
+The eigenvalue need not be a real number, even when every entry of $A$ is real. Consider the matrix
+
+$$
+\begin{bmatrix}
+0 & -1 \\ 1 & 0
+\end{bmatrix}
+$$
+
+This matrix rotates every vector in the plane by 90 degrees anticlockwise. No non-zero vector in the plane lands back on its own line, so there is no real eigenvalue. Its eigenvalues are the complex numbers $i$ and $-i$, where $i^2 = -1$.
+
+A real [symmetric matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) (one that equals its own transpose) always has real eigenvalues. The reason is given in a [later post on symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/).
+
+Which of $(1, 1)$, $(4, 2)$, $(0, 0)$, $(1, 0)$ are eigenvectors of the matrix $A$ with rows $(3, -2)$ and $(1, 0)$, and with what eigenvalue?
 
 > **Answers.**
 >
-> $(1, 1)$: $A(1, 1) = (1, 1)$, an eigenvector with eigenvalue 1. $(4, 2)$: it is $2v$, and $A(4, 2) = (8, 4) = 2(4, 2)$, an eigenvector with eigenvalue 2. $(0, 0)$: never an eigenvector. $(1, 0)$: $A(1, 0) = (3, 1)$, not a multiple of $(1, 0)$, so no.
+> $(1, 1)$: $A(1, 1) = (1, 1)$. Yes, eigenvalue 1. $(4, 2)$: this is $2v$. $A(4, 2) = (8, 4) = 2(4, 2)$. Yes, eigenvalue 2. $(0, 0)$: never an eigenvector, by definition. $(1, 0)$: $A(1, 0) = (3, 1)$, which is not a multiple of $(1, 0)$. No.
 
-## Any non-zero multiple is an eigenvector too
+## From the definition to a determinant
 
-If $x$ is an eigenvector of $A$ with eigenvalue $\lambda$, then so is $cx$ for every number $c \neq 0$:
-
-$$
-A(cx) = c(Ax) = c(\lambda x) = \lambda(cx)
-$$
-
-A number can be moved out of a matrix product, which allows the first step, and $c \neq 0$ keeps $cx$ non-zero. So $2x$, $-3x$, $10x$ and $100x$ all have the same eigenvalue, and any one of them can be given as the answer.
-
-## Why the eigenvalues make a determinant zero
-
-Eigenvalues are found before eigenvectors, by turning $Ax = \lambda x$ into a homogeneous system, a system whose right-hand side is all zeros ([Homogeneous systems: Ax = 0](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/)).
+The strategy is to find the eigenvalues first, then go back and find the eigenvectors. To find eigenvalues, rewrite $Ax = \lambda x$ as a [homogeneous system](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/) (one where the right-hand side is all zeros):
 
 $$
 \begin{aligned}
@@ -119,59 +184,141 @@ Ax - \lambda I x &= 0 \\
 \end{aligned}
 $$
 
-The third line writes $\lambda x$ as $\lambda I x$, the same vector since $Ix = x$, so that $x$ can be taken out: a matrix minus a number, $A - \lambda$, is not defined. $I$ is the identity of the same size as $A$: $I_2$ for a $2 \times 2$ matrix, $I_3$ for a $3 \times 3$.
+The third line needs a word of explanation. We cannot write $A - \lambda$ because subtracting a number from a matrix is not defined. Instead we use $\lambda I x = \lambda x$ (since $Ix = x$) to turn the scalar $\lambda$ into the matrix $\lambda I$, where $I$ is the identity of the same size as $A$ ($I_2$ for a $2 \times 2$ matrix, $I_3$ for a $3 \times 3$). That lets us factor out $x$ in the fourth line.
 
-Call $B = A - \lambda I$. The system $Bx = 0$ always has the solution $x = 0$, and the question is whether it has any other.
+Write $B = A - \lambda I$. The system $Bx = 0$ always has the solution $x = 0$. The question is whether it has any other solution.
+
+- If $\det B \neq 0$, then $B$ has [full rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/) $n$, and $x = 0$ is the only solution. No eigenvector exists for this $\lambda$.
+- If $\det B = 0$, then $B$ is singular and its [rank is below $n$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/), the number of unknowns. That means there is at least one free variable, so infinitely many solutions exist, including non-zero ones. Those non-zero solutions are eigenvectors.
 
 ```figure
 fork
-The system splits on the determinant of its matrix. Only det = 0 leaves a free variable, and so a non-zero x: an eigenvector.
+The system (A minus lambda I)x = 0 splits into two cases. Determinant not 0 leads to only x = 0, no eigenvector. Determinant 0 leads to a free variable and eigenvectors.
 ```
 
-When $\det B \neq 0$, $B$ has full rank $n$, and the only solution is $x = 0$ ([What row operations do to a determinant, and full rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/)). When $\det B = 0$ ($B$ is singular), the rank is less than $n$, the number of unknowns, so a variable is free and there are infinitely many solutions ([Rank, and telling how many solutions a system has](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)). So $\lambda$ is an eigenvalue exactly when
+This gives the key condition. For a square matrix $A$, the number $\lambda$ is an eigenvalue exactly when
 
 $$
-\det(A - \lambda I) = |A - \lambda I| = 0
+\det(A - \lambda I) = 0
 $$
 
-Worked out, the determinant $|A - \lambda I|$ is a polynomial in $\lambda$, called the **characteristic polynomial** of $A$. Setting it to 0 gives the **characteristic equation**, and its roots are the eigenvalues.
+The same determinant is also written $|A - \lambda I|$.
 
-## The 2 by 2 case: trace and determinant
+When you expand $|A - \lambda I|$ using the [determinant rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/), you get a polynomial in $\lambda$ of degree $n$. This is the **characteristic polynomial** of $A$. Setting it to zero gives the **characteristic equation**, and its roots are the eigenvalues.
 
-For a general $2 \times 2$ matrix, subtracting $\lambda I$ changes only the diagonal:
+## The 2 by 2 case
+
+For a general $2 \times 2$ matrix
 
 $$
-A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}, \qquad
-A - \lambda I = \begin{bmatrix} a - \lambda & b \\ c & d - \lambda \end{bmatrix}
+A = \begin{bmatrix}
+a & b \\ c & d
+\end{bmatrix}
 $$
 
-The determinant of a $2 \times 2$ matrix is $ad - bc$, so
+subtracting $\lambda I$ changes only the diagonal:
+
+$$
+A - \lambda I = \begin{bmatrix}
+a - \lambda & b \\
+c & d - \lambda
+\end{bmatrix}
+$$
+
+The $2 \times 2$ determinant is the first diagonal product minus the other:
 
 $$
 \begin{aligned}
-|A - \lambda I| &= (a - \lambda)(d - \lambda) - bc \\
-&= \lambda^2 - (a + d)\lambda + (ad - bc)
+|A - \lambda I|
+&= (a - \lambda)(d - \lambda) \\
+&\quad - bc \\
+&= \lambda^2 - (a + d)\lambda \\
+&\quad + (ad - bc)
 \end{aligned}
 $$
 
-and $a + d$ is the trace of $A$ and $ad - bc$ its determinant. The characteristic equation of every $2 \times 2$ matrix is therefore
+Notice what appears: $a + d$ is the trace, and $ad - bc$ is the determinant of $A$. So the characteristic equation of every $2 \times 2$ matrix is
 
 $$
-\lambda^2 - \operatorname{tr}(A)\,\lambda + \det A = 0
+\begin{aligned}
+\lambda^2
+  &- \operatorname{tr}(A)\,\lambda \\
+  &+ \det A = 0
+\end{aligned}
 $$
 
-a quadratic, with two roots $\lambda_1$ and $\lambda_2$ (they can be equal, or complex). A quadratic $\lambda^2 - s\lambda + p$ has roots that add up to $s$ and multiply to $p$, so $\lambda_1 + \lambda_2 = \operatorname{tr}(A)$ and $\lambda_1 \lambda_2 = \det A$: a quick check on any answer. For $A = \begin{bmatrix} 3 & -2 \\ 1 & 0 \end{bmatrix}$ the trace is 3 and the determinant is $0 - (-2) = 2$, so $\lambda^2 - 3\lambda + 2 = (\lambda - 1)(\lambda - 2) = 0$: the eigenvalues 2 and 1 of the sorting question.
+This is a quadratic in $\lambda$, so it has two roots $\lambda_1$ and $\lambda_2$ (which may be equal or complex). A standard fact about quadratics $\lambda^2 - s\lambda + p = 0$ is that the roots add to $s$ and multiply to $p$. Applied here:
 
-## The procedure, in four steps
+$$
+\begin{aligned}
+\lambda_1 + \lambda_2
+  &= \operatorname{tr}(A) \\
+\lambda_1 \lambda_2
+  &= \det A
+\end{aligned}
+$$
 
-Every eigen problem is solved with the same four steps:
+These two identities give a quick check on any eigenvalue calculation.
 
-1. Form $A - \lambda I$: subtract $\lambda$ from each diagonal entry.
-2. Write the characteristic equation $|A - \lambda I| = 0$.
-3. Solve it for the eigenvalues $\lambda_1, \lambda_2, \dots$, and list them from largest to smallest.
-4. For each eigenvalue in turn, put it into $A - \lambda I$ and solve $(A - \lambda I)x = 0$ for the eigenvectors.
+**Example.** The matrix with rows $(3, -2)$ and $(1, 0)$ has trace 3 and determinant $3 \cdot 0 - (-2) \cdot 1 = 2$.
 
-The order in step 3 is a habit to keep: the singular value decomposition, met later in the course, needs its values from largest to smallest. Step 4 solves a homogeneous system, so the right-hand side stays zero and needs no augmented column. The same steps in code, for a $2 \times 2$ matrix with real eigenvalues:
+$$
+\begin{aligned}
+\lambda^2 - 3\lambda + 2 &= 0 \\
+(\lambda - 1)(\lambda - 2) &= 0
+\end{aligned}
+$$
+
+Eigenvalues 1 and 2, the same two that appeared in the eigenvector questions above.
+
+## The same two facts for any size
+
+For every $n \times n$ matrix, with eigenvalues $\lambda_1, \dots, \lambda_n$ (each root counted as many times as it repeats, complex ones included):
+
+$$
+\begin{aligned}
+\operatorname{tr}(A)
+  &= \sum_{i=1}^{n} \lambda_i \\
+\det A
+  &= \prod_{i=1}^{n} \lambda_i
+\end{aligned}
+$$
+
+The symbol $\prod$ means "multiply all the terms," just as $\sum$ means "add all the terms."
+
+The reasoning starts from the fact that the characteristic polynomial has degree $n$ and splits into $n$ linear factors (one per root, allowing complex roots):
+
+$$
+\det(A - \lambda I)
+  = \prod_{i=1}^{n} (\lambda_i - \lambda)
+$$
+
+**Determinant identity.** Set $\lambda = 0$ on both sides. The left side becomes $\det A$. The right side becomes $\prod \lambda_i$. They are equal.
+
+**Trace identity.** Compare the coefficient of $\lambda^{n-1}$ on the two sides. On the right, you get it by taking the $-\lambda$ factor from $n - 1$ of the brackets and the $\lambda_i$ from the remaining one; that gives $(-1)^{n-1} \sum \lambda_i$. On the left, only the product of the diagonal entries $(a_{ii} - \lambda)$ reaches the power $\lambda^{n-1}$; every other term of the determinant misses at least two diagonal entries, so it contributes at most $\lambda^{n-2}$. The diagonal product gives $(-1)^{n-1} \sum a_{ii}$. Equal coefficients, equal sums.
+
+**Check 1.** The matrix with rows $(2, 1)$ and $(1, 2)$ has eigenvalues 3 and 1. Trace: $4 = 3 + 1$. Determinant: $4 - 1 = 3 = 3 \times 1$.
+
+**Check 2.** The $3 \times 3$ matrix with rows $(5, 4, 2)$, $(4, 5, 2)$, $(2, 2, 2)$ has eigenvalues 10, 1, 1 (the 1 counted twice). Trace: $5 + 5 + 2 = 12 = 10 + 1 + 1$. Determinant: $10 = 10 \times 1 \times 1$. (This matrix is [worked through in full](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/) in the post on repeated eigenvalues and multiplicity.)
+
+**A consequence:** 0 is an eigenvalue of $A$ exactly when $\det A = 0$, because the product of the eigenvalues equals the determinant.
+
+## The procedure
+
+Here is the method, step by step, for any square matrix.
+
+1. **Form** $A - \lambda I$: subtract $\lambda$ from each diagonal entry of $A$.
+2. **Characteristic equation:** set $|A - \lambda I| = 0$.
+3. **Solve** for $\lambda_1, \lambda_2, \dots$ and list them from largest to smallest (when they are real).
+4. **For each distinct eigenvalue** in turn: substitute it back into $A - \lambda I$ and solve the homogeneous system $(A - \lambda I)x = 0$ for the eigenvectors.
+
+The ordering in step 3, largest first, is a habit rather than a requirement of the method itself. It matters later: the [singular value decomposition](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/03-the-singular-value-decomposition/) needs its values arranged largest first.
+
+In step 4, the right-hand side is zero, so it stays zero under row operations. There is no augmented column to carry along.
+
+### In code
+
+For a $2 \times 2$ matrix with real eigenvalues, the procedure translates directly:
 
 ```js
 // Step 1 to 3: the eigenvalues of [[a, b], [c, d]] from
@@ -198,69 +345,121 @@ eigenvector2(1, 1, 1, 1, 2);      // [1, 1]
 eigenvector2(1, 1, 1, 1, 0);      // [1, -1]
 ```
 
-## A worked example
+The variable `disc` is $\operatorname{tr}(A)^2 - 4\det A$, the discriminant under the square root. When it is negative, the roots are complex and the function returns `null`.
 
-Find the eigenvalues and eigenvectors of
+A practical note: with decimal numbers, rounding errors rarely leave an exact zero. Compare against a small tolerance instead of using `!== 0`.
+
+The outputs match the worked example that follows.
+
+## Worked example
 
 $$
-A = \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}
+A = \begin{bmatrix}
+1 & 1 \\ 1 & 1
+\end{bmatrix}
 $$
 
-Before working, multiply $A$ by $(1, 1)$ and by $(1, -1)$ in your head; step 4 will find these same two vectors.
+Before working through the steps, try this in your head: multiply $A$ by $(1, 1)$ and by $(1, -1)$. Step 4 will find the same two vectors.
+
+### Steps 1 to 3: finding the eigenvalues
+
+Subtracting $\lambda$ from the diagonal gives $1 - \lambda$ on each diagonal entry and 1 elsewhere. The determinant by $ad - bc$, set to zero:
+
+$$
+\begin{aligned}
+(1 - \lambda)^2 - 1 &= 0 \\
+(1 - \lambda)^2 &= 1 \\
+1 - \lambda &= \pm 1 \\
+\lambda &= 2 \text{ or } 0
+\end{aligned}
+$$
+
+Moving the 1 across and taking a square root is shorter than expanding the quadratic. The $\pm$ arises because a number whose square is 1 is either 1 or $-1$: the branch $1 - \lambda = 1$ gives $\lambda = 0$, and $1 - \lambda = -1$ gives $\lambda = 2$. Listed largest first: 2, 0.
 
 ```figure
 eig
-Steps 1 to 3 of the procedure, in panels a to e. The square is not expanded: a number whose square is 1 is either 1 or −1.
+Five panels showing the eigenvalue calculation for the all-ones matrix, ending with eigenvalues 2 and 0.
 ```
 
-The eigenvalues 2 and 0 pass the checks: $2 + 0$ is the trace $1 + 1$, and $2 \times 0$ is the determinant $1 - 1$.
+**Check:** $2 + 0 = 2$ matches the trace $1 + 1$, and $2 \times 0 = 0$ matches the determinant $1 - 1$.
 
-Step 4 starts with $\lambda = 2$. $x$ has as many entries as $A$ has columns, here $x_1$ and $x_2$ (three for a $3 \times 3$ matrix), and the zero on the right is the zero vector of that size.
+### Step 4: the eigenvectors
+
+The vector $x$ has as many entries as $A$ has columns. Here that means two entries, $x_1$ and $x_2$. (For a $3 \times 3$ matrix there would be three.) The zero on the right-hand side is the zero vector of the same size.
+
+**Eigenvalue** $\lambda = 2$. Substitute into $A - \lambda I$:
+
+$$
+A - 2I = \begin{bmatrix}
+-1 & 1 \\ 1 & -1
+\end{bmatrix}
+$$
+
+Add row 1 to row 2 ($R_2 \to R_2 + R_1$) to put a zero under the [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) $-1$. Row 2 becomes $(0, 0)$.
+
+Column 2 has no pivot, so $x_2$ is a free variable. Call it $k$. Row 1 says $-x_1 + k = 0$, giving $x_1 = k$.
+
+The general solution is $x = k(1, 1)$. Any $k \neq 0$ gives an eigenvector. Take $(1, 1)$.
+
+Check: $A(1, 1) = (2, 2) = 2 \cdot (1, 1)$.
 
 ```figure
 vec2
-Step 4 for the eigenvalue 2. One row operation makes row 2 all zeros, and every solution is a multiple of (1, 1).
+Five panels showing the eigenvector for eigenvalue 2: row reduction, the free variable, and the check.
 ```
 
-Why is $x_2$ free to be any number $k$?
+Why can $x_2$ be any number $k$?
 
 > **Answers.**
 >
-> After the row operation, the only non-zero row has its first non-zero entry, its pivot, in column 1. Column 2 has no pivot, so $x_2$ is a free variable and can take any value; $x_1$ then follows from row 1 ([Echelon form, reduced echelon form, pivots and free variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)).
+> After the row operation, the only non-zero row has its pivot (its first non-zero entry) in column 1. Column 2 has no pivot, so $x_2$ is a [free variable](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/). The value of $x_1$ then follows from row 1.
 
-The constant $k$ is any number except 0 and is left out of the answer: the eigenvector for $\lambda = 2$ is $(1, 1)$.
+**Eigenvalue** $\lambda = 0$. Try this one yourself before reading on.
 
-Now do $\lambda = 0$ yourself, the same way, before looking at the panels.
+$A - 0I = A$ itself: subtracting 0 changes nothing. Subtract row 1 from row 2 ($R_2 \to R_2 - R_1$): row 2 becomes $(0, 0)$.
+
+$x_2$ is free; call it $c$. Row 1 says $x_1 + c = 0$, so $x_1 = -c$.
+
+The general solution is $x = (-c, c) = -c(1, -1)$. The eigenvector is $(1, -1)$. (The factor $-c$ was pulled out only to avoid a minus sign in the first entry. Writing $(-1, 1)$ is equally correct.)
+
+Check: $A(1, -1) = (0, 0) = 0 \cdot (1, -1)$.
 
 ```figure
 vec0
-Step 4 for the eigenvalue 0. Subtracting 0 changes nothing, so the matrix is A itself. Every solution is a multiple of (1, −1).
+Five panels showing the eigenvector for eigenvalue 0: row reduction, the free variable, and the check.
 ```
 
-Taking out $-c$ only avoids a minus sign in the first entry; $(-1, 1)$ is an equally correct answer. An eigenvalue may be 0, as here, and only the eigenvector must be non-zero; $\lambda = 0$ is an eigenvalue exactly when $\det A = 0$.
+Eigenvalue 0 is allowed, and this matrix has one. Notice that $\det A = 0$ here, as the product-of-eigenvalues identity requires.
 
-## The eigenspace
+## Eigenspace
 
-The **eigenspace** of $A$ for an eigenvalue $\lambda$, written $E_\lambda$, is the set of all eigenvectors for $\lambda$ together with the zero vector. It is exactly the set of solutions of $(A - \lambda I)x = 0$, the null space of $A - \lambda I$, and so it is a subspace of $\mathbb{R}^n$, the space of all vectors with $n$ entries ([Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/)).
+The **eigenspace** of $A$ for an eigenvalue $\lambda$, written $E_\lambda$, is the set of all eigenvectors for that eigenvalue together with the zero vector. It is the set of all solutions to $(A - \lambda I)x = 0$, which is the [null space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $A - \lambda I$, and therefore a subspace of $\mathbb{R}^n$ (when $A$ is real and $\lambda$ is real). Here $\mathbb{R}^n$ means all vectors with $n$ real entries.
 
 $$
-E_\lambda = \{\, x \in \mathbb{R}^n : (A - \lambda I)x = 0 \,\}
+\begin{aligned}
+E_\lambda = \{\, & x \in \mathbb{R}^n : \\
+& (A - \lambda I)x = 0 \,\}
+\end{aligned}
 $$
 
-The zero vector is not an eigenvector, and it still belongs to $E_\lambda$, because a subspace must contain 0. In the example $E_2$ is every multiple $k(1, 1)$ and $E_0$ every multiple $k(1, -1)$, for any number $k$.
+The zero vector is not an eigenvector, but it still belongs to $E_\lambda$ because every subspace must contain 0.
+
+For the all-ones matrix: $E_2$ is every multiple $k(1, 1)$, and $E_0$ is every multiple $k(1, -1)$, with $k$ any number including 0.
 
 ```figure
 espace
-The two eigenspaces of the matrix with every entry 1. On the line through (1, 1) the matrix doubles every vector; on the line through (1, −1) it sends every vector to 0.
+Two eigenspaces of the all-ones matrix. E2 is the line through (1, 1), where every vector is doubled. E0 is the line through (1, minus 1), where every vector is sent to zero. The two lines cross at a right angle.
 ```
 
-The two lines meet at a right angle. This always happens for a symmetric matrix, for a reason given in [Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/). An eigenspace can also be larger than a line: a $3 \times 3$ matrix can have a whole plane of eigenvectors for one eigenvalue ([A 3 by 3 example, and algebraic and geometric multiplicity](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/)).
+Notice that the two eigenspaces meet at a right angle. This is true for every real [symmetric matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/), when the eigenvalues are different. The [spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/) explains why. It is not true for square matrices in general: the matrix with rows $(3, -2)$ and $(1, 0)$ has eigenvectors $(2, 1)$ and $(1, 1)$, and those two directions do not meet at a right angle.
 
-## Finding the directions by turning x
+An eigenspace can be larger than a line. A $3 \times 3$ matrix can have a [whole plane of eigenvectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/) for one eigenvalue.
 
-An eigenvector direction can also be found by looking: turn a vector $x$ of length 1 all the way round and watch for $Ax$ landing on the line of $x$. For $A = \begin{bmatrix} 3 & -2 \\ 1 & 0 \end{bmatrix}$ this happens along $(2, 1)$ at 26.6 degrees, along $(1, 1)$ at 45 degrees, and in their opposite directions; for the 90 degree turn, never.
+## Finding eigenvector directions by turning
 
-In the demo $x$ is orange and $Ax$ blue and dashed. Drag the slider or the tip of $x$; blue marks under the slider show where the two line up. For the first matrix, find which direction $A$ stretches and which it leaves the same length; then try the matrix of ones.
+There is another way to see eigenvectors, at least for a $2 \times 2$ matrix: take a vector $x$ of length 1, turn it all the way round, and watch for the angles where $Ax$ lands back on the line through the origin and $x$.
+
+The demo below lets you try this. The orange solid arrow is $x$ and the blue dashed arrow is $Ax$. Drag the slider or the tip of $x$ to rotate it. Blue marks under the slider show the angles where the two arrows line up, and the slider snaps to a mark when it is close. The readout says whether they are lined up (and gives the eigenvalue) or shows the angle between them. Three buttons at the bottom choose the matrix.
 
 ```js canvas title="Turn x around the circle" size=340x440 hide-code
 // A vector x of length 1 turns around a circle; the demo draws x and Ax.
@@ -447,50 +646,71 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-PCA's directions are the eigenvectors of a symmetric matrix built from the data. For a small matrix the procedure finds them by hand; for real data with many columns a library computes them with numerical methods.
+Things to try: with the first matrix (rows $(3, -2)$ and $(1, 0)$), which direction is stretched, and which keeps its length? The direction $(2, 1)$ is stretched to twice its length (eigenvalue 2), and $(1, 1)$ stays the same length (eigenvalue 1). The marks appear at about 26.6 degrees, 45 degrees, and their opposites, 206.6 and 225 degrees.
+
+Switch to the all-ones matrix. Along $(1, -1)$ the blue arrow $Ax$ vanishes: eigenvalue 0. The marks are at 45, 135, 225, and 315 degrees.
+
+Then try the 90-degree rotation matrix. No marks appear at all, because no real eigenvector exists.
+
+Returning to the broader picture: for a small matrix you can find eigenvectors by hand with the four-step procedure. When you work with real data in machine learning, as PCA does, the matrices have as many columns as there are features, and a library computes the eigenvectors by numerical methods rather than from the characteristic polynomial.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\operatorname{tr}(A)$ | "trace of A" | the sum of the diagonal entries |
-| $a_{ii}$ | "a i i" | the entry in row $i$, column $i$ |
-| $I_n$ | "I n" | the $n \times n$ identity matrix |
-| $\lambda$ | "lambda" | an eigenvalue |
-| $\lvert A - \lambda I \rvert$ | "det A minus lambda I" | the characteristic polynomial |
-| $E_\lambda$ | "E lambda" | the eigenspace for $\lambda$ |
-| $\mathbb{R}^n$ | "R n" | all vectors with $n$ real entries |
+| Symbol | How to say it, what it means |
+|---|---|
+| $\operatorname{tr}(A)$ | "trace of A": sum of the diagonal entries |
+| $a_{ii}$ | "a i i": entry in row $i$, column $i$ |
+| $I_n$ | "I n": the $n \times n$ identity matrix |
+| $\lambda$ | "lambda": an eigenvalue |
+| $\lvert A - \lambda I \rvert$ | "det A minus lambda I": the characteristic polynomial |
+| $\sum$, $\prod$ | "sum", "product": add the terms, multiply the terms |
+| $E_\lambda$ | "E lambda": the eigenspace for $\lambda$ |
+| $\mathbb{R}^n$ | "R n": all vectors with $n$ real entries |
 
 ## What to remember
 
-- The trace is the sum of the diagonal of a square matrix. $\operatorname{tr}(A + B) = \operatorname{tr}(A) + \operatorname{tr}(B)$, $\operatorname{tr}(\alpha A) = \alpha \operatorname{tr}(A)$, $\operatorname{tr}(I_n) = n$, and $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ even when $AB$ and $BA$ differ in size.
-- $Ax = \lambda x$ with $x \neq 0$: $x$ is an eigenvector, a direction $A$ only stretches, shrinks or flips, and $\lambda$ its eigenvalue. The eigenvalue may be 0; the eigenvector may not.
-- The eigenvalues solve $|A - \lambda I| = 0$, because $(A - \lambda I)x = 0$ has a non-zero solution only when $A - \lambda I$ is singular.
-- For a $2 \times 2$ matrix the equation is $\lambda^2 - \operatorname{tr}(A)\lambda + \det A = 0$; the eigenvalues add up to the trace and multiply to the determinant.
-- The procedure: form $A - \lambda I$, set its determinant to 0, solve for $\lambda$ (largest first), then solve $(A - \lambda I)x = 0$ for each $\lambda$. Any non-zero multiple of the answer is an eigenvector too.
-- The eigenspace $E_\lambda$ is the null space of $A - \lambda I$: the eigenvectors and 0.
-- A real matrix can have complex eigenvalues; a 90 degree turn has no real one.
+- **Trace:** sum of the diagonal, square matrices only. Four rules, among them $\operatorname{tr}(AB) = \operatorname{tr}(BA)$ even when $AB$ and $BA$ differ in size.
+- $Ax = \lambda x$, $x \neq 0$. A direction $A$ only stretches, shrinks, flips, or sends to zero. The eigenvalue may be 0; the eigenvector may not.
+- **Eigenvalues** are roots of $|A - \lambda I| = 0$. The reason: $(A - \lambda I)x = 0$ has a non-zero solution only when $A - \lambda I$ is singular, determinant 0.
+- **2 by 2:** $\lambda^2 - \operatorname{tr}(A)\lambda + \det A = 0$.
+- **Every square matrix:** eigenvalues add up to the trace, multiply to the determinant (repeats counted, complex ones included).
+- **Procedure:** form $A - \lambda I$, set determinant to 0, solve for $\lambda$ largest first, solve $(A - \lambda I)x = 0$ for each. Any non-zero multiple of an eigenvector is one too.
+- **Eigenspace** $E_\lambda$: the null space of $A - \lambda I$ (the eigenvectors and 0).
+- A real matrix can have complex eigenvalues. The 90-degree rotation has no real one.
 
 ## Test yourself
 
-1. For $A = \begin{bmatrix} 2 & 0 \\ 0 & 3 \end{bmatrix}$, say whether each is an eigenvector, and with what eigenvalue: $(1, 2)$, $(0, 5)$, $(-4, 0)$. Then sketch its eigenspaces on a pair of axes, each labelled with its eigenvalue.
-2. Find the eigenvalues and an eigenvector for each of $A = \begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$. Check the eigenvalues with the trace and the determinant.
-3. $A$ is $2 \times 5$, $B$ is $5 \times 2$ and $\operatorname{tr}(AB) = 7$. What are the sizes of $AB$ and $BA$, and what is $\operatorname{tr}(BA)$?
-4. Find the error: "$A0 = 3 \cdot 0$, so $3$ is an eigenvalue of every matrix, with eigenvector 0."
-5. Build a $2 \times 2$ matrix that is not diagonal and has eigenvalues 5 and 1. (Hint: choose its trace and determinant.)
-6. From week 1: why does a homogeneous system $Bx = 0$ with $\det B \neq 0$ have only the solution $x = 0$?
+1. Consider the matrix with rows $(2, 0)$ and $(0, 3)$. For each of $(1, 2)$, $(0, 5)$, $(-4, 0)$: is it an eigenvector, and if so, with what eigenvalue? Then sketch its eigenspaces on a pair of axes, labelling each with its eigenvalue.
+
+2. Find the eigenvalues and an eigenvector for each, for the matrix with rows $(4, 1)$ and $(2, 3)$. Check your answer with the trace and determinant.
+
+3. Two parts. (a) $A$ is $2 \times 5$, $B$ is $5 \times 2$, and $\operatorname{tr}(AB) = 7$. What are the sizes of $AB$ and $BA$, and what is $\operatorname{tr}(BA)$? (b) A $3 \times 3$ matrix has trace 6, determinant 0, and one eigenvalue equal to 4. What are the other two eigenvalues?
+
+4. Find the error: "$A \cdot 0 = 3 \cdot 0$, so 3 is an eigenvalue of every matrix, with eigenvector 0."
+
+5. Build a $2 \times 2$ matrix, not diagonal, whose eigenvalues are 5 and 1. Hint: what must the trace and determinant be?
+
+6. Let $B$ be a square matrix with $\det B \neq 0$. Why does $Bx = 0$ have only the solution $x = 0$?
 
 > **Answers.**
 >
-> 1. $(1, 2)$: $A(1, 2) = (2, 6)$, not a multiple, so no. $(0, 5)$: $A(0, 5) = (0, 15) = 3(0, 5)$, eigenvalue 3. $(-4, 0)$: $A(-4, 0) = (-8, 0) = 2(-4, 0)$, eigenvalue 2. $E_2$ is the $x_1$ axis (all multiples of $(1, 0)$) and $E_3$ the $x_2$ axis (all multiples of $(0, 1)$).
-> 2. Trace 7, determinant $12 - 2 = 10$: $\lambda^2 - 7\lambda + 10$, which factors as $(\lambda - 5)(\lambda - 2) = 0$, so $\lambda = 5, 2$. For 5: $A - 5I$ has rows $(-1, 1)$ and $(2, -2)$, so $x_1 = x_2$ and $(1, 1)$. For 2: $A - 2I$ has rows $(2, 1)$ and $(2, 1)$, so $2x_1 + x_2 = 0$ and $(1, -2)$. Checks: $5 + 2 = 7$, $5 \times 2 = 10$.
-> 3. $AB$ is $2 \times 2$ and $BA$ is $5 \times 5$; $\operatorname{tr}(BA) = 7$.
-> 4. An eigenvector must be non-zero. $A0 = \lambda 0$ holds for every $\lambda$, which is exactly why 0 is excluded; it shows nothing about 3.
-> 5. Trace 6 and determinant 5, for example $\begin{bmatrix} 3 & 2 \\ 2 & 3 \end{bmatrix}$: $9 - 4 = 5$, and $\lambda^2 - 6\lambda + 5 = (\lambda - 5)(\lambda - 1)$.
-> 6. $\det B \neq 0$ means $B$ has full rank $n$: every column has a pivot, there is no free variable, and the one solution of a homogeneous system is then $x = 0$.
+> **1.** $A(1, 2) = (2, 6)$, not a multiple of $(1, 2)$: no. $A(0, 5) = (0, 15) = 3(0, 5)$: eigenvector, eigenvalue 3. $A(-4, 0) = (-8, 0) = 2(-4, 0)$: eigenvector, eigenvalue 2. $E_2$ is the $x_1$ axis (multiples of $(1, 0)$). $E_3$ is the $x_2$ axis (multiples of $(0, 1)$).
+>
+> **2.** Trace 7, determinant $12 - 2 = 10$. $\lambda^2 - 7\lambda + 10 = 0$, that is $(\lambda - 5)(\lambda - 2) = 0$. Eigenvalues 5 and 2. For $\lambda = 5$: $A - 5I$ has rows $(-1, 1)$ and $(2, -2)$; $x_1 = x_2$; eigenvector $(1, 1)$. For $\lambda = 2$: $A - 2I$ has rows $(2, 1)$ and $(2, 1)$; $2x_1 + x_2 = 0$; eigenvector $(1, -2)$. Checks: $5 + 2 = 7$, $5 \times 2 = 10$.
+>
+> **3 (a).** $AB$ is $2 \times 2$, $BA$ is $5 \times 5$, and $\operatorname{tr}(BA) = 7$.
+>
+> **3 (b).** The product of the eigenvalues is the determinant, 0, and one eigenvalue is 4 (not 0), so one of the other two must be 0. The sum of the eigenvalues is the trace, 6, so the last is $6 - 4 - 0 = 2$. The eigenvalues are 4, 2, 0.
+>
+> **4.** An eigenvector must be non-zero. $A \cdot 0 = \lambda \cdot 0$ holds for every $\lambda$, which is the very reason 0 is excluded from the definition. The equation says nothing about 3.
+>
+> **5.** Trace must be $5 + 1 = 6$, determinant must be $5 \times 1 = 5$. For example, the matrix with rows $(3, 2)$ and $(2, 3)$: determinant $9 - 4 = 5$, $\lambda^2 - 6\lambda + 5 = (\lambda - 5)(\lambda - 1) = 0$. Other answers are possible.
+>
+> **6.** $\det B \neq 0$ means $B$ has [full rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/) $n$: every column has a pivot, there is no free variable, and the [homogeneous system](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/) has exactly one solution. Since $x = 0$ always solves a homogeneous system, that is the one.
 
 ## Figures
 
@@ -599,7 +819,7 @@ PCA's directions are the eigenvectors of a symmetric matrix built from the data.
   <path class="uv-new" d="M152 228 L240 184" marker-end="url(#uv-arrow)"/>
   <path class="uv-old" d="M152 228 L196 206" marker-end="url(#uv-arrowm)"/>
   <text class="fig-text" x="198" y="222">v = (2, 1)</text>
-  <text class="fig-text" x="234" y="176" text-anchor="end">Av = (4, 2) = 2v</text>
+  <text class="fig-text" x="158" y="168">Av = (4, 2) = 2v</text>
   <text class="fig-note" x="22" y="188">same line,</text>
   <text class="fig-note" x="22" y="202">twice as long</text>
   <path class="fig-line" d="M8 150 H292"/>
@@ -611,19 +831,19 @@ PCA's directions are the eigenvectors of a symmetric matrix built from the data.
   <style>.line-l { fill: none; stroke: var(--muted); } .line-pt { fill: var(--bg); stroke: var(--accent); stroke-width: 1.5; } .line-v { fill: var(--accent); } .line-ah { fill: var(--muted); }</style>
   <defs><marker id="line-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="line-ah" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <path class="line-l" d="M12 54 H288" marker-end="url(#line-arrow)"/>
-  <circle class="line-pt" cx="50" cy="54" r="3.5"/>
-  <text class="fig-text" x="50" y="40" text-anchor="middle">−v</text>
-  <text class="fig-note" x="50" y="76" text-anchor="middle">flipped</text>
-  <path class="fig-line" d="M110 48 V60"/>
-  <text class="fig-text" x="110" y="40" text-anchor="middle">0</text>
-  <circle class="line-pt" cx="128" cy="54" r="3.5"/>
-  <text class="fig-text" x="128" y="40" text-anchor="middle">0.3v</text>
-  <text class="fig-note" x="128" y="76" text-anchor="middle">shrunk</text>
-  <circle class="line-v" cx="170" cy="54" r="4"/>
-  <text class="fig-text" x="170" y="40" text-anchor="middle">v</text>
-  <circle class="line-pt" cx="230" cy="54" r="3.5"/>
-  <text class="fig-text" x="230" y="40" text-anchor="middle">2v</text>
-  <text class="fig-note" x="230" y="76" text-anchor="middle">stretched</text>
+  <circle class="line-pt" cx="32" cy="54" r="3.5"/>
+  <text class="fig-text" x="32" y="40" text-anchor="middle">−v</text>
+  <text class="fig-note" x="32" y="76" text-anchor="middle">flipped</text>
+  <path class="fig-line" d="M86 48 V60"/>
+  <text class="fig-text" x="80" y="40" text-anchor="end">0</text>
+  <circle class="line-pt" cx="102" cy="54" r="3.5"/>
+  <text class="fig-text" x="102" y="40" text-anchor="middle">0.3v</text>
+  <text class="fig-note" x="102" y="76" text-anchor="middle">shrunk</text>
+  <circle class="line-v" cx="140" cy="54" r="4"/>
+  <text class="fig-text" x="140" y="40" text-anchor="middle">v</text>
+  <circle class="line-pt" cx="194" cy="54" r="3.5"/>
+  <text class="fig-text" x="194" y="40" text-anchor="middle">2v</text>
+  <text class="fig-note" x="194" y="76" text-anchor="middle">stretched</text>
   <text class="fig-note" x="288" y="40" text-anchor="end">10v: off</text>
   <text class="fig-note" x="288" y="76" text-anchor="end">this way</text>
   </svg>
@@ -657,8 +877,8 @@ PCA's directions are the eigenvectors of a symmetric matrix built from the data.
   <path class="fig-line" d="M226 176 V192" marker-end="url(#fork-arrow)"/>
   <rect class="fork-box" x="8" y="194" width="132" height="26" rx="4"/>
   <text class="fig-note" x="74" y="211" text-anchor="middle" xml:space="preserve">no eigenvector</text>
-  <rect class="fork-yes" x="160" y="194" width="132" height="26" rx="4"/>
-  <text class="fig-text" x="226" y="211" text-anchor="middle" xml:space="preserve">non-zero x</text>
+  <rect class="fork-yes" x="160" y="194" width="132" height="38" rx="4"/>
+  <text class="fig-text" x="226" y="209" text-anchor="middle" xml:space="preserve">non-zero x</text>
   <text class="fig-text" x="226" y="226" text-anchor="middle">eigenvectors</text>
   </svg>
 ```
