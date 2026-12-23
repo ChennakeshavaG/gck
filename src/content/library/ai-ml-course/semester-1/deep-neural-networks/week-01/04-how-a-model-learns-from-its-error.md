@@ -1,180 +1,320 @@
 ---
-title: "[Draft] How a model learns from its error"
+title: "How a model learns from its error"
 date: 2026-10-25
-description: "Every model, from a straight line to a deep network, learns in the same loop: it predicts, a loss function measures how far off the prediction is, and the model's parameters are changed to make that loss smaller. The form of the model stays fixed; only its numbers change."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The training loop behind both a straight line and a deep network: predict, measure the loss, update the parameters, repeat."
 ---
 
-A deep network learns in the same way as the straight line of the Machine Learning subject ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). The model makes a prediction, a loss function measures how far it is from the right answer, and a learning algorithm changes the model's numbers so that the next prediction is closer.
+A model starts out giving wrong answers. It might predict a home's price hundreds of rupees off, or miss the word "Alexa" half the time. The question is: how does it get better, and what exactly changes inside it?
+
+The answer is the same whether the model is a straight line or a deep network. It is a loop: predict, measure how far off with a loss function, change the model's numbers so the loss gets smaller, and repeat. If you have worked through [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) in the Machine Learning subject, you have already seen this loop for a straight line. A deep network learns the same way.
 
 ## Data in, model out
 
+A model does not appear from nowhere. It is built from data, in a stage called **training**: a learning algorithm takes in examples and produces a model. The learning algorithm uses a loss function to judge each attempt at a model and steer toward a better one.
+
+Once training is done, the model is used on its own. A new input goes in, and a prediction $\hat{y}$ (said "y hat") comes out.
+
 ```figure
 pipeline
-In training, data goes into a learning algorithm, which uses a loss function to judge each attempt and gives out a model. In use, the model turns a new input into a prediction.
+Training: data flows into a learning algorithm, which holds a loss function inside it, and a model comes out. In use: a new input flows into the model, and a prediction comes out.
 ```
-
-The stage in which the learning algorithm builds the model from the data is called training. An arrow in these figures means "flows to".
 
 ## The example: price per square foot
 
-| Row $i$ | Locality, $x_1$ | Size in sq ft, $x_2$ | Price per sq ft in rupees, $y_i$ |
-| --- | --- | --- | --- |
-| 1 | Dum Dum | 800 | $y_1 = 800$ |
-| 2 | Garia | 750 | $y_2 = 1200$ |
-| 3 | Jadavpur | 1100 | $y_3 = 1500$ |
-| new | A | B | unknown: the model gives $\hat{y}$ |
+Suppose you want to predict the price per square foot of a home in Kolkata. Before looking at any model, ask yourself: which facts about a home would help predict its price? In the table, prices are in rupees per square foot.
 
-The task is to predict a Kolkata home's price per square foot. Price is the label and locality and size are the features ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)); each row is one feature and label pair, so this is supervised learning. Here the number under $x$ counts features, $d = 2$, and the number under $y$ counts rows, $N = 3$. When a whole row of features is meant, the row number goes in brackets above, $x^{(i)}$; [Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/) writes it $x_i$, with the subscript counting rows. A **prediction** is written $\hat{y}$, read "y hat".
+| Row $i$ | Locality $x_1$ | Size in sq ft $x_2$ | Price $y_i$ |
+| --- | --- | --- | --- |
+| 1 | Dum Dum | 800 | 800 |
+| 2 | Garia | 750 | 1200 |
+| 3 | Jadavpur | 1100 | 1500 |
+| new | A | B | $\hat{y}$ |
+
+Locality and size are the [features](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/). Price per square foot is the label. Each row pairs features with their label, so this is [supervised learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/).
+
+The small number under $x$ counts features: $x_1$ is locality, $x_2$ is size, and $d = 2$ features in total. The small number under $y$ counts rows: $y_1 = 800$, $y_2 = 1200$ and $y_3 = 1500$, with $N = 3$ rows. The last row is a new home whose price is unknown, so the model gives $\hat{y}$ for it.
+
+A note on subscripts: in the [earlier post on features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/), $x_i$ means the whole row $i$ of features. Here, $x_1$ and $x_2$ name single features. The Machine Learning posts write a whole row as $x^{(i)}$, with the row number in brackets above. That notation is not needed again in this post.
 
 ## Holding one row back
 
+How do you find out whether a model is any good? You ask it about a row whose answer you already know, but which the model has not seen during training. This is the idea behind a [test set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
+
+Here, train on Dum Dum and Garia only. The learning algorithm builds a function $f$ from those two rows. Then ask it for Jadavpur.
+
+Suppose it predicts 1200. The true value is 1500, so the error is 300 rupees per square foot, too low. The learned function takes only the features as input: $\hat{y} = f(x)$. Labels are used in training only, to build $f$. If you wrote $f(x_i, y_i)$, the model would need the price in order to predict the price.
+
 ```figure
 holdout
-The model is trained on two rows and then asked for the third. It predicts 1200 where the true value is 1500, an error of 300.
+Three steps. Train on two rows, with Jadavpur held back. Predict: the model gives 1200 for Jadavpur. Compare: on a price scale, the prediction 1200 sits 300 below the true value 1500.
 ```
 
-To find out whether a model is any good, ask it a question whose answer is known but which it has not seen. Here the learning algorithm builds an equation $f$ from Dum Dum and Garia only, and is then asked for Jadavpur.
+One held-back row is a test set of one row. Real test sets hold many rows, because one row says little. Think of it like a test your code was not written from.
 
-The learned function takes only the features: $\hat{y} = f(x)$. The labels are used in training, to build $f$, but a model in use is never given the answer: finding it is its job. Written as $f(x_i, y_i)$, the model would need the price in order to predict the price.
-
-The row kept back is a test set of one row ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). It works like a test the code was not written from, but only while the row stays out of training: once the parameters are changed to shrink Jadavpur's error of 300, Jadavpur is being trained on and is no longer a test. Done properly, the error that drives the changes comes from the training rows, and the test row is left untouched and checked only at the end.
+There is an important condition: this is honest only while the row stays out of training. If you change the parameters to shrink Jadavpur's error of 300, then Jadavpur is being trained on and is no longer a test. Done properly, errors on the training rows drive the changes. The test row is left untouched and scored only at the end.
 
 ## The form stays, the numbers change
 
-Suppose training produced an equation of this form:
+Suppose training gave an equation of this form:
 
 $$
 \hat{y} = 2x_1 + 3x_2 + 1
 $$
 
-Its numbers only illustrate the form: with a real size such as 1100 they would not give 1200, and the locality, a name, would first be turned into numbers. The form is fixed: each feature times a number, plus a constant. The numbers 2, 3 and 1 are its **parameters**, the numbers the model learns ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)), also called coefficients; 1 is the intercept. The form is linear because each feature appears only to the first power and no two features are multiplied together. Training changes 2, 3 and 1 to lower the error on the training rows, and never the form.
+These numbers are only to show the form. With a real size of 1100, $3x_2$ alone is 3300, so this equation would not give 1200. Also, locality is a name, so it has to be [turned into a number or numbers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/) first. Here, $x_1$ stands for one number.
+
+The form is fixed: each feature times a number, added up, plus a constant. The numbers 2, 3, and 1 are the [**parameters**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) the model has learned. They are also called coefficients. The constant 1 is the intercept.
+
+This is called linear because each feature appears only to the first power, and no two features are multiplied together.
+
+Training changes 2, 3, and 1 to lower the error on the training rows. It never changes the form. Think of the familiar equation $y = mx + c$. Change $m$ and the line turns. Change $c$ and the line moves up or down. But it is always still a straight line. For a circle, you change the centre and the radius, but it is always still a circle.
 
 ```figure
 family
-Changing m and c moves and turns a line, and the result is always a straight line. Changing the centre and the radius moves and resizes a circle, and it stays a circle. Each panel shows one family of models.
+Left panel: four straight lines with different slopes and intercepts, one highlighted. Right panel: three circles with different centres and radii, one highlighted. Each panel shows one family of models.
 ```
 
-All the models that one form can give, by changing only its parameters, are called a **family of models**. In the Machine Learning subject the same set was called the hypothesis space ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). The form with the trained numbers in it is the **model**: the model is the equation itself. Each learning algorithm comes with its own form. Linear regression always fits
+A **family of models** is all the models one form can give by changing only its parameters. This is the same thing as the [hypothesis space](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) from the Machine Learning subject. A **model** is the form with the trained numbers in it. The model is the equation itself.
+
+Each kind of model has its own form. For [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/):
 
 $$
-h_\theta(x) = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + \dots + \theta_d x_d
+\begin{aligned}
+h_\theta(x) &= \theta_0 + \theta_1 x_1 \\
+             &\quad + \theta_2 x_2 \\
+             &\quad + \dots + \theta_d x_d
+\end{aligned}
 $$
 
-where $\theta_0$ is the intercept and $\theta_1$ to $\theta_d$ are the coefficients of the $d$ features. The house equation is this form with $\theta_0 = 1$, $\theta_1 = 2$ and $\theta_2 = 3$. The algorithm does not invent the equation: **training** a model means finding the parameter values with which it fits the data best.
+Here $h_\theta(x)$ is the prediction, the same thing as $\hat{y}$. $\theta_0$ is the intercept. $\theta_1$ through $\theta_d$ are the coefficients of the $d$ features. The house equation is this form with $d = 2$, $\theta_0 = 1$, $\theta_1 = 2$, $\theta_2 = 3$.
 
-Training cannot rescue the wrong form. If no member of the family fits the data, as no straight line fits points on a curve, the family has to change. One way is to widen it by adding terms such as $x^2$, as polynomial regression does ([When a line does not fit: polynomial regression and basis functions](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)). The other is to choose a different kind of model.
+The learning algorithm does not invent the form. **Training a model** means finding the parameter values with which it fits the training data best, as measured by the loss.
 
-In Java terms, the form is a method whose code is fixed and which reads a few constants from configuration. Training rewrites the configuration and never touches the code.
+Training cannot rescue a wrong form. No straight line fits points on a curve. When no member of the family fits, there are two ways forward:
+
+- Widen the family by adding terms such as $x^2$, as [polynomial regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/) does.
+- Choose a different kind of model entirely.
+
+If you think in Java: the form is a method whose code is fixed, and which reads a few constants from configuration. Training rewrites the configuration, never the code.
+
+```java
+// the form: fixed code. w1, w2 and b: the parameters
+double predict(double x1, double x2) {
+    return w1 * x1 + w2 * x2 + b;   // now 2, 3 and 1
+}
+```
 
 ## Measuring the error: mean squared error
 
-With many rows, the errors are combined into one number. For a model that predicts a number the usual choice is the **mean squared error** (MSE):
+When a model predicts a number and there are many rows, you need to boil all the individual errors down to a single number. The usual choice is the **mean squared error**, or MSE:
 
 $$
-\text{MSE} = \frac{1}{N} \sum_{i=1}^{N} \left( \hat{y}_i - y_i \right)^2
+\begin{aligned}
+\text{MSE} &= \frac{1}{N}
+  \sum_{i=1}^{N}
+  ( \hat{y}_i - y_i )^2
+\end{aligned}
 $$
 
-Here $N$ is the number of rows, $\hat{y}_i$ the prediction for row $i$ and $y_i$ its true value. Squaring stops errors above and below the truth from cancelling, and makes a large error count for much more than a small one (the section "Why the residuals cannot simply be added" in [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). Dividing by $N$ makes it an average.
+$N$ is the number of rows, $\hat{y}_i$ is the prediction for row $i$, and $y_i$ is its true value.
+
+The steps, and why each one is done:
+
+1. For each row, compute the error: predicted minus true.
+2. Square it. This keeps errors above and below the truth from [cancelling when added](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/). It also makes a large error count for much more: twice the error gives four times the square.
+3. Add up all the squares.
+4. Divide by $N$ to get an average, so the result does not grow only because there are more rows.
+
+Here is a worked example with three rows. Only the true and predicted values matter here, never the features:
+
+| $y$ | $\hat{y}$ | $\hat{y} - y$ | squared |
+| --- | --- | --- | --- |
+| 3 | 3.2 | $+0.2$ | 0.04 |
+| 2 | 1.9 | $-0.1$ | 0.01 |
+| 5 | 4.7 | $-0.3$ | 0.09 |
+
+The sum of the squares is 0.14. Dividing by 3 gives $\text{MSE} = 0.14 / 3 \approx 0.047$.
 
 ```figure
 mse
-Three rows. Each error is squared, and the square is drawn with the error as its side. The MSE is the mean of the three areas, 0.047.
+Each squared error drawn as a square whose side is the error. The last, highlighted square has the mean area, 0.047.
 ```
 
-Only the true and predicted values enter, not the features. The error of 0.3 gives 0.09 of the 0.14: the largest error dominates.
+Notice that the error of 0.3 gives 0.09 of the total 0.14, about 64 percent. The largest error dominates, because squaring makes large errors count for more.
 
-The cost function $J$ of linear regression divides by $2n$ instead, where $n$ counts rows, as $N$ does here ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). Halving every value does not change which parameters give the lowest one, so both pick the same model. MSE has no square root; its square root is the root mean squared error (RMSE), which is in the units of $y$ ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). Here it is $\sqrt{0.14/3} \approx 0.216$, the side of the highlighted square.
+MSE has no square root in it. Its square root is the **root mean squared error**, or [RMSE](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/), which comes out in the same units as $y$. Here $\sqrt{0.14 / 3} \approx 0.216$, the side of the highlighted square.
+
+The [cost function $J$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) of linear regression uses the same sum divided by $2n$, where $n$ is the number of rows there, the same as $N$ here. So $J$ is half the MSE. Halving every value does not move the lowest point, so the best parameters are the same.
 
 ## The objective: make the loss small
 
-The function that measures the error goes by several names: error function, **loss function**, cost function and **objective function**. All mean one number for how badly the model is doing, and by convention lower is better. A score for which higher is better, such as accuracy, is turned round by putting a minus sign in front of it.
+The function that measures the error goes by several names: error function, **loss function**, cost function, **objective function**. They all point to one idea: a single number for how badly the model is doing.
 
-Learning means improving at some task over time, and the loss measures the improvement. The objective of training is to make it as small as possible, so learning is an optimisation problem: find the parameter values at which the loss is lowest.
+Some books keep "loss" for one row and "cost" for the average over all rows, but in practice the terms are used loosely. The convention is that lower is better. A score where higher is better, such as accuracy, can be turned into a loss by putting a minus sign in front.
+
+Learning means improving at a task over time. The loss measures the improvement. The objective of training is to make the loss as small as possible. So learning is an optimisation problem: find the parameter values where the loss is lowest.
 
 ```figure
 loop
-Training is a loop. The model predicts, the loss is measured, and if the loss is not yet small enough the parameters are updated and the loop goes round again.
+The training loop. Design the model, predict on data, measure the loss, check whether the loss is small enough. Yes: stop. No: update the parameters, then back to predict on data.
 ```
 
-The model starts from random parameters. For the houses, each pass measures the error on Dum Dum and Garia and moves the parameters to shrink it; Jadavpur is scored once, at the end.
+Training usually starts with random parameters. For the house example, each pass through the loop measures the error on Dum Dum and Garia, then moves the parameters to shrink it. Jadavpur is scored once, at the end.
 
-Training stops when the loss is within a small threshold $\epsilon$ (epsilon), such as 0.001, set by how much error the task can accept. A common test compares the loss before and after a pass and stops when it changes by less than $\epsilon$ (the section on stopping in [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). Each pass may read all the rows or a fresh handful of them (the section "What one update reads: all rows, one row, or a few" in [Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)).
+When to stop? Two common tests:
 
-Teaching a child to write the letter A follows the same loop: the teacher compares each attempt with a correct A and corrects the next one, until it is close enough and the lesson moves on to B.
+- The loss drops below a small threshold $\epsilon$ (said "epsilon"), such as 0.001. The size of $\epsilon$ depends on how much error the task can accept. This fails when the family cannot get that low: the loss never reaches $\epsilon$.
+- Compare the loss before and after a pass. Stop when it changes by [less than $\epsilon$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/).
 
-## The four parts of every deep learning problem
+One pass of the loop may read [all the rows, or a fresh handful of them](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/).
 
-Every deep learning problem, like every machine learning problem, has four parts. A **wake word** is the word that switches on a voice assistant, such as "Alexa" or "Hey Siri"; a wake word model listens to a short audio clip and answers whether the word was said.
+A short comparison: think of teaching a child to write the letter A. The teacher knows a correct A, compares each attempt with it, and corrects the next one. Close enough, and the child stops and moves on to B.
 
-| Part | House prices | Wake word |
-| --- | --- | --- |
-| **Data**: examples to learn from | the rows of the table | labelled audio clips |
-| **Model**: turns data into predictions | $\hat{y} = 2x_1 + 3x_2 + 1$ | a deep network |
-| **Objective**: how badly the model is doing | mean squared error | binary cross-entropy |
-| **Learning algorithm**: adjusts the parameters to make the objective small | gradient descent | gradient descent, with slopes from backpropagation (below) |
+## The four parts of every problem
+
+Every machine learning problem trained this way has four parts. To see them side by side, consider a second example alongside the house prices.
+
+A **wake word** is the word that switches on a voice assistant, such as "Alexa" or "Hey Siri". A wake word model listens to a short audio clip and answers whether the word was said.
 
 ```figure
 wake
-A wake word model takes in audio and gives out yes or no.
+An audio clip, drawn as a sound wave, flows into a wake word model, which gives out yes or no.
 ```
 
-A model may take in one type of data and give out another: sound, or for face recognition a photo, in; yes or no out. A deep model does this through many transformations in a row, the chain of functions of [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
+The four parts, and what each one does:
 
-To build one, the input and output are pinned down, a family of models is chosen, and many clips are collected, each labelled with whether it holds the wake word. The same family suits "Alexa" and "Hey Siri": the same form, trained on different clips, ends with different parameters.
+- **Data**: the examples to learn from.
+- **Model**: turns data into predictions.
+- **Objective**: says how badly the model is doing.
+- **Learning algorithm**: adjusts the parameters to make the objective small.
+
+| Part | House prices | Wake word |
+| --- | --- | --- |
+| Data | rows of the table | labelled audio clips |
+| Model | the linear equation above | a deep network |
+| Objective | mean squared error | binary cross-entropy |
+| Algorithm | gradient descent | gradient descent |
+
+Binary cross-entropy is explained in the next section. In the deep network, gradient descent gets its slopes from backpropagation, which the last section describes.
+
+The first figure in this post already shows these four: data, learning algorithm with the loss inside it, and the model that comes out.
+
+A model may take in one type of data and give out another. Sound in, yes or no out. Face recognition: photo in, yes or no out. A deep model does this by many transformations in a row, [a chain of functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
+
+To build a wake word model, you pin down the input and the output exactly, choose a family of models, collect many clips each labelled as holding the wake word or not, and train. The same family suits "Alexa" and "Hey Siri": they are similar tasks. The form is the same, the clips differ, and so the parameters at the end differ.
 
 ## A loss for yes or no: binary cross-entropy
 
-The wake word model answers yes or no, which makes it a classifier ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Its label $y$ is 1 for yes and 0 for no, and its output $\hat{y}$ is a number between 0 and 1, the predicted chance that the answer is yes. MSE is a poor loss here: with labels of 0 and 1 a row's squared error never passes 1, so a confident wrong answer costs far less than under cross-entropy, which grows without limit. And when the output comes from a sigmoid, an S-shaped function that squeezes any number into 0 to 1, MSE gives a loss surface (the loss plotted against the parameters) with flat stretches where training stalls. For yes or no, the usual loss is the **binary cross-entropy** (BCE):
+The wake word model answers yes or no, which makes it a [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). Its label $y$ is 1 for yes and 0 for no. Its output $\hat{y}$ is a number between 0 and 1: the predicted chance of yes.
+
+MSE worked for predicting a price, but a yes-or-no problem usually uses a different loss. Before the formula, two things about logarithms. Here $\log$ means the natural logarithm. Its key values: $\log 1 = 0$. The log of a number between 0 and 1 is negative, and it falls without limit as the number nears 0.
+
+- $\log 0.9 = -0.105$
+- $\log 0.5 = -0.693$
+- $\log 0.1 = -2.303$
+
+The idea is simple: the loss of a row is minus the log of the chance the model gave to the right answer. If the right answer was given a chance near 1, the loss is near 0. If it was given a chance near 0, the loss is very large.
+
+- For a row with $y = 1$: the loss is $-\log \hat{y}$.
+- For a row with $y = 0$: the loss is $-\log(1 - \hat{y})$, where $1 - \hat{y}$ is the predicted chance of no.
+
+Both cases fit into one formula. Averaged over all rows, this is **binary cross-entropy**, or BCE:
 
 $$
-\text{BCE} = -\frac{1}{N} \sum_{i=1}^{N} \left[ y_i \log \hat{y}_i + (1 - y_i) \log (1 - \hat{y}_i) \right]
+\begin{aligned}
+\text{BCE} &= -\frac{1}{N}
+  \sum_{i=1}^{N} \big[ y_i \log \hat{y}_i \\
+  &\quad + (1 - y_i) \log(1 - \hat{y}_i) \big]
+\end{aligned}
 $$
 
-Here $\log$ is the natural logarithm, $y_i$ is the label of row $i$ and $\hat{y}_i$ is the predicted chance of yes for that row. For any one row only one term counts, because the other is multiplied by 0: if $y_i = 1$ the row's loss is $-\log \hat{y}_i$, and if $y_i = 0$ it is $-\log(1 - \hat{y}_i)$, where $1 - \hat{y}_i$ is the predicted chance of no.
+$y_i$ is the label of row $i$, and $\hat{y}_i$ is the predicted chance of yes for that row.
 
-A reminder about logarithms: $\log 1 = 0$, and the logarithm of a number between 0 and 1 is negative, falling without limit as the number nears 0. The minus sign in front turns these into positive losses; without it, lower would no longer mean better.
+For any single row, only one of the two terms counts. When $y_i = 1$, the second term is multiplied by 0 and vanishes. When $y_i = 0$, the first term is multiplied by 0 and vanishes. The minus sign in front is there because the logs are negative, and the minus makes the loss positive. Without it, lower would no longer mean better.
 
 ```figure
 bce
-The loss for one row. When the answer is yes, the loss is near 0 if the model gave yes a high chance, and it grows without limit as that chance falls to 0. When the answer is no, the curve is the mirror image.
+Loss of one row plotted against the predicted chance of yes. The highlighted curve is for a row whose answer is yes: near 0 at the right end, rising without limit toward the left. The other curve, for a row whose answer is no, is its mirror image. Marked points: 0.105 for yes at 0.9, 0.223 for no at 0.2, and 2.303 for yes at 0.1.
 ```
 
-Two rows show the calculation. Row 1 is a yes given $\hat{y} = 0.9$: its loss is $-\log 0.9 = 0.105$. Row 2 is a no given $\hat{y} = 0.2$, a chance of 0.8 for no: its loss is $-\log 0.8 = 0.223$. The BCE is their mean, $(0.105 + 0.223) / 2 = 0.164$.
+A worked example with two rows:
 
-Had the model given row 1 only $\hat{y} = 0.1$, a confident wrong answer, its loss would be $-\log 0.1 = 2.303$, about 22 times as much. Where the formula comes from is taught in full later in this subject.
+- Row 1: $y = 1$, $\hat{y} = 0.9$. Loss is $-\log 0.9 = 0.105$.
+- Row 2: $y = 0$, $\hat{y} = 0.2$, so the chance of no is 0.8. Loss is $-\log 0.8 = 0.223$.
+- BCE $= (0.105 + 0.223) / 2 = 0.164$.
+
+Now suppose row 1 had been given $\hat{y} = 0.1$ instead, a confident wrong answer. Its loss would be $-\log 0.1 = 2.303$, about 22 times the loss of 0.105. Binary cross-entropy punishes confident mistakes severely.
+
+Why not use MSE here? Two reasons.
+
+First, the label is 0 or 1 and $\hat{y}$ is between 0 and 1, so the squared error of a single row never passes 1. A confident wrong answer costs far less than under BCE, which has no upper limit. For the row above with $y = 1$ and $\hat{y} = 0.1$: the squared error is 0.81, while BCE gives 2.303.
+
+Second, when $\hat{y}$ comes from a [**sigmoid**](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), an S-shaped function that squeezes any number into the range 0 to 1 (covered in a later post): MSE gives a loss surface (the loss plotted against the parameters) with flat stretches where [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) barely moves, and training stalls.
+
+MSE for a yes-or-no problem is possible but a poor choice. BCE is the usual one. Where the formula comes from is explained in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
 
 ## The learning algorithm
 
-The most common learning algorithm in deep learning is gradient descent: from the current parameters, take a small step in the direction that lowers the loss fastest, and repeat ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)).
+A **learning algorithm** is the procedure that searches for the parameter values that make the loss smallest. The most common one in deep learning is [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/): from the current parameters, take a small step in the direction that lowers the loss fastest, and repeat.
 
-In a neural network the parameters are the weights on the connections and a bias for each node after the input layer; the constant 1 in the house equation plays the part of a bias. **Backpropagation** works out each weight's slope, how the loss changes as that weight changes, and gradient descent uses those slopes to change the weights. A network's form is fixed when its layers and connections are chosen ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)): the hidden layers' functions, $h_1 = f_1(x)$ and the rest, keep their form, and only the numbers inside them change. Both steps are taught in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
+The [parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) of a neural network are the weights on the connections and a bias for each node after the input layer. The constant 1 in the house equation plays the part of a bias. Machine learning says coefficients and intercept; networks say weights and biases.
+
+[**Backpropagation**](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) works out the slope for each weight and bias, meaning how the loss changes as that number changes. Gradient descent then uses those slopes to update them. These are two separate jobs, covered in a later post.
+
+A network's form is fixed when its [layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) and connections are chosen. The hidden layers' functions, $h_1 = f_1(x)$ and the rest, keep their form. Only the weights and biases inside them change. So training a deep network is the same as training the line: the same loop, with many more parameters.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x_1, x_2$ | "x one", "x two": the first and second feature |
+| $d$ | "d": the number of features |
+| $N$ | "N": the number of rows |
+| $y_i$ | "y i": the true value, or label, of row $i$ |
+| $\hat{y}_i$ | "y hat i": the prediction for row $i$ |
+| $f$ | "f": the function the model has learned |
+| $\theta_0, \theta_1, \dots$ | "theta zero", "theta one": the parameters of linear regression |
+| $\sum_{i=1}^{N}$ | "sum over i from 1 to N": add up over all the rows |
+| $\epsilon$ | "epsilon": a small threshold for stopping |
+| $\log$ | "log": here the natural logarithm |
 
 ## What to remember
 
-- Training turns data into a model; in use, the model gives $\hat{y} = f(x)$.
-- To test a model, keep rows out of training, never tune on them, and score them at the end.
-- The model is the equation. Its form is fixed; training tunes only its parameters: coefficients in machine learning, weights and biases in a network. If no member of the family fits, widen the family (add terms such as $x^2$) or choose a different kind of model.
-- MSE is the mean of the squared errors: for true 3, 2, 5 and predicted 3.2, 1.9, 4.7 it is 0.047.
-- Lower loss is better. Training loops until the loss is within a small $\epsilon$.
-- Four parts: data, model, objective, learning algorithm. For yes or no the objective is usually binary cross-entropy; the algorithm is usually gradient descent, with backpropagation working out the slopes in a network.
+- Training: data in, model out. In use: $\hat{y} = f(x)$, features only.
+- Test: keep rows out of training, never tune on them, score them at the end.
+- A model is the equation. The form is fixed; training changes only the parameters: coefficients in machine learning, weights and biases in a network. If no member of the family fits, widen the family (add terms such as $x^2$) or choose another kind of model.
+- MSE is the mean of the squared errors. True 3, 2, 5 and predicted 3.2, 1.9, 4.7 give 0.047.
+- Lower loss is better. The loop: predict, measure, check, update, until the loss is small enough or has nearly stopped changing.
+- Four parts: data, model, objective, learning algorithm. For yes or no the objective is usually binary cross-entropy. The algorithm is usually gradient descent, and in a network the slopes come from backpropagation.
 
 ## Test yourself
 
-1. True values 4, 1 and 6; predictions 5, 1 and 4. Work out the MSE and the RMSE.
-2. Work out the BCE of two rows: a no predicted at $\hat{y} = 0.9$, and a yes predicted at $\hat{y} = 0.5$. Say which row costs more, and why.
-3. A model is a straight line, $\hat{y} = mx + c$. For each case, say whether training can fix it or the family of models must change: (a) every prediction is 300 too low; (b) the line rises while the data falls; (c) the points lie on a curve that bends back down.
-4. A model is trained on all three rows of the house table and then scored on the same three rows, with an error of 0. Say why this score says little about a new home.
-5. A network is a chain of layers, each a function of the one before ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). Name what training changes in it, and what it leaves as it is.
-6. Draw the training loop from memory: its six boxes, and where each answer of the check leads.
+1. True values 4, 1, 6. Predictions 5, 1, 4. Find the MSE and RMSE.
+
+2. BCE of two rows: a "no" predicted at $\hat{y} = 0.9$, and a "yes" predicted at $\hat{y} = 0.5$. Which row costs more, and why?
+
+3. A model is a straight line, $\hat{y} = mx + c$. For each case, can training fix it, or must the family change? (a) Every prediction is 300 too low. (b) The line rises while the data falls. (c) The points lie on a curve that bends back down.
+
+4. A model is trained on all three rows of the house table, then scored on the same three rows, and the error is 0. Why does this say little about a new home?
+
+5. A network is a chain of [layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), each a function of the one before. What does training change in it, and what does it leave alone?
+
+6. Draw the training loop from memory: six boxes, and where each answer of the check leads.
 
 > **Answers.**
 >
-> 1. The errors are 1, 0 and $-2$, the squares 1, 0 and 4. MSE $= 5 / 3 \approx 1.667$, and RMSE $= \sqrt{1.667} \approx 1.291$.
-> 2. The no at 0.9 costs $-\log(1 - 0.9)$, which is $-\log 0.1 = 2.303$. The yes at 0.5 costs $-\log 0.5 = 0.693$. BCE is their mean, $2.996 / 2 \approx 1.498$. The first row costs more: the model gave the wrong answer a chance of 0.9, a confident mistake, while at 0.5 it was only unsure.
-> 3. (a) Training can fix it by raising $c$. (b) Training can fix it by changing the sign of $m$. (c) No straight line follows a curve, so training cannot fix it. Widen the family by adding a term such as $x^2$, as polynomial regression does, or choose a different kind of model.
-> 4. The model has already seen those answers, so a low error there says nothing about homes it has not seen. With three parameters and three rows, an equation of this form can usually pass through all three exactly. A row held back from training, and never tuned on, is the honest test.
-> 5. Training changes the parameters: the weights on the connections and the bias of each node after the input layer. The form stays: the number of layers, the nodes in each and how they are connected.
-> 6. Six boxes: design the model, then predict on data, then measure the loss, then the check "is the loss small enough?". Yes leads to stop. No leads to "update the parameters", and from there back to "predict on data".
+> 1. Errors: 1, 0, $-2$. Squares: 1, 0, 4. MSE $= 5/3 \approx 1.667$. RMSE $= \sqrt{5/3} \approx 1.291$.
+>
+> 2. The "no" at 0.9: $-\log(1 - 0.9)$, which is $-\log 0.1 = 2.303$. The "yes" at 0.5: $-\log 0.5 = 0.693$. BCE $= 2.996 / 2 \approx 1.498$. The first row costs more: a wrong answer given a chance of 0.9 is a confident mistake. At 0.5 the model was only unsure.
+>
+> 3. (a) Training: raise $c$ by 300. (b) Training: $m$ becomes negative, $c$ changes to match. (c) The family must change. No straight line follows a curve that bends back down. Add a term such as $x^2$, or choose a different kind of model.
+>
+> 4. The model has already seen those answers. With locality coded as one number, the form has three parameters, and three parameters can usually fit three rows exactly, whatever the rows say. An honest test uses a row held back from training, never tuned on.
+>
+> 5. Training changes the parameters: weights on the connections, and the bias of each node after the input layer. It leaves the form: the number of layers, the nodes in each, and how they are connected.
+>
+> 6. Design the model, predict on data, measure the loss, check "loss small enough?". Yes: stop. No: update parameters, then back to predict on data.
 
 ## Figures
 
