@@ -11,8 +11,16 @@ if ! python3 -I -c 'import sys; t=open(sys.argv[1]).read(); sys.exit(chr(8211) i
 grep -qF -- "- [ ] $post" $list || { echo "not an open line in the list"; exit 1; }
 sed -i '' "s#^- \[ \] $post\$#- [x] $post#" $list
 rm -f $job/run.jsonl $job/run.err
-git add $job src/content/$base/$post.md src/content/$base/$week/index.md $list .claude/skills/ln
-[[ -n "$3" ]] && git add "${@:3}"
-git commit -qm "feat(library): $2, written by Opus 4.6" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+# The post's own "AI use" line, unless its subject's page already names Opus 4.6.
+f=src/content/$base/$post.md; subject=src/content/$base/${post%%/*}/index.md
+sed -i '' '/^ai: .*Opus 5/d' $f
+if ! grep -q '^ai:.*Opus 4\.6' $subject && ! grep -q '^ai:' $f; then
+  sed -i '' '1,/^date:/s/^date:.*$/&\
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."/' $f
+fi
+# Only these paths go into the commit: other sessions may have work in this checkout.
+paths=($job $f src/content/$base/$week/index.md $list "${@:3}"); paths=(${paths:#})
+git add $paths
+git commit -qm "feat(library): $2, written by Opus 4.6" -m "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" -- $paths
 git log --oneline -1
 echo "done $(grep -c '^- \[x\] .*/[0-9]' $list), next: $(grep -m1 '^- \[ \]' $list)"
