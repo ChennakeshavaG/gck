@@ -303,7 +303,7 @@ When you face a problem like these:
 
 In machine learning, accuracy on a test set is the share of rows classified correctly. That is a sample proportion. The population proportion $P$ is the accuracy over all rows the model could ever meet. The standard error above needs test rows that are independent of each other. They must also be rows the model did not see in training, or the measured accuracy tends to come out too high.
 
-$P$ is usually unknown. When it is, $\hat p$ has to stand in for it under the root. That happens with confidence intervals (the next post in this series). In this post, $P$ is always given or supposed.
+$P$ is usually unknown. When it is, $\hat p$ has to stand in for it under the root. That happens with [confidence intervals](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/05-confidence-intervals-and-sample-size/) (the next post in this series). In this post, $P$ is always given or supposed.
 
 ## Symbols
 

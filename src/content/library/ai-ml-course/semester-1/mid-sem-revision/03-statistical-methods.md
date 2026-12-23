@@ -1252,7 +1252,7 @@ Meaning of 95%: if the method is repeated on many samples, about 95% of the inte
 
 **The mistake that costs marks.** Rounding the sample size to the nearest number, and so down.
 
-**Read again.** Confidence intervals and sample size.
+**Read again.** [Confidence intervals and sample size](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/05-confidence-intervals-and-sample-size/).
 
 ### Hypothesis testing with z
 

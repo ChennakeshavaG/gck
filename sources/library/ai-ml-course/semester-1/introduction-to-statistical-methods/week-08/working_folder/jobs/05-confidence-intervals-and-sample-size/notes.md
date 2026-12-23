@@ -10,7 +10,8 @@ Fragments on purpose: facts only, no wording to reuse. $z$ values as in the z ta
 - a yes or no value as 1 or 0 (Bernoulli): /library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions/
 - the central limit theorem, $n \ge 30$, which shape the sample mean has: /library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/
 - probabilities for a sample mean, finite population correction factor: /library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/
-- name only, no link: the sampling distribution of a proportion (the post before this one), the t distribution (the next post)
+- the sampling distribution of a proportion, its standard error $\sqrt{PQ/n}$, the rule of 15: /library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/04-the-sampling-distribution-of-a-proportion/
+- name only, no link: the t distribution (the next post)
 
 ## What problem this solves
 - phone company: how many minutes a month does a residential user call, on average? 85 bills picked at random. their mean: 510 minutes
@@ -209,7 +210,7 @@ $$
 - `size`: $n$ against $e$ for this case. \$100: 62. \$50: 246. \$25: 984. steep on the left: precision gets expensive
 
 ## A confidence interval for a proportion
-- share of people in place of an average. population proportion $P$, sample proportion $\hat p = \frac xn$, $\hat q = 1 - \hat p$ (earlier post, name only). a proportion is a mean of 1s and 0s (link), so the same pattern works
+- share of people in place of an average. population proportion $P$, sample proportion $\hat p = \frac xn$, $\hat q = 1 - \hat p$ (earlier post, link). a proportion is a mean of 1s and 0s (link), so the same pattern works
 - standard error of $\hat p$: $\sqrt{\frac{PQ}{n}}$, $Q = 1 - P$. but $P$ is what is wanted. $\hat p$ goes in its place:
 
 $$

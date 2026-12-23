@@ -181,7 +181,7 @@ Which values the sample mean can take, and how fast the spread falls with $n$, i
 
 ### How large should a sample be?
 
-There is no single right size. Two or three values are too unsteady to rely on. A very large sample brings its mean and SD close to the population's, yes, if picked fairly, but then its cost is near a census, so little is gained. The right size is worked out from how large an error is acceptable and how sure you want to be. That calculation belongs to a later post.
+There is no single right size. Two or three values are too unsteady to rely on. A very large sample brings its mean and SD close to the population's, yes, if picked fairly, but then its cost is near a census, so little is gained. The right size is worked out from how large an error is acceptable and how sure you want to be. That calculation belongs to [a later post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/05-confidence-intervals-and-sample-size/).
 
 ## What can go wrong
 
