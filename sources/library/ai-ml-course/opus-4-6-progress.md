@@ -203,7 +203,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-04/02-the-closed-form-solution
 - [x] introduction-to-machine-learning/week-04/03-gradient-descent
 - [x] introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm
-- [ ] introduction-to-machine-learning/week-04/05-one-step-by-hand
+- [x] introduction-to-machine-learning/week-04/05-one-step-by-hand
 - [ ] introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch
 - [ ] introduction-to-machine-learning/week-04/07-scoring-a-regression-model
 - [ ] introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions

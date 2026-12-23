@@ -1,125 +1,269 @@
 ---
-title: "[Draft] One step of gradient descent, by hand"
+title: "One step of gradient descent, by hand"
 date: 2026-11-21
-description: "One full iteration of gradient descent on three patients and two features, with every number written out: the predictions, the errors, the three updates, and a check of whether the cost fell."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Three worked examples of one iteration of gradient descent, with every number shown, and a check that the step helped."
 ---
 
-Gradient descent repeats one iteration many times: predict every row with the current parameters, measure the errors, and move each parameter a little way against its slope of the cost ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). Worked once with pen and paper, the iteration shows what every symbol of the update rule becomes on real rows. A check at the end shows whether the step made the model better, which the rule alone does not say.
+You already know the [update rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) and the [formula for the slope of the cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/). You know that every [iteration](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) reads the old parameters, computes a slope, and writes new ones. What you have not done yet is sit down with a few rows of data and turn every symbol in that rule into a number.
 
-## The problem: three patients, two features, one target
+That is what this post does. Three examples, same method each time: one feature, two features, then two features after scaling. At the end of each example we check whether the step actually helped, because the rule on its own does not say.
+
+## The recipe
+
+The [update rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/), for every parameter $\theta_j$:
+
+$$
+\begin{aligned}
+&\theta_j := \theta_j \\
+&\quad - \alpha \, \frac{1}{n}
+  \sum_{i=1}^{n}
+  \bigl( h_\theta(x^{(i)})
+  - y^{(i)} \bigr)
+  \, x_j^{(i)}
+\end{aligned}
+$$
+
+Here $n$ is the number of rows. $h_\theta(x^{(i)})$ is the prediction for row $i$, also written $\hat{y}^{(i)}$. $y^{(i)}$ is the actual value. $x_j^{(i)}$ is row $i$'s value of feature $j$. $\alpha$ is the [learning rate](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/). The symbol $:=$ means "becomes".
+
+Every example below follows the same four steps:
+
+1. A prediction for every row, using the old parameters.
+2. A gap for every row: prediction minus actual, $h_\theta(x^{(i)}) - y^{(i)}$, in the same order as in the [formula for the slope](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/). (The figures call this "error". Error and gap mean the same thing here.)
+3. For each parameter: multiply the gaps by that parameter's feature column, add, divide by $n$ (this is the [slope of the cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/)), multiply by $\alpha$, subtract from the old value.
+4. Check: compute $J$ with the old parameters and again with the new ones.
+
+All updates read the same gaps, computed from the old parameters. This is [simultaneous update](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/): you work out all the gaps first, then update. Any other order that uses only the old parameters gives the same result.
+
+Notice that the uses of the rule differ only in the last factor, $x_j^{(i)}$: it is 1 for the intercept, the value of feature 1 for $\theta_1$, the value of feature 2 for $\theta_2$, and so on.
+
+The [cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) for the check at the end:
+
+$$
+J = \frac{1}{2n}
+  \sum_{i=1}^{n}
+  \bigl( h_\theta(x^{(i)})
+  - y^{(i)} \bigr)^2
+$$
+
+## One feature: file uploads
+
+Three file uploads. The feature $x$ is size in GB, and $y$ is the upload time in minutes: (1, 3), (2, 5), (4, 6). The model is $\hat{y} = \theta_0 + \theta_1 x$. Start with $\theta_0 = 1$, $\theta_1 = 1$, $\alpha = 0.1$.
+
+**Step 1: predictions.** Each prediction is $1 + 1 \cdot x$: that gives 2, 3, 5.
+
+**Step 2: gaps.** Prediction minus actual: $2 - 3 = -1$, $3 - 5 = -2$, $5 - 6 = -1$. All three are negative, so all three are predicted too low.
+
+**Step 3: updates.** For the intercept, the gaps are multiplied by 1 (the intercept's feature is always 1), so they go in unchanged. They add to $-4$. The slope of $J$ for the intercept is $-4/3 = -1.3333$. The new intercept:
+
+$$
+\begin{aligned}
+\theta_0 &= 1 - 0.1 \times (-1.3333) \\
+         &= 1.1333
+\end{aligned}
+$$
+
+For the line's slope, each gap is multiplied by that row's $x$: $-1 \times 1 = -1$, $-2 \times 2 = -4$, $-1 \times 4 = -4$. They add to $-9$. The slope of $J$ is $-9/3 = -3$. The new slope:
+
+$$
+\begin{aligned}
+\theta_1 &= 1 - 0.1 \times (-3) \\
+         &= 1.3
+\end{aligned}
+$$
+
+The whole table is below. Each column of the bottom section works the same way: sum the products, divide by $n$, multiply by $\alpha$, subtract from the old value.
+
+```figure
+single
+One step for a line through three file uploads, from start to new parameters.
+```
+
+**Step 4: did the step help?** The cost before:
+
+$$
+\begin{aligned}
+J &= \frac{1^2 + 2^2 + 1^2}{2 \times 3} \\
+  &= \frac{6}{6} = 1
+\end{aligned}
+$$
+
+The cost after: predictions with the new parameters are 2.4333, 3.7333, 6.3333. Gaps are $-0.5667$, $-1.2667$, $0.3333$. Squaring and adding: $0.3211 + 1.6044 + 0.1111 = 2.0367$. So $J = 2.0367 / 6 \approx 0.339$.
+
+The cost fell from 1 to about 0.34. This step helped. The third row is now predicted too high, while the other two are still too low. One step does not give the best line: that one is about $\hat{y} = 2.5 + 0.93x$, with $J \approx 0.107$.
+
+## Two features: three patients
+
+Now a model with two features. We want to predict the relative risk of coronary heart disease ($y$) from BMI ($x_1$) and diastolic blood pressure in mm Hg ($x_2$). The assumption is that risk depends on these two only, and linearly. (The same patients also have a systolic pressure and a waist measurement, but those are not used by this model, so they do not appear in the table.)
+
+The model:
+
+$$
+\hat{y} = \theta_0
+  + \theta_1 x_1
+  + \theta_2 x_2
+$$
+
+Here $\theta_0$ is the intercept, $\theta_1$ is the BMI weight, and $\theta_2$ is the diastolic weight. Some books write these as $w_0, w_1, w_2$, or as $\beta_0, \beta_1, \beta_2$. Three letters, same parameters. With $w$, the values after the update are often written $w_0', w_1', w_2'$.
+
+The starting values are given, not picked at random: $\theta_0 = 5$, and the slope of each feature is $-0.03$, so $\theta_1 = \theta_2 = -0.03$. The learning rate is $\alpha = 0.02$. We will do one iteration.
+
+The three rows are (BMI, diastolic, risk): (35, 80, 1.81), (25, 80, 1.22), (30, 100, 1.71).
 
 ```figure
 data
-Three patients. The target y is the relative risk of coronary heart disease, and the features are BMI and diastolic pressure (mm Hg). The column of ones is a feature that is 1 in every row.
+Three patients, with the column of ones highlighted.
 ```
 
-The task is to predict the relative risk from BMI and diastolic pressure, on the assumption that the risk depends on these two only, and linearly. The same patients also have a systolic pressure and a waist measurement. The model does not use them, so they are left out of the table. The model is the two-feature hypothesis of [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/):
+One thing to notice in that table: the column of ones. It is $x_0$, a feature that equals 1 in every row. It gives the intercept a feature of its own, so the [prediction becomes a weighted sum](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/): $\theta_0 x_0 + \theta_1 x_1 + \theta_2 x_2$, one term per parameter. That lets it be written as the dot product [$\theta^T x$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), and all three parameters follow the same rule.
+
+### Step 1: predictions
+
+Each feature is multiplied by its weight, then the terms are added. Row 1:
 
 $$
-\hat{y} = \theta_0 + \theta_1 x_1 + \theta_2 x_2
+\begin{aligned}
+\hat{y} &= 5 + (-0.03)(35) \\
+&\quad + (-0.03)(80) \\
+&= 5 - 1.05 - 2.40 \\
+&= 1.55
+\end{aligned}
 $$
 
-Here $x_1$ is BMI, $x_2$ is diastolic pressure, $\theta_0$ is the intercept and $\theta_1$, $\theta_2$ are the weights of the two features, called here the BMI weight and the diastolic weight. Four things are given:
-
-- The intercept starts at $\theta_0 = 5$.
-- Both weights start at $-0.03$: one starting slope is given for the two features together, so $\theta_1 = \theta_2 = -0.03$. The $-0.03$ belongs to the features and the 5 to the intercept.
-- The learning rate is $\alpha = 0.02$.
-- One iteration is asked for.
-
-The starting values are given, so none has to be picked at random. The same problem is often written with weights in place of thetas: $w_0$, $w_1$, $w_2$ for the parameters and $w_0'$, $w_1'$, $w_2'$ for their new values. Some books write $\beta$. All three letters name the same parameters.
-
-The column of ones is $x_0$. It gives the intercept a feature of its own, so the prediction is $\theta_0 x_0 + \theta_1 x_1 + \theta_2 x_2$, a sum with one term per parameter, and it can be written as the product $\theta^T x$ ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). With it, all three parameters follow one update rule:
-
-$$
-\theta_j := \theta_j - \alpha \, \frac{1}{n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} \right) x_j^{(i)}
-$$
-
-Here $n = 3$ is the number of rows, $h_\theta(x^{(i)})$ is the prediction $\hat{y}^{(i)}$ for row $i$, $y^{(i)}$ is its actual value, and $x_j^{(i)}$ is row $i$'s value of feature $j$. The factor $x_j^{(i)}$ comes from the partial derivative. The rule is used three times, with $j$ = 0, 1 and 2, and the three uses differ only in that last factor: 1, BMI, or diastolic pressure.
-
-All three updates read the same errors, computed from the old parameters (the simultaneous update of that post). So the work goes in three steps: all the predictions, then all the errors, then the three updates. Any other order that uses only the old parameters gives the same result.
-
-## Step 1: predictions with the starting parameters
+Row 2: $5 - 0.75 - 2.40 = 1.85$. Row 3: $5 - 0.90 - 3.00 = 1.10$.
 
 ```figure
 predict
-One prediction per row. Each is the intercept plus each weight times that row's value of its feature.
+The prediction for each patient, broken into three terms.
 ```
 
-A prediction is a weighted sum: each feature times its weight, added to the intercept. For row 1 it is $5 - 1.05 - 2.40 = 1.55$. The same sum is done for every row, from the first to the last, because the update rule adds over all the rows.
+### Step 2: gaps
 
-## Step 2: the errors
+Prediction minus actual for each row: $1.55 - 1.81 = -0.26$. $1.85 - 1.22 = 0.63$. $1.10 - 1.71 = -0.61$.
+
+A negative gap means the model predicted too low. Rows 1 and 3 are too low; row 2 is too high.
 
 ```figure
 errors
-The error of a row is its prediction (ring) minus its actual value (dot). The line with end ticks is that distance. Rows 1 and 3 are predicted too low, row 2 too high.
+Each gap as a line between the prediction (ring) and the actual value (dot).
 ```
 
-The error of row $i$ is $\hat{y}^{(i)} - y^{(i)}$, predicted minus actual. A negative error means the prediction is too low. The three errors are $-0.26$, $0.63$ and $-0.61$, and all three updates use them.
+### Step 3: the three updates
 
-## Step 3: the three updates
+For the intercept, each gap is multiplied by 1, so the gaps go in unchanged. For $\theta_1$, each gap is multiplied by that row's BMI. For $\theta_2$, each gap is multiplied by that row's diastolic pressure.
 
 ```figure
 updates
-Each column on the right is the update of one parameter: the intercept, the BMI weight, the diastolic weight. The errors are multiplied by that parameter's feature, added, divided by the 3 rows, and multiplied by the learning rate. The result is subtracted from the old value.
+One column per parameter, from the three gaps to the three new values.
 ```
 
-For the intercept the feature is $x_0$, which is 1 in every row, so the errors go in unchanged. For $\theta_1$ each error is multiplied by that row's BMI, and for $\theta_2$ by that row's diastolic pressure. The row "divided by 3" holds the three partial derivatives of the cost, the slopes of $J$. The row "times 0.02" is the step. Written out for $\theta_2$, whose sum is $-31.4$:
+The row labelled "divided by 3" holds the three partial derivatives: the [slopes of $J$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/). They are $-0.08$, $-3.8833$, and $-10.4667$.
+
+Written out for $\theta_2$:
 
 $$
 \begin{aligned}
-\theta_2 &= -0.03 - \tfrac{0.02}{3} \times (-31.4) \\
-&= -0.03 + 0.2093 = 0.1793
+\theta_2 &= -0.03
+  - \tfrac{0.02}{3}
+  \times (-31.4) \\
+&= -0.03 + 0.2093 \\
+&= 0.1793
 \end{aligned}
 $$
 
-After one iteration $\theta_0 = 5.0016$, $\theta_1 = 0.0477$ and $\theta_2 = 0.1793$. The exact value of $\theta_1$ is $0.047666\ldots$, so an answer that cuts it off after four places, without rounding, reads 0.0476.
+Result: $\theta_0 = 5.0016$, $\theta_1 = 0.0477$, $\theta_2 = 0.1793$.
 
-## What changed, and which way
+(The exact value of $\theta_1$ is $0.047666\ldots$; cut off after four decimal places without rounding, it reads 0.0476.)
+
+### What changed, and which way
+
+All three parameters went up. Every slope of $J$ was negative, and minus times minus is plus.
+
+The slopes are negative because, in each of the three sums, the two rows predicted too low outweigh the one predicted too high.
+
+But the distances are very different. The same three gaps were multiplied by 1 for the intercept, by numbers near 30 for BMI, and by numbers near 90 for diastolic pressure. A column with large values tends to get a large slope.
 
 ```figure
 moved
-The change in each parameter, on one scale. All three rose, and the diastolic weight rose 130 times as far as the intercept.
+How far one step moved each parameter. The diastolic weight rose about 130 times as far as the intercept.
 ```
 
-All three parameters went up. Each slope of $J$ was negative, and the minus sign in the update rule turns a negative slope into an increase. The slopes are negative because, in each of the three sums, the two rows predicted too low outweigh the one predicted too high.
+### Step 4: did the cost fall?
 
-The parameters moved by very different amounts because of the factor $x_j$. The same three errors are multiplied by 1 for the intercept, by numbers near 30 for BMI and by numbers near 90 for diastolic pressure. A feature with large values gets a large slope.
+One iteration does not tell you how many more are needed. It can tell you whether this step helped. Before you look at the figure below: do you expect $J$ to have fallen?
 
-One iteration does not tell how many more are needed to reach the lowest point of the cost. It can tell whether this step helped. Decide whether the cost fell, before looking at the next figure.
-
-```figure
-cost
-The same three rows, predicted with the old and the new parameters. After the step every prediction is about 20 too high, and the cost has risen from 0.14 to 209.23.
-```
-
-The cost before the step comes from the three errors of step 2 ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)):
+The cost before:
 
 $$
 \begin{aligned}
-J &= \frac{0.26^2 + 0.63^2 + 0.61^2}{2 \times 3} \\
-&= \frac{0.8366}{6} \approx 0.14
+J &= \frac{0.26^2 + 0.63^2
+  + 0.61^2}{2 \times 3} \\
+&= \frac{0.8366}{6}
+  \approx 0.14
 \end{aligned}
 $$
 
-After the step the same sum gives 209.23, so the cost rose. The diastolic weight went up by 0.2093, and a prediction multiplies that weight by a diastolic pressure of 80 or 100. That alone raises each prediction by 17 to 21.
+```figure
+cost
+Predictions before and after the step, beside the actual values, and the cost.
+```
 
-The step went past the lowest point and landed much higher on the other side: the learning rate 0.02 is too large for these columns, and a walk that keeps such a rate diverges (the section on the learning rate in [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). The columns are unscaled, so the cost surface is a narrow valley, and the rate has to suit its steepest direction (the section on feature scaling in [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/)). On these three rows the cost falls only with a rate below about 0.00024. The arithmetic of the step is still correct. Computing $J$ before and after is how a wrong rate is found.
+The cost after: predictions are 21.02, 20.54, 24.36. The gaps are 19.21, 19.32, 22.65. $J = 209.23$. It rose, by a lot.
 
-## The next steps
+What happened? The diastolic weight went up by 0.2093, and that weight is multiplied by a pressure of 80 or 100. That alone lifts each prediction by 17 to 21. The step went past the lowest point and landed much higher on the other side. A rate of 0.02 is too large for these columns. A walk that keeps this rate [diverges](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/).
 
-Three walks from the same starting values behave very differently:
+The reason is that the columns are unscaled. The cost surface is a narrow valley, and the rate has to suit its [steepest direction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/). From this starting point on these three rows, the cost falls at every step only for a rate below about 0.000235. Where such a [limit comes from](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/) is a topic for later.
 
-| Walk | $J$, 1 step | 10 steps |
-| --- | --- | --- |
-| rate 0.02 | 209.23 | $2.6 \times 10^{42}$ |
-| rate 0.0001 | 0.1323 | 0.1320 |
-| scaled | 0.0349 | 0.0000001 |
+The arithmetic of the step is still correct. Computing $J$ before and after is exactly how a wrong rate gets found.
 
-With the rate 0.02 the cost keeps rising: the second step takes it to 5.96 million. With the rate 0.0001 the cost falls in every step, from 0.1394, but after the first step it creeps: it is still 0.1315 after 100 steps. In the third walk both columns are standardized first ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)), and a rate of 0.5 cuts the cost to a quarter in every step.
+## The same step on scaled columns
 
-The lowest cost here is 0. Three rows and three parameters allow a plane that passes through all three rows exactly: $\hat{y} = -1.035 + 0.059 \, x_1 + 0.00975 \, x_2$. For row 1 it gives $-1.035 + 2.065 + 0.78 = 1.81$.
+[Standardize](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) each feature column first: $z = (x - \mu) / \sigma$, where $\mu$ is the mean and $\sigma$ the standard deviation of the column (dividing by $n$). The column of ones and $y$ stay as they are.
 
-In the demo, "step" runs one more iteration of the chosen walk and adds its cost to the chart, whose scale goes up in powers of ten. Start with "rate 0.02" and tap "step" until the walk stops, which it does once the cost passes a million million. Then choose "rate 0.0001" and tap "10 steps" a few times, and do the same with "scaled". The parameters are always shown for the columns as measured, so the three walks can be compared.
+BMI: $\mu = 30$, $\sigma \approx 4.0825$. The [z-scores](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) for $z_1$: $1.2247$, $-1.2247$, $0$.
+
+Diastolic: $\mu \approx 86.6667$, $\sigma \approx 9.4281$. The z-scores for $z_2$: $-0.7071$, $-0.7071$, $1.4142$.
+
+The model on scaled columns is $\hat{y} = \theta_0 + \theta_1 z_1 + \theta_2 z_2$. Its parameters have different values than those for the columns as measured.
+
+To compare fairly with the unscaled walk, we start on the same plane, rewritten in terms of the scaled columns. The intercept absorbs the means:
+
+$$
+\begin{aligned}
+\theta_0 &= 5 - 0.03 \times 30 \\
+&\quad - 0.03 \times 86.6667 \\
+&= 1.5
+\end{aligned}
+$$
+
+Each weight absorbs its column's standard deviation: $\theta_1 = -0.03 \times 4.0825 = -0.1225$, $\theta_2 = -0.03 \times 9.4281 = -0.2828$.
+
+**Steps 1 and 2: predictions and gaps.** Same plane, so same predictions and same gaps: $-0.26$, $0.63$, $-0.61$. The cost is the same $J \approx 0.14$.
+
+**Step 3: updates.** Now take a much larger learning rate: $\alpha = 0.5$.
+
+```figure
+scaled
+The same step on standardized columns, with a learning rate of 0.5.
+```
+
+The sums are $-0.24$, $-1.0900$, $-1.1243$. The slopes are $-0.08$, $-0.3633$, $-0.3748$. Notice that the two feature weights now have slopes of about the same size. Before scaling they were $-3.88$ and $-10.47$.
+
+New parameters: $\theta_0 = 1.54$, $\theta_1 = 0.0592$, $\theta_2 = -0.0955$.
+
+**Step 4: did the cost fall?** After the step: predictions 1.68, 1.535, 1.405. Gaps $-0.13$, $0.315$, $-0.305$: each is exactly half of what it was before. Squares add to 0.2092, so $J = 0.2092/6 \approx 0.0349$, a quarter of 0.1394 (half the gap, squared). It fell.
+
+The exact halving of the gaps belongs to these particular rows: the two scaled columns happen to be uncorrelated, and the plane can pass through all three points. In general, scaling makes a larger rate safe, but there is no such exact factor.
+
+If an exercise gives you scaled columns with its own starting values, use those directly. The rewriting above is only for comparing with the unscaled walk. And remember: a new data row must be scaled with the same $\mu$ and $\sigma$ before it is used.
+
+## Three walks side by side
+
+The demo below runs the same iteration over and over, from the same starting plane, on three walks: rate 0.02 (unscaled), rate 0.0001 (unscaled), and rate 0.5 (scaled). It shows the three parameters, $J$, and a chart of $J$ after each step. The chart's vertical scale goes up in powers of ten.
+
+The parameters are always shown for the columns as measured, so the three walks can be compared. For the scaled walk they are therefore not the numbers shown in the scaled-columns figure above.
+
+Try this: choose "rate 0.02" and tap "step" until the walk stops (it stops once $J$ passes a million million, at step 4). Then choose "rate 0.0001" and tap "10 steps" a few times. Then do the same with "scaled". (After 6 steps of the scaled walk the demo says that the plane meets all three rows: every gap is then below 0.01.)
 
 ```js canvas title="More steps on the three patients" size=340x408 hide-code
 // Gradient descent on the three patients, from the given starting values:
@@ -343,60 +487,166 @@ function draw() {
 draw();
 ```
 
+| walk | $J$ after 1 step | after 10 |
+|---|---|---|
+| rate 0.02 | 209.23 | $2.6 \times 10^{42}$ |
+| rate 0.0001 | 0.1323 | 0.1320 |
+| scaled, 0.5 | 0.0349 | 0.0000001 |
+
+$J$ at the start is 0.1394. Rate 0.02: the second step takes $J$ to 5.96 million, and it keeps rising. Rate 0.0001: $J$ falls in every step, but creeps after the first; after 100 steps it is still 0.1315. One step from the start gives $\theta_0 = 5.000008$, $\theta_1 = -0.029612$, $\theta_2 = -0.028953$. Scaled: each step cuts $J$ to a quarter.
+
+The lowest possible $J$ here is 0: three rows, three parameters, and one plane passes through all three points. That exact fit is $\hat{y} = -1.035 + 0.059 \, x_1 + 0.00975 \, x_2$. Row 1: $-1.035 + 2.065 + 0.78 = 1.81$. With more rows than parameters, the lowest cost is usually above 0.
+
+## The same step with a ridge penalty
+
+Back to the three file uploads from the start of the post, same four steps.
+
+Some cost functions add a penalty on the weights to keep them small. This is [ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/). Say the cost has $\frac{\lambda}{2n}\theta_1^2$ added, where $\lambda$ ("lambda") is the strength of the penalty. Its derivative with respect to $\theta_1$ is $\frac{\lambda}{n}\theta_1$, which gets added to the slope for $\theta_1$. The intercept has no penalty, so its update is unchanged.
+
+**Steps 1 and 2: predictions and gaps.** The penalty does not touch them. The predictions are again 2, 3, 5 and the gaps $-1$, $-2$, $-1$.
+
+**Step 3: updates.** With the three uploads and $\lambda = 3$: the extra slope is $\frac{3}{3} \times 1 = 1$, using the old $\theta_1 = 1$. The total slope for $\theta_1$ is $-3 + 1 = -2$. So $\theta_1 = 1 - 0.1 \times (-2) = 1.2$, in place of 1.3 without the penalty. $\theta_0 = 1.1333$, unchanged.
+
+**Step 4: did the cost fall?** The cost now includes the penalty term, both times. Before:
+
+$$
+1 + \tfrac{3}{6} \times 1^2 = 1.5
+$$
+
+After, with $\theta_1 = 1.2$: predictions are 2.3333, 3.5333, 5.9333. Gaps are $-0.6667$, $-1.4667$, $-0.0667$. Their squares add to 2.6, and $2.6/6 = 0.4333$. Penalty: $\frac{3}{6} \times 1.44 = 0.72$. Total: about 1.153. It fell.
+
+The constant in front of the penalty differs between books. The [ridge post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) writes $\frac{\lambda}{2}\theta_1^2$ where this section has $\frac{\lambda}{2n}\theta_1^2$, and its [derivative is $\lambda \theta_1$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/). Use the constant of the cost that is in front of you.
+
+## What the size of a slope says
+
+If $\partial J / \partial \theta_1$ is large and $\partial J / \partial \theta_2$ is near zero, the usual reading is: $\theta_1$ is still far from its best value, while $\theta_2$ is near its best value for now, or its feature has little effect on the prediction.
+
+More exactly: a slope says how much $J$ changes per small change of that one parameter, the others held where they are. A slope near zero can change later, once the other parameters have moved.
+
+Comparing slopes between parameters only makes sense when features are on similar scales. In the unscaled patient data, the diastolic weight has the largest slope, $-10.47$, even though with the other two held fixed its best value is $-0.0286$, close to $-0.03$. The slope is large simply because the column holds 80 and 100.
+
+The intercept slope is $-0.08$: with the two weights held at $-0.03$, the best intercept is 5.08, close to 5. But in the exact fit the intercept is $-1.035$, far away. A slope near zero means "near best for now", never "finished".
+
 ## What the size of a coefficient says
 
-```figure
-scale
-The weights of the plane that fits the three patients exactly. As measured, the BMI weight is six times the diastolic weight. With both columns standardized it is 2.6 times.
-```
-
-A coefficient $\theta_j$ says how much the prediction changes when feature $j$ rises by one unit and the other features stay the same. After training, a coefficient with a large magnitude is read as a sign that its feature has a large effect on the prediction, and a small one as a sign that its feature counts for less. If the BMI weight ends up large and the diastolic weight small, BMI is probably the more important feature for this prediction.
+A coefficient $\theta_j$ tells you the change in the prediction when feature $j$ rises by one unit, the other features held the same. After training, a large magnitude is usually read as: this feature has a large effect. A small one: it counts for less. If the BMI weight ends up large and the diastolic weight small, BMI is probably the more important feature for this prediction.
 
 That reading holds only under two conditions.
 
-- **The walk has converged.** After the one step above, the diastolic weight $\theta_2 = 0.1793$ is the largest because diastolic pressure has the largest values and the step went too far. Even at the safe rate 0.0001 it moves furthest. It says nothing about how much diastolic pressure matters.
-- **The features are on the same scale.** A coefficient is measured per unit of its feature. If diastolic pressure were recorded in units ten times larger (8, 8 and 10), the diastolic weight in the exact fit would be 0.0975, larger than the BMI weight of 0.059, and the model would make the same predictions.
+**The walk has converged.** After the one unscaled step, $\theta_2 = 0.1793$ is the larger weight only because diastolic pressure has the largest values and the step went too far. Even at the safe rate of 0.0001, it moves furthest. That says nothing about how much diastolic pressure matters.
 
-With standardized columns each weight is the change in the prediction for one standard deviation of its feature, and the weights can be compared. Here one standard deviation more of BMI (4.08) adds 0.241 to the predicted risk, and one more of diastolic pressure (9.43) adds 0.092. In these three rows BMI counts for more, by a factor of 2.6. Three rows are far too few to say anything about patients in general.
+**Features are on the same scale.** A coefficient is per unit of its feature. If diastolic pressure were recorded in units ten times larger (8, 8, 10 instead of 80, 80, 100), the weight in the exact fit would be 0.0975, larger than the BMI weight of 0.059, and the model would make the same predictions. A change of unit rescales the coefficient and changes no prediction (in plain linear regression without a penalty).
+
+With [standardized](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) columns, each weight is the change in prediction for one standard deviation of its feature, so weights can be compared. Here one standard deviation of BMI (4.08) adds 0.241 to the prediction, while one standard deviation of diastolic pressure (9.43) adds 0.092. BMI counts for more in these three rows, by a factor of 2.6.
+
+```figure
+scale
+Weights of the exact fit. As measured, the BMI weight is six times the diastolic weight. Standardized, it is 2.6 times.
+```
+
+Even then, a caution: when features strongly overlap (they are correlated), they share the weight between them, and one weight alone says little. And three rows are far too few to say anything about patients in general.
 
 ## Who does this in practice
 
-Nobody trains a model by hand. A library, or a loop like the one in [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), runs the iterations. The weights can still be seen. A loop of one's own can print the parameters and the cost after every iteration. A fitted scikit-learn model keeps them in `intercept_` and `coef_` ([Simple linear regression in Python, start to finish](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/)).
+A question you might have: nobody trains a model by hand, so can the weights inside a library's model still be seen? Yes.
 
-Usually the run is left to the system in one of two ways. One is to set a number of epochs (passes over all the rows), say 200, let the run finish and keep the parameters with the best score. The other needs experience in the field: the error that can be expected is known, it is set as the threshold, and the weights at the point where training stopped are taken and used.
+A library, or a [loop of your own](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), runs the iterations. In your own loop, print the parameters and $J$ after every iteration. In a fitted scikit-learn linear model, the weights are in [`intercept_` and `coef_`](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/).
 
-Looking at the weights is still worth the time. A person who has checked them against a calculation like this one knows what the model is doing, and a cost that rises after a step is seen at once.
+Two usual ways to let the system run: set a number of [epochs](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) (passes over all the rows), say 200, let it finish, and keep the parameters with the best score. Or, with experience in the field: the error to expect is known, set it as the threshold, and take the weights where training stopped.
+
+It is worth looking at the weights. Whoever has checked them against a calculation like this one knows what the model is doing, and notices at once when $J$ rises after a step.
+
+The same table of gaps and products works for [logistic regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/01-gradient-descent-for-logistic-regression/) with the usual cost (log loss): only the prediction changes, because the weighted sum goes through the sigmoid function first.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $\theta_j$ | "theta j": parameter $j$. $\theta_0$ is the intercept. Also written $w_j$ or $\beta_j$ |
+| $\hat{y}$, $h_\theta(x^{(i)})$ | "y hat", "h theta of x i": the prediction |
+| $x_j^{(i)}$ | "x j, i": value of feature $j$ in row $i$. $x_0$ is always 1 |
+| $\alpha$ | "alpha": learning rate |
+| $J$ | "J": the cost |
+| $n$ | "n": number of rows |
+| $z_1$, $z_2$ | "z one", "z two": the standardized columns |
+| $\mu$, $\sigma$ | "mu", "sigma": mean and standard deviation of a column |
+| $\lambda$ | "lambda": strength of the ridge penalty |
 
 ## What to remember
 
-- One iteration is three steps: a prediction for every row, an error for every row, then one update per parameter, all from the old parameters.
-- The update for $\theta_j$ subtracts $\alpha$ times the mean of error times $x_j$. For the intercept $x_j$ is the column of ones, $x_0 = 1$.
-- $w$, $\theta$ and $\beta$ are three names for the same parameters.
-- From 5, $-0.03$, $-0.03$ with $\alpha = 0.02$, the three patients give 5.0016, 0.0477 and 0.1793.
-- Compute $J$ before and after a step. Here it rose from 0.14 to 209.23, so the rate is too large for unscaled columns.
-- The size of a coefficient shows how much its feature counts only after convergence and only when the features are on the same scale.
+- One iteration: predictions for all rows, gaps for all rows, then one update per parameter, all from the old parameters.
+- Update of $\theta_j$: subtract $\alpha$ times the mean of (gap times $x_j$). For the intercept, $x_0 = 1$.
+- $w$, $\theta$, $\beta$: three names for the same parameters.
+- The patients: from 5, $-0.03$, $-0.03$ with $\alpha = 0.02$ to 5.0016, 0.0477, 0.1793.
+- Compute $J$ before and after. There it rose from 0.14 to 209.23: rate too large for unscaled columns. Scaled, rate 0.5: fell to 0.035.
+- Ridge penalty: one extra term in the slope of each weight, none for the intercept.
+- The size of a coefficient shows how much its feature counts only after convergence and only with features on the same scale.
 
 ## Test yourself
 
-1. Two rows: $x = 1$, $y = 3$ and $x = 3$, $y = 5$. Start from $\theta_0 = 0$, $\theta_1 = 1$ with $\alpha = 0.1$. Work out both predictions, both errors, both new parameters, and $J$ before and after.
-2. Redo step 3 for the three patients with $\alpha = 0.0001$, starting from the row "divided by 3" of the figure. Give the three new parameters.
-3. In the worked step the diastolic weight moved 130 times as far as the intercept, from the same three errors. Say why.
-4. A fitted model has a weight of 0.5 for age in years and 0.0001 for income in rupees a year. Say which feature has the larger effect on the prediction, or what is missing to decide.
-5. After an iteration $J$ is higher than before. Name two repairs.
-6. A model has four features. Say how many columns its table of updates has beside the error column, and what the first one multiplies the errors by.
-7. Draw from memory the table that turns three errors into three new parameters: its columns, and its rows from the errors down to the new values.
+1. Two rows: $x = 1$, $y = 3$ and $x = 3$, $y = 5$. Start $\theta_0 = 0$, $\theta_1 = 1$, $\alpha = 0.1$. Find both predictions, both gaps, both new parameters, and $J$ before and after.
+
+2. Same rows and start, with $\frac{\lambda}{2n}\theta_1^2$ added to the cost, $\lambda = 2$. New parameters, cost before and after?
+
+3. Two features, centred and on similar scales. Rows $(z_1, z_2, y)$: $(-1, 1, 2)$, $(0, -2, 3)$, $(1, 1, 7)$. Start $\theta_0 = 1$, $\theta_1 = 1$, $\theta_2 = 0$, $\alpha = 0.3$. New parameters, $J$ before and after?
+
+4. The three patients with $\alpha = 0.0001$, using the slopes from the "divided by 3" row of the figure. New parameters?
+
+5. Why did the diastolic weight move about 130 times as far as the intercept, from the same three gaps?
+
+6. A fitted model: weight 0.5 for age in years, 0.0001 for income in rupees a year. Which feature has the larger effect, or what is missing to decide?
+
+7. $J$ is higher after an iteration than before. Two repairs?
+
+8. Four features. How many columns does the table of updates have beside the error column, and what does the first multiply the gaps by?
+
+9. Draw from memory the table that turns three gaps into three new parameters.
 
 > **Answers.**
 >
-> 1. Predictions 1 and 3, errors $-2$ and $-2$. The sums are $-4$ and $-2 \times 1 - 2 \times 3 = -8$, and divided by 2 they are $-2$ and $-4$. So $\theta_0 = 0 + 0.2 = 0.2$ and $\theta_1 = 1 + 0.4 = 1.4$. Before, $J = (4 + 4) / 4 = 2$. After, the predictions are 1.6 and 4.4, the errors $-1.4$ and $-0.6$, and $J = (1.96 + 0.36) / 4 = 0.58$.
-> 2. The steps are $0.0001$ times $-0.08$, $-3.8833$ and $-10.4667$. Subtracted from the old values they give 5.000008, $-0.029612$ and $-0.028953$.
-> 3. Each error is multiplied by the parameter's own feature before the sum. For the intercept that is 1, and for diastolic pressure it is 80 or 100.
-> 4. It cannot be decided from the weights. The two features are on very different scales, so the weights are per year and per rupee. Standardize both columns, fit again and compare those weights.
-> 5. Lower the learning rate, or scale the features (and then choose the rate again).
-> 6. Five: one per parameter, $\theta_0$ to $\theta_4$. The first multiplies the errors by $x_0 = 1$.
-> 7. Columns: error, error times 1, error times feature 1, error times feature 2. Rows: one per data row, then the sum, the sum divided by $n$, that times $\alpha$, the old value, and the new value (old minus the step).
+> 1. Predictions 1 and 3. Gaps $-2$, $-2$. Sums: $-4$ and $-2 + (-6) = -8$, divided by 2: $-2$ and $-4$. $\theta_0 = 0.2$, $\theta_1 = 1.4$. $J$ before: $(4 + 4)/4 = 2$. After: predictions 1.6, 4.4, gaps $-1.4$, $-0.6$, $J = (1.96 + 0.36)/4 = 0.58$.
+>
+> 2. Extra slope: $\frac{2}{2} \times 1 = 1$. Slope for $\theta_1$: $-4 + 1 = -3$. $\theta_0 = 0.2$ unchanged, $\theta_1 = 1.3$. Before: $2 + \frac{2}{4} \times 1 = 2.5$. After: predictions 1.5, 4.1, gaps $-1.5$, $-0.9$. $(2.25 + 0.81)/4 = 0.765$. Penalty: $\frac{2}{4} \times 1.69 = 0.845$. Total: 1.61.
+>
+> 3. Predictions 0, 1, 2. Gaps $-2, -2, -5$. Sums: $-9$; $2 + 0 + (-5) = -3$; $-2 + 4 + (-5) = -3$. Slopes: $-3, -1, -1$. New: $\theta_0 = 1.9$, $\theta_1 = 1.3$, $\theta_2 = 0.3$. Before: $33/6 = 5.5$. After: predictions 0.9, 1.3, 3.5, gaps $-1.1, -1.7, -3.5$. Squares: $1.21 + 2.89 + 12.25 = 16.35$. $J = 2.725$.
+>
+> 4. Steps are $0.0001$ times $-0.08$, $-3.8833$, $-10.4667$. New: 5.000008, $-0.029612$, $-0.028953$.
+>
+> 5. Each gap is multiplied by the parameter's own feature before the sum: 1 for the intercept, 80 or 100 for diastolic pressure.
+>
+> 6. Cannot be decided from the weights: 0.5 is per year and 0.0001 is per rupee. Standardize both columns, fit again, and compare those weights.
+>
+> 7. Lower the learning rate. Or scale the features and then choose the rate again. (First check the arithmetic and the sign of the gap.)
+>
+> 8. Five, for $\theta_0$ to $\theta_4$. The first multiplies the gaps by $x_0 = 1$.
+>
+> 9. Columns: error, error times 1, error times feature 1, error times feature 2. Rows: one per data row, the sum, the sum divided by $n$, that times $\alpha$, the old value, the new value (old minus the step).
 
 ## Figures
+
+```html figure=single
+<svg viewBox="0 0 300 206" role="img" aria-label="One step for a line. Rows x, y, predicted, error, error times x: 1, 3, 2, −1, −1. Then 2, 5, 3, −2, −4. Then 4, 6, 5, −1, −4. The errors add up to −4 and the products to −9. Divided by 3: −1.3333 and −3. Times the learning rate 0.1: −0.1333 and −0.3. Old values 1 and 1 minus these give the new intercept 1.1333 and the new slope 1.3.">
+  <style>.single-cell { fill: var(--surface); stroke: var(--accent); }</style>
+  <text class="fig-note" x="22" y="16" text-anchor="middle">x</text>
+  <text class="fig-note" x="70" y="16" text-anchor="middle">y</text>
+  <text class="fig-note" x="124" y="16" text-anchor="middle">predicted</text>
+  <text class="fig-note" x="186" y="16" text-anchor="middle">error</text>
+  <text class="fig-note" x="254" y="16" text-anchor="middle">error × x</text>
+  <path class="fig-line" d="M8 24 H292"/>
+  <g data-item><text class="fig-note" x="22" y="42" text-anchor="middle">1</text><text class="fig-note" x="70" y="42" text-anchor="middle">3</text><text class="fig-note" x="124" y="42" text-anchor="middle">2</text><text class="fig-note" x="186" y="42" text-anchor="middle">−1</text><text class="fig-note" x="254" y="42" text-anchor="middle">−1</text></g>
+  <g data-item><text class="fig-note" x="22" y="60" text-anchor="middle">2</text><text class="fig-note" x="70" y="60" text-anchor="middle">5</text><text class="fig-note" x="124" y="60" text-anchor="middle">3</text><text class="fig-note" x="186" y="60" text-anchor="middle">−2</text><text class="fig-note" x="254" y="60" text-anchor="middle">−4</text></g>
+  <g data-item><text class="fig-note" x="22" y="78" text-anchor="middle">4</text><text class="fig-note" x="70" y="78" text-anchor="middle">6</text><text class="fig-note" x="124" y="78" text-anchor="middle">5</text><text class="fig-note" x="186" y="78" text-anchor="middle">−1</text><text class="fig-note" x="254" y="78" text-anchor="middle">−4</text></g>
+  <path class="fig-line" d="M8 88 H292"/>
+  <text class="fig-note" x="8" y="106">sum</text><text class="fig-note" x="186" y="106" text-anchor="middle">−4</text><text class="fig-note" x="254" y="106" text-anchor="middle">−9</text>
+  <text class="fig-note" x="8" y="124">divided by 3</text><text class="fig-note" x="186" y="124" text-anchor="middle">−1.3333</text><text class="fig-note" x="254" y="124" text-anchor="middle">−3</text>
+  <text class="fig-note" x="8" y="142">times 0.1</text><text class="fig-note" x="186" y="142" text-anchor="middle">−0.1333</text><text class="fig-note" x="254" y="142" text-anchor="middle">−0.3</text>
+  <path class="fig-line" d="M8 150 H292"/>
+  <text class="fig-note" x="8" y="168">old value</text><text class="fig-note" x="186" y="168" text-anchor="middle">1</text><text class="fig-note" x="254" y="168" text-anchor="middle">1</text>
+  <rect class="single-cell" x="156" y="177" width="60" height="22" rx="4"/>
+  <rect class="single-cell" x="224" y="177" width="60" height="22" rx="4"/>
+  <text class="fig-text" x="8" y="192">new value</text><text class="fig-text" x="186" y="192" text-anchor="middle">1.1333</text><text class="fig-text" x="254" y="192" text-anchor="middle">1.3</text>
+</svg>
+```
 
 ```html figure=data
 <svg viewBox="0 0 300 118" role="img" aria-label="A table of three patients. Each row has a 1 in the column of ones, x0, then BMI as x1, diastolic pressure as x2, and the relative risk of coronary heart disease as y. Row 1: 1, 35, 80, 1.81. Row 2: 1, 25, 80, 1.22. Row 3: 1, 30, 100, 1.71. The column of ones is highlighted.">
@@ -524,6 +774,27 @@ Looking at the weights is still worth the time. A person who has checked them ag
   <path class="fig-line" d="M8 86 H292"/>
   <rect class="cost-cell" x="222" y="95" width="68" height="22" rx="4"/>
   <text class="fig-text" x="8" y="110">cost J</text><text class="fig-note" x="180" y="110" text-anchor="middle">0.14</text><text class="fig-text" x="256" y="110" text-anchor="middle">209.23</text>
+</svg>
+```
+
+```html figure=scaled
+<svg viewBox="0 0 300 246" role="img" aria-label="The same step on standardized columns. The errors are again −0.26, 0.63 and −0.61. Times 1 they add up to −0.24. Times standardized BMI, 1.2247, −1.2247 and 0, they add up to −1.0900. Times standardized diastolic pressure, −0.7071, −0.7071 and 1.4142, they add up to −1.1243. Divided by 3: −0.0800, −0.3633, −0.3748. Times the learning rate 0.5: −0.0400, −0.1817, −0.1874. Old values 1.5, −0.1225 and −0.2828 minus these give the new values 1.54, 0.0592 and −0.0955.">
+  <style>.scaled-cell { fill: var(--surface); stroke: var(--accent); }</style>
+  <text class="fig-note" x="44" y="16" text-anchor="middle">error</text><text class="fig-note" x="122" y="16" text-anchor="middle">× 1</text><text class="fig-note" x="186" y="16" text-anchor="middle">× z<tspan dy="3">1</tspan></text><text class="fig-note" x="254" y="16" text-anchor="middle">× z<tspan dy="3">2</tspan></text>
+  <path class="fig-line" d="M8 24 H292"/>
+  <g data-item><text class="fig-note" x="186" y="40" text-anchor="middle">× 1.2247</text><text class="fig-note" x="254" y="40" text-anchor="middle">× −0.7071</text><text class="fig-note" x="44" y="54" text-anchor="middle">−0.26</text><text class="fig-note" x="122" y="54" text-anchor="middle">−0.26</text><text class="fig-note" x="186" y="54" text-anchor="middle">−0.3184</text><text class="fig-note" x="254" y="54" text-anchor="middle">0.1838</text></g>
+  <g data-item><text class="fig-note" x="186" y="72" text-anchor="middle">× −1.2247</text><text class="fig-note" x="254" y="72" text-anchor="middle">× −0.7071</text><text class="fig-note" x="44" y="86" text-anchor="middle">0.63</text><text class="fig-note" x="122" y="86" text-anchor="middle">0.63</text><text class="fig-note" x="186" y="86" text-anchor="middle">−0.7716</text><text class="fig-note" x="254" y="86" text-anchor="middle">−0.4455</text></g>
+  <g data-item><text class="fig-note" x="186" y="104" text-anchor="middle">× 0</text><text class="fig-note" x="254" y="104" text-anchor="middle">× 1.4142</text><text class="fig-note" x="44" y="118" text-anchor="middle">−0.61</text><text class="fig-note" x="122" y="118" text-anchor="middle">−0.61</text><text class="fig-note" x="186" y="118" text-anchor="middle">0</text><text class="fig-note" x="254" y="118" text-anchor="middle">−0.8627</text></g>
+  <path class="fig-line" d="M8 128 H292"/>
+  <text class="fig-note" x="8" y="146">sum</text><text class="fig-note" x="122" y="146" text-anchor="middle">−0.24</text><text class="fig-note" x="186" y="146" text-anchor="middle">−1.0900</text><text class="fig-note" x="254" y="146" text-anchor="middle">−1.1243</text>
+  <text class="fig-note" x="8" y="164">divided by 3</text><text class="fig-note" x="122" y="164" text-anchor="middle">−0.08</text><text class="fig-note" x="186" y="164" text-anchor="middle">−0.3633</text><text class="fig-note" x="254" y="164" text-anchor="middle">−0.3748</text>
+  <text class="fig-note" x="8" y="182">times 0.5</text><text class="fig-note" x="122" y="182" text-anchor="middle">−0.04</text><text class="fig-note" x="186" y="182" text-anchor="middle">−0.1817</text><text class="fig-note" x="254" y="182" text-anchor="middle">−0.1874</text>
+  <path class="fig-line" d="M8 190 H292"/>
+  <text class="fig-note" x="8" y="208">old value</text><text class="fig-note" x="122" y="208" text-anchor="middle">1.5</text><text class="fig-note" x="186" y="208" text-anchor="middle">−0.1225</text><text class="fig-note" x="254" y="208" text-anchor="middle">−0.2828</text>
+  <rect class="scaled-cell" x="92" y="217" width="60" height="22" rx="4"/>
+  <rect class="scaled-cell" x="156" y="217" width="60" height="22" rx="4"/>
+  <rect class="scaled-cell" x="224" y="217" width="60" height="22" rx="4"/>
+  <text class="fig-text" x="8" y="232">new value</text><text class="fig-text" x="122" y="232" text-anchor="middle">1.54</text><text class="fig-text" x="186" y="232" text-anchor="middle">0.0592</text><text class="fig-text" x="254" y="232" text-anchor="middle">−0.0955</text>
 </svg>
 ```
 
