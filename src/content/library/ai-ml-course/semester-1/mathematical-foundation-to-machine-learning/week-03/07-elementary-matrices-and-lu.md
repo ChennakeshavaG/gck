@@ -1,129 +1,206 @@
 ---
 title: "[Draft] Row operations as matrices, and A = LU"
 date: 2026-11-21
-description: "How each row operation is a multiplication by an elementary matrix, how a chain of them turns A into an upper triangular U, why that gives A = LU and why it saves work, and why the Gram-Schmidt matrix method gives orthogonal rows."
+description: "Every row operation is a matrix multiplication. Chaining them gives the LU decomposition, which splits a square matrix that needs no row swap into two triangular factors."
 ---
 
-Every row operation of elimination can be written as a multiplication by a matrix. Seen that way, a whole elimination is one matrix, and it splits $A$ into two triangular matrices, $A = LU$. This is how general solvers such as `numpy.linalg.solve` handle a square system $Ax = b$, the kind of system the closed form of linear regression leads to ([The closed form solution: the best line from one formula](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)). The same view explains why the matrix method of [Gram-Schmidt](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/) gives orthogonal vectors.
+When you solve a system of equations by elimination, you work through the rows one at a time: subtract a multiple of one row from another, move on, repeat. Each of those steps looks like a small, local edit. But each one is also a matrix multiplication, and the whole elimination is a single matrix product. When no two rows have to be swapped, that product splits a square matrix into two triangular pieces, $L$ and $U$, and the split turns out to be one of the most useful things in applied linear algebra.
 
 ## A row operation is a matrix
 
-The three row operations are: swap two rows, multiply a row by a number that is not zero, and add a multiple of one row to another ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Take the third kind, $R_2 \to R_2 - 2R_1$: row 2 is replaced by row 2 minus twice row 1.
+A quick reminder: there are three [row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) on a matrix. Swap two rows. Multiply a row by a non-zero number. Add a multiple of one row to another.
 
-Do that operation to the identity matrix $I$, and call the result $E_1$. Before looking at panel 2, multiply $E_1$ by a general $3 \times 3$ matrix $A$ in your head, row into column, and predict what each row of $E_1A$ comes to.
+Take the third kind as an example. The operation $R_2 \to R_2 - 2R_1$ means "replace row 2 with row 2 minus twice row 1, and leave every other row alone." Now do that same operation to the $3 \times 3$ [identity matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/) $I$. The result is called $E_1$:
+
+$$
+E_1 = \begin{bmatrix}
+1 & 0 & 0 \\
+-2 & 1 & 0 \\
+0 & 0 & 1
+\end{bmatrix}
+$$
+
+Row 1 and row 3 of $I$ are unchanged. Row 2 became $(0, 1, 0) - 2(1, 0, 0) = (-2, 1, 0)$.
+
+Before reading on, try to predict what happens when you multiply $E_1$ times a general $3 \times 3$ matrix $A$, using row-into-column multiplication. What does each row of the product $E_1 A$ look like?
 
 ```figure
 eone
-Panel 1 does the operation to I and gets E1. Panel 2 multiplies E1 by A: rows 1 and 3 of E1 copy rows 1 and 3 of A, and row 2 of E1, (−2, 1, 0), gives row 2 minus twice row 1.
+E1 built from I, then E1 times a general matrix A, with only row 2 changed.
 ```
 
-$$
-E_1 = \begin{bmatrix} 1 & 0 & 0 \\ -2 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}
-$$
+Row 1 of $E_1$ is $(1, 0, 0)$, so row 1 of $E_1 A$ picks out row 1 of $A$ unchanged. Row 3 of $E_1$ is $(0, 0, 1)$, so it picks out row 3 of $A$. Row 2 of $E_1$ is $(-2, 1, 0)$, so entry $(2, 1)$ of the product is $-2 \cdot a_{11} + 1 \cdot a_{21} = a_{21} - 2a_{11}$, and the same pattern continues across the row: each entry in row 2 of $E_1 A$ is the matching entry of row 2 of $A$ minus twice the entry from row 1. That is exactly the row operation $R_2 \to R_2 - 2R_1$, applied to $A$.
 
-A matrix made by doing one row operation to $I$ is an **elementary matrix**, written $E$ (said "E"), with an index $E_1, E_2, \dots$ when there are several. For every row operation and every matrix $A$ with the right number of rows, doing the operation to $A$ gives the same result as multiplying $A$ on the left by its elementary matrix.
+A matrix built this way, by performing exactly one row operation on the identity, is called an **elementary matrix**. It is written $E$, or $E_1, E_2, \dots$ when there are several.
 
-The reason is in how a product is formed. Row $i$ of $EA$ is a mix of the rows of $A$, weighted by the entries of row $i$ of $E$. A row of $I$ has a single 1, so it picks out one row of $A$ unchanged; only the row that the operation changed mixes two rows.
+The general fact: for any row operation and any matrix $A$ that has as many rows as $E$, the operation on $A$ equals $EA$, multiplication on the left. The matrix $A$ does not need to be square. The reason comes from how matrix multiplication works: row $i$ of $EA$ is a combination of the rows of $A$, with the entries of row $i$ of $E$ as weights. A row of $I$ has a single 1, so it picks out one row of $A$ unchanged. In an "add a multiple" operation, only the changed row mixes two rows of $A$; every other row still has that single 1.
 
-The other two kinds work the same way. Swapping rows 1 and 2 of $I$, or multiplying its row 2 by 5, gives
+The other two kinds of row operation work the same way. Swap rows 1 and 2, or multiply row 2 by 5: do it to $I$ and you get
 
 $$
-\begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}
-\quad \text{and} \quad
-\begin{bmatrix} 1 & 0 & 0 \\ 0 & 5 & 0 \\ 0 & 0 & 1 \end{bmatrix},
+\begin{bmatrix}
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+0 & 0 & 1
+\end{bmatrix}
+\qquad
+\begin{bmatrix}
+1 & 0 & 0 \\
+0 & 5 & 0 \\
+0 & 0 & 1
+\end{bmatrix}
 $$
 
-and multiplying $A$ on the left by either one does that operation to $A$.
+Multiplying either of these on the left of $A$ does the corresponding operation to $A$.
 
-The side matters. On the right, $AE_1$ works on columns instead: column 1 of $AE_1$ is column 1 of $A$ minus twice column 2. Row operations go on the left.
+One thing to watch: the side matters. Multiplying on the right, $AE_1$, acts on columns instead of rows. Column 1 of $AE_1$ is column 1 of $A$ minus twice column 2; columns 2 and 3 are unchanged.
 
 ## Undoing a row operation
 
-Every row operation can be undone by another, so every elementary matrix has an inverse: the elementary matrix of the undoing operation. $R_2 \to R_2 - 2R_1$ is undone by $R_2 \to R_2 + 2R_1$, so the inverse only flips the sign of the multiplier:
+Every row operation can be undone by another row operation. The operation $R_2 \to R_2 - 2R_1$ is undone by $R_2 \to R_2 + 2R_1$: just add back what you subtracted. That means every elementary matrix has an [inverse](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/), and the inverse is itself elementary: it is the matrix of the undoing operation.
+
+For the "add a multiple of another row" kind, the inverse flips only the sign of the multiplier:
 
 $$
-E_1^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix}
+E_1^{-1} = \begin{bmatrix}
+1 & 0 & 0 \\
+2 & 1 & 0 \\
+0 & 0 & 1
+\end{bmatrix}
 $$
 
-A swap is undone by the same swap, and multiplying a row by 5 is undone by multiplying it by $\tfrac15$. (The inverse in general: [the Gauss-Jordan method](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/).)
+The other kinds are just as simple. A swap is undone by the same swap, so the swap matrix is its own inverse. Multiplying a row by 5 is undone by multiplying by $\tfrac{1}{5}$.
 
-One question on this: multiply $E_1^{-1} E_1$ row into column. Which entry takes any working, and what does it come to?
+You can check that $E_1^{-1} E_1 = I$ by looking at the entries. Which single entry of the product takes any real work to compute, and what is its value?
 
-> **Answers.**
->
-> Only entry (2, 1): row 2 of $E_1^{-1}$, $(2, 1, 0)$, times column 1 of $E_1$, $(1, -2, 0)$, gives $2 - 2 + 0 = 0$. Every other entry is read straight off and matches $I$, so $E_1^{-1}E_1 = I$.
+> **Answers.** Only entry $(2, 1)$. Row 2 of $E_1^{-1}$ is $(2, 1, 0)$ and column 1 of $E_1$ is $(1, -2, 0)$: the dot product is $2 - 2 + 0 = 0$. Every other entry matches $I$ by inspection. So $E_1^{-1}E_1 = I$.
 
-## The chain that ends in U
+## The chain of steps that reaches U
 
-Elimination uses each pivot (the first non-zero entry of a row) to make every entry under it zero. The result is an **upper triangular** matrix, with only zeros below the diagonal ([post 05 of week 1](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)), written $U$ (said "U").
+The aim of elimination is to use each [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) (the first non-zero entry in its row of the echelon form, the entry used to clear the ones below it) to make every entry below it zero. For a square matrix $A$, the result is upper triangular: all entries below the diagonal are zero. That result is written $U$.
 
-Here is a matrix with numbers, reduced in three steps. The first step is the same $R_2 \to R_2 - 2R_1$ as above, so its matrix is $E_1$ again.
+Here is a worked example with three steps. Start with $A$ and aim for $U$:
+
+$$
+\begin{aligned}
+A &= \begin{bmatrix}
+2 & 1 & 1 \\
+4 & 3 & 3 \\
+8 & 7 & 9
+\end{bmatrix} \\[4pt]
+U &= \begin{bmatrix}
+2 & 1 & 1 \\
+0 & 1 & 1 \\
+0 & 0 & 2
+\end{bmatrix}
+\end{aligned}
+$$
+
+**Step 1:** $R_2 \to R_2 - 2R_1$. The multiplier is 2 because $4 / 2 = 2$; this clears the 4 in position $(2, 1)$. Row 2 becomes $(4, 3, 3) - 2(2, 1, 1) = (0, 1, 1)$. The elementary matrix $E_1$ is the same one from above: $I$ with $-2$ in row 2, column 1.
+
+**Step 2:** $R_3 \to R_3 - 4R_1$. The multiplier is 4 because $8 / 2 = 4$; this clears the 8 in position $(3, 1)$. Row 3 becomes $(8, 7, 9) - 4(2, 1, 1) = (0, 3, 5)$. The elementary matrix $E_2$ is $I$ with $-4$ in row 3, column 1.
+
+**Step 3:** $R_3 \to R_3 - 3R_2$. The pivot is now the 1 in row 2, and the multiplier is 3 because $3 / 1 = 3$; this clears the 3 in position $(3, 2)$. Row 3 becomes $(0, 3, 5) - 3(0, 1, 1) = (0, 0, 2)$. The elementary matrix $E_3$ is $I$ with $-3$ in row 3, column 2.
 
 ```figure
 chain
-Each panel is one row operation, written as its elementary matrix times the matrix so far. The ringed entry of each E is the only one that differs from I, and the boxed row is the only row that changed. After three steps nothing is left below the diagonal.
+Each step as an elementary matrix times the matrix so far, with the changed row boxed and the entry that differs from I ringed.
 ```
 
-$$
-A = \begin{bmatrix} 2 & 1 & 1 \\ 4 & 3 & 3 \\ 8 & 7 & 9 \end{bmatrix}
-\qquad
-U = \begin{bmatrix} 2 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 2 \end{bmatrix}
-$$
-
-Each step multiplies on the left, so the latest operation stands furthest left:
+Each step multiplies on the left, so the latest operation ends up furthest to the left. After all three steps:
 
 $$
 E_3 E_2 E_1 A = U
 $$
 
-For any square matrix that can be reduced without a row swap, the same holds with as many steps as it takes, $m$ of them:
+In general, for a square matrix $A$ that elimination reduces without needing a row swap, $m$ steps give $E_m \cdots E_2 E_1 A = U$.
 
-$$
-E_m \cdots E_2 E_1 A = U
-$$
-
-Every $E$ in this chain is **lower triangular**: all its entries above the diagonal are zero. Each one is $I$ with one entry changed, in row $i$ and column $j$, for the operation $R_i \to R_i - cR_j$. Elimination only ever subtracts a row above from a row below, so $j < i$, and the changed entry is below the diagonal.
+Notice the shape of each $E$ in this chain. The step $R_i \to R_i - cR_j$ gives $I$ with $-c$ in row $i$, column $j$. Because elimination works downward, it always subtracts a row above from a row below, so $j < i$: the changed entry is below the diagonal. That makes every $E$ in the chain lower triangular (all entries above the diagonal are zero).
 
 ## From the chain to A = LU
 
-The product of the chain is one matrix that does the whole elimination. It gets a name that says what it is the inverse of:
+The product of the whole chain is a single matrix that does the entire elimination. Call it $L^{-1}$, named after what it turns out to be the inverse of:
 
 $$
-L^{-1} = E_m \cdots E_2 E_1, \qquad L^{-1}A = U
+L^{-1} = E_m \cdots E_2 E_1,
+\quad L^{-1}A = U
 $$
 
-Multiplying both sides of $L^{-1}A = U$ on the left by $L$, and using $LL^{-1} = I$, gives
+Since every elementary matrix has an inverse, their product has one too. Call that inverse $L$. Multiply both sides of $L^{-1}A = U$ on the left by $L$: the left side becomes $LL^{-1}A = A$, and you get
 
 $$
 A = LU
 $$
 
-This is the **LU decomposition** (or LU factorization) of $A$: $L$ is lower triangular, $U$ is upper triangular, and their product is $A$. By the rule that the inverse of a product reverses the order, $(AB)^{-1} = B^{-1}A^{-1}$ (week 1, post 05),
+This is the **LU decomposition** (also called LU factorization). $L$ is lower triangular, $U$ is upper triangular, and their product is $A$. The condition is that $A$ is square and no row swap is needed during elimination.
+
+To build $L$ from the chain, recall the rule for the [inverse of a product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/): $(AB)^{-1} = B^{-1}A^{-1}$ for square, same-size, invertible $A$ and $B$. The order reverses. So:
 
 $$
-L = (E_m \cdots E_1)^{-1} = E_1^{-1} E_2^{-1} \cdots E_m^{-1}
+\begin{aligned}
+L &= (E_m \cdots E_1)^{-1} \\
+  &= E_1^{-1} E_2^{-1}
+     \cdots E_m^{-1}
+\end{aligned}
 $$
 
-$L$ is lower triangular: the inverse of a lower triangular matrix, when it exists, is lower triangular, so each $E_i^{-1}$ is, and so is a product of them.
+Why is $L$ lower triangular? Because the inverse of an invertible lower triangular matrix is lower triangular, and the product of lower triangular matrices is lower triangular.
 
-Before looking at the figure, write down $L^{-1} = E_3E_2E_1$ and $L$ for the example above. The multipliers of the three steps were 2, 4 and 3.
+Before looking at the figure, try writing $L^{-1} = E_3 E_2 E_1$ and $L$ for the worked example. The multipliers were 2, 4, and 3.
+
+$$
+\begin{aligned}
+L^{-1} &= \begin{bmatrix}
+1 & 0 & 0 \\
+-2 & 1 & 0 \\
+2 & -3 & 1
+\end{bmatrix} \\[4pt]
+L &= \begin{bmatrix}
+1 & 0 & 0 \\
+2 & 1 & 0 \\
+4 & 3 & 1
+\end{bmatrix}
+\end{aligned}
+$$
 
 ```figure
 ell
-Both are lower triangular with ones on the diagonal. L holds the three multipliers, each where its step worked. The product of the E matrices has a 2 in the corner that belongs to no single step.
+L inverse beside L: the mixed corner versus the multipliers sitting in place.
 ```
 
+Look at $L^{-1}$ first. Entries $(2, 1)$ and $(3, 2)$ hold the negated multipliers exactly where you would expect ($-2$ and $-3$). But the $(3, 1)$ entry is $2$, not $-4$. Where does the 2 come from? The product $E_3 E_2 E_1$ applies step 3 last: it subtracts 3 times the new row 2, which already holds $-2$ times row 1 from step 1. So the $(3, 1)$ entry mixes two steps: $-4 + 3 \cdot 2 = 2$.
+
+Now look at $L$. It is much simpler: the multipliers 2, 4, and 3 appear with a plus sign, each placed in the position that its step cleared. This always happens when columns are cleared left to right, as in standard downward elimination. The diagonal of $L$ is all ones because every step has the form $R_i \to R_i - cR_j$ with $j < i$, with no row scaling.
+
+You can check: row 3 of $LU$ should be row 3 of $A$.
+
 $$
-L = \begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 4 & 3 & 1 \end{bmatrix}
-\qquad
-LU = \begin{bmatrix} 2 & 1 & 1 \\ 4 & 3 & 3 \\ 8 & 7 & 9 \end{bmatrix} = A
+\begin{aligned}
+&4(2, 1, 1) + 3(0, 1, 1) \\
+&\quad + 1(0, 0, 2) \\
+&= (8, 7, 9) \checkmark
+\end{aligned}
 $$
 
-$L$ can therefore be written down during elimination with no multiplying at all: each step $R_i \to R_i - cR_j$ puts $c$ in row $i$, column $j$ of $L$. Its diagonal is all ones only when every step is of that kind. A step that scales a row puts the reciprocal of its number on the diagonal of $L$: 10 for $R_1 \to \tfrac{1}{10}R_1$. The Gram-Schmidt example below has such steps, and its $L$ has no ones on the diagonal.
+The practical upshot: you can write $L$ directly during elimination, without multiplying any matrices. When step $R_i \to R_i - cR_j$ fires, just write $c$ in row $i$, column $j$ of $L$.
 
-When elimination needs a row swap, because a pivot is zero, the swap matrix is not lower triangular. The swaps are then done first, by a matrix $P$ that is $I$ with its rows reordered, and the result is $PA = LU$. Library solvers for a general square matrix factor this way, swapping the largest entry into each pivot place to keep rounding errors small.
+(A scaling step, like $R_1 \to \tfrac{1}{10}R_1$, puts the reciprocal of its number on the diagonal of $L$: the entry would be 10 for a $\tfrac{1}{10}$ scaling. The number itself, $\tfrac{1}{10}$, goes into $L^{-1}$. The Gram-Schmidt example below has scaling steps.)
 
-The steps as code, for a matrix that needs no swaps, with each line named like the panels:
+### When a swap is needed
+
+A row swap is needed when the entry in the pivot position is 0 but an entry below it is not. The swap matrix is not lower triangular, so the argument that gave $A = LU$ breaks.
+
+The fix: gather all the swaps into a single matrix $P$, which is just $I$ with its rows reordered. Apply $P$ first, and then factor:
+
+$$
+PA = LU
+$$
+
+This works for every square matrix. Library solvers for a general square system (such as `numpy.linalg.solve`) factor this way. They usually swap the entry with the largest absolute value, from the pivot position downward, into the pivot position, because it keeps rounding errors small.
+
+### Code
+
+Here is an implementation for matrices that need no swap. A zero pivot will cause a division by zero.
 
 ```js
 // LU by elimination, no row swaps.
@@ -147,125 +224,216 @@ lu([[2, 1, 1], [4, 3, 3], [8, 7, 9]]);
 // U = [[2, 1, 1], [0, 1, 1], [0, 0, 2]]
 ```
 
-$A = LU$ is recalled at the start of [the determinant](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/).
+The variable names match the algebra and the panels above: `c` is the multiplier, row `i` is being changed, and row `j` is the pivot row.
+
+The $A = LU$ decomposition comes back at the start of the [determinants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) post.
 
 ## Why A = LU is useful
 
-With $A = LU$, the system $Ax = b$ becomes $L(Ux) = b$. Call $Ux = y$. Then the system splits into two triangular systems, each solved one unknown at a time: $Ly = b$ from the top row down (**forward substitution**), then $Ux = y$ from the bottom row up (**back substitution**).
+Suppose you need to solve a square system $Ax = b$. This is the kind of system that the [closed form of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) leads to, and general solvers like `numpy.linalg.solve` handle it internally with an LU-style factorization. (Regression libraries themselves often use other methods.)
 
-```figure
-subst
-The system Ax = b with b = (4, 10, 24), in two triangular parts. Each line sits beside the row it uses. Every line has only one new unknown, so no elimination is needed.
-```
+Once you have $A = LU$, the system $Ax = b$ becomes $L(Ux) = b$. Name $y = Ux$, and you have two triangular systems to solve in sequence:
 
-The answer is $x = (1, 1, 1)$, and $A$ times $(1, 1, 1)$ is the sum of each row of $A$: $4$, $10$ and $24$, which is $b$.
+1. $Ly = b$: solve top row down. This is called **forward substitution**.
+2. $Ux = y$: solve bottom row up. This is [back substitution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/).
 
-The work is in finding $L$ and $U$: about $n^3/3$ multiplications for an $n \times n$ matrix, against about $n^2$ for the two substitutions. When many systems share one $A$, it is factored once, and each new $b$ costs only the substitutions. A prepared statement in a database works the same way: the query is planned once, and each run with new parameters skips the planning.
+Each row in a triangular system introduces only one new unknown, so there is no further elimination to do. The only condition is that no diagonal entry of $U$ is zero, which is true when $A$ is [invertible](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/).
 
-Your turn, with the same $L$ and $U$ and $b = (3, 7, 17)$. Forward substitution gives $y_1 = 3$, $y_2 = 7 - 2 \cdot 3 = 1$ and $y_3 = 17 - 4 \cdot 3 - 3 \cdot 1 = 2$. Finish with back substitution, then check $Ax = b$.
+### Worked example
 
-> **Answers.**
->
-> Row 3 of $U$: $2x_3 = 2$, so $x_3 = 1$. Row 2: $x_2 + 1 = 1$, so $x_2 = 0$. Row 1: $2x_1 + 0 + 1 = 3$, so $x_1 = 1$. Check: $A(1, 0, 1)$ is column 1 plus column 3 of $A$, $(2 + 1, 4 + 3, 8 + 9) = (3, 7, 17)$.
+Using the same $L$ and $U$ from above, with $b = (4, 10, 24)$:
 
-## Why the Gram-Schmidt method works
-
-The matrix method of [Gram-Schmidt](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/) puts the starting vectors as the columns of $A$, writes $[\,A^\top A \mid A^\top\,]$, reduces the left side to upper triangular form, and reads orthogonal vectors from the rows of the right side. Elementary matrices show why those rows come out orthogonal.
-
-Write $M$ for the product of the elementary matrices of the reduction (the $L^{-1}$ of the sections above). A row operation on an augmented matrix acts on both sides at once, so the reduction multiplies both blocks by $M$. Call the right block it produces $R$:
+**Forward substitution** ($Ly = b$, top to bottom):
 
 $$
 \begin{aligned}
-M\,[\,A^\top A \mid A^\top\,] &= [\,M A^\top A \mid M A^\top\,] \\
+y_1 &= 4 \\
+y_2 &= 10 - 2 \cdot 4 = 2 \\
+y_3 &= 24 - 4 \cdot 4
+       - 3 \cdot 2 = 2
+\end{aligned}
+$$
+
+**Back substitution** ($Ux = y$, bottom to top):
+
+$$
+\begin{aligned}
+2x_3 &= 2, \quad x_3 = 1 \\
+x_2 + 1 &= 2, \quad x_2 = 1 \\
+2x_1 + 1 + 1 &= 4, \quad x_1 = 1
+\end{aligned}
+$$
+
+So $x = (1, 1, 1)$. As a check: $A$ times $(1, 1, 1)$ gives the row sums of $A$, which are $4, 10, 24$. That matches $b$.
+
+```figure
+subst
+Forward and back substitution, one above the other, each line beside the row it uses.
+```
+
+### Cost and reuse
+
+For an $n \times n$ matrix with large $n$, finding $L$ and $U$ takes about $n^3 / 3$ multiplications. The two substitutions together take only about $n^2$. That means if you have many systems with the same $A$ but different right-hand sides $b$, you factor once and each new $b$ costs only the cheap substitution step.
+
+If you have worked with databases, the analogy is a prepared statement: the query plan is built once, and each execution with new parameters skips the planning phase.
+
+**Try it yourself.** Using the same $L$ and $U$, solve for $b = (3, 7, 17)$. The forward substitution gives $y_1 = 3$, $y_2 = 7 - 2 \cdot 3 = 1$, $y_3 = 17 - 4 \cdot 3 - 3 \cdot 1 = 2$. Finish the back substitution, then check that $Ax = b$.
+
+> **Answers.** Row 3: $2x_3 = 2$, so $x_3 = 1$. Row 2: $x_2 + 1 = 1$, so $x_2 = 0$. Row 1: $2x_1 + 0 + 1 = 3$, so $x_1 = 1$. Check: $A(1, 0, 1)$ = column 1 + column 3 = $(2 + 1,\; 4 + 3,\; 8 + 9) = (3, 7, 17)$.
+
+## Why the Gram-Schmidt matrix method works
+
+In the [Gram-Schmidt post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/), there was a matrix method for turning [linearly independent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/) vectors into orthogonal ones. The recipe: put the starting vectors as columns of a matrix $A$, form the [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $[\,A^\top A \mid A^\top\,]$, reduce the left side to upper triangular form, and read off the rows of the right side. Those rows are orthogonal. That post showed the method and checked the answer, but left open the question of why it works. Now we have the tools to answer it.
+
+Here $A$ is the matrix of starting vectors. The matrix being reduced is $A^\top A$, which is [symmetric](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) (equal to its own [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Let $M$ be the product of all the elementary matrices of this reduction (the same role that $L^{-1}$ played above). A row operation on an augmented matrix acts on both sides at once, so both blocks get multiplied by $M$. Call the right block at the end $R$:
+
+$$
+\begin{aligned}
+&M\,[\,A^\top A \mid A^\top\,] \\
+&= [\,MA^\top A \mid MA^\top\,] \\
 &= [\,U \mid R\,]
 \end{aligned}
 $$
 
-The steps only scale rows and subtract a row from a row below it, so $M$ is lower triangular, and $M^\top$ is upper triangular.
+The steps only scale rows and subtract a row from a row below, so $M$ is lower triangular, and $M^\top$ is upper triangular.
 
-No swap is needed when the starting vectors are independent: each pivot is the squared length of the part of a starting vector orthogonal to the ones before it, and that part is not zero. In the example below the pivots are 10, from $(3, 1)$, and 1.6, from $(2, 2) - 0.8\,(3, 1) = (-0.4, 1.2)$.
+No swap is needed when the starting vectors are independent. Each pivot, before its row is scaled to 1, equals the squared length of the part of a starting vector that is orthogonal to the ones before it. Because the vectors are independent, that part is never zero. For the example from the Gram-Schmidt post with vectors $(3, 1)$ and $(2, 2)$: the first pivot is $9 + 1 = 10$, the squared length of $(3, 1)$; the second pivot is $0.16 + 1.44 = 1.6$, the squared length of $(2, 2) - 0.8(3, 1) = (-0.4, 1.2)$.
 
-Entry $(i, j)$ of $RR^\top$ is row $i$ of $R$ times row $j$ of $R$, the dot product of the two rows, so the rows are orthogonal exactly when $RR^\top$ is zero off its diagonal. Using $(XY)^\top = Y^\top X^\top$:
+Now, entry $(i, j)$ of $RR^\top$ is the [dot product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) of rows $i$ and $j$ of $R$. The rows of $R$ are orthogonal exactly when $RR^\top$ is zero everywhere off its diagonal. We can prove this by computing $RR^\top$ a different way.
+
+Since $R = MA^\top$, and the [transpose of a product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) reverses the order, $(MA^\top)^\top = AM^\top$. So:
 
 $$
 \begin{aligned}
 RR^\top &= (MA^\top)(MA^\top)^\top \\
-&= M A^\top A M^\top \\
-&= U M^\top
+        &= MA^\top A\, M^\top \\
+        &= U M^\top
 \end{aligned}
 $$
+
+The last step uses the fact that $MA^\top A = U$.
+
+Now two facts pin down the shape of $RR^\top$:
+
+**Fact 1.** $U$ is upper triangular and $M^\top$ is upper triangular. The product of two upper triangular matrices is upper triangular. So $RR^\top = UM^\top$ has zeros below the diagonal.
+
+**Fact 2.** $RR^\top$ is symmetric (equal to its own transpose). This is true for any matrix $R$: the $(i, j)$ dot product of rows equals the $(j, i)$ dot product because the dot product does not care about order.
+
+Together: the zeros below the diagonal are mirrored above it by symmetry. That leaves only the diagonal. So $RR^\top$ is a diagonal matrix, which means the dot product of any two different rows of $R$ is zero.
 
 ```figure
 why
-Grey squares stand for any number. Panel 1: U times M transpose has only zeros below the diagonal. Panel 2: RR transpose equals its own transpose. Panel 3: the zeros below the diagonal are mirrored above it, so only the diagonal is left.
+Upper times upper gives upper triangular; symmetry mirrors the zeros; the result is diagonal. Grey squares stand for any number.
 ```
 
-$RR^\top$ is upper triangular, being the product of two upper triangular matrices, and it is symmetric. A matrix that is both is diagonal, so the dot product of any two different rows of $R$ is 0.
+This argument needs the left side to be upper triangular (not necessarily with ones on the diagonal), and it needs $M$ to be lower triangular. A row swap, or clearing entries above the diagonal, would break it in general. The argument works for any number of independent vectors.
 
-In the example of post 06 the vectors were $(3, 1)$ and $(2, 2)$, and the three steps were $R_1 \to R_1/10$, $R_2 \to R_2 - 8R_1$ and $R_2 \to R_2/1.6$. Their product, and the two blocks, are
+### Worked check
+
+Use the vectors $(3, 1)$ and $(2, 2)$ from the [Gram-Schmidt post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/). The product $A^\top A$ has rows $(10, 8)$ and $(8, 8)$. The reduction steps are $R_1 \to R_1 / 10$, then $R_2 \to R_2 - 8R_1$, then $R_2 \to R_2 / 1.6$:
+
+$$
+M = \begin{bmatrix}
+0.1 & 0 \\
+-0.5 & 0.625
+\end{bmatrix}
+$$
+
+The diagonal of $M$ holds $0.1$ and $0.625 = 1/1.6$, the numbers the two scaling steps multiply by, not ones.
 
 $$
 \begin{aligned}
-M &= \begin{bmatrix} 0.1 & 0 \\ -0.5 & 0.625 \end{bmatrix} \\[4pt]
-U &= \begin{bmatrix} 1 & 0.8 \\ 0 & 1 \end{bmatrix}, \quad
-R = \begin{bmatrix} 0.3 & 0.1 \\ -0.25 & 0.75 \end{bmatrix}
+U &= \begin{bmatrix}
+1 & 0.8 \\
+0 & 1
+\end{bmatrix} \\
+R &= \begin{bmatrix}
+0.3 & 0.1 \\
+-0.25 & 0.75
+\end{bmatrix}
 \end{aligned}
 $$
 
-$M$ is lower triangular, and its diagonal holds $0.1$ and $0.625 = 1/1.6$ from the two scaling steps, not ones. The check:
+Now compute $UM^\top$:
 
 $$
 \begin{aligned}
-RR^\top = UM^\top &= \begin{bmatrix} 1 & 0.8 \\ 0 & 1 \end{bmatrix} \begin{bmatrix} 0.1 & -0.5 \\ 0 & 0.625 \end{bmatrix} \\
-&= \begin{bmatrix} 0.1 & 0 \\ 0 & 0.625 \end{bmatrix}
+UM^\top &= \begin{bmatrix}
+1 & 0.8 \\
+0 & 1
+\end{bmatrix}
+\begin{bmatrix}
+0.1 & -0.5 \\
+0 & 0.625
+\end{bmatrix} \\
+&= \begin{bmatrix}
+0.1 & 0 \\
+0 & 0.625
+\end{bmatrix}
 \end{aligned}
 $$
 
-The zeros say the rows $(0.3, 0.1)$ and $(-0.25, 0.75)$ are orthogonal. The diagonal holds their squared lengths, $0.1$ and $0.625$, so dividing each row by the square root of its entry gives the orthonormal pair $(3, 1)/\sqrt{10}$ and $(-1, 3)/\sqrt{10}$. The argument needs the left side reduced only as far as upper triangular.
+The top-right entry is $-0.5 + 0.8 \times 0.625 = 0$. The result is diagonal, which confirms that the rows $(0.3, 0.1)$ and $(-0.25, 0.75)$ are orthogonal.
+
+The diagonal entries, $0.1$ and $0.625$, are the squared lengths of the rows. Dividing each row by the square root of its entry gives the orthonormal pair: $(3, 1)/\sqrt{10}$ and $(-1, 3)/\sqrt{10}$.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $E$, $E_i$ | "E", "E i" | an elementary matrix: $I$ after one row operation |
-| $U$ | "U" | the upper triangular result of elimination |
-| $L$ | "L" | lower triangular, with $A = LU$ |
-| $L^{-1}$ | "L inverse" | the whole elimination, $E_m \cdots E_1$ |
-| $P$ | "P" | $I$ with its rows reordered, for $PA = LU$ |
-| $M$, $R$ | "M", "R" | in Gram-Schmidt, the reduction and the right block |
+| Symbol | How to say it and what it means |
+|---|---|
+| $E$, $E_i$ | "E", "E i". Elementary matrix: $I$ after one row operation |
+| $R_i \to R_i - cR_j$ | "R i becomes R i minus c R j". Row operation with multiplier $c$ |
+| $U$ | "U". Upper triangular result of elimination |
+| $L$ | "L". Lower triangular factor, with $A = LU$ |
+| $L^{-1}$ | "L inverse". The whole elimination as one matrix, product of the $E$ matrices with the latest on the left |
+| $P$ | "P". $I$ with its rows reordered, for $PA = LU$ |
+| $M$ | "M". In Gram-Schmidt, the whole reduction as one matrix |
+| $R$ (no index) | "R". In Gram-Schmidt, the right block at the end. $R_1$, $R_2$ with an index are rows |
 
 ## What to remember
 
-- Doing a row operation to $A$ is the same as multiplying $A$ on the left by the elementary matrix of that operation, which is the operation done to $I$. On the right, the matrix acts on columns instead.
-- The inverse of $R_i \to R_i - cR_j$ is $R_i \to R_i + cR_j$: the multiplier changes sign.
-- Elimination is the chain $E_m \cdots E_2 E_1 A = U$. With $L^{-1} = E_m \cdots E_1$, this gives $A = LU$.
-- The $E$ matrices of downward elimination are lower triangular, and so are their products and inverses, so $L$ is lower triangular. It holds the multipliers in place, with ones on its diagonal when no row is scaled.
-- With a row swap the decomposition becomes $PA = LU$.
-- Factor once, then each new right side $b$ costs only forward and back substitution.
-- The Gram-Schmidt matrix method works because $RR^\top = UM^\top$ is both upper triangular and symmetric, so diagonal.
+- A row operation on $A$ equals its elementary matrix times $A$, on the left. The elementary matrix is that operation done to $I$. On the right, it acts on columns instead.
+- The inverse of $R_i \to R_i - cR_j$ (with $i \neq j$) is $R_i \to R_i + cR_j$: the sign flips.
+- With no swaps: $E_m \cdots E_2 E_1 A = U$, so $L^{-1} = E_m \cdots E_1$ and $A = LU$.
+- Downward elimination without swaps makes every $E$ lower triangular, so their products, inverses, and $L$ are all lower triangular too. $L$ holds the multipliers in place, with ones on the diagonal when no row is scaled.
+- When swaps are needed: $PA = LU$.
+- Factor once, and each new $b$ costs only forward and back substitution.
+- Gram-Schmidt matrix method: $RR^\top = UM^\top$, which is both upper triangular and symmetric, so it is diagonal. That is why the rows of $R$ are orthogonal.
 
 ## Test yourself
 
-1. Which of these are elementary matrices, and for which operation? (a) $\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$ (b) $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ (c) $\begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}$ (d) $\begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$
-2. Write the $3 \times 3$ elementary matrix for $R_3 \to R_3 + 5R_2$, and its inverse.
-3. Find $L$ and $U$ for $A = \begin{bmatrix} 2 & 1 \\ 6 & 5 \end{bmatrix}$, then use them to solve $Ax = (3, 11)$.
-4. Find the error: "The steps $R_2 \to R_2 - 3R_1$, $R_3 \to R_3 - R_1$ and $R_3 \to R_3 - 2R_2$ have multipliers 3, 1 and 2, so $L^{-1} = E_3E_2E_1$ is $I$ with $-3$, $-1$ and $-2$ below the diagonal."
-5. Sketch the shapes of $E_1$, $E_2$ and $E_3$ from the chain, marking which entries can differ from $I$, and the shape of their product.
-6. From post 06: run the matrix method of Gram-Schmidt on $(1, 1)$ and $(1, 2)$. Reduce $[\,A^\top A \mid A^\top\,]$ to upper triangular form, check that the rows of the right block are orthogonal, and give the unit vector along each.
+**1.** Elementary or not, and for which operation?
+
+(a) $\begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$ (b) $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ (c) $\begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}$ (d) $\begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$
+
+**2.** Write the $3 \times 3$ elementary matrix for $R_3 \to R_3 + 5R_2$, and its inverse.
+
+**3.** Find $L$ and $U$ for $A = \begin{bmatrix} 2 & 1 \\ 6 & 5 \end{bmatrix}$, then solve $Ax = (3, 11)$.
+
+**4.** Find the error in this claim: "Steps $R_2 \to R_2 - 3R_1$, $R_3 \to R_3 - R_1$, $R_3 \to R_3 - 2R_2$ in this order, multipliers 3, 1, 2, so $L^{-1} = E_3E_2E_1$ is $I$ with $-3$, $-1$, $-2$ below the diagonal."
+
+**5.** In the worked example, what are the shapes of $E_1$, $E_2$, $E_3$? Which entries can differ from $I$? What is the shape of their product?
+
+**6.** Apply the matrix method of Gram-Schmidt to the vectors $(1, 1)$ and $(1, 2)$: reduce the left side to upper triangular, check that the rows of the right block are orthogonal, and find a unit vector along each.
 
 > **Answers.**
 >
-> 1. (a) No: it multiplies row 2 by 0, which is not allowed. (b) Yes: swap rows 1 and 2. (c) Yes: $R_1 \to R_1 + 3R_2$; it is upper triangular because it adds a lower row to a higher one, which downward elimination never does. (d) Yes: multiply row 1 by 2.
-> 2. $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 5 & 1 \end{bmatrix}$, with inverse $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -5 & 1 \end{bmatrix}$.
-> 3. $R_2 \to R_2 - 3R_1$ gives $U = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}$ and $L = \begin{bmatrix} 1 & 0 \\ 3 & 1 \end{bmatrix}$. Forward: $y_1 = 3$, $y_2 = 11 - 9 = 2$. Back: $2x_2 = 2$, so $x_2 = 1$; $2x_1 + 1 = 3$, so $x_1 = 1$. Check: $2 + 1 = 3$ and $6 + 5 = 11$.
-> 4. The entry in row 3, column 1 is wrong. $E_3$ subtracts 2 times the new row 2, which already holds $-3$ times row 1, so that entry is $-1 + 2 \cdot 3 = 5$. Only $L$, the inverse, holds the multipliers in place: $3$, $1$, $2$.
-> 5. Each is $I$ with one entry below the diagonal: row 2 column 1 for $E_1$, row 3 column 1 for $E_2$, row 3 column 2 for $E_3$. Their product is lower triangular with ones on the diagonal, and all three entries below it can be non-zero.
-> 6. $A^\top A = \begin{bmatrix} 2 & 3 \\ 3 & 5 \end{bmatrix}$. The steps $R_1 \to R_1/2$, $R_2 \to R_2 - 3R_1$ and $R_2 \to R_2/0.5$ leave the right block with rows $(0.5, 0.5)$ and $(-1, 1)$. Their dot product is $-0.5 + 0.5 = 0$, and the unit vectors are $(1, 1)/\sqrt{2}$ and $(-1, 1)/\sqrt{2}$.
+> **1.** (a) Not elementary: it multiplies row 2 by 0, and that is not allowed (the multiplier must be non-zero). (b) Yes: swap rows 1 and 2. (c) Yes: $R_1 \to R_1 + 3R_2$. This is upper triangular because a lower row is added to a higher one, which never happens in downward elimination. (d) Yes: multiply row 1 by 2.
+>
+> **2.** The matrix is $I$ with $5$ in row 3, column 2: $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 5 & 1 \end{bmatrix}$. Its inverse flips the sign: $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -5 & 1 \end{bmatrix}$.
+>
+> **3.** One step: $R_2 \to R_2 - 3R_1$. So $U = \begin{bmatrix} 2 & 1 \\ 0 & 2 \end{bmatrix}$ and $L = \begin{bmatrix} 1 & 0 \\ 3 & 1 \end{bmatrix}$. Forward: $y_1 = 3$, $y_2 = 11 - 9 = 2$. Back: $2x_2 = 2$, $x_2 = 1$; $2x_1 + 1 = 3$, $x_1 = 1$. Check: $2 + 1 = 3$, $6 + 5 = 11$.
+>
+> **4.** The $(3, 1)$ entry of $L^{-1}$ is wrong. $E_3$ subtracts 2 times the new row 2, which already holds $-3$ times row 1 from step 1. So the $(3, 1)$ entry is $-1 + 2 \cdot 3 = 5$, not $-1$. The other two entries are correct. Only $L$ holds the multipliers in place: 3, 1, 2.
+>
+> **5.** Each is $I$ with one entry below the diagonal changed: $E_1$ has it in row 2, column 1; $E_2$ in row 3, column 1; $E_3$ in row 3, column 2. Their product is lower triangular with ones on the diagonal, and all three entries below the diagonal can be non-zero.
+>
+> **6.** $A^\top A = \begin{bmatrix} 2 & 3 \\ 3 & 5 \end{bmatrix}$. Steps: $R_1 \to R_1/2$, $R_2 \to R_2 - 3R_1$, $R_2 \to R_2/0.5$. The rows of the right block are $(0.5, 0.5)$ and $(-1, 1)$. Dot product: $-0.5 + 0.5 = 0$, so they are orthogonal. Unit vectors: $(1, 1)/\sqrt{2}$ and $(-1, 1)/\sqrt{2}$.
 
 ## Figures
 
 ```html figure=eone
-<svg viewBox="0 0 300 306" role="img" aria-label="Two panels. Panel 1: the row operation R2 becomes R2 minus 2 R1, done to the identity matrix, gives E1, whose second row is minus 2, 1, 0. Panel 2: E1 times a general 3 by 3 matrix A with entries a11 to a33 gives the same matrix as A except row 2, which becomes a21 minus 2 a11, a22 minus 2 a12, a23 minus 2 a13.">
+<svg viewBox="0 0 300 312" role="img" aria-label="Two panels. Panel 1: the row operation R2 becomes R2 minus 2 R1, done to the identity matrix, gives E1, whose second row is minus 2, 1, 0. Panel 2: E1 times a general 3 by 3 matrix A with entries a11 to a33 gives the same matrix as A except row 2, which becomes a21 minus 2 a11, a22 minus 2 a12, a23 minus 2 a13.">
   <style>.eone-box { fill: var(--surface); stroke: var(--accent); }</style>
   <defs><marker id="eone-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <text class="fig-text" x="8" y="16">1  do it to I</text>
@@ -321,18 +489,18 @@ The zeros say the rows $(0.3, 0.1)$ and $(-0.25, 0.75)$ are orthogonal. The diag
   <text class="fig-note" x="154" y="218" text-anchor="middle">A</text>
   <text class="fig-note" x="47" y="218" text-anchor="middle">E<tspan dy="3">1</tspan></text>
   <text class="fig-text" x="14" y="260" text-anchor="middle">=</text>
-  <rect class="eone-box" x="27" y="248" width="252" height="16" rx="3" pointer-events="none"/>
-  <path class="fig-line" d="M27 232 h-3 V281 h3 M279 232 h3 V281 h-3"/>
-  <text class="fig-note" x="71" y="244" text-anchor="middle">a<tspan dy="3">11</tspan></text>
-  <text class="fig-note" x="153" y="244" text-anchor="middle">a<tspan dy="3">12</tspan></text>
-  <text class="fig-note" x="235" y="244" text-anchor="middle">a<tspan dy="3">13</tspan></text>
+  <rect class="eone-box" x="27" y="247" width="252" height="21" rx="3" pointer-events="none"/>
+  <path class="fig-line" d="M27 230 h-3 V287 h3 M279 230 h3 V287 h-3"/>
+  <text class="fig-note" x="71" y="241" text-anchor="middle">a<tspan dy="3">11</tspan></text>
+  <text class="fig-note" x="153" y="241" text-anchor="middle">a<tspan dy="3">12</tspan></text>
+  <text class="fig-note" x="235" y="241" text-anchor="middle">a<tspan dy="3">13</tspan></text>
   <text class="fig-text" x="71" y="260" text-anchor="middle">a<tspan dy="3">21</tspan><tspan dy="-3"> − 2a</tspan><tspan dy="3">11</tspan></text>
   <text class="fig-text" x="153" y="260" text-anchor="middle">a<tspan dy="3">22</tspan><tspan dy="-3"> − 2a</tspan><tspan dy="3">12</tspan></text>
   <text class="fig-text" x="235" y="260" text-anchor="middle">a<tspan dy="3">23</tspan><tspan dy="-3"> − 2a</tspan><tspan dy="3">13</tspan></text>
-  <text class="fig-note" x="71" y="276" text-anchor="middle">a<tspan dy="3">31</tspan></text>
-  <text class="fig-note" x="153" y="276" text-anchor="middle">a<tspan dy="3">32</tspan></text>
-  <text class="fig-note" x="235" y="276" text-anchor="middle">a<tspan dy="3">33</tspan></text>
-  <text class="fig-note" x="153" y="296" text-anchor="middle">E<tspan dy="3">1</tspan><tspan dy="-3">A: only row 2 changed</tspan></text>
+  <text class="fig-note" x="71" y="281" text-anchor="middle">a<tspan dy="3">31</tspan></text>
+  <text class="fig-note" x="153" y="281" text-anchor="middle">a<tspan dy="3">32</tspan></text>
+  <text class="fig-note" x="235" y="281" text-anchor="middle">a<tspan dy="3">33</tspan></text>
+  <text class="fig-note" x="153" y="302" text-anchor="middle">E<tspan dy="3">1</tspan><tspan dy="-3">A: only row 2 changed</tspan></text>
 </svg>
 ```
 
@@ -472,7 +640,7 @@ The zeros say the rows $(0.3, 0.1)$ and $(-0.25, 0.75)$ are orthogonal. The diag
   <text class="fig-note" x="86" y="76" text-anchor="middle">1</text>
   <text class="fig-note" x="8" y="104">here 2 = −4 + 3·2</text>
   <text class="fig-note" x="8" y="120">mixes two steps</text>
-  <text class="fig-text" x="160" y="16">L = E<tspan dy="3">1</tspan><tspan dy="-7">−1</tspan><tspan dy="4">E</tspan><tspan dy="3">2</tspan><tspan dy="-7">−1</tspan><tspan dy="4">E</tspan><tspan dy="3">3</tspan><tspan dy="-7">−1</tspan></text>
+  <text class="fig-text" x="152" y="16">L = E<tspan dy="3">1</tspan><tspan dy="-7">−1</tspan><tspan dy="4">E</tspan><tspan dy="3">2</tspan><tspan dy="-7">−1</tspan><tspan dy="4">E</tspan><tspan dy="3">3</tspan><tspan dy="-7">−1</tspan></text>
   <rect class="ell-ring" x="179" y="48" width="22" height="16" rx="3" pointer-events="none"/>
   <rect class="ell-ring" x="179" y="64" width="22" height="16" rx="3" pointer-events="none"/>
   <rect class="ell-ring" x="203" y="64" width="22" height="16" rx="3" pointer-events="none"/>
@@ -486,8 +654,8 @@ The zeros say the rows $(0.3, 0.1)$ and $(-0.25, 0.75)$ are orthogonal. The diag
   <text class="fig-text" x="190" y="76" text-anchor="middle">4</text>
   <text class="fig-text" x="214" y="76" text-anchor="middle">3</text>
   <text class="fig-note" x="238" y="76" text-anchor="middle">1</text>
-  <text class="fig-note" x="160" y="104">2, 4, 3: the step</text>
-  <text class="fig-note" x="160" y="120">multipliers, in place</text>
+  <text class="fig-note" x="152" y="104">2, 4, 3: the step</text>
+  <text class="fig-note" x="152" y="120">multipliers, in place</text>
 </svg>
 ```
 
