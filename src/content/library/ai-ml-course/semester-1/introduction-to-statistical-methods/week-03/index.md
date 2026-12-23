@@ -60,7 +60,7 @@ In 8 of the 13 papers, including one of the newest four, for 3 to 5 marks.
 
 ### Total probability
 
-With Bayes' theorem in 11 of the 13 papers, for 2 to 5 marks; by itself in 2 of them. The Bayes half is in Week 4. Keys give marks for naming the events and writing the given numbers in notation (1 or 2 marks), and 2 marks for the total. State it for events that are mutually exclusive and exhaustive.
+With Bayes' theorem in 11 of the 13 papers, for 2 to 5 marks; by itself in 2 of them. The Bayes half is in [Week 4](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/). Keys give marks for naming the events and writing the given numbers in notation (1 or 2 marks), and 2 marks for the total. State it for events that are mutually exclusive and exhaustive.
 
 ### Three events
 

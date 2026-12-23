@@ -1,76 +1,99 @@
 ---
 title: "Week 4"
-description: "Bayes' theorem, which finds the chance of each cause once its effect is seen: its proof, three word problems, the names prior, likelihood, posterior and evidence, a table of past days, and conditional independence, the assumption behind the Naive Bayes classifier."
+description: "Bayes' theorem: from the chance of an effect under each cause to the chance of each cause once the effect is seen; its machine learning names, a table of counts, and conditional independence."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
-These notes assume you have read [week 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/): conditional probability, the multiplication rule and the law of total probability. Read the pages in order. The week holds lecture 4, taught on 21 November. Pages 1 to 4 are about Bayes' theorem, and page 5 prepares the Naive Bayes classifier of week 5.
+Last week built the tools this one needs: [conditional probability, the multiplication rule, and the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/). This week has one main idea. Bayes' theorem takes the chance of an effect under each possible cause and turns it around, giving the chance of each cause once the effect is seen. The known numbers often point the wrong way: a spam filter knows how often a word turns up in spam, but it needs the chance of spam given the word. The week starts with the theorem and its proof, moves to word problems, then gives the names machine learning uses (prior, likelihood, posterior, evidence), then works the same theorem by counting from a table of past days. The last page is conditional independence, the assumption that lets the theorem work with many features. Read in order.
 
-By the end of the week you should be able to:
+All of this feeds directly into [Week 5](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/), which builds the Naive Bayes classifier from this week's theorem and this week's assumption, then moves on to random variables.
 
-- state Bayes' theorem with its conditions, say what each condition is for, and prove it from the definition of conditional probability, the multiplication rule and the law of total probability
-- say how its conditions differ from those of the law of total probability: the events must cover the observed event, and need not fill the sample space
-- tell $P(A \mid E_i)$ from $P(E_i \mid A)$, and read a tree diagram backwards, where the answer is one leaf's share of all the leaves that end in the observed event
-- solve a word problem with the theorem: name the events, write each given number in notation, check the conditions, and check the answer with counts of imagined cases
-- explain why a cause that is rare to begin with can stay unlikely even when the evidence points at it, as with measles and a rash, or spam when spam is rare
-- name the prior, the likelihood, the posterior and the evidence, and say why the posteriors add to 1 while the likelihoods need not
-- count every piece of the theorem from a table of past data, show that the answer equals the share read off one row, and say when the theorem is still needed
-- choose the more probable class by comparing the numerators, without working out the denominator
-- define conditional independence, and give an example of two things that are dependent but conditionally independent given a third, and an example the other way round
-- derive $P(X_1, X_2 \mid Y) = P(X_1 \mid Y)\,P(X_2 \mid Y)$ from that assumption, extend it to $n$ features with the product sign, and say why it leaves far fewer numbers to estimate
+## By the end of this week
 
-One page has a demo:
+- State Bayes' theorem with its conditions, say what each condition is for, and prove it
+- Say how its conditions differ from those of total probability: the events must cover what was observed, and need not fill the sample space
+- Tell $P(A \mid E_i)$ from $P(E_i \mid A)$
+- Read a tree backwards: the answer is one leaf's share of all the leaves that end in what was observed
+- Solve a word problem: name the events, write each number in notation, check the conditions, use the formula, check with counts of imagined cases
+- Say why a rare cause can stay unlikely even when the evidence points at it, as with a positive test for a rare disease
+- Name the prior, likelihood, posterior and evidence, and say why the posteriors add to 1 while the likelihoods need not
+- Choose the most probable cause by comparing likelihood times prior, without the denominator
+- Say what the MAP (maximum a posteriori) and the maximum likelihood choices are, when they agree, and give a case where they differ
+- Count every piece of the theorem from a table, show that the answer is the share read off one row, and say when the theorem is still needed
+- Define conditional independence; give two things that are dependent but conditionally independent given a third, and an example the other way round
+- Derive the product rule for features given the class, and say why it leaves far fewer numbers to estimate
 
-- [Prior, likelihood, posterior and evidence: Bayes' theorem for a hypothesis](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/): set how common spam is and how often the word "offer" appears in spam and in other email, and watch the share of spam among the emails that contain the word.
+## If your class notes say something else
 
-**Next:** week 5 builds the Naive Bayes classifier, then covers Laplace smoothing for a count of zero, Naive Bayes on text, and random variables.
+- The proof starts by writing $A$ as $A$ intersected with the union of the $E_i$. Class said "A union". The next step uses that intersection distributes over union. Class said it the other way round. [Bayes' theorem and its proof](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/)
+- The slide uses $i$ both for the one event on top and for the sum underneath. Write the sum with $j$. [Bayes' theorem and its proof](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/)
+- Managers, part (ii): the question is $P(E_1 \mid A)$, the chance that X was appointed given a bonus, which is 6/23. Class first read it as $P(A \mid E_1)$, which is the given 3/10. [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)
+- Managers: the chance of a bonus is 23/45. Class first said "23 by 4". The slide calls the rule used there the addition theorem; it is the law of total probability. [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)
+- A rash with flu has chance 0.08. Class said 0.8. [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)
+- Fire in a building: the question leaves out the chance of a gas explosion. It is 0.2. [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)
+- Aircraft locator: the slide stops at 0.42. The answers are (a) 1/15 = 0.067 and (b) 28/55 = 0.509. [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)
+- Two firms: the question says W bids with chance 3/4, and the slide's solution uses 1/3. With 3/4 the answers are (a) 7/16 and (b) 3/7. The slide prints 11/18 and 9/11. [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)
+- $P(H \mid E)$ is the posterior. The first answer in class called it the likelihood, which is $P(E \mid H)$. [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/)
+- The 14 days: $P(\text{play} \mid \text{sunny})$ can be read straight off the sunny row, 3 of 5. Class first said it could not be read from the table. [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)
+- Of the 9 days they played, 3 were sunny. Class said 5, which is all the sunny days. [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)
+- In the 14-days problem the events summed over are play and no play, and sunny is what was observed. Class named the three weathers $E_1, E_2, E_3$. [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)
+- "Prior" means only the chances of play and no play. The slide uses the word for all the past data. [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)
+- Naive Bayes is a classifier. The slide says it solves classification and regression problems. [Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/)
+- Naive Bayes assumes that the features are conditionally independent given the class. Class said that the features are independent, and that $X_2$ and $Y$ are independent. Neither of those is assumed. [Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/)
 
-## To check
+## For the exam
 
-Every page of this week is a draft until it is approved. The voice was approved on week 1's [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+Counts below are from 13 past mid-semester papers (30 marks, closed book, any non-programmable calculator).
 
-The lecturer shared no slides, so the slides were read off the recording, with the red ink written on them typed out.
+Total probability and Bayes' theorem appeared in 11 of the 13 papers, including three of the newest four, with 4.0 marks on average over all 13. That is the most of any topic in this subject.
 
-Where the pages differ from what was said in class, on purpose:
+### How the marks are given
 
-- [Bayes' theorem: turning a conditional probability round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/): the sum in the denominator runs over $j$, so that its letter does not clash with the one event $E_i$ on top; the slide uses $i$ for both. The proof starts from $A$ intersected with the union of the $E_i$, which was said as a union, and its second step uses that intersection distributes over union, which was said the other way round. The slide's condition with stray brackets is written $P(E_i) > 0$.
-- [Bayes' theorem worked: managers, a rash and a spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/): part (i) of the managers problem uses the law of total probability, which the slide calls the addition theorem. Part (ii) was first read in class as $P(A \mid E_1)$, a given number; the question is $P(E_1 \mid A)$. The chance of a bonus is $\frac{23}{45}$ ("23 by 4" was said first), a rash with flu has chance 0.08 (not 0.8), and spam and not spam are 0.5 each. Z's chance given a bonus, set up in class and not finished, is worked out: $\frac{12}{23}$. The answers 0.431 and $\frac{5}{104}$ are the slides'; neither was worked aloud, and both are recomputed.
-- [Prior, likelihood, posterior and evidence: Bayes' theorem for a hypothesis](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/): $P(H \mid E)$ is the posterior; the first answer in class called it the likelihood, which is $P(E \mid H)$. The "offer" example was introduced as the spam problem of week 3, but that one had two independent features and was about independent events; the page says the two share only the word. The posteriors add to 1 when the hypotheses are mutually exclusive and cover the evidence; the slide asks for exhaustive, which is enough but more than needed.
-- [Bayes' theorem from a table of counts: will the player play?](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/): the answer can be read straight off the sunny row, and there is no catch; class said at first that it could not be read from the table. In the formula used, the events summed over are yes and no and the observed event is sunny; class named the three weathers $E_1$, $E_2$, $E_3$. $P(Y \cap S) = \frac{3}{14}$ is read from the table without Bayes' theorem, where class said it could not be. Given yes, 3 of the 9 days are sunny; 5 was said. "Prior" means only $P(Y)$ and $P(N)$; the slide uses it for all the past data.
-- [Conditional independence, and the product rule for features given the class](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/): Naive Bayes is a classifier; the slide says it solves classification and regression problems. What is assumed is that the features are conditionally independent given the class; class said the features are independent, and that $X_2$ and $Y$ are independent. The house price example shows conditional independence given the area, which holds; the kind Naive Bayes needs, given the price, fails, as the objection in class said, and the page gives both readings. The flu and blood test example holds only if the test settles the question.
+- One key gives 2 for the events and given numbers written in notation, 2 for the total probability, 1 for the posterior. Another gives 1, 2 and 2. Either way, write the events and the given numbers first.
+- Write that the events are mutually exclusive and exhaustive. That is always enough, though covering what was observed would do.
 
-Added beyond the class, to confirm you want them:
+### Three or four causes with shares and rates
 
-- 100 sign-ins, flagged or not, as the running example for the statement, the proof and the tree (page 01)
-- why covering $A$ is enough: one more event for everything outside the $E_i$ makes a partition and adds nothing to the sum (page 01)
-- an alert on call, where the known number is the reverse of the one wanted (page 01)
-- counts of imagined cases for all three problems: 90 appointments, 1,000 children and 1,000 emails (page 02)
-- Y's chance given a bonus and the check that the three add to 1, and the same spam filter when spam is 1 percent of email (page 02)
-- the answer to the "offer" example, $\frac{24}{31}$, which the slide does not give, the odds before and after, and a weighted load balancer as a picture of the normalising constant (page 03)
-- a table of the letters each form of the theorem uses (page 03)
-- the proof that both routes on a table give the same answer, the `GROUP BY` comparison, and when Bayes' theorem is needed, with the grid of 36 combinations from week 5's fuller record (page 04)
-- made-up storm counts at three settings, two coins that are independent but not conditionally independent, the derivation for $n$ features, price put into bands, the redundant feature, and a table of three kinds of independence (page 05)
+- 6 papers, 3 to 5 marks. Find one or more posteriors.
+- In 2 of them, also "not produced by" one cause: 1 minus its posterior.
 
-Things a writer or checker was unsure of:
+### Two causes (rare disease, DNA match)
 
-- The grid of 36 combinations in page 04 uses week 5's slide 19, whose row 13 is partly hidden. The page takes that row as overcast, the only value that makes the counts by weather agree with this week's table; it is also the row of the well known data set. The grid's claims depend on that reading, and week 5's pages must use the same row.
-- Page 05's storm counts give thunder on 15 of the 20 lightning days. Lightning always makes thunder, though it is not always heard; "thunder heard" in the tables would settle it.
-- Page 03 uses "feature vector" for one row of data, while the linked Mathematical Foundations post uses it for a column. Page 03 says so. Say if the other post should change instead.
-- Where this week points back to week 3 (the channel tree, the three coin events, the loan table), the first checks went by week 3's topic map, as its pages were not yet written. Every such point has since been checked against week 3's finished pages, and they agree.
-- Pages 02 and 05 run a little long: about 2,900 and 2,600 words with captions and answers, against the 2,000 to 2,500 aimed for.
-- One question was announced at 0:21:18 and never asked, and is in no page.
+- 4 papers, 3 to 5 marks.
+- The chance that a well person tests positive is 1 minus specificity. A common mistake is to use 1 minus sensitivity.
+- The question asks for $P(D \mid +)$, the chance of the disease given a positive test. A common mistake is to answer $P(+ \mid D)$.
 
-The demo needs to be tried with a finger on a phone. Each slider takes touches in a band 38 pixels tall at 335 wide, under the 44 pixels aimed for.
+### Total probability only
 
-## Course notes
+- 2 papers, 2 or 3 marks.
 
-- The plan for the session: Bayes' theorem with its proof and an introduction to Naive Bayes, from the textbooks T1 and T2. The homework is problems on Bayes' theorem from the same books.
-- About five minutes went on closing and reopening PowerPoint, and later the screen share dropped for about a minute. Nothing was taught in either gap.
-- The Naive Bayes classifier was shown at the end and left for the next class, where it will take 20 to 30 minutes before the next topic.
-- To read before the next class: the Naive Bayes slide, and how conditional independence lowers the cost of estimation.
-- Practice problems are at the end of the deck, which has about 73 slides; about 51 are taught.
-- Doubts go to the lecturer by email. A one-to-one meeting with the lecturer or the section's learning facilitator can be fixed by email, and short doubts can be asked in class. The syllabus has to be covered in 16 lectures.
-- The institute's support email is another channel, not used much in practice. The e-learning portal has a discussion forum, which the lecturer will check is turned on; for now email is better.
-- Assignments will be posted very soon. Quiz and assignment dates are still to be fixed.
-- Anyone who missed steps of a derivation can ask the learning facilitator, send an email, or come early to the next class. [Bayes' theorem: turning a conditional probability round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) gives every step of the proof.
-- The lecture slides are shared on the e-learning portal.
-- Still to come: the hypothesis view and its terms in more detail, the Naive Bayes classifier in the next class, and how conditional independence cuts the cost, again in the next class if it was not understood. Whether there is a case where the table cannot simply be read was promised for the next class; week 5 did not take it up, and [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) answers it.
+### Bayes from a table of counts with one feature
+
+- 2 papers, 3 and 5 marks. One said "use Naive Bayes"; with one feature it is the same work.
+- Count the classes, the likelihood, the evidence. Check with the share in that one row.
+
+A paper can have more than one of these kinds, so the counts above add to more than 11. Naive Bayes with several features is a separate question, covered in [Week 5](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/).
+
+### Practise by hand
+
+1. Three couriers J, K, L carry 45, 35 and 20 percent of the parcels. Of theirs, 4, 6 and 10 percent arrive late. Find the chance that a parcel is late. A parcel is late: find the chance that J carried it, and that K did not. Who most likely carried it?
+
+2. A disease affects 1 percent of people. A test has sensitivity 95 percent and specificity 92 percent. Find the chance of the disease given a positive test.
+
+3. The table counts 15 support tickets by channel and by whether they were solved the same day. A ticket came by email. Find the chance that it was solved the same day, by Bayes' theorem, and check with the row.
+
+| Channel | Yes | No |
+| --- | --- | --- |
+| Chat | 4 | 1 |
+| Email | 2 | 4 |
+| Phone | 3 | 1 |
+
+> **Answers.**
+>
+> 1. Late: $0.018 + 0.021 + 0.020 = 0.059$. J carried it: $\frac{18}{59} = 0.305$. K did not: $1 - \frac{21}{59} = 0.644$. Most likely K, which has the largest product, 0.021.
+>
+> 2. A well person tests positive with chance 0.08. The products are $0.01 \times 0.95 = 0.0095$ and $0.99 \times 0.08 = 0.0792$, which add to 0.0887. The answer is $\frac{0.0095}{0.0887} = 0.107$.
+>
+> 3. $P(\text{email} \mid \text{yes}) = \frac{2}{9}$, $P(\text{yes}) = \frac{9}{15}$ and $P(\text{email}) = \frac{6}{15}$. The product on top is $\frac{2}{15}$, and over $\frac{6}{15}$ it gives $\frac{1}{3}$. The row says 2 of 6.
+
+More word problems with answers are at the end of [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/). For all topics ranked with a worked question each, see [Statistical Methods: mid-sem revision](/library/ai-ml-course/semester-1/mid-sem-revision/03-statistical-methods/). For a full paper to try, see [Statistical Methods: practice paper for the mid-sem](/library/ai-ml-course/semester-1/mid-sem-revision/07-statistical-methods-practice-paper/).
