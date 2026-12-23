@@ -1,162 +1,262 @@
 ---
 title: "[Draft] What row operations do to a determinant, and full rank"
 date: 2026-11-22
-description: "How each row operation changes a determinant, how to find one by reducing the matrix to a triangle, and why a square matrix has full rank, and an inverse, exactly when its determinant is not 0."
+description: "How each row operation changes (or preserves) a determinant, and why a square matrix has full rank exactly when its determinant is not zero."
 ---
 
-The determinant of a square matrix can be found by expansion along a row ([The determinant: minors, cofactors and expansion](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/)), but expansion gets slow as the matrix grows. The row operations of elimination give a faster route, once it is known what each one does to the determinant. The same facts show that a square matrix has [full rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/), and so an inverse, exactly when its determinant is not 0. Machine learning meets this in the closed form solution of linear regression, which needs the inverse of the matrix $X^\top X$ ([The closed form solution: the best line from one formula](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)).
+Computing a [determinant](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) by [expansion along a row](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) works, but it gets slow fast. Each entry spawns a smaller determinant, each of those spawns more, and the number of products grows like $n!$. For a 10 by 10 matrix that is over three million multiplications.
 
-Post 01 drew the determinant of a 2 by 2 matrix as the signed area of the parallelogram its columns make. The rows make a parallelogram with the same signed area (the section on the transpose below shows why), and row operations act on rows, so the pictures here draw the two rows $R_1$ and $R_2$ as arrows from the origin. The sign is positive when turning from $R_1$ to $R_2$, the short way round, goes anticlockwise, and negative when it goes clockwise.
+There is a faster route: use the [row operations of elimination](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) to reduce the matrix to a triangle, then read the determinant off the diagonal. To do that safely, you need to know what each operation does to the determinant. Those same facts lead to a clean test: a square matrix has full rank, and therefore an [inverse](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/), exactly when its determinant is not zero.
 
-## Swapping two rows flips the sign
+If you work with machine learning, this matters directly. The [closed form of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) needs the inverse of $X^\top X$, and that inverse exists only when $\det(X^\top X) \neq 0$.
 
-Start with this matrix and its determinant, then swap the two rows and work out the new determinant before looking at the figure.
+Everything in this post is about square matrices with real entries.
+
+## How the figures work
+
+Recall that the 2 by 2 determinant $ad - bc$ equals the [signed area](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) of the parallelogram formed by the two columns of the matrix. The two rows make a parallelogram of the same signed area (the reason involves the transpose, which we will get to later). Since row operations act on rows, the figures in this post draw the rows $R_1$ and $R_2$ as arrows from the origin.
+
+The sign depends on the turning direction from $R_1$ to $R_2$, taking the short way round: anticlockwise is positive, clockwise is negative.
+
+## Swapping two rows
+
+Take a matrix $A$ and compute its determinant:
 
 $$
-A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix},
-\qquad
-|A| = 1 \times 4 - 2 \times 3 = -2
+\begin{aligned}
+A &= \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} \\
+\lvert A \rvert &= 4 - 6 = -2
+\end{aligned}
 $$
+
+What is the determinant after you swap the two rows?
 
 ```figure
 swap
-The same parallelogram before and after the swap. Only the order of the two arrows changes, so the turn from R1 to R2 reverses and the determinant changes sign, from −2 to 2.
+Same parallelogram before and after. Only the labels change: the turn from R1 to R2 flips from clockwise to anticlockwise, and the determinant flips sign.
 ```
 
-Swapping two rows multiplies the determinant by $-1$. In the 2 by 2 formula, the swap turns $ad - bc$ into $cb - da$, the same two products subtracted the other way round. The rule holds for any two rows of an $n \times n$ matrix, next to each other or far apart.
+After the swap the rows are $(3, 4)$ and $(1, 2)$, and the determinant is $3 \cdot 2 - 4 \cdot 1 = 2$. The parallelogram is exactly the same shape, but the direction of turning from $R_1$ to $R_2$ has reversed, so the sign has flipped: $-2$ became $2$.
 
-Each swap flips the sign once, so after $k$ swaps
+For the 2 by 2 case the algebra is straightforward: $ad - bc$ becomes $cb - da$. The same two products are subtracted in the opposite order.
 
-$$
-\det(\text{after } k \text{ swaps}) = (-1)^k \det A
-$$
+**Rule.** Swapping any two different rows of an $n \times n$ matrix ($n \geq 2$), whether they are next to each other or far apart, multiplies the determinant by $-1$.
 
-where $k$ is the number of swaps: an odd number of swaps changes the sign, an even number leaves it.
+For larger $n$, here is why. Expand along a row that was not swapped. Its entries and their signs are unchanged, and each [minor](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) is a matrix one size smaller that has the two swapped rows in it. So the 3 by 3 case follows from the 2 by 2 case, the 4 by 4 from the 3 by 3, and so on.
 
-One consequence is used below. If two rows of a matrix are equal, swapping them gives the same matrix, so its determinant $d$ satisfies $d = -d$, and that forces $d = 0$. A matrix with two equal rows has determinant 0.
-
-## Adding a multiple of one row to another changes nothing
-
-Elimination is mostly one operation: subtract a multiple of one row from another, to make an entry 0. Try it on this matrix, with $R_2 \to R_2 - 2R_1$ (read "row 2 becomes row 2 minus twice row 1"), and predict the new determinant.
+If you do $k$ swaps, one after another:
 
 $$
-A = \begin{bmatrix} 1 & 3 \\ 2 & 4 \end{bmatrix},
-\qquad
-|A| = 1 \times 4 - 3 \times 2 = -2
+\begin{aligned}
+&\det(\text{after } k \text{ swaps}) \\
+&= (-1)^k \det A
+\end{aligned}
+$$
+
+When $k$ is odd the sign changes; when $k$ is even it stays the same. Two swaps give $(-1)^2 = 1$. Three give $(-1)^3 = -1$.
+
+One useful consequence, needed in the next section: if two rows of a matrix are identical, the determinant is zero. Why? Swapping those two equal rows gives back the same matrix, so the determinant $d$ satisfies $d = -d$. The only number equal to its own negative is zero.
+
+## Adding a multiple of one row to another
+
+This is the main operation of elimination: subtract a multiple of one row from another to create a zero. The notation $R_2 \to R_2 - 2R_1$ reads "row 2 becomes row 2 minus twice row 1."
+
+Here is a matrix to try it on. What is the determinant after the operation $R_2 \to R_2 - 2R_1$?
+
+$$
+\begin{aligned}
+A &= \begin{bmatrix} 1 & 3 \\ 2 & 4 \end{bmatrix} \\
+\lvert A \rvert &= 4 - 6 = -2
+\end{aligned}
 $$
 
 ```figure
 shear
-Subtracting 2R1 slides the tip of R2 along a dotted line parallel to R1. The base R1 and the height above it stay the same, so the area and the determinant, −2, stay the same.
+The tip of R2 slides along a dotted line parallel to R1. The base stays the same, the height stays the same, and the signed area is unchanged.
 ```
 
-For 2 by 2 the picture gives the reason: a parallelogram with the same base and the same height has the same area.
+Row 2 becomes $(2 - 2, 4 - 6) = (0, -2)$. The new determinant is $1 \cdot (-2) - 3 \cdot 0 = -2$, unchanged.
 
-For an $n \times n$ matrix the reason comes from expanding along the changed row $i$. Write $a_{ik}$ for the entry in row $i$, column $k$, and $C_{ik}$ for its cofactor (post 01). The cofactors of row $i$ are built from the other rows only, so they are the same before and after. Replace row $i$ by row $i$ plus $c$ times row $j$:
+Geometrically, the tip of $R_2$ slides along a line parallel to $R_1$. The base ($R_1$) has not changed, and the perpendicular height of the parallelogram has not changed, so the area is the same. The turning direction also stays the same, so the sign is preserved.
+
+**Rule.** For any square matrix, the operation $R_i \to R_i + cR_j$ with $i \neq j$ leaves the determinant unchanged. The constant $c$ can be any number, positive, negative, or zero (though $c = 0$ just means doing nothing).
+
+The condition $i \neq j$ matters: adding a multiple of a row to itself is really scaling that row, which is a different operation with a different effect.
+
+For any $n \geq 2$, here is the proof. Write $a_{ik}$ for the entry in row $i$, column $k$, and $C_{ik}$ for its [cofactor](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) (the minor $M_{ik}$ with its sign $(-1)^{i+k}$). The cofactors of row $i$ depend only on the other rows, so they are the same before and after the operation. Expand along the changed row $i$:
 
 $$
 \begin{aligned}
-\det(\text{new})
-&= \sum_{k=1}^{n} (a_{ik} + c\,a_{jk})\, C_{ik} \\
-&= \sum_{k=1}^{n} a_{ik} C_{ik} + c \sum_{k=1}^{n} a_{jk} C_{ik} \\
-&= \det A + c \cdot 0
+&\det(\text{new}) \\
+&= \sum_{k=1}^{n}
+  (a_{ik} + c\,a_{jk})\, C_{ik} \\
+&= \sum_{k=1}^{n} a_{ik} C_{ik} \\
+&\quad + c \sum_{k=1}^{n} a_{jk} C_{ik} \\
+&= \det A + c \cdot 0 = \det A
 \end{aligned}
 $$
 
-The first sum is the expansion of $A$ itself. The second is the expansion of a matrix whose row $i$ is a copy of row $j$: two equal rows, so its determinant is 0. The multiple $c$ can be any number, 0 included (adding 0 times a row changes nothing at all).
+The first sum is the expansion of $A$ along row $i$, which gives $\det A$. The second sum uses the entries of row $j$ paired with the cofactors of row $i$. That is the expansion of a matrix where row $i$ has been replaced by a copy of row $j$, so two rows are equal. Two equal rows give a determinant of zero, as shown in the previous section.
 
-So elimination by this operation does not change the determinant. The reduced matrix in the figure has a 0 below its diagonal. A square matrix with only zeros below its diagonal is **upper triangular**; one with only zeros above its diagonal is **lower triangular**. Upper and lower triangles exist only for square matrices, since only a square matrix has a diagonal from corner to corner.
+Notice that the reduced matrix from the figure, with rows $(1, 3)$ and $(0, -2)$, has zeros below the diagonal. That makes it **upper triangular**: a square matrix with only zeros below the diagonal. A **lower triangular** matrix has only zeros above the diagonal. (These definitions apply to square matrices only; a rectangular matrix has no determinant.) Triangular matrices will matter shortly.
 
-## Scaling a row scales the determinant
+## Scaling a row
 
-The third row operation multiplies a row by a number $k$. Doubling $R_1$ of the first matrix gives this.
+The third [row operation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) is multiplying one row by a number $k$.
 
 ```figure
 scale
-Doubling R1 makes the parallelogram twice as long along R1 with the same height, so the area doubles and the determinant goes from −2 to −4.
+Doubling R1 makes the parallelogram twice as long along R1 with the same height. The area doubles.
 ```
 
-Multiplying one row by $k$ multiplies the determinant by $k$. Expanding along that row shows why: every term $a_{ik}C_{ik}$ gets the factor $k$, and the cofactors do not change. As a row operation, $k$ must not be 0: multiplying a row by 0 wipes it out and cannot be undone, and the determinant becomes 0. This non-zero condition belongs to scaling; the previous operation, adding a multiple, has no such condition.
+Start with rows $(1, 2)$ and $(3, 4)$, which give a determinant of $-2$. Double $R_1$ to $(2, 4)$: the new determinant is $2 \cdot 4 - 4 \cdot 3 = 8 - 12 = -4$, exactly twice $-2$.
 
-| Operation | Written | Determinant |
-| --- | --- | --- |
-| swap two rows | $R_i \leftrightarrow R_j$ | times $-1$ |
-| add a multiple | $R_i \to R_i + cR_j$ | unchanged |
-| scale a row, $k \neq 0$ | $R_i \to kR_i$ | times $k$ |
+**Rule.** Multiplying one row of any square matrix by $k$ multiplies the determinant by $k$.
 
-Elimination sometimes scales a row to make a [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) equal to 1. When the aim is a determinant, either skip the scaling or divide its factor back out at the end.
+The reason is clean: expand along that row. Every term $a_{ik}C_{ik}$ picks up the factor $k$, and the cofactors are unchanged because they depend only on the other rows.
 
-## A matrix and its transpose have the same determinant
+As a row operation, $k$ must be non-zero. Multiplying a row by zero wipes it out, cannot be undone, and forces the determinant to zero. This non-zero condition belongs specifically to scaling; adding a multiple of one row to another has no such restriction.
 
-The transpose $A^\top$ is $A$ with its rows written as columns ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Its determinant is the same as that of $A$:
+### Summary of the three rules
+
+| Operation | Determinant |
+| --- | --- |
+| swap: $R_i \leftrightarrow R_j$ | times $-1$ |
+| add: $R_i \to R_i + cR_j$ | unchanged |
+| scale: $R_i \to kR_i$ | times $k$ |
+
+For swapping and adding, $i \neq j$. For scaling, $k \neq 0$.
+
+A note on scaling during elimination: sometimes a row is scaled to turn a [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) (the first non-zero entry of a row in [echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)) into 1. When the goal is to find a determinant, skip the scaling, or divide the extra factor back out at the end.
+
+## A matrix and its transpose
+
+$A^\top$, "[A transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)," is the matrix with the rows of $A$ written as columns. For every square matrix:
 
 $$
 \det A^\top = \det A
 $$
 
-For 2 by 2 the check is one line:
-
-$$
-\begin{vmatrix} a & c \\ b & d \end{vmatrix} = ad - cb = \begin{vmatrix} a & b \\ c & d \end{vmatrix}
-$$
-
-For $n \times n$, expanding $A$ along column $j$ is the same calculation as expanding $A^\top$ along row $j$: the same entries, the same minors (each one transposed), and the same signs, since $(-1)^{i+j} = (-1)^{j+i}$. This fact has three uses in this week's posts:
-
-- the determinant can be found by expanding along any column as well as any row;
-- the three rules of the table hold for columns too, so column operations are allowed when the aim is a determinant ([A 3 by 3 example, and algebraic and geometric multiplicity](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/) uses one);
-- the rows of a 2 by 2 matrix make a parallelogram of the same signed area as its columns, which is why the pictures above could draw rows.
-
-Column operations are allowed for a determinant only. When solving a system $AX = b$, a column operation mixes the unknowns, so elimination on a system uses rows alone.
-
-## A triangular matrix: multiply the diagonal
-
-A triangular matrix has an easy determinant. Take a lower triangular $L$ and expand along row 1, where only $a_{11}$ is not 0.
-
-```figure
-tri
-Expanding along row 1 leaves a single term: a11 times its cofactor, which comes from the boxed block.
-```
+Check it for 2 by 2:
 
 $$
 \begin{aligned}
-|L| &= a_{11} C_{11} + 0 \cdot C_{12} + 0 \cdot C_{13} \\
-&= a_{11} \, (-1)^{1+1} \begin{vmatrix} a_{22} & 0 \\ a_{32} & a_{33} \end{vmatrix} \\
-&= a_{11} \, (a_{22} a_{33} - 0 \cdot a_{32}) \\
-&= a_{11}\, a_{22}\, a_{33}
+\begin{vmatrix}
+  a & c \\ b & d
+\end{vmatrix}
+  &= ad - cb \\
+\begin{vmatrix}
+  a & b \\ c & d
+\end{vmatrix}
+  &= ad - bc
 \end{aligned}
 $$
 
-The determinant of a triangular matrix is the product of its diagonal entries. For $n \times n$, each expansion along the first row leaves the diagonal entry times a smaller triangular matrix, until the whole diagonal has been multiplied. An upper triangular $U$ gives the same result: its transpose is lower triangular, with the same diagonal and, by the previous section, the same determinant.
+Both give $ad - bc$.
+
+For an $n \times n$ matrix, expanding $A^\top$ along its row $j$ is the same calculation as expanding $A$ down column $j$. The entries are the same, the minors are the same (each one transposed, but we just saw that transposing does not change the determinant for the 2 by 2 base case), and the signs are the same because $(-1)^{i+j} = (-1)^{j+i}$. For $n > 2$ this is stated here without a full proof; the 2 by 2 case above is shown completely.
+
+This fact has three uses:
+
+1. Expansion works down any column of a matrix, not only along a row.
+2. The three rules in the table hold for column operations too. When the goal is a determinant, [column operations are allowed](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/).
+3. The rows and columns of a 2 by 2 matrix make parallelograms of the same signed area. That is why the figures could draw rows instead of columns.
+
+One limit: column operations are only valid when computing a determinant. When solving a system $AX = b$, a column operation mixes the unknowns, so elimination on a system uses rows alone.
+
+## Triangular matrices
+
+Consider a 3 by 3 lower triangular matrix $L$. Expand along row 1, where every entry after $a_{11}$ is zero.
+
+```figure
+tri
+Lower triangular matrix L. The boxed block is the minor of a11: the 2 by 2 submatrix remaining after row 1 and column 1 are removed. Entries outside it are greyed out.
+```
+
+The sign of [cofactor](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) $C_{11}$ is $(-1)^{1+1} = +1$, so:
+
+$$
+\begin{aligned}
+\lvert L \rvert
+  &= a_{11} C_{11} \\
+  &\quad + 0 \cdot C_{12} + 0 \cdot C_{13} \\
+  &= a_{11}
+    \begin{vmatrix}
+      a_{22} & 0 \\
+      a_{32} & a_{33}
+    \end{vmatrix} \\
+  &= a_{11}(a_{22} a_{33}
+    - 0 \cdot a_{32}) \\
+  &= a_{11}\, a_{22}\, a_{33}
+\end{aligned}
+$$
+
+**Rule.** The determinant of any triangular matrix, lower or upper, of any size, is the product of its diagonal entries.
+
+For an $n \times n$ lower triangular matrix, expanding along the first row always peels off one diagonal entry and leaves a smaller lower triangular determinant, until the whole diagonal is used up. For an upper triangular matrix $U$, its transpose is lower triangular with the same diagonal, and $\det U = \det U^\top$.
 
 ## One example, two ways
 
-Find the determinant of this matrix once by cofactors along row 1, and once by row operations down to a triangle, before looking at the figures:
+Here is a 3 by 3 matrix to work through, first by cofactors along row 1, then by row operations down to a triangle.
 
 $$
-A = \begin{bmatrix} 1 & 1 & 2 \\ 2 & 3 & 1 \\ 3 & 4 & -5 \end{bmatrix}
+A = \begin{bmatrix}
+  1 & 1 & 2 \\
+  2 & 3 & 1 \\
+  3 & 4 & -5
+\end{bmatrix}
+$$
+
+### By cofactors
+
+Recall: $C_{ij} = (-1)^{i+j} M_{ij}$, where $M_{ij}$ is the [minor](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) obtained by deleting row $i$ and column $j$.
+
+- $M_{11} = 3 \cdot (-5) - 1 \cdot 4 = -19$. The sign $(-1)^{1+1} = +1$, so $C_{11} = -19$.
+- $M_{12} = 2 \cdot (-5) - 1 \cdot 3 = -13$. The sign $(-1)^{1+2} = -1$, so $C_{12} = +13$.
+- $M_{13} = 2 \cdot 4 - 3 \cdot 3 = -1$. The sign $(-1)^{1+3} = +1$, so $C_{13} = -1$.
+
+$$
+\begin{aligned}
+\det A
+  &= 1(-19) + 1(13) + 2(-1) \\
+  &= -19 + 13 - 2 = -8
+\end{aligned}
 $$
 
 ```figure
 bycof
-By cofactors along row 1: three terms, with the sign of C12 boxed. The box at the bottom adds them: det A = −8.
+The three cofactor terms laid out. The C12 term is boxed because its sign is the easy one to get wrong. The total at the bottom: det A equals minus 8.
 ```
 
-Each cofactor is $C_{ij} = (-1)^{i+j} M_{ij}$, where $M_{ij}$ is the minor left after removing row $i$ and column $j$. The boxed term is the one where a sign is easy to lose: $M_{12} = -13$, and $C_{12} = (-1)^{1+2}(-13) = +13$. Taking it as $-13$ gives $-19 - 13 - 2 = -34$, which is wrong.
+An easy slip: taking $C_{12}$ as $-13$ instead of $+13$. That would give $-19 - 13 - 2 = -34$, which is wrong. The sign $(-1)^{1+2}$ flips the minor.
+
+### By row operations
+
+**Step 1.** Zero out the entries below the first pivot (which is 1, in position $(1,1)$):
+
+- $R_2 \to R_2 - 2R_1$: row 2 becomes $(0, 1, -3)$.
+- $R_3 \to R_3 - 3R_1$: row 3 becomes $(0, 1, -11)$.
+
+**Step 2.** Zero out the entry below the second pivot:
+
+- $R_3 \to R_3 - R_2$: row 3 becomes $(0, 0, -8)$.
+
+Every operation was adding a multiple of one row to another. No swaps, no scaling. By the rules, the determinant is unchanged. The result is upper triangular, so the determinant is the product of the diagonal: $1 \cdot 1 \cdot (-8) = -8$. Same answer as by cofactors.
 
 ```figure
 byrows
-By row operations: each boxed row is the one that changed, with its operation beside it. Two rounds reach a triangle whose diagonal multiplies to det A = −8, the same as by cofactors.
+The three matrices stacked, one per step. Changed rows are boxed, with the operation written beside them. The diagonal product at the bottom gives det A equals minus 8.
 ```
 
-Every step adds a multiple of one row to another, with no swap and no scaling, so the triangle at the end has the same determinant as $A$, and the product of its diagonal gives it.
+Here is a question about the second step. Row 3 was $(0, 1, -11)$ and row 2 was $(0, 1, -3)$. Why is the new corner entry $-8$ and not $-11 - 2 = -13$?
 
-One question on the last step: row 3 is $(0, 1, -11)$ and row 2 is $(0, 1, -3)$. Why is the corner entry $-8$ and not $-11 - 2 = -13$?
+> **Answers.** Each entry of row 2 is subtracted from the entry directly below it. The third entry of row 2 is $-3$, so the new corner is $-11 - (-3) = -8$. The 2 is in row 1, which this step does not use.
 
-> **Answers.**
->
-> The operation is $R_3 \to R_3 - R_2$, so each entry of row 2 is subtracted from the entry below it. The last entry is $-11 - (-3) = -11 + 3 = -8$. The 2 belongs to row 1, which this step does not use.
+## Cost, and the method as code
 
-The two methods grow very differently with the size of the matrix. Expansion along a row of an $n \times n$ matrix makes $n$ determinants of size $n - 1$, each of those makes $n - 1$ more, and so on, about $n!$ products in all: 3,628,800 for a 10 by 10 matrix. Elimination needs about $n^3/3$ multiplications, a few hundred for the same matrix. Software finds determinants by elimination. Here it is with only the two operations whose effect is simple to track, swaps and adding multiples:
+Expansion needs about $n!$ products for an $n \times n$ matrix. At $n = 10$ that is 3,628,800. Elimination needs about $n^3 / 3$ multiplications. At $n = 10$ that is about 333. Software computes determinants by elimination.
+
+The code below uses only swaps and adding multiples, whose effects are easy to track:
 
 ```js
 // The determinant by elimination. Swaps flip the sign; adding a
@@ -188,94 +288,132 @@ det([[1, 1, 2], [2, 3, 1], [3, 4, -5]]); // -8
 det([[1, 1, 2], [2, 3, 1], [3, 4, 3]]);  // 0
 ```
 
-With measured numbers, real code compares with a small tolerance instead of `=== 0`, because rounding rarely leaves an exact 0.
+One practical note: with measured numbers, rounding rarely leaves an exact zero. Real software compares with a small tolerance instead of `=== 0`.
 
-## Rank from the reduced matrix
+## Rank from the same triangle
 
-The triangle at the end of the row operations is also an echelon form of $A$ ([Echelon form, reduced echelon form, pivots and free variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)), so it gives the rank as well. The rank $\rho(A)$, said "rho of A", is the number of non-zero rows of an echelon form, which is the number of pivot columns ([Rank, and telling how many solutions a system has](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)). The pivots 1, 1 and $-8$ sit in columns 1, 2 and 3, so $\rho(A) = 3$. A 3 by 3 matrix of rank 3 has **full rank**: every column is a pivot column.
+The upper triangular matrix at the end of the row-operations example is also an [echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) of $A$, so the [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) can be read straight from it. The rank $\rho(A)$ is the number of non-zero rows in an echelon form, which is the same as the number of [pivot columns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/).
 
-Now change one number. Replace the corner entry $-5$ by $3$, so that row 3 becomes $(3, 4, 3)$, and run the same three operations. Before looking, find the step where the two runs first differ.
+The triangle from the example has pivots 1, 1, and $-8$ in columns 1, 2, and 3, so $\rho(A) = 3$. For a square $n \times n$ matrix, rank $n$ is called **full rank**: every column is a pivot column. Here the matrix is 3 by 3 with rank 3, so it has full rank.
+
+Now change one number: replace the corner entry $-5$ with $3$, making row 3 equal to $(3, 4, 3)$. Run the same three operations. At which step do the two runs first differ?
 
 ```figure
 ranks
-The same steps on both matrices, with row 3 boxed where the runs differ. With −5 in the corner the diagonal ends 1, 1, −8: three pivots and determinant −8. With 3 the last row becomes all zeros: two pivots, a 0 on the diagonal, and determinant 0.
+Both runs side by side. Row 3 is boxed after the first step, the diagonal after the last. Left: three pivots, rank 3, determinant minus 8. Right: the last row is all zeros, two pivots, rank 2, determinant 0.
 ```
 
-> **Answers.**
->
-> The first step already differs: $R_3 \to R_3 - 3R_1$ gives row 3 the entries $(0, 1, -11)$ in one run and $(0, 1, -3)$ in the other. The last step, $R_3 \to R_3 - R_2$, turns the corner into $-8$ or $0$.
+> **Answers.** They differ at the very first step. The operation $R_3 \to R_3 - 3R_1$ gives $(0, 1, -11)$ when the corner is $-5$, but $(0, 1, -3)$ when it is $3$. Then $R_3 \to R_3 - R_2$ gives corner $-8$ on the left and corner $0$ on the right.
 
-With 3 in the corner, row 3 is the sum of rows 1 and 2, $(1, 1, 2) + (2, 3, 1) = (3, 4, 3)$, so it adds nothing new: elimination wipes it out, the rank drops to 2 and the determinant is 0.
+The reason the second matrix collapses is that its row 3 is the sum of its first two rows: $(1, 1, 2) + (2, 3, 1) = (3, 4, 3)$. Row 3 carries no new information, and elimination wipes it out entirely.
 
-The example points at two facts, both proved in the next section:
+This example points at two facts about an $n \times n$ matrix $A$ (proved in the next section):
 
-1. If $\det A \neq 0$, then $\rho(A)$ equals the number of columns: $A$ has full rank.
-2. If $\det A \neq 0$, then $A^{-1}$ exists, and $A$ is called **non-singular**. If $\det A = 0$, there is no inverse, and $A$ is called **singular** ([Finding the inverse: the Gauss-Jordan method](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)).
+- $\det A \neq 0$ means $\rho(A) = n$: full rank.
+- $\det A \neq 0$ means $A^{-1}$ exists, and $A$ is called [**non-singular**](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/). When $\det A = 0$, there is no inverse, and $A$ is called [**singular**](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/).
 
-## Full rank exactly when the determinant is not 0
+## The theorem and its proof
 
-The theorem: an $n \times n$ matrix $A$ has rank $n$ if and only if $\det A \neq 0$.
+**Theorem.** An $n \times n$ matrix $A$ has rank $n$ if and only if $\det A \neq 0$.
 
-"If and only if" joins two statements that are true together or false together, so the proof has two directions. Call them
+"If and only if" means two statements are true together or false together. Call them $p$ ("$A$ has rank $n$") and $q$ ("$\det A \neq 0$"). We need to show that $p$ gives $q$ and that $q$ gives $p$.
 
-- $p$: $A$ has rank $n$;
-- $q$: $\det A \neq 0$.
+Both directions rely on three facts:
 
-The proof shows that $p$ gives $q$, then that $q$ gives $p$. Both directions rest on three facts:
+**Fact 1.** Swaps and adding multiples alone bring any square matrix to an echelon form $U$. A square echelon form is upper triangular: each pivot sits further right than the one above. Neither operation changes the rank.
 
-1. Elimination with swaps and added multiples alone brings any square matrix to an upper triangular echelon form $U$, whatever its rank. Neither operation changes the rank.
-2. Each swap flips the sign and nothing else changes the determinant, so with $s$ swaps $\det A = (-1)^s \det U$, where $s = 0$ if there were none. $U$ is triangular, so $\det U = u_{11} u_{22} \cdots u_{nn}$, where $u_{ii}$ is the $i$-th diagonal entry of $U$.
-3. $U$ has rank $n$ exactly when every $u_{ii}$ is non-zero. With $n$ pivots in $n$ columns, each pivot strictly to the right of the one above, pivot $i$ must sit in column $i$, on the diagonal, and a pivot is never 0. With fewer than $n$ pivots, the last row has no pivot, so it is a row of zeros and $u_{nn} = 0$.
+**Fact 2.** If $s$ swaps were used ($s = 0$ if none), only the swaps affect the determinant. Write $u_{ii}$ for the $i$-th diagonal entry of $U$:
+
+$$
+\begin{aligned}
+\det A
+  &= (-1)^s \det U \\
+  &= (-1)^s\,
+    u_{11} u_{22} \cdots u_{nn}
+\end{aligned}
+$$
+
+**Fact 3.** $U$ has rank $n$ exactly when every $u_{ii}$ is non-zero. With $n$ pivots in $n$ columns, each further right than the one above, pivot $i$ must sit in column $i$, on the diagonal, and a pivot is never zero. With fewer than $n$ pivots, the last row has no pivot and is all zeros, so $u_{nn} = 0$.
 
 ```figure
 proof
-The two shapes U can end in, drawn for n = 3; a star is any number. With a 0 in the corner the last row is all zeros, so the rank is below 3 and the determinant is 0.
+The two cases for a 3 by 3 echelon form U, with a star for any number. Left: every diagonal entry is a boxed pivot, rank 3, determinant not 0. Right: the corner is 0, the last row is all zeros, rank below 3, determinant 0.
 ```
 
-**$p$ gives $q$.** If $A$ has rank $n$, so does $U$ (fact 1), so every $u_{ii}$ is non-zero (fact 3). A product of non-zero numbers is non-zero, and $(-1)^s$ is $\pm 1$, so $\det A \neq 0$ (fact 2).
+The right side is drawn with rank 2. In other matrices of rank below 3 an earlier diagonal entry can be 0 as well, but the last row is still all zeros.
 
-**$q$ gives $p$.** If $\det A \neq 0$, the product $u_{11} \cdots u_{nn}$ is not 0 (fact 2), so no $u_{ii}$ is 0. Then $U$ has rank $n$ (fact 3), and so does $A$ (fact 1).
+**$p$ gives $q$:** The rank of $A$ is $n$, so the rank of $U$ is $n$ (Fact 1). Every $u_{ii}$ is non-zero (Fact 3). Their product is non-zero, and $(-1)^s = \pm 1$, so $\det A \neq 0$ (Fact 2).
 
-An $n \times n$ matrix has an inverse exactly when it has rank $n$ (week 1, post 11), so the theorem also says that the inverse exists exactly when $\det A \neq 0$. In linear regression this is the condition for the closed form. If one column of the data, a feature, is the sum or a multiple of others, the matrix $X^\top X$ has determinant 0 and no inverse, for the same reason that the corner 3 above gave determinant 0.
+**$q$ gives $p$:** $\det A \neq 0$, so the product $u_{11} \cdots u_{nn}$ is not zero (Fact 2). No single $u_{ii}$ is zero. The rank of $U$ is $n$ (Fact 3), so the rank of $A$ is $n$ (Fact 1).
+
+Since a square matrix [has an inverse exactly when its rank is $n$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/), the inverse exists exactly when $\det A \neq 0$.
+
+Back to [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/): the closed form requires $\det(X^\top X) \neq 0$. If one column of the data (a feature) is a multiple of another, or a sum of multiples of others, then $\det(X^\top X) = 0$ and there is no inverse. It is the same kind of repetition as row 3 being row 1 plus row 2 above, except here it shows up in the columns of the data matrix.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\det A$, $\lvert A \rvert$ | "det A" | the determinant of $A$ |
-| $R_i \leftrightarrow R_j$ | "swap rows i and j" | exchange two rows |
-| $R_i \to R_i + cR_j$ | "row i becomes row i plus c row j" | add a multiple of one row |
-| $(-1)^k$ | "minus one to the k" | $1$ if $k$ is even, $-1$ if odd |
-| $A^\top$ | "A transpose" | rows written as columns |
-| $u_{ii}$ | "u i i" | a diagonal entry of $U$ |
-| $\rho(A)$ | "rho of A" | the rank of $A$ |
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $\det A$, $\lvert A \rvert$ | "det A": the determinant of a square matrix $A$ |
+| $R_i \leftrightarrow R_j$ | "swap rows i and j": exchange two rows |
+| $R_i \to R_i + cR_j$ | "row i becomes row i plus c row j": add a multiple of one row to another |
+| $(-1)^k$ | "minus one to the k": $1$ if $k$ is even, $-1$ if odd |
+| $C_{ij}$ | "C i j": the cofactor of the entry in row $i$, column $j$ |
+| $A^\top$ | "A transpose": $A$ with its rows written as columns |
+| $u_{ii}$ | "u i i": the $i$-th diagonal entry of $U$ |
+| $\rho(A)$ | "rho of A": the rank of $A$ |
 
 ## What to remember
 
-- Swapping two rows multiplies the determinant by $-1$; after $k$ swaps the factor is $(-1)^k$.
-- Adding a multiple of one row to another leaves the determinant unchanged.
-- Multiplying a row by $k$ multiplies the determinant by $k$; as a row operation $k$ must not be 0.
-- $\det A^\top = \det A$, so every rule for rows holds for columns, and expansion works along any column.
-- A triangular matrix has determinant equal to the product of its diagonal. Elimination to a triangle, counting swaps, finds a determinant far faster than expansion.
-- An $n \times n$ matrix has rank $n$ if and only if $\det A \neq 0$, and then, and only then, it has an inverse.
+- All rules here are for square matrices.
+- Swap two rows: determinant times $-1$. After $k$ swaps: times $(-1)^k$.
+- Add a multiple of one row to a different row: determinant unchanged.
+- One row times $k$: determinant times $k$. As a row operation, $k \neq 0$.
+- $\det A^\top = \det A$. The row rules hold for columns too, and expansion works down any column.
+- Triangular matrix: determinant is the product of the diagonal. Elimination to a triangle, counting swaps, is far faster than expansion for large matrices.
+- For an $n \times n$ matrix: rank $n$ if and only if $\det A \neq 0$. Then, and only then, the matrix has an inverse.
 
 ## Test yourself
 
-1. $A$ is 3 by 3 with $\det A = 5$. Give the determinant after each change to $A$: (a) swap $R_1$ and $R_3$; (b) $R_2 \to R_2 + 4R_3$; (c) $R_1 \to 3R_1$; (d) swap $R_1$ and $R_2$, then swap $R_2$ and $R_3$.
-2. Find the determinant of $\begin{bmatrix} 2 & 1 & 0 \\ 4 & 5 & 3 \\ -2 & 1 & 7 \end{bmatrix}$ by row operations, then say its rank.
-3. Find the error: "To get a 1 in the corner of $\begin{bmatrix} 2 & 4 \\ 1 & 3 \end{bmatrix}$ I divided $R_1$ by 2, giving $\begin{bmatrix} 1 & 2 \\ 1 & 3 \end{bmatrix}$. Then $R_2 \to R_2 - R_1$ gives $\begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$, so the determinant is 1."
-4. $A$ is 3 by 3 with $\det A = 2$. What is $\det(3A)$? (Multiplying a matrix by 3 multiplies every row by 3.)
-5. Build a 3 by 3 matrix with no zero entries whose determinant is 0, and give its rank. Then sketch the two rows of $\begin{bmatrix} 2 & 0 \\ 1 & 1 \end{bmatrix}$ as arrows, and give the determinant before and after swapping them.
-6. From week 1: does $\begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$ have an inverse? Answer from its determinant, then say what Gauss-Jordan elimination would show.
+**1.** $A$ is 3 by 3 with $\det A = 5$. Find the determinant after each change, each starting from $A$:
+(a) swap $R_1$ and $R_3$;
+(b) $R_2 \to R_2 + 4R_3$;
+(c) $R_1 \to 3R_1$;
+(d) swap $R_1$ and $R_2$, then swap $R_2$ and $R_3$.
+
+**2.** Find the determinant by row operations, then give the rank:
+
+$$
+\begin{bmatrix}
+  2 & 1 & 0 \\
+  4 & 5 & 3 \\
+  -2 & 1 & 7
+\end{bmatrix}
+$$
+
+**3.** Find the error: "To get a 1 in the corner of the matrix with rows $(2, 4)$, $(1, 3)$ I divided $R_1$ by 2: rows $(1, 2)$, $(1, 3)$. Then $R_2 \to R_2 - R_1$: rows $(1, 2)$, $(0, 1)$. So the determinant is 1."
+
+**4.** $A$ is 3 by 3 with $\det A = 2$. What is $\det(3A)$? Hint: multiplying a matrix by 3 multiplies every row by 3.
+
+**5.** Two parts:
+(a) Build a 3 by 3 matrix with no zero entries and determinant 0, and give its rank.
+(b) Sketch the rows $(2, 0)$ and $(1, 1)$ of a 2 by 2 matrix as arrows. What is the determinant before and after swapping them?
+
+**6.** Does the matrix with rows $(1, 2)$, $(2, 4)$ have an [inverse](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)? Answer from the determinant, then say what Gauss-Jordan elimination would show.
 
 > **Answers.**
 >
-> 1. (a) $-5$: one swap. (b) $5$: adding a multiple changes nothing. (c) $15$: one row times 3. (d) $5$: two swaps, $(-1)^2 = 1$.
-> 2. $R_2 \to R_2 - 2R_1$ gives $(0, 3, 3)$; $R_3 \to R_3 + R_1$ gives $(0, 2, 7)$; $R_3 \to R_3 - \tfrac23 R_2$ gives $(0, 0, 5)$. No swaps and no scaling, so the determinant is $2 \times 3 \times 5 = 30$. By cofactors along row 1: $2(35 - 3) - 1(28 + 6) + 0$, which is $64 - 34 = 30$. The determinant is not 0, so the rank is 3.
-> 3. Dividing $R_1$ by 2 halves the determinant, so the 1 at the end is half the true value. Multiplied back by 2 it gives 2, which agrees with $2 \times 3 - 4 \times 1 = 2$.
-> 4. Each of the three rows is multiplied by 3, and each multiplies the determinant by 3: $3^3 \times 2 = 54$. In general $\det(kA) = k^n \det A$ for an $n \times n$ matrix.
-> 5. One way: rows $(1, 2, 3)$, $(2, 1, 1)$ and their sum $(3, 3, 4)$. Elimination turns the third row into zeros, so the rank is 2. The rows $(2, 0)$ and $(1, 1)$: turning from the first to the second is anticlockwise, and the determinant is $2 \times 1 - 0 \times 1 = 2$. After the swap it is $1 \times 0 - 1 \times 2 = -2$: the same parallelogram, turned the other way.
-> 6. No: $1 \times 4 - 2 \times 2 = 0$, so the matrix is singular. In Gauss-Jordan elimination on $[A \mid I]$, the step $R_2 \to R_2 - 2R_1$ turns the left half of row 2 into zeros, so the left side can never become $I$.
+> **1.** (a) $-5$: one swap. (b) $5$: adding a multiple, unchanged. (c) $15$: one row times 3. (d) $5$: two swaps, $(-1)^2 = 1$.
+>
+> **2.** $R_2 \to R_2 - 2R_1$: $(0, 3, 3)$. $R_3 \to R_3 + R_1$: $(0, 2, 7)$. $R_3 \to R_3 - \tfrac{2}{3}R_2$: $(0, 0, 5)$. No swap, no scaling. Diagonal product: $2 \cdot 3 \cdot 5 = 30$. Check by cofactors along row 1: $2(35 - 3) - 1(28 + 6) + 0$, which is $64 - 34 = 30$. Not zero, so rank 3.
+>
+> **3.** Dividing $R_1$ by 2 is scaling by $\tfrac{1}{2}$, which halves the determinant. The diagonal product 1 is half the true value. Multiply by 2 to get 2. Check: $2 \cdot 3 - 4 \cdot 1 = 2$.
+>
+> **4.** Three rows, each multiplied by 3, so a factor of 3 from each: $3^3 \cdot 2 = 54$. In general, $\det(kA) = k^n \det A$ for an $n \times n$ matrix $A$.
+>
+> **5.** (a) For example, rows $(1, 2, 3)$, $(2, 1, 1)$, and their sum $(3, 3, 4)$. Elimination turns row 3 into all zeros, so the rank is 2. (Other answers are possible; a matrix of all ones has rank 1.) (b) Turning from $(2, 0)$ to $(1, 1)$ is anticlockwise: $2 \cdot 1 - 0 \cdot 1 = 2$. After the swap, turning the other way: $1 \cdot 0 - 1 \cdot 2 = -2$. Same parallelogram, opposite sign.
+>
+> **6.** No. $1 \cdot 4 - 2 \cdot 2 = 0$, so the matrix is singular. Gauss-Jordan on $[A \mid I]$: $R_2 \to R_2 - 2R_1$ turns the left half of row 2 into all zeros, so the left side can never become $I$.
 
 ## Figures
 
