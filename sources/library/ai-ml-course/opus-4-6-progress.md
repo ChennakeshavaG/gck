@@ -80,7 +80,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary
 - [ ] deep-neural-networks/week-02: week page and link check
 - [x] deep-neural-networks/week-03/01-one-neuron-for-regression
-- [ ] deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule
+- [x] deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule
 - [ ] deep-neural-networks/week-03/03-the-matrix-form
 - [ ] deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate
 - [ ] deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook

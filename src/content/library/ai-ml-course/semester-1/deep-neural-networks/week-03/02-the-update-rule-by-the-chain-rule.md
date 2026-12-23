@@ -1,210 +1,365 @@
 ---
-title: "[Draft] Gradient descent for one neuron, derived with the chain rule"
+title: "Gradient descent for one neuron, derived with the chain rule"
 date: 2026-11-15
-description: "The update rule for a linear neuron comes from its loss. The chain rule multiplies three small slopes, from the loss back to the weight, and gradient descent turns the result into one line: add the learning rate times the error times the input."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The chain rule applied step by step to a linear neuron's loss, arriving at the gradient descent update rules for weight and bias."
 ---
 
-A single neuron for regression predicts a number as $\hat{y} = wx + b$: the input $x$ times a weight $w$, plus a bias $b$ ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)). The sum is passed out unchanged: no activation function bends it into a curve ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). Training has to find the $w$ and $b$ that make its predictions close to the targets. Gradient descent does this by changing $w$ and $b$ a little at a time, each time in the direction that lowers the error. The amount and direction of each change come from a derivative of the loss, and that derivative is worked out here, one small step at a time, with the chain rule. The same steps, repeated through more layers, are how every deep network is trained.
+The [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) set up a neuron for regression: one input $x_i$, one weight, one bias, and a prediction $\hat{y} = wx + b$. The sum is given out unchanged, with no [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) bending it. The error of a point shows up as a vertical gap between the prediction and the target.
 
-## The rule to be explained
+The question now is: which $w$ and $b$ bring the predictions close to the targets? [Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) answers by changing $w$ and $b$ a little at a time, in the direction that lowers the error. The size and direction of each change come from a derivative of the loss. This post finds that derivative one small step at a time, then uses it to build the update rule. The same steps through more layers are how deep networks are trained.
 
-The perceptron of week 2 learns with a rule that was not derived from a loss ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)):
+## The rule we are heading for
 
-$$
-w_{\text{new}} = w_{\text{old}} + \eta \, e_i \, x_i, \qquad b_{\text{new}} = b_{\text{old}} + \eta \, e_i
-$$
-
-Here $e_i = y_i - \hat{y}_i$ is the error on example $i$ (its target minus its prediction), $x_i$ is that example's input (week 2 wrote $i$ for the feature; with one feature, $i$ here counts examples), and $\eta$ (the Greek letter eta) is the learning rate, a small positive number chosen before training. The bias update has no $x$ because the bias acts as a weight on an input that is always 1 ([week 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#the-bias-as-one-more-weight), and [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-neuron)).
-
-For a positive input, the rule raises the weight when the prediction was too low and lowers it when it was too high. The derivation below starts from a loss instead, finds which change of $w$ lowers that loss fastest, and ends at a formula of the same shape. The neuron here is linear: its output is $wx + b$, with no step after it, and that is what lets a derivative be taken. [Week 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#where-the-input-belongs) reached the same gradient in two lines; here each link of the chain is taken on its own, with the half in the loss. With one feature, $x_i$ is simply the input of example $i$; with many features the notation $x_j^{(i)}$ of [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) takes over.
-
-## Three quantities: prediction, error, loss
-
-For one example $i$, three quantities are computed in order:
+The [perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) gave a rule for adjusting a weight after one example:
 
 $$
-\hat{y}_i = w x_i + b, \qquad e_i = y_i - \hat{y}_i, \qquad L_i = \tfrac{1}{2} e_i^2
+\begin{aligned}
+w_{\text{new}} &= w_{\text{old}}
+  + \eta \, e_i \, x_i \\
+b_{\text{new}} &= b_{\text{old}}
+  + \eta \, e_i
+\end{aligned}
 $$
 
-$\hat{y}_i$ is the prediction, $y_i$ the target from the data, $e_i$ the error, target minus prediction ([One neuron for regression: the model and its symbols](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)), and $L_i$ the **loss** for that one example, a single number for how wrong the neuron was on it. The loss depends on the weight only through the error: $L_i = \ell(e_i)$, a function $\ell$ of $e_i$ alone.
+Here $e_i = y_i - \hat{y}_i$ is the error on example $i$ (target minus prediction), $x_i$ is the input of example $i$ (one feature only, so $i$ counts examples; the perceptron post used $x_i$ for input number $i$, a different meaning; with many features the notation becomes $x_j^{(i)}$, feature $j$ of example $i$, as in the [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)), and $\eta$ (eta) is the **learning rate**, a small positive number chosen before training. The bias line has no $x_i$ because [the bias is a weight on an input that is always 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#the-bias-as-one-more-weight) ([drawn in the previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-neuron)).
 
-The error is squared for two reasons. An error of $-2$ and an error of $+2$ are equally bad, and squaring makes both count as 4, so errors of opposite sign cannot cancel. Squaring also makes the loss a smooth bowl when it is plotted against the weight, which has one lowest point and a slope everywhere ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/)). The half is there for convenience: step 1 below brings down a 2, and the half cancels it.
+When the input is positive and the prediction is too low, the error is positive and the weight goes up. When the input is positive and the prediction is too high, the error is negative and the weight goes down.
 
-Over $N$ examples the losses are averaged into the cost $J = \frac{1}{2N} \sum_{i} e_i^2$ ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/); [All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) writes it in matrix form). Everything below is for one example, so the index $i$ could be dropped; it is kept to show that each quantity belongs to one row of the data.
+That rule was given without deriving it from a loss. Here we start from a loss, find the change that lowers it fastest, and arrive at a formula of the same shape. This is possible because the neuron is linear: its output is $wx + b$, with no step function after it, so a derivative exists everywhere. The perceptron post [reached this gradient in two lines](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#where-the-input-belongs), using a loss without a half. Here we take every link of the chain by itself, with the half included.
+
+## Three quantities, computed in order
+
+The neuron computes three things for each training example, one after the other:
+
+$$
+\begin{aligned}
+\hat{y}_i &= w x_i + b \\
+e_i &= y_i - \hat{y}_i \\
+L_i &= \tfrac{1}{2}\, e_i^2
+\end{aligned}
+$$
+
+$\hat{y}_i$ is the prediction. $y_i$ is the target, from the data. $e_i$ is the error. $L_i$ is the **loss** for one example: a single number for how wrong the neuron was on that row.
+
+The loss depends on the weight only through the error. It is a function of $e_i$ alone.
+
+Why squared? First, errors of $-2$ and $+2$ are equally bad, and both square to 4. Opposite signs cannot cancel when you add losses together. Second, when the loss is plotted against the weight, the squared error traces a smooth bowl: one lowest point and a slope everywhere (provided $x_i \neq 0$; when $x_i = 0$ the weight has no effect and the loss is flat). That bowl is drawn in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
+
+Why the half? It cancels the 2 that the square brings down when you differentiate, as you will see in step 1. It is a convenience; the lowest point stays where it was.
+
+Over $N$ examples, the average loss is the [cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/):
+
+$$
+J = \frac{1}{2N}
+  \sum_{i=1}^{N} e_i^2
+$$
+
+The [matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) of this sum comes in a later post.
+
+Everything below works with one example at a time. The index $i$ could be dropped, but keeping it is a reminder that each quantity belongs to one row.
 
 ## Why the derivative needs a chain
 
-Gradient descent needs $\partial L_i / \partial w$: how fast the loss changes when the weight changes, with everything else held still. It cannot be read off the loss directly, because the formula for $L_i$ has no $w$ in it.
+We need $\partial L_i / \partial w$: how fast the loss changes when the weight changes, all else held still (a [partial derivative](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+
+Before reading on, ask yourself: why not differentiate $L_i$ by $w$ directly?
+
+The answer is that there is no $w$ written in $L_i = \frac{1}{2} e_i^2$. That expression holds only $e_i$. Expanding one level, $e_i = y_i - \hat{y}_i$ holds $y_i$ and $\hat{y}_i$, still no $w$. Only $\hat{y}_i = w x_i + b$ holds $w$. So the slope has to be passed back link by link: loss to error, error to prediction, prediction to weight.
 
 ```figure
 chain
-The forward chain runs down (solid arrows): the weight gives the prediction, the prediction gives the error, the error gives the loss. Only the prediction holds w. The backward pass runs up (dashed arrows), and each link multiplies by its local derivative.
+Four boxes from w to L. Solid arrows run down, the forward pass. Dashed arrows run up, the backward pass, each marked with the local derivative it multiplies by. Only the prediction box holds w.
 ```
 
-$L_i$ holds only $e_i$. $e_i$ holds $y_i$ and $\hat{y}_i$, but still no $w$. Only $\hat{y}_i = w x_i + b$ holds the weight. So the slope has to be passed back link by link: from the loss to the error, from the error to the prediction, and from the prediction to the weight.
+The [chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) says: the slope through a chain equals the product of the slopes of its links, provided every link has a slope.
 
-The chain rule does exactly this (refreshed in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)): the slope through a chain is the product of the slopes of its links. The slope of one link, the output of one box against its own input with the rest of the chain ignored, is called a **local derivative**. For the weight there are three:
+A **local derivative** is the slope of one link: the output of one box against its own input, with the rest of the chain ignored. There are three for the weight:
 
 $$
-\frac{\partial L_i}{\partial w} = \frac{\partial L_i}{\partial e_i} \cdot \frac{\partial e_i}{\partial \hat{y}_i} \cdot \frac{\partial \hat{y}_i}{\partial w}
+\frac{\partial L_i}{\partial w}
+= \frac{\partial L_i}{\partial e_i}
+\cdot \frac{\partial e_i}{\partial \hat{y}_i}
+\cdot \frac{\partial \hat{y}_i}{\partial w}
 $$
 
-Written as fractions, the $\partial e_i$ and $\partial \hat{y}_i$ above and below seem to cancel and leave $\partial L_i / \partial w$. That is only a memory aid, since these are not ordinary fractions, but it is a reliable check that the chain is joined up correctly.
+A memory aid: $\partial e_i$ and $\partial \hat{y}_i$ appear both above and below, as though they cancel, leaving $\partial L_i / \partial w$. These are not ordinary fractions, so this is not a proof, but it is a good check that the chain is joined correctly.
 
-In code the loss is a function calling a function calling a function, `loss(error(predict(w, x, b), y))`. The chain rule takes one factor per call, starting from the outermost. This is the backward pass of week 1 for the smallest possible network. Week 6 runs the same chain through hidden layers, where each layer adds links (worked by hand in week 7).
+If it helps to think in code, the loss is a call around a call around a call:
+
+```java
+loss(error(predict(w, x, b), y))
+```
+
+There is one factor per call, outermost first.
+
+This is the backward pass ([backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)) of the smallest possible network. Hidden layers add more links per layer. The same chain through hidden layers is covered in a [later post on backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), and worked by hand on a larger network in [another](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/).
 
 ## Step 1: the loss against the error
 
-The loss is half the square of the error. The derivative of $e^2$ is $2e$, so
+The derivative of $e^2$ is $2e$:
 
 $$
-\frac{\partial L_i}{\partial e_i} = \frac{\partial}{\partial e_i} \left( \tfrac{1}{2} e_i^2 \right) = \tfrac{1}{2} \cdot 2 e_i = e_i
+\begin{aligned}
+\frac{\partial L_i}{\partial e_i}
+&= \frac{\partial}{\partial e_i}
+  \left(\tfrac{1}{2}\, e_i^2\right) \\
+&= \tfrac{1}{2} \cdot 2\, e_i
+  = e_i
+\end{aligned}
 $$
 
-The 2 brought down by the square cancels the half, which is why the half is in the loss. The result is the error itself: a large error makes the loss climb steeply.
+The 2 and the half cancel. That is exactly why the half is there.
+
+The result is the error itself. A large error gives a steep loss.
 
 ## Step 2: the error against the prediction
 
-The error is defined as $e_i = y_i - \hat{y}_i$, so the first move is to replace $e_i$ by that definition. Then each term is differentiated with respect to $\hat{y}_i$:
-
-$$
-\frac{\partial e_i}{\partial \hat{y}_i} = \frac{\partial (y_i - \hat{y}_i)}{\partial \hat{y}_i} = 0 - 1 = -1
-$$
-
-The target $y_i$ comes from the data and does not move when the prediction moves. A partial derivative is the slope along one variable with every other variable held fixed, so $y_i$ counts as a constant here and its derivative is 0. The derivative of $-\hat{y}_i$ with respect to $\hat{y}_i$ is $-1$.
+Before the formula, think about what this derivative should be. The prediction goes up by 1, the target stays fixed. What happens to the error?
 
 ```figure
 minus-one
-With the target fixed at 5, the error is 5 minus the prediction: a straight line falling one unit for each unit the prediction rises. That slope, −1, is the local derivative of step 2.
+Error against prediction, target fixed at 5. A straight line from (0, 5) to (5, 0), with a small step showing plus 1 across and minus 1 down.
 ```
 
-The $-1$ has a plain meaning. When the prediction rises by 1, the error, target minus prediction, falls by 1. The line in the figure reaches zero error where the prediction equals the target.
+Replace $e_i$ by its definition and differentiate each term by $\hat{y}_i$:
+
+$$
+\begin{aligned}
+\frac{\partial e_i}{\partial \hat{y}_i}
+&= \frac{\partial\,(y_i - \hat{y}_i)}
+         {\partial \hat{y}_i} \\
+&= 0 - 1 = -1
+\end{aligned}
+$$
+
+The $y_i$ term gives 0 because $y_i$ is a number from the data. It does not move when the prediction moves. A partial derivative holds every other variable fixed, so $y_i$ is a constant here. The $-\hat{y}_i$ term gives $-1$ by the usual power rule.
+
+In plain words: prediction up by 1, error down by 1. The line in the figure reaches zero error where the prediction equals the target.
 
 ## Step 3: the prediction against the weight and the bias
 
-The prediction is $\hat{y}_i = w x_i + b$. Differentiating with respect to $w$, the term $w x_i$ gives $x_i$ and the bias, a constant here, gives 0. Differentiating with respect to $b$, the term $w x_i$ gives 0 and $b$ gives 1:
+Differentiating $\hat{y}_i = w x_i + b$ by $w$: the term $w x_i$ gives $x_i$, and the bias is a constant here, so it gives 0. By $b$: the term $w x_i$ gives 0, and $b$ gives 1.
 
 $$
-\frac{\partial \hat{y}_i}{\partial w} = x_i, \qquad \frac{\partial \hat{y}_i}{\partial b} = 1
+\frac{\partial \hat{y}_i}{\partial w}
+  = x_i, \qquad
+\frac{\partial \hat{y}_i}{\partial b}
+  = 1
 $$
 
-A change in the weight moves the prediction by that change times the input. A change in the bias moves the prediction by exactly that change, because the bias is a weight on an input of 1.
+When the weight changes, the prediction moves by that change times the input. When the bias changes, the prediction moves by exactly that change, because the bias's input is always 1.
 
-## Multiplying the three
+## The product
 
-The chain rule multiplies the three local derivatives. For the bias the chain is the same except for its last link:
+The chain for the bias is the same, only the last link differs ($1$ instead of $x_i$). Multiplying the three local derivatives together:
 
 $$
 \begin{aligned}
-\frac{\partial L_i}{\partial w} &= e_i \cdot (-1) \cdot x_i = -e_i \, x_i = -(y_i - \hat{y}_i) \, x_i \\
-\frac{\partial L_i}{\partial b} &= e_i \cdot (-1) \cdot 1 = -e_i = -(y_i - \hat{y}_i)
+\frac{\partial L_i}{\partial w}
+  &= e_i \cdot (-1) \cdot x_i \\
+  &= -(y_i - \hat{y}_i)\, x_i \\[6pt]
+\frac{\partial L_i}{\partial b}
+  &= e_i \cdot (-1) \cdot 1 \\
+  &= -(y_i - \hat{y}_i)
 \end{aligned}
 $$
 
-These two results are the gradient of the loss for one example. Both carry a minus sign, from step 2. When the prediction is too low, $e_i$ is positive, so the slope for $b$ is negative, and for a positive input so is the slope for $w$: raising $b$, or $w$ when the input is positive, would lower the loss.
+These two slopes together form the **gradient** of the loss for one example. The minus sign in both comes from step 2.
 
-One example with numbers: $x = 2$, $y = 5$, and a neuron that starts at $w = 1$, $b = 0$.
+Reading the sign when the prediction is too low: $e_i > 0$. The slope for $b$ is negative, so raising $b$ lowers the loss. The slope for $w$ is also negative when $x_i > 0$, so raising $w$ lowers the loss. When $x_i < 0$ the slope for $w$ is positive, and $w$ must go down instead.
+
+## Worked example
+
+Take $x = 2$, $y = 5$, starting at $w = 1$, $b = 0$.
+
+**Forward pass.** $\hat{y} = 1 \times 2 + 0 = 2$. The error is $e = 5 - 2 = 3$. The loss is $L = \frac{1}{2} \times 3^2 = 4.5$.
+
+**Backward pass,** multiplying as we go back through the chain:
+
+- Slope of $L$ with respect to itself: 1.
+- Times $e = 3$: gives 3 at the error node.
+- Times $-1$: gives $-3$ at the prediction.
+- Times $x = 2$: $\partial L / \partial w = -6$.
+- Times 1: $\partial L / \partial b = -3$.
 
 ```figure
 pass
-Panel 1 runs forward and writes each value on its node. Panel 2 runs backward over the same chain: each node now holds the slope of L with respect to it, found by multiplying the slope on its right by the local derivative on the arrow.
+The forward pass with values on each node, and the backward pass with the slope of L on each node. Each slope is the one on its right times the local derivative on the arrow.
 ```
 
-Forward, $\hat{y} = 1 \times 2 + 0 = 2$, $e = 5 - 2 = 3$ and $L = \frac{1}{2} \times 3^2 = 4.5$. Backward, the slope of $L$ with respect to itself is 1; times $e = 3$ gives 3 at the error; times $-1$ gives $-3$ at the prediction; times $x = 2$ gives $\partial L / \partial w = -6$, and times 1 gives $\partial L / \partial b = -3$.
+### Check by nudging
 
-A slope can be checked by nudging. If $\partial L / \partial w = -6$, raising $w$ by a small amount should lower the loss by about 6 times that amount. Raise $w$ from 1 to 1.01: then $\hat{y} = 2.02$, $e = 2.98$ and $L = \frac{1}{2} \times 2.98^2 = 4.4402$. The loss fell by 0.0598, close to $6 \times 0.01 = 0.06$. The small difference is there because the loss is a curve, and the slope holds exactly only at $w = 1$. [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/#fig-minus) draws this loss as a curve, with its slope of $-6$ at $w = 1$.
+A slope of $-6$ means: raise $w$ a little, and the loss falls by about 6 times that amount.
+
+Raise $w$ from 1 to 1.01. Then $\hat{y} = 2.02$, $e = 2.98$, and $L = \frac{1}{2} \times 2.98^2 = 4.4402$. The fall is $4.5 - 4.4402 = 0.0598$. The slope predicted $6 \times 0.01 = 0.06$. Close, but not exact, because the loss is a curve: the slope $-6$ holds exactly only at $w = 1$. This loss drawn as a curve, with that slope as a tangent line, appears in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
 
 ## The update rule
 
-The gradient says how the loss changes; the update rule turns that into a change of the parameters. Training starts from weights and a bias that are random (or zero) and almost certainly do not fit the data. The only way to a better fit is to change them, and the gradient says which way is downhill. Gradient descent moves each parameter a small step against its slope ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)):
+The slopes are known. What now? Turn them into a change of the parameters.
 
-$$
-w_{\text{new}} = w_{\text{old}} - \eta \, \frac{\partial L_i}{\partial w}, \qquad b_{\text{new}} = b_{\text{old}} - \eta \, \frac{\partial L_i}{\partial b}
-$$
-
-The symbol $\eta$ in front of each slope is the learning rate, which sets how long each step is. This subject writes $\eta$; the Machine Learning posts and week 1 write $\alpha$ for the same number. How to choose it, and what goes wrong when it is too small or too large, is in [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/). The minus sign makes the step go downhill: a negative slope means the loss falls as the parameter rises, so the parameter is raised.
-
-Putting in the two slopes, the minus sign of the rule meets the minus sign of the gradient, and two minus signs make a plus:
+Training starts from a random (or zero) weight and bias, almost certainly a bad fit. The only way to a better fit is to change them. The gradient says which way is downhill. [Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) takes each parameter one small step against its slope:
 
 $$
 \begin{aligned}
-w_{\text{new}} &= w_{\text{old}} - \eta \cdot \big( -(y_i - \hat{y}_i) \, x_i \big) = w_{\text{old}} + \eta \, (y_i - \hat{y}_i) \, x_i \\
-b_{\text{new}} &= b_{\text{old}} - \eta \cdot \big( -(y_i - \hat{y}_i) \big) = b_{\text{old}} + \eta \, (y_i - \hat{y}_i)
+w_{\text{new}} &= w_{\text{old}}
+  - \eta\,\frac{\partial L_i}{\partial w}\\
+b_{\text{new}} &= b_{\text{old}}
+  - \eta\,\frac{\partial L_i}{\partial b}
 \end{aligned}
 $$
 
-This has the same shape as the perceptron's formula from the start, but here it comes from the loss of a linear neuron. The perceptron passes its output through a step, whose slope is 0, so its own rule cannot be derived this way; [week 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#why-the-perceptron-rule-is-not-gradient-descent) and [The perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) explain the difference. In words: each weight moves by the learning rate times the error times its own input, and the bias by the learning rate times the error. In the example, with $\eta = 0.1$, the weight becomes $1 + 0.1 \times 3 \times 2 = 1.6$ and the bias $0 + 0.1 \times 3 = 0.3$. [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/#one-step-by-hand) works this step in full and shows the loss falling from 4.5 to 1.125.
+The learning rate $\eta$ scales the step. It is the same number written $\alpha$ in the [Machine Learning posts](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) and in [week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). How to choose it, and what goes wrong when it is too small or too large, is covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
 
-One step is not the end. With the new weight and bias the neuron predicts again, measures the error again and takes another step. The steps repeat until the error is as small as it will get. The whole procedure, from the loss through its slopes to the repeated steps, is the gradient descent algorithm, and the two formulas above are its **update rules**: they say how each parameter is updated.
+The minus sign means "downhill." A negative slope means the loss falls as the parameter rises, so the parameter is raised. A positive slope means the loss rises as the parameter rises, so the parameter is lowered.
+
+Now put the slopes in. Two minus signs make a plus:
+
+$$
+\begin{aligned}
+w_{\text{new}}
+  &= w_{\text{old}} - \eta\,\big(
+    -(y_i - \hat{y}_i)\,x_i\big)\\
+  &= w_{\text{old}} + \eta\,
+    (y_i - \hat{y}_i)\,x_i \\[6pt]
+b_{\text{new}}
+  &= b_{\text{old}} - \eta\,\big(
+    -(y_i - \hat{y}_i)\big)\\
+  &= b_{\text{old}} + \eta\,
+    (y_i - \hat{y}_i)
+\end{aligned}
+$$
+
+The weight moves by the learning rate times the error times its own input. The bias moves by the learning rate times the error. This is the same shape as the perceptron's rule, now derived from the loss of a linear neuron.
+
+The perceptron's own rule [cannot come from the squared error this way](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#why-the-perceptron-rule-is-not-gradient-descent): its output passes through a step function, whose slope is 0 everywhere except at the jump, where no slope exists. Wherever the slope exists, the chain rule product is 0, so no weight would ever move. (This is also discussed in a [later comparison](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/).)
+
+**Continuing the example** with $\eta = 0.1$:
+
+$$
+\begin{aligned}
+w &= 1 + 0.1 \times 3 \times 2
+  = 1.6 \\
+b &= 0 + 0.1 \times 3 = 0.3
+\end{aligned}
+$$
+
+Check: the new prediction is $1.6 \times 2 + 0.3 = 3.5$, the new error is $1.5$, and the new loss is $\frac{1}{2} \times 1.5^2 = 1.125$, down from 4.5. This step in full appears in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
+
+Both slopes are computed from the old $w$ and $b$, then both parameters are updated together. One step is not the end: predict again, measure again, step again, and stop when the error is below a chosen threshold or no longer falls. The loss falls at a step only when $\eta$ is [small enough](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
+
+The whole procedure is the gradient descent algorithm. The two formulas are its **update rules**: how each parameter is updated.
 
 ## The same rule with the error the other way round
 
-The error can also be written prediction minus target, $e = \hat{y} - y$. The Machine Learning posts and many books do this. This week's posts use target minus prediction; week 1 and [week 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#where-the-input-belongs) write the loss with prediction minus target, which gives the same number. The two give the same update:
+It is also common to write $e = \hat{y} - y$, prediction minus target. The [Machine Learning posts](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/) and many books use that convention, as do [week 1's loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) and [week 2's](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#where-the-input-belongs). This week uses target minus prediction. The update is the same either way:
 
-| | $e = y - \hat{y}$ (these posts) | $e = \hat{y} - y$ |
+| | $e = y - \hat{y}$ | $e = \hat{y} - y$ |
 | --- | --- | --- |
-| Loss $\frac{1}{2}e^2$ | $\frac{1}{2}(y - \hat{y})^2$ | the same number |
-| Step 1, $\partial L / \partial e$ | $y - \hat{y}$ | $\hat{y} - y$ |
-| Step 2, $\partial e / \partial \hat{y}$ | $-1$ | $+1$ |
-| Step 3, $\partial \hat{y} / \partial w$ | $x$ | $x$ |
-| Gradient $\partial L / \partial w$ | $-(y - \hat{y})\,x$ | $(\hat{y} - y)\,x$, the same number |
-| Update | $w + \eta(y - \hat{y})\,x$ | $w - \eta(\hat{y} - y)\,x$, the same step |
+| Step 1 | $e$ | $e$ |
+| Step 2 | $-1$ | $+1$ |
+| Step 3 | $x$ | $x$ |
+| Gradient | $-e\,x$ | $e\,x$ |
+| Added to $w$ | $+\eta\,e\,x$ | $-\eta\,e\,x$ |
 
-The loss is the same either way, because a number and its negative have the same square. So the gradient and the update are the same as well. Only the place of the minus sign changes: with target minus prediction it appears in step 2, and with prediction minus target it stays in the update rule.
+Written in full: the gradient is $-(y - \hat{y})\,x$ one way and $(\hat{y} - y)\,x$ the other, the same number. The update is $w + \eta(y - \hat{y})\,x$ one way and $w - \eta(\hat{y} - y)\,x$ the other, the same step.
+
+With the numbers from the worked example: $e = 3$ one way, $-3$ the other. The loss is 4.5 in both cases. The gradient is $-3 \times 2 = -6$ one way and $(-3) \times 2 = -6$ the other. The new $w$ is 1.6 in both.
+
+The reason is simple: a number and its negative have the same square, so the same loss, so the same gradient and the same update. Only the place of the minus moves. With target minus prediction, the minus appears in step 2 and the update ends with a plus. With prediction minus target, there is no minus in step 2, and the minus of the update rule stays.
 
 ## What an update does to the line
 
-With one input, the neuron $\hat{y} = wx + b$ is a straight line with slope $w$ and intercept $b$ ([week 2 draws it](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/#fig-fans)). Changing the two parameters moves the line in two different ways.
+With one input, the neuron is a straight line: slope $w$, intercept $b$ ([shown with sliders](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/#fig-fans)).
 
 ```figure
 move
-Left: with the bias fixed, a different weight tilts the line about the point where it meets the vertical axis. Right: with the weight fixed, a different bias lifts the line without tilting it. The highlighted line is the same in both panels.
+Left, changing w tilts the line about the point where it meets the vertical axis. Right, changing b lifts the line without tilting it. The highlighted line is the same in both.
 ```
 
-Each pair of values for $w$ and $b$ is one candidate line through the data, and each candidate has its own errors, the vertical gaps between the points and the line (one is drawn in the fitted-line figure of [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-fit)). The best line is the one whose errors are smallest. Gradient descent finds it by moving from one candidate to the next, a small tilt and lift at each step.
+Each pair $(w, b)$ is one candidate line. Its errors are the vertical gaps between the data points and the line (one gap is drawn in the [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/#fig-fit)). The best line is the one with the smallest average loss. Gradient descent goes from candidate to candidate, a small tilt and lift each time.
 
 ```figure
 steps
-Six points and the line after 0, 1, 3 and 1,000 updates, with a learning rate of 0.02. J is the average loss over the six points. The early updates mostly tilt the line; the bias catches up slowly.
+Four panels showing six data points and the line at the start, after 1 update, after 3, and after 1,000, with a learning rate of 0.02. J is the average loss over the six points.
 ```
 
-Here each update uses all six points: the six slopes for $w$ are averaged, and so are the six for $b$, before one step is taken ([All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) writes this average as a single matrix product). From a flat line the first update tilts it up, because every point lies above the line and the points with large $x$ give large slopes for $w$. After 1,000 updates the line is $\hat{y} = 0.91x + 0.97$, very close to the best line for these points, $\hat{y} = 0.909x + 0.987$. The same walk is drawn in the Machine Learning notation, on a contour map of the cost, in [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/).
+| Updates | $w$, $b$ | $J$ |
+| --- | --- | --- |
+| 0 | 0, 0 | 9.92 |
+| 1 | 0.34, 0.08 | 4.64 |
+| 3 | 0.74, 0.18 | 1.06 |
+| 1,000 | 0.91, 0.97 | 0.03 |
 
-## The rule holds beyond this neuron
+Each update here uses all six points: six slopes for $w$ are averaged, six for $b$ are averaged, then one step is taken. (As one matrix product: [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/).)
 
-Nothing in the three steps depended on there being one input or on these numbers. The derivation needs only a loss that can be differentiated and a prediction built from the weights, so it holds for linear regression in machine learning and for any neuron trained this way. It extends in three directions:
+The first update tilts the flat line up: every point lies above it, so every error is positive, and points with large $x$ give large slopes for $w$. Early updates mostly tilt. The bias catches up slowly.
 
-- **More features.** With inputs $x_1, \ldots, x_d$, step 3 gives $\partial \hat{y} / \partial w_j = x_j$ for each weight, so each weight moves by $\eta \, e \, x_j$, its own input times the shared error. [All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) does all of them at once.
-- **Another loss or activation.** Step 1 changes when the loss changes, and an activation function ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)) adds one more link to the chain, its own slope. The chain rule stays.
-- **Hidden layers.** A deeper network makes the chain longer, with more links for each layer, and running it backward is backpropagation (week 6, worked by hand in week 7).
+After 1,000 updates the line is $\hat{y} = 0.91x + 0.97$. The best line for these points is $\hat{y} = 0.909x + 0.987$, very close. The cost $J$ does not reach 0 because the six points do not lie on exactly one line.
 
-The update for one neuron looks the same as the perceptron rule of [week 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). How the two relate, and where they really differ, is in [The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). The same result reached with sums over all rows and the letter $\theta$ is in [The gradient, worked out, and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/) and [Gradient descent, derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/).
+The same walk drawn on a [contour map of the cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) is a useful picture to compare.
+
+## Beyond this neuron
+
+None of these steps depended on there being one input, or on the particular numbers used. What was needed: a loss with a slope, and a prediction with a slope for each weight. So the derivation holds for linear regression in general, and for any neuron trained this way.
+
+With more features, $\partial \hat{y} / \partial w_j = x_j$ for each feature $j$, and each weight moves by $\eta \, e \, x_j$: its own input times the shared error. All weights updated at once in [matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) is a later post.
+
+A different loss changes step 1. An [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) adds one more link to the chain, with its own slope as a factor. The chain rule stays.
+
+Hidden layers make a longer chain, with more links per layer. When a weight reaches the loss along several paths, it gets the sum of the slopes over those paths. Running that computation backward is backpropagation, covered for [deeper chains](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) and [worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) in later posts.
+
+The same result, with sums over all rows and the letter $\theta$ for parameters, is derived in the Machine Learning posts on [the gradient and the full algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/) and [gradient descent derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x_i$, $y_i$ | "x i", "y i": input and target of example $i$ |
+| $\hat{y}_i$ | "y hat i": the prediction for example $i$ |
+| $w$, $b$ | "w", "b": the weight, the bias |
+| $e_i$ | "e i": the error, target minus prediction |
+| $L_i$ | "L i": the loss of one example, half the squared error |
+| $J$ | "J": the cost, the average loss over $N$ examples |
+| $\partial L / \partial w$ | "partial L by partial w": how fast the loss changes when only $w$ changes |
+| $\eta$ | "eta": the learning rate |
+| $w \leftarrow \dots$ | "w becomes": new value computed from the old one |
 
 ## What to remember
 
-- For one example: $\hat{y} = wx + b$, $e = y - \hat{y}$, $L = \frac{1}{2}e^2$. The loss holds no $w$, so its slope with respect to $w$ is found through a chain.
-- The three local derivatives: $\partial L / \partial e = e$, $\partial e / \partial \hat{y} = -1$, $\partial \hat{y} / \partial w = x$ (and $\partial \hat{y} / \partial b = 1$).
-- Their product: $\partial L / \partial w = -(y - \hat{y})\,x$ and $\partial L / \partial b = -(y - \hat{y})$.
-- Gradient descent steps against the slope, $w \leftarrow w - \eta \, \partial L / \partial w$, which becomes $w \leftarrow w + \eta (y - \hat{y})\,x$ and $b \leftarrow b + \eta (y - \hat{y})$.
-- Writing the error as $\hat{y} - y$ moves the minus sign from step 2 into the update rule; the update itself is the same.
+- $\hat{y} = wx + b$, $e = y - \hat{y}$, $L = \frac{1}{2}e^2$. No $w$ in the loss, so its slope goes through a chain.
+- Three local derivatives: $\partial L / \partial e = e$, $\partial e / \partial \hat{y} = -1$, $\partial \hat{y} / \partial w = x$ and $\partial \hat{y} / \partial b = 1$.
+- Product: $\partial L / \partial w = -(y - \hat{y})\,x$ and $\partial L / \partial b = -(y - \hat{y})$.
+- Step against the slope: $w \leftarrow w + \eta(y - \hat{y})\,x$ and $b \leftarrow b + \eta(y - \hat{y})$.
+- Error as $\hat{y} - y$: the minus sign moves from step 2 to the update rule. The update is the same.
 
 ## Test yourself
 
-1. A neuron has $w = 2$, $b = -1$ and sees one example with $x = 3$, $y = 4$. Work out $\hat{y}$, $e$, $L$, $\partial L / \partial w$ and $\partial L / \partial b$. Then take one step with $\eta = 0.1$ and give the new prediction.
-2. In the worked example ($x = 2$, $y = 5$, $w = 1$, $b = 0$), predict from $\partial L / \partial b$ how much the loss changes when $b$ is raised from 0 to 0.01. Then compute the new loss and compare.
-3. A colleague writes the error as $e = \hat{y} - y$ and gets $+1$ in step 2. Say whether this is a mistake, and give their update rule for $w$.
-4. Week 1's chain used the loss $E = (\hat{y} - y)^2$, with no half. Redo the derivation for one neuron with that loss: what are $\partial E / \partial w$ and the update rule, and how do they compare with the ones above?
-5. One example has input $x = 0$. Which of $w$ and $b$ does the update change, and why?
-6. Draw from memory the chain from $w$ to $L$. Write the local derivative beside each link, and for $x = 2$, $y = 5$, $w = 1$, $b = 0$ write the value and the slope of $L$ on each node.
+1. $w = 2$, $b = -1$, one example with $x = 3$, $y = 4$. Work out $\hat{y}$, $e$, $L$, $\partial L / \partial w$, $\partial L / \partial b$. Take one step with $\eta = 0.1$. What is the new prediction?
+
+2. In the worked example ($x = 2$, $y = 5$, $w = 1$, $b = 0$), use $\partial L / \partial b$ to predict the change in loss when $b$ goes from 0 to 0.01. Then compute the actual new loss and compare.
+
+3. A colleague writes $e = \hat{y} - y$ and gets $+1$ in step 2. Is that a mistake? What is their update rule for $w$?
+
+4. Week 1's loss is $E = (\hat{y} - y)^2$, with no half. Redo the derivation for one linear neuron: find $\partial E / \partial w$, write the update rule, and compare.
+
+5. One example has $x = 0$. The error is not zero. Which of $w$ and $b$ does the update change, and why?
+
+6. Draw from memory the chain from $w$ to $L$, with the local derivative beside each link. For $x = 2$, $y = 5$, $w = 1$, $b = 0$: write the value and the slope of $L$ on each node.
 
 > **Answers.**
 >
-> 1. $\hat{y} = 2 \times 3 - 1 = 5$, $e = 4 - 5 = -1$, $L = 0.5$. $\partial L / \partial w = -e\,x = 3$ and $\partial L / \partial b = -e = 1$. The prediction was too high, so both slopes are positive and both parameters go down: $w = 2 - 0.1 \times 3 = 1.7$ and $b = -1 - 0.1 \times 1 = -1.1$. The new prediction is $1.7 \times 3 - 1.1 = 4.0$, exactly the target, so the new loss is 0. That exact hit is a coincidence of these numbers; usually one step only brings the prediction closer.
-> 2. $\partial L / \partial b = -3$, so the loss should fall by about $3 \times 0.01 = 0.03$. With $b = 0.01$: $\hat{y} = 2.01$, $e = 2.99$, $L = 4.47005$, a fall of 0.02995.
-> 3. It is not a mistake. Their loss is the same number, their step 1 gives $\hat{y} - y$, and the product is $(\hat{y} - y)\,x$, the same gradient as $-(y - \hat{y})\,x$. Their update is $w \leftarrow w - \eta(\hat{y} - y)\,x$, the same step as $w + \eta(y - \hat{y})\,x$.
-> 4. Steps 1 and 2 together become $\partial E / \partial \hat{y} = 2(\hat{y} - y)$, and step 3 is still $x$, so $\partial E / \partial w = 2(\hat{y} - y)\,x$. The update is $w \leftarrow w - 2\eta(\hat{y} - y)\,x$: the same direction, twice as long. Dropping the half is the same as doubling the learning rate.
-> 5. Only $b$. The weight's update is $\eta \, e \, x$, which is 0 when $x = 0$: a weight on an input of zero had no effect on the prediction, so it gets no share of the blame. The bias's update, $\eta \, e$, has no $x$ in it and still moves.
-> 6. Four nodes in a row, $w \to \hat{y} \to e \to L$, with $b$ also feeding $\hat{y}$. Local derivatives: $x$ (and 1 for $b$), $-1$, $e$. Forward values: $w = 1$, $b = 0$, $\hat{y} = 2$, $e = 3$, $L = 4.5$. Slopes of $L$: 1 at $L$, 3 at $e$, $-3$ at $\hat{y}$, $-6$ at $w$, $-3$ at $b$.
+> 1. $\hat{y} = 2 \times 3 - 1 = 5$. $e = 4 - 5 = -1$. $L = 0.5$. $\partial L / \partial w = -e\,x = 3$. $\partial L / \partial b = -e = 1$. The prediction is too high, both slopes are positive (input is positive), so both parameters go down. $w = 2 - 0.1 \times 3 = 1.7$, $b = -1 - 0.1 \times 1 = -1.1$. New prediction: $1.7 \times 3 - 1.1 = 4.0$, exactly the target, new loss 0. The exact hit is a coincidence of these numbers. With a small enough rate, a step usually only brings the prediction closer.
+>
+> 2. The slope is $-3$, so the predicted fall is about $3 \times 0.01 = 0.03$. With $b = 0.01$: $\hat{y} = 2.01$, $e = 2.99$, $L = 4.47005$, a fall of 0.02995.
+>
+> 3. No mistake. The loss is the same. Step 1 gives $\hat{y} - y$, the product is $(\hat{y} - y)\,x$, the same number as $-(y - \hat{y})\,x$. Update: $w \leftarrow w - \eta(\hat{y} - y)\,x$, the same step.
+>
+> 4. Steps 1 and 2 together: $\partial E / \partial \hat{y} = 2(\hat{y} - y)$. Step 3 is still $x$. So $\partial E / \partial w = 2(\hat{y} - y)\,x$. Update: $w \leftarrow w - 2\eta(\hat{y} - y)\,x$. Same direction, twice as long. Dropping the half is the same as doubling the learning rate. That is why [week 2's step](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#one-step-both-ways) on the same example, with no half and $\eta = 0.05$, also gave $w = 1.6$, $b = 0.3$.
+>
+> 5. Only $b$ changes. The weight's change is $\eta \, e \, x = 0$: input 0, so the weight had no effect on the prediction. The bias's change is $\eta \, e$, which has no $x$.
+>
+> 6. $w \to \hat{y} \to e \to L$, with $b$ also feeding into $\hat{y}$. Local derivatives: $x$ on the link from $w$ (1 on the link from $b$), $-1$, $e$. Values: $w = 1$, $b = 0$, $\hat{y} = 2$, $e = 3$, $L = 4.5$. Slopes of $L$: 1 at $L$, 3 at $e$, $-3$ at $\hat{y}$, $-6$ at $w$, $-3$ at $b$.
 
 ## Figures
 
@@ -359,4 +514,3 @@ The update for one neuron looks the same as the perceptron rule of [week 2](/lib
   <g data-count="6"><circle data-item class="steps-dot" cx="181" cy="231.3" r="2.5"/><circle data-item class="steps-dot" cx="198" cy="216.3" r="2.5"/><circle data-item class="steps-dot" cx="215" cy="212.9" r="2.5"/><circle data-item class="steps-dot" cx="232" cy="195.7" r="2.5"/><circle data-item class="steps-dot" cx="249" cy="192.2" r="2.5"/><circle data-item class="steps-dot" cx="266" cy="176.1" r="2.5"/></g>
 </svg>
 ```
-
