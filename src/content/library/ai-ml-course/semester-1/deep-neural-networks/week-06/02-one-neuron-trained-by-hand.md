@@ -1,185 +1,342 @@
 ---
-title: "[Draft] One neuron trained by hand: the forward pass, the chain rule and the update"
+title: "One neuron trained by hand: the forward pass, the chain rule and the update"
 date: 2026-12-06
-description: "How one sigmoid neuron learns from one example: the forward pass predicts and measures the loss, the chain rule finds the slope of the loss for the weight and the bias one link at a time, and gradient descent moves both a small step. A second pass shows the loss has fallen."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Every number of one training step, worked by hand on a sigmoid neuron: forward pass, backward pass, update, and a second pass to check the loss fell."
 ---
 
-A neural network learns by repeating two passes over its data: a forward pass that makes a prediction and measures how wrong it is, and a backward pass that works out how each weight should change. [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) sketched this, and [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) derived it for a neuron with no activation function. Here one neuron with a sigmoid activation is trained for one full step, with numbers small enough to follow by hand: the prediction, the loss, each link of the chain rule, the update, and a second pass that shows the loss has fallen. A network with hidden layers is trained by the same steps over a longer chain, so this small case is the pattern for the rest of the week.
+The [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/) showed that a hidden layer's weights sit inside a bend, an activation function, and are found by training: following slopes back through that bend. This post shows how that works, on the smallest case that has the bend in it: one neuron, one input, sigmoid activation, one training example. Every number is worked by hand.
 
-## Training is two passes
+The method in outline was covered [in week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), and [week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) carried out the full derivation for a neuron with no activation function. What is new here is one more link in the chain, the sigmoid. After the update, a second forward pass confirms the loss fell.
+
+A network with hidden layers follows the same steps through longer chains. So this single neuron is the pattern for everything that follows this week.
+
+## Training is two passes, then an update
+
+A [computational graph](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) draws a calculation as a chain of values, each computed from the ones before it. For this neuron the chain is: the input $x$ times weight $w$, plus bias $b$, gives the weighted sum $z$. The [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) turns $z$ into the output $y$. The loss $L$ compares $y$ with the target $t$.
 
 ```figure
 graph
-One neuron as a computational graph. The forward pass runs left to right and ends in the loss L. The backward pass runs right to left and gives the slope of L for each part. Training changes only the highlighted circles, the weight w and the bias b.
+One neuron as a computational graph. Solid arrows left to right show the forward pass. Dashed arrows right to left show the backward pass, carrying slopes of L. The weight w and bias b are highlighted as the only values training changes.
 ```
 
-A computational graph draws a calculation as a chain of values, each computed from the ones before it ([All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/#one-step-as-a-computational-graph)). In this one, the input $x$ is multiplied by the weight $w$, the bias $b$ is added to give the weighted sum $z$, the sigmoid turns $z$ into the output $y$, and the loss compares $y$ with the target $t$. A solid arrow with a head means "flows to". The dashed arrow is the backward pass.
+Training has three parts:
 
-Training repeats two passes. The **forward pass** computes the output from the input, and then the loss from the output: it predicts and measures, and changes nothing. The **backward pass** starts at the loss and works back towards the weight and the bias, finding the slope of the loss with respect to each of them. That backward pass is backpropagation ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/#training-backwards-backpropagation)). Gradient descent then uses the slopes to change the weight and the bias. One forward pass, one backward pass and one update make one training step.
+1. **Forward pass.** Compute the output from the input, then the loss from the output. It predicts and measures. It changes nothing.
+2. **Backward pass.** Start at the loss and work back to $w$ and $b$, finding the slope of the loss for each. This is [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). It only finds slopes; it changes nothing either.
+3. **Update.** [Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) uses the slopes to change $w$ and $b$.
 
-## The problem: one input, one target
+One training step is one forward pass, one backward pass, one update.
+
+## The example
 
 | Item | Value |
-| --- | --- |
-| Input | $x = 2$ |
-| Weight, starting value | $w = 0.5$ |
-| Bias, starting value | $b = 0.1$ |
-| Activation | the sigmoid, $\sigma(z) = 1 / (1 + e^{-z})$ |
-| Target | $t = 0.8$ |
-| Loss | $L = \tfrac{1}{2}(y - t)^2$ |
-| Learning rate | $\eta = 0.1$ |
+|---|---|
+| Input $x$ | 2 |
+| Weight $w$ at the start | 0.5 |
+| Bias $b$ at the start | 0.1 |
+| Target $t$ | 0.8 |
+| Learning rate $\eta$ | 0.1 |
 
-Here $y$ is the neuron's output and $t$ the target; other weeks write the output $\hat{y}$ and the target $y$.
+The activation function is the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), which squeezes any number to between 0 and 1:
 
-The sigmoid squeezes any number into the range 0 to 1 ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). The loss is half the squared error on this one example. The half is there for convenience: differentiating the square brings down a 2, and the half cancels it (step 1 of [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/#step-1-the-loss-against-the-error)). The learning rate $\eta$ (the Greek letter eta) sets how long each step is.
+$$
+\sigma(z) = \frac{1}{1 + e^{-z}}
+$$
 
-A sigmoid output is usually trained with binary cross-entropy instead of squared error, for the reasons in [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#why-not-squared-error). Squared error keeps the arithmetic short here. The method is the same for either loss: only the first link of the chain changes, and question 4 at the end works the cross-entropy version.
+The loss is half the squared error on this one example:
+
+$$
+L = \tfrac{1}{2}(y - t)^2
+$$
+
+The half is a convenience: differentiating the square brings down a 2, and [the half cancels it](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). The lowest point of the loss stays where it was.
+
+A note on letters: $y$ here means the neuron's output and $t$ means the target. Most other posts in this course write $\hat{y}$ for the output and $y$ for the target.
+
+The Greek letter $\eta$ (eta) is the learning rate, which scales each step. The machine learning posts write $\alpha$ for it.
+
+A sigmoid output is usually trained with [binary cross-entropy, not squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/). Squared error is used here because it keeps the arithmetic short. The method is the same for either loss; only the first link of the chain changes. A question at the end works the cross-entropy version.
 
 ## The forward pass
 
-```figure
-forward
-Three steps, one new value in each: the weighted sum, its sigmoid, and the loss. Each step uses only the values found before it.
-```
-
-Written out, the three steps are:
+Three steps, each using only values already found:
 
 $$
 \begin{aligned}
-z &= wx + b = 0.5 \times 2 + 0.1 = 1.1 \\
-y &= \sigma(1.1) = \frac{1}{1 + e^{-1.1}} \approx 0.75 \\
-L &= \tfrac{1}{2}(0.75 - 0.8)^2 = \tfrac{1}{2}(-0.05)^2 = 0.00125
+z &= wx + b \\
+  &= 0.5 \times 2 + 0.1 \\
+  &= 1.1
 \end{aligned}
 $$
 
-The neuron predicts 0.75 where the target is 0.8. Its output is 0.05 too low, and the loss is 0.00125. The sigmoid of 1.1 is 0.7503 to four places; the working rounds it to 0.75 and carries the rounded value through, as a hand calculation would. The exact values are given after the backward pass. With the loss measured, the forward pass is complete.
+$$
+\begin{aligned}
+y &= \sigma(1.1) \\
+  &= \frac{1}{1 + e^{-1.1}} \\
+  &\approx 0.75
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+L &= \tfrac{1}{2}(0.75 - 0.8)^2 \\
+  &= \tfrac{1}{2}(-0.05)^2 \\
+  &= 0.00125
+\end{aligned}
+$$
+
+```figure
+forward
+Three panels, one per step. Each panel highlights the new value computed in that step: z = 1.1, then y = 0.75, then L = 0.00125.
+```
+
+The output is 0.75, the target is 0.8: the neuron is 0.05 too low. The loss is 0.00125.
+
+The sigmoid gives $\sigma(1.1) = 0.7503$ to four decimal places. This is rounded to 0.75 and the rounded value carried through, as you would do by hand. The difference is small; unrounded values are given after the backward pass.
+
+The loss is measured: the forward pass is complete.
 
 ## Only the weight and the bias can change
 
-To lower the loss, something in the calculation has to change, and the only things that can change are the weight and the bias. The input $x = 2$ and the target $t = 0.8$ are data: they are what the neuron learns from, and they stay as they are. So training lowers the loss by changing $w$ and $b$, the neuron's parameters. Gradient descent says how ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)):
+The loss should be lower. What in the calculation may be changed?
 
-$$
-w_{\text{new}} = w_{\text{old}} - \eta \, \frac{\partial L}{\partial w}, \qquad b_{\text{new}} = b_{\text{old}} - \eta \, \frac{\partial L}{\partial b}
-$$
+The input $x = 2$ and the target $t = 0.8$ are data, what the neuron learns from. They are fixed. That leaves $w$ and $b$, the **parameters**.
 
-Here $\partial L / \partial w$ is the slope of the loss with respect to the weight: how fast $L$ changes when $w$ changes and everything else is held still. $\partial L / \partial b$ is the same for the bias. The minus sign moves each parameter against its slope, downhill, so the loss goes down. The old values 0.5 and 0.1 are known, and so is $\eta = 0.1$. The two slopes are all that is missing, and the backward pass finds them.
-
-## The loss holds no w
-
-The loss $L = \tfrac{1}{2}(y - t)^2$ holds only $y$, and only $z = wx + b$ holds $w$ and $b$, so the chain rule passes the slope back link by link as the product of the links' own slopes (their local derivatives), as [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/#why-the-derivative-needs-a-chain) showed for a neuron with no activation function, in [its chain figure](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/#fig-chain). The sigmoid adds one link between $z$ and the output, so the weight's slope has three factors, and the bias has the same chain with $\partial z / \partial b$ as its last link:
-
-$$
-\frac{\partial L}{\partial w} = \frac{\partial L}{\partial y} \cdot \frac{\partial y}{\partial z} \cdot \frac{\partial z}{\partial w}
-$$
-
-## The three links, worked
-
-Before reading on, differentiate $\tfrac{1}{2}(y - t)^2$ with respect to $y$, treating $t$ as a fixed number.
-
-The first link is the loss against the output. The square brings down a 2, which cancels the half, and the inside, $y - t$, has slope 1 because $t$ is a constant. So
-
-$$
-\frac{\partial L}{\partial y} = y - t = 0.75 - 0.8 = -0.05
-$$
-
-The first link is the error itself, output minus target.
-
-The second link is the slope of the sigmoid. Its formula, derived in [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#the-properties-and-the-slope-in-four-lines), is the sigmoid times one minus itself:
-
-$$
-\frac{\partial y}{\partial z} = \sigma(z)\,\bigl(1 - \sigma(z)\bigr) = y(1 - y) = 0.75 \times 0.25 = 0.1875
-$$
-
-It is read off the forward pass. The output $y$ is already known, so no new exponential is computed.
-
-The third link comes from $z = wx + b$, exactly as for the linear neuron:
-
-$$
-\frac{\partial z}{\partial w} = x = 2, \qquad \frac{\partial z}{\partial b} = 1
-$$
-
-```figure
-backward
-The backward pass with numbers, running up from L at the bottom, where the slope of L with respect to itself is 1. Each dashed arrow multiplies by the local slope written beside it, and each box holds the slope of L at that point.
-```
-
-The chain rule multiplies the links:
+The [gradient descent update rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) says:
 
 $$
 \begin{aligned}
-\frac{\partial L}{\partial w} &= \frac{\partial L}{\partial y} \cdot \frac{\partial y}{\partial z} \cdot \frac{\partial z}{\partial w} = (-0.05) \times 0.1875 \times 2 = -0.01875 \\
-\frac{\partial L}{\partial b} &= \frac{\partial L}{\partial y} \cdot \frac{\partial y}{\partial z} \cdot \frac{\partial z}{\partial b} = (-0.05) \times 0.1875 \times 1 = -0.009375
+w_{\text{new}} &= w_{\text{old}}
+  - \eta \, \frac{\partial L}{\partial w} \\
+b_{\text{new}} &= b_{\text{old}}
+  - \eta \, \frac{\partial L}{\partial b}
 \end{aligned}
 $$
 
-The first two factors are shared, so they are multiplied once. Their product, $-0.009375$, is the slope of $L$ with respect to $z$, and it sits in the $z$ box of the figure. The weight's slope is that number times $x$, and the bias's slope is that number times 1. [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) names this slope at $z$ the error term of the neuron and builds the three rules on it.
+The symbol $\partial L / \partial w$ is the slope of the loss with respect to $w$: how fast $L$ changes when $w$ changes, with everything else held still. The same for $b$.
 
-Written as fractions, the $\partial y$ and $\partial z$ seem to cancel and leave $\partial L / \partial w$, which is a memory aid and a check that the chain is joined up, as in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/#why-the-derivative-needs-a-chain).
+The minus sign moves each parameter against its slope, downhill. The loss goes down, provided $\eta$ is [small enough](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
 
-With the sigmoid at full precision, $y = 0.750260$, the values are $L = 0.001237$, $\partial L / \partial y = -0.04974$, $\partial y / \partial z = 0.18737$, $\partial L / \partial w = -0.018640$ and $\partial L / \partial b = -0.009320$. They differ from the rounded chain in the third significant figure, and nothing below depends on the difference.
+What is known so far: $w = 0.5$, $b = 0.1$, $\eta = 0.1$. What is missing: the two slopes. The backward pass finds them.
 
-Both slopes are negative. A negative slope means the loss falls as the parameter rises, so the update will raise both $w$ and $b$. Raising them raises $z$, which raises $y$ towards 0.8. The sign comes from the first link: $y - t$ is negative because the output is below the target. The other two links are positive here (the sigmoid's slope always is, and $x = 2$ is positive), so they pass that sign through.
+## The loss holds no $w$
 
-## Why this is backpropagation
+Where is $w$ in $L = \tfrac{1}{2}(y - t)^2$?
+
+Nowhere. $L$ holds only $y$ (and the fixed $t$). And $y = \sigma(z)$ holds only $z$. Only $z = wx + b$ holds $w$ and $b$.
+
+So the slope of $L$ with respect to $w$ cannot be found in one step. Instead, find the slope of each link on its own (its [**local derivative**](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)), then multiply them together. This is the [chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
+
+The [neuron without activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) gave its weighted sum out directly, so $z$ was the output. (That post also counted the error as a link of its own; here it is inside the first link.) The sigmoid adds one link, between $z$ and the output:
+
+$$
+\frac{\partial L}{\partial w}
+  = \frac{\partial L}{\partial y}
+  \cdot \frac{\partial y}{\partial z}
+  \cdot \frac{\partial z}{\partial w}
+$$
+
+For the bias, the chain is the same except the last link becomes $\partial z / \partial b$.
+
+Notice that $\partial y$ appears above and below, as though the factors cancel, leaving $\partial L / \partial w$. The same for $\partial z$. This is a useful memory aid and a check that the chain is joined up, but [these are not ordinary fractions, so cancelling is not a proof](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
+
+## The three links
+
+Before reading on, try this: differentiate $\tfrac{1}{2}(y - t)^2$ with respect to $y$, treating $t$ as a fixed number.
+
+**Link 1: the loss against the output.** The 2 from the square cancels the half. Inside the parentheses, $y - t$ has slope 1 with respect to $y$ (the constant $t$ contributes 0). What remains is the error, output minus target:
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial y} &= y - t \\
+  &= 0.75 - 0.8 \\
+  &= -0.05
+\end{aligned}
+$$
+
+**Link 2: the output against $z$.** This is the slope of the sigmoid, which is [sigmoid times one minus itself](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/):
+
+$$
+\begin{aligned}
+\frac{\partial y}{\partial z}
+  &= \sigma(z)\,(1 - \sigma(z)) \\
+  &= y(1 - y) \\
+  &= 0.75 \times 0.25 \\
+  &= 0.1875
+\end{aligned}
+$$
+
+Because $y$ is already known from the forward pass, there is no new exponential to compute.
+
+**Link 3: the weighted sum against the parameters.** From $z = wx + b$: for $w$, the term $wx$ gives $x$ and the constant $b$ gives 0. For $b$, the term $wx$ gives 0 and $b$ gives 1. This is the [same as the neuron without activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/):
+
+$$
+\frac{\partial z}{\partial w} = x = 2,
+\quad
+\frac{\partial z}{\partial b} = 1
+$$
+
+**Multiplied together:**
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial w}
+  &= -0.05 \times 0.1875 \times 2 \\
+  &= -0.01875
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial b}
+  &= -0.05 \times 0.1875 \times 1 \\
+  &= -0.009375
+\end{aligned}
+$$
+
+The first two factors are shared: $-0.05 \times 0.1875 = -0.009375$, the slope of $L$ at $z$. The weight slope is that times $x$; the bias slope is that times 1.
+
+The slope at $z$ gets a name later, the neuron's error term, and [three rules are built on it](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
 
 ```figure
-longer
-The chain from a weight to the loss. For the neuron here it has three links. For a weight one layer further back it has five, and that weight's slope is still the product of all its links.
+backward
+The backward pass, from L at the bottom upwards. Each dashed arrow multiplies by the local derivative beside it. At L the slope is 1, at y it is minus 0.05, at z it is minus 0.009375. From z the chain splits: times x = 2 gives minus 0.01875 at w, times 1 gives minus 0.009375 at b. The w and b boxes are highlighted.
 ```
 
-Each quantity is a function of the one before it: $L$ of $y$, $y$ of $z$, $z$ of $w$ and $b$. That is why the chain rule applies, and why the slopes are found backwards: the link next to the loss is worked out first, and each step back multiplies by one more local slope. This is backpropagation in its smallest form.
+### Unrounded values
 
-A network with hidden layers is the same chain, longer. A weight in an earlier layer reaches the loss through every layer after it, so its chain runs through each of them, and its slope is the product of all those links. Each layer is a function of the layer before, so the backward pass goes through a network exactly as it went through this neuron. [Backpropagation through the network: three rules, the update, and why it is fast](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) does this for a network with two hidden layers.
+The forward pass rounded $\sigma(1.1)$ to 0.75. Here are the rounded values, then the unrounded ones.
+
+| Quantity | Rounded |
+|---|---|
+| $y$ | 0.75 |
+| $L$ | 0.00125 |
+| $\partial L / \partial y$ | $-0.05$ |
+| $\partial y / \partial z$ | 0.1875 |
+| $\partial L / \partial w$ | $-0.01875$ |
+| $\partial L / \partial b$ | $-0.009375$ |
+
+| Quantity | Unrounded |
+|---|---|
+| $y$ | 0.750260 |
+| $L$ | 0.001237 |
+| $\partial L / \partial y$ | $-0.04974$ |
+| $\partial y / \partial z$ | 0.18737 |
+| $\partial L / \partial w$ | $-0.018640$ |
+| $\partial L / \partial b$ | $-0.009320$ |
+
+The slopes for $w$ and $b$ differ by about 0.6 percent. No conclusion below depends on the difference.
+
+### What the signs say
+
+Both slopes are negative. A negative slope means that raising the parameter a little would lower the loss. So the update will raise both $w$ and $b$.
+
+Raising them raises $z$, which raises $y$ towards the target 0.8. For $w$ this only works because $x$ is positive: a larger $w$ times a positive $x$ gives a larger $wx$. A negative $x$ would reverse the sign of the weight's slope (a question at the end explores this).
+
+The sign comes from link 1: the output is below the target, so $y - t$ is negative. The other two links are both positive here: the sigmoid's slope is always positive, and $x = 2$ is positive.
 
 ## The update, and one epoch
 
 ```figure
 update
-The update for both parameters. The step is the learning rate times the slope. Subtracting a negative step raises both values.
+Two columns, w and b. Old value, slope of L, step (0.1 times slope), new value. Both new values are highlighted. A note says a negative slope raises both.
 ```
 
-The update rule from above, with the two slopes and $\eta = 0.1$:
-
 $$
 \begin{aligned}
-w &= 0.5 - 0.1 \times (-0.01875) = 0.5 + 0.001875 = 0.501875 \\
-b &= 0.1 - 0.1 \times (-0.009375) = 0.1 + 0.0009375 = 0.1009375
+w &= 0.5 - 0.1 \times (-0.01875) \\
+  &= 0.5 + 0.001875 \\
+  &= 0.501875
 \end{aligned}
 $$
 
-The weight moves twice as far as the bias, because its slope has the extra factor $x = 2$. Both changes are small, under 0.002, because the step is 0.1 times a slope that is itself a product of two small numbers: the error is only 0.05, and the sigmoid's slope at $z = 1.1$ is 0.1875.
-
-That completes one forward pass, one backward pass and one update. An epoch, as [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#the-perceptron-learning-algorithm) defined it, is one pass over all the training examples; [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/#mini-batch-iterations-and-epochs) counts its updates. This data set has a single example, so here one epoch is exactly one forward pass and one backward pass. With more examples an epoch holds more: 1,000 examples in batches of 250 give four forward passes, four backward passes and four updates per epoch. Training for 300 epochs runs the loop over the whole data 300 times.
-
-The passes are repeated until the loss is small. Each repeat starts from the weight and bias the last update left: forward again with the new values, backward again, update again.
-
-## Pass 2, and when to stop
-
-The second forward pass uses the new parameters:
-
 $$
 \begin{aligned}
-z_2 &= 0.501875 \times 2 + 0.1009375 = 1.1046875 \\
-y_2 &= \sigma(1.1046875) = 0.751137 \\
-L_2 &= \tfrac{1}{2}(0.751137 - 0.8)^2 = 0.001194
+b &= 0.1 - 0.1 \times (-0.009375) \\
+  &= 0.1 + 0.0009375 \\
+  &= 0.1009375
 \end{aligned}
 $$
 
-The loss fell from 0.00125 to 0.001194 (from 0.001237 at full precision), and the output moved from 0.7503 to 0.7511, towards the target. The step worked, and it was small.
+Subtracting a negative step is the same as adding, so both rise.
 
-Training repeats the step until the loss falls below a chosen **stopping threshold** for the loss, such as 0.0001, and then stops. Since $L = \tfrac{1}{2}(y - t)^2$, a loss below 0.0001 means $y$ is within $\sqrt{2 \times 0.0001} = 0.0141$ of the target, so above 0.7859. At $\eta = 0.1$ that takes 81 updates:
+Both slopes come from the old $w$ and $b$; then both parameters change together. The weight moves twice as far as the bias because of the extra factor $x = 2$. Both changes are under 0.002: a learning rate of 0.1 times a slope that is itself small (the error is only 0.05, the sigmoid's slope is 0.1875).
 
-| Updates | $w$ | $b$ | $y$ | $L$ |
-| --- | --- | --- | --- | --- |
-| 0 | 0.500000 | 0.100000 | 0.750260 | 0.001237 |
-| 1 | 0.501864 | 0.100932 | 0.751132 | 0.001194 |
-| 2 | 0.503691 | 0.101845 | 0.751985 | 0.001153 |
-| 10 | 0.517084 | 0.108542 | 0.758177 | 0.000875 |
-| 81 | 0.580210 | 0.140105 | 0.785923 | 0.000099 |
+An [**epoch**](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) is one pass over all the training examples.
 
-The table and the demo below compute the sigmoid at full precision, so after one update they show $w = 0.501864$ where the rounded hand working gave 0.501875, and $y = 0.751132$ where the hand working gave 0.751137. The steps stay small all the way. As $y$ nears 0.8 the error shrinks, so each step is a little smaller than the one before, and the sigmoid's slope stays between about 0.168 and 0.187.
+Here there is only one example, so one epoch is one forward pass, one backward pass, one update. That is true only when all the data goes through in one batch.
 
-The demo runs the same training. Each press of "1 step" or "10 steps" does that many forward passes, backward passes and updates, and the numbers at the top, the dot on the short line near the target and the loss curve all follow. The dashed line on the chart is the threshold. Before pressing anything, guess how many updates a learning rate of 1 needs to reach the threshold, then set the slider to 1, press reset, and count.
+With 1,000 examples ($N = 1000$ rows) and batches of 250, there are [4 batches per epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/): 4 forward passes, 4 backward passes, 4 updates. Training for 300 epochs means the whole data is gone through 300 times, which here makes $300 \times 4 = 1200$ updates. With the single example of this post, 300 epochs are 300 updates.
+
+Each repeat starts from the $w$ and $b$ the last update left: forward, backward, update.
+
+## Pass 2: did the loss fall?
+
+Before computing, predict: does $y$ go up or down?
+
+The update raised both $w$ and $b$, so $z$ rises, so $\sigma(z)$ rises. The output should go up, towards the target.
+
+Forward again with the new values:
+
+$$
+\begin{aligned}
+z_{\text{new}} &= 0.501875 \times 2 + 0.1009375 \\
+    &= 1.1046875
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+y_{\text{new}} &= \sigma(1.1046875) \\
+    &= 0.751137
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+L_{\text{new}} &= \tfrac{1}{2}(0.751137 - 0.8)^2 \\
+    &= 0.001194
+\end{aligned}
+$$
+
+The subscript "new" means values in the second pass, worked from the new $w$ and $b$.
+
+The loss went from 0.001237 (the unrounded first pass, the fair comparison since $y_{\text{new}}$ is not rounded to two places) down to 0.001194. The output went from 0.7503 to 0.7511, towards 0.8. A small step in the right direction.
+
+## When to stop
+
+A **stopping threshold** is a loss chosen in advance, such as 0.0001. Training stops once the loss falls below it. The output is then close to the target.
+
+With $L = \tfrac{1}{2}(y - t)^2$ below 0.0001, the output is within $\sqrt{2 \times 0.0001} = 0.0141$ of the target. Coming from below, that means $y$ above 0.7859.
+
+At $\eta = 0.1$, the loss crosses the threshold after 81 updates. Here are the unrounded values at a few points along the way, where step 10 means after 10 updates.
+
+| Step | $y$ | $L$ |
+|---|---|---|
+| 0 | 0.750260 | 0.001237 |
+| 1 | 0.751132 | 0.001194 |
+| 2 | 0.751985 | 0.001153 |
+| 10 | 0.758177 | 0.000875 |
+| 81 | 0.785923 | 0.000099 |
+
+| Step | $w$ | $b$ |
+|---|---|---|
+| 0 | 0.500000 | 0.100000 |
+| 1 | 0.501864 | 0.100932 |
+| 2 | 0.503691 | 0.101845 |
+| 10 | 0.517084 | 0.108542 |
+| 81 | 0.580210 | 0.140105 |
+
+After one update the unrounded values are $w = 0.501864$ and $y = 0.751132$; the rounded hand working gave 0.501875 and 0.751137.
+
+Each step is a little smaller than the one before: as $y$ nears 0.8 the error shrinks. The sigmoid's slope hardly changes over this range, going from 0.187 down to 0.168.
+
+## Train it yourself
+
+The demo below runs the same training live. It has buttons for 1 step (one forward pass, one backward pass, one update), 10 steps, and reset. A slider sets the learning rate from 0.1 to 5. The numbers at the top show $w$, $b$, $y$, and $L$ after each step, the dot on the line tracks $y$ against the target, and the chart shows the loss over time. A dashed line marks the threshold 0.0001, and the demo reports how many updates it took to get below.
+
+Before pressing anything: guess how many updates a learning rate of 1 needs. Then slide to 1, reset, and count.
 
 ```js canvas title="Train one neuron" size=340x484 hide-code
 // One sigmoid neuron trained on one example: x = 2, target t = 0.8,
@@ -361,48 +518,111 @@ reset();
 draw();
 ```
 
-A learning rate of 1 reaches the threshold in 8 updates, 0.5 in 16, 2 in 4, and 5 in a single update. Each step moves the parameters by the rate times the slope, so a larger rate takes longer steps down the same slope. A larger rate is not always better. Past some size a step carries the output beyond the target and the loss jumps about ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/#the-learning-rate-sets-the-size-of-each-step)). For this neuron that happens just above the slider's range: from a rate of about 6.2 the first step passes 0.8, and at 20 it takes $y$ from 0.750 to 0.884 and then swings between about 0.75 and 0.89.
+Here are the answers for several learning rates:
+
+| Learning rate | Updates to threshold |
+|---|---|
+| 0.1 | 81 |
+| 0.5 | 16 |
+| 1 | 8 |
+| 2 | 4 |
+| 5 | 1 |
+
+A larger learning rate means a longer step (step equals rate times slope), so fewer updates to reach the threshold.
+
+But [larger is not always better](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/). For this neuron and this example, just past the slider's end:
+
+- From about 6.2, the first step carries $y$ past 0.8. At a rate of 10 the output goes 0.750, 0.827, 0.798, then settles at 0.8. Overshooting alone does no harm here.
+- Above about 15.6 it never settles. At 20, the first step takes $y$ from 0.750 to 0.884, then it keeps jumping between about 0.75 and 0.89.
+
+These limits belong to this neuron and this example. Other data, other limits.
+
+## Why this is backpropagation
+
+Each quantity is a function of the one before it: $L$ of $y$, $y$ of $z$, $z$ of $w$ and $b$. That is why the chain rule applies.
+
+The slopes are found backwards: the link next to the loss first, then each step back multiplies by one more local derivative. This is [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) in its smallest form.
+
+In a network with hidden layers, each layer is a function of the layer before it. A weight in an earlier layer reaches the loss through every later layer, so its chain is longer. With one neuron in each layer there is one path, and the slope is the product of all its links. With [several neurons in a layer there are several paths from the weight to the loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/): multiply along each path, then add over the paths. [Backpropagation does this adding layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
+
+```figure
+longer
+Two chains aligned on the loss at the right. Top: one neuron, w to z to y to L, three links. Bottom: a weight one layer further back, w1 to z1 to h to z2 to y to L, five links. The extra nodes are highlighted. In this figure z2 is the second neuron's weighted sum.
+```
 
 ## A formula without the calculus
 
-Once the chain has been worked in symbols, it is a formula that can be used again without differentiating. For a sigmoid neuron with half the squared error, the two slopes are
+Must the calculus be redone every time? No. Worked once in symbols, the chain becomes a formula. For a sigmoid neuron with half the squared error:
 
 $$
-\frac{\partial L}{\partial w} = (y - t)\,y(1 - y)\,x, \qquad \frac{\partial L}{\partial b} = (y - t)\,y(1 - y)
+\begin{aligned}
+\frac{\partial L}{\partial w}
+  &= (y - t)\,y(1 - y)\,x \\
+\frac{\partial L}{\partial b}
+  &= (y - t)\,y(1 - y)
+\end{aligned}
 $$
 
-where every quantity on the right comes from the forward pass. The update rule is the one linear regression uses in the Machine Learning subject: the new parameter is the old one minus the learning rate times the slope ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). The thetas there play the part of $w$ and $b$ here. Only the slope differs from model to model, because each model has its own chain.
+Everything on the right comes from the forward pass.
 
-A large network has far too many weights for one hand-made formula each. [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) works the chain rule once for any neuron in any layer and gets three rules that give every slope from the forward values. Those rules are the shortcut, and code libraries apply them automatically.
+The update rule is the same one [linear regression uses](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/): new equals old minus learning rate times slope. The $\theta$ parameters there play the part of $w$ and $b$. Only the slope expression differs from model to model: each model and loss has its own chain.
 
-Running the loop for many epochs raises a fair worry. A large network trained for too long can fit its training data too closely and then do worse on new data. This overfitting happens in deep learning as in the rest of machine learning, and [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) covers it.
+In a large network there are far too many weights to write a hand-made formula for each one. The chain rule worked once for any neuron in any layer gives [three rules](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) that compute every slope from the forward values. Libraries such as PyTorch and TensorFlow apply the chain rule automatically.
+
+One more thing to watch for over many epochs: a large network trained too long can fit its training data too closely, then do worse on new data. This is overfitting, and it [matters in deep learning too](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $x$ | "x": the input |
+| $w$, $b$ | "w", "b": weight and bias, the two parameters |
+| $z$ | "z": the weighted sum, $wx + b$ |
+| $\sigma(z)$ | "sigma of z": the sigmoid of $z$ |
+| $y$ | "y": the neuron's output, $\sigma(z)$. $\hat{y}$ in most other posts |
+| $t$ | "t": the target |
+| $L$ | "L": the loss, half the squared error here |
+| $\eta$ | "eta": the learning rate |
+| $\partial L / \partial w$ | "partial L by partial w": slope of the loss with respect to $w$, everything else held still |
+| $z_{\text{new}}$, $y_{\text{new}}$, $L_{\text{new}}$ | "z new", "y new", "L new": values in the second pass |
+| $N$ | "N": number of training examples |
 
 ## What to remember
 
-- Training repeats three things: a forward pass (predict, then measure the loss), a backward pass (find the slope of the loss for each parameter) and an update (move each parameter against its slope).
-- Only the parameters change. The input and the target are data.
-- The loss holds no $w$, so its slope is found link by link, as the product of three local slopes: $\partial L / \partial y$, $\partial y / \partial z$ and $\partial z / \partial w$. Multiplied, they give $(y - t) \cdot y(1 - y) \cdot x$. For the bias the last factor is 1.
-- For $x = 2$, $w = 0.5$, $b = 0.1$, $t = 0.8$: $y \approx 0.75$, $L = 0.00125$, slopes $-0.01875$ and $-0.009375$, and with $\eta = 0.1$ the new values are $w = 0.501875$ and $b = 0.1009375$. The second pass gives $L = 0.001194$.
-- A negative slope means raising the parameter lowers the loss.
-- An epoch is one pass over all the training examples. The passes repeat until the loss is below a threshold.
+- One training step: forward pass (predict, measure the loss), backward pass (slope of the loss for each parameter), update (each parameter moves against its slope).
+- Only the parameters change. Input and target are data.
+- The loss holds no $w$: the slope is found link by link, as a product of three local derivatives: $(y - t) \cdot y(1 - y) \cdot x$. For the bias the last factor is 1.
+- With $x = 2$, $w = 0.5$, $b = 0.1$, $t = 0.8$: $y \approx 0.75$, $L = 0.00125$, slopes $-0.01875$ and $-0.009375$. With $\eta = 0.1$: $w = 0.501875$, $b = 0.1009375$. Second pass $L = 0.001194$.
+- A negative slope means raising the parameter a little lowers the loss.
+- An epoch is one pass over all the training examples. Repeat until the loss is below a threshold.
 
 ## Test yourself
 
-1. The same kind of neuron starts at $w = 0$, $b = 0$ and sees one example with $x = 1$, $t = 1$, with $\eta = 1$. Work out the forward pass, both slopes and the new $w$ and $b$. Then check that the loss fell.
-2. A sigmoid neuron with half the squared error has input $x = 3$, and its forward pass gave $y = 0.6$ for a target of 1. Without redoing the forward pass, find $\partial L / \partial w$ and $\partial L / \partial b$.
-3. In the worked example, change only the input to $x = -2$. Say which way the update moves $w$ and which way it moves $b$, and why they differ. Then check with numbers.
-4. [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) showed that with a sigmoid output and cross-entropy loss, the slope of the loss with respect to $z$ is simply $y - t$. Redo both slopes of the worked example ($y = 0.75$, $t = 0.8$, $x = 2$) with that loss, and compare them with the squared-error slopes.
-5. A data set has 1,000 examples, trained in batches of 250. Someone says one epoch is one forward pass and one backward pass. Say what is wrong, and how many updates one epoch makes.
-6. Draw the computational graph of the neuron from memory. Write the forward value on each part for the worked example, and then the slope of $L$ at each part.
+1. Same kind of neuron, $w = 0$, $b = 0$, one example with $x = 1$, $t = 1$, $\eta = 1$. Do the forward pass, find both slopes, compute the new $w$ and $b$, then check that the loss fell.
+
+2. A sigmoid neuron with half the squared error, $x = 3$. The forward pass gave $y = 0.6$, target is 1. Find both slopes without redoing the forward pass.
+
+3. The worked example with only the input changed to $x = -2$. Before computing: which way does $w$ move, which way does $b$, and why do they differ? Then find the numbers.
+
+4. [Binary cross-entropy with a sigmoid output](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/): the slope of the loss at $z$ is simply $y - t$. Redo both slopes of the worked example ($y = 0.75$, $t = 0.8$, $x = 2$) and compare.
+
+5. 1,000 examples, batches of 250. Someone says one epoch is one forward pass and one backward pass. What is wrong, and how many updates are there per epoch?
+
+6. Draw the computational graph of the neuron from memory. Write the forward value on each node, then the slope of $L$ at each node.
 
 > **Answers.**
 >
-> 1. $z = 0$, $y = 0.5$, $L = \tfrac{1}{2}(0.5 - 1)^2 = 0.125$. The links are $\partial L / \partial y = -0.5$, $\partial y / \partial z = 0.5 \times 0.5 = 0.25$ and $\partial z / \partial w = 1$, so $\partial L / \partial w = -0.125$ and $\partial L / \partial b = -0.125$. Then $w = 0 - 1 \times (-0.125)$, which is 0.125, and $b = 0.125$ too. Forward again: $z = 0.25$, $y = 0.5622$, $L = 0.0958$, down from 0.125.
-> 2. $\partial L / \partial y = 0.6 - 1 = -0.4$ and $\partial y / \partial z = 0.6 \times 0.4 = 0.24$, so the slope at $z$ is $-0.096$. Then $\partial L / \partial w$ is $-0.096 \times 3 = -0.288$, and $\partial L / \partial b = -0.096$. The forward values are all that is needed.
-> 3. The output is still below the target, so the slope at $z$ is still negative and $b$ still rises. The weight's slope is that number times $x$, and $x$ is now negative, so its slope is positive and $w$ falls. With a negative input, lowering $w$ raises $wx$, so lowering $w$ is what raises $y$. In numbers: $z = -0.9$, $y = 0.2891$, the slope at $z$ is $(y - t)\,y(1 - y)$, that is $-0.5109 \times 0.2055 = -0.1050$, so $\partial L / \partial b = -0.1050$ and $\partial L / \partial w = +0.2100$.
-> 4. The slope at $z$ is $0.75 - 0.8 = -0.05$, so $\partial L / \partial w = -0.05 \times 2 = -0.1$ and $\partial L / \partial b = -0.05$. Both are $1 / 0.1875 \approx 5.3$ times the squared-error slopes, because the sigmoid's slope no longer multiplies them, so the same learning rate takes steps about 5 times longer.
-> 5. An epoch is one pass over all 1,000 examples. With batches of 250 that is $1000 / 250 = 4$ batches, so 4 forward passes, 4 backward passes and 4 updates per epoch. One forward and one backward pass make one epoch only when the data is a single batch, as in the worked example with its one example.
-> 6. $x$ and $w$ go into a multiply, $b$ is added to give $z$, the sigmoid gives $y$, and $y$ and $t$ go into the loss. Forward values: $x = 2$, $w = 0.5$, $b = 0.1$, $z = 1.1$, $y = 0.75$, $t = 0.8$, $L = 0.00125$. Slopes of $L$: 1 at $L$, $-0.05$ at $y$, $-0.009375$ at $z$, $-0.01875$ at $w$, $-0.009375$ at $b$.
+> **1.** $z = 0 \times 1 + 0 = 0$, $y = \sigma(0) = 0.5$, $L = \tfrac{1}{2}(0.5 - 1)^2 = 0.125$. The three links: $0.5 - 1 = -0.5$, then $0.5 \times 0.5 = 0.25$, then $x = 1$. Both slopes: $-0.5 \times 0.25 \times 1 = -0.125$. New $w = 0 - 1 \times (-0.125) = 0.125$, $b = 0.125$. Second pass: $z = 0.25$, $y = 0.5622$, $L = 0.0958$, down from 0.125.
+>
+> **2.** $y - t = 0.6 - 1 = -0.4$. Sigmoid slope: $0.6 \times 0.4 = 0.24$. Slope at $z$: $-0.4 \times 0.24 = -0.096$. $\partial L / \partial w = -0.096 \times 3 = -0.288$. $\partial L / \partial b = -0.096$. The forward values are enough.
+>
+> **3.** $z = 0.5 \times (-2) + 0.1 = -0.9$, $y = \sigma(-0.9) = 0.2891$. The output is still below the target, so the slope at $z$ is still negative, and $b$ rises. The weight slope is the slope at $z$ times $x$; $x$ is negative, so the weight slope is positive and $w$ falls. With a negative input, lowering $w$ raises $wx$, which raises $y$. Numbers: slope at $z$: $-0.5109 \times 0.2055 = -0.1050$. $\partial L / \partial b = -0.1050$. $\partial L / \partial w$ is $-0.1050 \times (-2) = +0.2100$.
+>
+> **4.** Slope at $z$: $y - t = -0.05$. $\partial L / \partial w = -0.05 \times 2 = -0.1$. $\partial L / \partial b = -0.05$. Both are $1 / 0.1875 \approx 5.3$ times the squared-error slopes: the sigmoid's slope no longer multiplies them. At the same learning rate the first step is about 5.3 times longer.
+>
+> **5.** An epoch is one pass over all 1,000 examples. With batches of 250 that is $1000 / 250 = 4$ batches: 4 forward passes, 4 backward passes, 4 updates per epoch. One of each is correct only when all the data goes through in one batch, as with the single example in this post.
+>
+> **6.** $x$ and $w$ feed into a multiply node; $b$ is added to give $z$; the sigmoid gives $y$; $y$ and $t$ feed into the loss $L$. Forward values: $x = 2$, $w = 0.5$, $b = 0.1$, $z = 1.1$, $y = 0.75$, $t = 0.8$, $L = 0.00125$. Slopes of $L$: 1 at $L$, $-0.05$ at $y$, $-0.009375$ at $z$, $-0.01875$ at $w$, $-0.009375$ at $b$.
 
 ## Figures
 
