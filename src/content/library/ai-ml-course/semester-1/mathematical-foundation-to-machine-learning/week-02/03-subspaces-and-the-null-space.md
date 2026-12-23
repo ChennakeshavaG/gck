@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Subspaces, and the null space of a matrix"
+title: "Subspaces, and the null space of a matrix"
 date: 2026-11-15
 description: "What a subspace is, how to check for one, and why the solutions of Ax = 0 always form one."
 ---

@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Linear combinations and linear independence"
+title: "Linear combinations and linear independence"
 date: 2026-11-15
 description: "Weighted sums of vectors, the test that finds redundant columns, and what row reduction reveals about independence."
 ---

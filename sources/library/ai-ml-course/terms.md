@@ -217,7 +217,9 @@ link back to those posts.
 | abelian (commutative) group | A group in which the order of the two operands does not matter |  | mfml/week-02/01-from-operations-to-groups |
 | N, N_0, Z | The counting numbers 1, 2, ...; the same with 0; all the integers | N, N_0, Z | mfml/week-02/01-from-operations-to-groups |
 | vector space | A set with addition and scaling that keeps the eight rules: five for adding, three for scaling (named in mfml/week-01/03-what-a-vector-is) | V | mfml/week-02/02-vector-spaces |
-| field | A set of numbers in which adding, subtracting, multiplying and dividing (except by 0) stay in the set; the scalars come from one. Named only so far | R | mfml/week-02/02-vector-spaces |
+| field | A set with addition and multiplication that is an abelian group under addition, an abelian group under multiplication once 0 is left out, and has a(b + c) = ab + ac. The scalars of a vector space come from one | F | mfml/week-02/02-vector-spaces |
+| rational numbers | All fractions of two integers with the lower one not 0; a field | Q | mfml/week-02/02-vector-spaces |
+| vector space over a field | A vector space whose scalars come from that field; in these notes the field is R |  | mfml/week-02/02-vector-spaces |
 | inner operation, outer operation | Adding two vectors; multiplying a vector by a scalar |  | mfml/week-02/02-vector-spaces |
 | additive identity, zero vector | The vector that adds nothing; for columns of numbers, all zeros | 0 | mfml/week-02/02-vector-spaces |
 | n-tuple, row vector | An ordered list of n numbers; a vector written as one row | x^T | mfml/week-02/02-vector-spaces |
@@ -233,6 +235,7 @@ link back to those posts.
 | coordinates | The numbers that combine the basis vectors into a given vector |  | mfml/week-02/05-basis-span-and-dimension |
 | dimension | The number of vectors in any basis of a space | dim(V) | mfml/week-02/05-basis-span-and-dimension |
 | nullity, rank-nullity theorem | The dimension of the null space; rank plus nullity equals the number of columns | nullity(A) | mfml/week-02/05-basis-span-and-dimension |
+| column space, row space | The span of the columns of a matrix; the span of its rows. Both have dimension equal to the rank |  | mfml/week-02/05-basis-span-and-dimension |
 | norm | A rule that gives a vector one number for its length; it is 0 only for the zero vector, scales with the vector, and keeps the triangle inequality | \|\|x\|\| | mfml/week-03/01-norms |
 | L1, L2, L-infinity norm, p-norm | Sum of absolute entries; square root of the sum of squares; the largest absolute entry; the p-th root of the sum of p-th powers | \|\|x\|\|_1, \|\|x\|\|_2, \|\|x\|\|_inf, \|\|x\|\|_p | mfml/week-03/01-norms |
 | triangle inequality | Going by way of a third point is never shorter | \|\|x + y\|\| <= \|\|x\|\| + \|\|y\|\| | mfml/week-03/01-norms |

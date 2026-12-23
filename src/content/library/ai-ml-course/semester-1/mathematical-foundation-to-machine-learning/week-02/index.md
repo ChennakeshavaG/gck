@@ -1,71 +1,46 @@
 ---
 title: "Week 2"
-description: "The structures underneath linear algebra: groups, vector spaces and subspaces, then linear independence, span, basis and dimension."
+description: "Groups, fields, vector spaces, subspaces, independence, span, basis, and dimension."
 ---
 
-These notes continue [week 1](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/). Read the pages in order, because each one uses the page before it. The week holds lecture 2, taught on 15 and 21 November.
+Week 1 covered [systems of linear equations, row reduction, and rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/). This week asks: what structures sit underneath those systems? The answer begins with groups and fields (the rules arithmetic has to follow) and builds to vector spaces and subspaces. From there it moves to independence, span, basis, and dimension, the vocabulary you will use for the rest of the course. Row reduction from Week 1 is the tool for testing independence and for finding a basis.
 
-By the end of the week you should be able to:
+The pages build on each other, so read them in order. [Week 3](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/) puts measurement on these spaces: length, inner products, distance, angle, orthogonal matrices, Gram-Schmidt, and $A = LU$.
 
-- say what a binary operation is, and when a set is closed under it
-- check the four rules of a group, and the fifth rule that makes it abelian, on sets such as the integers
-- list the eight rules of a vector space, and check them for columns of numbers, polynomials of degree at most 2 and matrices of one size
-- decide with two checks whether part of a vector space is a subspace, and name every subspace of the plane and of space
-- explain why the solutions of $Ax = 0$ form a subspace, called the null space of $A$, and why the solutions of $Ax = b$ with $b \neq 0$ do not
-- write a vector as a linear combination of others, and test a set of vectors for linear independence by row reduction
-- find the columns of a data set that add nothing, because they are combinations of other columns
-- say what span, basis and dimension mean, and why every basis of a space has the same size although the space has many bases
-- find the coordinates of a vector in a given basis
-- find a basis of a span by row reduction
-- use the rank-nullity theorem, which says that the rank plus the dimension of the null space equals the number of columns
+## By the end of this week
 
-Two pages have demos:
+- Say what a binary operation is, and when a set is closed under it.
+- Check the four rules of a group, and the fifth that makes it abelian.
+- Check whether a set is a field. $\mathbb{Q}$ and $\mathbb{R}$ are; $\mathbb{Z}$ is not.
+- List the eight rules of a vector space. Check them for columns, polynomials of degree at most 2, and matrices of one size.
+- Decide with two checks if a subset is a subspace. Name every subspace of the plane and of space.
+- Show that solutions of $Ax = 0$ form a subspace (the null space), and that solutions of $Ax = b$ with $b \neq 0$ do not.
+- Test vectors for linear independence by row reduction. Find redundant columns of a data set.
+- Say what span, basis, and dimension mean. Find a basis of a span by row reduction.
+- Find the coordinates of a vector in a given basis.
+- Use rank + nullity = number of columns.
 
-- [Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/): choose a set, move two points of it, and see whether their sum and a multiple stay inside.
-- [Linear combinations and linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/): drag two arrows, and watch their combinations fill the plane or fall onto one line.
+## If your class notes say something else
 
-**Next:** [week 3](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/) measures vectors: length, inner products, distance and angle, then orthogonal matrices, the Gram-Schmidt process and $A = LU$.
+- $\mathbb{N}$ is $\{1, 2, 3, \ldots\}$ and $\mathbb{N}_0$ is $\{0, 1, 2, \ldots\}$. Class put 0 in $\mathbb{N}$ once. See [Binary operations and groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/).
+- Associativity means brackets move, not elements. Swapping elements is commutativity. See [Binary operations and groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/).
+- Polynomials of degree at most 2 are a vector space; degree exactly 2 are not, because a sum can have lower degree. See [Vector spaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/).
+- The identity for adding matrices is the zero matrix, not the identity matrix. See [Vector spaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/).
+- The trivial subspaces are $\{0\}$ and $V$. The empty set is not a subspace. See [Subspaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/).
+- $\mathbb{R}^2$ is not a subspace of $\mathbb{R}^3$ because its elements are pairs. A plane through the origin is a copy of it. See [Subspaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/).
+- Rank is the number of non-zero rows of the echelon form, not of the original matrix. See [Linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/).
+- A basis must be independent and span. Independence alone is enough only for exactly $n$ vectors in $\mathbb{R}^n$. See [Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/).
+- Nullity counts free variables, the directions of solutions of $Ax = 0$. The non-pivot columns are not themselves solutions. See [Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/).
+- Row reducing a basis to the identity shows it is a basis; it does not turn it into the standard basis. See [Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/).
 
-## To check
+## For the exam
 
-Every page of this week is a draft until it is approved.
+Independence, span, basis, dimension, and the null space appear in all 10 past mid-semester papers looked at, worth about 5 marks of 30. Forms: decide by row reduction if vectors are independent or a basis; write a vector as a combination of others; decide if a vector is in a span; find a basis and the dimension of a null space or a span; apply rank-nullity.
 
-Where the pages differ from what was said in class, on purpose:
+Subspaces appear in 5 of those 10 papers, worth about 3 marks. Forms: show a null space or span is a subspace; decide which subsets of $\mathbb{R}^3$, or which sets of polynomials or matrices, are subspaces. Usually paired with "find a basis and the dimension".
 
-- [Binary operations and groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/): $\mathbb{N}$ is $\{1, 2, 3, \dots\}$ and $\mathbb{N}_0$ is $\{0, 1, 2, \dots\}$ on every page. Class put 0 in $\mathbb{N}$ once, and left it out later. Associativity means that the brackets can move. Class described it as interchanging the elements, which is commutativity. The identity is one fixed element, and it must work from both sides.
-- [Vector spaces: the eight rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/): the example uses polynomials of degree at most 2, where class said quadratic polynomials. Two quadratics can add up to a polynomial of degree 1, so the quadratics alone are not closed. The additive identity for matrices is the zero matrix. Class called it the identity matrix. Closure under scaling is stated as part of the definition. The examples in class checked it, but the lists of rules did not name it.
-- [Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/): the trivial subspaces are $\{0\}$ and $V$. The notebook writes the empty set in place of $\{0\}$, but the empty set is not a subspace. For $Ax = b$ the page gives both reasons heard in class. A student said that two solutions add up to a solution of $Ax = 2b$, and the instructor said that 0 is not a solution. Class also said that $\mathbb{R}^2$ may be a subspace of $\mathbb{R}^3$. In fact $\mathbb{R}^2$ is not a subset of $\mathbb{R}^3$, but a plane through the origin is a copy of it.
-- [Linear combinations and linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/): "dependent" and "independent" were swapped in speech three times, and the page follows the working. The rank is the number of non-zero rows of the echelon form, not of the original matrix. A rank below the number of columns gives infinitely many solutions here because the right-hand side is zero.
-- [Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/): a basis must be independent and must also span the space. Class said that independence is enough for most problems. That works when there are exactly $n$ vectors in $\mathbb{R}^n$, but not in general.
-- The same page, on rank and nullity: rank plus nullity equals the number of columns. The nullity counts the directions of the solutions of $Ax = 0$. The non-pivot columns are not themselves the vectors that $A$ sends to zero.
-- The same page, on the standard basis: class said that row reduction turns any basis into the standard basis. In fact it only shows that the vectors form a basis, because row operations change the columns.
-- The same page, on principal component analysis (PCA): class tied PCA closely to a basis, and the page keeps the two apart. Dropping columns that are combinations of others removes repeated information. PCA builds new directions from all the features and keeps those with the most variation.
-- The same page, in the example with four vectors in $\mathbb{R}^5$: the first entry of $x_4$ is $-1$. The notebook has 1, but every later step uses $-1$.
+The class tests independence with the pivot-column method: write the vectors as columns, row reduce, and check that every column is a pivot column.
 
-Added beyond the class:
+Groups and fields appear in none of the 10 mid-semester papers, but the course's list of expectations names both. If asked to show an abelian group, check all five rules, each with its reason. The question always names the operation.
 
-- the four structures side by side, joining strings as an operation that is associative but not commutative, and the group rules as a Java interface with tests (page 01)
-- the 4 + 4 count of the eight rules, beside the 5 + 3 count used in class (page 02)
-- standardizing a column as a vector operation, and two matrices whose product changes with the order (page 02)
-- why two checks are enough, and the two axes together as a set that fails only one of them (page 03)
-- the full list of subspaces of the plane and of space, and one null space worked with numbers (page 03)
-- why "dependent" means that one vector can be made from the others, and the note on rounding in the code (page 04)
-- the table of house areas, and a formula for the coordinates in the second basis (page 05)
-- why a basis never holds the zero vector, and why every basis of a space has the same size (page 05)
-- why the columns of the original matrix are kept, and not those of the echelon form (page 05)
-- short programs for the methods (pages 03 to 05)
-
-The pages were written from the recordings and the class notebook. The lecture 2 slides are not in the sources, so slides 23 to 36 were read from the video. On page 04, the matrix of the small data set was worked out from the spoken row operation, and the vectors in $\mathbb{R}^4$ were made for the page. On page 05, the set in $\mathbb{R}^4$ was also made for the page. The second extra basis of $\mathbb{R}^3$ was read from the video, and the textbook has $(-2.2, -1.3, 3.5)$ as its third vector. Both versions are bases.
-
-Open questions:
-
-- The two demos still need to be tried with a finger on a phone.
-
-## Course notes
-
-- In the exam, when you are given $\mathbb{Z}$ and an operation, check all five conditions of an abelian group. The question always names the operation.
-- In the exam, when you are given vectors, check whether they are linearly independent by the pivot-column method.
-- One extra class was planned, on a single evening after 7 or 7:30 pm (a Tuesday, Thursday or Friday), because assignments and quizzes start this week. A mail would fix the day.
-- The notes of 15 November were shared as "Lecture 1 continued" and "Lecture 2".
-- Students with another lecture already running could leave at the end of the class on 15 November.
-- The class on 21 November ran from 4:30 to 6:30 pm, with a five minute break.
+Practise: row reduce 3 or 4 vectors; find a basis of a null space; write the two subspace checks with letters rather than numbers.

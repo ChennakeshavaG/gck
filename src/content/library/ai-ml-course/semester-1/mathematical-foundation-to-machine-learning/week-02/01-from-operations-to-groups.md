@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Binary operations and groups"
+title: "Binary operations and groups"
 date: 2026-11-15
 description: "What a binary operation is, what makes a group, and four structures that show each rule at work."
 ---

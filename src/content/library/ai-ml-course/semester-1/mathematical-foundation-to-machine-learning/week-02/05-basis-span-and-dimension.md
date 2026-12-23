@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Span, basis and dimension"
+title: "Span, basis and dimension"
 date: 2026-11-15
 description: "How a few vectors can build every vector in a space, and what that count tells you."
 ---
@@ -406,6 +406,8 @@ The steps:
 - Row reduce $A$ to an echelon form.
 - Find the pivot columns.
 - Take the columns at the same positions from the original $A$. Those form a basis of the span.
+
+The span of the columns of $A$ is called the **column space** of $A$, so these steps find a basis of the column space. The span of the rows is called the **row space**, and the non-zero rows of the echelon form are a basis of it. Both have dimension equal to the rank.
 
 ### Worked example
 

@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Vector spaces: the eight rules"
+title: "Vector spaces: the eight rules"
 date: 2026-11-15
 description: "A set with two operations and eight rules that guarantee ordinary algebra works on its members."
 ---
@@ -38,7 +38,52 @@ The symbol $\in$ is said "is in". [$\mathbb{R}$](/library/ai-ml-course/semester-
 
 The scalar $\lambda$ can be any real number, including 0 and negatives. So $0 \cdot x$ and $(-1) \cdot x$ must be in $V$ too.
 
-One short remark on where scalars come from. Scalars are drawn from a field: a set of numbers containing 0 and 1, in which adding, subtracting, multiplying, and dividing (except by 0) always give a number of the same set. $\mathbb{R}$ is a field. In these notes, scalars are always real, so every space here is a real vector space.
+In these notes the scalars are always real numbers, so every space here is a real vector space. Other sets of numbers can also supply the scalars, as long as they form a field.
+
+## Fields: where the scalars come from
+
+Suppose we solve $2x = 3$. We divide both sides by 2 and get $x = \tfrac{3}{2}$. If we were allowed only integers, we could not finish, because $\tfrac{3}{2}$ is not an integer. Scalars have to be added, subtracted, multiplied and divided, and each result has to be a scalar again. A set of numbers where all of this is possible, and where the usual laws of arithmetic hold, is called a **field**.
+
+A set $F$ with an addition and a multiplication is a field when three conditions hold:
+
+1. $(F, +)$ is an [abelian group](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/). Its identity is written 0.
+2. $F$ without 0 is an abelian group under multiplication. Its identity is written 1, so $1 \neq 0$.
+3. Multiplication distributes over addition: $a(b + c) = ab + ac$ for all $a, b, c \in F$.
+
+Condition 1 makes subtraction possible, because subtracting $a$ means adding its inverse $-a$. Condition 2 makes division possible, because dividing by $a$ means multiplying by its inverse $a^{-1}$. The number 0 is left out of condition 2 because $0 \cdot b$ is always 0 and never 1, so 0 has no inverse to divide by.
+
+### Three sets to check
+
+**The real numbers $\mathbb{R}$ are a field.** The negative of a real number is real. Every real $a \neq 0$ has the inverse $\tfrac{1}{a}$, which is also real. The other laws are the usual laws of arithmetic.
+
+**The rational numbers are a field.** A rational number is a fraction $\tfrac{p}{q}$ of two integers with $q \neq 0$. The set of all of them is written $\mathbb{Q}$. Sums and products of fractions are fractions, and so is the negative of a fraction. When $\tfrac{p}{q}$ is not 0, $p$ is not 0 either, so the inverse $\tfrac{q}{p}$ is also in $\mathbb{Q}$. For example, the inverse of $\tfrac{2}{3}$ is $\tfrac{3}{2}$. The usual laws hold here too, since every rational number is a real number.
+
+**The integers $\mathbb{Z}$ are not a field.** Conditions 1 and 3 hold. Condition 2 fails, because no integer $b$ gives $2b = 1$. The number 2 has no inverse in $\mathbb{Z}$, and one such number is enough to say no.
+
+### A field with two members
+
+A field can be very small. Take $F = \{0, 1\}$. Add and multiply as usual, then keep only the remainder after dividing by 2. The one result that changes is $1 + 1$, which is 2 and leaves the remainder 0.
+
+| $a$ | $b$ | $a + b$ | $a \cdot b$ |
+| --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | 1 | 0 |
+| 1 | 1 | 0 | 1 |
+
+Is this a field? We check the three conditions in order.
+
+1. Every sum in the table is 0 or 1, so the set is closed under addition. Adding 0 changes nothing, so 0 is the identity. Since $0 + 0 = 0$ and $1 + 1 = 0$, each member is its own inverse. The rows for $0 + 1$ and $1 + 0$ agree, so addition is commutative. It is also associative, because we can add three integers in any grouping and take the remainder at the end. Condition 1 holds.
+2. Without 0, only the number 1 is left. Since $1 \cdot 1 = 1$, it is the identity and its own inverse. Condition 2 holds.
+3. The integers obey $a(b + c) = ab + ac$. Taking remainders along the way does not change the final remainder, so the law holds here too. Condition 3 holds.
+
+So $\{0, 1\}$ with these operations is a field. In Java, its addition is `a ^ b` and its multiplication is `a & b` on single bits.
+
+### A vector space over a field
+
+When the scalars come from a field $F$, we say that $V$ is a vector space **over** $F$. The eight rules below stay the same, with "real number" replaced by "member of $F$".
+
+The choice of field matters. Pairs of rational numbers form a vector space over $\mathbb{Q}$. With the same addition and scaling they are not a vector space over $\mathbb{R}$, because $\sqrt{2}$ is then an allowed scalar. The multiple $\sqrt{2} \cdot (1, 0) = (\sqrt{2}, 0)$ is not a pair of rational numbers, so it leaves the set.
 
 ## The eight rules
 
@@ -360,6 +405,9 @@ The [next topic](/library/ai-ml-course/semester-1/mathematical-foundation-to-mac
 | $V$ | "V": the set whose members are vectors |
 | $\lambda$, $\psi$ | "lambda", "psi": real-number scalars |
 | $\in$ | "is in": is a member of |
+| $F$ | "F": the field the scalars come from |
+| $\mathbb{Q}$ | "Q": the rational numbers, all fractions of integers |
+| $a^{-1}$ | "a inverse": gives 1 when multiplied by $a$ |
 | $0$ | "zero vector" (rules 3, 4): adds nothing |
 | $-x$ | "minus x": inverse under addition |
 | $\hat{i}$, $\hat{j}$ | "i hat", "j hat": unit arrows along axes |
@@ -372,6 +420,7 @@ The [next topic](/library/ai-ml-course/semester-1/mathematical-foundation-to-mac
 ## What to remember
 
 - A vector space is a set $V$ with addition and scaling by real numbers. Every sum and every multiple stays in $V$, and the eight rules hold.
+- Scalars come from a field: an abelian group under addition, an abelian group under multiplication once 0 is left out, and $a(b + c) = ab + ac$. $\mathbb{Q}$ and $\mathbb{R}$ are fields. $\mathbb{Z}$ is not, because 2 has no inverse in it.
 - Five rules say $(V, +)$ is an abelian group. Three more govern scaling: distributivity in two forms, associativity, and $1 \cdot x = x$.
 - The rules are counted 5 + 3 or 4 + 4. Both counts define the same spaces. Closure under scaling is always required.
 - The zero vector is the identity for adding. The number 1 is the identity for scaling.
@@ -393,6 +442,8 @@ The [next topic](/library/ai-ml-course/semester-1/mathematical-foundation-to-mac
 
 6. The numbers $0, 1, 2, \dots$ with addition, written $(\mathbb{N}_0, +)$, are not a [group](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/). Why not? Which of the eight vector-space rules does the same failure break?
 
+7. Take $\{0, 1, 2, 3\}$, where sums and products are replaced by their remainders after dividing by 4. Is it a field? Look for the inverse of 2.
+
 > **Answers.**
 >
 > 1. No. Rules 1 through 3 hold. Rule 4 (inverse) fails: $(1, 0)$ is in the set, but its inverse $(-1, 0)$ is not. Closure under scaling also fails: $(-1) \cdot (1, 0) = (-1, 0)$, which is outside the set.
@@ -406,6 +457,8 @@ The [next topic](/library/ai-ml-course/semester-1/mathematical-foundation-to-mac
 > 5. $a$ goes up and right to $(1, 1)$. $b$ goes down and right to $(2, -1)$. $a + b$ goes along the $x$ axis to $(3, 0)$. $-a$ goes down and left to $(-1, -1)$. The zero vector is the origin.
 >
 > 6. Only 0 has an inverse in $\mathbb{N}_0$. The number 2 would need $-2$, which is not in the set. This breaks rule 4 (inverse). Closure under scaling also fails: $(-1) \cdot 2 = -2$, which is not in the set.
+>
+> 7. No. The products of 2 with 0, 1, 2 and 3 leave the remainders 0, 2, 0 and 2. None of them is 1, so 2 has no inverse and condition 2 fails.
 
 ## Figures
 
