@@ -245,7 +245,7 @@ The aim is a less complex tree. Four tools are available.
 
 **Minimum gain.** Split only if the information gain reaches a threshold. This has a weakness: an [XOR pattern](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree/) gives gain 0 on the first split, so a gain threshold would stop the tree before it starts, even though the pattern is real.
 
-**Pruning.** Grow the full tree first, then cut branches back. The limits above, applied while growing, are called pre-pruning. The next post covers both.
+**Pruning.** Grow the full tree first, then cut branches back. The limits above, applied while growing, are called pre-pruning. The [next post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/03-pre-pruning-and-post-pruning/) covers both.
 
 The right values for these limits are not known beforehand. Try several and keep the one that gives the lowest error on validation rows.
 
