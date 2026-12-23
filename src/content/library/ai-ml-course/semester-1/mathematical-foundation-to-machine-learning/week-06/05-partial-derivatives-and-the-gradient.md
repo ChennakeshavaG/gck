@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Partial derivatives and the gradient"
+title: "Partial derivatives and the gradient"
 date: 2026-12-06
 description: "When a function has many inputs, the partial derivative measures one at a time. The gradient collects them all and points uphill."
 ---
@@ -251,6 +251,8 @@ Each piece has a meaning: 3 is the height at the point, $2(x - 1)$ is the slope 
 
 Try $(1.1, 1.1)$: the plane gives $3 + 0.2 + 0.4 = 3.6$. The true surface gives $1.21 + 2.42 = 3.63$. Close, because we are near the point. Far away it fails: at $(2, 2)$ the plane gives $3 + 2 + 4 = 9$, but the surface gives $4 + 8 = 12$.
 
+Replacing $f$ by its tangent plane near a point is called the **linearisation** of $f$ at that point, the same word as for the [tangent line](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/02-the-taylor-polynomial/) in one variable.
+
 **When does the tangent plane exist?** It is enough that the partial derivatives exist near the point and are continuous there (no jumps). Polynomials, $\sin$, $\cos$, $e^x$, and sums, products, and compositions of them all satisfy this.
 
 Existence of the partial derivatives alone is not enough. Consider $f = \frac{xy}{x^2 + y^2}$ with $f(0,0) = 0$. Along the $x$-axis, $y = 0$ makes $f = 0$ everywhere, so $f_x = 0$ at the origin. Along the $y$-axis, $x = 0$ makes $f = 0$, so $f_y = 0$ there too. But at every other point on the line $y = x$, $f = \frac{1}{2}$. The function jumps at the origin, and no tangent plane exists.
@@ -351,6 +353,14 @@ where $\theta$ is the angle between the gradient and the step. Since $\cos\theta
 
 The length of the gradient is the slope in the steepest direction. Here: $\sqrt{4 + 16} = 4.47$. The tangent-plane rise for a step of 0.1 along the gradient is $0.1 \times 4.47 = 0.447$, close to the true 0.465.
 
+**The slope in any direction.** The same dot product gives the slope in a direction of your choice, called the **directional derivative**. Let $\mathbf{u}$ be a vector of length 1 in that direction. Where the tangent plane exists,
+
+$$
+D_{\mathbf{u}} f = \nabla f \cdot \mathbf{u}
+$$
+
+For the direction $(3, 4)$ at $(1, 1)$, first divide by its length, 5, to get $\mathbf{u} = (0.6, 0.8)$. Then $D_{\mathbf{u}} f = 2(0.6) + 4(0.8) = 4.4$, a little under the steepest slope, 4.47. Along $x$, $\mathbf{u} = (1, 0)$ gives 2, which is $f_x$. Forgetting to divide by the length is the usual slip: here it would give 22, more than the steepest slope there is.
+
 With one input, the gradient is a single number. Its sign tells you whether $f$ increases to the right or to the left.
 
 ### Contour lines
@@ -393,6 +403,8 @@ This is what [gradient descent](/library/ai-ml-course/semester-1/introduction-to
 | $u$ | inner function (one example) |
 | $\Delta x$, $\Delta y$ | small step in each input |
 | $\theta$ | angle between gradient and step |
+| $\mathbf{u}$ | direction, a vector of length 1 |
+| $D_{\mathbf{u}} f$ | slope of $f$ in the direction $\mathbf{u}$ |
 
 ## What to remember
 

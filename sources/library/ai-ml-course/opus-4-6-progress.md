@@ -137,13 +137,14 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough
 - [ ] introduction-to-statistical-methods/week-01: week page and link check
 - [ ] introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation
-- [ ] introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary
-- [ ] introduction-to-statistical-methods/week-02/03-box-plots-and-outliers
-- [ ] introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events
-- [ ] introduction-to-statistical-methods/week-02/05-three-definitions-of-probability
-- [ ] introduction-to-statistical-methods/week-02/06-probability-worked-examples
-- [ ] introduction-to-statistical-methods/week-02/07-independent-and-dependent-events
-- [ ] introduction-to-statistical-methods/week-02/08-counting-permutations-and-combinations
+- [ ] introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients
+- [ ] introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary
+- [ ] introduction-to-statistical-methods/week-02/04-box-plots-and-outliers
+- [ ] introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events
+- [ ] introduction-to-statistical-methods/week-02/06-three-definitions-of-probability
+- [ ] introduction-to-statistical-methods/week-02/07-probability-worked-examples
+- [ ] introduction-to-statistical-methods/week-02/08-independent-and-dependent-events
+- [ ] introduction-to-statistical-methods/week-02/09-counting-permutations-and-combinations
 - [ ] introduction-to-statistical-methods/week-02: week page and link check
 - [ ] introduction-to-statistical-methods/week-03/01-conditional-probability
 - [ ] introduction-to-statistical-methods/week-03/02-the-multiplication-rule
@@ -286,7 +287,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-02: week page, final
 - [ ] mathematical-foundation-to-machine-learning/week-03: week page, final
 - [x] mathematical-foundation-to-machine-learning/week-05: week page, final
-- [ ] mathematical-foundation-to-machine-learning/week-06: week page, final
+- [x] mathematical-foundation-to-machine-learning/week-06: week page, final
 - [ ] mathematical-foundation-to-machine-learning/week-07: week page, final
 - [ ] mathematical-foundation-to-machine-learning/week-08: week page, final
 

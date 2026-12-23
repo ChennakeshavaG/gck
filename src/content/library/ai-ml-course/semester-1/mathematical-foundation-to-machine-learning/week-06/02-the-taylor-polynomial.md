@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The Taylor polynomial: a function rebuilt from its derivatives at one point"
+title: "The Taylor polynomial: a function rebuilt from its derivatives at one point"
 date: 2026-12-06
 description: "How to build a polynomial that matches a function's value and derivatives at a single point, and why that polynomial is useful near that point."
 ---

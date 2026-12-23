@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The Taylor series, the Maclaurin series, and sin x + cos x"
+title: "The Taylor series, the Maclaurin series, and sin x + cos x"
 date: 2026-12-06
 description: "What happens when a Taylor polynomial never stops: the Taylor series, its special case at zero, and a full worked example."
 ---

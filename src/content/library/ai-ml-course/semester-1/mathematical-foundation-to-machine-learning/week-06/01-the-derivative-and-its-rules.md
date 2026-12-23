@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The derivative, the power rule and the rules for combining functions"
+title: "The derivative, the power rule and the rules for combining functions"
 date: 2026-12-06
 description: "What the derivative is, how the power rule is proved, and the rules for differentiating sums, products and quotients."
 ---

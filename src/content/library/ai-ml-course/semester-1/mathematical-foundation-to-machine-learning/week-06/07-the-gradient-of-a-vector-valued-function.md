@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The gradient of a vector-valued function: the Jacobian"
+title: "The gradient of a vector-valued function: the Jacobian"
 date: 2026-12-06
 description: "When a function returns a column of numbers instead of one, its gradient becomes a matrix: the Jacobian."
 ---
@@ -276,7 +276,64 @@ $$
 
 This is exactly the form of the weighted sums in a layer of neurons, where each row of $A$ holds one neuron's weights.
 
-One caution: the derivative here is with respect to $\mathbf{x}$, with $A$ treated as constant. The derivative with respect to the entries of $A$ is a different question, not covered in this post.
+One caution: the derivative here is with respect to $\mathbf{x}$, with $A$ treated as constant. The derivative with respect to the entries of $A$ is a different question, and the next section answers it.
+
+## When the variable is a matrix
+
+In training, the inputs $\mathbf{x}$ are fixed and the weights in $A$ change. So take $f = A\mathbf{x}$ again, now with $\mathbf{x}$ constant and the entries of $A$ as the variables. For a $2 \times 2$ matrix:
+
+$$
+\begin{aligned}
+f_1 &= A_{11}x_1 + A_{12}x_2 \\
+f_2 &= A_{21}x_1 + A_{22}x_2
+\end{aligned}
+$$
+
+There are 2 outputs and 4 inputs, so 8 partial derivatives. List the entries of $A$ row by row, $A_{11}, A_{12}, A_{21}, A_{22}$, and the rule is the same as before, one row per output and one column per input:
+
+$$
+\frac{df}{dA}
+= \begin{bmatrix}
+x_1 & x_2 & 0 & 0 \\
+0 & 0 & x_1 & x_2
+\end{bmatrix}
+$$
+
+The zeros are there because $f_1$ uses only row 1 of $A$, and $f_2$ only row 2.
+
+The output can be a matrix too. Let
+
+$$
+A = \begin{bmatrix} a & b \\ c & d \end{bmatrix},
+\quad K = A^\top A
+$$
+
+Multiplying out:
+
+$$
+K = \begin{bmatrix}
+a^2 + c^2 & ab + cd \\
+ab + cd & b^2 + d^2
+\end{bmatrix}
+$$
+
+List the outputs row by row as well: $K_{11}, K_{12}, K_{21}, K_{22}$ down the side, and $a, b, c, d$ across the top. Before reading on, what is the first row?
+
+$$
+\frac{dK}{dA}
+= \begin{bmatrix}
+2a & 0 & 2c & 0 \\
+b & a & d & c \\
+b & a & d & c \\
+0 & 2b & 0 & 2d
+\end{bmatrix}
+$$
+
+The first row holds the four partial derivatives of $a^2 + c^2$. Rows 2 and 3 are equal because $K_{12} = K_{21}$. A $2 \times 3$ matrix $A$ works the same way: $K$ has 9 entries and $A$ has 6, so the gradient is $9 \times 6$.
+
+Without the listing, each partial derivative needs one index for every row and column involved: $\frac{\partial f_i}{\partial A_{kl}}$ has three, and $\frac{\partial K_{pq}}{\partial A_{ij}}$ has four. A block of numbers with more than two indices is called a **tensor**. Listing the entries in a line turns it back into an ordinary matrix.
+
+When the output is a single number, no list is needed: the partial derivatives can be laid out [in the shape of the matrix itself](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/01-useful-gradient-identities/), as next week does.
 
 ## Looking back: the chain rule was already using this
 

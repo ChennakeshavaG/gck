@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The chain rule: differentiating a function inside a function"
+title: "The chain rule: differentiating a function inside a function"
 date: 2026-12-06
 description: "How to differentiate a composition of functions, one layer at a time, and why the slopes multiply."
 ---

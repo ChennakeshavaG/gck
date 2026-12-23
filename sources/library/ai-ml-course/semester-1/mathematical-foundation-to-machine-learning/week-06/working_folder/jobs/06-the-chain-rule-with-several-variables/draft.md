@@ -118,7 +118,7 @@ $$
 
 As $\Delta t \to 0$, the ratios become derivatives, and what the tangent plane missed (the corner of the rectangle) divided by $\Delta t$ goes to 0. That is exactly what happened with the $2(\Delta t)^2$ corner above.
 
-A memory aid: "this path or that path" turns into a sum, the same way $P(A \cup B) = P(A) + P(B)$ in [probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/) for mutually exclusive events (events that cannot both happen; in general the overlap $P(A \cap B)$ must be subtracted). This is an aid for remembering the shape of the rule, not the reason behind it.
+A memory aid: "this path or that path" turns into a sum, the same way $P(A \cup B) = P(A) + P(B)$ in [probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) for mutually exclusive events (events that cannot both happen; in general the overlap $P(A \cap B)$ must be subtracted). This is an aid for remembering the shape of the rule, not the reason behind it.
 
 **When the rule fails.** The tangent plane is essential. Consider $f = \frac{x_1 x_2^2}{x_1^2 + x_2^2}$ with $f(0, 0) = 0$. On both axes $f$ is 0, so both partial derivatives at $(0, 0)$ are 0. But along the line $x_1 = t$, $x_2 = t$:
 

@@ -335,7 +335,7 @@ link back to those posts.
 | continuous (function) | Having no breaks or jumps in its graph; a function with a slope at a point is always continuous there |  | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
 | mean value theorem | If f is continuous on [a, b] and differentiable on (a, b), some point c between has a tangent parallel to the chord | f'(c) = (f(b) - f(a))/(b - a) | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
 | Rolle's theorem | The mean value theorem when f(a) = f(b): the slope is 0 somewhere between | f'(c) = 0 | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
-| stationary point | A point where the slope is 0, or every partial derivative is 0; only a candidate for a maximum or minimum. For two variables: mfml/week-08/03-maxima-minima-and-the-hessian | f'(x) = 0; f_x = f_y = 0 | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
+| stationary point, critical point | A point where the slope is 0, or every partial derivative is 0; only a candidate for a maximum or minimum. For two variables: mfml/week-08/03-maxima-minima-and-the-hessian | f'(x) = 0; f_x = f_y = 0 | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
 | corner | A sharp point of a graph, where the function has no slope. Class says cusp |  | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
 | remainder (Lagrange form), Taylor's theorem | The exact error after n terms of a Taylor series: the next term, with its derivative taken at an unknown c between a and b; the theorem that says so | R_n = f^(n)(c)/n! (b - a)^n | mfml/week-08/01-mean-value-theorem-and-rolles-theorem |
 | second partial derivative, mixed partial derivative | A partial derivative differentiated once more; one taken by two different variables, the same in either order when the second derivatives are continuous | f_xx, f_yy; f_xy = f_yx | mfml/week-08/02-taylor-series-in-two-variables |
@@ -346,9 +346,10 @@ link back to those posts.
 | saddle point | A stationary point with higher and lower values as near to it as you like | A_2 < 0 for two variables | mfml/week-08/03-maxima-minima-and-the-hessian |
 | Hessian matrix | The matrix of all second partial derivatives, rows and columns labelled by the variables; symmetric when they are continuous | H | mfml/week-08/03-maxima-minima-and-the-hessian |
 | second derivative test (D) | The sign of D, then of f_xx, at a stationary point tells a minimum, a maximum or a saddle; D = 0 decides nothing. D is the determinant of H, also written A_2 | D = f_xx f_yy - f_xy^2 | mfml/week-08/03-maxima-minima-and-the-hessian |
-| leading principal minor | The determinant of the top-left k by k block. All positive: minimum; minus, plus, minus and so on: maximum | A_k | mfml/week-08/03-maxima-minima-and-the-hessian |
+| leading principal minor | The determinant of the top-left k by k block. All positive: minimum; minus, plus, minus and so on: maximum. The test for a minimum or maximum: mfml/week-08/03-maxima-minima-and-the-hessian | A_k | mfml/week-04/06-the-cholesky-decomposition |
 | Sylvester's criterion | A symmetric matrix is positive definite exactly when all its leading principal minors are positive |  | mfml/week-08/03-maxima-minima-and-the-hessian |
 | extreme values | The maximum and minimum values of a function, taken together |  | mfml/week-08/04-finding-extreme-values-worked |
+| unconstrained optimization | Looking for the lowest or highest values of a function with no restriction on its inputs |  | mfml/week-08/04-finding-extreme-values-worked |
 | global minimum, global maximum | The lowest, or highest, value anywhere the function is defined; the Hessian test finds only local ones. Local and global lowest points of a cost curve: ml/week-04/01-finding-the-lowest-point |  | mfml/week-08/04-finding-extreme-values-worked |
 
 ## Introduction to Statistical Methods
@@ -385,21 +386,21 @@ remind the reader of each and link back.
 | unbiased estimate | An estimate that is right on average over many samples. Not the same idea as a biased sample |  | ism/week-02/01-range-variance-and-standard-deviation |
 | mean absolute deviation | The average distance of the values from the mean, ignoring sign |  | ism/week-02/01-range-variance-and-standard-deviation |
 | real limits | Half a unit either side of a whole-number score, when the score stands for a continuous quantity |  | ism/week-02/01-range-variance-and-standard-deviation |
-| five point summary | Minimum, first quartile, median, third quartile, maximum |  | ism/week-02/02-quartiles-and-the-five-point-summary |
-| quartile position | Where a quartile sits in the sorted list under the rule this subject follows; a fractional part says how far to go toward the next value | k(n+1)/4 | ism/week-02/02-quartiles-and-the-five-point-summary |
-| quartile deviation, mid-spread | Half the interquartile range; another name for the interquartile range | QD | ism/week-02/02-quartiles-and-the-five-point-summary |
-| major outlier, inner and outer fences | A value beyond Q1 - 3 IQR or Q3 + 3 IQR; the fences at 1.5 IQR and at 3 IQR. A value between them is a mild outlier |  | ism/week-02/03-box-plots-and-outliers |
-| random experiment, outcome | An action whose result is not known in advance; one possible result |  | ism/week-02/04-experiments-sample-spaces-and-events |
-| sample space | The set of all possible outcomes of a random experiment | S | ism/week-02/04-experiments-sample-spaces-and-events |
-| event, null event | A set of outcomes; the event with no outcomes, which cannot occur |  | ism/week-02/04-experiments-sample-spaces-and-events |
-| complement, union, intersection | The outcomes not in A; those in A or in B or in both; those in both | A^c, A U B, A n B | ism/week-02/04-experiments-sample-spaces-and-events |
-| mutually exclusive events | Events with no outcome in common, so they cannot occur together |  | ism/week-02/04-experiments-sample-spaces-and-events |
-| Venn diagram | A picture of events as regions inside a frame that stands for the sample space |  | ism/week-02/04-experiments-sample-spaces-and-events |
-| probability: classical, empirical, axiomatic | Favourable outcomes over all outcomes, when all are equally likely; the fraction of trials in which the event occurred; any assignment of numbers to events that obeys the three axioms | P(A) | ism/week-02/05-three-definitions-of-probability |
-| axiom | A rule taken as given, from which the rest is derived |  | ism/week-02/05-three-definitions-of-probability |
-| law of large numbers, true probability | With more trials the fraction of times an event occurs tends to its true probability; the event's actual chance. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/05-three-definitions-of-probability |
-| addition rule, complement rule | P(A or B) = P(A) + P(B) - P(A and B); P(A) = 1 - P(not A) |  | ism/week-02/05-three-definitions-of-probability |
-| independent, dependent events | Independent when P(A and B) = P(A) P(B), so one tells nothing about the other; dependent otherwise. Not the independent variable of regression or linear independence. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/07-independent-and-dependent-events |
+| five point summary | Minimum, first quartile, median, third quartile, maximum |  | ism/week-02/03-quartiles-and-the-five-point-summary |
+| quartile position | Where a quartile sits in the sorted list under the rule this subject follows; a fractional part says how far to go toward the next value | k(n+1)/4 | ism/week-02/03-quartiles-and-the-five-point-summary |
+| quartile deviation, mid-spread | Half the interquartile range; another name for the interquartile range | QD | ism/week-02/03-quartiles-and-the-five-point-summary |
+| major outlier, inner and outer fences | A value beyond Q1 - 3 IQR or Q3 + 3 IQR; the fences at 1.5 IQR and at 3 IQR. A value between them is a mild outlier |  | ism/week-02/04-box-plots-and-outliers |
+| random experiment, outcome | An action whose result is not known in advance; one possible result |  | ism/week-02/05-experiments-sample-spaces-and-events |
+| sample space | The set of all possible outcomes of a random experiment | S | ism/week-02/05-experiments-sample-spaces-and-events |
+| event, null event | A set of outcomes; the event with no outcomes, which cannot occur |  | ism/week-02/05-experiments-sample-spaces-and-events |
+| complement, union, intersection | The outcomes not in A; those in A or in B or in both; those in both | A^c, A U B, A n B | ism/week-02/05-experiments-sample-spaces-and-events |
+| mutually exclusive events | Events with no outcome in common, so they cannot occur together |  | ism/week-02/05-experiments-sample-spaces-and-events |
+| Venn diagram | A picture of events as regions inside a frame that stands for the sample space |  | ism/week-02/05-experiments-sample-spaces-and-events |
+| probability: classical, empirical, axiomatic | Favourable outcomes over all outcomes, when all are equally likely; the fraction of trials in which the event occurred; any assignment of numbers to events that obeys the three axioms | P(A) | ism/week-02/06-three-definitions-of-probability |
+| axiom | A rule taken as given, from which the rest is derived |  | ism/week-02/06-three-definitions-of-probability |
+| law of large numbers, true probability | With more trials the fraction of times an event occurs tends to its true probability; the event's actual chance. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/06-three-definitions-of-probability |
+| addition rule, complement rule | P(A or B) = P(A) + P(B) - P(A and B); P(A) = 1 - P(not A) |  | ism/week-02/06-three-definitions-of-probability |
+| independent, dependent events | Independent when P(A and B) = P(A) P(B), so one tells nothing about the other; dependent otherwise. Not the independent variable of regression or linear independence. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/08-independent-and-dependent-events |
 | conditional probability, given, conditioning event | The chance of B once A is known to have happened, read "B given A": the chance of both over the chance of A; A, the event after the bar, is the conditioning event | P(B \| A) = P(A n B) / P(A), also written P(B/A) | ism/week-03/01-conditional-probability |
 | unconditional probability | The chance of an event with no condition, as against its chance given another event | P(B) | ism/week-03/01-conditional-probability |
 | reduced (new effective) sample space | The condition taken as the whole: once it is known to have happened, every outcome outside it is excluded |  | ism/week-03/01-conditional-probability |

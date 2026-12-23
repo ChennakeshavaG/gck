@@ -9,7 +9,7 @@ Fragments on purpose: facts only, no wording to reuse. Real inputs, real values,
 - matrices, row times column: /library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/
 - matrix products do not commute, an earlier case: /library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/01-diagonal-matrices-and-diagonalization/
 - dot product: /library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/
-- addition rule of probability: /library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/
+- addition rule of probability: /library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/
 - computational graph, a calculation drawn as linked values: /library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/
 - backpropagation, slopes added when a value reaches the loss along several paths: /library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/
 
