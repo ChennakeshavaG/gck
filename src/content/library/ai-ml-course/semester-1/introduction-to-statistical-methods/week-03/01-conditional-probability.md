@@ -11,7 +11,7 @@ So far, most of our probability has been the [classical count](/library/ai-ml-co
 
 We have already met this idea once, without notation or rules. When we looked at [independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/), we took one fair die, $A = \{1, 2, 3, 4\}$, and $B = \{1, 2, 5\}$, and found that 2 of the 4 faces in $A$ are also in $B$. That fraction, 2 out of 4, was a conditional probability waiting for a name.
 
-This post is the first of three ideas this week: conditional probability, independent events revisited, and the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/). Together they are the footing for Bayes' theorem in week 4.
+This post is the first of three ideas this week: conditional probability, independent events revisited, and the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/). Together they are the footing for [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) in week 4.
 
 A few reminders from the post on [sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/). $S$ is the sample space, the set of all possible outcomes. An event is a subset of $S$. $A \cap B$ is the set of outcomes in both $A$ and $B$.
 

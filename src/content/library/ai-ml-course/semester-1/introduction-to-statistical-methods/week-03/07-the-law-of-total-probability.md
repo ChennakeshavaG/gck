@@ -79,7 +79,7 @@ $$
 P(B) = \sum_{i=1}^{k} P(B \mid A_i)\,P(A_i)
 $$
 
-Each term is a rate times a size. $P(A_i)$ is the size of group $i$ as a probability. $P(B \mid A_i)$ is the chance of $B$ inside that group, its rate. $P(B)$ is the chance of $B$ with no condition. Said aloud: "B given A 1 times A 1, plus B given A 2 times A 2, and so on."
+Each term is a rate times a size. $P(A_i)$ is the size of group $i$ as a probability. $P(B \mid A_i)$ is the chance of $B$ inside that group, its rate. $P(B)$ is the chance of $B$ with no condition. Said aloud: "B given A 1 times A 1, plus B given A 2 times A 2, and so on." Some books call the law the **rule of elimination**.
 
 ```figure
 law

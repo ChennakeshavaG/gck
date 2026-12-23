@@ -559,6 +559,8 @@ Could we have used the complement for "at least two"? The complement is "fewer t
 
 7. Three backup jobs run tonight, their results mutually independent. Chances of finishing: $\frac{1}{2}$, $\frac{2}{3}$, $\frac{3}{4}$. What is the chance that at least two finish? That at least one does?
 
+8. Two witnesses answer the same yes-or-no question. One tells the truth 80 percent of the time, the other 60 percent, independently of each other. What is the chance that they contradict each other?
+
 > **Answers.**
 >
 > 1. "Exactly one vowel" means a vowel from bag 1 and a consonant from bag 2, or a consonant from bag 1 and a vowel from bag 2. These two cases cannot both happen, so add. Vowel from bag 1 only: $\frac{3}{5} \times \frac{4}{6} = \frac{12}{30}$. Vowel from bag 2 only: $\frac{2}{5} \times \frac{2}{6} = \frac{4}{30}$. Sum: $\frac{16}{30} = \frac{8}{15}$.
@@ -574,6 +576,8 @@ Could we have used the complement for "at least two"? The complement is "fewer t
 > 6. First pick: red $\frac{5}{13}$, other $\frac{8}{13}$. After red: red $\frac{4}{12}$, other $\frac{8}{12}$. After other: red $\frac{5}{12}$, other $\frac{7}{12}$. Path products over 156: red-red 20, red-other 40, other-red 40, other-other 56. Total: $20 + 40 + 40 + 56 = 156$. Exactly one red: $\frac{80}{156} = \frac{20}{39} \approx 0.513$.
 >
 > 7. All three finish: $\frac{1}{2} \times \frac{2}{3} \times \frac{3}{4} = \frac{6}{24}$. Exactly two: not the third $\frac{1}{2} \times \frac{2}{3} \times \frac{1}{4} = \frac{2}{24}$; not the second $\frac{1}{2} \times \frac{1}{3} \times \frac{3}{4} = \frac{3}{24}$; not the first $\frac{1}{2} \times \frac{2}{3} \times \frac{3}{4} = \frac{6}{24}$. Sum of exactly two: $\frac{11}{24}$. At least two: $\frac{11}{24} + \frac{6}{24} = \frac{17}{24} \approx 0.708$. At least one: $1 - \frac{1}{2} \times \frac{1}{3} \times \frac{1}{4} = \frac{23}{24}$.
+>
+> 8. They contradict each other when exactly one of them tells the truth. The first only: $0.8 \times 0.4 = 0.32$. The second only: $0.2 \times 0.6 = 0.12$. These two cases cannot both happen, so add: $0.44$.
 
 ## Figures
 
