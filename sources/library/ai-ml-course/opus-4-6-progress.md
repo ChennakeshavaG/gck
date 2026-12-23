@@ -166,7 +166,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing
 - [x] introduction-to-statistical-methods/week-05/04-naive-bayes-for-text
 - [x] introduction-to-statistical-methods/week-05/05-random-variables
-- [ ] introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value
+- [x] introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value
 - [ ] introduction-to-statistical-methods/week-05: week page and link check
 
 ## 5. Machine Learning weeks 1 to 5 (existing), then 6 to 8 (new, listed once mapped)

@@ -1,132 +1,261 @@
 ---
-title: "[Draft] Discrete probability distributions, and the expected value"
+title: "Discrete probability distributions, and the expected value"
 date: 2026-11-28
-description: "Which functions can give the probabilities of a random variable and how to check one, the uniform distribution of a fair die, and the expected value: each value times its probability, added, the point where the bars of a distribution balance."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "When a list of probabilities or a formula is a valid distribution, finding a missing probability, the uniform distribution of a fair die, the expected value as each value times its probability added: the balance point."
 ---
 
-A classifier that gives a probability for each class gives a small distribution: one number from 0 to 1 per class, and the numbers add to 1 ([Three kinds of target](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/#three-kinds-of-target-a-class-a-number-a-probability)). A model's score on test rows estimates an expected value: the score is the average of a 1 for each row it gets right and a 0 for each it gets wrong, and with more rows that average comes closer to the model's true accuracy ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). Both rest on two ideas for a random variable: the conditions that make a list of numbers a valid distribution, and the expected value, the centre of a distribution.
+A classifier assigns [one probability per class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/#three-kinds-of-target-a-class-a-number-a-probability): a number from 0 to 1 for each class, adding to 1. That short list of numbers is a small probability distribution. When you measure [accuracy on test rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), you score 1 for each correct prediction and 0 for each wrong one, then average. That average estimates an expected value, and it gets closer to the model's true accuracy with more rows, as long as the rows are independent draws from one distribution.
 
-A [random variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/) $X$ gives each outcome of a random experiment one number. Its distribution gives the probability of each value $x$ that $X$ can take, written $P(X = x)$.
+Two ideas sit under both of those. First, what makes a list of numbers a valid distribution? Second, what is the expected value, the centre of a distribution? This post answers both, for discrete random variables: variables whose values can be listed.
+
+A quick reminder. A [random variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/) $X$ gives [each outcome one number](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#a-number-for-every-outcome). Its [distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#a-random-variable-and-its-distribution) tells you the probability of each value $x$, written $P(X = x)$. Capital $X$ is the variable; small $x$ is one particular value it takes. Everything here uses [discrete random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#discrete-and-continuous). [Continuous ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/) come later.
 
 ## The probability function
 
-The **probability function** of a discrete random variable gives, for each value, the probability that $X$ takes it:
+The **probability function** of a discrete random variable $X$ gives, for each value, the probability that $X$ takes it:
 
 $$
 f(x) = P(X = x)
 $$
 
-Here capital $X$ is the random variable, small $x$ is one of its values, and $f(x)$ is a number from 0 to 1. It is the $p(x)$ of [Random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#a-random-variable-and-its-distribution) under its other common letter: $f(x)$ and $p(x)$ mean the same. It is also called the **probability mass function**, or pmf, because each value of $X$ carries a lump, or mass, of probability. It is sometimes called the probability distribution function as well, but most books keep the name distribution function for a different one, $P(X \le x)$, the probability of $x$ or less, which comes later in the course. In [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), $f$ was a frequency, a count; here $f(x)$ is a probability.
+Here $f(x)$ is a number from 0 to 1. You will also see $p(x)$ used for the same thing; both are shorthand for $P(X = x)$. This post uses $f(x)$.
 
-A distribution can be given as a table of values and their probabilities, as a graph with a bar over each value, or as a formula. A student takes one, two or three attempts to pass a driving test, and $X$ is the number of attempts. Its probability function comes as a formula:
+Another name is the **probability mass function**, or **pmf**. The word "mass" comes from imagining each value as carrying a lump of probability. You may also hear "probability distribution function", but most books reserve "distribution function" for $P(X \le x)$, the probability of $x$ or less, which is the [cumulative distribution function](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/02-the-cumulative-distribution-function/).
 
-$$
-f(x) = \frac{4 - x}{6}, \qquad x = 1, 2, 3
-$$
+One note on notation. In the [post on the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), $f$ stood for a frequency, a count. Here $f(x)$ is a probability. Context tells you which is meant.
 
-Before looking at the figure, work out $f(1)$, $f(2)$ and $f(3)$.
+There are three ways to give a distribution: a formula, a table, or a graph with a bar over each value. Here is an example that shows all three.
 
-```figure
-forms
-The driving test given three ways. The table comes from putting each value of x into the formula; the graph draws one bar per column of the table.
-```
-
-The three forms hold the same information. The formula is the shortest and says how each number is made. The table is the easiest to look a number up in. The graph shows the shape at once: one attempt is the most likely and three the least likely. The formula is part of what the problem gives; nothing in the problem derives it. Where a probability function comes from in the first place is a separate question, taken up further down.
-
-Once the distribution is known, the probability of many other events follows from it. The student passes within two attempts when $X = 1$ or $X = 2$. These two events share no outcome, so their probabilities add, by [the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/#the-addition-rule):
+**The driving test.** A student passes a driving test at the first, second, or third attempt. Let $X$ be the number of attempts. The distribution is given as a formula:
 
 $$
-P(X \le 2) = \frac{1}{2} + \frac{1}{3} = \frac{5}{6}
+f(x) = \frac{4 - x}{6},
+\quad x = 1, 2, 3
 $$
 
-## The two conditions
-
-Not every function on the values of $X$ can be a probability function. Decide for each of three functions on $x = 1, 2, 3$ whether it can be: the driving test's $\frac{4 - x}{6}$, then $\frac{4 - x}{5}$, then $\frac{5 - 2x}{3}$.
-
-```figure
-checks
-Each function's three values laid end to end from 0, against the dashed line at 1. Only (a) ends exactly on the line with no value below 0. In (c) the negative third value steps back to the line, so the values add to exactly 1, but one is below 0.
-```
-
-A function $f$ on the values of a discrete random variable is a valid probability function when it meets two conditions:
+The problem provides this formula; nothing in the problem derives it. To turn it into numbers, put in each value. What are $f(1)$, $f(2)$, and $f(3)$?
 
 $$
 \begin{aligned}
-&f(x) \ge 0 \text{ for every } x \\
+f(1) &= \tfrac{3}{6} = \tfrac{1}{2} \\
+f(2) &= \tfrac{2}{6} = \tfrac{1}{3} \\
+f(3) &= \tfrac{1}{6}
+\end{aligned}
+$$
+
+The figure below shows the same information all three ways.
+
+```figure
+forms
+The driving test distribution given as a formula, a table, and a graph.
+```
+
+The formula is the shortest form and shows how each probability is built. The table is easiest for looking up a single value. The graph shows the shape at a glance: one attempt is most likely, three is least.
+
+Once the distribution is known, probabilities of other events follow by adding $f(x)$ over the values in the event. What is the probability of passing within two attempts? The events $X = 1$ and $X = 2$ [share no outcome, so their probabilities add](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/#the-addition-rule):
+
+$$
+P(X \le 2) = \tfrac{1}{2}
+  + \tfrac{1}{3} = \tfrac{5}{6}
+$$
+
+Watch the boundary. $P(X \le 2)$ includes the value 2, but $P(X < 2) = f(1) = \frac{1}{2}$ does not. As a complement check: $1 - f(3) = 1 - \frac{1}{6} = \frac{5}{6}$, which agrees.
+
+## The two conditions
+
+Before the next figure, try this. Which of the following can be a probability function on $x = 1, 2, 3$?
+
+- (a) $\frac{4 - x}{6}$
+- (b) $\frac{4 - x}{5}$
+- (c) $\frac{5 - 2x}{3}$
+
+A function $f$ on the values of a discrete random variable is a valid probability function exactly when both of these hold:
+
+$$
+\begin{aligned}
+&f(x) \ge 0
+  \text{ for every } x \\
 &\textstyle\sum_x f(x) = 1
 \end{aligned}
 $$
 
-The first says no probability is negative. The second says the probabilities of all the values add to 1; $\sum_x$ means the sum over every value $x$ that $X$ can take. Function (b) fails the second: its values add to $\frac{6}{5}$. Function (c) passes the second and fails the first, since $f(3) = -\frac{1}{3}$, so checking only the total would let it through.
+The first says no probability is negative. The second says the probabilities of all the values add to 1. The notation $\sum_x$ means: sum over every value $x$ that $X$ can take.
 
-The two conditions are the axioms of probability ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)) applied to the events $X = 1$, $X = 2$ and $X = 3$. As [Random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#what-x--1-means) showed, these events share no outcome and together cover the sample space. By the second axiom the probability of each is at least 0, and by the third their probabilities add to the probability of the whole sample space, which the first axiom makes 1. [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/), Example 1, checked lists of probabilities in the same way.
+Why these two? They come from the [axioms of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) applied to the events $X = 1$, $X = 2$, $X = 3$. Those events [share no outcome and together cover the sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#what-x--1-means). Axiom 2 requires each probability to be at least 0. Axiom 3 says their probabilities add to the probability of the whole sample space. And Axiom 1 says that is 1.
 
-The first condition is often written $0 \le f(x) \le 1$. The upper limit is true, and it follows from the two conditions: the values are all at least 0 and add to 1, so none can be more than 1. Checking it does no harm, and it rules out no function that the two conditions let through.
+You often see the first condition written $0 \le f(x) \le 1$. The upper limit is true, and it follows from the two conditions together: if all values are at least 0 and they add to 1, then none can be above 1. Checking it does no harm, but it rules out nothing more.
 
-To check a formula like the driving test's, put each value of $X$ into it, check that each result is at least 0, and check that the results add to 1.
+Now check the three candidates. The steps: put in each value, check that each result is at least 0, and check that the total is 1.
+
+**(a)** Values $\frac{1}{2}, \frac{1}{3}, \frac{1}{6}$. None below 0, and the total is 1. Valid. ([Example 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/#example-1-which-lists-can-be-probabilities) in the worked examples post checks lists of probabilities in the same way.)
+
+**(b)** Values $\frac{3}{5}, \frac{2}{5}, \frac{1}{5}$. None below 0, but the total is $\frac{6}{5}$, not 1. Fails the second condition.
+
+**(c)** Values $1, \frac{1}{3}, -\frac{1}{3}$. The total is exactly 1, but $f(3) = -\frac{1}{3}$. Fails the first condition. If you only checked the total, this one would slip through.
+
+```figure
+checks
+Each function's three values laid end to end from 0, against the dashed line at 1. Only (a) ends on the line with no value below 0. In (c) the first two values run past the line, and the negative third value steps back to it.
+```
+
+The values of $X$ may be negative; probabilities may not. For example, a game where your gain is $-1$, 0, or 2 dollars with probabilities 0.3, 0.2, 0.5 is a valid distribution: none of the probabilities is negative, and they add to 1.
+
+## A missing probability
+
+The total of 1 lets you find one unknown probability. Suppose $X$ is the number of umbrellas a small shop sells in a day:
+
+| $x$ | 0 | 1 | 2 | 3 |
+| --- | --- | --- | --- | --- |
+| $f(x)$ | 0.1 | 0.3 | ? | 0.2 |
+
+What is $f(2)$?
+
+$$
+\begin{aligned}
+f(2) &= 1 - (0.1 + 0.3 + 0.2) \\
+&= 0.4
+\end{aligned}
+$$
+
+```figure
+missing
+The four probabilities laid end to end, with the gap left for f(2).
+```
+
+Since 0.4 is at least 0, the table is valid. From here, $P(X \ge 2) = 0.4 + 0.2 = 0.6$, but $P(X > 2) = 0.2$ because the value 2 is left out.
+
+**An unknown constant works the same way.** Take the driving test with $k$ in place of $\frac{1}{6}$: $f(x) = k(4 - x)$ for $x = 1, 2, 3$. Set the total to 1 and solve:
+
+$$
+\begin{aligned}
+3k + 2k + k &= 1 \\
+6k &= 1,
+  \quad k = \tfrac{1}{6}
+\end{aligned}
+$$
+
+So the 6 under $4 - x$ is the total $3 + 2 + 1$. Dividing by that total is what forces the values to add to 1.
+
+After finding $k$, always put it back and check the first condition too. Consider $f(x) = k(5 - 2x)$ for $x = 1, 2, 3$. Setting the total to 1 gives $3k + k - k = 3k = 1$, so $k = \frac{1}{3}$. But that is function (c) from above, with $f(3) = -\frac{1}{3}$. No other $k$ gives a total of 1, so no $k$ makes this formula valid.
+
+For more tables like these, with the mean and variance included, see the [post on expectation rules and variance](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/01-expectation-rules-and-variance/).
 
 ## The discrete uniform distribution
 
-The simplest distribution given by a formula gives every value the same probability. When $X$ can take $n$ values and all are equally likely, each has probability $\frac{1}{n}$:
+When $X$ has a finite number $n$ of values and all are equally likely, each one has probability $\frac{1}{n}$:
 
 $$
 f(x) = \frac{1}{n}
 $$
 
-Here $n$ is the number of values $X$ can take. This is the **discrete uniform distribution**. It meets both conditions: $\frac{1}{n}$ is positive, and $n$ values of $\frac{1}{n}$ add to 1.
+This is the **discrete uniform distribution**. It is valid because $\frac{1}{n} > 0$, and $n$ copies of $\frac{1}{n}$ add to 1.
 
-The number on a fair die is the standard example: $n = 6$, and $f(x) = \frac{1}{6}$ for $x = 1, 2, \dots, 6$, six bars of one height, as drawn in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) and again below. The numbering of the 36 pairs of two dice in [Random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/) is uniform with $n = 36$: each number from 1 to 36 names one pair and has probability $\frac{1}{36}$. The sum of two dice is not uniform: a sum of 7 comes from 6 of the 36 pairs and a sum of 2 from only 1, as [The sum of two dice](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#the-sum-of-two-dice) draws and [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/), Example 2, counts.
+A fair die is the standard example: $n = 6$, $f(x) = \frac{1}{6}$ for $x = 1, \dots, 6$, [six bars of equal height](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). The [36 pairs of two fair dice](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/), numbered 1 to 36, are also uniform: $n = 36$, each with probability $\frac{1}{36}$.
 
-A fair coin with tail 1 and head 0 is uniform with $n = 2$. It is also the simplest case of the **Bernoulli distribution**, named on [the week 1 page](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/): a variable with the values 0 and 1, taking 1 with probability $p$ and 0 with probability $1 - p$, for any $p$ from 0 to 1.
+But the [sum of two fair dice](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#the-sum-of-two-dice) is not uniform. The value 7 comes from 6 of the 36 pairs, while 2 comes from only 1. (The count of pairs for each sum is [Example 2](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/#example-2-the-sum-of-two-dice) in the worked examples.)
+
+A fair coin with tail = 0 and head = 1 is uniform with $n = 2$. (The post on random variables numbered the sides the other way round, heads 0 and tails 1. Either choice is allowed, and for a fair coin the distribution is the same.) That coin is also a special case of the [**Bernoulli distribution**](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions/), which has values 0 and 1, with 1 having probability $p$ and 0 having probability $1 - p$, for any $p$ from 0 to 1. The Bernoulli is uniform only when $p = \frac{1}{2}$.
 
 ## Where a distribution comes from
 
-How the probability function is found depends on the situation. For a die, symmetry gives it: six faces that nothing tells apart get equal shares. For the driving test it was given. For most real quantities, building a distribution from nothing is hard, so statistics keeps a set of standard families, each suited to one kind of situation. The binomial distribution counts successes in a fixed number of tries, the Poisson distribution counts events in a stretch of time, the normal distribution describes measurements that cluster round an average, and Student's t distribution is used for a mean estimated from a small sample. The normal and t distributions are [continuous](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#discrete-and-continuous). All four come later in the course, as the third module on [the week 1 page](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/) lists, and the skill to learn with them is choosing the family that fits a problem, much as a Java programmer picks the standard collection that fits an access pattern in place of writing a new one.
+Where does a distribution come from? It depends on the situation. A fair die: symmetry, six faces nothing tells apart, so equal shares. The driving test: the formula was given. The sum of two dice: counting equally likely outcomes.
+
+For most real quantities, a distribution is hard to build from nothing. Instead, you pick from standard families, each suited to one kind of situation. Think of it like choosing a standard collection in Java that fits your access pattern, rather than writing a new data structure from scratch.
+
+The main discrete families:
+
+- [Bernoulli](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions/): one trial with two outcomes.
+- [Binomial](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions/): number of successes in a fixed number of independent trials, with the same chance each time.
+- [Poisson](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/01-the-poisson-distribution/): number of events in a stretch of time or space, at a steady average rate.
+
+The main [continuous](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/) families:
+
+- [Normal](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/): measurements that cluster round an average, symmetric.
+- Continuous uniform: every equal stretch of an interval is equally likely.
+- Exponential: waiting time until the next event, at a steady rate.
+- Student's t: used for a mean estimated from a small sample of normal data when the population's spread is not known.
 
 ## The expected value
 
-A distribution has a centre, as a data set does. The mean of a random variable locates its centre, the point where it balances, so it is a measure of central tendency in the sense of [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/). It is called the **expected value** or **expectation** of $X$, and it is each value times its probability, added up:
+A distribution, like a data set, has a centre. The [mean of a data set](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) is the point where the data balances. The mean of a random variable is the same idea applied to a distribution: the point where it balances. It is a measure of central tendency.
+
+The formal name is the **expected value**, or **expectation**, or simply the mean of $X$:
 
 $$
-E(X) = \mu = \sum_x x \, f(x)
+E(X) = \mu
+  = \sum_x x \, f(x)
 $$
 
-Here the sum runs over every value $x$ that $X$ can take, $f(x)$ is the probability of that value, and $\mu$ (mu) is the same number under the letter used for a mean. Before reading on, work out $E(X)$ for one fair die.
+The sum runs over every value $x$ that $X$ can take. Each term $x \, f(x)$ is a value times its probability. Add them all up and you get the expected value. The letter $\mu$ (mu) is the same number, written with the standard letter for a mean.
+
+Written with the event in full, the formula is $E(X) = \sum_x x \, P(X = x)$, which says exactly the same thing.
+
+What is $E(X)$ for one fair die?
 
 $$
 \begin{aligned}
 E(X) &= \textstyle\sum_x x \cdot \tfrac{1}{6} \\
-&= (1 + 2 + \dots + 6) \times \tfrac{1}{6} \\
+&= (1 + 2 + \dots + 6)
+  \times \tfrac{1}{6} \\
 &= \tfrac{21}{6} = 3.5
 \end{aligned}
 $$
 
+Since every value has the same probability $\frac{1}{6}$, it factors out, leaving the sum of the faces divided by 6.
+
 ```figure
 die
-The six equal bars of a fair die balance at 3.5, halfway between the faces 3 and 4.
+Six equal bars balancing at 3.5, halfway between face 3 and face 4.
 ```
 
-No face of the die shows 3.5, and no roll can give it. An expected value need not be a value $X$ can take, in the same way that the mean of the ten mornings in [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) was 39.6 minutes though every time was a whole minute. "Expected" here names the probability-weighted average, the centre of the distribution; it is not the value to expect on any one roll. The Machine Learning notes use "expected value" in the sense of testing, for the answer a test asserts beside the actual one ([Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)), which is a different meaning.
+No face shows 3.5. An expected value need not be a value $X$ can take. This is like the [mean of ten mornings](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) being 39.6 minutes, even though every time was a whole number of minutes.
+
+The word "expected" can mislead. The expected value is the average weighted by probability, not the value you should expect on any single roll. It is also unrelated to "expected value" in software testing, where it means the answer a test asserts [beside](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) the [actual one](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/).
+
+The unit of $E(X)$ is the unit of $X$: attempts, umbrellas, dollars.
+
+One subtlety. When $X$ has a finite list of values, $E(X)$ always exists. When the list is infinite, the sum has to settle to a finite number, and for some distributions it does not.
 
 ## The expected value and the plain average
 
-Expectation, mean and average are often used as one word, and for the die they give one number. For the driving test, work out $E(X)$ before looking at the figure, and compare it with the plain average of the values 1, 2 and 3, which is 2.
+Expectation, mean, average: these words are often used interchangeably, and for the fair die they give the same answer. That is not always the case.
+
+What is $E(X)$ for the driving test? The plain average of the values 1, 2, 3 is 2. Is the expected value also 2?
+
+$$
+\begin{aligned}
+E(X) &= 1 \cdot \tfrac{1}{2}
+  + 2 \cdot \tfrac{1}{3}
+  + 3 \cdot \tfrac{1}{6} \\
+&= \tfrac{3}{6} + \tfrac{4}{6}
+  + \tfrac{3}{6} \\
+&= \tfrac{10}{6}
+  = \tfrac{5}{3} \approx 1.67
+\end{aligned}
+$$
 
 ```figure
 drive
-The expected value of the driving test in two steps: multiply each value by its probability, then add. The result, 5/3, is about 1.67 attempts.
+The expected value computed in two steps: multiply each value by its probability, then add.
 ```
 
-The expected value, $\frac{5}{3} \approx 1.67$ attempts, is below the plain average of 2. The plain average gives each value the same weight, $\frac{1}{3}$. The expected value weights each value by its probability, and half the weight sits on one attempt, so the centre moves towards 1. For the die the two agree because its six values are equally likely: with every $f(x) = \frac{1}{n}$, the sum $\sum x \, f(x)$ becomes $\frac{1}{n} \sum x$, the plain average. When the probabilities differ, the two usually differ too. A distribution symmetric about its middle value is an exception, and a question at the end tries one.
+The expected value is $\frac{5}{3}$ attempts, which is below 2. The plain average gives each of the three values the same weight of $\frac{1}{3}$. The expected value gives each value its own probability as weight. Half the total weight sits on the value 1, so the centre is pulled towards it.
 
-The expected value is the mean of a data set in which each value turns up in proportion to its probability. Twelve made-up students match the driving test exactly: 6 passed at the first attempt, 4 at the second and 2 at the third.
+When the values are equally likely, every $f(x) = \frac{1}{n}$, the formula becomes $\sum x \, f(x) = \frac{1}{n} \sum x$, which is the plain average. That is why the die gives 3.5 either way. With unequal probabilities the two usually differ, though not always: a distribution symmetric about its middle value is an exception (see question 2 below).
+
+**Twelve students.** Imagine twelve students whose results match the driving test distribution exactly: 6 pass at the first attempt, 4 at the second, 2 at the third.
 
 ```figure
 twelve
-Twelve students as data, and the distribution, on one axis. The shares 6, 4 and 2 of 12 are the probabilities 1/2, 1/3 and 1/6, so the mean of the data and the expected value are both 5/3. The ring marks the plain average of the values, 2.
+Twelve students as dots above, the distribution as bars below, sharing one axis.
 ```
 
-The students' mean, 20 attempts over 12 students, is the mean of a frequency table, which [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) worked as $\sum fx / N$. Here the count of a value $x$ is written $n_x$, to keep $f$ for probabilities, and $N$ is the number of observations. Column by column, the data against the probability function, the pmf:
+The shares are $\frac{6}{12}, \frac{4}{12}, \frac{2}{12}$, which simplify to $\frac{1}{2}, \frac{1}{3}, \frac{1}{6}$. Both centres land at $\frac{5}{3}$. The ring on the axis marks the plain average of the values, 2, which is to the right.
+
+The total number of attempts is $6 \times 1 + 4 \times 2 + 2 \times 3 = 20$. The mean is $\frac{20}{12} = \frac{5}{3}$. That is the [mean of a frequency table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), $\sum fx / N$. (Here the count of value $x$ is written $n_x$, to keep $f$ for probabilities, and $N$ is the number of observations.)
+
+The two formulas are really one, with two kinds of weight:
 
 | | Data | pmf |
 | --- | --- | --- |
@@ -134,24 +263,26 @@ The students' mean, 20 attempts over 12 students, is the mean of a frequency tab
 | Weights add to | 1 | 1 |
 | Centre, driving test | $20/12$ | $5/3$ |
 
-Each centre is every value times its weight, added:
-
 $$
 \begin{aligned}
-\text{data: } & \textstyle\sum_x x \, n_x / N \\
-\text{distribution: } & \textstyle\sum_x x \, f(x)
+\text{data: }
+  & \textstyle\sum_x x \, n_x / N \\
+\text{distribution: }
+  & \textstyle\sum_x x \, f(x)
 \end{aligned}
 $$
 
-The two formulas are one formula with a different weight. For real data the shares only come close to the probabilities. By the law of large numbers ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)), each share $n_x / N$ tends to $f(x)$ as the trials grow, so the average tends to $\sum x \, f(x)$. So the expected value is the long-run average: over thousands of students taking this test, the average number of attempts would come close to 1.67.
+In real data, the shares only come close to the probabilities. The [law of large numbers](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/#the-law-of-large-numbers) says that with independent trials run the same way, each share $n_x / N$ tends to $f(x)$ as $N$ grows. So the sample average tends to $\sum x \, f(x)$. The expected value is the long-run average. Thousands of students taking this test would average close to 1.67 attempts.
 
-In the lower panel of the twelve students' figure, the bars balance on a pivot at $\frac{5}{3}$. It is the picture of the mean in [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), where a ruler with weights on it balances at the mean: here each bar is a weight as heavy as its probability, and the tall bar at 1 pulls the balance point left of the middle value, 2.
+The balance picture works the same way as the [ruler with weights](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) from the mean post. Each bar is a weight as heavy as its probability. The pivot sits at $\frac{5}{3}$. The tall bar at 1 pulls it to the left of 2.
 
-The letter $\mu$ is the population mean of [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), and for a reason. If $X$ is one value picked at random from a population, with every member equally likely to be picked, then $f(x)$ is the share of the population with the value $x$, and $E(X)$ is the population mean $\mu$.
+Why the letter $\mu$? Pick one member at random from a population, every member equally likely, and let $X$ be its value. Then $f(x)$ is the share of the population with value $x$, and $E(X)$ is the [population mean $\mu$](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/).
 
 ## Drag the probabilities
 
-The demo starts from the driving test. Dragging a bar changes its probability, and the other bars grow or shrink in proportion, so the probabilities still add to 1 and none falls below 0. Every position is therefore a valid distribution, and the line and the triangle under the axis mark its true expected value. Before dragging, predict which way the balance point moves when the bar at 3 grows.
+If you increase the bar at 3, which way does the balance point move?
+
+The demo below starts at the driving test. Drag any bar to change its probability; the other bars grow or shrink in proportion so that the total stays 1 and no probability goes below 0. Every position is a valid distribution. The line and triangle under the axis mark $E(X)$. Two buttons reset it to the driving test and to a fair die.
 
 ```js canvas title="Drag the probabilities" size=340x320 hide-code
 // A distribution as bars, one per value of X. Drag a bar up or down to
@@ -318,51 +449,122 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 //
 draw();
 ```
 
-The balance point follows the weight. It moves towards whichever value gains probability, it stays between the smallest and the largest value, and with all the weight on one value it sits on that value. Six equal bars, the die, balance at 3.5.
+The balance point moves right: it follows the weight, towards the value that gains probability. It always sits between the smallest and the largest value. Put all the weight on a single value and it sits there. Set six equal bars and it lands at 3.5.
 
-## Small x and capital X
+(The bar labels are rounded to two decimal places, so they may not add to exactly 1 on screen.)
 
-As in [Random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/#a-number-for-every-outcome), capital $X$ is the random variable and small $x$ one value it takes, such as 2 attempts. $E(X)$ is the expected value of $X$: one number, a property of the whole distribution, and neither letter on its own names it. With the event written in full, the same formula reads
+## $X$, $x$, and $E(X)$: three different things
 
-$$
-E(X) = \sum_x x \, P(X = x)
-$$
+It is worth pausing on the notation, because the three look similar but mean different things. $X$ is the [random variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/). Small $x$ is one value it takes, such as 2 attempts. $E(X)$ is a single number that belongs to the whole distribution. So small $x$ is not the random variable, and capital $X$ is not the expected value.
 
-that is, for each value $x$, multiply it by the probability that $X$ equals $x$, and add. $x \, f(x)$ is the shorter way to write each term.
+## What comes next
 
-The expected value has rules that make it quick to find for a variable built from another, such as $E(aX) = a \, E(X)$ for a constant $a$ and $E(X + b) = E(X) + b$ for a constant $b$. For two random variables $X$ and $Y$ there are two cautions: $E(X/Y)$ is not in general $E(X)/E(Y)$, and $E(XY)$ is not $E(X)\,E(Y)$ unless $X$ and $Y$ are independent. A distribution also has a spread, its variance. These rules and the variance come in week 6.
+The [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/01-expectation-rules-and-variance/) covers rules for scaling and shifting: $E(aX) = a\,E(X)$ and $E(X + b) = E(X) + b$ for constants $a$ and $b$.
+
+Two cautions from the same post. $E(X/Y)$ is not in general $E(X)/E(Y)$. And $E(XY)$ is not in general $E(X)\,E(Y)$; it is when $X$ and $Y$ are independent.
+
+That post also introduces variance, the spread of a distribution around its expected value.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $X$ | "X", a random variable (capital) |
+| $x$ | "x", one value it takes (small) |
+| $P(X = x)$ | "probability that X equals x" |
+| $f(x)$, $p(x)$ | "f of x", "p of x", both short for $P(X = x)$ |
+| $\sum_x$ | "sum over x", over every value $X$ can take |
+| $n$ | "n", how many values $X$ can take, in the uniform distribution |
+| $k$ | "k", a constant to be found |
+| $E(X)$ | "E of X", expected value of $X$ |
+| $\mu$ | "mu", the same number, the mean |
+| $n_x$ | "n sub x", how many observations have the value $x$ |
+| $N$ | "N", number of observations |
 
 ## What to remember
 
-- The probability function $f(x) = P(X = x)$, or pmf, gives each value of a discrete random variable its probability. It can be given as a table, a graph or a formula.
-- It is valid when $f(x) \ge 0$ for every $x$ and $\sum f(x) = 1$. Both checks are needed: a function can add to 1 and still have a negative value. That no value is above 1 follows from the two.
-- The discrete uniform distribution gives each of $n$ equally likely values $f(x) = \frac{1}{n}$, as a fair die does with $n = 6$.
-- The expected value $E(X) = \sum x \, f(x)$ is each value times its probability, added: the point where the bars balance. It need not be a value $X$ can take; for a die it is 3.5.
-- It is a probability-weighted average. It equals the plain average of the values when they are equally likely, and in general it does not: the driving test gives $\frac{5}{3}$ attempts, not 2.
-- It is the long-run average of many observations, by the law of large numbers.
-- $E(X)$ is one number, a property of the whole distribution: neither the random variable $X$ nor a value $x$.
+- $f(x) = P(X = x)$, the probability function or pmf. It can be given as a table, graph, or formula.
+- Valid when every $f(x) \ge 0$ and $\sum f(x) = 1$. Both checks are needed. None above 1 follows from the two.
+- Missing probability: 1 minus the rest. Unknown $k$: set the total to 1, solve, then check no probability is negative.
+- Discrete uniform: $n$ equally likely values, $f(x) = \frac{1}{n}$.
+- $E(X) = \sum x \, f(x)$: each value times its probability, added. The balance point. It need not be a value $X$ can take: 3.5 for a die.
+- Equals the plain average when the values are equally likely; otherwise usually not: $\frac{5}{3}$ against 2 for the driving test.
+- The long-run average of many independent observations.
 
 ## Test yourself
 
-1. Is $f(x) = \frac{x}{10}$, for $x = 1, 2, 3, 4$, a probability function? If it is, find $E(X)$.
-2. A fair coin is tossed twice, and $X$ is the number of heads. Write the distribution of $X$ as a table, sketch it as bars, and find $E(X)$. Compare it with the plain average of the values.
-3. Find the error: "A spinner lands on 1, 2 or 10 with probabilities 0.5, 0.3 and 0.2, so its expected value is $(1 + 2 + 10) / 3 \approx 4.33$."
-4. In [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), 20 people said how many cups of coffee they drink a day: 4 said 0, 7 said 1, 6 said 2 and 3 said 3. One of the 20 is picked at random, and $X$ is their number of cups. Write the distribution of $X$, check it, and find $E(X)$.
-5. Give probabilities for the values 1, 2 and 3 that make a valid distribution with $E(X) = 2.5$.
-6. Sketch the driving test's three bars from memory, mark where they balance, and say why that point is left of 2.
+**1.** Is $f(x) = \frac{x}{10}$, for $x = 1, 2, 3, 4$, a valid probability function? If so, find $E(X)$.
+
+**2.** A fair coin is tossed twice. Let $X$ be the number of heads. Write the distribution as a table, sketch the bars, and find $E(X)$. Compare it with the plain average of the values 0, 1, 2.
+
+**3.** Find the error: "A spinner lands on 1, 2, or 10 with probabilities 0.5, 0.3, and 0.2, so its expected value is $(1 + 2 + 10)/3 \approx 4.33$."
+
+**4.** In the [coffee survey](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), 20 people were asked how many cups of coffee they drink a day: 4 said 0, 7 said 1, 6 said 2, 3 said 3. One of the 20 is picked at random and $X$ is their number of cups. Write the distribution, check it, and find $E(X)$.
+
+**5.** $X$ takes the values 1, 2, 3, 4 with $f(x) = k(5 - x)$. Find $k$, then $P(X > 2)$ and $E(X)$.
+
+**6.** Find probabilities for the values 1, 2, 3 that make a valid distribution with $E(X) = 2.5$.
+
+**7.** From memory: sketch the driving test's three bars, mark the balance point, and explain why it is to the left of 2.
 
 > **Answers.**
 >
-> 1. The values are $\frac{1}{10}, \frac{2}{10}, \frac{3}{10}, \frac{4}{10}$: none is below 0, and they add to $\frac{10}{10} = 1$, so it is valid. $E(X) = \frac{1 + 4 + 9 + 16}{10} = 3$.
-> 2. The four results HH, HT, TH, TT are equally likely, so $P(X = 0) = \frac{1}{4}$, $P(X = 1) = \frac{2}{4} = \frac{1}{2}$ and $P(X = 2) = \frac{1}{4}$: three bars, the middle one twice as tall. $E(X) = 0 + \frac{1}{2} + \frac{2}{4} = 1$. The plain average of 0, 1 and 2 is also 1, though the values are not equally likely: the bars are symmetric about 1, so they balance there.
-> 3. Dividing by 3 treats the three values as equally likely, and they are not. Each value is weighted by its probability: $1 \times 0.5$, $2 \times 0.3$ and $10 \times 0.2$ are 0.5, 0.6 and 2, which add to $E(X) = 3.1$.
-> 4. $P(X = 0) = \frac{4}{20} = 0.2$, $P(X = 1) = 0.35$, $P(X = 2) = 0.3$ and $P(X = 3) = 0.15$. None is negative and they add to 1. Each value times its probability gives 0, 0.35, 0.6 and 0.45, so $E(X) = 1.4$ cups, the mean of the 20 answers, $\frac{28}{20}$: for one member picked at random, the expected value is the population mean $\mu$.
-> 5. One answer: $f(1) = 0$, $f(2) = \frac{1}{2}$, $f(3) = \frac{1}{2}$, which gives $1 + 1.5 = 2.5$. Another: $\frac{1}{6}, \frac{1}{6}, \frac{4}{6}$, which gives $\frac{1 + 2 + 12}{6} = \frac{15}{6} = 2.5$.
-> 6. Bars of $\frac{1}{2}$, $\frac{1}{3}$ and $\frac{1}{6}$ over 1, 2 and 3, balancing at $\frac{5}{3} \approx 1.67$. Half the probability sits on 1, and only $\frac{1}{6}$ on 3, so the weight on the left pulls the balance point below the middle value.
+> **1.** The values are $\frac{1}{10}, \frac{2}{10}, \frac{3}{10}, \frac{4}{10}$. None is below 0, and the total is $\frac{10}{10} = 1$. Valid. $E(X) = \frac{1 + 4 + 9 + 16}{10} = \frac{30}{10} = 3$.
+>
+> **2.** The equally likely outcomes are HH, HT, TH, TT. So $P(X = 0) = \frac{1}{4}$, $P(X = 1) = \frac{1}{2}$, $P(X = 2) = \frac{1}{4}$. The middle bar is twice as tall as the others.
+>
+> $$
+> \begin{aligned}
+> E(X) &= 0 \cdot \tfrac{1}{4} + 1 \cdot \tfrac{1}{2} + 2 \cdot \tfrac{1}{4} \\
+> &= 0 + \tfrac{1}{2} + \tfrac{1}{2} = 1
+> \end{aligned}
+> $$
+>
+> The plain average of 0, 1, 2 is also 1. The values are not equally likely, yet the two agree because the bars are symmetric about 1.
+>
+> **3.** Dividing by 3 treats the values as equally likely, but they are not. The correct calculation uses each value times its probability:
+>
+> $$
+> \begin{aligned}
+> E(X) &= 1 \times 0.5 + 2 \times 0.3 \\
+> &\quad + 10 \times 0.2 \\
+> &= 0.5 + 0.6 + 2 = 3.1
+> \end{aligned}
+> $$
+>
+> **4.** The probabilities are $0.2, 0.35, 0.3, 0.15$ for $x = 0, 1, 2, 3$. None is negative, and the total is 1.
+>
+> $$
+> \begin{aligned}
+> E(X) &= 0 \times 0.2 + 1 \times 0.35 \\
+> &\quad + 2 \times 0.3 \\
+> &\quad + 3 \times 0.15 \\
+> &= 0.35 + 0.6 + 0.45 \\
+> &= 1.4 \text{ cups}
+> \end{aligned}
+> $$
+>
+> This equals the mean of the 20 answers, $\frac{28}{20}$, the population mean $\mu$ of these 20 people.
+>
+> **5.** The total is $4k + 3k + 2k + k = 10k$. Setting it to 1 gives $k = 0.1$. The probabilities are $0.4, 0.3, 0.2, 0.1$, all non-negative. $P(X > 2) = 0.2 + 0.1 = 0.3$ (the value 2 is left out).
+>
+> $$
+> \begin{aligned}
+> E(X) &= 1 \times 0.4 + 2 \times 0.3 \\
+> &\quad + 3 \times 0.2 + 4 \times 0.1 \\
+> &= 0.4 + 0.6 + 0.6 + 0.4 \\
+> &= 2
+> \end{aligned}
+> $$
+>
+> **6.** One answer: $0, \frac{1}{2}, \frac{1}{2}$, giving $E(X) = 0 + 1 + 1.5 = 2.5$. Another: $\frac{1}{6}, \frac{1}{6}, \frac{4}{6}$, giving $E(X) = \frac{1 + 2 + 12}{6} = \frac{15}{6} = 2.5$.
+>
+> **7.** Three bars of height $\frac{1}{2}, \frac{1}{3}, \frac{1}{6}$ over the values 1, 2, 3, with the balance point at $\frac{5}{3} \approx 1.67$. It is to the left of 2 because half the probability sits on the value 1, and only $\frac{1}{6}$ on 3, pulling the centre towards the low end.
 
 ## Figures
 
@@ -433,6 +635,28 @@ The expected value has rules that make it quick to find for a variable built fro
   <path class="fig-line" d="M264 171 V176"/>
   <path class="checks-hi" d="M214 180 L222 175 V177 H264 V183 H222 V185 Z"/>
   <text class="fig-note" x="268" y="184">−1/3</text>
+</svg>
+```
+
+```html figure=missing
+<svg viewBox="0 0 300 112" role="img" aria-label="Four probabilities laid end to end on a line from 0 to 1: f(0) is 0.1, f(1) is 0.3, then a gap with a dashed outline for f(2), then f(3), 0.2, ending at 1. The gap is 0.4 wide, which is 1 minus 0.1, 0.3 and 0.2.">
+  <style>.missing-seg { fill: var(--surface); stroke: var(--muted); } .missing-gap { fill: none; stroke: var(--accent); stroke-dasharray: 4 3; } .missing-acc { fill: var(--accent); }</style>
+  <text class="fig-note" x="37.5" y="16" text-anchor="middle">f(0)</text>
+  <rect class="missing-seg" x="25" y="24" width="25" height="26"/>
+  <text class="fig-note" x="37.5" y="41" text-anchor="middle">0.1</text>
+  <text class="fig-note" x="87.5" y="16" text-anchor="middle">f(1)</text>
+  <rect class="missing-seg" x="50" y="24" width="75" height="26"/>
+  <text class="fig-note" x="87.5" y="41" text-anchor="middle">0.3</text>
+  <text class="fig-note" x="175" y="16" text-anchor="middle">f(2)</text>
+  <rect class="missing-gap" x="125" y="24" width="100" height="26"/>
+  <text class="fig-note missing-acc" x="175" y="41" text-anchor="middle">?</text>
+  <text class="fig-note" x="250" y="16" text-anchor="middle">f(3)</text>
+  <rect class="missing-seg" x="225" y="24" width="50" height="26"/>
+  <text class="fig-note" x="250" y="41" text-anchor="middle">0.2</text>
+  <path class="fig-line" d="M25 54 V60 M275 54 V60 M25 57 H275"/>
+  <text class="fig-note" x="25" y="74" text-anchor="middle">0</text>
+  <text class="fig-note" x="275" y="74" text-anchor="middle">1</text>
+  <text class="fig-text missing-acc" x="150" y="100" text-anchor="middle">1 − 0.6 = 0.4</text>
 </svg>
 ```
 
