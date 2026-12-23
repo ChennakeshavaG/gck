@@ -1,21 +1,35 @@
 ---
-title: "[Draft] Finding the lowest point: slope, minima and the cost surface"
+title: "Finding the lowest point: slope, minima and the cost surface"
 date: 2026-11-21
-description: "The slope of the cost curve at a point says on which side its lowest point lies: where the slope is positive, move left; where it is negative, move right. With two parameters the curve becomes a bowl, read from above as contour lines."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How the slope of the cost curve points towards the best parameters, and what changes with two parameters."
 ---
 
-Training a linear regression means finding the parameters with the lowest cost $J(\theta)$, the number that says how far a line's predictions are from the true values ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). Drawn against a parameter, the cost is a convex curve, a single U, and the best line is at its bottom. Finding the bottom needs the curve's slope, which can be measured at any point: its sign says on which side the lowest point lies. Gradient descent, the step by step method of training, is built on that.
+Training a linear regression model means finding the parameters that make the [cost $J(\theta)$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) as small as possible. The cost is a single number: half the mean of the squared gaps between the line's predictions and the true values. The data is fixed, so $J$ depends on the parameters alone. Plot the cost against one parameter and the result is a U-shaped curve, [convex](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/), with the best parameter value sitting at the bottom.
 
-The example is the five deliveries of [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/): the distance in kilometres, $x$, and the time taken in minutes, $y$.
+The question is how to find that bottom from wherever you happen to start. The slope of the curve at the current point can be measured, and its sign tells you which side the bottom is on. Gradient descent is built on exactly this idea. This post works through the slope, what it means at a minimum, and what changes when the model has more than one parameter.
 
-## One line, one point on the cost curve
+## Five deliveries, three lines
 
-```figure
-lines
-Top: five deliveries and three lines through the point (3, 7). Bottom: the cost of each line, one point each. The costs lie on a U whose lowest point is the line of slope 2.
-```
+The example from the [scoring post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/) returns here: five deliveries, with distance in kilometres as [the independent variable $x$ and time in minutes as the dependent variable $y$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/).
 
-A line has two parameters, the intercept $\theta_0$ and the slope $\theta_1$ ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). To draw the cost against one of them, the other has to be tied down. Here every line passes through $(3, 7)$, the mean distance and the mean time, so the slope alone decides the line, and the prediction is $\hat{y} = 7 + \theta_1 (x - 3)$. With slope 0 the line is flat at 7 minutes. The table shows the squared gap at each delivery:
+| km | min |
+| --- | --- |
+| 1 | 4 |
+| 2 | 3 |
+| 3 | 7 |
+| 4 | 11 |
+| 5 | 10 |
+
+The mean distance is 3 and the mean time is 7. A line through the data has two parameters: an [intercept $\theta_0$ and a slope $\theta_1$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/). To draw the cost against just one of them, the other has to be tied down. A good way to do that: consider only lines that pass through $(3, 7)$, the point of the two means. This is a fair choice, because the best least-squares line with an intercept always passes through the point of means. With that constraint the slope alone decides the line:
+
+$$
+\hat{y} = 7 + \theta_1(x - 3)
+$$
+
+The intercept follows: $\theta_0 = 7 - 3\theta_1$.
+
+Start with $\theta_1 = 0$, a flat line at 7 minutes. Every prediction is 7, regardless of distance.
 
 | km | min | line | square |
 | --- | --- | --- | --- |
@@ -25,82 +39,154 @@ A line has two parameters, the intercept $\theta_0$ and the slope $\theta_1$ ([L
 | 4 | 11 | 7 | 16 |
 | 5 | 10 | 7 | 9 |
 
-The squares add to 50, and with $n = 5$ rows the cost is $J = 50 / (2 \times 5) = 5$. Slope 2 leaves squares of 1, 4, 0, 4 and 1, so $J = 10 / 10 = 1$, and slope 4 costs 5 again. For any slope, the gap at a row is $(y - 7) - \theta_1 (x - 3)$. The $y - 7$ are $-3, -4, 0, 4, 3$ and the $x - 3$ are $-2, -1, 0, 1, 2$: the squares of the first add to 50, their products to 20, and the squares of the second to 10. So the sum of squares is $50 - 2 \times 20\,\theta_1 + 10\theta_1^2$, which gives
+The squared gaps add to 50. With $n = 5$ rows, the cost is $J = 50 / (2 \times 5) = 5$.
+
+Now try $\theta_1 = 2$. The line rises 2 minutes per kilometre through $(3, 7)$: predictions are 3, 5, 7, 9, 11. The squared gaps are 1, 4, 0, 4, 1, adding to 10. The cost is $J = 10/10 = 1$.
+
+And $\theta_1 = 4$: predictions are $-1$, 3, 7, 11, 15. Squared gaps: 25, 0, 0, 0, 25, adding to 50, so $J = 5$ again, the same as the flat line.
+
+```figure
+lines
+Top: the five deliveries and the lines of slope 0, 2 and 4, all through the point 3 km, 7 minutes. Bottom: the cost of each line plotted against its slope. The three points lie on a U, lowest at slope 2.
+```
+
+The bottom panel shows each line as a single point on a cost curve. The line of slope 2 sits at the bottom, with the lowest cost.
+
+## The cost as a formula
+
+For any slope $\theta_1$, the gap at a row is $(y - 7) - \theta_1(x - 3)$. The five values of $y - 7$ are $-3, -4, 0, 4, 3$, and the five values of $x - 3$ are $-2, -1, 0, 1, 2$.
+
+Three sums are needed to expand the squared gaps:
+
+- Squares of the $y - 7$ values: $9 + 16 + 0 + 16 + 9 = 50$.
+- Products $(y - 7)(x - 3)$: $6 + 4 + 0 + 4 + 6 = 20$.
+- Squares of the $x - 3$ values: $4 + 1 + 0 + 1 + 4 = 10$.
+
+Squaring each gap and adding gives $50 - 2 \times 20\,\theta_1 + 10\,\theta_1^2$. Dividing by $2n = 10$ produces:
+
+$$
+5 - 4\theta_1 + \theta_1^2
+$$
+
+which is the same as
 
 $$
 J(\theta_1) = (\theta_1 - 2)^2 + 1
 $$
 
-The lowest cost is 1, at $\theta_1 = 2$. It is above zero because the five dots do not lie on one line.
+The lowest cost is 1, at $\theta_1 = 2$. A squared term is never negative and equals zero only when its inside is zero, so no other slope can do better. The minimum cost is above zero because the five dots do not lie perfectly on one straight line.
 
-Two slopes appear from here on: $\theta_1$, the slope of a line through the deliveries, is a position along the cost curve's horizontal axis, and the slope of the cost curve is how steeply $J$ rises or falls there.
+## Two different slopes
+
+Before going further, a word that will save confusion. From here on there are two slopes to keep track of. One is $\theta_1$, the slope of a line drawn through the deliveries: it is a position on the horizontal axis of the cost curve. The other is the slope of the cost curve itself: how steeply $J$ is rising or falling at that position. The two are different quantities, and they will appear side by side in the next section.
 
 ## The slope of a curve at a point
 
-```figure
-tangent
-The cost curve with its tangent at three points. The curve falls where the tangent's slope is negative, is flat at the lowest point, and rises where the slope is positive.
-```
+A [straight line has a single slope](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/): rise over run, how far up for each unit across. A line that climbs 2 for every 1 across has slope 2. A falling line has a negative slope.
 
-The slope of a straight line is its rise over its run: how far it goes up for each unit it goes across. A line that climbs 2 for every 1 across has slope 2, and a line that drops has a negative slope ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)).
+A curve is steeper in some places than others, so it has a slope at each point. The **tangent** at a point is the straight line that touches the curve there and runs in the direction the curve has at that point. The slope of the curve at that point equals the slope of its tangent.
 
-A curve is steeper in some places than in others, so it has a slope at each point. The **tangent** at a point is the straight line that touches the curve there and runs in the direction the curve has at that point. The slope of the curve at the point is the slope of its tangent.
+The **derivative** is the function that gives this slope everywhere. It is the rate at which the output changes for a unit change in the input. For $y$ plotted against $x$ it is written $dy/dx$. For the cost plotted against $\theta_1$, the derivative is written $dJ/d\theta_1$. The [derivative post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/01-the-derivative-and-its-rules/) covers the full definition and its rules.
 
-The **derivative** of a function gives this slope at every point: the rate at which the output changes for a unit change in the input. For $y$ against $x$ it is written $dy/dx$, and for the cost curve $dJ/d\theta_1$. The derivative of a square $u^2$ with respect to $u$ is $2u$. Here $u = \theta_1 - 2$ grows one for one with $\theta_1$, and a constant such as the $+1$ adds nothing to a slope, so
+For this cost curve, finding the derivative is straightforward. The derivative of $u^2$ with respect to $u$ is $2u$. Here $u = \theta_1 - 2$, which grows one-for-one with $\theta_1$, so there is no extra factor. The constant $+1$ lifts the whole curve without tilting it, so it adds 0 to the derivative.
 
 $$
 \frac{dJ}{d\theta_1} = 2(\theta_1 - 2)
 $$
 
-At $\theta_1 = 3$ this is 2, the triangle in the figure. The same number comes from the curve itself. From 3 to 3.1 the cost goes from 2 to 2.21, a rise of 0.21 over a run of 0.1, or 2.1. From 3 to 3.01 the ratio is 2.01. As the run shrinks the ratio settles at 2, and that limit is what the derivative means.
+| $\theta_1$ | $J$ | slope of $J$ |
+| --- | --- | --- |
+| 1 | 2 | $-2$ |
+| 2 | 1 | 0 |
+| 3 | 2 | $+2$ |
+| 4 | 5 | $+4$ |
 
-## Slope as the tan of an angle
+As a check, take $\theta_1 = 3$ and measure the slope directly from the curve. From 3 to 3.1, $J$ goes from 2 to 2.21: a rise of 0.21 over a run of 0.1, giving a ratio of 2.1. From 3 to 3.01, the ratio is 2.01. As the run shrinks, the ratio settles at 2. That limiting value is exactly what the derivative means.
+
+```figure
+tangent
+The cost curve with tangent lines at three points. Where the line's slope is 1, the tangent falls with slope minus 2. Where it is 2, the lowest point, the tangent is flat with slope 0. Where it is 3, the tangent rises with slope plus 2, with a triangle showing run 1 and rise 2.
+```
+
+The two axes of this figure have different scales, so read the slope from the numbers, not from the drawn angle of the tangent line.
+
+## Slope as the tangent of an angle
+
+The run and the rise are the two short sides of a right triangle. The tangent (the trigonometric function, not the tangent line) of the angle at its base is rise divided by run. So the slope of a line equals $\tan$ of the angle it makes with the horizontal axis, measured anticlockwise. This holds when both axes are drawn to the same scale.
+
+| angle | slope |
+| --- | --- |
+| 0° | 0 |
+| 45° | 1 |
+| 90° | no value |
+| 135° | $-1$ |
+| 180° | 0 |
+
+Between 0° and 90° the line leans right and the slope is positive. At 45° the rise equals the run, so the slope is 1. At 30° the slope is about 0.58, and at 60° it is about 1.73.
+
+At 90° the line is vertical: the run is zero, so the division is undefined. As the angle approaches 90° from below, $\tan$ grows without limit.
+
+Between 90° and 180° the line leans left and the slope is negative. Just past 90° (at 91°, for instance) $\tan$ is about $-57$, a very large negative number. It climbs back through $-1.73$ at 120°, $-1$ at 135° and $-0.58$ at 150°, reaching 0 at 180°, which is flat again.
 
 ```figure
 angle
-The slope of a line is the tan of the angle it makes with the horizontal axis. Up to 90 degrees the slope is positive and grows; past 90 degrees it is negative.
+Nine lines from one point, each labelled with its angle and its slope. Lines leaning right have a positive slope and lines leaning left have a negative one.
 ```
 
-The run and the rise are the two short sides of a right triangle, and the tan of the angle at its base is the rise divided by the run. So the slope of a tangent is the tan of the angle it makes with the horizontal axis, measured anticlockwise, when both axes are drawn to the same scale.
-
-- **Below 90 degrees** the line leans to the right and the slope is positive. At 45 degrees the rise equals the run, so the slope is 1.
-- **At 90 degrees** the line is vertical. The run is zero, so the slope has no value: tan grows without limit as the angle approaches 90.
-- **Past 90 degrees** the line leans to the left and the slope is negative. Just past 90 degrees it is a very large negative number, and at 135 degrees it is $-1$.
-- **At 0 and at 180 degrees** the line is flat and the slope is 0.
-
-The line's own slope $\theta_1$ follows the same rule: it is the tan of the angle the fitted line makes with the $x$ axis.
+The same rule applies to the fitted line's own slope $\theta_1$: it is the tangent of the angle the line makes with the $x$ axis, when both axes use the same scale. $\theta_1$ is the tan of the angle, not the angle itself.
 
 ## Maxima and minima
 
+A **maximum** is a point higher than the points beside it: a hilltop. A **minimum** is a point lower than the points beside it: a valley bottom. On a smooth curve, away from the ends of its range, the tangent at both is parallel to the horizontal axis. Its slope is $\tan 0^\circ = 0$.
+
+The smoothness condition matters. The function $|u|$ has a minimum at a sharp corner where there is no single tangent and no well-defined slope. Squared errors give a smooth curve, so no such corner arises.
+
+A slope of zero alone does not tell you whether the point is a maximum, a minimum, or neither. The function $u^3$ is flat at 0 yet rises on both sides. What decides is the slope on either side of the point, reading left to right:
+
+- **Minimum:** negative, then zero, then positive. The curve falls into the valley and rises out of it.
+- **Maximum:** positive, then zero, then negative. The curve climbs to the hilltop and falls away.
+
+A deeper test using second derivatives can usually classify the point from the point alone, without checking the neighbours. That test, extended to several variables, is covered in the [maxima, minima and the Hessian post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/).
+
 ```figure
 extrema
-At a maximum and at a minimum the tangent is flat. The slope changes sign as the curve passes through either.
+A curve with two hilltops and a valley between them. The tangent is flat at all three. On either side of the minimum: the slope is negative on the left, positive on the right.
 ```
 
-A **maximum** is a point higher than the points beside it, the top of a hill. A **minimum** is a point lower than the points beside it, the bottom of a valley. At both, the tangent is parallel to the horizontal axis, so the slope is $\tan 0^\circ = 0$.
+### What the minimum and the maximum are for
 
-So a slope of zero does not say which of the two a point is, or whether it is either. The slope on either side does. Passing through a minimum from left to right, the slope goes from negative, through zero, to positive: the curve falls into the valley and rises out of it. Passing through a maximum it goes from positive, through zero, to negative.
+The minimum of the cost is the goal: the parameters there give the line closest to the data, in the sense of the smallest mean squared gap. The predictions are as close to the actual values as a straight line can make them.
 
-Training looks for the minimum of the cost curve. The data is fixed, so the cost depends only on the parameters, and the parameters at its minimum give the line closest to the data. A maximum is never a target; on a curve with several valleys, the maxima are the hills between them. The cost of linear regression has no maximum at all: a line can always be tilted further from the dots.
+A maximum is never a target. On a curve with several valleys, the maxima are the hills between them. Linear regression's cost has no maximum at all: a line can always be tilted further from the dots, pushing the cost higher without limit.
 
 ## The rule: which way to move
 
-The line's slope is 3, where the cost curve has a slope of $+2$. Decide whether $\theta_1$ should go up or down before looking at the figure.
+A question before the answer. Suppose the fitted line's slope is 3 and the cost curve's slope there is $+2$. Should $\theta_1$ go up or down to reduce the cost?
+
+It should go down, towards 2, the bottom of the curve. The cost curve is rising to the right at that point, so the minimum lies to the left.
 
 ```figure
 rule
-On either side of the lowest point, the sign of the cost curve's slope says which way the lowest point lies.
+The cost curve with two points. Where the line's slope is 1, the cost curve has slope minus 2, with an arrow pointing right towards the lowest point. Where the line's slope is 3, the cost curve has slope plus 2, with an arrow pointing left towards the same lowest point.
 ```
+
+The pattern:
 
 | Slope of J | The curve | Move |
 | --- | --- | --- |
-| positive | rises to the right | left: lower $\theta_1$ |
-| negative | falls to the right | right: raise $\theta_1$ |
-| zero | is flat | stay |
+| positive | rising | lower $\theta_1$ |
+| negative | falling | raise $\theta_1$ |
+| zero | flat | stay |
 
-Either way the parameter moves against the sign of the slope. The rule uses only what can be measured at the current point, so it works without knowing the shape of the rest of the curve. How far to move each time is the subject of the post Gradient descent.
+Always move against the sign of the slope. This rule uses only what can be measured at the current point. It needs no knowledge of the rest of the curve.
 
-In the demo, drag along the track, or tap "less" and "more", to move the line's slope $\theta_1$. The tangent, the slope of $J$ and an arrow towards the lowest point follow. Watch what the slope of $J$ does as the point nears the bottom.
+What the rule promises: the direction in which the cost falls from here. On a convex curve that direction also points towards the [global minimum](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/). On other curves it only leads down into the nearest valley on that side.
+
+A move that is too long can jump clean over the bottom. How far to move at each step is the subject of the [gradient descent post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/).
+
+"Stay" at zero slope: on a convex curve, the bottom has been reached. On other curves, a flat point can be a hilltop too.
+
+The demo below lets you explore this. Drag along the track, or tap "less" and "more" (steps of 0.1), to move $\theta_1$ from $-1$ to 5. It starts at 4. The display shows the tangent, the cost $J$, the slope of $J$, and an arrow pointing towards the lowest point. Watch what the slope of $J$ does as you approach the bottom.
 
 ```js canvas title="The slope says which way to move" size=340x356 hide-code
 // The cost curve of the five deliveries, J = (t - 2)^2 + 1, where t is the
@@ -184,6 +270,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 // A number with its sign, so that +2.0 and -2.0 line up.
 function signed(v) { return (v > 0 ? '+' : v < 0 ? '-' : ' ') + Math.abs(v).toFixed(1); }
@@ -302,91 +389,162 @@ function draw() {
 draw();
 ```
 
-The slope of $J$ is $+4$ at $\theta_1 = 4$ and shrinks to 0 at $\theta_1 = 2$. On this curve the size of the slope also says how far away the bottom is, and the sign flips as soon as the point passes it.
+At $\theta_1 = 4$ the slope is $+4$. As you move left it shrinks towards 0, reaching it exactly at 2. The sign flips the moment you pass 2. On this particular parabola the size of the slope also tells you how far away the bottom is: the distance equals half the slope's size. That relationship holds for this curve, not for curves in general.
 
 ## Local and global minima, and why the start matters
 
+A [**global minimum**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) is the lowest point of the whole curve. A [**local minimum**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/), as used here, is the bottom of a valley that sits higher than the global one. A curve can have many minima, but only one lowest value.
+
+The rule moves downhill, in small enough steps, and stops where the slope is zero. That means it ends at the bottom of whichever valley it started in.
+
 ```figure
 valleys
-The rule only walks downhill. On a convex curve every start ends at the same point; on a curve with several valleys the start decides which valley is reached.
+Top: a convex curve with one valley; two starts, one on each side, both end at the same lowest point. Bottom: a curve with three valleys; start 1 ends in a local minimum, start 2 ends in the global minimum.
 ```
 
-The **global minimum** is the lowest point of the whole curve, and a **local minimum** is the bottom of a valley that is higher than the global one ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). A curve can have many minima, but only one lowest value. The rule moves downhill and stops where the slope is zero, so a search that follows it ends at the bottom of the valley it started in. Start 1 ends in a local minimum, and nothing measured there shows that a lower valley exists, because the slope is zero at the bottom of every valley.
+In the lower panel, nothing measured at the end point of start 1 reveals that a lower valley exists, because the slope is zero at the bottom of every valley. So on a curve like this, one run of the rule cannot guarantee the global minimum. The practical approach is trial and error: start from several different values, follow each one downhill, and keep the lowest end point. Three starts give three end points (some may coincide), and even the best of them might still be a local minimum.
 
-Measured with the sizes of the errors in place of their squares, the cost of a straight line is convex too, so a curve with several valleys, like the lower one in the figure, comes from models other than a line.
+Knowing the problem well helps to pick starting values that are already close. A start near the minimum needs few steps. A start far away needs many.
 
-So on such a curve the global minimum cannot be read off from one run. It is found by trial and error: start from several values, follow each down, and keep the lowest end point. Three starting values give three end points, and the best of the three may still be a local minimum. Knowing the problem well helps to choose starting values that are already close.
+Curves with multiple valleys come from models other than a straight line fitted with squared errors. Even with absolute gaps $|y - \hat{y}|$ in place of squared gaps, a straight line's cost is convex.
 
-A search is needed because the parameters are not in the data. The data gives only $x$, the independent variable, and $y$, the dependent variable ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)), which in regression is a number and not a class label. The parameters have to be estimated from them. Textbooks call them parameters, regression coefficients or weights, and mean the same thing.
+## Why search at all?
 
-## Two parameters: the bowl and its contour lines
-
-```figure
-bowl
-Top: the cost of every line, with the intercept and the slope on the floor and the cost as the height. Bottom: the same surface seen from above. Each ring joins the lines that have the same cost.
-```
-
-With the intercept $\theta_0$ free as well, each line is a point on a floor with $\theta_0$ along one side and $\theta_1$ along the other. The third axis is the cost, the error of the line, drawn as a height above that point, so the lowest point of the surface is the line with the least error. The heights form the **cost surface**, and for linear regression it is a bowl. Its lowest point is at $\theta_0 = 1$, $\theta_1 = 2$, the line $\hat{y} = 1 + 2x$, where $J = 1$.
-
-A **contour line** joins the points of the surface that have the same height. Slicing the bowl level at one height gives an ellipse, and seen from above the slices are rings, one inside the other. A walking map shows hills the same way, with a line for each height. The larger the ring, the higher the cost, and the lowest point is inside the smallest ring.
-
-Start A is the line $\hat{y} = 4 + x$, on the ring of cost 2, and start B is $\hat{y} = 5x - 8$, on the ring of cost 10. B begins with five times the cost of A and has much further to go, so a good start is one on a small ring. Gradient descent walks inward from the start, across the rings, to the centre.
-
-Cutting the bowl straight down gives a U like the curve in the first figure. The dashed line holds the lines that pass through $(3, 7)$, and the cost along it is $(\theta_1 - 2)^2 + 1$.
-
-Two parameters are the most that can be drawn. A real data set has $d$ features and so $d + 1$ parameters, and its cost is a bowl in more dimensions than a picture can show. The rule is the same for each parameter.
+The parameters are not given in the data. What is given: $x$, the [independent variable](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), and $y$, the [dependent variable](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) (in regression, a number and not a class label). The parameters have to be estimated from those values. Textbook names for the same thing: parameters, regression coefficients, weights.
 
 ## Why a convex cost is good news
 
-A function is convex when the straight segment between any two points of its graph lies on or above the graph ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). The cost of linear regression with squared errors is convex however many features there are. Each row adds one squared gap, each squared gap is convex in the parameters, and a sum of convex functions is convex. So the surface has no local minima: every start reaches the lowest cost, and the start decides only how long that takes.
+A function is [convex](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) when the straight segment between any two points of its graph lies on or above the graph. The cost of linear regression with squared errors is convex for any data and any number of features.
 
-The cost surfaces of other models have many hills and valleys. A search on such a surface is like standing on a hill, walking down to the nearest valley, and from there looking again for lower ground close by.
+Why: each row of data adds one squared gap. That gap is a weighted sum of the parameters plus a constant, and the square of such a sum is convex. A sum of convex functions is convex. Dividing by $2n$, a positive constant, changes nothing.
 
-## What this is for on real data
+So there is no valley higher than the lowest one. Every starting point reaches the lowest cost, as long as the steps are small enough. The start decides only how long it takes, not how low the cost ends up.
+
+A deeper question: is there exactly one best line? Only when no feature can be worked out from the others as a weighted sum plus a constant, and there are enough rows. For one feature, it is enough that the $x$ values are not all the same. Otherwise the bottom is a flat trough: many different parameter values share the lowest cost, and the starting point decides which of them is reached. The [closed-form solution post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) discusses this in detail.
+
+For other models, in general, the cost has many hills and valleys. Picture standing on a hill: walk down to the nearest valley, then look again for lower ground nearby. The slope rule alone does not do the second part. It stops in the first valley it finds.
+
+## Two parameters: the bowl and its contour lines
+
+So far the intercept has been tied to the slope by the constraint that the line passes through $(3, 7)$. Release it, and each line is described by two free parameters: $\theta_0$ along one side of a floor and $\theta_1$ along the other.
+
+A natural question: what is the third axis? It is the cost, the error of the line, drawn as a height above the point $(\theta_0, \theta_1)$. The lowest point on this surface is the line with the least error, which is why the minimum is worth finding.
+
+All the heights together form the **cost surface**. For linear regression with squared errors, it is shaped like a bowl.
+
+The lowest point of this bowl sits at $\theta_0 = 1$, $\theta_1 = 2$, with cost $J = 1$. That corresponds to the line $\hat{y} = 1 + 2x$.
+
+A **contour line** joins the points of the surface that share the same height. Slicing the bowl horizontally at a height above its lowest point gives an ellipse. Seen from above, the contour lines are rings, one inside the other, like the height lines on a walking map. A larger ring means a higher cost. The lowest point sits inside the smallest ring.
+
+```figure
+bowl
+Top: the cost surface as a bowl, with cost as height. Rings at costs 2, 5 and 10. Bottom: the same bowl seen from above as a contour map. Start A and start B are marked, along with the lowest point and a dashed line through all three.
+```
+
+The rings in the figure are drawn at $J = 2, 5, 10$. Three lines to compare:
+
+| line | $\theta_0$, $\theta_1$ | $J$ |
+| --- | --- | --- |
+| A: $4 + x$ | 4, 1 | 2 |
+| flat: $7$ | 7, 0 | 5 |
+| B: $5x - 8$ | $-8$, 5 | 10 |
+
+Start B has five times the cost of start A and much further to travel. A start on a small ring is usually the better one. The word "usually" matters: on long, narrow rings a low-cost start can still need many steps, as described in the [gradient and full algorithm post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/).
+
+Gradient descent walks from the starting point inwards, across the rings, to the centre. The centre is where the cost is lowest, not where the parameters happen to be zero.
+
+The dashed line in the figure marks the lines that pass through $(3, 7)$: the same constraint used earlier in the post. The cost along it is $(\theta_1 - 2)^2 + 1$, the curve from the opening example. Both A and B lie on it.
+
+Two parameters are the most that can be drawn as a surface. With $d$ features, a model has $d + 1$ parameters: a bowl in more dimensions than a picture can show. The same rule applies to each parameter, each with its own slope, its own [partial derivative](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/).
+
+## What this looks like on real data
+
+Where is the real problem in all of this? Consider a data set: $n$ rows, each with $d$ features and one value to predict.
+
+Ten students, each with three numbers recorded (hours studied, hours in the library, assignments solved) and a CGPA (grade average). An eleventh student has the features 7, 3, 9 but no CGPA yet. The task: predict it.
+
+| student | hours, library, solved | CGPA |
+| --- | --- | --- |
+| 1 | 6, 2, 8 | 7.5 |
+| 2 | 3, 1, 4 | 5.0 |
+| 3 | 9, 4, 10 | 8.8 |
+| 11 | 7, 3, 9 | ? |
+
+(These are made-up numbers. Seven more rows are not shown, so no fitted answer is given for student 11.)
 
 ```figure
 rows
-Ten students whose CGPA is known, and an eleventh whose CGPA has to be predicted.
+The student table, with the three feature columns grouped as X and the CGPA column as y. Student 11 has an unknown CGPA.
 ```
 
-A data set has $n$ rows, each with $d$ features and one value to predict. Ten students have three features and a CGPA on record: hours studied, hours in the library and assignments solved. An eleventh has the features and no CGPA yet. With four numbers to a row the points cannot be drawn on a page, but the pattern in the ten known rows can still be fitted, as a line is fitted to a scatter of points.
-
-The fit is a weighted sum of the features:
+Four numbers per row: too many dimensions to draw as a flat scatter plot. But the pattern can still be fitted, the same way a line is fitted to a scatter. The prediction is a weighted sum:
 
 $$
-\hat{y} = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + \theta_3 x_3
+\begin{aligned}
+\hat{y} = \theta_0 &+ \theta_1 x_1 \\
+  &+ \theta_2 x_2 \\
+  &+ \theta_3 x_3
+\end{aligned}
 $$
 
-Here $x_1$, $x_2$ and $x_3$ are the three features of a student and the four $\theta$ values are the weights. Once the weights are known, predicting the eleventh CGPA is one calculation. The weights are the ones at the lowest point of $J$, and two methods find that point. The closed form solution sets the slope of $J$ to zero and solves for the weights with matrix multiplications. Gradient descent starts from chosen weights and applies the rule above repeatedly until the cost stops falling.
+Here $x_1, x_2, x_3$ are the three features of a student, and there are four parameters: $\theta_0$ is the constant term, and $\theta_1, \theta_2, \theta_3$ are the weights on the features.
+
+Once the weights are known, the eleventh student's CGPA is one calculation. The right weights are the ones at the lowest point of $J$. Two methods find it:
+
+- **[Closed form](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/):** set the slope of $J$ to zero for every parameter and solve with matrix calculations.
+- **[Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/):** start from chosen weights, apply the rule again and again until the cost stops falling.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\theta_0$, $\theta_1$ | "theta nought", "theta one": intercept and slope of the line |
+| $\hat{y}$ | "y hat": the prediction |
+| $J(\theta)$ | "J of theta": the cost, half the mean squared gap |
+| $dJ/d\theta_1$ | "d J by d theta one": the slope of the cost curve |
+| $\tan$ | "tan": rise over run, from the angle |
+| $n$, $d$ | number of rows, number of features |
 
 ## What to remember
 
-- The slope of a curve at a point is the slope of its tangent there, and the derivative gives it. It is the tan of the angle the tangent makes with the horizontal axis.
-- At a maximum and at a minimum the slope is zero. Through a minimum it goes from negative to positive.
-- Where the slope of $J$ is positive, decrease the parameter. Where it is negative, increase it.
-- A local minimum is the bottom of a valley; the global minimum is the lowest of all. The start decides which valley a search ends in and how long it takes.
-- With two parameters the cost is a surface, drawn from above as contour lines. Larger rings mean higher cost.
-- The cost of linear regression is convex, so it has no local minima, and any start reaches its lowest cost.
+- The slope of a curve at a point equals the slope of its tangent. The derivative gives it. On equal scales, the slope also equals the tangent of the tangent line's angle.
+- On a smooth curve, the slope is zero at a maximum and at a minimum. Through a minimum, left to right: negative, zero, positive.
+- Slope of $J$ positive: lower the parameter. Negative: raise it. Always move against the sign.
+- A local minimum is the bottom of a higher valley. The global minimum is the lowest of all. The starting point decides which one is reached and how long it takes.
+- Two parameters make a surface, seen from above as contour lines. A larger ring means a higher cost.
+- The cost of linear regression with squared errors is convex: no local minima. Any start reaches the lowest cost with small enough steps.
 
 ## Test yourself
 
-1. For the deliveries, $J(\theta_1) = (\theta_1 - 2)^2 + 1$. Find the slope of $J$ at $\theta_1 = 0.5$, and say which way $\theta_1$ should move.
-2. Another data set has $J(\theta_1) = 3(\theta_1 - 4)^2 + 2$, whose slope is $6(\theta_1 - 4)$. Where is its minimum, what is the cost there, and which way should a search move from $\theta_1 = 6$?
-3. A tangent makes an angle of 135 degrees with the horizontal axis. What is its slope, and is the curve rising or falling there?
-4. At a point the slope of a curve is zero. Just to its left the slope is positive, and just to its right it is negative. Is the point a maximum or a minimum?
-5. The flat line at the mean of the five delivery times has a sum of squared errors of 50. What is its cost $J$, what are its $\theta_0$ and $\theta_1$, and which ring of the contour map is it on?
-6. A search on a model that is not linear regression is run twice from different starts and ends at costs of 4.1 and 2.7. What does that say about each end point?
-7. Draw from memory a contour map with three rings. Mark the lowest point, a start with a low cost and a start with a high cost.
+1. Deliveries, $J(\theta_1) = (\theta_1 - 2)^2 + 1$. What is the slope of $J$ at $\theta_1 = 0.5$? Which way should $\theta_1$ move?
+
+2. Another data set: $J(\theta_1) = 3(\theta_1 - 4)^2 + 2$, with slope $6(\theta_1 - 4)$. Where is the minimum? What is the cost there? Which way from $\theta_1 = 6$?
+
+3. A tangent line makes an angle of 135° with the horizontal axis (equal scales on both axes). What is its slope? Is the curve rising or falling there?
+
+4. The slope of a curve is zero at a point, positive just to its left, and negative just to its right. Is this a maximum or a minimum?
+
+5. The flat line at the mean of the five delivery times has a sum of squared gaps of 50. What are $J$, $\theta_0$, $\theta_1$, and which contour ring does it sit on?
+
+6. A model other than linear regression is searched twice from different starting points. The two runs end at costs 4.1 and 2.7, with slope zero at both. What does that say about each end point?
+
+7. Draw from memory a contour map with three rings. Mark the lowest point, a start with low cost, and a start with high cost.
 
 > **Answers.**
 >
-> 1. $2(0.5 - 2) = -3$. The slope is negative, so $\theta_1$ should increase.
-> 2. The slope is zero at $\theta_1 = 4$, where the cost is 2. At $\theta_1 = 6$ the slope is $+12$, so the search should move left, to a smaller $\theta_1$.
-> 3. $\tan 135^\circ = -1$. The curve is falling.
-> 4. A maximum: the curve rises up to it and falls after it.
-> 5. $J = 50 / (2 \times 5) = 5$. The line is $\theta_0 = 7$, $\theta_1 = 0$, and it lies on the ring of cost 5, the middle ring.
-> 6. The end point with cost 4.1 is a local minimum, because a lower point exists. The one with cost 2.7 may be the global minimum or another local one; two runs cannot tell.
-> 7. Three rings, one inside the other, with the lowest point inside the smallest. The start with the low cost is on or inside the smallest ring, and the start with the high cost is on the largest.
+> 1. $2(0.5 - 2) = -3$. Negative: raise $\theta_1$ (move right towards 2).
+>
+> 2. The slope is zero at $\theta_1 = 4$, so the minimum is there. The cost is $3(0)^2 + 2 = 2$. At $\theta_1 = 6$ the slope is $6(6 - 4) = +12$: positive, so move left, lowering $\theta_1$.
+>
+> 3. $\tan 135^\circ = -1$. The slope is negative, so the curve is falling.
+>
+> 4. Maximum. The curve rises up to the point (positive slope on its left) and falls after it (negative slope on its right).
+>
+> 5. $J = 50 / (2 \times 5) = 5$. The flat line has $\theta_0 = 7$ and $\theta_1 = 0$. It sits on the ring of cost 5, the middle one.
+>
+> 6. The end point at 4.1 is not the global minimum, since a lower point exists: it is a local minimum (assuming it is a valley bottom). The end point at 2.7 may be the global minimum or another local one. Two runs cannot tell.
+>
+> 7. Three rings, one inside the other. The lowest point sits inside the smallest ring. A low-cost start lies on or inside the smallest ring. A high-cost start lies on the largest ring.
 
 ## Figures
 
