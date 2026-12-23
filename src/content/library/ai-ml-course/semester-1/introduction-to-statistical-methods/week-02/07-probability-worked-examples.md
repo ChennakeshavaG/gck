@@ -1,12 +1,23 @@
 ---
-title: "[Draft] Five probability problems, worked"
+title: "Five probability problems, worked"
 date: 2026-10-31
-description: "Five short problems solved with the three axioms, the addition rule and the complement rule: which lists of numbers can be probabilities, the sums of two dice, passing at least one of two exams, investors in two products, and cables outside a tolerance."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Five worked examples using the three axioms, the addition rule and the complement rule, from valid probability lists to dice, exams, investors and cable tolerances."
 ---
 
-A model that gives a probability for each class must give numbers from 0 to 1 that add up to 1 over the classes (the section [Three kinds of target](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/#three-kinds-of-target-a-class-a-number-a-probability) of The workflow on one example, and the words of the textbook). Those two conditions come from the axioms of probability. The five problems below use the axioms, two rules that follow from them and, for the dice, the fact that the 36 outcomes are equally likely.
+Probability keeps coming up in machine learning. A classifier that [gives a probability for each class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/) needs every number between 0 and 1, and the numbers must add to 1 across the classes when each row has exactly one class. Both of those conditions come straight from the axioms of probability.
 
-The rules are those of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/). The three axioms say: (1) $P(S) = 1$ for the sample space $S$; (2) $0 \le P(E) \le 1$ for every event $E$; (3) the probabilities of events with no outcome in common add. Two rules follow, and they do most of the work here:
+Everyday problems work the other way: you are given some probabilities and asked to find another. The method is always the same. Name the events, turn the English into [unions, intersections and complements](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), then pick the rule that connects what you know to what you need.
+
+This post works through five problems with three tools, all from the [previous post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/):
+
+**Axiom 1.** $P(S) = 1$, where $S$ is the [sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), the set of all possible outcomes.
+
+**Axiom 2.** $0 \le P(E) \le 1$ for every event $E$.
+
+**Axiom 3.** When events are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) (no outcome belongs to more than one), their probabilities add. This applies to any finite number of events, as long as every pair is mutually exclusive.
+
+And two rules that follow from them, for any two events $A$ and $B$:
 
 $$
 \begin{aligned}
@@ -16,18 +27,22 @@ P(A^c) &= 1 - P(A)
 \end{aligned}
 $$
 
-The first is the addition rule, for any two events $A$ and $B$. The second is the complement rule, where $A^c$ holds every outcome that is not in $A$. The words sample space, event, union ($\cup$: one or the other or both), intersection ($\cap$: both) and mutually exclusive (no outcome in common) are those of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/).
+The first is the **addition rule**. The second is the **complement rule**, where $A^c$ is the set of outcomes not in $A$. Recall that $\cup$ means one or the other or both, and $\cap$ means both.
 
-Each problem names its events with letters of its own, and a letter keeps its meaning only inside its problem. $S$ is the sample space in the rules above, the event of passing statistics in example 3, and the event of a cable that is too small in example 5. Each section says what its letters stand for.
+One thing to watch: each problem names its own events with its own letters. A letter keeps its meaning only inside the problem it belongs to. The letter $S$ is the sample space in the rules above, "passes statistics" in Example 3, and "too small" in Example 5. Each section says what its letters mean.
 
-## Example 1: which lists of numbers can be probabilities
+## Example 1: which lists can be probabilities?
 
-An experiment has four possible outcomes, $A$, $B$, $C$ and $D$. They are mutually exclusive, and the sample space holds these four and nothing else. Here the letters are outcomes. A list of four numbers is a **permissible assignment** of probability, one the axioms allow, when it passes two checks:
+An experiment has four possible outcomes $A$, $B$, $C$, $D$. They are mutually exclusive, and nothing else is in the sample space. Here the letters stand for individual outcomes, not compound events.
 
-- Each number lies between 0 and 1, by axiom 2.
-- The four add up to exactly 1. The four outcomes together make up $S$ and have nothing in common, so axiom 3, applied three times, says that $P(S)$ is the sum of the four, and axiom 1 makes that sum 1.
+A **permissible assignment** is a list of four probabilities that the axioms allow. There are two checks:
 
-Here are five lists, each in the order $P(A)$, $P(B)$, $P(C)$, $P(D)$. Decide for each one whether it is allowed before looking at the figure.
+1. Each number is between 0 and 1, inclusive (axiom 2).
+2. The four numbers add to exactly 1. The reason: the four outcomes are mutually exclusive and together they make up the whole sample space $S$. Apply axiom 3 three times and the sum of the four is $P(S)$, which axiom 1 says is 1.
+
+Both checks are needed. A list can pass one and fail the other.
+
+Five lists are proposed, in the order $P(A)$, $P(B)$, $P(C)$, $P(D)$. Before looking at the figure, decide which ones are allowed.
 
 - (a) 0.38, 0.16, 0.11, 0.35
 - (b) 0.31, 0.27, 0.28, 0.16
@@ -37,104 +52,138 @@ Here are five lists, each in the order $P(A)$, $P(B)$, $P(C)$, $P(D)$. Decide fo
 
 ```figure
 assign
-Each list drawn as its four values laid end to end, against the dashed line at 1, the probability of the whole sample space. Only (a) ends exactly on the line with no value below 0. In (c), A, B and D reach 1.06, and the negative C, drawn left of 0, takes 0.06 back off.
+Five proposed probability assignments drawn as bars, each bar made of four values laid end to end, with a dashed line at 1. Only list (a) ends exactly on the line with no value below zero. In (c), A, B and D reach 1.06, and the negative C, drawn left of 0, takes 0.06 back off.
 ```
 
-Only (a) passes both checks. List (b) adds up to 1.02, more than 1. List (c) adds up to exactly 1 and fails only because $P(C)$ is negative, and a probability is never below 0, so the total alone would let it through.
+**(a)** The sum is $0.38 + 0.16 + 0.11 + 0.35 = 1.00$, and every value is between 0 and 1. This is the only permissible assignment of the five.
 
-List (d) looks allowed, because halving again and again seems to fill up to 1. Four halvings stop one sixteenth short:
+**(b)** The sum is $0.31 + 0.27 + 0.28 + 0.16 = 1.02$, which is more than 1. Not allowed.
+
+**(c)** The sum is exactly 1.00, but $P(C) = -0.06$, which is negative. Not allowed. Checking the total alone would have missed this, which is why both checks matter.
+
+**(d)** Each value halves the one before it, and that looks as though it should fill up to 1. But four halvings stop one sixteenth short:
 
 $$
 \begin{aligned}
-&\tfrac{1}{2} + \tfrac{1}{4} + \tfrac{1}{8} + \tfrac{1}{16} \\
+&\tfrac{1}{2} + \tfrac{1}{4}
+  + \tfrac{1}{8} + \tfrac{1}{16} \\
 &= \tfrac{8 + 4 + 2 + 1}{16} \\
 &= \tfrac{15}{16} = 0.9375
 \end{aligned}
 $$
 
-The missing sixteenth would have to belong to some outcome, and there is none left to hold it. List (e) needs a common denominator. The smallest number that 8, 6, 3 and 9 all divide is 72:
+The missing sixteenth would need a fifth outcome, and there is none. Not allowed.
+
+**(e)** The denominators are 8, 6, 3 and 9. The smallest number that all four divide is 72, so convert everything to seventy-seconds:
 
 $$
 \begin{aligned}
-&\tfrac{5}{8} + \tfrac{1}{6} + \tfrac{1}{3} + \tfrac{2}{9} \\
+&\tfrac{5}{8} + \tfrac{1}{6}
+  + \tfrac{1}{3} + \tfrac{2}{9} \\
 &= \tfrac{45 + 12 + 24 + 16}{72} \\
 &= \tfrac{97}{72} \approx 1.35
 \end{aligned}
 $$
 
-That is more than 1, so (e) is not allowed either. One failed check is enough to rule a list out. The same two checks are what a unit test of a classifier's output would assert: every class probability between 0 and 1, and their sum equal to 1 up to rounding.
+The sum is well above 1. Not allowed.
 
-## Example 2: two dice
+One failed check is enough to rule a list out.
 
-Two dice are thrown. What is the probability that the sum of the two faces is (a) greater than 8, (b) less than 6, (c) neither 7 nor 11?
+If you are building a classifier in software, a unit test of the model's output asserts the same two things: every class probability is between 0 and 1, and the probabilities sum to 1 (up to floating-point rounding), when each row has exactly one class.
+
+## Example 2: the sum of two dice
+
+Two fair dice are thrown. What is the probability that the sum of the faces is (a) greater than 8, (b) less than 6, (c) neither 7 nor 11?
 
 ### The 36 outcomes and the eleven sums
 
-The smallest possible sum is 2, when both dice show 1, and the largest is 12, when both show 6. So the sum is one of the eleven whole numbers from 2 to 12. These eleven sums are not equally likely, so counting them does not give their probabilities. The outcomes to count are the pairs of faces.
+Each outcome is a pair (first die, second die). The pair (2, 5) and the pair (5, 2) are two different outcomes. Each of the 6 faces of the first die can appear with each of the 6 faces of the second, giving a column of 6 cells for each face of the first die: $6 \times 6 = 36$ outcomes. This is the same grid used for [two rolls of one die](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), here with the sum written in every cell.
 
 ```figure
 grid
-The 36 outcomes of two dice, first die across and second die down, with the sum written in each cell. Cells with the same sum lie on one diagonal; the six cells of sum 7 are filled.
+The 36 outcomes of two dice in a 6 by 6 grid, first die across, second die down, with the sum of the two faces in each cell. Cells with the same sum lie on one diagonal. The six cells of sum 7 are filled.
 ```
 
-An outcome is a pair: the face of the first die, then the face of the second, so (2, 5) and (5, 2) are two different outcomes. Each of the six faces of the first die can be paired with each of the six faces of the second. That gives a column of 6 cells for every face of the first die, and $6 \times 6 = 36$ outcomes in all. It is the grid of [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), with the sums written in. For fair dice the 36 outcomes are equally likely, so each has probability $\frac{1}{36}$, and the probability of a sum is the number of its cells divided by 36.
+The smallest sum is 2, from (1, 1) in the top left corner, and the largest is 12, from (6, 6) in the bottom right. That gives eleven possible sums, from 2 to 12. Sum 2 comes from only one cell, because any other pair has at least one face above 1 and so a sum above 2. Sum 12 comes from only one cell for the same reason in reverse: any other pair has at least one face below 6 and so a sum below 12.
 
-The two corners hold the sums with one cell each. Sum 2 comes only from (1, 1), at the top left, and sum 12 only from (6, 6), at the bottom right. Any pair other than these two has a face above 1, which makes its sum more than 2, and a face below 6, which makes it less than 12. Sum 7 has the most cells, one in every column: (1, 6), (2, 5), (3, 4), (4, 3), (5, 2) and (6, 1).
+The eleven sums are not equally likely, so counting sums would give wrong probabilities. The right approach is to count cells. Because the dice are fair and neither affects the other, all 36 outcomes are equally likely at $\frac{1}{36}$ each, and the [classical count](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) works: the probability of a sum is its number of cells divided by 36.
+
+Sum 7 has the most cells, one in every column: (1, 6), (2, 5), (3, 4), (4, 3), (5, 2), (6, 1).
+
+Writing $X$ for the sum (a [random variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/), a quantity whose value depends on the outcome, here given a letter), here are all eleven:
+
+| Sum | Cells | P |
+| --- | --- | --- |
+| 2 | 1 | 1/36 |
+| 3 | 2 | 2/36 |
+| 4 | 3 | 3/36 |
+| 5 | 4 | 4/36 |
+| 6 | 5 | 5/36 |
+| 7 | 6 | 6/36 |
+| 8 | 5 | 5/36 |
+| 9 | 4 | 4/36 |
+| 10 | 3 | 3/36 |
+| 11 | 2 | 2/36 |
+| 12 | 1 | 1/36 |
 
 ```figure
 sums
-The number of cells for each sum, out of 36. The counts rise by one from 2 to 7 and fall by one from 7 to 12.
+Bar chart of the eleven sums from 2 to 12, each bar as tall as its count of cells out of 36. The counts rise by one from sum 2 to sum 7 and fall by one from sum 7 to sum 12.
 ```
 
-Writing $X$ for the sum, $P(X = 2) = \frac{1}{36}$, $P(X = 3) = \frac{2}{36}$, and so on up to $P(X = 7) = \frac{6}{36}$, then down again to $P(X = 12) = \frac{1}{36}$. The eleven counts, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2 and 1, add up to 36, so the eleven probabilities add up to 1, as the second check of example 1 requires.
+So $P(X = 2) = \frac{1}{36}$ and $P(X = 7) = \frac{6}{36}$, for instance. As a check, the eleven cell counts add to 36, so the eleven probabilities add to 1, exactly as Example 1 requires. The eleven sums are mutually exclusive (each cell has one sum) and together they cover every pair.
 
 ### (a) and (b): a sum above 8, a sum below 6
 
-Count the cells of each event on the first grid before looking at the next figure.
+Before looking at the next figure, try counting the cells yourself: how many of the 36 have a sum greater than 8, and how many have a sum less than 6?
 
 ```figure
 corners
-Each event's cells filled: a sum above 8 in the bottom right corner, a sum below 6 in the top left. Both corners hold 10 cells.
+Two copies of the grid. On the left, the 10 cells with a sum above 8 fill the bottom right corner. On the right, the 10 cells with a sum below 6 fill the top left corner.
 ```
 
-A sum greater than 8 is a sum of 9, 10, 11 or 12. The event is the union of four events, one for each sum, and the four are mutually exclusive: each cell lies on one diagonal only, so the outcome (3, 6), for example, is in the event "sum 9" and in no other. Axiom 3 then lets their probabilities be added. Here $P(9)$ is short for $P(X = 9)$:
+**(a)** A sum greater than 8 means the sum is 9, 10, 11 or 12. Those four events are mutually exclusive, because each cell holds exactly one sum: the cell (3, 6) belongs to "sum 9" and no other. So axiom 3 lets us add their probabilities. Writing $P(9)$ as shorthand for $P(X = 9)$:
 
 $$
 \begin{aligned}
 P(X > 8) &= P(9) + P(10) \\
 &\quad + P(11) + P(12) \\
-&= \tfrac{4 + 3 + 2 + 1}{36} = \tfrac{10}{36}
+&= \tfrac{4 + 3 + 2 + 1}{36}
+  = \tfrac{10}{36}
 \end{aligned}
 $$
 
-A sum less than 6 is a sum of 2, 3, 4 or 5, in the opposite corner:
+**(b)** A sum less than 6 means the sum is 2, 3, 4 or 5, the opposite corner of the grid:
 
 $$
 \begin{aligned}
 P(X < 6) &= P(2) + P(3) \\
 &\quad + P(4) + P(5) \\
-&= \tfrac{1 + 2 + 3 + 4}{36} = \tfrac{10}{36}
+&= \tfrac{1 + 2 + 3 + 4}{36}
+  = \tfrac{10}{36}
 \end{aligned}
 $$
 
-Both answers are $\frac{10}{36} = \frac{5}{18}$. The counts climb from 2 to 7 by the same steps as they fall from 7 to 12, so the four sums at either end hold the same number of cells.
+Both answers are $\frac{10}{36} = \frac{5}{18}$, about 0.28. They are equal because the cell counts climb from sum 2 to sum 7 by the same steps as they fall from sum 7 to sum 12, so the four sums at each end hold the same total number of cells.
 
 ### (c): neither 7 nor 11
 
-The long way is to add the probabilities of every sum that is allowed: all eleven except 7 and 11. That leaves nine sums, 2, 3, 4, 5, 6, 8, 9, 10 and 12, and 12 is easy to forget. Their cells add up to
+One way is the long way: add the cells for every allowed sum, nine of them (2, 3, 4, 5, 6, 8, 9, 10, 12). It is easy to leave one out, and 12 is especially easy to forget:
 
 $$
-\tfrac{1 + 2 + 3 + 4 + 5 + 5 + 4 + 3 + 1}{36} = \tfrac{28}{36}
+\tfrac{1 + 2 + 3 + 4 + 5
+  + 5 + 4 + 3 + 1}{36}
+= \tfrac{28}{36}
 $$
 
-There is a shorter way that uses one of the two rules. Find it before looking at the figure.
+Can you see a shorter route that uses one of the two rules?
 
 ```figure
 neither
-The 8 cells of a 7 or an 11 are filled. The 28 plain cells are the event "neither 7 nor 11".
+The 6 by 6 grid with the 8 cells of sum 7 or sum 11 filled. The remaining 28 cells are the event "neither 7 nor 11."
 ```
 
-Call the event "neither 7 nor 11" $N$. It is the complement of "7 or 11", and that event has only 8 cells. $P(7)$ and $P(11)$ can be added because no cell has both sums, and the complement rule does the rest:
+Let $N$ stand for "neither 7 nor 11." That is the [complement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) of "7 or 11." Because no cell has both sums at once, $P(X = 7)$ and $P(X = 11)$ can be added by axiom 3. Then the complement rule finishes it:
 
 $$
 \begin{aligned}
@@ -144,111 +193,180 @@ P(N) &= 1 - [P(7) + P(11)] \\
 \end{aligned}
 $$
 
-When an event holds most of the sample space, its complement is the smaller count, and working from it means fewer terms to get wrong. The two ways give the same $\frac{28}{36}$, which checks the counting.
+The same $\frac{28}{36}$ both ways, which checks the counting. When an event covers most of the sample space, its complement is the smaller count, with fewer terms to get wrong.
 
 ## Example 3: passing at least one exam
 
-The probability that a student passes the statistics exam is $\frac{2}{3}$, and the probability that the student does not pass the mathematics exam is $\frac{5}{9}$. The probability of passing at least one of the two is $\frac{4}{5}$. What is the probability of passing both?
+A student's probability of passing statistics is $\frac{2}{3}$. The probability of not passing mathematics is $\frac{5}{9}$. The probability of passing at least one of the two is $\frac{4}{5}$. What is the probability of passing both?
 
-Here $S$ is the event that the student passes statistics, not the sample space, and $M$ is the event of passing mathematics. Two of the facts need translating before any rule applies.
+Let $S$ stand for "passes statistics" (not the sample space in this problem) and $M$ for "passes mathematics."
 
-The fact about mathematics is about not passing, which is the complement $M^c$. So $P(M^c) = \frac{5}{9}$, and the complement rule gives $P(M) = 1 - \frac{5}{9} = \frac{4}{9}$.
+The first job is to turn the English into symbols, carefully:
 
-"At least one" means statistics, or mathematics, or both. That is the union, $P(S \cup M) = \frac{4}{5}$. "Both" is the intersection, $P(S \cap M)$, and it is what the question asks for.
+- The $\frac{5}{9}$ is for *not* passing mathematics, so $P(M^c) = \frac{5}{9}$. By the complement rule, $P(M) = 1 - \frac{5}{9} = \frac{4}{9}$. Using $\frac{5}{9}$ directly as $P(M)$ is the easy mistake.
+- "At least one" means statistics, or mathematics, or both: the [union](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/). So $P(S \cup M) = \frac{4}{5}$.
+- "Both" is the [intersection](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): $P(S \cap M)$.
 
-The addition rule, with $S$ and $M$ in place of $A$ and $B$, links these four numbers, with the union on one side and the intersection on the other. Turned round, it gives the intersection: $P(S \cap M)$ moves to the left side and $P(S \cup M)$ to the right, and each changes sign.
+The addition rule connects all four quantities. Three are known, so turn the rule around to solve for the intersection. The common denominator is 45, the smallest number that 3, 9 and 5 all divide:
 
 $$
 \begin{aligned}
 P(S \cap M) &= P(S) + P(M) \\
 &\quad - P(S \cup M) \\
-&= \tfrac{2}{3} + \tfrac{4}{9} - \tfrac{4}{5} \\
-&= \tfrac{30 + 20 - 36}{45} = \tfrac{14}{45}
+&= \tfrac{2}{3} + \tfrac{4}{9}
+  - \tfrac{4}{5} \\
+&= \tfrac{30 + 20 - 36}{45}
+  = \tfrac{14}{45}
 \end{aligned}
 $$
 
-The probability of passing both is $\frac{14}{45} \approx 0.31$. With the overlap known, the picture can be split into its four regions, which checks the answer.
+The probability of passing both is $\frac{14}{45} \approx 0.31$.
+
+Why does subtracting the union give the intersection? Adding $P(S) + P(M)$ counts the overlap twice, once inside each circle. In forty-fifths, $30 + 20 = 50$, against 36 for the union. The excess, 14, is exactly the overlap.
 
 ```figure
 exams
-Example 3 in forty-fifths. The overlap, passing both, is 14/45. Statistics adds up to 30/45 = 2/3, mathematics to 20/45 = 4/9, and the three regions inside the circles to 36/45 = 4/5.
+Two overlapping circles for S (statistics) and M (mathematics), each region labelled in forty-fifths: statistics only 16, both 14, mathematics only 6, neither 9.
 ```
 
-Adding $P(S)$ and $P(M)$ counts the overlap (passing both) twice, once in each circle: $30 + 20 = 50$ forty-fifths, against 36 for the union. The excess, 14, is the overlap. That is why the addition rule subtracts the intersection, and why, turned round, it gives the intersection as that excess.
+As a check, read the four regions of the [Venn diagram](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): $16 + 14 = 30$, and $\frac{30}{45} = \frac{2}{3}$. $14 + 6 = 20$, and $\frac{20}{45} = \frac{4}{9}$. $16 + 14 + 6 = 36$, and $\frac{36}{45} = \frac{4}{5}$. All four regions add to 45.
 
 ## Example 4: investors in two products
 
-Suppose 75% of all investors invest in traditional annuities and 45% of them invest in the stock market. If 85% invest in the stock market and/or traditional annuities, what percentage invest in both?
+75% of all investors invest in traditional annuities and 45% of them invest in the stock market. 85% invest in the stock market and/or traditional annuities. What percentage invest in both?
 
-$A$ is the event that an investor picked at random holds traditional annuities, and $B$ the event that he or she invests in the stock market. Here $A$ and $B$ are events, where in example 1 they were outcomes. A percentage of all investors is a probability for one investor picked at random, so $P(A) = 0.75$, $P(B) = 0.45$ and $P(A \cup B) = 0.85$: "and/or" is the union. The problem has the shape of example 3. Finish it before opening the answer.
+An annuity is a product that pays a regular income in return for money paid in.
 
-> **Answers.**
->
-> $P(A \cap B) = 0.75 + 0.45 - 0.85 = 0.35$, so 35% of investors invest in both.
+Let $A$ be the event that an investor picked at random holds annuities, and $B$ the event that the investor is in the stock market. (In Example 1 the letters were outcomes; here they are events.) A percentage of all investors is the probability for one investor chosen at random, each equally likely to be picked: $P(A) = 0.75$, $P(B) = 0.45$, $P(A \cup B) = 0.85$. The phrase "and/or" means the union.
+
+This has the same shape as Example 3. Try finishing it yourself.
+
+> **Answers.** The addition rule, turned around for the intersection: $0.75 + 0.45 - 0.85 = 0.35$, which is $P(A \cap B)$. So 35% of investors invest in both.
 
 ```figure
 investors
-Example 4 by region. The overlap is 0.35. Annuities add up to 0.75, stocks to 0.45, and the three regions inside the circles to 0.85.
+Two overlapping circles for A (annuities) and B (stocks). Annuities only 0.40, both 0.35, stocks only 0.10, neither 0.15.
 ```
 
-The phrase "45% of them" could be read as 45% of the annuity investors. That would be a different fact: the share in both would then be $0.75 \times 0.45 = 0.3375$ straight away, and the 85% would not be needed to find it. The answer above takes it as 45% of all investors, which is how the problem means it.
+The regions check the answer: $0.40 + 0.35 = 0.75$, $0.35 + 0.10 = 0.45$, and $0.40 + 0.35 + 0.10 = 0.85$.
+
+A note on the wording: the phrase "45% of them" could also be read as 45% of the annuity investors, which is a different fact. If it meant that, the overlap would be $0.75 \times 0.45 = 0.3375$ at once, and the 85% figure would not be needed. The problem means 45% of all investors.
 
 ## Example 5: cables outside the tolerance
 
-A maker's specification for a computer cable is $2000 \pm 10$ millimetres: a target of 2000 with a tolerance of 10 either way, so a cable from 1990 mm to 2010 mm meets it. A small cable is just as likely to be defective as a large one: the probability of a cable longer than 2010 mm equals the probability of one shorter than 1990 mm. The probability that a cable meets the specification is 0.99. (a) What is the probability that a cable picked at random is too large? (b) What is the probability that it is longer than 1990 mm?
+A computer cable has a specification of $2000 \pm 10$ mm. The target length is 2000 mm and the **tolerance** is 10 mm, the amount allowed either way. Any cable from 1990 mm to 2010 mm, both ends included, meets the specification.
 
-"Just as likely" is often written in problems with no more said: it means the two probabilities are equal.
+Given: a small cable is just as likely to be defective as a large one, meaning that the probability of a cable longer than 2010 mm equals the probability of one shorter than 1990 mm. The probability that a cable meets the specification is 0.99.
 
-Every cable falls in exactly one of three events: $S$, too small (here $S$ is not the sample space), $M$, meets the specification, and $L$, too large.
+For one cable picked at random, find: (a) the probability that it is too large, and (b) the probability that it is longer than 1990 mm.
+
+Let $S$ stand for "too small" (not the sample space in this problem), $M$ for "meets the specification," and $L$ for "too large."
 
 ```figure
 cable
-Cable length in millimetres, in three steps. The three events have no overlap and cover every cable, so their probabilities add up to 1, and the two ends are equal.
+Cable length on a number line with marks at 1990, 2000 and 2010, shown in three steps. Step 1 labels the three regions S, M, L with probabilities x, 0.99, x. Step 2 solves for x to get 0.005. Step 3 highlights M and L together as 0.995.
 ```
 
-The three events are mutually exclusive, since a cable has one length, and between them they hold every cable. So axiom 3, applied twice, and axiom 1, which gives the whole sample space probability 1, give
+A cable has one length, so these three events are mutually exclusive. Together they cover every cable. Applying axiom 3 twice and then axiom 1 for the total:
 
 $$
 P(S) + P(M) + P(L) = 1
 $$
 
-With $S$ meaning the small cables, this is a total over three events. It is not the axiom $P(S) = 1$ about the sample space. The equal chances at the two ends give $P(S) = P(L)$; calling each $x$, step 2 of the figure solves $x + 0.99 + x = 1$ to give $x = 0.005$.
+This is a sum over three named events that equals 1, not a direct use of axiom 1's $P(S) = 1$, since $S$ means "too small" here.
 
-(a) The probability that a cable is too large is $P(L) = 0.005$.
+The problem says "just as likely," so $P(S) = P(L)$. Problems often use this phrase without explaining it. Call each $x$:
 
-(b) A cable longer than 1990 mm either meets the specification or is too large, so the probability is $P(M) + P(L)$, which is $0.99 + 0.005 = 0.995$. The complement gives the same number: the only cables not longer than 1990 mm are the too small ones, so the probability is $1 - P(S) = 1 - 0.005 = 0.995$.
+$$
+x + 0.99 + x = 1
+$$
 
-$P(S)$ and $P(L)$ are equal because the problem says so. Nothing about cables makes them equal in general: a machine that tends to cut long would have $P(L) > P(S)$, and the problem would then need one more number to be solved.
+That gives $2x = 0.01$, so $x = 0.005$.
 
-A cable of exactly 2010 mm meets the specification, and "longer than 2010" leaves it out. The event is often written $X \ge 2010$, for a length $X$, which takes it in. For a length on a continuous scale a single exact value has probability 0, so the answer is the same either way.
+**(a)** $P(L) = 0.005$.
+
+**(b)** A cable longer than 1990 mm either meets the specification or is too large. (A cable of exactly 1990 mm meets it without being longer; that case is dealt with below.) Those two events are mutually exclusive, so their probabilities add:
+
+$$
+\begin{aligned}
+P(M) + P(L) &= 0.99 + 0.005 \\
+&= 0.995
+\end{aligned}
+$$
+
+The complement gives the same answer: $1 - P(S) = 1 - 0.005 = 0.995$.
+
+A cable of exactly 1990 mm is in $M$ (it meets the specification) but is not "longer than 1990." Does that matter? When length is treated as measured on a continuous scale, [a single exact value has probability 0](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/), so the answer is the same whether the boundary point is included or not. The same goes for the other end: writing $X$ for the length, "too large" is often written $X \ge 2010$, which takes in a cable of exactly 2010 mm that in fact meets the specification, and the answer does not change. This does not hold for a count such as the sum of two dice, where $P(X = 7) = \frac{6}{36}$ is not zero.
+
+One more thing: $P(S) = P(L)$ only because the problem says so. A machine that tends to cut long would have $P(L) > P(S)$, and then one more number would be needed to solve the problem.
+
+## Translating words into events
+
+These five problems use the same small vocabulary. When a problem uses one of these phrases, it is pointing at a specific set operation or, in the last case, an equation:
+
+- "at least one," "or," "and/or": the union $A \cup B$
+- "both": the intersection $A \cap B$
+- "not," "does not pass": the complement $A^c$
+- "neither": the complement of the union
+- "just as likely": equal probabilities
+
+The step that matters is the translation. Once the words are symbols, the algebra follows the rules.
+
+Next: [independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
+
+## Symbols
+
+| Symbol | How to read it |
+| --- | --- |
+| $P(A)$ | "P of A," the probability of $A$ |
+| $S$ | In the rules: the sample space. In Example 3: passes statistics. In Example 5: too small |
+| $A \cup B$ | "A union B" or "A or B," meaning $A$ or $B$ or both |
+| $A \cap B$ | "A intersection B" or "A and B," meaning both |
+| $A^c$ | "A complement" or "not A," the outcomes not in $A$ |
+| $X$ | The sum of two dice (Example 2) or the length of a cable (Example 5) |
+| $P(X > 8)$ | "P of X greater than 8," the probability that the sum is above 8 |
 
 ## What to remember
 
-- A list of probabilities for outcomes that are mutually exclusive and make up the whole sample space is allowed only when every value is from 0 to 1 and the values add up to exactly 1. Each check catches a case the other misses.
-- Probabilities of mutually exclusive events can be added. The sums of two dice are mutually exclusive, because each of the 36 cells has one sum.
-- Two fair dice have 36 equally likely outcomes, so the probability of a sum is its number of cells over 36: one cell for 2 and for 12, six for 7.
-- When an event holds most of the outcomes, work out its complement and subtract from 1.
-- "At least one" is the union and "both" is the intersection. Given the union, the addition rule turned round gives the intersection as $P(A) + P(B) - P(A \cup B)$.
+- A list of probabilities for mutually exclusive outcomes that make up the whole sample space is allowed only when every value is from 0 to 1 and the total is exactly 1. Each check catches a case the other misses.
+- Mutually exclusive events: probabilities add. The sums of two dice are mutually exclusive, one sum per cell.
+- Two fair dice: 36 equally likely outcomes. The probability of a sum is its cell count over 36. One cell for 2, one for 12, six for 7.
+- When an event covers most of the outcomes, work out the complement and subtract from 1.
+- "At least one" is the union; "both" is the intersection. The addition rule turned around gives the intersection: $P(A) + P(B) - P(A \cup B)$.
 - "Just as likely" means equal probabilities.
-- A letter means what its own problem says it means.
+- A letter means what its own problem says.
 
 ## Test yourself
 
-1. Four mutually exclusive outcomes, which make up the sample space, are given $P(A) = 0.5$, $P(B) = 0.3$, $P(C) = 0.2$ and $P(D) = 0$. Is this assignment allowed? Name the axiom behind each check.
-2. Two dice are thrown. Find the probability that at least one die shows a 6, once with the addition rule and once with the complement rule.
-3. Find the error: "$P(S \cap M) = \frac{2}{3} + \frac{5}{9} - \frac{4}{5} = \frac{19}{45}$" for example 3.
-4. In example 5, change two facts: the probability of meeting the specification is 0.97, and a cable that is too large is twice as likely as one that is too small. Find the probability that a cable is too large, and the probability that it is longer than 1990 mm.
-5. Sketch the 6 by 6 grid of two dice from memory, mark the cells whose sum is 10, and give the probability of a sum of 10.
-6. In a sign-in system, 60% of users turn on dark mode, 30% turn on two-factor sign-in, and 20% turn on both. What share of users turn on neither? Say which rule each step uses.
+1. Four mutually exclusive outcomes make up the sample space: $P(A) = 0.5$, $P(B) = 0.3$, $P(C) = 0.2$, $P(D) = 0$. Is this a permissible assignment? Which axiom is behind each check?
+
+2. Two dice are thrown. Find the probability that at least one die shows a 6, first using the addition rule and then using the complement rule.
+
+3. Find the error in this working for Example 3: "$P(S \cap M)$ is $\frac{2}{3} + \frac{5}{9} - \frac{4}{5} = \frac{19}{45}$."
+
+4. Rework Example 5 with two changes: the probability of meeting the specification is 0.97, and a cable that is too large is twice as likely as one that is too small. What is the probability that a cable is too large? Longer than 1990 mm?
+
+5. Sketch the 6 by 6 grid from memory, mark the cells whose sum is 10, and give the probability.
+
+6. A sign-in system: 60% of users turn on dark mode, 30% use two-factor sign-in, and 20% do both. What share of users do neither? Name the rule you use at each step.
+
+7. A bank: 40% of accounts are savings, 35% are current, and the rest are loans. Each account is exactly one kind. One account is picked at random. What is the probability it is a loan account? Not a savings account? A current or loan account? For the last one, why may the probabilities of current and loan be added?
 
 > **Answers.**
 >
-> 1. Allowed. Each value is from 0 to 1 (axiom 2), and $0.5 + 0.3 + 0.2 + 0 = 1$ (axioms 1 and 3). The axioms allow an outcome a probability of 0; only values below 0 or above 1, or a total other than 1, are ruled out.
-> 2. "First die is 6" is a column of 6 cells and "second die is 6" a row of 6 cells, and they share (6, 6). The addition rule gives $\frac{6}{36} + \frac{6}{36} - \frac{1}{36} = \frac{11}{36}$. With no 6, each die has 5 faces left, so $5 \times 5 = 25$ cells, and the complement rule gives $1 - \frac{25}{36} = \frac{11}{36}$.
-> 3. $\frac{5}{9}$ is the probability of not passing mathematics, $P(M^c)$. The rule needs $P(M) = 1 - \frac{5}{9} = \frac{4}{9}$, which gives $\frac{14}{45}$.
-> 4. With $P(S) = x$ and $P(L) = 2x$: $x + 2x + 0.97 = 1$, so $3x = 0.03$ and $x = 0.01$. Too large: $P(L) = 0.02$. Longer than 1990 mm: $1 - P(S) = 0.99$, or $P(M) + P(L)$, which is $0.97 + 0.02 = 0.99$.
-> 5. The cells (4, 6), (5, 5) and (6, 4), on the third diagonal in from the bottom right corner, after the 12 in the corner cell and the two cells of 11. The probability is $\frac{3}{36} = \frac{1}{12}$.
-> 6. The addition rule gives the share with at least one, $0.6 + 0.3 - 0.2 = 0.7$. "Neither" is its complement, so the complement rule gives $1 - 0.7 = 0.3$: 30% of users.
+> 1. Allowed. Each value is from 0 to 1 (axiom 2). The sum is $0.5 + 0.3 + 0.2 + 0 = 1$ (axioms 1 and 3). An outcome may have probability 0. A list is ruled out by any value below 0 or above 1, or by a total other than 1.
+>
+> 2. "First die shows 6" is a column of 6 cells. "Second die shows 6" is a row of 6 cells. They share one cell, (6, 6). Addition rule: $\frac{6}{36} + \frac{6}{36} - \frac{1}{36} = \frac{11}{36}$. Complement rule: "no 6 on either die" means 5 faces left on each die, $5 \times 5 = 25$ cells. $1 - \frac{25}{36} = \frac{11}{36}$.
+>
+> 3. The value $\frac{5}{9}$ is $P(M^c)$, the probability of *not* passing mathematics. The addition rule needs $P(M) = \frac{4}{9}$, which gives $\frac{14}{45}$.
+>
+> 4. Let $P(S) = x$ and $P(L) = 2x$. Then $x + 2x + 0.97 = 1$, so $3x = 0.03$ and $x = 0.01$. Too large: $P(L) = 0.02$. Longer than 1990 mm: $1 - P(S) = 1 - 0.01 = 0.99$, or $0.97 + 0.02 = 0.99$.
+>
+> 5. The cells with sum 10 are (4, 6), (5, 5) and (6, 4), the third diagonal in from the bottom right corner, after the single 12 and the two 11s. $P(X = 10) = \frac{3}{36} = \frac{1}{12}$.
+>
+> 6. Addition rule for "at least one": $0.6 + 0.3 - 0.2 = 0.7$. "Neither" is its complement, so by the complement rule: $1 - 0.7 = 0.3$. 30% of users do neither.
+>
+> 7. The three kinds cover every account and do not overlap. Loan: $1 - 0.40 - 0.35 = 0.25$. Not savings: $1 - 0.40 = 0.60$. Current or loan: $0.35 + 0.25 = 0.60$, added because no account is both current and loan. This is the same event as "not savings," so the two answers agree.
 
 ## Figures
 
@@ -806,4 +924,3 @@ A cable of exactly 2010 mm meets the specification, and "longer than 2010" leave
   <text class="fig-note" x="200" y="215" text-anchor="middle">2010</text>
 </svg>
 ```
-
