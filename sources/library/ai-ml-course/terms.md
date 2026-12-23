@@ -245,18 +245,19 @@ link back to those posts.
 | projection | The shadow of one vector on the line of another | proj_x y | mfml/week-03/02-inner-products |
 | vectorised | Done as one operation on whole arrays inside library code, with no loop written by hand |  | mfml/week-03/02-inner-products |
 | Cauchy-Schwarz inequality | An inner product is never larger in size than the two lengths multiplied | \|<x, y>\| <= \|\|x\|\| \|\|y\|\| | mfml/week-03/03-cauchy-schwarz-and-distance |
-| distance, metric, metric space | The length of the difference of two vectors; any distance that is 0 only for equal vectors, symmetric, and keeps the triangle inequality; a set with a metric | d(x, y) = \|\|x - y\|\| | mfml/week-03/03-cauchy-schwarz-and-distance |
+| distance, metric, metric space | The length of the difference of two vectors; any distance that is 0 only for equal vectors, symmetric, and keeps the triangle inequality; a vector space (more generally, any set) with a metric | d(x, y) = \|\|x - y\|\| | mfml/week-03/03-cauchy-schwarz-and-distance |
 | angle between two vectors | The angle whose cosine is the inner product divided by the two lengths | cos theta = <x, y> / (\|\|x\|\| \|\|y\|\|) | mfml/week-03/04-angles-and-orthogonality |
 | cosine similarity | That cosine used to compare two rows or two features: 1 same direction, 0 at right angles, -1 opposite |  | mfml/week-03/04-angles-and-orthogonality |
 | orthogonal (perpendicular) vectors | Two vectors whose inner product is 0 | x^T y = 0 | mfml/week-03/04-angles-and-orthogonality |
 | orthonormal vectors | Vectors at right angles to each other, each of length 1 |  | mfml/week-03/05-orthogonal-matrices |
 | orthogonal matrix | A square matrix with orthonormal columns; its inverse is its transpose, and it keeps lengths and angles | Q, Q^T Q = I | mfml/week-03/05-orthogonal-matrices |
 | left inverse, right inverse | B with BA = I; C with AC = I |  | mfml/week-03/05-orthogonal-matrices |
-| rotation matrix | The orthogonal matrix that turns the plane by an angle | R(theta) | mfml/week-03/05-orthogonal-matrices |
+| rotation matrix | The orthogonal matrix that turns the plane about the origin by an angle, anticlockwise when the angle is positive | R(theta) | mfml/week-03/05-orthogonal-matrices |
+| unitary matrix | The complex version of an orthogonal matrix, with the conjugate transpose in place of the transpose; it keeps lengths |  | mfml/week-03/05-orthogonal-matrices |
 | orthonormal basis (ONB) | A basis of orthonormal vectors; coordinates in it are dot products |  | mfml/week-03/06-orthonormal-basis-and-gram-schmidt |
-| Gram-Schmidt process | A method that turns any basis into an orthonormal basis of the same space |  | mfml/week-03/06-orthonormal-basis-and-gram-schmidt |
+| Gram-Schmidt process | A method that turns any basis into an orthonormal basis of the same space; done by row reducing [A^T A \| A^T] (taught in class) or by subtracting projections |  | mfml/week-03/06-orthonormal-basis-and-gram-schmidt |
 | elementary matrix | The identity with one row operation applied; multiplying by it applies that operation | E | mfml/week-03/07-elementary-matrices-and-lu |
-| LU decomposition | Writing a square matrix as a lower triangular matrix times an upper triangular one | A = LU | mfml/week-03/07-elementary-matrices-and-lu |
+| LU decomposition (LU factorization) | Writing a square matrix as a lower triangular matrix times an upper triangular one; it needs elimination without row swaps, and with swaps gathered in P it becomes PA = LU | A = LU | mfml/week-03/07-elementary-matrices-and-lu |
 | forward substitution | Solving a lower triangular system from the top row down |  | mfml/week-03/07-elementary-matrices-and-lu |
 | matrix decomposition (factorization) | Writing a matrix as a product of simpler matrices |  | mfml/week-04/01-determinants |
 | Cholesky decomposition | A symmetric positive definite matrix written as a lower triangular matrix times its transpose | A = L L^T | mfml/week-04/06-the-cholesky-decomposition |
