@@ -10,6 +10,8 @@ A full practice paper is on its own page: [Statistical Methods: practice paper f
 
 ## The exam
 
+The exam is on 2 January 2027, for 30 marks.
+
 The counts below come from 13 past mid-semester papers, January 2023 to January 2026, each worth 30 marks. Three of them are from a sister programme (Data Science and Engineering); leaving them out changes the order very little.
 
 The newest four papers (the makeup of early 2025, June 2025, December 2025, January 2026) were closed book, 2 hours, 30 marks. Three of them had 6 questions of 5 marks; the makeup of early 2025 had 5 questions.
