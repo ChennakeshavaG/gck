@@ -270,7 +270,7 @@ This is one linear equation in the features, provided the two classes differ in 
 
 With three classes and two features, the three boundary lines usually meet at one point, where all three scores are equal, as in the figure above. If the classes happen to line up, the boundaries can be two parallel lines, and then nothing meets. An exact T shape, where one boundary runs straight across the plane and a second stands on it, is impossible: in a T, two boundaries lie on one line, say $z_1 = z_3$ and $z_2 = z_3$. Where both hold, $z_1 = z_2$ holds too, so the third boundary falls on the same line and cannot stand across it. A shape close to a T is possible.
 
-This is also the model's main limitation: when classes wrap around one another, or sit in several separate patches, straight boundaries cannot split them. The fix is [hidden layers with a nonlinear activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) between the inputs and the output neurons, which let the boundary bend. Later weeks add them to the multi-class model.
+This is also the model's main limitation: when classes wrap around one another, or sit in several separate patches, straight boundaries cannot split them. The fix is [hidden layers with a nonlinear activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) between the inputs and the output neurons, which let the boundary bend. [Week 6](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/) adds them.
 
 ## Binary and multi-class side by side
 
