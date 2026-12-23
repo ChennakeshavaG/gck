@@ -1,67 +1,84 @@
 ---
-title: "[Draft] Three definitions of probability, and the addition rule"
+title: "Three definitions of probability, and the addition rule"
 date: 2026-10-31
-description: "What a probability is: a count of equally likely outcomes, a fraction of trials that settles as the trials grow, and three rules any probability obeys; then the addition rule for 'A or B', and the complement rule."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Three definitions of probability, the addition rule for A or B, the complement rule, and exactly one of two events."
 ---
 
-A probability is a number from 0 to 1 that says how likely an event is. Machine learning uses it from the start: a test score of 92 percent is a probability measured from data, and IID (independent and identically distributed) data is defined with probabilities ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). Three definitions give the number: count equally likely outcomes, count how often the event happened, or set down three rules that any probability must obey. The words come from [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): the sample space $S$ is the set of all outcomes of a random experiment, and an event is a subset of $S$. The complement $A^c$ holds the outcomes not in $A$, the union $A \cup B$ holds the outcomes in $A$ or $B$ or both, the intersection $A \cap B$ holds those in both, and two events are mutually exclusive when they share no outcome.
+Machine learning uses probability from the start. A test score of 92 percent is a probability measured from data. [IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) (independent and identically distributed) data, the assumption behind most training, is defined with probabilities. So where does a probability come from?
 
-## The classical definition: count the outcomes
+The probability of an event is a number from 0 to 1 that says how likely the event is. There are three definitions: count equally likely outcomes, count how often the event happened in trials, or set down three rules that any probability must obey. This post covers all three, then uses the rules to prove the addition rule for "A or B", the complement rule, and a formula for exactly one of two events.
 
-The six faces of a die are the sample space $S = \{1, 2, 3, 4, 5, 6\}$. Work out the chance of an odd number, and of a number less than 5, before reading the figure.
+A few reminders from the [previous post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/). A sample space $S$ is the set of all outcomes of a random experiment. An event is a subset of $S$. The complement $A^c$ is the set of outcomes not in $A$. The union $A \cup B$ is the set of outcomes in $A$ or $B$ or both. The intersection $A \cap B$ is the set of outcomes in both. Two events are mutually exclusive when they share no outcome.
+
+## The classical definition
+
+Roll a fair die. The sample space is $S = \{1, 2, 3, 4, 5, 6\}$, six equally likely outcomes. Before looking at the figure: what is the chance of an odd number? Of a number less than 5?
 
 ```figure
 classical
-Each event is a set of faces. Its probability is the number of faces in it over the 6 faces of S.
+Two events on the six faces of a fair die, with the count of favourable outcomes and the probability of each.
 ```
 
-Both answers come from one count. When every outcome of the experiment is equally likely, the **classical definition** of probability is
+Odd numbers are 1, 3, and 5: three of six outcomes, so the probability is $\frac{3}{6} = \frac{1}{2}$. Numbers less than 5 are 1, 2, 3, and 4: four of six, so $\frac{4}{6} = \frac{2}{3}$.
+
+The **classical definition** applies when $S$ has a finite number of outcomes and every outcome is equally likely:
 
 $$
 P(E) = \frac{\text{outcomes in } E}{\text{outcomes in } S}
 $$
 
-Here the top counts the outcomes in the event $E$ and the bottom the outcomes in the sample space $S$. The outcomes in $E$ are often called the favourable outcomes and those in $S$ the possible outcomes. Favourable means only that an outcome belongs to the event; nobody has to want it. The chance of a 3 on a fair die, $\frac{1}{6}$, given on the [week 1 page](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/), is the same count with one favourable outcome.
+The outcomes in $E$ are called the favourable outcomes (favourable only means "belongs to the event", nobody has to want it). The outcomes in $S$ are the possible outcomes.
 
-The count rests on that condition. A fair die is a cube with its weight in the middle, so no face is favoured and each has the same chance. Under that condition no die needs to be thrown: the number comes from counting alone. A loaded die, weighted so that 6 comes up more often, still has six faces, so the count still says $\frac{1}{6}$ for a 6, and the count is wrong. The classical definition has nothing to say about that die, or about any question whose outcomes are not equally likely cases, such as the chance that a request to a server fails.
+The chance of a 3 on a fair die, $\frac{1}{6}$, comes from the same count: one favourable outcome out of six. That value appeared in [week 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/) as a known fact. Now you can see where it comes from.
 
-## The empirical definition: count how often it happened
+A fair die is a cube with its weight in the centre, no face favoured, so the six outcomes really are equally likely. No throw is needed. The number comes from counting alone.
 
-For the loaded die, the way to find the chance of a 6 is to roll it many times and count. Before reading the figure, guess how far from 100 the number of sixes in 600 rolls of a fair die is likely to be.
+But consider a loaded die, weighted so that 6 comes up more often than the other faces. It still has six faces, so the classical count still says $\frac{1}{6}$ for a 6, and that is wrong. The classical definition also has nothing to say about questions with no equally likely outcomes, such as the chance that a request to a server fails.
 
-```figure
-loaded
-Two dice, each rolled 600 times. The fair die's six counts scatter around the dashed line at 100, the count a chance of 1/6 would give. The loaded die's 6 came up 147 times.
-```
+## The empirical definition
 
-The **empirical**, or **relative frequency**, probability of an event is the fraction of trials in which it happened, where a trial is one run of the experiment. The top counts the trials in which $E$ occurred and the bottom counts all the trials:
+Take the loaded die and roll it many times. Count how many sixes come up, and divide by the number of rolls. That fraction is the **empirical** probability, also called the **relative frequency**: the fraction of trials in which the event happened. A trial is one run of the experiment.
 
 $$
 \text{empirical} = \frac{\text{times } E \text{ occurred}}{\text{trials}}
 $$
 
-"Empirical" means taken from observation, as in the empirical relationship between the mean, median and mode ([Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/)). Another wording is the fraction of the time that similar events happened in the past. The classical and the empirical definitions are the two kinds of **objective probability**: both come from counts that anyone can repeat and check, as against a subjective probability, one person's degree of belief.
+The word [empirical](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) means taken from observation. Another way to say it: the fraction of the time similar events happened in the past.
 
-The fair die gives $\frac{94}{600} \approx 0.157$ for a 6, close to the count's $\frac{1}{6} \approx 0.167$. The loaded die gives $\frac{147}{600} = 0.245$. The fair die's six counts lie between 89 and 114, none exactly 100: in 600 rolls of a fair die a face's count is within 9 of 100 in about 7 sets of rolls out of 10, and within 18 in about 19 out of 20. Another 600 rolls would give other counts: an empirical value is an estimate, and it changes from one set of trials to the next.
+Suppose you roll both dice 600 times each and count the sixes. One sixth of 600 rolls is 100. Before looking at the figure: how far from 100 would you expect the count to be?
 
-An error rate read from server logs is an empirical probability: 37 failed requests out of 10,000 gives 0.0037 as an estimate of the chance that a request fails. So is a model's test score: 184 rows right out of 200 gives 0.92 as an estimate of the chance that it gets a new row right.
+```figure
+loaded
+Bar charts of 600 rolls of a fair die and a loaded die, with a dashed line at 100 and the count of sixes highlighted.
+```
+
+The fair die's counts run from 89 to 114. None is exactly 100. The six came up 94 times, giving an empirical probability of $\frac{94}{600} \approx 0.157$, near the true $\frac{1}{6} \approx 0.167$. The loaded die's six came up 147 times: $\frac{147}{600} = 0.245$.
+
+In 600 rolls of a fair die, one given face's count is within 9 of 100 in about 7 sets of rolls out of 10, and within 18 in about 19 out of 20. Run another 600 rolls and you get other counts. An empirical value is an estimate: it changes from one set of trials to the next.
+
+The classical and empirical definitions are the two kinds of **objective probability**, counts anyone can repeat and check. They stand apart from subjective probability, which is one person's degree of belief.
+
+The empirical definition works where the classical one cannot. Server logs: 37 failed requests out of 10,000, giving an estimated 0.0037 for the chance that a request fails. A test score: 184 of 200 rows right, giving an estimated 0.92 for the chance that the model gets a new row right.
 
 ## The law of large numbers
 
-The formula is a plain fraction; what makes it useful is how the fraction behaves as the trials grow. The first few trials can mislead. Five tosses of a fair coin all come up heads in 1 run out of 32: of the 32 equally likely sequences of heads and tails, one is all heads. The empirical probability of heads after those five tosses is $\frac{5}{5} = 1$, far from $\frac{1}{2}$, and nothing is wrong with the coin: five tosses are too few to show its chance.
+The first few trials can mislead. Five tosses of a fair coin have $2^5 = 32$ equally likely sequences, only one of which is all heads. So all heads happens in about 1 run out of 32. After that run, the empirical probability of heads is $\frac{5}{5} = 1$, far from $\frac{1}{2}$. Nothing is wrong with the coin. Five tosses are too few.
 
 ```figure
 lln
-The fraction of heads in three runs of 1,000 simulated tosses of a fair coin. Each run swings widely over the first ten tosses and closes in on 0.5 as the tosses grow; the highlighted run starts with five heads.
+Three runs of 1000 simulated tosses of a fair coin, showing the fraction of heads after each toss. The highlighted run starts with five heads in a row.
 ```
 
-The **law of large numbers**: over a large number of independent trials, run the same way each time, the empirical probability of an event tends to its true probability, the event's actual chance (more on this below). The same law said in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) that a score on many independent test rows comes close to the model's true accuracy.
+All three runs swing widely over the first ten tosses, then close in on 0.5. The highlighted run starts at a fraction of 1 (five heads in a row) and ends at 0.499. The other two end at 0.533 and 0.473.
 
-The fraction tends to the true probability: it comes close, and it seldom lands on it exactly. After 1,000 tosses the fraction is close to 0.5, and it is exactly 0.5, with 500 heads, in only about 1 run in 40. The three runs in the figure end at 0.499, 0.533 and 0.473. As the tosses grow, the fraction lands near 0.5 more often: it lies between 0.45 and 0.55 in about 73 runs out of 100 after 100 tosses, and in more than 998 runs out of 1,000 after 1,000 tosses.
+The **law of large numbers** says: over a large number of independent trials, run the same way each time, the empirical probability of an event tends to its true probability, the event's actual chance. The same law appears in [IID data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), where a score on many independent test rows comes close to the model's true accuracy.
 
-The law does not say the coin makes up for an early run of heads: after five heads the next toss is still heads with chance $\frac{1}{2}$. The fraction comes back toward 0.5 because the later tosses far outnumber the first five.
+"Tends to" means comes close, not lands exactly on. Exactly 500 heads in 1,000 tosses happens in only about 1 run in 40. But more tosses make the fraction land near 0.5 more often. After 100 tosses, the fraction falls between 0.45 and 0.55 in about 73 runs out of 100. After 1,000 tosses, more than 998 in 1,000.
 
-The demo starts after five heads in a row. Each tap tosses as many again as there are so far, so the count doubles. Before tapping, guess how many tosses it takes before the line stays between the two grey lines at 0.45 and 0.55.
+The coin does not make up for an early run of heads. After five heads in a row, the next toss is still heads with chance $\frac{1}{2}$. The fraction drifts back toward 0.5 because later tosses far outnumber the first five.
+
+How many tosses before the running fraction stays between 0.45 and 0.55? Guess first, then try the demo below. It starts after five heads in a row. Each tap tosses as many again as there are so far, so the count doubles: 5, 10, 20, and so on up to 10,240. The line shows the running fraction of heads, with two grey lines at 0.45 and 0.55 and the true value 0.5 as a dashed line.
 
 ```js canvas title="Toss a fair coin" size=340x320 hide-code
 // A fair coin, tossed again and again. The line is the fraction of heads
@@ -189,43 +206,56 @@ start();
 draw();
 ```
 
-In most runs the line leaves the grey band now and then over the first hundred or two hundred tosses. In 9 runs out of 10 it stays inside from about 400 tosses on, and nearly always from 1,000 on. Each new run takes a different path and closes in on 0.5.
+In most runs the line leaves the band now and then over the first hundred or two hundred tosses. In 9 runs out of 10, it stays inside from about 400 on, and nearly always from 1,000 on. Each new run takes a different path, closing in on 0.5.
 
 ## Empirical and true probability
 
-The empirical probability and the true probability are different numbers. The **true probability** of an event is its actual chance, a property of the coin or die and of the way it is thrown. It is usually unknown, and the empirical fraction from many trials estimates it. A value worked out from a model of the experiment, such as "the six faces are equally likely", is a theoretical probability; a value seen in trials is an experimental one.
+There are two different numbers to keep apart.
 
-The classical count is sure to give the true probability when the outcomes really are equally likely. When they are not, it can be wrong, as it is for a 6 on the loaded die. The counts of both dice were made up: the fair die's to look like real rolls of a fair die, the loaded die's to match a true chance of 0.25 for a 6. For a 6 on each die, the classical count, the 600 rolls and the true chance give:
+The **true probability** is the event's actual chance: a property of the coin or die and of the way it is thrown. It is usually unknown. The fraction from many trials estimates it.
 
-| Die | Count | Rolls | True |
-| --- | --- | --- | --- |
-| fair | 1/6 | 0.157 | 1/6 |
-| loaded | 1/6 | 0.245 | 0.25 |
+Two related pairs of words are common. Theoretical probability is worked out from a model of the experiment, such as "the six faces are equally likely". Experimental probability is seen in trials.
 
-For the fair die the three are close. For the loaded die only the rolls come near the truth. So the two definitions are different methods: the classical one counts outcomes, assumes they are equally likely and needs no trials; the empirical one counts results and needs trials.
+The classical count is sure to give the true probability when the outcomes really are equally likely. When they are not, it can be wrong, as with a 6 on the loaded die. The numbers from the two dice, side by side:
 
-## The axiomatic definition: three rules
+| | Fair | Loaded |
+| --- | --- | --- |
+| Count | 1/6 | 1/6 |
+| Rolls | 0.157 | 0.245 |
+| True | 1/6 | 0.25 |
 
-Neither method says what a probability is in general: the classical one needs equally likely outcomes, and the empirical one gives a different estimate for every set of trials. The third definition starts from the fact that events are sets. If a probability is a number given to each set, obeying a few rules, then everything known about sets can be used to work with probabilities.
+(Both dice's roll counts are made up: the fair die's to look like real rolls, the loaded die's to match a true chance of 0.25 for a 6.)
 
-An **axiom** is a rule assumed without proof, from which the rest of a theory is derived. The axiomatic way writes the rules down first and derives everything from them. The axioms are picked with care: each holds for every count and every frequency, so what is derived from them is true of real chances.
+For the fair die, all three values are close. For the loaded die, only the rolls come near the truth. The classical count says $\frac{1}{6}$, which is wrong, because the faces are not equally likely.
 
-A **probability** is a number $P(E)$ given to each event $E$ of a random experiment with sample space $S$, such that:
+Two different methods, then. The classical definition counts outcomes, assumes they are equally likely, and needs no trials. The empirical definition counts results and needs trials.
 
-1. $P(S) = 1$.
-2. $0 \le P(E) \le 1$ for every event $E$.
-3. If $E_1 \cap E_2 = \varnothing$, then $P(E_1 \cup E_2) = P(E_1) + P(E_2)$.
+## The axiomatic definition
 
-Here $E_1$ and $E_2$ are any two mutually exclusive events, and $\varnothing$ is the empty set, the null event with no outcomes.
+Neither definition says what a probability is in general. The classical one needs equally likely outcomes. The empirical one gives a new estimate for every set of trials.
+
+Events are sets. A probability is a number assigned to each set, obeying a few rules. When those rules hold, everything known about sets can be used on probabilities.
+
+An **axiom** is a rule assumed without proof, from which the rest of a theory is derived. The axioms of probability are chosen with care, not at will: each one holds for every classical count and every empirical frequency, so whatever follows from them is true of real chances.
+
+A **probability** is a number $P(E)$ assigned to each event $E$ of a random experiment with sample space $S$, such that:
+
+1. $P(S) = 1$
+2. $0 \le P(E) \le 1$ for every event $E$
+3. If $E_1 \cap E_2 = \varnothing$, then $P(E_1 \cup E_2) = P(E_1) + P(E_2)$
+
+Here $E_1$ and $E_2$ are any two mutually exclusive events, and $\varnothing$ is the empty set, the null event (no outcomes). Later posts refer to these as axiom 1, axiom 2, and axiom 3.
 
 ```figure
 axioms
-Axioms 1 and 3 on the die. S holds all six faces and always occurs. Two events with no face in common add: 2/6 and 1/6 make 3/6, the 3 faces of the union.
+Axiom 1 and axiom 3 shown on the six faces of a die.
 ```
 
-Axiom 1 holds because some outcome of $S$ occurs on every trial: a die shows one of its six faces. Axiom 2 includes its two ends because the null event and $S$ are events too. The null event gets 0: $S$ and $\varnothing$ share no outcome and their union is $S$, so axiom 3 gives $P(S) = P(S) + P(\varnothing)$, and so $P(\varnothing) = 0$.
+Axiom 1 on the die: $S$ holds all six faces, 6 of 6, so $P(S) = 1$. This is because some outcome of $S$ occurs on every trial. Axiom 3: $E_1 = \{1, 2\}$ and $E_2 = \{5\}$ share no face, so $P(E_1 \cup E_2) = \frac{2}{6} + \frac{1}{6} = \frac{3}{6}$, the same as counting the 3 faces of the union.
 
-Applied again, axiom 3 covers any finite number of mutually exclusive events. With three, $E_1 \cup E_2$ shares nothing with $E_3$, so
+Axiom 2 includes both endpoints because $\varnothing$ and $S$ are themselves events. And $P(\varnothing) = 0$ follows from the axioms: $S$ and $\varnothing$ share no outcome and their union is $S$, so axiom 3 gives $P(S) = P(S) + P(\varnothing)$, which forces $P(\varnothing) = 0$.
+
+Axiom 3 extends to any finite number of events, as long as every pair is mutually exclusive. With three such events, $E_1 \cup E_2$ shares nothing with $E_3$, so:
 
 $$
 \begin{aligned}
@@ -235,9 +265,11 @@ $$
 \end{aligned}
 $$
 
-The single outcomes of $S$ are mutually exclusive and together make up $S$, so their probabilities add to 1. For the fair die that is six times $\frac{1}{6}$. For the loaded die, with 0.15 for each of the other faces, it is $5 \times 0.15 + 0.25 = 1$: a valid probability by the axioms, which the classical count could not give. [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/) checks assignments like this one.
+The single outcomes of a finite $S$ are mutually exclusive and together make up $S$, so their probabilities add to 1. For a fair die: six times $\frac{1}{6}$ is 1. For the loaded die: 0.15 for each of faces 1 to 5 and 0.25 for a 6, giving $5 \times 0.15 + 0.25 = 1$. That is a valid probability assignment, one that the classical count could never give. More lists of numbers are checked in the [worked problems](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/).
 
-Both earlier definitions obey the three rules: a count of $S$ over itself is 1, a count lies between none and all, and counts of sets with nothing in common add. The axioms work like the contract of a Java interface: any assignment of numbers to events that meets them is a probability, and the classical count and the empirical fraction are two implementations. The contract does not say which number a given event gets.
+Both earlier definitions obey the three rules. A classical count of $S$ over itself is 1. A count is between none and all. Counts of sets with nothing in common add. The same holds for empirical fractions.
+
+If you work with Java interfaces, think of the axioms as the contract of an interface. Any assignment of numbers to events that meets the contract is a probability. The classical count and the empirical fraction are two implementations. The contract says what every probability must satisfy, but it does not say which number a particular event gets.
 
 ## Probability as a scale
 
@@ -245,56 +277,62 @@ Axiom 2 puts every probability on one line from 0 to 1.
 
 ```figure
 scale
-Events of one fair die on the scale from 0 to 1. A 7 cannot happen, so it sits at 0; a face from 1 to 6 is certain, at 1; an odd number, at 1/2, is as likely as not.
+Events of one fair die placed on a scale from 0 (impossible) to 1 (certain).
 ```
 
-The further right, the more likely the event. A value close to 0 means a rare event, and 0.5 means the event is just as likely to happen as not.
+A 7 on one die sits at 0: impossible. A 6 at $\frac{1}{6}$. An odd number at $\frac{1}{2}$: as likely as not. A number less than 5 at $\frac{2}{3}$. A face from 1 to 6 at 1: certain. Further right means more likely. Near 0, rare. At 0.5, just as likely to happen as not.
 
 ## The addition rule
 
-Work out the chance of a number that is odd or less than 5, by adding $P(\text{odd})$ and $P(\text{less than 5})$, and check the answer against axiom 2 before reading on.
+Let $A$ be the event "odd" ($\{1, 3, 5\}$) and $B$ the event "less than 5" ($\{1, 2, 3, 4\}$). What is the chance of a number that is odd or less than 5? Try adding the two separate chances. Then check whether the answer satisfies axiom 2.
+
+$\frac{3}{6} + \frac{4}{6} = \frac{7}{6}$. That is more than 1, which axiom 2 rules out. The overlap $\{1, 3\}$ has been counted twice: once inside $A$ and once inside $B$.
 
 ```figure
 addition
-A is odd and B is less than 5, with each face written in its region. Adding P(B) to P(A) counts 1 and 3 twice and gives 7/6. Taking the overlap away once leaves 5/6.
+Three steps on one Venn diagram, showing why the overlap must be subtracted to get the probability of A or B.
 ```
 
-The sum $\frac{3}{6} + \frac{4}{6} = \frac{7}{6}$ is more than 1, which axiom 2 rules out: the overlap has been counted twice. The **addition rule** takes the overlap away once:
+Subtracting the overlap $\frac{2}{6}$ gives $\frac{5}{6}$, with each of the five faces 1 through 5 counted exactly once.
 
-$$
-P(A \cup B) = P(A) + P(B) - P(A \cap B)
-$$
-
-Here $A$ and $B$ are any two events, $A \cup B$ is "$A$ or $B$ or both", and $A \cap B$ is "both". For the die, $\frac{3}{6} + \frac{4}{6} - \frac{2}{6} = \frac{5}{6}$, the five faces from 1 to 5.
-
-The rule follows from axiom 3. Call the outcomes of $B$ that are not in $A$ "$B$ only", the event $B \cap A^c$. The union $A \cup B$ splits into $A$ and $B$ only, with nothing in common, and $B$ splits into $A \cap B$ and $B$ only. Axiom 3, used on each split, gives
+The **addition rule** holds for any two events:
 
 $$
 \begin{aligned}
-P(A \cup B) &= P(A) + P(B \text{ only}) \\
-P(B) &= P(A \cap B) + P(B \text{ only})
+&P(A \cup B) \\
+&= P(A) + P(B) - P(A \cap B)
 \end{aligned}
 $$
 
-and taking the second line from the first leaves
+For the die: $\frac{3}{6} + \frac{4}{6} - \frac{2}{6} = \frac{5}{6}$.
+
+Here is why, from axiom 3. Call "$B$ only" the outcomes of $B$ not in $A$, the event $B \cap A^c$. The union $A \cup B$ splits into $A$ and "$B$ only", which share no outcome. And $B$ itself splits into $A \cap B$ and "$B$ only", again with nothing shared. Applying axiom 3 to each split:
 
 $$
-P(A \cup B) - P(B) = P(A) - P(A \cap B)
+\begin{aligned}
+&P(A \cup B) \\
+&\quad = P(A) + P(B \text{ only}) \\
+&P(B) \\
+&\quad = P(A \cap B) + P(B \text{ only})
+\end{aligned}
 $$
 
-which is the rule with $P(B)$ moved across.
-
-When $A$ and $B$ are mutually exclusive, $A \cap B = \varnothing$ and $P(A \cap B) = 0$, so the rule becomes axiom 3 again:
+Subtract the second equation from the first to remove the "$B$ only" term:
 
 $$
-P(A \cup B) = P(A) + P(B)
+\begin{aligned}
+&P(A \cup B) - P(B) \\
+&= P(A) - P(A \cap B)
+\end{aligned}
 $$
 
-For odd and even on one die that is $\frac{1}{2} + \frac{1}{2} = 1$.
+Move $P(B)$ to the right side and you have the addition rule.
+
+When $A$ and $B$ are mutually exclusive, $A \cap B = \varnothing$ and $P(A \cap B) = 0$, so the rule becomes axiom 3 itself: $P(A \cup B) = P(A) + P(B)$. For odd and even on one die: $\frac{1}{2} + \frac{1}{2} = 1$.
 
 ## The complement rule
 
-An event $A$ and its complement $A^c$ share no outcome, and together they make up $S$. Axiom 3 and then axiom 1 give
+$A$ and $A^c$ share no outcome and together make up $S$. Apply axiom 3, then axiom 1:
 
 $$
 \begin{aligned}
@@ -303,56 +341,184 @@ P(A) + P(A^c) &= P(A \cup A^c) \\
 \end{aligned}
 $$
 
+The **complement rule** follows, for any event and in either direction: $P(A^c) = 1 - P(A)$ and $P(A) = 1 - P(A^c)$.
+
 ```figure
 complement
-The event A, a 6, and its complement, the faces 1 to 5. Together they fill S, so their probabilities add to 1.
+The event A (a 6) and its complement (the faces 1 to 5) on a Venn diagram.
 ```
 
-So the **complement rule**, read either way round:
+The complement rule is useful when the complement is easier to count. Three tosses of a fair coin give $2^3 = 8$ equally likely sequences, from HHH to TTT. The event "at least one head" covers 7 of them. Its complement "no heads" is only TTT, one sequence. So $1 - \frac{1}{8} = \frac{7}{8}$.
+
+## Exactly one of two events
+
+A [Venn diagram](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) of two circles divides $S$ into four regions: $A$ only, both, $B$ only, and neither. No two regions share an outcome, and together they make up $S$, so their probabilities add to 1.
+
+"$A$ only" means $A$ happens and $B$ does not: the event $A \cap B^c$. Since $A$ splits into $A \cap B$ and "$A$ only" with nothing shared, axiom 3 gives, for any two events:
 
 $$
 \begin{aligned}
-P(A^c) &= 1 - P(A) \\
-P(A) &= 1 - P(A^c)
+&P(A \cap B^c) \\
+&= P(A) - P(A \cap B)
 \end{aligned}
 $$
 
-It helps when the complement is easier to count. Three tosses of a coin have 8 equally likely sequences, from HHH to TTT. "At least one head" holds in 7 of them, and its complement, "no heads", holds only in TTT, so the chance of at least one head is $1 - \frac{1}{8} = \frac{7}{8}$.
+"Exactly one of the two" means $A$ only or $B$ only. These two regions share no outcome, so their probabilities add. That gives $P(A) - P(A \cap B)$ for the first and $P(B) - P(A \cap B)$ for the second. For any two events:
+
+$$
+\begin{aligned}
+&P(\text{exactly one}) \\
+&= P(A) + P(B) - 2P(A \cap B)
+\end{aligned}
+$$
+
+The difference between this and the addition rule is the coefficient in front of $P(A \cap B)$. "At least one" (the union) keeps the overlap, counted once. "Exactly one" leaves the overlap out altogether, and since $P(A) + P(B)$ includes the overlap twice, it must be subtracted twice.
+
+An equivalent form: exactly one is $P(A \cup B) - P(A \cap B)$.
+
+Two more events that come up often, both found through the complement rule:
+
+- **Neither**: outside both circles, the complement of the union. $P(\text{neither}) = 1 - P(A \cup B)$.
+- **Not both**: everything except the overlap, the complement of the intersection. $P(\text{not both}) = 1 - P(A \cap B)$. This includes the neither, $A$ only, and $B$ only regions.
+
+The set identities behind these two are **De Morgan's laws**:
+
+$$
+\begin{aligned}
+A^c \cap B^c &= (A \cup B)^c \\
+A^c \cup B^c &= (A \cap B)^c
+\end{aligned}
+$$
+
+If you write Java, you may have used them: `!a && !b` is the same test as `!(a || b)`, and `!a || !b` is the same test as `!(a && b)`.
+
+The same four regions, with conditions placed on them, appear in the post on [Venn regions and conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
+
+### Worked example: two services from one company
+
+Households in a suburb: 60 percent get internet from the cable company, 80 percent get television from it, and 50 percent get both. One household is picked at random. What is the chance of at least one of the two services? Of exactly one?
+
+Let $A$ be internet, so $P(A) = 0.6$. Let $B$ be television, so $P(B) = 0.8$. And $P(A \cap B) = 0.5$.
+
+At least one is the union. By the addition rule:
+
+$$
+0.6 + 0.8 - 0.5 = 0.9
+$$
+
+Before looking at the figure: what probability goes in each of the four Venn regions?
+
+```figure
+exactlyone
+The four regions of the two-service Venn diagram, with the two only-regions shaded.
+```
+
+Internet only is $0.6 - 0.5 = 0.1$. Television only is $0.8 - 0.5 = 0.3$. So exactly one of the two is $0.1 + 0.3 = 0.4$. The formula confirms it: $0.6 + 0.8 - 2 \times 0.5 = 0.4$.
+
+Neither service: $1 - 0.9 = 0.1$. Not both: $1 - 0.5 = 0.5$.
+
+Check: $0.1 + 0.5 + 0.3 + 0.1 = 1$. The four regions add to 1, as they must.
+
+### Worked example: two events from their union and overlap
+
+Given $P(A \cup B) = \frac{7}{8}$, $P(A \cap B) = \frac{1}{4}$, and $P(A^c) = \frac{5}{8}$. Find $P(A)$, $P(B)$, and $P(A \cap B^c)$.
+
+Start with the complement rule: $P(A) = 1 - \frac{5}{8} = \frac{3}{8}$.
+
+Rearrange the addition rule to solve for $P(B)$:
+
+$$
+\begin{aligned}
+P(B) &= P(A \cup B) - P(A) \\
+&\quad + P(A \cap B) \\
+&= \tfrac{7}{8} - \tfrac{3}{8} + \tfrac{2}{8} = \tfrac{3}{4}
+\end{aligned}
+$$
+
+$A$ only: $\frac{3}{8} - \frac{2}{8} = \frac{1}{8}$.
+
+### Worked example: the largest product
+
+$A$ and $B$ are mutually exclusive, and $A \cup B = S$ ([exhaustive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). What is the largest possible value of $P(A)\,P(B)$?
+
+Since $A$ and $B$ are mutually exclusive, axiom 3 applies. Since they are exhaustive, their union is $S$, so axiom 1 gives $P(A) + P(B) = P(S) = 1$. With $p = P(A)$, that makes $P(B) = 1 - p$, and $B = A^c$.
+
+The product is $p(1 - p)$, where $p$ is between 0 and 1. Complete the square:
+
+$$
+p(1 - p) = \frac{1}{4} - \left(p - \frac{1}{2}\right)^2
+$$
+
+The squared term is never below 0, and equals 0 only when $p = \frac{1}{2}$. So the largest product is $\frac{1}{4}$, reached when both chances are $\frac{1}{2}$, as for odd and even on a fair die.
+
+Some values: $p = 0.1$ gives 0.09, $p = 0.3$ gives 0.21, $p = 0.5$ gives 0.25, $p = 0.7$ gives 0.21.
+
+Note that $P(A)\,P(B)$ is not $P(A \cap B)$, which is 0 here because $A$ and $B$ are mutually exclusive. The product equals $P(A \cap B)$ only when the two events are [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/), a different idea from mutually exclusive.
 
 ## The three definitions side by side
 
-- **Classical** needs equally likely outcomes, and gives an exact value with no trials. It fails when the outcomes are not equally likely.
-- **Empirical** needs trials or records, and gives an estimate that varies from one set of trials to the next. It is poor when the trials are few.
-- **Axiomatic** needs only the three rules, and says what every probability obeys. It gives no number for a particular event.
+- **Classical.** Needs equally likely outcomes. Gives an exact value with no trials. Fails when outcomes are not equally likely.
+- **Empirical.** Needs trials or records. Gives an estimate that varies between sets of trials. Poor when trials are few.
+- **Axiomatic.** Needs only the three rules. Says what every probability must obey. Gives no number for a particular event on its own.
 
-True probability is none of the three: it is the value the empirical fraction tends to, and the value the classical count gives when its condition holds. The worked problems that follow rest on the axioms and the addition rule. Independent events, a different idea from mutually exclusive ones, are in [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
+The true probability is none of the three. It is the value the empirical fraction tends to, and the value the classical count gives when its "equally likely" condition holds.
+
+Next: [worked problems](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/) on the axioms and the addition rule, among them which lists of numbers can be probabilities. Then [independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/), a different idea from mutually exclusive ones.
+
+## Symbols
+
+| Symbol | How to read it |
+| --- | --- |
+| $S$ | "S", the sample space, all possible outcomes |
+| $P(E)$ | "P of E", the probability of event $E$ |
+| $\varnothing$ | "the empty set", the null event, probability 0 |
+| $A^c$ | "A complement" or "not A", outcomes of $S$ not in $A$ |
+| $A \cup B$ | "A union B" or "A or B", in $A$ or $B$ or both |
+| $A \cap B$ | "A intersection B" or "A and B", in both |
+| $A \cap B^c$ | "A and not B", $A$ only |
 
 ## What to remember
 
-- Classical: outcomes in $E$ over outcomes in $S$, only when every outcome is equally likely. It needs no trials.
-- Empirical: times $E$ occurred over the number of trials. It is an estimate that changes from one set of trials to the next.
-- The law of large numbers: as the trials grow, the empirical fraction tends to the true probability. It gets close; it seldom lands exactly on it.
-- The axioms: $P(S) = 1$, $0 \le P(E) \le 1$, and probabilities of mutually exclusive events add. The probabilities of all the single outcomes add to 1.
-- Addition rule: $P(A \cup B)$ is $P(A) + P(B)$ minus $P(A \cap B)$, because the overlap is counted twice. With no overlap the minus term is 0.
-- Complement rule: $P(A^c) = 1 - P(A)$.
+- **Classical:** outcomes in $E$ over outcomes in $S$, only when all outcomes are equally likely. No trials needed.
+- **Empirical:** times $E$ occurred over trials. An estimate that changes between sets of trials.
+- **Law of large numbers:** independent trials run the same way. As they grow, the fraction tends to the true probability. Close, seldom exact.
+- **Axioms:** $P(S) = 1$. $0 \le P(E) \le 1$. Mutually exclusive events add. Single outcomes of a finite $S$ add to 1.
+- **Addition rule:** $P(A) + P(B) - P(A \cap B)$. The overlap is counted twice, so subtract it once. With no overlap, the last term is 0.
+- **Complement rule:** $P(A^c) = 1 - P(A)$.
+- **$A$ only:** $P(A) - P(A \cap B)$. **Exactly one:** $P(A) + P(B) - 2P(A \cap B)$.
+- **Neither:** $1 - P(A \cup B)$. **Not both:** $1 - P(A \cap B)$.
 
 ## Test yourself
 
-1. Find the probability that one card drawn from a shuffled deck of 52 is red or a face card (jack, queen or king).
-2. Say which definition gives each number, or whether it is a probability at all: (a) 37 of last month's 10,000 requests failed, so the chance that the next one fails is estimated at 0.0037; (b) a fair die shows a number above 4 with chance $\frac{1}{3}$; (c) a coin with $P(\text{heads}) = 0.6$ and $P(\text{tails}) = 0.5$.
+1. One card is drawn from a shuffled deck of 52. What is the probability of drawing a red card or a face card (jack, queen, king)?
+
+2. Which definition gives each number, or is it not a probability at all? (a) 37 of last month's 10,000 requests failed, so the chance that the next one fails is estimated at 0.0037. (b) A fair die shows a number above 4 with chance $\frac{1}{3}$. (c) A coin with $P(\text{heads}) = 0.6$ and $P(\text{tails}) = 0.5$.
+
 3. Find the error: "By the law of large numbers, a fair coin tossed 1,000 times gives exactly 500 heads."
-4. Two dice are rolled, giving 36 equally likely pairs. Use the complement rule to find the probability that the two dice show different numbers.
-5. A model gets 184 of 200 test rows right. Which definition does 0.92 come from, and what does the law of large numbers say about a test set of 2,000 rows from the same source?
-6. Draw the Venn diagram of $A$ = even and $B$ = more than 3 on one die, with the six faces in their regions. Find $P(A \cup B)$ by counting faces, and again by the addition rule.
+
+4. Two dice are rolled together, giving 36 equally likely pairs. Use the complement rule to find the probability that the two numbers are different.
+
+5. A model gets 184 of 200 test rows right. Which definition gives 0.92? What does the law of large numbers say about 2,000 rows from the same source?
+
+6. On one fair die, let $A$ be "even" and $B$ be "more than 3". List the six faces in their Venn regions. Find $P(A \cup B)$ by counting, then by the addition rule.
+
+7. $P(A) = P(B)$. The chance that both happen is $\frac{1}{6}$, and the chance that neither happens is also $\frac{1}{6}$. Find $P(A \cup B)$, $P(A)$, the chance of "not both", and the chance of exactly one.
 
 > **Answers.**
 >
-> 1. 26 cards are red and 12 are face cards, and 6 are both, the red jacks, queens and kings. $P = \frac{26}{52} + \frac{12}{52} - \frac{6}{52}$, which is $\frac{32}{52} = \frac{8}{13} \approx 0.62$.
-> 2. (a) Empirical: a count of what happened over the number of trials, an estimate of the true chance. (b) Classical: two faces, 5 and 6, out of six equally likely ones. (c) Not a probability: heads and tails are mutually exclusive and make up $S$, so by axioms 1 and 3 they must add to 1, and $0.6 + 0.5 = 1.1$.
-> 3. The law says the fraction of heads tends to 0.5 as the tosses grow, so after 1,000 tosses it is close to 0.5. Exactly 500 heads happens in only about 1 run in 40.
-> 4. The complement is "the same number on both": (1, 1) to (6, 6), 6 of the 36 pairs. $P = 1 - \frac{6}{36} = \frac{30}{36} = \frac{5}{6}$.
-> 5. Empirical: 184 right out of 200 trials. With 2,000 independent rows the score tends to be closer to the model's true accuracy, so it is a better estimate, though still not exact.
-> 6. $A = \{2, 4, 6\}$, $B = \{4, 5, 6\}$, $A \cap B = \{4, 6\}$; 2 is in $A$ only, 5 in $B$ only, and 1 and 3 outside both. $A \cup B = \{2, 4, 5, 6\}$, so $P = \frac{4}{6}$. By the rule, $\frac{3}{6} + \frac{3}{6} - \frac{2}{6} = \frac{4}{6}$.
+> 1. There are 26 red cards, 12 face cards, and 6 that are both (the red jacks, queens, and kings). By the addition rule: $\frac{26}{52} + \frac{12}{52} - \frac{6}{52} = \frac{32}{52} = \frac{8}{13} \approx 0.62$.
+>
+> 2. (a) Empirical: an estimate of the true chance from observed trials. (b) Classical: faces 5 and 6 out of six equally likely faces, $\frac{2}{6} = \frac{1}{3}$. (c) Not a probability. Heads and tails are mutually exclusive and together make up $S$, so by axioms 1 and 3 their probabilities must add to 1. But $0.6 + 0.5 = 1.1$.
+>
+> 3. The law says the fraction tends to 0.5, meaning it is close to 0.5 after many tosses. It does not promise exactly 500 heads. Exactly 500 heads in 1,000 tosses happens in only about 1 run in 40.
+>
+> 4. The complement is "same number on both": the pairs $(1,1)$ through $(6,6)$, which is 6 pairs. So $1 - \frac{6}{36} = \frac{30}{36} = \frac{5}{6}$.
+>
+> 5. Empirical: 184 of 200 trials. With 2,000 independent rows from the same source, the law of large numbers says the score tends to be closer to the model's true accuracy, giving a better estimate, though still not exact.
+>
+> 6. $A = \{2, 4, 6\}$, $B = \{4, 5, 6\}$, $A \cap B = \{4, 6\}$. Face 2 is in $A$ only. Face 5 is in $B$ only. Faces 1 and 3 are outside both. $A \cup B = \{2, 4, 5, 6\}$, so $P(A \cup B) = \frac{4}{6}$. By the addition rule: $\frac{3}{6} + \frac{3}{6} - \frac{2}{6} = \frac{4}{6}$.
+>
+> 7. Neither has probability $\frac{1}{6}$, so $P(A \cup B) = 1 - \frac{1}{6} = \frac{5}{6}$. By the addition rule, $\frac{5}{6} = P(A) + P(B) - \frac{1}{6}$. Since $P(A) = P(B)$, this gives $\frac{5}{6} = 2P(A) - \frac{1}{6}$, so $2P(A) = 1$ and $P(A) = \frac{1}{2}$. Not both: $1 - \frac{1}{6} = \frac{5}{6}$. Exactly one: $\frac{1}{2} + \frac{1}{2} - \frac{2}{6} = \frac{2}{3}$. Check: $\frac{2}{3} + \frac{1}{6} + \frac{1}{6} = 1$.
 
 ## Figures
 
@@ -456,14 +622,14 @@ True probability is none of the three: it is the value the empirical fraction te
   <path class="fig-line" d="M44.0 150 H284.0"/>
   <path class="fig-line" d="M44.0 150 V30"/>
   <path class="fig-line" d="M44.0 150 V153"/>
-  <text class="fig-note" x="44.0" y="164" text-anchor="middle">1</text>
+  <text class="fig-note" x="44.0" y="168" text-anchor="middle">1</text>
   <path class="fig-line" d="M124.0 150 V153"/>
-  <text class="fig-note" x="124.0" y="164" text-anchor="middle">10</text>
+  <text class="fig-note" x="124.0" y="168" text-anchor="middle">10</text>
   <path class="fig-line" d="M204.0 150 V153"/>
-  <text class="fig-note" x="204.0" y="164" text-anchor="middle">100</text>
+  <text class="fig-note" x="204.0" y="168" text-anchor="middle">100</text>
   <path class="fig-line" d="M284.0 150 V153"/>
-  <text class="fig-note" x="284.0" y="164" text-anchor="middle">1000</text>
-  <text class="fig-note" x="164.0" y="180" text-anchor="middle">tosses</text>
+  <text class="fig-note" x="296" y="168" text-anchor="end">1000</text>
+  <text class="fig-note" x="164.0" y="184" text-anchor="middle">tosses</text>
   <text class="fig-note" x="38.0" y="154" text-anchor="end">0</text>
   <text class="fig-note" x="38.0" y="94.0" text-anchor="end">0.5</text>
   <text class="fig-note" x="38.0" y="34" text-anchor="end">1</text>
@@ -610,5 +776,24 @@ True probability is none of the three: it is the value the empirical fraction te
   <text class="fig-text" x="168" y="64" text-anchor="middle">5</text>
   <path class="complement-brace" d="M34 74 V78 H174 V74"/>
   <text class="fig-note" x="104.0" y="94" text-anchor="middle">complement of A</text>
+</svg>
+```
+
+```html figure=exactlyone
+<svg viewBox="0 0 300 160" role="img" aria-label="A Venn diagram of two services with a probability in each of its four regions: internet only 0.1, both 0.5, television only 0.3, neither 0.1. The two only regions are shaded: exactly one service, 0.1 + 0.3 = 0.4.">
+  <style>.exactlyone-frame { fill: none; stroke: var(--muted); } .exactlyone-circle { fill: none; stroke: var(--fg); stroke-width: 1.5; } .exactlyone-shade { fill: var(--accent); fill-opacity: 0.16; fill-rule: evenodd; } .exactlyone-acc { fill: var(--accent); }</style>
+  <text class="fig-text exactlyone-acc" x="8" y="15">exactly one: 0.1 + 0.3 = 0.4</text>
+  <path class="exactlyone-shade" d="M68 88 A50 50 0 1 1 168 88 A50 50 0 1 1 68 88 Z M132 88 A50 50 0 1 1 232 88 A50 50 0 1 1 132 88 Z"/>
+  <rect class="exactlyone-frame" x="8" y="24" width="284" height="128" rx="3"/>
+  <circle class="exactlyone-circle" cx="118" cy="88" r="50"/>
+  <circle class="exactlyone-circle" cx="182" cy="88" r="50"/>
+  <text class="fig-note" x="76" y="46" text-anchor="end">internet</text>
+  <text class="fig-note" x="284" y="46" text-anchor="end">television</text>
+  <text class="fig-text" x="100" y="92" text-anchor="middle">0.1</text>
+  <text class="fig-note" x="150" y="82" text-anchor="middle">both</text>
+  <text class="fig-text" x="150" y="98" text-anchor="middle">0.5</text>
+  <text class="fig-text" x="200" y="92" text-anchor="middle">0.3</text>
+  <text class="fig-note" x="16" y="144">neither 0.1</text>
+  <text class="fig-note" x="284" y="144" text-anchor="end">S</text>
 </svg>
 ```
