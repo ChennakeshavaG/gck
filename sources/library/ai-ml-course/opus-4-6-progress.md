@@ -153,7 +153,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-statistical-methods/week-03/05-conditional-probability-explorer
 - [x] introduction-to-statistical-methods/week-03/06-independent-events-worked-examples
 - [ ] introduction-to-statistical-methods/week-03/07-the-law-of-total-probability
-- [ ] introduction-to-statistical-methods/week-03/08-the-binary-channel
+- [x] introduction-to-statistical-methods/week-03/08-the-binary-channel
 - [ ] introduction-to-statistical-methods/week-03: week page and link check
 - [ ] introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof
 - [ ] introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples
