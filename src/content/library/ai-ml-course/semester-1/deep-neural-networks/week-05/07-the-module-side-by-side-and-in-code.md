@@ -1,143 +1,254 @@
 ---
-title: "[Draft] Regression, binary and multi-class side by side, and in code"
+title: "Regression, binary and multi-class side by side, and in code"
 date: 2026-11-29
-description: "Linear regression, logistic regression and the softmax classifier are one method with three different output layers, so the same loop trains all three. Two short TensorFlow models, a sigmoid neuron on breast cancer data and a softmax layer on Iris, show that loop as working code."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The three single-layer models compared in one table, one shared training loop, and two TensorFlow programs on real data."
 ---
 
-The regression neuron of week 3, the sigmoid neuron of week 4 and the softmax layer of this week are built the same way: a weighted sum of the features, an activation at the output, a loss that compares the output with the label, and gradient descent to lower the loss. What differs is the output layer, and with it the loss and the scores used to judge the model. Set side by side, the three show which parts to change for a new kind of problem. Two of them are then trained on real data in TensorFlow.
+Three models have come up so far: a [regression neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) that outputs a number, a [sigmoid neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) that outputs the probability of class 1, and a [softmax layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) that outputs probabilities for each of $K$ classes. All three share the same build: take a weighted sum of the features, pass it through an output activation, compare the output with the label using a loss function, and update the weights by gradient descent. What differs is the output layer, and with it the loss and the scores you use to judge the model.
 
-## The multi-class loop in one picture
+This post lines the three up side by side, so you can see which parts to swap when you move from one kind of problem to another. Then it trains two of them on real data in TensorFlow.
+
+## The training loop
+
+The multi-class model has the most parts of the three, so it makes a good starting picture. Training repeats four steps in a cycle.
 
 ```figure
 loop
-The multi-class model trained as a loop. The two highlighted boxes are what changed from the binary loop: the labels are one-hot rows, and the model has K output neurons followed by softmax.
+The multi-class training loop. The two highlighted boxes are what changes from the binary loop: one-hot labels in the data and softmax in the model.
 ```
 
-The loop has the same four boxes as the binary loop in [From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/#fig-cycle). Each arrow has a head and means "flows to".
+**1. Data.** The input matrix $X$ has $N$ rows and $d + 1$ columns. The first column is all ones, standing in for the bias. The labels are [one-hot rows](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) stacked into a matrix $Y$ with $N$ rows and $K$ columns. A batch of $B$ rows is taken from $X$ and $Y$.
 
-1. The data: the features are a matrix $X$ with $N$ rows and $d + 1$ columns, the first a column of ones for the bias. The labels are one-hot rows, stacked into $Y$ with $N$ rows and $K$ columns ([From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). A batch of $B$ rows is taken.
-2. The model: $K$ output neurons compute the logits $Z = XW$, and softmax turns each row of logits into $K$ probabilities that add to 1 ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)).
-3. The loss: categorical cross-entropy reads the probability given to the true class, $-\sum_k y_k \log \hat{y}_k$ for one example, averaged over the batch ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)).
-4. The update: one step of mini-batch SGD, written out below and worked with numbers in [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
+**2. Model.** The logits are $Z = XW$, one column per class, so there are $K$ output neurons. [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) turns each row of logits into $K$ probabilities that add to 1.
+
+**3. Loss.** [Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) measures how far the predictions are from the labels: $-\sum_k y_k \log \hat{y}_k$ for one example, averaged over the batch.
+
+**4. Update.** One step of [mini-batch SGD](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/):
 
 $$
-W \leftarrow W - \frac{\eta}{B} X_B^T\left(\hat{Y}_B - Y_B\right)
+W \leftarrow W
+  - \frac{\eta}{B}
+  X_B^T\!\left(\hat{Y}_B - Y_B\right)
 $$
 
-Here $\eta$ is the learning rate, $B$ the batch size, $X_B$ the batch's rows and $\hat{Y}_B - Y_B$ their errors. Then the next batch is taken, and the loop repeats until the loss stops falling. Against the binary model only two things are new: the labels become one-hot rows, and the single sigmoid becomes $K$ neurons with softmax. The loss and the update keep their form, written over $K$ classes instead of two.
+Here $\eta$ is the learning rate, $B$ is the batch size, $X_B$ holds the rows of the batch, and $\hat{Y}_B - Y_B$ holds their errors. After the update, the next batch feeds in, and the cycle repeats until the loss stops falling (or another [stopping rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) fires).
 
-## Three linear models in one table
+Compared with the binary loop, only two things changed: the labels became one-hot rows instead of a single column, and the one sigmoid neuron became $K$ neurons joined by softmax. The loss formula and the weight update kept their form, just applied over $K$ classes instead of two.
+
+## Three output layers
+
+The three models share their inputs and their weighted sums. They part ways at the output.
 
 ```figure
 outputs
-The three models differ at the output. Regression has one neuron with no bend, binary classification one neuron with the sigmoid, and multi-class classification K neurons joined by one softmax.
+Three output layers stacked. Regression passes the sum through the identity, giving any number. Binary passes it through the sigmoid, giving a probability between 0 and 1. Multi-class feeds all sums through one softmax, giving probabilities that add to 1.
 ```
 
-The inputs and the weighted sums are the same in all three. The identity activation $f(z) = z$ of the regression neuron passes the sum on unchanged ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)). The sigmoid squeezes one sum into a probability ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Softmax is drawn as one box across all $K$ neurons because each of its outputs depends on every logit: raising one logit lowers the probability of every other class.
+The [identity activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) $f(z) = z$ passes the weighted sum on unchanged. The [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) squashes one sum into a probability. Softmax is drawn as a single box across all $K$ neurons because each output depends on every logit: raising one logit lowers the probability of every other class.
 
-| | Regression | Binary | Multi-class |
-| --- | --- | --- | --- |
-| Output | a number | class 0 or 1 | one of $K$ classes |
-| Output neurons | 1 | 1 | $K$ |
-| Activation | identity | sigmoid | softmax |
-| $\hat{y}$ is | the predicted value | $P(y = 1 \mid x)$ | $P(y = k \mid x)$ for each $k$ |
-| $\hat{y}$ lies | anywhere | between 0 and 1 | between 0 and 1, adding to 1 |
-| Label $y$ | a real number | 0 or 1 | a one-hot row |
-| Weights | vector of $d + 1$ | vector of $d + 1$ | matrix, $(d + 1) \times K$ |
-| Loss | MSE | BCE | CCE |
-| The loss punishes | distance from the label | confident wrong answers | a low chance on the true class |
-| Judged by | MSE, RMSE, $R^2$ | accuracy, precision, recall, F1 | confusion matrix, macro and weighted averages, top-K |
-| Usually trained by | batch GD or SGD | SGD or mini-batch | mini-batch SGD |
-| Examples | house prices, temperature | spam, diagnosis | handwritten digits, ImageNet |
-
-MSE is mean squared error, BCE binary cross-entropy, CCE categorical cross-entropy and GD gradient descent. The three losses, for $N$ examples:
-
-$$
-\begin{aligned}
-\text{MSE} &= \frac{1}{N}\sum_{i=1}^{N} \left(\hat{y}^{(i)} - y^{(i)}\right)^2 \\
-\text{BCE} &= -\frac{1}{N}\sum_{i=1}^{N} \left[ y^{(i)} \log \hat{y}^{(i)} + \left(1 - y^{(i)}\right) \log \left(1 - \hat{y}^{(i)}\right) \right] \\
-\text{CCE} &= -\frac{1}{N}\sum_{i=1}^{N} \sum_{k=1}^{K} y^{(i)}_k \log \hat{y}^{(i)}_k
-\end{aligned}
-$$
-
-Here $y^{(i)}$ is the label of example $i$, $\hat{y}^{(i)}$ the model's output for it, $y^{(i)}_k$ and $\hat{y}^{(i)}_k$ the entries for class $k$, and $\log$ the natural logarithm. With $K = 2$ the CCE line becomes the BCE line ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). How each set of scores is computed is in [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/), [Judging a classifier](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) and [Scoring a multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/).
-
-Three points the table does not show:
-
-- The sigmoid and softmax never reach 0 or 1, since $e^z$ is never 0, though a table may write the range as $[0, 1]$. On a computer a probability can still round to exactly 0 or 1, which is why the code further down clips it.
-- Each pairing of activation and loss gives the same gradient for one example, the error times the input, $(\hat{y} - y)\,x$: regression with the half in front of MSE, the sigmoid with BCE, softmax with CCE ([Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)). In matrix form it is $\frac{1}{N} X^T(\hat{Y} - Y)$ every time, so one training loop serves all three. Each of the three losses is also convex in the weights of these one-layer models, so there are no false dips to get stuck in; for the two classification losses, on data that can be split perfectly, the bottom lies at infinity and the weights keep growing ([Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/#checking-progress-after-two-steps)).
-- The training row is a habit, which this subject's worked examples followed (batch in [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/), SGD in [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/), mini-batch in [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)); any kind can train any of the three models, and the notebook below trains both of its models with batch gradient descent.
-
-## The three kinds of gradient descent, compared
-
-The three kinds differ only in how many rows feed each update: mini-batch averages the gradient over the rows of one batch $\mathcal{B}$ and steps against it, batch does the same with all $N$ rows and SGD with one ([Batch, stochastic and mini-batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/#fig-strip) draws the difference).
-
-$$
-\begin{aligned}
-\nabla J_{\mathcal{B}} &= \frac{1}{B} \sum_{i \in \mathcal{B}} \nabla \ell_i \\
-w &\leftarrow w - \eta \nabla J_{\mathcal{B}}
-\end{aligned}
-$$
-
-Here $\nabla \ell_i$ is the gradient of the loss of example $i$ alone.
-
-| | Batch | Stochastic | Mini-batch |
-| --- | --- | --- | --- |
-| Rows per update | all $N$ | 1 | $B$ |
-| Updates per epoch | 1 | $N$ | $\lceil N/B \rceil$ |
-| Path to the bottom | smooth, the same every run | noisy | a small wobble |
-| Memory | all the data | one row | $B$ rows |
-| Gradient | exact | a rough estimate | a good estimate |
-| Drawback | slow for large $N$ | noisy, hard to run in parallel | one more setting, $B$ |
-| Best for | small data sets | online learning | deep learning |
-| Typical $B$ | $N$ | 1 | 32 to 256 |
-
-[One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) counts the updates per epoch with numbers, [Batch, stochastic and mini-batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) explains why mini-batch suits a graphics card and what SGD's noise does.
-
-## Tips and a checklist for classifiers
-
-The general advice of week 3 still holds: choose the learning rate by watching the loss, stop on a rule, scale the features ([Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/)). Classifiers add a few settings and a few ways to fail; the symptom table below repeats week 3's checklist and adds the rows that belong to classifiers.
-
-| Setting | Start with | Why |
-| --- | --- | --- |
-| Learning rate | try 0.01, 0.1 and 1.0 | keep the one whose loss falls fastest without jumping |
-| Epochs | 10 to 100, with early stopping | small models on small data may need more |
-| Starting weights | small random numbers | large ones give large logits, and the sigmoid or softmax saturates |
-| Batch size | 64, 128 or 256, powers of 2 | larger is steadier but makes fewer updates; smaller is noisier |
-| Data | shuffle every epoch; check class balance | batches cut from sorted rows hold one class each |
-| Features | standardize, $x'_j = (x_j - \mu_j)/\sigma_j$ | large inputs push the sigmoid to its flat ends |
-| Numbers | stable softmax; clip before a log | no overflow, no $\log 0$ |
-
-With a feature in the thousands, even a weight of 0.01 gives a logit in the tens, where the sigmoid **saturates**: its output sits on a flat end of the curve, and in the 32-bit numbers TensorFlow uses it rounds to exactly 1.0 for any logit above about 17, so standardizing ($\mu_j$ is the feature's mean, $\sigma_j$ its standard deviation) keeps the logits small. Zero starting weights also work for these one-layer models; the advice against zeros is for hidden layers ([One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/#the-setup-four-points-three-classes)). The stable softmax subtracts the largest logit $c$ first ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)), and the log-sum-exp trick does the same inside a log ([Computing it safely](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#computing-it-safely)); for the same reason libraries compute $\log \sigma(z)$ straight from $z$, never from a probability that may have rounded to 0.
-
-When training goes wrong, the symptom points to what to check.
-
-| Symptom | What to check |
+| Model | Output layer |
 | --- | --- |
-| Loss is NaN (not a number) or infinite | $\eta$ too large; a $\log 0$ in the loss; unscaled features; plain softmax overflowing |
-| Every row gets the same class | class balance; softmax and loss code; $\eta$ too small; the one-hot labels |
-| Loss goes up and down | the noise of small batches: lower $\eta$, or lower it as training goes, or use a larger batch ([week 3's checklist](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#the-debugging-checklist) explains why) |
-| Loss rises every epoch, even at a tiny $\eta$ | the sign of the gradient: the update must step against it |
-| Softmax rows do not add to 1 | a bug, or rounding; use the stable softmax |
-| Loss does not fall | $\eta$ too small or too large; scaling; shuffling; the one-hot labels |
-| High training accuracy, low test accuracy | overfitting: regularize, get more data, or use a simpler model |
+| Regression | 1 neuron, identity |
+| Binary | 1 neuron, sigmoid |
+| Multi-class | $K$ neurons, softmax |
 
-Some checks are worth running before trusting a result. A tiny data set that a straight boundary can split should reach 100 percent training accuracy, as the four points of [Using the trained model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) do. Every $\hat{y}$ should lie between 0 and 1, and every softmax row should add to 1. Shuffled rows should train at least as well as rows in file order. The first loss should be close to $\log K$ ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). And the confusion matrix shows which classes are mixed up, which one accuracy figure hides.
+Regression outputs a number, binary classification class 0 or 1, and multi-class one of $K$ classes.
 
-## The notebook: one pattern, twice
+The prediction $\hat{y}$ is different in each case. For regression it is the predicted value, which can lie anywhere on the number line. For binary classification it is $P(y{=}1 \mid x)$, a number between 0 and 1. For multi-class it is $P(y{=}k \mid x)$ for each $k$, a row of values between 0 and 1 that add to 1.
 
-The notebook trains two models in TensorFlow, written out by hand: the weights are `tf.Variable`s and `tf.GradientTape` computes the gradients, exactly as in week 3's Auto MPG notebook ([The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/#fig-tape)). Part A is one sigmoid neuron on breast cancer data; part B is three softmax neurons on Iris.
+The label $y$ matches the output's shape. Regression uses a real number. Binary uses 0 or 1. Multi-class uses a [one-hot row](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/).
+
+The weights are a vector of $d + 1$ entries for the two single-neuron models, and a $(d{+}1) \times K$ matrix for multi-class, one column per class ([parameter count](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)).
+
+## Three losses
+
+Each output layer is paired with its own loss.
+
+- **MSE** (mean squared error) punishes distance from the label.
+- **BCE** (binary cross-entropy) punishes confident wrong answers: predicting 0.99 when the label is 0.
+- **CCE** (categorical cross-entropy) punishes putting a low probability on the true class.
+
+$$
+\begin{aligned}
+\text{MSE} &= \frac{1}{N}
+  \sum_{i=1}^{N}
+  \bigl(\hat{y}^{(i)} - y^{(i)}\bigr)^2 \\[6pt]
+\text{BCE} &= -\frac{1}{N}
+  \sum_{i=1}^{N}
+  \bigl[
+    y^{(i)} \log \hat{y}^{(i)} \\
+  &\quad + (1 - y^{(i)})
+    \log(1 - \hat{y}^{(i)})
+  \bigr] \\[6pt]
+\text{CCE} &= -\frac{1}{N}
+  \sum_{i=1}^{N}
+  \sum_{k=1}^{K}
+  y^{(i)}_k \log \hat{y}^{(i)}_k
+\end{aligned}
+$$
+
+Superscript $(i)$ picks out example $i$. Subscript $k$ picks out class $k$. The $\log$ is the natural logarithm throughout. When $K = 2$, the CCE line [becomes the BCE line](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/).
+
+A note about boundaries. The sigmoid and softmax never reach exactly 0 or 1 in exact arithmetic with finite logits, because $e^z$ is never 0. Some tables print the range as $[0, 1]$. On a computer, though, a probability can still round to exactly 0 or 1, which is why the programs below clip it before taking a log.
+
+## A shared gradient
+
+For one example, all three models have the same gradient form: the error times the input, $(\hat{y} - y)\,x$. This holds only for matching pairs: regression with a half in front of its MSE (the MSE above has no half, so its gradient is twice as large); sigmoid with BCE; softmax with CCE ([regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), [binary](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), [multi-class](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)). Averaged over $N$ rows and written in matrix form:
+
+$$
+\frac{1}{N}
+  X^T\!\bigl(\hat{Y} - Y\bigr)
+$$
+
+Because the gradient takes the same shape in all three cases, one training loop can serve all three models.
+
+Each of these losses is convex in the weights of the corresponding one-layer model (again, only for matching pairs), so there are no false dips to get stuck in. For the two classification losses, when the data can be separated without a mistake, the minimum lies at infinity: the [weights keep growing](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
+
+## Judging the result
+
+The three models are scored differently. Regression uses [MSE, RMSE and $R^2$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/). Binary classification uses [accuracy, precision, recall and F1](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/). Multi-class uses a [confusion matrix, macro and weighted averages, and top-K accuracy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/).
+
+Typical examples: house prices or temperature for regression; spam or medical diagnosis for binary; handwritten digits or ImageNet for multi-class.
+
+## One step in code
+
+The shared gradient, turned into a function. Because the gradient has the same form for all three, a single `step` function works for every model. The only thing that changes is the `output` function you pass in.
+
+```python
+import numpy as np
+
+def identity(Z):
+    return Z
+
+def sigmoid(Z):
+    return 1 / (1 + np.exp(-Z))
+
+def step(X, Y, W, output, eta):
+    error = output(X @ W) - Y          # prediction minus label
+    grad = X.T @ error / len(X)        # same shape as W
+    return W - eta * grad
+
+start = np.zeros((2, 1))
+houses = np.array([[1, 1], [1, 2], [1, 3]])
+price = np.array([[2], [4], [5]])
+print(step(houses, price, start, identity, 0.1).round(3).ravel())
+
+students = np.array([[1, 1], [1, 2], [1, 3], [1, 4]])
+passed = np.array([[0], [0], [1], [1]])
+print(step(students, passed, start, sigmoid, 0.5).round(3).ravel())
+```
+
+It prints:
+
+```text
+[0.367 0.833]
+[0.   0.25]
+```
+
+The first line is step 1 on the [three houses in the matrix post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/). The second is one batch step on the [four students](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) (there the steps are SGD, so the numbers differ). Labels are columns (`[[2], [4], [5]]`) so that labels, predictions and errors all have one consistent shape.
+
+For softmax, the same `step` works with the `softmax` function from the [mini-batch post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/), one-hot `Y`, and one column of `W` per class. It gives that post's $W^{(1)}$ on its first batch. The [full program](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) is there, not repeated here.
+
+What else changes from model to model, besides the output function:
+
+- **Loss.** Regression: `np.mean((Y_hat - Y)**2) / 2`. Binary: `-np.mean(Y * np.log(Y_hat) + (1 - Y) * np.log(1 - Y_hat))`. Multi-class: `-np.mean(np.sum(Y * np.log(Y_hat), axis=1))`.
+- **Answer.** Regression: `Y_hat` itself. Binary: `(Y_hat >= 0.5).astype(int)`. Multi-class: `np.argmax(Y_hat, axis=1)`.
+
+The [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) looks like the odd one out: it adds instead of subtracting. The reason is that its error is written $y - \hat{y}$, while the others use $\hat{y} - y$. Two sign changes cancel. So look at how a program defines its error before judging the sign of its update. The perceptron rule itself uses a hard step output, processes one row at a time, and has no slope of a loss behind it.
+
+### Five places to look when reading any such program
+
+1. **Output function.** The right one for the task. The minus in $e^{-z}$. Softmax sums along each row.
+2. **Loss.** The square in MSE. The minus in front of BCE and CCE. Both halves of BCE. True labels outside the log, predictions inside.
+3. **Gradient.** `X.T`, error = prediction minus label, division by the number of rows in the batch.
+4. **Update.** The minus sign, with this error convention.
+5. **Answer.** A threshold of 0.5 for the sigmoid, `argmax` for softmax, applied to the test rows.
+
+One important difference: when the gradient is written by hand, a wrong loss line spoils only the printed loss, while the weights still update correctly. When the gradient is taken by an automatic tape from the loss (as in TensorFlow below), a wrong loss line changes the training itself.
+
+## Three kinds of gradient descent
+
+The three kinds of gradient descent differ only in how many rows feed each update ([details, noise, graphics cards](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)).
+
+$$
+\begin{aligned}
+\nabla J_{\mathcal{B}}
+  &= \frac{1}{B}
+  \sum_{i \in \mathcal{B}}
+  \nabla \ell_i \\
+w &\leftarrow w
+  - \eta\,\nabla J_{\mathcal{B}}
+\end{aligned}
+$$
+
+$\mathcal{B}$ is the set of rows in one batch. $\nabla \ell_i$ is the gradient of the loss of example $i$ alone.
+
+| Kind | Rows | Updates per epoch |
+| --- | --- | --- |
+| Batch | all $N$ | 1 |
+| SGD | 1 | $N$ |
+| Mini-batch | $B$ | $\lceil N/B \rceil$ |
+
+Batch gradient descent uses all $N$ rows, giving one update per epoch and the same smooth path every run from a given start. Its gradient is exact for the training rows, but it needs all of them in memory and is slow for large $N$. SGD uses a single row, giving $N$ updates per epoch but a rough, noisy estimate of the gradient that is hard to run in parallel. Mini-batch uses $B$ rows, giving $\lceil N/B \rceil$ [updates per epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) and a good estimate of the gradient with a small wobble, at the cost of one more setting to choose.
+
+Batch is best for small data sets. SGD suits online learning, where examples arrive one at a time. Mini-batch is the standard for deep learning, with $B$ typically between 32 and 256.
+
+Regression is usually trained by batch or SGD, binary classification by SGD or mini-batch, and multi-class by mini-batch. That is a habit, not a rule: any of the three kinds can train any of the three models. Worked examples so far: [batch on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/), [SGD on four students](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/), [mini-batch on four points](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/). The TensorFlow programs below use batch for both.
+
+## Settings and a checklist for classifiers
+
+The general advice for regression still holds: pick the learning rate by watching the loss, set a stopping rule, and [scale the features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) ([checklist](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/)). Classifiers add a few settings and a few ways to fail.
+
+| Setting | Start with |
+| --- | --- |
+| Learning rate | 0.01, 0.1, 1.0 |
+| Epochs | 10 to 100, early stop |
+| Starting weights | small random |
+| Batch size | 64, 128 or 256 |
+
+Try the learning rates and keep the one whose loss falls fastest without jumping. Small models on small data may need more epochs (300 in the programs below). Powers of 2 for the batch size are a habit, not a requirement. Larger batches give steadier gradients and fewer updates per epoch; smaller ones are noisier.
+
+Shuffle the data every epoch and check for class balance: batches cut from rows sorted by class hold mostly one class. Standardize the features, $x'_j = (x_j - \mu_j)/\sigma_j$, where $\mu_j$ and $\sigma_j$ are the mean and standard deviation of feature $j$ over the training rows (not the sigmoid $\sigma$). Large inputs push the sigmoid to its flat ends. Use the [stable softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) and clip before taking a log.
+
+**Saturates** means the output sits on a flat end of the activation's curve, with its slope close to 0. For example, a feature value of 5,000 and a weight of 0.01 contribute 50 to the logit. In 32-bit numbers, TensorFlow's default, the sigmoid rounds to exactly 1.0 above about 17. Standardized features keep logits small at the start.
+
+Zero starting weights also work for these one-layer models. The advice against zeros is for [hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/). The stable softmax subtracts the largest logit $c$ of each row before exponentiating ([stable form](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). Going deeper, [log-sum-exp](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) does the same inside a log; libraries compute $\log \sigma(z)$ straight from $z$, not from a probability that may have rounded to 0.
+
+### What to check when something goes wrong
+
+| Symptom | Check |
+| --- | --- |
+| Loss is NaN (not a number) or infinite | learning rate too large, log 0, unscaled features, plain softmax |
+| Every row same class | class balance, label shape, one-hot labels, softmax and loss code, learning rate too small |
+| Loss bounces | small-batch noise: [lower the rate or enlarge the batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/), or lower the rate as training goes |
+| Loss on all rows rises every epoch, even at a tiny rate | sign of the gradient or update |
+| Softmax not summing to 1 | a bug, often the wrong axis (gaps near 0.0000001 are only rounding) |
+| Loss does not fall | rate too small or too large, scaling, shuffling, labels |
+| High train, low test | [overfitting](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/): regularize, more data, or a simpler model |
+
+Before trusting a result:
+
+- Try a tiny data set that straight boundaries can split. It should reach 100 percent training accuracy with enough epochs, as the [four points](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) do.
+- Every $\hat{y}$ should be between 0 and 1. Every softmax row should add to 1.
+- With small starting weights, the first loss should be close to $\log K$ ([why](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). Well above that points to a fault, or to starting weights that are too large.
+- Shuffled rows usually train at least as well as rows in file order.
+- Look at the [confusion matrix](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/) to see which classes are mixed up. A single accuracy figure hides it.
+
+## Two TensorFlow programs
+
+Both programs are written out by hand: the weights are `tf.Variable`s, and `tf.GradientTape` finds the gradients, as in the [Auto MPG program](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). Part A trains one sigmoid neuron on breast cancer data. Part B trains three softmax neurons on the Iris data set. The losses and accuracies below are the ones the programs printed; where a number comes from a rerun of the same model in NumPy instead, the text says so.
+
+One thing to watch in both: the labels must take the shape of the predictions. In part A, 455 scalar labels are reshaped into a column. In part B, 120 integer labels are converted to one-hot rows. The loss multiplies labels and predictions entry by entry, so the shapes must match.
 
 ```figure
 shapes
-In both parts the labels must take the shape of the predictions. Part A turns 455 labels into a column with reshape; part B turns 120 labels into one-hot rows with one_hot.
+Labels brought to the shape of the predictions. A: reshape turns 455 labels into a column. B: one-hot turns 120 labels into a matrix of three columns.
 ```
-
-Each part computes a matrix of predictions with one row per example and one column per output neuron. The loss multiplies labels and predictions entry by entry, so the labels are first given the same shape.
 
 ## Part A: one sigmoid neuron on breast cancer data
 
-The Breast Cancer Wisconsin data set ships with scikit-learn. It holds 569 tumours, each with 30 measurements, labelled 0 for malignant and 1 for benign, so the neuron's output is the probability that a tumour is benign. The first cell loads, splits and scales it:
+The Breast Cancer Wisconsin data set comes with scikit-learn. It has 569 tumours, 30 measurements each. The label is 0 for malignant and 1 for benign, so $\hat{y}$ is the probability that a tumour is benign.
 
 ```python
 data = load_breast_cancer()
@@ -147,15 +258,15 @@ X_train, X_test, y_train, y_test = train_test_split(
 scaler = StandardScaler()
 X_train = scaler.fit_transform(X_train).astype("float32")
 X_test = scaler.transform(X_test).astype("float32")
+X_train_tf = tf.constant(X_train)
 y_train_tf = tf.constant(y_train.reshape(-1, 1))
 ```
 
-- `test_size=0.2` keeps 20 percent of the rows back for testing: 455 to train on and 114 to test.
-- `stratify=y` keeps the share of malignant tumours the same in both parts, about 37 percent: 170 of 455 and 42 of 114 ([When the data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) explains stratified splits). `random_state=42` fixes the shuffle, so every run gets the same split.
-- The scaler learns its means and standard deviations from the training rows only (`fit_transform`) and applies them to the test rows (`transform`), so nothing about the test rows shapes the model ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). Letting the test rows shape training would be data leakage ([Data leakage](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#data-leakage)).
-- `reshape(-1, 1)` turns the 455 labels into a column of 455 rows and 1 column; the `-1` tells it to work out the number of rows. The neuron's output is such a column, so the two now match entry by entry. Without it, TensorFlow would pair every entry of the column with every entry of the flat list of labels, giving a 455 by 455 grid, and the loss would be the mean of 207,025 wrong products, with no error raised.
+`test_size=0.2` gives 455 rows to train on and 114 to test. `stratify=y` keeps the same share of malignant tumours in both parts, about 37 percent: 170 of 455 and 42 of 114 ([stratified split](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). `random_state=42` fixes the shuffle so the same split appears every run.
 
-The neuron and its loss:
+The scaler computes means and standard deviations from the training rows only (`fit_transform`), then applies them to the test rows (`transform`) ([feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). Computing them on the test rows too would be [data leakage](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/): the test rows would shape the model.
+
+`reshape(-1, 1)` turns the flat list of 455 labels into a column with 455 rows and 1 column. The $-1$ tells NumPy to work out the number of rows. Without `reshape`, the labels stay a flat list of 455 values. When a column of 455 predictions meets a flat list of 455 labels, TensorFlow pairs every prediction with every label, producing a grid of $455 \times 455 = 207{,}025$ products. The mean of that grid is still a single number, so no error is raised. What it does (rerunning in NumPy with the same settings): every prediction is pulled towards the share of benign rows, $285/455 = 0.626$. The loss gets stuck at 0.661 at epoch 300. Every test tumour is called benign, giving an accuracy of 0.632, which is just the share of benign rows in the test set (72 of 114).
 
 ```python
 w = tf.Variable(tf.random.normal([X_train.shape[1], 1], stddev=0.01), dtype=tf.float32)
@@ -167,11 +278,9 @@ def binary_cross_entropy(y_true, y_prob, eps=1e-7):
         y_true * tf.math.log(y_prob) + (1.0 - y_true) * tf.math.log(1.0 - y_prob))
 ```
 
-The weights $w$ are a column of 30 small random numbers, drawn with standard deviation 0.01, and the bias starts at 0 (`tf.zeros`): 31 parameters. The bias is kept apart from $w$ instead of riding on a column of ones, and `X @ w + b` adds it to every row.
+`w` is a column of 30 small random numbers with standard deviation 0.01. `b` starts at 0. That makes 31 parameters. The bias is kept apart from `w` rather than absorbed into it with a column of ones; `X @ w + b` adds it to every row. It is the same model.
 
-**Clipping** a value means replacing anything below a floor with the floor and anything above a ceiling with the ceiling. `tf.clip_by_value` keeps every probability between $10^{-7}$ and $1 - 10^{-7}$. Without it, a probability that rounded to exactly 1 would make $\log(1 - \hat{y}) = \log 0$, minus infinity, and the loss and every gradient after it would become NaN. With it, the most one example can add to the loss is $-\log 10^{-7} = 16.1$.
-
-The training loop is week 3's loop with the sigmoid and BCE in place of the identity and MSE:
+**Clipping** replaces anything below a floor with the floor and anything above a ceiling with the ceiling. Here the floor is $10^{-7}$ and the ceiling is $1 - 10^{-7}$. Without clipping, a probability that has rounded to exactly 1 on a row with label 0 gives $\log 0$, which is minus infinity. The loss becomes infinite or NaN, and the gradients can turn NaN and spoil every weight. The most one example can add to the loss after clipping is $-\log 10^{-7} = 16.1$.
 
 ```python
 eta, epochs = 0.05, 300
@@ -184,13 +293,17 @@ for epoch in range(1, epochs + 1):
     b.assign_sub(eta * db)
 ```
 
-Every epoch reads all 455 training rows and makes one update, so this is batch gradient descent: 300 epochs are 300 updates. The tape works out by automatic differentiation ([the tape in week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/#fig-tape)) what [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) derived by hand, the gradient $\frac{1}{N} X^T(\hat{y} - y)$.
+This is the same loop as the [Auto MPG program](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/), with sigmoid and BCE in place of identity and MSE. All 455 rows feed every update, so it is batch gradient descent: 300 epochs, 300 updates.
 
-To test, the neuron predicts the 114 test rows and calls a tumour benign when its probability is 0.5 or more. The accuracy is 0.9737: 111 of 114 right, 3 wrong.
+The tape is automatic differentiation: derivatives worked out from a [record of the computation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). The result is the same gradient you would find by hand, $\frac{1}{N} X^T(\hat{y} - y)$ ([derivation](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)). `assign_sub` subtracts in place, which is the minus of the update rule.
+
+What if you leave out the second half of the loss and write only `-tf.reduce_mean(y_true * tf.math.log(y_prob))`? Then malignant rows (label 0) never push back. Rerunning in NumPy: 5 of 42 malignant tumours are called benign, against 1 with the full loss, while the printed loss looks better (0.030 against 0.087).
+
+On test: 114 test rows, benign when the probability is 0.5 or more. Accuracy is 0.9737: 111 right, 3 wrong. Because the starting weights are random and there is no fixed seed for them, another run may give 112 right. Two test tumours lie within about 0.01 of 0.5.
 
 ## Part B: three softmax neurons on Iris
 
-The Iris data set holds 150 flowers of three species, setosa, versicolor and virginica, with 4 measurements each. The same split and scaling give 120 training rows and 30 test rows, 10 of each species. The labels stay as the integers 0, 1 and 2.
+The Iris data set has 150 flowers from three species: setosa, versicolor and virginica, with 4 measurements each. The same split and scaling give 120 training rows and 30 test rows, 10 of each species. The labels stay as the integers 0, 1 and 2. `num_classes = 3`.
 
 ```python
 W = tf.Variable(tf.random.normal([X_train.shape[1], num_classes], stddev=0.01),
@@ -207,34 +320,42 @@ def cross_entropy(y_true, y_prob, eps=1e-7):
     return -tf.reduce_mean(tf.reduce_sum(one_hot * tf.math.log(y_prob), axis=1))
 ```
 
-- $W$ has 4 rows and 3 columns, one column per class, and $B$ holds three biases, one per class. `X @ W + B` adds $B$ to every row. This is the same model as $W$ with a row of biases on top and a column of ones in $X$: $5 \times 3 = 15$ parameters, the count in [From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/).
-- `softmax` is the stable softmax: `axis=1` works across each row, over the three classes, and `keepdims=True` keeps the row maximums as a column of 120 so that each row has its own maximum subtracted.
-- `tf.one_hot(y_true, depth=3)` turns each label into a one-hot row, so the labels become a 120 by 3 matrix, the shape of the predictions. Multiplied entry by entry with the logs, each row keeps only the log of the true class's probability; `reduce_sum(..., axis=1)` picks it out, and the minus mean gives the CCE.
-- The clip has a floor only. The ceiling can be 1, because $\log 1 = 0$ is fine and this loss has no $\log(1 - \hat{y})$.
+`W` has 4 rows and 3 columns, one column per class. `B` holds three biases, one per class (in this code `B` is not the batch size). `X @ W + B` adds `B` to every row. This is the same model as a $W$ with a row of biases on top and a column of ones in $X$: $5 \times 3 = 15$ [parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/).
 
-The loop is part A's with `softmax` and `cross_entropy`, a learning rate of 0.1 and 300 epochs, each reading all 120 rows. To test, each test row's predicted class is the one with the largest probability, `np.argmax(test_probs, axis=1)`. The accuracy is 0.90: 27 of 30 right.
+The `softmax` function uses the [stable form](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/). `axis=1` means it operates along each row, over the classes. `keepdims=True` keeps the row maximums as a column of 120, so each row has its own maximum subtracted.
 
-## Reading the two loss curves
+`tf.one_hot` turns the labels into a $120 \times 3$ matrix that matches the shape of the predictions. Multiplying by the logs leaves only the true class's log in each row. `reduce_sum` picks it out, and the minus of the mean gives the CCE. The clip has only a floor: $\log 1 = 0$ is fine, and there is no $\log(1 - \hat{y})$ term in this loss.
+
+The training loop is part A's, with `softmax` and `cross_entropy` in place of sigmoid and BCE, a learning rate of 0.1, 300 epochs, and all 120 rows each time.
+
+On test: the class with the largest probability, found by `np.argmax(test_probs, axis=1)`. Accuracy is 0.90: 27 of 30.
+
+## Reading the loss curves
 
 ```figure
 losses
-Both losses start at the value of a blind guess, log 2 and log 3, and fall fast for the first 50 epochs. The breast cancer loss is flat by epoch 300; the Iris loss is still falling. The rings are the values the notebook printed; they are joined by straight lines, since the notebook prints nothing in between.
+The two loss curves over 300 epochs, on the same scale. Dashed lines mark log 2 and log 3, the losses of a blind guess. Rings mark the values printed at epoch 1 and every 50 epochs, joined by straight lines.
 ```
 
-| Epoch | 1 | 50 | 100 | 150 | 200 | 250 | 300 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A: BCE | 0.703 | 0.168 | 0.127 | 0.109 | 0.099 | 0.092 | 0.087 |
-| B: CCE | 1.103 | 0.396 | 0.322 | 0.281 | 0.252 | 0.230 | 0.212 |
+| Epoch | A: BCE | B: CCE |
+| --- | --- | --- |
+| 1 | 0.703 | 1.103 |
+| 50 | 0.168 | 0.396 |
+| 100 | 0.127 | 0.322 |
+| 150 | 0.109 | 0.281 |
+| 200 | 0.099 | 0.252 |
+| 250 | 0.092 | 0.230 |
+| 300 | 0.087 | 0.212 |
 
-Each printed loss is measured before that epoch's update. Both first values sit next to the loss of a model that gives every class the same chance, $\log K$: $\log 2 = 0.693$ for two classes and $\log 3 = 1.099$ for three ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). Weights near 0 give logits near 0, and so probabilities near $1/K$. A first loss well above $\log K$ would have pointed to a fault.
+Each printed loss is measured before that epoch's update. The first values are close to the loss of a blind guess: $\log 2 = 0.693$ and $\log 3 = 1.099$ ([why](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). With weights near 0, the logits are near 0, and the probabilities are near $1/K$. A first loss well above $\log K$ points to a fault, or starting weights that are too large.
 
-The two curves end differently. The breast cancer loss falls by only 0.005 over its last 50 epochs and has nearly settled. The Iris loss falls by 0.018 over the same stretch, so more epochs would lower it further; whether they would also raise the test accuracy, the notebook does not show.
+Both curves fall fast in the first 50 epochs. In the last 50, A falls by just 0.005 and has nearly settled. B falls by 0.018 and is still dropping. Would more epochs help B? Rerunning in NumPy with the same split, 3,000 epochs give a loss of 0.073 and 29 of 30 test flowers right, against 27. (With only 30 test rows, each is worth 3.3 percentage points.)
 
-Neither part prints more than accuracy. For a diagnosis that is not enough: 3 wrong tumours could be 3 benign ones called malignant, or 3 malignant ones called benign, and the second mistake costs far more ([Judging a classifier](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/)). A confusion matrix of the 114 test rows would tell them apart.
+Accuracy alone is not enough for a diagnosis. Three wrong could be benign tumours called malignant, or malignant tumours called benign. The second costs far more ([which mistake costs more](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/)). A confusion matrix of the 114 test rows tells them apart. (In the NumPy rerun with 111 right: 1 malignant called benign, 2 benign called malignant. The program itself does not print this.)
 
 ## From full batch to mini-batches
 
-Both loops compute the gradient on every training row in every epoch, which is batch gradient descent, although mini-batch is the usual choice for a multi-class model. Changing part B's loop to mini-batches takes a shuffle and an inner loop:
+Both loops above use every training row for every update. That is batch gradient descent. The usual choice for multi-class work is mini-batch. Here is part B's loop changed: a shuffle and an inner loop.
 
 ```python
 batch_size = 16
@@ -252,40 +373,82 @@ for epoch in range(1, epochs + 1):
         B.assign_sub(eta * dB)
 ```
 
-The batch size is called `batch_size` because `B` already names the biases. The loss is now a mean over the rows of a batch (16, or 8 in the last), so the gradient carries the $\frac{1}{B}$ of the mini-batch formula. Since 16 does not divide 120, the eighth batch holds only 8 rows, and the mean over it still gives an average, as in the loop of [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/). Each epoch makes $\lceil 120/16 \rceil = 8$ updates instead of 1.
+The variable is called `batch_size` since `B` already names the biases. The loss is the mean over the batch's rows, so the gradient carries the $\frac{1}{B}$ automatically. 16 does not divide 120 evenly: the eighth batch has 8 rows. The mean over it is still a valid average. $\lceil 120/16 \rceil = 8$ updates per epoch instead of 1.
+
+The effect (rerunning in NumPy, 300 epochs, learning rate 0.1): the loss reaches 0.080 against 0.212 for full batch, and 29 of 30 test flowers are classified correctly. That is 2,400 updates against 300, for the same number of passes over the data.
 
 ## Both are linear networks
 
-Neither model has a hidden layer. Each is an input layer joined straight to an output layer by one matrix of weights, which makes both **linear networks**. Their boundaries are flat: in part A the boundary is where $Xw + b = 0$, and in part B the border between two classes is where their two logits are equal ([From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). A problem whose classes no flat boundary can split, such as XOR, is out of their reach ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)).
+Neither program has a hidden layer. A **linear network** connects the input layer straight to the output layer by a single matrix of weights. The [boundaries between classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) are flat. In part A, the boundary is where $Xw + b = 0$. In part B, the boundary between two classes is where their two logits are equal.
 
-Week 6 adds hidden layers with nonlinear activations, the multi-layer perceptron, and works out how the gradient passes back through a hidden layer. The training loop stays the same; the model in its second box grows.
+Classes that no flat boundary can split, such as [XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), are out of reach. The next step is [hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/) with nonlinear activations, the multi-layer perceptron. The training loop stays; the model in its second box grows.
+
+## Symbols
+
+| Symbol | How to say it, what it means |
+| --- | --- |
+| $N$, $d$, $K$ | "capital N", "d", "capital K": number of examples, features, classes |
+| $B$ | "capital B": batch size (in the Iris code, the biases) |
+| $X$, $Y$ | "capital X", "capital Y": inputs and labels, one row per example |
+| $w$, $W$ | "w", "capital W": weight vector; weight matrix with one column per class |
+| $Z$ | "capital Z": the logits, $XW$ |
+| $\hat{y}$, $\hat{Y}$ | "y hat", "capital Y hat": predictions |
+| $\hat{y}^{(i)}_k$ | "y hat of example i, class k" |
+| $\eta$ | "eta": the learning rate |
+| $\mathcal{B}$ | "script B": the rows of one batch |
+| $\nabla J_{\mathcal{B}}$ | "nabla J of the batch": the average gradient over the batch |
+| $\nabla \ell_i$ | "nabla ell i": the gradient of the loss of example $i$ |
+| $\lceil N/B \rceil$ | "the ceiling of N over B": rounded up |
+| $\mu_j$, $\sigma_j$ | "mu j", "sigma j": mean and standard deviation of feature $j$ |
 
 ## What to remember
 
-- Regression, binary and multi-class classification share the weighted sum and the training loop. They differ in the output layer: identity with MSE, sigmoid with BCE, $K$ neurons and softmax with CCE.
-- With each matching loss (and the half in front of MSE), the gradient is $\frac{1}{N} X^T(\hat{Y} - Y)$ for all three, so one loop trains them all.
-- Batch, SGD and mini-batch differ in rows per update: $N$, 1 and $B$, giving 1, $N$ and $\lceil N/B \rceil$ updates per epoch.
-- Small random starting weights, scaled features, a stable softmax and a clipped log keep the numbers finite. The first loss should be near $\log K$.
-- The labels must have the shape of the predictions: a column for one sigmoid neuron, one-hot rows for softmax.
-- The notebook's sigmoid neuron reaches 0.9737 test accuracy on breast cancer data and its softmax layer 0.90 on Iris, both with batch gradient descent and no hidden layer.
+- The weighted sum and training loop are shared. The output layer differs: identity with MSE, sigmoid with BCE, $K$ neurons and softmax with CCE.
+- For matching pairs (with a half in front of MSE), the gradient is $\frac{1}{N} X^T(\hat{Y} - Y)$ for all three.
+- Batch, SGD, mini-batch: $N$, 1, $B$ rows per update; 1, $N$, $\lceil N/B \rceil$ updates per epoch.
+- Small random starting weights, scaled features, stable softmax and clipped logs keep numbers finite. The first loss should be near $\log K$.
+- Labels must match the shape of the predictions: a column for one sigmoid neuron, one-hot rows for softmax.
+- The sign of the update depends on how the error is defined: minus with $\hat{y} - y$, plus with $y - \hat{y}$.
+- Breast cancer 0.9737, Iris 0.90 on test rows, both with batch gradient descent and no hidden layer.
 
 ## Test yourself
 
-1. For each task, give the number of output neurons, the activation and the loss: (a) predicting the monthly rent of a flat; (b) deciding whether a card payment is fraud; (c) reading which of the 26 capital letters a handwritten character is.
-2. Task (c) uses images of 28 by 28 pixels, one input per pixel. Count the weights and biases of a softmax model for it. With 52,000 training images and batches of 128, how many updates make one epoch?
-3. In part A, what shape would `y_true * tf.math.log(y_prob)` have without `reshape(-1, 1)`, and why would training still run?
-4. A softmax model for 10 classes prints a first loss of 9.8, and a few epochs later the loss is NaN. Say what the first number tells you, and name two things to check.
-5. From week 4: the breast cancer model gets 111 of 114 test tumours right. Name the one count you would ask for before trusting it to screen patients, and say why.
-6. Draw the multi-class loop from memory: the four boxes, what each holds, and the label on each arrow. Mark the two boxes that differ from the binary loop.
+1. For each task, give the number of output neurons, the activation and the loss. (a) Predicting the monthly rent of a flat. (b) Deciding whether a card payment is fraud. (c) Recognizing which of 26 capital letters is in an image.
+
+2. For task (c), the images are 28 by 28 pixels, with one input per pixel. How many weights and biases does the softmax model have? If there are 52,000 training images and the batch size is 128, how many updates happen in one epoch?
+
+3. In part A, what is the shape of `y_true * tf.math.log(y_prob)` without the `reshape(-1, 1)`? Why does training still run, and what does the model learn?
+
+4. A softmax model with 10 classes reports a first loss of 9.8, and later the loss turns NaN. What does the first number tell you? Name two things to check for the NaN.
+
+5. The breast cancer model gets 111 of 114 test tumours right. Which single count should you ask for before using this model to screen patients, and why?
+
+6. A program for one sigmoid neuron, with column labels for `Y`. Two lines are wrong. Find them and explain the fix.
+
+```python
+Y_hat = 1 / (1 + np.exp(-(X @ W)))
+error = Y - Y_hat
+grad = X @ error / len(X)
+W = W - eta * grad
+```
+
+7. Draw the multi-class training loop from memory: four boxes, their contents, and the arrow labels. Which two boxes differ from the binary loop?
 
 > **Answers.**
 >
-> 1. (a) One neuron, the identity activation, MSE. (b) One neuron, the sigmoid, BCE. (c) 26 neurons, softmax, CCE.
-> 2. There are 784 inputs plus the bias, so $W$ has $785 \times 26 = 20{,}410$ parameters. One epoch makes $\lceil 52000/128 \rceil = 407$ updates: 406 full batches hold 51,968 images, and a last batch holds the other 32.
-> 3. A 455 by 455 grid: TensorFlow pairs every entry of the column with every entry of the flat list. Nothing raises an error, because pairing shapes like this is allowed, so the loss is computed from the wrong products and training learns the wrong thing without any warning.
-> 4. A blind guess gives $\log 10 = 2.303$, so 9.8 means the model starts out confidently wrong: the starting weights may be too large, or the features unscaled, or the labels may not match the outputs. For the NaN, check the learning rate (lower it), a $\log 0$ in the loss (clip it), and whether softmax subtracts the largest logit first.
-> 5. How many malignant tumours it called benign, the false negatives for malignant (the recall of the malignant class). Accuracy treats both mistakes the same, and sending a patient with cancer home costs far more than a second test for a patient without it.
-> 6. Data ($X$ with a column of ones, one-hot $Y$), "batch" to the model ($K$ neurons and softmax, $\hat{Y} = \text{softmax}(XW)$), "predict" to the loss (categorical cross-entropy), "gradient" to the update (mini-batch SGD, $W$ minus $\eta$ times the batch's gradient), and "iterate" back to the data. The data box (one-hot labels) and the model box (softmax) differ from the binary loop.
+> 1. (a) 1 neuron, identity, MSE. (b) 1 neuron, sigmoid, BCE. (c) 26 neurons, softmax, CCE.
+>
+> 2. 784 inputs plus 1 bias column gives 785 rows in the weight matrix. $785 \times 26 = 20{,}410$ parameters. $\lceil 52000/128 \rceil = 407$ updates per epoch: 406 full batches hold $406 \times 128 = 51{,}968$ images, and the last batch holds 32.
+>
+> 3. The shape is $455 \times 455$. Pairing a column of 455 with a flat list of 455 is allowed in TensorFlow, as in NumPy (it is called broadcasting): each prediction is multiplied with every label. The mean of the grid is still one number, so no error is raised. The model learns only the share of benign rows, 0.626, and calls everything benign.
+>
+> 4. A blind guess with 10 classes gives $\log 10 = 2.303$. A first loss of 9.8 means the model is confidently wrong at the start: the starting weights are too large, the features are unscaled, or the labels do not match the outputs. For the NaN: check the learning rate (lower it), whether $\log 0$ can occur (clip the probabilities), and whether the softmax subtracts the largest logit first.
+>
+> 5. The count of malignant tumours called benign (false negatives, with malignant as the positive class; this gives recall of the malignant class). A missed cancer costs far more than sending a patient for a second test.
+>
+> 6. Line 2: the error is label minus prediction, so the minus sign climbs (gradient ascent). Fix: use `Y_hat - Y`, or keep it and change the minus in line 4 to a plus. Line 3: the transpose is missing. It should be `X.T @ error / len(X)`. Without the transpose, the shapes do not fit unless $N = d + 1$ by coincidence.
+>
+> 7. The four boxes: (1) data, with $X$ (ones column) and one-hot $Y$; (2) model, $\hat{Y} = \text{softmax}(XW)$; (3) loss, CCE; (4) update, $W$ minus $\eta$ times the batch gradient. Arrows: batch, predict, gradient, iterate. The data box and the model box differ from the binary loop (one-hot labels instead of a column, softmax instead of sigmoid).
 
 ## Figures
 
