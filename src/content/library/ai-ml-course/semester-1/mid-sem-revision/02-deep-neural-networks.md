@@ -1,790 +1,992 @@
 ---
-title: "Deep Neural Networks: what the mid-sem asks"
-date: 2026-12-19
-description: "The Deep Neural Networks topics that past mid-sem papers ask most often, and the CNN numericals the lecturer named for this exam, with a practice question and a worked answer for each, a code debugging exercise, and an order to practise them in."
-edited: 2026-12-20
+title: "Deep Neural Networks: mid-sem revision"
+date: 2026-12-23
+description: "Block-by-block revision for the Deep Neural Networks mid-semester exam, with practice questions, worked answers and common mistakes for every topic."
 ---
 
-The Deep Neural Networks (DNN) mid-sem is on 27 December 2026. It covers lecture sessions 1 to 8, and anything taught in those sessions can be asked. The topics below are ranked by how often they came up in 7 past mid-sem papers, from 2022 to January 2026. A topic's count is the number of papers that asked it: "asked in 5 of 7" means five of the seven papers had at least one question part on it.
+The Deep Neural Networks mid-semester exam is on 27 December 2026, one day after the exam on the 26th. It covers everything up to and including convolutional neural networks.
 
-Convolutional networks (CNNs) were taught in sessions 7 and 8 this year, and no past paper asks about them. In the session 8 class the lecturer said that the CNN numericals are important for this exam, so they have a section of their own under "Must practise".
+The counts in this page come from seven past mid-sem papers: the 2022 makeup, the 2023 regular and makeup, the 2024 regular and makeup, the December 2025 regular and the January 2026 makeup. The two newest papers were closed book, two hours, 100 marks, with five questions of 20 marks: one each on the perceptron, linear regression, logistic regression, softmax regression and a deep network. The five older papers had 30 marks and leaned more on derivations and drawing networks by hand.
 
-Some answer keys in circulation have errors. One key, for example, writes the derivative of $3p^3$ as $9p$, where it is $9p^2$. Work every answer yourself and check the arithmetic before trusting a key. The errors, and the places where keys disagree, that change a final answer are listed under "Answer-key traps" below.
+The style changed in December 2025. In each question of the two newest papers: a small calculation by hand, an explanation, a "which model would you deploy" case or a table of results to read, and NumPy code. Code questions carried 25 of 100 marks in December 2025 and 36 of 100 in January 2026. Scoring a model and choosing one carried 21 and 20 of 100. Together those two kinds made up about half of each paper. Whether this year's paper keeps that style is not known.
 
-## The paper changed shape in December 2025
+A full practice paper in that newest shape is on its own page: [Deep Neural Networks: practice paper for the mid-sem](/library/ai-ml-course/semester-1/mid-sem-revision/06-deep-neural-networks-practice-paper/).
 
-The test is closed book and lasts 2 hours. The papers from 2022 to 2024 have 6 questions for 30 marks: short calculations and explanations, such as training a perceptron for one epoch, counting the units a network needs for a logic function, or drawing a computational graph.
+## How the topics are rated
 
-The December 2025 and January 2026 papers have 5 questions of 20 marks each, 100 marks in all. Each question covers one model: the perceptron, linear regression with gradient descent, logistic regression with classification metrics, softmax regression with a confusion matrix, and a small deep feedforward network. Most questions have the same four kinds of part:
+Every question part of the seven papers was given a topic, and all papers were scaled to 100 marks. In the table, "Of 7" is how many of the seven papers asked the topic, and "New" is its average marks out of 100 in the two newest papers. Topics are ordered by that average, because those papers show the present style; ties, and topics absent from both, are ordered by the average over all seven papers, where the four newest count double. A code question counts half for "Code questions" and half for the model it trains, so nothing is counted twice; that is why code shows 15.3 here though the code parts carry 30.5 on average.
 
-- a hand calculation of 5 to 8 marks, such as one update step, a softmax or a forward pass;
-- NumPy code: in December 2025, five blanks to fill in each question; in January 2026, three planted errors to find and fix in each question, with what each error does to training;
-- short questions on what a result means, such as whether an error is acceptable or what a confusion matrix shows;
-- a deployment case: two models that differ in accuracy, recall, cost or speed, and you choose one with reasons, for 3 to 6 marks.
+Parts on topics that come after this exam's end point are left out, so the averages of older papers are not a full 100.
 
-The 27 December paper is in the same slot as the December 2025 one, so it will most likely follow the new pattern, though nothing confirms it. Some topics, such as the code and the deployment cases, appear only in the two newest papers, so their count over all seven papers is 2. In those two papers they carry most of the marks: the code parts alone are worth 25 and 36 marks out of 100. For that reason a topic is under "Must practise" if 5 or more of the 7 papers ask it, or if both 2025-26 papers ask it.
-
-Marks below are given out of 30 for the older papers (2022 to 2024) and out of 100 for the 2025-26 papers.
-
-## Must practise
-
-Fourteen topics: six were asked in 5 or more of the 7 papers, seven more were asked in both 2025-26 papers, and the last, CNN numericals, is here because the lecturer named it for this exam.
-
-### The perceptron by hand
-
-Asked in 6 of 7 papers, usually 2 to 5 marks out of 30 in the older papers, and 8 out of 100 in December 2025.
-
-A perceptron computes $z = w_0 + w_1 x_1 + \dots + w_n x_n$ and outputs $\hat{y} = 1$ if $z \ge 0$ and 0 otherwise. This is the step function. $w_0$ is the bias; writing $x_0 = 1$ lets it be treated as one more weight. When the output is wrong, the learning rule changes each weight by $\Delta w_i = \eta (y - \hat{y}) x_i$, where $y$ is the true class and $\eta$ is the learning rate, a small positive number chosen before training. One pass over all the training rows is an epoch.
-
-The usual questions:
-
-- Train for one epoch from given weights, and show $z$, $\hat{y}$, $\Delta w$ and the new weights for each row in a table. Some papers use bipolar inputs, $-1$ and $1$ in place of 0 and 1.
-- One update step for a single row.
-- Find weights for a logic gate from its truth table, by writing one inequality for each row.
-- Give weights that separate two given points.
-- Say which input a trained perceptron relies on most: the one whose weight is largest in size.
-
-Where to learn it: [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) and [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). Related: [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), since a perceptron's boundary $z = 0$ is a line, plane or hyperplane.
-
-**Practice.** A garden controller decides whether to water (1) or not (0) from two sensors: $x_1 = 1$ when the soil is dry, and $x_2 = 1$ when rain is forecast. It should water only when the soil is dry and no rain is forecast. The columns are $x_1$, $x_2$ and the target $y$.
-
-| Dry soil | Rain forecast | Water |
+| Topic | Of 7 | New |
 | --- | --- | --- |
-| 1 | 0 | 1 |
-| 0 | 1 | 0 |
-| 1 | 1 | 0 |
-| 0 | 0 | 0 |
+| [Scoring and choosing a model](#scoring-and-choosing-a-model) | 2 | 20.5 |
+| [Code questions](#code-questions) | 2 | 15.3 |
+| [Softmax and its loss](#softmax-and-its-loss) | 5 | 9.8 |
+| [Logistic regression step](#logistic-regression-step) | 2 | 8.3 |
+| [Perceptron learning rule](#perceptron-learning-rule) | 5 | 7.8 |
+| [Linear regression step](#linear-regression-step) | 2 | 7.8 |
+| [Separability and XOR](#separability-and-xor) | 5 | 6.5 |
+| [Designing a network](#designing-a-network) | 5 | 5.5 |
+| [Learning rate and loss surface](#learning-rate-and-loss-surface) | 6 | 4.5 |
+| [Counting parameters](#counting-parameters) | 5 | 3.5 |
+| [Forward pass](#forward-pass) | 3 | 3.0 |
+| [Backpropagation](#backpropagation) | 4 | 2.8 |
+| [Activation functions](#activation-functions) | 4 | 2.5 |
+| [Overfitting and data handling](#overfitting-and-data-handling) | 4 | 1.5 |
+| [Perceptron output and weights](#perceptron-output-and-weights) | 3 | 1.0 |
+| [Networks built by hand](#networks-built-by-hand) | 5 | 0 |
+| [Computational graphs](#computational-graphs) | 4 | 0 |
+| [Cross-entropy derivatives](#cross-entropy-derivatives) | 2 | 0 |
+| [What deep learning is](#what-deep-learning-is) | 1 | 0 |
+| [Convolution and pooling](#convolution-and-pooling) | 0 | 0 |
+| [Layer sizes in a CNN](#layer-sizes-in-a-cnn) | 0 | 0 |
+| [CNN building blocks](#cnn-building-blocks) | 0 | 0 |
 
-Start from $w = [w_0, w_1, w_2] = [0, 0, 0]$ with $\eta = 1$, and output 1 when $z \ge 0$.
+Networks built by hand and computational graphs were large in the older papers, taking up to a third of a paper, and are absent from both newest papers.
 
-1. Train for one epoch, taking the rows in the order given. Show $z$, $\hat{y}$ and the weights after each row.
-2. After this epoch, are all four rows classified correctly?
-3. Training stops changing at $w = [-1, 1, -2]$. Check these weights on all four rows. Which input pushes towards watering, and which pushes against it?
+CNNs are inside this exam's syllabus. None of the seven mid-sem papers asked them, and all seven end-sem papers on hand did, mostly output sizes and parameter counts. So the 0 in the table is no reason to skip them.
 
-> **Answers.**
+## An order to study in
+
+Each block fits one sitting; each uses the ones before it. In every block: read the facts, do the question on paper, then open the answer.
+
+- 23 December: Block 1 (perceptron) and Block 2 (linear regression)
+- 24 December: Block 3 (logistic and softmax) and Block 4 (scoring)
+- 25 December: Block 5 (deep network) and Block 6 (code). If the exam of the 26th needs this day, keep only Block 5
+- 26 December, after the other exam: Block 7 (CNN), then Block 6 again, and questions 1 to 3 of the practice paper
+- 27 December, before the exam: questions 4 and 5 of the practice paper, and the lines to know by heart
+- Block 8 (older questions): one topic at a time, wherever an hour is free
+
+If only two sittings are possible: Block 4 and Block 6, which cover the two topics with the most marks in the newest papers; they need the steps of Blocks 1 to 3.
+
+## Block 1: the perceptron
+
+### Perceptron output and weights
+
+Asked in 3 of 7 papers: weights for a NOR gate from its truth table (2023 regular, 5 of 30), two perceptrons for two given points (2024 makeup, 2 of 30), which feature matters most (December 2025, 2 of 100).
+
+Know by heart. A perceptron computes a weighted sum $z$ of its inputs, where $w_0$ is the bias (the term with no input), $w_1$ and $w_2$ are the weights, and $x_1$, $x_2$ are the inputs:
+
+$$
+z = w_0 + w_1 x_1 + w_2 x_2
+$$
+
+The output is 1 when $z \ge 0$, else 0. The [decision boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) is the line $z = 0$. The feature with the largest weight in size pulls hardest when features are on similar scales; the sign says which way. The bias is not a feature.
+
+To find weights from a truth table, write one inequality per row. Where the target is 1, write $z \ge 0$. Where the target is 0, write $z < 0$. Then pick numbers that satisfy all the inequalities at once.
+
+**Practice question.** (a) A perceptron has $w_0 = -3$, $w_1 = 2$, $w_2 = 1$. What is its output for the input $(1, 0)$ and for $(1, 2)$? Where does its boundary cross each axis? (b) Find weights for "x1 is on and x2 is off": the output is 1 only when $x_1 = 1$, $x_2 = 0$.
+
+> **Answers.** (a) For $(1, 0)$: $z = -3 + 2 = -1$, so the output is 0. For $(1, 2)$: $z = -3 + 2 + 2 = 1$, so the output is 1. The boundary is $2x_1 + x_2 = 3$: it crosses the $x_1$ axis at 1.5 and the $x_2$ axis at 3.
 >
-> 1. Only the second row is wrong, so it is the only update: $\Delta w = -1 \cdot [1, 0, 1]$. Each row of the table gives $x_1, x_2, y$, then the sum $z$, the output $\hat{y}$ and the weights after that row.
+> (b) Write the four inequalities:
 >
-> | Row | Sum | Output | New weights |
-> | --- | --- | --- | --- |
-> | 1, 0, 1 | 0 | 1 | $[0, 0, 0]$ |
-> | 0, 1, 0 | 0 | 1 | $[-1, 0, -1]$ |
-> | 1, 1, 0 | $-2$ | 0 | $[-1, 0, -1]$ |
-> | 0, 0, 0 | $-1$ | 0 | $[-1, 0, -1]$ |
+> - $(0,0)$: $w_0 < 0$
+> - $(0,1)$: $w_0 + w_2 < 0$
+> - $(1,0)$: $w_0 + w_1 \ge 0$
+> - $(1,1)$: $w_0 + w_1 + w_2 < 0$
 >
-> 2. No. With $w = [-1, 0, -1]$ the first row gives $z = -1$, so $\hat{y} = 0$ where $y = 1$. Training goes on: this data needs updates in epochs 2 and 3, and epoch 4 changes nothing.
-> 3. Now $z = -1 + x_1 - 2x_2$. The four rows give $z = 0, -3, -2, -1$, so the outputs are 1, 0, 0, 0: all correct. Dry soil ($w_1 = 1$) pushes towards watering. A rain forecast ($w_2 = -2$) pushes against it, more strongly, so a forecast always stops the watering.
+> From the third and fourth, $w_2$ must be negative. One choice is $w_0 = -0.5$, $w_1 = 1$, $w_2 = -1$, giving $z = -0.5, -1.5, 0.5, -0.5$ in that order: outputs 0, 0, 1, 0. Many other choices work.
 
-### Linear separability and the limits of one perceptron
+**The mistake that costs marks.** Giving weights without checking every row of the truth table. Naming the bias as the most important feature.
 
-Asked in 5 of 7 papers, including both 2025-26 papers: usually 1 to 3 marks out of 30 in the older papers, and 4 and 12 out of 100 in the 2025-26 papers.
+**Read again.** [The perceptron draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/), [logic gates and learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), [from a brain cell to a neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/).
 
-Two classes are linearly separable when one straight line (a plane or hyperplane in more dimensions) has all of one class on one side and all of the other class on the other side. A perceptron draws exactly one such boundary, $z = 0$. The perceptron convergence theorem says that on separable data the learning rule stops after a finite number of updates. On data that is not separable it never stops, and the accuracy stays below 100%. XOR, whose output is 1 when exactly one of its two inputs is 1, is the standard example of data that is not separable.
+### Perceptron learning rule
 
-The usual questions:
+Asked in 5 of 7 papers. Older papers: one epoch (one pass over all rows) on a 4-row table (2 to 5 of 30). December 2025: one step on one example (6 of 100), which was already right with $z = 0$, so no update. January 2026: why OR settles sooner than AND (3 of 100); the key's reason is that three of OR's four rows are positive, so the early updates mostly push the same way. Code was asked in both newest papers.
 
-- Explain why no straight line separates the XOR points.
-- A perceptron's accuracy stops rising at some value, such as 75%: what does that say about the data?
-- Why AND and OR converge and XOR does not, and why one gate converges in fewer epochs than another.
-- Run the learning rule on XNOR (output 1 when both inputs are equal) and show that it cannot settle.
-- How a hidden layer with a non-linear activation fixes the problem.
+Know by heart. For each row, compute $z$ and the prediction $\hat{y}$ (the model's output). If the prediction is wrong, update every weight:
 
-Where to learn it: [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) and [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/). Related: [Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/).
+$$
+w_j \leftarrow w_j + \eta(y - \hat{y})x_j
+$$
 
-**Practice.** Four points: class 1 at $(1, 1)$ and $(3, 3)$, class 0 at $(1, 3)$ and $(3, 1)$.
+where $y$ is the target (the correct answer), $\eta$ is the learning rate (how big a step to take), and $x_0 = 1$ for the bias $w_0$. If the prediction is right, change nothing. Carry the new weights to the next row. Training is finished only after a whole epoch with no change at all.
 
-1. Show that no line $w_0 + w_1 x_1 + w_2 x_2 = 0$ separates the classes, with class 1 where the left side is $\ge 0$.
-2. A perceptron is trained on these points for 50 epochs. What is the best accuracy it can have, and do its weights settle?
-3. Add a third input $x_3 = (x_1 - 2)(x_2 - 2)$. Find $x_3$ for each point, and give perceptron weights that classify all four.
-4. A hidden layer of units with a step or ReLU activation fixes the problem. Why does a hidden layer with no activation not fix it?
+When outputs are $+1$ and $-1$ instead of 1 and 0, the same rule applies, but a wrong row changes the weights by twice as much.
 
-> **Answers.**
+**Practice question.** OR gate, rows in the order $(0,0)$, $(0,1)$, $(1,0)$, $(1,1)$ with targets 0, 1, 1, 1. Start with $w_0 = 0.5$, $w_1 = -1$, $w_2 = 0$, $\eta = 0.5$. Output 1 when $z \ge 0$. (a) Run one epoch. (b) Is training finished?
+
+> **Answers.** (a)
 >
-> 1. Class 1 needs $w_0 + w_1 + w_2 \ge 0$ and $w_0 + 3w_1 + 3w_2 \ge 0$. Class 0 needs $w_0 + w_1 + 3w_2 < 0$ and $w_0 + 3w_1 + w_2 < 0$. Adding the first two gives $2w_0 + 4w_1 + 4w_2 \ge 0$; adding the last two gives $2w_0 + 4w_1 + 4w_2 < 0$. Both cannot hold, so no line separates the classes.
-> 2. 75%, three of the four points: a line can put any three on their correct sides, never all four. The weights never settle, because some point is always wrong, so every epoch makes at least one update.
-> 3. $x_3 = 1$ for $(1, 1)$ and $(3, 3)$, and $x_3 = -1$ for $(1, 3)$ and $(3, 1)$. The weights $w = [0, 0, 0, 1]$ give $z = x_3$, which is $\ge 0$ for class 1 and $< 0$ for class 0.
-> 4. Without an activation each layer is a linear function, and a linear function of a linear function is still linear: $W_2(W_1 x + b_1) + b_2$ has the form $Wx + b$. The network still draws one straight line. A non-linear activation lets the hidden layer build new features, as $x_3$ did by hand, in which one line does separate the classes.
-
-### MLPs for Boolean functions and decision regions
-
-Asked in 5 of 7 papers, usually 2 to 10 marks out of 30. All five older papers asked it; the two 2025-26 papers did not.
-
-A multilayer perceptron (MLP) is perceptrons arranged in layers, each layer feeding the next. With step activations, one hidden layer is enough for any Boolean function: one hidden unit for each row of the truth table whose output is 1, each firing only on its own row, and an output unit that fires when any of them fires (an OR). This is the sum-of-products form. A convex region of the plane, such as a rectangle or a triangle, is built the same way: one hidden unit for each edge, firing on the inner side of that edge, and an output unit that fires only when all of them fire (an AND).
-
-The usual questions:
-
-- How many perceptrons and layers XOR or XNOR of $n$ inputs needs, with one hidden layer and with a deep network.
-- Build an MLP from a truth table, and give its depth and width.
-- Build an MLP whose output is 1 inside a given region.
-
-Where to learn it: [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) solves XOR with one hidden layer. Counting the perceptrons for XOR of $n$ inputs, and building a network for a region, were not taught in this year's sessions 1 to 8. Past papers asked them only from 2022 to 2024, so practise them after the topics taught this year.
-
-**Practice.** Every unit outputs 1 when $z \ge 0$.
-
-1. XOR of 5 inputs has output 1 when an odd number of the inputs are 1. With one hidden layer, how many hidden perceptrons does it need, and how many perceptrons in all?
-2. Build the same function as a deep network of 2-input XORs, each made of 3 perceptrons in 2 layers. How many perceptrons, and how many layers?
-3. Build a network with one hidden layer whose output is 1 when exactly two of the three inputs $x_1, x_2, x_3$ are 1. Give every weight and bias.
-4. Build a network whose output is 1 inside the triangle $x_1 \ge 0$, $x_2 \ge 0$, $x_1 + x_2 \le 4$, and 0 outside it.
-
-> **Answers.**
+> | Row | $z$, output | Weights after |
+> | --- | --- | --- |
+> | (0,0) | 0.5, 1, wrong | (0, -1, 0) |
+> | (0,1) | 0, 1, right | (0, -1, 0) |
+> | (1,0) | -1, 0, wrong | (0.5, -0.5, 0) |
+> | (1,1) | 0, 1, right | (0.5, -0.5, 0) |
 >
-> 1. One hidden unit for each input pattern with an odd number of 1s: $2^{n-1} = 2^4 = 16$. With the output unit, 17 perceptrons.
-> 2. The 2-input XORs form a tree. Joining 5 inputs takes $n - 1 = 4$ of them, so $3 \times 4 = 12$ perceptrons. The tree has $\lceil \log_2 5 \rceil = 3$ levels of 2 layers each, so 6 layers.
-> 3. The rows with output 1 are $(0, 1, 1)$, $(1, 0, 1)$ and $(1, 1, 0)$. Each hidden unit has weight 1 on the inputs that are 1 in its row, $-1$ on the input that is 0, and bias $-1.5$: weights $(-1, 1, 1)$, $(1, -1, 1)$ and $(1, 1, -1)$. Each gives $z = 0.5$ on its own row and $z \le -0.5$ on every other row. The output unit is an OR: weights $(1, 1, 1)$ and bias $-0.5$. Depth 2 (one hidden layer and the output), width 3.
-> 4. Three hidden units, one per edge: $z_1 = x_1$, $z_2 = x_2$ and $z_3 = 4 - x_1 - x_2$ (weights $-1$ and $-1$, bias 4). Each outputs 1 on the inner side of its edge. The output unit is an AND: weights $(1, 1, 1)$ and bias $-2.5$, so it fires only when all three hidden units output 1.
-
-### Hidden-layer activations
-
-Asked in 5 of 7 papers, usually 1 to 2 marks out of 30 in the older papers, and 4 to 5 out of 100 in the 2025-26 papers.
-
-An activation is the function a unit applies to its $z$. The sigmoid $\sigma(z) = 1/(1 + e^{-z})$ gives values between 0 and 1, tanh gives values between $-1$ and 1, and ReLU is $\max(0, z)$. Backpropagation, which works out the gradients from the loss back to the first layer by the chain rule, multiplies by the activation's derivative at every layer. The sigmoid's derivative, $\sigma(z)(1 - \sigma(z))$, is at most 0.25, and tanh's is close to 0 for large $|z|$. So in a deep network of sigmoid or tanh units the gradient that reaches the first layers is tiny, and those layers barely learn. This is the vanishing gradient problem. ReLU's derivative is 1 for every positive $z$, so it does not shrink the gradient.
-
-The usual questions:
-
-- Why sigmoid or tanh slow down a deep network, and why ReLU helps.
-- ReLU and sigmoid of a few numbers, and which keeps information about negative inputs.
-- Dead neurons: a ReLU unit whose $z$ is negative for every input outputs 0 and passes back a gradient of 0, so it stops learning.
-- Justify ReLU in the hidden layers of a network you design.
-
-Where to learn it: [Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) and [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/). A ReLU unit that is off for one input, against one that is dead for every input, is in [A 2-3-2 network by hand: the forward pass and the loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss/).
-
-**Practice.** A layer has pre-activations $z = [-3, -0.5, 0, 2]$.
-
-1. Find ReLU and sigmoid of each, to 3 decimals.
-2. Which of the two keeps information about the negative inputs? What does ReLU lose?
-3. Find the sigmoid's derivative at $z = 2$, and its largest possible value.
-4. A gradient passes back through 5 sigmoid layers. At best, by what factor do the activation derivatives alone multiply it? What factor do ReLU layers give where $z$ is positive?
-5. In a trained network one ReLU unit outputs 0 for every training example. Why does it never recover, and what is one fix?
-
-> **Answers.**
+> Row 1: the error is $0 - 1 = -1$, so only the bias changes, by $-0.5$, since both inputs are 0. Row 3: the error is $1 - 0 = 1$, the bias and $w_1$ go up by 0.5, and $w_2$ stays because its input is 0.
 >
-> 1. ReLU: $[0, 0, 0, 2]$. Sigmoid: 0.047, 0.378, 0.5 and 0.881.
-> 2. The sigmoid: $-3$ and $-0.5$ give different outputs. ReLU maps both to 0, so the next layer cannot tell them apart, and the gradient through those units is 0.
-> 3. $\sigma(2)(1 - \sigma(2))$ is $0.881 \times 0.119$, which is 0.105. The largest value is 0.25, at $z = 0$.
-> 4. At most $0.25^5 \approx 0.001$, about one thousandth. ReLU layers with positive $z$ multiply it by 1, so its size is kept.
-> 5. The unit's gradient is 0 for every example, so the weights coming into it never change. One fix is Leaky ReLU, which gives a small slope such as $0.01z$ for negative $z$, so some gradient always flows. A smaller learning rate also makes it less likely that one large step pushes a unit into this state.
+> (b) No, for two reasons: two rows changed the weights in this epoch, and with the final weights row $(0,0)$ gives $z = 0.5$, output 1, still wrong. OR is linearly separable, so the rule does finish: continued by computer, the last change comes in epoch 6 and the weights end at $(-0.5, 0.5, 0.5)$, with epoch 7 clean.
+
+**The mistake that costs marks.** Updating a row that is already right. Reading $z = 0$ as class 0 when the paper says output 1 when $z \ge 0$. Forgetting the bias.
+
+**Read again.** [How a perceptron learns](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), [the perceptron rule against gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/).
+
+### Separability and XOR
+
+Asked in 5 of 7, including all four of the newest: why one perceptron fails, true or false (1 of 30); accuracy stuck at 75% (December 2025, 4 of 100); XOR points and why XOR stays at 50% (January 2026, 9 of 100).
+
+Know by heart. A data set is [linearly separable](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) when one straight line (or a flat boundary in more dimensions) puts the classes on opposite sides. If it is, the perceptron learning rule finds such a line in a finite number of updates. If it is not, the rule never settles, for any learning rate.
+
+XOR's classes sit on opposite corners of the square, so no single line can separate them. A [hidden layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) with a non-linear activation gives the points new positions, where one line can be enough.
+
+**Practice question.** XNOR outputs 1 when its two inputs are equal. (a) Show with inequalities that no perceptron computes it. (b) A perceptron on XNOR stays at 75% or below however long it trains. What does that say about the data and the model? (c) Give a network with two hidden perceptrons that computes it.
+
+> **Answers.** (a) The four rows require: $w_0 \ge 0$, $w_0 + w_1 + w_2 \ge 0$, $w_0 + w_1 < 0$, $w_0 + w_2 < 0$. Adding the first two gives $2w_0 + w_1 + w_2 \ge 0$. Adding the last two gives $2w_0 + w_1 + w_2 < 0$. Both cannot hold at the same time, so no weights exist.
+>
+> (b) The classes are not linearly separable. One line gets at most 3 of the 4 rows right. More epochs or another learning rate cannot help. The remedy is a hidden layer or new features. On a real data set, a score that has stopped rising is a sign of this, with noise in the labels as another possible cause.
+>
+> (c) Let $h_1$ be AND: $x_1 + x_2 - 1.5$. Let $h_2$ be NOR: $-x_1 - x_2 + 0.5$. The output neuron computes $h_1 + h_2 - 0.5$, each through the step function.
+>
+> | Row | $h_1$, $h_2$ | Output |
+> | --- | --- | --- |
+> | (0,0) | 0, 1 | 1 |
+> | (0,1) | 0, 0 | 0 |
+> | (1,0) | 0, 0 | 0 |
+> | (1,1) | 1, 0 | 1 |
+
+**The mistake that costs marks.** Writing "train longer" or "lower the learning rate" as the fix. Adding a hidden layer and leaving out that its activation must be non-linear.
+
+**Read again.** [XOR and the limit of one line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), [hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/).
+
+## Block 2: linear regression
+
+### Linear regression step
+
+Asked in 2 of 7, the two newest: one batch step on two houses (December 2025, 6 of 100), predict a salary and judge it (3 of 100). Code was asked in both.
+
+Know by heart, for $N$ rows with a 1 prepended to each input vector. Predictions:
+
+$$
+\hat{y} = Xw
+$$
+
+where $X$ is the matrix of inputs (one row per example, $d$ columns of features plus the leading 1), $w$ is the weight vector, and $\hat{y}$ is the vector of predictions. The cost with the half:
+
+$$
+J = \frac{1}{2N}\sum(\hat{y} - y)^2
+$$
+
+The [gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) $\nabla J$ ("nabla J", the list of slopes of the cost, one per weight):
+
+$$
+\nabla J = \frac{1}{N}X^T(\hat{y} - y)
+$$
+
+The update subtracts the gradient scaled by $\eta$:
+
+$$
+w \leftarrow w - \eta \nabla J
+$$
+
+Write which cost is used. Without the half, $J$ and the gradient both double.
+
+**Practice question.** Two rows: $x = 2$, $y = 7$ and $x = 4$, $y = 11$. Weights $w_0 = 2$, $w_1 = 1$, learning rate $\eta = 0.1$. (a) Predictions. (b) Cost with the half. (c) Gradient. (d) New weights. (e) The cost after the step. (f) What changes if the cost is the plain mean squared error?
+
+> **Answers.** (a) $2 + 2 = 4$ and $2 + 4 = 6$.
+>
+> (b) Errors $\hat{y} - y$ are $-3$ and $-5$.
+>
+> $$
+> J = \frac{9 + 25}{4} = 8.5
+> $$
+>
+> (c) Bias slope: $(-3 - 5)/2 = -4$. Weight slope: $(-3 \cdot 2 + (-5) \cdot 4)/2 = -13$.
+>
+> (d) $w_0 = 2 - 0.1 \cdot (-4) = 2.4$, $w_1 = 1 - 0.1 \cdot (-13) = 2.3$.
+>
+> (e) Predictions $7.0$ and $11.6$, errors $0$ and $0.6$, $J = 0.36/4 = 0.09$, down from 8.5.
+>
+> (f) Cost 17, gradient $(-8, -26)$, new weights $2.8$ and $3.6$.
+
+**The mistake that costs marks.** Averaging the bias slope and forgetting to multiply by $x$ in the weight's slope. Mixing the half cost with the gradient of the full one.
+
+**Read again.** [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), [the chain rule derivation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), [the matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), [one step on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/), [how a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/).
+
+### Learning rate and loss surface
+
+Asked in 6 of 7, the most papers of any topic. January 2026: update with a small and a large rate and compare (6 of 100). December 2025: raw or scaled feature (3 of 100). In older papers: the best and largest rate from the curvature (5 of 30), steps on a one-variable function (4 of 30), batch against stochastic against mini-batch (1 of 30).
+
+Know by heart. Too small a [learning rate](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) crawls. Too large a rate overshoots and can diverge. For a one-variable bowl with constant second derivative $c$ (its curvature): $\eta = 1/c$ lands on the bottom in one step, below $2/c$ it converges, above $2/c$ it diverges.
+
+Scaling. Features on very different scales (or a large feature beside the bias) make a long narrow bowl, so the path zigzags and the rate must be tiny. Scaled features make the bowl rounder and take fewer epochs.
+
+Batch, stochastic and mini-batch. Batch uses all $N$ rows per update: smooth but slow on large data. Stochastic uses one row per update: fast and noisy. [Mini-batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) uses $B$ rows, in between, and is the usual choice. Shuffle before cutting batches, or a batch may hold one class.
+
+A learning rate schedule starts larger and lowers the rate as training goes on (for example halve every 50 epochs), so late steps do not overshoot.
+
+**Practice question.** (a) Weights $(10, 3, 2)$, gradient $(4, -20, 50)$: update with $\eta = 0.01$ and with $\eta = 1$, and compare. (b) $J(w) = 2(w - 3)^2$ starting from $w = 0$: two steps with $\eta = 0.1$ and two with $\eta = 0.6$. (c) The largest rate that converges, and the best one. (d) One model is trained on area in square feet (400 to 2,000), another on the same area standardized. Which needs fewer epochs, and why?
+
+> **Answers.** (a) $\eta = 0.01$: changes are $-0.04, +0.2, -0.5$, giving $(9.96, 3.2, 1.5)$. $\eta = 1$: changes are $-4, +20, -50$, giving $(6, 23, -48)$. A hundred times larger rate moves a hundred times further; steps that size can jump over the lowest point and make the loss rise.
+>
+> (b) The slope is $4(w - 3)$.
+>
+> $\eta = 0.1$: $w$ goes $0 \to 1.2 \to 1.92$, cost goes $18, 6.48, 2.33$.
+>
+> $\eta = 0.6$: $w$ goes $0 \to 7.2 \to -2.88$, cost goes $18, 35.28, 69.15$: it diverges.
+>
+> (c) The second derivative is 4. Converges below $2/4 = 0.5$. Best rate is $1/4 = 0.25$, which lands on 3 in one step: $0 - 0.25 \cdot (-12) = 3$.
+>
+> (d) The standardized one. Its bowl is close to round, so one rate suits both directions and the path goes almost straight to the bottom. On raw area the weight's direction is far steeper than the bias's, the rate must be kept small for it, and the bias then crawls.
+
+**The mistake that costs marks.** Listing the new weights where the question asks for the changes (one official key did this). Forgetting that subtracting a negative slope raises the weight.
+
+**Read again.** [The loss bowl and the learning rate](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/), [batch, stochastic and mini-batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/), [practical tips](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/).
+
+## Block 3: logistic regression and softmax
+
+### Logistic regression step
+
+Asked in 2 of 7, both newest: one full step (December 2025, 6 of 100); class for two points and at two thresholds (January 2026, 4 of 100). Code was asked in both.
+
+Know by heart. First compute the logit $z$ (the weighted sum before the activation):
+
+$$
+z = w_0 + w_1 x_1 + \dots
+$$
+
+Then apply the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) to get $\hat{y}$, the predicted probability:
+
+$$
+\hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}}
+$$
+
+The predicted class is 1 when $\hat{y}$ reaches the threshold (0.5 unless told otherwise, which is the same as $z \ge 0$). The loss of one row is the [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/): $-\ln \hat{y}$ when $y = 1$, $-\ln(1 - \hat{y})$ when $y = 0$. The gradient in each weight is $(\hat{y} - y)x_j$, with input 1 for the bias.
+
+Useful values: $\sigma(0) = 0.5$, $\sigma(1) = 0.731$, $\sigma(2) = 0.881$, and $\sigma(-z) = 1 - \sigma(z)$.
+
+**Practice question.** Weights $(-1, 0.8, 0.5)$ (bias first), input $(2, 1)$, true class 0, $\eta = 0.2$. (a) $z$ and $\hat{y}$. (b) The class at threshold 0.5 and at 0.8. (c) The loss. (d) Gradient and new weights. (e) $\hat{y}$ after the step.
+
+> **Answers.** (a) $z = -1 + 1.6 + 0.5 = 1.1$. $\hat{y} = 1/(1 + e^{-1.1}) = 0.750$.
+>
+> (b) At threshold 0.5: class 1, which is wrong. At threshold 0.8: class 0.
+>
+> (c) Since $y = 0$:
+>
+> $$
+> -\ln(1 - 0.750) = 1.387
+> $$
+>
+> (d) The error is $0.750 - 0 = 0.750$. The gradient (from the unrounded 0.75026) is $(0.750, 1.501, 0.750)$. New weights: $(-1.150, 0.500, 0.350)$.
+>
+> (e) $z = -1.150 + 1.000 + 0.350$ $= 0.200$, $\hat{y} = 0.550$. It moved towards 0, though at threshold 0.5 it still says class 1.
+
+**The mistake that costs marks.** Using $y - \hat{y}$ and still subtracting. Rounding $\hat{y}$ too early. Dropping the bias from the gradient.
+
+One thing to know: the January 2026 paper printed a probability (0.62) that its own weights do not give (they give 0.731). When a question's numbers clash like that, use the value the question states and note the difference in a line.
+
+**Read again.** [The sigmoid and logistic regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), [from regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/), [stochastic gradient descent by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
+
+### Softmax and its loss
+
+Asked in 5 of 7: probabilities, loss and predicted class from logits in the 2024 makeup (3 of 30), December 2025 (6 of 100), January 2026 (8 of 100); what softmax is for and whether a two-class task can use it (2024 regular, 2 of 30). Code was asked in both newest.
+
+Know by heart. [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) turns each logit $z_k$ (the raw score for class $k$) into a probability:
+
+$$
+\hat{y}_k = \frac{e^{z_k}}{\sum_j e^{z_j}}
+$$
+
+The loss is [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/):
+
+$$
+L = -\ln \hat{y}_t
+$$
+
+where $t$ is the true class. The predicted class is the one with the largest logit. The slope of the loss in each logit is $\hat{y}_k - y_k$, where $y$ is the one-hot target. A blind guess over $K$ classes (the number of classes) has loss $\ln K$.
+
+For two classes, softmax with two outputs works and equals a sigmoid on the difference of the logits, so one sigmoid output is enough.
+
+**Practice question.** Logits $(1.2, 0.3, 2.0)$ for classes 0, 1, 2; the true class is 0. (a) Exponentials, sum and probabilities. (b) Predicted class; right or wrong? (c) The loss, and what its size says. (d) The slope of the loss in each logit.
+
+> **Answers.** (a) $e^{1.2} = 3.320$, $e^{0.3} = 1.350$, $e^{2.0} = 7.389$. Sum: 12.059. Probabilities: $0.275, 0.112, 0.613$, which add to 1.
+>
+> (b) Class 2, wrong.
+>
+> (c) $-\ln 0.275 = 1.290$ (from the unrounded probability). A blind guess over three classes gives $\ln 3 = 1.099$, so on this row the model does worse than guessing: it puts most of its trust in a wrong class.
+>
+> (d) $(0.275 - 1, 0.112, 0.613)$ $= (-0.725, 0.112, 0.613)$. They add to 0. A step against them raises the logit of class 0 and lowers the other two.
+
+**The mistake that costs marks.** Taking the loss of the predicted class instead of the true one. Counting classes from 1 when the paper counts from 0. Using log base 10.
+
+**Read again.** [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), [from two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/), [one mini-batch step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
+
+## Block 4: scoring
+
+### Scoring and choosing a model
+
+This topic is first in the table: 21 and 20 of 100 marks in the two newest papers, 0 in the five older ones.
+
+Kinds asked: which of two models to deploy, given recall, costs or how easily the model is explained (four cases, 3 or 6 marks each); accuracy on unbalanced data and what a lazy model scores (3); precision and recall of one class from a table of 3 or 4 classes (3 and 4); what a mix-up between two classes means (3 and 2); what moving the threshold does to false positives and false negatives (3 and 2); is this RMSE acceptable (3).
+
+Know by heart, two classes. TP is the positives found, FN is the positives missed, FP is the false alarms, TN is the negatives left alone.
+
+- Accuracy: $(TP + TN) / N$
+- Precision: $TP / (TP + FP)$
+- Recall: $TP / (TP + FN)$
+- F1: $2TP / (2TP + FP + FN)$
+
+Know by heart, [several classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/), with true classes in rows and predicted in columns: TP is the diagonal cell, FN is the rest of the row, FP is the rest of the column. Accuracy is the diagonal total over the grand total.
+
+Threshold down: FP goes up or stays, FN goes down or stays, so recall never falls. Threshold up: the reverse.
+
+RMSE is the square root of [MSE](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/), in the units of the target. Judge it against the size of the target.
+
+A deploy answer in four lines: which mistake costs more; the numbers of each model for that mistake; the choice; one drawback and how to live with it.
+
+**Practice question.** A factory camera checks 400 parts, 20 of them faulty (faulty = positive). Model A: TP 15, FN 5, FP 38, TN 342.
+
+(a) Accuracy, precision, recall. What does a model that calls every part good score, and what does that show?
+
+(b) Model B is the same model with a lower threshold: TP 18, FN 2, FP 90, TN 290. A missed fault costs 600 rupees, checking a flagged part costs 20. Which model should be used?
+
+(c) Three-class confusion matrix (rows are true classes, columns are predicted):
+
+| True | A | B | C |
+| --- | --- | --- | --- |
+| A | 90 | 6 | 4 |
+| B | 12 | 160 | 28 |
+| C | 3 | 22 | 75 |
+
+Accuracy, and precision and recall of class C.
+
+(d) Which confusion stands out, and does the accuracy hide anything?
+
+(e) A rent model has MSE 2,250,000 on rents near 20,000 rupees a month. What is the RMSE, and is it acceptable?
+
+> **Answers.** (a) Accuracy: $357/400 = 89.25\%$. Precision: $15/53 = 28.3\%$. Recall: $15/20 = 75\%$. Calling every part good is right for 380 of 400, scoring 95%, and finds no fault at all. So accuracy says little when one class is rare.
+>
+> (b) Cost of A: $5 \times 600 + 53 \times 20$ $= 3{,}000 + 1{,}060 = 4{,}060$ rupees. Cost of B: $2 \times 600 + 108 \times 20$ $= 1{,}200 + 2{,}160 = 3{,}360$ rupees. Use B, at these costs. Its accuracy is lower, $308/400 = 77\%$, and it flags 108 parts instead of 53, so someone must have time to check them. Every flagged part is checked, right or wrong, so the count is $TP + FP$.
+>
+> (c) Accuracy:
+>
+> $$
+> \frac{90 + 160 + 75}{400} = 81.25\%
+> $$
+>
+> Class C: TP is 75, FN is $3 + 22 = 25$, FP is $4 + 28 = 32$. Precision: $75/107 = 70.1\%$. Recall: $75/100 = 75\%$.
+>
+> (d) B and C are mixed up in both directions, 28 and 22, so the features do not separate them well; look for features or more examples that tell them apart. Recall is 90%, 80% and 75% for A, B and C: one accuracy of 81.25% hides that spread.
+>
+> (e) $\sqrt{2{,}250{,}000} = 1{,}500$ rupees, about 7.5% of a typical rent. Fine for a first estimate, not for fixing a contract price: say what the prediction is used for.
+
+**The mistake that costs marks.** Swapping row and column. Choosing the higher accuracy when the rare class is the one that matters. Counting only FP in the review cost when every flagged case is reviewed.
+
+The same kind of choice works in the other direction: when a wrong alarm hurts more (blocking an honest customer's card), precision counts more. The January 2026 paper also had a public website where a small gain in RMSE lost to a model that can be explained.
+
+**Read again.** [Judging a classifier](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/), [scoring a multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/), [scoring a regression network](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/).
+
+## Block 5: the deep network
+
+### Activation functions
+
+Asked in 4 of 7: why ReLU inside and sigmoid or softmax at the output (1 of 30 each time), why ReLU trains faster than tanh in a deep network (2024 regular, 2 of 30), ReLU and sigmoid of three values and which keeps information about negative inputs (January 2026, 5 of 100).
+
+Know by heart. Sigmoid: output 0 to 1, slope $\sigma(1 - \sigma)$, at most 0.25. Tanh: output $-1$ to 1, slope $1 - \tanh^2 z$, at most 1. [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/): $\max(0, z)$, slope 1 for $z > 0$, 0 for $z < 0$ (taken as 0 at $z = 0$).
+
+Vanishing gradient. Going back through the layers, every layer multiplies the slope by a weight and an activation slope. Many factors below 1 leave the first layers almost no gradient. Fixes: ReLU or leaky ReLU, careful starting weights, residual connections.
+
+Dying ReLU. If $z$ is below 0 for every row, both the output and the gradient stay 0, so the neuron's own weights stop learning. Leaky ReLU keeps a small slope for negative $z$.
+
+**Practice question.** $z = (-1, 0, 2)$. (a) ReLU and sigmoid of each. (b) The sigmoid's slope at each. (c) Which of the two still tells $z = -1$ from $z = -3$? (d) A signal passes back through four sigmoid layers. What is the most their activation slopes alone leave of it, and what does ReLU do instead?
+
+> **Answers.** (a) ReLU: $(0, 0, 2)$. Sigmoid: $(0.269, 0.5, 0.881)$.
+>
+> (b) $0.269 \times 0.731 = 0.197$; $0.25$; $0.881 \times 0.119 = 0.105$.
+>
+> (c) The sigmoid: it gives 0.269 for $z = -1$ and 0.047 for $z = -3$, so they are different. ReLU gives 0 for both.
+>
+> ReLU is still the usual choice inside a network, because of (d): $0.25^4 = 0.0039$, under half a percent of the signal survives. ReLU's slope is exactly 1 for every active neuron, so only the weights change the signal as it passes back.
+
+**The mistake that costs marks.** Saying ReLU avoids vanishing gradients because it is fast to compute. The reason is the slope of 1; being cheap is a second advantage.
+
+**Read again.** [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/), [how gradients shrink with depth](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
+
+### Forward pass
+
+Asked in 3 of 7: 2022 makeup (5 of 30), 2024 makeup (3 of 30), December 2025 (6 of 100, two ReLU neurons then a sigmoid, with the loss).
+
+Know by heart. Each layer: compute the [weighted sums](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss/) plus biases, then apply the activation. At the output: the output activation, then the loss. Write every $z$ and every activation: each earns marks.
+
+How a weight matrix is laid out. In the posts, the matrix of layer $l$, $W^{[l]}$, has one row per neuron the weights go into and one column per value they come from: $W^{[l]}_{kj}$ goes into neuron $k$ from value $j$. With the layer's inputs as a column $h$:
+
+$$
+z = Wh + b
+$$
+
+For a batch with one row per example, the same layer is $Z = HW^T + b$, with $b$ added to every row. The NumPy code in the papers writes `np.dot(X, W1) + b1`, so its `W1` is the transpose of the posts' matrix: one column per neuron.
+
+The December 2025 question did not say which layout its matrix had, and the two readings give different answers. State yours.
+
+**Practice question.** Two inputs, two ReLU neurons, one sigmoid output. $x = (1, 0.5)$, true label 1. $W^{[1]}$ has one row per hidden neuron: rows $(0.6, -0.4)$ and $(0.8, 1.0)$. Hidden biases $b^{[1]} = (0.1, -0.5)$. Output weights $W^{[2]} = (1.0, -0.5)$, output bias $b^{[2]} = 0.2$. (a) Hidden $z$ and activations. (b) Output. (c) Binary cross-entropy. (d) What comes out if $W^{[1]}$ is read with one column per neuron?
+
+> **Answers.** (a) $z_1 = 0.6 - 0.2 + 0.1 = 0.5$; $z_2 = 0.8 + 0.5 - 0.5 = 0.8$. ReLU keeps both.
+>
+> (b) $z = 1.0 \times 0.5 - 0.5 \times 0.8 + 0.2$ $= 0.3$; $\hat{y} = \sigma(0.3) = 0.574$.
+>
+> (c) $-\ln 0.574 = 0.554$.
+>
+> (d) With one column per neuron, the matrix is transposed: $z_1 = 0.6 + 0.4 + 0.1 = 1.1$; $z_2 = -0.4 + 0.5 - 0.5 = -0.4$, which ReLU turns into 0. Output: $z = 1.1 + 0.2 = 1.3$, $\hat{y} = 0.786$, loss $0.241$.
+
+**The mistake that costs marks.** Forgetting to set a negative $z$ to 0 before the next layer. Leaving out a bias. No word on the matrix layout.
+
+**Read again.** [A 2-3-2 network forward](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss/), [a network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/), [what a hidden layer adds](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/).
+
+### Backpropagation
+
+Asked in 4 of 7: update chosen weights by hand in the 2022 and 2024 makeups (1.5 and 2 of 30); in the two newest only through code (5 and 6 of 100).
+
+Know by heart, three rules. (1) The output error $\delta = \hat{y} - y$ for sigmoid with binary cross-entropy, softmax with categorical cross-entropy, and no activation with half the squared error. (2) The [hidden error](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) equals the errors of the neurons it feeds, each times its connecting weight, added, times this neuron's own activation slope. (3) The gradient of a weight equals the error of the neuron it goes into times the value it carries; the gradient of a bias is the error alone. For the weight into neuron $k$ from value $h_j$ that is $\delta_k h_j$.
+
+All gradients use the old weights. Update everything at the end.
+
+**Practice question.** Using the network from the forward-pass question ($x = (1, 0.5)$, activations $0.5$ and $0.8$, $\hat{y} = 0.574$, label 1). (a) Output error and the gradients of the two output weights and the output bias. (b) The two hidden errors. (c) The gradients of the first neuron's weights $(0.6, -0.4)$ and their values after a step with $\eta = 0.5$. (d) Another network: a ReLU neuron that is on feeds two outputs through weights 0.5 and 2, and the output errors are $-0.4$ and $0.3$. The gradient of a weight into this neuron that carries the input 3?
+
+> **Answers.** (a) $\delta = 0.574 - 1 = -0.426$ (0.42556 unrounded). Output weight gradients: $-0.426 \times 0.5 = -0.213$ and $-0.426 \times 0.8 = -0.340$. Bias gradient: $-0.426$.
+>
+> (b) Neuron 1: $-0.426 \times 1.0 \times 1 = -0.426$ (the 1 is ReLU's slope, since $z_1 > 0$). Neuron 2: $-0.426 \times (-0.5) \times 1 = 0.213$.
+>
+> (c) Gradients: $-0.426 \times 1 = -0.426$ and $-0.426 \times 0.5 = -0.213$. New values: $0.6 - 0.5 \times (-0.426) = 0.813$ and $-0.4 - 0.5 \times (-0.213) = -0.294$. Updating all nine parameters this way brings the loss from 0.554 to 0.239.
+>
+> (d) The carried error from both paths: $-0.4 \times 0.5 + 0.3 \times 2 = 0.4$. The ReLU slope is 1, so the hidden error is 0.4. The gradient is $0.4 \times 3 = 1.2$: both paths are added.
+
+**The mistake that costs marks.** Following only one path when a neuron feeds two outputs. Using the new output weights for the hidden error. Forgetting that a ReLU neuron with $z < 0$ passes back 0.
+
+**Read again.** [Backpropagation by three rules](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), [backpropagation through the 2-3-2 network](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/), [one neuron trained by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/).
 
 ### Counting parameters
 
-Asked in 5 of 7 papers, usually 1.5 to 2 marks out of 30 in the older papers, and 2 to 5 out of 100 in the 2025-26 papers.
+Asked in 5 of 7: count for given layers (1 to 2 of 30, twice "without biases"; December 2025, 2 of 100); the largest hidden layer within a budget (January 2026, 5 of 100).
 
-A layer of $a$ units fully connected to a layer of $b$ units has $a \times b$ weights and $b$ biases. The network's count is the sum over each pair of neighbouring layers. Dropout adds no parameters.
+Know by heart. A fully connected layer with $n_{in}$ inputs and $n_{out}$ neurons has:
 
-The usual questions:
+$$
+n_{out}(n_{in} + 1) \text{ parameters}
+$$
 
-- The count for a network given as layer sizes, such as 8-10-6-4, with or without biases.
-- The count as a formula in the hidden size $n_h$, and the largest $n_h$ under a limit.
-- Whether the count is reasonable for the number of training samples.
+That is $n_{in}$ weights per neuron plus one bias per neuron. Dropout and activations add none.
 
-Where to learn it: [A network with two hidden layers: the forward pass, the parameters, and predictions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) and [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/), which compares the count with the number of training rows. The counts for convolutional layers are under "CNN numericals" below.
+Parameters against rows. A rule of thumb in the posts is at most one parameter per 5 rows. Many working networks break it, with regularization to hold overfitting back.
 
-**Practice.**
+**Practice question.** (a) A network shaped 12-8-4-3, with and without biases. (b) 100 inputs, one hidden layer of $n$ neurons, 4 classes, at most 5,000 parameters with biases: the largest $n$ and its exact count. (c) There are 2,000 rows. Is that $n$ reasonable?
 
-1. Count the parameters of a 12-16-8-3 network, with biases and without.
-2. A network has 64 inputs, one hidden layer of $n_h$ units and 4 outputs, with biases. It may have at most 5,000 parameters. Write the count as a formula in $n_h$ and find the largest $n_h$.
-3. The training set has 3,000 samples. Is the network from part 2, at its largest size, a safe choice?
-
-> **Answers.**
+> **Answers.** (a) With biases:
 >
-> 1. With biases, the three layers have $12 \cdot 16 + 16 = 208$, $16 \cdot 8 + 8 = 136$ and $8 \cdot 3 + 3 = 27$ parameters: 371 in all. Without biases: $192 + 128 + 24 = 344$.
-> 2. The hidden layer has $64 n_h + n_h$ parameters and the output layer $4 n_h + 4$. So $69 n_h + 4 \le 5000$, which gives $n_h \le 72.4$. The largest is $n_h = 72$, with 4,972 parameters.
-> 3. No. 4,972 parameters for 3,000 samples is fewer than one sample per parameter, so the network can memorise the training set and overfit. Use a much smaller $n_h$, add regularisation, or collect more data.
+> $$
+> \begin{aligned}
+> &8 \times 13 + 4 \times 9 \\
+> &\quad + 3 \times 5 \\
+> &= 104 + 36 + 15 = 155
+> \end{aligned}
+> $$
+>
+> Without biases: $96 + 32 + 12 = 140$. The difference is the $8 + 4 + 3 = 15$ biases.
+>
+> (b) $101n + 4(n + 1)$ $= 105n + 4 \le 5000$, so $n \le 47.58$, giving $n = 47$: 4,939 parameters. With $n = 48$ the count is 5,044, over the limit.
+>
+> (c) About 2.5 parameters per row, so the risk of overfitting is real. Start smaller, or use dropout, early stopping or more data. The rule of one parameter per 5 rows would allow 400, giving $n = 3$ (319 parameters).
 
-### Overfitting and regularisation
+**The mistake that costs marks.** A bias for each input instead of each neuron. Including biases when the paper says none. Rounding $n$ up.
 
-Asked in 5 of 7 papers, usually 3.5 to 5 marks out of 30 in the older papers, and 2.5 to 5 out of 100 in the 2025-26 papers.
+**Read again.** [The 2-3-2-1 network and its parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/), [depth, width and design](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
 
-A network overfits when it fits its training data closely but does much worse on new data: high training accuracy and low validation or test accuracy. Regularisation is any change that makes overfitting less likely. The ones taught are L2 regularisation (a penalty on large weights added to the loss), dropout (switching off a random share of the units at each training step), early stopping (ending training when the validation loss starts to rise) and more training data. The validation set is data held back to choose settings such as the number of epochs; the test set is used once, at the end, to measure the final model.
+### Designing a network
 
-The usual questions:
+Asked in 5 of 7, in all four of the newest: read a Keras model (1 to 2 of 30); choose loss and output activation (1 of 30); design from the numbers of features, classes and rows (December 2025, 4 of 100); small or large network on a device (3 and 4 of 100, both keys chose the small one).
 
-- Recognise overfitting from training and test accuracy, and choose fixes.
-- Short cases: a training set sorted by class, augmenting data (adding altered copies of it), many features and few samples.
-- Choose between a model with a few chosen features and one with many, when both score the same in training.
+Know by heart. For a number (regression): 1 output, no activation, MSE. For two classes: 1 output, sigmoid, binary cross-entropy. For $K$ classes with one per row: $K$ outputs, softmax, categorical cross-entropy. For several labels at once: one sigmoid per label.
 
-Where to learn it: [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) and [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/). Related: [Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) and [Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/).
+One-hot labels take categorical cross-entropy. Whole-number labels take the sparse version: same loss, other label format.
 
-**Practice.** A network sorts 800 photos of leaves into 4 diseases. After 30 epochs its training accuracy is 99% and its validation accuracy is 71%.
+Hidden layers: ReLU, one to three layers, narrowing. Training: [mini-batches](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) of 32 to 256. Starting weights random and small, never all equal: equal neurons stay equal.
 
-1. What is happening?
-2. Give three changes that should help.
-3. The run is repeated with early stopping and a patience of 2: training stops after 2 epochs in a row with no new lowest validation loss. The validation losses are:
+For a device answer: check each network against the limit first; a network over the limit is out whatever its accuracy; then weigh the gain in accuracy.
 
-| Epoch | Validation loss |
+**Practice question.** (a) 40 features, 3 classes, 12,000 rows. Give layers, activations, loss, training method and parameter count. (b) A Keras model ends in `Dense(1, activation='sigmoid')` with `loss='binary_crossentropy'`, and the task has 5 classes with labels 0 to 4. What must change? (c) A door camera must answer within 20 ms. Network A: 12 ms, 91%. Network B: 35 ms, 94%. Which one, and when would the other be right?
+
+> **Answers.** (a) One good answer: 40, 32, 16, 3. ReLU in both hidden layers, softmax at the output. Categorical cross-entropy, because each row has exactly one of three classes. Mini-batches of 64, a good estimate of the gradient at low cost per step.
+>
+> $$
+> \begin{aligned}
+> &32 \times 41 + 16 \times 33 \\
+> &\quad + 3 \times 17 \\
+> &= 1312 + 528 + 51 \\
+> &= 1{,}891
+> \end{aligned}
+> $$
+>
+> About 6 rows per parameter.
+>
+> (b) Change to `Dense(5, activation='softmax')` and `sparse_categorical_crossentropy`, since labels are whole numbers. Or use one-hot labels with `categorical_crossentropy`.
+>
+> (c) A. Network B misses the 20 ms limit, so its 3 extra points of accuracy do not count here. On a server with no such limit, or after making B smaller, B is the better choice.
+
+**The mistake that costs marks.** Softmax with one output. A design with no reasons: each choice earned its mark with its reason.
+
+**Read again.** [Depth, width and designing a network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/), [three models side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/), [what a hidden layer adds](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/).
+
+### Overfitting and data handling
+
+Asked in 4 of 7, mostly 1-mark parts: name the problem and a remedy, dropout, early stopping, shuffling, augmentation. December 2025: 5 or 50 features with 500 rows (3 of 100).
+
+Know by heart. Training good, [validation](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) much worse: overfitting. Remedies: more data, fewer features, a smaller model, dropout, weight decay, early stopping. Both poor: underfitting, so try a larger model, longer training, or better features.
+
+Dropout switches off random neurons during training only and has no parameters. Never put it on the output. Early stopping with patience 7 means: stop when the watched loss has not improved for 7 epochs.
+
+Shuffle the training rows. Order in the test set does not change its accuracy. Augment only training data.
+
+**Practice question.** (a) Training and validation loss of three runs: 0.05 and 0.90; 0.80 and 0.82; 0.20 and 0.25, on the same task. Name the state of each. (b) 600 rows: 6 chosen features or 120 word counts, both 80% on the training rows. Which is more likely to hold up on new rows? (c) A model has high loss on its own 20 training rows. Is more data the fix?
+
+> **Answers.** (a) Overfitting; underfitting; the best of the three, with a small gap and low loss.
+>
+> (b) The 6 features: 100 rows per feature against 5, so less room to fit noise, and six weights can be read and explained. It is a judgement; a validation set decides.
+>
+> (c) Not by itself. Failing on 20 rows it has seen means the model is too simple or poorly trained. More data helps when training is good and validation is poor. One 2024 key says "more data" here; give the reasoning with the answer.
+
+**The mistake that costs marks.** Calling a high training loss overfitting.
+
+**Read again.** [Learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/), [training in practice](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
+
+## Block 6: code
+
+### Code questions
+
+In December 2025, code carried 25 of 100 marks: five programs of about 20 to 30 lines, one per model, five blanks each, one mark a blank; only the missing expression is written. In January 2026, code carried 36 of 100: five programs with 3 logical errors each, 8, 8, 8, 6 and 6 marks; name the line, say what is wrong, correct it, then say what training would do if it stayed.
+
+Writing a whole function from an empty page was not asked in those two papers. Practising it covers both other kinds, so one is included below.
+
+Know by heart:
+
+| Step | NumPy |
 | --- | --- |
-| 1 | 0.90 |
-| 2 | 0.62 |
-| 3 | 0.48 |
-| 4 | 0.41 |
-| 5 | 0.39 |
-| 6 | 0.40 |
-| 7 | 0.44 |
-| 8 | 0.51 |
+| weighted sums | `np.dot(X, w)` |
+| sigmoid | `1 / (1 + np.exp(-z))` |
+| ReLU | `np.maximum(0, Z)` |
+| gradient | `np.dot(X.T, p - y) / N` |
+| update | `w = w - lr * grad` |
+| softmax sum | `np.sum(E, axis=1, keepdims=True)` |
+| class | `np.argmax(P, axis=1)` |
 
-After which epoch does training stop, and which epoch's weights should be kept?
+Four checks for any program. First, the sign: error $\hat{y} - y$ goes with minus, error $y - \hat{y}$ goes with plus; see which one the program defines. Second, the shapes: a gradient has the shape of its weights. Third, the axis: rows are examples, so sums over classes use `axis=1`. Fourth, the comparison: `>=` where the paper says $z \ge 0$, and a probability compared with 0.5, not $z$.
 
-4. A teammate picks the number of epochs by checking test accuracy after every epoch. What is wrong with that?
-5. How many parameters does a dropout layer add? Is dropout applied when the trained network makes predictions?
+In the code below: `lr` is the learning rate $\eta$, `D` is the number of columns of X (the ones included), `p` is the predicted probability.
 
-> **Answers.**
+All code below was run.
+
+**Perceptron: fill five blanks.** What should replace each blank? The last lines train it on NAND.
+
+```python
+import numpy as np
+
+def train(X, y, lr=1.0, epochs=10):
+    # X: (N, d+1), first column is 1
+    # y: (N,), labels 0 or 1
+    N, D = X.shape
+    w = ______________          # Blank 1
+    for epoch in range(epochs):
+        for i in range(N):
+            z = np.dot(X[i], w)
+            y_pred = ______________    # Blank 2
+            error = ______________     # Blank 3
+            w = w + ______________     # Blank 4
+    return w
+
+X = np.array([[1, 0, 0], [1, 0, 1],
+              [1, 1, 0], [1, 1, 1]])
+y = np.array([1, 1, 1, 0])      # NAND
+w = train(X, y)
+acc = ______________            # Blank 5
+```
+
+> **Answers.** Blank 1: `np.zeros(D)`, one weight per column. Blank 2: `1 if z >= 0 else 0`. Blank 3: `y[i] - y_pred`, this way round because the next line adds. Blank 4: `lr * error * X[i]`, which is zero for a right row. Blank 5: `np.mean((np.dot(X, w) >= 0) == y)`. Run: weights $(2, -2, -1)$, accuracy 1.0.
+
+**Linear regression: find three errors.** The program runs without a message and learns the wrong thing. Find three logical errors, correct them, and say what each does.
+
+```python
+import numpy as np
+
+def cost(y, y_pred):
+    return np.mean(y_pred - y) ** 2 / 2
+
+def step(X, y, w, lr):
+    # X: (N, d+1), first column is 1
+    y_pred = np.dot(X, w)
+    error = y_pred - y
+    grad = np.dot(X.T, error) / X.shape[1]
+    return w + lr * grad
+
+def train(X, y, lr=0.1, epochs=500):
+    w = np.zeros(X.shape[1])
+    for epoch in range(epochs):
+        w = step(X, y, w, lr)
+    return w
+```
+
+> **Answers.** In `cost`: the square stands outside the mean. Correct: `np.mean((y_pred - y) ** 2) / 2`. As written, positive and negative errors cancel: errors $1$, $0$ and $-1$ give cost 0 (the right value is $1/3$), so a poor model looks perfect. Training itself is not touched, since `step` does not use the cost.
 >
-> 1. Overfitting. The 28-point gap shows the network has memorised the 800 training photos and does not generalise.
-> 2. Any three: dropout; L2 regularisation; early stopping; data augmentation (flipped, rotated or cropped copies of the training photos); a smaller network; more photos.
-> 3. The lowest loss is at epoch 5 (0.39). Epochs 6 and 7 do not beat it, so training stops after epoch 7, and the weights from epoch 5 are kept.
-> 4. The test set has been used to choose a setting, so its accuracy is no longer a fair measure of how the network does on unseen data: it will look better than it is. Choose the number of epochs with the validation set, and use the test set once at the end.
-> 5. None: dropout has no weights. It is not applied at prediction time. Every unit is used, with outputs scaled so their average size matches what the next layer saw in training.
-
-### Gradient descent steps by hand
-
-Asked in 4 of 7 papers, and in both 2025-26 papers: usually 2 to 4 marks out of 30 in the older papers, and 6 out of 100 in each 2025-26 paper.
-
-Gradient descent lowers a cost step by step: each step moves every weight against its slope, $w \leftarrow w - \eta \nabla J(w)$. A learning rate that is too small makes progress slow. One that is too large makes each step overshoot the lowest point, so the weights jump from side to side and can move further away each time, which is called diverging.
-
-The usual questions:
-
-- A few steps on a simple function of one or two variables.
-- One update from a given gradient with a small and a large learning rate, and what goes wrong with the large one.
-- One batch step for linear regression (see "Linear regression" below).
-
-Where to learn it: [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) and [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/). Related: [Gradient descent, derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/).
-
-**Practice.** Minimise $f(w) = (w - 3)^2 + 1$, starting from $w = 0$.
-
-1. Take three steps with $\eta = 0.25$.
-2. Take three steps with $\eta = 1.1$. What happens?
-3. Show that each step multiplies the distance from the minimum by $1 - 2\eta$. Which $\eta$ reaches the minimum in one step, and for which values of $\eta$ does gradient descent converge?
-
-> **Answers.**
+> In `step`: `X.shape[1]` is the number of columns; the average is over rows. Correct: `len(y)`, or `X.shape[0]`. As written the gradient has the right direction and the wrong size, as if the learning rate had been changed.
 >
-> 1. $f'(w) = 2(w - 3)$.
+> In `step`: `w + lr * grad` climbs; the error is `y_pred - y`, so it must subtract. Correct: `w - lr * grad`. This one is fatal: on the rows $x = 1, 2, 3$ with $y = 3, 5, 7$ the true cost goes 13.8, 46.4, 155.8, 522.9 in three steps. Corrected, the program reaches $w = (1.00, 2.00)$, the line the rows lie on.
+
+**Logistic regression: find three errors.** Same task.
+
+```python
+import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(z))
+
+def bce(y, p):
+    p = np.clip(p, 1e-12, 1 - 1e-12)
+    return -np.mean(y * np.log(p)
+                    + (1 - y) * np.log(p))
+
+def step(X, y, w, lr):
+    p = sigmoid(np.dot(X, w))
+    grad = np.dot(X.T, p - y) / len(y)
+    return w - lr * grad
+
+def predict(X, w):
+    z = np.dot(X, w)
+    return (z >= 0.5).astype(int)
+```
+
+> **Answers.** `sigmoid` lacks the minus: correct is `1 / (1 + np.exp(-z))`. As written it falls as $z$ rises: $z = 2$ gives 0.119 instead of 0.881. The gradient then points the wrong way and training pushes the weights away from the answer.
 >
-> $$
-> \begin{aligned}
-> w_1 &= 0 - 0.25(-6) = 1.5 \\
-> w_2 &= 1.5 - 0.25(-3) = 2.25 \\
-> w_3 &= 2.25 - 0.25(-1.5) = 2.625
-> \end{aligned}
-> $$
+> `bce`: the second term needs `np.log(1 - p)`. As written the two terms add to $-\log p$ for every row, whatever the label, so the printed loss rewards calling everything class 1.
 >
-> Each step halves the distance to 3.
+> `predict` compares $z$ with 0.5; compare the probability instead: `(sigmoid(z) >= 0.5)`, or equivalently `z >= 0`. As written a row with $z = 0.2$ has probability 0.55 and is called class 0; the cut really sits at probability 0.622.
 >
-> 2. With $\eta = 1.1$:
->
-> $$
-> \begin{aligned}
-> w_1 &= 0 - 1.1(-6) = 6.6 \\
-> w_2 &= 6.6 - 1.1(7.2) = -1.32 \\
-> w_3 &= -1.32 - 1.1(-8.64) = 8.184
-> \end{aligned}
-> $$
->
-> The distance from 3 goes 3, 3.6, 4.32, 5.184: it grows by a factor of 1.2 each step, so the weights diverge and $f$ rises.
->
-> 3. Each step sets $w - 3$ to $(w - 3) - 2\eta(w - 3)$, which is $(1 - 2\eta)(w - 3)$. With $\eta = 0.5$ the factor is 0, so one step lands on 3. Gradient descent converges when $|1 - 2\eta| < 1$, that is $0 < \eta < 1$. At $\eta = 1$ it jumps between 0 and 6 for ever.
+> The gradient line is right: `p - y` with a minus in the update.
 
-### Softmax and cross-entropy from logits
-
-Asked in 4 of 7 papers, and in both 2025-26 papers: usually 1 to 3 marks out of 30 in the older papers, and 6 and 8 out of 100 in the 2025-26 papers.
-
-The logits are the raw scores $z_k$ of the output layer, one for each class. Softmax turns them into probabilities that add up to 1: $\hat{y}_k = e^{z_k} / \sum_j e^{z_j}$. The categorical cross-entropy (CCE) loss for one example is $-\ln \hat{y}_c$, where $c$ is the true class. It is 0 when the model gives the true class probability 1, and large when it gives the true class a small probability.
-
-The usual questions:
-
-- From 3 to 5 logits: each $e^{z_k}$, their sum, the probabilities and the predicted class.
-- The loss for the true class, and whether the prediction is correct.
-- What a large loss says about a confident wrong answer.
-
-Where to learn it: [Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) and [Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/).
-
-**Practice.** A model sorts photos of fruit into apple, banana, cherry and mango. For one photo its logits are $z = [2.0, 1.0, 0.0, 3.0]$, in that order. The photo shows a banana.
-
-1. Find each $e^{z_k}$, their sum and the four probabilities, to 3 decimals.
-2. Which class does the model predict? Is it correct?
-3. Find the CCE loss. What would the loss be if the photo showed a mango?
-4. Add 5 to every logit. What happens to the probabilities? Why does softmax code usually subtract each row's largest logit first?
-
-> **Answers.**
->
-> 1. The four values of $e^{z_k}$ are 7.389, 2.718, 1.000 and 20.086, with sum 31.193. Dividing each by the sum gives the probabilities 0.237, 0.087, 0.032 and 0.644.
-> 2. Mango, with 0.644. Wrong.
-> 3. $-\ln 0.087 = 2.44$. For a mango it would be $-\ln 0.644 = 0.44$. The loss is more than five times larger because the model gave the true class little probability.
-> 4. Nothing changes: $e^{z_k + 5} = e^5 e^{z_k}$, and $e^5$ cancels between the top and the bottom of the fraction. Subtracting the largest logit makes the largest exponent $e^0 = 1$, so `np.exp` cannot overflow, and the probabilities are the same.
-
-### NumPy code for the five models
-
-Asked in 2 of 7 papers, both of them the 2025-26 papers: 25 marks out of 100 in December 2025 and 36 out of 100 in January 2026. This is the largest block of marks in the new pattern.
-
-Both papers give NumPy training code for each of the five models: the perceptron, linear regression with batch gradient descent, logistic regression, softmax regression, and the forward and backward pass of a network with one hidden layer. In December 2025 each question has 5 blanks to fill. In January 2026 each has 3 planted logical errors: you give the line, the fix, and what goes wrong in training if the error stays.
-
-The usual places for an error or a blank:
-
-- the comparison in a step function or a threshold (`>` against `>=`);
-- the sign of an update (`w - lr * grad`) or of an error term (`y_pred - y`);
-- `X.T` in a gradient;
-- the axis of a sum or an argmax (`axis=1` gives one result per row);
-- a loss with a missing term, square or minus sign;
-- `argmax` against `argmin`.
-
-Where to learn it: the lectures give the maths these loops compute, in matrix form: [All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) and [Backpropagation through the network: three rules, the update, and why it is fast](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/). Their notebooks use TensorFlow, so the NumPy loops themselves are yours to practise. The habit to build: write each of the five training loops from memory, then check every line's shapes. With `X` of shape (N, D) and `W` of shape (D, K), `X @ W` has shape (N, K), one row per example.
-
-**Practice.** This function trains softmax regression by batch gradient descent (each step uses every row). `X` has shape (N, D), and `y` holds integer labels from 0 to K - 1. The code runs, but it has three logical errors. For each one, give the line, the fix, and what happens in training if it stays.
+**Softmax regression: fill five blanks.**
 
 ```python
 import numpy as np
 
 def softmax(Z):
-    # subtract each row's top score
-    # so np.exp cannot overflow
-    Z = Z - Z.max(axis=1, keepdims=True)
+    # Z: (N, K), one row per example
+    Z = Z - np.max(Z, axis=1, keepdims=True)
     E = np.exp(Z)
-    return E / E.sum()
+    return ______________       # Blank 1
 
-def train(X, y, K, lr=0.5, epochs=200):
+def cce(Y, P):
+    # Y, P: (N, K), Y is one-hot
+    logs = Y * np.log(P + 1e-12)
+    return ______________       # Blank 2
+
+def train(X, Y, lr=0.5, epochs=300):
     N, D = X.shape
-    W = np.zeros((D, K))
-    b = np.zeros(K)
-    # one-hot: Y[i, y[i]] is 1, rest 0
-    Y = np.eye(K)[y]
-    history = []
-    # class probabilities, shape (N, K)
-    P = softmax(X @ W + b)
+    K = Y.shape[1]
+    W = ______________          # Blank 3
     for epoch in range(epochs):
-        # mean cross-entropy
-        loss = -np.mean(np.log(P))
-        history.append(loss)
-        # gradients of the loss
-        dW = X.T @ (P - Y) / N
-        db = (P - Y).mean(axis=0)
-        W = W - lr * dW
-        b = b - lr * db
-    # predicted class: top score
-    pred = np.argmax(X @ W + b, axis=1)
-    acc = np.mean(pred == y)
-    return W, b, history, acc
+        P = softmax(np.dot(X, W))
+        grad = ______________   # Blank 4
+        W = W - lr * grad
+    return W
+
+def predict(X, W):
+    Z = np.dot(X, W)
+    return ______________       # Blank 5
 ```
 
-> **Answers.**
+> **Answers.** Blank 1: `E / np.sum(E, axis=1, keepdims=True)`. Each row is divided by its own sum; `keepdims` keeps the sums as a column so the division lines up.
 >
-> 1. `return E / E.sum()` divides by the sum of the whole batch, so each row of `P` adds up to about $1/N$ in place of 1. Fix: `return E / E.sum(axis=1, keepdims=True)`. If it stays, the probabilities and the loss are wrong, and the loss can never fall below $\ln N$. `P - Y` stays close to `-Y`, so the gradient never shrinks and the weights keep growing.
-> 2. `P = softmax(X @ W + b)` sits above the loop, so `P` is worked out once, from the starting weights. Fix: move it inside the loop, as its first line. If it stays, `P` never changes, so the gradients and the loss are the same in every epoch. The weights move by the same step for ever, and the recorded loss stays at $\ln K$.
-> 3. `loss = -np.mean(np.log(P))` averages the log of every probability in `P`, where the loss should use only the true class's probability in each row. Fix: `loss = -np.mean(np.sum(Y * np.log(P), axis=1))`. If it stays, training itself is unchanged, because the gradients do not use `loss`. The recorded loss is wrong, though, and it rises as the model improves: the wrong-class probabilities go towards 0, and their logs go towards minus infinity. Anyone reading `history` would think training had failed.
+> Blank 2: `-np.mean(np.sum(logs, axis=1))`. Sum over classes, mean over rows, minus sign.
 >
-> The bias and the zero starting weights are not errors: a model with no hidden layer can start from zeros. On easy data all three faulty versions can still reach full training accuracy, so check the loss history and the shapes as well as the accuracy.
+> Blank 3: `np.zeros((D, K))`. A row per input, a column per class (small random numbers are right too).
+>
+> Blank 4: `np.dot(X.T, P - Y) / N`.
+>
+> Blank 5: `np.argmax(Z, axis=1)`. Softmax keeps the order, so the logits are enough.
+>
+> A check to know: with zero weights and $K = 3$ the first loss is $\ln 3 = 1.099$.
 
-### Classification metrics
-
-Asked in 2 of 7 papers, both of them the 2025-26 papers: 12 and 14 marks out of 100.
-
-A confusion matrix counts predictions against true classes; here the rows are the true classes and the columns the predicted ones. For one class, the true positives (TP) are its diagonal cell, the false positives (FP) are the rest of its column, and the false negatives (FN) are the rest of its row. Precision is $\text{TP}/(\text{TP} + \text{FP})$, the share of the class's predictions that are right. Recall is $\text{TP}/(\text{TP} + \text{FN})$, the share of the class's examples that the model finds. Accuracy is the diagonal total over the grand total.
-
-The usual questions:
-
-- Accuracy, precision and recall from a confusion matrix of 2 to 4 classes.
-- Why a high accuracy means little when one class is most of the data, and the accuracy of a model that always predicts that class.
-- How false positives and false negatives change when the threshold moves.
-- What a pattern of confusion between two classes says.
-
-Where to learn it: [Judging a classifier: the confusion matrix, precision, recall and F1](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) and [Scoring a multi-class model: per-class metrics, averages and top-K](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/). Related: the classification metrics practice in [Machine Learning: what the mid-sem asks](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/).
-
-**Practice.** A model sorts customer messages into Billing, Orders and Refund. On 400 test messages, with the true class in each row and the predicted class in each column:
-
-| True | Billing | Orders | Refund |
-| --- | --- | --- | --- |
-| Billing | 90 | 6 | 4 |
-| Orders | 5 | 170 | 25 |
-| Refund | 3 | 30 | 67 |
-
-1. Find the accuracy.
-2. Find the precision and recall for Refund, with its TP, FP and FN.
-3. What do the 25 and the 30 suggest? Give one fix.
-4. What accuracy would a model get that always predicts Orders? What does that say about the accuracy from part 1?
+**Two-layer network: write the functions.** Write `forward` and `backward` for one hidden ReLU layer of $m$ neurons and one sigmoid output with binary cross-entropy. X is (N, d), Y is (N, 1), W1 is (d, m), W2 is (m, 1). Return all four gradients. Hint: write the shape beside each line first.
 
 > **Answers.**
 >
-> 1. The diagonal holds $90 + 170 + 67 = 327$ of the 400 messages, so the accuracy is 81.75%.
-> 2. TP = 67, FP = $4 + 25 = 29$, FN = $3 + 30 = 33$. Precision $= 67/96 = 0.698$. Recall $= 67/100 = 0.67$.
-> 3. Orders and Refund are confused in both directions. Messages about a late or lost parcel that ask for money back fit both labels. Collect more labelled examples of such messages, or write a clearer rule for labelling them.
-> 4. $200/400 = 50\%$, since half the messages are Orders. The model's 81.75% is well above that, but accuracy alone hides that it misses one Refund message in three.
-
-### Choosing which model to deploy
-
-Asked in 2 of 7 papers, both of them the 2025-26 papers: 12 and 16 marks out of 100, as three or four short cases of 3 to 6 marks each.
-
-The usual questions:
-
-- Two models that differ in accuracy, recall, cost, speed or memory: choose one, with reasons and a short calculation from the numbers given.
-- The answers expected: recall over accuracy when a miss is costly (a disease, a fraud); the smaller, faster model on a phone; the explainable model when customers or regulators need reasons.
-
-Where to learn it: no lecture covers these cases on their own; they test judgement with the numbers given. The trade-off between precision and recall that most of them rest on is in [Judging a classifier: the confusion matrix, precision, recall and F1](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/). Related: [Q9 and Q10: high demand, and whether to deploy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/assignment-1/07-high-demand-and-deployment/), a deployment decision worked through for a regression model.
-
-**Practice.**
-
-1. A phone company has 20,000 customers, and 1,000 of them will leave next month. Each flagged customer is sent an offer that costs 100 rupees, and each leaving customer who gets an offer stays, worth 1,500 rupees. Model A flags 1,200 customers and catches 600 of the leavers. Model B flags 2,400 and catches 800. Find each model's recall and net value. Which should the company use?
-2. A phone app labels objects in live video at 30 frames per second. Model C is 3 MB, has 91% accuracy and takes 18 ms per frame on the phone. Model D is 250 MB, has 94% accuracy and takes 70 ms per frame. Which should the app ship?
-3. A bank must tell every rejected loan applicant the main reasons for the decision. Model E is logistic regression on 8 features, with 86% accuracy. Model F is a deep network on 300 features, with 89%. Which should the bank use?
-
-> **Answers.**
+> ```python
+> import numpy as np
 >
-> 1. Recall: A $600/1000 = 60\%$, B $800/1000 = 80\%$. Model A keeps customers worth $600 \times 1500 = 900{,}000$ rupees and spends $1200 \times 100 = 120{,}000$ on offers, a net value of 780,000 rupees. Model B keeps $800 \times 1500 = 1{,}200{,}000$ and spends $2400 \times 100 = 240{,}000$, a net value of 960,000 rupees. Model B, by 180,000 rupees, even though it sends twice as many offers and its precision is lower (33% against 50%).
-> 2. Model C. At 30 frames per second each frame has $1000/30 = 33$ ms. C fits; D manages only about $1000/70 = 14$ frames per second, so the video would stutter, and 250 MB is a large download for an app. Three points of accuracy do not make up for that.
-> 3. Model E. Each of its weights shows how a feature moves the decision, so the bank can give reasons. Three points of accuracy do not outweigh a legal duty to explain.
-
-### Linear regression
-
-Asked in 2 of 7 papers, both of them the 2025-26 papers: 15 and 6 marks out of 100.
-
-Linear regression predicts a number as $\hat{y} = w_0 + w_1 x_1 + \dots + w_n x_n$, or $\hat{y} = Xw$ with a first column of ones in $X$ for the bias. With the cost $J = \frac{1}{2N}\sum (\hat{y} - y)^2$ over $N$ rows, the gradient is $\frac{1}{N} X^\top (\hat{y} - y)$. The root mean squared error (RMSE) is the square root of the mean squared error, in the same unit as $y$.
-
-The usual questions:
-
-- One batch gradient descent step: the predictions, the cost, the gradient and the new weights.
-- A prediction from given weights, and whether it is sensible.
-- Whether an RMSE is acceptable for the values being predicted.
-- Why scaling a feature to mean 0 and standard deviation 1 makes gradient descent converge in fewer steps.
-
-Where to learn it: [One neuron for regression: the model and its symbols](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) and [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/), which also shows why unscaled features need care.
-
-**Practice.** A courier predicts delivery time $y$, in minutes, from distance $x$, in km, with $\hat{y} = w_0 + w_1 x$. Two past deliveries: 2 km took 20 minutes, and 4 km took 30 minutes. Start at $w_0 = 10$, $w_1 = 4$ with $\eta = 0.05$, and use $J = \frac{1}{2N}\sum(\hat{y} - y)^2$.
-
-1. Find the predictions and $J$.
-2. Find the gradient and the new weights after one batch step.
-3. Find $J$ after the step.
-4. What would the gradient be with $J = \frac{1}{N}\sum(\hat{y} - y)^2$?
-5. On a full test set, delivery times run from 20 to 60 minutes and the RMSE is 12 minutes. Is that acceptable?
-6. If distance were recorded in metres (2,000 to 4,000), why would gradient descent need far more steps unless the feature is scaled?
-
-> **Answers.**
+> def forward(X, W1, b1, W2, b2):
+>     Z1 = np.dot(X, W1) + b1        # (N, m)
+>     A1 = np.maximum(0, Z1)         # (N, m)
+>     Z2 = np.dot(A1, W2) + b2       # (N, 1)
+>     A2 = 1 / (1 + np.exp(-Z2))     # (N, 1)
+>     return Z1, A1, A2
 >
-> 1. The predictions are $10 + 4 \cdot 2 = 18$ and $10 + 4 \cdot 4 = 26$, so the errors $\hat{y} - y$ are $-2$ and $-4$, and $J = (4 + 16)/4 = 5$.
-> 2. With rows $(1, 2)$ and $(1, 4)$:
+> def backward(X, Y, Z1, A1, A2, W2):
+>     N = X.shape[0]
+>     dZ2 = A2 - Y                   # (N, 1)
+>     dW2 = np.dot(A1.T, dZ2) / N    # (m, 1)
+>     db2 = np.mean(dZ2, axis=0)     # (1,)
+>     dA1 = np.dot(dZ2, W2.T)        # (N, m)
+>     dZ1 = dA1 * (Z1 > 0)           # (N, m)
+>     dW1 = np.dot(X.T, dZ1) / N     # (d, m)
+>     db1 = np.mean(dZ1, axis=0)     # (m,)
+>     return dW1, db1, dW2, db2
+> ```
+>
+> The shapes decide most lines: `dW1` must be (d, m), and only `X.T` times `dZ1` gives that. `Z1 > 0` is ReLU's slope. Divide by N once per gradient, not in `dZ2` as well. Checked against slopes measured by nudging each parameter: they agree to 9 decimals. With the numbers of the backpropagation question it gives the same $-0.426$ and $0.213$. (There $W^{[1]}$ had one row per neuron, as in the posts; here `W1` has one column per neuron, as in the papers' code, so it is the transpose.)
+
+**The mistake that costs marks.** Writing whole programs when only the expression is asked. Naming a fourth "error" that is a matter of style.
+
+**Read again.** [The three models in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/), [the perceptron in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), [the matrix form in NumPy](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), [backpropagation for a batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
+
+## Block 7: convolutional networks
+
+CNNs are in the syllabus, in none of the 7 mid-sem papers, and in all 7 end-sem papers. The question types below come from the end-sem papers.
+
+### Convolution and pooling
+
+End-sem papers: convolve a small matrix with a small filter (2 of 40), max against average pooling (1 of 40).
+
+Know by heart. Slide the kernel over the input. At each position, multiply cell by cell, add, then add the bias. There is no flipping in deep learning. Apply ReLU on each value. [Max pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) keeps the largest of each window, average pooling the mean. Pooling has no weights.
+
+A kernel learns like any weight: the gradient of one kernel cell equals the sum over all positions of (slope arriving at that output) times (input value that cell multiplied there). The gradient of the bias equals the sum of the arriving slopes.
+
+**Practice question.** An image, 4 by 4, rows $(1,2,0,1)$, $(0,1,3,2)$, $(2,1,0,1)$, $(1,0,2,3)$. Kernel 2 by 2, rows $(1, 0)$ and $(0, -1)$, bias 0, stride 1, no padding. (a) The feature map. (b) After ReLU, then 2 by 2 max pooling with stride 1, and average pooling. (c) Separate small case: only the top left 3 by 3 of the image is used, giving a 2 by 2 map, and the slopes of the loss arriving at that map are, by rows, $(0.5, 0)$ and $(-1, 0)$. Find the gradient of each kernel cell and of the bias, and the kernel after a step with $\eta = 0.1$.
+
+> **Answers.** (a) Each output is the top-left cell of the patch minus the bottom-right cell. First: $1 \times 1 + 0 + 0 + (-1) \times 1 = 0$. Feature map rows: $(0,-1,-2)$, $(-1,1,2)$, $(2,-1,-3)$.
+>
+> (b) ReLU rows: $(0,0,0)$, $(0,1,2)$, $(2,0,0)$. Max pooling rows: $(1,2)$, $(2,2)$. Average pooling rows: $(0.25,0.75)$, $(0.75,0.75)$.
+>
+> (c) The nonzero slopes sit at the top-left output (its patch has rows $(1,2)$, $(0,1)$) and the bottom-left output (its patch has rows $(0,1)$, $(2,1)$).
+>
+> Top-left cell of the kernel:
 >
 > $$
-> \begin{aligned}
-> \nabla J &= \tfrac{1}{2}\left[(-2) + (-4),\ 2(-2) + 4(-4)\right] = [-3, -10] \\
-> w_0 &= 10 - 0.05(-3) = 10.15 \\
-> w_1 &= 4 - 0.05(-10) = 4.5
-> \end{aligned}
+> 0.5 \times 1 + (-1) \times 0 = 0.5
 > $$
 >
-> 3. The predictions are 19.15 and 28.15, the errors $-0.85$ and $-1.85$, their squares 0.7225 and 3.4225, and $J = 4.145/4 = 1.036$.
-> 4. Twice as large, $[-6, -20]$. With the same $\eta$ every step would be twice as long.
-> 5. Probably not. 12 minutes is between 20% and 60% of the times being predicted: a customer told 30 minutes could often wait anywhere from 18 to 42.
-> 6. With $x$ in the thousands, the gradient for $w_1$ is about a thousand times larger than the one for $w_0$, and the cost surface becomes a long, narrow valley. A learning rate small enough to keep $w_1$ from diverging makes $w_0$ crawl. Scaled to mean 0 and standard deviation 1, both weights see gradients of similar size, the surface is rounder, and one learning rate suits both.
-
-### Logistic regression
-
-Asked in 2 of 7 papers, both of them the 2025-26 papers: 6 marks out of 100 in each.
-
-Logistic regression gives the probability of class 1 as $\hat{y} = \sigma(z)$ with $z = w_0 + w_1 x_1 + \dots + w_n x_n$, and predicts class 1 when $\hat{y}$ is at least a threshold, often 0.5. Its loss is the binary cross-entropy (BCE), $-[y \ln \hat{y} + (1 - y)\ln(1 - \hat{y})]$, and the gradient for one example is $(\hat{y} - y)\,x$, with $x_0 = 1$ for the bias.
-
-The usual questions:
-
-- One update step: $z$, $\sigma(z)$, the gradient and the new weights.
-- The class of a point at thresholds of 0.5 and 0.7.
-- How false positives and false negatives change as the threshold rises.
-
-Where to learn it: [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) and [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
-
-**Practice.** A model predicts whether a machine will fail within a week (class 1) from $x_1$, its temperature in degrees above normal, and $x_2$, a vibration score. Its weights are $w_0 = -4$, $w_1 = 0.5$ and $w_2 = 1.0$, and $\eta = 0.1$.
-
-1. A machine has $x_1 = 4$ and $x_2 = 1$. Find $z$, $\hat{y}$ and the class at a threshold of 0.5.
-2. The machine did fail ($y = 1$). Find the gradient, the new weights after one step, and the new probability.
-3. Another machine has $z = 0.9$. What is its class at a threshold of 0.5, and at 0.75?
-4. What happens to false positives and false negatives if the threshold rises from 0.5 to 0.75? A missed failure stops a production line. Which threshold suits this case?
-
-> **Answers.**
+> Top-right: $0.5 \times 2 + (-1) \times 1 = 0$. Bottom-left: $0.5 \times 0 + (-1) \times 2 = -2$. Bottom-right: $0.5 \times 1 + (-1) \times 1 = -0.5$. Bias: $0.5 + (-1) = -0.5$.
 >
-> 1. $z = -4 + 0.5(4) + 1.0(1)$, which is $-1$, and $\hat{y} = \sigma(-1) = 0.269$: class 0.
-> 2. $\hat{y} - y = -0.731$. The gradient is $-0.731$ times $[1, 4, 1]$, which gives $-0.731$, $-2.924$ and $-0.731$.
->
-> $$
-> \begin{aligned}
-> w_0 &= -4 - 0.1(-0.731) = -3.927 \\
-> w_1 &= 0.5 - 0.1(-2.924) = 0.792 \\
-> w_2 &= 1.0 - 0.1(-0.731) = 1.073
-> \end{aligned}
-> $$
->
-> Now $z \approx 0.316$ and $\hat{y} = 0.578$. The BCE loss falls from $-\ln 0.269 = 1.313$ to $-\ln 0.578 = 0.548$.
->
-> 3. $\sigma(0.9) = 0.711$: class 1 at 0.5, class 0 at 0.75.
-> 4. Fewer machines are predicted to fail, so false positives fall and false negatives rise. A missed failure is costly here, so keep 0.5 (or go lower), not 0.75.
+> New kernel rows: $(0.95, 0)$, $(0.2, -0.95)$, new bias $0.05$.
 
-### CNN numericals
+**The mistake that costs marks.** An output as large as the input when there is no padding. Giving pooling weights. Updating each position's copy separately when the kernel is shared.
 
-Asked in 0 of 7 papers. Convolutional networks joined the course this year, in sessions 7 and 8. In the session 8 class the lecturer said that everything covered on CNNs is important for the mid-sem, that numericals like the ones worked in class will come, and that the filter values will be given in the question. How a CNN question fits the five-question paper of 2025-26 is not known.
+**Read again.** [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/), [convolution, ReLU and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), [across channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/), [how a CNN learns its kernels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/), [why images need a different network](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/).
 
-A convolutional layer slides a small grid of weights, the kernel or filter, over its input and adds up the products at each position. Each position gives one value of the output, which is called a feature map. A pooling layer then replaces each window of the feature map, usually 2 by 2, with its largest value (max pooling) or its mean (average pooling), and learns nothing. At the end, flatten lays the last feature maps out as one long row for a fully connected layer. These are the rules the numericals use.
+### Layer sizes in a CNN
 
-The output size of a convolution or a pooling layer:
+This is the most asked CNN material in the end-sem papers: output size after each layer (3 to 4 of 40), a full table of sizes, weights and biases (8 of 30), parameters of a layer, the flattened size, missing kernel sizes to fill, an extra input channel, receptive field.
+
+Know by heart. Output side, where $n$ is the input side, $k$ is the kernel size, $p$ is the padding and $s$ is the stride:
 
 $$
-O = \left\lfloor \frac{n + 2p - k}{s} \right\rfloor + 1
+\left\lfloor \frac{n + 2p - k}{s}
+\right\rfloor + 1
 $$
 
-Here $n$ is the input's height or width, $k$ the kernel size, $p$ the padding (rings of zeros added round the input) and $s$ the stride (how many pixels the kernel moves at each step). The brackets $\lfloor\ \rfloor$ round down. The $+ 1$ counts the kernel's first position. Pooling usually has $p = 0$, and it keeps the number of channels.
-
-- **Padding.** Same padding keeps the size at stride 1, with $p = (k - 1)/2$: 1 for a 3 by 3 kernel, 2 for a 5 by 5. Valid padding means no padding.
-- **Parameters.** A convolutional layer learns $(k \times k \times C_{in} + 1) \times C_{out}$ numbers, where $C_{in}$ is the number of input channels and $C_{out}$ the number of filters. Each filter has one $k$ by $k$ slice per input channel and one bias. The count does not depend on the image size. Pooling, flatten and ReLU learn nothing. A fully connected layer learns $n_{in} \times n_{out} + n_{out}$.
-- **Receptive field.** The receptive field of a value is the patch of the input it depends on. Start from $RF_0 = 1$ and $J_0 = 1$, where the jump $J$ is the distance in input pixels between neighbouring values of a layer. Each layer $l$ then gives the two values below. At stride 1 a layer adds $k - 1$. After any layer with a stride above 1, such as 2 by 2 pooling at stride 2, every later layer adds more.
+The same formula applies to pooling. Output depth equals the number of filters; pooling keeps the depth. Parameters of a convolutional layer, where $C_{in}$ is the input channels and $C_{out}$ is the number of filters:
 
 $$
-\begin{aligned}
-RF_l &= RF_{l-1} + (k_l - 1) \times J_{l-1} \\
-J_l &= J_{l-1} \times s_l
-\end{aligned}
+(k \cdot k \cdot C_{in} + 1) \cdot C_{out}
 $$
 
-- **Dilation.** A dilated convolution with rate $r$ spreads the kernel's weights $r$ pixels apart. Its effective size is $k_{eff} = 1 + (k - 1)r$, which takes the place of $k$ in the formulas for the output size and the receptive field. It has the same number of weights as the plain kernel.
-- **Memory.** A layer's output holds height × width × channels values.
+A fully connected layer: $n_{out}(n_{in} + 1)$. Pooling, ReLU and flatten: 0 parameters.
 
-The lecturer set the priorities in this order: first parameter counts, how pooling changes the size, and the output-size formula; then one gradient descent step on a kernel, from the solved problem; then the receptive field. The usual questions:
+Same padding at stride 1: $p = (k - 1)/2$ for odd $k$.
 
-- Convolve a small input with a given filter, apply ReLU, then max or average pooling.
-- Find the output size of each layer of a network, with stride and padding, and the padding that keeps the size.
-- Count the parameters of each layer and of the whole network, and say which layer holds most of them.
-- Give the input size, the $k$, $p$ and $s$, and the output size of the first layer of a well-known network. The lecturer marked these three traces as very important: LeNet-5, an early CNN for handwritten digits, takes 32 to 28 with a 5 by 5 kernel and no padding. AlexNet takes 227 to 55 with an 11 by 11 kernel at stride 4. ResNet takes 224 to 112 with a 7 by 7 kernel, padding 3 and stride 2.
-- Update a kernel's weights by one gradient descent step, and send the gradient back through max pooling. This is asked less often.
-- Trace the receptive field through a stack of layers, with and without pooling.
-- Find the effective size and the output size of a dilated convolution.
+[Receptive field](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/) is the patch of the input one output value depends on. Start with field 1 and jump 1. Each layer: the field grows by $(k - 1)$ times the jump so far, then the jump is multiplied by the stride. Pooling counts as a layer.
 
-The lecturer said that the details of LeNet and AlexNet are not needed beyond an overview, but asked the class to know roughly how many layers and parameters each well-known network has: LeNet, AlexNet, VGG, ResNet-50 and ResNet-152.
+[Dilation](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/) rate $r$: the kernel spans $k + (k - 1)(r - 1)$; use that in the size formula. No extra weights.
 
-No mid-sem paper has asked about CNNs, but every one of the 7 end-sem papers from 2022 to March 2026 did, with a question of 5 to 20 marks in papers marked out of 30 to 120. Their questions show how a CNN numerical tends to be set:
+**Practice question.** Input 64 by 64 by 3. Conv1: 8 filters 5 by 5, stride 1, padding 2. Max pool 2 by 2, stride 2. Conv2: 16 filters 3 by 3, stride 2, no padding. Max pool 2 by 2, stride 2. Flatten. Fully connected 32. Fully connected 4. (a) Every output shape and parameter count. (b) The receptive field of one value after the last pooling. (c) A fourth input channel is added. Which counts change? (d) Conv2 is replaced by a 3 by 3 kernel with dilation rate 2 at stride 1, no padding. Its output side and its parameters?
 
-- A table to fill for a network written as layer codes, such as INPUT 128 × 128 × 3, CONV-9-32, POOL-2, FC-64: the output size, the weights and the biases of every row, one mark a row. Give weights and biases separately when the table asks for both.
-- A network given as PyTorch or Keras code, such as `Conv2d(1, 5, 3, 1, 1)` (input channels, filters, kernel, stride, padding): the size after each layer, the counts, and the input size that the first `Linear` layer needs. One paper's code had that size wrong on purpose.
-- A design change: an extra input channel, a fully connected end replaced by global average pooling or a 1 by 1 convolution, a pre-trained network's last layer replaced for a new task. Say which counts change and by how much.
-- A short reason: what pooling gives, max against average, why a CNN suits images, why ReLU is preferred.
-
-Where to learn it: [Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) and [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), then week 8: [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), [Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/), [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), [The receptive field: how much of the image one value sees](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/), [Dilated convolution: a wider view for the same weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/), [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) and [How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/). The problems shared in class are worked in the week 8 pages, each in the page whose idea it tests. The well-known networks, with their sizes, are in [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/).
-
-**Practice.**
-
-1. Convolve the 4 by 4 input $X$ below with the 3 by 3 filter $F$, at stride 1 with no padding and a bias of 0. Apply ReLU to the feature map, then pool it with one 2 by 2 window, once by max and once by average.
-
-$$
-X = \begin{bmatrix} 2 & 0 & 1 & 3 \\ 1 & 3 & 0 & 1 \\ 0 & 2 & 2 & 0 \\ 1 & 1 & 0 & 2 \end{bmatrix}
-$$
-
-$$
-F = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 0 & 0 \\ -1 & -1 & -1 \end{bmatrix}
-$$
-
-2. A network takes a 64 by 64 colour image, with 3 channels, through these layers in order:
-   - conv1: 12 filters of 5 by 5, stride 1, padding 2
-   - pool1: max pooling, 2 by 2, stride 2
-   - conv2: 24 filters of 3 by 3, stride 1, no padding
-   - pool2: max pooling, 2 by 2, stride 2
-   - flatten, then a fully connected layer with 10 outputs
-
-   Find the output size of every layer.
-3. Count the parameters of every layer and the total. Which layer holds most of them?
-4. Find the receptive field of one value after conv2, and after pool2.
-5. A 5 by 5 kernel with dilation rate 2 runs over a 64 by 64 input at stride 1 with no padding. Find its effective size and its output size. What padding would keep the output at 64? Compare its weights with those of a plain kernel of the same effective size.
-6. This PyTorch model takes a 32 by 32 grayscale image. Find the size after each layer, the number that replaces `?`, and the parameters of each layer with weights. `Conv2d(a, b, k)` has `a` input channels, `b` filters, a `k` by `k` kernel, stride 1 and no padding, and `MaxPool2d(2)` is 2 by 2 pooling at stride 2.
-
-   ```text
-   Conv2d(1, 6, 5)
-   ReLU
-   MaxPool2d(2)
-   Conv2d(6, 16, 5)
-   ReLU
-   MaxPool2d(2)
-   Flatten
-   Linear(?, 10)
-   ```
-
-7. A network for 224 by 224 colour photos starts with 32 filters of 5 by 5. An infrared channel is added, so each image has 4 channels. How many parameters does the first layer have before and after, and by what percentage does it grow? Does any later layer change?
-
-> **Answers.**
+> **Answers.** (a)
 >
-> 1. The output is $(4 - 3)/1 + 1 = 2$ values on a side. The filter adds the top row of each 3 by 3 patch and subtracts the bottom row. The four patches, top left, top right, bottom left and bottom right, give:
->
-> $$
-> \begin{aligned}
-> (2 + 0 + 1) - (0 + 2 + 2) &= -1 \\
-> (0 + 1 + 3) - (2 + 2 + 0) &= 0 \\
-> (1 + 3 + 0) - (1 + 1 + 0) &= 2 \\
-> (3 + 0 + 1) - (1 + 0 + 2) &= 1
-> \end{aligned}
-> $$
->
-> ReLU turns the $-1$ into 0:
->
-> $$
-> \begin{bmatrix} -1 & 0 \\ 2 & 1 \end{bmatrix}
-> \;\xrightarrow{\text{ReLU}}\;
-> \begin{bmatrix} 0 & 0 \\ 2 & 1 \end{bmatrix}
-> $$
->
-> Max pooling gives 2, and average pooling gives $3/4 = 0.75$.
->
-> 2. and 3. Each size comes from the output-size formula, and each count from the parameter rules:
->
-> | Layer | Size | Parameters |
+> | Layer | Output | Params |
 > | --- | --- | --- |
-> | conv1 | 64 × 64 × 12 | 912 |
-> | pool1 | 32 × 32 × 12 | 0 |
-> | conv2 | 30 × 30 × 24 | 2,616 |
-> | pool2 | 15 × 15 × 24 | 0 |
-> | flatten | 5,400 | 0 |
-> | fully connected | 10 | 54,010 |
+> | Conv1 | 64,64,8 | 608 |
+> | Pool | 32,32,8 | 0 |
+> | Conv2 | 15,15,16 | 1,168 |
+> | Pool | 7,7,16 | 0 |
+> | Flatten | 784 | 0 |
+> | FC 32 | 32 | 25,120 |
+> | FC 4 | 4 | 132 |
 >
-> The sizes: conv1 gives $(64 + 4 - 5)/1 + 1 = 64$, pool1 gives $(64 - 2)/2 + 1 = 32$, conv2 gives $(32 - 3)/1 + 1 = 30$, pool2 gives $(30 - 2)/2 + 1 = 15$, and flatten gives $15 \times 15 \times 24 = 5{,}400$ values.
+> Conv1 side: $(64 + 4 - 5)/1 + 1 = 64$. Parameters: $(75 + 1) \times 8 = 608$. Conv2 side: $(32 - 3)/2 = 14.5$, round down to 14, plus 1 is 15. Parameters: $(9 \times 8 + 1) \times 16 = 1{,}168$. Second pool: $(15 - 2)/2 = 6.5$, down to 6, plus 1 is 7. Flatten: $7 \times 7 \times 16 = 784$. FC: $32 \times 785 = 25{,}120$; $4 \times 33 = 132$. Total 27,028; the first fully connected layer holds 93% of it.
 >
-> The counts: conv1 has $(5 \times 5 \times 3 + 1) \times 12$, which is $76 \times 12 = 912$. conv2 has $(3 \times 3 \times 12 + 1) \times 24$, which is $109 \times 24 = 2{,}616$. The fully connected layer has $5{,}400 \times 10 + 10$, which is 54,010. The total is 57,538, and the fully connected layer holds about 94% of it. In a CNN that ends in fully connected layers, most of the parameters sit in that end.
+> (b)
 >
-> 4. Start from $RF_0 = 1$ and $J_0 = 1$. Only the two pooling layers have stride 2, so the jump after conv1, pool1, conv2 and pool2 is 1, 2, 2 and 4. Layer by layer, with $RF_1$ to $RF_4$ in that order:
+> | Layer | Field | Jump after |
+> | --- | --- | --- |
+> | Conv1 | 5 | 1 |
+> | Pool | 6 | 2 |
+> | Conv2 | 10 | 4 |
+> | Pool | 14 | 8 |
 >
-> $$
-> \begin{aligned}
-> RF_1 &= 1 + (5 - 1) \times 1 = 5 \\
-> RF_2 &= 5 + (2 - 1) \times 1 = 6 \\
-> RF_3 &= 6 + (3 - 1) \times 2 = 10 \\
-> RF_4 &= 10 + (2 - 1) \times 2 = 12
-> \end{aligned}
-> $$
+> Conv2: $6 + 2 \times 2 = 10$. Last pool: $10 + 1 \times 4 = 14$. One value sees a 14 by 14 patch.
 >
-> One value after conv2 sees a 10 by 10 patch of the image, and one after pool2 sees 12 by 12. conv2 added 4 pixels to the width, not 2, because pool1 had already doubled the jump.
+> (c) Only Conv1 changes: $(5 \times 5 \times 4 + 1) \times 8 = 808$, 200 more. All later layers read Conv1's 8 maps, whose shape is unchanged.
 >
-> 5. $k_{eff} = 1 + 4 \times 2 = 9$, so the output is $(64 - 9)/1 + 1 = 56$. Same padding for an effective size of 9 is $p = (9 - 1)/2 = 4$. The dilated kernel sees a 9 by 9 patch with 25 weights per input channel, where a plain 9 by 9 kernel needs 81.
->
-> 6. The sizes go 28 × 28 × 6 after the first convolution ($32 - 5 + 1$), 14 × 14 × 6 after pooling, 10 × 10 × 16 after the second convolution ($14 - 5 + 1$) and 5 × 5 × 16 after pooling. Flatten gives $5 \times 5 \times 16 = 400$ values, so `?` is 400. The first convolution has $(5 \times 5 \times 1 + 1) \times 6 = 156$ parameters, the second $(5 \times 5 \times 6 + 1) \times 16 = 2{,}416$, and the fully connected layer $400 \times 10 + 10 = 4{,}010$: 6,582 in all.
->
-> 7. Before: $(5 \times 5 \times 3 + 1) \times 32 = 2{,}432$. After: $(5 \times 5 \times 4 + 1) \times 32 = 3{,}232$. That is 800 more, about 33%. No later layer changes: the second layer still sees 32 channels, one per filter of the first, whatever the image had.
+> (d) Span: $3 + 2 \times 1 = 5$. Side: $32 - 5 + 1 = 28$. Parameters still 1,168 (the fully connected layer after it would change, since the flattened size changes).
 
-## Likely
+**The mistake that costs marks.** Leaving out the input channels, or using the image's 3 in a later layer. Rounding up. A bias per input at the first fully connected layer.
 
-Three topics were asked in 4 of the 7 papers, but not in both 2025-26 papers.
+**Read again.** [Stride, padding and output size](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), [counting parameters in a CNN](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/), [the receptive field](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/), [dilated convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/).
+
+### CNN building blocks
+
+End-sem papers: parameters of a Network in Network block, a convolution followed by two 1 by 1 convolutions (5 and 6 of 30); transfer learning or training from scratch, with the count of the new last layers (5 of 120); why a CNN suits images (1 of 40); stride against pooling.
+
+Know by heart. The pipeline: (convolution, ReLU, pooling) repeated, flatten, fully connected, softmax. Why it suits images: small local patches, shared weights, the same pattern found anywhere.
+
+A [1 by 1 convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) mixes channels at each pixel, keeps height and width, and has $(C_{in} + 1) \cdot C_{out}$ parameters. Placed before a 5 by 5, it makes that layer cheap by reducing the channel count first.
+
+Inception: 1 by 1, 3 by 3, 5 by 5 and pooling side by side, their maps stacked by depth.
+
+A [residual block](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) computes $y = F(x) + x$. Its slope is $1 + F'(x)$, so the gradient has a path that is not multiplied down.
+
+[Transfer learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/): keep pre-trained layers, replace the last layer. Small and similar data: train only the new head. Large and similar: fine-tune all with a small rate. Small and different: fine-tune the later layers. Large and different: train every layer.
+
+Stride or pooling: both shrink the map. A strided convolution learns how and has weights; pooling has none.
+
+**Practice question.** (a) A 32 by 32 by 64 input goes to 32 filters of 5 by 5 (padding 2). Parameters? (b) A 1 by 1 convolution with 16 filters is put in front. Total now, and the saving? (c) A block on a grayscale image: 96 filters of 5 by 5, then two 1 by 1 convolutions with 96 filters each. Parameters? (d) 900 photos of 6 kinds of leaf, and a network pre-trained on everyday photos whose last hidden layer has 512 values. What do you train, and how many parameters is that?
+
+> **Answers.** (a) $(25 \times 64 + 1) \times 32 = 51{,}232$.
+>
+> (b) The 1 by 1 layer: $65 \times 16 = 1{,}040$. The 5 by 5 layer now reads 16 channels: $(25 \times 16 + 1) \times 32 = 12{,}832$. Total $13{,}872$, about 3.7 times fewer. The output is still 32 by 32 by 32.
+>
+> (c) The 5 by 5 layer on 1 channel: $(25 + 1) \times 96 = 2{,}496$. Each 1 by 1 layer: $97 \times 96 = 9{,}312$. Total: $2{,}496 + 18{,}624 = 21{,}120$. The image size is not needed.
+>
+> (d) Few images, and photos like the ones it was trained on: freeze the pre-trained layers, put a softmax layer with 6 outputs on top and train only that. Parameters: $6 \times 513 = 3{,}078$. Add augmentation; if the score stalls, unfreeze the last layers with a small rate.
+
+**The mistake that costs marks.** Writing $1 \times 1 + 1$ parameters for a 1 by 1 filter, forgetting that it spans all input channels.
+
+**Read again.** [How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), [1 by 1 convolution and Inception](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/), [residual connections and famous CNNs](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/), [transfer learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/).
+
+## Block 8: older questions
+
+These topics were common in the papers of 30 marks, and absent from both of the two newest.
+
+### Networks built by hand
+
+Asked in 5 of 7: XOR or XNOR of $n$ inputs, how many perceptrons and how deep (4 papers, 2 to 5 of 30); a truth table with 4 inputs (5 of 30); a rectangle in the plane (6 of 30).
+
+Know by heart, [truth table method](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/06-building-a-network-by-hand/). Use one hidden neuron per row whose output is 1. For that row, give weight $+1$ to each input that is 1, weight $-1$ to each input that is 0, and set the bias to $0.5$ minus the number of ones. The output neuron computes OR: all weights 1, bias $-0.5$.
+
+For a [region with straight sides](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/06-building-a-network-by-hand/) (convex, meaning without a dent): one hidden neuron per side, outputting 1 on the inside; the output neuron computes AND: all weights 1, bias $0.5$ minus the number of sides. A shape with a dent is cut into convex pieces, one AND per piece, joined by an OR in one more layer.
+
+For a single AND or OR of inputs that are 0 or 1: weight 1 for a plain input, $-1$ for one with NOT. The bias of an AND is $0.5$ minus the number of plain inputs. The bias of an OR is the number of inputs with NOT, minus $0.5$.
+
+[XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) of $n$ inputs with one hidden layer needs $2^{n-1}$ hidden neurons and 1 output. Built from 2-input XORs of 3 perceptrons each: $3(n - 1)$ perceptrons in $2\lceil \log_2 n \rceil$ layers. When $n$ is not a power of 2, this count lets an input skip a layer. XNOR has the same counts.
+
+Two official keys disagree for $n = 6$ with one hidden layer: 32 and 64. One neuron per row with output 1 gives $2^5 = 32$. Name the construction beside the number: other constructions, with fewer neurons, also exist, and a 2024 key counts 5 perceptrons for 3 inputs where the blocks above need 6.
+
+**Practice question.** (a) A network that outputs 1 inside the triangle $x_1 \ge 0$, $x_2 \ge 0$, $x_1 + x_2 \le 4$. Test $(1, 1)$ and $(3, 2)$. (b) The output is 1 only for ABC = 010, 101 and 110. Give the hidden neuron for 101 and the size of the network. (c) XOR of 5 inputs: perceptrons with one hidden layer and as a tree of 2-input XORs.
+
+> **Answers.** (a) Hidden neurons: $h_1 = \text{step}(x_1)$, $h_2 = \text{step}(x_2)$, $h_3 = \text{step}(4 - x_1 - x_2)$. Output: $\text{step}(h_1 + h_2 + h_3 - 2.5)$.
+>
+> $(1, 1)$: $h = (1, 1, 1)$, sum $0.5$, output 1. $(3, 2)$: $4 - 5 = -1$, $h = (1, 1, 0)$, sum $-0.5$, output 0.
+>
+> (b) The neuron for 101: $\text{step}(A - B + C - 1.5)$. Row 101 gives $0.5$, every other row gives $-0.5$ or less. Three hidden neurons and an OR: width 3, two layers of perceptrons.
+>
+> (c) One hidden layer: $2^4 = 16$ hidden and 1 output, 17. Tree: $3 \times 4 = 12$ perceptrons in $2 \times 3 = 6$ layers (an input that waits a level is passed on unchanged and not counted).
+
+**The mistake that costs marks.** The wrong side of a line: test one point inside the region for each side.
+
+**Read again.** [Building a small network by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/06-building-a-network-by-hand/), [hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/), [XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/).
 
 ### Computational graphs
 
-Asked in 4 of 7 papers, usually 3 to 6 marks out of 30. None of them was a 2025-26 paper.
+Asked in 4 of 7, all in the 30-mark papers: a polynomial (3), relu(ax + by + c) (5), the sigmoid (5), the squared length of Wx (6).
 
-A computational graph breaks a function into small operations, one per node. Going forward, each node's value is worked out from its inputs. Going back, the output starts with gradient 1, and each node's gradient is the gradient arriving from above times the node's local derivative: the chain rule, one node at a time. Backpropagation in a network is this same process.
+Know by heart. One operation per node. Values flow forward. At each node, multiply the slope arriving from the right by the node's own local slope. Where a variable is used twice, add the paths. A sum node passes the slope on. A product node passes it times the other input. Square: times $2 \times$ the value. $e^u$: times its own output. $1/r$: times $-1/r^2$.
 
-The usual questions:
+For $f = \lVert Wx \rVert^2$ with $q = Wx$: $\nabla_q f = 2q$, $\nabla_W f = 2q\,x^T$, $\nabla_x f = W^T(2q)$.
 
-- Draw the graph of a function such as a ReLU of a weighted sum, or the sigmoid, and write the value and the gradient at each node.
-- Once, the same for a function of a matrix and a vector.
+**Practice question.** (a) $f = (x + y)(xz)$ at $x = 2$, $y = 1$, $z = -1$: values on the graph and all three slopes. (b) $f = \lVert Wx \rVert^2$ with rows of $W$ equal to $(1, 2)$ and $(0, -1)$, and $x = (1, -1)$: $q$, $f$, and the slopes for $q$, $W$ and $x$.
 
-Where to learn it: [One neuron trained by hand: the forward pass, the chain rule and the update](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/), then [A 2-3-2 network by hand: the forward pass and the loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss/) and [Backpropagation by hand: errors, gradients and one update](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/), which draw each pass as a computational graph.
-
-**Practice.** Take $f(x, y, z) = \left(\max(0,\ xy + z)\right)^2$ at $x = 2$, $y = -1$, $z = 5$.
-
-1. Break $f$ into the nodes $q = xy$, $r = q + z$, $s = \max(0, r)$ and $f = s^2$. Find each value going forward.
-2. Find $\partial f/\partial x$, $\partial f/\partial y$ and $\partial f/\partial z$ going back.
-3. Repeat at $z = 1$. What does the ReLU node do to the gradients?
-
-> **Answers.**
+> **Answers.** (a) Let $p = x + y = 3$, $q = xz = -2$, $f = pq = -6$.
 >
-> 1. $q = -2$, $r = 3$, $s = 3$, $f = 9$.
-> 2. $\partial f/\partial s = 2s = 6$. The ReLU node passes it on unchanged because $r > 0$, so $\partial f/\partial r = 6$. The plus node passes it to both inputs: $\partial f/\partial q = 6$ and $\partial f/\partial z = 6$. The multiply node gives each input the other input's value times 6: $\partial f/\partial x = 6y = -6$ and $\partial f/\partial y = 6x = 12$.
-> 3. Now $r = -1$, so $s = 0$ and $f = 0$. The ReLU's local derivative is 0 for $r < 0$, so all three gradients are 0: no learning signal flows back through a unit that is off.
-
-### Output activation and loss for a task
-
-Asked in 4 of 7 papers, usually 3 to 6 marks out of 30 in the older papers, and 4 out of 100 in December 2025.
-
-The output layer and the loss go together:
-
-| Task | Output layer | Loss |
-| --- | --- | --- |
-| Two classes | 1 unit, sigmoid | Binary cross-entropy |
-| $K$ classes, labels one-hot | $K$ units, softmax | Categorical cross-entropy |
-| $K$ classes, labels as integers | $K$ units, softmax | Sparse categorical cross-entropy |
-| A number | 1 unit, no activation | Mean squared error |
-
-The usual questions:
-
-- The output layer and loss for a described task.
-- Categorical against sparse categorical cross-entropy.
-- Whether a shallow or a deep network suits a task.
-- The output layer, loss and hidden activations as part of designing a whole network.
-
-Where to learn it: [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/), with the losses in [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) and [Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/). Shallow against deep is in [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
-
-**Practice.** Give the output layer and the loss for each task.
-
-1. Is a card payment fraudulent?
-2. Which of 12 bird species is in a photo, with labels stored as the integers 0 to 11?
-3. The same task, with labels stored as one-hot vectors.
-4. Tomorrow's peak electricity demand, in megawatts.
-5. A table of 400 customers with 6 numeric columns: a shallow or a deep network?
-
-> **Answers.**
+> $\partial f/\partial p = q = -2$. $\partial f/\partial q = p = 3$. Slope in $y$: $-2$. Slope in $z$: $3 \times x = 6$. Slope in $x$ has two paths: $-2 \times 1 + 3 \times z = -2 - 3 = -5$.
 >
-> 1. One sigmoid unit, binary cross-entropy.
-> 2. 12 softmax units, sparse categorical cross-entropy.
-> 3. 12 softmax units, categorical cross-entropy. The network is the same; only the label format differs.
-> 4. One unit with no activation, mean squared error. A sigmoid would limit the output to between 0 and 1.
-> 5. Shallow. With 6 features and 400 rows a deep network has far more parameters than the data can support and would overfit. Depth pays off with large datasets of raw inputs, such as images, audio or text, where the layers can build their own features.
-
-### Optimizers and gradient descent variants
-
-Asked in 4 of 7 papers, usually 1 to 5 marks out of 30 in the older papers, and 4 out of 100 in December 2025.
-
-Batch gradient descent uses all $N$ rows for each update, stochastic gradient descent (SGD) uses one row, and mini-batch gradient descent uses a small batch, such as 32 to 256 rows. Momentum keeps a running velocity, a weighted sum of past steps, so the weights speed up along a direction where the gradients agree. RMSprop gives each weight its own step size, smaller where its recent gradients were large. Adam combines the two. A learning-rate schedule lowers $\eta$ as training goes on.
-
-The usual questions:
-
-- Compare batch, stochastic and mini-batch gradient descent.
-- What momentum does; why Adam or RMSprop; one learning-rate schedule.
-- Why weights need careful initialisation.
-- Name the optimizer from the shape of its path on a contour plot.
-
-Where to learn it: [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/), and [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) for learning-rate schedules and initialisation. Momentum, RMSprop and Adam were only named this year, so know what each does in a sentence or two.
-
-**Practice.**
-
-1. A training set has 60,000 rows. How many weight updates does one epoch make with batch gradient descent, with SGD, and with mini-batches of 100?
-2. Momentum updates $v \leftarrow \beta v - \eta g$ and then $w \leftarrow w + v$, with $\beta = 0.9$ and $\eta = 0.1$. Start at $w = 1$, $v = 0$. The gradient $g$ is 2 at each of the first two steps. Find $w$ after each step, and compare with plain gradient descent.
-3. $\eta$ is 0.1 for epochs 1 to 10 and halves at the start of epochs 11, 21, 31 and so on. What is $\eta$ in epoch 25?
-4. Why should the weights of a network with hidden layers not all start at 0?
-
-> **Answers.**
+> Check: $f = x^2 z + xyz$, slope in $x$ is $2xz + yz = -4 - 1 = -5$.
 >
-> 1. 1, 60,000 and 600.
-> 2. Step 1: $v = -0.2$, $w = 0.8$. Step 2: $v = 0.9(-0.2) - 0.1(2)$, which is $-0.38$, and $w = 0.42$. Plain gradient descent gives 0.8 and then 0.6. Momentum moves further because the two gradients point the same way. The other common form, $v \leftarrow \beta v + g$ and $w \leftarrow w - \eta v$, gives the same numbers here.
-> 3. 0.025: it halves twice, at epochs 11 and 21.
-> 4. Every unit in a hidden layer would compute the same output and receive the same gradient, so the units stay identical for ever and the layer acts as one unit. Small random starting weights, such as Xavier or He initialisation, make the units differ. A model with no hidden layer, such as the softmax code above, can start from zeros.
+> (b) $q = (-1, 1)$, $f = 1 + 1 = 2$, $2q = (-2, 2)$.
+>
+> $\nabla_W f$ has rows $(-2, 2)$ and $(2, -2)$.
+>
+> $\nabla_x f = (-2, -6)$.
 
-## Answer-key traps
+**The mistake that costs marks.** Forgetting one path for a shared variable. In $1/r$, putting the output where $r$ belongs (one official key did this).
 
-These come from keys that circulate for the past papers. Each one changes an answer.
+A check for the sigmoid graph: the final slope must equal $f(1 - f)$.
 
-- **XOR of $n$ inputs with one hidden layer** needs $2^{n-1}$ hidden units, one for each input pattern with an odd number of 1s. One key gives $2^n$, which is 64 for 6 inputs where the answer is 32.
-- **Deep XOR networks** are counted in two ways. Building each 2-input XOR from 3 perceptrons gives $3(n - 1)$ perceptrons in $2\lceil \log_2 n \rceil$ layers. Another key merges a unit into the next layer and gets one fewer (5 for XNOR of 3 inputs, against 6). Both networks work; draw the one you count.
-- **The MSE convention.** With $J = \frac{1}{2N}\sum(\hat{y} - y)^2$ the gradient is $\frac{1}{N}X^\top(\hat{y} - y)$, which is what the December 2025 key uses. With $J = \frac{1}{N}\sum$ the gradient doubles. Write down which one you use.
-- **The weight-matrix convention.** $W^\top x$ and $Wx$ give different numbers in a forward pass. One key uses $W^\top x$, which matches code like `Z1 = X @ W1`, where `W1` has one row per input. Say which one you use.
-- **The softmax gradient.** For softmax with categorical cross-entropy, $\partial L/\partial z_k = \hat{y}_k - y_k$. One key keeps only one term of the softmax derivative and ends with a different formula.
-- **Stationary points.** Where the gradient is 0, check the Hessian (the matrix of second derivatives) before calling the point a minimum. One older question's only stationary point is a saddle point (a minimum along one direction and a maximum along another), so its error has no minimum.
-- **High training loss on few samples** means the model is too simple (underfitting). More data does not lower the training loss, though one key says it does.
-- **Samples per parameter.** One key uses a rough guide of 5 to 10 training samples per parameter; another calls 15,910 parameters reasonable for 10,000 samples. Give the ratio and the overfitting risk whatever size you choose.
-- **A printed number that does not match.** One question prints a probability that its own weights do not give. Use the number the question gives, and note the mismatch if there is time.
+**Read again.** [The chain rule on one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), [one neuron trained by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/).
 
-## Occasional
+### Cross-entropy derivatives
 
-These were asked in 2 or 3 of the 7 papers. No practice questions here; read them once, and practise them if time is left.
+Asked in 2 of 7, 5 of 30 each: derive $\partial L / \partial z$ for binary (2023 regular) and categorical cross-entropy (2023 makeup). End-sem papers also ask why cross-entropy and not MSE for a classifier.
 
-| Topic | Papers | The usual question |
-| --- | --- | --- |
-| Forward pass and backpropagation by hand | 3 of 7 | Push one input through a 2-2-1 or 2-2-2 network with ReLU and sigmoid, find the loss, and update one weight by the chain rule or with momentum. It is the hand calculation of the network question in the new pattern, so practise it with the must-practise topics |
-| Error surfaces and learning-rate limits | 3 of 7 | Set the gradient to 0 to find a stationary point, use the Hessian to say whether it is a minimum, a maximum or a saddle, and find the best and the largest learning rate. Not asked since 2023 |
-| Reading Keras code | 3 of 7 | Describe a `Sequential` model: its layers, activations, optimizer line and `EarlyStopping` callback. Not asked since the papers moved to NumPy |
-| Deriving the loss gradient | 2 of 7 | Show that the gradient of the loss with respect to $z$ is $\hat{y} - y$ for a sigmoid with binary cross-entropy, or for softmax with categorical cross-entropy. Only asked in 2023, but every code question uses the result |
+Know by heart. Both end in prediction minus target. For binary cross-entropy:
 
-## A practice order
+$$
+\begin{aligned}
+\frac{\partial L}{\partial \hat{y}}
+&= \frac{\hat{y} - y}
+{\hat{y}(1 - \hat{y})}
+\end{aligned}
+$$
 
-1. The perceptron: the epoch table above, one more epoch with bipolar inputs, weights for a gate from one inequality per row, and the argument that no line separates XOR.
-2. MLPs: XOR and XNOR counts for $n$ from 3 to 7, with one hidden layer and deep; one network from a truth table; one network for a region.
-3. Gradient descent and linear regression: three steps on a one-variable function at a small and a large $\eta$; one batch step with the cost before and after; say which MSE convention you used.
-4. Logistic regression and metrics: one update step, two thresholds, and one binary and one 3-class confusion matrix.
-5. Softmax: logits to probabilities to loss, once with 3 classes and once with 5.
-6. The network question: a forward pass through a 2-2-1 network with ReLU and sigmoid, the BCE loss, one weight update by the chain rule, a parameter count, and ReLU against sigmoid.
-7. CNN numericals, in the lecturer's order: output sizes and parameter counts through the practice network above, the three first-layer traces (LeNet-5, AlexNet, ResNet), one gradient step on a kernel, then the receptive field. Then the problems shared in class, worked in the week 8 pages.
-8. NumPy code: write the five training loops from memory and check every line's shape. Then do the debugging practice above, and for each line of your own loops ask what a wrong sign, axis or missing term would do.
-9. Concepts and cases: overfitting and its fixes, the optimizers, the output layer and loss for a task, and two or three deployment cases with a calculation.
-10. If time is left: a computational graph, an error surface with the Hessian, the BCE gradient derivation, and reading a Keras model.
-11. In the last two days, sit the two 2025-26 papers in 2 hours each, and check every answer by working it out, not from the key.
+and $\partial \hat{y}/\partial z = \hat{y}(1 - \hat{y})$, which cancel. For [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), the softmax slopes are $\hat{y}_k(1 - \hat{y}_k)$ in its own logit and $-\hat{y}_j \hat{y}_k$ in another.
+
+**Practice question.** (a) Derive $\partial L/\partial z_k = \hat{y}_k - y_k$ for softmax with $L = -\sum_j y_j \ln \hat{y}_j$. (b) A sigmoid neuron has $z = -2$ and label 1. The slope of the loss in $z$ for binary cross-entropy and for half the squared error? What does the difference mean for training?
+
+> **Answers.** (a) $\partial L / \partial \hat{y}_j = -y_j/\hat{y}_j$. Add over all classes $j$, because $z_k$ moves every probability:
+>
+> $$
+> \begin{aligned}
+> \frac{\partial L}{\partial z_k}
+> &= -y_k(1 - \hat{y}_k) \\
+> &\quad + \sum_{j \ne k} y_j \hat{y}_k \\
+> &= -y_k + \hat{y}_k \sum_{j} y_j \\
+> &= \hat{y}_k - y_k
+> \end{aligned}
+> $$
+>
+> The last step uses the fact that a one-hot label adds to 1.
+>
+> (b) $\hat{y} = \sigma(-2) = 0.119$.
+>
+> Cross-entropy slope: $0.119 - 1 = -0.881$.
+>
+> Squared error slope:
+>
+> $$
+> \begin{aligned}
+> &-0.881 \times 0.119 \\
+> &\quad \times 0.881 = -0.092
+> \end{aligned}
+> $$
+>
+> The neuron is confidently wrong, and squared error gives a slope about ten times smaller, because the sigmoid is flat there. Cross-entropy cancels that factor and learns fast from bad mistakes.
+
+**The mistake that costs marks.** Stopping at $-y_k(1 - \hat{y}_k)$, which leaves out the other classes (the 2023 makeup key stops there).
+
+**Read again.** [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), [the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
+
+### What deep learning is
+
+Asked in 1 of 7: why deep learning for long audio or text (2024 makeup, 1 of 30).
+
+Know by heart. A [deep network](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) has several layers and learns its features from raw data, simple ones first, then combinations. It suits large sets of unstructured data (images, sound, text). On small tables, simpler models are often as good, cheaper and easier to explain.
+
+**Practice question.** For each, deep network or a simpler model, with one reason: (a) 800 rows of loan data with 10 columns; (b) 50,000 labelled audio clips.
+
+> **Answers.** (a) A simpler model such as logistic regression or a tree: few rows, columns already meaningful, easy to explain.
+>
+> (b) A deep network: raw sound has no ready columns, the layers learn features from short patterns up to words, and there is enough data.
+
+**Read again.** [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), [a tour of the networks](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/), [data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/), [why deep learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
+
+---
+
+When the blocks are done, sit the [practice paper](/library/ai-ml-course/semester-1/mid-sem-revision/06-deep-neural-networks-practice-paper/) with a clock.
