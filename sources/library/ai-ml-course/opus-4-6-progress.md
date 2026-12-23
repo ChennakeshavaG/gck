@@ -75,7 +75,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] deep-neural-networks/week-01: week page and link check
 - [x] deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron
 - [x] deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line
-- [ ] deep-neural-networks/week-02/03-how-a-perceptron-learns
+- [x] deep-neural-networks/week-02/03-how-a-perceptron-learns
 - [ ] deep-neural-networks/week-02/04-xor-and-the-activation-function
 - [ ] deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary
 - [ ] deep-neural-networks/week-02: week page and link check
