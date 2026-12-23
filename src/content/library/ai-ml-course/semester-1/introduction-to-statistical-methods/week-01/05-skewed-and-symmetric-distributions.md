@@ -1,67 +1,109 @@
 ---
-title: "[Draft] Symmetric and skewed data: reading the shape from mean, median and mode"
+title: "Symmetric and skewed data: reading the shape from mean, median and mode"
 date: 2026-10-24
-description: "How the mean, the median and the mode show whether a data set is balanced or trails off in a long tail on one side, which side the tail is on, what that tells a teacher about a class's marks, and where the reading fails."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How the order of mean, median and mode tells you whether data leans left, right or neither, and which measure to report."
 ---
 
-The shape of a column decides which single number describes it fairly, and how its outliers are found ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). In the energy data of the first Machine Learning assignment, a few large readings pull the target's mean up to 98 Wh while its median stays at 60 Wh ([Q1: the data and its faulty sensors](/library/ai-ml-course/semester-1/introduction-to-machine-learning/assignment-1/01-the-data-and-its-faulty-sensors/)). The three centres of the earlier posts are enough to read the shape without drawing it: the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) is the total divided by the count, the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) is the value that turns up most often, and the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) is the middle value once the data are sorted.
+You have one column of numbers and three summaries of it: the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) (total divided by count), the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) (the value that turns up most often) and the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) (the middle value of the sorted data). Sometimes all three agree. Sometimes they do not, and the way they disagree tells you the shape of the data without drawing it.
+
+That shape helps you decide which single number describes the column fairly, and how its [outliers are looked for](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/). In the [energy data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/assignment-1/01-the-data-and-its-faulty-sensors/) of the first Machine Learning assignment, a few large readings pull the target column's mean up to 98 Wh while the median stays at 60 Wh. Those two numbers alone say that something lopsided is going on.
 
 ## The shape of a data set
 
-A **distribution** says how often each value comes up ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). A dot plot draws it with one dot per value, stacking dots of the same value. A histogram counts the values in ranges and draws the counts as bars ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)); with many values and narrow ranges, the outline of the bars becomes a smooth curve. The highest point of the shape is its **peak**, and the value there is the mode. A **tail** is a side of the shape where the values thin out.
+The [distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) of a data set is how often each value comes up. A dot plot makes this visible: one dot per value, with equal values stacked. A [histogram](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) counts values in ranges and draws the counts as bars. When you have many measured values and narrow ranges, the outline of the bars gets close to a smooth curve.
+
+Two features of the shape matter here. A **peak** is a high point. The value under the highest peak is the mode. A **tail** is a side of the shape where values thin out and trail away.
+
+The figure below shows three sets of 25 values on the same axis. Lines mark the mode, median and mean of each set, and the three are also written beside each name in their order from left to right. Look at where the three lines fall relative to the peak and the tail.
 
 ```figure
 shapes
-Three sets of 25 values on one axis. The middle set piles up evenly about 7. The top set peaks at 3 and trails off to the right; the bottom set is its mirror image. Beside each name, the three measures are written in the order they sit from left to right.
+Three dot plots on the same axis, showing right skew, symmetric and left skew, with mode, median and mean marked on each.
 ```
 
-A **symmetric** distribution has two matching sides. A **skewed** distribution has one long tail, and it is named after the side of that tail: **right skew (positive)** when the tail runs to the right, towards larger values, and **left skew (negative)** when it runs to the left, towards smaller ones. In a symmetric set the three measures sit together. In a skewed set they usually spread apart in the order shown, when the set has one peak and a smooth shape.
+The top set has its peak at 3 and a long tail stretching to the right, out to 11. Its mode is 3, its median is 4, and its mean is 4.56. The middle set piles evenly about 7, and all three measures are 7. The bottom set is a mirror image of the top: its mean is 9.44, its median is 10, and its mode is 11.
 
-## Symmetric: the three measures agree
+A set whose two sides match is called **symmetric**. A set with one long tail is called **skewed**, named after the side of the long tail:
 
-A first guess at what symmetric means is that half the values lie on each side of the centre. The symmetric set has 10 values below 7 and 10 above, but the right-skewed set also has 10 below its median of 4 and 10 above. Every data set does, counted by position in the sorted list, because the median is the middle of that list. So a class in which half the students did well and half did not can have marks of any shape.
+- **Right skew** (also called **positive skew**): the tail stretches to the right, towards larger values.
+- **Left skew** (also called **negative skew**): the tail stretches to the left, towards smaller values.
+
+In a symmetric set with one peak, the three measures sit together. In a skewed set with one peak and a smooth shape, they usually spread apart in the order shown in the figure.
+
+## What symmetric really means
+
+Here is a question before you look at the next figure. Suppose half the values of a set lie below its centre and half above. Does that make the set symmetric?
 
 ```figure
 mirror
-Both sets have 10 values below the median and 10 above. Only the top one is a mirror image: its furthest values lie 4 below and 4 above the median, against 2 below and 7 above in the skewed set.
+A symmetric set and a right-skewed set, each with 10 values on each side of the median. Only the symmetric set reaches equally far on both sides.
 ```
 
-A distribution is symmetric when one side is a mirror image of the other about a centre line: for every value a given distance below the centre there is one the same distance above it. It is a third meaning of the word, after the [symmetric binary attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) and the [symmetric matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/).
+No. Every data set has as many places in the sorted list before the middle as after it, because the median is defined that way. The symmetric set has its median at 7, with 10 values below and 10 above. But the right-skewed set also has 10 values on each side of its median at 4. The difference is in how far those values reach: the symmetric set stretches 4 below and 4 above the median, while the skewed set stretches 2 below and 7 above. So a class where half did well and half did not can have marks of any shape.
 
-In a symmetric set with one peak, the three measures meet at the centre. The mode is there because the peak is there. The median is there because the mirror puts as many values on one side as on the other. The mean is there because each deviation below the centre is matched by one of the same size above it, so the deviations add up to zero, which is what makes a point the mean ([The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/)).
+**Symmetric**, exactly, means one side is a mirror image of the other about a centre line. For every value a given distance below the centre, there is one the same distance above it.
 
-The bell-shaped **normal distribution** ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)) is the symmetric shape met most often, but many others are symmetric too: the middle set above is a triangle, and the quiz marks further down have two peaks. Symmetric marks with one peak are the easiest to grade: most students sit near the average, a few score very high or very low, and no extreme value pulls the measures apart.
+This is the third meaning of "symmetric" you have met. The other two are the [symmetric binary attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) and the [symmetric matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/).
 
-## Right skew (positive): a long tail to the right
+Why do the three measures meet at the centre in a symmetric set with one peak?
+
+- **Mode.** A single peak has no mirror partner, so it can only sit at the centre.
+- **Median.** There are as many values on one side as on the other, by the mirror property.
+- **Mean.** Each deviation below the centre is matched by an equal deviation above it. The [deviations from the mean add to zero](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), and only the mean has that property, so the mean is at the centre.
+
+If the set is symmetric with two peaks, the mean and median still sit at the centre, but the mode does not (there are two modes, one on each side).
+
+The other way round does not hold: three equal measures do not prove symmetry. [Two data sets can share the same mean, median and mode and still differ](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/), and one of them need not be symmetric at all.
+
+The [**normal distribution**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) is bell-shaped and is one symmetric shape among many. The middle set in the figure above is a triangle, not a bell. Later in this post you will see quiz marks that are symmetric with two peaks. All three are symmetric, but only the bell is normal.
+
+When a class's marks are symmetric with one peak, a teacher sees most students near the average, a few very high or very low, and no extreme value pulling the measures apart.
+
+## Right skew
+
+In the right-skewed set from the figure, are there more values on the right or on the left?
 
 ```figure
 tail
-The right-skewed set split two ways. A line at the mode has 15 values to its right, only 3 to its left, and 7 on it. A line at the mean has 15 values below it and 10 above.
+The right-skewed 25 values split at the mode and again at the mean, showing different counts on each side.
 ```
 
-Both counts are true. More values lie to the right of the peak than to its left, because the long tail is on the right. Yet the values are densest on the left: 19 of the 25 lie between 2 and 5, and more than half lie below the mean. The skew is named after neither count. It is named after the long tail, which runs from 6 to 11 and holds only 6 values, thinly spread.
+It depends on the line. At the mode (3), there are 3 values to the left, 7 on it, and 15 to the right. At the mean (4.56), there are 15 below and 10 above. Both counts are true.
 
-The order mode < median < mean comes from how each measure uses the values. The mode stays at the peak whatever happens in the tail. The median depends only on which value is in the middle position: the tail puts more values above the peak than below it, so the 13th of the 25 sorted values is a 4, one step above the peak at 3. The mean uses the size of every value, so a value far out in the tail pulls it up. Moving the 11 one step further out, to 12, raises the mean by $1/25 = 0.04$ and leaves the mode and the median where they are.
+The values are densest on the left: 19 of the 25 lie between 2 and 5. The skew is named after neither count, only after the long tail. Here the tail runs from 6 to 11, holding just 6 values, thinly spread.
 
-Response times of a web service are a familiar right-skewed set: most requests take a few milliseconds and a few take seconds. The mean latency sits above the median, which is why dashboards show p50, the median, and p99, the time that 99 percent of requests stay under, more often than the average.
+Why is the order mode $<$ median $<$ mean in this set?
 
-## Left skew (negative): the mirror image
+- **Mode** stays at the peak. As long as no tail value turns up as often as 3 does, the mode does not move.
+- **Median** depends only on position. There are more values above the peak than below it, so the 13th of 25 lands at 4, one step above the peak.
+- **Mean** uses the size of every value. Far values in the tail pull it upward. The total is 114, and $114 / 25 = 4.56$.
 
-A left-skewed set is the same picture reflected. The peak is on the right, the long tail runs to the left, and the order turns round to mean < median < mode. In the bottom panel of the first figure the mean is 9.44, the median 10 and the mode 11.
+To see how sensitive the mean is: if the 11 moved to 12, the mean would rise by $1/25 = 0.04$. The mode and the median would not change at all.
 
-"Negative" names the direction of the tail along the number line, towards smaller numbers. No value needs to be below zero: marks out of 100 can be left-skewed with every mark between 0 and 100.
+A familiar case of right skew: response times of a web service. Most requests finish in a few milliseconds, but a few take seconds. The mean sits above the median, pulled by those slow requests. This is why dashboards often show p50 (the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/), the time half the requests stay under) and p99 (the time 99 percent of requests stay under), along with or in place of the average.
+
+## Left skew
+
+Left skew is the same picture reflected. The peak is on the right, the long tail stretches to the left, and the order is mean $<$ median $<$ mode. The bottom set in the shapes figure has mean 9.44, median 10, mode 11.
+
+"Negative" refers to the direction of the tail on the number line, towards smaller numbers. Does negative skew need negative values? No. Marks from 0 to 100 can be left-skewed without any value falling below zero.
 
 ## Reading the shape from three numbers
 
-For a smooth set with one peak, the three measures usually show the shape without a drawing. Each row lists them in the order they sit on the axis:
+For smooth data with one peak, here is the usual order of the three measures from left to right:
 
 | Shape | From left to right |
-| --- | --- |
-| right skew (positive) | mode < median < mean |
-| symmetric | mean = median = mode |
-| left skew (negative) | mean < median < mode |
+|---|---|
+| Right skew | mode, median, mean |
+| Symmetric | all equal |
+| Left skew | mean, median, mode |
 
-The same rule is often written from the largest down, as mean > median > mode for a right skew. The demo draws marks out of 100 as a smooth curve and moves its long tail from the left side to the right. Before dragging the slider, predict which of the three lines moves furthest from the peak as the tail grows.
+The same rule is sometimes written from the largest down: mean $>$ median $>$ mode for a right skew. When the mode and the median are hard to tell apart or equal, comparing the mean against the median still gives the lean.
+
+As the tail grows longer, which of the three lines ends up furthest from the peak?
+
+The demo below shows marks out of 100 as a smooth curve. Drag the slider to move the long tail from the left side, through the symmetric position, to the right side. The mode is dotted, the median is dashed, and the mean is solid, with their values shown above.
 
 ```js canvas title="Move the long tail" size=340x320 hide-code
 // Marks out of 100, drawn as a smooth curve. The slider moves the long
@@ -259,132 +301,202 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 //
 draw();
 ```
 
-The mean moves furthest, towards the tail, and the median stays between the mode and the mean. The three meet only when the curve is symmetric.
+The mean ends up furthest from the peak, on the side of the tail. The median sits between the mode and the mean. All three meet, at 50, only at the symmetric position. With the slider fully to the right: the mode is about 14.3, the median about 20.1, and the mean about 22.2.
 
-The server failures of [The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) are a real case: the number of failures on each of 13 days. Work out the three measures before reading the figure, and say which way the counts lean.
+## A real case: server failures
+
+The [13 daily counts of server failures](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) are a good set to work by hand. Before you look at the figure, try working out the mode, the median and the mean yourself. Which way do the counts lean?
 
 ```figure
 servers
-The three measures of the 13 daily counts, step by step. The mode and the median are both 3, and the mean, 4.85, lies to their right.
+Thirteen daily failure counts sorted, with the mode, median and mean found step by step, then compared on a dot plot.
 ```
 
-With mean > median = mode, the counts lean to the right, and one value causes it: the 26. With 8 in its place the mean falls to $45/13 \approx 3.46$, and the mode and the median stay at 3. In a small set of whole numbers two measures are often equal, and the third still shows the lean.
+Sorted, the counts are 0, 1, 2, 2, 3, 3, 3, 3, 3, 4, 6, 7, 26. The mode is 3, which appears five times. The median is the 7th value, also 3. The mean is $63 / 13 \approx 4.85$.
+
+Mean $>$ median $=$ mode: the counts lean right. That lean is mostly the work of one value, the 26. If you replaced the 26 with 8, the mean would drop to $45 / 13 \approx 3.46$, while the mode and median would stay at 3.
+
+With small sets of whole numbers, two of the three measures are often equal. The third still shows the lean.
 
 ## Two or more peaks
 
-A set can have more than one peak. **Bimodal** data has two distinct modes, and **multimodal** data has more than two ([The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) met a set with two modes). Two peaks usually mean that two groups are mixed in one column.
+A set is **bimodal** when it has [two modes](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/). For a shape, the word is also used for two separate peaks, even when they are not the same height. **Multimodal** means more than two peaks. Two peaks often mean two groups mixed in one column, though not always.
+
+Suppose a quiz was given to 20 students, and about half of them had already covered the topic. Where does the mean fall?
 
 ```figure
 peaks
-Quiz marks of 20 students, about half of whom had covered the topic. The mean and the median are both 5.5, in the valley between the two groups, where nobody scored.
+Quiz marks out of 10 for 20 students, with two modes at 3 and 8 and the mean and median both in the empty valley at 5.5.
 ```
 
-The three-measure rule does not apply to such data. This set is symmetric, so the mean equals the median, yet neither describes a typical student, and there are two modes in place of one. For one variable with several peaks, the useful summary is the peaks themselves, or each group described on its own once the groups are known.
+The modes are 3 and 8, with four students at each. Nobody scored 0, 5 or 6. The mean and the median are both 5.5, sitting in the valley between the two peaks, where nobody actually scored.
 
-A table with several columns raises a separate point. Each column has its own shape and its own three measures, and they are worked out one column at a time, the univariate analysis of [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
+The set is symmetric, so mean equals median. But neither describes a typical student. There are two modes, not one, and the order rule does not apply.
 
-## The empirical relation between the three
+A useful summary for one variable with several peaks is the peaks themselves, or each group on its own once the groups are known. This is a different matter from a table with several columns: each column has its own shape and its own three measures, worked out one column at a time, which is [univariate analysis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
 
-For data that are symmetric or moderately skewed, the three measures are often seen to keep about the same spacing:
+## The empirical relation
+
+For data with one peak that is symmetric or moderately skewed, the three measures often keep about the same spacing:
 
 $$
-\text{mode} \approx 3\,\text{median} - 2\,\text{mean}
+\text{mode} \approx
+  3\,\text{median}
+  - 2\,\text{mean}
 $$
 
-Here the mode, median and mean are the three measures of one data set. This is an **empirical relationship**: one supported by experiment and observation again and again, but not proved by theory, so it is a rule of thumb. Rearranged, it says $\text{mean} - \text{mode} \approx 3\,(\text{mean} - \text{median})$: the median lies about a third of the way from the mean to the mode. For the right-skewed set of the first figure it gives
+Here $\approx$ means "about equal to", and all three measures come from one and the same data set. This is an **empirical relationship**: supported by observation many times, not proved by theory, so it is a rule of thumb.
+
+Rearranged, it says:
 
 $$
 \begin{aligned}
-3 \times 4 - 2 \times 4.56 &= 12 - 9.12 \\
-&= 2.88
+\text{mean} - \text{mode}
+  &\approx 3\,(\text{mean} \\
+  &\quad - \text{median})
 \end{aligned}
 $$
 
-which is close to the actual mode of 3. On heavily skewed data, and on data with an unusual shape, the relation can be far off.
+The median lies about a third of the way from the mean to the mode.
+
+For the right-skewed set in the shapes figure, the median is 4 and the mean is 4.56:
+
+$$
+\begin{aligned}
+3 \times 4 - 2 \times 4.56
+  &= 12 - 9.12 \\
+  &= 2.88
+\end{aligned}
+$$
+
+That is close to the actual mode of 3. The relation can be far off for heavily skewed data and for unusual shapes such as two peaks or separate clusters.
 
 ## Which measure to report
 
-The shape alone does not choose the measure. Two things decide it: the shape, and the question being asked. As a rule of thumb, the mean suits symmetric and moderately skewed data, and the median suits heavily skewed data, because a long tail pulls the mean away from where most values lie while the median stays among them.
+Two things decide which measure to report: the shape of the data, and the question you are answering. Skew alone cannot decide.
 
-The question matters as much. For the server failures, a typical day has 3 failures, as the median and the mode both say. Planning repair work for a 30-day month needs the total number of failures to plan for, and only the mean gives it: $30 \times 4.85 \approx 145$ failures, against 90 if the median were used. The bad day with 26 failures is part of that total, so a measure that leaves it out gives the wrong answer to this question.
+As a rule of thumb for data with one peak: use the mean for symmetric or moderately skewed data, and use the median for heavily skewed data, since a long tail pulls the mean away from where most values lie, while the median stays among them.
 
-One column has one shape: right skew, left skew, symmetric, or a shape none of these words fits, such as two peaks. It cannot be skewed both ways at once. Two columns of one table can have different shapes, and each is read on its own.
+The server failures are skewed. How many repairs should you plan for in a 30-day month?
 
-## Exam marks: what each shape tells a teacher
+For the typical day, the answer is 3 failures, by both the median and the mode. But for the total over the month, only the mean gives the right answer: $30 \times 63/13 \approx 145$ failures, if the month is like these 13 days. Using the median instead would give $30 \times 3 = 90$, which is too few. The day with 26 failures is part of the total. A measure that ignores it answers this question wrongly.
 
-The shape of a class's marks tells a teacher something about the paper before any answer script is read. In the figure each paper has ten questions of 10 marks, with no part marks, so every mark out of 100 is a multiple of 10. Before looking: on the easy paper, where the peak is at the high marks, did most students score above the mean or below it?
+Can one column be skewed both ways? No. One column has one shape: right skew, left skew, symmetric, or something none of these words fits, such as two peaks. Two columns of one table can have different shapes, each read on its own.
+
+## Exam marks
+
+The shape of a class's marks tells a teacher about the paper before any individual answer is read. Consider 30 students who sat two papers. Each paper has ten questions of 10 marks, no part marks, so every mark is a multiple of 10 from 0 to 100.
+
+An easy paper has its peak at the high marks. Did most students score above the mean or below it?
 
 ```figure
 marks
-Marks of 30 students on two papers. Under each mark, the count is how many students got it. The mode is a mark, 80 on the easy paper; its bar of 9 is how many students got 80.
+Histograms of 30 students on an easy paper and a hard paper, with mode, median and mean marked on each.
 ```
 
-In a histogram the horizontal axis holds the values, here the marks, and the vertical axis holds the frequency, the number of students with each mark. The mode is read on the horizontal axis.
+Reading a histogram: the horizontal axis shows the values, here marks. The vertical axis shows the frequency, here the number of students. The mode is read on the horizontal axis: 80 is a mark. The bar's height of 9 is how many students got 80, not the mode.
 
-The easy paper gives left-skewed marks. The peak is at 80, and a few low marks form a long tail down to 10. They pull the mean down to 68, below the median of 75, so 20 of the 30 students scored above the mean. A teacher reads this as a paper most of the class handled well, and looks at the few low scores one by one. Grading is harder at the top, where many students sit close together.
+On the easy paper, the mode is 80, the median is 75, and the mean is 68. The order is mean $<$ median $<$ mode: left skew. A few low marks, with the tail down to 10, pull the mean below the median. 20 of the 30 students scored above the mean and 10 below it. For a teacher, this says most of the class handled the paper well, and the few low scores are worth looking at one by one. Grading is harder at the top, since many students sit close together.
 
-The hard paper is the mirror image, a right skew. The peak is at 20, and a few strong students form a tail up to 90 that pulls the mean up to 32, above the median of 25. Twenty of the 30 scored below the mean. A teacher asks why: whether the paper was too hard or a topic was not taught well enough, and sets the grades with that in mind. In both cases the shape leads to a decision, which is what statistics is for.
+On the hard paper, the mode is 20, the median is 25, and the mean is 32. The order is mode $<$ median $<$ mean: right skew. A few strong students, with the tail up to 90, pull the mean above the median. 20 of the 30 students scored below the mean and 10 above it. A teacher would ask: was the paper too hard, or was a topic not taught well enough? Grades are set with that in mind.
 
-## A data set that breaks the rule
+In general, when the mean is below the median, at least half the values are above the mean, as on the easy paper. When the mean is above the median, at least half are below it, as on the hard paper. In both cases the shape leads to a decision, which is the purpose of statistics.
 
-The order of the three measures usually holds for smooth data with one peak, and it is a rule of thumb, not a theorem. The median does not always lie between the mean and the mode. Seven values show this: three zeros, then 85, 87, 88 and 89. They could be the daily output of a system that was down for three days.
+## A set that breaks the rule
+
+The order of the three measures is the usual one for smooth data with one peak. It is a rule of thumb, not a theorem, and it can fail even with a single peak.
+
+Must the median lie between the mean and the mode?
+
+Seven values: 0, 0, 0, 85, 87, 88, 89. These could be the daily output of a system that was down for three days.
 
 ```figure
 zeros
-The three measures of the seven values, step by step. The median, 85, lies outside the stretch from the mode, 0, to the mean, 49.86.
+Seven values with mode 0, median 85 and mean 49.86, shown step by step and on a number line where the median falls outside the stretch from mode to mean.
 ```
 
-By the mean against the median, $49.86 < 85$, the set is left-skewed: its tail, the three zeros, lies on the left, far below the cluster from 85 to 89. A second check agrees. The **sample skewness**, the usual single number for skew, is built from the cubed deviations from the mean. Cubing keeps each deviation's sign and makes far values count much more than near ones. The three zeros give $3 \times (-49.86)^3 \approx -371{,}800$, the four large values give about $+210{,}100$, and the sum is negative, which means a left skew.
+The mode is 0 (three times), the median is the 4th value, 85, and the mean is $349 / 7 \approx 49.86$. The order is mode $<$ mean $<$ median. The median is outside the stretch from the mode to the mean, so the answer is no.
 
-The mean against the mode points the other way, $0 < 49.86$. The rule breaks because this set has no smooth single peak: it is two separate clusters, and "skewed" describes it only loosely. The empirical relation fails as well. Its right side, three times the median less twice the mean, works out as
+Comparing the mean against the median: $49.86 < 85$, which points to a left skew. The tail is the three zeros, far below the cluster of 85 to 89.
+
+A second check is the **sample skewness**, the usual single number for skew. It is built from the cubed deviations from the mean, and it carries the sign of their sum. It is positive for a right skew, negative for a left skew, and 0 for a symmetric set. Why cubes? A cube keeps the sign of the deviation, and far values count much more than near ones. For this data, the three zeros contribute together about $-372{,}000$ to the sum, the four large values contribute about $+210{,}000$, and the total is about $-162{,}000$. The sign is negative: left skew.
+
+A simpler number for skew is $(\text{mean} - \text{mode})$ divided by the [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/). This needs a single mode. When it is positive, the mean lies to the right of the mode. Here it is positive ($49.86 > 0$), which points to a right skew, against the other two checks.
+
+Its sign comes from comparing the mean against the mode, $0 < 49.86$, so that comparison points to a right skew too. The checks disagree.
+
+The reason is that there is no smooth single peak. The data form two separate clusters, and "skewed" fits only loosely.
+
+The empirical relation fails too:
 
 $$
 \begin{aligned}
-3 \times 85 &= 255 \\
-2 \times 49.86 &= 99.72 \\
-255 - 99.72 &\approx 155.3
+&3 \times 85 - 2 \times 49.86 \\
+  &= 255 - 99.72 \\
+  &= 155.28
 \end{aligned}
 $$
 
-which is nowhere near the mode of 0. Other orders occur too, such as mean < mode < median; building one is a question at the end.
+The actual mode is 0, nowhere near 155.28. Other orderings occur as well: mean $<$ mode $<$ median is one (see question 4 at the end).
 
 ## Removing the zeros first
 
-The three zeros look like outliers to drop before deciding anything. An outlier is a value far from the rest, and it may be an error or a true case: only checking tells which ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)). Here three of the seven values are zeros, which is a cluster, not one stray point. If they are days the system was down, they are the days a manager most wants to know about, and removing them would hide them. They come out only if a check shows they are errors, such as a meter that recorded nothing while the system ran.
+Are the three zeros outliers, to be dropped before anything else? An [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) is a value far from the rest, either an error or a true case. Only checking tells you which.
 
-Two data sets can also share all three measures and still differ, which is the subject of [Same mean, median and mode, different data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/).
+Three of seven values form a cluster, not one stray point. If they are days the system was down, those are the days a manager most wants to know about. Removing them hides them. They should be removed only if a check shows an error, such as a meter that recorded nothing while the system ran.
+
+Next: [two sets can share all three measures and still differ](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/).
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|---|---|
+| $\approx$ | "about equal to" |
+| $<$ | "less than" |
+| $>$ | "greater than" |
 
 ## What to remember
 
-- A skew is named after the side of its long tail: right skew (positive) has the tail towards larger values, left skew (negative) towards smaller ones.
-- For a smooth set with one peak, the usual order from left to right: right skew mode < median < mean, symmetric all three equal, left skew mean < median < mode. The mean is pulled furthest towards the tail.
-- Half the sorted values before the median and half after it is true of every data set. Symmetric means one side mirrors the other, and the normal distribution is one symmetric shape among many.
-- In left-skewed marks most students scored above the mean; in right-skewed marks most scored below it.
-- The order rule and $\text{mode} \approx 3\,\text{median} - 2\,\text{mean}$ are rules of thumb. They can fail, and often do for data with two peaks or separate clusters.
-- The measure to report depends on the shape and on the question: the median for a typical value of heavily skewed data, the mean for a total.
-- A cluster of odd values is checked before anything is removed.
+- Skew is named after the side of the long tail. Right (positive): towards larger values. Left (negative): towards smaller values.
+- Smooth data, one peak, usual order from left to right: right skew mode $<$ median $<$ mean. Left skew mean $<$ median $<$ mode. Symmetric: all equal. The mean ends up furthest towards the tail.
+- As many sorted places before the median as after it: true of every set. Symmetric means one side mirrors the other. The normal distribution is one symmetric shape among many.
+- Mean below median: at least half the values are above the mean, as on the easy paper. Mean above median: at least half are below it, as on the hard paper.
+- The order, and $\text{mode} \approx 3\,\text{median} - 2\,\text{mean}$: rules of thumb. They often fail with two peaks or separate clusters.
+- Which to report depends on shape and question. Median for a typical value of heavily skewed data. Mean for a total.
+- A cluster of odd values: check before removing anything.
 
 ## Test yourself
 
-1. Marks on a test have mean 62, median 70 and mode 74. Name the shape, say which side the long tail is on, and say whether most students scored above or below the mean.
-2. Seven commute times, in minutes: 12, 14, 14, 15, 16, 18, 41. Find the mode, the median and the mean, name the shape, and say which measure describes a typical day.
+1. Marks on a test: mean 62, median 70, mode 74. What is the shape, which side is the long tail on, and did at least half the students score above the mean?
+
+2. Seven commute times in minutes: 12, 14, 14, 15, 16, 18, 41. Find the mode, median, mean and shape. Which measure describes a typical day?
+
 3. Find the error: "Half the values lie below the median and half above it, so the data are symmetric."
-4. Build a set of nine whole numbers whose measures come in the order mean < mode < median.
-5. The energy target of the Machine Learning assignment has a median of 60 Wh and a mean of 98 Wh. Name the shape. Then work out $3 \times \text{median} - 2 \times \text{mean}$ and say why it cannot be the mode.
-6. Sketch a left-skewed curve from memory. Mark the mode, the median and the mean in their order, and mark the long tail.
+
+4. Build nine whole numbers where mean $<$ mode $<$ median.
+
+5. The [energy target](/library/ai-ml-course/semester-1/introduction-to-machine-learning/assignment-1/01-the-data-and-its-faulty-sensors/) of the Machine Learning assignment has median 60 Wh and mean 98 Wh. What is the shape? Work out $3 \times \text{median} - 2 \times \text{mean}$. Why can the result not be the mode?
+
+6. Sketch a left-skewed curve from memory. Mark the mode, median, mean and the long tail.
 
 > **Answers.**
 >
-> 1. Left skew (negative), since mean < median < mode. The tail is on the left, towards low marks. At least half the students scored above the mean: the median, 70, is above it, so at least half the marks are 70 or more.
-> 2. Mode 14, median 15 (the 4th of 7), mean $130/7 \approx 18.57$. Mode < median < mean, so the times are right-skewed, pulled by the one slow day of 41 minutes. The median, 15, describes a typical day; the total time over the seven trips needs the mean.
-> 3. Every data set has half its sorted values on each side of the median, because that is what the median is. Symmetric means one side mirrors the other: the right-skewed set of the first figure has 10 values on each side of its median and is not symmetric.
-> 4. One answer: 0, 2, 9, 9, 10, 11, 12, 13, 14. The mode is 9, the median is the 5th of 9 values, 10, and the mean is $80/9 \approx 8.89$. The two low values pull the mean below the mode.
-> 5. The mean is above the median, so the target is right-skewed. The relation gives $3 \times 60 - 2 \times 98 = -16$ Wh, and no reading is below 10 Wh. The target is heavily skewed (its skewness is 3.32), and the relation holds only for data that are symmetric or moderately skewed.
-> 6. The peak sits towards the right and the curve trails off in a long tail to the left. From left to right the lines are the mean, the median and the mode, with the mode at the peak.
+> 1. Left skew (negative), because mean $<$ median $<$ mode. The long tail is on the left, towards low marks. Yes: at least half the marks are 70 or more (at or above the median), and 70 is above 62.
+>
+> 2. Mode 14. Median 15, the 4th value. Mean $130 / 7 \approx 18.57$. Mode $<$ median $<$ mean: right skew, pulled by the 41. A typical day is described by the median, 15 minutes. For the total time over the seven trips, you need the mean.
+>
+> 3. Having half the values on each side of the middle is true of any sorted list, by the definition of the median. Symmetric means one side is a mirror image of the other. The right-skewed set in the shapes figure has 10 values on each side of its median and is not symmetric.
+>
+> 4. One answer: 0, 2, 9, 9, 10, 11, 12, 13, 14. Mode 9. Median is the 5th value, 10. Mean $80 / 9 \approx 8.89$. The two low values pull the mean below the mode.
+>
+> 5. Right skew, because the mean is above the median. $3 \times 60 - 2 \times 98$ is $180 - 196 = -16$ Wh. No reading is below 10 Wh, so a mode of $-16$ is impossible. The data are heavily skewed (skewness 3.32), and the empirical relation is for symmetric or moderately skewed data.
+>
+> 6. The peak is towards the right, the long tail stretches to the left. From left to right: mean, median, mode, with the mode at the peak.
 
 ## Figures
 
