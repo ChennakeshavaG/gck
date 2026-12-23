@@ -90,7 +90,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-04/02-from-regression-to-classification
 - [x] deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression
 - [x] deep-neural-networks/week-04/04-binary-cross-entropy
-- [ ] deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand
+- [x] deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand
 - [x] deep-neural-networks/week-04/06-judging-a-classifier
 - [ ] deep-neural-networks/week-04: week page and link check
 - [x] deep-neural-networks/week-05/01-from-two-classes-to-many

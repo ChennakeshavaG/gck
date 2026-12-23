@@ -1,62 +1,78 @@
 ---
-title: "[Draft] Batch, stochastic and mini-batch, and SGD worked by hand"
+title: "Batch, stochastic and mini-batch, and SGD worked by hand"
 date: 2026-11-22
-description: "Gradient descent can update the weights after all the examples, after one random example, or after a small batch. Two steps of stochastic gradient descent worked by hand on four students show what one step does to every prediction, and why the loss can rise before it falls."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The three ways to time a weight update, two SGD steps worked through, and the same neuron in NumPy."
 ---
 
-The neuron of this week is now complete: a linear score, the sigmoid, and binary cross-entropy as the loss, whose slope for one example is $(\hat{y} - y)\,x$ ([Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)). Training moves the weights with the same rule as before:
+The [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) put together a complete neuron for binary classification: a weighted sum, the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) to squeeze it into a probability, and binary cross-entropy as the loss. It also showed that the slope of the loss for one example simplifies to $(\hat{y} - y)\,x$, because the sigmoid's derivative cancels part of the cross-entropy's derivative.
+
+That slope feeds into the [update rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/):
 
 $$
-w_{\text{new}} = w_{\text{old}} - \eta \, \frac{\partial J}{\partial w}
+\begin{aligned}
+w_{\text{new}} &= w_{\text{old}}
+  - \eta \, \frac{\partial J}{\partial w}
+\end{aligned}
 $$
 
-Here $\eta$ (eta) is the learning rate and $\partial J / \partial w$ is the gradient, the slope of the cost $J$ for each weight. The rule is the same whatever the loss: mean squared error for regression, binary cross-entropy for two classes, or categorical cross-entropy for many classes (week 5). What it leaves open is how many examples go into one gradient before the weights move.
+$\eta$ (eta) is the [learning rate](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/), and $\partial J / \partial w$ is the gradient: the slope of the cost $J$ with respect to each weight. The same rule works for any loss that has a slope: mean squared error for regression, binary cross-entropy for two classes, and categorical cross-entropy for many classes (covered in [week 5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)).
+
+What the rule leaves open is this: how many examples go into one gradient before the weights move? There are three answers.
 
 ## Three kinds, one difference
 
+All three kinds use the same gradient formula. The only thing that changes is the moment the weights are updated. This was introduced for linear regression in an [earlier post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/); here the same idea applies to the sigmoid neuron.
+
+**Batch gradient descent** computes the gradient of every record in the data, averages them, and makes one update. This is what the [matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) and the [three-patient walk-through](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/) used.
+
+**Stochastic gradient descent (SGD)** picks one record at random, computes the gradient from that record alone, and updates the weights immediately. Then it picks another. "Stochastic" means random. The [perceptron rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) already worked this way: one example at a time.
+
+**Mini-batch gradient descent** splits the records into batches of $B$ records. $B$ is called the **batch size**. For each batch, it averages the gradients of its $B$ records and makes one update.
+
+An [epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) is one pass over all $N$ records. With 100 records, one epoch gives 1 update for batch, 100 updates for SGD, and 4 updates for mini-batch with $B = 25$.
+
 ```figure
 strip
-One pass over 100 records, cut three ways. The highlighted part is what one update reads, and each short mark under a strip is one update.
+One pass over 100 records, cut three ways. The highlighted part is what one update reads. Short marks under a strip are updates.
 ```
-
-The three kinds of gradient descent use the same gradient formula and differ only in when the weights are updated ([Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/) teaches them for linear regression).
-
-- Batch gradient descent averages the gradients of all $N$ records, then updates once ([All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/)). Every worked gradient descent run so far (week 3, and [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/)) was batch; the perceptron rule of week 2 already updated after each example, as SGD does.
-- **Stochastic gradient descent (SGD)** takes one record at random and updates the weights at once from that record alone, then takes another. "Stochastic" means random.
-- **Mini-batch gradient descent** cuts the records into batches of $B$ records, the **batch size**, and updates once per batch from the average gradient of its records.
-
-An epoch is one pass over all $N$ records ([The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/#epochs-one-pass-over-the-data)). With 100 records, an epoch is 1 update for batch, 100 for SGD, and 4 for mini-batch with $B = 25$.
 
 ## Why batch is slow and SGD is noisy
 
-With a million records, batch gradient descent works out $\hat{y} - y$ for all million, averages the gradients, and only then makes one update, so every small move of the weights costs a full pass over the data. When many records are alike, most of that pass computes nearly the same slope again. SGD makes a million updates in the same pass.
+Suppose the data has a million records. How much work does batch gradient descent need before it makes its first move? It must compute $\hat{y} - y$ for every one of the million records, average the results, and then take a single step. Every small move in weight space costs a full pass through the data. SGD, by contrast, makes a million updates in that same pass.
+
+When many records are similar, most of the batch pass computes nearly the same slope over and over. SGD skips that redundancy: each update is cheap, using just one record.
+
+The cost surface for this neuron is a single [bowl](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), so batch gradient descent with a small enough learning rate lowers the cost at every update, moving smoothly towards the minimum. It is **deterministic**: the same data, the same starting weights, and the same learning rate produce the same path every time.
+
+SGD takes a **noisy** path. One record's slope is only an estimate of the true average slope, and different random picks lead to different paths. Near the minimum, a fixed learning rate means the updates do not shrink to nothing (unless every single record's slope happens to be zero). So SGD ends close to the bottom, not exactly on it. This is accepted because the speed gains are worth it. As a made-up illustration: a final loss of 0.08 for batch, 0.09 for mini-batch, 0.10 for SGD.
 
 ```figure
 paths
-The three kinds on the same bowl, seen from above as rings of equal cost. Batch runs smoothly to the minimum. SGD zigzags and keeps moving around the minimum. Mini-batch wobbles a little.
+Three paths on a contour plot of the same cost bowl. Batch takes a smooth curve to the minimum. SGD zigzags and keeps wobbling around it. Mini-batch wobbles a little.
 ```
-
-Batch follows a smooth path, and it is **deterministic**: the same data and starting weights give the same path every time. The cost of this neuron is a single bowl ([the bowl in the binary cross-entropy post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#fig-bowl)), so with a small enough learning rate batch is sure to keep lowering the cost, slowly.
-
-SGD's path is **noisy**: one record's slope is only an estimate of the average slope, and two runs with different random picks follow different paths. Near the minimum the updates do not shrink to nothing, so SGD stops close to the bottom but not on it. That loss of accuracy is accepted for speed: as a made-up illustration, SGD might stop at a loss of 0.10 where batch reaches 0.08, with mini-batch between at 0.09. In return each update is quick, since it reads one record. SGD usually needs more updates than batch, but it can get near the minimum in fewer passes over the data, because it makes $N$ updates in each pass where batch makes one.
 
 | SGD gains | SGD costs |
 | --- | --- |
-| Each update is fast: one record | The path to the minimum is not smooth |
-| Little memory: one record at a time, so data too large to hold still trains | More sensitive to the choice of learning rate |
-| **Online learning**: the model can be updated as each new record arrives ([Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/)) | It may keep moving around the minimum |
-| The noise can carry training out of a narrow dip, and is thought to help the model do well on new data | Needs more care in choosing its settings |
-| Scales to very large data sets | |
+| Fast: one record per update | Path not smooth |
+| Little memory: trains even when data is too large to hold | More sensitive to the learning rate |
+| [Online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/): update as each new record arrives | May keep moving around the minimum |
+| Noise can carry training out of a narrow dip, thought to help on new data | More care in choosing settings |
+| Scales to very large data | |
 
-Escaping a narrow dip does not apply to this neuron, whose cost is one bowl with no smaller dips. It matters for deep networks, whose cost has many.
+That last gain, escaping a narrow dip, does not matter for this neuron. Its cost is a single bowl with no smaller dips inside it. It matters for deep networks, whose cost surfaces have many.
 
-## Mini-batch, the kind used in practice
+## Mini-batch: the kind used in practice
 
-An average over $B$ records is a much steadier slope than one record and far cheaper than all $N$, so mini-batch's path is close to batch's with a small wobble. It is the kind used for nearly all neural network training.
+Averaging over $B$ records gives a much steadier slope than a single record, at far less cost than averaging over all $N$. The path stays close to batch's, with a small wobble. Mini-batch is used for nearly all neural network training.
 
-Choosing the batches starts with fixing $B$, and one size is kept for the whole run, not a batch of 5, then 8, then 16. With 100 records, $B = 25$ gives 4 batches, $B = 10$ gives 10, and $B = 5$ gives 20. Common sizes are 16, 32, 64, 128 and 256, the larger ones when the machine has more memory. They are powers of 2 by convention, because that suits how graphics cards lay out memory, but any size works. The records are shuffled each epoch before they are cut, and when $N$ is not a multiple of $B$ the last batch is smaller, or dropped (both covered in [Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)).
+How are the batches formed? You fix $B$ once, and it stays the same for the whole run. With 100 records, $B = 25$ gives 4 batches per epoch, $B = 10$ gives 10, and $B = 5$ gives 20. Common sizes are 16, 32, 64, 128, and 256. Larger batches suit machines with more memory. Powers of 2 are conventional because they match how graphics cards lay out memory, but any size works.
 
-SGD as a Java loop, with a small vector library assumed, shuffling each epoch and then taking each record once:
+The records are [shuffled](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/) at the start of each epoch, before the cut into batches. When $N$ is not a multiple of $B$, the last batch is smaller, or it is dropped.
+
+There is another way to pick at random: draw one record at every step, so a record can come up twice before another comes up once. Both approaches are called SGD.
+
+Here is SGD for the sigmoid neuron as a Java loop, assuming a small vector library and shuffling each epoch:
 
 ```java
 double[] w = new double[d + 1];                    // start at zero
@@ -73,13 +89,13 @@ for (int epoch = 0; epoch < epochs; epoch++) {
 }
 ```
 
-The error here is $e = \hat{y} - y$, prediction minus label. Week 3 wrote it the other way round, $y - \hat{y}$, with a plus in the update; the step is the same ([The same rule with the error the other way round](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/#the-same-rule-with-the-error-the-other-way-round)).
+The error here is $e = \hat{y} - y$, prediction minus label, which puts a minus sign in the update. The [earlier post on the update rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) wrote the error as $y - \hat{y}$, so the sign in the update was plus. The step is the same either way.
 
-Mini-batch changes only the inner loop: it adds up $e \cdot x$ over $B$ rows, divides by $B$, and then updates; batch is the same with $B = N$. Another way to pick at random is to draw a record at every step, so one can come up twice before another comes up once. Both are called SGD.
+`r.x[0]` is the [constant 1 that the bias multiplies](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), so the bias gets updated in the same loop as every other weight.
+
+For mini-batch, only the inner loop changes: add up $e \cdot x$ over $B$ rows, divide by $B$, then update. For batch, do the same with $B = N$.
 
 ## The worked example: four students
-
-Four students record how many hours they studied and whether they passed:
 
 | Student | Hours, $x_1$ | Passed, $y$ |
 | --- | --- | --- |
@@ -88,85 +104,176 @@ Four students record how many hours they studied and whether they passed:
 | 3 | 3 | 1 |
 | 4 | 4 | 1 |
 
-In matrix form each row gets a 1 in front, the input that the bias $w_0$ multiplies, so that $z = w_0 \cdot 1 + w_1 x_1$ is one dot product ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)):
+Why does the matrix $X$ have a column of ones? That column is the input that the bias $w_0$ multiplies, so the score $z = w_0 \cdot 1 + w_1 x_1$ is a single [dot product](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/).
 
 $$
-X = \begin{bmatrix} 1 & 1 \\ 1 & 2 \\ 1 & 3 \\ 1 & 4 \end{bmatrix}, \quad y = \begin{bmatrix} 0 \\ 0 \\ 1 \\ 1 \end{bmatrix}, \quad w = \begin{bmatrix} w_0 \\ w_1 \end{bmatrix}
+X = \begin{bmatrix}
+1 & 1 \\ 1 & 2 \\
+1 & 3 \\ 1 & 4
+\end{bmatrix}, \quad
+y = \begin{bmatrix}
+0 \\ 0 \\ 1 \\ 1
+\end{bmatrix}
 $$
 
-The settings are $\eta = 0.5$, $N = 4$ and starting weights $w^{(0)} = [0, 0]$; the superscript counts updates. With both weights 0, every $z$ is 0 and every prediction is $\hat{y} = \sigma(0) = 0.5$.
+The weights are $w = (w_0, w_1)$, bias first. We have $N = 4$ students, learning rate $\eta = 0.5$, and starting weights $w^{(0)} = (0, 0)$. The superscript on $w$ counts updates.
 
-That 0.5 has nothing to do with there being two classes. It comes from the formula: $\sigma(0) = 1/(1 + e^{0})$, and $e^0 = 1$, so $\sigma(0) = 1/(1 + 1) = 0.5$. The loss of each student is $-\ln 0.5 = 0.693$ (natural logs throughout), so the cost on all four starts at $J = 0.693$.
+Both weights are zero, so every score is $z = 0$ and every prediction is $\hat{y} = \sigma(0) = 0.5$.
 
-## Step 1, drawn
+Is $\hat{y} = 0.5$ because there are two classes? No. It comes straight from the formula: $e^0 = 1$, so $\sigma(0) = 1/(1+1) = 0.5$. With different starting weights it would be something else.
 
-SGD picks a student at random; the first pick is student 1, who studied 1 hour and failed.
+The loss of each student is $-\log 0.5 = 0.693$ (where $\log$ is the natural logarithm), so the cost across all four is $J = 0.693$.
+
+Starting all weights at zero is fine for a single neuron like this one, but not for a network with hidden layers.
+
+## Step 1: student 1
+
+The first random pick is student 1: 1 hour, failed. So $x = (1, 1)$ and $y = 0$.
+
+Every SGD step has four moves: the forward pass, the error, the gradient, and the update.
+
+$$
+\begin{aligned}
+z &= 0 \cdot 1 + 0 \cdot 1 = 0 \\
+\hat{y} &= \sigma(0) = 0.5 \\
+e &= 0.5 - 0 = 0.5 \\
+e\,x &= 0.5 \times (1, 1) \\
+&= (0.5, 0.5) \\
+w^{(1)} &= (0, 0)
+  - 0.5 \times (0.5, 0.5) \\
+&= (-0.25, -0.25)
+\end{aligned}
+$$
 
 ```figure
 step1
-Step 1 on student 1. The forward pass gives 0.5, the error is 0.5, the gradient is the error times the input, and the update gives the new weights, highlighted.
+Step 1 on student 1: the forward pass, error, gradient and update, with new weights highlighted.
 ```
 
-The forward pass and the error give one number each. The gradient $(\hat{y} - y)\,x$ turns that one error into one slope per weight, by multiplying it by the input vector. The bias's input is always 1, so its slope is the error itself; the weight on hours gets the error times the hours. Both slopes here are 0.5, and subtracting $\eta = 0.5$ times each makes both weights $-0.25$.
+The forward pass and error each give a single number. The gradient is that one error times each input, so there is one slope per weight. Because the bias input is always 1, the bias slope equals the error itself. The slope for the weight on hours is the error times the hours.
 
-Step 1 changed all four predictions. With $w^{(1)} = [-0.25, -0.25]$ the scores $z = -0.25 - 0.25\,x_1$ are $-0.5$, $-0.75$, $-1$ and $-1.25$, and the predictions are 0.378, 0.321, 0.269 and 0.223. All four fell. Students 3 and 4 passed and should have risen, and now the model says everyone fails.
+What did this do to all four students? The new scores are $z = -0.25 - 0.25\,x_1$:
 
-## Step 2, drawn
+| Student | $z$ | $\hat{y}$ |
+| --- | --- | --- |
+| 1 | $-0.5$ | 0.378 |
+| 2 | $-0.75$ | 0.321 |
+| 3 | $-1$ | 0.269 |
+| 4 | $-1.25$ | 0.223 |
 
-The second pick is student 3, who studied 3 hours and passed. Before looking at the figure, decide from the table above: is the error positive or negative, and will the two weights rise or fall?
+All four predictions fell from 0.5. Students 3 and 4 passed, so they should have risen. After one step on a failing student, the model says everyone fails.
+
+## Step 2: student 3
+
+The second pick is student 3: 3 hours, passed. So $x = (1, 3)$ and $y = 1$.
+
+Before looking at the numbers: will the error be positive or negative? Will the two weights rise or fall? Student 3 passed, but the model currently predicts 0.269, well below the true label of 1. The prediction is too low, so $\hat{y} - y$ will be negative.
+
+$$
+\begin{aligned}
+z &= -0.25 - 0.25 \times 3 \\
+&= -1 \\
+\hat{y} &= \sigma(-1) = 0.269 \\
+e &= 0.269 - 1 = -0.731 \\
+e\,x &= (-0.731, -2.193) \\
+w^{(2)} &= (0.116, 0.847)
+\end{aligned}
+$$
 
 ```figure
 step2
-Step 2 on student 3, laid out the same way. The prediction 0.269 is too low for a pass, so the error is negative and both weights rise.
+Step 2 on student 3: the same four moves, with new weights highlighted.
 ```
 
-The error $0.269 - 1 = -0.731$ is negative, so subtracting the gradient raises both weights, the weight on hours three times as much because its input is 3: $w^{(2)} = [0.116, 0.847]$. The four scores become 0.963, 1.810, 2.657 and 3.504, and the predictions 0.724, 0.859, 0.934 and 0.971.
+The error is negative. Subtracting a negative gradient raises both weights. The weight on hours rises three times as much as the bias, because its input is 3.
+
+The effect on all four students:
+
+| Student | $z$ | $\hat{y}$ |
+| --- | --- | --- |
+| 1 | 0.962 | 0.724 |
+| 2 | 1.809 | 0.859 |
+| 3 | 2.655 | 0.934 |
+| 4 | 3.502 | 0.971 |
+
+(The weights were kept unrounded between steps. With the rounded weights, the third decimal place of $z$ may differ slightly.)
 
 ## Checking progress after two steps
 
 ```figure
 twosteps
-The four predictions at the start, after step 1 and after step 2. Squares failed, triangles passed. A filled mark is on the right side of 0.5 and an accent outline is on the wrong side. Each step moves all four the same way.
+Predictions at the start, after step 1, and after step 2. Squares are students who failed; triangles are students who passed. Filled markers are on the right side of 0.5; outlined markers are on the wrong side.
 ```
 
-The two steps did not move students 1 and 2 towards 0. Step 1 lowered all four predictions and step 2 raised all four, so the two who failed are now at 0.724 and 0.859, further from 0 than at the start, and all four are predicted to pass. The update shows why. A step on student $i$ changes the weights by $-\eta e\,(1, x_i)$, so the score of any student $k$ changes by
+Students 1 and 2, who failed, did not move towards 0. They are now at 0.724 and 0.859, further from their label than at the start. All four are predicted to pass.
+
+Why does one step move every prediction the same way? A step on student $i$ changes the weights by $-\eta\, e\,(1, h_i)$, where $h_i$ is the hours of student $i$ and $e$ is that student's error. The score of any student $k$ changes by:
 
 $$
-\Delta z_k = -\eta \, e \, (1 + x_i x_k)
+\Delta z_k = -\eta \, e \, (1 + h_i h_k)
 $$
 
-where $e$ is student $i$'s error. Every hour count is positive, so $1 + x_i x_k$ is positive, and the sign of $e$ alone sets the direction for all four: $e = 0.5$ in step 1, so every score fell, and $e = -0.731$ in step 2, so every score rose. Only the size differs, larger for more hours. With several features, the dot product $x_i \cdot x_k$ takes the place of $x_i x_k$, and the factor $1 + x_i \cdot x_k$ is still positive while every feature is zero or more. Predictions split only when $x_i \cdot x_k$ is below $-1$ for some row, which needs features that can be negative (hours measured from the average, say); then one step moves some predictions up and others down.
+$\Delta$ (delta) means "change in." The 1 comes from the bias, and $h_i h_k$ comes from the weight on hours. Hours are positive, so $1 + h_i h_k$ is positive. The sign of $e$ alone sets the direction of the change for all four students. In step 1, $e = 0.5$: every score fell. In step 2, $e = -0.731$: every score rose. Only the size differs, and it is larger for more hours.
 
-Each step did help the student it used: student 1's loss fell from 0.693 to 0.474, and student 3's from 1.313 to 0.068. But the cost on all four went from 0.693 to 0.919 after step 1 and to 0.836 after step 2. This is normal for SGD: a step serves one example and can make the others worse, so the cost on all the data goes up and down from step to step and falls only over many steps.
+When the score goes up, the prediction goes up: the sigmoid is always increasing.
+
+> **Deeper.** With several features, $h_i h_k$ becomes the dot product of the two students' feature vectors. That factor is still positive as long as every feature is zero or more. Predictions would split, with some going up and some down, only when that dot product falls below $-1$ for some pair. That needs features that can be negative, for example hours measured from the average.
+
+Each step helped the student it used. Student 1's loss went from 0.693 to 0.474. Student 3's loss went from 1.313 to 0.068.
+
+The cost on all four students tells a different story: 0.693 at the start, then 0.919 after step 1, then 0.836 after step 2. The cost went up after step 1. This is normal for SGD. A step serves one example and can make the others worse. The cost on all the data goes up and down from step to step, but falls over many steps, as long as the learning rate is not too large.
+
+## Over many epochs
+
+To make the run repeatable, every epoch uses the order 1, 3, 2, 4. The first two updates are the two steps above. (Real SGD would shuffle to a new order each epoch.)
+
+The cost on all four students after each of the first 20 updates (five epochs) jumps at every update. At the highlighted end-of-epoch points it reads: 0.969, 0.829, 0.703, 0.599, 0.514.
 
 ```figure
 loss
-The cost on all four after each SGD update, for five epochs taken in the order 1, 3, 2, 4. It jumps up and down at every update. The highlighted cost at the end of each epoch falls from one epoch to the next.
+Cost on all four students after each of the first 20 SGD updates. Each highlighted point is the end of an epoch.
 ```
 
-To make the run repeatable, every epoch below takes the students in the order 1, 3, 2, 4, so its first two updates are the two steps above. The cost at the end of epoch 1 is 0.969, higher than at the start, and then it falls every epoch: 0.829, 0.703, 0.599, 0.514. Over more epochs the failed pair and the passed pair separate.
+End-of-epoch 1 cost (0.969) is higher than the starting cost (0.693). Then the trend turns downward.
 
 ```figure
 epochs
-The curve after epochs 1, 5, 11 and 50, in the same order. The dashed line is 0.5. The two failed students come down below it one at a time, and from epoch 11 on all four are right.
+The sigmoid curve after epochs 1, 5, 11 and 50. A dashed line marks 0.5. The two who failed drop below it one at a time. All four are right after epoch 11.
 ```
 
-| After | $w_0$ | $w_1$ | $\hat{y}_1$ | $\hat{y}_2$ | $\hat{y}_3$ | $\hat{y}_4$ | Cost | Right |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| epoch 1 | $-0.019$ | 1.168 | 0.759 | 0.910 | 0.970 | 0.991 | 0.969 | 2 of 4 |
-| epoch 5 | $-1.648$ | 1.375 | 0.432 | 0.751 | 0.922 | 0.979 | 0.514 | 3 of 4 |
-| epoch 11 | $-3.159$ | 1.577 | 0.171 | 0.499 | 0.828 | 0.959 | 0.277 | 4 of 4 |
-| epoch 50 | $-6.874$ | 2.727 | 0.016 | 0.195 | 0.787 | 0.983 | 0.122 | 4 of 4 |
+Weights and cost at selected epochs:
 
-After epoch 11 student 2 is at 0.499, just under 0.5, and all four are right. The decision boundary is where $z = 0$, at $x_1 = -w_0 / w_1$ hours: 2.0 after epoch 11, then near 2.5 from epoch 50 on, halfway between the two pairs. In the same 50 passes, batch gradient descent with the same rate makes 50 updates and reaches only $w = [-2.544, 1.180]$ and a cost of 0.314, where SGD's 200 updates reach 0.122.
+| Epoch | $w_0,\ w_1$ | Cost |
+| --- | --- | --- |
+| 1 | $-0.019, 1.168$ | 0.969 |
+| 5 | $-1.648, 1.375$ | 0.514 |
+| 11 | $-3.159, 1.577$ | 0.277 |
+| 50 | $-6.874, 2.727$ | 0.122 |
 
-These four students can be split perfectly: any boundary between 2 and 3 hours gets all four right. Then the cost has no lowest point. Larger weights make the S steeper, which moves every prediction closer to its label and the cost closer to 0, so the weights keep growing as long as training runs (to $w = [-11.46, 4.61]$ and a cost of 0.048 after 200 epochs). In practice training stops after a set number of epochs or once the cost stops falling by much, or a penalty on large weights keeps them finite ([Regularization and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)).
+Predictions at those moments:
 
-## Try it: SGD on the four students
+- Epoch 1: 0.759, 0.910, 0.970, 0.991. Only 2 of 4 on the right side.
+- Epoch 5: 0.432, 0.751, 0.922, 0.979. Student 1 is below 0.5, 3 of 4 right.
+- Epoch 11: 0.171, 0.499, 0.828, 0.959. All 4 right. Student 2 sits at 0.499, just under 0.5.
+- Epoch 50: 0.016, 0.195, 0.787, 0.983. All 4 right, with student 2 now well below 0.5.
 
-The demo trains the same neuron on the same four students. "one step" picks a student at random and updates from that student alone; "one epoch" shuffles the four and takes one step on each. The upper panel shows the curve and the four predictions, the lower one the cost on all four after every update. A new learning rate starts again.
+The decision boundary is where $z = 0$, which happens at $x_1 = -w_0 / w_1$ hours. After epoch 11 it is at 2.0 hours. After epoch 50 it is at 2.52 hours. From then on it settles near 2.5, halfway between the two pairs.
 
-Before each tap of "one step", predict which way all four predictions will move. Then tap "one epoch" until all four marks are filled, and count the epochs. Try rates of 4 and 0.05 and compare the cost lines.
+For comparison: the same 50 passes with batch gradient descent at the same rate give 50 updates, $w = (-2.544, 1.180)$, and cost 0.314. SGD took 200 updates and reached cost 0.122.
+
+These four students can be separated perfectly: any boundary between 2 and 3 hours gets all four right. That means the cost has no lowest point. Larger weights make the sigmoid steeper, pushing every prediction closer to its label and the cost closer to zero. The weights grow as long as training runs. After 200 epochs: $w = (-11.46, 4.60)$, cost 0.048.
+
+In practice, training is [stopped after a set number of epochs, or when the cost hardly falls](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/). A [penalty on large weights](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) can also keep them finite.
+
+[Scale the features first](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) when they are large, for this neuron too: large inputs give large scores, where the [sigmoid is flat](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/). Hours from 1 to 4 are small enough as they are.
+
+## Try it
+
+The demo below is the same neuron and the same four students. "One step" picks a student at random and updates from that one record. "One epoch" shuffles the four students and takes one step on each. The slider sets the learning rate, from 0.05 to 4; a new rate starts the training again.
+
+The upper panel shows the sigmoid curve and the four predictions. Orange squares are students who failed; blue triangles are students who passed. Filled means right; a red outline means wrong. The lower panel shows the cost on all four after every update.
+
+Try this: before each "one step," predict which way all four predictions will move. Then press "one epoch" until all four markers are filled, and count how many epochs it takes. Then try rates of 4 and 0.05, and compare the cost lines. At rate 0.5, all four are usually right after about 7 to 14 epochs. At 0.05, it takes about 80 epochs, and the cost creeps down with small bumps. At 4, it can take as few as 3 to 13 epochs, but the cost jumps far above its starting value on the way.
 
 ```js canvas title="SGD on four students" size=340x468 hide-code
 // Stochastic gradient descent on the four students: one sigmoid neuron,
@@ -367,38 +474,255 @@ draw();
 
 ```figure
 graph
-Step 2 as a computational graph, with its values. The solid arrows run forward from the weights to the loss. The dashed arrows run backward: the error times the input gives the gradient, and minus eta times the gradient is added to the old weights to give the new ones.
+Step 2 as a computational graph. Solid arrows trace the forward pass from w and x to the loss. Dashed arrows trace the backward pass from the error through the gradient to the new weights.
 ```
 
-The backward path starts at the error $e$, not at the loss, because the chain rule through the loss and the sigmoid multiplies two slopes whose product is exactly $e$ (the cancellation in [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#fig-chain)). One multiplication by $x$ gives the gradient, and adding $-\eta$ times the gradient to $w$ gives the new weights.
+The backward path starts at the error $e$, not at the loss. That is because the slope of the loss times the slope of the sigmoid simplifies to exactly $e$, as shown in the [previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
 
-This is week 3's graph for linear regression with one box added, the sigmoid ([All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/#fig-graph)), with the signs the other way round because of how week 3 wrote the error. Week 3's graph took all $N$ examples at once, while one SGD step reads one example, which is why each step is so much cheaper. [Week 5 works a step of mini-batch SGD by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/), for a model with many classes.
+This graph is the same as the [linear regression graph from week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) with one box added: the sigmoid. The signs are the other way round there, because that post wrote the error as $y - \hat{y}$.
+
+The week 3 graph processed all $N$ examples at once. One SGD step processes just one example, so each step is much cheaper. The next step in this line is a [mini-batch step with many classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
+
+## The same neuron in NumPy
+
+One training function covers all three kinds: set $B = 1$ for SGD, $B = N$ for batch, or anything in between for mini-batch. The data is the same four students, with $\eta = 0.5$ and the fixed order 1, 3, 2, 4. The first two SGD updates should match the two steps worked above.
+
+```python
+import numpy as np
+
+def sigmoid(z):
+    return 1 / (1 + np.exp(-z))
+
+def cost(X, y, w):
+    y_hat = sigmoid(X @ w)
+    return -np.mean(y * np.log(y_hat)
+                    + (1 - y) * np.log(1 - y_hat))
+
+def predict(X, w, threshold=0.5):
+    return (sigmoid(X @ w) >= threshold).astype(int)
+
+def train(X, y, order, eta, B, epochs, show=0):
+    w = np.zeros(X.shape[1])               # (d+1,)
+    updates = 0
+    for epoch in range(epochs):
+        for start in range(0, len(X), B):
+            rows = order[start:start + B]
+            X_B, y_B = X[rows], y[rows]
+            y_hat = sigmoid(X_B @ w)       # (B,)
+            error = y_hat - y_B            # (B,)
+            grad = X_B.T @ error / len(y_B)    # (d+1,)
+            w = w - eta * grad
+            updates += 1
+            if updates <= show:
+                print(f"update {updates}:", np.round(w, 3),
+                      f"J = {cost(X, y, w):.3f}")
+    return w
+
+X = np.array([[1, 1], [1, 2], [1, 3], [1, 4]])
+y = np.array([0, 0, 1, 1])
+order = np.array([0, 2, 1, 3])             # students 1, 3, 2, 4
+
+print(f"start: J = {cost(X, y, np.zeros(2)):.3f}")
+for name, B in [("SGD", 1), ("batch", 4)]:
+    print(name)
+    train(X, y, order, 0.5, B, 1, show=2)
+    w = train(X, y, order, 0.5, B, 50)
+    print("50 epochs:", np.round(w, 3),
+          f"J = {cost(X, y, w):.3f}")
+    print("predicted:", predict(X, w), "true:", y)
+```
+
+Output:
+
+```text
+start: J = 0.693
+SGD
+update 1: [-0.25 -0.25] J = 0.919
+update 2: [0.116 0.847] J = 0.836
+50 epochs: [-6.874  2.727] J = 0.122
+predicted: [0 0 1 1] true: [0 0 1 1]
+batch
+update 1: [0.   0.25] J = 0.625
+50 epochs: [-2.544  1.18 ] J = 0.314
+predicted: [0 0 1 1] true: [0 0 1 1]
+```
+
+Each update line shows the new weights and the cost on all four students. The SGD lines read $(-0.25, -0.25)$ with cost 0.919, then $(0.116, 0.847)$ with cost 0.836, matching the hand computation.
+
+Batch update 1 gives $(0, 0.25)$ with cost 0.625. All four rows went into one gradient, and the cost fell. (This batch step is worked by hand in a question below.)
+
+The "50 epochs" lines show 200 SGD updates versus 50 batch updates, with costs 0.122 and 0.314.
+
+With $B = 2$: the first update also gives $(0, 0.25)$. After 50 epochs (100 updates): $w = (-3.958, 1.611)$, cost 0.228. Between the other two, as expected.
+
+### Reading the code
+
+Each step in the hand computation maps to one line of code:
+
+| Step | Code |
+| --- | --- |
+| Score, sigmoid | `sigmoid(X_B @ w)` |
+| Error | `y_hat - y_B` |
+| Gradient | `X_B.T @ error / len(y_B)` |
+| Update | `w = w - eta * grad` |
+| Predicted class | `(... >= threshold).astype(int)` |
+
+`@` is the matrix product (`np.dot(X, w)` does the same here). `*` is element-wise multiplication.
+
+`X.shape[1]` is the number of columns, $d + 1$. There is one weight per column, bias first.
+
+Shapes: `X_B` is $B \times (d+1)$. `y_hat`, `y_B`, and `error` are vectors of $B$ numbers. `grad` is a vector of $d + 1$ numbers, the same shape as `w`.
+
+The line `X_B.T @ error` deserves a closer look. Row $j$ of $X_B^T$ holds input $j$ for every row of the batch, so the product sums error times input over the batch. Dividing by `len(y_B)` turns the sum into an average. This is the [matrix form of the gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/).
+
+In matrix notation:
+
+$$
+w \leftarrow w
+  - \frac{\eta}{B}\,
+  X_B^T (\hat{y}_B - y_B)
+$$
+
+The code uses `len(y_B)` instead of `B` so the average is still correct when the last batch is smaller.
+
+`order[start:start + B]` gives the row numbers of one batch. Rows are counted from 0, so the order 0, 2, 1, 3 selects students 1, 3, 2, 4. The order is fixed here only so the numbers match the hand work. Real training shuffles at the start of each epoch, for example with `order = rng.permutation(len(X))` where `rng = np.random.default_rng(0)` is created once.
+
+The `cost` function computes $-\frac{1}{N}$ times the sum of both terms of the binary cross-entropy. `np.mean` handles both the sum and the $\frac{1}{N}$. The updates never use `cost`; only its gradient is needed. It is printed here to watch progress.
+
+The predicted class is 1 when $\hat{y} \ge 0.5$. `astype(int)` converts True to 1 and False to 0. [Raising the threshold](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) gives fewer 1s. Getting all four training rows right [says nothing about new students](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/).
+
+Compared with the [linear regression loop from week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/): the sigmoid wraps `X @ w`, and the cost is binary cross-entropy instead of mean squared error. The gradient and update lines are the same.
+
+One thing to watch: if $\hat{y}$ gets rounded to exactly 0 or 1 by the computer, $\log 0$ makes the cost `inf` or `nan`. That does not happen in this run. General programs clip first: `np.clip(y_hat, 1e-12, 1 - 1e-12)`.
+
+### Common slips and what each one does
+
+Each slip below was tried on the program above, with the same training data and settings.
+
+| Slip | What happens |
+| --- | --- |
+| `w + eta * grad` | Climbs: cost 0.875 after one batch update, 80.4 after 50 epochs |
+| `y_B - y_hat` with minus kept | Same climb |
+| `y_hat + y_B` for the error | Never negative; both weights only fall; all four predicted to fail |
+| `X_B @ error`, no transpose | Sizes do not fit; stops with an error |
+| `1 - np.exp(-z)` in sigmoid | Divides by 0 at $z = 0$; weights become infinite |
+| `np.exp(z)` in the sigmoid | The S is flipped; updates climb |
+| Sigmoid left out of `y_hat` | Numbers outside 0 to 1; weights blow up at this rate |
+| No minus in the cost | Prints $-0.693$; weights still right |
+| One half of the cost missing | Starts at 0.347; see below |
+| No `/ len(y_B)` | Step $B$ times too large; no effect at $B = 1$ |
+| `<` instead of `>=` in predict | Every class swapped: 0 of 4 right |
+| `X @ w >= 0.5`, no sigmoid | Cuts at chance 0.622, not 0.5; these four stay right, others may not |
+
+Which sign is right depends on which way the error is written. With $e = \hat{y} - y$: a minus in the update. With $e = y - \hat{y}$: a plus. Always look at the error line before writing the update line. The [perceptron rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) uses $y - \hat{y}$ and a plus.
+
+> **Deeper.** The "transpose missing" slip has a subtlety. With $B = 2$: `X_B` is $2 \times 2$, so the sizes happen to fit, and there is no error message, but the gradient is wrong. (The first update is correct by coincidence; the second already differs: $(-0.021, 0.363)$ instead of the correct $(-0.088, 0.208)$.) This silent failure happens whenever $B = d + 1$.
+
+The "half of the cost missing" slip has two cases. If only the $y \log \hat{y}$ term is kept, but the gradient line is written out as it is in the program, the weights are unchanged and only the printed cost is wrong. Failed students contribute nothing to that incomplete cost.
+
+But if the gradient is taken from that incomplete cost (as a library would do automatically), only passed students push the weights. Every push is towards class 1. Nothing penalizes a high predicted chance for a failed student. After 1000 batch updates: predictions 0.947, 0.994, 0.999, 1.000. Everyone is predicted to pass, while the incomplete cost looks excellent at 0.0002. The true cost is 2.01. Without the $(1-y)\log(1-\hat{y})$ half, the model leans to class 1. Without the other half, it leans to class 0.
+
+A quick check for any such program, starting from zero weights: the first cost should be $\log 2 = 0.693$, whatever the labels.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $N$, $B$ | "capital N," "capital B": records in the data, records in one batch |
+| $d$ | "d": number of features |
+| $\eta$ | "eta": the learning rate |
+| $w^{(t)}$ | "w at t": the weights after $t$ updates |
+| $w_0$, $w_1$ | "w zero," "w one": the bias, the weight on hours |
+| $z$ | "z": the weighted sum, the score |
+| $\sigma(z)$ | "sigma of z": the sigmoid |
+| $\hat{y}$ | "y hat": the predicted chance of class 1 |
+| $e$ | "e": the error, $\hat{y} - y$. In $e^{-z}$ it is the number 2.718 |
+| $J$ | "J": the cost, average loss over all $N$ records |
+| $\partial J / \partial w$ | "partial J by partial w": the gradient, one slope per weight |
+| $h_i$ | "h i": hours of student $i$ |
+| $\Delta z_k$ | "delta z k": change in the score of student $k$ |
+| $X_B$, $y_B$ | "X B," "y B": inputs and labels of one batch, one row per record |
 
 ## What to remember
 
-- Batch, stochastic and mini-batch gradient descent use the same gradient and differ in when they update: after all $N$ records, after one random record, or after each batch of $B$ records.
-- Batch is smooth and deterministic but slow on large data. SGD is fast per update, uses little memory and can learn online, but its path is noisy and it keeps moving around the minimum. Mini-batch, with $B$ usually a power of 2, is the usual choice.
+- Three kinds, same gradient, different moment of update: after all $N$ records, after one random record, after each batch of $B$.
+- Batch: smooth, deterministic, slow on large data. SGD: fast updates, little memory, learns online, noisy, keeps moving around the minimum. Mini-batch, with $B$ usually a power of 2: the usual choice.
 - One SGD step: forward pass, error $e = \hat{y} - y$, gradient $e\,x$, update $w \leftarrow w - \eta\, e\, x$.
-- With one positive feature, one step moves every prediction the same way, by $\Delta z_k = -\eta e (1 + x_i x_k)$. The cost on all the data can rise after a step; it falls over epochs.
-- On the four students all four are right after epoch 11 and the boundary settles near 2.5 hours. Data that can be split perfectly makes the weights grow without end, so training is stopped.
+- One positive feature: one step moves every prediction the same way. Cost on all the data can rise after a step, but falls over epochs when the rate is not too large.
+- Four students: all right after epoch 11, boundary settles near 2.5 hours. Data that can be split perfectly: weights grow without end, so training is stopped.
+- Code: `1 + np.exp(-z)`, both halves of the cost with a minus in front, `X.T @ (y_hat - y) / N`, minus in the update, `>= 0.5`. First cost from zero weights: 0.693.
 
 ## Test yourself
 
-1. Take a third SGD step from $w^{(2)} = [0.116, 0.847]$ on student 2 (2 hours, failed). Give $\hat{y}$, the error, the gradient and $w^{(3)}$. Before working it out, say which way all four predictions will move.
-2. Mini-batch with $B = 2$ on the four students, taken in the order 1, 3, 2, 4: how many updates are there per epoch, which students share a batch, and what is the first update from $w = [0, 0]$ with $\eta = 0.5$?
-3. Which kind fits each case, and why? (a) A model that must take in sign-in events one at a time as they arrive. (b) Ten million images on a graphics card. (c) 500 rows, where every training run must give exactly the same weights.
-4. Step 1 used a student who failed, yet the predictions of the two students who passed fell too. Explain why from the update, and say what kind of data would let one step move some predictions up and others down.
-5. Draw from memory the computational graph of one SGD step, and write step 1's values on it.
-6. Week 3's batch gradient descent averages $(\hat{y} - y)\,x$ over all rows. Work out one batch step on the four students from $w = [0, 0]$ with $\eta = 0.5$, and compare it with SGD's step 1.
+**1.** Third SGD step, from $w^{(2)} = (0.116, 0.847)$, on student 2 (2 hours, failed). Find $\hat{y}$, the error, the gradient, and $w^{(3)}$. First: which way will all four predictions move?
+
+**2.** Mini-batch with $B = 2$, order 1, 3, 2, 4. How many updates per epoch? Which students share a batch? First update from $w = (0, 0)$, $\eta = 0.5$?
+
+**3.** One batch step on all four from $w = (0, 0)$, $\eta = 0.5$. Compare with SGD's step 1.
+
+**4.** Which kind fits, and why? (a) Sign-in events arriving one at a time. (b) Ten million images on a graphics card. (c) 500 rows where every run must give exactly the same weights.
+
+**5.** Step 1 used a student who failed, yet the chances of the two who passed fell too. Why? What data would let one step move some predictions up and others down?
+
+**6.** Two features and a bias. $w = (-1, 0.5, 0.25)$, one example with $x_1 = 2$, $x_2 = 4$, $y = 1$, $\eta = 0.1$. Find the score, the chance, the gradient, and the new weights. What is the class at threshold 0.5, and at threshold 0.8?
+
+**7.** Fill in the five blanks:
+
+```python
+def sigmoid(z):
+    return ______
+y_pred = sigmoid(np.dot(X_batch, weights))
+gradient = np.dot(______, ______) / len(y_batch)
+weights = weights ______ lr * gradient
+classes = (sigmoid(np.dot(X, weights)) ______).astype(int)
+```
+
+**8.** Three lines of this loop are wrong. Find them, fix them, and say what each one does:
+
+```python
+y_hat = sigmoid(X @ w)
+J = -np.mean(y * np.log(y_hat))
+grad = X.T @ (y_hat + y) / len(y)
+w = w + eta * grad
+```
+
+**9.** Draw the computational graph of one SGD step from memory, using step 1's values.
 
 > **Answers.**
 >
-> 1. Student 2 failed and is predicted above 0, so the error is positive and all four predictions will fall. $z = 0.116 + 0.847 \times 2 = 1.810$, $\hat{y} = 0.859$, error 0.859, gradient $(0.859, 1.719)$, and the new weights are $0.116 - 0.430 = -0.314$ and $0.847 - 0.859 = -0.012$, so $w^{(3)} = [-0.314, -0.012]$ ($[-0.314, -0.013]$ if $w^{(2)}$ is not rounded). The predictions become 0.419, 0.416, 0.413 and 0.410: everyone is now predicted to fail.
-> 2. Two updates per epoch: students 1 and 3 share the first batch, students 2 and 4 the second. In the first batch the errors are 0.5 and $-0.5$. The bias's slope is their average, 0; the weight's is $(0.5 \times 1 - 0.5 \times 3)/2 = -0.5$. The update gives $w = [0, 0.25]$, the same as the batch step in question 6: with these numbers the pair happens to average out like all four.
-> 3. (a) SGD: it updates from each record as it arrives, which is online learning. (b) Mini-batch: the data does not fit in memory at once, and a batch of, say, 64 images uses the card well and gives a steadier slope than one image. (c) Batch: it is deterministic, and with 500 rows a full pass per update is cheap.
-> 4. Every score changes by $-\eta e (1 + x_i x_k)$, and every hour count is positive, so all four changes have the sign of $-e$: with $e = 0.5$ every score fell. With several features $x_i \cdot x_k$ takes the place of $x_i x_k$, and the factor stays positive while every feature is zero or more. Features that can be negative (hours measured from the average, say) can make $x_i \cdot x_k$ fall below $-1$ for some rows, and then one step moves those the other way.
-> 5. Forward: $w = (0, 0)$ and $x = (1, 1)$ give $z = 0$, the sigmoid gives $\hat{y} = 0.5$, with $y = 0$ the error is $e = 0.5$, and the loss is 0.693. Backward: $e$ times $x$ gives the gradient $(0.5, 0.5)$, and $w - 0.5 \times (0.5, 0.5)$ gives the new $w = (-0.25, -0.25)$.
-> 6. The errors are 0.5, 0.5, $-0.5$ and $-0.5$. The bias's slope is their average, 0; the weight's is $(0.5 + 1 - 1.5 - 2)/4 = -0.5$. The step gives $w = [0, 0.25]$, and the cost falls from 0.693 to 0.625. Batch used four gradients for one update that lowered the cost; SGD's step 1 used one gradient and raised it to 0.919 ([All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/)).
+> **1.** Student 2 failed but is predicted above 0.5, so the error is positive and all four predictions will fall. $z = 0.116 + 0.847 \times 2 = 1.810$. $\hat{y} = 0.859$. Error: 0.859. Gradient: $(0.859, 1.719)$. $w_0$: $0.116 - 0.5 \times 0.859$ $= -0.314$. $w_1$: $0.847 - 0.5 \times 1.719$ $= -0.012$. So $w^{(3)} = (-0.314, -0.012)$. (With unrounded $w^{(2)}$, $w_1 = -0.013$.) Predictions: 0.419, 0.416, 0.413, 0.410. Everyone is now predicted to fail.
+>
+> **2.** Two updates per epoch. Students 1 and 3 share the first batch; students 2 and 4 share the second. Errors in the first batch: 0.5 (student 1) and $-0.5$ (student 3). Bias slope: $(0.5 + (-0.5))/2 = 0$. Weight slope: $(0.5 \times 1 + (-0.5) \times 3)/2 = -0.5$. $w = (0, 0.25)$. This happens to match the full batch step: with these numbers the pair averages out the same way all four do.
+>
+> **3.** Errors: 0.5, 0.5, $-0.5$, $-0.5$. Bias slope: 0. Weight slope: $(0.5 + 1 - 1.5 - 2)/4 = -0.5$. $w = (0, 0.25)$. Cost goes from 0.693 to 0.625. Four gradients for one update that lowered the cost. SGD step 1: one gradient, cost up to 0.919.
+>
+> **4.** (a) SGD: update from each record as it arrives, online learning. (b) Mini-batch: the data does not fit in memory at once, a batch of say 64 uses the graphics card well and gives a steadier slope than a single image. (c) Batch: deterministic with the same start, and a full pass over 500 rows is cheap.
+>
+> **5.** Every score changes by $-\eta\, e\,(1 + h_i h_k)$. Hours are positive, so $1 + h_i h_k$ is positive, and the sign of $-e$ alone sets the direction for everyone. With $e = 0.5$, all scores fell. Features that can be negative (for example hours measured from the average) would let the dot product drop below $-1$ for some rows, moving those the other way.
+>
+> **6.** $x = (1, 2, 4)$.
+>
+> $$
+> \begin{aligned}
+> z &= -1 + 0.5 \times 2 \\
+> &\quad + 0.25 \times 4 = 1 \\
+> \hat{y} &= \sigma(1) = 0.731 \\
+> e &= 0.731 - 1 = -0.269 \\
+> e\,x &= (-0.269, -0.538, \\
+> &\quad -1.076) \\
+> w &= (-1, 0.5, 0.25) \\
+> &\quad - 0.1\,e\,x \\
+> &= (-0.973, 0.554, 0.358)
+> \end{aligned}
+> $$
+>
+> At threshold 0.5: class 1 (0.731 is above 0.5). At threshold 0.8: class 0 (0.731 is below 0.8). Loss goes from 0.313 to 0.190 after the step.
+>
+> **7.** `1 / (1 + np.exp(-z))`. `X_batch.T`, `y_pred - y_batch`. `-`. `>= 0.5`. (`lr` is the learning rate.)
+>
+> **8.** Line 2: add `+ (1 - y) * np.log(1 - y_hat)` inside the mean. Without it, class 0 rows cost nothing. Here only the printed number is wrong, since the gradient is written out. With a gradient taken from this incomplete cost, only class 1 rows would move the weights, always towards class 1. Line 3: change `y_hat + y` to `y_hat - y`. With a plus the error is never negative, so the model cannot learn that a prediction is too low. Line 4: change `+` to `-`. With a plus the weights climb the cost instead of descending it.
+>
+> **9.** Forward: $w = (0, 0)$ and $x = (1, 1)$ give $z = 0$. Sigmoid: $\hat{y} = 0.5$. With $y = 0$: error $e = 0.5$, loss 0.693. Backward: $e$ times $x$ gives gradient $(0.5, 0.5)$. $w - 0.5 \times (0.5, 0.5)$ gives new $w = (-0.25, -0.25)$.
 
 ## Figures
 
@@ -501,7 +825,7 @@ This is week 3's graph for linear regression with one box added, the sigmoid ([A
 ```
 
 ```html figure=twosteps
-<svg viewBox="0 0 300 322" role="img" aria-label="Three stacked panels with the predicted chance of passing against hours, 1 to 4, and a dashed line at 0.5. Students 1 and 2 failed and are squares; students 3 and 4 passed and are triangles. Start: a flat line, all four at 0.500; the squares are outlined as wrong, the triangles filled. After step 1: all four fall, to 0.378, 0.321, 0.269 and 0.223; the squares are filled, the triangles outlined as wrong. After step 2: all four rise, to 0.724, 0.859, 0.934 and 0.971; the squares are outlined as wrong again.">
+<svg viewBox="0 0 300 328" role="img" aria-label="Three stacked panels with the predicted chance of passing against hours, 1 to 4, and a dashed line at 0.5. Students 1 and 2 failed and are squares; students 3 and 4 passed and are triangles. Start: a flat line, all four at 0.500; the squares are outlined as wrong, the triangles filled. After step 1: all four fall, to 0.378, 0.321, 0.269 and 0.223; the squares are filled, the triangles outlined as wrong. After step 2: all four rise, to 0.724, 0.859, 0.934 and 0.971; the squares are outlined as wrong again.">
   <style>.twosteps-curve { fill: none; stroke: var(--fg); stroke-width: 1.5; } .twosteps-half { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; } .twosteps-ok { fill: var(--fg); } .twosteps-bad { fill: none; stroke: var(--accent); stroke-width: 1.5; }</style>
   <text class="fig-text" x="8" y="18">start: w = (0, 0)</text>
   <path class="fig-line" d="M60 80 H284"/>
