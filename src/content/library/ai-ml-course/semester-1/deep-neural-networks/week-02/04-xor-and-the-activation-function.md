@@ -1,176 +1,292 @@
 ---
-title: "[Draft] XOR, the limit of one line, and the activation function"
+title: "XOR, the limit of one line, and the activation function"
 date: 2026-11-01
-description: "A single perceptron can only separate classes that one straight line can split. No line can solve the XOR gate, adding layers of weighted sums does not help, and an activation function between the layers is what lets a network bend."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A single perceptron draws one straight line. XOR needs more. Stacking linear layers does not help, but a bend between the layers does."
 ---
 
-A perceptron computes a weighted sum $z = w_1x_1 + w_2x_2 + b$ and answers 1 when $z \ge 0$ and 0 otherwise, so the border between its two answers is the straight line $z = 0$ ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). With the right weights it computes AND, OR, NAND, NOR and NOT, and it can learn those weights from the truth tables ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)). The XOR gate is different: no straight line separates its two classes, and chaining more weighted sums together does not change that. A network gets past this limit by applying a function with a bend, the activation function, after each weighted sum.
+The [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) computes a weighted sum $z = w_1 x_1 + w_2 x_2 + b$ and outputs 1 when $z \ge 0$, otherwise 0. The border between its two answers is the straight line $z = 0$: the [decision boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/).
+
+With the [right weights, one perceptron computes AND, OR, NAND, NOR and NOT](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), and it can learn those weights from the truth tables.
+
+XOR is a gate just as small: two inputs, four rows. No weights work. No straight line splits its two classes. This post is about why that is so, why the first fix you might try (more layers of weighted sums) changes nothing, and what does work: a function with a bend after each weighted sum, called the activation function.
 
 ## One line is enough when the data allows it
 
+For AND, OR, NAND, NOR and NOT, the rows with output 1 all fit on one side of a straight line and the rows with output 0 on the other. That is why one perceptron is enough for each of them.
+
+Take OR: only one row has output 0, the point (0, 0). The other three corners have output 1. A line just past (0, 0) splits them. AND is the same picture at the opposite corner: (1, 1) is the only output-1 row, and a line just past it separates the two classes.
+
+When this is possible, the data is called **linearly separable**. Two sets of points in $d$ dimensions are linearly separable when a flat boundary of $d - 1$ dimensions has all of one set on one side and all of the other on the other side. That flat boundary is a [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/).
+
+| Features $d$ | Hyperplane |
+| --- | --- |
+| 1 (as in NOT) | a point |
+| 2 | a line |
+| 3 | a plane |
+
+Its equation is $\mathbf{w}^\top \mathbf{x} + b = 0$, where $\mathbf{w}^\top \mathbf{x}$ is the dot product $w_1 x_1 + \dots + w_d x_d$ and the weights are not all zero. That is exactly a neuron's weighted sum set to zero. The idea was [named earlier with a ring of points that no line can split](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
+
+Once one separating line exists, infinitely many do. The points are a finite set, so there is some room: shift or turn the line a little and each class still stays on its own side. A trained perceptron ends on one of them. Which one depends on the starting weights, the order of the rows, and the learning rate when the start is not zero.
+
 ```figure
 separable
-Left, one straight line keeps the triangles on one side and the squares on the other, and so do the two dashed lines: when one line works, many do. Right, the two arcs hook into each other, and only a curve separates them.
+Left: a separable dataset. The solid line splits the triangles from the squares, and so do the two dashed lines. Right: two interlocking arcs. Every straight line leaves some triangles and some squares on the same side, and only a curve can separate them.
 ```
 
-For AND, OR, NAND, NOR and NOT, one perceptron is enough, because in each of them the rows with output 1 can be put on one side of a straight line and the rows with output 0 on the other. OR has one row with output 0, at $(0, 0)$, and three with output 1, so a line just past the corner $(0, 0)$ separates them, as one does for AND at the opposite corner.
-
-Two sets of points in $n$ dimensions are **linearly separable** if a flat boundary of $n - 1$ dimensions, called a hyperplane, has all of one set on one side and all of the other set on the other side. With two features the hyperplane is a line, with three it is a plane, and with one feature, as in the NOT gate, it is a single point on the number line. A hyperplane is the set of points where $w^\top x + b = 0$, the weighted sum of a neuron set to zero ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)); [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) named the idea with a ring of points that no line can split.
-
-When one separating line exists, infinitely many do. The line can be shifted or turned a little and still keep each class on its own side, as the dashed lines in the left panel show. A trained perceptron ends on one of them, and which one depends on its starting weights.
-
-The right panel is not linearly separable. Every straight line through it leaves some triangles and some squares on the same side, and only a curve can separate the two arcs. This decides whether the perceptron learning algorithm works: it stops after a finite number of updates when the data is linearly separable (the convergence theorem in [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)), and on any other data it never stops, because stopping means a whole pass with every row right, and that would be a separating line.
+Why it matters for learning: when the data is linearly separable, the [perceptron learning algorithm stops after a finite number of updates](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) (the convergence theorem). When it is not, the algorithm never stops, because stopping needs a whole pass with every row correct, and that would be a separating line.
 
 ## XOR
 
-XOR, short for "exclusive or", outputs 1 when its two inputs differ and 0 when they are the same. Before reading the table, work out its four outputs.
+**XOR**, short for "exclusive or", outputs 1 when the two inputs differ and 0 when they are the same. Before looking at the table, try to write the four outputs yourself: (0, 0), (0, 1), (1, 0), (1, 1).
 
-| $x_1$ | $x_2$ | $x_1$ XOR $x_2$ |
+| $x_1$ | $x_2$ | XOR |
 | --- | --- | --- |
 | 0 | 0 | 0 |
 | 0 | 1 | 1 |
 | 1 | 0 | 1 |
 | 1 | 1 | 0 |
 
-As with the other gates, each row is a point at a corner of the unit square, and the rows with output 0 form the class $C_0$ and those with output 1 the class $C_1$. Now try to draw, on the four corners, one straight line with $(0, 0)$ and $(1, 1)$ on one side and $(0, 1)$ and $(1, 0)$ on the other.
+Each row is a corner of the unit square. Output 0 goes to class $C_0$, output 1 to class $C_1$. The zeros sit on one diagonal, (0, 0) and (1, 1). The ones sit on the other, (0, 1) and (1, 0).
+
+Before looking at the figure below, try this: draw one straight line so that (0, 0) and (1, 1) are on one side and (0, 1) and (1, 0) are on the other. Can it be done?
+
+It cannot. Every line you place leaves at least one corner on the wrong side.
 
 ```figure
 xor
-The squares (output 0) sit on one diagonal and the triangles (output 1) on the other. In the first three plots the tinted side of the line answers 1, and a corner drawn as an outline is on the wrong side. Lines 1 and 2 get 3 of the 4 corners right, line 3 gets 2, and no line gets all four. The last plot draws the two diagonals, which cross at the centre.
+The XOR corners: squares are output 0, triangles are output 1. In the first three plots the tinted side of the line answers 1, and a corner drawn as an outline is on the wrong side. The fourth plot draws the two diagonals, crossing at the centre.
 ```
 
-Line 1 cuts $(0, 0)$ off from the rest but leaves $(1, 1)$ with the triangles. Line 2 does the opposite. Line 3 splits the square into left and right, with one point of each class on each side. Turning and shifting a line only trades one wrong point for another. The demo in [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) shows the same thing: choose XOR and move the three sliders, and at least one corner always stays an outline, the mark of a wrong answer.
+Line 1 cuts (0, 0) off from the rest, but (1, 1) stays with the triangles: wrong. Three of four right. Line 2 does the opposite, cutting (1, 1) off, but now (0, 0) is on the triangle side. Still three of four. Line 3 runs upright through the middle, left half and right half: one point of each class lands on each side. Two of four.
 
-So XOR is not linearly separable, and no single perceptron computes it. This is called the **XOR problem**. XOR and its opposite, XNOR (1 when the two inputs are equal), are the smallest logic gates a single perceptron cannot compute, with two inputs and four rows.
+Turning or shifting the line swaps one wrong corner for another. You can test this with the [slider demo in the perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/): choose XOR and drag all three sliders. At least one corner always stays outlined, meaning wrong.
+
+XOR is not linearly separable. No single perceptron computes it. This is the **XOR problem**. The best any line can do is three of four.
+
+Out of the 16 possible logic gates with two inputs, a single perceptron computes 14. The two it cannot are XOR and its opposite **XNOR** (1 when the inputs are equal). Every gate with one input can be computed. So XOR and XNOR are the smallest logic gates out of reach.
 
 ## Why no line can work
 
-Trying lines only shows that those lines fail. A short argument shows that every line fails. The perceptron answers 1 when $z \ge 0$, so each row of the table puts one condition on $w_1$, $w_2$ and $b$:
+Trying lines shows only that those particular lines fail. Two short proofs cover every possible line.
 
-| Row $(x_1, x_2)$ | $z$ | XOR | Condition |
-| --- | --- | --- | --- |
-| $(0, 0)$ | $b$ | 0 | $b < 0$ |
-| $(0, 1)$ | $w_2 + b$ | 1 | $w_2 + b \ge 0$ |
-| $(1, 0)$ | $w_1 + b$ | 1 | $w_1 + b \ge 0$ |
-| $(1, 1)$ | $w_1 + w_2 + b$ | 0 | $w_1 + w_2 + b < 0$ |
+### By the four conditions
 
-Add the conditions of the two middle rows and work towards the last row's $z$:
+The perceptron says 1 when $z \ge 0$. Each row of the truth table puts one condition on $w_1$, $w_2$, and $b$, the same method used [for AND and OR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/).
+
+| Row, output | $z$, and what XOR needs |
+| --- | --- |
+| (0, 0), 0 | $b < 0$ |
+| (0, 1), 1 | $w_2 + b \ge 0$ |
+| (1, 0), 1 | $w_1 + b \ge 0$ |
+| (1, 1), 0 | $w_1 + w_2 + b < 0$ |
+
+The left side of each condition is that row's $z$.
+
+Add the two middle conditions (the ones that need $z \ge 0$) and work towards the expression in the last row:
 
 $$
 \begin{aligned}
-w_1 + w_2 + 2b &\ge 0 && \text{rows } (0, 1) \text{ and } (1, 0) \text{ added} \\
-w_1 + w_2 + b &\ge -b && \text{subtract } b \text{ from both sides} \\
-w_1 + w_2 + b &> 0 && \text{since } b < 0 \text{, so } -b > 0
+w_1 + w_2 + 2b &\ge 0 \\
+w_1 + w_2 + b &\ge -b \\
+w_1 + w_2 + b &> 0
 \end{aligned}
 $$
 
-The last line says that $z$ for the row $(1, 1)$ is above 0, so the perceptron answers 1 there, while XOR needs 0. No values of $w_1$, $w_2$ and $b$ meet all four conditions, so no line separates the classes.
+Line 1 adds the left sides and right sides of rows (0, 1) and (1, 0). Line 2 subtracts $b$ from both sides, isolating the last row's $z$ on the left. Line 3 uses the first row's condition, $b < 0$, which means $-b > 0$, so the right side is strictly positive.
 
-The last plot of the figure gives the same answer by geometry. The points on one side of a line form a half-plane, and the straight segment between any two points of a half-plane stays inside it. The diagonal from $(0, 1)$ to $(1, 0)$ and the diagonal from $(0, 0)$ to $(1, 1)$ cross at the centre $(0.5, 0.5)$. A line with both triangles on one side has the whole first diagonal on that side, so the centre is on that side too. A line with both squares on the other side has the whole second diagonal there, so the centre is on the other side as well. The centre cannot be on both sides, so no such line exists.
+The result says that $w_1 + w_2 + b$, the $z$ of row (1, 1), is above zero. The perceptron would output 1. But XOR needs 0 for that row. That is a contradiction: no $w_1$, $w_2$, $b$ satisfy all four conditions at once. No line separates the two classes.
 
-The notebook run in [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) agrees: XOR used all 100 epochs (passes over the four rows) and ended with 1 row of 4 right. The best any line can do is 3 of 4, but the rule keeps correcting one wrong row after another and ends wherever the last correction left it. This limit of a single perceptron was set out in 1969 by Marvin Minsky and Seymour Papert in their book *Perceptrons*.
+### By geometry
+
+Look at the fourth plot in the XOR figure. One side of a line is a half-plane, and the straight segment between any two points in the same half-plane stays inside it.
+
+The diagonal from (0, 1) to (1, 0) and the diagonal from (0, 0) to (1, 1) cross at the centre, (0.5, 0.5). If both triangles are on one side, the whole first diagonal is on that side, including the centre. If both squares are on the other side, the whole second diagonal is there, including the centre. The centre cannot be on both sides at once. No such line exists.
+
+### The experiment agrees
+
+The [learning program from the previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) ran XOR for all 100 epochs (passes over the four rows) and ended with only 1 row of 4 right. That is below the best possible 3 of 4: the learning rule corrects one wrong row after another and stops wherever the last correction left it. It does not search for the best line.
+
+The limit of a single perceptron was set out in 1969 by Marvin Minsky and Seymour Papert in the book *Perceptrons*.
 
 ## Stacking linear layers does not help
 
-The first idea is to add a hidden layer, a layer between the input and the output ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). Each layer is a function of the layer before: $h = g_1(x)$ and $\hat{y} = g_2(h)$, so $\hat{y} = g_2(g_1(x))$, where $g_1$ and $g_2$ each stand for a whole layer with its own weights. Take one input, one hidden node and one output, each computing only a weighted sum and a bias:
+A natural first idea is to add a [hidden layer between input and output](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/). Each layer is a function of the layer before: $h = g_1(x)$, $\hat{y} = g_2(h)$, so $\hat{y} = g_2(g_1(x))$. Here $g_1$ and $g_2$ are each one whole layer, with their own weights.
+
+Take the smallest case: one input, one hidden node, one output. Each is only a weighted sum plus bias:
 
 $$
-h = w_1 x + b_1, \qquad \hat{y} = w_2 h + b_2
+\begin{aligned}
+h &= w_1 x + b_1 \\
+\hat{y} &= w_2 h + b_2
+\end{aligned}
 $$
 
-Here $w_1$ and $b_1$ are the weight and bias of the hidden node, and $w_2$ and $b_2$ those of the output. Before reading on, put the first equation into the second and write $\hat{y}$ in terms of $x$ alone.
+A note on the subscripts: the index now means the layer. $w_1, b_1$ belong to the hidden node, $w_2, b_2$ to the output node. Earlier, $w_1$ and $w_2$ were the weights of two inputs to the same neuron.
+
+Before reading on, try substituting the first equation into the second and writing $\hat{y}$ in terms of $x$ alone.
 
 $$
-\hat{y} = w_2 (w_1 x + b_1) + b_2 = (w_2 w_1)\, x + (w_2 b_1 + b_2)
+\begin{aligned}
+\hat{y} &= w_2 (w_1 x + b_1) + b_2 \\
+&= (w_2 w_1)\, x
+  + (w_2 b_1 + b_2)
+\end{aligned}
 $$
 
-The result is a number times $x$ plus a number: one linear neuron, with weight $w_2 w_1$ and bias $w_2 b_1 + b_2$. The hidden layer added parameters and no new shapes.
+A number times $x$ plus a number. That is one linear neuron with weight $w_2 w_1$ and bias $w_2 b_1 + b_2$. The hidden layer added parameters but no new shapes.
+
+A concrete example: set $w_1 = 2$, $b_1 = 1$, $w_2 = 3$, $b_2 = -4$. Then $\hat{y} = 3(2x + 1) - 4 = 6x - 1$. Check with $x = 1$: through the chain, $h = 2(1) + 1 = 3$, then $\hat{y} = 3(3) - 4 = 5$. In one step, $6(1) - 1 = 5$. This is the same $6x - 1$ from the [test in an earlier post](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
 
 ```figure
 stack
-Two linear steps in a chain. Each is a straight line, and so is the whole: 6x − 1, whose slope is 2 times 3.
+The chain from x through h to y-hat, with the weights and biases shown. Below, three plots: h against x, y-hat against h, and y-hat against x. All three are straight lines.
 ```
 
-With numbers, $w_1 = 2$, $b_1 = 1$, $w_2 = 3$ and $b_2 = -4$ give $\hat{y} = 3(2x + 1) - 4 = 6x - 1$. At $x = 1$ the chain gives $h = 3$ and $\hat{y} = 5$, and $6 \times 1 - 1 = 5$ agrees. This is the same $6x - 1$ as question 3 of the test in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
+All three plots are straight lines. The slope of the whole chain, 6, is $3 \times 2$, the product of the two individual slopes.
 
-The same holds for any number of inputs, nodes and layers. With several inputs and nodes, a layer computes $h = W_1x + b_1$, where $W_1$ is a matrix with one row of weights per node and $b_1$ a vector of biases. The next layer gives
+The same collapse happens with any number of inputs, nodes, and layers. A layer with a weight matrix and a bias vector looks like $\mathbf{h} = W_1 \mathbf{x} + \mathbf{b}_1$. The matrix $W_1$ has one row of weights per node, and the vector $\mathbf{b}_1$ has one bias per node. Put this into the next layer:
 
 $$
-W_2(W_1x + b_1) + b_2 = (W_2W_1)x + (W_2b_1 + b_2)
+\begin{aligned}
+&W_2 (W_1 \mathbf{x} + \mathbf{b}_1)
+  + \mathbf{b}_2 \\
+&= (W_2 W_1)\, \mathbf{x}
+  + (W_2 \mathbf{b}_1 + \mathbf{b}_2)
+\end{aligned}
 $$
 
-That is one matrix times $x$ plus one vector, which is again a single linear layer. However many linear layers are stacked, the network's decision boundary is one hyperplane, and it cannot solve XOR. [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) sketched this in its section "Why a neuron needs a bend".
+One matrix times $\mathbf{x}$ plus one vector: a single linear layer. A third layer would do the same step once more and still collapse.
 
-HTML Canvas does the same with its transforms: a `scale` followed by a `translate` is stored as one transform matrix, and any number of them still make one.
+So any number of linear layers followed by one threshold at the output give a decision boundary that is a single hyperplane (as long as the weights do not all multiply out to zero). It cannot solve XOR.
+
+A question worth asking: does making the network deeper, by itself, bring in nonlinearity? No.
+
+This was [touched on briefly before, under "Why a neuron needs a bend"](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). A comparison for a programmer: HTML Canvas transforms. A `scale` followed by a `translate` is stored as one matrix. Any number of such transforms are still one.
+
+A note on terminology: strictly, in mathematics "linear" means no added constant, and a weighted sum plus bias is called "affine". In this field both are called linear.
 
 ## The activation function
 
-The fix is to bend each neuron's weighted sum before passing it on:
+The fix is to bend each neuron's weighted sum before passing it on.
 
 $$
-z = \sum_{i=1}^{n} w_i x_i + b, \qquad \hat{y} = f(z)
+\begin{aligned}
+z &= \sum_{i=1}^{d} w_i x_i + b \\
+\hat{y} &= f(z)
+\end{aligned}
 $$
 
-Here $x_1$ to $x_n$ are the inputs, $w_1$ to $w_n$ their weights, $b$ the bias, $z$ the weighted sum and $f$ the activation function.
+Here $d$ is the number of inputs, $x_i$ the inputs, $w_i$ their weights, $b$ the bias, $z$ the weighted sum, and $f$ the activation function.
 
 ```figure
 neuron
-A neuron in two stages: the weighted sum z, then the activation function f, highlighted, whose result is the output ŷ.
+One neuron in two stages: inputs joined to a weighted sum giving z, then the activation function f giving y-hat.
 ```
 
-The **activation function** is a fixed function applied to a neuron's weighted sum $z$, and its result is the neuron's output, the value the next layer reads. It is fixed in the sense that it is chosen when the network is designed: training changes the weights and biases and never $f$. The activation functions placed between layers must be **nonlinear**: their graph is not a straight line, or the layers collapse into one, as "Stacking linear layers does not help" showed. The property of not being linear is called **nonlinearity**, so such an activation function is said to add nonlinearity to the network. An output neuron that predicts a number uses the identity $f(z) = z$, a linear activation that passes $z$ on unchanged ([One neuron for regression: the model and its symbols](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)).
+The **activation function** is a fixed function applied to a neuron's weighted sum $z$. Its result is the neuron's output, what the next layer reads. "Fixed" means it is chosen when the network is designed. Training changes weights and biases, not $f$.
 
-The perceptron already has one: the step function, which gives 1 when $z \ge 0$ and 0 when $z < 0$. It was chosen because a logic gate must answer 0 or 1. So a perceptron is a neuron whose activation function is the step.
+Between layers, the activation function must be **nonlinear**: its graph is not one straight line. Otherwise the layers collapse into one, as shown above. **Nonlinearity** is the property of not being linear. Such an $f$ "adds nonlinearity" to the network.
 
-A bend inside one neuron does not yet solve XOR. Each of the functions below rises with $z$ or stays level, so reading one neuron's output as class 1 above some level is the same as reading $z$ above some value, and the boundary is still a straight line. The bend pays off when a further layer reads the bent outputs of several neurons, as the last section shows.
+There is one exception at the output: when a neuron predicts a number (regression), it often uses the **identity**, $f(z) = z$, which passes $z$ on unchanged. That is linear, and it does no harm there because the bend is needed between layers, not at the final output. More on this in a [later post on regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/).
 
-Which function to use depends on the range of output the problem needs: between 0 and 1 to read the output as a probability, between $-1$ and 1, or any value of 0 and above.
+The perceptron already has an activation function: the step, which outputs 1 when $z \ge 0$ and 0 when $z < 0$. That was chosen because a logic gate answers 0 or 1. A perceptron is a neuron whose activation function is the step.
+
+One bent neuron alone does not solve XOR. The step, sigmoid, tanh, and ReLU all rise with $z$ or stay level, never falling. So "output above some level" is the same as "$z$ above some value", and the boundary is still a straight line. This is true for any activation function that never falls as $z$ grows. (A function that falls and rises, such as $\lvert z \rvert$, can do more: set $z = x_1 - x_2$, then output 1 when $\lvert z \rvert \ge 0.5$, giving 0, 1, 1, 0 for XOR. But that is not one of the usual choices.)
+
+The bend pays off when a further layer reads the bent outputs of several neurons. Which $f$ to use at the output depends on the range the problem needs: 0 to 1 to read it as a probability, $-1$ to 1, 0 and above, or any number (identity).
 
 ## Three common choices
 
 ```figure
 curves
-The four activation functions on the same axes. The step jumps from 0 to 1, the sigmoid makes the same jump smoothly, tanh makes it smoothly from −1 to 1, and ReLU is 0 for negative z and z itself above 0.
+Four small plots on the same axes, z from -4 to 4. Step: a jump. Sigmoid: a smooth S from near 0 to near 1. Tanh: an S from -1 to 1. ReLU: flat at 0 for negative z, then a straight line of slope 1.
 ```
 
-The **sigmoid** squeezes any number into the range 0 to 1:
+### Sigmoid
 
 $$
 \sigma(z) = \frac{1}{1 + e^{-z}}
 $$
 
-Here $e \approx 2.718$ is the base of the natural logarithm. For a large positive $z$, $e^{-z}$ is close to 0 and $\sigma(z)$ is close to 1. For a large negative $z$, $e^{-z}$ is huge and $\sigma(z)$ is close to 0. At $z = 0$, $e^0 = 1$ and $\sigma(0) = 1/2$. For $z = 2$, $e^{-2} \approx 0.135$, so $\sigma(2) = 1 / 1.135 \approx 0.881$. The output lies between 0 and 1, as a probability does, so it can be read as one: 0.881 as an 88% chance that the answer is 1. The sigmoid is a smooth step, and unlike the step it has a slope everywhere, which gradient descent needs (why the step blocks it is in [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)). Week 4 of this subject covers it in full, for classification.
+The sigmoid takes any number in and gives a number between 0 and 1 out, never exactly 0 or 1. Here $e \approx 2.718$ is the base of the natural logarithm.
 
-The **tanh** function, the hyperbolic tangent, has the same S shape over the range $-1$ to 1:
+When $z$ is large and positive, $e^{-z}$ is close to 0, so $\sigma(z)$ is close to 1. When $z$ is large and negative, $e^{-z}$ is huge, so $\sigma(z)$ is close to 0.
+
+At $z = 0$: $e^0 = 1$, so $\sigma(0) = 1/2$.
+
+At $z = 2$: $e^{-2} \approx 0.135$, so $\sigma(2) \approx 1/1.135 \approx 0.881$.
+
+Because the output is between 0 and 1, it can be read as a probability: 0.881 means an 88% chance that the answer is 1. How good that reading is depends on training.
+
+The sigmoid is a smooth version of the step. Its slope is above zero everywhere, so gradient descent can use it. The step's slope is zero everywhere it exists, and it is missing entirely at the jump, which is [why the step blocks gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). The sigmoid is covered [in full later](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/).
+
+### Tanh
+
+**Tanh**, the hyperbolic tangent, has the same S shape but its range is $-1$ to 1, with neither end ever reached.
 
 $$
-\tanh z = \frac{e^{z} - e^{-z}}{e^{z} + e^{-z}}
+\tanh z
+  = \frac{e^{z} - e^{-z}}{e^{z} + e^{-z}}
 $$
 
-At $z = 0$ the top is $1 - 1 = 0$, so $\tanh 0 = 0$, and for $z = 1$ it is
+At $z = 0$: the numerator is $1 - 1 = 0$, so $\tanh 0 = 0$.
+
+At $z = 1$:
 
 $$
-\tanh 1 = \frac{2.718 - 0.368}{2.718 + 0.368} = \frac{2.350}{3.086} \approx 0.762
+\begin{aligned}
+\tanh 1
+  &= \frac{2.718 - 0.368}
+          {2.718 + 0.368} \\
+  &= \frac{2.350}{3.086}
+   \approx 0.762
+\end{aligned}
 $$
 
-It is a sigmoid stretched to twice the height, moved down by 1 and squeezed sideways: $\tanh z = 2\sigma(2z) - 1$. Its outputs are centred on 0, negative for negative $z$ and positive for positive $z$.
+Tanh is a sigmoid stretched to twice the height, moved down by 1, and squeezed sideways to half the width: $\tanh z = 2\sigma(2z) - 1$. You can check with $z = 1$: $2 \times 0.881 - 1 = 0.762$, matching the calculation above.
 
-**ReLU**, the rectified linear unit, turns every negative number into 0 and leaves the rest alone:
+Its outputs are centred on zero: negative for negative $z$, positive for positive $z$.
+
+### ReLU
+
+**ReLU**, the rectified linear unit, turns negative numbers into 0 and leaves the rest unchanged.
 
 $$
 \text{ReLU}(z) = \max(0, z)
 $$
 
-It is two straight pieces with a bend at 0, which is enough to be nonlinear. It has no upper limit, so it does not keep its outputs within a range the way the sigmoid and tanh do. It is cheap to compute and is the most common choice for the hidden layers of deep networks today.
+Two straight pieces, one bend at zero. That is enough to be nonlinear.
 
-| $z$ | step | sigmoid | tanh | ReLU |
-| --- | --- | --- | --- | --- |
-| $-2$ | 0 | 0.119 | $-0.964$ | 0 |
-| 0 | 1 | 0.5 | 0 | 0 |
-| 1 | 1 | 0.731 | 0.762 | 1 |
-| 2 | 1 | 0.881 | 0.964 | 2 |
+Its slope is 0 where $z < 0$ and 1 where $z > 0$. At $z = 0$ exactly there is a corner and no well-defined slope; programs use 0 there. Unlike sigmoid and tanh, ReLU has no upper limit: it does not keep its output in a fixed range.
 
-The demo puts a dot on all four curves at the same $z$. Drag the slider from $-4$ to 4 and watch where the outputs change fast and where they hardly change. Then find the $z$ at which the sigmoid passes 0.95, and see what tanh gives there.
+ReLU is cheap to compute and a very common choice for hidden layers of deep networks. How to choose between these activation functions is covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/).
+
+### Values side by side
+
+The two made of straight pieces:
+
+| $z$ | step | ReLU |
+| --- | --- | --- |
+| $-2$ | 0 | 0 |
+| 0 | 1 | 0 |
+| 1 | 1 | 1 |
+| 2 | 1 | 2 |
+
+The two smooth ones:
+
+| $z$ | sigmoid | tanh |
+| --- | --- | --- |
+| $-2$ | 0.119 | $-0.964$ |
+| 0 | 0.5 | 0 |
+| 1 | 0.731 | 0.762 |
+| 2 | 0.881 | 0.964 |
+
+### Try the four curves
+
+The demo below draws all four activation functions with a single slider for $z$, running from $-4$ to 4. A dot moves along each curve and prints the value above each plot.
+
+Try dragging from $-4$ to 4. Where do the outputs change fast, and where do they hardly change at all? Then: find the first $z$ (in steps of 0.1) where the sigmoid passes 0.95. What does tanh give at that same $z$?
 
 ```js canvas title="Move z through four activation functions" size=340x420 hide-code
 // Four activation functions on the same axes, as in the figure above.
@@ -336,50 +452,96 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-Beyond about $z = 3$ the sigmoid and tanh are almost flat ($\sigma(3) \approx 0.953$, $\tanh 3 \approx 0.995$), so a large change in $z$ moves their output very little. ReLU keeps rising at the same rate for every positive $z$.
+The sigmoid reaches 0.948 at $z = 2.9$ and 0.953 at $z = 3.0$. Tanh at $z = 3$ is already 0.995. Beyond about $z = 3$, and below about $-3$, the sigmoid and tanh are almost flat: a large change in $z$ moves the output very little. ReLU, by contrast, keeps rising at the same rate for every positive $z$.
 
 ## With a bend, the stack no longer collapses
 
-Put a ReLU on the hidden node of the chain above, and keep the output as a plain weighted sum:
+Take the same chain as before, but this time put a ReLU on the hidden node. The output is still a plain weighted sum with no activation:
 
 $$
-h = \max(0,\, 2x + 1), \qquad \hat{y} = 3h - 4 = 3 \max(0,\, 2x + 1) - 4
+\begin{aligned}
+h &= \max(0,\, 2x + 1) \\
+\hat{y} &= 3h - 4
+\end{aligned}
 $$
 
-The result has two cases. When $2x + 1 < 0$, that is $x < -0.5$, the ReLU gives $h = 0$ and $\hat{y} = -4$, whatever $x$ is. When $x \ge -0.5$, $h = 2x + 1$ and $\hat{y} = 6x - 1$ as before. At $x = -1$ the network now gives $-4$, where the linear chain gave $-7$; at $x = 0$ and $x = 1$ both give $-1$ and 5.
+There are two cases. When $2x + 1 < 0$, which means $x < -0.5$, the ReLU clamps $h$ to 0, so $\hat{y} = 3(0) - 4 = -4$ regardless of $x$. When $x \ge -0.5$, the ReLU passes $h$ through unchanged, so $h = 2x + 1$ and $\hat{y} = 3(2x + 1) - 4 = 6x - 1$, the same line as before.
+
+| $x$ | Without ReLU | With ReLU |
+| --- | --- | --- |
+| $-1$ | $-7$ | $-4$ |
+| $-0.5$ | $-4$ | $-4$ |
+| 0 | $-1$ | $-1$ |
+| 1 | 5 | 5 |
 
 ```figure
 bend
-The same two layers without and with a ReLU between them. Without it the result is one straight line, 6x − 1. With it the result stays flat at −4 until x = −0.5 and then follows the line: it bends there. The dashed line is the straight line without the ReLU.
+Top: without activation, the straight line 6x minus 1. Bottom: with ReLU between the layers, flat at minus 4 until x equals minus 0.5, then slope 6. The dashed line shows the original straight line for comparison.
 ```
 
-The result is flat and then rises with slope 6. A straight line has the same slope everywhere, so no single weight and bias give this shape, and the two layers no longer collapse into one neuron. One hidden ReLU node gives one bend, at the input where its $z$ crosses 0. A layer of several gives a bend for each, at different places, and the next layer adds them up with its own weights, so the output can follow a curve made of many straight pieces. With two inputs the same happens to the decision boundary: it can turn corners and curve around a class. [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) builds a network with two hidden neurons that splits XOR.
+A straight line has the same slope everywhere. This function has slope 0, then slope 6. No single weight and bias produce that shape. The two layers no longer collapse into one neuron.
+
+One hidden ReLU node gives one bend, located at the input where the node's $z$ crosses zero (as long as neither the node's own weight nor its outgoing weight is zero). Several hidden nodes give a bend each, in different places when their weights and biases differ. The next layer adds the bent outputs with its own weights. The result is many straight pieces joined together, which can follow a curve.
+
+With two inputs the same thing happens for the decision boundary: it can turn corners and go around a class. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) builds a network with two hidden neurons that splits XOR.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $z$ | "z", a neuron's weighted sum (bias included) |
+| $d$ | "d", the number of inputs |
+| $\mathbf{w}^\top \mathbf{x}$ | "w transpose x", the dot product of the weights with the inputs |
+| $f$ | "f", the activation function |
+| $\hat{y}$ | "y hat", the output |
+| $h$ | "h", the value of a hidden node |
+| $w_1, b_1$ and $w_2, b_2$ | in a chain: weight and bias of the first layer, and of the second |
+| $W_1$, $\mathbf{b}_1$ | "capital W one", "b one", the weight matrix and biases of a whole layer |
+| $\sigma(z)$ | "sigma of z", the sigmoid |
+| $\tanh z$ | "tanch z" or "tan h z", the hyperbolic tangent |
+| $e$ | "e", the number 2.718..., base of the natural logarithm |
+| $\max(0, z)$ | "max of zero and z", the larger of the two |
 
 ## What to remember
 
-- Two classes are linearly separable when a hyperplane of $n - 1$ dimensions separates them: a line in 2D, a plane in 3D. Then infinitely many do, and a single perceptron, and its learning rule, works.
-- XOR gives 1 when its inputs differ. Its classes sit on the two diagonals of the square, and no line separates them: the four conditions on $w_1$, $w_2$ and $b$ cannot all hold. A line gets at most 3 of 4 right.
-- Linear layers in a chain are one linear layer: $w_2(w_1x + b_1) + b_2$ multiplies out to $(w_2w_1)x + (w_2b_1 + b_2)$.
-- An activation function is a fixed function applied to the weighted sum, $\hat{y} = f(z)$, and between layers it must be nonlinear. The step gives 0 or 1, the sigmoid 0 to 1, tanh $-1$ to 1, and ReLU, $\max(0, z)$, 0 and above with no upper limit.
-- A bend between layers makes the network nonlinear. A bend in a single neuron still leaves a straight boundary.
+- **Linearly separable** means a hyperplane of $d - 1$ dimensions splits the two classes: a line in 2D, a plane in 3D. When it exists, infinitely many do, a single perceptron is enough, and its learning rule finds one.
+- **XOR** outputs 1 when the inputs differ. Its classes sit on the two diagonals of the unit square. The four conditions on $w_1$, $w_2$, $b$ cannot all hold. The best a line can do is 3 of 4.
+- **Linear layers in a chain collapse** into one linear layer: $w_2(w_1 x + b_1) + b_2$ multiplies out to $(w_2 w_1)x + (w_2 b_1 + b_2)$.
+- The **activation function** is a fixed function on the weighted sum: $\hat{y} = f(z)$. It must be nonlinear between layers.
+- **Ranges**: step gives 0 or 1. Sigmoid gives 0 to 1. Tanh gives $-1$ to 1. ReLU, $\max(0, z)$, gives 0 and above with no upper limit.
+- A bend in one single neuron (step, sigmoid, tanh, ReLU) still leaves the boundary straight. A bend between layers, so that a further layer combines several bent outputs, is what stops the collapse.
 
 ## Test yourself
 
-1. Write the chain $h = -x + 2$, $\hat{y} = 4h + 1$ as one function of $x$. Then put a ReLU on the hidden node, $\hat{y} = 4\max(0, -x + 2) + 1$: where is the bend, and what is $\hat{y}$ at $x = 0$ and at $x = 3$?
-2. Work out $\sigma(-1)$, $\tanh 0$, $\text{ReLU}(-0.5)$, $\text{ReLU}(1.5)$ and the step at $z = 0$.
-3. Give a perceptron the OR weights $w_1 = w_2 = 1$, $b = -0.5$, and the XOR table. Which of the four conditions fails, for which row?
-4. Say whether each is linearly separable: (a) the NOR gate with three inputs, which outputs 1 only when all three are 0; (b) on a number line, class A at 1 and 2 and class B at 4 and 5; (c) on a number line, class A at 1 and 5 and class B at 3; (d) the XOR table with a third input added, $x_3 = x_1$ AND $x_2$, so the four points are $(0, 0, 0)$, $(0, 1, 0)$, $(1, 0, 0)$ and $(1, 1, 1)$ with outputs 0, 1, 1, 0.
-5. "A single neuron with a sigmoid in place of the step can compute XOR, because the sigmoid is nonlinear." Say what is wrong with this.
-6. Draw from memory a neuron with its two stages, and mark $z$, $f$ and $\hat{y}$ on it. Then draw the four XOR corners and a line that gets three of them right.
+1. Chain: $h = -x + 2$ and $\hat{y} = 4h + 1$. Write $\hat{y}$ as one function of $x$. Then put a ReLU on the hidden node: $\hat{y} = 4\max(0, -x + 2) + 1$. Where is the bend? What is $\hat{y}$ at $x = 0$ and at $x = 3$?
+
+2. Compute: $\sigma(-1)$, $\tanh 0$, $\text{ReLU}(-0.5)$, $\text{ReLU}(1.5)$, and the step function at $z = 0$.
+
+3. A perceptron with the OR weights $w_1 = w_2 = 1$, $b = -0.5$ is run on the XOR truth table. Which of the four conditions fails, and for which row?
+
+4. Linearly separable or not?
+   (a) NOR with three inputs: output 1 only when all three inputs are 0.
+   (b) Number line, class A at 1 and 2, class B at 4 and 5.
+   (c) Number line, class A at 1 and 5, class B at 3.
+   (d) The XOR table with a third input $x_3 = x_1$ AND $x_2$, giving four points (0, 0, 0), (0, 1, 0), (1, 0, 0), (1, 1, 1) with outputs 0, 1, 1, 0.
+
+5. Claim: "A single neuron with a sigmoid in place of the step can compute XOR, because the sigmoid is nonlinear." What is wrong?
+
+6. Draw from memory: a neuron with its two stages, labelling $z$, $f$, and $\hat{y}$. Then draw the four XOR corners and a line that gets three right.
 
 > **Answers.**
 >
-> 1. $\hat{y} = 4(-x + 2) + 1 = -4x + 9$, a straight line. With the ReLU, $-x + 2 < 0$ when $x > 2$, so the bend is at $x = 2$: for $x \le 2$, $\hat{y} = -4x + 9$, and for $x > 2$, $\hat{y} = 1$. At $x = 0$, $\hat{y} = 9$. At $x = 3$, $h = 0$ and $\hat{y} = 1$, where the linear chain gives $-3$.
-> 2. $\sigma(-1) = 1 / (1 + e)$, which is $1 / 3.718 \approx 0.269$. $\tanh 0 = 0$. $\text{ReLU}(-0.5) = 0$ and $\text{ReLU}(1.5) = 1.5$. The step gives 1 at $z = 0$, since it answers 1 when $z \ge 0$.
-> 3. The rows give $z = -0.5, 0.5, 0.5, 1.5$ and outputs 0, 1, 1, 1. The first three rows are right. Row $(1, 1)$ needs $w_1 + w_2 + b < 0$, but $1 + 1 - 0.5 = 1.5$, so the fourth condition fails.
-> 4. (a) Yes: $w_1 = w_2 = w_3 = -1$, $b = 0.5$ gives $z = 0.5$ for $(0, 0, 0)$ and $z \le -0.5$ for every row with a 1 in it. (b) Yes: the point 3 separates them. (c) No: one point splits the line into two sides, and class A has a member on each side of B. It is XOR on one axis. (d) Yes: $w_1 = w_2 = 1$, $w_3 = -2$, $b = -0.5$ gives $z = -0.5, 0.5, 0.5, -0.5$, so the outputs are 0, 1, 1, 0. The new input lifts the corner $(1, 1)$ away from the others, and a plane can then split the classes. A hidden neuron can compute an input like $x_3$, which is how a hidden layer gets past XOR.
-> 5. The sigmoid rises with $z$, so $\sigma(z) \ge 0.5$ exactly when $z \ge 0$. Reading its output as class 1 above 0.5 gives the boundary $z = 0$, the same straight line as the step. The bend helps only when another layer combines the bent outputs of several neurons.
-> 6. Inputs joined to a sum node that gives $z$, an arrow to a box $f$, and an arrow to $\hat{y}$. For XOR, a line just past one corner, such as $x_1 + x_2 = 0.5$, gets three right and leaves the opposite corner on the wrong side.
+> 1. Without the ReLU: $\hat{y} = 4(-x + 2) + 1 = -4x + 9$, a straight line. With the ReLU: $-x + 2 < 0$ when $x > 2$, so the bend is at $x = 2$. For $x \le 2$: $\hat{y} = -4x + 9$. For $x > 2$: $h = 0$, so $\hat{y} = 1$. At $x = 0$: $\hat{y} = 9$. At $x = 3$: $h = 0$, $\hat{y} = 1$ (the linear chain without the ReLU would give $-3$).
+>
+> 2. $\sigma(-1) = 1/(1 + e)$, which is $1/3.718 \approx 0.269$. $\tanh 0 = 0$. $\text{ReLU}(-0.5) = 0$. $\text{ReLU}(1.5) = 1.5$. Step at $z = 0$: output is 1, because the rule is $z \ge 0$.
+>
+> 3. The four values of $z$ are $-0.5, 0.5, 0.5, 1.5$, giving outputs 0, 1, 1, 1. The first three rows are correct. Row (1, 1) needs $w_1 + w_2 + b < 0$, but $1 + 1 - 0.5 = 1.5$. The fourth condition fails.
+>
+> 4. (a) Yes. For example $w_1 = w_2 = w_3 = -1$, $b = 0.5$: $z = 0.5$ for (0, 0, 0) and $z \le -0.5$ for every row with at least one 1. (b) Yes: a single point at 3 separates them. (c) No: one point cuts the number line into two sides, and class A has a member on each side of class B. This is XOR on one axis. (d) Yes. For example $w_1 = w_2 = 1$, $w_3 = -2$, $b = -0.5$: the values of $z$ are $-0.5, 0.5, 0.5, -0.5$, giving outputs 0, 1, 1, 0. The new input lifts the corner (1, 1) away from the others in three dimensions, where a plane can split the classes. A hidden neuron can compute an input like $x_3$: that is how a hidden layer gets past XOR.
+>
+> 5. The sigmoid rises with $z$ and never falls, so $\sigma(z) \ge 0.5$ exactly when $z \ge 0$. If you call class 1 everything from 0.5 up, the boundary is still $z = 0$, the same straight line as the step. A different cut-off would give a parallel straight line. The bend helps only when another layer combines the bent outputs of several neurons.
+>
+> 6. Inputs joined to a sum node giving $z$, an arrow to a box $f$, an arrow out to $\hat{y}$. For XOR: a line just past one corner, such as $x_1 + x_2 = 0.5$, gets three right, with the opposite corner on the wrong side.
 
 ## Figures
 
@@ -500,7 +662,7 @@ The result is flat and then rises with slope 6. A straight line has the same slo
 ```
 
 ```html figure=neuron
-<svg viewBox="0 0 300 160" role="img" aria-label="One neuron. Inputs 1, x1, x2 and so on to xn are joined to a sum node; their connections carry the bias b and the weights w1, w2 and wn. The sum node gives z, which flows into a box f, the activation function, highlighted, which gives y-hat.">
+<svg viewBox="0 0 300 160" role="img" aria-label="One neuron. Inputs 1, x1, x2 and so on to xd are joined to a sum node; their connections carry the bias b and the weights w1, w2 and wd. The sum node gives z, which flows into a box f, the activation function, highlighted, which gives y-hat.">
   <style>.neuron-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .neuron-wire { fill: none; stroke: var(--muted); stroke-opacity: 0.7; } .neuron-f { fill: var(--accent); fill-opacity: 0.18; stroke: var(--accent); stroke-width: 1.5; } .neuron-dot { fill: var(--muted); }</style>
   <defs><marker id="neuron-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <path class="neuron-wire" d="M54 20 L136.2 67.9 M54 52 L134.5 72.1 M54 84 L134.1 77.3 M54 132 L136.2 84.1"/>
@@ -511,14 +673,14 @@ The result is flat and then rises with slope 6. A straight line has the same slo
   <circle class="neuron-node" cx="46" cy="84" r="8"/>
   <text class="fig-note" x="32" y="88" text-anchor="end">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
   <circle class="neuron-node" cx="46" cy="132" r="8"/>
-  <text class="fig-note" x="32" y="136" text-anchor="end">x<tspan dy="3">n</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="32" y="136" text-anchor="end">x<tspan dy="3">d</tspan><tspan dy="-3"></tspan></text>
   <circle class="neuron-dot" cx="46" cy="102" r="1.5"/>
   <circle class="neuron-dot" cx="46" cy="108" r="1.5"/>
   <circle class="neuron-dot" cx="46" cy="114" r="1.5"/>
   <text class="fig-note" x="74" y="25" text-anchor="middle">b</text>
   <text class="fig-note" x="74" y="49" text-anchor="middle">w<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-note" x="74" y="94" text-anchor="middle">w<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="84" y="136" text-anchor="middle">w<tspan dy="3">n</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="84" y="136" text-anchor="middle">w<tspan dy="3">d</tspan><tspan dy="-3"></tspan></text>
   <circle class="neuron-node" cx="150" cy="76" r="16"/>
   <text class="fig-text" x="150" y="80" text-anchor="middle">sum</text>
   <path class="fig-line" d="M166 76 H194" marker-end="url(#neuron-arrow)"/>
