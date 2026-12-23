@@ -44,7 +44,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan
 - [x] mathematical-foundation-to-machine-learning/week-01: week page and link check
 - [x] mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups
-- [ ] mathematical-foundation-to-machine-learning/week-02/02-vector-spaces
+- [x] mathematical-foundation-to-machine-learning/week-02/02-vector-spaces
 - [ ] mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space
 - [ ] mathematical-foundation-to-machine-learning/week-02/04-linear-independence
 - [ ] mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension

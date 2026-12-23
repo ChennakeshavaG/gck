@@ -1,197 +1,303 @@
 ---
 title: "[Draft] Vector spaces: the eight rules"
 date: 2026-11-15
-description: "What makes a set of objects a vector space: two operations, five rules for adding and three for scaling, why arrows, polynomials, columns of numbers and matrices all pass, and the proof for columns of n numbers."
+description: "A set with two operations and eight rules that guarantee ordinary algebra works on its members."
 ---
 
-A vector space is a set of objects that can be added together and multiplied by numbers, where both operations obey eight fixed rules. In machine learning every column of a data set is such an object: one feature, recorded for every row ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). Preparing data adds columns and multiplies them by numbers, as feature scaling does ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). The eight rules say when that is safe: every result is again a column, and the usual algebra works on it. Week 1 called a vector anything whose sums and multiples stay in its collection ([What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)); the eight rules make that exact, and five of them come from groups ([Binary operations and groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/)).
+When you work with a data set, each column of numbers is one [feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), recorded for every row. Preparing data means adding columns together and multiplying them by numbers. [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) does both to a single column. Every time, you need the result to be another column of the same length, and you need ordinary algebra to work on it. Eight rules guarantee that.
+
+An [earlier post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) defined a vector as a member of a collection whose sums and multiples stay inside. It mentioned "some further rules" and named only two of the eight. Here is the full list.
+
+A vector space, in short, is a set of objects that can be added together and multiplied by numbers, with both operations obeying eight fixed rules. Five of the eight come from [groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/).
 
 ## A set with two operations
 
-A vector space starts from a set $V$ and two operations on it. Addition takes two members of $V$ and gives a member of $V$. Scalar multiplication takes a real number and a member of $V$ and gives a member of $V$.
+Call the set $V$. It has two operations.
+
+**Addition** takes two members of $V$ and gives one member of $V$. Both inputs come from inside $V$, so this is called the inner operation.
+
+**Scalar multiplication** takes one real number and one member of $V$ and gives one member of $V$. One input, the number, comes from outside $V$, so this is called the outer operation. It is written $\lambda \cdot x$ or $\lambda x$, where $\lambda$ (said "lambda") is the number and $x$ is the member of $V$. The number is called a [scalar](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/): multiplying by 2 scales an arrow to twice its length.
 
 ```figure
 ops
-Addition takes both of its inputs from V. Scalar multiplication takes one input, the number, from outside V. Both results land inside V.
+Addition takes two members of V and gives a member of V. Scalar multiplication takes a number from outside and a member of V and gives a member of V.
 ```
 
-Addition is called the **inner operation**, because both of its operands come from inside $V$. Scalar multiplication is the **outer operation**, because one operand, the number, comes from outside. It is written $\lambda \cdot x$ or just $\lambda x$, where $\lambda$ (said "lambda") is the number and $x$ the member of $V$. A number used this way is a **scalar**: multiplying by 2 scales an arrow to twice its length.
-
-The scalars must come from a set of numbers in which adding, subtracting, multiplying and dividing (except by 0) always give a number of the same set. Such a set is called a **field**. The real numbers $\mathbb{R}$ are a field, and here the scalars are always real numbers, so every space is a real vector space.
-
-Both results landing in $V$ is closure, the first group rule of the previous post, once for each operation: $x + y \in V$ and $\lambda x \in V$ for all members $x, y$ of $V$ and every real $\lambda$. The sign $\in$ is said "is in". The scalar may be any real number, 0 and negative numbers included, so $0 \cdot x$ and $(-1) \cdot x$ must be in $V$ as well.
-
-## The eight rules
-
-Two lists of rules decide whether $V$ is a vector space. With addition alone, $(V, +)$ must be an abelian group ([Binary operations and groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/)): five rules. Scalar multiplication then adds three more.
-
-| Rule | In symbols |
-| --- | --- |
-| 1. closure | $x + y \in V$ |
-| 2. associativity | $x + (y + z) = (x + y) + z$ |
-| 3. identity | $x + 0 = x$ |
-| 4. inverse | $x + (-x) = 0$ |
-| 5. commutativity | $x + y = y + x$ |
-| 6. distributivity | $\lambda(x + y) = \lambda x + \lambda y$ |
-| | $(\lambda + \psi)x = \lambda x + \psi x$ |
-| 7. associativity | $\lambda(\psi x) = (\lambda\psi)x$ |
-| 8. neutral element | $1 \cdot x = x$ |
-
-Here $x$, $y$ and $z$ are any members of $V$, and $\lambda$ and $\psi$ (said "psi") are any real numbers. In rules 3 and 4, $0$ is the **zero vector**, also called the **additive identity**, the member of $V$ that changes nothing when added, and $-x$ is the member that adds to $x$ to give the zero vector. Rule 6 has two forms: a number times a sum of vectors, and a sum of numbers times a vector. They are sometimes called left and right distributivity.
-
-```figure
-rulepics
-Rules 5, 4 and 6 (both forms) in the plane, with a = (1, 1) and b = (2, −1); dashed arrows are b and its multiples. Going along a then b, or b then a, ends at the same point. Doubling the sum gives the same arrow as adding the doubled arrows. In the last panel 1a, 2a and 3a lie on one line, so they are drawn side by side.
-```
-
-The other rules need no picture: every result is an arrow in the plane, $(a + b) + c$ and $a + (b + c)$ walk the same three arrows, $2(3a)$ is $6a$, and $1 \cdot a$ is $a$.
-
-Textbooks count the same rules in two ways. Above, the five group rules come first and distributivity counts once. Many books leave closure out of the list, because calling $+$ an operation on $V$ already says that its results are in $V$, and count the two forms of distributivity apart. That gives four rules for addition and four for scaling.
-
-| Rule | Count of 5 + 3 | Count of 4 + 4 |
-| --- | --- | --- |
-| closure under $+$ | 1 | assumed |
-| associativity of $+$ | 2 | 1 |
-| zero vector | 3 | 2 |
-| inverse | 4 | 3 |
-| commutativity | 5 | 4 |
-| $\lambda(x + y)$ form | 6 | 5 |
-| $(\lambda + \psi)x$ form | 6 | 6 |
-| associativity of scaling | 7 | 7 |
-| $1 \cdot x = x$ | 8 | 8 |
-| closure under scaling | not listed | assumed |
-
-Both counts describe the same spaces. Closure under scaling is in neither list, yet every example below checks it, because it is part of what the outer operation is.
-
-An identity appears in both lists, rule 3 for addition and rule 8 for scaling. Before opening the answer, say whether they are the same thing.
-
-> **Answers.**
->
-> They are different. Rule 3's identity is the zero vector, a member of $V$, which changes nothing when added: $x + 0 = x$. Rule 8's is the number 1, a scalar from outside $V$, which changes nothing when it multiplies: $1 \cdot x = x$. Each operation has its own neutral element. In the plane they are the arrow $(0, 0)$ and the number 1.
-
-## What a vector is now
-
-Before reading on, say in one sentence what a vector is. A column of numbers is a fair first answer, and so is an arrow; the definition below covers both and more.
-
-A vector was first met as an arrow: in physics, a quantity with a magnitude (a size) and a direction. The point $(2, 3)$ gives the arrow from the origin to it, written $2\hat{i} + 3\hat{j}$ or as the column below, where $\hat{i}$ and $\hat{j}$ (said "i hat" and "j hat") are arrows of length 1 along the $x$ and $y$ axes ([What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)).
-
-$$
-2\hat{i} + 3\hat{j} = \begin{bmatrix} 2 \\ 3 \end{bmatrix}
-$$
-
-Arrows add part by part, the $\hat{i}$ parts together and the $\hat{j}$ parts together. With $a = \hat{i} + \hat{j}$ and $b = 2\hat{i} - \hat{j}$, the arrows of the figure above:
+Both results land in $V$. That is closure, once for each operation:
 
 $$
 \begin{aligned}
-a + b &= (\hat{i} + \hat{j}) + (2\hat{i} - \hat{j}) \\
-&= 3\hat{i} + 0\hat{j} \\
-\lambda a &= \lambda\hat{i} + \lambda\hat{j}
+&x + y \in V \\
+&\lambda x \in V \\
+&\text{for all } x, y \in V,\;
+\lambda \in \mathbb{R}
 \end{aligned}
 $$
 
-Both results are arrows again. Magnitude and direction describe arrows only, and many useful collections have neither. What the definition keeps is the behaviour: take a collection of objects of any kind; if the sum of any two members and every multiple of a member stay in the collection, and the eight rules hold, the collection is a vector space and its members are **vectors**. A vector is a member of a vector space, whatever it looks like.
+The symbol $\in$ is said "is in". [$\mathbb{R}$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) stands for the real numbers.
+
+The scalar $\lambda$ can be any real number, including 0 and negatives. So $0 \cdot x$ and $(-1) \cdot x$ must be in $V$ too.
+
+One short remark on where scalars come from. Scalars are drawn from a field: a set of numbers containing 0 and 1, in which adding, subtracting, multiplying, and dividing (except by 0) always give a number of the same set. $\mathbb{R}$ is a field. In these notes, scalars are always real, so every space here is a real vector space.
+
+## The eight rules
+
+The first five rules govern addition alone: they say that $(V, +)$ is an [abelian group](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/). The remaining three govern scaling. Rules 1 through 5 carry the same numbers as in the groups post.
+
+All rules hold for every $x, y, z \in V$ and all real $\lambda$, $\psi$ ($\psi$ said "psi").
+
+**Addition (rules 1 through 5)**
+
+1. **Closure.** $x + y \in V$
+2. **Associativity.** $x + (y + z) = (x + y) + z$
+3. **Identity.** $x + 0 = x$
+4. **Inverse.** $x + (-x) = 0$
+5. **Commutativity.** $x + y = y + x$
+
+**Scaling (rules 6 through 8)**
+
+6. **Distributivity.**
+   $\lambda(x + y) = \lambda x + \lambda y$
+   and
+   $(\lambda + \psi)x = \lambda x + \psi x$
+7. **Associativity of scaling.**
+   $\lambda(\psi x) = (\lambda\psi)x$
+8. **Neutral element.** $1 \cdot x = x$
+
+The $0$ in rules 3 and 4 is the zero vector, also called the additive identity. It is a member of $V$, not the number 0. It changes nothing when added, and there is exactly one zero vector for all $x$. The symbol $-x$ in rule 4 is the member of $V$ that adds to $x$ to give the zero vector. Each $x$ has its own.
+
+Rules 3 and 4 are written with the identity and the inverse on one side only. Rule 5, commutativity, gives the other side for free: $x + 0 = x$ implies $0 + x = x$.
+
+Rule 6 has two forms. The first distributes a number over a sum of vectors. The second distributes a sum of numbers over a single vector. Some books call them left and right distributivity.
+
+Closure under scaling ($\lambda x \in V$) is not in the list of eight. It is always required, as part of what the outer operation means. Every example below checks it.
+
+If even one rule fails, or if scaling can produce something outside $V$, the set is not a vector space.
+
+### The rules as arrows
+
+Take $a = (1, 1)$ and $b = (2, -1)$ in the plane.
 
 ```figure
-kinds
-Three collections, each with the same two operations. In every box, the sum of two members and three times a member are again members of the same box.
+rulepics
+Arrows a and b illustrate three rules. Rule 5: a then b and b then a end at the same point. Rule 4: a and minus a are opposite arrows from the origin. Rule 6, first form: 2a then 2b reaches (6, 0), matching 2 times (a plus b). Rule 6, second form: 1a then 2a reaches 3a. Dashed arrows are b and its multiples.
 ```
 
-For a Java reader, the definition is an interface. Any class with an `add` and a `scale` method whose objects pass eight tests, one per rule, is a vector space, whatever the objects hold.
+**Rule 5 (commutativity).** Walking $a$ then $b$, or $b$ then $a$, reaches the same end point: $(3, 0)$.
 
-## Polynomials
+**Rule 4 (inverse).** The vector $-a = (-1, -1)$ points opposite to $a$. Their sum is the zero vector, the origin.
 
-Polynomials add by collecting equal powers of $x$. Take $a = 2x^2 + 3x + 2$ and $b = x - 3$:
+**Rule 6, first form (distributivity over vectors).**
 
 $$
 \begin{aligned}
-a + b &= 2x^2 + (3x + x) + (2 - 3) \\
+2(a + b) &= 2 \cdot (3, 0) \\
+&= (6, 0) \\
+2a + 2b &= (2, 2) + (4, -2) \\
+&= (6, 0)
+\end{aligned}
+$$
+
+**Rule 6, second form (distributivity over scalars).**
+
+$$
+\begin{aligned}
+(1 + 2)a &= 3a = (3, 3) \\
+1a + 2a &= (1, 1) + (2, 2) = (3, 3)
+\end{aligned}
+$$
+
+These lie on one line, so the figure draws them side by side.
+
+The other rules need no picture. Rule 1: every result is an arrow in the plane. Rule 2: $(a + b) + c$ and $a + (b + c)$ walk the same three arrows. Rule 3: adding $(0, 0)$ moves nothing. Rule 7: $2(3a) = 6a = (6, 6)$. Rule 8: $1 \cdot a = a$.
+
+### Two identities
+
+There is an identity in both parts of the list. Rule 3 names an identity for addition, and rule 8 names one for scaling. Are they the same thing?
+
+> **Answers.** They are different. Rule 3 gives the zero vector: a member of $V$ that changes nothing when added, $x + 0 = x$. Rule 8 gives the number 1: a scalar from outside $V$ that changes nothing when it multiplies, $1 \cdot x = x$. Each operation has its own neutral element. In the plane, they are the arrow $(0, 0)$ and the number 1.
+
+### Two ways to count the same rules
+
+The 5 + 3 count used here lists closure under addition as rule 1 and counts both forms of distributivity together as rule 6. Many books use a 4 + 4 count instead: they leave closure out of the list (because saying "$+$ is an operation on $V$" already implies it) and count the two forms of distributivity separately.
+
+| rule | 5 + 3 | 4 + 4 |
+| --- | --- | --- |
+| closure of $+$ | 1 | assumed |
+| assoc. of $+$ | 2 | 1 |
+| zero vector | 3 | 2 |
+| inverse | 4 | 3 |
+| commutativity | 5 | 4 |
+| $\lambda(x+y)$ form | 6 | 5 |
+| $(\lambda+\psi)x$ form | 6 | 6 |
+| assoc. of scaling | 7 | 7 |
+| $1 \cdot x = x$ | 8 | 8 |
+
+Closure under scaling is assumed in both counts. The two counts define the same vector spaces.
+
+## What counts as a vector
+
+Before reading on, say in one sentence what a vector is. A fair first answer: a column of numbers, or an arrow. The definition below covers both and more.
+
+In physics, a vector is a quantity with magnitude (size) and direction, drawn as an arrow. The point $(2, 3)$ in the plane gives the arrow from the origin to it: 2 along the $x$ axis, 3 along the $y$ axis. The symbols [$\hat{i}$ and $\hat{j}$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) (said "i hat" and "j hat") are arrows of length 1 along those axes:
+
+$$
+2\hat{i} + 3\hat{j}
+= \begin{bmatrix} 2 \\ 3 \end{bmatrix}
+$$
+
+Arrows add part by part. With the same $a$ and $b$ as before, $a = \hat{i} + \hat{j}$, $b = 2\hat{i} - \hat{j}$:
+
+$$
+\begin{aligned}
+a + b &= (\hat{i} + \hat{j})
+  + (2\hat{i} - \hat{j}) \\
+&= 3\hat{i} + 0\hat{j} \\
+\lambda a &= \lambda\hat{i}
+  + \lambda\hat{j}
+\end{aligned}
+$$
+
+Both results are arrows again.
+
+But the definition of a vector space asks for no magnitude and no direction. It asks only how members behave under the two operations. A vector is a member of a vector space, whatever it looks like. Take any collection of objects. If the sum of any two members stays in the collection, every real multiple stays in, and the eight rules hold, then the collection is a vector space and its members are vectors.
+
+```figure
+kinds
+Three collections with the same two operations: columns of two numbers, polynomials, and two-by-two matrices. Every sum and every scalar multiple stays in its own box.
+```
+
+If you work in Java, think of it as an interface with methods `add` and `scale`. The eight rules are laws that every implementation must keep for all its objects. What the objects hold inside does not matter. As with [groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/), tests on sample objects can find a broken law, but they cannot prove one holds universally.
+
+## Polynomials
+
+Polynomials were [first seen as vectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) in an earlier post. Here $x$ is the variable of the polynomial, not a vector. The names $a$ and $b$ now refer to polynomials, not the arrows from the previous section.
+
+Adding means collecting equal powers. With $a = 2x^2 + 3x + 2$ and $b = x - 3$:
+
+$$
+\begin{aligned}
+a + b &= 2x^2 + (3x + x)
+  + (2 - 3) \\
 &= 2x^2 + 4x - 1 \\
 3a &= 6x^2 + 9x + 6
 \end{aligned}
 $$
 
-$b$ has no $x^2$ term, so the collection must be chosen with care. Before looking at the figure, decide whether the polynomials of degree exactly 2 form a vector space. Try adding $x^2 + x$ and $-x^2 + 1$.
+The degree of a polynomial is the highest power whose coefficient is not zero. The polynomial $b$ has no $x^2$ term, so its degree is 1. That means the collection must be chosen with care.
+
+Consider the polynomials of degree exactly 2. Is that a vector space? Before reading on, try adding $x^2 + x$ and $-x^2 + 1$.
 
 ```figure
 degree
-The same sum and multiple in two candidate collections. With degree exactly 2, x + 1 and 0 fall outside. With degree at most 2, both stay inside.
+Two candidate collections. Degree exactly 2: the sum and the zero multiple both land outside. Degree at most 2: both land inside.
 ```
 
-The collection that works is the **polynomials of degree at most 2**: every $c_2 x^2 + c_1 x + c_0$ with real numbers $c_2, c_1, c_0$, any of which may be 0. Its zero vector is the zero polynomial, $0$, and the inverse of $a$ is $-2x^2 - 3x - 2$.
+The answer is no. The sum is $x + 1$, which has degree 1, so it is outside the collection. Also, $0 \cdot (x^2 + x) = 0$, the zero polynomial, which is outside too. Closure fails for both operations.
 
-Such a polynomial is fixed by its three numbers, and adding or scaling polynomials does to those numbers exactly what adding or scaling columns of three numbers does. Listing $(c_2, c_1, c_0)$, $a$ is $(2, 3, 2)$, $b$ is $(0, 1, -3)$, and $a + b$ is $(2, 4, -1)$.
+The collection that works is the set of polynomials of degree at most 2: every expression $c_2 x^2 + c_1 x + c_0$ with real $c_2, c_1, c_0$, where any of them may be 0 (all three included). The zero vector is the zero polynomial, $0$. The inverse of $a$ is $-2x^2 - 3x - 2$.
 
-## Columns, rows and n-tuples
+Each polynomial of degree at most 2 is fixed by three numbers. Adding or scaling polynomials does to those numbers exactly what adding or scaling columns of three numbers does. In the order $(c_2, c_1, c_0)$: $a$ is $(2, 3, 2)$, $b$ is $(0, 1, -3)$, $a + b$ is $(2, 4, -1)$. So the eight rules hold, for the same reason as for columns of three numbers, which we prove below.
 
-Columns of numbers add entry by entry and scale entry by entry:
+## Columns, rows, and n-tuples
+
+Columns add and scale entry by entry:
 
 $$
-\begin{bmatrix} 2 \\ 3 \end{bmatrix} + \begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 3 \\ 4 \end{bmatrix},
-\qquad
-\lambda \begin{bmatrix} 2 \\ 3 \end{bmatrix} = \begin{bmatrix} 2\lambda \\ 3\lambda \end{bmatrix}
+\begin{bmatrix} 2 \\ 3 \end{bmatrix}
++ \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+= \begin{bmatrix} 3 \\ 4 \end{bmatrix}
 $$
 
-Each result again has two entries, so the columns of two real numbers form a collection: the plane, $\mathbb{R}^2$, with its $x$ and $y$ axes. Columns of three numbers are the points of space, $\mathbb{R}^3$, with $x$, $y$ and $z$ axes, and they form a collection of their own. A column of two numbers is never added to a column of three.
+$$
+\lambda \begin{bmatrix} 2 \\ 3 \end{bmatrix}
+= \begin{bmatrix} 2\lambda \\ 3\lambda \end{bmatrix}
+$$
+
+Columns of two real numbers form one collection: the plane, $\mathbb{R}^2$, with axes $x$ and $y$. Columns of three form another: space, $\mathbb{R}^3$, with axes $x$, $y$, $z$. A column of two is never added to a column of three.
+
+In a [data set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) with $n$ rows, a single column with a number in every row is a vector with $n$ entries.
+
+The [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) turns a column into a row, called a row vector:
+
+$$
+\begin{bmatrix} x_1 \\ x_2 \\
+\vdots \\ x_n \end{bmatrix}^{T}
+= \begin{bmatrix} x_1 & x_2
+& \cdots & x_n \end{bmatrix}
+$$
+
+An $n$-tuple is $n$ numbers in a fixed order, written with round brackets: $(x_1, x_2, \dots, x_n)$.
+
+A column, a row, and an $n$-tuple hold the same numbers in the same order. These notes often write $(2, 3)$ to save space.
 
 ```figure
 table
-One column of a data set is a vector with one entry per row. The transpose writes it as a row, and round brackets write it as a 3-tuple.
+A data set of three houses. The bedrooms column is taken out as a column vector, transposed to a row, and written as the 3-tuple (2, 3, 4).
 ```
 
-A data set with $n$ rows has columns of $n$ numbers, so each column is a vector with $n$ entries. The **transpose** ([Writing a system as a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)) turns a column into a row, a **row vector**:
+[Standardizing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) a column means subtracting the mean from every entry. That is a vector subtraction: the column minus a vector that has the mean in every entry. Then you divide by the standard deviation (when it is not 0), which is the same as multiplying by one scalar. So standardizing is a vector subtraction followed by a scalar multiple.
 
-$$
-\begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix}^{T}
-= \begin{bmatrix} x_1 & x_2 & \cdots & x_n \end{bmatrix}
-$$
+## Why columns of n numbers pass all eight rules
 
-The same numbers in round brackets, $(x_1, x_2, \dots, x_n)$, are an **$n$-tuple**: $n$ numbers in a fixed order. All three forms hold the same numbers in the same order, and these notes often write $(2, 3)$ to save space. Standardizing a column in feature scaling subtracts its mean from every entry, then divides by one number: a vector minus a vector, then a scalar multiple.
+[$\mathbb{R}^n$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/), said "R n", is the set of all $n$-tuples of real numbers. The notation $x_i$ (said "x i") means the entry of $x$ in position $i$, with $i$ running from 1 to $n$.
 
-## Proof for columns of n numbers
-
-$\mathbb{R}^n$ (said "R n") is the set of all $n$-tuples of real numbers ([Linear equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). Its two operations work entry by entry:
+The two operations work entry by entry:
 
 $$
 \begin{aligned}
-x + y &= (x_1 + y_1, \dots, x_n + y_n) \\
-\lambda x &= (\lambda x_1, \dots, \lambda x_n)
+x + y &= (x_1 + y_1,
+  \dots, x_n + y_n) \\
+\lambda x &= (\lambda x_1,
+  \dots, \lambda x_n)
 \end{aligned}
 $$
 
-$x_i$, said "x i", is the entry in position $i$, for $i$ from 1 to $n$. Every rule for vectors in $\mathbb{R}^n$ comes down to the same rule for real numbers, applied in each position.
+The key idea: each position holds a real number. Real numbers already obey every one of the eight rules. So the rule holds in every position, and therefore it holds for the whole vector.
 
-| Rule | Why it holds in $\mathbb{R}^n$ |
+| rule | why it holds |
 | --- | --- |
-| closure under $+$ | $x_i + y_i$ is real, $n$ entries |
-| associativity | $x_i + (y_i + z_i) = (x_i + y_i) + z_i$ |
+| closure of $+$ | $x_i + y_i$ is real, still $n$ entries |
+| associative | $x_i + (y_i + z_i)$ $= (x_i + y_i) + z_i$ |
 | zero vector | $(0, \dots, 0)$: $x_i + 0 = x_i$ |
-| inverse | $(-x_1, \dots, -x_n)$ is in $\mathbb{R}^n$ |
-| commutativity | $x_i + y_i = y_i + x_i$ |
-| closure under scaling | $\lambda x_i$ is real, $n$ entries |
-| distributivity | $\lambda(x_i + y_i) = \lambda x_i + \lambda y_i$ |
-| | $(\lambda + \psi)x_i = \lambda x_i + \psi x_i$ |
-| associativity | $\lambda(\psi x_i) = (\lambda\psi)x_i$ |
-| neutral element | $1 \cdot x_i = x_i$ |
+| inverse | $-x_i$ in each position: $x_i + (-x_i) = 0$ |
+| commutative | $x_i + y_i = y_i + x_i$ |
+| closure, scaling | $\lambda x_i$ is real, still $n$ entries |
+| distrib., 1st | $\lambda(x_i + y_i)$ $= \lambda x_i + \lambda y_i$ |
+| distrib., 2nd | $(\lambda + \psi)x_i$ $= \lambda x_i + \psi x_i$ |
+| assoc., scaling | $\lambda(\psi x_i) = (\lambda\psi)x_i$ |
+| $1 \cdot x = x$ | $1 \cdot x_i = x_i$ |
 
-Here is the first distributive law in full, in one position $i$. $[v]_i$ means the entry of $v$ in position $i$.
+Here is one rule worked out in full: the first form of distributivity, at position $i$. The notation $[v]_i$ means the entry of $v$ in position $i$.
 
 $$
 \begin{aligned}
-[\lambda(x + y)]_i &= \lambda(x_i + y_i) && \text{by + and } \cdot \\
-&= \lambda x_i + \lambda y_i && \text{real numbers} \\
-&= [\lambda x + \lambda y]_i && \text{by } \cdot \text{ and +}
+[\lambda(x + y)]_i
+  &= \lambda(x_i + y_i) \\
+&= \lambda x_i + \lambda y_i \\
+&= [\lambda x + \lambda y]_i
 \end{aligned}
 $$
 
-Every position agrees, so the two vectors are equal. With $\lambda = 2$, $x = (1, 1)$ and $y = (2, -1)$, both sides are $(6, 0)$, as the third panel of the rules figure draws.
+Line 1 applies the definitions of addition and scaling: entry $i$ of $x + y$ is $x_i + y_i$, and scaling multiplies each entry by $\lambda$. Line 2 uses the distributive law of real numbers. Line 3 reads the same definitions backwards: $\lambda x_i$ is entry $i$ of $\lambda x$, and adding those entries gives entry $i$ of $\lambda x + \lambda y$.
 
-All eight rules hold, for every $n$, so $\mathbb{R}^n$ with these operations is a vector space.
+Every position agrees, so the two vectors are equal.
+
+As a numerical check: $\lambda = 2$, $x = (1, 1)$, $y = (2, -1)$. Both sides give $(6, 0)$, the same result as the third panel of the arrow figure. But the numerical example only checks one case. The line-by-line argument above is the proof.
+
+The result: $\mathbb{R}^n$ with entry-by-entry addition and scaling is a vector space, for every $n = 1, 2, 3, \dots$
 
 ## Matrices of one size
 
-The set of all $m \times n$ matrices ($m$ rows and $n$ columns), added entry by entry and scaled entry by entry, is also a vector space. The proof is the one for $\mathbb{R}^n$: an $m \times n$ matrix is $mn$ real numbers in a fixed arrangement, and both operations work on each entry alone. The zero vector is the **zero matrix** $O$, every entry 0, and the inverse of $A$ is $-A$, every entry negated.
+Take all $m \times n$ matrices with real entries, where $m$ is the number of rows and $n$ the number of columns, both fixed. Adding is entry by entry. Scaling is entry by entry. This is a vector space.
 
-The identity matrix $I$ ([Finding the inverse](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)) is not the zero vector of this space. $I$ changes nothing when it multiplies a matrix; added, it changes the diagonal. Before opening the answer, find $A + O$ and $A + I$ for this $A$:
+Why: an $m \times n$ matrix holds $mn$ real numbers in a fixed arrangement, and both operations work on each entry alone. The same proof as for $\mathbb{R}^n$ applies.
+
+The zero vector of this space is the zero matrix $O$, whose every entry is 0. The inverse of a matrix $A$ under addition is $-A$, with every entry negated.
+
+The [identity matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/) $I$ exists only for square matrices: it has ones on the diagonal and zeros elsewhere. It is not the zero vector of this space. It changes nothing when it multiplies a matrix, but when it is added, it adds 1 to each diagonal entry.
+
+For the matrix below, what are $A + O$ and $A + I$?
 
 $$
 A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}
@@ -200,73 +306,106 @@ $$
 > **Answers.**
 >
 > $$
+> A + O
+> = \begin{bmatrix} 1 & 2 \\ 3 & 4
+> \end{bmatrix} = A
+> $$
+>
+> $$
 > \begin{aligned}
-> A + O &= \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} + \begin{bmatrix} 0 & 0 \\ 0 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} \\
-> A + I &= \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} + \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} = \begin{bmatrix} 2 & 2 \\ 3 & 5 \end{bmatrix}
+> A + I
+> &= \begin{bmatrix} 1+1 & 2+0 \\
+> 3+0 & 4+1 \end{bmatrix} \\
+> &= \begin{bmatrix} 2 & 2 \\
+> 3 & 5 \end{bmatrix}
 > \end{aligned}
 > $$
 
-Matrix addition is commutative, $A + B = B + A$, for every pair of the same size, because each entry is a sum of two real numbers. Matrix multiplication is not commutative: in general $AB \neq BA$. With these two matrices:
+Matrix addition is commutative: $A + B = B + A$ for every pair of the same size, because each entry is a sum of two real numbers.
+
+Matrix multiplication is not commutative in general. For some pairs, even square ones of the same size, $AB \neq BA$. Some pairs do commute, for example $AI = IA$. Here is a pair that does not:
 
 $$
-C = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}, \quad
-D = \begin{bmatrix} 1 & 0 \\ 1 & 1 \end{bmatrix}
+C = \begin{bmatrix} 1 & 1 \\
+0 & 1 \end{bmatrix}, \quad
+D = \begin{bmatrix} 1 & 0 \\
+1 & 1 \end{bmatrix}
 $$
 
 $$
-\begin{aligned}
-CD &= \begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}, \quad
-DC = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix} \\
-C + D &= D + C = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}
-\end{aligned}
+CD = \begin{bmatrix} 2 & 1 \\
+1 & 1 \end{bmatrix}, \quad
+DC = \begin{bmatrix} 1 & 1 \\
+1 & 2 \end{bmatrix}
 $$
 
-The top left entry of $CD$ is row 1 of $C$ times column 1 of $D$, $1 \cdot 1 + 1 \cdot 1 = 2$; of $DC$, it is $1 \cdot 1 + 0 \cdot 0 = 1$.
+The top-left entry of $CD$ comes from row 1 of $C$ times column 1 of $D$: $1 \cdot 1 + 1 \cdot 1 = 2$. The top-left entry of $DC$ comes from row 1 of $D$ times column 1 of $C$: $1 \cdot 1 + 0 \cdot 0 = 1$. The two products combine different rows and columns, so they need not agree.
 
-Matrix multiplication is not one of the two operations of this vector space, so it does not have to commute. Only addition and scaling count, and both obey the eight rules. So both examples, $\mathbb{R}^n$ and the $m \times n$ matrices, are vector spaces. A smaller vector space that sits inside a bigger one is a subspace ([Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/)).
+Meanwhile, addition is the same both ways:
+
+$$
+C + D = D + C
+= \begin{bmatrix} 2 & 1 \\
+1 & 2 \end{bmatrix}
+$$
+
+This does not matter for the vector space. Multiplying two matrices together is not one of its two operations. Only adding and scaling count, and both obey the eight rules.
+
+The [next topic](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) is a smaller vector space that sits inside a bigger one, using the same two operations: a subspace.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $V$ | "V" | the set whose members are the vectors |
-| $\lambda$, $\psi$ | "lambda", "psi" | real numbers used as scalars |
-| $\in$ | "is in" | is a member of |
-| $0$ | "zero vector" | the member that changes nothing when added |
-| $-x$ | "minus x" | the inverse of $x$ |
-| $\hat{i}$, $\hat{j}$ | "i hat", "j hat" | arrows of length 1 along the axes |
-| $x^T$ | "x transpose" | the column $x$ written as a row |
-| $\mathbb{R}^n$ | "R n" | all $n$-tuples of real numbers |
-| $x_i$, $[v]_i$ | "x i" | the entry in position $i$ |
-| $O$, $I$ | "zero matrix", "identity matrix" | all zeros; ones on the diagonal |
+| symbol | read as |
+| --- | --- |
+| $V$ | "V": the set whose members are vectors |
+| $\lambda$, $\psi$ | "lambda", "psi": real-number scalars |
+| $\in$ | "is in": is a member of |
+| $0$ | "zero vector" (rules 3, 4): adds nothing |
+| $-x$ | "minus x": inverse under addition |
+| $\hat{i}$, $\hat{j}$ | "i hat", "j hat": unit arrows along axes |
+| $x^T$ | "x transpose": column written as a row |
+| $\mathbb{R}^n$ | "R n": all n-tuples of reals |
+| $x_i$, $[v]_i$ | "x i", "v i": entry in position i |
+| $O$ | "zero matrix": every entry 0 |
+| $I$ | "identity matrix": ones on diagonal |
 
 ## What to remember
 
-- A vector space is a set $V$ with addition and scalar multiplication, where every sum and every multiple stays in $V$ and eight rules hold.
-- Five rules make $(V, +)$ an abelian group; three more govern scaling: distributivity in two forms, associativity, and $1 \cdot x = x$.
-- Books count the rules as 5 + 3 or 4 + 4; the spaces they describe are the same. Closure under scaling is always required.
-- The zero vector is the identity for addition; the number 1 is the identity for scaling.
-- A vector is any member of a vector space: an arrow, a column of numbers, a polynomial of degree at most 2, a matrix.
-- $\mathbb{R}^n$ is a vector space because each rule holds for real numbers in each position.
-- The $m \times n$ matrices form a vector space with the zero matrix as zero vector; matrix multiplication plays no part in it.
+- A vector space is a set $V$ with addition and scaling by real numbers. Every sum and every multiple stays in $V$, and the eight rules hold.
+- Five rules say $(V, +)$ is an abelian group. Three more govern scaling: distributivity in two forms, associativity, and $1 \cdot x = x$.
+- The rules are counted 5 + 3 or 4 + 4. Both counts define the same spaces. Closure under scaling is always required.
+- The zero vector is the identity for adding. The number 1 is the identity for scaling.
+- A vector is any member of a vector space: an arrow, a column of numbers, a polynomial of degree at most 2, a matrix of one fixed size.
+- In $\mathbb{R}^n$, each rule holds because it holds for real numbers in each position.
+- For $m \times n$ matrices, the zero vector is the zero matrix. Matrix multiplication plays no part.
 
 ## Test yourself
 
-1. Is the set of all points $(x, y)$ with $x \geq 0$, with the usual operations, a vector space? Name the first rule that fails, with an example.
-2. With $\lambda = 3$, $a = (1, 2, 0)$ and $b = (3, -1, 4)$, work out $\lambda(a + b)$ and $\lambda a + \lambda b$.
-3. Find the error: "For adding $2 \times 2$ matrices the identity is $I$, because $AI = A$ for every $A$."
-4. Write two polynomials of degree exactly 2 whose sum is the number 5.
-5. Sketch $a = (1, 1)$, $b = (2, -1)$, $a + b$ and $-a$ on one pair of axes, and mark the zero vector.
-6. From post 01: why is $(\mathbb{N}_0, +)$ not a group? Which of the eight rules does the same failure break?
+1. Consider all points $(x, y)$ with $x \geq 0$, using the usual adding and scaling. Is this a vector space? If not, name the first of the eight rules that fails and give an example.
+
+2. Let $\lambda = 3$, $a = (1, 2, 0)$, $b = (3, -1, 4)$. Compute $\lambda(a + b)$ and $\lambda a + \lambda b$. What rule does this check?
+
+3. Find the error: "For adding $2 \times 2$ matrices, the identity is $I$, because $AI = A$ for every $A$."
+
+4. Find two polynomials of degree exactly 2 whose sum is the number 5.
+
+5. Sketch $a = (1, 1)$, $b = (2, -1)$, $a + b$, and $-a$ on one pair of axes, and mark the zero vector.
+
+6. The numbers $0, 1, 2, \dots$ with addition, written $(\mathbb{N}_0, +)$, are not a [group](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/). Why not? Which of the eight vector-space rules does the same failure break?
 
 > **Answers.**
 >
-> 1. No. Rule 4, the inverse, fails first: $(1, 0)$ is in the set, but its inverse $(-1, 0)$ is not. Closure under scaling fails too: $(-1) \cdot (1, 0) = (-1, 0)$.
-> 2. $a + b = (4, 1, 4)$, so $3(a + b) = (12, 3, 12)$. $3a = (3, 6, 0)$ and $3b = (9, -3, 12)$, which add to $(12, 3, 12)$. Both sides agree, as distributivity says.
-> 3. $AI = A$ is about multiplication. For addition the identity is the zero matrix $O$: $A + O = A$, while $A + I$ adds 1 to each diagonal entry.
-> 4. One answer: $x^2 + x + 2$ and $-x^2 - x + 3$. Their sum, 5, has degree 0, so the polynomials of degree exactly 2 are not closed under addition.
-> 5. $a$ points up and right to $(1, 1)$, $b$ down and right to $(2, -1)$, $a + b$ along the $x$ axis to $(3, 0)$, and $-a$ down and left to $(-1, -1)$. The zero vector is the origin.
-> 6. In $(\mathbb{N}_0, +)$ only 0 has an inverse: 2 would need $-2$, which is not in $\mathbb{N}_0$. That is rule 4, the inverse rule. A set that loses its negatives also fails closure under scaling, since $(-1) \cdot 2$ is not in it.
+> 1. No. Rules 1 through 3 hold. Rule 4 (inverse) fails: $(1, 0)$ is in the set, but its inverse $(-1, 0)$ is not. Closure under scaling also fails: $(-1) \cdot (1, 0) = (-1, 0)$, which is outside the set.
+>
+> 2. $a + b = (4, 1, 4)$, times 3 gives $(12, 3, 12)$. Separately, $3a = (3, 6, 0)$ and $3b = (9, -3, 12)$, and their sum is $(12, 3, 12)$. The two sides are equal. This checks rule 6, the first form of distributivity.
+>
+> 3. The equation $AI = A$ is about multiplication, not addition. The identity for adding matrices is the zero matrix: $A + O = A$. Adding $I$ to $A$ adds 1 to each diagonal entry instead of leaving $A$ unchanged.
+>
+> 4. One answer: $x^2 + x + 2$ and $-x^2 - x + 3$. Their sum is 5, which has degree 0. So the set of polynomials of degree exactly 2 is not closed under addition.
+>
+> 5. $a$ goes up and right to $(1, 1)$. $b$ goes down and right to $(2, -1)$. $a + b$ goes along the $x$ axis to $(3, 0)$. $-a$ goes down and left to $(-1, -1)$. The zero vector is the origin.
+>
+> 6. Only 0 has an inverse in $\mathbb{N}_0$. The number 2 would need $-2$, which is not in the set. This breaks rule 4 (inverse). Closure under scaling also fails: $(-1) \cdot 2 = -2$, which is not in the set.
 
 ## Figures
 
@@ -409,7 +548,7 @@ Matrix multiplication is not one of the two operations of this vector space, so 
 ```
 
 ```html figure=degree
-<svg viewBox="0 0 300 150" role="img" aria-label="Two candidate collections. Degree exactly 2: x squared plus x, added to minus x squared plus 1, gives x plus 1, of degree 1, outside; 0 times x squared plus x gives 0, outside. Degree at most 2: the same two results are inside.">
+<svg viewBox="0 0 300 156" role="img" aria-label="Two candidate collections. Degree exactly 2: x squared plus x, added to minus x squared plus 1, gives x plus 1, of degree 1, outside; 0 times x squared plus x gives 0, outside. Degree at most 2: the same two results are inside.">
   <style>.degree-out { fill: var(--surface); stroke: var(--accent); } .degree-in { fill: none; stroke: var(--muted); }</style>
   <text class="fig-text" x="8" y="18">degree exactly 2</text>
   <text class="fig-note" x="8" y="42">(x² + x) + (−x² + 1) = x + 1</text>
@@ -424,7 +563,7 @@ Matrix multiplication is not one of the two operations of this vector space, so 
   <rect class="degree-in" x="218" y="111" width="74" height="18" rx="4" pointer-events="none"/>
   <text class="fig-note" x="255" y="124" text-anchor="middle">inside</text>
   <text class="fig-note" x="8" y="146">0 · (x² + x) = 0</text>
-  <rect class="degree-in" x="218" y="133" width="74" height="16" rx="4" pointer-events="none"/>
+  <rect class="degree-in" x="218" y="133" width="74" height="18" rx="4" pointer-events="none"/>
   <text class="fig-note" x="255" y="146" text-anchor="middle">inside</text>
 </svg>
 ```
