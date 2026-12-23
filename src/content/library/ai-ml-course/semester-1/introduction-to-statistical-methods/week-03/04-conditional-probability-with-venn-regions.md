@@ -1,48 +1,57 @@
 ---
-title: "[Draft] Conditional probability with Venn regions: a subset, two credit cards and three sports"
+title: "Conditional probability with Venn regions: a subset, two credit cards and three sports"
 date: 2026-11-14
-description: "How to find a conditional probability when a problem gives the probabilities of events and no counts: find the region on top of the fraction in a Venn diagram, shading where needed, then divide by the event after the bar. Worked on one event inside another, on four questions about two credit cards, and on three events whose conditions are a union or a complement."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Finding conditional probabilities from Venn diagrams when a problem gives probabilities instead of counts: subsets, complements, unions and three overlapping events."
 ---
 
-A conditional probability is the chance of one event once another is known to have happened ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)). On a table of counts it is a count over a row or column total ([Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/)). Many problems give no counts, only the probabilities of a few events, and then the work is done on a Venn diagram. The confidence of an association rule in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), the share of the baskets holding X that also hold Y, is a conditional probability of this kind, and example 2 below has the same shape as one of its rules. The examples are numbered as they are across the week: example 1, the table of loan defaults, is in the post on the table of counts.
+[Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) is the chance of one event once another is known to have happened. On a [table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/), the work is a count over a row total or a column total: pick the row or column that matches the condition, read the cell that matches the event, divide.
 
-A Venn diagram draws the sample space $S$, the set of all outcomes, as a rectangle and each event as a region in it ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). The union $A \cup B$ is everything inside either circle, and the complement of an event is everything in $S$ outside it. Each example below names its own events, and a letter keeps its meaning only inside its example.
+Many problems give no counts, only the probabilities of a few events. Then the work is done on a Venn diagram instead. A quick reminder of the pieces ([sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)): the sample space $S$ is all possible outcomes, drawn as a rectangle. Each event is a region inside it. $A \cup B$ (the union) is everything inside either circle. $A \cap B$ (the intersection) is the overlap. The complement is everything in $S$ outside the event.
 
-## The method, with regions in place of counts
+Each example below names its own events. A letter keeps its meaning only inside its example. The numbering runs across the week: example 1 is the table of loan defaults in [the post on tables of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/), so this post starts at example 2.
 
-The method is the four steps of [Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/): find the condition, name the events, write the question in notation, then use the formula,
+## The method
+
+The [four steps from the table post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) still apply: find the condition, name each event in words with a letter, write the question in notation with the condition after the bar, then use the formula. For $P(A) > 0$:
 
 $$
 P(B \mid A) = \frac{P(A \cap B)}{P(A)}
 $$
 
-The top is the overlap $A \cap B$, and the bottom is the event after the bar, which must have a probability above 0 and becomes the new whole ([Shrinking the sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/#shrinking-the-sample-space)).
+The top is the overlap of the two events. The bottom is the event after the bar, which becomes the new whole: everything outside $A$ is set aside, and $A$ is [the entire sample space now](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/#shrinking-the-sample-space).
 
 ```figure
 recipe
-The event after the bar, A, is the whole and has a dashed outline. The top of the fraction, the overlap, is filled. The last panel of every Venn figure in this post marks its question the same way.
+The formula on a Venn diagram: circle A, the event after the bar, has a dashed outline as the whole, and the overlap of A and B is filled as the part. B given A is the part divided by the whole.
 ```
 
-With counts, the size of a region is read from a cell. With probabilities, the step that takes the work is finding which region the top of the fraction is, and its probability from the numbers given; the division comes last. Example 3 gives its questions in notation, so the method also runs the other way: each piece of notation is turned into a sentence before it is worked out, and each answer is put into a sentence after.
+Every Venn figure in this post marks its question the same way in the last panel: a dashed outline for the condition, a fill for the top.
+
+With counts, the size of a region comes from a cell. With probabilities, the step that takes the work is finding which region the top is, then its probability from the numbers given. Division comes last.
+
+The method also runs the other way. When a question arrives in notation, as in example 3 below, it helps to turn the notation into a sentence before working it out, and to put the answer into a sentence after.
 
 ## Example 2: one event inside another
 
-A shop repairs audio and video components. $A$ is the event that the next component brought in for repair is an audio component, and $B$ the event that it is a compact disc player. $P(A) = 0.6$ and $P(B) = 0.05$. Find $P(B \mid A)$: the probability that the next component is a compact disc player, given that it is an audio component.
+A shop repairs audio and video components. Let $A$ be the event that the next component brought in is an audio component, and $B$ the event that it is a compact disc player. The given probabilities are $P(A) = 0.6$ and $P(B) = 0.05$. The question: find $P(B \mid A)$, the probability that the component is a compact disc player given that it is an audio component.
 
-The formula needs $P(A \cap B)$, and the problem gives no number for it. Before the figure, decide what $A \cap B$ is.
+The formula needs $P(A \cap B)$, but no number is given for it. Before looking at the figure, ask yourself: which outcomes are in $A \cap B$?
 
 ```figure
 subset
-Every compact disc player is an audio component, so circle B lies wholly inside circle A, and the overlap of the two is all of B.
+Example 2 in three steps. B, a compact disc player, sits wholly inside A, an audio component. The overlap is all of B, so its probability is 0.05. With A as the new whole, 0.05 over 0.6 gives about 0.0833.
 ```
 
-A compact disc player is one kind of audio component, so every outcome in $B$ is also in $A$. This is written $B \subseteq A$ and read "$B$ is a subset of $A$". The intersection holds the outcomes that are in both events, and when $B$ sits inside $A$ those are exactly the outcomes of $B$:
+A compact disc player is one kind of audio component, so every outcome in $B$ is also in $A$. This is written $B \subseteq A$ and read "$B$ is a **subset** of $A$." Because $B$ sits entirely inside $A$, the outcomes in both events are exactly those of $B$:
 
 $$
 A \cap B = B
 $$
 
-That line is a statement about sets: $A \cap B$ and $B$ are two names for one set of outcomes. One set has one probability, so $P(A \cap B) = P(B)$ follows from it, and both are 0.05. The problem gives the intersection by saying that $B$ is contained in $A$, which is why it needs no separate number. The answer is
+This is a statement about sets: two names for one set of outcomes. One set has one probability, so $P(A \cap B) = P(B) = 0.05$. Keep the two apart: $A \cap B$ is a set, $P(B)$ is a number.
+
+The "missing" number was hiding in the fact that $B$ is contained in $A$.
 
 $$
 \begin{aligned}
@@ -52,13 +61,17 @@ P(B \mid A) &= \frac{P(A \cap B)}{P(A)} \\
 \end{aligned}
 $$
 
-Given that the next component is an audio component, the chance that it is a compact disc player is about 0.0833, exactly one in twelve. With no news it was 0.05. Knowing $A$ shrinks the whole from $S$ to $A$, and $B$ loses none of itself in the shrinking, because all of it lies in $A$, so its share grows.
+That is exactly $\frac{1}{12}$, one in twelve. Without any news the chance was 0.05. The whole shrinks from $S$ to $A$, but $B$ loses nothing because all of it lies inside $A$, so its share grows.
 
-The condition turned round gives 1: $P(A \mid B) = \frac{0.05}{0.05} = 1$, since a compact disc player is certainly an audio component. The eggs and milk rules of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) have this shape: every basket that holds eggs also holds milk, so the egg baskets sit inside the milk baskets, and the rule "eggs, then milk" has a confidence of 1.
+The other direction: $P(A \mid B) = \frac{0.05}{0.05} = 1$. A compact disc player is certainly an audio component.
+
+In general, when $B \subseteq A$: $P(B \mid A) = P(B) / P(A)$ for $P(A) > 0$, and $P(A \mid B) = 1$ for $P(B) > 0$.
+
+The same shape appeared in [confidence of an association rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/): every basket with eggs also had milk, so the egg baskets sit inside the milk baskets. "Eggs, then milk" had confidence 1. That confidence is a conditional probability of this kind.
 
 ## Example 3: Visa and MasterCard
 
-A student at a university is selected at random. $A$ is the event that the student has a Visa credit card, and $B$ the event that the student has a MasterCard. The probabilities given are
+A student at a university is picked at random. Let $A$ be the event that they have a Visa card and $B$ the event that they have a MasterCard.
 
 $$
 \begin{aligned}
@@ -68,15 +81,22 @@ P(A \cap B) &= 0.25
 \end{aligned}
 $$
 
-The task is to calculate and interpret four probabilities: (a) $P(B \mid A)$, (b) $P(B' \mid A)$, (c) $P(A' \mid B)$, and (d), given that the student has at least one card, the probability that he or she has a Visa card. To interpret a probability is to say in a sentence what it is the chance of. The dash is a way of writing the complement: $B'$, read "B dash", is the event that the student has no MasterCard. It is the $B^c$ of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), written differently.
+Calculate and interpret each of these:
 
-### (a) A MasterCard, given a Visa card
+- (a) $P(B \mid A)$
+- (b) $P(B' \mid A)$
+- (c) $P(A' \mid B)$
+- (d) Given at least one card, the probability of a Visa card
 
-$P(B \mid A)$ is the probability that the student has a MasterCard, given that he or she has a Visa card. All three numbers it needs are given.
+To interpret a probability here means to say in a sentence what it is the chance of. The notation $B'$, read "B dash," is another way to write the complement $B^c$ ([sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). Here it means "no MasterCard."
+
+### (a) MasterCard, given Visa
+
+In words: the chance of a MasterCard, given a Visa card. All the numbers the formula needs are given directly.
 
 ```figure
 cards
-The facts of example 3, then part (a): of the Visa holders, outlined, the share who also hold a MasterCard, filled.
+Two overlapping circles: A for Visa, B for MasterCard, overlap 0.25. Below, part (a): A has a dashed outline as the whole, the overlap is filled.
 ```
 
 $$
@@ -86,32 +106,36 @@ P(B \mid A) &= \frac{P(A \cap B)}{P(A)} \\
 \end{aligned}
 $$
 
-Half of the students with a Visa card also have a MasterCard.
+Half of the Visa holders also have a MasterCard.
 
-### (b) No MasterCard, given a Visa card
+### (b) No MasterCard, given Visa
 
-$P(B' \mid A)$ is the probability that the student has no MasterCard, given that he or she has a Visa card. It is the formula again with $B'$ in place of $B$:
+Replace $B$ with $B'$ in the formula:
 
 $$
 P(B' \mid A) = \frac{P(A \cap B')}{P(A)}
 $$
 
-The bottom is still $P(A)$, because $A$ is still the event after the bar. The top, $P(A \cap B')$, is not given, so its region has to be found first. A natural guess is all of $A$ less the overlap, $P(A) - P(A \cap B)$; shading shows why that guess is right. Before the figure, shade on a sketch the students who have a Visa card and no MasterCard.
+The bottom is still $P(A)$, because $A$ is still the event after the bar. The top, $P(A \cap B')$, is not given, so the first job is to find its region.
+
+A natural guess for the top: $P(A) - P(A \cap B)$. That is correct, and shading shows why. On a sketch, shade the students who have a Visa card and no MasterCard. What does that region look like?
 
 ```figure
 shade
-Finding the region A and not B by shading: first everything outside B, then only the part of that inside A. What is left is A with the overlap taken away.
+Part (b) in three steps. First, everything outside B is shaded. Then only the part of that inside A is kept. Then that part, 0.5 minus 0.25, is 0.25, with A outlined as the whole. 0.25 over 0.5 is 0.5.
 ```
 
-Shading finds any region built from complements and intersections: shade each event the question names, and the intersection is where the shadings meet. On paper the usual way is hatching, with upright lines over $B'$ and lines the other way over $A$; the cross-hatched part is $A \cap B'$. Here it is the part of $A$ outside $B$, the students with a Visa card only:
+Shading finds any region built from complements and intersections: shade each named event, and the intersection is where all the shadings meet. On paper you would use hatching: upright lines over $B'$, lines another way over $A$, and the cross-hatched part is $A \cap B'$.
+
+Here the result is the part of $A$ that lies outside $B$: Visa only.
 
 $$
 A \cap B' = A - (A \cap B)
 $$
 
-A minus sign between sets means "take these outcomes away". In the Java terms of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), it is a copy of the set `a` with `removeAll(b)` called on it; removing all of `b` takes away only its overlap with `a`, so the same set is left.
+The minus between sets is the **set difference**: take these outcomes away. In Java ([sets and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)): make a copy of the set `a`, then call `removeAll(b)` on the copy. Removing all of `b` takes away only its overlap with `a`, so the result is the same.
 
-For its probability, split $A$ in two: the students with both cards, $A \cap B$, and those with a Visa card only, $A \cap B'$. The two parts share no student and together make up $A$, so by axiom 3 their probabilities add up to $P(A)$. It is the split behind the addition rule in [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), which cuts $B$ into $A \cap B$ and $B \cap A^c$ in the same way. Turned round, it gives the top:
+For the probability: $A$ splits into two pieces, $A \cap B$ (both cards) and $A \cap B'$ (Visa only). No student is in both pieces, and together they make up all of $A$, so by axiom 3 their probabilities add to $P(A)$. This is the same kind of split as ["A only" and the proof of the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/). It is true for any two events.
 
 $$
 \begin{aligned}
@@ -121,13 +145,13 @@ P(A \cap B') &= P(A) - P(A \cap B) \\
 \end{aligned}
 $$
 
-and the answer
-
 $$
 P(B' \mid A) = \frac{0.25}{0.5} = 0.5
 $$
 
-Half of the students with a Visa card have no MasterCard. A second way checks it: the complement rule holds inside a condition ([Shrinking the sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/#shrinking-the-sample-space)), and every Visa holder either has a MasterCard or does not, so
+Half of the Visa holders have no MasterCard.
+
+As a check, there is a second way. The complement rule holds inside a condition, for $P(A) > 0$ ([shrinking the sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/#shrinking-the-sample-space)). Every Visa holder has a MasterCard or does not:
 
 $$
 \begin{aligned}
@@ -136,9 +160,9 @@ P(B' \mid A) &= 1 - P(B \mid A) \\
 \end{aligned}
 $$
 
-### (c) No Visa card, given a MasterCard
+### (c) No Visa, given MasterCard
 
-$P(A' \mid B)$ is the probability that the student has no Visa card, given that he or she has a MasterCard. It is part (b) with the roles of $A$ and $B$ swapped. The event after the bar is now $B$, so the bottom is $P(B)$, and the top is the part of $B$ outside $A$, the students with a MasterCard only:
+This is part (b) with $A$ and $B$ swapped. Now $B$ is the event after the bar, so the bottom is $P(B)$. The top is the part of $B$ outside $A$: MasterCard only.
 
 $$
 \begin{aligned}
@@ -149,11 +173,13 @@ P(A' \mid B) &= \frac{P(A' \cap B)}{P(B)} \\
 \end{aligned}
 $$
 
-Half of the students with a MasterCard have no Visa card. The order of the subtraction comes from the split: $B$ is made of the overlap and the part outside $A$, so the part outside $A$ is the whole of $B$ less the overlap. Written the other way round, $P(A \cap B) - P(B)$ is $0.25 - 0.5$, which is $-0.25$, and a probability is never below 0 (axiom 2), so a negative result means the subtraction is backwards. The smaller region is taken from the larger one that holds it.
+Half of the MasterCard holders have no Visa card.
 
-### (d) A Visa card, given at least one card
+Watch the order of the subtraction. $B$ is the overlap plus the part outside $A$, so that part is all of $B$ less the overlap. The other way round: $P(A \cap B) - P(B)$ is $0.25 - 0.5 = -0.25$. A probability is never below 0 ([axiom 2](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)), so a negative result means the subtraction is backwards. The smaller region is taken from the larger one that holds it.
 
-Part (d) is asked in words, so the first step is the notation. "At least one card" means a Visa card only, a MasterCard only, or both: everything inside either circle, which is the union $A \cup B$, as in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/). It is the event known to have happened, so it goes after the bar. The event asked about is a Visa card, $A$. So the question is
+### (d) Visa, given at least one card
+
+The question is in words, so write the notation first. "At least one card" means Visa only, MasterCard only, or both: everything inside either circle, the union $A \cup B$ ([worked problems on "at least one"](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/)). That is known to have happened, so it goes after the bar. The event asked about is $A$.
 
 $$
 \begin{aligned}
@@ -162,14 +188,14 @@ $$
 \end{aligned}
 $$
 
-Before the figure, work out $P(A \cup B)$ and say which region $A \cap (A \cup B)$ is.
+Before the figure: work out $P(A \cup B)$ yourself, and say which region $A \cap (A \cup B)$ is.
 
 ```figure
 atleast
-Part (d). The condition, at least one card, is everything inside the dashed outline, and the quarter with neither card is left out. Below, all of circle A is filled: the top, since A lies wholly inside the outline.
+Part (d) in two steps. Each of the four regions has probability 0.25. The outline of both circles together is dashed, 0.75; the neither corner, 0.25, is outside. All of circle A is filled: 0.5 over 0.75 is two thirds.
 ```
 
-The bottom comes from the addition rule:
+For the bottom, use the [addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/):
 
 $$
 \begin{aligned}
@@ -180,15 +206,13 @@ P(A \cup B) &= P(A) + P(B) \\
 \end{aligned}
 $$
 
-The overlap is subtracted, not added. The regions inside the circles are a Visa card only (0.25, from part b), a MasterCard only (0.25, from part c) and both (0.25), which add up to 0.75. Adding $P(A)$ and $P(B)$ gives 1, because the students with both cards are counted twice, once in each circle; taking the overlap away once leaves each student counted once. Adding it a third time would give 1.25, more than the probability of the whole sample space.
+Why is the overlap subtracted, not added? The regions inside the circles are: Visa only 0.25 (from part b), MasterCard only 0.25 (from part c), and both 0.25. That totals 0.75. But $P(A) + P(B) = 1$, because it counts the students with both cards twice, once in each circle. Subtracting the overlap once brings each student back to a single count. Adding it instead would give 1.25, more than the whole sample space.
 
-The top is the subset case of example 2 again. Every Visa holder has at least one card, so $A$ lies inside $A \cup B$, and the outcomes in both are the outcomes of $A$:
+For the top, this is the subset case again. Every Visa holder has at least one card, so $A \subseteq A \cup B$. For any two events, $A$ lies inside $A \cup B$ in the same way.
 
 $$
 A \cap (A \cup B) = A
 $$
-
-The answer is
 
 $$
 \begin{aligned}
@@ -197,25 +221,20 @@ P(A \mid A \cup B) &= \frac{P(A)}{P(A \cup B)} \\
 \end{aligned}
 $$
 
-which is about 0.67. Of the students with at least one card, two in three have a Visa card.
+About 0.67. Of the students with at least one card, two in three have a Visa card.
 
 ### The four answers
 
 | Part | Answer | In words |
 | --- | --- | --- |
-| (a) | 0.5 | Half of the Visa holders also have a MasterCard. |
-| (b) | 0.5 | Half of the Visa holders have no MasterCard. |
-| (c) | 0.5 | Half of the MasterCard holders have no Visa card. |
-| (d) | 0.67 | Two in three of the students with a card have a Visa card. |
+| (a) | 0.5 | Visa holders with a MasterCard too |
+| (b) | 0.5 | Visa holders with no MasterCard |
+| (c) | 0.5 | MasterCard holders with no Visa |
+| (d) | 0.67 | Visa, among those with a card |
 
-## One card tells nothing about the other
+## Why three answers are 0.5 and one is not
 
-```figure
-four
-The four parts on one diagram, every region 0.25. In (a) to (c) the filled region is half of the outlined one. In (d) the outline takes in three quarters, and A fills two of them.
-```
-
-Each of parts (a) to (c) comes out equal to its own unconditional chance: $P(B) = 0.5$, $P(B') = 0.5$ and $P(A') = 0.5$. The reason is that the chance of both cards is the product of the two chances,
+Parts (a) through (c) each equal their own unconditional chance: $P(B) = 0.5$, $P(B') = 0.5$, $P(A') = 0.5$. The reason:
 
 $$
 \begin{aligned}
@@ -224,22 +243,45 @@ P(A \cap B) &= 0.25 = 0.5 \times 0.5 \\
 \end{aligned}
 $$
 
-which is the test for independent events in [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/). Having a Visa card tells nothing about having a MasterCard, so a condition on one card leaves the chance of the other unchanged. When $A$ and $B$ are independent, so are $A$ and $B'$, and $A'$ and $B$, which is why parts (b) and (c) also equal their unconditional chances. [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) works more problems of this kind.
+That is the [product test for independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/). A Visa card tells nothing about a MasterCard, so a condition on one leaves the chance of the other as it was. When $A$ and $B$ are independent, $A$ and $B'$ are independent too, and so are $A'$ and $B$. That is why (b) and (c) also equal their unconditional chances. [More problems of this kind](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/).
 
-Part (d) is not 0.5, because "at least one card" is a different condition. It removes the quarter of students with neither card, and none of them has a Visa card, so the share with a Visa card rises from 2 quarters of 4 to 2 of 3. The events $A$ and $A \cup B$ are dependent: knowing that a student has some card raises the chance that the student has a Visa card.
+Part (d) is a different condition. "At least one card" removes the quarter with neither card, none of whom has a Visa card. The share with a Visa card goes from 2 quarters of 4 up to 2 of 3.
+
+```figure
+four
+The four parts on one diagram, every region 0.25. In (a) through (c), the fill is half of the outlined part. In (d), the outline takes in three quarters, and A fills two of them.
+```
+
+$A$ and $A \cup B$ are dependent here: knowing the student has some card makes a Visa card more likely, $\frac{2}{3}$ against 0.5.
 
 ## Three events: 100 students and three sports
 
-With three events, a condition can be an intersection, a union or a complement. The example is the 100 students of [The multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/): $A$ is the event that a student picked at random plays cricket, $B$ that the student plays football and $C$ tennis.
+With three events, a condition can be an intersection, a union, or a complement.
+
+The [100 students](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), one picked at random, each equally likely. Let $A$ be cricket, $B$ football, $C$ tennis.
 
 ```figure
 sports
-Three circles cut S into eight regions, each with its number of students. The eight numbers add up to 100.
+Three overlapping circles cut S into eight regions, each with its count: only cricket 18, only football 14, only tennis 12, cricket and football only 10, cricket and tennis only 9, football and tennis only 7, all three 10, no sport 20. Total 100.
 ```
 
-Each base probability adds up the regions inside its event: circle A holds $18 + 10 + 9 + 10 = 47$ students, so $P(A) = 0.47$.
+A base probability adds up the regions inside its event. For circle $A$: $18 + 10 + 9 + 10 = 47$, so $P(A) = 0.47$.
 
-With three events, using the formula is itself done in order: write the definition, work out the top, work out the bottom, divide. When the top and the bottom are base probabilities, as for $P(A \mid B)$, the work ends at once. In the three cases below, the top or the bottom needs another rule first.
+| Event | Probability |
+| --- | --- |
+| $A$ | 0.47 |
+| $B$ | 0.41 |
+| $C$ | 0.38 |
+| $A \cap B$ | 0.20 |
+| $A \cap C$ | 0.19 |
+| $B \cap C$ | 0.17 |
+| $A \cap B \cap C$ | 0.10 |
+
+Note that $A \cap B$ holds 20 students, including the 10 who also play tennis. The same is true for the other pairs.
+
+The order of work inside the formula: write the definition, work out the top, work out the bottom, divide.
+
+For a simple case like $P(A \mid B)$, both the top and bottom are base probabilities, so it is done at once: $\frac{0.20}{0.41} \approx 0.488$. The three cases below each need another rule first.
 
 ### Cricket, given football or tennis
 
@@ -250,12 +292,7 @@ $$
 \end{aligned}
 $$
 
-```figure
-union
-The top, A and (B or C), is made of two pieces that share the centre. Added, the pieces count the centre's 10 students twice, so they are taken away once.
-```
-
-The top takes two steps, in this order. First, the distributive law rewrites the set, with no probability in it yet. Intersection spreads over union as multiplication does over addition in $a(b + c) = ab + ac$, so "cricket, and football or tennis" is the same set as "cricket and football, or cricket and tennis":
+The top takes two steps, in this order. First, the **distributive law** rewrites the set. No probability is involved yet. Intersection spreads over union the way multiplication spreads over addition, $a(b + c) = ab + ac$. For any three sets:
 
 $$
 \begin{aligned}
@@ -264,7 +301,13 @@ $$
 \end{aligned}
 $$
 
-In Java, with `a` true when the student plays cricket, `b` football and `c` tennis, `a && (b || c)` is the same test as `(a && b) || (a && c)`. The same law cuts an event into pieces in [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/). The result is still a union, now of two pieces. Second, the addition rule (also called inclusion-exclusion) acts on that union. With $X = A \cap B$ and $Y = A \cap C$ it reads
+In words: "cricket, and football or tennis" is the same set as "cricket and football, or cricket and tennis."
+
+In Java, using booleans now instead of sets: if `a` is true when the student plays cricket, `b` for football, `c` for tennis, then `a && (b || c)` is the same test as `(a && b) || (a && c)`.
+
+The same law cuts an event into pieces in a [later post on the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
+
+Second, apply the addition rule to that union. The addition rule is also called **inclusion-exclusion**. Let $X = A \cap B$ and $Y = A \cap C$:
 
 $$
 \begin{aligned}
@@ -273,7 +316,7 @@ $$
 \end{aligned}
 $$
 
-The overlap $X \cap Y$ is $(A \cap B) \cap (A \cap C)$, which is $A \cap B \cap C$, since naming $A$ twice adds nothing. Put in, the pieces give
+$X \cap Y$ is $(A \cap B) \cap (A \cap C)$, which is $A \cap B \cap C$: naming $A$ twice adds nothing.
 
 $$
 \begin{aligned}
@@ -284,7 +327,14 @@ $$
 \end{aligned}
 $$
 
-So the union never turns into an intersection. The addition rule works only on a union, and $A \cap (B \cup C)$ is an intersection of $A$ with a union, so the distributive law has to make it a union first. The bottom is the addition rule on $B \cup C$:
+A likely doubt: does the union somehow turn into an intersection? No. The addition rule works only on a union. The expression $A \cap (B \cup C)$ is an intersection of $A$ with a union, so the distributive law turns it into a union first. The intersection $A \cap B \cap C$ appears because it is the overlap of the two pieces.
+
+```figure
+union
+Cricket given football or tennis in three steps. The two pieces are hatched in two directions, with the centre cross-hatched because it is in both. Then the top is filled: 20 plus 19 minus 10 is 29. Then the condition is dashed: 62 students.
+```
+
+The bottom, by the addition rule on $B \cup C$:
 
 $$
 \begin{aligned}
@@ -295,7 +345,7 @@ $$
 \end{aligned}
 $$
 
-Of the 62 students who play football or tennis, 29 play cricket.
+Of the 62 who play football or tennis, 29 play cricket.
 
 ### No cricket, given no football
 
@@ -303,11 +353,11 @@ $$
 P(A' \mid B') = \frac{P(A' \cap B')}{P(B')}
 $$
 
-A student who plays neither cricket nor football is outside both circles, which is outside their union: $A' \cap B' = (A \cup B)'$. This is De Morgan's law, and in Java it says that `!a && !b` is the same test as `!(a || b)`.
+"Neither cricket nor football" means outside both circles, so outside their union. By **De Morgan's law** ([axioms and De Morgan](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)): $A' \cap B' = (A \cup B)'$. In Java: `!a && !b` is the same test as `!(a || b)`.
 
 ```figure
 nob
-The top is everything outside A or B. The condition, not B, is everything outside circle B, so its dashed outline runs round circle B and the frame.
+Two steps. The top, everything outside A or B, is filled: the no-sport corner (20) and only tennis (12). Then the condition, everything outside circle B, is dashed: its outline runs round circle B and round the frame.
 ```
 
 $$
@@ -321,7 +371,7 @@ $$
 \end{aligned}
 $$
 
-Of the 59 students who play no football, 32 play no cricket.
+Of the 59 who play no football, 32 play no cricket.
 
 ### Cricket, given neither football nor tennis
 
@@ -332,14 +382,14 @@ $$
 \end{aligned}
 $$
 
-Before the figure, say which region is on top.
+Which region is on top?
 
 ```figure
 neither
-The top is one region, only A. The condition is that region and the no-sport corner.
+Two steps. The top is one region, only cricket, 18 students. The condition is that region and the no-sport corner, 18 and 20.
 ```
 
-By De Morgan's law, not $B$ and not $C$ is outside $B \cup C$: $B' \cap C' = (B \cup C)'$. So the top is the part of $A$ outside $B \cup C$: all of $A$ less the part inside, which is the first case's top. The bottom is everything outside the first case's bottom:
+By De Morgan: $B' \cap C' = (B \cup C)'$, the region outside $B \cup C$. The top is the part of $A$ that lies outside $B \cup C$: all of $A$ less the part inside. That part, 0.29, is the top of the first case. This is the same subtraction as for Visa only in example 3. The bottom is everything outside $B \cup C$, so it is 1 less the 0.62 that was the bottom of the first case.
 
 $$
 \begin{aligned}
@@ -354,9 +404,9 @@ $$
 \end{aligned}
 $$
 
-Of the 38 students who play neither football nor tennis, 18 play cricket.
+Of the 38 who play neither football nor tennis, 18 play cricket.
 
-Written out in base probabilities, the top and the bottom are long:
+The same top and bottom in base probabilities:
 
 $$
 \begin{aligned}
@@ -368,29 +418,39 @@ $$
 \end{aligned}
 $$
 
-The plus sign on the centre is the first case's minus sign, turned round by the subtraction.
+The plus sign on the centre: the minus sign of the first case's top is turned round by the subtraction.
 
 ### Why the long form stays between 0 and 1
 
-A fraction with this many terms looks as if it could pass 1, but most of the terms cancel. The table counts how many times each region of circle A enters the top. Each entry runs through the four terms of the top in order, $P(A)$, $P(A \cap B)$, $P(A \cap C)$ and $P(A \cap B \cap C)$: 1 when the region is inside that term's event and 0 when it is not, with the term's sign.
+With so many terms, could the fraction pass 1? No, because most terms cancel. Count how many times each region of circle $A$ enters the top. The four terms in order are $P(A)$, $P(A \cap B)$, $P(A \cap C)$, $P(A \cap B \cap C)$. A region scores 1 when it is inside the term's event and 0 when it is not, with the term's sign applied.
 
-| Region (students) | Times in the top |
+| Region | Times in top |
 | --- | --- |
-| only A (18) | $1 - 0 - 0 + 0 = 1$ |
-| A and B only (10) | $1 - 1 - 0 + 0 = 0$ |
-| A and C only (9) | $1 - 0 - 1 + 0 = 0$ |
-| all three (10) | $1 - 1 - 1 + 1 = 0$ |
+| only A (18) | $1-0-0+0=1$ |
+| A and B only (10) | $1-1-0+0=0$ |
+| A and C only (9) | $1-0-1+0=0$ |
+| all three (10) | $1-1-1+1=0$ |
 
-A region outside $A$ is inside none of the four events, so it enters no term. Only the 18 students who play only cricket are left. The bottom, $1 - P(B) - P(C) + P(B \cap C)$, works the same way: a region in one of $B$ and $C$ comes to $1 - 1 = 0$, a region in both comes to $1 - 1 - 1 + 1 = 0$, and the two regions outside both, no sport (20) and only cricket (18), are left at 1. The answer is $18 / (18 + 20)$: one region over that region and one more. Whatever the expression, the top is a part of the bottom, so a conditional probability lies between 0 and 1 ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)).
+A region outside $A$ is inside none of the four events, so it enters no term. What remains is the 18 who play only cricket.
+
+The bottom works the same way, with terms 1, $P(B)$, $P(C)$, $P(B \cap C)$. A region in exactly one of $B$ and $C$: $1 - 1 = 0$. A region in both: $1 - 1 - 1 + 1 = 0$. The two regions outside both stay at 1: no sport (20) and only cricket (18).
+
+So the answer is $18 / (18 + 20)$: one region over that region and one more. In general, for a condition with probability above 0, the top is a part of the bottom, whatever the expression, so the result is [between 0 and 1](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/).
 
 ### Pick a case
 
+The four cases below show how the same circles produce different answers depending on what is on top and what is the whole.
+
 ```figure
 cases
-Four cases. A and B, and A given B, share the top and differ in the whole: all 100, or the 41 in B. A condition of B and C shrinks the whole to 17. With no condition, as for not A, the whole is S.
+Four cases on the 100 students. A and B: 20 of all 100, 0.20. A given B: the same 20 over the 41 in B, about 0.488. A given B and C: 10 over 17, about 0.588. Not A: 53 of 100, 0.53.
 ```
 
-Before tapping the last case, no sport given no cricket, predict whether the share with no sport rises from 0.20 or falls once the cricket players are set aside, and why.
+$A \cap B$ and $A \mid B$ share the same top but differ in the whole. A condition of $B$ and $C$ shrinks the whole to 17. With no condition at all, the whole is $S$.
+
+The demo below is the same three circles with ten buttons. Tap a case: its top fills, its condition gets the dashed outline, and below appear the counts of the regions on top and in the condition, and the fraction. On the buttons a bar means "given" and "none" means no sport. It opens on `A | B or C`.
+
+Before trying it: the last button, `none | not A`, is no sport given no cricket. Does the share with no sport rise from 0.20 or fall once the cricket players are set aside, and why?
 
 ```js canvas title="Pick a case" size=340x604 hide-code
 // The 100 students on three circles: A plays cricket, B football, C tennis.
@@ -623,41 +683,61 @@ addListener(window.matchMedia('(prefers-color-scheme: dark)'), 'change', draw);
 draw();
 ```
 
-> **Answers.**
->
-> No sport, given no cricket, is $20 / 53 \approx 0.377$, up from 0.20. Every student with no sport is outside $A$, so setting the 47 cricket players aside removes none of them, and the same 20 are a larger share of the 53 left.
+> **Answers.** It rises: $20 / 53 \approx 0.377$. Every student with no sport is outside $A$, so setting the 47 cricket players aside removes none of them. The same 20 students make up a larger share of the 53 left.
 
-[Conditional probability explorer: three events, 49 cases](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-conditional-probability-explorer/) has all the cases of the same 100 students, 49 of them in nine groups. Each is drawn on the circles, counted region by region and worked out from the seven base probabilities.
+The [explorer](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-conditional-probability-explorer/) uses the same 100 students, with all 49 cases in nine groups, each drawn, counted region by region, and worked out from the seven base probabilities.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $S$ | "the sample space": all possible outcomes, the rectangle |
+| $P(B \mid A)$ | "probability of B given A": chance of $B$ once $A$ is known to have happened |
+| $A \cap B$ | "A and B" or "A intersection B": in both |
+| $A \cup B$ | "A or B" or "A union B": in at least one |
+| $B'$ | "B dash" or "not B": the complement, same as $B^c$ |
+| $B \subseteq A$ | "B is a subset of A": every outcome of $B$ is in $A$ |
+| $A - B$ | "A minus B": the outcomes of $A$ with those of $B$ taken away |
 
 ## What to remember
 
-- $P(B \mid A)$ is the share of the region $A$ that also lies in $B$. The top is the overlap, and the bottom is the event after the bar.
-- With Venn regions, the work is finding the region on top and its probability. Shade each event the question names; the intersection is where the shadings meet.
-- When $B \subseteq A$, $A \cap B = B$, so $P(A \cap B) = P(B)$, $P(B \mid A) = \frac{P(B)}{P(A)}$ and $P(A \mid B) = 1$.
-- $P(A \cap B')$ is $P(A) - P(A \cap B)$, because $A$ splits into the overlap and the part outside $B$. A negative result means the subtraction is backwards.
-- Inside a condition the complement rule holds: $P(B' \mid A)$ is $1 - P(B \mid A)$.
-- "At least one" is the union. $P(A \cup B)$ subtracts the overlap once, because adding $P(A)$ and $P(B)$ counts it twice.
-- $B'$, "B dash", is the complement $B^c$.
-- With three events: write the definition, work out the top, work out the bottom, divide. Results are reused, as $P(B \cup C)$ was.
-- $A \cap (B \cup C)$ is first made the union $(A \cap B) \cup (A \cap C)$ by the distributive law; the addition rule then takes away the overlap of the pieces, $A \cap B \cap C$. De Morgan's law makes $A' \cap B'$ the set $(A \cup B)'$.
+- $P(B \mid A)$, for $P(A) > 0$: the share of region $A$ that also lies in $B$. Top is the overlap, bottom is the event after the bar.
+- With Venn regions the work is finding the region on top and its probability. Shade each named event; the intersection is where the shadings meet.
+- When $B \subseteq A$: $A \cap B = B$, so $P(A \cap B) = P(B)$, $P(B \mid A) = P(B) / P(A)$ when $P(A) > 0$, and $P(A \mid B) = 1$ when $P(B) > 0$.
+- $P(A \cap B') = P(A) - P(A \cap B)$: $A$ splits into the overlap and the part outside $B$. A negative result means the subtraction is backwards.
+- Inside a condition the complement rule holds: $P(B' \mid A) = 1 - P(B \mid A)$ for $P(A) > 0$.
+- "At least one" is the union. $P(A \cup B)$ takes the overlap away once, since adding counts it twice.
+- $B'$, "B dash", is $B^c$.
+- Three events: definition, top, bottom, divide. Results are reused, as $P(B \cup C)$ was.
+- $A \cap (B \cup C)$: distributive law first, giving a union of two pieces, then the addition rule takes away their overlap $A \cap B \cap C$. De Morgan: $A' \cap B' = (A \cup B)'$.
 
 ## Test yourself
 
-1. At another university, $P(A) = 0.6$ for a Visa card, $P(B) = 0.4$ for a MasterCard and $P(A \cap B) = 0.3$. Work out parts (a) to (d) of example 3 there, and say whether the two cards are independent.
-2. Find the error in this working for part (c): $P(A' \cap B)$ is $P(A \cap B) - P(B)$, which is $0.25 - 0.5 = -0.25$, so $P(A' \mid B) = -0.5$.
-3. In a fleet of servers, every server that runs the cache also runs the web tier. A server picked at random runs the web tier with probability 0.7 and the cache with probability 0.2. Find the probability that it runs the cache given that it runs the web tier, and the probability that it runs the web tier given that it runs the cache.
-4. In example 3, turn $P(A' \mid B')$ into a sentence, then work it out.
-5. For the 100 students, sketch the three circles for $P(B \mid A \cup C)$: dash the outline of the condition and fill the region on top. Then work it out from the base probabilities, and check it against the counts.
-6. In example 3, are $A$ and $B$ mutually exclusive? Give the reason, and say how that fits with their being independent.
+1. Another university: $P(A) = 0.6$ for Visa, $P(B) = 0.4$ for MasterCard, $P(A \cap B) = 0.3$. Work out parts (a) through (d) of example 3. Are the two cards independent?
+
+2. Find the error in this working for part (c) of example 3: "$P(A' \cap B)$ is $P(A \cap B) - P(B)$, which is $0.25 - 0.5 = -0.25$, so $P(A' \mid B) = -0.5$."
+
+3. A fleet of servers: every server that runs the cache also runs the web tier. A server is picked at random. The probability of the web tier is 0.7, and of the cache 0.2. What is the chance of the cache given the web tier? Of the web tier given the cache?
+
+4. Example 3: turn $P(A' \mid B')$ into a sentence, then work it out.
+
+5. The 100 students: sketch the three circles for $P(B \mid A \cup C)$, dash the outline of the condition, and fill the region on top. Then compute the answer from the base probabilities, and check with the counts.
+
+6. Example 3: are $A$ and $B$ mutually exclusive? Give a reason, and explain how it fits with their being [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
 
 > **Answers.**
 >
-> 1. (a) $\frac{0.3}{0.6} = 0.5$. (b) $\frac{0.6 - 0.3}{0.6} = 0.5$, which is also $1 - 0.5$. (c) $\frac{0.4 - 0.3}{0.4} = 0.25$. (d) $P(A \cup B)$ is $0.6 + 0.4 - 0.3$, which is 0.7, so $\frac{0.6}{0.7} = \frac{6}{7} \approx 0.857$. They are not independent: $0.6 \times 0.4 = 0.24$, not 0.3, and $P(B \mid A) = 0.5$ is above $P(B) = 0.4$, so a Visa holder there is more likely than the average student to have a MasterCard.
+> 1. (a) $\frac{0.3}{0.6} = 0.5$. (b) $\frac{0.6 - 0.3}{0.6} = 0.5$, also $1 - 0.5$. (c) $\frac{0.4 - 0.3}{0.4} = 0.25$. (d) $P(A \cup B)$ is $0.6 + 0.4 - 0.3 = 0.7$, so $\frac{0.6}{0.7} = \frac{6}{7} \approx 0.857$. Not independent: $0.6 \times 0.4 = 0.24$, not 0.3. $P(B \mid A) = 0.5$ is above $P(B) = 0.4$: a Visa holder there is more likely than the average student to have a MasterCard.
+>
 > 2. The subtraction is backwards. $B$ splits into the overlap and the part outside $A$, so $P(A' \cap B)$ is $P(B) - P(A \cap B)$, which is $0.5 - 0.25 = 0.25$, and $P(A' \mid B) = \frac{0.25}{0.5} = 0.5$. A probability below 0 breaks axiom 2, which gives the slip away.
-> 3. With $W$ for the web tier and $C$ for the cache, $C \subseteq W$, so $C \cap W = C$ and $P(C \cap W) = 0.2$. Then $P(C \mid W) = \frac{0.2}{0.7}$, which is $\frac{2}{7} \approx 0.286$, and $P(W \mid C) = \frac{0.2}{0.2} = 1$.
-> 4. The probability that the student has no Visa card, given that he or she has no MasterCard. $A' \cap B'$ is neither card, the complement of $A \cup B$, so its probability is $1 - 0.75 = 0.25$. $P(B') = 1 - 0.5 = 0.5$, and the answer is $\frac{0.25}{0.5} = 0.5$.
-> 5. The dashed outline goes round circles $A$ and $C$ together; the regions of $B$ that touch $A$ or $C$ (10, 10 and 7) are filled. By the distributive law the top is $(B \cap A) \cup (B \cap C)$, with probability $0.20 + 0.17 - 0.10 = 0.27$. The bottom is $0.47 + 0.38 - 0.19 = 0.66$, the regions 18, 10, 9, 10, 12 and 7. The answer is $\frac{0.27}{0.66} \approx 0.409$, or 27 of 66 in counts.
-> 6. No. Mutually exclusive events share no outcome, and these two share the students with both cards: $P(A \cap B) = 0.25$, not 0. Two events whose probabilities are above 0 cannot be both mutually exclusive and independent, because the first makes $P(A \cap B) = 0$ and the second makes it $P(A)\,P(B)$, which is above 0. Here they are independent.
+>
+> 3. Let $W$ be the web tier and $C$ the cache. $C \subseteq W$, so $C \cap W = C$ and $P(C \cap W) = 0.2$. $P(C \mid W) = \frac{0.2}{0.7} = \frac{2}{7} \approx 0.286$. $P(W \mid C) = \frac{0.2}{0.2} = 1$.
+>
+> 4. The chance of no Visa card, given no MasterCard. $A' \cap B'$ is neither card, the complement of $A \cup B$: $1 - 0.75 = 0.25$. $P(B') = 1 - 0.5 = 0.5$. $\frac{0.25}{0.5} = 0.5$.
+>
+> 5. Dashed outline round circles $A$ and $C$ together. Filled: the regions of $B$ that touch $A$ or $C$, which are 10, 10, and 7. Top by the distributive law, $(B \cap A) \cup (B \cap C)$: $0.20 + 0.17 - 0.10 = 0.27$. Bottom: $0.47 + 0.38 - 0.19 = 0.66$, covering regions 18, 10, 9, 10, 12, and 7. $\frac{0.27}{0.66} \approx 0.409$. By counts: 27 of 66.
+>
+> 6. No. Mutually exclusive events share no outcome, but these share the students with both cards: $P(A \cap B) = 0.25$, not 0. Two events with probabilities above 0 cannot be both mutually exclusive and independent: the first makes $P(A \cap B) = 0$, the second makes it $P(A)\,P(B)$, which is above 0. Here they are independent.
 
 ## Figures
 
