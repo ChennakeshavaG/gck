@@ -24,7 +24,7 @@ Any method can be described on all three axes. The examples in this post are [cl
 
 An **instance** is another word for a sample, one row of the data. **Instance-based learning** means the training samples are kept as they are. Training is just storing them. When a new sample arrives, it gets its answer from the stored samples most like it. This is also called **lazy learning**: all work is put off until an answer is asked for, the same idea as lazy evaluation in a program.
 
-The best-known instance-based method is **k-nearest neighbours** (k-NN). A new sample gets the label that most of its $k$ nearest stored samples have. The value of $k$ is chosen by a person; here we use 3.
+The best-known instance-based method is **k-nearest neighbours** (k-NN). A new sample gets the label that most of its $k$ nearest stored samples have. The value of $k$ is chosen by a person; here we use 3. A [week 8 post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/08-nearest-neighbours-and-locally-weighted-regression/) works through the method by hand.
 
 Each sample has two features, drawn as coordinates: $x_1$ across and $x_2$ up. (The small subscript counts features here. In the $(x_i, y_i)$ pairs of the [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) post it counted samples.)
 
