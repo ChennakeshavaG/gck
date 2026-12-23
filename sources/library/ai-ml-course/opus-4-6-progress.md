@@ -249,7 +249,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees
 - [x] introduction-to-machine-learning/week-08/03-pre-pruning-and-post-pruning
 - [x] introduction-to-machine-learning/week-08/04-the-gini-index-and-cart
-- [ ] introduction-to-machine-learning/week-08/05-gain-ratio
+- [x] introduction-to-machine-learning/week-08/05-gain-ratio
 - [ ] introduction-to-machine-learning/week-08/06-minimum-description-length
 - [ ] introduction-to-machine-learning/week-08/07-missing-values-in-a-decision-tree
 - [ ] introduction-to-machine-learning/week-08/08-nearest-neighbours-and-locally-weighted-regression

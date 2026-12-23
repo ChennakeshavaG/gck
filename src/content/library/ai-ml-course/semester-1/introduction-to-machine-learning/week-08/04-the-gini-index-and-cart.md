@@ -17,7 +17,7 @@ $$
 
 The sum $\sum p_i^2$ is the chance that two rows picked at random with replacement belong to the same class: a row of class $i$ comes up both times with probability $p_i \times p_i$, and you add that over every class. Subtracting from 1 gives the chance that the two rows have *different* classes. A pure group scores 0 (the two rows always match), and a more mixed group scores higher. Like entropy, low is good.
 
-The Gini index is sometimes called the Gini ratio. That is the same thing. It is not the gain ratio, which is a different concept.
+The Gini index is sometimes called the Gini ratio. That is the same thing. It is not the [gain ratio](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/05-gain-ratio/), which is a different concept.
 
 ### A first example
 

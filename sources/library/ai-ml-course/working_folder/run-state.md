@@ -72,3 +72,4 @@ professor's files are in `temp/pages/`.
 - 23 December: **ISM weeks 1 to 8 are complete**, with revision page and practice paper; the subject page names Opus 4.6. Whole-site tests and the link check passed. Only ML is left (order above), then assignment pages, the mid-sem section's `ai` line and the final checks.
 - 23 December: the owner said "deploy all": commit d84ccce is live on gck.sh (MFML, DNN, ISM complete; ML partly). Deployed from a clean `git archive` copy, because a post was being written in the checkout. Later work needs a new word from the owner before it is deployed.
 - 23 December: the owner confirmed the **ISM mid-sem is on 2 January 2027** (the lecture 1 handout with 26-12-2026 is wrong for it). The date is on the revision page. ML is on 3 January.
+- ML order from here: week 6 posts 05, 06, 04, 07, 08, 03 (scoring a classifier is in 8 of 8 past papers), then week 8 posts 07, 08, 06, then weeks 4, 3, webinar, the pages, the revision page.
