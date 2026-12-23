@@ -1,125 +1,235 @@
 ---
-title: "[Draft] The gradient, worked out, and the full algorithm"
+title: "The gradient, worked out, and the full algorithm"
 date: 2026-11-21
-description: "The slope that gradient descent needs for each parameter is the average of error times input. With that formula, an update of all parameters together, a convergence test and scaled features, the algorithm is complete."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The partial derivative of the cost, worked out step by step, then the simultaneous update, convergence test, norms, and feature scaling."
 ---
 
-Gradient descent lowers the cost $J(\theta)$ by moving each parameter a little way against the slope of the cost, again and again ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). In the update rule that slope is the symbol $\partial J / \partial \theta_j$. A program needs it as a formula it can compute from the rows of data. With that formula and three more pieces the algorithm is complete: the parameters are updated together, a test decides when the walk has converged, and scaled features keep the walk short.
+The [update rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) for gradient descent says: subtract the learning rate times the slope of the cost from each parameter. We wrote it as $\theta_j := \theta_j - \alpha \, \partial J / \partial \theta_j$. What we did not have was a formula for that slope, $\partial J / \partial \theta_j$, that a program can compute from the rows of data.
 
-The example is the five deliveries of that post, the distance in kilometres $x$ and the time in minutes $y$, with a line that does not fit yet: $\hat{y} = 2 + x$, so $\theta_0 = 2$ and $\theta_1 = 1$.
+This post works out that formula, one step at a time, on the same five deliveries we have been using. With the formula in hand, three more pieces complete the algorithm: all parameters updated together, a test for convergence, and scaled features for a shorter walk.
+
+## The example
+
+Five deliveries. The input $x$ is the distance in km, and the output $y$ is the time in minutes: (1, 4), (2, 3), (3, 7), (4, 11), (5, 10). The current line is $\hat{y} = 2 + x$, so $\theta_0 = 2$ and $\theta_1 = 1$. It does not fit yet: the [cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) is $J = 4$.
+
+The gap of each row is prediction minus actual, $h_\theta(x^{(i)}) - y^{(i)}$, the same order used in the gradient descent post. ("Error" and "gap" mean the same thing here.) The [residual](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) is actual minus prediction, the opposite sign; squaring removes the difference in the cost.
+
+The five gaps are $-1, +1, -2, -5, -3$. All but one are negative: the line is too low. At 4 km the prediction is $2 + 4 = 6$ while the actual time is 11, so the line is 5 minutes too low there.
 
 ```figure
 data
-The five deliveries and the line 2 + x. The error of a row is its prediction minus its actual time: at 4 km the line is 5 minutes too low.
+Five deliveries as dots, the line 2 + x, and the gap of each row.
 ```
 
-The error of row $i$ is $h_\theta(x^{(i)}) - y^{(i)}$, the prediction minus the actual value. It is the residual of [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) with its sign turned round, which the square in the cost removes.
+## One partial derivative per parameter
 
-## What has to be computed: one partial derivative per parameter
+There are two parameters, $\theta_0$ and $\theta_1$, so at every point on the [contour map](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) the cost has two slopes: one for each parameter.
+
+A **partial derivative** is the slope of a function along one of its inputs, with every other input held fixed. The notation uses a curly $\partial$ in place of $d$ as a reminder that other inputs exist and are being held still.
+
+You compute it like any ordinary derivative, treating the other inputs as constants. For example, $f(a, b) = a^2 b$. Hold $b$ fixed and differentiate with respect to $a$: the result is $2ab$, the same way that $7a^2$ gives $14a$. Hold $a$ fixed and differentiate with respect to $b$: the result is $a^2$.
+
+For a [deeper treatment of partial derivatives](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/05-partial-derivatives-and-the-gradient/), see the maths notes.
+
+The **gradient** of $J$, written $\nabla J$ and said "nabla J", is the list of all the partial derivatives. At the line $2 + x$, the gradient turns out to be $(-2, -8)$, as the worked example below will show.
+
+With $d$ features, the [prediction is a weighted sum](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) of $d + 1$ terms (including $x_0 = 1$), so there are $d + 1$ parameters and $d + 1$ entries in the gradient.
+
+Where the gradient is not zero, it points in the direction in which the cost rises fastest. Gradient descent steps the opposite way. The [reason this is the best direction for a small step](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/) comes from a first-order approximation of the cost surface.
+
+The figure below slices the cost surface through the point $(\theta_0, \theta_1) = (2, 1)$ in two directions. In the top panel the line's slope is fixed at 1 and only the intercept moves: the slope of $J$ there is $-2$. In the bottom panel the intercept is fixed at 2 and only the line's slope moves: the slope of $J$ there is $-8$, four times as steep. Both panels use the same scale.
 
 ```figure
 slices
-The cost at the line 2 + x, cut two ways through the same point. When only the intercept moves, J falls at a slope of −2. When only the line's slope moves, it falls four times as fast.
+The cost surface at the line 2 + x, sliced two ways through the same point.
 ```
 
-The cost depends on two parameters, so it has two slopes at every point. A **partial derivative** is the slope of a function along one of its inputs while the others are held fixed. $\partial J / \partial \theta_0$ is the slope in the top panel and $\partial J / \partial \theta_1$ the slope in the bottom one. The curly $\partial$ replaces the $d$ of an ordinary derivative to show that other inputs exist and are held fixed.
+## The chain rule, a refresher
 
-A partial derivative is computed like any derivative, with the other inputs treated as numbers. For $f(a, b) = a^2 b$, holding $b$ fixed gives $2ab$, just as $7a^2$ gives $14a$. Holding $a$ fixed gives $a^2$.
+To differentiate the cost, we need the chain rule, because the cost squares a gap, and the gap contains the parameters. That is two layers: a function inside a function.
 
-The **gradient** is the list of all the partial derivatives, written $\nabla J$. At the line $2 + x$ it is $(-2, -8)$. A model with $d$ features has $d + 1$ parameters, so its gradient has $d + 1$ entries. The gradient points in the direction in which the cost rises fastest, and gradient descent steps the opposite way.
+The **chain rule** says: for a function inside a function, take the derivative of the outer function (evaluated at the inner value) and multiply it by the derivative of the inner function. For a [slower walkthrough of the chain rule](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/04-the-chain-rule/), see the maths notes.
 
-## The chain rule, refreshed
+Applied to $u^2$ where $u$ is any expression in $t$ that has a derivative:
+
+$$
+\frac{d}{dt} \, u^2
+  = 2u \, \frac{du}{dt}
+$$
+
+Take $u = 3t + 1$. The derivative of $u^2$ with respect to $t$ is $2(3t + 1) \times 3$. At $t = 1$ that gives $2 \times 4 \times 3 = 24$.
+
+A quick check: when $t$ goes from 1 to 1.01, $u$ goes from 4 to 4.03, and $u^2$ goes from 16 to 16.2409. The change is 0.2409 over an interval of 0.01, which is about 24.
 
 ```figure
 chain
-A change in t reaches u × u in two stages, and the two rates multiply.
+The chain from t to u to u squared, with rates of change at each link.
 ```
 
-The cost squares an error, and the error contains the parameters, so the derivative has to pass through two layers. The **chain rule** is the rule for a function inside a function: differentiate the outer one, differentiate the inner one, and multiply the results.
+## Differentiating one row
 
-$$
-\frac{d}{dt} \, u^2 = 2u \, \frac{du}{dt}
-$$
+Before writing the full derivation in symbols, it helps to trace the chain rule through a single delivery. Take the 4 km delivery, which arrived in 11 minutes.
 
-Here $u$ is any expression that contains $t$. For $u = 3t + 1$ the derivative of $u^2$ is $2(3t + 1) \times 3$, which is 24 at $t = 1$. A check with numbers: moving $t$ from 1 to 1.01 moves $u^2$ from 16 to 16.2409, about 24 times as far.
-
-## Deriving the partial derivative step by step
+The line's slope is $\theta_1 = 1$. The prediction is $2 + 1 \times 4 = 6$. Because this row has 4 km, the prediction changes 4 times as fast as $\theta_1$ changes. The gap is $6 - 11 = -5$, which changes as fast as the prediction. The squared gap is 25, and by the chain rule its rate of change with respect to the gap is $2 \times (-5) = -10$. Multiply the rates through the chain: $4 \times 1 \times (-10) = -40$. That is how fast this row's squared gap changes when $\theta_1$ changes.
 
 ```figure
 row
-The same chain for one delivery, 4 km in 11 minutes. A change in the line's slope reaches this row's squared error through the prediction and the error.
+The chain rule applied to one delivery: 4 km in 11 minutes.
 ```
 
-The derivation does in symbols, for every row and any parameter, what the figure does for one row. It starts from the cost, with the prediction written as the sum $\sum_k \theta_k x_k^{(i)}$, where $x_0^{(i)} = 1$ ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)):
+## The derivation, step by step
 
-$$
-\frac{\partial J}{\partial \theta_j} = \frac{\partial}{\partial \theta_j} \left[ \frac{1}{2n} \sum_{i=1}^{n} \left( \sum_{k=0}^{d} \theta_k x_k^{(i)} - y^{(i)} \right)^2 \right]
-$$
-
-Here $i$ counts the $n$ rows, $k$ counts the $d + 1$ terms of one prediction, and $j$ is the one parameter whose slope is wanted.
-
-**Step 1.** The constant $1/(2n)$ stays in front, and the derivative of a sum is the sum of the derivatives. Write $u^{(i)}$ for the inner bracket, the error of row $i$:
-
-$$
-\frac{\partial J}{\partial \theta_j} = \frac{1}{2n} \sum_{i=1}^{n} \frac{\partial}{\partial \theta_j} \left( u^{(i)} \right)^2
-$$
-
-**Step 2.** The chain rule turns each squared error into twice the error, times the derivative of the error:
-
-$$
-\frac{\partial}{\partial \theta_j} \left( u^{(i)} \right)^2 = 2 \, u^{(i)} \, \frac{\partial u^{(i)}}{\partial \theta_j}
-$$
-
-**Step 3.** Inside the error, $y^{(i)}$ is a number from the data, and every term $\theta_k x_k^{(i)}$ with $k \neq j$ is held fixed. The derivative of a constant is 0, so they all drop out. Only the term $\theta_j x_j^{(i)}$ changes with $\theta_j$, and its derivative is $x_j^{(i)}$:
-
-$$
-\frac{\partial u^{(i)}}{\partial \theta_j} = x_j^{(i)}
-$$
-
-**Step 4.** Put steps 2 and 3 into step 1. The 2 from the chain rule cancels the 2 in $1/(2n)$, which is what the half in the cost is for:
-
-$$
-\frac{\partial J}{\partial \theta_j} = \frac{1}{n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} \right) x_j^{(i)}
-$$
-
-The partial derivative for $\theta_j$ is the average, over the rows, of the error times that row's value of feature $j$. The factor $x_j^{(i)}$ is the feature's contribution: a row with a large $x_j$ is moved further by a change in $\theta_j$, so its error counts for more.
-
-## The update for each parameter
-
-```figure
-grad
-Both partial derivatives at the line 2 + x, from the five rows. The mean error is the slope of J for the intercept. The mean of error times km is the slope of J for the line's slope.
-```
-
-Put into the update rule, the derivative gives the step that the loop runs:
-
-$$
-\theta_j := \theta_j - \alpha \, \frac{1}{n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} \right) x_j^{(i)}
-$$
-
-Here $\alpha$ is the learning rate and $:=$ means "becomes". For the intercept the feature is $x_0 = 1$, so its slope is the plain mean of the errors. For $\theta_1$ each error is multiplied by $x_1$, for $\theta_2$ by $x_2$, and so on. A model with two features has three such equations, alike except for that last factor. With one feature there are two:
+Now the same thing in symbols, for every row and any parameter $\theta_j$. Write the prediction as the sum $\sum_k \theta_k x_k^{(i)}$ with [$x_0^{(i)} = 1$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/):
 
 $$
 \begin{aligned}
-\theta_0 &:= \theta_0 - \alpha \, \frac{1}{n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} \right) \\
-\theta_1 &:= \theta_1 - \alpha \, \frac{1}{n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} \right) x^{(i)}
+&\frac{\partial J}{\partial \theta_j} = \\
+&\frac{\partial}{\partial \theta_j}
+  \Bigg[
+    \frac{1}{2n}
+    \sum_{i=1}^{n}
+    \Big(
+      \sum_{k=0}^{d}
+        \theta_k x_k^{(i)} \\
+&\qquad\qquad
+      - y^{(i)}
+    \Big)^{2}
+  \Bigg]
 \end{aligned}
 $$
 
-With $\alpha = 0.1$ and the two means of the figure, $\theta_0$ becomes $2 - 0.1 \times (-2) = 2.2$ and $\theta_1$ becomes $1 - 0.1 \times (-8) = 1.8$. The cost falls from 4 to 1.22. Both slopes are negative because the line is too low. It is furthest below on the long deliveries, where $x$ is large, so the line's slope moves four times as far as the intercept. In the table the 4 km row gives $-20$, half the row figure's $-40$: the chain rule's 2 cancelled the 2 in $1/(2n)$.
+Here $i$ counts the $n$ rows, $k$ counts the $d + 1$ terms of one prediction, and $j$ is the one parameter whose slope we want.
 
-The same equations are also written with weights $w_j$ in place of $\theta_j$ and $w_j'$ for the new value. For two features the prediction is then $\hat{y} = w_0 + w_1 x_1 + w_2 x_2$.
+**Step 1.** The constant $1/(2n)$ stays in front. The derivative of a sum is the sum of the derivatives. Let $u^{(i)}$ stand for the inner bracket, the gap of row $i$:
 
-## Update all parameters at once
+$$
+\begin{aligned}
+\frac{\partial J}{\partial \theta_j}
+  &= \frac{1}{2n}
+     \sum_{i=1}^{n}
+     \frac{\partial}{\partial \theta_j}
+     \left( u^{(i)} \right)^2
+\end{aligned}
+$$
+
+**Step 2.** Apply the chain rule to the square:
+
+$$
+\begin{aligned}
+\frac{\partial}{\partial \theta_j}
+  \left( u^{(i)} \right)^2
+  &= 2 \, u^{(i)} \,
+     \frac{\partial u^{(i)}}
+          {\partial \theta_j}
+\end{aligned}
+$$
+
+**Step 3.** Inside the gap, $y^{(i)}$ is a number from the data. Every term $\theta_k x_k^{(i)}$ with $k \neq j$ is treated as a constant because $\theta_j$ is the only variable, and the derivative of a constant is 0. All those terms drop out. What remains is $\theta_j x_j^{(i)}$, whose derivative with respect to $\theta_j$ is:
+
+$$
+\frac{\partial u^{(i)}}
+     {\partial \theta_j}
+  = x_j^{(i)}
+$$
+
+**Step 4.** Put steps 2 and 3 back into step 1. The factor of 2 from the chain rule cancels the 2 in $1/(2n)$. That cancellation is [the reason the half is in the cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/).
+
+$$
+\begin{aligned}
+\frac{\partial J}{\partial \theta_j}
+  &= \frac{1}{n}
+     \sum_{i=1}^{n}
+     \left(
+       h_\theta(x^{(i)})
+       - y^{(i)}
+     \right)
+     x_j^{(i)}
+\end{aligned}
+$$
+
+In words: the slope of the cost for parameter $\theta_j$ is the average, over all the rows, of gap times that row's value of feature $j$.
+
+The factor $x_j^{(i)}$ is the feature's contribution. A row with a large $x_j$ (positive or negative) has a prediction that moves further when $\theta_j$ changes, so its gap counts for more in the derivative.
+
+This result tells you how fast the cost changes when $\theta_j$ changes slightly. It holds for this cost (squared gaps) and this model (prediction as a weighted sum). Another cost function or model has its own derivative. For [every line of this derivation with the matrix form](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/), see the full write-up.
+
+## Working it out for the five deliveries
+
+The figure below holds the full table for the line $2 + x$. The "error" column is each gap, and the last column multiplies each gap by that row's distance. The sums are $-10$ and $-40$. The means are $-2$ and $-8$: the two entries of the gradient.
+
+```figure
+grad
+The five gaps and each gap times km, with the means that give the gradient.
+```
+
+The mean of the error column, $-2$, is the slope of $J$ for the intercept $\theta_0$. That is because the intercept's feature is $x_0 = 1$, so gap times feature is just the gap. The mean of the last column, $-8$, is the slope for $\theta_1$: each gap times $x_1$.
+
+Notice that the sum of the last column, $-40$, is a different $-40$ from the one in the single-row chain earlier. There, $-40$ was the rate of change of one row's squared gap. The 4 km row contributes $-20$ to the sum here, half of its $-40$ from the chain, because the factor of 2 has been cancelled by the $1/(2n)$.
+
+## The update
+
+With the gradient in hand, the [update rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) becomes:
+
+$$
+\begin{aligned}
+&\theta_j := \theta_j \\
+  &\quad - \alpha \, \frac{1}{n}
+  \sum_{i=1}^{n}
+  \left(
+    h_\theta(x^{(i)})
+    - y^{(i)}
+  \right)
+  x_j^{(i)}
+\end{aligned}
+$$
+
+Here $\alpha$ is the [learning rate](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) and $:=$ means "becomes".
+
+For one feature, the two equations are:
+
+$$
+\begin{aligned}
+&\theta_0 := \theta_0 \\
+  &\quad - \alpha \, \frac{1}{n}
+  \sum_{i=1}^{n}
+  \left(
+    h_\theta(x^{(i)})
+    - y^{(i)}
+  \right) \\
+&\theta_1 := \theta_1 \\
+  &\quad - \alpha \, \frac{1}{n}
+  \sum_{i=1}^{n}
+  \left(
+    h_\theta(x^{(i)})
+    - y^{(i)}
+  \right)
+  x^{(i)}
+\end{aligned}
+$$
+
+With two features there would be three equations, identical in shape except for the last factor. A [worked iteration with two features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/) follows the same pattern.
+
+With $\alpha = 0.1$ on our data: $\theta_0 = 2 - 0.1 \times (-2) = 2.2$ and $\theta_1 = 1 - 0.1 \times (-8) = 1.8$. The cost falls from 4 to 1.22. Both slopes were negative, confirming that the line was too low on average. The largest gaps are on the long deliveries, where $x$ is large, so $\theta_1$ moves four times as far as $\theta_0$.
+
+You will sometimes see the same equations written with weights $w_j$ in place of $\theta_j$ (also $\beta_j$), and $w_j'$ for the new value. With two features the prediction is $\hat{y} = w_0 + w_1 x_1 + w_2 x_2$.
+
+## All parameters at once
+
+The **simultaneous update** rule says: compute every partial derivative from the old parameters, and only then change any parameter.
+
+The reason is that the gradient describes the cost surface at one point, so all its entries must be measured at that point. If you change $\theta_0$ first and then measure the slope for $\theta_1$, that second slope is measured at a point that is neither the old line nor the new one.
 
 ```figure
 both
-One iteration from (intercept, line's slope) = (2, 1), applied two ways. Taken one at a time, the second slope is measured after the intercept has already moved, and the result is a different point.
+Two ways to apply one iteration: all at once, and one at a time.
 ```
 
-A **simultaneous update** computes every partial derivative from the old parameters, and only then changes any of them. The gradient describes the cost surface at one point, so all its entries have to be measured at that point. If $\theta_0$ is overwritten first, the slope for $\theta_1$ is measured on a line that is neither the old one nor the new one.
+Starting from $(\theta_0, \theta_1) = (2, 1)$ with $\alpha = 0.1$, the simultaneous update measures both slopes at $(2, 1)$, getting $-2$ and $-8$, and arrives at $(2.2, 1.8)$. Updating one at a time, $\theta_0$ moves first to 2.2. The slope for $\theta_1$ is then measured at $(2.2, 1)$, where it turns out to be $-7.4$, and the result is $(2.2, 1.74)$.
 
-In code, the errors are computed once at the start of the iteration and stored, and every update reads them:
+The one-at-a-time result is a different method. It can also reach the bottom: here its cost after the step is about 1.16, against 1.22 for the simultaneous update. So it does not always do worse. But it no longer follows the gradient, and its result depends on the order of the parameters.
+
+In code, the fix is straightforward: compute the gaps once at the start of the iteration, store them, and have every update read from that stored array.
 
 ```java
 // One iteration. x[i][0] is 1 for every row.
@@ -139,68 +249,121 @@ for (int j = 0; j <= d; j++) {
 theta = next;  // all parameters change together
 ```
 
-The full algorithm is: choose starting values for $\theta$, then repeat this iteration until convergence. An animation loop has the same shape when it computes every particle's next position from the previous frame and then swaps the frames.
+The `predict` method returns the weighted sum of `theta` and one row. This has the same shape as an animation loop that computes every particle's next position from the previous frame, then swaps the frames.
+
+## The full algorithm
+
+1. Choose starting values for $\theta$.
+2. Compute the gaps, then all the partial derivatives, from the current $\theta$.
+3. Change all the parameters together.
+4. Repeat steps 2 and 3 until convergence.
 
 ## Testing for convergence
 
+We already know three [stopping rules](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/): a good enough score, a fixed number of [epochs](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/), or a threshold on the change in cost.
+
+The threshold can also be put on the parameters themselves. After a simultaneous update, both the old and the new vector of parameters are at hand:
+
+$$
+\left\lVert
+  \theta_{new} - \theta_{old}
+\right\rVert_2
+  < \epsilon
+$$
+
+The double bars with a subscript 2 are the L2 norm of the difference: its straight-line length, defined in the next section. The Greek letter $\epsilon$ (epsilon) is the threshold. If the length of the step falls below $\epsilon$, stop and assume convergence. Otherwise, run another iteration.
+
+From $(2, 1)$ to $(2.2, 1.8)$, the step is $(0.2, 0.8)$:
+
+$$
+\sqrt{0.2^2 + 0.8^2}
+  = \sqrt{0.68}
+  \approx 0.82
+$$
+
+With $\epsilon = 0.05$ this is well above the threshold, so the walk continues.
+
 ```figure
 length
-One iteration moves the parameters from the old point to the new one. The convergence test measures the length of that move.
+The step from (2, 1) to (2.2, 1.8) in the parameter plane, with its length.
 ```
 
-A walk can stop on a good enough score, after a fixed number of epochs (passes over all the rows), or on a threshold ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)). The threshold can also be applied to the parameters. A simultaneous update leaves both the old vector of parameters and the new one in hand, and the test is on the distance between them:
+Is $\epsilon$ a constant? Yes, one constant for the entire run. Like the learning rate, it is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), set before training, not computed from the data. Someone who knows the application sets it, or finds it by trial and error.
 
-$$
-\left\| \theta_{new} - \theta_{old} \right\|_2 < \epsilon
-$$
+How much error the application can accept decides how tight $\epsilon$ must be. A rough screening test might accept a margin of 20 percent. Radar data sent to aircraft might not accept even 1 percent. Those percentages are errors of the final result, not values of $\epsilon$: here $\epsilon$ is in the units of the parameters.
 
-The double bars with a 2 are the L2 norm of the difference, its straight-line length (next section). $\epsilon$ (epsilon) is the threshold. Once the length is below $\epsilon$, the parameters have almost stopped moving and convergence is assumed. The step in the figure is $\sqrt{0.2^2 + 0.8^2} \approx 0.82$ long, so with $\epsilon = 0.05$ this walk goes on.
-
-$\epsilon$ is one constant for the whole run. Like the learning rate it is a hyperparameter, a setting chosen before training ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). It does not come from the data: someone who knows the application sets it, or it is found by trial and error. It states how much error the application can accept, and so how tight $\epsilon$ must be: a rough screening test might accept a margin of 20 percent. Radar data sent to aircraft could not accept even 1 percent.
+A caution: a short step means that the gradient is small or the learning rate is small. It does not guarantee that the bottom is near. The scaling section below gives an example.
 
 ## L1 and L2 norms
 
+A **norm** is a rule that assigns a single number to a vector as a measure of its size.
+
+The **L2 norm** of a vector $v$ is the square root of the sum of its squared entries. It is the straight-line length from the start of the vector to its end, which is the [Euclidean distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/):
+
+$$
+\lVert v \rVert_2
+  = \sqrt{v_1^2 + v_2^2 + \ldots}
+$$
+
+The **L1 norm** is the sum of the absolute values of the entries:
+
+$$
+\lVert v \rVert_1
+  = \lvert v_1 \rvert
+  + \lvert v_2 \rvert
+  + \ldots
+$$
+
+Here $v_1, v_2, \ldots$ are the entries of $v$.
+
+For the vector $(3, 4)$: the L2 norm is $\sqrt{9 + 16} = 5$ and the L1 norm is $3 + 4 = 7$. For the step $(0.2, 0.8)$ from the update above: the L1 norm is 1.0 and the L2 norm is about 0.82.
+
+Squaring lets the largest entry dominate the L2 norm. The L1 norm counts every entry in proportion to its size.
+
 ```figure
 norms
-Two lengths of the vector (3, 4). The straight line is its L2 norm, 5. The route along the grid is its L1 norm, 7.
+The vector (3, 4) on a grid: the straight line is 5 long, the route along the grid is 7.
 ```
 
-A **norm** is a rule that gives a vector one number for its size. The **L2 norm** is the square root of the sum of the squared entries:
+Both norms return later as penalties on the size of the parameters. The L2 norm is [often chosen to hold overfitting down](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/). The L1 norm is [often chosen when picking features and a readable model matter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/), since it can set some parameters to exactly zero; it also holds overfitting down. For [more on both norms](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/10-l1-and-l2-norms-in-depth/), see the depth post.
 
-$$
-\|v\|_2 = \sqrt{v_1^2 + v_2^2 + \ldots}
-$$
+## Why feature scaling shortens the walk
 
-Here $v_1, v_2, \ldots$ are the entries of the vector $v$. This is the Euclidean distance ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)) from the start of the vector to its end. For $(3, 4)$ it is $\sqrt{9 + 16} = 5$. The **L1 norm** adds the absolute values of the entries:
+Before looking at the figure, try to predict: if the distance column is standardized (zero mean, unit standard deviation), does gradient descent need fewer steps, more steps, or the same number to reach the bottom?
 
-$$
-\|v\|_1 = |v_1| + |v_2| + \ldots
-$$
+The answer is fewer, and the difference is dramatic.
 
-For $(3, 4)$ it is $3 + 4 = 7$, and for the step $(0.2, 0.8)$ it is 1.0 against an L2 norm of 0.82. Squaring lets the largest entry dominate the L2 norm, while the L1 norm counts every entry in proportion.
+The [z-score](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) of the distance column is $z = (x - \mu) / \sigma$. The mean is $\mu = 3$ and the standard deviation is $\sigma = \sqrt{2} \approx 1.41$ (dividing by $n$). The column becomes $-1.41, -0.71, 0, 0.71, 1.41$: mean 0, standard deviation 1.
 
-Both norms are used again as penalties on the size of the parameters: the L2 norm where overfitting has to be held down ([Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)), and the L1 norm where choosing features and a model that is easy to read come first ([Lasso, elastic net, and choosing a penalty](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/)).
+The best-fit line in the original units is $\hat{y} = 1 + 2x$, which is the same line as $\hat{y} = 7 + 2.83z$ in standardized units. The starting line is $\hat{y} = 10 - x$, which is the same as $\hat{y} = 7 - 1.41z$, with a cost of $J = 10$.
 
-## Why feature scaling makes gradient descent faster
+With distance in km, the [contour rings](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) are long and narrow. The cost rises steeply across the valley and hardly at all along it. The learning rate has to suit the steep direction: above about 0.17 the walk diverges. Along the valley floor the slope of $J$ is tiny, and a small rate times a tiny slope makes a very short step.
 
-Decide whether gradient descent needs fewer steps, more, or the same number once the distance column is standardized, before looking at the figure.
+With distance standardized, the rings are circles. The cost is equally steep in every direction from the lowest point, so the step against the gradient points straight towards it. Larger rates are safe: anything below 2 converges here. At $\alpha = 1$ the first step lands on the lowest point.
+
+At the same starting line and $\alpha = 0.1$:
+
+| Column | Steps to $J < 1.01$ | $J$ at step 33 |
+| --- | --- | --- |
+| km | 195 | about 3.46 |
+| standardized | 33 | about 1.009 |
 
 ```figure
 scale
-The same data, starting line and learning rate, drawn on one scale. With distance in km the path creeps along a narrow valley. With distance standardized the rings are circles and the path runs straight to the centre. Each map has the intercept across and the weight on the distance column up.
+Both contour maps on the same scale, with the path of gradient descent at a learning rate of 0.1. The intercept runs across and the weight on the distance column runs up. The rings are at costs 2, 5 and 10.
 ```
 
-Z-score standardization replaces each distance by $z = (x - \mu) / \sigma$, where $\mu = 3$ is the mean of the column and $\sigma \approx 1.41$ its standard deviation ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). The column becomes $-1.41$, $-0.71$, 0, 0.71, 1.41. The best line is then $\hat{y} = 7 + 2.83z$, which is the line $1 + 2x$ written for the new column, and the starting line $10 - x$ is $7 - 1.41z$.
+The more the scales of the columns differ, the narrower the valley. If distance were measured in metres instead of kilometres, the learning rate would have to stay below about 0.0000002.
 
-With distance in km the rings of the contour map ([Finding the lowest point](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/)) are long and narrow: the cost rises steeply across the valley and hardly at all along it. The learning rate has to suit the steep direction: above about 0.17 this walk diverges. Along the valley floor the slope of $J$ is tiny, and a small rate times a tiny slope is a very short step. At $\alpha = 0.1$ the walk needs 195 steps to bring $J$ below 1.01.
+The lowest cost is the same, $J = 1$, and the best-fit line is the same line. Scaling changes the walk, not the best fit. (This is true for plain linear regression with an intercept and no penalty.)
 
-With distance standardized the cost is equally steep in every direction, so the gradient points straight away from the lowest point, and the same rate needs 33 steps. A larger rate is safe as well: at $\alpha = 1$ the first step lands on the lowest point.
+The convergence test is also affected. With $\epsilon = 0.05$ and $\alpha = 0.1$, the km walk stops at step 70 on the line $3.77 + 1.23x$, where $J$ is about 1.70, far from the best line. The steps are short because the valley is flat, not because the bottom is near. The standardized walk stops at step 22, where $J$ is about 1.09. Scaling makes the convergence test safer, and a smaller $\epsilon$ helps too.
 
-The more the scales of the columns differ, the narrower the valley. With distance in metres the rate would have to stay below about 0.0000002.
+The circles are exact here because there is only one feature. With several features, scaling makes the scales alike and usually makes the rings rounder, but [features that nearly repeat each other](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) still leave a valley.
 
-Scaling also makes the threshold test safer. With $\epsilon = 0.05$ the walk in km stops at step 70, on the line $3.77 + 1.23x$ with a cost of 1.70: its steps are short because the valley is flat, while the lowest point is still far away. The standardized walk stops at step 22 with a cost of 1.09.
+Scaling here means [z-score standardization or min-max normalization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
 
-In the demo, both walks start from the same line and use the same learning rate. Tap "step" or "10 steps" and compare the two costs. Then raise the rate, and find the first rate at which the walk in km rises, and the rate at which the standardized walk arrives in one step.
+The demo below shows both walks, one map above the other, with the same starting line and the same learning rate. Use "step" to advance one iteration, or "10 steps" to advance ten. Tap "lower" and "higher", or drag along the track, to change the rate (from 0.05 to 1 in steps of 0.05) and "start again" to reset. Watch both costs as you go.
 
 ```js canvas title="The same walk, unscaled and scaled" size=340x520 hide-code
 // Gradient descent on the five deliveries, run twice from the same starting
@@ -336,6 +499,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 // A number short enough to print, whatever its size.
 function show(v) {
@@ -486,41 +650,68 @@ function draw() {
 draw();
 ```
 
+Three things to find in the demo: which cost falls faster at $\alpha = 0.1$; the first rate at which the cost of the km walk rises instead of falling; and the rate at which the standardized walk arrives at the bottom in one step.
+
+> **Answers.** The standardized cost falls faster. The km walk's cost rises at a rate of 0.20. The standardized walk arrives in one step at a rate of 1.00.
+
 ## What else affects convergence
 
-Scaling is one of five things that decide whether gradient descent converges, and how soon.
+Whether gradient descent converges, and how soon, depends on five things. Scaling is one of them.
 
-- **The features chosen.** Two columns that nearly repeat each other stretch the cost surface into a valley, as unscaled ones do, so feature selection comes first.
-- **The rows.** They should be independent and identically distributed, IID ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)).
-- **The starting parameters.** On the convex cost of linear regression every start reaches the global minimum, after more or fewer iterations.
-- **The hyperparameters** $\alpha$ and $\epsilon$, set before the run.
-- **Feature scaling**, by normalization or standardization.
+1. **Features chosen.** Two columns that nearly repeat each other stretch the surface into a valley, even when scaled, so feature selection comes first. Exact repeats mean there is [no single lowest point](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/).
+2. **Rows.** They should be independent and identically distributed, [IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). With updates that read all the rows, the walk goes down the same way without it, but the lowest point may then be a poor fit for new rows.
+3. **Starting parameters.** For the [convex cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) of linear regression with a suitable rate, every start reaches the lowest cost, after more or fewer iterations. Other models: the start can decide [which valley](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) the walk ends in.
+4. **Hyperparameters** $\alpha$ and $\epsilon$, set before the run.
+5. **Feature scaling:** [normalization or standardization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\partial J / \partial \theta_j$ | "partial J by partial theta j": slope of $J$ for that parameter, others held fixed |
+| $\nabla J$ | "nabla J": the gradient, all the partial derivatives in a list |
+| $h_\theta(x^{(i)}) - y^{(i)}$ | "h theta of x i, minus y i": gap of row $i$, prediction minus actual |
+| $x_j^{(i)}$ | "x j, i": value of feature $j$ in row $i$; $x_0$ is always 1 |
+| $\alpha$ | "alpha": learning rate |
+| $\epsilon$ | "epsilon": threshold of the convergence test |
+| $\lVert v \rVert_2$, $\lVert v \rVert_1$ | "L2 norm of v", "L1 norm of v" |
+| $\mu$, $\sigma$ | "mu", "sigma": mean and standard deviation of a column |
 
 ## What to remember
 
-- The partial derivative of the cost for $\theta_j$ is the average, over the rows, of error times feature $j$. For $\theta_0$ the feature is 1.
-- All parameters are updated together, from errors computed with the old parameters.
-- Convergence is assumed when $\| \theta_{new} - \theta_{old} \|_2 < \epsilon$. $\epsilon$ is a hyperparameter set by the application.
-- The L2 norm is the square root of the sum of squares. The L1 norm is the sum of absolute values.
-- Scaled features make the rings of the cost round, so the walk is shorter and a larger learning rate is safe.
+- The slope of $J$ for $\theta_j$ is the average over the rows of gap times feature $j$. For $\theta_0$ the feature is 1.
+- All parameters are updated together, from gaps computed with the old parameters.
+- Stop when $\lVert \theta_{new} - \theta_{old} \rVert_2 < \epsilon$. The threshold $\epsilon$ is a hyperparameter, set for the application.
+- L2 norm: square root of the sum of squares. L1 norm: sum of absolute values.
+- Features on similar scales usually give rounder contour rings, a shorter walk, and a larger safe learning rate.
 
 ## Test yourself
 
-1. For the line $\hat{y} = x$ ($\theta_0 = 0$, $\theta_1 = 1$) on the five deliveries, work out the five errors, both partial derivatives, and both parameters after one update with $\alpha = 0.1$.
-2. Differentiate $(5 - 2t)^2$ with the chain rule and give its value at $t = 1$.
-3. Give the L1 and L2 norms of $(-6, 8)$. Then: an iteration moves the parameters from $(1.5, 1.9)$ to $(1.47, 1.94)$. With $\epsilon = 0.1$, does the loop stop?
-4. A loop computes the slope for `theta[0]`, stores the new value in `theta[0]`, and then computes the slope for `theta[1]`. Say which rule this breaks and how to repair it.
-5. A table has age, 18 to 70, and income, 12,000 to 98,000. Describe the contour map of the cost for a model fitted to both, what gradient descent does on it, and the repair.
-6. Draw from memory the two contour maps of the same data, unscaled and scaled, with the path of gradient descent on each.
+1. Start from the line $\hat{y} = x$ ($\theta_0 = 0$, $\theta_1 = 1$), with the same five deliveries and $\alpha = 0.1$. What are the five gaps, both partial derivatives, and both parameters after one update?
+
+2. Differentiate $(5 - 2t)^2$ with the chain rule. What is the value at $t = 1$?
+
+3. What are the L1 and L2 norms of $(-6, 8)$? Then: the parameters move from $(1.5, 1.9)$ to $(1.47, 1.94)$, and $\epsilon = 0.1$. Does the loop stop?
+
+4. A loop computes the slope for `theta[0]`, stores the new value in `theta[0]`, then computes the slope for `theta[1]`. Which rule does it break, and how would you repair it?
+
+5. A table has two columns: age (18 to 70) and income (12,000 to 98,000). Describe the contour map of the cost, what gradient descent does on it, and the repair.
+
+6. Draw from memory the two contour maps of the same data, unscaled and scaled, with the path on each.
 
 > **Answers.**
 >
-> 1. The errors are $-3$, $-1$, $-4$, $-7$, $-5$, with a mean of $-4$. Times $x$ they are $-3$, $-2$, $-12$, $-28$, $-25$, with a mean of $-14$. So $\theta_0 = 0 + 0.4 = 0.4$ and $\theta_1 = 1 + 1.4 = 2.4$.
-> 2. With $u = 5 - 2t$ the derivative is $2u \times (-2) = -4(5 - 2t)$, which is $-12$ at $t = 1$.
-> 3. L1: $6 + 8 = 14$. L2: $\sqrt{36 + 64} = 10$. The change is $(-0.03, 0.04)$, with an L2 norm of 0.05, which is below 0.1, so the loop stops.
-> 4. It breaks the simultaneous update: the second slope is measured with a new $\theta_0$ and an old $\theta_1$. Compute all the errors first and store them, compute both new values from them, then assign both.
-> 5. The rings are very long, narrow ellipses, because the incomes are far larger numbers than the ages. The learning rate has to be tiny to keep the walk from diverging, and the walk then creeps along the valley. Scale both columns first.
-> 6. Unscaled: long narrow ellipses, with a path that drops into the valley and then creeps along its floor in many small steps. Scaled: circles, with a path that goes straight to the centre in a few steps.
+> 1. Gaps: $-3, -1, -4, -7, -5$. Mean of the gaps: $-4$. Gaps times $x$: $-3, -2, -12, -28, -25$, mean $-14$. Update: $\theta_0 = 0 - 0.1 \times (-4) = 0.4$. $\theta_1 = 1 - 0.1 \times (-14) = 2.4$.
+>
+> 2. Let $u = 5 - 2t$. Then $d(u^2)/dt = 2u \times (-2)$, which is $-4(5 - 2t)$. At $t = 1$: $-4 \times 3 = -12$.
+>
+> 3. L1: $6 + 8 = 14$. L2: $\sqrt{36 + 64} = 10$. The change is $(-0.03, 0.04)$, with L2 norm $\sqrt{0.0009 + 0.0016} = 0.05$. That is below 0.1, so the loop stops.
+>
+> 4. It breaks the simultaneous update rule. The second slope is measured with a new $\theta_0$ and an old $\theta_1$, so the two slopes together are not the gradient at any single point. Repair: compute and store all gaps first, compute both new values from them, then assign both.
+>
+> 5. Very long narrow ellipses, because incomes are far larger numbers than ages. The learning rate must be tiny or the walk diverges across the narrow direction, and then it creeps along the valley in many small steps. Repair: scale both columns first (z-score or min-max).
+>
+> 6. Unscaled: long narrow ellipses, path drops into the valley and then creeps along its floor in many small steps. Scaled: circles, path goes straight to the centre in few steps.
 
 ## Figures
 
