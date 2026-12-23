@@ -60,7 +60,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-04/01-determinants
 - [x] mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants
 - [x] mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors
-- [ ] mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity
+- [x] mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity
 - [ ] mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem
 - [x] mathematical-foundation-to-machine-learning/week-04/06-the-cholesky-decomposition
 - [ ] mathematical-foundation-to-machine-learning/week-04: week page and link check
