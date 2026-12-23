@@ -1,31 +1,59 @@
 ---
-title: "[Draft] Transfer learning, and what CNNs are used for"
+title: "Transfer learning, and what CNNs are used for"
 date: 2026-12-20
-description: "A CNN trained on a million photos already knows edges, textures and parts, so a new image task can reuse it and train only the layers it needs. How much to retrain depends on how much data the new task has and how much it looks like the old one."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A CNN trained on a million photos already knows edges, textures and parts. A new image task reuses that network and trains only the layers it needs. How much to retrain depends on data size and similarity."
 ---
 
-The CNNs in use today are large: ResNet-50 has about 25 million weights, ResNet-152 about 60 million and VGG-16 about 138 million ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)). Most projects have a few hundred or a few thousand labelled images and one machine. Transfer learning is how such projects still use a large CNN: they start from one that someone else has already trained.
+You have a task: tell five dog breeds apart from photos. You have 500 labelled images and one machine. The well-known CNNs that do well on image tasks are large. ResNet-50 has 25.6 million parameters. ResNet-152 has about 60 million. VGG-16 has about 138 million. (These architectures, along with [LeNet, AlexNet and U-Net](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/), were covered in an earlier post.) Training any of them from scratch on 500 images is a bad idea, and the reason is worth understanding.
 
 ## Why not train from scratch
 
-Training from scratch means starting every weight at random and learning all of them from the new data. Data is the first problem. A network with 25 million parameters fitted to 500 images can learn each image by heart, so it overfits: it scores well on its training images and badly on new ones ([Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). Time and computing power are the second: every training step runs the forward and backward pass over every weight, and training takes many passes over the data. Networks designed for phones, such as MobileNet and EfficientNet-B0 (about 5 million parameters), are still too large for a small data set. A pre-trained start also often reaches higher accuracy than training from scratch, even when there is enough data.
+Training from scratch means every weight starts at a random value and all learning comes from the new data alone. With 25.6 million parameters and 500 images, the network has enough capacity to memorize every training image. It [overfits](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/): it scores well on the training images and badly on new ones, because it learned the images rather than the patterns that distinguish breeds.
 
-The large networks were first trained on ImageNet. **ImageNet** is a public collection of photos, each labelled with the main object it shows. The version used for the ImageNet challenge, and for training most of these networks, has about 1.2 million training images in 1,000 classes, among them more than a hundred breeds of dog, and results on it are given as top-5 accuracy ([Scoring a multi-class model: per-class metrics, averages and top-K](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/)).
+There are smaller CNNs made for phones: MobileNetV2 has about 3.5 million parameters and EfficientNet-B0 about 5.3 million. Even those are far more parameters than a few hundred images can settle from a random start.
 
-A network trained on that many varied photos has learned features that are useful well beyond those 1,000 classes. Its first layer finds edges and colours: the 96 kernels of AlexNet's first layer, each $11 \times 11 \times 3$, look like short stripes at many angles and blobs of colour, and nobody designed them. Its middle layers find textures and parts, and its last layers combine them into ImageNet's classes ([How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#features-built-in-layers) shows this build-up). An edge in a photo of a dog is the same kind of edge as in a photo of a machine part, so the early layers can be reused for almost any image task.
+Time matters too. Each training step runs forward and backward through every layer, and training takes many passes over the data. On a large data set that needs a lot of computing. On a small one the passes are quick, but the accuracy usually stays poor.
 
-## Reusing a trained network
+The solution is to start from a network someone else has already trained.
+
+## What a pre-trained network knows
+
+### ImageNet
+
+**ImageNet** is a public collection of photos, each labelled with the main object it shows. The version used in the ImageNet challenge from 2012, and for training most of the well-known CNNs, has about 1.2 million training images (1,281,167 to be exact), spread across 1,000 classes, 120 of them dog breeds.
+
+Results on ImageNet are usually given as top-5 accuracy or top-5 error. Top-5 means the prediction counts as correct if the true class is among the five highest-scored classes. With 1,000 classes, many of them visually similar, that measure is fairer than plain accuracy. ([Top-K accuracy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/) was explained earlier.)
+
+### Features learned on ImageNet
+
+A CNN [builds features in layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#features-built-in-layers). The first layer learns edges and colours. AlexNet's first layer, for example, has 96 kernels, each $11 \times 11 \times 3$. When drawn as pictures they look like short stripes at many angles and blobs of colour. Nobody designed them; training found them. Middle layers combine edges into textures and parts. The last layers combine those into the specific objects ImageNet asks about.
+
+The important point is that these features are useful well beyond the 1,000 ImageNet classes. An edge in a dog photo is the same kind of edge as in a photo of a machine part, the same kind of edge used to [find a face from light and dark patterns](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face). Early layers are therefore reusable for most image tasks. Later layers are more specific to the task they were trained on. The change is gradual from layer to layer, with no sharp boundary.
+
+## Transfer learning
+
+**Transfer learning** means taking a model trained on one task (the source task) and using it as the starting point for a related one (the target task). The trained model is called a **pre-trained model**. Here the source task is ImageNet classification and the target task is, for example, telling five dog breeds apart.
+
+Transfer learning works when the two tasks share low-level features. That is true of most tasks on ordinary colour photos. The less alike the tasks, the less the later layers help. The [tour of the networks in this course](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) met the same idea for language models.
 
 ```figure
 reuse
-Top: a CNN trained on ImageNet, whose layers find edges, textures, parts and objects, and whose head picks one of 1,000 classes. Bottom: the network for a new task. Its layers start as copies of the trained ones, and only the head is new.
+Top, a CNN trained on ImageNet, with four blocks that find edges, textures, parts and objects, and a head for 1,000 classes, now removed. Bottom, the same blocks with their weights copied into a new network whose head outputs 5 dog breeds.
 ```
 
-**Transfer learning** is using a model trained on one task, the source task, as the starting point for a related task, the target task. The trained model is called a **pre-trained model**. Here the source task is ImageNet classification, and the target task is the problem at hand, such as telling five dog breeds apart. Transfer learning works when the two tasks share low-level features, which is true of most tasks on ordinary photos. [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) met the same idea for language models.
+The recipe has two steps:
 
-The recipe has two steps. First, keep every layer of the pre-trained network except its output layer, called the **head**, which picks one of ImageNet's 1,000 classes and is no use for five dog breeds. Second, add a new head with one output per new class, here five, followed by a softmax, and train it on the new data from random starting weights. Whether the kept layers train as well is the choice made in the next section.
+1. Keep every layer except the output layer. That output layer is called the **head**: it picks one of 1,000 ImageNet classes, which is no use for five breeds.
+2. Add a new head with one output per new class (here 5), followed by softmax. This head starts from random weights and is trained on the new data.
 
-A **frozen** layer is one whose weights are not updated during training: the gradient step skips it, so its weights stay as they came. In PyTorch, a common Python library for networks, the whole recipe for a ResNet-50 with every kept layer frozen is a few lines:
+Whether the kept layers also train is the choice described in the next section.
+
+A **frozen** layer is one whose weights are not updated during training. They stay exactly as they came from the pre-trained model.
+
+### The recipe in PyTorch
+
+PyTorch is a common Python library for building and training networks. The code below loads ResNet-50 pre-trained on ImageNet and replaces the head, freezing every kept layer:
 
 ```python
 import torch.nn as nn
@@ -37,140 +65,256 @@ for p in model.parameters():
 model.fc = nn.Linear(model.fc.in_features, 5)       # new head, 2048 -> 5, trainable
 ```
 
-`model.fc` is ResNet-50's head, and `requires_grad = False` is what freezes a layer. The new `nn.Linear` layer is created after the loop, so its weights are trainable. The head ends at the linear layer because PyTorch's cross-entropy loss applies the softmax itself.
+`model.fc` is ResNet-50's head. Setting `requires_grad = False` on a parameter means no gradient is computed for it, so it is never updated. The order matters: the new `nn.Linear` layer is created after the loop, so its weights have the default `requires_grad = True` and will train.
 
-## Three ways to reuse it
+There is no softmax in the code. PyTorch's [cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) loss applies softmax itself, so the head ends at the linear layer.
+
+One subtlety: [batch normalization](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) layers keep running averages of mean and spread. In training mode these averages still update even in a frozen layer, since they are not weights. To keep the frozen part truly fixed, put it in evaluation mode with `eval()`.
+
+## Three strategies for reusing a pre-trained network
 
 ```figure
 strategies
-Three ways to reuse the network, and training every layer for comparison. Plain layers are frozen and keep their ImageNet weights; filled layers train. Feature extraction trains only the head, selective fine-tuning also the later layers, fine-tuning every layer with small steps, and the last row trains every layer, from a random start or from pre-trained weights.
+Four rows, each showing conv 1 through conv 4 and a head. Plain boxes are frozen, filled boxes train. Feature extraction trains the head only. Selective fine-tuning trains conv 3, conv 4 and the head. Fine-tuning trains all layers with small steps. Train every layer is shown for comparison.
 ```
 
-**Feature extraction** freezes all the pre-trained layers and trains only the new head. The kept layers turn each image into a list of features, and the head learns to classify those features, the way a small network is trained on a table of columns. Frozen layers give the same output for the same image every time, so their output for each training image can be computed once and stored, and training then only runs the head over the stored features. This rules out random augmentation (described under practice below), since each changed copy of an image gives new features. That is the same trade as a cached query result: compute the expensive part once and read it many times.
+### Feature extraction
 
-**Fine-tuning** starts every layer from its pre-trained weights and trains all of them on the new data with a small learning rate. The pre-trained weights are already good, and the aim is to adjust them a little. A large learning rate takes large steps, which can wipe out what the layers learned on ImageNet ([The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) shows what large steps do). A common practice is to train the new head first with the rest frozen, and only then fine-tune, so that the large errors of a random head do not send large gradients into the trained layers.
+All pre-trained layers are frozen. Only the new head trains. The kept layers turn each image into a list of features, and the head learns to classify that list, much like a small network working on a table of columns.
 
-**Selective fine-tuning** sits between the two: freeze the early layers, which hold general features such as edges, and fine-tune the later layers, which hold features specific to ImageNet's classes. In the PyTorch example it is one more loop after the freeze, `for p in model.layer4.parameters(): p.requires_grad = True`, which unfreezes ResNet-50's last block of layers.
+Because the frozen part (with batch normalization fixed too) gives the same output for the same image every time, you can compute the features once per training image, store them, and then train only the head on the stored features. Think of it as a cached query result: the expensive part runs once and is read many times. This shortcut does not work with random data augmentation (covered below), since every randomly changed copy of an image produces new features.
 
-In everyday speech "fine-tuning" is used for all three. In the strict sense used here, training only a new head is feature extraction.
+### Fine-tuning
 
-The number of parameters that train depends on where the network keeps its parameters. ResNet-50's last block gives 2,048 feature maps, and global average pooling turns each map into one number ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/)), so the head reads 2,048 numbers. A fully connected layer has $n_{in} \times n_{out}$ weights and $n_{out}$ biases ([Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/)):
+Every layer starts from its pre-trained weights and all of them train, but with a small learning rate. The weights are already good, and the aim is a small adjustment. A [large learning rate takes large steps](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) that can wipe out what was learned on ImageNet.
+
+A common practice is to first train the new head with the rest frozen, then switch to fine-tuning all layers. The reason is that a random head produces large errors at the start, which send large gradients back through the network and would disturb the trained layers before the head has settled.
+
+### Selective fine-tuning
+
+This sits between the other two. Early layers stay frozen, since they hold general features such as edges. Later layers and the head train, since their features are more specific to ImageNet's classes and may not suit the new task.
+
+In the PyTorch example above, one more loop after the freeze unfreezes the last stage:
+
+```python
+for p in model.layer4.parameters():
+    p.requires_grad = True
+```
+
+This lets ResNet-50's last stage of blocks train alongside the new head, while everything before it stays frozen.
+
+A note on wording: in everyday use, "fine-tuning" covers all three approaches. In the strict sense used here, training only a new head is feature extraction, not fine-tuning.
+
+## How many parameters actually train
+
+The share of the network that trains depends on where the network keeps its parameters.
+
+ResNet-50's last stage produces 2,048 feature maps. [Global average pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) turns each feature map into a single number, so the head reads 2,048 numbers. A [fully connected layer has $n_{in} \times n_{out}$ weights and $n_{out}$ biases](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/), where $n_{in}$ is the number of input features and $n_{out}$ is the number of outputs.
+
+For ImageNet's 1,000 classes, the old head has:
 
 $$
 \begin{aligned}
-\text{old head} &= 2048 \times 1000 + 1000 = 2{,}049{,}000 \\
-\text{new head} &= 2048 \times 5 + 5 = 10{,}245
+&\text{old head:} \\
+&\quad 2048 \times 1000 + 1000 \\
+&\quad = 2{,}049{,}000
 \end{aligned}
 $$
 
-Here $n_{in} = 2048$ is the number of features the head reads, and $n_{out}$ is its number of classes, 1,000 for ImageNet and 5 for the dog breeds. Of ResNet-50's 25 million parameters, about 23 million are kept and frozen, so feature extraction trains 10,245 parameters, under 0.05% of the network. In the small CNN of [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/), the fully connected head holds 15,690 of the 21,546 parameters, about 73%. So there is no fixed share. Training "about a tenth of the parameters" is one possible case, for a network that keeps a tenth of its parameters in the layers being retrained.
+For the five-breed task, the new head has:
+
+$$
+\begin{aligned}
+&\text{new head:} \\
+&\quad 2048 \times 5 + 5 = 10{,}245
+\end{aligned}
+$$
+
+ResNet-50 has 25.6 million parameters. Removing the old head leaves about 23.5 million that are kept and frozen. Feature extraction trains 10,245 parameters, under 0.05 percent of the new network.
+
+If you unfreeze the last stage too (selective fine-tuning), about 15 million parameters train, roughly 64 percent of the network. That is one stage out of four, but it holds most of the parameters.
+
+Compare this with the [small CNN counted in an earlier post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) (21,546 parameters total): its fully connected end holds 15,690 of those, about 73 percent. So there is no fixed share. Saying "about a tenth of the parameters train" is only true of a network that happens to keep a tenth of its parameters in the layers being trained.
 
 ## Which strategy fits
 
-Two questions decide the strategy. The first is how much labelled data the new task has. With little data, few weights should train, because many weights fitted to few images overfit. With a lot of data, more of the network can be retrained safely. The second is how much the new images look like ImageNet's, which are ordinary colour photos of everyday objects. When they are similar, even the later, more specific features still fit, and the head alone can learn the new classes. When they differ, the later features fit the task poorly and must be retrained, while the earliest ones, edges and blobs, usually still help.
+Two questions decide the starting point:
 
-Before looking at the grid below, place these four tasks in it, by size and by similarity to ImageNet: 500 photos of 5 dog breeds; 1 million product photos for an online shop; 800 thermal-camera images of machine faults; 2 million multispectral satellite tiles.
+1. **How much labelled data do you have?** With little data, train few weights, since many weights on few images will overfit. With a lot, more of the network can train safely.
+2. **How similar are the new images to ImageNet's ordinary colour photos of everyday objects?** If they are similar, the later, specific features still fit, and the head alone can learn the new classes. If they are different, those later features fit poorly and must be retrained. The earliest features, edges and blobs, usually still help.
+
+Before looking at the grid, place these four tasks yourself:
+
+- 500 photos of 5 dog breeds
+- 1 million product photos for an online shop
+- 800 thermal-camera images of machine faults
+- 2 million multispectral satellite tiles
 
 ```figure
 grid
-How much to retrain, by the size of the data set (across) and its similarity to ImageNet (down). Each cell holds the strategy that suits it.
+A two-by-two grid. Across: small data set, large data set. Down: similar to ImageNet, different from ImageNet. The four cells: feature extraction, fine-tune all layers, selective fine-tuning, train every layer.
 ```
 
-- The 500 dog photos are small and similar: feature extraction. ImageNet holds more than a hundred dog breeds, so the frozen features already separate them, and 500 images are enough for a head of about ten thousand weights.
-- The million shop photos are large and similar: fine-tune all layers with a small learning rate. That much data can adjust every layer without overfitting, and the pre-trained start shortens training.
-- The 800 thermal images are small and different: selective fine-tuning. They show heat, not visible light, so the later features fit badly and need retraining, while the early ones still find edges. Training a whole network from scratch on 800 images would overfit them.
-- The 2 million satellite tiles are large and different: train every layer. With 2 million images there is enough data to learn every layer, either from random weights (from scratch) or from pre-trained weights as a starting point, if they fit. Started from pre-trained weights, this differs from fine-tuning in how far the weights may move: fine-tuning keeps them close with a small learning rate, while 2 million different images can carry every layer a long way from where it started. Multispectral tiles record more bands of light than red, green and blue, so the pre-trained first layer, whose filters must have the depth of their input ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)), does not fit them; a common fix widens that one layer and keeps the rest pre-trained.
+**500 dog photos: small, similar.** Feature extraction. ImageNet has 120 dog breeds, so its frozen features already separate breeds well. Only the head's 10,245 parameters train. That is still more than 500 images, so watch the [validation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) score.
 
-The grid has no fixed numbers on its edges: whether 800 images is "small" depends on how many classes there are and how hard they are to tell apart. A data set between small and large moves the choice towards the middle: the more data, the more layers are unfrozen.
+**1 million shop photos: large, similar.** Fine-tune all layers with a small learning rate. There is enough data to adjust every layer with little risk of overfitting. The pre-trained start shortens training compared to random initialization.
+
+**800 thermal images: small, different.** Selective fine-tuning. These images show heat, not visible light, so the later features trained on colour photos fit badly and need retraining. Early features that detect edges still help. Training from scratch on only 800 images would very likely overfit.
+
+**2 million satellite tiles: large, different.** Train every layer. There is enough data to learn all layers, either from random weights (from scratch) or from pre-trained weights as a starting point wherever they fit. The difference from fine-tuning is how far the weights may move: fine-tuning uses a small learning rate to keep weights close to their pre-trained values, while here 2 million very different images can carry every layer a long way.
+
+One extra wrinkle with satellite data: multispectral images have more bands of light than the usual red, green and blue. A [filter's depth must equal its input's number of channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/), so the pre-trained first layer does not fit. A common fix is to widen that one layer and keep the rest of the pre-trained weights.
+
+There are no fixed numbers on the grid's edges. Whether 800 counts as "small" depends on how many classes there are and how hard they are to tell apart. Between the small and large ends, the more data you have, the more layers you can safely unfreeze. The grid is a guide for a first try. The validation score decides.
+
+With a small or medium data set, a pre-trained start often scores higher than a random one. With a lot of data and long enough training, a random start can catch up (this has been shown for object detection). What remains in that case is that the pre-trained start reaches the same accuracy in fewer training steps.
 
 ## What CNNs are used for
 
+The first task below puts a single label on an image. The others go well beyond that, and all of them use convolution layers.
+
 ```figure
 tasks
-The same scene of a dog and a ball, three ways. Classification gives one label for the whole image. Detection gives a box and a label for each object. Segmentation gives a class to every pixel, the dog's cells and the ball's cells.
+One scene with a dog and a ball, shown three ways. Classification gives one label for the whole image. Object detection draws a box and a label around each object. Semantic segmentation assigns a class to every pixel.
 ```
 
-Image classification gives one label to a whole image ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)). The network is a stack of convolution layers, then global average pooling or a fully connected end, then a softmax over the classes, trained with cross-entropy ([Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)) and scored by accuracy or top-$K$ accuracy. Examples are ImageNet, CIFAR-10 (60,000 colour images of $32 \times 32 \times 3$ in 10 classes) and diagnosis from a medical image.
+### Image classification
 
-Object detection, met in [Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), finds every object in an image and gives each a bounding box and a class label. Detectors come in two kinds. Two-stage detectors, the R-CNN family (R-CNN, Fast R-CNN, Faster R-CNN), first propose regions likely to hold an object and then classify each region. One-stage detectors, such as YOLO and SSD, predict all the boxes and classes in one pass over the image, which is faster and suits real-time use such as video. The hard parts are objects of very different sizes in one image, and speed.
+[Image classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/) assigns one label to a whole image. The network is convolution layers followed by [global average pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) or a fully connected end, then softmax. The loss is [cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/). The score is accuracy or [top-$K$ accuracy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/).
 
-**Semantic segmentation** gives a class to every pixel of the image, so its output is a grid the size of the input. Fully convolutional networks (FCN) do this with convolution layers only, so the output stays a grid and is never flattened. U-Net shrinks the image into features and scales them back up, with skip connections carrying fine detail across ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)). DeepLab uses dilated convolution to see a wide area without shrinking the grid ([Dilated convolution: a wider view for the same weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/)). Segmentation is used in medical imaging (which pixels are a tumour), self-driving cars (which pixels are road) and satellite images (which pixels are buildings or fields).
+Examples: ImageNet. CIFAR-10 (60,000 colour images of $32 \times 32 \times 3$, 10 classes). Diagnosis from a medical image.
 
-Detection and segmentation networks are usually built on a classification CNN such as ResNet, pre-trained on ImageNet and used as the **backbone**: the part that turns the image into feature maps, with layers for boxes or pixel labels added on top. So transfer learning is part of these tasks too.
+### Object detection
 
-CNNs are used for much more:
+[Object detection](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/) finds every object in an image, outputting a bounding box and a class label for each.
 
-| Use | Input | Output |
-| --- | --- | --- |
-| face recognition | a face | whose face it is ([Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face)) |
-| style transfer | a photo and a painting | the photo in the painting's style |
-| image generation (GANs, VAEs) | random numbers | a new image |
-| super-resolution | a small or blurred image | a sharper, larger one |
-| text classification | a sentence as word vectors | a class, such as positive or negative |
-| speech and music | sound as a grid of time by frequency | words, or a kind of music |
-| time series | a sequence of readings | a forecast or a class, with 1D convolution |
-| graphs | nodes and their links | a class per node, with graph convolution |
+**Two-stage detectors** (the R-CNN family: R-CNN, Fast R-CNN, Faster R-CNN) first propose regions likely to hold an object, then classify each region and adjust its box. **One-stage detectors** (YOLO, SSD) predict all boxes and classes in one pass over the image. They are faster than two-stage designs of their time and suit real-time use such as video. The first version of YOLO processed 45 images a second.
 
-GANs (generative adversarial networks) and VAEs (variational autoencoders) are networks that learn to generate new images like the ones they were trained on. A 1D convolution slides a kernel along one axis only, time, in place of the two axes of an image. A graph convolution combines each node's values with its neighbours' values, the way an image convolution combines each pixel with the pixels around it.
+The hard parts are objects of very different sizes in one image, and speed.
+
+### Semantic segmentation
+
+**Semantic segmentation** assigns a class to every pixel. The output is a grid as high and wide as the input.
+
+A **fully convolutional network (FCN)** replaces the fully connected end with convolutions, so nothing is flattened, the output stays as a grid, and is then scaled up to the input's size.
+
+**U-Net** shrinks the image into features in its first half and scales them back up in its second half, with [skip connections](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) carrying fine detail across.
+
+**DeepLab** uses [dilated convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/) in the later layers, giving a wide view without shrinking the grid further. The output is still scaled up at the end.
+
+Uses: medical imaging (which pixels are a tumour), self-driving cars (which pixels are road), satellite images (which pixels are buildings or fields).
+
+### The backbone
+
+Detection and segmentation networks are usually built on a classification CNN such as ResNet, often pre-trained on ImageNet. That part is called the **backbone**: it turns the image into feature maps, and layers for bounding boxes or pixel labels are added on top. So transfer learning is part of these tasks too.
+
+### Other uses of CNNs
+
+| Use | From input to output |
+| --- | --- |
+| face detection and recognition | from a photo to where a [face](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face) is, and whose |
+| style transfer | from a photo and a painting to the photo in that style |
+| image generation | from random numbers to a new image |
+| super-resolution | from a small or blurred image to a larger, sharper one |
+| text classification | from a sentence as word vectors to a class, such as positive or negative |
+| speech and music | from sound as a time-by-frequency grid to words, or a genre |
+| time series | from a sequence of readings to a forecast or a class |
+| graphs | from nodes and their links to a class per node |
+
+Two kinds of network that do image generation are GANs (generative adversarial networks) and VAEs (variational autoencoders). Both learn to generate new images like those they were trained on.
+
+Time series uses 1D convolution, where the kernel slides along one axis (time), compared with the two spatial axes of an image. Graph convolution combines each node's values with its neighbours', just as an image convolution combines a pixel with those around it.
 
 ## Training a CNN well in practice
 
+### Data augmentation
+
 ```figure
 augment
-One training image and four changed copies: flipped, rotated, cropped and dimmer. Each copy keeps the label "house", so the network sees five examples where there was one.
+One drawing of a house and four changed copies: flipped, rotated, cropped and dimmer. All five keep the label house.
 ```
 
-**Data augmentation** makes more training examples from the ones there are, by changes that keep the label: flipping, rotating, cropping, shifting, and changing brightness, contrast or colour (colour jittering). A network that has seen houses at slight angles and in dim light recognises them that way at test time, so augmentation reduces overfitting. It is usually applied at random as images are loaded, so each epoch (one pass through all the training images, as in [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/#generalising-on-the-four-points)) sees slightly different copies, and only to the training set. A change must keep the label: a photo of a cat flipped left to right is still a cat, but a handwritten 6 turned upside down is a 9.
+**Data augmentation** creates more training examples from the ones you have, by applying changes that keep the label: flipping, rotating, cropping, shifting, changing brightness, contrast or colour (called colour jittering).
 
-The rest of the practice is mostly what earlier weeks taught, applied to images:
+A network trained on houses at slight angles and in dim light copes better with those variations later. Augmentation reduces [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) and is most useful when data is small. The changes are usually applied at random as images load, so each [epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/#generalising-on-the-four-points) (one pass through all training images) sees slightly different copies. Random changes are applied to the training set only, so [validation and test](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) scores stay comparable.
 
-- Scale pixel values to 0 to 1, or standardise each channel to mean 0 and spread 1 ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). With a pre-trained model, use exactly the scaling it was trained with, or its first layer sees numbers unlike any it learned from.
-- Keep separate training, validation and test sets ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)), and watch for classes of very different sizes ([Sampling, and imbalanced data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/)).
-- Start with a simple network and add layers only while the validation score improves. Lower the learning rate as training goes on, and stop early when the validation loss turns up ([Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/)).
+The changes must keep the label. A cat flipped left to right is still a cat. A handwritten 6 turned half a circle becomes a 9.
 
-The common faults have known signs and known remedies:
+### The rest of the checklist
 
-| Sign | Fault | Remedies |
-| --- | --- | --- |
-| high training accuracy, much lower validation accuracy | overfitting | more data, augmentation, dropout, L2 regularization ([Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)) |
-| poor accuracy on both | underfitting | a larger model, longer training, less regularization |
-| early layers barely change, or the loss jumps to infinity | vanishing or exploding gradients ([Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)) | careful starting weights, batch normalization, residual connections, clipping gradients that grow too large |
-| training is slow or runs out of memory | cost | a batch size that fits memory, mixed precision, a compressed model |
+Most of the following appeared in earlier posts:
 
-Dropout and batch normalization are explained in [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/). Mixed precision does most of the arithmetic with 16-bit numbers in place of 32-bit ones, which halves the memory they take and runs faster on GPUs built for it. Model compression makes a trained network smaller, for example by storing its weights with fewer bits or removing weights near zero.
+- [Scale](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) pixels to 0 to 1, or standardize each channel to mean 0, spread 1. When using a pre-trained model, apply exactly the scaling it was trained with, otherwise its first layer sees numbers unlike those it learned from.
+- Keep [separate training, validation and test sets](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). Watch for [classes of very different sizes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/).
+- Start simple, or from a pre-trained model when possible. Add layers only while the [validation score improves](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
+- Lower the [learning rate](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) as training goes on. [Stop early](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) when the validation loss turns upward.
 
-To practise, build a small CNN from scratch on CIFAR-10, try a few architectures on it, then adapt a pre-trained network to a new task, and see how much augmentation helps each.
+### Diagnosing problems
+
+| Fault and its sign | Remedies |
+| --- | --- |
+| overfitting: high training accuracy, much lower validation accuracy | more data, augmentation, [dropout](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/), [L2 regularization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) |
+| [underfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/): poor accuracy on both | larger model, longer training, less regularization |
+| [vanishing gradients](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/): early layers barely change | careful starting weights, [batch norm](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/), [residual connections](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) |
+| [exploding gradients](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/): loss jumps or overflows | careful starting weights, batch norm, clipping, lower learning rate |
+| cost: slow or out of memory | batch size that fits, mixed precision, model compression |
+
+[Dropout](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) switches off random nodes at each training step. [Batch normalization](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) rescales values inside the network for each mini-batch to a steady mean and spread. Mixed precision does most of the arithmetic in 16-bit numbers instead of 32-bit, halving the memory those numbers take and running faster on GPUs built for it. Model compression makes a trained network smaller, for example by using fewer bits per weight or removing weights near zero.
+
+### Where to go from here
+
+A good way to practise: build a small CNN from scratch on CIFAR-10. Try a few architectures. Then adapt a pre-trained network to a new task and see how much augmentation helps each approach.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $n_{in}$ | "n in", number of features a fully connected layer reads |
+| $n_{out}$ | "n out", number of its outputs (one per class in a head) |
+| $K$ | in top-K accuracy, how many of the highest-scored classes count |
 
 ## What to remember
 
-- Transfer learning starts a new task from a network trained on another, usually ImageNet: about 1.2 million photos in 1,000 classes, scored by top-5 accuracy.
-- It works because early layers learn general features (edges, colours, textures) that suit almost any image task; later layers are more specific to the source task.
-- The recipe: keep the pre-trained layers, replace the head with one that has an output per new class, and train. Frozen layers keep their weights.
-- Feature extraction trains only the head; selective fine-tuning also the later layers; fine-tuning every layer with a small learning rate, so the trained weights are adjusted and not wiped out.
+- Transfer learning starts a new task from a network trained on another, usually ImageNet (about 1.2 million photos, 1,000 classes).
+- It works because early layers learn general features (edges, colours, textures) while later ones are more specific to the source task.
+- The recipe: keep pre-trained layers, replace the head with one output per new class, train. Frozen layers keep their weights.
+- Feature extraction trains the head only. Selective fine-tuning unfreezes later layers too. Fine-tuning trains every layer with a small learning rate.
 - Small and similar data: feature extraction. Large and similar: fine-tune all. Small and different: selective fine-tuning. Large and different: train every layer.
-- How many parameters train depends on the network: 10,245 of about 25 million for a 5-class head on ResNet-50, but 73% for a small CNN whose fully connected end holds most of its parameters.
-- Classification gives one label per image, detection a box and a label per object, segmentation a class per pixel. Detection and segmentation usually sit on a pre-trained backbone.
-- Data augmentation makes new training images by changes that keep the label, and reduces overfitting.
+- The share that trains depends on the network: 10,245 out of about 23.5 million for a 5-class head on ResNet-50, versus 73 percent for the small CNN's fully connected end.
+- Classification gives one label per image. Detection gives a box and a label per object. Segmentation gives a class per pixel. The last two usually sit on a pre-trained backbone.
+- Augmentation creates new training images by changes that keep the label, reducing overfitting.
 
 ## Test yourself
 
-1. Choose a strategy for each, and say why: (a) 1,500 photos of 10 kinds of garden bird; (b) 400 grayscale ultrasound scans sorted into normal and abnormal; (c) 5 million street photos labelled with 50 kinds of road sign.
-2. A ResNet-50 is used for feature extraction on a task with 12 classes. How many parameters does the new head have, and roughly what share of the network trains?
-3. Say whether each is classification, detection or segmentation: (a) count the cars in a car-park photo and show where each is; (b) mark every pixel of a brain scan that belongs to a tumour; (c) say whether a leaf in a photo is diseased.
-4. A model that reads handwritten digits is trained with these augmentations: small rotations, small shifts, flips left to right, and turning upside down. Which ones are wrong, and why?
-5. After fine-tuning, a network scores 99% on its training images and 70% on its validation images. Name the fault and give two remedies. Would raising the learning rate help?
-6. From earlier weeks: ImageNet results are given as top-5 accuracy. Say what top-5 accuracy counts, and why it suits ImageNet better than plain accuracy.
-7. Draw the strategies figure from memory for a network of four convolution blocks and a head: mark the frozen and the training parts for feature extraction, selective fine-tuning and fine-tuning.
+1. What strategy would you pick for each, and why? (a) 1,500 photos of 10 kinds of garden bird. (b) 400 grayscale ultrasound scans, normal or abnormal. (c) 5 million street photos labelled with 50 kinds of road sign.
+
+2. You use ResNet-50 for feature extraction with 12 classes. How many parameters does the new head have? What share of the network trains?
+
+3. Classification, detection or segmentation? (a) Count the cars in a car-park photo and show where each one is. (b) Mark every pixel of a brain scan that belongs to a tumour. (c) Say whether a leaf in a photo is diseased.
+
+4. For handwritten digits, you consider four augmentations: small rotations, small shifts, flips left to right, and half turns. Which two are wrong, and why?
+
+5. After fine-tuning, you see 99 percent accuracy on training images and 70 percent on validation. What is the fault? Name two remedies. Would a higher learning rate help?
+
+6. ImageNet results are given as top-5 accuracy. What does it count, and why does it suit ImageNet better than plain accuracy?
+
+7. Draw the strategies figure from memory: four convolution blocks and a head, with frozen and training parts for feature extraction, selective fine-tuning, and fine-tuning.
 
 > **Answers.**
 >
-> 1. (a) Feature extraction: birds are ordinary photos of the kind ImageNet holds, and 1,500 images suit a small trained head. (b) Selective fine-tuning: few images, and ultrasound looks nothing like ImageNet's photos, so the later layers need retraining while the early edge detectors still help; the single grey channel can be copied into three to fit the first layer. (c) Fine-tune all layers with a small learning rate: there is plenty of data, and street photos are close to ImageNet.
-> 2. $2048 \times 12 + 12 = 24{,}588$ parameters. The rest of the network, about 23 million parameters, is frozen, so about 0.1% trains.
-> 3. (a) Detection: a box and a label per car, and the count is the number of boxes. (b) Segmentation: a class for every pixel. (c) Classification: one label for the whole image.
-> 4. Flipping and turning upside down are wrong: they change the label. A flipped 2 or 3 is not a digit at all, and an upside-down 6 is a 9. Small rotations and small shifts keep the digit the same and are fine.
-> 5. Overfitting. Remedies: more data, augmentation, dropout, L2 regularization, or freezing more layers so fewer weights train. Raising the learning rate would not help: large steps disturb the pre-trained weights and do nothing about the gap between training and validation.
-> 6. A prediction counts as correct when the true class is among the five classes the network rates most likely. ImageNet has 1,000 classes, many alike (over a hundred dog breeds), and many photos show more than one object, so a reasonable second or third guess should not count as a plain miss.
-> 7. Each row is five boxes: conv 1 to conv 4 and the head. Feature extraction: four frozen boxes and a training head. Selective fine-tuning: the first two (or three) frozen, the rest training. Fine-tuning: all five training, with a small learning rate.
+> 1. (a) Feature extraction. Ordinary photos, similar to ImageNet, and only 1,500 of them. The small trained head is enough. (b) Selective fine-tuning. Only 400 images, and ultrasound looks unlike ImageNet's colour photos, so later layers need retraining. Early edge detectors still help. A single grey channel can be copied into three to fit the first layer. (c) Fine-tune all layers with a small learning rate. 5 million images is plenty of data, and street photos are close to ImageNet, so a pre-trained start with full fine-tuning works well.
+>
+> 2. $2048 \times 12 + 12 = 24{,}588$ parameters. The rest of the network, about 23.5 million parameters, is frozen. About 0.1 percent of the network trains.
+>
+> 3. (a) Detection: a bounding box and a label per car; the count is the number of boxes. (b) Segmentation: a class for every pixel. (c) Classification: one label for the whole image.
+>
+> 4. Flips left to right and half turns are wrong. A flipped 2 or 3 is not a valid digit. A 6 turned half a circle becomes a 9. Small rotations and small shifts keep the digit.
+>
+> 5. Overfitting: the network has learned the training data too closely. Remedies include more data, augmentation, dropout, L2 regularization, or freezing more layers so fewer weights train. A higher learning rate would not help: large steps disturb the pre-trained weights and do nothing to close the gap between training and validation accuracy.
+>
+> 6. A prediction counts as correct when the true class is among the five rated most likely. ImageNet has 1,000 classes, many of them visually similar (120 dog breeds), and many photos show more than one object. A reasonable second or third guess should not count as a plain miss.
+>
+> 7. Five boxes per row. Feature extraction: four frozen, head trains. Selective fine-tuning: first two (or three) frozen, the rest train. Fine-tuning: all five train, with a small learning rate.
 
 ## Figures
 

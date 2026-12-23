@@ -124,7 +124,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels
 - [x] deep-neural-networks/week-08/08-one-by-one-convolution-and-inception
 - [x] deep-neural-networks/week-08/09-residual-connections-and-famous-cnns
-- [ ] deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for
+- [x] deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for
 - [ ] deep-neural-networks/week-08: week page and link check
 
 ## 4. Statistics (ISM) weeks 1 to 5 (existing), then 6 to 8 (new, listed once mapped)
