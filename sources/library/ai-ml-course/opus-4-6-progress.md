@@ -147,7 +147,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-02/09-counting-permutations-and-combinations
 - [ ] introduction-to-statistical-methods/week-02: week page and link check
 - [x] introduction-to-statistical-methods/week-03/01-conditional-probability
-- [ ] introduction-to-statistical-methods/week-03/02-the-multiplication-rule
+- [x] introduction-to-statistical-methods/week-03/02-the-multiplication-rule
 - [ ] introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts
 - [ ] introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions
 - [ ] introduction-to-statistical-methods/week-03/05-conditional-probability-explorer
