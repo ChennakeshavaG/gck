@@ -1,54 +1,234 @@
 ---
-title: "[Draft] Conditional probability explorer: three events, 49 cases"
+title: "Conditional probability explorer: three events, 49 cases"
 date: 2026-11-14
-description: "Forty-nine cases on the 100 students who play cricket, football and tennis, each drawn on three circles, counted region by region and worked out from the seven base probabilities, so the formula and the counts check each other."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "49 cases on 100 students who play cricket, football and tennis, each drawn on three circles, counted region by region and worked out from seven base probabilities, so the formula and the counts check each other."
 ---
 
-The section on three events in [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/#three-events-100-students-and-three-sports) worked three cases on 100 students, with $A$ for cricket, $B$ for football and $C$ for tennis. The explorer below holds 49 cases on the same students, in nine groups. Each case is drawn, counted and worked out from the seven base probabilities, the only numbers such a problem gives. That post teaches the method; use this page to practise it and to compare cases. Tap a case under the circles, and the drawing, the table of regions and the working all change to it.
+The explorer on this page holds 49 probability problems, 24 of them conditional, on the same set of 100 students. Each one draws the answer on three circles, works it out from seven numbers, and checks it against the counts. The method itself is taught in [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/#three-events-100-students-and-three-sports), which works three cases on these students in full. This page is for practising it.
+
+The cases sit in nine groups: Base (7), Unions (4), Complements (3), Mixed (6), Counting (3), No sport (9), Given one (6), With complements (6) and Given two (5). Tap a group's name to open it; one group is open at a time, and No sport is open at the start. Then tap a case, and the drawing, the table and the working all change to it. Start by tapping through a few cases. The explanations below will make more sense once you have seen the drawing change.
+
+## The explorer
 
 ```figure
 explorer
-No sport, given no cricket. The top of the fraction, the 20 students with no sport, is filled; the condition, not A, has a dashed outline round circle A and the frame.
+The first case, no sport given no cricket. The 20 students with no sport are filled. A dashed outline runs around circle A and the frame of S, marking the condition, everything outside A.
 ```
 
-## How to read the explorer
+## The 100 students
 
-The circles mark a case as in post 04. The top of the fraction, the students in both the event and the condition, is filled, with its counts in bold. The condition, the new whole, has a dashed outline, and counts outside it are grey. A case with no condition, such as $A \cup B$, divides by all 100 students, so the frame of $S$ is dashed.
+One student is picked at random, each equally likely. $A$ plays cricket, $B$ plays football, $C$ plays tennis. These letters stay the same throughout.
 
-The buttons write "and" for $\cap$, "or" for $\cup$, "not A" for $A'$ and a bar for "given", as the figures of post 04 do. So "A | not B and not C" is $P(A \mid B' \cap C')$, and brackets group: "A and (B or C)" is $A \cap (B \cup C)$.
+Three circles cut the [sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $S$ into eight regions: only cricket 18, only football 14, only tennis 12, cricket and football only 10, cricket and tennis only 9, football and tennis only 7, all three 10, no sport 20. The total is 100.
 
-The table gives each region's role: top, condition only, or left out. Rows in the condition have a dashed left edge, and top rows are also tinted. The line under it adds up the top, and then the bottom, which is the top and the condition-only rows together.
+A pair such as $A \cap B$ (20 students) includes the 10 who play all three sports. The seven **base probabilities** are the numbers such a problem gives. Everything else is worked out from them.
 
-The working uses only the seven base probabilities. A case with a condition takes four steps: write the definition $P(X \mid Y) = P(X \cap Y) / P(Y)$, work out the top, work out the bottom, divide. Each step names its rule or says how it counts. The rules are the complement rule, the addition rule, De Morgan's law, the distributive law and the difference rule, which takes the part inside one event away from another: $P(A \cap B') = P(A) - P(A \cap B)$. The last line divides the counts from the table, and the two answers agree in every case.
+| Event | Probability |
+| --- | --- |
+| $A$ | 0.47 |
+| $B$ | 0.41 |
+| $C$ | 0.38 |
+| $A \cap B$ | 0.20 |
+| $A \cap C$ | 0.19 |
+| $B \cap C$ | 0.17 |
+| $A \cap B \cap C$ | 0.10 |
+
+## How to read the drawing
+
+The explorer opens on `no sport | not A`: no sport, given no cricket. That means $P(\text{no sport} \mid A')$, the probability of no sport once we know the student plays no cricket.
+
+[Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) treats the condition as the new whole. Only the students who satisfy it are still in play, and the question is what fraction of them also satisfy the event.
+
+**The condition** is "no cricket", which is everything outside circle $A$. Those regions are no sport (20), only football (14), only tennis (12), and football and tennis only (7), totalling 53. This is the bottom of the fraction.
+
+**The event** is "no sport". Of the 53 students in the condition, 20 have no sport. This is the top of the fraction.
+
+The four regions inside circle $A$ (18, 10, 9, 10, totalling 47) are left out entirely.
+
+The drawing marks these roles:
+
+- **Filled, count in bold**: the top of the fraction, the students in both the event and the condition.
+- **Dashed outline**: the condition, the new whole. Counts outside it appear grey.
+- When there is no condition (such as the case $A \cup B$), the fraction divides by all 100 students, so the frame of $S$ is dashed.
+
+These are the same marks used in the [Venn regions post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
+
+**The buttons** use short names. "and" stands for [intersection](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $\cap$, "or" for [union](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $\cup$, and "not A" for the [complement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $A'$. A bar means "given". So `A | not B and not C` is $P(A \mid B' \cap C')$. Brackets group as you would expect: `A and (B or C)` is $A \cap (B \cup C)$. Remember that "or" always means one or the other or both.
+
+**The table** below the drawing gives every region a role: "top", "condition only", or "left out". Rows in the condition have a dashed left edge; top rows are tinted as well.
+
+**The line under the table** adds up the top, then the bottom. The bottom is the top and the condition-only rows together. For the first case: $20 + 14 + 12 + 7 = 53$.
+
+Shares are shown to three decimal places when there is a condition, two without.
+
+## How the working goes
+
+Only the seven base probabilities are used, never the region counts. The counts come in at the end, as a check.
+
+**Without a condition**, the working names the rule and puts in the numbers. A base probability is simply read off.
+
+**With a condition**, there are four steps, provided $P(Y) > 0$:
+
+1. Write the [definition of conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/). $X$ is the event, $Y$ is the condition:
+
+$$
+P(X \mid Y) = \frac{P(X \cap Y)}{P(Y)}
+$$
+
+2. Work out the top, $P(X \cap Y)$.
+3. Work out the bottom, $P(Y)$.
+4. Divide.
+
+Each step names the rule it uses, or says how it counts. The rules that come up are listed here, and each one is worth knowing well.
+
+**[Complement rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/):** $P(A') = 1 - P(A)$.
+
+**[Addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/):**
+
+$$
+\begin{aligned}
+&P(A \cup B) \\
+&= P(A) + P(B) \\
+&\quad - P(A \cap B)
+\end{aligned}
+$$
+
+The overlap is taken away once because it was counted twice.
+
+**[De Morgan's laws](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/):** $A' \cap B' = (A \cup B)'$ and $A' \cup B' = (A \cap B)'$. "Neither" is not (A or B). "Not both" is not (A and B).
+
+**[Distributive law](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/):**
+
+$$
+\begin{aligned}
+&A \cap (B \cup C) \\
+&= (A \cap B) \cup (A \cap C)
+\end{aligned}
+$$
+
+**Difference rule** (a name first used here): the part inside one event taken away from another.
+
+$$
+P(A \cap B') = P(A) - P(A \cap B)
+$$
+
+This gives all of $A$ less the part inside $B$. It is true for any two events.
+
+### Addition rule for three events
+
+This rule appears here for the first time. It is true for any three events:
+
+$$
+\begin{aligned}
+&P(A \cup B \cup C) \\
+&= P(A) + P(B) + P(C) \\
+&\quad - P(A \cap B) - P(A \cap C) \\
+&\quad - P(B \cap C) \\
+&\quad + P(A \cap B \cap C)
+\end{aligned}
+$$
+
+The reason is a matter of counting how often each region enters. A region inside exactly one circle is added once and never taken away, so it counts once. A region inside exactly two circles is added twice and taken away once (by the pair that covers it), so it counts once. The centre, inside all three circles, is added 3 times and taken away 3 times (once for each pair), so it goes missing. Adding it back once fixes that.
+
+With our numbers: $0.47 + 0.41 + 0.38 = 1.26$. Take away the three pairs: $0.20 + 0.19 + 0.17 = 0.56$, which leaves 0.70. Add back 0.10, giving 0.80. So 80 of the 100 students play at least one sport.
+
+### The first case, worked
+
+The opening case, `no sport | not A`, goes through all four steps:
+
+$$
+\begin{aligned}
+&P(\text{no sport}) \\
+&= 1 - 0.80 = 0.20 \\
+&P(A') = 1 - 0.47 = 0.53 \\
+&P(\text{no sport} \mid A') \\
+&= \frac{0.20}{0.53} \approx 0.377
+\end{aligned}
+$$
+
+For the top, every student with no sport plays no cricket, so the event (no sport) lies entirely inside the condition (not $A$). That means the intersection of the two is just the event itself, as in the [subset example](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/#example-2-one-event-inside-another) from the Venn regions post.
+
+The last line of the explorer's working divides the counts from the table: $20 / 53$. The two answers agree. They agree in all 49 cases, and the reason is straightforward: each probability is a count over the same 100 students, and the 100s cancel in the division.
 
 ## A route through the groups
 
-Take the groups in order the first time, because early results come back as tops and bottoms. $P(B \cup C) = 0.62$ from Unions is the bottom of $A \mid B \cup C$, and $1 - 0.62 = 0.38$ is the bottom of $A \mid B' \cap C'$. Counting writes "exactly one" and "at least two" in base probabilities, and the No sport group uses them inside conditions. In five of that group's conditional cases the event lies inside the condition, such as no sport inside not $A$, so the top is the event itself, as in the subset example of post 04.
+If this is your first time, work through the groups in the order shown. Results from early groups come back as the tops and bottoms of later ones.
+
+**Unions.** $P(B \cup C) = 0.62$. This number is the bottom of `A | B or C` in the Given two group. Its complement, $1 - 0.62 = 0.38$, is the bottom of `A | not B and not C` in With complements.
+
+**Counting.** "Exactly one" is 0.44, "exactly two" is 0.26, "at least two" is 0.36, all written in base probabilities. For "at least two": add the three pairs, $0.20 + 0.19 + 0.17 = 0.56$, which counts the centre 3 times. Take it away twice so one copy remains:
+
+$$
+0.56 - 2 \times 0.10 = 0.36
+$$
+
+"Exactly one" comes back in the No sport group as an event inside a condition. "At least two" comes back there through the complement: "at most one" is $1 - 0.36 = 0.64$.
+
+**No sport.** Nine cases, seven with a condition. In five of those seven the event lies inside the condition, so the top is the event itself. The five are `no sport | not A`, `no sport | not A and not B`, `no sport | at most one`, `A | at least one`, and `exactly one | at least one`. Each one works the same way as the [subset example](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/#example-2-one-event-inside-another).
 
 ## Cases to compare
 
-Tap two cases in turn to see what one change does:
+Tap two cases in turn and see what one change does.
 
-- $A \mid B$, then $A \mid B \cap C$: a second condition shrinks the whole from 41 to 17 and the top from 20 to 10, and the share rises from 0.488 to 0.588.
-- $A \mid B \cap C$, then $A \mid B \cup C$: "and" makes the whole smaller, "or" larger, 17 against 62.
-- $A \cap B \mid C$, then $A \mid B \cap C$: the same centre of 10 on top, over 38 and over 17.
-- $A \mid B$, then $B \mid A$: the same top, 20, over 41 and over 47.
-- $A \mid B$, then $A \mid B'$: 0.488 and 0.458, against $P(A) = 0.47$. They differ, so $A$ and $B$ are dependent.
-- $A \cap B' \cap C'$, then $A$: "only cricket" is one region, 18; "cricket" is four, 47.
+- **`A | B`, then `A | B and C`.** A second condition is added. The whole shrinks from 41 to 17, the top from 20 to 10. The share goes up, from $20/41 \approx 0.488$ to $10/17 \approx 0.588$. A second condition joined by "and" can never enlarge the whole, but the share can go either way: `A | B and not C` gives $10/24 \approx 0.417$, down from 0.488.
 
-## What to try
+- **`A | B and C`, then `A | B or C`.** "And" makes the whole smaller, "or" makes it larger: 17 against 62. The shares are $10/17 \approx 0.588$ and $29/62 \approx 0.468$.
 
-1. Predict whether "exactly one | at least one" is above or below $P(\text{exactly one}) = 0.44$, and why. Then tap it.
-2. Work out $P(C \mid A' \cap B')$ from the base probabilities and check it with the counts. Why does it differ from the explorer's $P(A' \cap B' \mid C)$?
-3. Find the error: $P(A \cap B' \cap C')$ is worked out as $0.47 - 0.20 - 0.19$, which is 0.08.
-4. Sketch the circles for $P(C' \mid A')$ from memory: say which regions are filled and where the dashed outline runs. Then work out the share, and tap not C | not A to check.
+- **`A and B | C`, then `A | B and C`.** Both have the same centre of 10 on top, but different wholes: over 38 gives about 0.263, over 17 gives about 0.588. What stands before the bar and what stands after it matters.
+
+- **`A | B`, then `B | A`.** Same top of 20, different wholes. Over 41 gives about 0.488, over 47 gives about 0.426.
+
+- **`A | B`, then `A | not B`.** The shares are $20/41 \approx 0.488$ and $27/59 \approx 0.458$, while $P(A) = 0.47$ sits between them. Knowing whether the student plays football changes the probability of cricket, so $A$ and $B$ are [dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/). For independent events, all three numbers would be equal (this needs $P(B)$ above 0 and below 1, so that both conditions are possible).
+
+- **`A and not B and not C`, then `A`.** "Only cricket" is one region, 18 students. "Cricket" is four regions, 47 students.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $A \cap B$ | "A and B": in both |
+| $A \cup B$ | "A or B": in at least one |
+| $A'$ | "A dash" or "not A": the complement, everything outside $A$ (same as $A^c$) |
+| $P(X \mid Y)$ | "probability of X given Y": the chance of $X$ once $Y$ is known to have happened |
+| $S$ | "the sample space": all 100 students, the frame |
+
+## What to remember
+
+- The top of the fraction holds the regions in both the event and the condition. The bottom holds all the regions in the condition.
+- Definition, top, bottom, divide.
+- When the event lies inside the condition, the top is the event itself.
+- Difference rule: $P(A \cap B') = P(A) - P(A \cap B)$.
+- Three events: add the singles, take away the pairs, add back the centre.
+- Counts and formula must agree. When they do not, one of them has a slip.
+
+## Test yourself
+
+1. Predict before tapping: is `exactly one | at least one` above or below $P(\text{exactly one}) = 0.44$, and why? Then tap it.
+
+2. Work out $P(C \mid A' \cap B')$ from the base probabilities, then check with the counts. This case is not one of the 49. Why does it differ from the explorer's $P(A' \cap B' \mid C)$?
+
+3. Find the error: $P(A \cap B' \cap C')$ worked out as $0.47 - 0.20 - 0.19 = 0.08$.
+
+4. From memory, sketch the circles for $P(C' \mid A')$: which regions are filled, where the dashed outline runs. Then work out the share. Then tap `not C | not A` to check.
+
+5. From the base probabilities, find $P(C \mid A \cup B)$. Then tap `C | A or B`.
+
+6. No calculation needed: which is larger, `no sport | not A` or `no sport | not A and not B`? Then tap both.
 
 > **Answers.**
 >
-> 1. Above: $44 / 80 = 0.550$. The condition removes only the 20 students with no sport, none of whom plays exactly one sport, so the same 44 are a larger share.
-> 2. The top is only tennis, 0.12: from $P(C) = 0.38$ take away 0.19 and 0.17, then add back 0.10. The bottom is $1 - P(A \cup B)$, which is $1 - 0.68 = 0.32$, the regions 20 and 12. The share is $0.12 / 0.32 = 0.375$. The explorer's case has the same top over the 38 tennis players: $12 / 38 \approx 0.316$.
-> 3. The students who play all three are inside both overlaps, so they are taken away twice. Adding $P(A \cap B \cap C) = 0.10$ back once gives 0.18, the 18 who play only cricket.
-> 4. The outline runs round circle A and the frame; the no-sport corner (20) and only football (14) are filled. The top is $1 - P(A \cup C)$, which is $1 - 0.66 = 0.34$; the bottom is $1 - 0.47 = 0.53$; and the share is $0.34 / 0.53 \approx 0.642$.
+> 1. Above. The condition removes only the 20 students with no sport, none of whom plays exactly one sport. The same 44 students are on top, but the whole is smaller: $44/80 = 0.55$.
+>
+> 2. The top is "only tennis": $0.38 - 0.19 - 0.17 = 0.02$, plus 0.10 for the centre, which was taken away twice, gives 0.12. The bottom is $1 - P(A \cup B)$, which is $1 - 0.68 = 0.32$, the regions with 20 and 12. So $0.12/0.32 = 0.375$. The explorer's case has the same top of 12 but divides by the 38 tennis players instead: $12/38 \approx 0.316$. The two differ because what stands before the bar and what stands after it are swapped.
+>
+> 3. The 10 students who play all three sports are inside both overlaps ($A \cap B$ and $A \cap C$), so they were taken away twice. Add $P(A \cap B \cap C) = 0.10$ back once: $0.08 + 0.10 = 0.18$, the 18 who play only cricket.
+>
+> 4. The dashed outline runs around circle $A$ and the frame, marking the condition "not $A$". The filled regions are no sport (20) and only football (14). For the top, $P(A \cup C)$ is $0.47 + 0.38 - 0.19 = 0.66$, so the top is $1 - 0.66 = 0.34$. The bottom is $1 - 0.47 = 0.53$. The share is $0.34/0.53 \approx 0.642$.
+>
+> 5. The top uses the [distributive law](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/) and then the addition rule: $0.19 + 0.17 - 0.10 = 0.26$. The bottom uses the [addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): $0.47 + 0.41 - 0.20 = 0.68$. The share is $0.26/0.68 \approx 0.382$. The counts give 26 over 68.
+>
+> 6. The second is larger. Both have the same 20 on top, because no sport lies inside both conditions. But the second condition also removes the football players that the first left in, giving a smaller whole: $20/53 \approx 0.377$ against $20/32 = 0.625$.
 
 ## Figures
 

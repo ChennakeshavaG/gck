@@ -150,7 +150,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-03/02-the-multiplication-rule
 - [x] introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts
 - [x] introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions
-- [ ] introduction-to-statistical-methods/week-03/05-conditional-probability-explorer
+- [x] introduction-to-statistical-methods/week-03/05-conditional-probability-explorer
 - [x] introduction-to-statistical-methods/week-03/06-independent-events-worked-examples
 - [ ] introduction-to-statistical-methods/week-03/07-the-law-of-total-probability
 - [x] introduction-to-statistical-methods/week-03/08-the-binary-channel
