@@ -1,119 +1,184 @@
 ---
-title: "[Draft] Data pre-processing: the whole picture"
+title: "Data pre-processing: the whole picture"
 date: 2026-11-14
-description: "Before a model can learn from data, two jobs are done to it: data engineering makes it correct, and feature engineering shapes its columns for the model. A case about students shows how the question decides which columns stay, which are built, and how rows are combined."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Everything that happens to data between collecting it and training a model: data engineering, feature engineering, aggregation, and the pipeline that ties them together."
 ---
 
-A model learns only from the table it is given. Data as collected has gaps, mistakes and duplicate rows, as [Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) shows. It also has columns that have nothing to do with the question, and it often lacks the one column the question is about. **Data pre-processing** is all the work done on the data between collecting it and training a model. It is step 3 of the [machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
+A model learns only from the table it is given. If that table has gaps, mistakes, duplicate rows, columns that have nothing to do with the question, or is missing the one column the question is about, what the model learns usually suffers. **Data pre-processing** is all the work on the data between collecting it and training a model. In [the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), it is step 3.
 
-## Two jobs: data engineering and feature engineering
+The time spent on it is often put at 70 to 80 percent of a project. That is a common estimate, not a measured law, but it lines up with what the data itself demands: collected tables routinely arrive with [gaps, mistakes, duplicates, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/).
 
-Pre-processing is two jobs, done one after the other.
+## Two jobs, one after the other
+
+Pre-processing splits into two jobs done in sequence: **data engineering** and **feature engineering**. Each takes a different kind of input and works on a different part of the table.
+
+Data engineering turns raw data into prepared data: good quality, no missing values, as little noise as possible, no duplicate rows, one format in each column. Feature engineering then tunes that prepared data into the features a particular model expects.
 
 ```figure
 stages
-Raw data becomes a model's input in two jobs, drawn as the tinted boxes. Beside each job are the steps it covers.
+Six boxes from raw data to the model, with the steps of each job listed beside it. The two jobs are tinted. An arrow means "becomes" or "flows to".
 ```
 
-**Data engineering** turns raw data into prepared data: data of good quality, with no missing values, no noise, no duplicate rows and one format in each column. **Feature engineering** then tunes the prepared data into the features a particular model expects. An arrow in the figures means "becomes" or "flows to".
+Recall that each row in the table is one case (such as a patient) and each column is a [feature recorded about every case](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). The two jobs touch different parts of that table:
 
-The two jobs work on different parts of the table. Each row is one case, such as a patient, and each column is a feature recorded about every case ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). Data engineering fixes cells and rows: it fills a gap, corrects a value or removes a duplicate. Feature engineering works on whole columns: it builds new ones from old ones, drops ones the question does not need, and changes the spread of a column's values. It leaves the rows alone.
+- **Data engineering** works mostly on cells and rows. It fills a gap, corrects a value, removes a duplicate.
+- **Feature engineering** works on whole columns. It builds new columns from old ones, drops those the question does not need, and changes how a column's values are spread. Rows are left alone: none removed, no gap filled.
 
 ```figure
 rowscols
-One small patient table under each job. Data engineering changes a cell and removes a row; feature engineering adds a column and keeps every row.
+A patient table under each job. Data engineering fills a missing weight and strikes out a duplicate. Feature engineering adds a BMI column built from weight and height.
 ```
 
-Feature engineering depends on the model, and data engineering does not. A duplicate row is wrong whatever model comes next. Some models assume that a feature's values follow a bell-shaped curve, the normal distribution ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)): a classifier called Gaussian Naive Bayes does, and the Gaussian mixture model of [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) assumes one such curve per cluster. A column of incomes, with most values low and a few very high, is far from that shape; replacing each income by its logarithm squeezes the high values together and gives a shape much closer to a bell.
+## Does the job depend on the model?
 
-The steps in the first figure are explained one at a time in this week's posts:
+Much of feature engineering depends on the model that comes next. Data engineering mostly does not. A row entered twice by mistake is wrong whatever model you plan to use.
 
-- Aggregation, combining rows: the last section below.
-- Fixing wrong, inconsistent and duplicate values, and filling gaps: [Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/).
-- Finding values far from the rest: [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
-- Choosing which rows to keep, and splitting them into training and test sets: [Sampling, and imbalanced data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/).
-- Putting columns on comparable scales: [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
-- Selecting, building, binning and encoding columns: [Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/). Selecting and building are met first in the case below.
+The model matters, for example, when it assumes a particular shape in the data. Some models assume the [normal distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) (the bell-shaped curve):
 
-Scaling also changes whole columns and is done for the model, but it counts as the last step of data engineering; the line between the two jobs is not sharp.
+- **Gaussian Naive Bayes**, a classifier, assumes each feature is bell-shaped within each class. The column as a whole does not have to be bell-shaped.
+- A [Gaussian mixture model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) assumes one bell-shaped curve per cluster. The whole column may have several humps.
 
-The two jobs are often done by the same person. Job roles overlap in practice: someone called a data scientist commonly cleans the data, engineers the features and builds and tests the model too. Larger teams may give the data engineering to a data engineer, but there is no fixed split.
+Consider a column of incomes: most values are low and a few are very high, far from a bell. If each income is replaced by its logarithm (possible only for values above zero), the high values are squeezed together and the shape usually becomes much closer to a bell. That transformation is done for the model and reshapes a whole column, so it is feature engineering.
 
-## A case study: who is eligible for the dissertation
+## Where each step is covered
 
-A master's programme for working professionals is run with partner companies that send their employees. In the final semester, each student does a dissertation project, and only students with a **CGPA** above 5.5 are eligible. CGPA, the cumulative grade point average, is the average of a student's grade points over all courses so far, on a scale of 0 to 10. The accounts team bills each company by the number of its students likely to be eligible, and has to do so before this semester's exams are graded.
+The steps of pre-processing are spread across several posts. Here is where each one is explained in detail:
+
+- Aggregation, combining rows: later in this post.
+- Wrong, inconsistent and duplicate values, and gaps: [cleaning data and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/).
+- Values far from the rest: [finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
+- Which rows to keep: [sampling and imbalanced data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/). Splitting rows into training and test sets: [the workflow post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
+- Comparable scales: [feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
+- Selecting, building, binning and encoding columns: [feature engineering, binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/). Selecting and building are met first in the case below.
+
+## The line is not sharp
+
+Scaling changes whole columns and is done for the model, yet it is counted here as the last step of data engineering. The people are often the same, too: a data scientist commonly cleans data, engineers features, builds and tests the model. Larger teams may hand data engineering to a data engineer. There is no fixed split.
+
+## A case study: who is eligible for the dissertation?
+
+A master's programme for working professionals is run with partner companies that send their employees. The final semester is a dissertation project, and only students whose **CGPA** is above 5.5 are eligible. CGPA stands for cumulative grade point average: the average of grade points over all courses so far, on a scale of 0 to 10.
+
+The accounts team bills each company by the number of its students likely to be eligible. This semester's exams have been written but not yet graded, and the bill has to go out before grading finishes. Some marks are therefore not known, and the CGPA has to be estimated.
 
 ## Dropping what the question does not need
 
-The question is about marks, so a column is useful only if it says something about a student's marks.
+The question is about marks. A column is useful only if it says something about a student's marks.
 
 ```figure
 case
-Most of the student table's columns, sorted by whether the question needs them. Struck names are dropped. CGPA, the column the question is about, is not in the table at all, and is built from the course marks.
+Most of the student table's columns, sorted into three boxes: not about marks, same fact twice, and kept. Struck names are dropped. CGPA is not in the table at all.
 ```
 
-Name, gender, company, job, batch and section say nothing about marks, so they go. The entrance score and the previous degree go too: every student is already in the same programme, and its own course marks say far more about the CGPA in it. Age and date of birth hold the same fact twice, so either one is a redundant feature, one that can be worked out from another ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). This question needs neither.
+Name, gender, company, job title, nature of job, batch and section say nothing about marks, so they are dropped. Entrance score and previous degree might seem relevant, but every student is already in the same programme, and its own course marks say far more about the CGPA in it. They are dropped as well.
 
-Which columns stay depends on the question. If the question were how many students each company sends, the company column would be the one to keep.
+Age and date of birth carry the same fact twice. Either one is a [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): it can be worked out from the other. You can get exact age from date of birth; date of birth from age only roughly. For this question, neither is needed.
 
-The dropped columns are neither noise nor outliers. Noise is random error in the values, and an outlier is a value far from the rest ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)). Both describe values inside a column. A dropped column can be perfectly accurate; it goes because this question does not need it. Choosing columns this way is called feature selection, one of the four kinds of feature engineering in [Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/).
+What stays depends on the question. If the question were "how many students does each company send?", the company column would be the one to keep. And even with the current question, the company column is needed again after the prediction, to count eligible students by company for the bills. It is just not a feature of the model.
+
+Are the dropped columns [noise or outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)? No. Noise is random error in values and an outlier is a value far from the rest. Both describe values inside a column. A dropped column can be perfectly accurate. It goes because this question does not need it.
+
+The name for this is **feature selection**, one of the [four kinds of feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/).
 
 ## Building the feature the question needs
 
-The table has a mark for each course but no CGPA, the column the question asks about, so CGPA is built from the marks. Computing a new column from existing ones is called **feature construction**. A constructed column does not come with the data, and it often replaces the columns it was made from, so the table gets narrower.
+The table has a mark for each course but no CGPA column. The CGPA has to be built from the marks.
+
+**Feature construction** means computing a new column from existing ones. The new column does not come with the data. It often replaces the columns it was made from, so the table gets narrower.
 
 ```figure
 construct
-Three constructed features, each worked out for one row of made-up values. Each set of inputs becomes one number.
+Three examples of feature construction: BMI from weight and height, an HDL-to-LDL ratio, and CGPA from five course marks.
 ```
 
-Body mass index (BMI) is weight in kilograms divided by the square of height in metres. HDL and LDL are two kinds of cholesterol in the blood, often called good and bad cholesterol, and doctors read them together, often as a ratio. Each course's mark becomes a grade point from 0 to 10, and the marks in these figures are already grade points. CGPA here is their plain average; a real one weights each course by its credits.
+BMI is body mass index: weight in kilograms divided by the square of height in metres. HDL and LDL are two kinds of cholesterol in the blood, often called good and bad, and read together, often as a ratio. The marks in the figure are already grade points on a 0 to 10 scale. The CGPA here is a plain average. A real one would weight each course by its credits.
 
-In each case one column replaces two or five, and the new one is closer to what the question asks. Something is lost: two people with the same BMI can have different heights and weights. That loss is acceptable when the question depends on the ratio and not on the parts. [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) met BMI as a redundant feature: kept beside weight and height, it adds nothing. Here it takes their place.
+$$
+\begin{aligned}
+\text{BMI} &= \frac{70}{1.75 \times 1.75} \\[4pt]
+           &\approx 22.9
+\end{aligned}
+$$
 
-## Clean first or select first
+$$
+\text{ratio} = \frac{50}{100} = 0.5
+$$
 
-Choosing columns first shrinks the data engineering work. Some marks may be missing: a course whose result is being re-evaluated has no mark yet. The gap is filled with an estimate, called imputation ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)), or the row is set aside. Noise and outliers are also checked column by column, so the order of the two steps decides how much work there is. Suppose a table has ten columns and the question needs two.
+$$
+\begin{aligned}
+\text{CGPA} &= \frac{8+7+6+9+5}{5} \\[4pt]
+            &= \frac{35}{5} = 7.0
+\end{aligned}
+$$
+
+In each example, one column replaces two, two or five. The new column is closer to what the question asks. Something is lost: two people with the same BMI can have different heights and weights. That loss is acceptable when the question depends only on the combined value, not on its parts.
+
+BMI was met earlier as a [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): kept beside weight and height, it added no new information. Here it takes their place.
+
+## Clean first or select first?
+
+Suppose a table has ten columns and the question needs only two. Should you clean those two, or clean all ten?
+
+Cleaning is still needed after selecting: in the case study, a course whose result is being re-evaluated has no mark yet. The gap is filled with an estimate, a process called [imputation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/), or the row is set aside. Noise and outliers are usually checked column by column. So the order decides how much work you do.
 
 ```figure
 order
-Two orders for the same ten columns, of which the question needs two. Selecting first means cleaning two columns; cleaning first means cleaning ten.
+Two paths to the same result: select two columns then clean them, or clean all ten then keep two.
 ```
 
-Select first when the question fixes the columns, as it does here: it saves work and loses nothing. Clean first when the choice of columns depends on the data itself. A common way to choose is to measure how closely each column follows the target, and that needs clean values in every column. Cleaning everything first also pays when one table will answer several questions, each needing different columns.
+**Select first** when the question fixes the columns, as it does here. Less work, nothing lost, as long as the other columns are not needed for the cleaning itself. (A date of birth can help spot a duplicate row. A related column can help estimate a gap.)
+
+**Clean first** when the choice of columns depends on the data. A common way to choose columns is to measure how closely each one follows the target (the [label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). That needs clean values in every column. Cleaning first also pays when one table must answer several questions, each needing different columns.
 
 ## Supervised or unsupervised, from the same table
 
-The same student table can be used for supervised or for unsupervised learning ([Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/)).
+The same student table can feed either [kind of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/).
 
 ```figure
 twoways
-Two ways to find the likely eligible students. Top: the known CGPAs of past students are the labels a model learns from. Bottom: current students are grouped by their marks alone, with no CGPA used.
+Supervised: alumni with known CGPAs train a model that predicts current students' CGPAs. Unsupervised: current students plotted by two marks fall into two groups.
 ```
 
-In the supervised version, the labels come from alumni, past students of the same programme, whose final CGPA is known. Students with similar backgrounds tend to score in a similar range every semester, so a model trained on alumni rows, with the marks so far as features and the final CGPA as the label, can predict each current student's CGPA. Each predicted CGPA is then compared with 5.5.
+**Supervised.** The labels come from alumni, past students of the same programme whose CGPA is known. The assumption is that students of similar background tend to score in a similar range every semester, so past students resemble current ones. If the programme or its grading has changed, the prediction suffers. The features are each alumnus's marks so far. The label is the CGPA they ended with. The model predicts each current student's CGPA. Each prediction is compared with 5.5. In the figure, the three predictions are 7.4, 4.9 and 8.6: two above, one below, so two students are likely eligible.
 
-In the unsupervised version there is no CGPA to learn from. The current students are grouped by their marks alone, which is clustering ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)), and the group with high marks is taken as the likely eligible one. The result is rougher: a group, where the supervised model gives a number for each student.
+**Unsupervised.** There is no CGPA to learn from. Current students are grouped by marks alone, which is [clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). The group with high marks is taken as likely eligible. This is rougher: it gives a group, not a number per student, and nothing makes the boundary between groups fall exactly at 5.5.
 
-Which version is possible depends on what data exists, so the data has to be understood before a model is chosen.
+Which approach is possible depends on what data exists. That is why the data has to be understood before a model is chosen.
 
 ## Aggregation
 
-**Aggregation** combines several rows into one. A store chain records each item sold as one row: the transaction ID, the item, the store, the date and the price. A customer who buys a watch and a battery together makes two rows with the same transaction ID.
+**Aggregation** means combining several rows into one. Consider a store chain where each item sold is one row: transaction ID, item, store, date, price. If a customer buys a watch and a battery in the same purchase, those are two rows with the same transaction ID.
 
 ```figure
 merge
-Two rows with the same transaction ID become one row, holding the number of items and the total price in dollars. The store and date columns are left out: the two rows of 101123 share both.
+Two rows with the same transaction ID are combined into one row showing 2 items and a total of 31.98 dollars. The store and date columns are left out: both rows of 101123 share them.
 ```
 
-After aggregation each row is one purchase. Which items were bought is lost, unless it is kept as a list. Aggregation is used for three reasons. A smaller table is faster to process and takes less memory. The question may be about a coarser unit: a sales forecast for each store and day needs one row per store and day, not one per item. And totals and averages vary less than single values, so patterns in them are easier to see. The word is also used for combining columns, such as BMI from weight and height or area from length and width; these posts call that feature construction.
+After aggregation, each row represents one purchase. Which individual items were bought is lost, unless kept as a list.
 
-The general tool for aggregation is **group by**, in three steps. Split the rows into groups that share a value in a key column. Apply an aggregate function, such as sum, mean or count, to each group. Combine the results into a new table with one row per group.
+There are three reasons to aggregate:
+
+1. **Smaller table.** Faster to process and uses less memory.
+2. **The question is about a coarser unit.** A sales forecast per store and day needs one row per store-day pair, not one per item.
+3. **Averages vary less than single values**, so patterns are easier to see. Totals too, measured against their size.
+
+The word "aggregation" is also used for combining columns: BMI from weight and height, area from length and width. In these posts, that is feature construction. Aggregation is kept for rows.
+
+## Group by
+
+**Group by** is the general tool for aggregation. It has three steps:
+
+1. **Split:** rows into groups that share a value in a key column.
+2. **Apply:** an aggregate function (sum, mean, count, or similar) to each group.
+3. **Combine:** the results into a new table with one row per group.
 
 ```figure
 groupby
-Group by colour with the mean. The lines show each row going to its colour's group; each group is averaged, and the three averages are combined into one table.
+Six rows split by colour into three groups, the mean applied to each, then combined into three rows.
 ```
+
+The white group has values 12 and 8. Their sum is 20, divided by 2 gives a mean of 10. The red group: 20 and 14, mean 17. The black group: 6 and 10, mean 8.
 
 In pandas, Python's library for tables, the whole figure is one line:
 
@@ -121,9 +186,15 @@ In pandas, Python's library for tables, the whole figure is one line:
 df.groupby("color")["value"].mean()
 ```
 
-It is the same as `GROUP BY` with an aggregate in SQL: `SELECT color, AVG(value) FROM t GROUP BY color`. CGPA is an aggregate as well. If marks were stored as one row per student and course, grouping by student and taking the mean of the grade points would build it.
+The result: black 8.0, red 17.0, white 10.0. Pandas sorts the groups by key, so the order differs from the figure. The same thing in SQL: `SELECT color, AVG(value) FROM t GROUP BY color`.
 
-The key decides the unit of the result. The demo below holds eight made-up sales from two stores over two days. Before tapping, work out how many rows each key leaves: transaction ID, store and day, and store alone. Then tap the keys to check.
+CGPA is an aggregate as well. If marks are stored as one row per student and course, you group by student and take the mean of the grade points.
+
+## Try the grouping yourself
+
+The demo below shows eight made-up sales across two stores and two days. Four buttons let you view the raw rows or group them by transaction ID, by store and day, or by store alone. Each view shows the row count, and the grouped views also show the items and total per group.
+
+Before you tap through the buttons, predict: how many rows does each key leave? Transaction ID, store and day, or store alone?
 
 ```js canvas title="Group by: one table, four keys" size=340x290 hide-code
 // Eight made-up sales from two stores over two days. Each row is one
@@ -291,45 +362,69 @@ function draw() {
 draw();
 ```
 
-Grouping by transaction ID leaves 5 rows, by store and day 4, and by store 2. The sum of all the prices, 171.47 dollars, is the same under every key, because aggregation regroups the values without changing any of them.
+The key decides the unit of the result. Raw: 8 rows. By transaction ID: 5 rows. By store and day: 4 rows. By store alone: 2 rows.
+
+The store totals are Chicago \$76.47 (6 items) and Paris \$95.00 (2 items). Notice that the sum of all prices is \$171.47 under every key. Each row goes into exactly one group, so nothing is dropped or counted twice.
 
 ## A pipeline for each data set
 
-A **pipeline** is a script that runs the pre-processing steps in order, each step taking the output of the one before: read the raw data, fix formats and duplicates, fill the gaps, deal with outliers, scale, build and select the columns, and hand the result to the model. It is written for the nature of one data set: its columns, the kinds of mistakes in them, and the question asked of it.
+A **pipeline** is a script that runs the pre-processing steps in order, each step taking the output of the one before. A typical order is: read raw data, fix formats and duplicates, fill gaps, deal with outliers, scale, build and select columns, hand the result to the model. The order can change with the data.
 
-One pipeline does not fit every data set or every question. The steps and their order follow from the data and the question, as the case study showed: a different question keeps different columns, and a different data set has different mistakes. Even one source can change. Data that arrives every day can bring a pattern the pipeline was not built for, such as a new spelling of a category or a column that starts arriving empty, and then the pipeline has to be redone. An ETL (extract, transform, load) job written around one source's quirks breaks in the same way when the source changes its format.
+A pipeline is written for one data set: its columns, its kinds of mistakes, the question asked of it. One pipeline does not fit every data set or question. A different question means different columns kept. A different data set means different mistakes. Even the same source can change: data arriving daily, a new spelling of a category, a column that starts arriving empty. The pipeline then has to be redone. It is like an ETL job (extract, transform, load) written around one source's quirks, and it breaks when the source changes its format.
 
-So there is no single standard pipeline to learn. Running pipelines reliably in production is a subject of its own. DataOps is the practice of building, testing and monitoring the pipelines that move and prepare data, the way a software team treats its code. MLOps does the same for models: training, deploying, watching and retraining them.
+Steps that learn something from the data (a mean for filling gaps, a range for scaling, a choice of columns based on the target) must be [worked out on the training rows only, then applied unchanged to the test rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/05-ridge-and-lasso-in-practice/). Otherwise the test score tends to come out better than the model deserves.
 
-Pre-processing takes well over half the time in real work, as [Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) notes. The way to learn it is to build a pipeline for a data set of your own. The first one feels narrow, fitted so closely to that data set that little of it carries over. With each new data set, the range of problems you have met, and the steps you know for them, grows.
+There is no single standard pipeline to learn. Running pipelines reliably in production is a subject of its own:
+
+- **DataOps** is building, testing and monitoring the pipelines that move and prepare data, the way a software team treats code.
+- **MLOps** is the same for models: training, deploying, watching, retraining.
+
+The best way to learn is to build a pipeline for a data set of your own. The first one feels narrow and little carries over. Each new data set adds problems met and steps known.
+
+## Symbols
+
+| Symbol | Meaning |
+|---|---|
+| $\text{BMI}$ | "B-M-I," body mass index |
+| $\text{CGPA}$ | "C-G-P-A," cumulative grade point average |
 
 ## What to remember
 
-- Data pre-processing is all the work on data between collecting it and training. Data engineering makes the data correct (gaps, mistakes, duplicates, formats) and ends with scaling. Feature engineering shapes the columns for the model and leaves the rows alone.
-- The question decides which columns stay. A dropped column is not noise or an outlier; this question does not need it.
-- Feature construction builds a column from existing ones, such as BMI, the HDL to LDL ratio and CGPA, and often replaces them.
-- Select columns first when the question fixes them; clean first when choosing them needs clean data.
-- One table can serve supervised learning, with labels from past cases, or unsupervised learning, with groups and no labels.
-- Aggregation combines rows. Group by splits rows by a key, applies an aggregate to each group, and combines the results.
-- A pipeline is a script of pre-processing steps written for one data set and one question. It seldom fits another, and it has to be redone when its source changes.
+- Pre-processing is all work between collecting and training. Data engineering makes the data correct (gaps, mistakes, duplicates, formats) and ends with scaling. Feature engineering shapes columns for the model and leaves rows alone.
+- The question decides which columns stay. A dropped column is not noise and not an outlier.
+- Feature construction builds a new column from existing ones (BMI, HDL-to-LDL ratio, CGPA) and often replaces them.
+- Select first when the question fixes the columns. Clean first when the choice of columns needs clean data.
+- One table can feed supervised learning (with labels from past cases) or unsupervised learning (groups, no labels).
+- Aggregation combines rows. Group by: split by key, apply an aggregate function, combine.
+- A pipeline is a script of steps for one data set and one question. It seldom fits another and must be redone when its source changes.
 
 ## Test yourself
 
-1. For each change, say whether it is data engineering or feature engineering: filling a missing age; adding a column area, made from length and width; removing a duplicate row; replacing each income by its logarithm; correcting "1O" (a letter O) to 10.
-2. A patient table has these columns: name, weight in kg, height in m, HDL, LDL, date of birth, age, and whether the patient later had heart disease. A model is to predict heart disease. Which column is the label, which go, which pair is redundant (as in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), and which two pairs could each become one constructed feature?
-3. A table has five rows of store and sales: A 10, B 4, A 6, C 7, B 8. Group it by store with the sum, then with the mean.
-4. A question needs 3 of a table's 40 columns, and only that question will be asked of the table. Which do you do first, cleaning or selecting, and why? When would the other order be better?
-5. In the alumni version of the case, what are the features, what is the label, and what makes it supervised?
-6. Draw from memory the six boxes from raw data to the model, mark the two jobs, and write two steps beside each.
+1. Data engineering or feature engineering? Filling a missing age; adding a column "area" from length and width; removing a duplicate row; replacing each income by its logarithm; correcting "1O" (letter O) to 10.
+
+2. A patient table has: name, weight in kg, height in m, HDL, LDL, date of birth, age, and whether the patient later had heart disease. You want a model to predict heart disease. Which column is the [label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)? Which column should be dropped? Which pair is [redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)? Which two pairs could each become one constructed feature?
+
+3. Five rows of store and sales: A 10, B 4, A 6, C 7, B 8. Group by store with the sum. Then group by store with the mean.
+
+4. A question needs 3 of a table's 40 columns, and only that question will be asked. Clean first or select first, and why? When is the other order better?
+
+5. In the alumni version of the case study, what are the features, what is the label, and what makes this supervised learning?
+
+6. Draw from memory the six boxes from raw data to the model. Mark the two jobs, and write two steps beside each.
 
 > **Answers.**
 >
-> 1. Filling the age, removing the duplicate and correcting "1O" are data engineering: each fixes a cell or a row. The area column and the logarithm are feature engineering: each builds or reshapes a whole column.
-> 2. Heart disease is the label. Name goes, since it says nothing about health. Age and date of birth are the redundant pair: keep one. Weight and height can become BMI, and HDL and LDL their ratio.
+> 1. Data engineering: filling the age (fixes a cell), removing the duplicate (fixes a row), correcting "1O" to 10 (fixes a cell). Feature engineering: adding an area column (builds a whole new column from existing ones), replacing incomes by their logarithm (reshapes a whole column).
+>
+> 2. Label: whether the patient later had heart disease. Drop: name, it says nothing about health. Redundant pair: age and date of birth, keep one. Two pairs that could each become one constructed feature: weight and height become BMI; HDL and LDL become their ratio.
+>
 > 3. Sum: A 16, B 12, C 7. Mean: A 8, B 6, C 7.
-> 4. Select first: the question fixes the 3 columns, so cleaning the other 37 is wasted work. Clean first when the choice of columns depends on the data, such as measuring how closely each column follows the target, or when the table will answer several questions that need different columns.
-> 5. The features are each alumnus's marks so far; the label is the final CGPA. It is supervised because every training row carries its known answer, and the model learns to predict that answer for new rows.
-> 6. Raw data, data engineering, prepared data, feature engineering, engineered features, model, with arrows down; two of aggregate, clean, outliers, sample and scale beside data engineering, and two of construct, select, bin and encode beside feature engineering.
+>
+> 4. Select first: the question fixes the 3 columns, so cleaning the other 37 is wasted work. Clean first is better when the choice of columns depends on the data (for example, measuring how closely each column follows the target), or when the table will answer several questions needing different columns.
+>
+> 5. Features: each alumnus's marks so far. Label: their final CGPA. It is supervised because every training row carries a known answer, and the model learns to predict that answer for new rows.
+>
+> 6. Raw data, data engineering, prepared data, feature engineering, engineered features, model, with arrows down between them. Beside data engineering: any two of aggregate, clean, outliers, sample, scale. Beside feature engineering: any two of construct, select, bin, encode.
 
 ## Figures
 
