@@ -43,3 +43,4 @@ professor's files are in `temp/pages/`.
 - Revision pages: the method is `.claude/skills/ln/briefs/revision.md`. MFML and DNN are counted and being written; ISM and ML come next, COUNT first.
 - DNN (exam 27 December) goes before ML week 5 post 07 and ML weeks 3, 4, 6, 8.
 - ML: two `small` items left over from week 1: a classifier in code (week-02/06) and a confusion matrix with more than two classes (week 6 post 08).
+- ML week 8, pruning (post 03): the shapes tree scores 2 of 4 on the held-back rows by ID3's rule (posts 07/05 and 07/06). The maps still say 1 of 4: start from 2 of 4, or say why not.
