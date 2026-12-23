@@ -1,54 +1,68 @@
 ---
-title: "[Draft] The law of total probability"
+title: "The law of total probability"
 date: 2026-11-14
-description: "How to find the overall chance of an event from its chance inside each group and the size of each group: the conditions the groups must meet, the law and its proof one line at a time, the tree diagram, and a gas station worked in full."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The overall chance of an event from its chance inside each group and the size of each group: the conditions on the groups, the law and its proof, the tree diagram, a gas station worked in full, and the law run backwards for an unknown rate or share."
 ---
 
-A chance is often known group by group. A spam filter's rate of false positives, good mail wrongly sent to spam ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)), can be measured for each source of mail, along with each source's share of the good mail. The law of total probability turns those numbers into the overall rate, and the same sum is the denominator of Bayes' theorem in week 4. It uses the [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) $P(B \mid A)$, the chance of $B$ once $A$ is known to have happened, and [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), $P(A \cap B) = P(B \mid A)\,P(A)$.
+## The problem: rates that differ by group
 
-## The problem it solves
+You often know a chance group by group but need the overall chance. A spam filter's false-positive rate (the chance that [good mail is wrongly sent to spam](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)) might be measured separately for each source of mail. Each source sends a different share of the good mail, and each source has its own rate of false positives. The law of total probability turns those per-group rates and group sizes into one overall rate.
 
-At a gas station, 40 percent of the customers use regular gas, 35 percent use plus and 25 percent use premium. Of those using regular, only 30 percent fill their tanks; of those using plus, 60 percent; of those using premium, 50 percent. The question is the chance that the next customer fills the tank. Each rate is known only inside its group, and the groups differ in size.
+The same sum appears as the denominator of [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/).
 
-Count the filled squares below and work out what share of the 200 customers fill the tank before reading on.
+The law uses two tools from earlier posts. [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/): $P(B \mid A)$ is the chance of $B$ once $A$ is known to have happened. The [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/): $P(A \cap B) = P(B \mid A)\,P(A)$.
+
+## Starting with a count
+
+A gas station sells three kinds of fuel. Of its customers, 40 percent use regular gas, 35 percent use plus, and 25 percent use premium. Of those using regular, only 30 percent fill the tank. Of those using plus, 60 percent fill the tank. Of those using premium, 50 percent fill the tank.
+
+What is the chance that the next customer fills the tank? Each fill rate is known only inside its group, and the groups differ in size.
+
+Imagine 200 customers. That gives 80 on regular, 70 on plus, and 50 on premium. Inside each group, the fill rate tells you how many fill the tank. Count the filled squares below. What share of the 200 fill the tank?
 
 ```figure
 mix
-Each block is one kind of gas, as wide as its share of the customers. The fill in each block is as high as its rate: 3 of its 10 rows for regular, 6 of 10 for plus, 5 of 10 for premium.
+200 customers in three blocks, each as wide as its share and filled from the bottom at its rate: 3 of 10 rows for regular, 6 of 10 for plus, 5 of 10 for premium.
 ```
 
-The filled squares number $24 + 42 + 25 = 91$, a share of $91/200 = 0.455$. Each count is a rate times a group size: 24 is 30 percent of the 80 regular customers. The law of total probability is this count written for any number of groups, with probabilities in place of counts.
+The total who fill the tank is $24 + 42 + 25 = 91$. The share is $\frac{91}{200} = 0.455$. Each count is the rate times the group size: 24 is 30 percent of 80, 42 is 60 percent of 70, 25 is 50 percent of 50.
 
-## The conditions: exhaustive and mutually exclusive
+The law of total probability is exactly this counting argument, extended to any number of groups and stated with probabilities instead of counts. Before stating it, we need to say precisely what makes the groups valid.
 
-The count works because every customer sits in exactly one block. Of the three ways of grouping a die's faces below, only the first has that property.
+## Partitions: no gaps, no overlaps
+
+The count above works because every customer is in exactly one block. No customer buys two kinds of fuel at once, and every customer buys one of the three. The conditions that make this precise have names from the post on [sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): $S$ is the sample space (all possible outcomes), $\cup$ is union (in either), $\cap$ is intersection (in both), and $\varnothing$ is the empty set.
 
 ```figure
 partition
-Six faces grouped three ways. Top: each face is in exactly one event. Middle: the filled faces, 5 and 6, are in no event. Bottom: the filled face, 3, is in two.
+Three ways to group the six faces of a die: a partition, a grouping with a gap, and a grouping with an overlap.
 ```
 
-[Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) met both properties at work; $S$ is the sample space, the set of all outcomes. In the formulas below, $\cup$ is union (in either), $\cap$ is intersection (in both) and $\varnothing$ is the empty set. Events $A_1, A_2, \dots, A_k$ are **exhaustive** when together they cover $S$, so that whatever the outcome, at least one of them happens. The middle row fails this condition:
+Events $A_1, A_2, \dots, A_k$ are **exhaustive** when together they cover the entire sample space. Whatever the outcome, at least one of them happens. In the figure, the middle row fails this: faces 5 and 6 belong to no event.
 
 $$
 A_1 \cup A_2 \cup \dots \cup A_k = S
 $$
 
-They are **mutually exclusive** when every pair shares nothing, so that no two of them can happen together. The bottom row fails this condition:
+Events $A_1, A_2, \dots, A_k$ are **mutually exclusive** when every pair shares nothing. No two of them can happen together. In the figure, the bottom row fails this: face 3 belongs to both events.
 
 $$
-A_i \cap A_j = \varnothing \quad \text{for every } i \ne j
+A_i \cap A_j = \varnothing
+\quad \text{for every } i \ne j
 $$
 
-The condition is on every pair: $\{1, 2\}$, $\{2, 3\}$ and $\{1, 3\}$ have no face common to all three, yet each pair shares a face.
+The condition is on every pair. Take $\{1, 2\}$, $\{2, 3\}$, $\{1, 3\}$: no face is common to all three, yet each pair shares a face, so these events are not mutually exclusive.
 
-Events that are both exhaustive and mutually exclusive form a **partition** of $S$: pieces with no gaps and no overlaps, so every outcome lies in exactly one piece. An event and its complement, $A$ and $A^c$, are the simplest partition into two pieces.
+When both conditions hold at once, the events form a **partition** of $S$: pieces with no gaps and no overlaps, so that every outcome belongs to exactly one piece.
 
-The same check works on groups of people. Take the 100 students of [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/): 47 play cricket, 41 football and 38 tennis; 10 play all three and 20 play none. The three sports are not a partition: they overlap, and they leave a gap, the 20 who play nothing. "Plays football" and "does not play football" are a partition. So are the eight regions of a three-circle Venn diagram of the sports, from "only cricket" to "no sport": each student lies in exactly one region.
+The simplest partition is an event and its complement, $A$ and $A^c$, which together cover $S$ and share nothing.
+
+For a concrete example, consider the [100 students who play cricket, football and tennis](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/). There are 47 who play cricket, 41 football, 38 tennis, 10 who play all three, and 20 who play none. The three sports are not a partition: they overlap (some students play more than one), and 20 students are in none. But "plays football" and "does not play football" is a partition. The eight regions of the three-circle Venn diagram, from "only cricket" to "no sport", are also a partition: each student falls in exactly one region.
 
 ## The law
 
-Let $A_1, A_2, \dots, A_k$ be mutually exclusive and exhaustive events. Then for any event $B$,
+Let $A_1, \dots, A_k$ be mutually exclusive and exhaustive (a partition of $S$), each with $P(A_i) > 0$. Then for any event $B$:
 
 $$
 \begin{aligned}
@@ -59,65 +73,78 @@ P(B) &= P(B \mid A_1)\,P(A_1) \\
 \end{aligned}
 $$
 
-or, with $\sum$ for the sum of the terms as $i$ runs from 1 to $k$,
+Written with $\sum$, summing as $i$ runs from 1 to $k$:
 
 $$
 P(B) = \sum_{i=1}^{k} P(B \mid A_i)\,P(A_i)
 $$
 
-$P(A_i)$ is the size of group $i$ as a probability, $P(B \mid A_i)$ is the chance of $B$ inside that group, its rate, and $P(B)$ is the chance of $B$ with no condition. Said aloud: $B$ given $A_1$ times $A_1$, plus $B$ given $A_2$ times $A_2$, and so on up to $B$ given $A_k$ times $A_k$.
+Each term is a rate times a size. $P(A_i)$ is the size of group $i$ as a probability. $P(B \mid A_i)$ is the chance of $B$ inside that group, its rate. $P(B)$ is the chance of $B$ with no condition. Said aloud: "B given A 1 times A 1, plus B given A 2 times A 2, and so on."
 
 ```figure
 law
-The partition drawn as strips that fill S. The event B lies across them, and the strip lines cut it into the pieces the law adds.
+A rectangle S cut into strips by a partition, with an oval B across several strips. The strips cut B into pieces.
 ```
 
-The law is a weighted average of the rates. The mean of a frequency table ([The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/)) multiplies each value by its frequency, adds, and divides by the total. Here the values are the rates and the weights are the sizes $P(A_i)$, which already add to 1. So $P(B)$ lies between the smallest and the largest rate: for the gas station, between 0.3 and 0.6. The plain average of the three rates, $(0.3 + 0.6 + 0.5)/3 \approx 0.467$, is wrong, because it counts the small premium group as much as the large regular one.
+The figure shows the partition as strips that fill $S$, and $B$ as an oval across them. The strip lines cut $B$ into pieces, one per strip. Notice that $B$ does not reach $A_k$: that piece is empty, contributing zero to the sum.
 
-A cache split over several shards works the same way. Each request goes to exactly one shard, so the shards are a partition of the requests, and the overall hit rate is the same sum: each shard's hit rate weighted by its share of the requests.
+### A weighted average
 
-## The proof, one line at a time
+Read the law as a weighted average of the rates. When you compute the [mean of a frequency table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), you multiply each value by its frequency, add, and divide by the total. Here the values are the rates $P(B \mid A_i)$, the weights are the sizes $P(A_i)$, and the weights already add to 1 (because the groups are a partition), so there is nothing to divide by.
 
-The formula and its conditions are what to remember; the proof shows where each condition is used. Each panel matches one line of the derivation under it.
+This means $P(B)$ can never fall below the smallest rate or rise above the largest. For the gas station, the rates are 0.3, 0.6, and 0.5, so $P(B)$ must lie between 0.3 and 0.6.
+
+A common mistake is to take the plain average: $\frac{0.3 + 0.6 + 0.5}{3} \approx 0.467$. This counts the small premium group (25 percent) the same as the large regular group (40 percent). The weighted sum, 0.455, gives regular its proper weight.
+
+The same idea works in software. Think of a cache split over shards. Each request goes to exactly one shard, so shards form a partition of the requests. The overall hit rate is each shard's hit rate weighted by its share of requests.
+
+## The proof
+
+The formula and conditions are what you need to remember. The proof is worth reading because it shows exactly where each condition is used.
 
 ```figure
 proof
-The proof drawn on S, one step to a panel, with the new part of each step in the accent colour. Panel 5 rewrites the piece in A2; every piece is treated the same way.
+Five step panels showing the proof, each highlighting the new part in accent colour. Panel 5 rewrites the piece in A2; every piece is treated the same way.
 ```
 
 $$
 \begin{aligned}
 B &= B \cap S \\
 &= B \cap (A_1 \cup \dots \cup A_k) \\
-&= (B \cap A_1) \cup \dots \cup (B \cap A_k)
+&= (B \cap A_1) \cup \dots
+\cup (B \cap A_k)
 \end{aligned}
 $$
 
 $$
 \begin{aligned}
-P(B) &= \textstyle\sum_{i=1}^{k} P(B \cap A_i) \\
-&= \textstyle\sum_{i=1}^{k} P(B \mid A_i)\,P(A_i)
+P(B) &= \textstyle\sum_{i=1}^{k}
+P(B \cap A_i) \\
+&= \textstyle\sum_{i=1}^{k}
+P(B \mid A_i)\,P(A_i)
 \end{aligned}
 $$
 
-The reasons, line by line:
+**Step 1.** $B$ lies inside $S$, so the part of $B$ that is in $S$ is $B$ itself: $B = B \cap S$.
 
-1. $B$ lies inside $S$, so the part of $B$ in $S$ is $B$ itself.
-2. The $A_i$ are exhaustive, so $S$ can be replaced by their union. That is why the proof brings in $S$: $B$ alone gives nothing to replace. This is the one use of exhaustive: it makes the pieces cut in line 3 miss no part of $B$.
-3. Intersection distributes over union, the distributive law of sets met in [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/): for any sets $X$, $Y$ and $Z$, $Z \cap (X \cup Y)$ is the same set as $(Z \cap X) \cup (Z \cap Y)$. Intersection plays the part of multiplication and union of addition, as in $c\,(a + b) = ca + cb$ and the distributivity rule of [Vector spaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/). Applied again, it holds for any number of sets. The order inside an intersection does not matter, so the piece $B \cap A_i$ is the same set as $A_i \cap B$.
-4. The pieces $B \cap A_i$ are mutually exclusive, so the probability of their union is the sum of theirs: axiom 3 of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), applied again for $k$ events. The first sum is $P(B \cap A_1) + \dots + P(B \cap A_k)$. This is the one use of mutually exclusive: it lets the pieces be added with no correction term. For two events $X$ and $Y$ that overlap, the **addition rule** of the same post subtracts $P(X \cap Y)$ from $P(X) + P(Y)$, because both terms count the overlap.
-5. The definition $P(B \mid A_1) = P(B \cap A_1) / P(A_1)$, which needs $P(A_1) > 0$, multiplied through by $P(A_1)$, gives $P(B \cap A_1) = P(B \mid A_1)\,P(A_1)$: the multiplication rule. The same holds for every $A_i$.
+**Step 2.** Because the $A_i$ are exhaustive, their union equals $S$, so $S$ can be replaced by $A_1 \cup \dots \cup A_k$. Why bring in $S$ at all? Because $B$ alone gives nothing to substitute into. This is the one place the proof uses the exhaustive condition: it guarantees that the pieces miss no part of $B$.
 
-## Why the pieces do not overlap
+**Step 3.** The [distributive law of sets](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/): intersection distributes over union. For any sets $X$, $Y$, $Z$: $Z \cap (X \cup Y)$ is $(Z \cap X) \cup (Z \cap Y)$. Intersection plays the part of multiplication and union plays the part of addition, the same pattern as $c\,(a + b) = ca + cb$ in the [distributivity rule](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) of vector spaces. Applied repeatedly, the rule holds for any finite number of sets. The order inside an intersection does not matter, so $B \cap A_i$ is the same as $A_i \cap B$.
 
-Step 4 needs the pieces of $B$ to share nothing, even though $B$ reaches into several of the $A_i$. Two events are enough to see why.
+**Step 4.** The pieces $B \cap A_i$ are mutually exclusive (shown in the next section), so the probability of their union equals the sum of their individual probabilities: [axiom 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), extended to $k$ events. The first sum is $P(B \cap A_1) + \dots + P(B \cap A_k)$. This is the one place the proof uses the mutually exclusive condition: it means no correction term is needed. For two events $X$ and $Y$ that may overlap, the [addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) subtracts $P(X \cap Y)$ from $P(X) + P(Y)$, because both count the overlap. With mutually exclusive pieces, the overlap is zero.
+
+**Step 5.** By definition, $P(B \mid A_i) = \frac{P(B \cap A_i)}{P(A_i)}$, which requires $P(A_i) > 0$. Multiplying both sides by $P(A_i)$ gives $P(B \cap A_i) = P(B \mid A_i)\,P(A_i)$, the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/).
+
+### Why the pieces do not overlap
+
+The likely doubt at step 4 is this: $B$ reaches into several of the $A_i$, so how can its pieces share nothing?
 
 ```figure
 apart
-A1 and A2 stand apart, and B lies across both. The filled piece in A1 and the filled piece in A2 share nothing.
+Two circles A1 and A2 with no overlap, and an oval B across both. The two filled pieces share nothing.
 ```
 
-A point in both pieces would be in $A_1$ and in $A_2$, and no such point exists:
+Two events are enough to see it. A point in both $(A_1 \cap B)$ and $(A_2 \cap B)$ would have to be in $A_1$ and in $A_2$. No such point exists:
 
 $$
 \begin{aligned}
@@ -127,31 +154,43 @@ $$
 \end{aligned}
 $$
 
-So the pieces are mutually exclusive whenever the $A_i$ are, whatever $B$ is. The middle of $B$ in the figure lies in neither event, since two circles do not fill $S$; a partition leaves no such part.
+So the pieces are mutually exclusive whenever the $A_i$ are, whatever $B$ is. Notice that the middle of $B$ in the figure lies in neither circle, because two circles do not fill $S$. A partition would leave no such uncovered part.
 
 ## What is assumed about B
 
-Nothing is assumed about $B$. It need not be mutually exclusive with the $A_i$, or exhaustive together with them; both conditions are about the $A_i$ only. Because the $A_i$ fill $S$, a non-empty $B$ meets at least one of them. Some pieces $A_i \cap B$ may be empty, as the piece in $A_k$ is in the figure of the law, and their terms are 0.
+Nothing. A likely doubt: must $B$ be exclusive with the $A_i$, or exhaustive with them? No. Both conditions are about the $A_i$ alone.
 
-Nor does the law assume that $B$ depends on the $A_i$. $P(A_i \cap B) = P(B \mid A_i)\,P(A_i)$ holds for any two events, dependent or not, as long as $P(A_i) > 0$ so that the conditional probability is defined; an $A_i$ with probability 0 adds nothing and is left out. If $B$ were [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) of every $A_i$, each rate would simply equal $P(B)$. The proof uses mutual exclusiveness, a different property from independence.
+Since the $A_i$ fill $S$, any non-empty $B$ meets at least one of them. Some pieces $B \cap A_i$ may be empty (as with $A_k$ in the figure above), and their terms are simply 0.
+
+Another likely doubt: does a conditional probability $P(B \mid A_i)$ mean that $B$ depends on $A_i$? No. The equation $P(A_i \cap B) = P(B \mid A_i)\,P(A_i)$ holds for any two events, [dependent or independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/), as long as $P(A_i) > 0$. If $B$ happens to be independent of every $A_i$, then each rate equals $P(B)$ and the weighted average gives back $P(B)$ trivially.
+
+An $A_i$ with probability 0 contributes nothing and is left out. The proof uses mutually exclusive, which is a [different property from independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
 
 ## What goes wrong without each condition
 
-Each condition guards against one error in the sum. Find the sum of the law for each row before reading the sum under it.
+Take one die, $B = \{3, 4\}$, so $P(B) = \frac{2}{6}$. Before looking at the figure, compute the sum of the law for each of these three groupings:
+
+1. $A_1 = \{1,2,3\}$ and $A_2 = \{4,5,6\}$
+2. $A_1 = \{1,2,3\}$ and $A_2 = \{3,4,5,6\}$
+3. $A_1 = \{1,2\}$ and $A_2 = \{4,5,6\}$
 
 ```figure
 fail
-B is the same in every row. Top: a partition, and the sum is P(B).
+Three groupings of a die with B equal to faces 3 and 4. A partition gives the right sum, an overlap gives too much, a gap gives too little.
 ```
 
-In the middle row the 3 lies in both events, so it is in both pieces of $B$ and counted twice: the sum is too large by $P(B \cap A_1 \cap A_2) = \frac16$, the correction the addition rule would subtract. In the bottom row the 3 lies in neither, so no piece holds it and the sum is too small.
+The partition gives $\frac{1}{6} + \frac{1}{6} = \frac{2}{6}$, correct. The overlap gives $\frac{1}{6} + \frac{2}{6} = \frac{3}{6}$: face 3 is in both pieces and gets counted twice. The sum is too large by $P(B \cap A_1 \cap A_2) = \frac{1}{6}$, the correction that the [addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) would subtract. The gap gives $0 + \frac{1}{6} = \frac{1}{6}$: face 3 is in no piece and is missed entirely.
 
-In general, events that cover $S$ but overlap count every outcome of $B$ at least once, so the sum is at least $P(B)$; mutually exclusive events that leave a gap count each at most once, so the sum is at most $P(B)$. With both faults the errors can cancel, so a sum equal to $P(B)$ does not prove a partition. With $A_1 = \{1, 2, 3\}$, $A_2 = \{3, 5, 6\}$ and the same $B$, both pieces are $\{3\}$: the sum is $\frac26 = P(B)$, though the 3 is counted twice and the 4 is missed. A gap that $B$ avoids also leaves the sum exact, as the next section shows.
+In general: events that cover $S$ but overlap count every outcome of $B$ at least once, so the sum is at least $P(B)$. Mutually exclusive events that leave a gap count each outcome at most once, so the sum is at most $P(B)$.
 
-For a partition the sum is exact. On the 100 students let $B$ be "plays cricket", $A_1$ "plays football" and $A_2$ "does not play football". The $A_1$ and $A_2$ columns of the table are the two pieces of the partition.
+Beware, though: both faults together can cancel. Take $A_1 = \{1,2,3\}$ and $A_2 = \{3,5,6\}$ with the same $B$. Both pieces are $\{3\}$, so the sum is $\frac{2}{6} = P(B)$. Yet face 3 is counted twice and face 4 is missed. A sum that happens to equal $P(B)$ does not prove a partition.
+
+### The 100 students as a check
+
+A true partition always gives the correct sum. Take the [100 students](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/) again. Pick one at random. Let $B$ be the event that the student plays cricket, $A_1$ that the student plays football, and $A_2$ that the student does not play football. The two columns $A_1$ and $A_2$ are a partition.
 
 |  | $A_1$ | $A_2$ | all |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | $B$ | 20 | 27 | 47 |
 | all | 41 | 59 | 100 |
 
@@ -159,89 +198,183 @@ $$
 \begin{aligned}
 P(B) &= P(B \mid A_1)\,P(A_1) \\
 &\quad + P(B \mid A_2)\,P(A_2) \\
-&= \tfrac{20}{41} \times \tfrac{41}{100} + \tfrac{27}{59} \times \tfrac{59}{100} \\
-&= \tfrac{20}{100} + \tfrac{27}{100} = \tfrac{47}{100}
+&= \tfrac{20}{41} \times \tfrac{41}{100}
++ \tfrac{27}{59} \times \tfrac{59}{100} \\
+&= \tfrac{20}{100} + \tfrac{27}{100}
+= \tfrac{47}{100}
 \end{aligned}
 $$
 
-## A weaker condition that also gives the sum
+### A weaker condition that also works
 
-The proof uses exhaustive events in one place, step 2, and only to make sure that every outcome of $B$ lies in some $A_i$. So the same sum still equals $P(B)$ when the $A_i$ are mutually exclusive and together contain $B$, even if they leave part of $S$ out. One die shows the difference, with two events that leave the faces 5 and 6 out.
+In the proof, the exhaustive condition is used only once, in step 2, to ensure that every outcome of $B$ is in some $A_i$. So the sum still equals $P(B)$ when the $A_i$ are mutually exclusive and their union contains $B$, even if part of $S$ is left out.
 
 ```figure
 cover
-A1 holds the faces 1 and 2, A2 holds 3 and 4, and B is filled. Every face of B is in A1 or A2, so the sum is P(B).
+Faces 1 through 4 split into two groups. Faces 5 and 6 are left out, but B, the filled faces, lies entirely inside the two groups.
 ```
 
-With $B = \{1, 3\}$, $P(B \mid A_1) = \frac12$ and $P(A_1) = \frac26$, and the same for $A_2$, so the sum is $\frac16 + \frac16 = \frac26 = P(B)$. When part of $B$ lies outside every $A_i$, the sum falls short, as in the gap row of the previous section. The union of a partition is all of $S$, so it contains every $B$ at once, and the law is stated for a partition. Bayes' theorem in week 4 asks only that the union of its events contains the event seen, and its proof uses this weaker form of the sum ([Bayes' theorem and its proof](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/)).
+Take a die with $A_1 = \{1,2\}$ and $A_2 = \{3,4\}$. Faces 5 and 6 are left out of both. With $B = \{1,3\}$: $P(B \mid A_1) = \frac{1}{2}$, $P(A_1) = \frac{2}{6}$, and the same for $A_2$. The sum is $\frac{1}{6} + \frac{1}{6} = \frac{2}{6} = P(B)$, correct.
+
+But with $B = \{1,5\}$ and the same events: the sum is $\frac{1}{6}$, against $P(B) = \frac{2}{6}$. The face 5 is in no $A_i$, so it is missed.
+
+A partition's union is all of $S$, which contains every possible $B$ at once. That is why the law is stated for a partition: it works for every $B$ without checking. [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) uses only this weaker condition, requiring that the union of its events contains the event observed, and its proof uses this weaker form of the sum.
 
 ## The tree diagram
 
-A **tree diagram**, first drawn in [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/), has a branch for each result of a stage, labelled with its probability given the stages before; the end of a path through the stages is a **leaf**, and it holds the product of the branches along the path. The law reads off a tree whose first stage is the partition and whose second stage is $B$.
+A [**tree diagram**](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/): a branch for each result at a stage, labelled with its probability given the stages before it. A **leaf** is the end of a path and holds the product of the branch labels along that path.
+
+For the law of total probability, the first stage is the partition and the second stage is $B$ or not $B$. Each leaf on a path through $A_i$ that ends at $B$ holds $P(A_i \cap B)$, by the multiplication rule. Adding the leaves that end in $B$ gives the law.
 
 ```figure
 tree
-The start is the whole sample space, S. Multiply along each path: first P(Ai), then P(B given Ai). Only the branches that end in B are drawn.
+A tree from S to each partition event, then from each to B. Each leaf is the product along its path. Only the branches that end in B are drawn.
 ```
 
-By [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), the leaf of the path through $A_i$ is $P(A_i \cap B)$, and adding the leaves that end in $B$ is the law. The first branches add to 1, because the $A_i$ form a partition. The "second adult is right-handed" sum of [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) was this law already, with the first pick, right-handed or left-handed, as the partition.
+The first branches add to 1 because the $A_i$ are a partition. The [chance that the second adult picked is right-handed](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) was already this law: the partition was whether the first pick was right-handed or left-handed.
 
-## The gas station, worked
+## The gas station with the law
 
-$A_1$ is "the customer uses regular gas", $A_2$ "uses plus" and $A_3$ "uses premium"; $B$ is "the customer fills the tank". A customer buys one kind of gas, so the $A_i$ are mutually exclusive. The shares add to $40 + 35 + 25 = 100$ percent, so every customer is in some $A_i$, and they are exhaustive.
+Let $A_1$ be the event that the customer uses regular, $A_2$ plus, $A_3$ premium. Let $B$ be the event that the customer fills the tank.
 
-The rates need a careful reading. "Of those using regular, only 30 percent fill their tanks" does not mean that a regular customer always fills, or never does. It means that when a customer using regular gas arrives, the chance that this customer fills the tank is 0.3: $P(B \mid A_1) = 0.3$. Likewise $P(B \mid A_2) = 0.6$ and $P(B \mid A_3) = 0.5$, with $P(A_1) = 0.4$, $P(A_2) = 0.35$ and $P(A_3) = 0.25$. Write the three products and their sum before looking at the tree.
+First, check the conditions. A customer buys one kind of fuel, so the events are mutually exclusive. The shares add up: $40 + 35 + 25 = 100$ percent, so they are exhaustive.
+
+Reading the rates carefully: "of those using regular, only 30 percent fill their tanks" does not mean a regular customer always fills or never fills. It means that for a customer known to use regular, the chance of filling is 0.3. That is $P(B \mid A_1) = 0.3$.
+
+The other values: $P(B \mid A_2) = 0.6$, $P(B \mid A_3) = 0.5$, $P(A_1) = 0.4$, $P(A_2) = 0.35$, $P(A_3) = 0.25$.
+
+Compute the three products and their sum before looking at the tree.
 
 ```figure
 station
-All six paths of the gas station. The three boxed leaves end in B, filling the tank, and add to 0.455. All six leaves add to 1.
+The gas station tree with all six paths, three boxed leaves ending in B.
 ```
 
 $$
 \begin{aligned}
-P(B) &= 0.3 \times 0.4 + 0.6 \times 0.35 \\
+P(B) &= 0.3 \times 0.4
++ 0.6 \times 0.35 \\
 &\quad + 0.5 \times 0.25 \\
 &= 0.12 + 0.21 + 0.125 \\
 &= 0.455
 \end{aligned}
 $$
 
-The chance that the next customer fills the tank is 0.455, the share counted from the 200 squares. The "not B" leaves add to $0.28 + 0.14 + 0.125 = 0.545$, which is $1 - 0.455$. [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/) uses the law with two pieces, a 0 sent or a 1 sent.
+This matches the 91 out of 200 from the counting argument. As a check, the "not $B$" leaves add to $0.28 + 0.14 + 0.125 = 0.545$, which is $1 - 0.455$.
 
-The answer depends on the mix as well as the rates.
+The simplest use of the law has just two pieces: a [noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/) where a 0 or a 1 is sent.
+
+### The answer depends on the mix
+
+Keep the same three rates (0.3, 0.6, 0.5) but change the mix of customers. If every customer used regular, $P(B) = 0.3$. With the station's actual mix, $P(B) = 0.455$. If every customer used plus, $P(B) = 0.6$. The weighted average always lies between the smallest rate and the largest, and it moves as the mix moves.
 
 ```figure
 mixes
-The same three rates under three mixes of customers. Each part is as wide as its share and filled as high as its rate. The line is P(B), the fill levelled out across the bar: it moves with the mix and stays between 0.3 and 0.6.
+Three bars showing three customer mixes. Each part is as wide as its share and filled as high as its rate. The line marks the weighted average, P(B).
 ```
+
+## Running the law backwards
+
+A different kind of question: the total $P(B)$ is given, but part of the sum is missing: a rate, or the shares of two groups. Write the law with a letter for the unknown, and solve the equation. Nothing new is needed: it is one equation in one unknown.
+
+### A missing rate
+
+The gas station in another month. The shares are the same: 0.4, 0.35, 0.25. Regular and plus fill rates are still 0.3 and 0.6, but the premium fill rate is unknown. Overall, 48 percent of customers filled the tank. Let $r = P(B \mid A_3)$.
+
+$$
+\begin{aligned}
+0.12 + 0.21 + 0.25\,r &= 0.48 \\
+0.25\,r &= 0.15 \\
+r &= 0.6
+\end{aligned}
+$$
+
+Dividing by the group's share requires $P(A_3) > 0$. The result must lie between 0 and 1. Here the total could only range from 0.33 (when $r = 0$) to 0.58 (when $r = 1$). Any total outside that range means a wrong number somewhere.
+
+### Missing shares
+
+One kind of tool is made on three machines. Machine 1 makes 30 percent of the tools. Machines 2 and 3 make the other 70 percent between them. Of machine 1's tools, 98 percent are not defective. Of machine 2's, 95 percent. Of machine 3's, 97 percent. What shares must machines 2 and 3 make so that a randomly picked tool is not defective with probability 0.96?
+
+Let $A_i$ be the event that the tool came from machine $i$, and $B$ the event that the tool is not defective. Each tool comes from one machine, so the events form a partition. Two shares are unknown, but only one letter is needed: the shares of a partition add to 1. Let $P(A_2) = x$, so $P(A_3) = 0.7 - x$.
+
+```figure
+backwards
+The tree with x and 0.7 minus x on two first branches, and the equation that gives x. A good item is one that is not defective.
+```
+
+$$
+\begin{aligned}
+&0.98 \times 0.3 + 0.95\,x \\
+&\quad + 0.97\,(0.7 - x) = 0.96 \\
+&0.294 + 0.95\,x \\
+&\quad + 0.679 - 0.97\,x = 0.96 \\
+&0.973 - 0.02\,x = 0.96 \\
+&x = \tfrac{0.013}{0.02} = 0.65
+\end{aligned}
+$$
+
+Machine 2 makes 65 percent and machine 3 makes $0.7 - 0.65 = 0.05$, that is, 5 percent.
+
+Check by running the law forwards: $0.294 + 0.6175 + 0.0485 = 0.96$.
+
+Does the size make sense? The 70 percent must supply $0.96 - 0.294 = 0.666$, a rate of $\frac{0.666}{0.7} \approx 0.951$ over the two machines. That is very close to machine 2's own rate of 0.95, so nearly all of the 70 percent must come from machine 2.
+
+When can this be solved? The two unknown groups need different rates. If their rates were equal, $x$ would cancel: any split would give the same total. And $x$ must come out between 0 and 0.7. That means the total can range from 0.959 (all of the 70 percent from machine 2) to 0.973 (all from machine 3), and no other totals can be reached.
+
+## Symbols
+
+| Symbol | How to say it |
+|---|---|
+| $S$ | "the sample space": all possible outcomes |
+| $A_1, \dots, A_k$ | "A 1 to A k": the groups, a partition of $S$ |
+| $P(A_i)$ | "probability of A i": size of group $i$ |
+| $P(B \mid A_i)$ | "probability of B given A i": rate of $B$ inside group $i$ |
+| $P(B)$ | "probability of B": overall chance of $B$ |
+| $\cup$, $\cap$, $\varnothing$ | "or", "and", "the empty set" |
+| $\sum_{i=1}^{k}$ | "sum for i from 1 to k" |
 
 ## What to remember
 
-- Events $A_1, \dots, A_k$ form a partition of $S$ when they are exhaustive (their union is $S$) and mutually exclusive (every pair shares nothing).
-- For a partition and any event $B$, $P(B) = \sum_{i} P(B \mid A_i)\,P(A_i)$.
-- $P(B)$ is a weighted average of the rates, weighted by the group sizes, so it lies between the smallest and the largest rate.
-- The proof: $B = B \cap S$; replace $S$ by the union; the distributive law cuts $B$ into pieces; the pieces do not overlap, so they add; each piece is $P(B \mid A_i)\,P(A_i)$.
+- **Partition:** exhaustive (union is $S$) and mutually exclusive (every pair shares nothing).
+- For a partition and any event $B$: $P(B) = \sum_i P(B \mid A_i)\,P(A_i)$.
+- A weighted average of the rates, weighted by the group sizes, so the result lies between the smallest rate and the largest.
+- **Proof:** $B = B \cap S$. Replace $S$ by the union. The distributive law cuts $B$ into pieces. The pieces do not overlap, so their probabilities add. Each piece is $P(B \mid A_i)\,P(A_i)$.
 - Exhaustive: no part of $B$ is missed; a gap can make the sum too small. Mutually exclusive: no part is counted twice; an overlap can make it too large.
 - Nothing is assumed about $B$, including whether it depends on the $A_i$.
-- On a tree: multiply along each path, then add the paths that end in $B$.
+- **Tree:** multiply along each path, add the paths that end in $B$.
+- **Backwards:** total known, one rate or two shares missing. Write the sum with a letter, solve, check forwards.
 
 ## Test yourself
 
-1. Three machines make 50, 30 and 20 percent of a factory's items, and their items are faulty 1, 2 and 5 percent of the time. Find the chance that an item picked at random is faulty, and check that it lies where it must.
+1. Three machines make 50, 30, and 20 percent of a factory's items. They produce faulty items 1, 2, and 5 percent of the time, respectively. What is the chance that a randomly chosen item is faulty? Check that the answer lies where it must.
+
 2. Find the error: "The gas station's rates are 0.3, 0.6 and 0.5, so the chance that a customer fills the tank is their average, about 0.467."
-3. For one throw of a die, is each set of events a partition? If not, which condition fails? (a) $\{1, 2\}$, $\{3, 4, 5\}$, $\{6\}$; (b) odd $\{1, 3, 5\}$, prime $\{2, 3, 5\}$, $\{4, 6\}$; (c) $\{1, 2, 3\}$, $\{4, 5\}$.
-4. On the 100 students take $A_1$ "plays cricket", $A_2$ "plays football" and $B$ "plays tennis". 19 students play cricket and tennis, 17 play football and tennis, and 10 play all three. Work out the sum of the law and compare it with $P(B) = 0.38$. Which students are counted twice, and which are missed?
-5. From week 2: $A_1$ and $A_2$ are two events of a partition, each with probability above 0. Are they independent?
-6. Draw the gas station tree from memory, with a number on every branch and every leaf, and mark the leaves that add up to $P(B)$.
+
+3. One throw of a die. For each grouping, say whether it is a partition, and if not, which condition fails. (a) $\{1,2\}$, $\{3,4,5\}$, $\{6\}$. (b) Odd $\{1,3,5\}$, prime $\{2,3,5\}$, $\{4,6\}$. (c) $\{1,2,3\}$, $\{4,5\}$.
+
+4. The [100 students](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/). Let $A_1$ be plays cricket, $A_2$ plays football, $B$ plays tennis. 19 play cricket and tennis, 17 play football and tennis, 10 play all three. Compute the sum of the law. Compare it to $P(B) = 0.38$. Who is counted twice, and who is missed?
+
+5. Let $A_1$ and $A_2$ be two events of a partition, each with probability above 0. Are they [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)?
+
+6. Draw the gas station tree from memory, with a number on every branch and every leaf. Mark the leaves that add to $P(B)$.
+
+7. A cache has two shards. Every request goes to exactly one shard. Shard 1 answers 90 percent of its requests from the cache. Shard 2 answers 60 percent. The overall hit rate is 0.78. What share of requests goes to shard 1?
 
 > **Answers.**
 >
-> 1. With $A_i$ "made by machine $i$" and $B$ "faulty", the three products are $0.01 \times 0.5 = 0.005$, $0.02 \times 0.3 = 0.006$ and $0.05 \times 0.2 = 0.010$, so $P(B) = 0.021$. It lies between the smallest rate, 0.01, and the largest, 0.05. The machines are a partition: each item comes from one, and the shares add to 100 percent.
-> 2. The plain average weights each kind of gas equally, but regular has 40 percent of the customers and premium 25. Weighting each rate by its share gives $0.12 + 0.21 + 0.125 = 0.455$.
-> 3. (a) A partition. (b) Not mutually exclusive: 3 and 5 are both odd and prime. It is exhaustive. (c) Not exhaustive: the 6 is in neither event. It is mutually exclusive.
-> 4. By the multiplication rule each product is the chance of both events: $P(B \mid A_1)\,P(A_1) = P(B \cap A_1) = 0.19$ and $P(B \cap A_2) = 0.17$, so the sum is 0.36, short of 0.38. The sports fail both conditions. The 10 who play all three are in $A_1$ and in $A_2$, so they are counted twice, adding 0.10. Those who play only tennis are in neither, so they are missed: $38 - (19 + 17 - 10) = 12$ of them, losing 0.12. So $0.38 + 0.10 - 0.12 = 0.36$.
-> 5. No. Events of a partition share nothing, so $P(A_1 \cap A_2) = 0$, while $P(A_1)\,P(A_2) > 0$. They are dependent, as [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) showed for any two mutually exclusive events with positive probabilities.
-> 6. From the start, 0.4 to regular, 0.35 to plus, 0.25 to premium. Then fill or not: 0.3 and 0.7, 0.6 and 0.4, 0.5 and 0.5. Leaves: 0.12 and 0.28, 0.21 and 0.14, 0.125 and 0.125, adding to 1. The fill leaves, 0.12, 0.21 and 0.125, add to 0.455.
+> 1. $A_i$: made by machine $i$. $B$: faulty. $0.01 \times 0.5 = 0.005$, $0.02 \times 0.3 = 0.006$, $0.05 \times 0.2 = 0.010$. $P(B) = 0.021$. This lies between 0.01 and 0.05, as it must. It is a partition: each item comes from one machine, and the shares add to 100 percent.
+>
+> 2. The plain average weights the three kinds of fuel equally, but regular has 40 percent of customers and premium only 25 percent. The weighted sum is $0.12 + 0.21 + 0.125 = 0.455$.
+>
+> 3. (a) Partition. (b) Not mutually exclusive: 3 and 5 are both odd and prime. It is exhaustive. (c) Not exhaustive: 6 is in neither group. It is mutually exclusive.
+>
+> 4. Each product is the probability of both events: $P(B \cap A_1) = 0.19$, $P(B \cap A_2) = 0.17$. Sum is 0.36, short of 0.38. Both conditions fail. The 10 who play all three are in both $A_1$ and $A_2$, so they are counted twice, adding 0.10. Those who play only tennis are missed: $38 - (19 + 17 - 10) = 12$, losing 0.12. Net: $0.38 + 0.10 - 0.12 = 0.36$.
+>
+> 5. No. $P(A_1 \cap A_2) = 0$ because they are mutually exclusive, but $P(A_1)\,P(A_2) > 0$. Since $0 \ne P(A_1)\,P(A_2)$, they are dependent. Any two mutually exclusive events with positive probabilities are dependent.
+>
+> 6. First branches: 0.4, 0.35, 0.25. Second branches from regular: 0.3 (fill) and 0.7. From plus: 0.6 and 0.4. From premium: 0.5 and 0.5. Leaves: 0.12 and 0.28, 0.21 and 0.14, 0.125 and 0.125. All six add to 1. The three fill leaves add to 0.455.
+>
+> 7. Let $x$ be shard 1's share: $0.9x + 0.6(1 - x) = 0.78$. So $0.6 + 0.3x = 0.78$, giving $x = 0.6$. Check: $0.54 + 0.24 = 0.78$.
 
 ## Figures
 
@@ -568,5 +701,38 @@ The same three rates under three mixes of customers. Each part is as wide as its
   <text class="fig-note" x="126" y="334" text-anchor="middle">0.6</text>
   <path class="mixes-level" d="M8 276 H248"/>
   <text class="fig-text" x="252" y="280">0.6</text>
+</svg>
+```
+
+```html figure=backwards
+<svg viewBox="0 0 300 206" role="img" aria-label="A tree for the three machines with the total known. From the start, S, three branches: A1 with share 0.3, A2 with share x, A3 with share 0.7 minus x. From each, a branch to B, a good item: 0.98, 0.95 and 0.97. The leaves are 0.294, 0.95x and 0.97(0.7 minus x). They must add to 0.96, which gives x = 0.65.">
+  <style>.backwards-dot { fill: var(--fg); } .backwards-acc { fill: var(--accent); }</style>
+  <text class="fig-note" x="8" y="14">B: the item is good</text>
+  <text class="fig-note" x="292" y="14" text-anchor="end">leaf</text>
+  <circle class="backwards-dot" cx="22" cy="92" r="3"/>
+  <text class="fig-note" x="12" y="96" text-anchor="middle">S</text>
+  <path class="fig-line" d="M22 92 L44 44 H100"/>
+  <text class="fig-note" x="74" y="39" text-anchor="middle">0.3</text>
+  <text class="fig-text" x="104" y="48">A1</text>
+  <path class="fig-line" d="M124 44 H172"/>
+  <text class="fig-note" x="148" y="39" text-anchor="middle">0.98</text>
+  <text class="fig-text" x="176" y="48">B</text>
+  <text class="fig-text" x="292" y="48" text-anchor="end">0.294</text>
+  <path class="fig-line" d="M22 92 L44 92 H100"/>
+  <text class="fig-text backwards-acc" x="74" y="87" text-anchor="middle">x</text>
+  <text class="fig-text" x="104" y="96">A2</text>
+  <path class="fig-line" d="M124 92 H172"/>
+  <text class="fig-note" x="148" y="87" text-anchor="middle">0.95</text>
+  <text class="fig-text" x="176" y="96">B</text>
+  <text class="fig-text backwards-acc" x="292" y="96" text-anchor="end">0.95x</text>
+  <path class="fig-line" d="M22 92 L44 140 H100"/>
+  <text class="fig-text backwards-acc" x="74" y="135" text-anchor="middle">0.7 - x</text>
+  <text class="fig-text" x="104" y="144">A3</text>
+  <path class="fig-line" d="M124 140 H172"/>
+  <text class="fig-note" x="148" y="135" text-anchor="middle">0.97</text>
+  <text class="fig-text" x="176" y="144">B</text>
+  <text class="fig-text backwards-acc" x="292" y="144" text-anchor="end">0.97(0.7 - x)</text>
+  <text class="fig-note" x="8" y="178">the leaves must add to 0.96</text>
+  <text class="fig-text backwards-acc" x="8" y="198">x = 0.65, 0.7 - x = 0.05</text>
 </svg>
 ```
