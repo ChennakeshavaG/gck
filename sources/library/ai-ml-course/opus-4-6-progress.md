@@ -72,7 +72,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-01/03-data-features-and-labels
 - [x] deep-neural-networks/week-01/04-how-a-model-learns-from-its-error
 - [x] deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains
-- [ ] deep-neural-networks/week-01: week page and link check
+- [x] deep-neural-networks/week-01: week page and link check
 - [x] deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron
 - [x] deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line
 - [x] deep-neural-networks/week-02/03-how-a-perceptron-learns
