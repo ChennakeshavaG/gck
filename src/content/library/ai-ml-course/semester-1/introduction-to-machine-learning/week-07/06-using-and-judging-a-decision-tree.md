@@ -165,7 +165,7 @@ The validation score is used to pick settings, so the setting that was chosen te
 
 Test rows are used once, when each model is finished. Going back to change a model after seeing the test score turns the test rows into validation rows. Even at the final step, picking the best of many models by their test scores tends to make the winner's score slightly optimistic.
 
-Which measure to use depends on the problem. Accuracy or error rate works when the classes are balanced and both kinds of mistake cost the same. Precision, recall or $F_1$ works when they do not. The ROC curve plots recall (also called the true positive rate) against the false positive rate, $FP / (FP + TN)$, at every classification threshold; that is covered in week 6.
+Which measure to use depends on the problem. Accuracy or error rate works when the classes are balanced and both kinds of mistake cost the same. Precision, recall or $F_1$ works when they do not. The ROC curve plots recall (also called the true positive rate) against the false positive rate, $FP / (FP + TN)$, at every classification threshold; that is covered in [the ROC curve and the area under it](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/07-the-roc-curve-and-auc/).
 
 ## Same preparation for new rows
 

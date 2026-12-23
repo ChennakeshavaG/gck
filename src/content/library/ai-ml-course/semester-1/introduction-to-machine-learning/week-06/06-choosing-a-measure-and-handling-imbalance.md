@@ -36,7 +36,7 @@ Here is a table for common situations:
 | accusing cheating | false alarm | precision |
 | both matter equally | both | F1 |
 | classes and costs equal | same | accuracy |
-| threshold not yet chosen | not known | AUC (later) |
+| threshold not yet chosen | not known | [AUC](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/07-the-roc-curve-and-auc/) |
 
 A word of caution: recall alone is never enough. A model that calls everything positive gets recall 1, and its calls tell you nothing. So the goal is recall first, with precision still acceptable. The same goes the other way: a model that calls only the single surest row positive can get precision 1 while missing almost everyone.
 
@@ -412,7 +412,7 @@ On a made-up fraud dataset with 3,000 payments and 163 frauds (5.4%), here are m
 | forest | .964 | .517 |
 | always no | .946 | 0 |
 
-AUC (covered in the upcoming post on the ROC curve and AUC): logistic .860, balanced .873, tree .830, neighbours .867, forest .918 (best). Always "no" gets .5.
+AUC (covered in the next post, on [the ROC curve and AUC](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/07-the-roc-curve-and-auc/)): logistic .860, balanced .873, tree .830, neighbours .867, forest .918 (best). Always "no" gets .5.
 
 "Neighbours" is nearest neighbours with 15 voters. "Forest" is many [trees](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree/) voting, a later topic. "Balanced" is logistic regression with class weights, explained in the next section.
 

@@ -190,7 +190,7 @@ In scikit-learn, [small `C` is a strong penalty](/library/ai-ml-course/semester-
 
 The total number of trainings is $6 \times 5 + 1 = 31$.
 
-`cross_validate` can compute several measures at once (here accuracy and recall; it can also give the AUC, which will appear in the later post on the ROC curve and AUC). `cross_val_score` computes one measure. For regression, [`RidgeCV` and `LassoCV`](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/) are ready-made versions that [choose $\lambda$ on held-back rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/).
+`cross_validate` can compute several measures at once (here accuracy and recall; it can also give the AUC, which is explained in the later post on [the ROC curve and AUC](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/07-the-roc-curve-and-auc/)). `cross_val_score` computes one measure. For regression, [`RidgeCV` and `LassoCV`](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/) are ready-made versions that [choose $\lambda$ on held-back rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/).
 
 ## How sure is the average?
 

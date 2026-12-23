@@ -344,7 +344,7 @@ cut
 Ten rows placed by their probability, with a cut line at 0.5. Triangles are positive, squares are negative. The tinted side is called positive. Outlined shapes are mistakes.
 ```
 
-A different threshold can give a different matrix and different measures. Two other thresholds for model A are worked near the end. More on this is in [the precision-recall tradeoff](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) and in the later posts on [choosing a measure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance/) and on the ROC curve.
+A different threshold can give a different matrix and different measures. Two other thresholds for model A are worked near the end. More on this is in [the precision-recall tradeoff](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) and in the later posts on [choosing a measure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance/) and on [the ROC curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/07-the-roc-curve-and-auc/).
 
 ## From a story to a matrix
 
