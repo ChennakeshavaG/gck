@@ -1,70 +1,120 @@
 ---
-title: "[Draft] The perceptron rule against gradient descent, and one neuron trained in TensorFlow"
+title: "The perceptron rule against gradient descent, and one neuron trained in TensorFlow"
 date: 2026-11-15
-description: "The perceptron rule and the gradient descent update share one formula, and differ in the neuron's output and in where the rule comes from. A single neuron trained on real car data shows every line of gradient descent as code, and why its loss starts near 1 and settles at 0.388."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The perceptron update and gradient descent look identical on paper. This post shows where they differ, then trains a single neuron on real car data in TensorFlow."
 ---
 
-The update rule for one neuron, derived in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), looks almost the same as the perceptron's rule from [week 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). Set side by side, the two differ in the neuron's output and in where each rule comes from. A short TensorFlow program then trains one neuron by gradient descent on real data, 392 cars, predicting fuel economy from engine power. Each of its lines maps to a step derived this week, and each number it prints can be explained.
+Two update rules have appeared in this course so far. The [perceptron rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) corrects a single neuron's mistakes. The [gradient descent rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) follows the slope of a loss. Write them side by side and they look almost identical. Are they the same rule?
+
+Short answer: same formula, different output $\hat{y}$, different origin. This post works through the difference, then puts gradient descent to work as a real program. TensorFlow, one neuron, 392 real cars, fuel economy predicted from engine power. Every line of the program matches a step already derived, and every number it prints can be explained.
 
 ## Two rules that look alike
 
-Both rules change a weight by the error times the input. The error is $e_i = y_i - \hat y_i$, target minus prediction, the sign used all week. The perceptron rule moves after every single example. Batch gradient descent, the form of [All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), works through all $N$ examples first and moves once, by the average. Written as code, with what differs underlined:
+Some letters first. There are $N$ examples (rows) and $d$ inputs (features). In this post $d = 1$, so $x_i$ is the single input of example $i$ and $y_i$ is its target. The error is $e_i = y_i - \hat{y}_i$, target minus prediction. $w$ is the weight, $b$ the bias, and $\eta$ (eta) the [learning rate](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
+
+The [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) looks at one example at a time:
+
+$$
+\begin{aligned}
+w &\leftarrow w
+  + \eta \, (y_i - \hat{y}_i) \, x_i \\
+b &\leftarrow b
+  + \eta \, (y_i - \hat{y}_i)
+\end{aligned}
+$$
+
+[Batch gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) reads all $N$ examples, then makes one move. With the loss set to half the [mean squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/):
+
+$$
+\begin{aligned}
+w &\leftarrow w
+  + \frac{\eta}{N}
+    \sum_{i=1}^{N}
+    (y_i - \hat{y}_i) \, x_i \\
+b &\leftarrow b
+  + \frac{\eta}{N}
+    \sum_{i=1}^{N}
+    (y_i - \hat{y}_i)
+\end{aligned}
+$$
+
+Both say the same thing: learning rate times error times input.
 
 ```figure
 rules
-Both rules add the learning rate times error times input. Gradient descent adds that term up over all N examples and divides by N before it moves.
+Both update rules, one above the other, with the sum and division by N underlined in the gradient descent version.
 ```
 
-Here $w$ is the weight, $b$ the bias, eta ($\eta$) the learning rate, and $x$ and $e$ the input and the error of one example, whose target is $y_i$. In symbols, the perceptron's line is $w \leftarrow w + \eta\,(y_i - \hat y_i)\,x_i$.
+The batch rule adds error times input over all rows and divides by $N$. The perceptron rule uses one row at a time. With several inputs the same line appears once for every weight, each with its own input beside the error.
 
-The bias has no $x$ beside it because the bias is the weight on an input that is always 1 ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)), and multiplying by 1 changes nothing. And gradient descent is often written without the $\frac{1}{N}$: dividing by a fixed number is the same as using a smaller learning rate, so the $\frac{1}{N}$ can be folded into $\eta$.
+Notice that neither bias line contains an $x$. That is because the [bias is the weight on an input that is always 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/), and multiplying by 1 changes nothing.
+
+One notational aside: the gradient descent rule is often written without the $\frac{1}{N}$. For a fixed $N$, dividing every gradient by $N$ has the same effect as using a learning rate $N$ times smaller, so the division can be folded into $\eta$.
 
 ## What really differs
 
-Take the rule of [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) and apply it after each example instead of after the sum. The loss of one example is $L_i = \frac{1}{2} e_i^2$, its slope is $\partial L_i / \partial w = -e_i x_i$, and one step down that slope is
+To see the connection clearly, write gradient descent for a single example. A [linear neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) with the [identity activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) predicts $\hat{y} = wx + b$. The loss of one example is $L_i = \frac{1}{2}e_i^2$. Its [slope with respect to $w$](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) is $-e_i x_i$. One step down:
 
 $$
-w \leftarrow w - \eta\,(-e_i x_i) = w + \eta\,(y_i - \hat y_i)\,x_i
+\begin{aligned}
+w &\leftarrow w - \eta \, (-e_i x_i) \\
+  &= w + \eta \, (y_i - \hat{y}_i) \, x_i
+\end{aligned}
 $$
 
-which is the perceptron's line, symbol for symbol. This one-example form of gradient descent for a linear neuron is called the **LMS rule** (least mean squares), or the **Widrow-Hoff rule** after the two engineers who published it in 1960. Updating after every example is called stochastic gradient descent; week 4 works through it with numbers, and the Machine Learning subject compares it with batch descent ([Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)).
+Symbol for symbol, that is the perceptron's line. This rule has its own name: the **LMS rule** (least mean squares), also called the **Widrow-Hoff rule**, after the two engineers who published it in 1960. It is gradient descent on the squared error of a linear neuron. Updating after every example makes it [stochastic gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) (a later post works through the numbers; an [earlier post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/) compares it with batch).
 
-So the formula is the same, and the difference is in how $\hat y$ is computed:
+So the formula is the same. The difference is how $\hat{y}$ is computed.
 
 ```figure
 outputs
-The perceptron passes its sum z through a step, which is flat on both sides, so its slope is 0 everywhere except at the jump. The linear neuron passes z through unchanged, with slope 1.
+The step function of the perceptron on the left, the identity of the linear neuron on the right.
 ```
 
-The perceptron's output is a step: $\hat y = 1$ when its weighted sum $z$ is at least 0, and $\hat y = 0$ otherwise ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). Its error can therefore only be $-1$, 0 or 1, so after a wrong answer its rule moves by the fixed amount $\eta x_i$, however wrong the answer was, while the linear neuron's step grows with its error.
+The [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) computes a weighted sum $z = wx + b$, then applies a [step function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/): $\hat{y} = 1$ when $z \ge 0$, else 0. The linear neuron uses the identity: $\hat{y} = z$, any real number.
 
-The step also means the perceptron rule cannot be derived the way [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) derived the update: the step's slope is 0 on both flat parts and not defined at the jump, so the chain's product is 0 and gradient descent on the squared error would never move a step neuron's weights ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/#why-the-perceptron-rule-is-not-gradient-descent) works this through). The perceptron rule was written down instead as a rule that corrects mistakes, and it is proven to finish when a straight line can separate the classes, and never to finish when none can. This is the sense in which the perceptron rule is not gradient descent: it has the shape of the LMS update, used one example at a time with an error of only $-1$, 0 or 1, but the squared error does not produce it. It is gradient descent on a different loss, the perceptron criterion, which counts only the wrong answers.
+This leads to two consequences.
 
-| | Perceptron rule | Gradient descent |
+First, the perceptron's targets are 0 and 1, and its output is 0 or 1, so its error is only $-1$, 0 or 1. A right answer produces no change. A wrong answer moves the weight by $\eta x_i$, up or down, regardless of how far $z$ was from the boundary. The linear neuron's error can be any size, and the step grows with it.
+
+Second, the step function has slope 0 on both flat parts and no defined slope at the jump. The [chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) multiplies by that slope, so the product is 0. Gradient descent on the squared error would never move the weights of a step neuron. (The [perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) shows what goes wrong if you try.) The perceptron rule was not derived from the squared error. It was written down directly, as a rule that corrects mistakes.
+
+The perceptron has its own guarantee: given a finite set of rows and a straight boundary (a flat boundary in higher dimensions) that can split the two classes, it stops after a finite number of updates. If no such boundary exists, the rule never stops by itself. That is the [convergence theorem](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/).
+
+Saying the perceptron rule is "not gradient descent" means exactly this: it has the shape of the LMS update, but the squared error with a step output does not produce it. At a deeper level, it turns out to be gradient descent on a different loss, the **perceptron criterion**, in which only misclassified rows count, each by how far its $z$ is from 0.
+
+| | Perceptron | Gradient descent |
 | --- | --- | --- |
-| Output $\hat y$ | step: 0 or 1 | identity: any number |
-| Error $y - \hat y$ | $-1$, 0 or 1 | any size |
-| Examples per update | one | all $N$ (batch), or one (LMS) |
-| When the weights change | only after a wrong answer | every update, in proportion to the error |
-| Where the rule comes from | written as a rule that fixes mistakes | the slope of a loss |
-| Works for | one neuron, classes a line can split | any network whose loss has a slope |
+| Output | step: 0 or 1 | identity: any number |
+| Error | $-1$, 0, 1 | any size |
+| Rows per update | one | all $N$, or one (LMS) |
+| When it moves | if wrong | if slope is not 0 |
+| Comes from | fixing mistakes | slope of a loss |
+| Trains | one neuron, separable | networks with slopes |
 
-The last row is why gradient descent is the rule that carries on into deep networks: any network built from functions with slopes can be trained by it, with backpropagation working out the slopes ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+The last row matters most. Deep networks use gradient descent because every function in the network has a usable slope, and [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) finds the slope for every weight. A hidden step neuron has no target of its own and passes back slope 0, so neither it nor any layer before it can learn.
 
-The same comparison shows where the plus sign and the extra $x$ belong: next to the error, which is already minus the slope, and never next to a derivative ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) shows what goes wrong otherwise).
+One detail about signs: the plus sign and the $x$ belong beside the error $y - \hat{y}$. They do not belong beside a derivative, because the derivative already holds the $x$ and carries a minus sign. The [perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) shows what goes wrong when they are misplaced.
 
-## The notebook in one picture
+## The program in one picture
 
-The program is a Jupyter notebook: Python cells run one after another, each showing its output. It uses TensorFlow, a Python library for building and training neural networks, to train one neuron with no hidden layer and the identity activation, $\hat y = wx + b$ ([One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)).
+The rest of this post follows a Jupyter notebook: Python cells that run one after another, each showing its output. The library is TensorFlow, a Python library for building and training neural networks. The model is one neuron, no [hidden layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/), [identity activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), $\hat{y} = wx + b$.
 
 ```figure
 pipeline
-The notebook's seven steps. Training, the step this week is about, is a loop of 200 batch gradient descent updates.
+Seven steps from load to plot, with train highlighted.
 ```
+
+Training is a loop of 200 batch updates.
 
 ## The data: horsepower in, MPG out
 
-The data is the Auto MPG data set, a public table of cars from the 1970s and early 1980s, downloaded by the notebook from the UC Irvine machine learning repository. It has eight columns: MPG (miles per gallon, how far a car goes on one US gallon of fuel), cylinders, displacement, horsepower, weight, acceleration, model year and origin. Rows with a missing value are dropped, which leaves 392 cars. The notebook keeps two columns: **horsepower is the input $x$ and MPG is the target $y$**. The model predicts a car's fuel economy from its engine power. The first five cars:
+Auto MPG is a public table of cars from the 1970s and early 1980s, downloaded from the UC Irvine machine learning repository. It has eight columns: MPG, cylinders, displacement, horsepower, weight, acceleration, model year, and origin. MPG is miles per gallon: how far a car goes on one US gallon of fuel.
+
+Some horsepower values are typed as `?` in the file. Passing `na_values="?"` to `pd.read_csv` reads them as missing, and `dropna()` removes those rows. That leaves 392 cars.
+
+Two columns are kept. **Horsepower is the input $x$, and MPG is the target $y$**: fuel economy predicted from engine power, not the other way round. Here are the first five cars:
 
 | Car | Horsepower, $x$ | MPG, $y$ |
 | --- | --- | --- |
@@ -77,32 +127,40 @@ The data is the Auto MPG data set, a public table of cars from the 1970s and ear
 ```python
 X = df[["horsepower"]].values.astype("float32")
 y = df[["mpg"]].values.astype("float32")
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
 ```
 
-`train_test_split` shuffles the rows and keeps 20 percent back as the test set ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)): 313 cars to train on and 79 to test. `random_state=42` fixes the shuffle, like the seed a test pins, so every run gets the same split.
+The double brackets keep a table with one column, giving shape 392 by 1 instead of a flat array. The scaler and the matrix product both need that shape. `train_test_split` shuffles the rows and keeps 20 percent back as the [test set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): 313 cars to train on, 79 to test. `random_state=42` fixes the shuffle, like a fixed seed in a unit test, so every run gets the same split.
 
 ## Scaling both columns
-
-```figure
-scaler
-The scaler learns its mean and standard deviation from the 313 training rows only, then applies those same numbers to both sets.
-```
 
 ```python
 x_scaler = StandardScaler()
 y_scaler = StandardScaler()
+
 X_train_s = x_scaler.fit_transform(X_train)
 X_test_s = x_scaler.transform(X_test)
+
 y_train_s = y_scaler.fit_transform(y_train)
 y_test_s = y_scaler.transform(y_test)
 ```
 
-`StandardScaler` is scikit-learn's z-score standardization: from each value subtract the column's mean and divide by its standard deviation, so the column has mean 0 and standard deviation 1 ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). `fit_transform` learns the mean and standard deviation and applies them; `transform` only applies numbers already learned. The test cars stand for cars the model has never seen, so nothing about them, not even their average, may shape the model.
+`StandardScaler` from scikit-learn performs [z-score standardization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/): each value minus the column's mean, divided by its [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/). After this, the training column has mean 0 and standard deviation 1. `fit_transform` learns the mean and standard deviation, then applies them. `transform` applies numbers already learned.
 
-MPG is scaled as well as horsepower. Because of that, the training loss is in standardized units, and the predictions must be turned back into MPG (`inverse_transform`) before the test error means anything in miles per gallon. Why scaling helps gradient descent is in [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/); the section on epochs below shows what it does to the learning rate here.
+Before reading further, consider this: why is `fit_transform` called only on the training rows?
 
-Scaling has one more effect. With both columns at mean 0, the best line passes through the point (0, 0), so the best bias is 0. The bias starts at 0 and its slope there is 0, so in this notebook $b$ never moves, and all the learning happens in $w$.
+```figure
+scaler
+The scaler fits its mean and standard deviation on the training rows and applies them to both sets. The test rows are not used to fit.
+```
+
+Test cars stand for cars the model has never seen. Nothing about them, not even their average, should shape the model or its preprocessing. If the test set's statistics leak into training, the error estimate becomes unreliable. This is called data leakage, discussed in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/). The test columns come out near mean 0 and standard deviation 1, but not exactly, because the training mean and standard deviation are only close to those of the test rows.
+
+MPG is scaled too. A consequence: the training loss is in standardized units, not miles per gallon. To report a test error in MPG, predictions must be turned back with `inverse_transform`.
+
+Why scaling helps gradient descent is covered in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/). Its effect on the learning rate comes up further down this page. There is also a useful side effect: when both training columns have mean 0, the best straight line passes through $(0, 0)$, so the best bias is 0. The bias starts at 0, and its slope there is 0 regardless of what $w$ is, so $b$ never moves here (apart from rounding). All learning ends up in $w$.
 
 ## The neuron and the loss in code
 
@@ -117,19 +175,34 @@ def mse_loss(y_true, y_pred):
     return tf.reduce_mean(tf.square(y_true - y_pred))
 ```
 
-- `w` is a 1 by 1 matrix holding one random number close to 0 (a normal distribution with standard deviation 0.01). `b` starts at 0. A `tf.Variable` is a value TensorFlow may change in training.
-- `forward` is the neuron. `X @ w` is a matrix product: the 313 by 1 column of inputs times the 1 by 1 weight gives 313 predictions at once, the $\hat y = Xw$ of [All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), with the bias added separately instead of as a column of ones.
-- `mse_loss` squares each error and takes the mean:
+`tf.Variable` creates a value that TensorFlow may change during training. The weight `w` is a 1 by 1 matrix, initialized to a random number near 0 (normal distribution, mean 0, standard deviation 0.01). The bias `b` starts at 0.
+
+`forward` is the neuron. `X @ w` is a matrix product: 313 by 1 times 1 by 1 gives 313 predictions at once. This is $\hat{y} = Xw$ from the [matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), with the bias added separately instead of using a column of ones.
+
+`mse_loss` squares each error and takes the mean:
 
 $$
-L = \frac{1}{N} \sum_{i=1}^{N} (y_i - \hat y_i)^2
+L = \frac{1}{N}
+    \sum_{i=1}^{N}
+    (y_i - \hat{y}_i)^2
 $$
 
-with $N = 313$. This loss has no $\frac{1}{2}$, unlike the week's $J = \frac{1}{2N} \sum e_i^2$. Without the half, the slope of $e^2$ is $2e$ instead of $e$, so every gradient is twice as large as in [All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/): $\partial L / \partial w = -\frac{2}{N} \sum e_i x_i$. The notebook's learning rate of 0.05 therefore moves the weights exactly as far as a rate of 0.1 would with the half. The lowest point is the same either way.
+Here $N = 313$. Notice there is no $\frac{1}{2}$ in front. The earlier posts of this week used $J = \frac{1}{2N} \sum e_i^2$, where the half cancels the 2 that comes from the derivative of a square: the slope of $\frac{1}{2}e^2$ is $e$, while the slope of $e^2$ is $2e$. Without the half, every gradient is twice as large:
 
-## The training loop, and what GradientTape does
+$$
+\frac{\partial L}{\partial w}
+  = -\frac{2}{N}
+    \sum_{i=1}^{N} e_i x_i
+$$
+
+That means a rate of 0.05 with this loss moves the weights exactly as far as a rate of 0.1 with the half. The lowest point of the loss is the same either way.
+
+## The training loop, and what the tape does
 
 ```python
+X_train_tf = tf.constant(X_train_s, dtype=tf.float32)
+y_train_tf = tf.constant(y_train_s, dtype=tf.float32)
+
 eta = 0.05
 epochs = 200
 for epoch in range(1, epochs + 1):
@@ -141,16 +214,22 @@ for epoch in range(1, epochs + 1):
     b.assign_sub(eta * db)
 ```
 
-Each time round the loop, the neuron predicts all 313 training cars, the loss is measured, the two gradients are found, and both parameters take one step: `assign_sub` subtracts in place, so `w.assign_sub(eta * dw)` is `w -= eta * dw`, the update $w \leftarrow w - \eta\, \partial L / \partial w$. (The full cell also stores each loss and prints it at epoch 1 and every 20th epoch.)
+The first two lines turn the scaled training columns into TensorFlow arrays with fixed values. Each time round the loop the program predicts all 313 cars, measures the loss, finds both gradients, and moves both parameters once. `assign_sub` subtracts in place: `w.assign_sub(eta * dw)` is `w -= eta * dw`, which is $w \leftarrow w - \eta \, \partial L / \partial w$. Both gradients are found before either parameter moves. The full program also stores each loss and prints it at epoch 1 and every 20th epoch.
 
-`tf.GradientTape` does the calculus. Inside the `with` block it records every operation that touches `w` and `b`, as a list of steps. `tape.gradient(loss, [w, b])` then walks that list backwards and multiplies the local slope of each step, the chain rule of [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/). Working out derivatives this way, from a record of the computation, is called **automatic differentiation**. Every deep learning library has it, and it is backpropagation done for you.
+Is `tape.gradient` doing what it looks like? Yes: it works out the derivatives. Inside the `with` block, `tf.GradientTape` records every operation that involves `w` or `b`, in order. When `tape.gradient(loss, [w, b])` is called, it walks that record backwards, multiplying by the local slope of each operation. That is the [chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), applied automatically. The loss must be computed inside the block; outside it, nothing is recorded.
 
 ```figure
 tape
-What the tape records for this neuron. Solid arrows are the forward pass; dashed arrows go back, each carrying the local slope beside it. Multiplied together and summed over the rows, they give the gradient.
+Four boxes from inputs to loss, solid arrows down for the forward pass, dashed arrows up for the backward pass with the local slope beside each.
 ```
 
-So `tape.gradient` is built in, and it computes what [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) derived by hand. The same loop without TensorFlow, with the hand-derived gradients, is a few lines of NumPy:
+This is **automatic differentiation**: working out derivatives from a record of the computation. Every deep learning library has it. For a network's loss function it is [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), done for you. A [later post in the maths subject](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation/) covers automatic differentiation in full.
+
+Why learn the hand derivation, then? It shows what the call returns, and it lets a wrong gradient or a strange loss curve be recognised.
+
+### The same loop without TensorFlow
+
+The following code continues from the scaling step and needs only `import numpy as np`. It uses hand-derived gradients:
 
 ```python
 x, y = X_train_s[:, 0], y_train_s[:, 0]   # 313 standardized values each
@@ -159,32 +238,55 @@ for epoch in range(1, 201):
     y_hat = w * x + b                      # forward pass
     e = y - y_hat                          # target minus prediction
     loss = np.mean(e ** 2)                 # MSE, no half
-    dw = -2 * np.mean(e * x)               # post 02's -e*x, doubled for the missing half
-    db = -2 * np.mean(e)                   # post 02's -e, doubled
+    dw = -2 * np.mean(e * x)               # -e*x, doubled for the missing half
+    db = -2 * np.mean(e)                   # -e, doubled
     w -= eta * dw
     b -= eta * db
 ```
 
-Started from $w = 0.0128$, the TensorFlow run's first weight, it gives the same losses to the last digits. From $w = 0$, as written, the first loss is exactly 1.000, and the rest settle on the same 0.387881. The tape earns its keep in a network with many layers, where writing out every gradient by hand would take pages.
+Starting from $w = 0.0128$ (the first weight of the TensorFlow run, rounded), this produces the same printed losses, to within 0.0001. Starting from $w = 0$ as written, the first loss is exactly 1 (apart from rounding), and it settles at the same 0.387881.
+
+With one feature, `e * x` is an element-wise product of two arrays, so `X.T` is not needed. For any number of features, the [NumPy loop in the matrix form post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) handles the general case. The tape is worth it when there are many layers, where writing hand gradients would take pages.
 
 ## Epochs: one pass over the data
 
-An epoch is one pass over all the training rows, as in the perceptron runs of [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). How many updates an epoch holds depends on how often the weights move:
+An **epoch** is one pass over all the training rows: each row is used once. The word means the same thing as in the [perceptron runs](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). An update (also called a step or an iteration) is one change of the weights. An epoch is not the same thing as an update. How many updates fit in one epoch depends on how many rows are read before each move.
+
+| Method | Rows per update | Updates per epoch |
+| --- | --- | --- |
+| batch | all 313 | 1 |
+| one at a time | 1 | 313 |
+| mini-batch of 32 | 32 | 10 |
+
+For the mini-batch: 313 / 32 = 9.78, rounded up to 10, because nine full groups of 32 leave a last group of 25. Mini-batch gradient descent is covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/). The perceptron also processes one row at a time, but only the wrong rows change the weights.
 
 ```figure
 epochs
-The strip is the 313 training rows; a diamond marks one update of the weights. Batch descent updates once per epoch; updating after every row, as the perceptron and LMS rules do, gives 313 updates per epoch.
+A strip of training rows with one diamond at the end for batch descent, and a diamond under every row for one-at-a-time updates.
 ```
 
-The notebook uses batch descent, so one epoch is one update, and 200 epochs are 200 updates. The one-point example of [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) was one epoch of a data set with one row.
+This program uses batch descent, so one epoch means one update. Over 200 epochs that is 200 updates. The same 200 epochs done one at a time would be $313 \times 200 = 62{,}600$ updates. Every row is read once per epoch in each method, so the reading cost is about the same, but the number of updates is very different.
 
-To compare learning rates, each rate gets its own full run: start again from the same weights, train for the same 200 epochs, and compare the loss curves. This is the grid search of [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
+The [one-point example worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/) in the learning rate post had one row and one update, so it was one epoch of a data set with one row.
 
-Values such as 0.1, 0.01 and 0.001, taken from the first set that the same post gives, are common first tries because they have worked on many problems; they are habits, not standards. A rule of thumb says a small data set wants a small rate and a large one can take a larger rate. The scale of the features sets the safe range more directly: the loss is a mean, so adding rows does not by itself change how large a step is safe. On these standardized columns any rate below 1 settles, and above 1 the loss grows. With raw horsepower the numbers are very different. Without the half, the bowl's steepness in $w$ is twice the mean of $x^2$, and a step stays safe only while $\eta$ is below 2 divided by that steepness, that is below 1 over the mean of $x^2$. Horsepower values are around 100, so the mean of $x^2$ is about 10,000 and the rate would have to be below about 0.0001. The bowl is about 10,000 times less steep in $b$ (its input is always 1), so at such a rate each epoch moves the bias only a tiny part of the way, and it would take a very long time to settle. That is why the notebook standardizes first.
+When a new learning rate is tried, do the epochs start again? Yes. Each rate gets its own full run: same starting weights, same 200 epochs. The loss curves are then compared. This is [grid search](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/).
+
+Are there standard learning rates? Not really. Values like 0.1, 0.01, and 0.001 are common first tries, because they have worked on many problems. They are habits, not standards. A rough rule of thumb says small data, small rate; large data, larger rate. But it is not a law. The loss is a mean, so more rows of the same kind do not by themselves change how large a step is safe.
+
+What sets the safe range more directly is the scale of the features. With these standardized columns and this loss (without the half), any rate above 0 and below 1 settles. Above 1 the loss grows (shown below in the demo). With raw horsepower, the story is different:
+
+- The steepness of the loss bowl in $w$ (how fast its slope changes) is $2 \times \text{mean of } x^2$.
+- A step is safe only while $\eta$ is below $2 / \text{steepness}$, which is $1 / \text{mean of } x^2$.
+- Horsepower values sit around 100, so $x^2$ is around 10,000. The rate must be below about 0.0001.
+- The steepness in $b$ is only 2 (its input is always 1), about 10,000 times less. At so small a rate the bias moves a tiny part of the way each epoch: a very long time to settle.
+
+That is why both columns are standardized first.
 
 ## Reading the output
 
-| Epoch | Training MSE (standardized) |
+These are the losses saved in the notebook, as its own run printed them:
+
+| Epoch | Training MSE |
 | --- | --- |
 | 1 | 1.020252 |
 | 20 | 0.399420 |
@@ -192,47 +294,99 @@ Values such as 0.1, 0.01 and 0.001, taken from the first set that the same post 
 | 60 | 0.387883 |
 | 80 to 200 | 0.387881 |
 
-Each printed loss is measured before that epoch's update. Three things in this table can be explained exactly.
+Each loss is measured in standardized units, before that epoch's update. Three questions before the explanations: why does the loss start near 1? Why does it stop at 0.388? And why does it get there so fast?
 
-**Why it starts near 1.** At the start $w$ is almost 0 and $b$ is 0, so every prediction is about 0, which is the mean of the standardized MPG. The MSE of predicting the mean is the variance (the mean squared distance from the mean), and a standardized column has variance 1. It is 1.02 and not 1.00 because the random starting weight, about $+0.013$, tilts the line slightly the wrong way: more horsepower means fewer miles per gallon.
+### Why the loss starts near 1
 
-**Why it stops at 0.388.** For two standardized columns, the lowest MSE any straight line can reach is $1 - r^2$, where $r$ is the correlation coefficient: a number from $-1$ to 1 that measures how closely the points follow a straight line, and for standardized columns the mean of $x$ times $y$ (correlation in pictures: [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). Here $1 - r^2 = 0.388$ gives $r = -0.78$ on the training cars. The best weight is $w = r = -0.78$: one standard deviation more horsepower predicts 0.78 of a standard deviation less MPG, about 0.16 MPG less for each extra horsepower (the notebook's plotted line falls 29 MPG over 179 horsepower). The flat line is the lowest point of the bowl. Training has converged, and no learning rate or number of epochs can take a straight line lower. A rate that was too small would look different: a curve still sloping down at epoch 200.
+With $w$ near 0 and $b = 0$, every prediction is near 0, which is the mean of the standardized MPG column. The mean squared error of predicting the mean is the [variance](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/): the mean squared distance from the mean. For a standardized column the variance is 1.
 
-**How fast it gets there.** With standardized columns and $b$ at 0, the gradient is $\partial L / \partial w = 2(w - r)$, so one update gives
+The actual value is 1.02, not 1.00, because the random starting weight (about $+0.013$) tilts the line slightly the wrong way. More horsepower goes with fewer miles per gallon, so a small positive weight adds error.
+
+### Why the loss stops at 0.388
+
+The [correlation coefficient](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) $r$ is a number from $-1$ to 1 that measures how closely points follow a straight line, with the sign telling whether it rises or falls. For two standardized columns, $r$ equals the mean of $x$ times $y$.
+
+Both columns are standardized on the same rows, and $b = 0$. Let $L(w)$ be the training loss as a function of $w$ alone. Because the standardized columns have mean of $x^2$ equal to 1, mean of $y^2$ equal to 1, and mean of $xy$ equal to $r$, multiplying out the squared error gives:
 
 $$
-w_{new} - r = (1 - 2\eta)\,(w - r)
+\begin{aligned}
+L(w) &= 1 - 2rw + w^2 \\
+     &= (1 - r^2) + (w - r)^2
+\end{aligned}
 $$
 
-Each epoch multiplies the distance from the best weight by $1 - 2\eta$, here $0.9$, and the extra loss above 0.388, which is that distance squared, by $0.81$. The extra loss is 0.632 at epoch 1, 0.0115 at epoch 20 and 0.0002 at epoch 40, so the curve looks flat from about epoch 40, and by epoch 80 the loss no longer changes in six decimals. The same line explains the learning rate: $\eta = 0.5$ makes the factor 0 and lands on the best weight in one epoch, $\eta = 1$ makes it $-1$ and the weight swings from side to side for ever, and any rate above 1 makes the distance grow.
+The second line comes from completing the square. The first part, $1 - r^2$, is a constant. The second part, $(w - r)^2$, is 0 when $w = r$ and positive everywhere else. So the best weight is $w = r$, and the lowest MSE any straight line can achieve on these training rows is $1 - r^2$.
 
-**The test error.** On the 79 test cars, with predictions turned back into MPG, the MSE is 22.15 MPG squared. Its square root, the RMSE ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)), is 4.7: a typical prediction is about 4.7 MPG off. The training figure of 0.388 is in standardized units, so the two numbers cannot be compared as they stand. What 0.388 does say is that the line leaves about 39 percent of the training cars' MPG variance unexplained, so it explains about 61 percent of it.
+Setting $1 - r^2 = 0.388$ gives $r^2 = 0.612$ and $r = -0.78$ on the training cars (negative because the line falls). In words: one standard deviation more horsepower predicts 0.78 of a standard deviation less MPG. In raw units that is about 0.16 MPG less per extra horsepower. The plotted line falls roughly 29 MPG over 179 horsepower.
+
+The flat part of the loss curve is the bottom of the bowl. Training has **converged**: no learning rate and no number of epochs will take a straight line lower on these rows. A rate that is too small looks different; the curve would still be sloping down at epoch 200.
+
+### How fast it gets there
+
+The slope of the loss with respect to $w$ is $\partial L / \partial w = 2(w - r)$. After one update:
+
+$$
+\begin{aligned}
+w_{\text{new}} - r
+  &= w - 2\eta(w - r) - r \\
+  &= (1 - 2\eta)(w - r)
+\end{aligned}
+$$
+
+Each epoch multiplies the distance from the best weight by $1 - 2\eta$. At $\eta = 0.05$ that factor is 0.9. The extra loss above 0.388 is that distance squared, so it is multiplied by $0.9^2 = 0.81$ each epoch. The extra loss is 0.632 at epoch 1, 0.0115 at epoch 20, and 0.0002 at epoch 40. The curve looks flat from about epoch 40, and by epoch 80 there is no change in six decimal places.
+
+The same formula explains what happens at other learning rates (with these standardized columns and the loss without the half):
+
+- $\eta = 0.5$: factor is 0, so the weight reaches the best value in one epoch.
+- Between 0.5 and 1: factor is negative, so $w$ crosses the best weight each time, but the oscillations shrink and it still settles.
+- $\eta = 1$: factor is $-1$, so $w$ swings from side to side forever and the loss is stuck.
+- Above 1: the distance grows each epoch, and the loss diverges.
+
+With the half in the loss, the factor becomes $1 - \eta$ instead of $1 - 2\eta$.
+
+### The test error
+
+The 79 test cars are predicted, and the predictions are turned back to MPG with `inverse_transform`. The test MSE is 22.15 MPG squared. Taking the square root gives the [RMSE](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/): 4.7 MPG. A typical prediction is about 4.7 MPG off.
+
+The training loss of 0.388 is in standardized units, so 0.388 and 22.15 cannot be compared directly. What 0.388 tells you is that the line leaves about 39 percent of the [variance](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) of the training cars' MPG unexplained, and explains about 61 percent.
 
 ## The two plots
 
 ```figure
 loss
-The training loss over 200 epochs, from the notebook's printed values. It falls fast from 1.020, looks flat on the dashed line at 0.388 from about epoch 40, and stops changing at six decimals from epoch 80.
+Training MSE over 200 epochs, with the notebook's printed values as rings, falling from 1.020 to the dashed line at 0.388 by about epoch 40.
 ```
 
-The curve is flat long before epoch 200, so training could have stopped much earlier; when to stop is part of [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#when-to-stop).
+The curve is flat long before epoch 200. Training could have stopped much earlier. When to stop is covered in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/).
 
 ```figure
 fit
-Test cars as dots, made up with the shape of the notebook's plot, and the best straight line through them. The cars level off at about 14 MPG at high horsepower, where the line keeps falling. The notebook's own line is steeper and ends near 4 MPG.
+Made-up cars with the best straight line through them, showing that the line underpredicts at high horsepower.
 ```
 
-The notebook's line runs from about 33 MPG at 46 horsepower to about 4 MPG at 225. No test car does under about 10 MPG: the test cars level off at 12 to 15 MPG at high horsepower, so there the line predicts far too low. The points follow a curve, and one neuron with the identity activation can only draw straight lines. Following the curve needs a bend: an activation function and a hidden layer ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/)); week 6 trains such networks. Adding horsepower squared as a second input would also work, as polynomial regression does ([When a line does not fit](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)).
+The figure's cars are made up. At 229 horsepower the car does 14 MPG but the line says 8: 6 MPG too low.
 
-## Back to the perceptron notebook
+The line in the program's own plot runs from about 33 MPG at 46 horsepower down to about 4 MPG at 225, steeper than in the figure. No test car does much under 10 MPG, and at high horsepower the test cars level off at 12 to 15 MPG while the line keeps falling.
 
-Week 2's notebook trained a perceptron with its own rule on three logic gates. OR was learned in 5 epochs and AND in 7. XOR was never learned: after 100 epochs it predicted 1, 0, 0, 0 for targets 0, 1, 1, 0, right on one input of four, an accuracy of 0.25 ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) and [XOR, the limit of one line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). Set beside it, the Auto MPG notebook uses the gradient descent rule: its error can be any size, and each step comes from the slope of the loss, which is what lets the same method train the hidden layers that XOR needs.
+The points follow a curve, and one neuron with the identity can only draw a straight line. More training does not help. A curve needs a bend, which requires an [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) and a [hidden layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/). Such networks are trained in [week 6](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/). Another way is to add horsepower squared as a second input, turning it into [polynomial regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/).
 
-## Try it: one neuron, trained live
+## Beside the perceptron program of week 2
 
-The demo trains the same neuron on 34 made-up cars with the shape of the Auto MPG data, standardized as in the notebook, with the same loss and batch updates, starting from $w = 0$ and $b = 0$. The upper panel shows the cars and the line, in horsepower and MPG. The lower panel shows the training MSE after each epoch, with the lowest a straight line can reach as a dashed line. A new learning rate starts the run again.
+That [program](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) used the perceptron rule on three [gates](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/). OR learned in 5 epochs, AND in 7. [XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) never learned: after 100 epochs it predicted 1, 0, 0, 0 for targets 0, 1, 1, 0. One of four right, accuracy 0.25. No derivative appears anywhere in that program.
 
-Tap "20 epochs" a few times at the notebook's rate of 0.05 and watch the loss flatten on the dashed line. Before trying 0.5, 1 and 1.5, use the factor $1 - 2\eta$ above to predict what each will do. Then try 0.001, which is still far from the bottom after 200 epochs.
+The car program uses the gradient descent rule. The error can be any size, and each step follows the slope of the loss. The same method can train the [hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) that XOR needs.
+
+## Try it
+
+The demo below runs the same neuron on 34 made-up cars (standardized the same way, same loss, batch updates), starting from $w = 0$ and $b = 0$. The upper panel shows the cars and the line in horsepower and MPG, with a dashed line for the starting fit at the mean. The lower panel shows the training MSE after each epoch, with a dashed line at the lowest value a straight line can reach.
+
+Controls: a learning rate track from 0.001 to 1.5 with "lower" and "higher" buttons, then "1 epoch", "20 epochs", and "start again". Picking a new rate starts the run over. The maximum is 200 epochs.
+
+Try a rate of 0.05 first. Tap "20 epochs" a few times and watch the loss flatten on the dashed line.
+
+Before trying 0.5, 1, and 1.5, predict what each one will do from the factor $1 - 2\eta$. The answers are below the demo.
+
+Then try 0.001: even after 200 epochs the loss is still far from the bottom (MSE about 0.63).
 
 ```js canvas title="One neuron, trained live" size=340x524 hide-code
 // One linear neuron trained by batch gradient descent, as in the
@@ -527,35 +681,64 @@ function draw() {
 draw();
 ```
 
-The made-up cars are a little closer to a straight line than the real ones, so their lowest MSE is about 0.33 instead of 0.388. Everything else behaves as the factor $1 - 2\eta$ says: below 1 the line settles, at exactly 1 it swings for ever between two slopes with the MSE stuck at 1, and above 1 it runs away.
+The made-up cars sit a little closer to a line than the real data, so the lowest MSE is about 0.33, not 0.388. At rate 0.5 the weight reaches the best value in one epoch. At 1 the weight swings forever between two slopes and the MSE is stuck at 1. At 1.5 the factor is $-2$, so the distance from the best weight doubles each epoch and the loss runs away.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x_i$, $y_i$, $\hat{y}_i$ | "x i", "y i", "y hat i": input, target, prediction of example $i$ |
+| $e_i$ | "e i": the error, target minus prediction |
+| $w$, $b$ | "w", "b": the weight, the bias |
+| $z$ | "z": the weighted sum, before the step |
+| $N$, $d$ | "capital N", "d": number of examples, number of inputs |
+| $\eta$ | "eta": the learning rate |
+| $\leftarrow$ | "becomes" |
+| $L_i$ | "L i": loss of one example, half its squared error |
+| $L$ | "L": the program's loss, mean squared error, no half |
+| $J$ | "J": the cost of the earlier posts, with the half |
+| $\partial L / \partial w$ | "partial L by partial w": slope of the loss as only $w$ changes |
+| $r$ | "r": the correlation coefficient |
 
 ## What to remember
 
-- The perceptron rule, $w \leftarrow w + \eta(y_i - \hat y_i)x_i$, has the same form as gradient descent for one linear neuron applied one example at a time, the LMS (Widrow-Hoff) rule. Batch gradient descent adds the term over all $N$ examples and divides by $N$.
-- The difference is the output. A perceptron's step makes the error $-1$, 0 or 1 and has slope 0, so its rule cannot come from the slope of a loss. Gradient descent needs slopes, and with them it trains any network.
-- An epoch is one pass over the training rows: one update in batch descent, one update per row in the perceptron and LMS rules.
-- `tf.GradientTape` records the forward pass and runs the chain rule backwards: automatic differentiation. `assign_sub` is the update.
-- The notebook's loss is MSE without the half, so its gradients are doubled and $\eta = 0.05$ acts like 0.1 with the half.
-- Its training MSE starts near 1 (predicting the mean of a standardized column) and stops at $1 - r^2 = 0.388$, the lowest any line can reach: that flat curve is convergence. Its test RMSE is 4.7 MPG.
-- One neuron draws a straight line; the cars follow a curve, which needs a bend.
+- The perceptron rule has the same formula as gradient descent on one linear neuron, one example at a time (the LMS or Widrow-Hoff rule). In batch form: sum over all $N$, divided by $N$.
+- The difference is the output. The step function gives error $-1$, 0 or 1, with slope 0, so the rule cannot come from the slope of the squared error. Gradient descent needs slopes, and with them it trains deep networks.
+- An epoch is one pass over the training rows. Batch: 1 update per epoch. One at a time: one update per row.
+- `tf.GradientTape` records the forward pass and runs the chain rule backwards: automatic differentiation. `assign_sub` is the update step.
+- A loss without the half doubles the gradients. A rate of 0.05 acts like 0.1.
+- Fit the scaler on the training rows only.
+- With standardized columns: training MSE starts near 1, stops at $1 - r^2$ (here 0.388). Flat there means converged. Test RMSE: 4.7 MPG.
+- Each epoch multiplies the distance from the best weight by $1 - 2\eta$.
+- One neuron draws a straight line. These cars follow a curve.
 
 ## Test yourself
 
-1. A linear neuron has $w = 0.5$, $b = 1$ and $\eta = 0.1$. It sees one example, $x = 2$, $y = 4$. Apply one LMS update and check that the new prediction is closer to 4. Then a perceptron with the same weights and the same $\eta$ sees the same $x$ with target 0: apply its rule, and say why that step could not come from gradient descent on the squared error.
-2. The notebook trains on 313 rows for 200 epochs. How many times are the weights updated? How many times would they be updated if the same 200 epochs were run with the LMS rule?
-3. Three runs end like this: (a) the loss is still falling steadily at epoch 200; (b) the loss has been flat at 0.388 since epoch 60; (c) the loss rises every epoch. Match each to a learning rate that is too small, a run that has converged, and a rate that is too large, and say what to change in each case.
-4. Someone adds the $\frac{1}{2}$ to `mse_loss` and keeps $\eta = 0.05$. What happens to the gradients, to the lowest point, and to the speed of training? Which learning rate would give back the original run?
-5. The training loss starts at 1.020, not at 1.000. Using the floor of 0.388 and the best weight $r = -0.78$, explain the extra 0.02, and say what the first loss would be from $w = 0$.
-6. Draw from memory the chain that the tape records for one neuron, from $w$, $x$ and $b$ to the loss. Write the local slope beside each backward arrow, and multiply them to get $\partial L / \partial w$ for one row.
+**1.** A linear neuron has $w = 0.5$, $b = 1$, $\eta = 0.1$. One example: $x = 2$, $y = 4$. Apply one LMS update. Is the new prediction closer to 4? Then take a perceptron with the same $w$, $b$, $\eta$, and $x = 2$, but target 0. Apply its rule. Why could that step not come from gradient descent on the squared error?
+
+**2.** 313 rows, 200 epochs, batch descent. How many updates? The same 200 epochs with the LMS rule?
+
+**3.** Three runs of this program produce three loss curves. (a) The loss is still falling steadily at epoch 200. (b) The loss has been flat at 0.388 since about epoch 60. (c) The loss rises every epoch. Match each to: rate too small, converged, rate too large. What would you change in each case?
+
+**4.** Someone adds the half to `mse_loss` but keeps $\eta = 0.05$. What happens to the gradients? The lowest point? The speed of convergence? Which rate gives back the original run?
+
+**5.** The training loss starts at 1.020, not 1.000. Use the lowest value 0.388 and the best weight $r = -0.78$ to explain the extra 0.02. What would the first loss be starting from $w = 0$?
+
+**6.** From memory, draw the chain the tape records for one neuron, from $w$, $x$, $b$ to the loss. Write the local slope beside each backward arrow. Multiply them to get $\partial L / \partial w$ for one row.
 
 > **Answers.**
 >
-> 1. LMS: $\hat y = 0.5 \times 2 + 1 = 2$ and $e = 4 - 2 = 2$, so $w = 0.5 + 0.1 \times 2 \times 2 = 0.9$ and $b = 1 + 0.1 \times 2 = 1.2$. The new prediction is $0.9 \times 2 + 1.2 = 3.0$, closer to 4. Perceptron: $z = 2 \ge 0$, so $\hat y = 1$ and $e = 0 - 1 = -1$, giving $w = 0.5 - 0.1 \times 2 = 0.3$ and $b = 1 - 0.1 = 0.9$. Now $z = 1.5$, still at least 0, so the answer is still 1 and later passes keep correcting it. The step's slope is 0 on both sides of the jump, so the chain of slopes through it is 0 and gradient descent would not move the weights at all ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)).
-> 2. Batch descent updates once per epoch: 200 updates. The LMS rule updates after every row: $313 \times 200 = 62{,}600$ updates.
-> 3. (a) Too small a rate: raise it, or run longer. (b) Converged: 0.388 is the lowest MSE a straight line can reach here, so more epochs or a different rate change nothing; a better fit needs a different model. (c) Too large a rate: lower it (for these standardized columns, below 1).
-> 4. The gradients halve. The lowest point does not move, since halving every value of the loss leaves the same best $w$ and $b$. Each step is half as long, so training is slower: the distance to the best weight shrinks by $1 - \eta = 0.95$ per epoch instead of 0.9. A rate of 0.1 gives back the original run.
-> 5. The extra loss above the floor is the distance from the best weight, squared. The starting weight is about $+0.013$, on the wrong side of 0, so the distance is $0.0128 + 0.782 = 0.795$ and the extra loss is $0.795^2 \approx 0.632$: $0.388 + 0.632 = 1.020$. From $w = 0$ the distance is 0.78, the extra loss is $r^2 = 0.612$, and the first loss is $0.388 + 0.612 = 1$ exactly, the variance of a standardized column.
-> 6. Forward: $w, x, b \to \hat y = wx + b \to e = y - \hat y \to L = e^2$ (for one row of the notebook's loss). Backward slopes: $\partial L / \partial e = 2e$, $\partial e / \partial \hat y = -1$, $\partial \hat y / \partial w = x$ (and $\partial \hat y / \partial b = 1$). Product: $\partial L / \partial w = 2e \times (-1) \times x = -2ex$. Averaged over the $N$ rows, this is $-\frac{2}{N}\sum e_i x_i$. With the week's $\frac{1}{2}e^2$ it is $-e x$, as in [Gradient descent for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).
+> **1.** LMS: $\hat{y} = 0.5 \times 2 + 1 = 2$, $e = 2$. New weights: $w = 0.5 + 0.1 \times 2 \times 2 = 0.9$, $b = 1 + 0.1 \times 2 = 1.2$. New prediction: $0.9 \times 2 + 1.2 = 3.0$, closer to 4. Perceptron: $z = 0.5 \times 2 + 1 = 2 \ge 0$, so $\hat{y} = 1$, $e = 0 - 1 = -1$. New weights: $w = 0.5 + 0.1 \times (-1) \times 2 = 0.3$, $b = 1 + 0.1 \times (-1) = 0.9$. Now $z = 0.3 \times 2 + 0.9 = 1.5 \ge 0$, still predicts 1: more corrections are needed on later passes. The step function has [slope 0 on both sides of the jump](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), so the chain rule gives 0 and gradient descent would not move the weights.
+>
+> **2.** 200 updates, one per epoch. With LMS: $313 \times 200 = 62{,}600$, one per row per epoch.
+>
+> **3.** (a) Rate too small: raise it, or run more epochs. (b) Converged: 0.388 is the lowest MSE of a straight line on these rows. More epochs or a different rate change nothing. A better fit requires a different model. (c) Rate too large: lower it. For these standardized columns it must be below 1.
+>
+> **4.** Gradients are halved. The lowest point does not move: every loss value is halved, but the same $w$ and $b$ minimize it. Convergence is slower: the distance from the best weight shrinks by $1 - \eta = 0.95$ per epoch instead of $1 - 2\eta = 0.9$. A rate of 0.1 gives back the original run.
+>
+> **5.** Extra loss above the lowest equals the distance from the best weight, squared. Starting at about $+0.0128$, on the wrong side of 0 from $r = -0.78$, the distance is $0.0128 + 0.7824 = 0.795$. Squared: $0.795^2 \approx 0.632$. Total: $0.388 + 0.632 = 1.020$. From $w = 0$: distance is $0.7824$, squared is $0.612$, total is $0.388 + 0.612 = 1.000$, the variance of a standardized column.
+>
+> **6.** Forward: $\hat{y} = wx + b$, then $e = y - \hat{y}$, then $e^2$. Backward local slopes: $2e$ (from the square), then $-1$ (from the subtraction), then $x$ for $w$ and 1 for $b$. Product for one row: $-2ex$. Mean over all $N$ rows: $-\frac{2}{N} \sum e_i x_i$. With $\frac{1}{2}e^2$ in the loss: $-ex$ ([chain rule post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)).
 
 ## Figures
 
@@ -593,7 +776,7 @@ The made-up cars are a little closer to a straight line than the real ones, so t
   <text class="fig-text" x="224" y="16" text-anchor="middle">identity</text>
   <path class="fig-line" d="M164 70 H284 M224 28 V112"/>
   <path class="outputs-fn" d="M184 110 L264 30"/>
-  <text class="fig-note" x="238" y="96">slope 1</text>
+  <text class="fig-note" x="238" y="102">slope 1</text>
   <text class="fig-note" x="284" y="84" text-anchor="end">z</text>
   <text class="fig-note" x="224" y="136" text-anchor="middle">ŷ = z, any number</text>
 </svg>
@@ -737,7 +920,7 @@ The made-up cars are a little closer to a straight line than the real ones, so t
 ```
 
 ```html figure=fit
-<svg viewBox="0 0 300 200" role="img" aria-label="Thirty-four made-up test cars, horsepower from 51 to 229 against MPG from 10 to 38, falling steeply at first and levelling off at about 14 MPG at high horsepower. The best straight line falls from about 32 MPG at 51 horsepower to about 8 at 229. At 229 horsepower the car does 14 MPG and the line predicts 8: 6 MPG too low.">
+<svg viewBox="0 0 300 204" role="img" aria-label="Thirty-four made-up test cars, horsepower from 51 to 229 against MPG from 10 to 38, falling steeply at first and levelling off at about 14 MPG at high horsepower. The best straight line falls from about 32 MPG at 51 horsepower to about 8 at 229. At 229 horsepower the car does 14 MPG and the line predicts 8: 6 MPG too low.">
   <style>.fit-dot { fill: var(--fg); } .fit-line { fill: none; stroke: var(--accent); stroke-width: 2; } .fit-gap { fill: none; stroke: var(--fg); stroke-width: 1; }</style>
   <path class="fig-line" d="M44 168.5 H288 M44.5 168 V16"/>
   <text class="fig-note" x="38" y="138" text-anchor="end">10</text>
