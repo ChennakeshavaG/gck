@@ -1,83 +1,135 @@
 ---
-title: "[Draft] Three kinds of learning"
+title: "Three kinds of learning"
 date: 2026-10-24
-description: "The kind of learning follows from the data: examples that carry their answers give supervised learning, examples without answers give unsupervised learning, and rewards or penalties for actions give reinforcement learning."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Supervised, unsupervised and reinforcement learning, sorted by how much the learner is told about the right answers."
 ---
 
-A learner can be given the right answer for every example, no answers at all, or only a score for what it does. How much the data tells it about the right answers is called the level of supervision, and it sorts machine learning into three main kinds.
+Before you pick a method, you need to answer one question: what does the data tell the learner about the right answers?
+
+There are three cases. The right answer is given for every example. No answers are given at all. Or the learner only receives a score for what it does. The amount of guidance the learner gets is called the **level of supervision**, and it sorts machine learning into three main kinds.
+
+- **Supervised learning.** Every example comes with its right answer.
+- **Unsupervised learning.** The examples have no answers. The learner looks for structure in them, such as groups of similar rows.
+- **Reinforcement learning.** There is usually no prepared set of examples. The learner acts, and receives a reward or a penalty for what happens.
+
+This subject covers mostly the first two.
+
+A quick reminder of terms from the first post: a row in the data is a [sample](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a column is a [feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), and the answer column is the [label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).
 
 ```figure
 kinds
-The three kinds, one per row, with three of the four customers from the table below as the data. Only supervised learning has a label column; reinforcement learning has no table, each arrow leads to the next step, and a score, good or bad, takes the place of the label as what the learner is told.
+The three kinds, one per row, using customers 1 to 3 of the customer table further down. Only supervised learning has a label column. Reinforcement learning has no table: each arrow leads to the next step, and a score takes the place of the label.
 ```
-
-In **supervised learning**, every example comes with its right answer. In **unsupervised learning**, the examples have no answers, and the learner looks for structure in them, such as groups of similar rows. In **reinforcement learning**, there is no set of examples at the start: the learner acts, and receives a reward or a penalty for what happens. Most of this subject is about the first two kinds. Their data is a table, as in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a row is a sample, a column is a feature, and the answer column is the label.
 
 ## Supervised: every row has its answer
 
-Learning is supervised when every sample has a label and the learner learns from those labels. Such data is called **labelled data**. The student table in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is labelled, since its Result column says pass or fail for every student, and so is a table of tumours, each marked benign or malignant.
+Learning is supervised when two things hold: every training sample has a label, and the learner learns from those labels. Data in which the samples have their label is called **labelled data**.
+
+Two examples: the [student table](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), where the Result column says pass or fail for each student, and a table of tumours, where each row is marked benign or malignant.
+
+Consider student S2, who scored 30, 45 and 38 in maths, physics and chemistry. Those marks go into the [model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), which answers "pass". But the label in the table says "fail". The model's answer and the label are different, so the model is changed so that its answer comes closer to the label.
 
 ```figure
 supervise
-One training step on student S2, whose marks in maths, physics and chemistry are 30, 45 and 38. The model's answer is compared with the label, and the model is changed to come closer to it.
+One training step on student S2.
 ```
 
-The learning algorithm, the procedure training runs, does this for every sample. The labels act like a supervisor who knows the right answer to every practice example, which is where the name comes from. [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) takes this further, for labels that are a category or a number.
+A [learning algorithm](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is the procedure that runs training. Many learning algorithms repeat this step over all the samples; some fit all the rows at once. What they have in common is that the labels say what the answers should be.
+
+The name comes from the idea that the labels act like a supervisor who knows the right answer to every practice example.
+
+A label can be a [category or a number](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): "pass" and "fail" are categories, while a predicted price would be a number.
 
 ## Unsupervised: no answer column
 
-Learning is unsupervised when the table has no label, and such data is called **unlabelled data**. Here are four customers of a retailer, with amounts in rupees:
+In unsupervised learning the table has no label, and the learner works from the features alone. Data with no label is called **unlabelled data**.
 
-| Family income a year | Visits a month | Spent a month | Zip code |
-| --- | --- | --- | --- |
-| 11,50,000 | 4 | 8,000 | 500078 |
-| 6,00,000 | 2 | 1,500 | 500032 |
-| 24,00,000 | 9 | 11,000 | 500081 |
-| 9,00,000 | 8 | 3,000 | 500078 |
+Here are four customers of a retailer, with amounts in rupees:
 
-No column says what kind of customer each one is, or how many kinds there are. Before looking at the figure, split the four into two groups.
+| No. | Visits a month | Spent a month |
+| --- | --- | --- |
+| 1 | 4 | 8,000 |
+| 2 | 2 | 1,500 |
+| 3 | 9 | 11,000 |
+| 4 | 8 | 3,000 |
+
+The same table has two more columns, shown separately so that they fit on a phone:
+
+| No. | Family income a year | Zip code |
+| --- | --- | --- |
+| 1 | 11,50,000 | 500078 |
+| 2 | 6,00,000 | 500032 |
+| 3 | 24,00,000 | 500081 |
+| 4 | 9,00,000 | 500078 |
+
+The number (No.) only names the row, so these are customers 1 to 4. No column says what kind of customer each one is, or how many kinds there are.
+
+Try splitting the four into two groups before reading on. You will likely find more than one good answer.
 
 ```figure
 customers
-Two features give two splits: by spending, customers 1 and 3 go together, and by visits, customer 4 joins customer 3. The dots are numbered by their rows in the table, and the group names are a person's, not the method's.
+Four customers on two number lines, grouped differently each time.
 ```
 
-Both splits are reasonable, and nothing in the data says which one is right, so the learner gets no feedback from outside. Finding groups like these among thousands of rows is called **clustering**. A clustering method judges a grouping by its own measure, such as how close the rows in each group are to one another, and a person then reads the groups and decides what they mean. [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) shows how, and [Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/) continues it in week 2.
+By spending, customers 2 and 4 (1,500 and 3,000 rupees) are low spenders, while customers 1 and 3 (8,000 and 11,000 rupees) are big spenders. By visits, customers 2 and 1 (2 and 4 visits) come seldom, while customers 4 and 3 (8 and 9 visits) come often. Notice that customer 4 changes sides: a low spender, but a frequent visitor. And the group names, "low spenders" and "big spenders", are given by a person, not by the method.
 
-Real data seldom arrives with its label marked, so the person working on the problem decides which column is the answer. If no column can serve, there are two choices: add a label, or use unsupervised learning. With a label such as "big" or "low" written against every customer, like the label column in the opening figure, predicting the kind of a new customer would be supervised learning. The kind of learning follows from the data and the question being asked.
+Both splits are reasonable. Nothing in the data says which one is right, so the learner gets no feedback from outside.
 
-## Sorting buttons
+**Clustering** is the task of finding groups of similar rows, like these, usually among thousands of rows. It is one kind of unsupervised learning, and the best known. A clustering method judges a grouping by its own measure, such as [how close the rows in each group are to one another](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). A person then reads the groups and [decides what they mean](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/).
 
-A heap of buttons shows the same difference.
+## Choosing the answer column
+
+Real data seldom arrives with its label marked. The person working on the problem decides which column is the answer.
+
+If no column can serve, there are two choices: add a label, or use unsupervised learning.
+
+Take the same customer table and write "big" or "low" against every customer. That added column is the label column shown in the supervised row of the first figure. Predicting the kind of a new customer is now supervised learning.
+
+So the kind of learning follows from the data and the question asked, not from the subject of the table.
+
+## Another way to see the difference
+
+Think of a heap of buttons in two colours and two shapes.
 
 ```figure
 buttons
-The cups are marked by colour, so each button has one right cup whatever its shape. With no cups, the heap can be split by colour or by shape, and nothing says which split was wanted. Filled and hollow stand for two colours.
+Sorting buttons with and without marked cups.
 ```
 
-Learning from labelled data is like practising on buttons whose right cup is known, then sorting new buttons the same way. Nobody says what the groups in the heap should be, or how many, which is why a person judges the groups an unsupervised method finds.
+In supervised learning, there are two cups, each marked by colour. Each button has one right cup, whatever its shape: a filled round button and a filled square button both go in the filled cup.
+
+In unsupervised learning, there are no cups. The heap of four buttons can be split by colour (filled against hollow) or by shape (round against square). Nothing says which split was wanted.
+
+Labelled data is like practising on buttons whose right cup is known, then sorting new buttons the same way. With the heap, nobody says what the groups should be, or how many. That is why a person has to judge the groups an unsupervised method finds.
 
 ## Reinforcement: acting and being scored
 
-In reinforcement learning there is no table collected in advance. The learner makes its own experience by acting, and finds out what to do by trial and error: it tries an action, gets a reward if the result was good or a penalty if it was bad, and over many tries does more of what earns rewards. A reward reinforces the behaviour that earned it, which is where the name comes from. The checkers program in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) learns this way, from the wins and losses of games against itself.
+Reinforcement learning looks different from the first two. There is no table collected in advance, in the usual form. The learner makes its own experience by acting.
 
-A lab rat shows the parts. When the light in its cage is green and the rat runs in its wheel, it gets sugar water; if it does not run, it gets nothing. Nobody explains the rule, and after many tries the rat runs whenever the light is green.
+The core idea is **trial and error**: the learner tries an action. A good result brings a reward. A bad result brings a penalty. Over many tries the learner does more of what earns rewards.
+
+The name comes from psychology: a reward reinforces (makes more likely) the behaviour that earned it.
+
+The [checkers program](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) learns this way, from wins and losses of games against itself.
+
+A simpler example: a lab rat has a light in its cage. When the light turns green and the rat runs in its wheel, it gets sugar water. If it does not run, nothing happens. Nobody explains the rule. After many tries, the rat runs whenever the light is green.
 
 ```figure
 rat
-The rat acts on its cage; the cage shows it the light and sends back a reward, and the loop repeats. Nobody tells the rat to run when the light is green: it learns that from the rewards.
+The loop between the agent and its environment.
 ```
 
-Six terms describe a problem of this kind:
+Six terms describe any reinforcement learning problem:
 
-- The **agent** is the learner: the one that acts.
-- The **environment** is everything the agent acts on and gets a response from.
-- An **action** is one thing the agent can choose to do.
-- A **reward** is a number the agent receives after an action, which scores the result: positive for a good result, and zero for getting nothing. Whoever sets up the problem turns each result into a number, such as +1 for sugar water.
-- A **penalty** is a negative reward, for an action with a bad result.
-- The **goal** is the largest total reward, added up over all of the agent's actions.
+- **Agent.** The learner, the one that acts.
+- **Environment.** Everything the agent acts on and gets a response from.
+- **Action.** One thing the agent can choose to do.
+- **Reward.** A number the agent receives after an action, scoring the result. Positive for a good result, zero for getting nothing. Whoever sets up the problem turns each result into a number, such as +1 for sugar water.
+- **Penalty.** A negative reward, for a bad result.
+- **Goal.** The largest total reward, added up over all of the agent's actions. Not the largest single reward.
 
-A child sorting shapes onto mats, one mat for each shape, is a second example. When a shape goes on the right mat her teacher says "good job", and when it goes on the wrong one the teacher tells her it is wrong.
+A second example: a child sorts shapes onto mats, one mat for each shape. Right mat: the teacher says "good job". Wrong mat: the teacher tells her it is wrong.
 
 | Term | Lab rat | Child sorting shapes |
 | --- | --- | --- |
@@ -88,65 +140,101 @@ A child sorting shapes onto mats, one mat for each shape, is a second example. W
 | Penalty | None: not running earns zero | Told it is wrong |
 | Goal | The most sugar water | Every shape sorted right |
 
-This subject introduces only these terms for now; [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) in week 2 gives more examples.
+The child's goal in reward terms: the most "good job"s, which means every shape sorted right.
+
+These are the only terms for now. [More examples come in week 2](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/).
 
 ## What a reward tells the learner
 
-The child puts a circle on the square mat, and the teacher says it is wrong. Before looking at the figure, say what she now knows about where the circle goes.
+Suppose the child puts a circle on the square mat, and the teacher says it is wrong. What does she now know about where the circle goes?
+
+Only that it is not the square mat.
 
 ```figure
 feedback
-The same mistake with two kinds of feedback. The answer shows the right mat; a score rules out only the mat that was tried.
+The same mistake, two kinds of feedback.
 ```
 
-The feedback in reinforcement learning is a score: it says how good or bad an action was, and it does not say what the right action would have been. A teacher who moved each misplaced shape to its right mat would be giving the answer, the supervised kind of feedback. In testing terms, supervised feedback is an assertion that shows the expected value beside the actual one, and a reward is a check that reports a score without the expected value.
+Reinforcement feedback is a score: how good or bad the action was. It does not say what the right action would have been. If the teacher had moved each misplaced shape to its right mat, that would be giving the answer, which is supervised feedback.
+
+A useful way to remember the difference, in software testing terms: supervised feedback is like an assertion that shows the expected value beside the actual one. A reward is like a check that reports a score without the expected value.
 
 ## Delayed feedback
 
+A reward does not always come right away. **Delayed feedback** is a reward that arrives long after the action that earned it.
+
 ```figure
 delayed
-The rat's reward follows its action at once. In checkers the only score may be the result at the end; the line with end ticks measures how long after the deciding move it comes.
+Two timelines showing immediate and delayed feedback. The line with end ticks measures how long after the deciding move the win comes.
 ```
 
-A reward that comes long after the action that earned it is called **delayed feedback**. The rat's reward comes at once; a checkers win can come many moves after the move that decided it. Delayed feedback is harder to learn from, because the learner has to work out which earlier move earned the reward.
+The rat gets its sugar water straight after running. But in checkers, the only score may be the result at the end of the game. The deciding move might have been the third, yet the win comes only after the twelfth.
+
+Delayed feedback is harder to learn from, because the learner has to work out which earlier action earned the reward. It is possible in reinforcement learning, but not required: the rat's reward comes at once.
 
 ## Semi-supervised learning
 
+What if only some of your rows have a label?
+
+**Semi-supervised learning** learns from a table in which a few samples have a label and most do not, using both. It sits between supervised and unsupervised learning.
+
 ```figure
 levels
-The same ten rows with all, a few or none of them labelled. A labelled row is drawn as its class, a triangle or a square, and an unlabelled row as a dot.
+The same ten rows, labelled in three different amounts. A labelled row is drawn as its class, a triangle or a square, and an unlabelled row as a dot.
 ```
 
-**Semi-supervised learning** sits between the first two kinds: it learns from a table in which a few samples have a label and most do not. This case is common, because a label usually has to be written by a person, which takes time and money. In the spam example of [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), only some of the emails carry a label. Semi-supervised methods combine supervised and unsupervised learning, so that the unlabelled samples are used as well; one common way spreads the few labels to similar unlabelled rows. Reinforcement learning is not on this scale, since it is given scores, not labels. This subject does not teach these methods in depth; [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/) in week 2 shows one example, brain scans that are costly to label.
+This case is common, because a label usually has to be written by a person, which takes time and money. The [partly labelled spam emails](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) are a good example: only some of the emails carry a label.
+
+Methods for semi-supervised learning combine supervised and unsupervised techniques, so the unlabelled samples are used as well. One common way is to spread the few labels to similar unlabelled rows. This helps only when similar rows tend to have the same label.
+
+Reinforcement learning does not sit on this scale: its learner is given scores, not labels.
+
+Semi-supervised learning is not taught in depth in this subject. Week 2 has one example, [brain scans that are costly to label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/).
 
 ## What to remember
 
-- The kind of learning follows from the data and the question: a label for every sample gives supervised learning, no label gives unsupervised learning, and rewards for actions give reinforcement learning. Adding a label column makes a table fit for supervised learning.
-- With no label, the learner finds structure, such as groups, and a person decides what the groups mean.
-- An agent acts on its environment and gets rewards and penalties; its goal is the largest total reward.
-- A reward scores an action and a penalty is a negative reward. Neither says what the right action was, and either can come long after the action (delayed feedback).
-- Semi-supervised learning uses a few labelled samples and many unlabelled ones.
+- The kind of learning follows from the data and the question. A label for every sample: supervised. No label: unsupervised. Rewards for actions: reinforcement. Adding a label column makes a table fit for supervised learning.
+- With no label, the learner finds structure, such as groups. A person decides what the groups mean.
+- An agent acts on its environment and gets rewards and penalties. The goal is the largest total reward.
+- A reward scores an action, and a penalty is a negative reward. Neither says what the right action was. Either can come long after the action: delayed feedback.
+- Semi-supervised learning uses a few labelled samples and many unlabelled ones together.
 
 ## Test yourself
 
 1. Which kind of learning does each case need?
-   - (a) Fifty thousand emails, each marked by its reader as spam or not spam, to build a filter for new mail.
-   - (b) A year of supermarket bills, from which the shop wants to know which kinds of shopper it has.
-   - (c) A program plays checkers against itself, and is told only who won at the end of each game.
-   - (d) Ten thousand family photos, of which two hundred have the names of the people written in. The rest are to be named.
-   - (e) The bills of case (b), after an analyst has written "regular" or "occasional" against every shopper. A new shopper is to be put in one of the two groups.
-2. A program learns to play a racing video game. It earns points for each lap it completes and loses points each time it crashes. Name the agent, the environment, the actions, the reward, the penalty and the goal.
-3. A clustering method splits the four customers by spending. Name a feature that splits them differently, and say who decides which split is useful.
-4. Draw from memory the loop between the agent and the environment for the lab rat, and label what travels each way.
-5. [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) states a learning problem by its task T (what the system must do), performance measure P (how its results are scored) and experience E (the data it learns from). What is E for the checkers program, and why is it not a table of examples with answers?
+   - (a) 50,000 emails, each marked by its reader as spam or not spam, to build a filter for new mail.
+   - (b) A year of supermarket bills. The shop wants to know which kinds of shopper it has.
+   - (c) A program plays checkers against itself, told only who won at the end of each game.
+   - (d) 10,000 family photos; 200 have the names of the people written in. The rest are to be named.
+   - (e) The bills of (b), after an analyst has written "regular" or "occasional" against every shopper. A new shopper is to be put in one of the two groups.
+
+2. A program learns to play a racing video game. It earns points for each lap completed and loses points each time it crashes. Name the agent, environment, actions, reward, penalty and goal.
+
+3. A clustering method splits the four customers by spending. Name a feature that splits them differently. Who decides which split is useful?
+
+4. Draw from memory the loop between agent and environment for the lab rat, and label what travels each way.
+
+5. A learning problem is stated by [task T, performance measure P and experience E](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): what the system must do, how its results are scored, and the data it learns from. What is E for the checkers program, and why is it not a table of examples with answers?
 
 > **Answers.**
 >
-> 1. (a) Supervised: "spam or not spam" is the label. (b) Unsupervised: nothing names the kinds of shopper or says how many there are. (c) Reinforcement, with delayed feedback: no move is marked right or wrong, and the one result comes after the game. (d) Semi-supervised: a few photos are labelled with names, and most are not. (e) Supervised: the analyst's notes are a label column.
-> 2. The agent is the program, and the environment is the game: the track and whatever else is on it. The actions are steering, speeding up and braking. The reward is the points for a lap, the penalty is the points lost in a crash, and the goal is the most points in total.
-> 3. Visits a month, for example: customers 1 and 2 against 3 and 4. A person decides which split is useful, since nothing in the data says.
-> 4. The agent (the rat) and the environment (the cage, its wheel and its light). The action, running or not, goes from the agent to the environment; the light and the reward, sugar water, come back.
-> 5. E is the games it played against itself. Nobody labels the moves, and the only feedback is the wins and losses, so it is reinforcement learning.
+> 1a. Supervised. "Spam or not spam" is the label.
+>
+> 1b. Unsupervised. Nothing names the kinds or says how many there are.
+>
+> 1c. Reinforcement, with delayed feedback. No move is marked right or wrong; the one result comes after the game.
+>
+> 1d. Semi-supervised. A few photos are labelled with names; most are not.
+>
+> 1e. Supervised. The analyst's notes are a label column.
+>
+> 2. Agent: the program. Environment: the game, the track and whatever else is on it. Actions: steering, speeding up, braking. Reward: points for a lap. Penalty: points lost in a crash. Goal: the most points in total.
+>
+> 3. Visits a month: customers 1 and 2 (2 and 4 visits) against customers 3 and 4 (8 and 9 visits). A person decides; nothing in the data says which split is right.
+>
+> 4. Action (running or not) goes from the agent (the rat) to the environment (cage, wheel and light). Two things come back: the light (green or not) and the reward (sugar water).
+>
+> 5. E is the games the program played against itself. Nobody labels the moves; the only feedback is wins and losses. So it is reinforcement learning, not supervised.
 
 ## Figures
 
@@ -445,4 +533,3 @@ The same ten rows with all, a few or none of them labelled. A labelled row is dr
   </g>
 </svg>
 ```
-
