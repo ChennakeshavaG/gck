@@ -454,7 +454,7 @@ This is **not** the same as asking for 2 customers in 6 minutes. That question w
 
 ## What comes next
 
-The Poisson approximation breaks down when $p$ is not small, as the coin-toss example showed. If $p$ is close to 1, count the failures. If $p$ is close to neither 0 nor 1, a large $n$ helps. In that setting, the normal distribution can stand in for the binomial. That is a topic for a later post.
+The Poisson approximation breaks down when $p$ is not small, as the coin-toss example showed. If $p$ is close to 1, count the failures. If $p$ is close to neither 0 nor 1, a large $n$ helps. In that setting, the normal distribution can stand in for the binomial. That is the topic of [a later post this week](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/05-the-normal-approximation-to-the-binomial/).
 
 ## Symbols
 
