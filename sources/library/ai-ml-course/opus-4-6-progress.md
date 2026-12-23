@@ -188,7 +188,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-02/08-types-of-attribute
 - [x] introduction-to-machine-learning/week-02/09-what-real-data-looks-like
 - [x] introduction-to-machine-learning/week-02: week page and link check
-- [ ] introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers
+- [x] introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers
 - [x] introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture
 - [ ] introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values
 - [ ] introduction-to-machine-learning/week-03/04-finding-outliers

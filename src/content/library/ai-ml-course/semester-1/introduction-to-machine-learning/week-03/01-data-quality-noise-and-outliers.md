@@ -1,94 +1,137 @@
 ---
-title: "[Draft] Data quality, noise and outliers"
+title: "Data quality, noise and outliers"
 date: 2026-11-14
-description: "Good data meets six conditions, and collected data rarely meets them all. Noise is random error to reduce or remove; an outlier is a value or row far from the rest, which may be an error or the very thing being looked for."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "What makes a data set good enough to learn from, and the difference between noise and outliers."
 ---
 
-Most machine learning models learn from a table of data, and it can be no better than that table ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). So before any model is trained, the data is checked and repaired. That work is data pre-processing, and it usually takes most of the time on a project, often put at 70 to 80 percent. [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) lays out its steps.
+Most machine learning models learn from a table of data, and a model is [no better than that table](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). So the data is checked and repaired before training, a stage called **data pre-processing**. There is [a full list of its steps](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/). Pre-processing usually takes most of the time on a project. A common estimate puts it at 70 to 80 percent, though that is a rough rule of thumb, not a measured law.
 
-The aim of the work is good data. Collected data is rarely good to begin with, and two kinds of unusual value turn up in almost every data set: noise and outliers. Telling them apart decides whether a value is removed or examined.
+Almost every collected data set contains two kinds of unusual value: noise and outliers. Telling them apart decides what happens next: remove the value, or examine it. This post covers both, starting with the checks that come before either one is found.
 
-## The type of each column
+## What does each column hold?
 
-Checking a table starts with knowing what each column holds, because the type decides which values make sense and which summaries mean something ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). A categorical column names a group: nominal without an order, ordinal with one. A quantitative column holds amounts: discrete or continuous by its values, interval or ratio by what its zero means. Below is a bank's customer table, kept to group customers for targeted marketing, with the first customer's values. Give each column a type before reading the right-hand side.
+The first check on a table is the type of each column. The type decides which values make sense and which summaries mean anything. [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) covered this in detail; a quick reminder here.
 
-| Column (value) | Type, and why |
-| --- | --- |
-| Name (Jack) | **Nominal.** No name ranks above another; it only names the row, so a model leaves it out. |
-| Gender (Male) | **Nominal, symmetric binary.** Two recorded values, or at most three, so it is treated as binary; a shared Male makes two rows as alike as a shared Female. |
-| Service rating (5) | **Ordinal, discrete.** Digits, but a rank: 9 beats 5, and the steps are not measured. |
-| Is priority customer (Yes) | **Asymmetric binary.** A shared Yes marks customers the bank cares most about; a shared No says little. |
-| Card type (Platinum) | **Ordinal.** Ranked tiers, and more than two of them. |
-| Credit score (7.5) | **Continuous, interval at most.** Any value in a range, and 0 would not mean no creditworthiness. |
-| Is multiple account holder (Yes) | **Binary, either kind.** It depends on the question, as below. |
-| Income level (Upper) | **Ordinal.** Upper, middle, lower: an order with unmeasured gaps. |
-| Region (BGLR) | **Nominal.** No city ranks above another. |
+A **categorical** attribute names a group. It is **nominal** when the groups have no order, and **ordinal** when they do but the gaps between them are not measured. A **quantitative** attribute is an amount. By its values it is discrete or continuous. By its zero it is **interval** (zero does not mean absence) or **ratio** (zero means none).
 
-Interval and ratio differ in what zero means. Celsius has no true zero: 0 °C is the point where water freezes, not the absence of temperature, so 20 °C is not twice as hot as 10 °C, and Celsius is interval. A ratio column, such as an amount of money, has a zero that means none of the thing measured. A credit score of 0 can occur, but that is not the test: a score of 0 would not mean no creditworthiness, and 8 is not twice as creditworthy as 4, so the score is not ratio.
+Take a bank's customer table, built to group customers for targeted marketing. The first row holds the values below. Before reading the answers, try to decide: what is the type of each column?
 
-Symmetric and asymmetric apply only to binary columns, those with exactly two values. The two words compare those two values: they say whether two rows that share either value are alike because of it, or only rows that share one of them. Card type has an order, since Platinum is above Gold, but it has more than two values (Platinum, Gold, Silver, and perhaps a fourth such as Copper), so the question does not arise and the column is ordinal, not binary. Order and symmetry are separate properties.
+| Column (value) | Type, and reason |
+|---|---|
+| Name (Jack) | **Nominal**: no order; names the row only, so left out of a model |
+| Gender (Male) | **Nominal, symmetric binary**: two recorded values, at most three, so treated as binary; shared Male as alike as shared Female |
+| Service rating (5) | **Ordinal, discrete**: a rank: 9 beats 5, steps not measured |
+| Is priority (Yes) | **Asymmetric binary**: shared Yes: both high value; shared No says little |
+| Card type (Platinum) | **Ordinal**: ranked tiers, more than two |
+| Credit score (7.5) | **Continuous, interval at most**: any value in a range; 0 is not "no creditworthiness" |
+| Multiple accounts (Yes) | **Binary, see below**: depends on the question |
+| Income level (Upper) | **Ordinal**: order, gaps not measured |
+| Region (BGLR) | **Nominal**: no city above another |
 
-Is multiple account holder can be read either way, because the kind depends on whether one answer matters more to the question being asked. If the bank is looking for the few customers with several accounts, only a shared Yes makes two customers alike, and the column is asymmetric. If both answers are common and weigh alike, a shared No says as much as a shared Yes, and the column is symmetric.
+Three of those columns need a closer look.
+
+**Credit score.** The difference between interval and ratio is what zero means. Temperature in Celsius is interval: 0 °C is where water freezes, not an absence of temperature, and 20 °C is not twice as hot as 10 °C. An amount of money is ratio: zero means none. A credit score of 0 can occur, but that is not the test. Zero would not mean "no creditworthiness", and a score of 8 is not twice as creditworthy as 4. So credit score is interval at most, not ratio.
+
+**Card type.** Platinum is above Gold, so why not call it asymmetric? Because symmetric and asymmetric apply only to binary attributes, those with exactly two values. They say which shared value makes two rows count as alike: either value (symmetric), or only one of the two (asymmetric). Card type has Platinum, Gold, Silver, perhaps a fourth tier such as Copper. More than two values, so the question does not arise. Order and symmetry are separate properties.
+
+**Multiple account holder.** If the bank is looking for the few customers who hold several accounts, then only a shared Yes makes two customers alike, and the attribute is asymmetric. If both answers are common and carry equal weight, a shared No is as informative as a shared Yes, and the attribute is symmetric. The right choice depends on the question the model is answering.
 
 ## What makes data good
 
+**Data quality** is how well a data set meets a list of conditions. Each condition is asked of every column, and a fault in any one can spoil the data for learning.
+
 ```figure
 quality
-Six conditions round data quality. Data is fit to learn from only when all six hold, and checking each one finds a different kind of fault.
+Six conditions of data quality, each finding a different kind of fault.
 ```
 
-**Data quality** is how well a data set meets these conditions. Each one is a question asked of every column.
+The six conditions are:
 
-Complete data has a value in every cell where one should be. A gap can be an empty cell, text such as NA (not available), or NaN, short for "not a number": the floating-point value that Java writes as `Double.NaN` and that Python's data tools use for a missing value. Trustable data comes from a source whose way of collecting it is known and sound. Consistent data is recorded the same way by everyone who records it: one format for dates, one code for each category. Correct data holds the true values. Interpretable data can be read without guessing what an entry means. Data usable on demand can be had when it is needed, in a form a program can read.
+- **Complete.** A value in every cell where one should be. A gap shows up as an empty cell, text such as NA (not available), or NaN. NaN stands for "not a number", a special floating-point value. In Java it is `Double.NaN`. Python's data tools use it for a missing value.
+- **Trustable.** The source is known, and the way the data was collected is sound.
+- **Consistent.** Recorded the same way by everyone: one date format, one code per category.
+- **Correct.** The values are the true ones.
+- **Interpretable.** Each entry can be read without guessing what it means.
+- **Usable on demand.** The data is there when it is needed, in a form a program can read.
 
-A real project usually checks more than these six.
+Real projects usually check more than these six.
 
 ## Why collected data is rarely clean
 
-Most data is collected for some other purpose, by people who do not know that it will later train a model. A census is an example. Hundreds of people go from door to door, and not every household can answer every question. One collector writes "not applicable" in an empty field, another "not available", and another whatever seems reasonable. By the time the data reaches the person who builds the model, it has passed through several hands, and each may have changed it.
+Most data was collected for another purpose, by people who did not know it would later train a model. Consider a census: hundreds of people go door to door. Not every household can answer every question. When a field is left empty, one collector writes "not applicable", another writes "not available", another fills in whatever seems reasonable. By the time the data reaches the model builder, it may have passed through several hands, each of which may have changed it.
 
-An entry of NA then fails two conditions at once. The cell is not complete, and it cannot be interpreted, because NA could mean "this question does not apply" or "the answer is not known".
+An entry of NA fails two conditions at once. It is not complete (a value is missing), and it is not interpretable ("does not apply" and "answer not known" are different things).
 
-Data typed by hand also varies in format, because nothing stops each person from typing a value their own way.
+When people type by hand and nothing restricts what they enter, formats vary. One column is meant to hold a date, and every entry is 15 November 2026, yet a program sees five different strings.
 
 ```figure
 dates
-Five people enter the same date into one column, each in their own format. A program reading the column sees five different strings.
+Five ways to type the same date, as a program would store them.
 ```
 
-A program that reads this column has to recognise every format, and some cases it cannot settle at all: 04/11/2026 is 11 April if the month comes first and 4 November if the day does. Categories and units vary in the same way. A gender column can hold M, Male, male and 1 for one value, and F, female and 0 for the other. Amounts can mix dollars and rupees with no note of which is which, and names can mix upper and lower case.
+Some dates cannot be settled from the value alone: does 04/11/2026 mean 11 April (month first) or 4 November (day first)?
 
-The cheapest fix is at the point of entry. A date picker lets a person choose a date from a calendar instead of typing one, and a regular expression, a pattern that text must match, can reject a typed date in the wrong format. This is the validation an API does at its boundary: a request is checked when it arrives, so bad input never reaches the code behind it. Data collected without such checks has to be cleaned afterwards, as [Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) shows.
+The same problem appears with categories. A gender column might contain M, Male, male, and 1 for one value, and F, female, and 0 for the other. The same with units: dollars and rupees mixed, with no note of which. Names in upper case and lower case.
+
+The cheapest fix is at the point of entry. A date picker lets the user choose from a calendar instead of typing. A **regular expression**, a pattern that text must match, can reject a date typed in the wrong format. But a pattern checks form only. 04/11/2026 typed in the wrong order still passes, so the form must also say which order it expects. This is the same idea as an API validating a request at its boundary: bad input never reaches the code behind it.
+
+Data collected without such checks has to be [cleaned afterwards](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/).
 
 ## Garbage in, garbage out
 
-**Garbage in, garbage out** is the rule that a model trained on poor data gives poor results, however good or elaborate the model is. An autoencoder (a neural network that learns to compress its input and rebuild it) at the end of a long chain of processing steps still learns from the same poor values as a simple model. A learning algorithm works with the values in the cells exactly as they are, so it has no way to know that M and Male are the same answer. Ten people type their gender into a form with no checks, in the ways listed above. Guess how many different values a program counts in that column before reading the figure.
+**Garbage in, garbage out** means that a model trained on poor data gives poor results, however good or elaborate the model. Even an autoencoder (a neural network that learns to compress its input and rebuild it), placed at the end of a long chain of processing steps, still learns from the same poor values as a simple model.
+
+A learning algorithm given a column of categories takes the values exactly as they are. Nothing tells it that M and Male are the same answer.
+
+Suppose ten people type their gender in a form with no checks. How many different values does a program count?
 
 ```figure
 counts
-Ten rows of one gender column, counted by a program. As typed, the column holds seven values; after cleaning it holds two.
+Seven values as typed, two after cleaning.
 ```
 
-A model given the column as typed learns seven groups, five of them with a single row, and the rows of each real group are split across several of them. A better learning algorithm learns the same seven groups, only more exactly. Paying for data does not make it clean either. Health records bought at 20 to 25 dollars a patient can still give useless results when the processing does not handle the problems of that particular data set. Every data set needs its own checks.
+As typed, the program finds seven groups. Five of those groups contain a single row. The rows of each real group are split across several (male over four, female over three). A better learning algorithm does not help: it fits the same seven groups, only more exactly.
 
-The usual problems of data quality are noise and outliers, wrong data, fake data, missing values and duplicates. Noise and outliers come next; [Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) covers wrong, missing and duplicate values.
+Paying for data does not make it clean. Health records bought at 20 to 25 dollars a patient can still produce useless results, because the processing did not handle that data set's own problems. Each data set needs its own checks.
+
+The usual problems of data quality are noise and outliers, wrong data, fake data (such as a survey answer the collector invented), missing values, and duplicates. This post covers the first two. Wrong values, missing values, and duplicates are handled [during cleaning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/).
 
 ## Noise
 
-Noise was met in [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) as the part of the data that does not come from the pattern. As a problem of data quality, **noise** is random error added to the data, and it takes two forms. For an attribute, noise changes the original values: each reading is moved a little away from the true one. For objects, noise is an extraneous object: a whole row that does not belong in the data at all, such as a test payment left in a table of real sales. An unusual case is noise only when it turns out to be an error; a true unusual case is an outlier, described below.
+We [first met noise](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) as the part of the data that does not come from the pattern. As a data quality problem, **noise** is random error in the data. It takes two forms:
+
+- **In an attribute (column).** The original values have been changed: each reading is moved a little from the true one.
+- **In objects (rows).** An extraneous object is a whole row that does not belong, such as a test payment left in a table of real sales.
+
+An unusual case counts as noise only when it turns out to be an error. A true unusual case is an outlier, covered in the next section.
 
 ```figure
 signal
-A signal made by adding two waves, and the same signal with random noise added to every reading, on the same scale. The repeating shape of the clean signal is still in the noisy one, but hard to see.
+A signal made of two waves, clean and then with random error on every reading.
 ```
 
-Noise comes from the way data is measured, sent or stored. A phone call picks up the sounds around the speaker as well as the voice, and a poor line distorts the voice itself. An analogue television tuned to no station shows "snow", a screen of random dots that is pure noise. Stations once broadcast for only a few hours a day, and for the rest of the day the screen showed this snow. Phones and headphones that suppress or cancel noise remove this kind of error from the sound before it reaches the listener.
+The top half of the figure shows a signal: two waves added together, producing a smooth shape that repeats three times in half a second. The bottom half shows the same signal with random error on every reading. The shape is still there, but hard to see.
 
-A signal changed on purpose is not noise. A communication system compresses data before sending it and decompresses it at the other end with the same method. It may lower a signal's amplitude, its strength, so that sending costs less, and raise it again on arrival, and it may encrypt the data and decrypt it. Each change follows a rule the receiver knows, so the receiver can reverse it. Interference that gets into a signal by accident distorts its amplitude or frequency in a way nobody chose or recorded, so it cannot be undone exactly. That unwanted change is noise.
+Noise comes from how data is measured, sent, and stored. A phone call picks up the sounds around the speaker along with the voice. A poor line distorts the voice itself. Analogue television tuned to no station showed "snow", random dots of pure noise. Stations once broadcast only a few hours a day, and snow filled the screen the rest of the time. Phones and headphones with noise suppression or cancelling reduce it before it reaches the listener.
 
-Noise is unwanted in data science, because it hides the patterns a model should find. A model can also learn the noise in its training data as if it were part of the pattern, which is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). So noise is removed where it can be found. An extraneous row can be deleted. Random error spread over every value cannot be picked out one cell at a time, so it is reduced instead, for example by measuring more carefully or by averaging several readings of the same thing.
+### A signal changed on purpose is not noise
 
-The demo below draws the same signal with more or less noise. The noise level is the typical size of the random error, in the same units as the waves, each of which peaks at 1. Tap "more" until you can no longer see where the shape repeats, and "new noise" to draw a different random error of the same size.
+A communication system may compress the signal before sending it and decompress it at the other end by the matching method. It may lower the amplitude (the strength of the signal) so that sending costs less, then raise it again on arrival. It may encrypt, then decrypt.
+
+Each of those changes follows a rule the receiver knows, so the receiver can reverse it, either exactly or closely enough for the purpose. Accidental interference distorts amplitude or frequency in a way nobody chose or recorded. It cannot be undone exactly. That is noise.
+
+### What noise does, and what is done about it
+
+Noise hides the patterns a model should find. A model can also learn the noise in its training data as though it were pattern, which is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/).
+
+An extraneous row, once found, is simply deleted. Random error spread over every value cannot be picked out cell by cell, so it is reduced: measure more carefully, or average several readings of the same thing. Averaging works on one condition: the errors must fall in both directions, so they partly cancel. An instrument that always reads 2 degrees too high stays 2 degrees too high no matter how many readings are averaged.
+
+### Try it: adding noise to a signal
+
+The demo below shows the same signal as the figure. Use the buttons to add more or less noise. It starts at a noise level of 0.25.
+
+The noise level is the typical size of the random error, in the same units as the waves. Each of the two waves in the signal peaks at 1. Try tapping "more" until the repeating shape can no longer be seen. "New noise" draws a different random error of the same size.
 
 ```js canvas title="One signal, more and more noise" size=340x260 hide-code
 // The signal: two waves added together, read 241 times over half a second.
@@ -229,72 +272,86 @@ function draw() {
 draw();
 ```
 
-With little noise the shape is plain. At a noise level of 1 the detail of the shape is gone and only the three repeats can still be made out. At 2 even those are lost, and some readings run past the edges of the plot, although the signal is still in every reading.
+At low levels the shape is plain. At level 1, the fine detail is gone, but the three repeats can still be made out. At level 2, even those are lost to the eye, and some readings run past the edges of the plot and are cut off. The signal is still inside every reading, buried under the error.
 
 ## Outliers
 
-An **outlier** is a value, or a row, that lies far from the rest of the data. It may be an error or a true case, and only checking tells which.
+An **outlier** is a value, or a row, far from the rest of the data. It may be an error, or it may be a true case. Only checking tells which.
 
 ```figure
 outliers
-Rows with two features, in three groups of different size and spread. The three rows far from every group are outliers.
+Three groups of rows on two features, with three single rows far from every group.
 ```
 
-An outlier that is an error is a form of noise, and it gets in the way of the analysis. A true outlier may be the very thing the analysis is looking for. In card payments, frauds are rare and unlike the usual payments: among 1,500 payments, or among 500,000, perhaps only two or three are frauds, and they show up as outliers. Looking for unusual rows like these is anomaly detection ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). Intrusion detection, which looks for attacks among a network's normal traffic, works the same way.
+An outlier that turns out to be an error is a form of noise and gets in the way of the analysis. But a true outlier may be the very thing being looked for. Among card payments, frauds are rare and often unlike usual payments. Among 1,500 payments, or 500,000, perhaps only two or three are fraudulent. Looking for such rows is [anomaly detection](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). Intrusion detection, looking for attacks among a network's normal traffic, is the same idea.
 
-So an outlier is investigated before it is flagged as fraud or deleted.
+So an outlier must be investigated before it is flagged as fraud or deleted.
 
 ```figure
 investigate
-An outlier leads to an investigation, and the finding decides what happens to the row. Only the first finding is noise.
+An outlier is investigated and found to be one of three things.
 ```
 
-The third finding is easy to miss. Now and then a farmer's bank account receives several lakh rupees in one day (a lakh is 100,000) because the bank made an error. The money really arrived, so the record is correct. The payment is an outlier in that account, and a fraud model would flag it, yet the farmer committed no fraud. Deleting every outlier before training would also delete the frauds, the one thing a fraud model has to learn from.
+The investigation has three possible findings. A data error is noise: correct or remove it. Fraud is the goal: flag it. The third finding is easy to miss: the outlier is real, but not fraud, so keep it. Only the first of the three is noise.
 
-A sign-in from a new country at 3 a.m. is the same kind of case in an access log. It may be an attack, an error in the location lookup, or a user on holiday, and it is checked before the account is locked.
+Here is a case of the third kind. A farmer's bank account receives several lakh rupees in one day (a lakh is 100,000). The bank made the transfer by mistake, but the money really arrived, so the record is correct. The payment is an outlier in that account, and a fraud model might flag it, yet the farmer committed no fraud.
+
+Deleting every outlier from a table of card payments before training would also delete the frauds that stand out, which are what a fraud model most needs to learn from.
+
+Another example: an access log shows a sign-in from a new country at 3 a.m. It could be an attack, an error in the location lookup, or a user on holiday. It is checked before the account is locked.
 
 ## Noise and outliers are different
 
-Noise and outliers are easy to mix up, because an outlier can look like noise. The figure draws both on the same pattern.
+Noise and outliers are easy to mix up, because an outlier can look like noise. They are not the same thing.
 
 ```figure
 versus
-Top: noise in the values moves every row a little off the pattern, the dashed line. Bottom: an outlier is one row far from the pattern, while the other rows sit on it.
+The same pattern twice, as a dashed line. Top: noise moves every row a little off it. Bottom: an outlier is one row far off, with the others on the line.
 ```
 
 | | Noise | Outlier |
-| --- | --- | --- |
-| What it is | Random error in the values, or rows that do not belong | A value or row far from the rest |
-| Where it is | Spread through the values, or in rows that do not belong | In a few rows |
-| Is it real? | No, it is error | Often yes |
-| What is done | Reduced or removed | Investigated, then kept or removed |
-| Can it be the goal? | Never | Yes, as in fraud detection |
+|---|---|---|
+| What it is | random error, or rows that do not belong | a value or row far from the rest |
+| Where | spread through the values, or in the rows that do not belong | in a few rows |
+| Real? | no, it is error | often yes |
+| Action | reduce or remove | investigate, then keep, correct or remove |
+| Can it be the goal? | no | yes (fraud detection) |
 
-The two can overlap: an outlier can turn out to be an error, and a large random error can make a row look like an outlier. What separates them is the cause. Noise is always error, so it is always unwanted. Whether an outlier matters depends on the problem being solved. [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) shows how to find them in a column of numbers.
+There is some overlap. An outlier can turn out to be an error, and a large random error can make a row look like an outlier. But the two are named by different things: noise by its cause (error), outlier by its position (far from the rest). Noise is always unwanted. Whether an outlier matters depends on the problem being solved.
+
+A later post covers the rules that [find outliers in a column of numbers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
 
 ## What to remember
 
-- Good data is complete, trustable, consistent, correct, interpretable and usable on demand.
-- Collected data is rarely clean: it is gathered for other purposes, by many people, in many formats. Checks at the point of entry, such as a date picker, prevent much of the mess.
-- Garbage in, garbage out: a model learns the values as they are, so a better model does not fix poor data.
-- Noise is random error: changed values, or rows that do not belong. It is always unwanted, and it is reduced or removed.
-- An outlier is a value or row far from the rest. It may be an error or the very thing being looked for, so it is investigated before anything is done with it.
+- Good data is complete, trustable, consistent, correct, interpretable, and usable on demand.
+- Collected data is rarely clean: it was gathered for other purposes, by many people, in many formats. Checks at the point of entry, such as a date picker, prevent much of the trouble.
+- Garbage in, garbage out. A model takes values exactly as they are. A better model does not repair poor data.
+- Noise is random error: changed values, or rows that do not belong. It is always unwanted, and is reduced or removed.
+- An outlier is a value or row far from the rest. It may be an error, or it may be the very thing being looked for. It is investigated first.
 
 ## Test yourself
 
-1. A clinic's patient table has these columns: Patient ID (P07), Blood group (A, B, AB, O), Pain level (none, mild, severe), Body temperature in °C (37.2), Visits this year (3) and Tested positive for a rare disease (yes, no). Give the type of each column, and say for which of temperature and visits "twice as much" makes sense.
-2. A date column holds 04/11/2026. Give its two possible readings, name the conditions of good data that the column fails, and say what at the point of entry would have prevented the doubt.
-3. Noise or outlier? (a) A microphone records a fan's hum under every word. (b) One customer spends 40 times the usual amount in a month. (c) Each reading of a thermometer is off by up to 0.3 degrees, in either direction.
-4. A team deletes every outlier from a table of card payments before training a fraud model. What goes wrong, and what should they have done?
-5. Draw the six conditions of good data from memory, with one example of a cell that fails each.
+1. A clinic's patient table has these columns: Patient ID (P07), Blood group (A, B, AB, O), Pain level (none, mild, severe), Body temperature in °C (37.2), Visits this year (3), Tested positive for a rare disease (yes, no). What is the type of each? For which of temperature and visits does "twice as much" make sense?
+
+2. A date column holds 04/11/2026. What are the two possible readings? Which quality conditions does the column fail? What at the point of entry would have prevented the doubt?
+
+3. Noise or outlier? (a) A microphone records a fan's hum under every word. (b) One customer spends 40 times the usual amount in a month. (c) Each thermometer reading is off by up to 0.3 degrees in either direction.
+
+4. A team deletes every outlier from a table of card payments before training a fraud model. What goes wrong, and what should they do instead?
+
+5. Draw from memory the six conditions of good data, and give one example of a cell or data set that fails each.
 
 > **Answers.**
 >
-> 1. Patient ID: nominal; it only names the row. Blood group: nominal, since no group ranks above another. Pain level: ordinal. Body temperature: continuous and interval, since 0 °C does not mean no temperature, so "twice as hot" means nothing. Visits this year: discrete and ratio, since 0 visits means none and 6 visits is twice 3. Tested positive: asymmetric binary, since two patients who both tested negative for a rare disease are not alike because of it; only a shared positive counts.
-> 2. 11 April if the month comes first, 4 November if the day does. The column is not consistent, and the value cannot be interpreted. A date picker, or a check of the typed text against one format with a regular expression, would have prevented it.
-> 3. (a) Noise: sound from the surroundings added to the voice; it is reduced, for example by noise suppression. (b) An outlier: it may be fraud, an error or a real large purchase, so it is investigated. (c) Noise: a small random error on every reading.
-> 4. Frauds are rare and unlike the usual payments, so they are among the outliers. Deleting the outliers deletes the frauds, and the model has nothing to learn from. Each outlier should be investigated, and only those that turn out to be errors removed.
-> 5. Complete: an empty cell or NaN. Trustable: survey answers a collector made up. Consistent: one date in five formats. Correct: an age of 250. Interpretable: NA, which could mean "not applicable" or "not available". Usable on demand: records that exist only on paper, or that arrive after they were needed.
+> 1. Patient ID: nominal (only names the row). Blood group: nominal (no group above another). Pain level: ordinal. Body temperature: continuous, interval (0 °C is not "no temperature", and "twice as hot" means nothing). Visits this year: discrete, ratio (0 means none, and 6 is twice 3). Tested positive: asymmetric binary (two negatives for a rare disease are not alike because of it; only a shared positive counts). "Twice as much" makes sense for visits (ratio) but not for temperature (interval).
+>
+> 2. 11 April if the format is month/day/year. 4 November if the format is day/month/year. The column fails consistency (if both orders are in use) and interpretability (the value cannot be read without guessing). A date picker, or a single stated format with a check on the typed text, would have prevented it.
+>
+> 3. (a) Noise: sound from the surroundings is added to the voice, and it can be reduced, for example by noise suppression. (b) Outlier: it could be fraud, an error, or a real large purchase. It must be investigated. (c) Noise: a small random error on every reading.
+>
+> 4. Frauds are rare and often unlike usual payments, so many of them are among the outliers. Deleting all outliers removes the frauds with them, leaving little or nothing for the model to learn fraud from. Instead, investigate each outlier and correct or remove only the errors.
+>
+> 5. Complete: an empty cell or NaN. Trustable: survey answers a collector made up. Consistent: the same date in five different formats. Correct: an age of 250. Interpretable: NA, where it is unclear whether it means "does not apply" or "answer not known". Usable on demand: records only on paper, or arriving after they were needed.
 
 ## Figures
 
