@@ -121,7 +121,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-08/04-the-receptive-field
 - [ ] deep-neural-networks/week-08/05-dilated-convolution
 - [ ] deep-neural-networks/week-08/06-counting-parameters-in-a-cnn
-- [ ] deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels
+- [x] deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels
 - [ ] deep-neural-networks/week-08/08-one-by-one-convolution-and-inception
 - [ ] deep-neural-networks/week-08/09-residual-connections-and-famous-cnns
 - [ ] deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for

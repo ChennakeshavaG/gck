@@ -1,254 +1,495 @@
 ---
-title: "[Draft] How a CNN learns its kernels: backpropagation through convolution and pooling"
+title: "How a CNN learns its kernels: backpropagation through convolution and pooling"
 date: 2026-12-20
-description: "A kernel's values are weights, trained by gradient descent like any other. One kernel is used at every position, so its gradient adds up a share from each position, and that sum is itself a convolution. Pooling has no weights, and on the way back it sends the gradient to the cells that made its output."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Kernel values are weights trained by gradient descent; their gradient sums one share per position, and that sum is itself a convolution. Pooling has no weights and sends the gradient back to the cells that made its output."
 ---
 
-The kernels in [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) were given as part of the problem. In a trained CNN nobody writes them. They start as random numbers, and training changes them until they respond to patterns that help with the task. Training uses the same two passes as the fully connected networks of weeks 6 and 7: a forward pass that computes the loss, and a backward pass that works out the gradient of the loss for every weight ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), worked by hand in [Backpropagation by hand: errors, gradients and one update](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/)). Two parts of a CNN behave differently on the way back. A kernel is used at every position of its input, so its gradient collects a share from each position. A pooling layer has no weights, but it still has to pass the gradient on to the cells it read.
+In [the step-by-step post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) on convolution and pooling, every kernel was given as part of the problem. The filter for vertical lines came with its weights; the network just applied them. In a trained CNN nobody writes those weights. They start as small random numbers, and training changes them until they respond to patterns that help the task.
+
+The training loop is the same two passes as a fully connected network. The [forward pass](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) gives the loss. The [backward pass](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) gives the gradient of the loss for every weight, and then each weight is updated. Two things are new on the way back:
+
+1. A kernel is used at every position of its input, so its gradient collects a share from each position.
+2. Pooling has no weights, but it must still pass the gradient on to the cells it read.
+
+This post works through both, with numbers you can check by hand.
 
 ## The kernel's values are weights
 
-A kernel is updated by the gradient descent rule of every earlier week:
+A kernel is updated the same way as any weight in the network:
 
 $$
-K_{\text{new}} = K_{\text{old}} - \eta \, \frac{\partial L}{\partial K}
+K_{\text{new}} = K_{\text{old}}
+  - \eta \, \frac{\partial L}{\partial K}
 $$
 
-Here $K$ stands for the kernel's values, all of them. $L$ is the loss, $\eta$ (eta) is the learning rate, and $\partial L / \partial K$ is a grid of gradients with the same shape as the kernel, one for each weight. For a 3 by 3 kernel on one channel that is nine weights, and each has its own gradient and moves by its own step. The filter's bias $b$ is updated the same way, with its own gradient $\partial L / \partial b$.
+$K$ is the grid of the kernel's values. $L$ is the loss. $\eta$ (eta) is the learning rate. $\partial L / \partial K$ is a grid of gradients, one per weight, the same shape as the kernel. A 3 by 3 kernel on one channel has nine weights, nine gradients, and each weight moves by its own step. The bias $b$ follows the same rule with its own gradient $\partial L / \partial b$.
 
-The letter $K$ is also used for the kernel's size, as in a $K \times K$ filter, so the update is easy to misread as changing the size. It changes only the values. The size, the number of filters and the stride are hyperparameters, fixed by the designer before training ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#who-chooses-the-kernel)). Every learnable number of the filter is updated at each step: a 3 by 3 filter on an input of 64 channels has $3 \times 3 \times 64 + 1 = 577$ of them, the weights plus one bias ([Convolution across colour channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)).
+A question worth asking: what does the update change, if the same letter $K$ sometimes means the size of the filter? Some texts write $K$ for both. In this post $K$ means the values. The update changes only the values. The filter's size, the number of filters, and the stride are [hyperparameters, fixed by the designer before training](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
 
-The kernels start as small random numbers, for the reason given in [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#starting-weights-random-never-all-zero): if every filter of a layer started with the same values, every filter would get the same gradient and stay the same as the others, and the layer would learn one pattern many times.
+Every learnable number of a filter gets updated. A 3 by 3 filter on 64 input channels has $3 \times 3 \times 64 + 1 = 577$ learnable numbers: weights plus one bias ([counting them](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/), and [the same count for whole networks](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/)).
+
+At the start, all these numbers are small and random. If every weight of every layer started at the same value, all filters of a layer would get the same gradient, stay copies of each other, and learn one pattern many times. [Random initialization breaks that symmetry](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
 
 ## From random numbers to edge detectors
 
+In networks trained on natural photos, first-layer kernels mostly end up responding to edges at many angles and sizes, and to simple colour changes on colour images. Each of the three kernels on the right of the figure compares two sides of its window: a vertical-edge kernel gives its largest value where the right side is brighter than the left, a horizontal-edge kernel where the bottom is brighter than the top, and a diagonal-edge kernel where the part below the diagonal is brighter than the part above. Real learned kernels hold untidy decimals; the whole numbers here are for easy reading.
+
 ```figure
 learned
-Training turns random starting values into kernels that find edges. These three are typical of a first layer: one for vertical edges, one for horizontal edges and one for diagonal edges.
+A three-by-three kernel of small random numbers on the left, an arrow labelled training, and three first-layer kernels on the right: vertical edge, horizontal edge, diagonal edge.
 ```
 
-After training, the first layer's kernels respond to edges at different angles and of different sizes. Each of the three in the figure compares two sides of its window. The vertical edge kernel gives a large value where the right side is brighter than the left, the horizontal one where the bottom is brighter than the top, and the diagonal one where the part below its diagonal is brighter than the part above. A trained network's kernels look like these patterns but hold untidy decimals; the whole numbers here make the patterns easy to read.
+Later layers combine edges into corners, textures, and larger patterns. Nobody tells the network to look for them; [the structure builds features in layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/).
 
-Later layers combine these edges into textures, corners and larger patterns, and nobody tells the network to look for any of them ([Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/#where-the-filter-values-come-from)).
+## The gradient of one kernel weight
 
-## The gradient of one kernel weight, worked
-
-The input is 3 by 3 and the kernel 2 by 2, at stride 1 with no padding, so the output is 2 by 2 ($3 - 2 + 1 = 2$ each way):
+Take a small example. The input is 3 by 3, the kernel is 2 by 2, stride 1, no padding, and the bias is 0. The output is 2 by 2, because $3 - 2 + 1 = 2$ each way.
 
 $$
-I = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \\ 7 & 8 & 9 \end{bmatrix}, \qquad
-K = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+I = \begin{bmatrix}
+  1 & 2 & 3 \\
+  4 & 5 & 6 \\
+  7 & 8 & 9
+\end{bmatrix}
 $$
 
-Positions count from 0, as in [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/#the-operation-written-out), so $K(0, 0)$ is the top left weight and $O(i, j)$ is the output at row $i$ and column $j$. (Some write-ups number the weights $w_{11}$ to $w_{22}$; $w_{11}$ is $K(0, 0)$.) The kernel computes the top left pixel of its window minus the bottom right one, so every output is $-4$: $1 - 5$, $2 - 6$, $4 - 8$ and $5 - 9$. The bias is 0.
+$$
+K = \begin{bmatrix}
+  1 & 0 \\
+  0 & -1
+\end{bmatrix}
+$$
 
-The layers after the convolution and the loss are not shown. All that reaches the convolution from them is the gradient of the loss for each of its outputs:
+Positions are counted from 0, as in [the step-by-step post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/). $K(0, 0)$ is the top-left weight. $O(i, j)$ is the output at row $i$, column $j$. Some texts number the weights $w_{11}$ to $w_{22}$; here $w_{11} = K(0, 0)$.
+
+In the forward pass, each window's output is its top-left pixel minus its bottom-right pixel: $1 - 5$, $2 - 6$, $4 - 8$, $5 - 9$. All four outputs are $-4$.
+
+The layers after this convolution, and the loss, are not shown. All that reaches the convolution from them is the gradient of the loss for each output cell. Suppose that gradient is:
 
 $$
-\frac{\partial L}{\partial O} = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}
+\frac{\partial L}{\partial O} =
+\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}
 $$
 
-The gradient of the loss with respect to a layer's output, handed back by the layers after it, is called the **upstream gradient**. When an activation follows the convolution, it is the error $\delta$ of [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/#the-three-rules), one entry per output value.
+This is the **upstream gradient**: the gradient of the loss with respect to a layer's output, handed back by the layers after it. Because $O$ holds the convolution's sums before any activation, it plays the part of $z$ in the [backpropagation-by-hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) notation. Its upstream gradient is the error $\delta = \partial L / \partial z$, one entry per output value.
 
-Before looking at the panels, work out which pixel $K(0, 0)$ multiplies at each of the four positions.
+We want $\partial L / \partial K(0, 0)$. Before looking at the figure below, try to answer: which pixel does $K(0, 0)$ multiply at each of the four positions?
 
 ```figure
 uses
-K(0, 0) at each of the four output positions. It always sits on the top left cell of the window, so it meets a different pixel each time, and each product is that pixel times the upstream gradient at that position.
+Four panels, one per output position, showing the window on the input and the pixel under K(0,0) each time, with the upstream gradient and the product.
 ```
 
-$K(0, 0)$ multiplies pixel 1 at $O(0, 0)$, pixel 2 at $O(0, 1)$, pixel 4 at $O(1, 0)$ and pixel 5 at $O(1, 1)$. At each position the gradient follows rule 3 of week 7: the input the weight multiplied, times the upstream gradient there. The four products add up:
+At every position, $K(0, 0)$ sits on the top-left cell of the window, but the window moves, so it multiplies a different pixel each time. The gradient contribution from each position is that pixel times the upstream gradient there. That is [rule 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) at each position: the input the weight multiplied, times the error of what it feeds.
+
+| Output | Pixel × upstream |
+| --- | --- |
+| $O(0,0)$ | $1 \times 1 = 1$ |
+| $O(0,1)$ | $2 \times 2 = 4$ |
+| $O(1,0)$ | $4 \times 3 = 12$ |
+| $O(1,1)$ | $5 \times 4 = 20$ |
 
 $$
-\frac{\partial L}{\partial K(0,0)} = 1 \times 1 + 2 \times 2 + 3 \times 4 + 4 \times 5 = 1 + 4 + 12 + 20 = 37
+\frac{\partial L}{\partial K(0,0)}
+  = 1 + 4 + 12 + 20
+  = 37
 $$
 
-## Why the gradients add
+## Why the shares add
+
+In a fully connected layer, one weight feeds one neuron, so for one example its gradient is one product. A kernel weight is shared: the same number at every position, so it feeds every output of the feature map.
 
 ```figure
 fanout
-One weight reaches the loss along four paths, one through each output. Each path carries the pixel the weight multiplied there, times that output's gradient.
+K(0,0) joined to four outputs, each joined to the loss, with the pixel multiplied on each line and the upstream gradient beside each output.
 ```
 
-A weight of a fully connected layer feeds one neuron, so its gradient is one product. A kernel weight is shared: the same number is used at every position, so it feeds every output of the map. When one number reaches the loss along several paths, a small change to it moves the loss along all of them at once, and the chain rule adds the effects: the gradient is the sum, over the paths, of the gradient along each path. In a layer with local connectivity only, where each position has its own weights ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from)), each of the four products above would be the whole gradient of a separate weight; sharing makes the four weights one, so their four gradients add into one. Rule 2 of week 7 adds in the same way, for a hidden neuron that feeds several outputs ([Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/#step-3-the-hidden-error)).
+One number reaches the loss along several paths. A small change to it moves the loss along all of them at once. The chain rule adds the paths: the gradient is the sum, over the paths, of the gradient along each one. This is the same addition as [rule 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), which adds the gradients from a hidden neuron feeding several outputs.
 
-Along the path through $O(i, j)$, the output changes by the pixel under the weight for each unit the weight changes, and the loss changes by $\partial L / \partial O(i, j)$ for each unit the output changes. Multiplying the two and adding over every position gives the gradient of any kernel weight:
+Compare this with [local connectivity without sharing](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/), where each position has its own weights. Then the four products would be the whole gradients of four separate weights. Sharing makes those four weights one, so the four gradients add into one.
 
-$$
-\frac{\partial L}{\partial K(m, n)} = \sum_{i} \sum_{j} \frac{\partial L}{\partial O(i, j)} \; I(i + m,\, j + n)
-$$
-
-Here $(m, n)$ is the weight's place in the kernel, $(i, j)$ runs over every output position, and $I(i + m, j + n)$ is the pixel the weight multiplied when the window's top left corner sat at $(i, j)$. This grid of sums, one per kernel weight, is the **kernel gradient**. The bias is added to every output with a factor of 1, so its gradient is the sum of the upstream gradients alone:
+Along the path through $O(i, j)$: the output changes by the pixel under the weight, per unit of the weight; the loss changes by $\partial L / \partial O(i, j)$, per unit of the output. Multiply those, then add over all positions:
 
 $$
-\frac{\partial L}{\partial b} = \sum_{i} \sum_{j} \frac{\partial L}{\partial O(i, j)} = 1 + 2 + 3 + 4 = 10
+\begin{aligned}
+&\frac{\partial L}{\partial K(m, n)} = \\
+&\quad \sum_{i} \sum_{j}
+  \frac{\partial L}{\partial O(i, j)}
+  \; I(i{+}m,\, j{+}n)
+\end{aligned}
+$$
+
+$(m, n)$ is the weight's place in the kernel. $(i, j)$ ranges over every output position. $I(i + m, j + n)$ is the pixel under the weight when the window's top-left corner is at $(i, j)$. This formula is for one input channel, stride 1. With [padding](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), $I$ is the padded input. With stride $s$, the pixel becomes $I(s\,i + m,\, s\,j + n)$.
+
+The whole grid of these sums, one per kernel weight, is the **kernel gradient**.
+
+The bias is added to every output with a factor of 1, so its gradient is the sum of the upstream gradients:
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial b}
+  &= \sum_{i} \sum_{j}
+     \frac{\partial L}{\partial O(i, j)} \\
+  &= 1 + 2 + 3 + 4 = 10
+\end{aligned}
 $$
 
 ## The kernel gradient is itself a convolution
 
-Fix $(m, n)$ in the formula and read what it adds up: the upstream gradients, each times a pixel of a 2 by 2 block of the input that starts at $(m, n)$. That is the forward formula of a convolution with $\partial L / \partial O$ in the kernel's place.
+Look at the formula again with $(m, n)$ fixed. Each term is an upstream gradient times a pixel of the 2 by 2 block of the input that starts at $(m, n)$. That is exactly the forward convolution formula, with $\partial L / \partial O$ playing the role of the kernel.
 
 ```figure
 slide
-The upstream gradient slides over the input exactly as a kernel would. Its four positions give the four kernel gradients, 37, 47, 67 and 77.
+The upstream gradient sliding over the input like a kernel, producing the four kernel gradients: 37, 47, 67, 77.
 ```
 
-So the kernel gradient is a convolution of the input with the upstream gradient. The sizes agree: an input $n$ wide gives an output $n - k + 1$ wide for a kernel $k$ wide, and sliding a window that wide over the input fits in $n - (n - k + 1) + 1 = k$ positions, so the result has the kernel's size. Here $3 - 2 + 1 = 2$, a 2 by 2 gradient for the 2 by 2 kernel. A library can compute the forward pass and the kernel gradient with the same convolution code.
+| Weight | Gradient |
+| --- | --- |
+| $K(0,0)$ | $1{+}4{+}12{+}20 = 37$ |
+| $K(0,1)$ | $2{+}6{+}15{+}24 = 47$ |
+| $K(1,0)$ | $4{+}10{+}21{+}32 = 67$ |
+| $K(1,1)$ | $5{+}12{+}24{+}36 = 77$ |
 
-With a learning rate of 0.01, one update gives
+The kernel gradient equals the input convolved (unflipped, as everywhere in a CNN) with the upstream gradient. This holds at stride 1.
 
-$$
-K_{\text{new}} =
-\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} - 0.01
-\begin{bmatrix} 37 & 47 \\ 67 & 77 \end{bmatrix} =
-\begin{bmatrix} 0.63 & -0.47 \\ -0.67 & -1.77 \end{bmatrix}
-$$
-
-and the bias moves from 0 to $0 - 0.01 \times 10 = -0.1$.
-
-A layer before this one needs the gradient for each pixel of $I$, which is the upstream gradient that layer receives. Each pixel was multiplied by a different weight at each position where the window covered it, so its gradient is the sum, over those positions, of the upstream gradient times the weight that sat on it. The centre pixel, 5, is covered by all four windows: by $K(1, 1) = -1$ at $O(0, 0)$, $K(1, 0) = 0$ at $O(0, 1)$, $K(0, 1) = 0$ at $O(1, 0)$ and $K(0, 0) = 1$ at $O(1, 1)$, so its gradient is
+The sizes agree. With an input $n$ wide and a kernel $k$ wide, the output is $n - k + 1$ wide. A window that wide fits the input in
 
 $$
-1 \times (-1) + 2 \times 0 + 3 \times 0 + 4 \times 1 = 3
+n - (n - k + 1) + 1 = k
 $$
 
-For every pixel:
+positions, the kernel's own width. Here $3 - 2 + 1 = 2$: a 2 by 2 gradient for a 2 by 2 kernel. A library can run the forward pass and the kernel-gradient pass with the same convolution code.
 
-$$
-\frac{\partial L}{\partial I} = \begin{bmatrix} 1 & 2 & 0 \\ 3 & 3 & -2 \\ 0 & -3 & -4 \end{bmatrix}
-$$
-
-This is a convolution too: the upstream gradient, with a border of zeros added around it ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)), slid under the kernel turned half a turn.
-
-Two extensions follow the same rule. On an input of several channels each slice of the filter, $K(m, n, c)$, multiplies channel $c$ only, so its gradient sums the upstream gradients times the pixels of channel $c$ ([Convolution across colour channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)). With a mini-batch, each image gives its own kernel gradient and the update uses their average ([One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)).
-
-## Back through pooling
-
-A pooling layer has no weights, so there is nothing in it to update. On the way back its only job is to pass the gradient of each output to the cells of the block that made it.
-
-```figure
-poolback
-Max pooling sends each block's whole gradient to the cell that held the maximum, and 0 to the rest. Average pooling shares it equally among the four cells.
-```
-
-The output of a max-pool block is the value of one cell, the largest. A small change to any other cell of the block leaves the output as it was, so their slope is 0. A small change to the winning cell changes the output by the same amount, so its slope is 1. The block's gradient therefore goes whole to the winner. In the figure the input is
-
-$$
-I = \begin{bmatrix} 1 & 3 & 2 & 4 \\ 5 & 6 & 8 & 7 \\ 9 & 2 & 1 & 3 \\ 4 & 7 & 5 & 6 \end{bmatrix}
-$$
-
-pooled in 2 by 2 blocks at stride 2. The winners are 6 at $(1, 1)$, 8 at $(1, 2)$, 9 at $(2, 0)$ and 6 at $(3, 3)$, so the output is $[[6, 8], [9, 6]]$, and with an upstream gradient of $[[1, 2], [3, 4]]$:
-
-$$
-\frac{\partial L}{\partial I} = \begin{bmatrix} 0 & 0 & 0 & 0 \\ 0 & 1 & 2 & 0 \\ 3 & 0 & 0 & 0 \\ 0 & 0 & 0 & 4 \end{bmatrix}
-$$
-
-Only 4 of the 16 cells receive a gradient. To route it, the forward pass records which cell won each block, and the backward pass reads that record. When two cells of a block tie for the maximum, a library sends the gradient to one of them, usually the first it met.
-
-Average pooling outputs the mean of its block, the sum of four cells divided by 4. Each cell changes the output by a quarter of its own change, so each gets a quarter of the block's gradient: 0.25 in the first block, 0.5, 0.75 and 1 in the others. For a window of $k \times k$ cells, each cell gets the gradient divided by $k^2$. When windows overlap, as in overlapping pooling ([Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/#pooling-the-map)), a cell that sits in two windows collects from both, and the two shares add, by the same rule as a shared weight.
-
-ReLU, the other step between a convolution and the pooling, has no weights either. It passes the gradient through where its input was positive and sends 0 where it was not, because its slope is 1 for a positive input and 0 otherwise ([Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#the-slopes-backpropagation-multiplies)).
-
-## The whole loop once
-
-A small network shows every step together. The input is an 8 by 8 grayscale image, all 0 except a vertical line of six 1s in column 3, rows 1 to 6. The network sorts images into two classes, "vertical line" and "horizontal line", and this image is a vertical line.
-
-```figure
-chain
-The small network from the image to the loss. Beside each stage is its shape or its values for this image: the pooled maps' two sums times 0.25, the two logits (the scores that softmax turns into probabilities), the probabilities and the loss. The backward pass runs up the dashed arrow to conv1.
-```
-
-The stages are:
-
-- Conv1 has two 3 by 3 filters, with no bias, at stride 1 with no padding. Filter A has the rows $-1, 2, -1$ three times, a column of 2s between columns of $-1$s, which finds vertical lines. Filter B is filter A turned on its side, which finds horizontal lines. Each gives a $6 \times 6$ map, since $8 - 3 + 1 = 6$.
-- ReLU follows, then max pooling in 2 by 2 blocks at stride 2, which gives $3 \times 3 \times 2$.
-- In conv2, each channel's 3 by 3 map is read by a 3 by 3 kernel whose nine weights are all 0.25, and gives one number: 0.25 times the sum of the nine values (an average would use $1/9$). A full conv2 filter would also have nine weights on the other channel; here they are 0. ReLU follows.
-- A fully connected layer goes from 2 inputs to 2 outputs, with no bias. Its weight matrix $W$ has the rows $0.25, -0.25$ and $-0.25, 0.25$. Softmax and the cross-entropy loss end the network.
-
-On the image, filter A gives 6 where its column of 2s lies on three 1s of the line, 4 at the two ends of the line, and negative values beside it. After ReLU only column 2 of its map is left, holding 4, 6, 6, 6, 6 and 4, and max pooling turns that into a column of three 6s. Conv2 gives $0.25 \times 18 = 4.5$. Filter B responds only at the line's two ends, with 1s, and after pooling its map holds four 1s, so conv2 gives $0.25 \times 4 = 1.0$. Then
+One update at $\eta = 0.01$:
 
 $$
 \begin{aligned}
-z_1 &= 0.25 \times 4.5 - 0.25 \times 1.0 = 0.875, \qquad z_2 = -0.875 \\
-p &= \text{softmax}(z) = [0.852,\; 0.148] \\
+&K_{\text{new}} = \\
+&\quad \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+- 0.01
+\begin{bmatrix} 37 & 47 \\ 67 & 77 \end{bmatrix} \\
+&\quad = \begin{bmatrix}
+  0.63 & -0.47 \\
+  -0.67 & -1.77
+\end{bmatrix}
+\end{aligned}
+$$
+
+The bias becomes $0 - 0.01 \times 10 = -0.1$.
+
+### The gradient for the input
+
+When a layer comes before this convolution, it needs $\partial L / \partial I$, the upstream gradient that layer will receive. Each pixel was multiplied by a different weight at each position whose window covered it. The gradient of a pixel is the sum, over those positions, of the upstream gradient times the weight that sat on the pixel.
+
+Take the centre pixel, 5, which is covered by all four windows:
+
+| Weight on 5 | Weight × upstream |
+| --- | --- |
+| $K(1,1)$, at $O(0,0)$ | $-1 \times 1 = -1$ |
+| $K(1,0)$, at $O(0,1)$ | $0 \times 2 = 0$ |
+| $K(0,1)$, at $O(1,0)$ | $0 \times 3 = 0$ |
+| $K(0,0)$, at $O(1,1)$ | $1 \times 4 = 4$ |
+
+Sum: 3. Computing every pixel the same way:
+
+$$
+\frac{\partial L}{\partial I} =
+\begin{bmatrix}
+  1 & 2 & 0 \\
+  3 & 3 & -2 \\
+  0 & -3 & -4
+\end{bmatrix}
+$$
+
+This uses the old kernel, the one from the forward pass, not the updated one.
+
+When the forward pass used stride 1 and no padding, as here, this operation is also a convolution. Pad the upstream gradient with a border of zeros $k - 1$ wide (here 1; see [padding](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)), turn the kernel by half a turn (rows $-1\; 0$ / $0\; 1$), and slide at stride 1. The output size is $2 + 2 - 2 + 1 = 3$, matching the input.
+
+### Several channels, several images
+
+With several input channels, the slice $K(m, n, c)$ multiplies only channel $c$. Its gradient is the sum of upstream gradients times the pixels of channel $c$ ([one slice per channel](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)).
+
+With a [mini-batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) and the loss averaged over its images, each image gives its own kernel gradient and the update uses their average.
+
+## Back through pooling
+
+A pooling layer has no weights, so there is nothing to update. On the way back it only passes each output's gradient to the cells of the block that produced it.
+
+Worked example: a 4 by 4 input with 2 by 2 blocks at stride 2, the same map as in the [overlapping-pooling example](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/).
+
+$$
+I = \begin{bmatrix}
+  1 & 3 & 2 & 4 \\
+  5 & 6 & 8 & 7 \\
+  9 & 2 & 1 & 3 \\
+  4 & 7 & 5 & 6
+\end{bmatrix}
+$$
+
+The upstream gradient is rows $1\; 2$ / $3\; 4$.
+
+```figure
+poolback
+Top: the input with each block's largest value marked, the max-pooled output, and the upstream gradient. Bottom left: max pooling backward. Bottom right: average pooling backward.
+```
+
+### Max pooling
+
+The output of a block is the value of its largest cell. A small change to any other cell leaves the output unchanged (slope 0). A small change to the largest cell changes the output by the same amount (slope 1). So the block's whole gradient goes to the winning cell, and the rest get 0.
+
+| Block | Winner | Gradient |
+| --- | --- | --- |
+| top left | 6 at $(1,1)$ | 1 |
+| top right | 8 at $(1,2)$ | 2 |
+| bottom left | 9 at $(2,0)$ | 3 |
+| bottom right | 6 at $(3,3)$ | 4 |
+
+The max-pooled output is rows $6\; 8$ / $9\; 6$.
+
+$$
+\frac{\partial L}{\partial I} =
+\begin{bmatrix}
+  0 & 0 & 0 & 0 \\
+  0 & 1 & 2 & 0 \\
+  3 & 0 & 0 & 0 \\
+  0 & 0 & 0 & 4
+\end{bmatrix}
+$$
+
+Only 4 of the 16 cells receive a gradient. In practice the forward pass records which cell won each block, and the backward pass reads that record.
+
+When two cells tie for the largest, there is no single slope at that point. Libraries follow a convention: most often the whole gradient goes to one of the tied cells, usually the first met in reading order. This post uses that convention.
+
+### Average pooling
+
+The output is the sum of the four cells divided by 4. Each cell changes the output by a quarter of its own change, so each gets a quarter of the block's gradient: 0.25, 0.5, 0.75, and 1 for the four blocks.
+
+More generally, a window of $k \times k$ cells gives each cell the gradient divided by $k^2$. [Global average pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) uses the whole map as the window, $H$ high and $W$ wide, so each cell gets the gradient divided by $H \times W$. For a 2 by 2 map that means divided by 4.
+
+### Overlapping windows
+
+When the stride is [smaller than the window](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), a cell can lie in several windows. Its shares add, by the same rule as a shared weight. For max pooling, a cell collects from every window it wins. Pool the same map with 2 by 2 windows at stride 1: the 8 at $(1, 2)$ wins four windows, so it gets the sum of their four gradients.
+
+### ReLU
+
+ReLU also has no weights. It passes the gradient where its input was positive and sends 0 where it was negative, because its [slope is 1 or 0](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/). At exactly 0 the slope is taken as 0 by convention.
+
+## The whole loop once
+
+Here is a small network with all the stages together.
+
+The input is an 8 by 8 grayscale image, all zeros except a vertical line of six 1s in column 3, rows 1 to 6. There are two classes, "vertical line" and "horizontal line". This image is vertical.
+
+```figure
+chain
+The small network from input to loss, with each stage's shape or values, and a dashed arrow running backward from the loss to conv1.
+```
+
+The stages:
+
+- **conv1:** two 3 by 3 filters, no bias, stride 1, no padding. Filter A has every row $-1,\; 2,\; -1$ and finds vertical lines. Filter B is filter A turned on its side, rows $-1\; -1\; -1$ / $2\;\; 2\;\; 2$ / $-1\; -1\; -1$, and finds horizontal lines. Two output maps, $8 - 3 + 1 = 6$ each way: $6 \times 6 \times 2$.
+- **ReLU**, then **max pooling** 2 by 2 at stride 2: $3 \times 3 \times 2$.
+- **conv2:** each pooled 3 by 3 map is read by a 3 by 3 kernel of nine 0.25s, no bias. This gives one number equal to 0.25 times the sum of the nine values. It is 2.25 times the average, not the average itself (that would need $1/9$). Then ReLU. A full conv2 filter has nine more weights on the other map. They are 0 here, so nothing passes through them, forward or backward.
+- **Fully connected**, 2 inputs, 2 outputs, no bias, then [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) and the [cross-entropy loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/):
+
+$$
+W = \begin{bmatrix}
+  0.25 & -0.25 \\
+  -0.25 & 0.25
+\end{bmatrix}
+$$
+
+### Forward
+
+Filter A responds with 6 where its column of 2s lies on three 1s ($2 + 2 + 2$), with 4 at the two ends of the line (two 1s), with negative values just beside the line ($-2$ or $-3$), and with 0 further away.
+
+After ReLU, only column 2 of map A survives: 4, 6, 6, 6, 6, 4 from top to bottom. Pooled map A has a middle column of 6, 6, 6 and zeros elsewhere. Through conv2: $0.25 \times 18 = 4.5$.
+
+Filter B responds only at the two ends of the vertical line: three 1s in the top row of its map and three in the bottom row, zeros elsewhere. Pooled map B has rows $1\; 1\; 0$ / $0\; 0\; 0$ / $1\; 1\; 0$, four 1s. Through conv2: $0.25 \times 4 = 1.0$.
+
+$$
+\begin{aligned}
+z_1 &= 0.25 \times 4.5 \\
+    &\quad - 0.25 \times 1.0 \\
+    &= 0.875 \\
+z_2 &= -0.25 \times 4.5 \\
+    &\quad + 0.25 \times 1.0 \\
+    &= -0.875
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+p &= \text{softmax}(z) \\
+  &= [0.852,\; 0.148] \\
 L &= -\ln 0.852 = 0.160
 \end{aligned}
 $$
 
-where $z$ is the pair of logits, $p$ the probabilities of "vertical" and "horizontal", and $L$ the cross-entropy loss for the true class, vertical ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)).
+$z$ holds the two logits, the scores softmax turns into probabilities. $p$ holds the probabilities of "vertical" and "horizontal", written $\hat{y}$ in the softmax posts. $L$ is the loss: minus the log of the true class's probability.
 
-The backward pass takes the stages in reverse order, and each row uses the row above it:
+### Backward
 
-| Stage, going back | Gradient | Why |
-| --- | --- | --- |
-| softmax and loss | $p - y = [-0.148, 0.148]$ | softmax with cross-entropy gives prediction minus target |
-| fully connected | $W^\top$ times that: $[-0.074, 0.074]$ | each input collects the errors along its weights |
-| ReLU after conv2 | unchanged | 4.5 and 1.0 are positive |
-| conv2 | each cell of map A gets $-0.0185$ | upstream $-0.074$ times the weight 0.25 |
-| max pool | each $-0.0185$ goes to its block's winner | the max rule |
-| ReLU after conv1 | kept where conv1 was positive | the ReLU rule |
-| conv1, filter A | the kernel gradient | the sum over positions |
+The target is $y = [1, 0]$, with 1 for the true class. For softmax with cross-entropy, the error at the output is $\delta = p - y$. Each row of the table uses the row above it.
 
-The first row is the output error of [How gradients shrink with depth](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/#the-error-at-the-output-for-each-pairing), with $y = [1, 0]$ for the true class. The other weights get their gradients in the same pass: each fully connected weight gets its output's error times its input, and conv2's kernel for map A gets $-0.074$ times the pooled map. Filter A's gradient takes the last three rows of the table.
+| Stage | Gradient, and why |
+| --- | --- |
+| softmax + loss | $[-0.148,\; 0.148]$: [prediction minus target](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/) |
+| fully connected | $[-0.074,\; 0.074]$: $W^\top \delta$, each input collects errors along its weights |
+| ReLU after conv2 | unchanged: 4.5 and 1.0 are positive |
+| conv2 | $-0.0185$ per cell of pooled map A: $-0.074 \times 0.25$ |
+| max pooling | $-0.0185$ to each block's winner: the max rule |
+| ReLU after conv1 | kept where conv1 was positive: the ReLU rule |
+| conv1 filter A | the kernel gradient: sum over positions |
+
+The first entry of $W^\top \delta$:
+
+$$
+\begin{aligned}
+&0.25 \times (-0.148) \\
+&\quad + (-0.25) \times 0.148 \\
+&= -0.074
+\end{aligned}
+$$
+
+The weights of the other layers get their gradients in the same pass. The fully connected layer: error of the output times its input (rule 3). Conv2's kernel for map A: $-0.074$ times pooled map A.
+
+### Filter A's gradient
 
 ```figure
 filtera
-The last three rows of the table on filter A's map. Of the nine pooling winners, three held a positive value and keep the gradient; the six winners of blocks of zeros are stopped by ReLU. The patch under the filter is the same at all three kept cells, so filter A's gradient is that patch times −0.0185, three times.
+Map A after ReLU with pooling blocks, three winning 6s that keep minus 0.0185, six zero-block winners stopped by ReLU, the image patch under the filter, and the resulting gradient.
 ```
 
-Each of the nine pooling blocks has one winner. Three of them are the 6s in column 2, at rows 1, 2 and 4 (rows 2 and 3 tie at 6, and the first is taken). Their conv1 values were positive, so ReLU passes their $-0.0185$. The other six blocks hold only zeros, and each winner is a cell whose conv1 value was 0 or negative, so ReLU stops its gradient. Three cells of the map carry a gradient.
+The 6 by 6 map of filter A, after ReLU, is all zeros except column 2, which holds 4, 6, 6, 6, 6, 4. Max pooling splits it into nine 2 by 2 blocks with nine winners.
 
-The kernel gradient adds, for each of those three positions, the upstream gradient times the image patch under the filter there. At $(1, 2)$, $(2, 2)$ and $(4, 2)$ the filter covers columns 2 to 4 of the image, with the line in its middle column, so all three patches are a column of three 1s between columns of 0s:
+Three of those winners are the 6s at rows 1, 2, and 4 of column 2. (Rows 2 and 3 tie at 6; the first in reading order is taken.) Their conv1 value of 6 is positive, so ReLU passes their $-0.0185$.
+
+The two 4s lose to a 6 in their own block and get no gradient. The 6 at row 3 lost the tie: none for it either.
+
+The other six blocks hold only zeros after ReLU. The winner of each block is its first cell, with a conv1 value of exactly 0. By convention the slope at 0 is 0, so ReLU stops the gradient.
+
+That leaves three cells of the map carrying a gradient: $(1, 2)$, $(2, 2)$, and $(4, 2)$. At each of those positions, the filter covers columns 2 to 4 of the image, with the vertical line of 1s in the middle column. The three patches are identical: a column of three 1s between columns of zeros.
 
 $$
-\frac{\partial L}{\partial K_A} = 3 \times (-0.0185) \times
-\begin{bmatrix} 0 & 1 & 0 \\ 0 & 1 & 0 \\ 0 & 1 & 0 \end{bmatrix} =
-\begin{bmatrix} 0 & -0.0555 & 0 \\ 0 & -0.0555 & 0 \\ 0 & -0.0555 & 0 \end{bmatrix}
+\begin{aligned}
+&\frac{\partial L}{\partial K_A} = \\
+&\quad 3 \times (-0.0185) \times
+\begin{bmatrix}
+  0 & 1 & 0 \\
+  0 & 1 & 0 \\
+  0 & 1 & 0
+\end{bmatrix} \\
+&\quad = \begin{bmatrix}
+  0 & -0.0555 & 0 \\
+  0 & -0.0555 & 0 \\
+  0 & -0.0555 & 0
+\end{bmatrix}
+\end{aligned}
 $$
 
-The outer weights get 0, because at every position that carried a gradient they multiplied pixels of 0, and a weight that multiplies 0 learns nothing from that position. With a learning rate of 0.1, each middle weight moves from 2 to
+The outer weights get gradient 0: at every position that carried a gradient, they multiplied pixels of 0. A weight that multiplies 0 learns nothing from that position.
+
+Update at $\eta = 0.1$, each middle weight:
 
 $$
 2 - 0.1 \times (-0.0555) = 2.0056
 $$
 
-Running the forward pass again with the new filter A, conv2's value for map A rises from 4.5 to 4.512, the probability of "vertical" from 0.852 to 0.853, and the loss falls from 0.1602 to 0.1593. Filter A became a slightly stronger detector of vertical lines, because that lowers the loss on an image of a vertical line. Filter B's gradient, worked the same way, is positive for six of its weights and 0 for its left column, whose pixels were all 0 at the positions that carried a gradient. Its update lowers those six weights, so it responds a little less to this image. Over many images and many steps, this is how a kernel that starts as random numbers becomes an edge or line detector.
+Running the forward pass again with only filter A changed:
+
+| | Before | After |
+| --- | --- | --- |
+| conv2 for A | 4.5 | 4.512 |
+| prob. "vertical" | 0.8520 | 0.8527 |
+| loss | 0.1602 | 0.1593 |
+
+Filter A became a slightly stronger detector of vertical lines, because that lowers the loss on this image.
+
+Filter B, by the same rules (first of tied cells, slope 0 at exactly 0), gets gradient rows $0\;\; 0.0185\;\; 0.0185$ / $0\;\; 0.0370\;\; 0.0370$ / $0\;\; 0.0185\;\; 0.0185$. The gradient is positive for six weights, so the update lowers them, giving a slightly weaker response to this image. The left column is 0 because those pixels were 0 at the positions that carried a gradient.
+
+Over many images and many steps, this is how random numbers become an edge or line detector.
+
+## Symbols
+
+| Symbol | How to say it, what it means |
+| --- | --- |
+| $K$, $K(m, n)$ | "K", "K m n": the kernel's values; the weight at row $m$, column $n$ |
+| $K(m, n, c)$ | "K m n c": the weight in the slice for channel $c$ |
+| $k$ | "small k": the width of the kernel or of a pooling window |
+| $I$, $O$ | "I", "O": the layer's input and output |
+| $\partial L / \partial O$ | "dL by dO": the upstream gradient, one entry per output value |
+| $\partial L / \partial K$ | "dL by dK": the kernel gradient, same shape as the kernel |
+| $\partial L / \partial I$ | "dL by dI": the gradient passed to the layer before |
+| $b$ | "b": the filter's bias |
+| $\eta$ | "eta": the learning rate |
+| $\delta$ | "delta": the error, the slope of the loss by a sum before the activation |
+| $z$, $p$, $y$ | "z", "p", "y": the logits, the probabilities, the target |
+| $W^\top$ | "W transpose": rows written as columns |
 
 ## What to remember
 
-- A kernel's values are weights. Gradient descent updates every one of them, and the bias, with $K_{\text{new}} = K_{\text{old}} - \eta\, \partial L / \partial K$. The kernel's size is fixed before training and is not updated.
-- A kernel weight is used at every position, so its gradient is the sum over positions of the upstream gradient times the pixel it multiplied there. The bias gradient is the sum of the upstream gradients.
-- That sum is a convolution of the input with the upstream gradient, and the result has the kernel's size.
-- The gradient for the input pixels, which goes on to the layer before, sums the upstream gradient times the weight that sat on each pixel.
-- Max pooling sends each block's gradient to the cell that held the maximum and 0 to the others. Average pooling gives each cell the gradient divided by the number of cells in the window. Pooling and ReLU have no weights; they only pass the gradient on.
-- Training starts the kernels at random. Kernels that respond to edges lower the loss, so first layers end up with edge detectors.
+- Kernel values are weights. Gradient descent updates every one and the bias: $K_{\text{new}} = K_{\text{old}} - \eta\, \partial L / \partial K$. The kernel size is fixed before training.
+- A kernel weight is used at every position, so its gradient is the sum, over all positions, of the upstream gradient times the pixel it multiplied there. The bias gradient is the sum of the upstream gradients.
+- At stride 1 that sum is a convolution of the input with the upstream gradient. The result has the kernel's size.
+- An input pixel's gradient, for the layer before: the sum of the upstream gradient times the weight that sat on the pixel.
+- Max pooling: the whole gradient goes to the winning cell, 0 to the rest. Average pooling: the gradient divided by the number of cells in the window, to each cell. Pooling and ReLU have no weights; they only pass the gradient on.
+- Kernels start random. Edge-like kernels lower the loss on photos, so first layers mostly end up with edge detectors.
 
 ## Test yourself
 
-1. A 3 by 3 input has the rows 2, 0, 1; 1, 3, 0; 0, 1, 2. A 2 by 2 kernel runs over it at stride 1 with no padding, and the upstream gradient is $[[1, 0], [-1, 2]]$. Work out the kernel gradient and the bias gradient.
-2. A 4 by 4 map has the rows 2, 7, 1, 0; 4, 3, 6, 5; 0, 1, 8, 2; 9, 3, 4, 4. It is max pooled in 2 by 2 blocks at stride 2, and the upstream gradient is $[[2, -1], [0.5, 3]]$. Give the gradient for the map. Then give it for average pooling.
-3. "The gradient of a kernel weight is the upstream gradient at the position where the weight was used, times the pixel there." Say what is wrong with this sentence.
-4. In [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/), hidden neuron 2 was switched off for its input. What gradient did its incoming weights get, and why? Which cells play the same part in the small network above?
-5. Draw from memory how the upstream gradient slides over the 3 by 3 input to give the four kernel gradients of the worked example. Explain from the sizes why the result is 2 by 2.
+1. A 3 by 3 input, rows $2\; 0\; 1$ / $1\; 3\; 0$ / $0\; 1\; 2$. A 2 by 2 kernel, stride 1, no padding. Upstream gradient rows $1\; 0$ / $-1\; 2$. What is the kernel gradient? The bias gradient? (The kernel's values are not needed: why?)
+
+2. A 4 by 4 map, rows $2\; 7\; 1\; 0$ / $4\; 3\; 6\; 5$ / $0\; 1\; 8\; 2$ / $9\; 3\; 4\; 4$. Blocks 2 by 2, stride 2. Upstream gradient rows $2\; -1$ / $0.5\;\; 3$. What is the gradient for the map with max pooling? With average pooling?
+
+3. What is wrong with this statement: "The gradient of a kernel weight is the upstream gradient at the position where the weight was used, times the pixel there."
+
+4. In the [backpropagation-by-hand post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/), hidden neuron 2 was switched off for its input. What is the gradient of its incoming weights, and why? Which cells play the same part in the small network here?
+
+5. Draw from memory how the upstream gradient slides over the 3 by 3 input to give the four kernel gradients. From the sizes, why is the result 2 by 2?
+
+6. Change the small network: give conv1 padding 1 and keep the max pooling, so conv2 produces a 2 by 2 map for A, all 4s, and a map for B, all 0.5s. After conv2, add global average pooling, which turns each map into one number for the fully connected layer. Same $W$. What are the logits? What gradient reaches each cell of conv2's map for A?
 
 > **Answers.**
 >
-> 1. Slide the upstream gradient over the input, from the top left window to the bottom right:
+> 1. Slide the upstream gradient over the input:
 >
->    $$
->    \begin{aligned}
->    &1 \times 2 + 0 \times 0 + (-1) \times 1 + 2 \times 3 = 7 \\
->    &1 \times 0 + 0 \times 1 + (-1) \times 3 + 2 \times 0 = -3 \\
->    &1 \times 1 + 0 \times 3 + (-1) \times 0 + 2 \times 1 = 3 \\
->    &1 \times 3 + 0 \times 0 + (-1) \times 1 + 2 \times 2 = 6
->    \end{aligned}
->    $$
+> $$
+> \begin{aligned}
+> &1 \times 2 + 0 \times 0 \\
+> &\quad + (-1) \times 1 + 2 \times 3 = 7 \\
+> &1 \times 0 + 0 \times 1 \\
+> &\quad + (-1) \times 3 + 2 \times 0 = -3 \\
+> &1 \times 1 + 0 \times 3 \\
+> &\quad + (-1) \times 0 + 2 \times 1 = 3 \\
+> &1 \times 3 + 0 \times 0 \\
+> &\quad + (-1) \times 1 + 2 \times 2 = 6
+> \end{aligned}
+> $$
 >
->    The kernel gradient is $[[7, -3], [3, 6]]$, and the bias gradient is $1 + 0 - 1 + 2 = 2$.
-> 2. The winners are 7 at $(0, 1)$, 6 at $(1, 2)$, 9 at $(3, 0)$ and 8 at $(2, 2)$. Max pooling gives the rows 0, 2, 0, 0; 0, 0, $-1$, 0; 0, 0, 3, 0; 0.5, 0, 0, 0. Average pooling gives every cell of a block a quarter of its gradient: the rows 0.5, 0.5, $-0.25$, $-0.25$ twice, then 0.125, 0.125, 0.75, 0.75 twice.
-> 3. A kernel weight is used at every position of the map, not at one. Its gradient is the sum over all positions of the upstream gradient times the pixel it multiplied there, as $1 + 4 + 12 + 20 = 37$ in the worked example. The sentence gives one term of that sum.
-> 4. Its incoming weights got a gradient of 0. ReLU's slope is 0 for a negative input, so its error was 0, and rule 3 multiplies each weight's input by that error. In the small network the same part is played by the cells of filter A's map whose value was 0 or negative: the six winners of the blocks of zeros received a gradient from pooling, and ReLU stopped it.
-> 5. The 2 by 2 upstream gradient sits on the top left 2 by 2 block of the input, then the top right, the bottom left and the bottom right, and the four sums are 37, 47, 67 and 77. An input 3 wide and a kernel 2 wide give an output $3 - 2 + 1 = 2$ wide; a window 2 wide fits in $3 - 2 + 1 = 2$ positions on the input, so the gradient is 2 by 2, the kernel's size.
+> Kernel gradient rows $7\; -3$ / $3\;\; 6$. Bias: $1 + 0 - 1 + 2 = 2$. The kernel's values are not needed because the formula uses only the upstream gradient and the input.
+>
+> 2. Winners: 7 at $(0, 1)$, 6 at $(1, 2)$, 9 at $(3, 0)$, 8 at $(2, 2)$. Max:
+>
+> $$
+> \begin{bmatrix}
+>   0 & 2 & 0 & 0 \\
+>   0 & 0 & -1 & 0 \\
+>   0 & 0 & 3 & 0 \\
+>   0.5 & 0 & 0 & 0
+> \end{bmatrix}
+> $$
+>
+> Average, a quarter each: the first two rows are both $0.5,\; 0.5,\; -0.25,\; -0.25$, and the last two are both $0.125,\; 0.125,\; 0.75,\; 0.75$.
+>
+> 3. The weight is used at every position, not one. The gradient is the sum over all positions, as $1 + 4 + 12 + 20 = 37$. The sentence gives only one term of that sum.
+>
+> 4. The gradient is 0. ReLU's slope is 0 for a negative input, so the error is 0, and rule 3 multiplies each incoming value by that error. In the small network here: the six winners of the blocks of zeros on map A, whose conv1 value is 0. Pooling gave them a gradient, but ReLU stopped it.
+>
+> 5. The upstream gradient sits on the top-left 2 by 2 block (giving 37), the top-right (47), the bottom-left (67), the bottom-right (77). The output is $3 - 2 + 1 = 2$ wide: a window 2 wide fits a 3-wide input in $3 - 2 + 1 = 2$ positions.
+>
+> 6. The averages are 4 and 0.5. $z_1 = 0.25 \times 4 - 0.25 \times 0.5$, which is $0.875$, and $z_2 = -0.875$, the same as before, so the same error and $-0.074$ for A. Global average pooling shares it among 4 cells: $-0.074 / 4 = -0.0185$ each.
 
 ## Figures
 
