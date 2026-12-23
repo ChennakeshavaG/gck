@@ -52,3 +52,4 @@ professor's files are in `temp/pages/`.
 
 - ISM exam date in doubt (asked the owner on 23 December): the lecture 1 handout says 26 December 2026, forenoon, and the class called it fixed; an older note says 2 January 2027. Until answered, no date on the ISM pages, and ISM goes before ML. The ISM revision page (03, practice paper 07) is being written before weeks 6 to 8 are complete: links to add later are in `introduction-to-statistical-methods/past-papers/working_folder/revision/job/links-to-add.md`.
 - ML count is done; the ML revision page waits for the posts of weeks 6 and 8.
+- 23 December, 14:22: the 5-hour usage limit stopped every agent at 10:23. DNN pages, all ISM jobs and the ML checks with a draft were continued at 14:22. The other ML jobs (3/03 and 5/02 and 6/01 checks; 3/04, 4/02, 4/03, 6/02, 8/02 facts) are held back until ISM is nearly complete, so that a second stop does not hit ISM.
