@@ -60,7 +60,7 @@ Suppose you raise the threshold to $t = 0.7$. Then $\ln(0.7/0.3) = 0.847$, so th
 
 Lower the threshold to $t = 0.3$: $\ln(0.3/0.7) = -0.847$, so $x_1 + x_2 \ge 2.153$. The boundary shifts the other way, and rows can move from class 0 to class 1, never the other way.
 
-A higher threshold means fewer rows are called class 1, or the same number if none lies between the two lines. The weights $\theta$ are untouched. Choosing the right threshold is covered in week 6.
+A higher threshold means fewer rows are called class 1, or the same number if none lies between the two lines. The weights $\theta$ are untouched. Choosing the right threshold is covered in [week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance/).
 
 ## Curved boundaries from squared features
 
@@ -114,7 +114,7 @@ The training procedure looks like [gradient descent](/library/ai-ml-course/semes
 
 Repeat steps 3 through 6 until the cost stops falling. Here $\alpha$ is the [learning rate](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/), the size of each step, and $\lambda$ is the strength of a penalty if one is used.
 
-Step 3 wraps the weighted sum in the [sigmoid](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/06-the-sigmoid-and-the-log-odds/). The new choice is step 4: the rest of this post. Steps 5 and 6 with actual numbers come in week 6.
+Step 3 wraps the weighted sum in the [sigmoid](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/06-the-sigmoid-and-the-log-odds/). The new choice is step 4: the rest of this post. Steps 5 and 6 with actual numbers come in [week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/01-gradient-descent-for-logistic-regression/).
 
 ## Why not squared error?
 
@@ -238,7 +238,7 @@ Here $h^{(i)} = h_\theta(x^{(i)})$, the model's output for row $i$. The minus si
 
 This is a function of $\theta$: the rows are fixed, and $h^{(i)}$ changes as $\theta$ changes. It is [convex](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) in $\theta$ for any set of rows, so there are no false valleys. The [proof of convexity and the connection to maximum likelihood](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) (the $\theta$ that makes the observed labels most probable) appear in the neural-network notes.
 
-One subtlety: convexity does not promise a lowest point at a finite $\theta$. For any finite $\theta$, every $h$ is strictly between 0 and 1, so every row costs something and $J$ is strictly above 0. When a boundary splits the classes perfectly, with every row strictly on its own side, multiplying $\theta$ by larger and larger numbers brings the cost as close to 0 as you like, but never to 0. That is discussed in week 6.
+One subtlety: convexity does not promise a lowest point at a finite $\theta$. For any finite $\theta$, every $h$ is strictly between 0 and 1, so every row costs something and $J$ is strictly above 0. When a boundary splits the classes perfectly, with every row strictly on its own side, multiplying $\theta$ by larger and larger numbers brings the cost as close to 0 as you like, but never to 0. That is discussed in [week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/02-reading-and-regularizing-logistic-regression/).
 
 A note on conventions: this course divides by $m$ to get the mean. Some questions ask for the total loss, without the $1/m$. Read which one is asked. Either way, the best $\theta$ is the same.
 
@@ -284,7 +284,7 @@ Row 2: $x = 1$, $y = 0$. The weighted sum is $z = 1$, so $h = 0.731$, and $1 - h
 
 The total loss is $0.693 + 1.313 = 2.006$. The mean is 1.003.
 
-That is above the 0.693 yardstick, which means these weights are worse than predicting 0.5 for both rows. The reason: $w_1$ has the wrong sign. A higher input should mean a lower chance of class 1, but $w_1 = 1$ pushes the other way. A step of training lowers $w_1$, which is the right direction; the details come in week 6.
+That is above the 0.693 yardstick, which means these weights are worse than predicting 0.5 for both rows. The reason: $w_1$ has the wrong sign. A higher input should mean a lower chance of class 1, but $w_1 = 1$ pushes the other way. A step of training lowers $w_1$, which is the right direction; the details come in [week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/01-gradient-descent-for-logistic-regression/).
 
 ### An AND gate: which values of the constant work?
 

@@ -71,7 +71,7 @@ of the course explains them.
 | decision tree | A learned nested if / else of yes or no questions |  | ml/week-01/01-what-machine-learning-is |
 | stratified split | A split that keeps each class's share the same in training and test |  | ml/week-01/03-when-the-data-is-wrong |
 | accuracy | The share of test samples predicted correctly |  | ml/week-01/03-when-the-data-is-wrong |
-| confusion matrix | A table of true class against predicted class |  | ml/week-01/03-when-the-data-is-wrong |
+| confusion matrix | A table of true class against predicted class. In full: ml/week-06/05-the-measures-of-a-classifier |  | ml/week-01/03-when-the-data-is-wrong |
 | structured, unstructured data | Data that fits a table with fixed columns; data that does not (text, images, sound) |  | ml/week-01/01-what-machine-learning-is |
 | class label, gold standard, annotations | The label when it is a category; labels trusted to be correct; labels people added to raw data |  | ml/week-01/01-what-machine-learning-is |
 | false positive, false negative | A case flagged that should not have been; a case missed that should have been flagged |  | ml/week-01/02-where-machine-learning-is-used |
@@ -81,7 +81,7 @@ of the course explains them.
 | class imbalance | One class far more common than another in the data |  | ml/week-01/03-when-the-data-is-wrong |
 | biased sample, population | Collected rows that do not represent the cases the model will meet; all the cases of interest |  | ml/week-01/03-when-the-data-is-wrong |
 | exploratory data analysis (EDA) | Looking at the data before training: counts, ranges, distributions |  | ml/week-01/03-when-the-data-is-wrong |
-| recall | The share of the cases of one class that the model finds |  | ml/week-01/03-when-the-data-is-wrong |
+| recall | The share of the cases of one class that the model finds. In full: ml/week-06/05-the-measures-of-a-classifier |  | ml/week-01/03-when-the-data-is-wrong |
 | goal (reinforcement learning) | The largest total reward the agent can collect |  | ml/week-01/04-kinds-of-learning |
 | delayed feedback | A reward that arrives long after the action that earned it |  | ml/week-01/04-kinds-of-learning |
 | redundant feature | A feature that can be worked out from others, so it adds nothing |  | ml/week-01/05-supervised-learning |
@@ -101,7 +101,7 @@ of the course explains them.
 | weights, bias | The numbers a linear model multiplies the features by; the number it adds | w, b | ml/week-02/05-instance-based-and-model-based-learning |
 | validation set | Rows held back to choose settings, so the test set stays untouched |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | majority-class baseline | The accuracy of always answering the most common class |  | ml/week-02/06-judging-a-model-and-the-workflow |
-| precision, F1 | Of the cases called a class, the share that are; a score combining precision and recall |  | ml/week-02/06-judging-a-model-and-the-workflow |
+| precision, F1 | Of the cases called a class, the share that are; a score combining precision and recall. In full: ml/week-06/05-the-measures-of-a-classifier |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | IID | Rows independent of one another and all drawn from the same distribution |  | ml/week-02/07-data-and-iid |
 | distribution | How often each possible value comes up | D | ml/week-02/07-data-and-iid |
 | nominal, ordinal | Categories with no order; categories with an order |  | ml/week-02/08-types-of-attribute |
@@ -172,6 +172,31 @@ of the course explains them.
 | concept, positive and negative example | A target function with a yes or no answer; a row whose answer is yes, or no |  | ml/week-03/08-the-words-of-the-textbook |
 | version space | The hypotheses of the hypothesis space that no training example has ruled out yet |  | ml/week-03/08-the-words-of-the-textbook |
 | inductive learning hypothesis | The assumption that a hypothesis which fits enough training examples well will also fit unseen ones |  | ml/week-03/08-the-words-of-the-textbook |
+| gradient of the cross entropy | The mean over the rows of prediction minus label, times the feature; the same form as for linear regression, with the sigmoid inside the prediction | (1/m) sum (h - y) x_j | ml/week-06/01-gradient-descent-for-logistic-regression |
+| odds factor | What one unit more of a feature multiplies the odds by, the other features unchanged; an odds ratio | e^(theta_j) | ml/week-06/02-reading-and-regularizing-logistic-regression |
+| separable data, growing weights | Rows that a straight boundary splits with no mistake; without a penalty the cost then keeps falling as the weights grow, with no lowest point |  | ml/week-06/02-reading-and-regularizing-logistic-regression |
+| regularized logistic regression, C | Cross entropy plus a penalty on the weights; scikit-learn's setting, which runs the other way: a small C is a strong penalty | lambda, C | ml/week-06/02-reading-and-regularizing-logistic-regression |
+| sentiment analysis, lexicon | Deciding whether a text is positive or negative; a list of words marked positive or negative by people |  | ml/week-06/03-sentiment-analysis-with-logistic-regression |
+| stop word, lexical substitution | A very common word dropped before training, such as "the"; replacing words of one meaning by one word |  | ml/week-06/03-sentiment-analysis-with-logistic-regression |
+| stemming, lemmatization | Cutting word endings by rules, which may leave something that is not a word; bringing a word to its dictionary form |  | ml/week-06/03-sentiment-analysis-with-logistic-regression |
+| k-fold cross-validation, fold | Cutting the training rows into k parts, holding back each part once, and averaging the k scores; one such part | k | ml/week-06/04-validation-and-cross-validation |
+| stratified k-fold | Folds that each keep the class shares of the whole data. Not the same as every row being tested once, which holds for every k-fold |  | ml/week-06/04-validation-and-cross-validation |
+| leave-one-out cross-validation | k-fold with one row in each fold, so as many trainings as rows | k = m | ml/week-06/04-validation-and-cross-validation |
+| true positive, false negative, false positive, true negative | The four counts of a two-class confusion matrix: found, missed, false alarm, rightly left alone | TP, FN, FP, TN | ml/week-06/05-the-measures-of-a-classifier |
+| error rate, balanced accuracy | 1 minus accuracy; the mean of recall and specificity, so that both classes count equally |  | ml/week-06/05-the-measures-of-a-classifier |
+| true positive rate, true negative rate | Other names for recall (sensitivity) and for specificity | TPR, TNR | ml/week-06/05-the-measures-of-a-classifier |
+| false positive rate, false negative rate | The share of real negatives called positive, 1 minus specificity; the share of real positives missed, 1 minus recall | FPR, FNR | ml/week-06/05-the-measures-of-a-classifier |
+| F-beta | F1 with a lean: beta above 1 leans to recall, below 1 to precision | F_beta = (1 + beta^2) P R / (beta^2 P + R) | ml/week-06/06-choosing-a-measure-and-handling-imbalance |
+| cost-based threshold | The probability above which calling a row positive costs less than not; it holds when the probabilities can be trusted and right calls cost nothing | C_FP / (C_FP + C_FN) | ml/week-06/06-choosing-a-measure-and-handling-imbalance |
+| class skew | Classes of unequal size; the rarer the positives, the lower the precision at the same recall and false positive rate |  | ml/week-06/06-choosing-a-measure-and-handling-imbalance |
+| class weight | A number that multiplies the cost of every row of a class in training, larger for the rare class | w_c = m / (K m_c) | ml/week-06/06-choosing-a-measure-and-handling-imbalance |
+| ROC curve | Recall against false positive rate, one point for each different score used as the threshold; tied rows give one point together |  | ml/week-06/07-the-roc-curve-and-auc |
+| AUC | The area under the ROC curve: the chance that a random positive scores above a random negative, a tie counting half. It belongs to the whole curve, not to one threshold | AUC | ml/week-06/07-the-roc-curve-and-auc |
+| trapezoid rule | Adding up an area strip by strip: the width times the mean of the two heights |  | ml/week-06/07-the-roc-curve-and-auc |
+| precision-recall curve | Precision against recall over all thresholds; it shows false alarms that the ROC curve hides when positives are rare |  | ml/week-06/07-the-roc-curve-and-auc |
+| one-vs-rest (one-vs-all) classifier | One model for each class, that class against all the others; the largest output wins | K models | ml/week-06/08-more-than-two-classes |
+| one-vs-one classifier | One model for each pair of classes, trained on those two only; the class with the most votes wins | K(K-1)/2 models | ml/week-06/08-more-than-two-classes |
+| micro average | A score from the counts of all classes added together; equal to accuracy when each row has one true and one predicted class |  | ml/week-06/08-more-than-two-classes |
 | root node, internal node, leaf node, branch | The first question of a tree; a later question; an end that names a class; the line for one result of a question |  | ml/week-07/01-what-a-decision-tree-is |
 | depth (of a tree) | The most questions on any path from root to leaf |  | ml/week-07/01-what-a-decision-tree-is |
 | pure node, majority rule (majority voting) | A node whose rows are all one class; a mixed leaf answers with the most common class of its rows |  | ml/week-07/01-what-a-decision-tree-is |

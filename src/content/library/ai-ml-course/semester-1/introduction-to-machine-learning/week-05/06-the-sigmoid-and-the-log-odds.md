@@ -240,7 +240,7 @@ From CGPA 7 to 8 the odds go from 1 to 7.389: multiplied by 7.389. From CGPA 8 t
 
 But the probability does not rise by a fixed amount. From 7 to 8 it goes from 0.5 to 0.881, a jump of 0.381. From 8 to 9 it goes from 0.881 to 0.982, a jump of only 0.101. This is the S-curve at work: the probability flattens as it nears 1.
 
-More examples with two features and actual numbers will come in week 6.
+More examples with two features and actual numbers come in [week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/02-reading-and-regularizing-logistic-regression/).
 
 ### Worked question
 
@@ -282,7 +282,7 @@ A negative weight ($w < 0$) flips the curve so it falls instead of rising. A wei
 
 Whether a weight counts as "large" depends on the units of the feature. Measuring CGPA out of 10 or out of 100 changes the weight tenfold for the same model.
 
-Why do large weights tend to go with overfitting? The model becomes almost certain even for rows right beside the boundary, where in reality the classes are mixed. It follows the training rows too closely and is confidently wrong on some new ones. A penalty on the weights keeps them small; that comes in week 6.
+Why do large weights tend to go with overfitting? The model becomes almost certain even for rows right beside the boundary, where in reality the classes are mixed. It follows the training rows too closely and is confidently wrong on some new ones. A penalty on the weights keeps them small; that comes in [week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/02-reading-and-regularizing-logistic-regression/).
 
 ## Symbols
 

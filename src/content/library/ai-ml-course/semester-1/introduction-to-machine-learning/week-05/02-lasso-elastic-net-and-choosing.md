@@ -516,7 +516,7 @@ Scikit-learn calls the strength `alpha`. For `Lasso`, `alpha` is the same number
 
 ### Cross-validation
 
-With few rows, the chosen $\lambda$ depends on which rows happened to be held back. **Cross-validation** makes the choice depend less on that chance.
+With few rows, the chosen $\lambda$ depends on which rows happened to be held back. **Cross-validation** ([in full in week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/)) makes the choice depend less on that chance.
 
 Split the training rows into $k$ parts of about equal size (often $k = 5$). Each part is held back once, and the model is trained on the other $k - 1$ parts. That gives $k$ errors, which are averaged. Repeat for each candidate $\lambda$. The $\lambda$ with the lowest average error is chosen, and the model is trained once more on all the training rows. The [test set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) scores that final model once, at the end.
 
