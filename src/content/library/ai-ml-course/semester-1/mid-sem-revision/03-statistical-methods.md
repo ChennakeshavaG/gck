@@ -625,7 +625,7 @@ The steps: write what is asked; sketch the bell and shade the region; turn each 
 
 **The mistake that costs marks.** Using the variance as the SD (July 2024 gave a variance of 4, so the SD is 2). Forgetting 1 minus. Stopping at the share inside the limits when the share outside is asked. The half-unit correction applies only when the question says the values are rounded.
 
-**Read again.** [The normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/); [the standard normal and the z table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table/); normal probabilities, worked.
+**Read again.** [The normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/); [the standard normal and the z table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table/); [normal probabilities, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/04-normal-probabilities-worked/).
 
 ## Sitting 5: events
 
@@ -1151,7 +1151,7 @@ One key takes a mark off when the correction is missing.
 
 **The mistake that costs marks.** Including 35 and 45 in (b), though "more than" and "fewer than" leave them out. Forgetting the correction. Look at z before opening the table: in two papers every value was more than 4 SDs from the mean, and the answer was about 0 or 1.
 
-**Read again.** The normal approximation to the binomial.
+**Read again.** [The normal approximation to the binomial](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/05-the-normal-approximation-to-the-binomial/).
 
 ### Sample mean and sample proportion
 
@@ -1199,7 +1199,7 @@ A sample proportion $\hat p$ is the share in the sample. Its mean is P and its s
 
 **The mistake that costs marks.** Dividing by $\sigma$ and not by $\sigma/\sqrt{n}$. Using the sample share under the root. In three of the four papers z was far outside the table: above about 3.5 write "about 1" or "about 0" with the reason.
 
-**Read again.** Populations, samples and statistics; [the sampling distribution of the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/); the central limit theorem; probabilities for a sample mean; the sampling distribution of a proportion.
+**Read again.** Populations, samples and statistics; [the sampling distribution of the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/); [the central limit theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/); [probabilities for a sample mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/); the sampling distribution of a proportion.
 
 ## Sitting 10: the practice paper
 
