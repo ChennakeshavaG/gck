@@ -1,153 +1,304 @@
 ---
-title: "[Draft] The loss bowl, the learning rate, and one step by hand"
+title: "The loss bowl, the learning rate, and one step by hand"
 date: 2026-11-15
-description: "Half the squared error gives a loss shaped like a bowl, with a slope everywhere and one lowest point. The learning rate sets how far each step goes down that bowl: too small and training crawls, too large and it jumps past the bottom. One step worked by hand shows the loss falling from 4.5 to 1.125."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Why the loss is half the squared error, what the learning rate does, and a gradient descent step worked through with every number."
 ---
 
-[Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) found how to change the weight of one neuron so that its error shrinks:
+The [chain rule post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) ended with the update rule for one weight of a neuron:
 
 $$
-w_{\text{new}} = w_{\text{old}} - \eta \, \frac{\partial L}{\partial w}
+w_{\text{new}} = w_{\text{old}}
+  - \eta \, \frac{\partial L}{\partial w}
 $$
 
-Here $w$ is the weight, $L$ is the loss, $\partial L / \partial w$ is the slope of the loss as $w$ changes (a partial derivative, with everything else held fixed), and $\eta$ (eta) is a positive number called the learning rate. The bias $b$ has the same rule with $\partial L / \partial b$. The error is $e = y - \hat{y}$, the target minus the prediction, and the loss for one example is $L = \frac{1}{2} e^2$.
+$\partial L / \partial w$ is the slope of the loss as $w$ changes, with everything else held fixed. $\eta$ (eta) is the learning rate, a positive number. The bias $b$ follows the same rule, using $\partial L / \partial b$ in place of $\partial L / \partial w$.
 
-Two parts of that rule get a closer look here: why the loss is half the squared error, which [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) first explains, and what $\eta$ does. Both come down to the shape of the loss. Once the shape is clear, one step can be worked by hand and checked.
+The model is $\hat{y} = wx + b$. The error is $e = y - \hat{y}$, target minus prediction, and the loss of one example is $L = \frac{1}{2}e^2$.
+
+Two questions are still open: why this loss, and what the learning rate actually does. Both come down to the shape the loss makes when you plot it against the weights. After that, one full step worked by hand, with every number checked.
 
 ## Why the loss is half the squared error
 
-Gradient descent moves the weights along the slope of the loss, so the loss must have a slope at every point: it must be **differentiable**. It must also count an error below the target as badly as one above it. Here are three predictions for targets 1, 2 and 3:
+A loss function needs two things:
 
-| $y$ | $\hat{y}$ | $e = y - \hat{y}$ | $e^2$ |
+1. It must have a slope at every point, so that gradient descent can follow the slope downhill. The formal word is **differentiable**.
+2. An error below the target must count as badly as one above. A prediction that is too low by 0.3 is as bad as one that is too high by 0.3.
+
+Squaring removes the sign. Take three predictions against targets 1, 2, 3:
+
+| $y$ | $\hat{y}$ | $e$ | $e^2$ |
 | --- | --- | --- | --- |
 | 1 | 1.2 | $-0.2$ | 0.04 |
 | 2 | 1.9 | 0.1 | 0.01 |
 | 3 | 2.8 | 0.2 | 0.04 |
 
+The plain errors add to 0.1. That hides three misses of 0.1 to 0.2, because the negative error partly cancels the positive ones. With more rows, opposite signs can cancel to nearly zero for a line that fits badly.
+
+The squared errors add to 0.09. Every miss adds, none cancels. Half the mean gives the cost $J$ of these three predictions: $0.09 / 6 = 0.015$. (The cost is the average loss over all rows.)
+
+Squaring also makes large errors count much more than small ones: an error of 0.2 costs four times as much as 0.1 ($0.04$ against $0.01$).
+
 ```figure
 errors
-Top: the plain errors point both ways, so the minus 0.2 cancels most of the rest and the sum is only 0.1. Bottom: every squared error points the same way, so nothing cancels. The squares are drawn five times longer than the errors, so they can be seen.
+Bars for the three plain errors (top) and their squares (bottom). The squared bars are drawn at five times the scale of the plain errors, so the small values are visible.
 ```
 
-The plain errors add to 0.1, which hides three misses of 0.1 to 0.2 each; with more rows, errors of opposite sign can cancel to nearly zero for a line that fits badly. Squared, every miss adds to the loss. The squares add to 0.09, and half their mean, 0.015, is the cost $J$ of these predictions. Squaring also makes a large error count far more than a small one: an error of 0.2 costs four times as much as 0.1.
+### Why not the absolute error?
 
-The absolute error $|e|$ also removes the sign, and it adds to 0.5 here. It is rejected for the other condition, the slope.
+The absolute error $\lvert e \rvert$ also removes the sign. For the three rows above it adds to 0.5. But it fails the other requirement.
+
+At $e = 0$, the absolute error has a corner: its slope jumps from $-1$ on the left to $+1$ on the right, and there is no slope at that point. That is exactly the point training aims for.
+
+Everywhere else its slope is $-1$ or $+1$, a fixed size. It tells you which direction to go, but not how close the bottom is. Steps taken at a fixed learning rate do not shrink as the error shrinks.
+
+The slope of $\frac{1}{2}e^2$ is $e$: large when the error is large, falling smoothly to zero with it. Steps naturally get smaller near the bottom without any change to the learning rate.
 
 ```figure
 corner
-The absolute error has a corner at zero, where its slope jumps. Half the squared error is smooth, and its slope shrinks to 0 at the bottom.
+Two loss curves side by side. Left, the absolute error: a V with a sharp corner at zero, where the slope jumps. Right, half the squared error: a smooth U whose slope shrinks to zero at the bottom.
 ```
 
-The absolute error has no slope at $e = 0$, the point training is aiming for, and everywhere else its slope is $-1$ or $+1$. Its slope says which way to go but not how close the bottom is, so the steps do not shrink as the error does. The slope of $\frac{1}{2} e^2$ is $e$ itself: large when the error is large, and falling smoothly to 0 with it. (Statistics gives one more reason for squares: they are the natural loss when the noise in the data follows a normal distribution.)
+The absolute error is still used at times. When it is, the program picks a value (such as 0) for the undefined slope at the corner. The fixed step size remains a problem, so the learning rate usually has to be lowered during training.
 
-The half is there for convenience: the derivative of $e^2$ is $2e$, the half cancels the 2, and so the first step of the chain rule in the previous post gave $\partial L / \partial e = e$. Halving a loss does not move its lowest point. More on squares and absolute values is in [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/).
+There is also a reason from statistics. If the noise in the targets is normal (Gaussian), independent, and the same spread for every row, then the weights that minimise the squared error are the weights that make the observed data most probable. This is called **maximum likelihood**. The squared error is the maximum likelihood loss under Gaussian noise.
+
+### Why the half
+
+Convenience. The derivative of $e^2$ is $2e$, and the half cancels the 2, so $\partial L / \partial e = e$. The [chain-rule post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) showed the two slopes that follow from it, $-e\,x$ and $-e$, and the update rule that falls out.
+
+Halving a loss does not move its lowest point, so the best weights stay the same.
+
+For more on the difference between squares and absolute values, see the [cost function post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/).
 
 ## The loss is a bowl
 
-Take one example, $x = 2$ with target $y = 5$, and hold the bias at 0 for a moment, so the model is $\hat{y} = wx$ and the loss depends on $w$ alone:
-
-$$
-L(w) = \frac{1}{2}(5 - 2w)^2 = 2\,(w - 2.5)^2
-$$
-
-Each value of $w$ is one line through the origin, and each line has one loss. Drawn against $w$, those losses form a curve.
-
-```figure
-bowl
-Top: three lines and the point. Bottom: each line is one point on the loss curve. The line with slope 1 misses by 3 and has a loss of 4.5; the line with slope 2.5 passes through the point and sits at the bottom.
-```
-
-The curve is a parabola, a U, called the loss bowl. The line $w = 1$ misses by 3, so its loss is $\frac{1}{2} \times 3^2 = 4.5$; $w = 3.5$ misses by 2 the other way, a loss of 2; $w = 2.5$ passes through the point, at the bottom.
-
-With many examples, each one adds a valley of its own, and when the inputs differ those valleys add up to one bowl. The cost $J$ of a linear neuron with squared error is **convex**: shaped like one bowl, with a single lowest point and no smaller dips where training could get stuck ([Finding the lowest point](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) shows the same bowl for two parameters, as rings on a contour map). With two weights the curve becomes a surface, the error surface, and with more weights a bowl that cannot be drawn but behaves the same way.
-
-The bottom of the bowl, where the slope is 0, is the minimum of the loss. Writing the slope as a formula, setting it to 0 and solving gives the best weights in one calculation: [The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/). Gradient descent never solves that equation. It measures the slope where it stands, steps downhill, and repeats until the slope is close to 0. Neural networks are trained this way, because for a network with hidden layers no formula for the bottom exists.
-
-## The minus sign points downhill from either side
-
-```figure
-minus
-The same bowl. On the left the slope is negative and the rule moves w up; on the right the slope is positive and the rule moves w down. Both steps go towards the bottom.
-```
-
-The slope of this bowl is $dL/dw = 4w - 10$. At $w = 1$ it is $-6$, and subtracting $\eta$ times a negative number adds to $w$: the step goes right, towards the bottom. At $w = 4$ the slope is $+6$, and subtracting it moves $w$ left, again towards the bottom. So the starting weights cannot send training the wrong way: on a bowl, with a small enough step, every start ends at the same bottom, and the start only decides how many steps it takes. [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) works through the same rule in the notation of the Machine Learning subject.
-
-## The learning rate sets the size of each step
-
-The step is $\eta$ times the slope. The slope gives the direction and a rough size; $\eta$ scales it. Before looking at the figure, decide what happens on this bowl if the step is made very large.
-
-```figure
-rates
-Four learning rates from the same start on the same bowl, with only w moving. Small steps crawl, medium steps arrive, larger steps zigzag across the bottom, and steps that are too large land higher each time.
-```
-
-- **Too small** (0.02): every step goes the right way but covers little ground.
-- **About right** (0.1): the steps shrink by themselves as the slope flattens near the bottom.
-- **Large** (0.45): each step jumps past the bottom, but lands a little lower than the last, so the loss still falls along a zigzag.
-- **Too large** (0.55): each jump lands higher than it started, the loss grows at every step, and training **diverges**: the weights run off without limit.
-
-The slope here is $4(w - 2.5)$, four times the distance from the bottom, so each step moves $w$ by $4\eta$ times that distance and leaves the distance multiplied by $1 - 4\eta$. The walk converges while this factor lies between $-1$ and 1, that is for any rate between 0 and 0.5, and diverges above. A steeper bowl has a smaller limit, so no single rate suits every problem ([Gradient descent, derived in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/) finds the limit for any bowl). The guarantee is therefore this: on a convex, differentiable loss, gradient descent reaches the lowest point when the learning rate is small enough. With too large a rate, a bowl guarantees nothing.
-
-A learning rate is needed because the raw slope has no reason to be the right step. Leaving $\eta$ out is the same as setting $\eta = 1$, which lets the scale of the data decide the step. On the example worked below, $\eta = 1$ throws the prediction from 2 to 17 and the loss from 4.5 to 72.
-
-The best rate is not known in advance, so several are tried, each in its own full training run. The loss is recorded after every epoch, one pass through all the training rows, as in the perceptron runs of [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), and the curves are compared (another view plots the loss reached after a fixed number of epochs against the rate). A common first set is 0.001, 0.01, 0.1 and 1.0, values that differ by a factor of 10.
-
-```figure
-curves
-The cost of three rows over 20 epochs for four learning rates. 1.0 shoots off the chart, 0.1 falls fastest, 0.01 is still falling, and 0.001 has hardly moved.
-```
-
-The figure trains both $w$ and $b$ from $w = 1$, $b = 0$ on three examples, (2, 5), (3, 6) and (2, 4), which come back below. Two rules read such curves. If the loss rises, or becomes NaN ("not a number", what a computer gives when the numbers overflow), lower the rate. If it falls too slowly, raise it. Here 0.1 is the one to keep. Trying every value on a fixed list and keeping the best is called **grid search**; with several settings to choose, it tries every combination. Some runs also lower the rate as training goes on, which is called a learning rate schedule.
-
-The learning rate is a hyperparameter, a setting chosen before training and not learned from the data ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)); the weights and the bias are parameters, which training learns. To try rates yourself, the demo in [Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) has a learning rate track and a Step button, and the demo in [The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) trains a neuron on car data with a rate you set.
-
-## One step by hand
-
-One step with real numbers shows that the update rule lowers the loss. The example is the point from the bowl, now with the bias trained as well. [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) took the same step without the half in the loss.
-
-- input $x = 2$, target $y = 5$;
-- starting weight $w = 1$ and bias $b = 0$, as if picked at random;
-- learning rate $\eta = 0.1$.
-
-The two slopes come from [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/): $\partial L / \partial w = -e\,x$ and $\partial L / \partial b = -e$. Before reading the panels, decide whether the new prediction will land above 5 or below it.
-
-```figure
-step
-One step of gradient descent on one example. Each box does one job; the last box checks the result with the new weight and bias.
-```
-
-The slope for the weight, $-6$, is the slope of the bowl at $w = 1$ in the earlier figures. Both slopes are negative, so the rule raises both the weight and the bias.
-
-The prediction rose from 2 to 3.5 and stayed below 5. The loss fell from 4.5 to 1.125, a fall of 75 percent after one step. The error halved, from 3 to 1.5, and the loss, being the square, fell to a quarter.
-
-```figure
-line
-The line before and after the step. It tilted up and lifted, and the gap to the point halved from 3 to 1.5.
-```
-
-The weight tilted the line and the bias lifted it. Moving both did better than moving $w$ alone: with $b$ held at 0, the same step gives $w = 1.6$, $\hat{y} = 3.2$ and a loss of $\frac{1}{2} \times 1.8^2 = 1.62$, against 1.125 with the bias moving as well. With one example, one update reads every training row once, so this step is also epoch 1.
-
-## The same step with other learning rates
-
-With the bias moving too, the factor that multiplies the error changes. Putting both updates into the new prediction:
+Take one example: $x = 2$, target $y = 5$. Hold the bias at 0 for now. The model is $\hat{y} = wx$, so the loss depends on $w$ alone:
 
 $$
 \begin{aligned}
-\hat{y}_{\text{new}} &= w_{\text{new}}\,x + b_{\text{new}} \\
-&= (w + \eta\,e\,x)\,x + (b + \eta\,e) \\
-&= \hat{y} + \eta\,e\,(x^2 + 1)
+L(w) &= \tfrac{1}{2}(5 - 2w)^2 \\
+      &= 2\,(w - 2.5)^2
 \end{aligned}
 $$
 
-The plus signs come from $-\eta \times (-e\,x) = +\eta\,e\,x$, and line 3 collects $w x + b$, the old prediction. So the new error is
+The second line comes from factoring: $5 - 2w = -2(w - 2.5)$. Squaring gives $4(w - 2.5)^2$, and half of that is $2(w - 2.5)^2$.
+
+Each value of $w$ is a different line through the origin, and each line gives a different loss. Plot all those losses against $w$ and you get a curve, a parabola, U-shaped. This is the **loss bowl**.
+
+| $w$ | $\hat{y}$ | $e$ | $L$ |
+| --- | --- | --- | --- |
+| 1 | 2 | 3 | 4.5 |
+| 2.5 | 5 | 0 | 0 |
+| 3.5 | 7 | $-2$ | 2 |
+
+```figure
+bowl
+Top: the point (2, 5) and three lines through the origin, with slopes w = 1, 2.5, and 3.5. The w = 1 line passes 3 below the point; w = 2.5 passes through it; w = 3.5 passes 2 above. Bottom: the same three as dots on the loss curve, with w = 2.5 at the bottom.
+```
+
+When there are many examples, each one adds a valley of its own. As long as the inputs $x$ are not all the same value, the valleys add up to a single bowl over $w$ and $b$. (If all inputs are the same, you get a flat-bottomed valley instead: many equally good pairs of $w$ and $b$.)
+
+The cost $J$ of a linear neuron with squared error is **convex**: there are no smaller dips where training could get stuck. When the inputs differ, there is one bowl with a single lowest point. With two weights the curve becomes a surface, the **error surface** (the same bowl seen as [rings on a contour map](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/)). With more weights it cannot be drawn, but it behaves the same way.
+
+This is a property of a linear neuron. A network with hidden layers and activation functions that bend is in general not one bowl.
+
+### Is the bottom really the minimum?
+
+At the bottom of a bowl the slope is zero. For a convex function with a single lowest point, slope zero means you are at the minimum. There are two ways to get there:
+
+- **Closed form:** write the slope as a formula, set it to zero, solve. This gives the [best weights in one calculation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/).
+- **Gradient descent:** never solves that equation. It measures the slope where it stands, steps downhill, and repeats until the slope is close to zero.
+
+Networks are trained the second way because, with hidden layers and bending activations, there is in general no formula for the lowest point.
+
+## The minus sign points downhill from either side
+
+The slope of this bowl is $dL/dw = 4(w - 2.5) = 4w - 10$.
+
+Standing to the left of the bottom, at $w = 1$: the slope is $-6$. Subtracting $\eta$ times a negative number adds to $w$, so the step goes right, towards the bottom. With $\eta = 0.1$:
 
 $$
-e_{\text{new}} = y - \hat{y}_{\text{new}} = e\,(1 - \eta\,(x^2 + 1))
+1 - 0.1 \times (-6) = 1.6
 $$
 
-and with $x = 2$ every step multiplies the error by $1 - 5\eta$.
+Standing to the right, at $w = 4$: the slope is $+6$. Subtracting a positive number lowers $w$, so the step goes left, again towards the bottom:
 
-| $\eta$ | Error after | $\hat{y}$ after | Loss after |
+$$
+4 - 0.1 \times 6 = 3.4
+$$
+
+```figure
+minus
+Both steps on one bowl. At w = 1 the tangent slopes down (slope minus 6) and the step moves w up to 1.6. At w = 4 the tangent slopes up (slope plus 6) and the step moves w down to 3.4. Both arrows point towards the bottom.
+```
+
+Starting weights cannot send training the wrong way. On a bowl, with a small enough learning rate, every starting point leads to the same bottom. The starting weights decide only how many steps it takes.
+
+The [gradient descent post in the Machine Learning subject](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) shows the same update rule in its own notation, with a demo that has a learning rate track and a step button.
+
+## The learning rate sets the size of each step
+
+The step is $\eta$ times the slope. The slope gives the direction and a rough size; $\eta$ scales it.
+
+What happens on this bowl if the step is very large?
+
+```figure
+rates
+Four panels of the same bowl, one per learning rate, all starting at w = 1. Rate 0.02 crawls. Rate 0.1 arrives near the bottom. Rate 0.45 zigzags across the bottom but still falls. Rate 0.55 diverges, each step landing higher than the last.
+```
+
+- **Too small (0.02):** heads the right way, but covers little ground each time. After 5 steps the loss has only fallen from 4.5 to 1.96.
+- **About right (0.1):** $w$ goes 1, 1.6, 1.96, 2.18, 2.31, 2.38. The steps shrink by themselves as the slope flattens near the bottom, even though the rate stays the same. Loss reaches 0.03 after 5 steps.
+- **Large (0.45):** each step jumps past the bottom and lands on the other side, a little lower than before. The loss still falls, along a zigzag: 0.48 after 5 steps.
+- **Too large (0.55):** each jump lands higher than it started. $w$ goes 1, then 4.3, then 0.34, with losses 4.5, 6.48, 9.33. Training **diverges**: the weights run off without limit.
+
+### Where the boundary is
+
+The slope of this bowl is $4(w - 2.5)$, which is four times the distance from the bottom. (The 4 is $x^2$, with $x = 2$.) Each step moves $w$ by $4\eta$ times that distance, so the distance is multiplied by $1 - 4\eta$ on every step.
+
+Training converges when that factor is between $-1$ and 1: that is, when $0 < \eta < 0.5$. Above 0.5 it diverges. Exactly at 0.5 the factor is $-1$, so $w$ jumps between 1 and 4 forever and the loss stays at 4.5.
+
+When the factor is positive ($\eta < 0.25$), $w$ stays on the side it started. At $\eta = 0.25$ the factor is 0, and one step lands at the bottom. When the factor is negative ($\eta > 0.25$), $w$ crosses the bottom each time. Below 0.5 that is the zigzag that closes in on the bottom; above 0.5 the jumps grow.
+
+A steeper bowl has a smaller limit. No single learning rate suits every problem. For a derivation of the [largest rate that converges for any bowl](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full/), see that post.
+
+The guarantee, with all its conditions: the loss is convex, differentiable, with a lowest point, and the learning rate is small enough for how steep the bowl is. Then gradient descent gets as close to the lowest point as wanted. Too large a rate, and a bowl guarantees nothing.
+
+### Why have a learning rate at all?
+
+The raw slope has no reason to be the right step size. Leaving $\eta$ out of the update rule is the same as setting $\eta = 1$. The scale of the data then decides the step. On the worked example below, $\eta = 1$ sends the prediction from 2 to 17 and the loss from 4.5 to 72.
+
+### How the rate is chosen
+
+The best rate is not known in advance. Try several, each in its own full training run from the same starting weights. Record the loss after every **epoch** (one pass through all the training rows, introduced in the [perceptron learning post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)) and compare the curves. Another view plots the loss reached after a fixed number of epochs against the rate.
+
+A common first set is 0.001, 0.01, 0.1, 1.0, each ten times the one before. The figure tries all four on three examples, $(2, 5)$, $(3, 6)$ and $(2, 4)$, the same three that are worked by hand further down. Every run starts at $w = 1$, $b = 0$.
+
+```figure
+curves
+Cost against epochs 0 to 20 for four learning rates, all starting at 3.67, with both w and b trained on three rows. Rate 1.0 shoots off the chart. Rate 0.1 falls fastest. Rate 0.01 falls steadily but slowly. Rate 0.001 has barely moved by epoch 20.
+```
+
+After one epoch the cost is 113 at rate 1.0 and 0.51 at rate 0.1. At epoch 20 it is 0.34 at rate 0.01, and still 2.83 at rate 0.001.
+
+Two rules for reading curves like these:
+
+1. The loss rises, or becomes NaN ("not a number", what a computer gives when numbers overflow): lower the rate.
+2. The loss falls too slowly: raise it.
+
+Here, 0.1 is the keeper.
+
+**Grid search** means trying every value on a fixed list and keeping the best. When there are several settings to choose, you try every combination. Some training runs lower the rate as they go, following a **learning rate schedule** (covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/)).
+
+### Is the learning rate learned?
+
+No. The learning rate is a **hyperparameter**: a setting chosen before training, not learned from the data. (More on the distinction between [hyperparameters and parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).) The weights and bias are **parameters**, adjusted by training.
+
+To experiment with rates yourself, there is a demo in the [Machine Learning gradient descent post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) (with a learning rate track and a step button), and another in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/) that trains one neuron on car data with a rate you set.
+
+## One step by hand
+
+Back to the point from the bowl section, but now training the bias as well: $x = 2$, $y = 5$, starting weights $w = 1$, $b = 0$ (as if picked at random), and $\eta = 0.1$.
+
+The slopes come from the [chain rule post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/): $\partial L / \partial w = -e\,x$ and $\partial L / \partial b = -e$.
+
+Will the new prediction be above 5 or below it?
+
+**Step 1, predict:**
+
+$$
+\begin{aligned}
+\hat{y} &= 1 \times 2 + 0 = 2 \\
+e &= 5 - 2 = 3
+\end{aligned}
+$$
+
+**Step 2, loss:**
+
+$$
+L = \tfrac{1}{2} \times 3^2 = 4.5
+$$
+
+**Step 3, slopes:**
+
+$$
+\begin{aligned}
+\frac{\partial L}{\partial w}
+  &= -3 \times 2 = -6 \\
+\frac{\partial L}{\partial b}
+  &= -3
+\end{aligned}
+$$
+
+**Step 4, update:**
+
+$$
+\begin{aligned}
+w &= 1 - 0.1 \times (-6) = 1.6 \\
+b &= 0 - 0.1 \times (-3) = 0.3
+\end{aligned}
+$$
+
+**Step 5, check with the new weights:**
+
+$$
+\begin{aligned}
+\hat{y} &= 1.6 \times 2 + 0.3 = 3.5 \\
+e &= 5 - 3.5 = 1.5 \\
+L &= \tfrac{1}{2} \times 1.5^2 = 1.125
+\end{aligned}
+$$
+
+```figure
+step
+The five stages of the step as boxes joined by arrows: predict, loss, slopes, update, then the check with the new weights.
+```
+
+The $-6$ for $\partial L / \partial w$ is the slope of the bowl at $w = 1$, the same number we saw when the bias was held at zero.
+
+Both slopes are negative, so both parameters increase. The prediction goes from 2 to 3.5, still below 5. The loss falls from 4.5 to 1.125, a drop of 75 percent. The error halved (3 to 1.5), and because the loss is half the square of the error, a quarter of the original loss remains.
+
+```figure
+line
+The line before (dashed) and after the step. The weight tilted it steeper and the bias lifted it. The gap to the point shrank from 3 to 1.5.
+```
+
+Training both $w$ and $b$ together does better than $w$ alone at this rate. With $b$ held at zero, $w = 1.6$ gives $\hat{y} = 3.2$ and $L = \frac{1}{2} \times 1.8^2 = 1.62$, against 1.125 when both move.
+
+With one example, one update reads every training row once, so this step is also epoch 1.
+
+The [week 2 post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) took the same step without the half in the loss. That doubles the slopes, so it used $\eta = 0.05$ to get the same new $w$ and $b$.
+
+## The same step with other learning rates
+
+When both $w$ and $b$ are updated, they both feed into the new prediction. Substituting the update formulas into $\hat{y}_{\text{new}}$:
+
+$$
+\begin{aligned}
+\hat{y}_{\text{new}}
+  &= w_{\text{new}}\,x + b_{\text{new}} \\
+  &= (w + \eta\,e\,x)\,x \\
+  &\quad + (b + \eta\,e) \\
+  &= \hat{y} + \eta\,e\,(x^2 + 1)
+\end{aligned}
+$$
+
+The second line has plus signs because $-\eta \times (-e\,x) = +\eta\,e\,x$, and the same for $b$. The last line collects $wx + b$, the old prediction.
+
+The new error follows:
+
+$$
+\begin{aligned}
+e_{\text{new}}
+  &= y - \hat{y}_{\text{new}} \\
+  &= e\,(1 - \eta\,(x^2 + 1))
+\end{aligned}
+$$
+
+With $x = 2$, every step multiplies the error by $1 - 5\eta$.
+
+| $\eta$ | $e$ after | $\hat{y}$ after | $L$ after |
 | --- | --- | --- | --- |
 | 0.01 | 2.85 | 2.15 | 4.06 |
 | 0.1 | 1.5 | 3.5 | 1.125 |
@@ -155,79 +306,142 @@ and with $x = 2$ every step multiplies the error by $1 - 5\eta$.
 | 0.5 | $-4.5$ | 9.5 | 10.125 |
 | 1 | $-12$ | 17 | 72 |
 
-At 0.2 the factor is 0, and one step lands exactly on the target. At 0.5 the step overshoots to 9.5 and the loss more than doubles; at 1, which is what "no learning rate" amounts to, it is 16 times the start. The test is the one used for the bowl, a factor between $-1$ and 1, and here it allows rates up to 0.4. That is lower than the bowl's 0.5 because the bias moves as well, which makes each step larger. A single example can be fitted exactly, which is why a rate of 0.2 can reach zero in one step; with many examples usually no line passes through them all.
+At $\eta = 0.2$ the factor is zero, and one step lands exactly on the target. At 0.5 the prediction overshoots to 9.5 and the loss more than doubles. At 1.0, the "no learning rate" case, the factor is $-4$: the error goes from 3 to $-12$, the prediction from 2 to 17, and the loss from 4.5 to 72, sixteen times the start (factor squared).
+
+The same test as for the bowl: the factor must be between $-1$ and 1, so the loss falls for $0 < \eta < 0.4$. The limit is 0.4 here and 0.5 when only $w$ moved, even though the data point is the same. Training the bias as well changes the prediction more each step, so the safe range is narrower.
+
+One example can be fitted exactly, so a rate can reach loss zero in one step. With many examples, there is usually no line that passes through all of them.
 
 ## More than one row: where 1/N comes from
 
-With several examples, each has its own error. Keep $w = 1$ and $b = 0$, and add rows:
+Several examples, each with its own error. Still $w = 1$, $b = 0$:
 
-| Row | $x$ | $y$ | $\hat{y}$ | $e$ | $e^2$ |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 2 | 5 | 2 | 3 | 9 |
-| 2 | 3 | 6 | 3 | 3 | 9 |
-| 3 | 2 | 4 | 2 | 2 | 4 |
+| $(x, y)$ | $\hat{y}$ | $e$ | $e^2$ |
+| --- | --- | --- | --- |
+| $(2, 5)$ | 2 | 3 | 9 |
+| $(3, 6)$ | 3 | 3 | 9 |
+| $(2, 4)$ | 2 | 2 | 4 |
 
-For two rows, the squared errors add to 18. The half from the loss and a half from averaging over two rows give $\frac{1}{2} \times \frac{1}{2} \times 18 = 4.5$. For three rows they add to 22, and the cost is $\frac{1}{2} \times \frac{1}{3} \times 22 = 3.667$. For any number of rows:
+The first two rows have squared errors adding to 18. Half from the loss definition, half from averaging over two rows: $18 / (2 \times 2) = 4.5$. All three: squared errors add to 22, and $22 / (2 \times 3) = 3.667$.
+
+For any number of rows:
 
 $$
-J = \frac{1}{2N} \sum_{i=1}^{N} \left( y_i - \hat{y}_i \right)^2
+J = \frac{1}{2N}
+  \sum_{i=1}^{N}
+  \left( y_i - \hat{y}_i \right)^2
 $$
 
-Here $N$ is the number of rows, $y_i$ and $\hat{y}_i$ are the target and the prediction for row $i$, and the sum runs over every row. $J$ is the average of the per-row losses $L_i = \frac{1}{2} e_i^2$. Dividing by $N$ keeps the cost, and its slope, the same size whether there are 3 rows or 3,000. Without it the slope would grow with the data, and a learning rate that suited a small data set would be far too large for a big one.
+$N$ is the number of rows. $y_i$ and $\hat{y}_i$ are the target and prediction of row $i$. $J$ is the average of the per-row losses $L_i = \frac{1}{2}e_i^2$.
 
-The slope of $J$ is the average of the per-row slopes, so one step on all three rows (with $\eta = 0.1$) goes like this. Each row contributes $e_i x_i$, which is 6, 9 and 4:
+Why divide by $N$: the cost and its slope stay about the same size whether you have 3 rows or 3,000 rows of the same kind. Without dividing, the slope grows with the number of rows, and a learning rate that suited a small data set is far too large for a big one.
+
+### One step on all three rows
+
+Keep $\eta = 0.1$. The slope of $J$ is the average of the per-row slopes. Each row contributes $e_i x_i$ for the weight slope: 6, 9, and 4.
 
 $$
 \begin{aligned}
-\frac{\partial J}{\partial w} &= -\frac{1}{3}(6 + 9 + 4) = -6.333 \\
-\frac{\partial J}{\partial b} &= -\frac{1}{3}(3 + 3 + 2) = -2.667 \\
-w &= 1 - 0.1 \times (-6.333) = 1.633 \\
-b &= 0 - 0.1 \times (-2.667) = 0.267
+\frac{\partial J}{\partial w}
+  &= -\tfrac{1}{3}(6 + 9 + 4) \\
+  &= -6.333
 \end{aligned}
 $$
 
-The new predictions are 3.533, 5.167 and 3.533, the errors 1.467, 0.833 and 0.467, and the cost falls from 3.667 to 0.511. This is epoch 1 of the 0.1 curve in the figure of cost against epochs. One update that reads every row is batch gradient descent, and [All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) writes the same step for any number of rows as one matrix product. A larger worked problem, three patients with two features each, is in [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/); week 4 of this subject returns to it in [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/).
+$$
+\begin{aligned}
+\frac{\partial J}{\partial b}
+  &= -\tfrac{1}{3}(3 + 3 + 2) \\
+  &= -2.667
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+w &= 1 - 0.1 \times (-6.333) \\
+  &= 1.633 \\
+b &= 0 - 0.1 \times (-2.667) \\
+  &= 0.267
+\end{aligned}
+$$
+
+New predictions: 3.533, 5.167, 3.533. New errors: 1.467, 0.833, 0.467. Cost falls from 3.667 to 0.511. This is epoch 1 of the 0.1 curve in the cost-against-epochs figure above.
+
+One update that reads every row is **batch gradient descent**. The same step for any number of rows and features can be written as one matrix product: see the [matrix form post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/).
+
+For a larger worked problem with three patients and two features each, see the [Machine Learning version](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/) and the [same problem revisited in week 4](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/) of this subject.
 
 ## When to stop
 
-The weights after one step are not the final model. One step only shows that the loss falls. Training repeats the step, each time from the new weights, until the predictions are as close to the targets as they will get. For the single example that means $y - \hat{y} \approx 0$. For the three rows the loss cannot reach 0, because no straight line passes through all three points; the best line is $\hat{y} = 1.5x + 1.5$, with a cost of 0.083, and training stops when it gets close to that. Getting close can take far longer than the figure of cost against epochs suggests. At a rate of 0.1 the cost is already 0.104 after 20 epochs, but coming within 0.001 of 0.083 takes about 450 more, because this bowl is long and shallow in one direction (the stretched rings of [the matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/); feature scaling in the post linked below rounds them out).
+Are the weights after one step the final model? No. One step only shows that the loss fell. Training repeats the step, each time from the new weights, until the predictions are as close to the targets as they will get.
 
-In practice "close" is decided by a stopping rule (a small gradient, a small change in the loss, an epoch limit, or a rising loss on held-back data), and [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#when-to-stop) goes through each.
+For the single example: until $y - \hat{y} \approx 0$. For the three rows, the cost cannot reach zero, because no straight line passes through all three points (two of them have $x = 2$ and different targets). The best line is $\hat{y} = 1.5x + 1.5$, with a cost of 0.083. Training stops when the cost is close to that.
+
+"Close" can take much longer than the cost-against-epochs figure suggests. At rate 0.1, the cost is 0.104 after 20 epochs. Getting within 0.001 of 0.083 takes about 450 more epochs. The reason is that the bowl is long and shallow in one direction, the [stretched contour rings](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) from the matrix form post. Feature scaling makes the rings rounder, which helps; that is covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/).
+
+In practice a stopping rule decides what "close" means: a small gradient, a small change in the loss from one epoch to the next, a limit on the number of epochs, or a rising loss on held-back validation data. Each of these is explained in that [same later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#when-to-stop).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $w$, $b$ | "w", "b": the weight, the bias |
+| $y$, $\hat{y}$ | "y", "y hat": the target, the prediction |
+| $e$ | "e": the error, target minus prediction |
+| $\lvert e \rvert$ | "absolute value of e": its size without the sign |
+| $L$ | "L": the loss of one example, half the squared error |
+| $J$ | "J": the cost, the average loss over all rows |
+| $N$ | "capital N": the number of rows |
+| $\partial L / \partial w$ | "partial L by partial w": slope of the loss as only $w$ changes |
+| $dL/dw$ | "d L by d w": the same slope when $w$ is the only variable |
+| $\eta$ | "eta": the learning rate |
 
 ## What to remember
 
-- The loss is $\frac{1}{2} e^2$ because squaring removes the sign of the error and gives a slope everywhere; the half cancels the 2 in the derivative.
-- The absolute error has a corner at zero, with no slope there and a slope of size 1 everywhere else, so gradient descent cannot use it well.
-- For a linear neuron the squared-error loss is a convex bowl with one lowest point. The minus sign in the update moves the weights towards it from either side.
-- The learning rate scales every step. Too small crawls, large zigzags across the bottom, too large diverges, and the limit depends on how steep the bowl is.
-- The rate is a hyperparameter: try several, plot the loss against epochs for each, and keep the one that falls fastest without rising.
-- One step on $x = 2$, $y = 5$ from $w = 1$, $b = 0$ with $\eta = 0.1$ gives $w = 1.6$, $b = 0.3$, and the loss falls from 4.5 to 1.125.
-- Over $N$ rows the cost is $J = \frac{1}{2N} \sum e_i^2$, and its slope is the average of the rows' slopes.
+- Loss $\frac{1}{2}e^2$: squaring removes the sign and gives a slope everywhere. The half cancels the 2 in the derivative.
+- Absolute error: corner at zero, no slope there, slope of size 1 everywhere else, so steps do not shrink near the bottom.
+- Linear neuron, squared error: convex. Inputs that differ: one bowl, one lowest point. The minus sign in the update rule moves the weights towards it from either side.
+- The learning rate scales every step. Too small crawls, large zigzags, too large diverges. The limit depends on how steep the bowl is.
+- The learning rate is a hyperparameter. Try several, plot the loss against epochs, keep the one that falls fastest without rising.
+- One step, $x = 2$, $y = 5$, $w = 1$, $b = 0$, $\eta = 0.1$: $w = 1.6$, $b = 0.3$, loss from 4.5 to 1.125.
+- $N$ rows: $J = \frac{1}{2N}\sum e_i^2$. Its slope is the average of the per-row slopes.
 
 ## Test yourself
 
-1. Three errors are 0.5, $-0.5$ and 1. Work out their plain sum, the sum of their absolute values, and half their mean squared error. Say what the plain sum gets wrong.
-2. Explain why the loss must be differentiable for gradient descent, and what the bowl shape adds.
-3. One example has $x = 1$ and $y = 4$. Start from $w = 1$, $b = 1$ with $\eta = 0.1$. Work out one step: prediction, error, loss, both slopes, new weight and bias, and the new loss. Then use $e_{\text{new}} = e\,(1 - \eta\,(x^2 + 1))$ to find the rates that lower the loss on this example.
-4. Three training runs on the same data record these losses after each epoch. A: 3.67, 3.62, 3.57, 3.53. B: 3.67, 113, 3584. C: 3.67, 0.51, 0.15, 0.11. The rates were 0.001, 0.1 and 1.0. Match each run to its rate, and say what to change for the two that are not right.
-5. In the step, $\partial L / \partial w = -e\,x$. Which of the three local derivatives of the chain rule gives the minus sign, and why is $y$ treated as a constant there?
-6. Someone leaves $\eta$ out of the update rule. What learning rate does that amount to, and what does one step do on the example of "One step by hand" ($x = 2$, $y = 5$, $w = 1$, $b = 0$)?
-7. From memory, draw the loss bowl against $w$. Mark a starting point to the right of the bottom, draw the tangent there and give the sign of its slope, then draw the step for a small rate and for a rate that is too large.
+1. Three errors: 0.5, $-0.5$, 1. What are the plain sum, the sum of absolute values, and half the mean squared error? What does the plain sum get wrong?
+
+2. Why must the loss be differentiable for gradient descent, and what does the bowl shape add?
+
+3. One example: $x = 1$, $y = 4$, start $w = 1$, $b = 1$, $\eta = 0.1$. Work one step: prediction, error, loss, both slopes, new $w$ and $b$, new loss. Then use $e_{\text{new}} = e\,(1 - \eta\,(x^2 + 1))$: which rates lower the loss?
+
+4. Three training runs on the same data. Loss at the start and after each epoch. A: 3.67, 3.62, 3.57, 3.53. B: 3.67, 113, 3584. C: 3.67, 0.51, 0.15, 0.11. The rates are 0.001, 0.1, and 1.0. Match each run to its rate, and say what to change for the two that are not right.
+
+5. $\partial L / \partial w = -e\,x$. Which of the three local derivatives in the chain rule gives the minus sign? Why is $y$ treated as a constant there?
+
+6. If $\eta$ is left out of the update rule entirely, which rate is that? Work one step on $x = 2$, $y = 5$, $w = 1$, $b = 0$.
+
+7. From memory, draw the loss bowl against $w$. Start to the right of the bottom, draw the tangent there, give the sign of its slope, then show the step for a small rate and for one that is too large.
 
 > **Answers.**
 >
-> 1. Plain sum 1. Absolute values 2. Squares $0.25 + 0.25 + 1 = 1.5$, and half the mean is $1.5 / 6 = 0.25$. In the plain sum the 0.5 and the $-0.5$ cancel, so it reports only the third error and ignores two misses.
-> 2. Gradient descent steps along the slope of the loss, so the loss needs a slope at every point the weights can reach. The bowl, a convex loss, has one lowest point and no smaller dips, so the slope is 0 only at the bottom and the steps lead there from any start, as long as the rate is small enough.
-> 3. $\hat{y} = 1 \times 1 + 1 = 2$, $e = 2$, $L = \frac{1}{2} \times 2^2 = 2$. $\partial L / \partial w = -2 \times 1 = -2$ and $\partial L / \partial b = -2$. $w = 1 + 0.2 = 1.2$ and $b = 1 + 0.2 = 1.2$. New $\hat{y} = 1.2 + 1.2 = 2.4$, error 1.6, loss $\frac{1}{2} \times 1.6^2 = 1.28$. Check: $2 \times (1 - 0.1 \times 2) = 1.6$. The factor is $1 - 2\eta$, which lies between $-1$ and 1 for rates between 0 and 1, so any rate below 1 lowers the loss here; 0.5 lands exactly on the target.
-> 4. A is 0.001: it falls, but very slowly, so raise the rate. B is 1.0: the loss rises, so lower the rate. C is 0.1, the one to keep. (These are the first epochs of the curves in the figure of cost against epochs.)
-> 5. The middle one, $\partial e / \partial \hat{y} = -1$, because $e = y - \hat{y}$. $y$ is a number from the data, fixed for that example, and a partial derivative holds everything except the one variable fixed, so $y$ differentiates to 0 ([Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/)).
-> 6. Leaving $\eta$ out is the same as $\eta = 1$. The error is multiplied by $1 - 5 \times 1 = -4$, so it goes from 3 to $-12$: the weight becomes $1 + 3 \times 2 = 7$ and the bias 3, the prediction jumps from 2 to 17, far past the target of 5, and the loss rises from 4.5 to 72.
-> 7. To the right of the bottom the tangent rises, so the slope is positive and the step moves $w$ left. A small rate gives a short step that stays on the right arm, closer to the bottom. A rate that is too large jumps over the bottom to a point on the left arm higher than the start.
+> 1. Plain sum: $0.5 + (-0.5) + 1 = 1$. Sum of absolute values: $0.5 + 0.5 + 1 = 2$. Squares: $0.25 + 0.25 + 1 = 1.5$; half the mean: $1.5 / 6 = 0.25$. The plain sum lets 0.5 and $-0.5$ cancel, so only the third error is left and two misses are ignored.
+>
+> 2. Steps follow the slope, so a slope is needed at every point the weights can reach. The bowl shape (convex, one lowest point) means there are no smaller dips; slope zero happens only at the bottom; and steps lead there from any start, if the rate is small enough.
+>
+> 3. $\hat{y} = 1 \times 1 + 1 = 2$. $e = 4 - 2 = 2$. $L = \frac{1}{2} \times 4 = 2$. Slopes: $\partial L / \partial w = -2 \times 1 = -2$, $\partial L / \partial b = -2$. New weights: $w = 1 - 0.1 \times (-2) = 1.2$, $b = 1 - 0.1 \times (-2) = 1.2$. New $\hat{y} = 1.2 + 1.2 = 2.4$, $e = 1.6$, $L = \frac{1}{2} \times 1.6^2 = 1.28$. Check: $2 \times (1 - 0.1 \times 2) = 1.6$, matches. Factor is $1 - 2\eta$, between $-1$ and 1 for $0 < \eta < 1$. Those rates lower the loss. At $\eta = 0.5$ the factor is zero and one step lands exactly on the target.
+>
+> 4. A is rate 0.001: falls very slowly, raise it. B is rate 1.0: loss rises sharply, lower it. C is rate 0.1: falls fast and levels off, keep it.
+>
+> 5. The middle derivative, $\partial e / \partial \hat{y} = -1$, since $e = y - \hat{y}$. $y$ is a number from the data, fixed for that example. A partial derivative holds everything else fixed, so $y$ differentiates to zero. (See the [chain rule post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/).)
+>
+> 6. Leaving $\eta$ out is the same as $\eta = 1$. The error factor is $1 - 5 = -4$: error goes from 3 to $-12$. $w = 1 + 3 \times 2 = 7$, $b = 0 + 3 = 3$. Prediction jumps from 2 to 17, far past 5. Loss goes from 4.5 to 72.
+>
+> 7. The tangent rises to the right, so its slope is positive. The update subtracts a positive number, moving $w$ left. Small rate: a short step, stays on the right arm, closer to the bottom. Too large: the step carries $w$ over the bottom, onto the left arm, higher than it started.
 
 ## Figures
 
 ```html figure=errors
-<svg viewBox="0 0 300 226" role="img" aria-label="Two rows of bars for the three errors. Top, the errors themselves: minus 0.2 to the left of zero, 0.1 and 0.2 to the right. Their plain sum is 0.1, because the minus cancels part of the rest. Bottom, the squared errors, drawn at five times the scale: 0.04, 0.01 and 0.04, all to the right of zero. Their sum is 0.09, and half their mean is 0.015.">
+<svg viewBox="0 0 300 232" role="img" aria-label="Two rows of bars for the three errors. Top, the errors themselves: minus 0.2 to the left of zero, 0.1 and 0.2 to the right. Their plain sum is 0.1, because the minus cancels part of the rest. Bottom, the squared errors, drawn at five times the scale: 0.04, 0.01 and 0.04, all to the right of zero. Their sum is 0.09, and half their mean is 0.015.">
   <style>.errors-bar { fill: var(--muted); fill-opacity: 0.35; } .errors-sq { fill: var(--accent); fill-opacity: 0.3; stroke: var(--accent); }</style>
   <text class="fig-text" x="8" y="14">error, y − ŷ</text>
   <path class="fig-line" d="M160 22 L160 86"/>
@@ -355,7 +569,7 @@ In practice "close" is decided by a stopping rule (a small gradient, a small cha
 ```
 
 ```html figure=rates
-<svg viewBox="0 0 300 440" role="img" aria-label="Four panels of the same bowl, one per learning rate, the loss L against w for one point with the bias held at 0, each starting at w = 1. Rate 0.02 crawls: five small steps reach only w = 1.51, L = 1.96. Rate 0.1 arrives: five steps reach w = 2.38, L = 0.03, near the bottom at 2.5. Rate 0.45 zigzags: each step jumps across the bottom and lands a little lower, L = 0.48 after five. Rate 0.55 diverges: the first step jumps to w = 4.3, where L = 6.48, higher than the start, and the second jumps back to w = 0.34, where L = 9.33, higher again.">
+<svg viewBox="0 0 300 446" role="img" aria-label="Four panels of the same bowl, one per learning rate, the loss L against w for one point with the bias held at 0, each starting at w = 1. Rate 0.02 crawls: five small steps reach only w = 1.51, L = 1.96. Rate 0.1 arrives: five steps reach w = 2.38, L = 0.03, near the bottom at 2.5. Rate 0.45 zigzags: each step jumps across the bottom and lands a little lower, L = 0.48 after five. Rate 0.55 diverges: the first step jumps to w = 4.3, where L = 6.48, higher than the start, and the second jumps back to w = 0.34, where L = 9.33, higher again.">
   <defs><marker id="rates-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="rates-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <style>.rates-head { fill: var(--accent); } .rates-end { fill: var(--accent); } .rates-start { fill: var(--bg); stroke: var(--fg); }</style>
   <text class="fig-text" x="8" y="14">0.02: crawls</text>
@@ -432,7 +646,7 @@ In practice "close" is decided by a stopping rule (a small gradient, a small cha
 ```
 
 ```html figure=curves
-<svg viewBox="0 0 300 216" role="img" aria-label="The cost J of the three rows against epochs 0 to 20, for four learning rates, all starting at J = 3.67. Rate 1.0 shoots off the top: J is 113 after one epoch. Rate 0.1, highlighted, falls to 0.51 after one epoch and is near 0.1 from the third, then creeps slowly towards 0.083. Rate 0.01 falls steadily to 0.34 at epoch 20. Rate 0.001 has only reached 2.84 at epoch 20.">
+<svg viewBox="0 0 300 222" role="img" aria-label="The cost J of the three rows against epochs 0 to 20, for four learning rates, all starting at J = 3.67. Rate 1.0 shoots off the top: J is 113 after one epoch. Rate 0.1, highlighted, falls to 0.51 after one epoch and is near 0.1 from the third, then creeps slowly towards 0.083. Rate 0.01 falls steadily to 0.34 at epoch 20. Rate 0.001 has only reached 2.83 at epoch 20.">
   <defs><marker id="curves-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="curves-head" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <style>.curves-head { fill: var(--muted); }</style>
   <path class="fig-line" d="M36 180 L244 180"/>
