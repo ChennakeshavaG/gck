@@ -1,77 +1,123 @@
 ---
-title: "[Draft] How hidden layers bend the boundary"
+title: "How hidden layers bend the boundary"
 date: 2026-11-01
-description: "A hidden layer gives every input point new coordinates. When the classes can be split by a straight line in the new coordinates, the output neuron splits them, and back in the input space that straight line is a bent boundary. XOR, worked by hand, shows each step."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A hidden layer moves every input point to new coordinates, where one straight cut may be able to split the classes."
 ---
 
-One perceptron draws one straight line, and no straight line splits the four points of XOR ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). The fix is a hidden layer whose neurons pass their sums through an activation function. Adding a layer and bending its sums seems to have little to do with drawing a better boundary. The reason it works is what a hidden layer does to the points.
+A single [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) draws one straight line. That line divides the input space into two sides, one for each class. For some problems, one straight line is enough. For [XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), it is not: no single line puts the four corners on the right sides.
 
-## What a hidden layer does to the points
+The fix, as that earlier post showed, is a [hidden layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) whose neurons pass their sums through an [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). But what does bending some sums have to do with drawing a better boundary? Nothing obvious, until you look at what the hidden layer does to the points themselves. It moves them.
+
+## The hidden layer as a map stage
+
+Think of a network with one hidden layer in three parts. The input is a point, say $(x_1, x_2)$. The hidden layer takes that point and produces a new list of numbers, one per hidden neuron. The output neuron reads only those new numbers and draws one straight line in the space they describe. It never sees the original inputs.
+
+If the hidden layer has $m$ neurons, each input point becomes a list of $m$ numbers. Those $m$ numbers are new coordinates for the same point. The output neuron's job is simple: draw a single flat cut in that new coordinate system. The hidden layer's job is harder: put the classes where a flat cut can split them.
 
 ```figure
 pipeline
-The hidden layer sits between the input and the output neuron. It gives each input point new coordinates, and the output neuron draws its one straight line in those new coordinates.
+A chain from input to hidden layer to output neuron, showing what each stage does.
 ```
 
-Each hidden neuron computes one number for every input point, so a layer of $m$ hidden neurons turns each point into a list of $m$ numbers: new coordinates for the same point. The output neuron can only draw a straight line, but it draws that line in the new coordinates. If the hidden layer has placed the classes so that a straight line splits them there, the network gets every point right.
+In code, the hidden layer is a `map` stage: each record becomes a record with new fields. The output neuron is a boolean test on those new fields.
 
-In code terms, the hidden layer is a `map` stage that turns each record into a record with new fields, and the output neuron is a boolean test written against the new fields.
+## New coordinates for old points
 
-## Moving the points to a new space
+A record is a point whose feature values are its coordinates (a reminder from the [perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). New features can be computed from old ones. Take the point $(2, 3)$. Square each coordinate: $(4, 9)$. Add the product $2 \times 3 = 6$ as a third value: $(4, 9, 6)$. Each computed feature is one more coordinate. With $m$ computed features, the point lives in $m$ dimensions.
 
-A record is a point whose coordinates are its feature values ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). New features can be computed from old ones. Squaring each coordinate of $(2, 3)$ gives $(4, 9)$, and each further computed feature adds one more coordinate, so $n$ computed features give a space of $n$ dimensions. Moving the data into such a space is often called **projecting** it to a new space; the exact word is mapping, since a projection in maths goes to the same or fewer dimensions. The input itself does not change; its **representation**, the list of numbers that describes it, does ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). Data that no line splits in the input space may be split by a flat cut in the new one.
+This is often called **projecting** the data to a new space. The exact word is mapping. A projection, in mathematics, goes to the same number of dimensions or fewer.
+
+The input itself does not change. Its [**representation**](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), the list of numbers that describes it, does. Data that no line can split in the input space may be split by a flat cut in the new space.
+
+Here is a question before the picture. Imagine squares clustered near the centre of a plane and triangles arranged in a ring around them. What one number, computed from $x_1$ and $x_2$, would tell them apart?
+
+The squared distance from the centre: $x_1^2 + x_2^2$. Squares near the centre have small values, all below 0.64 in this example. Triangles far from the centre have large values, all at least 2.4. Any flat cut between those two numbers works. A cut at height 1.6 is one.
 
 ```figure
 ring
-Left: squares inside a ring of triangles, which no straight line splits. Right: each point lifted to the height x1² + x2² and seen from the side. The squares sit low and the triangles high, so a flat cut at height 1.6 splits them. The dashed circle on the left is that same cut, seen from above.
+Left, the input plane with squares inside a ring of triangles. Right, the same points lifted to the height x1 squared plus x2 squared, seen from the side, with a flat cut at 1.6.
 ```
 
-The new coordinate $x_1^2 + x_2^2$ is the squared distance from the centre. The squares are near the centre, so their heights are small (at most 0.64); the triangles are far, so theirs are large (at least 2.4). A flat plane at height 1.6 separates them, and a flat plane is what one neuron draws in three dimensions ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)).
+The original 2 coordinates became 3: $x_1$, $x_2$, and the height $x_1^2 + x_2^2$. In three dimensions, one neuron draws a flat [plane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) instead of a line. The flat cut at height 1.6 is that plane.
 
-No new space is guaranteed to work: new coordinates can leave the classes as mixed as before, and complex data may need many more than three or four. The network moves the points in the hope that they become linearly separable, splittable by one flat cut ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)), and training adjusts the move as far as the data allows.
+There is no guarantee that new coordinates will help. They can leave the classes as mixed as before. Complex data may need many more than three or four dimensions. The hope is that the points become [**linearly separable**](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), splittable by one flat cut. Training adjusts the move as far as the network and the data allow.
 
-In linear regression the same trick is done by hand: a person chooses new columns such as $x^2$ or $\log x$, and the model fits a straight line to them ([The other route: transform the data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/#the-other-route-transform-the-data)). A hidden layer's new coordinates come from its weights instead, so training chooses them.
+In [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/) (a later post), a person picks new columns by hand, such as $x^2$ or $\log x$ (which needs $x > 0$), and the model fits a straight line to them. A hidden layer does the same thing, but its new coordinates come from its weights, so training picks them.
 
-## XOR, solved with one hidden layer
+## XOR with one hidden layer
 
-XOR gives 1 when exactly one of its two inputs is 1. Two hidden neurons are enough to compute it. Every neuron here uses the perceptron's step: it gives 1, or **fires**, when its sum is 0 or more, and gives 0 otherwise ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)).
+[XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) gives 1 when exactly one of two inputs is 1. Two hidden neurons are enough to solve it. Every neuron in this network is a step neuron: it gives 1 (it **fires**) when its sum is 0 or more, and gives 0 otherwise (a reminder from the [perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)).
 
 ```figure
 xornet
-The XOR network. The hidden neuron h1 is an OR gate and h2 is an AND gate. The output adds h1, subtracts h2 and adds its bias of −0.5.
+The XOR network with two inputs, two hidden neurons (OR and AND), and one output neuron. All input weights are 1. Output weights are 1 from h1 and minus 1 from h2, with bias minus 0.5.
 ```
 
-The three neurons compute
+The network computes:
 
 $$
 \begin{aligned}
-h_1 &= \text{step}(x_1 + x_2 - 0.5) \\
-h_2 &= \text{step}(x_1 + x_2 - 1.5) \\
-\hat{y} &= \text{step}(h_1 - h_2 - 0.5)
+h_1 &= \text{step}(
+  x_1 + x_2 - 0.5) \\
+h_2 &= \text{step}(
+  x_1 + x_2 - 1.5) \\
+\hat{y} &= \text{step}(
+  h_1 - h_2 - 0.5)
 \end{aligned}
 $$
 
-where $x_1$ and $x_2$ are the inputs, $h_1$ and $h_2$ are the hidden neurons' outputs and $\hat{y}$ is the network's answer. $h_1$ has the OR weights from [Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/), and $h_2$ has the AND weights from [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/). The output says 1 when $h_1$ fires and $h_2$ does not: at least one input is 1, but not both. That is XOR.
+Here $x_1$ and $x_2$ are the inputs, $h_1$ and $h_2$ are the outputs of the two hidden neurons, and $\hat{y}$ is the network's answer.
 
-Before reading the table, work out $h_1$, $h_2$ and $\hat{y}$ for the corner $(1, 1)$.
+The first hidden neuron $h_1$ has [OR weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) 1, 1 and bias $-0.5$. The second, $h_2$, has [AND weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) 1, 1 and bias $-1.5$. The output says 1 only when $h_1$ fires and $h_2$ does not: at least one input is 1, but not both. That is XOR. To see why the numbers work: $h_1$ alone contributes $1 - 0.5 = 0.5$ to the output sum, enough to fire. A firing $h_2$ takes 1 off, bringing the sum to $-0.5$, which does not fire.
 
-| Corner | $h_1$ sum | $h_1$ | $h_2$ sum | $h_2$ | Output sum | $\hat{y}$ | XOR |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| (0, 0) | $-0.5$ | 0 | $-1.5$ | 0 | $-0.5$ | 0 | 0 |
-| (0, 1) | $0.5$ | 1 | $-0.5$ | 0 | $0.5$ | 1 | 1 |
-| (1, 0) | $0.5$ | 1 | $-0.5$ | 0 | $0.5$ | 1 | 1 |
-| (1, 1) | $1.5$ | 1 | $0.5$ | 1 | $-0.5$ | 0 | 0 |
+Before looking at the full table, try this: work out $h_1$, $h_2$, and $\hat{y}$ for the corner $(1, 1)$.
 
-Every row matches XOR. The weights here were set by hand, to show that a working network exists. Finding them by training is backpropagation, the backward pass that works out how each weight should change ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)), which week 6 of this subject works through (worked by hand in week 7).
+**Step 1: the hidden layer.** Feed each corner's inputs into the two sums, then apply the step.
 
-The pair $(h_1, h_2)$ is the corner's new pair of coordinates. Drawing the corners in both spaces shows what the hidden layer did.
+| Corner | sums of $h_1$, $h_2$ | $(h_1, h_2)$ |
+| --- | --- | --- |
+| (0, 0) | $-0.5$, $-1.5$ | (0, 0) |
+| (0, 1) | $0.5$, $-0.5$ | (1, 0) |
+| (1, 0) | $0.5$, $-0.5$ | (1, 0) |
+| (1, 1) | $1.5$, $0.5$ | (1, 1) |
+
+**Step 2: the output neuron.** It reads only $(h_1, h_2)$.
+
+| $(h_1, h_2)$ | output sum | $\hat{y}$ |
+| --- | --- | --- |
+| (0, 0) | $0 - 0 - 0.5$<br>$= -0.5$ | 0 |
+| (1, 0), two corners | $1 - 0 - 0.5$<br>$= 0.5$ | 1 |
+| (1, 1) | $1 - 1 - 0.5$<br>$= -0.5$ | 0 |
+
+XOR wants 0, 1, 1, 0 for the four corners in order. All four are right.
+
+These weights were set by hand, to show that a working network exists. Finding them by training is [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), the backward pass that works out how each weight should change. A later post [explains it](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), and another [works it by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/). Other weights solve XOR too: a later post shows [another XOR network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/).
+
+Why two hidden neurons, not one? One hidden step neuron produces either 0 or 1 from one straight line. The output reads only that number, so it can keep the two sides, swap them, or give both the same answer, but it can never bend the line. This holds when the output reads only the hidden neuron, and not the inputs as well.
+
+## The corners in both spaces
+
+The pair $(h_1, h_2)$ is each corner's new coordinates. Drawing both spaces side by side shows the move.
 
 ```figure
 xorspaces
-Triangles are the corners where XOR gives 1, squares where it gives 0. In the input space no line splits them. In the hidden space both triangles sit at (1, 0), and one line splits the classes.
+Triangles are the corners where XOR gives 1, squares where it gives 0. Left, the input space: no line splits them. Right, the hidden space where both triangles land at (1, 0), and a diagonal output line separates them from the two squares.
 ```
 
-Only one corner moves: $(0, 1)$ goes to $(1, 0)$, on top of the other triangle. The squares stay at $(0, 0)$ and $(1, 1)$. The output neuron's line $h_1 - h_2 = 0.5$ has both squares on its upper left and the triangles' point on its lower right, which is its "1" side.
+Only one corner actually moves: $(0, 1)$ goes to $(1, 0)$, landing on top of the other triangle. The squares keep their coordinates.
+
+The output line comes from setting the output sum to zero: $h_1 - h_2 - 0.5 = 0$. Solving for $h_2$ (the same technique as in the [perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/), drawing a line from its equation): $h_2 = h_1 - 0.5$. It has slope 1 and crosses the $h_1$ axis at 0.5. Both squares sit on its upper left, where the answer is 0. The triangles' shared point sits on its lower right, where the answer is 1.
+
+### Trying different thresholds
+
+The demo below shows the same network, with one slider for each hidden threshold. Neuron $h_1$ fires when $x_1 + x_2$ reaches the first threshold, and $h_2$ fires when it reaches the second. The bias of each neuron is minus its threshold. The sliders go from $-0.5$ to 2.5 in steps of 0.1.
+
+The left panel shows the input space: a solid line for $h_1$'s boundary, a dashed line for $h_2$'s, and the band where the network says 1 shaded. The right panel shows the hidden space with the output line, which stays fixed. Below: one row per corner, showing where it lands, what the network says, and what XOR wants. A wrong corner is drawn as an outline.
+
+It starts with thresholds 0.5 and 2.5. No corner's sum reaches 2.5, so $h_2$ never fires and the network behaves like one OR neuron: 3 of 4 right, with $(1, 1)$ wrong. That corner lands on the triangles' point.
+
+Try moving $h_2$'s slider down until all four corners are right. Then: how far can each slider go before a corner turns wrong?
 
 ```js canvas title="Move the hidden thresholds" size=340x414 hide-code
 // The XOR network of the figure, with the two hidden thresholds on sliders.
@@ -249,108 +295,184 @@ reset();
 draw();
 ```
 
-The demo runs the same network with each hidden neuron's threshold on a slider: $h_1$ fires when $x_1 + x_2$ reaches the first, $h_2$ when it reaches the second. It starts with $h_2$'s threshold at 2.5, which no corner reaches, so $h_2$ never fires, the network acts as one OR neuron, and $(1, 1)$ comes out wrong: it lands on the triangles' point. Move the $h_2$ slider down until all four corners are right, then find how far each slider can go before a corner turns wrong.
+The answer: $h_1$'s threshold can be anything above 0 and up to 1. $h_2$'s threshold can be anything above 1 and up to 2. The reason is that the four corners produce sums of 0, 1, 1, and 2. For $h_1$ to work, it must stay off at sum 0 and fire at sum 1, so its threshold must be in that range. For $h_2$, it must stay off at sum 1 and fire at sum 2. A sum equal to the threshold is enough to fire. Many settings solve XOR, just as many settings solve AND.
 
-Any threshold above 0 and up to 1 works for $h_1$, and any above 1 and up to 2 for $h_2$: many weight settings solve XOR, as many solve AND.
+## Back in the input space, the boundary is bent
 
-## Back in the input space, the boundary bends
+To see the output neuron's line in the input space, ask: for every input point, on which side of the line do its hidden coordinates land?
 
-To see the output's line in the input space, ask of every input point which side of the line its hidden coordinates land on. In the XOR network a point gets $\hat{y} = 1$ when $h_1$ fires and $h_2$ does not, which means $x_1 + x_2$ is at least 0.5 and less than 1.5.
+For the XOR network, $\hat{y} = 1$ when $h_1$ fires and $h_2$ does not. That means $x_1 + x_2$ must be at least 0.5 (so $h_1$ fires) and less than 1.5 (so $h_2$ stays off). Check a few points: $(0.2, 0.2)$ has sum 0.4, giving $h = (0, 0)$, answer 0. $(0.5, 0.5)$ has sum 1.0, giving $h = (1, 0)$, answer 1. $(0.9, 0.9)$ has sum 1.8, giving $h = (1, 1)$, answer 0.
+
+The boundary is two parallel lines, $x_1 + x_2 = 0.5$ and $x_1 + x_2 = 1.5$. The band between them answers 1.
 
 ```figure
 band
-Left: the XOR network says 1 in the shaded band between two parallel lines and 0 outside it, so its boundary is two straight cuts. Right: a sketch of the kind of smooth curve a network with more hidden neurons draws between two interleaved moons.
+Left, the XOR band between two parallel lines. Right, two interleaved crescents with a smooth curve between them, the kind of boundary a network with more hidden neurons can draw.
 ```
 
-So the boundary in the input space is two parallel lines, with the band between them called 1. One straight line in the hidden space has become a bent boundary in the input space. A boundary that is not one straight line is called a **nonlinear**, or curved, decision boundary (the decision boundary is the border between the regions given to each class, [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). The ring works the same way: the flat cut at height 1.6 is, in the input plane, the circle $x_1^2 + x_2^2 = 1.6$.
+One straight line in the hidden space has become a boundary in the input space that is not one straight line. This is a **nonlinear** or curved [**decision boundary**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): a boundary that is not a single straight line or flat surface. A decision boundary is the border between the regions assigned to each class.
 
-The XOR boundary is made of straight pieces, and the output jumps from 0 to 1 across them, because the step jumps. With a smooth activation function such as the sigmoid (a smooth step from 0 to 1, [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)), the output changes gradually and the boundary can curve. More hidden neurons give the boundary more pieces to bend with, and more hidden layers bend the bends again, so the boundary can follow shapes like the two moons. With enough neurons, one hidden layer with a bend such as the sigmoid can come as close as wanted to any continuous function over a bounded range of inputs (the universal approximation theorem). The theorem says such a network exists; it does not say how many neurons it needs or that training will find it.
+The same thing happens in the ring example: the flat cut at height 1.6 becomes the circle $x_1^2 + x_2^2 = 1.6$ in the input plane, with radius $\sqrt{1.6} \approx 1.26$.
 
-Most real data is nonlinear in this sense, which is why the bend is needed at all. Put together, a neural network is linear models stacked one after another, with a bend after each. Each hidden layer computes weighted sums of the layer before (the linear model), bends them with the activation function and passes on the new coordinates:
+The XOR boundary is made of straight pieces, and the output jumps from 0 to 1, because the step function jumps. A smooth activation such as the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), a smooth step from 0 to 1, makes the output change gradually and allows the boundary to curve. More hidden neurons give more pieces to bend with. More hidden layers bend the bends again. That is how shapes like the two moons in the right panel come within reach.
 
-$$
-h_1 = f(x), \quad h_2 = f(h_1), \quad h_3 = f(h_2), \quad \hat{y} = f(h_3)
-$$
-
-where each $f$ stands for one layer's own weighted sums and bend. Each layer reads only the one before, so through the chain it depends on all the layers before it ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), the section "Why it is called feedforward"). A feedforward network of perceptron-like neurons with one or more hidden layers is called a **multilayer perceptron** (MLP). The XOR network is about the smallest MLP there is.
+A deeper result, the universal approximation theorem, says this: one hidden layer with a bend such as the sigmoid, enough neurons, and an output that is a plain weighted sum, can come as close as wanted to any continuous function over a bounded range of inputs (a range including its ends). The theorem says such a network exists. It does not say how many neurons are needed, nor that training will find the right weights.
 
 ## The bend matters, not the number of dimensions
 
-Two points make the picture of "projecting to a higher dimension" exact.
+The new space has as many dimensions as the layer has neurons. That can be more than the input (the ring lift went from 2 to 3), the same (the XOR network goes from 2 to 2), or fewer. The XOR network succeeds because of the step function, not because of the dimension count.
 
-First, a hidden layer's new space has as many dimensions as the layer has neurons: more than the input has, as in the ring's hand-made lift (2 became 3), the same, as in the XOR network (2 stay 2), or fewer. What lets the XOR network succeed is the step, not the count. Take the step out, so each hidden neuron passes its sum on unchanged:
+To see why, take the step out. Let each hidden neuron pass its sum on unchanged. Where do the four corners land?
+
+Without the step, $h_1 = x_1 + x_2 - 0.5$ and $h_2 = x_1 + x_2 - 1.5$.
+
+| Corner | $(h_1, h_2)$, no step |
+| --- | --- |
+| (0, 0) | $(-0.5, -1.5)$ |
+| (0, 1) and (1, 0) | $(0.5, -0.5)$ |
+| (1, 1) | $(1.5, 0.5)$ |
+
+Notice that $h_2$ is always exactly 1 less than $h_1$. All four points lie on the line $h_2 = h_1 - 1$, with the two triangles between the two squares.
 
 ```figure
 nobend
-The XOR network's hidden space with the step removed. The four corners land on one diagonal line, in the order square, triangles, square. A straight cut, such as the one drawn, crosses that diagonal once, so it cannot put the triangles on one side and both squares on the other.
+The hidden space without the step function. All four corners lie on one diagonal, in the order square, triangles, square. A straight cut crosses the diagonal once, leaving one square on the wrong side.
 ```
 
-The hidden values are now $h_1 = x_1 + x_2 - 0.5$ and $h_2 = x_1 + x_2 - 1.5$, which give $(-0.5, -1.5)$, $(0.5, -0.5)$ twice, and $(1.5, 0.5)$. All four lie on the line $h_2 = h_1 - 1$, with the triangles between the squares. A straight line cuts that diagonal at most once, so no output line can split them. This holds for any hidden layer without a bend, however many neurons it has: a weighted sum of weighted sums is still a weighted sum, so the output's boundary is still a straight line in the input space ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) works this through with numbers).
+A straight line crosses that diagonal at most once (unless it is the diagonal itself). So it cannot put the triangles on one side and both squares on the other. No choice of output weights and bias helps.
 
-Second, nothing is projected back to the input space. The network runs forward only: every input point goes in, gets its hidden coordinates and gets one output. The bent boundary in the input space is simply the set of input points whose hidden coordinates land on the output's line.
+With the old output weights, the output sum is $h_1 - h_2 - 0.5$, which equals $0.5$ for every point. The network says 1 everywhere: 2 of 4 right.
 
-## Turning nonlinear data into linear data
+This generalizes. A hidden layer without a bend, no matter how many neurons it has, produces weighted sums of weighted sums, which is just one weighted sum plus a constant. The boundary in the input space is still at most one flat cut: a straight line for two inputs. (There can also be no boundary at all, as with the old output weights just now.) This is [the same collapse](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) that stacked linear layers produce.
 
-A neural network can fairly be pictured as turning nonlinear data into linear data. Each layer is a linear model followed by a bend, and the output layer draws a straight boundary in the space of the last hidden layer. So the network moves nonlinear data until it is linearly separable, then separates it with a line. Such networks are still called nonlinear models, because the function from the input to the output is not a straight line.
+One more thing: nothing is projected back to the input space. The network runs forward only, point in, hidden coordinates, one output. The bent boundary in the input space is the set of input points whose hidden coordinates land on the edge between the output neuron's two answers. With steps, that is where the answer switches. The output lives in a space of its own: a class or a number, not a point of the input space.
 
-That picture does not hold for machine learning in general, where many models are nonlinear from the start. A decision tree (a learned nested if / else of yes or no questions, [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)) cuts the input space into boxes, and k-nearest neighbours answers by a vote of the nearest stored points ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Neither passes through a linear stage.
+## The whole network as a chain
 
-What these models share is that each trained model is a function from the inputs to an answer, and most are chosen by making an error measure small: a network by gradient descent on its loss, a decision tree by picking each split so that the groups it makes are purer, each holding mostly one class. k-nearest neighbours is the exception, since it fits nothing and keeps the rows.
+Most real data is nonlinear in this sense: no single flat cut is enough. So the bend is needed.
+
+A network is linear models one after another, with a bend after each. Each hidden layer takes weighted sums of the layer before (the linear model), applies the bend, and passes on new coordinates. With three hidden layers:
+
+$$
+\begin{aligned}
+\mathbf{h}_1 &= f_1(\mathbf{x}) \\
+\mathbf{h}_2 &= f_2(\mathbf{h}_1) \\
+\mathbf{h}_3 &= f_3(\mathbf{h}_2) \\
+\hat{y} &= f_4(\mathbf{h}_3)
+\end{aligned}
+$$
+
+Bold $\mathbf{h}_1$ means all the values of hidden layer 1 (the whole list of that layer's outputs). Earlier, plain $h_1$ meant one specific neuron. $\mathbf{x}$ is all the inputs. $f_1$ through $f_4$ each represent one layer: its own weighted sums and bend. Texts often write one letter $f$ for every layer, but each still means a different function.
+
+Each layer reads only the one before it. Through the chain, it depends on all earlier layers. This is [why the architecture is called feedforward](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
+
+A **multilayer perceptron** (MLP) is a feedforward network that is fully connected, with one or more hidden layers. Fully connected means every neuron reads every value of the layer before it. The XOR network is a very small one. The name comes from the [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/), but hidden neurons usually have a smooth or ReLU bend, not the step.
+
+## Does a network turn nonlinear data into linear data?
+
+For a neural network used to classify: yes, as a picture. The pattern is linear model, bend, linear model, bend, again and again. The output layer draws a flat boundary in the space of the last hidden layer. So the network moves the data until it is linearly separable, as far as it can, then splits it. It is still called a nonlinear model, because the function from input to output is not a straight line.
+
+For machine learning in general, the answer is no. Many models are nonlinear from the start, with no linear stage:
+
+- A [decision tree](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) uses learned, nested yes-or-no questions, like nested `if` / `else`. Each question tests one feature against a threshold, cutting the input space into boxes. A [later post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/) covers them in full, including their boundary.
+- [K-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) takes a vote of the $k$ nearest stored points.
+
+What all trained models share: each is a function from inputs to an answer. Most are chosen by making an error measure small. A network uses gradient descent on its loss. A decision tree picks each split so that the groups it makes are purer, each holding mostly one class. One exception is k-nearest neighbours, which fits nothing and keeps every row.
 
 ## Parametric and non-parametric models
 
-Models also differ in what training fixes. A **parametric model** has a set number of parameters, decided by its form before it sees any data, and training adjusts their values. A perceptron with two inputs has three (two weights and a bias) whether it trains on four rows or four million. A **non-parametric model** has no set number: how much it learns grows with the data. A decision tree trained on more rows can grow more splits, and k-nearest neighbours keeps every row it is given. A tree's splits are still learned from the data; what the person controls is its hyperparameters, the settings chosen before training ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
+What does training fix?
 
-| Model | Parametric | What training sets | What the person sets |
-| --- | --- | --- | --- |
-| Perceptron | yes | the weights and the bias | the learning rate |
-| Linear regression | yes | one weight per column, and the intercept | which columns to use |
-| Neural network | yes | every weight and bias | layers, neurons per layer, activation function, learning rate |
-| Decision tree | no | which feature and threshold each split uses, and how many splits | the greatest depth allowed |
-| k-nearest neighbours | no | nothing: it stores the rows | k |
+A **parametric model** has a number of parameters set by its form, before any data is seen. Training adjusts their values, not their count. A perceptron with two inputs has 3 parameters (two weights and one bias), whether it trains on four rows or four million.
 
-k-nearest neighbours is instance-based learning, and it is non-parametric because it keeps the rows themselves. A decision tree is model-based, since it answers from its tree without the rows, and still non-parametric, since the tree grows with the data. A neural network is parametric, but its parameters can number in the millions.
+A **non-parametric model** has no fixed count. What it holds can grow with the data. The name does not mean "no parameters." A decision tree trained on more rows has room for more splits. K-nearest neighbours keeps every row.
+
+A tree's splits are learned from the data. The person sets [**hyperparameters**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), settings [chosen before training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
+
+**Parametric:**
+
+| Model | Learned | The person sets |
+| --- | --- | --- |
+| Perceptron | weights, bias | learning rate |
+| Linear regression | weight per column, bias | which columns |
+| Neural network | all weights and biases | layers, neurons, kind of bend, learning rate |
+
+**Non-parametric:**
+
+| Model | Learned | The person sets |
+| --- | --- | --- |
+| Decision tree | splits: how many, feature, threshold | depth limit |
+| k-nearest neighbours | nothing, stores the rows | $k$ |
+
+This split is not the same as [instance-based against model-based](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). K-nearest neighbours is instance-based and non-parametric. A decision tree is model-based (it answers from the tree, without the original rows) and still non-parametric.
+
+A detail: a greatest depth puts a cap on a tree's size. Depth 4 with yes-or-no splits allows at most $1 + 2 + 4 + 8 = 15$ splits. The tree is still called non-parametric because which splits it learns, and how many up to that cap, come from the data. A neural network is parametric, even though its parameters can number in the millions.
 
 ## When a network is worth it
 
-Ordinary machine learning can do many of the same jobs. Any model's regression output can be turned into classes with a threshold ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). The difference is that networks handle nonlinear patterns in data with very many features better. A large table might have a few thousand columns. A colour image of 224 by 224 pixels has $224 \times 224 \times 3 = 150{,}528$ numbers, one per pixel per colour channel, each one a feature ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)), and the patterns that matter are spread across many of them ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+Ordinary machine learning can do many of the same jobs. A [threshold turns any regression output into classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/). So why a network?
+
+Networks tend to do better on nonlinear patterns in data with very many features, given enough data. A large table might have a few thousand columns. A colour image at $224 \times 224$ pixels has $224 \times 224 \times 3 = 150{,}528$ numbers: one per pixel per [colour channel, each a feature](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/). Patterns [spread across many of them](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
 
 A network is worth considering when:
 
-- the input has very many dimensions, such as raw sensor readings, pixels or sound;
-- the data is noisy, with many errors in it;
-- the output is a class, a number or a list of numbers;
-- nobody knows the form of the function that links input to output;
-- nobody needs to read why the model gave its answer, since a network is a black box whose hidden values cannot be checked against the data.
+- The input has very many dimensions: raw sensor readings, pixels, sound.
+- The data is noisy, with many errors in it.
+- The output is a class, a number, or a list of numbers.
+- The form of the function from input to output is unknown.
+- Nobody needs to read why the model answered as it did. A network is a black box: the data holds no right answers for the hidden values, so they cannot be checked against it.
 
-Speech recognition, image classification and financial prediction fit this list.
+Tasks that fit: speech recognition, image classification, financial prediction.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $x_1$, $x_2$ | "x one", "x two": the inputs |
+| $m$ | "m": number of hidden neurons, which equals the number of new coordinates |
+| $h_1$, $h_2$ | "h one", "h two": outputs of the two hidden neurons |
+| $\text{step}(z)$ | "step of z": 1 when $z \ge 0$, else 0 |
+| $\hat{y}$ | "y hat": the network's answer |
+| $\mathbf{x}$ | "x", bold: all the inputs as one list |
+| $\mathbf{h}_1$, $\mathbf{h}_2$ | "h one", "h two", bold: all the values of hidden layer 1, of layer 2 |
+| $f_1$, $f_2$ | "f one", "f two": what a whole layer does, its sums and bend |
 
 ## What to remember
 
-- A hidden layer gives every input point new coordinates, one per hidden neuron. The output neuron draws one straight line in those coordinates.
-- Moving the data to a new space comes with no guarantee: the network hopes the classes become linearly separable there, and training adjusts the move.
-- XOR needs one hidden layer of two neurons: $h_1 = \text{step}(x_1 + x_2 - 0.5)$ (OR), $h_2 = \text{step}(x_1 + x_2 - 1.5)$ (AND), $\hat{y} = \text{step}(h_1 - h_2 - 0.5)$.
-- A straight line in the hidden space is a bent boundary in the input space. More neurons and more layers allow more complex boundaries.
-- The bend does the work, not the number of dimensions. Without an activation function, any number of hidden neurons still gives a straight boundary.
-- A parametric model has a fixed number of parameters; a non-parametric model, such as a decision tree or k-nearest neighbours, learns more as the data grows.
+- A hidden layer gives every input point new coordinates, one per hidden neuron. The output neuron draws one flat cut in those coordinates.
+- Moving the data carries no guarantee. The hope is linearly separable classes, and training adjusts the move.
+- XOR: one hidden layer of two neurons. $h_1$ = OR (bias $-0.5$), $h_2$ = AND (bias $-1.5$), $\hat{y} = \text{step}(h_1 - h_2 - 0.5)$.
+- A straight line in the hidden space becomes a bent boundary in the input space. More neurons and more layers make more complex boundaries possible.
+- The bend does the work, not the number of dimensions. Without an activation function, any number of hidden neurons still gives at most one straight boundary.
+- Parametric: number of parameters fixed by the form. Non-parametric (such as a decision tree or k-nearest neighbours): can grow with the data.
 
 ## Test yourself
 
-1. In the XOR network, change $h_2$'s bias from $-1.5$ to $-2.5$. Trace all four corners. Which corner is now wrong, and where does it land in the hidden space?
-2. Another network uses $h_1 = \text{step}(x_1 - x_2 - 0.5)$, $h_2 = \text{step}(x_2 - x_1 - 0.5)$ and $\hat{y} = \text{step}(h_1 + h_2 - 0.5)$. Find where each corner lands in the hidden space, and say whether the network computes XOR.
-3. In the ring figure the flat cut moves to height 4. What shape is the boundary in the input plane, and on which side does the point $(1, 1.5)$ fall?
-4. A network has 2 inputs, a hidden layer of 100 neurons with no activation function, and a step at the output. Can it learn XOR? Say why.
-5. Say whether each model is parametric, and what training sets: (a) logistic regression on 5 features, one neuron whose weighted sum goes through a sigmoid ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)); (b) k-nearest neighbours with $k = 7$; (c) a decision tree with a greatest depth of 4; (d) a fully connected network with 2 inputs, 4 hidden neurons and 1 output. For (d), count the parameters.
-6. Draw the XOR input space and hidden space from memory, with the corners in each, where each corner goes, and the output line.
+1. Change the bias of $h_2$ from $-1.5$ to $-2.5$ in the XOR network. Trace the four corners through the network. Which corner is now wrong, and where does it land in the hidden space?
+
+2. A different network: $h_1 = \text{step}(x_1 - x_2 - 0.5)$, $h_2 = \text{step}(x_2 - x_1 - 0.5)$, $\hat{y} = \text{step}(h_1 + h_2 - 0.5)$. Where does each corner land? Is it XOR?
+
+3. In the ring figure, the flat cut is moved to height 4. What shape is the boundary in the input plane? Which side is the point $(1, 1.5)$ on?
+
+4. Two inputs, 100 hidden neurons with no activation function, a step at the output. Can it learn XOR? Why?
+
+5. Parametric or non-parametric, and what does training set? (a) [Logistic regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) on 5 features: one neuron, weighted sum through a sigmoid. (b) K-nearest neighbours, $k = 7$. (c) Decision tree, greatest depth 4. (d) Fully connected network: 2 inputs, 4 hidden neurons, 1 output. Count the parameters.
+
+6. From memory: draw the XOR input space and hidden space, the corners in each, where each goes, and the output line.
 
 > **Answers.**
 >
-> 1. The sums $x_1 + x_2 - 2.5$ are $-2.5$, $-1.5$, $-1.5$ and $-0.5$, so $h_2$ is 0 for every corner and $\hat{y} = \text{step}(h_1 - 0.5) = h_1$, which is OR. The corner $(1, 1)$ gives 1 where XOR wants 0. It lands at $(1, 0)$, on top of the two triangles, so no line could separate it from them.
-> 2. $(0, 0)$ goes to $(0, 0)$ and gives 0. $(1, 0)$: $h_1 = \text{step}(0.5) = 1$, $h_2 = \text{step}(-1.5) = 0$, so it goes to $(1, 0)$ and gives 1. $(0, 1)$ goes to $(0, 1)$ and gives 1. $(1, 1)$: both sums are $-0.5$, so it goes to $(0, 0)$ and gives 0. It computes XOR. This time the two squares land on the same point and the triangles on two others.
-> 3. A circle of radius 2 around the centre, since $x_1^2 + x_2^2 = 4$. The point has height $1 + 2.25 = 3.25$, below 4, so it falls inside the circle, on the squares' side.
-> 4. No. Without a bend each hidden value is a weighted sum of the inputs, and the output's sum is a weighted sum of those, which is again a weighted sum of $x_1$ and $x_2$ plus a constant. So the boundary is one straight line in the input space, and no straight line splits XOR. The hidden points all lie on one flat plane of at most two dimensions inside that space, a flattened copy of the input square, so a line still cannot split XOR there.
-> 5. (a) Parametric: one weight per feature and a bias, 6 numbers. (b) Non-parametric: training stores the rows; the person sets $k$. (c) Non-parametric: training picks the splits, up to the depth the person allows. (d) Parametric: $2 \times 4 + 4 \times 1 = 12$ weights and $4 + 1 = 5$ biases, 17 parameters.
-> 6. Input space: squares at $(0, 0)$ and $(1, 1)$, triangles at $(0, 1)$ and $(1, 0)$. Hidden space: $(0, 0)$ stays at $(0, 0)$, both triangles go to $(1, 0)$, and $(1, 1)$ goes to $(1, 1)$. The output line $h_1 - h_2 = 0.5$ runs diagonally between $(1, 0)$ and the two squares.
+> 1. The sums for $h_2$ become $-2.5$, $-1.5$, $-1.5$, $-0.5$, so $h_2 = 0$ for every corner. Then $\hat{y} = \text{step}(h_1 - 0.5) = h_1$, which is OR. The corner $(1, 1)$ gives 1, but XOR wants 0. It lands at $(1, 0)$, on the same point as the two triangles, so no output line could separate it from them.
+>
+> 2. $(0, 0)$: both sums $-0.5$, lands $(0, 0)$, gives 0. $(1, 0)$: sums $0.5$ and $-1.5$, lands $(1, 0)$, gives 1. $(0, 1)$: sums $-1.5$ and $0.5$, lands $(0, 1)$, gives 1. $(1, 1)$: both sums $-0.5$, lands $(0, 0)$, gives 0. Yes, it is XOR. This time the two squares share a point, and the triangles are on two different points.
+>
+> 3. The boundary is a circle of radius 2 around the centre: $x_1^2 + x_2^2 = 4$. The height of $(1, 1.5)$ is $1 + 2.25 = 3.25$, which is below 4, so it is inside the circle, on the squares' side.
+>
+> 4. No. Each hidden value is a weighted sum of the inputs plus a constant. The output's sum is a weighted sum of those, which simplifies to one weighted sum of $x_1$ and $x_2$ plus a constant. That is at most one straight line in the input space, and no straight line splits XOR. In the 100-dimensional hidden space, all points lie on a flat piece of at most two dimensions (a flat copy of the input square), and no flat cut splits XOR there either.
+>
+> 5. (a) Parametric: 5 weights and a bias, 6 numbers. (b) Non-parametric: training stores the rows, the person sets $k$. (c) Non-parametric: training picks the splits, up to the depth allowed. (d) Parametric: $2 \times 4 + 4 \times 1 = 12$ weights, $4 + 1 = 5$ biases, 17 in all.
+>
+> 6. Input space: squares at $(0, 0)$ and $(1, 1)$, triangles at $(0, 1)$ and $(1, 0)$. Hidden space: $(0, 0)$ stays at $(0, 0)$, both triangles land together at $(1, 0)$, $(1, 1)$ stays at $(1, 1)$. Output line: $h_1 - h_2 = 0.5$, a diagonal between $(1, 0)$ and the two squares.
 
 ## Figures
 
