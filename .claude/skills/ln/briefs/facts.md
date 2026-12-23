@@ -54,3 +54,7 @@ copied unchanged.
 Touch nothing else. No git, no dev server, no sub-agents. Check with
 `python3 -I .claude/skills/ln/scripts/write-posts.py --dry-run JOB`.
 Report in under 120 words: numbers of facts, figures, demos; anything you were unsure of.
+
+Where a post refers back to another post, use that post's present text: many were rewritten
+in December 2026. A symbols table has two columns: the symbol, then how to say it and what
+it means.

@@ -1,14 +1,18 @@
 ---
 title: "[Draft] Rank, and telling how many solutions a system has"
 date: 2026-10-25
-description: "What the rank of a matrix counts, and how comparing two ranks with the number of unknowns tells whether a system has one solution, none or infinitely many, with no picture needed."
+description: "Rank counts how many equations say something new, and two ranks compared with the number of unknowns tell whether a system has one solution, none, or infinitely many."
 ---
 
-The rank of a matrix is the number of its rows that still carry information once elimination has finished. Comparing two ranks with the number of unknowns tells whether a system of linear equations has one solution, none or infinitely many, and it works with fifty unknowns as well as with three, where the pictures of [post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) stop. In machine learning the same count says whether some columns of a data set repeat others: the closed form of linear regression needs $X^TX$ (with $X$ the data matrix, as in that post) to have an inverse, and it has none when one feature column can be made from the others ([The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)).
+A system of linear equations has [one solution, no solution, or infinitely many](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/). With two or three unknowns you can draw the lines or planes and see which case you are in. With fifty unknowns there is nothing to draw.
+
+Rank is a single number read from a matrix after elimination. Two ranks, compared with the number of unknowns, tell you the case. It works for any number of unknowns, with no picture at all.
+
+Rank also matters in machine learning. The [closed form of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) needs $X^T X$ to have an inverse, where $X$ is the data matrix. That inverse does not exist when one feature column is a sum of multiples of the others. Rank is the tool that detects this.
 
 ## The example system
 
-The worked example is a system of three equations in three unknowns. [Post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/#fig-corner) solved it by combining equations by hand and drew it as three planes meeting at one corner, its one solution. Here it goes through a fixed procedure on its matrix, which needs no choices and no picture.
+Here is the system we will work through:
 
 $$
 \begin{alignedat}{4}
@@ -18,104 +22,144 @@ x_1 &{}-{}& x_2 &{}+{}& 2x_3 &{}={}& 2 \\
 \end{alignedat}
 $$
 
+This is the same system solved by hand in the [systems post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/), where three planes meet at one corner: one solution. Here, instead of drawing planes, we will follow a fixed procedure on the matrix. No choices, no picture.
+
+Each equation becomes one row, and each unknown gets one column. The [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $[A \mid b]$ writes the system in a grid: the part before the bar is the [coefficient matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $A$, and $b$ is the column of right-hand sides. The third equation has no $x_1$, so a 0 sits in that place.
+
 ```figure
 sys
-Each equation becomes one row, and each unknown keeps its own column. The third equation has no x1, so its row starts with 0. The column after the bar holds the right-hand sides.
+The three equations beside their augmented matrix, with columns labelled by the unknowns and by b, and the zero in row 3 outlined.
 ```
 
-The part before the bar is the coefficient matrix $A$, and the whole is the augmented matrix $[A \mid b]$, where $b$ is the column of right-hand sides ([post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) builds both).
+The augmented rows are $1, 1, 1 \mid 3$ and $1, -1, 2 \mid 2$ and $0, 1, 1 \mid 2$.
 
 ## Reducing the coefficient matrix
 
-Elimination on a matrix aims for echelon form: a staircase of leading entries, each to the right of the one above, with only zeros below them ([post 06](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)). Start with $A$ alone. Before looking at the panels, find which entries must become zero.
+The goal is [echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/): a staircase of leading entries, each to the right of the one above, with zeros below each leading entry and any all-zero rows at the bottom.
+
+Start with $A$ alone. Before looking at the figure, try it yourself: which entries in $A$ must become 0?
+
+**Step 1.** $R_2 \to R_2 - R_1$. Row 2 becomes $0, -2, 1$ (the entry-by-entry arithmetic is $1-1$, $-1-1$, $2-1$). This clears the 1 in column 1 of row 2. Row 3 already starts with 0, so one operation is enough to clear column 1.
+
+**Step 2.** $R_3 \to 2R_3 + R_2$. Row 3 becomes $0, 0, 3$ (the arithmetic is $0+0$, $2-2$, $2+1$). This clears column 2 of row 3. We used the multiple 2 because column 2 holds $-2$ in row 2 and 1 in row 3: $2 \cdot 1 + (-2) = 0$. The multiple was chosen to avoid fractions.
+
+The result has rows $1, 1, 1$ then $0, -2, 1$ then $0, 0, 3$. The leading entries are 1, $-2$, and 3, stepping to the right: echelon form.
 
 ```figure
 reduce
-Two row operations bring A to echelon form. Each panel boxes the row that changed; the other rows are copied unchanged. Row 3 already starts with 0, so one operation clears the first column.
+The coefficient matrix A, then two steps of row reduction with the changed row boxed at each step, ending in echelon form with leading entries 1, minus 2, and 3.
 ```
 
-The multiple in step 2 comes from the two numbers in column 2: $-2$ in row 2 and $1$ in row 3. Twice the 1, plus the $-2$, is 0. One question on that step: the row operation that adds a multiple of one row to another leaves the changed row unscaled, so why is $R_3 \to 2R_3 + R_2$ allowed?
+Here is a question to check your understanding. The operation $R_3 \to 2R_3 + R_2$ adds a multiple of one row to another, but it also scales the changed row. Why is that allowed?
 
-> **Answers.**
->
-> It is two allowed operations in a row: scale $R_3$ by 2, then add $R_2$ to it. Each can be undone (subtract $R_2$, then halve), so the new system has exactly the same solutions as the old one. Scaling by 0 would not be allowed, because it would wipe out the equation.
+> **Answers.** It is two allowed [row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) done in a row. First, scale $R_3$ by 2 (2 is not zero, so [scaling is allowed](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Then add $R_2$. Each can be undone (subtract $R_2$, then halve), so the system keeps the same solutions. Scaling by zero is not allowed: it wipes out the equation.
 
 ## Rank
 
-The question rank answers is how many of the equations say something new. An equation that can be made from the others adds no condition; elimination turns such a row into zeros, so rank is counted after reduction.
+The question behind rank is: how many of the original equations say something new? An equation that is built from the others adds no condition. Elimination turns such a row into all zeros. So counting the rows that survive tells you how many independent conditions the system actually imposes.
 
-The **rank** of a matrix is the number of non-zero rows in an echelon form of it. A **zero row** has every entry 0; a row with at least one entry that is not 0 is a non-zero row. The same number is also the number of pivot columns, since each non-zero row of an echelon form has one leading entry, and each leading entry marks a pivot column.
+The **rank** of a matrix is the number of non-zero rows in an echelon form of that matrix. A [zero row](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) has every entry equal to 0. A non-zero row has at least one entry that is not 0: for example, $0, 0, 3$ is non-zero.
+
+This count is the same as the number of [pivot columns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/), because each non-zero row of an echelon form has exactly one [leading entry (pivot)](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/), and each pivot stands in its own column.
+
+Rank is written $\rho(A)$ (said "rho of A", where $\rho$ is the Greek letter rho) or $\operatorname{rk}(A)$ (said "rank of A"). This post uses $\rho$.
+
+For the example, the echelon form has three non-zero rows and pivots in all three columns, so $\rho(A) = 3$.
 
 ```figure
 rank
-Two echelon forms. On the left all three rows are non-zero and every column has a pivot: rank 3. On the right the last row is all zeros: two non-zero rows, two pivot columns, rank 2.
+Two matrices in echelon form. Left, the example with rank 3: three non-zero rows and three ringed pivots. Right, a matrix whose last row is all zeros, with rank 2: two non-zero rows and two ringed pivots.
 ```
 
-The rank of $A$ is written $\rho(A)$, said "rho of A" ($\rho$ is the Greek letter rho), or $\operatorname{rk}(A)$, said "rank of A". The procedure below writes $\rho$. For the example, $\rho(A) = 3$.
+The right-hand matrix in the figure has rank 2. Before reducing, its rows are $1, 1, 1$ and $1, -1, 2$ and $2, 0, 3$. No row is all zeros, yet the rank is only 2. That is why you must count after reducing, never before. (This is the coefficient matrix of the last two systems later in the post.)
 
-Different sequences of row operations can reach different echelon forms of one matrix, but all of them have the same number of non-zero rows, so the rank belongs to the matrix itself. Rank can be no larger than the number of rows or the number of columns, since each pivot takes a row and a column of its own. Counting before reduction gives the wrong number. The matrix on the right is the coefficient matrix of a system met below, in "The other two cases": before reduction its rows were $(1, 1, 1)$, $(1, -1, 2)$, $(2, 0, 3)$, with no zero row, yet its rank is 2.
+A matrix can reach different echelon forms depending on which row operations you choose, but all of them have the same number of non-zero rows. Rank belongs to the matrix, not to any particular reduction.
 
-## The working procedure
+Rank is never larger than the number of rows and never larger than the number of columns, because each pivot takes its own row and its own column.
 
-For a system $AX = b$ in $n$ unknowns, where $X$ is the column of unknowns (post 05) and $n$ is the number of columns of $A$:
+## The procedure for telling the case
 
-1. Form the augmented matrix $[A \mid b]$.
-2. Reduce it to echelon form with row operations.
-3. Find $\rho(A)$ and $\rho(A \mid b)$: count the non-zero rows of the part before the bar, and of the whole matrix.
+For the system $AX = b$, let $X$ be the [column of unknowns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) and $n$ the number of unknowns, which equals the number of columns of $A$ (not of $[A \mid b]$).
 
-Then two comparisons give the case.
+1. Form the [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $[A \mid b]$.
+2. Reduce it to echelon form with [row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/).
+3. Find $\rho(A)$: the number of non-zero rows in the part before the bar. Find $\rho(A \mid b)$: the number of non-zero rows in the whole augmented matrix.
+
+Then compare:
+
+- $\rho(A) \neq \rho(A \mid b)$: **no solution**.
+- $\rho(A) = \rho(A \mid b) = n$: **exactly one solution**.
+- $\rho(A) = \rho(A \mid b) < n$: **infinitely many solutions**.
+
+A system with at least one solution (one or infinitely many) is called **consistent**. A system with no solution is **inconsistent**. Equal ranks mean consistent; different ranks mean inconsistent.
 
 ```figure
 proc
-The first comparison is between the two ranks. If they differ, there is no solution. If they are equal, compare the rank with the number of unknowns n: equal gives one solution, smaller gives infinitely many.
+Decision diagram: first, are the two ranks equal? If they differ, no solution (parallel lines). If equal, is the rank equal to n? If yes, one solution (crossing lines). If less than n, infinitely many (one line drawn on top of the other).
 ```
 
-A system with at least one solution is **consistent**; a system with none is **inconsistent**. In those words:
+One reduction gives both ranks. Row operations act on whole rows, so the part before the bar is reduced exactly as it would be on its own. The echelon form of $[A \mid b]$ contains an echelon form of $A$.
 
-- $\rho(A) = \rho(A \mid b)$: consistent.
-  - $\rho(A) = \rho(A \mid b) = n$: exactly one solution.
-  - $\rho(A) = \rho(A \mid b) < n$: infinitely many solutions.
-- $\rho(A) \neq \rho(A \mid b)$: inconsistent, no solution.
+Why does the third case say $< n$ rather than $\neq n$? Because $\rho(A)$ is never larger than $n$, the number of columns of $A$. If the rank is not equal to $n$, it must be smaller.
 
-One reduction gives both ranks. A row operation acts on whole rows, and the part before the bar is reduced exactly as it would be without the bar, so the echelon form of $[A \mid b]$ holds an echelon form of $A$. The rank of $A$ cannot exceed $n$, so equal ranks that are not $n$ are smaller than $n$: that is why the second line can say $< n$.
+## Why the procedure works
 
-## Why it works
+The two ranks differ exactly when an echelon form of $[A \mid b]$ has a row that is all zeros before the bar but has a non-zero entry after it. With three unknowns, such a row reads:
 
-The ranks differ only when a row is zero before the bar and not zero after it. Such a row reads $0x_1 + 0x_2 + 0x_3 = c$ with $c$ not 0, which is $0 = c$: false whatever the unknowns are, so no solution exists. A row that is zero on both sides reads $0 = 0$: always true, so that equation added no condition and can be dropped.
+$$
+0x_1 + 0x_2 + 0x_3 = c,
+\quad c \neq 0
+$$
 
-When the ranks are equal, every remaining row has a pivot, and each row fixes its pivot unknown once the unknowns to its right are known. An unknown whose column has no pivot is free: it can take any value (post 06). There are $n - \rho(A)$ free unknowns. With none, every unknown is fixed and there is exactly one solution. With one or more, each choice of the free unknowns gives a different solution, so there are infinitely many.
+That says $0 = c$, which is false for every choice of the unknowns. No solution can exist.
 
-The two-unknown pairs of post 04 show the same three cases, with a picture for each.
+What about a row that is zero on both sides? It reads $0 = 0$, which is always true. It adds no condition and can be dropped.
+
+When the ranks are equal, every remaining row has a pivot before the bar. Each row pins down its [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) unknown once the unknowns to its right are known. An unknown whose column has no pivot is [free](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) and can take any value. The number of free unknowns is $n - \rho(A)$, when the system is consistent.
+
+If none are free, every unknown is fixed: exactly one solution. If one or more are free, each choice of the free unknowns gives a different solution, so there are infinitely many.
+
+### The three cases on two lines
+
+The [systems post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) showed pairs of lines for each case. Here are the same three pairs, now with $n = 2$ and one row operation each.
+
+**Crossing lines.** $x - 2y = 4$ and $x + 2y = 2$. Apply $R_2 \to R_2 - R_1$: row 2 becomes $0, 4 \mid -2$. Both ranks are 2, equal to $n$. One solution: $(3, -\tfrac12)$.
+
+**Parallel lines.** $x + 2y = 4$ and $x + 2y = 6$. Apply $R_2 \to R_2 - R_1$: row 2 becomes $0, 0 \mid 2$. Ranks are 1 and 2. The row reads $0 = 2$: the expression $x + 2y$ would have to be 4 and 6 at the same time. Same left side, different right sides. A solution would be a point on both lines, but parallel lines that are separate share no point.
+
+**One line drawn twice.** $x + 2y = 4$ and $2x + 4y = 8$. Apply $R_2 \to R_2 - 2R_1$: row 2 becomes $0, 0 \mid 0$. Both ranks are 1, one less than 2 unknowns, so one free unknown. Choose $y$ freely, then $x = 4 - 2y$.
 
 ```figure
 why2d
-The three pairs of lines from post 04, each reduced by one row operation. Crossing lines leave two non-zero rows. Parallel lines leave 0 = 2. One line drawn twice leaves 0 = 0.
+Three pairs of lines, each with its reduced augmented matrix and both ranks underneath. Left, crossing at one point: ranks 2 and 2. Middle, parallel with no intersection: ranks 1 and 2. Right, one line drawn twice: ranks 1 and 1.
 ```
 
-Parallel lines have the same left side and different right sides, so clearing the second row's left side leaves a number on its right: $0 = 2$ says that $x + 2y$ would have to be 4 and 6 at once, and the ranks are 1 and 2. Crossing lines have ranks 2 and 2, equal to the two unknowns. One line drawn twice has ranks 1 and 1, one less than the two unknowns, which leaves one free unknown: choose $y$, and $x = 4 - 2y$ follows.
-
-None of this needs a picture. For fifty unknowns the procedure is the same: reduce, count two ranks, compare them with fifty.
+With [fifty unknowns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/), the same procedure applies. Reduce, count the two ranks, compare with 50.
 
 ## The procedure on the example
 
-Step 1 of the procedure puts the right-hand sides beside $A$, and step 2 repeats the two operations on whole rows, so the column after the bar changes too.
+Now apply the same two operations to the whole augmented matrix $[A \mid b]$, so that the right-hand side column changes along with the rest.
+
+**Step 1.** $R_2 \to R_2 - R_1$. The right-hand side entry becomes $2 - 3 = -1$. The full new row 2 is $0, -2, 1 \mid -1$.
+
+**Step 2.** $R_3 \to 2R_3 + R_2$. The right-hand side entry becomes $2 \cdot 2 + (-1) = 3$. The full new row 3 is $0, 0, 3 \mid 3$.
 
 ```figure
 aug
-The same two operations on the augmented matrix. The right-hand entry of each changed row is worked out beside it: 2 − 3 = −1, then 2·2 + (−1) = 3.
+The augmented matrix through both reduction steps, with the changed row boxed at each step and the right-hand side arithmetic shown beside it.
 ```
 
-Every row is non-zero on both sides of the bar, so $\rho(A) = 3$ and $\rho(A \mid b) = 3$. There are three unknowns, so
+Count the non-zero rows: three before the bar, three in the whole matrix. There are three unknowns.
 
 $$
-\rho(A) = \rho(A \mid b) = 3 = n,
+\rho(A) = \rho(A \mid b) = 3 = n
 $$
 
-and the system is consistent with exactly one solution.
+The ranks are equal and equal to $n$, so the system is consistent with exactly one solution.
 
-> **A slip to watch for.** If the last right-hand entry is written 0 in place of 3, the working below ends at $(\tfrac52, \tfrac12, 0)$. That point fails the third equation, since $x_2 + x_3 = \tfrac12$, not 2. The ranks do not change, so only checking the answer in the original equations catches the slip. The point is still useful: it solves the first two equations, and the last section meets it again.
+## Finding the solution by back substitution
 
-An echelon form is solved from the bottom row up, each row giving one new unknown from the ones already found: back substitution, as in [post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/). It fills in $X$, the column of unknowns, one entry at a time; the next section writes that column $\bar{x}$, said "x-bar". Written as equations again, the reduced system is:
+[Back substitution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) works from the bottom row up. Each row gives one new unknown from those already found. The reduced system, read back as equations:
 
 $$
 \begin{alignedat}{4}
@@ -125,43 +169,81 @@ x_1 &{}+{}& x_2 &{}+{}& x_3 &{}={}& 3 \\
 \end{alignedat}
 $$
 
-Find $x_3$ from the last row before looking.
+Try it yourself before looking at the figure: what is $x_3$ from the last row?
 
 ```figure
 back
-Back substitution, from the bottom row up. Each step uses one row and every value found before it. The last step puts the answer into the original three equations.
+Back substitution, one unknown per step from the bottom row up. The fourth step is a check in the original equations.
 ```
+
+The last row gives $3x_3 = 3$, so $x_3 = 1$. Substituting into row 2: $-2x_2 + 1 = -1$, so $x_2 = 1$. Substituting into row 1: $x_1 + 1 + 1 = 3$, so $x_1 = 1$. Check in the original equations: $1 + 1 + 1 = 3$, $1 - 1 + 2 = 2$, $1 + 1 = 2$. All three hold.
+
+A slip to watch for: if you accidentally write 0 instead of 3 as the last right-hand entry, back substitution gives $(\tfrac52, \tfrac12, 0)$. That answer fails the third original equation: $x_2 + x_3 = \tfrac12$, not 2. The ranks are unchanged by the slip (still 3 and 3), so only a check in the original equations catches it. The point $(\tfrac52, \tfrac12, 0)$ does solve the first two equations, and it comes back later in this post.
 
 ## Writing the solution set
 
-The answer is written as a set, the collection of every vector that solves the system:
+The answer is written as a set: the collection of all vectors that solve the system. Write $\bar{x}$ for the column of unknowns (the same as $X$).
 
 $$
-\left\{\, \bar{x} \in \mathbb{R}^3 \;\middle|\; \bar{x} = \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix} \right\}
+\left\{\, \bar{x} \in \mathbb{R}^3
+\;\middle|\;
+\bar{x} = \begin{bmatrix}
+1 \\ 1 \\ 1
+\end{bmatrix} \right\}
 $$
 
-Said: "the set of all x-bar in R three such that x-bar is the column 1, 1, 1". The braces hold the members of the set, and $\in$ means "is a member of". The bar $\mid$ is said "such that", and the condition after it says which vectors belong. $\mathbb{R}^3$ is the set of all columns of three real numbers ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)): three because $\bar{x}$ has three entries. With $n$ unknowns it is $\mathbb{R}^n$, which week 2 studies as a vector space. In a line of text the column is written $(1, 1, 1)^T$, where $T$ (transpose, post 05) turns the row into a column. Here the set has one member; with infinitely many solutions, the condition after the bar describes all of them.
+Read that aloud: "the set of all x-bar in R three such that x-bar is the column 1, 1, 1."
+
+The braces hold the members of the set. The symbol $\in$ means "is a member of." The vertical bar $\mid$ means "such that" (here it is part of set notation, not the bar of an augmented matrix). After the bar comes the condition a member must meet.
+
+[$\mathbb{R}^3$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/) is the collection of all columns of three real numbers. Three, because $\bar{x}$ has three entries. With $n$ unknowns, $\bar{x}$ lives in [$\mathbb{R}^n$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/).
+
+In a line of text, the solution is $(1, 1, 1)^T$, where $T$ is the [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) that turns the row into a column.
+
+This set has one member. When there are infinitely many solutions, the condition after the bar describes all of them. When there is no solution, the set is empty.
 
 ## The other two cases
 
-Keep the first two equations and change only the third, to $2x_1 + 3x_3 = 1$ in one system and to $2x_1 + 3x_3 = 5$ in another. These two systems differ in one number. Post 04 drew the first as [three planes meeting in pairs along parallel lines](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/#fig-tent), with no solution, and the second as three planes through one line, a whole line of solutions. Run the procedure on both, side by side, and before looking decide at which step the difference starts to matter.
+Keep the first two equations and change only the third. One system uses $2x_1 + 3x_3 = 1$, the other uses $2x_1 + 3x_3 = 5$. The two systems differ in a single number.
+
+The [systems post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) drew these geometrically: the first gives three planes meeting in pairs along three parallel lines (no common point), and the second gives three planes through one line (a whole line of solutions).
+
+Before looking at the figure, try to predict: at which step does the difference between 1 and 5 start to matter?
+
+The starting rows are $1, 1, 1 \mid 3$ and $1, -1, 2 \mid 2$ and $2, 0, 3 \mid 1$ (or $5$).
+
+**Step 1.** $R_2 \to R_2 - R_1$. Row 2 becomes $0, -2, 1 \mid -1$ in both systems. The first two equations are the same, so this step is identical.
+
+**Step 2.** $R_3 \to R_3 - 2R_1$. This clears the 2 in column 1 of row 3. The left side of row 3 becomes $0, -2, 1$ in both. The right side: $1 - 6 = -5$ in the first system, $5 - 6 = -1$ in the second.
+
+**Step 3.** $R_3 \to R_3 - R_2$. This clears the $-2$ in column 2 of row 3. The left side becomes $0, 0, 0$ in both. The right side: $-5 + 1 = -4$ in the first, $-1 + 1 = 0$ in the second.
 
 ```figure
 cases
-The same three operations on both systems: the third equation is 2x1 + 3x3 = 1 on the left and 2x1 + 3x3 = 5 on the right, so at the start only row 3 differs. Each panel boxes the row that changed. Until the last step the two differ only in the ringed right-hand entry. The last step clears row 3 before the bar in both, and leaves −4 after the bar on the left and 0 on the right.
+Both systems reduced side by side through three row operations. The changed row is boxed at each step and the differing right-hand entry is ringed.
 ```
 
-On the left the last row is $(0, 0, 0 \mid -4)$, which reads $0 = -4$. So $\rho(A) = 2$ and $\rho(A \mid b) = 3$: the ranks differ, the system is inconsistent, and there is no solution.
+**With 1:** the last row reads $0 = -4$. That is false. $\rho(A) = 2$ and $\rho(A \mid b) = 3$. The ranks differ, so the system is inconsistent: no solution.
 
-On the right the last row is $(0, 0, 0 \mid 0)$, which reads $0 = 0$. So $\rho(A) = \rho(A \mid b) = 2$, less than the three unknowns: the system is consistent with infinitely many solutions. Column 3 has no pivot, so $x_3$ is the free unknown, and $x_1$ and $x_2$, whose columns hold the pivots, are called the basic (or pivot) unknowns.
+**With 5:** the last row reads $0 = 0$. Both ranks are 2, less than the 3 unknowns. The system is consistent with infinitely many solutions. The number of [free unknowns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) is $3 - 2 = 1$. Column 3 has no pivot, so $x_3$ is free; $x_1$ and $x_2$ are basic (pivot) unknowns.
 
-The case shows at the step that clears the left side of row 3: there the third equation is found to be a combination of the first two, and the number left after the bar says whether it agrees with them.
+The difference starts to matter at the step that clears the left side of row 3. There, the left side of the third equation turns out to be built from the first two (it is their sum), and the number after the bar says whether the right side agrees. The first two equations add up to $2x_1 + 3x_3 = 5$, so only the system with 5 is consistent.
 
-Finish the second system yourself: back substitution with $x_3$ left free. Row 2 reads $-2x_2 + x_3 = -1$ and row 1 reads $x_1 + x_2 + x_3 = 3$. Write $x_2$, then $x_1$, in terms of $x_3$.
+### Finishing the second system
 
-> **Answers.**
+Try it yourself: $x_3$ is free. Row 2 gives $-2x_2 + x_3 = -1$. Row 1 gives $x_1 + x_2 + x_3 = 3$. Write $x_2$ in terms of $x_3$, then $x_1$.
+
+> **Answers.** From row 2: $-2x_2 = -1 - x_3$, so $x_2 = \tfrac12 + \tfrac12 x_3$. Then:
 >
-> Row 2 gives $-2x_2 = -1 - x_3$, so $x_2 = \tfrac12 + \tfrac12 x_3$. Row 1 gives $x_1 = 3 - x_2 - x_3$, which is $3 - \tfrac12 - \tfrac12 x_3 - x_3$, so $x_1 = \tfrac52 - \tfrac32 x_3$.
+> $$
+> \begin{aligned}
+> x_1 &= 3 - x_2 - x_3 \\
+> &= 3 - \tfrac12 - \tfrac12 x_3 - x_3 \\
+> &= \tfrac52 - \tfrac32 x_3
+> \end{aligned}
+> $$
+
+The result:
 
 $$
 \begin{aligned}
@@ -170,29 +252,38 @@ x_2 &= \tfrac12 + \tfrac12 x_3
 \end{aligned}
 $$
 
-Each value of $x_3$ gives one solution; the other two unknowns follow from it. Infinitely many solutions does not mean that any three numbers will do.
+Each value of $x_3$ gives one solution; the other two unknowns follow. "Infinitely many" does not mean any three numbers work: every solution satisfies $2x_1 + 3x_3 = 5$. Here are three of the solutions:
 
-| $x_3$ | $x_1$ | $x_2$ | $2x_1 + 3x_3$ |
-| --- | --- | --- | --- |
-| 0 | 5/2 | 1/2 | 5 |
-| 1 | 1 | 1 | 5 |
-| 2 | −1/2 | 3/2 | 5 |
+| $x_3$ | $x_1$ | $x_2$ |
+| --- | --- | --- |
+| 0 | 5/2 | 1/2 |
+| 1 | 1 | 1 |
+| 2 | −1/2 | 3/2 |
 
-The first row of the table is the point from the slip, $(\tfrac52, \tfrac12, 0)$: it solves the first two equations, and so it solves their sum, the third. The second row is $(1, 1, 1)$, the example's answer, which also satisfies $2x_1 + 3x_3 = 5$. All these points lie on one line, the line where the first two planes meet; [post 08](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/) writes such a set as one point plus any multiple of a direction.
+Check the last: $2 \cdot (-\tfrac12) + 3 \cdot 2 = 5$.
 
-The procedure is a loop over pivots, then two counts. In code:
+The first row of the table is $(\tfrac52, \tfrac12, 0)$, the same point that appeared from the arithmetic slip earlier. It solves the first two equations, so it also solves their sum, which is the third equation of this system.
+
+The second row is $(1, 1, 1)$, the answer of the first example. It is a solution here too.
+
+All these solutions lie on one line: a [particular point plus any multiple of a direction](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/), where the planes of the first two equations meet.
+
+## The procedure as code
+
+The whole procedure can be written as a loop over the columns to place pivots, then two counts.
 
 ```js
 // Reduce an augmented matrix to echelon form, then read the case.
 // M is an array of rows; the last entry of each row is the right-hand side.
 function howManySolutions(M) {
   const rows = M.map(r => r.slice());          // work on a copy
-  const n = rows[0].length - 1;                // number of unknowns
+  const width = rows[0].length;                // columns, with the right-hand side
+  const n = width - 1;                         // number of unknowns
   let r = 0;                                   // the row that gets the next pivot
-  for (let c = 0; c < n && r < rows.length; c++) {
+  for (let c = 0; c < width && r < rows.length; c++) {
     // find a row at or below r with a non-zero entry in column c
     const p = rows.findIndex((row, i) => i >= r && Math.abs(row[c]) > 1e-12);
-    if (p === -1) continue;                    // no pivot here: column c is free
+    if (p === -1) continue;                    // no pivot in column c
     [rows[r], rows[p]] = [rows[p], rows[r]];   // swap it up (row swap)
     for (let i = r + 1; i < rows.length; i++) {
       // clear below the pivot: R_i -> R_i - (multiple) R_r
@@ -215,33 +306,37 @@ howManySolutions([[1, 1, 1, 3], [1, -1, 2, 2], [2, 0, 3, 1]]); // 'no solution'
 howManySolutions([[1, 1, 1, 3], [1, -1, 2, 2], [2, 0, 3, 5]]); // 'infinitely many'
 ```
 
-The function scales by a fraction where the hand working scaled by 2 and added; both are row operations, and both reach an echelon form with the same ranks.
+The code subtracts a fraction of the pivot row to clear the entries below each pivot. By hand, we scaled row 3 by 2 to avoid fractions. Both are valid row operations; they produce different echelon forms, but the same ranks.
+
+The cut-off $10^{-12}$ is there because decimal arithmetic leaves tiny leftovers where exact zero is meant. If the data values are very small to begin with, the rows need scaling first, or real entries could be mistaken for zero.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $A$, $b$ | "A", "b" | the coefficient matrix, and the column of right-hand sides |
-| $[A \mid b]$ | "A augmented with b" | $A$ with $b$ added as a last column |
-| $\rho(A)$, $\operatorname{rk}(A)$ | "rho of A", "rank of A" | the rank: non-zero rows in an echelon form |
-| $n$ | "n" | the number of unknowns, the columns of $A$ |
-| $\bar{x}$ | "x-bar" | the column of unknowns, $X$, as written in a set |
-| $\in$ | "is in" | is a member of |
-| $\{\ \mid\ \}$ | "the set of ... such that" | the set of everything that meets the condition after the bar |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $A$, $b$ | "A", "b": coefficient matrix, column of right-hand sides |
+| $[A \mid b]$ | "A augmented with b": $A$ with $b$ as an extra last column |
+| $\rho(A)$, $\operatorname{rk}(A)$ | "rho of A", "rank of A": non-zero rows in an echelon form of $A$ |
+| $\rho(A \mid b)$ | "rho of A augmented with b": rank of the whole augmented matrix |
+| $n$ | "n": number of unknowns, columns of $A$ |
+| $\bar{x}$ | "x-bar": column of unknowns, same as $X$ |
+| $\in$ | "is in": is a member of |
+| $\{\ \mid\ \}$ | "the set of all ... such that": everything that meets the condition after the bar |
+| $\mathbb{R}^3$ | "R three": all columns of three real numbers |
 
 ## What to remember
 
-- The rank of a matrix is the number of non-zero rows in an echelon form, which is also the number of pivot columns. Count it after reduction, never before.
-- The procedure: form $[A \mid b]$, reduce it to echelon form, find $\rho(A)$ and $\rho(A \mid b)$, compare.
-- Different ranks: no solution, because some row reads $0 = c$ with $c$ not 0.
-- Equal ranks, equal to the number of unknowns: exactly one solution, found by back substitution from the bottom row up.
-- Equal ranks, smaller than the number of unknowns: infinitely many solutions, one free unknown for each missing pivot.
-- A zero row with 0 after the bar is not "no solution": it means one equation repeated the others.
-- Check an answer in the original equations: a slip in one entry leaves the ranks alone and changes the answer.
+- Rank = non-zero rows in an echelon form = number of pivot columns. Count after reducing, never before.
+- Procedure: form $[A \mid b]$, reduce to echelon form, find $\rho(A)$ and $\rho(A \mid b)$, compare.
+- Different ranks: no solution. Some row reads $0 = c$ with $c \neq 0$.
+- Equal ranks, equal to $n$: exactly one solution, found by back substitution from the bottom row up.
+- Equal ranks, less than $n$: infinitely many solutions, with $n - \rho(A)$ free unknowns.
+- A zero row with 0 after the bar is not "no solution." It means one equation was made from the others.
+- Check the answer in the original equations: a slip on the right-hand side can leave the ranks unchanged and still change the answer.
 
 ## Test yourself
 
-1. A system in three unknowns reduces to the echelon form below. Which case is it, and what are the two ranks?
+**1.** Three unknowns. The augmented matrix is already in echelon form:
 
 $$
 \left[\begin{array}{ccc|c}
@@ -251,20 +346,31 @@ $$
 \end{array}\right]
 $$
 
-2. Find the rank of $A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 0 & 1 \end{bmatrix}$.
-3. Find the error: "Elimination on my system left a row of zeros, $(0, 0, 0 \mid 0)$, so the system has no solution."
-4. Find the error: "The coefficient matrix of $x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $2x_1 + 3x_3 = 1$ has three rows and none of them is zero, so its rank is 3."
-5. Write a system of three equations in three unknowns with $\rho(A) = \rho(A \mid b) = 1$. How many free unknowns does it have, and what do its solutions form?
-6. From post 04: the pair $x + y = 3$ and $2x + 2y = 6$. Write its augmented matrix, reduce it, give both ranks, and say which case it is. Then sketch the decision diagram for the three cases from memory, with a pair of lines for each outcome.
+Which case is this? What are $\rho(A)$ and $\rho(A \mid b)$?
+
+**2.** What is the rank of the matrix with rows $1, 2, 3$ and $2, 4, 6$ and $1, 0, 1$?
+
+**3.** Find the error: "Elimination on my system left a row of zeros, $(0, 0, 0 \mid 0)$, so the system has no solution."
+
+**4.** Find the error: "The coefficient matrix of this system has three rows and none of them is zero, so its rank is 3." The system is $x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $2x_1 + 3x_3 = 1$.
+
+**5.** Write three equations in three unknowns with $\rho(A) = \rho(A \mid b) = 1$. How many free unknowns are there, and what do the solutions form?
+
+**6.** The pair $x + y = 3$, $2x + 2y = 6$ (from the [systems post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/)): write the augmented matrix, reduce, find both ranks, and state the case. Then sketch the decision diagram from memory, with a pair of lines for each outcome.
 
 > **Answers.**
 >
-> 1. No solution. The last row reads $0 = 5$, so $\rho(A) = 2$ and $\rho(A \mid b) = 3$.
-> 2. Rank 2. $R_2 \to R_2 - 2R_1$ gives $(0, 0, 0)$, and $R_3 \to R_3 - R_1$ gives $(0, -2, -2)$. Swapping rows 2 and 3 gives an echelon form with two non-zero rows.
-> 3. A row that is zero on both sides of the bar reads $0 = 0$, which is always true: one equation repeated the others. The case depends on the ranks: if they are equal and smaller than the number of unknowns, there are infinitely many solutions. Only $(0, 0, 0 \mid c)$ with $c$ not 0 means no solution.
-> 4. Rank is counted after reduction. $R_2 \to R_2 - R_1$, $R_3 \to R_3 - 2R_1$ and $R_3 \to R_3 - R_2$ turn row 3 of $A$ into zeros, so $\rho(A) = 2$. (With $\rho(A \mid b) = 3$ this system has no solution.)
-> 5. One way: $x_1 + x_2 + x_3 = 1$, $2x_1 + 2x_2 + 2x_3 = 2$, $3x_1 + 3x_2 + 3x_3 = 3$. Rows 2 and 3 reduce to zeros on both sides, so both ranks are 1. There are $3 - 1 = 2$ free unknowns, and the solutions form a plane, the plane $x_1 + x_2 + x_3 = 1$.
-> 6. $\left[\begin{smallmatrix} 1 & 1 & 3 \\ 2 & 2 & 6 \end{smallmatrix}\right]$; $R_2 \to R_2 - 2R_1$ gives the row $(0, 0 \mid 0)$. Both ranks are 1, less than the 2 unknowns: infinitely many solutions, one line drawn twice. The diagram: ranks differ, no solution (parallel lines); ranks equal and equal to $n$, one solution (crossing lines); ranks equal and less than $n$, infinitely many (one line).
+> **1.** No solution. The last row reads $0 = 5$, which is false. $\rho(A) = 2$ (two non-zero rows before the bar), $\rho(A \mid b) = 3$ (three non-zero rows in the whole matrix).
+>
+> **2.** Rank 2. Apply $R_2 \to R_2 - 2R_1$: row 2 becomes $0, 0, 0$. Apply $R_3 \to R_3 - R_1$: row 3 becomes $0, -2, -2$. Swap rows 2 and 3 to get echelon form: two non-zero rows.
+>
+> **3.** The row $(0, 0, 0 \mid 0)$ reads $0 = 0$, which is always true. It means one equation was made from the others. The case depends on the ranks: if they are equal and less than the number of unknowns, there are infinitely many solutions. Only $(0, 0, 0 \mid c)$ with $c \neq 0$ means no solution.
+>
+> **4.** You must count after reducing, not before. Apply $R_2 \to R_2 - R_1$, then $R_3 \to R_3 - 2R_1$, then $R_3 \to R_3 - R_2$: row 3 of $A$ becomes all zeros. So $\rho(A) = 2$. The augmented last row has a non-zero right-hand side, giving $\rho(A \mid b) = 3$. The system has no solution.
+>
+> **5.** One way: $x_1 + x_2 + x_3 = 1$, $2x_1 + 2x_2 + 2x_3 = 2$, $3x_1 + 3x_2 + 3x_3 = 3$. Rows 2 and 3 reduce to zeros on both sides. Free unknowns: $3 - 1 = 2$. The solutions form a plane, $x_1 + x_2 + x_3 = 1$.
+>
+> **6.** Augmented matrix: rows $1, 1 \mid 3$ and $2, 2 \mid 6$. Apply $R_2 \to R_2 - 2R_1$: row 2 becomes $0, 0 \mid 0$. Both ranks are 1, less than 2 unknowns: infinitely many solutions, one line drawn twice. Decision diagram: if the ranks differ, no solution (parallel lines); if the ranks are equal and equal to $n$, one solution (crossing lines); if the ranks are equal and less than $n$, infinitely many (one line on top of the other).
 
 ## Figures
 

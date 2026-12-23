@@ -35,3 +35,6 @@ or follow the plain-writing skill, and do not smooth, shorten or improve prose.
 No git, no other files, no sub-agents, do not stop or start the dev server. If a test fails
 because of a file that is not yours, say so. Report in under 150 words: number of corrections,
 the important ones, test result, anything open.
+
+No table may scroll inside itself at 320 either. Fix it (shorter cells, or two columns); do
+not leave it for the report.
