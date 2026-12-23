@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Orthonormal vectors and orthogonal matrices"
+title: "Orthonormal vectors and orthogonal matrices"
 date: 2026-11-21
 description: "Orthonormal vectors, orthogonal matrices, why they keep lengths and angles, and the rotation matrix."
 ---

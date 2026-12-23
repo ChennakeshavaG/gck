@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Angles between vectors, and orthogonality"
+title: "Angles between vectors, and orthogonality"
 date: 2026-11-21
 description: "The angle between two vectors from the Cauchy-Schwarz inequality, why it uses cosine, orthogonality, and how the choice of inner product changes the answer."
 ---
@@ -359,6 +359,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
@@ -401,6 +402,20 @@ The zero vector $\bar{0}$, said "zero vector" or "null vector", has every entry 
 By the definition of orthogonality ($\langle x, y \rangle = 0$), the zero vector is orthogonal to every vector, including itself. This is true under every inner product.
 
 Yet it has no angle with any vector: its norm is 0, so the angle formula would divide by 0. Both facts fit together: orthogonality is defined for all vectors, but an angle is defined only for non-zero ones.
+
+### Everything at right angles to a subspace
+
+Take a [subspace](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) $W$, and collect every vector that is orthogonal to all of $W$. This collection is a subspace too. It is called the **orthogonal complement** of $W$, written $W^\perp$ and said "W perp". In $\mathbb{R}^3$ with the dot product, the orthogonal complement of a line through the origin is the plane through the origin at right angles to it.
+
+You have already met one. The equation $Ax = 0$ says that every row of $A$ has dot product 0 with $x$. So the [null space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $A$ holds exactly the vectors orthogonal to every row, and therefore to every combination of the rows. It is the orthogonal complement of the [row space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/), the span of the rows.
+
+For example, take:
+
+$$
+A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 7 \end{bmatrix}
+$$
+
+Its null space is every multiple of $(-2, 1, 0)$. With row 1 the dot product is $-2 + 2 + 0 = 0$, and with row 2 it is $-4 + 4 + 0 = 0$.
 
 ## Same two vectors, two inner products
 
@@ -543,6 +558,7 @@ What an orthogonal matrix does preserve, under the dot product, is angles: the a
 | $\iff$ | "if and only if": each side follows from the other |
 | $x \perp y$ | "x is perpendicular to y": $\langle x, y \rangle = 0$ |
 | $\bar 0$ | "zero vector": every entry 0 |
+| $W^\perp$ | "W perp": every vector orthogonal to all of $W$ |
 | $\operatorname{diag}(2, 1)$ | "diag two one": 2 and 1 on the diagonal, 0 elsewhere |
 
 ## What to remember
@@ -552,6 +568,7 @@ What an orthogonal matrix does preserve, under the dot product, is angles: the a
 - 90 degrees: $x^\top y = 0$, orthogonal, neither vector has a part along the other. 0 degrees: $x^\top y = \|x\|\,\|y\|$. 180 degrees: $x^\top y = -\|x\|\,\|y\|$.
 - Parallel non-zero vectors are multiples of each other and need not lie on the same line. Two parallel features carry the same information; one can be dropped.
 - The zero vector is orthogonal to every vector but has no angle with any.
+- The null space of $A$ is the orthogonal complement of its row space: every vector at right angles to all the rows.
 - A vector space can carry any number of inner products. The angle between two vectors depends on which one you use.
 
 ## Test yourself

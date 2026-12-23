@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Norms: measuring the length of a vector"
+title: "Norms: measuring the length of a vector"
 date: 2026-11-21
 description: "Three ways to measure how long a vector is, the p-norm that unifies them, and the three properties every norm must have."
 ---
@@ -307,6 +307,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 //
 draw();
 ```

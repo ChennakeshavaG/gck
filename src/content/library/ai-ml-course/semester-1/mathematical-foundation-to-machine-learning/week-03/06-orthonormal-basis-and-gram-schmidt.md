@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Orthonormal bases and the Gram-Schmidt process"
+title: "Orthonormal bases and the Gram-Schmidt process"
 date: 2026-11-21
 description: "An orthonormal basis lets you find coordinates with dot products. The Gram-Schmidt process turns any basis into one, by a matrix method or by projections."
 ---

@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The Cauchy-Schwarz inequality, distance and metrics"
+title: "The Cauchy-Schwarz inequality, distance and metrics"
 date: 2026-11-21
 description: "The bound that connects inner products and norms, the distance a norm gives, and the three rules every metric must keep."
 ---

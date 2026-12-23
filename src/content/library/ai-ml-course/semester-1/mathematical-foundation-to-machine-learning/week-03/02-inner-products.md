@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The dot product and inner products"
+title: "The dot product and inner products"
 date: 2026-11-21
 description: "Two vectors in, one number out: the dot product, the general idea of an inner product, and the matrix that connects them."
 ---
@@ -221,6 +221,8 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+// A cancelled touch is not a tap: stop the drag and leave y where it is.
+addListener(canvas, 'touchcancel', function () { dragging = false; start = null; });
 draw();
 ```
 
@@ -397,7 +399,7 @@ One vector giving a positive value proves nothing: the claim is about every non-
 
 The result: writing the basis vectors as columns does not give a positive definite matrix here, so it does not define an inner product. The correct matrix for the dot product in this basis is $2I$, found above.
 
-There is a shortcut for symmetric $2 \times 2$ matrices: positive definite exactly when the top-left entry and the determinant are both positive. For the left matrix the determinant is $-2$ (fails). For the right the determinant is $5$ and the top-left entry is $2$ (passes).
+There is a shortcut for symmetric $2 \times 2$ matrices: positive definite exactly when the top-left entry and the determinant are both positive. For the left matrix the determinant is $-2$ (fails). For the right the determinant is $5$ and the top-left entry is $2$ (passes). For a $3 \times 3$ matrix or larger, the [post on the Cholesky decomposition](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/06-the-cholesky-decomposition/) gives two quicker tests.
 
 Why does the sum of squares in the right column prove the value is positive for every non-zero $a$?
 

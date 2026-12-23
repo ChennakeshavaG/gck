@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Row operations as matrices, and A = LU"
+title: "Row operations as matrices, and A = LU"
 date: 2026-11-21
 description: "Every row operation is a matrix multiplication. Chaining them gives the LU decomposition, which splits a square matrix that needs no row swap into two triangular factors."
 ---
