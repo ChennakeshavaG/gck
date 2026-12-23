@@ -1,86 +1,158 @@
 ---
 title: "[Draft] Linear combinations and linear independence"
 date: 2026-11-15
-description: "What a linear combination of vectors is, when a set of vectors is independent or dependent, and how row reduction finds the vectors that add nothing new."
+description: "Weighted sums of vectors, the test that finds redundant columns, and what row reduction reveals about independence."
 ---
 
-A linear combination is a weighted sum of vectors, the same kind of sum a linear model computes from its features ([weighted sum](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Linear independence asks whether any vector of a set can be made as a weighted sum of the others. In a data set, a column that can be made from other columns is a **redundant feature**, which adds nothing ([redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Row reduction, from week 1, finds such columns.
+## The problem: redundant features
 
-## A column that adds nothing
+A linear model computes a [weighted sum of its features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) before it adds its bias. If one feature can be worked out from the others, it is a [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) and adds nothing to the model. This post is about the weighted sums themselves and about detecting when one vector can be built from others.
 
-Here is a small data set: two rows (samples) and three features. Before reading on, look for a feature that can be worked out from the others.
+Consider a small data set with 2 rows and 3 features:
 
-| | feature 1 | feature 2 | feature 3 |
-| --- | --- | --- | --- |
+| feature | 1 | 2 | 3 |
+|---|---|---|---|
 | row 1 | 1 | 2 | 3 |
 | row 2 | 2 | 4 | 4 |
 
-Feature 2 is twice feature 1 in every row, so a model that has feature 1 learns nothing more from feature 2. With two rows this can be seen by eye; with a hundred features and a million rows it cannot, and one feature may be a mix of several others, such as feature 5 being twice feature 2 minus feature 7.
+Before reading on: which feature can be worked out from the others?
 
-## Linear combinations
+Feature 2 is twice feature 1, in every row. A model that already has feature 1 gains nothing from feature 2. With two rows you can spot that by eye. With 100 features and 1,000,000 rows you cannot, and the relationship may mix several features, such as feature 5 = 2 times feature 2 minus feature 7. We need a systematic test, and [row reduction](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) provides one.
 
-Take $k$ vectors $x_1, x_2, \dots, x_k$, all of the same size, and $k$ real numbers $\lambda_1, \lambda_2, \dots, \lambda_k$. Multiply each vector by its number and add the results:
+## Linear combination
+
+We saw a linear combination once before, when [total sales = online + store](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/) combined two data columns into a third. The general idea is the same.
+
+Take $k$ vectors $x_1, \dots, x_k$, all the same size, and $k$ real numbers $\lambda_1, \dots, \lambda_k$. Multiply each vector by its number and add the results:
 
 $$
-\lambda_1 x_1 + \lambda_2 x_2 + \dots + \lambda_k x_k
+\lambda_1 x_1 + \lambda_2 x_2
+  + \dots + \lambda_k x_k
 $$
 
-This is a **linear combination** of the vectors. $\lambda$ is the Greek letter lambda; $\lambda_1$, said "lambda one", is the number that multiplies $x_1$. The numbers are called scalars, and each can be any real number, zero and negative numbers included. Scaling and adding are the two operations of a vector space ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) of this week), so a linear combination of vectors is always a vector of the same space.
+The result is called a **linear combination** of those vectors. The Greek letter $\lambda$ (said "lambda") names the numbers: $\lambda_1$ (said "lambda one") is the number that multiplies $x_1$, and so on. These numbers are called **scalars**. Any real number is allowed, including 0 and negatives.
+
+Notice that each $x_j$ here is a whole vector, not a single unknown of a system. Scaling a vector and adding two vectors are the [two operations of a vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/), so a linear combination of vectors from a vector space always lands in that same space.
+
+Here is an example with $x_1 = (1, 1)$ and $x_2 = (2, 1)$. The combination $1 \cdot x_1 + 1 \cdot x_2$ gives $(1, 1) + (2, 1) = (3, 2)$. A different pair of scalars, $2 \cdot x_1 - 1 \cdot x_2$, gives $(2, 2) - (2, 1) = (0, 1)$.
 
 ```figure
 combo
-Two linear combinations of x1 = (1, 1) and x2 = (2, 1). With both numbers 1, the arrows join tip to tail and end at (3, 2). With 2 and −1 they end at (0, 1).
+Two combinations of x1 and x2, drawn as arrows joined tip to tail. Solid arrow is the x1 part, dashed is the x2 part, accent colour is the result.
 ```
 
-With these two vectors every point of the plane can be reached by some choice of $\lambda_1$ and $\lambda_2$; with some other pairs it cannot.
+With these two vectors, every point of the plane can be reached by some choice of $\lambda_1$ and $\lambda_2$. With other pairs of vectors, that is not always true.
 
-## Independent and dependent
+## Independent and dependent: the definition
 
-What tells the two kinds of pair apart is which combinations give the zero vector, $\mathbf{0}$, the vector whose every component is 0:
+What separates the two kinds of pair? The answer lies in which combinations give the zero vector $\mathbf{0}$ (the vector whose every component is 0):
 
 $$
-\lambda_1 x_1 + \lambda_2 x_2 + \dots + \lambda_k x_k = \mathbf{0}
+\lambda_1 x_1 + \dots
+  + \lambda_k x_k = \mathbf{0}
 $$
 
-One choice always works: every $\lambda_i = 0$, since zero times any vector is $\mathbf{0}$. This is the **trivial combination**.
+One choice always works: set every $\lambda_i$ to 0, since 0 times any vector is $\mathbf{0}$. This is called the **trivial combination**.
 
-- The vectors are **linearly independent** when the trivial combination is the only one that gives $\mathbf{0}$: the sum is $\mathbf{0}$ only if $\lambda_1 = \lambda_2 = \dots = \lambda_k = 0$.
-- They are **linearly dependent** when some other combination also gives $\mathbf{0}$, with at least one $\lambda_i$ not zero.
+**Linearly independent** means the trivial combination is the *only* one that gives $\mathbf{0}$. The sum equals $\mathbf{0}$ only when $\lambda_1 = \dots = \lambda_k = 0$.
 
-The word "only" carries the definition: that all zeros give $\mathbf{0}$ is true of every set, so it says nothing about the vectors.
+**Linearly dependent** means some other combination also gives $\mathbf{0}$, with at least one $\lambda_i$ not equal to 0. The remaining scalars may be 0.
 
-Dependent means that one vector can be made from the others. If $\lambda_j$ is not zero in a combination that gives $\mathbf{0}$, divide by it and move the other terms across, and $x_j$ comes out as a linear combination of the rest. For example, $-2(1, 1) + 1(2, 2) = (0, 0)$ rearranges to $(2, 2) = 2(1, 1)$.
+The word "only" carries the entire definition. Every set of vectors has the trivial combination, so the fact that all zeros give $\mathbf{0}$ says nothing about the vectors. Independence means nothing else does.
 
-## Two pairs, worked the same way
+Independence and dependence belong to a set of vectors, not to any single vector in it.
 
-Take $x_1 = (1, 1)$ with $x_2 = (2, 1)$, and then with $x_2 = (2, 2)$. The two pairs differ in one number. Before reading on, find numbers $\lambda_1, \lambda_2$, not both zero, that make $\lambda_1 (1, 1) + \lambda_2 (2, 2)$ equal to $(0, 0)$, then try the same for $(2, 1)$.
+### Connection to "made from the others"
+
+For a set of two or more vectors, dependent means exactly that at least one vector can be written as a linear combination of the others. Here is why.
+
+If the set is dependent, there is a combination that gives $\mathbf{0}$ with some $\lambda_j \neq 0$. Because $\lambda_j$ is not zero, you can divide through by it and move every other term to the other side, expressing $x_j$ as a combination of the remaining vectors.
+
+Conversely, if $x_j$ is a combination of the rest, moving $x_j$ back across gives a combination that equals $\mathbf{0}$, and the scalar on $x_j$ is $-1$, which is not zero. So the set is dependent.
+
+For example, $-2(1, 1) + 1(2, 2) = (0, 0)$, so $(2, 2) = 2(1, 1)$.
+
+"At least one" does not mean "every one." In the data set above, feature 2 is made from feature 1, but feature 3 cannot be made from features 1 and 2.
+
+Two quick special cases. A set that contains $\mathbf{0}$ is always dependent: put the scalar 1 on $\mathbf{0}$ and 0 on every other vector. A single non-zero vector is always independent: $\lambda x = \mathbf{0}$ forces $\lambda = 0$.
+
+## Two pairs, one independent and one not
+
+Take $x_1 = (1, 1)$ paired first with $x_2 = (2, 1)$, then with $x_2 = (2, 2)$. Only one number differs.
+
+Before looking at the working: can you find scalars $\lambda_1$, $\lambda_2$, not both 0, with $\lambda_1(1, 1) + \lambda_2(2, 2) = (0, 0)$? What about with $(2, 1)$ in place of $(2, 2)$?
+
+For $(2, 2)$, the scalars $-2$ and $1$ work: $-2(1, 1) + 1(2, 2) = (0, 0)$. For $(2, 1)$, no such pair exists, as the working below will show.
 
 ```figure
 pair
-Left: (1, 1) and (2, 1) point different ways, and their whole-number combinations, marked as dots, reach every whole-number point of the square. Right: (1, 1) and (2, 2) lie on one line, and every combination of them stays on that line.
+Left: (1, 1) and (2, 1) point different ways, and the dots, their whole-number combinations, reach every whole-number point of the square. Right: (1, 1) and (2, 2) lie on one line, every combination stays on that line.
 ```
 
-Each component of the sum must be 0, so each pair gives a system of two equations in $\lambda_1$ and $\lambda_2$:
+Each component of the sum must be zero, giving two equations per pair.
+
+First pair, $x_2 = (2, 1)$:
 
 $$
 \begin{aligned}
-\lambda_1 + 2\lambda_2 &= 0 & \qquad \lambda_1 + 2\lambda_2 &= 0 \\
-\lambda_1 + \lambda_2 &= 0 & \qquad \lambda_1 + 2\lambda_2 &= 0
+\lambda_1 + 2\lambda_2 &= 0 \\
+\lambda_1 + \lambda_2 &= 0
 \end{aligned}
 $$
 
-The first pair is on the left and the second on the right. The columns of each coefficient matrix are the two vectors, and the same row operation is run on both. (A pivot is the first non-zero entry of a row once the matrix is in echelon form, a staircase with zeros below each pivot: week 1, [post 06](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/).)
+Second pair, $x_2 = (2, 2)$:
+
+$$
+\begin{aligned}
+\lambda_1 + 2\lambda_2 &= 0 \\
+\lambda_1 + 2\lambda_2 &= 0
+\end{aligned}
+$$
+
+The unknowns here are the $\lambda$'s. The columns of each coefficient matrix are the two vectors being tested.
+
+Recall that [echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) is the staircase shape with zeros below each pivot. A pivot is the first non-zero entry of a row in echelon form, and a pivot column is the column that holds a pivot.
+
+Apply the same row operation to both, $R_2 \to R_2 - R_1$, to clear the entry below the first pivot:
+
+$$
+\begin{bmatrix}
+1 & 2 \\ 1 & 1
+\end{bmatrix}
+\to
+\begin{bmatrix}
+1 & 2 \\ 0 & -1
+\end{bmatrix}
+$$
+
+$$
+\begin{bmatrix}
+1 & 2 \\ 1 & 2
+\end{bmatrix}
+\to
+\begin{bmatrix}
+1 & 2 \\ 0 & 0
+\end{bmatrix}
+$$
+
+**First pair.** Row 2 says $-\lambda_2 = 0$, so $\lambda_2 = 0$. Row 1 then gives $\lambda_1 = 0$. Only the trivial combination works. There is a pivot in each column, so $(1, 1)$ and $(2, 1)$ are **independent**.
+
+**Second pair.** Row 2 says $0 = 0$, which puts no condition on $\lambda_2$. There is no pivot in column 2, so $\lambda_2$ is a [free variable](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/). Set $\lambda_2 = c$ for any real number $c$. Row 1 gives $\lambda_1 = -2c$. Every pair $(-2c, c)$ is a solution, and any $c \neq 0$ is non-trivial. With $c = 1$ the combination is $(-2, 1)$. So $(1, 1)$ and $(2, 2)$ are **dependent**.
+
+The figure below shows the row operation on both pairs side by side, then each pair's equations drawn as lines. The axes are $\lambda_1$ across and $\lambda_2$ up.
 
 ```figure
 twopairs
-The same step on both pairs. On the left, R2 − R1 leaves a pivot in each column. On the right, it leaves a zero row and no pivot in column 2. Drawn as lines (solid: first equation, dashed: second), the left pair crosses only at the origin, and the right pair is one line.
+Row reduction on both pairs, then each pair of equations as lines. For (2, 1): two lines crossing only at the origin. For (2, 2): one line drawn twice, with (−2, 1) marked on it.
 ```
 
-On the left, the second row says $-\lambda_2 = 0$ and the first then gives $\lambda_1 = 0$: only the trivial combination works, so $(1, 1)$ and $(2, 1)$ are independent. On the right, the second row says $0 = 0$, and $\lambda_2$ is a free variable (week 1, post 06): set $\lambda_2 = c$ for any real $c$, and the equation gives $\lambda_1 = -2c$. Every pair $(\lambda_1, \lambda_2) = (-2c, c)$ gives $\mathbf{0}$, such as $(-2, 1)$ with $c = 1$. So $(1, 1)$ and $(2, 2)$ are dependent.
+Both right-hand sides are zero, so both lines pass through the origin. Two lines crossing at the origin meet only at $(0, 0)$: trivial combination only, independent. One line drawn twice gives a whole line of solutions, with $(-2, 1)$ among them: dependent. These are the same cases as [two lines in a general system](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/), minus "no solution," because setting all $\lambda$'s to zero always provides at least one.
 
-The bottom row of the figure draws each equation as a line in the plane of $(\lambda_1, \lambda_2)$, with $\lambda_1$ across and $\lambda_2$ up. Both lines pass through the origin, because the right sides are 0. Lines that cross meet only there, so the trivial combination is the only one; one line drawn twice is a whole line of solutions. These are the cases of week 1 ([post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/)), less the case of no solution: $\lambda = 0$ always solves the system.
+## Try it yourself
 
-In the demo, drag the tip of either arrow, or tap where it should go. The dots are the combinations $\lambda_1 x_1 + \lambda_2 x_2$ with whole numbers from $-3$ to 3. Find a position where the dots fall onto one line.
+The demo below shows $x_1$ (blue) and $x_2$ (orange) as arrows from the origin, with tips on whole-number points. The dots are combinations $\lambda_1 x_1 + \lambda_2 x_2$ for whole-number scalars from $-3$ to 3. The text underneath reports whether the pair is independent or dependent, and for a dependent pair it shows a non-trivial combination that gives $(0, 0)$.
+
+Drag the tip of an arrow, or tap where you want the nearer tip to go. Try to find a position where all the dots fall onto one line. Also try putting one tip on the origin: the pair becomes dependent. Press "reset" to return to $(1, 1)$ and $(2, 1)$.
 
 ```js canvas title="Two arrows and their combinations" size=340x420 hide-code
 // Two arrows from the origin, x1 and x2, with tips on whole-number points.
@@ -234,75 +306,206 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
-With all real numbers in place of whole ones, the combinations of two arrows that point different ways fill the plane, and those of two arrows on one line stay on that line. [Post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) of this week names the set of all combinations: the span.
+Now let the scalars be any real numbers, not just whole ones. Two arrows that do not lie on one line through the origin produce combinations that fill the entire plane. Two on the same line, with at least one not at the origin, stay on that line. Both at the origin give a single point. The set of all combinations of a set of vectors has a name, the **span**, which is the subject of the [next post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/).
 
-## Testing with row reduction
+## The test with row reduction
 
-With more vectors, writing out the equations by hand gets long. Put the vectors side by side as the columns of a matrix $A$, and the combination becomes a matrix product:
+With more than two vectors, writing out equations by hand gets long. Instead, place the vectors side by side as columns of a matrix $A$. Then a linear combination is a [matrix-times-column product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/):
 
 $$
-\lambda_1 x_1 + \lambda_2 x_2 + \dots + \lambda_k x_k = A\lambda
+\lambda_1 x_1 + \dots
+  + \lambda_k x_k = A\lambda
 $$
 
-where $\lambda$ is the column of the numbers $\lambda_1$ to $\lambda_k$. So the question "which combinations give $\mathbf{0}$" is the homogeneous system $A\lambda = \mathbf{0}$, and the trivial combination is its trivial solution (week 1, [post 10](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/)). Gaussian elimination solves it ([post 05](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). In the echelon form:
+Here $\lambda$ (without a subscript) is the column vector holding $\lambda_1$ through $\lambda_k$.
 
-- each pivot column is independent of the pivot columns before it;
-- each non-pivot column is a linear combination of the pivot columns to its left; it needs no others.
+Asking "which combinations give $\mathbf{0}$?" is asking for the solutions of the [homogeneous system](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/) $A\lambda = \mathbf{0}$. The trivial combination is its [trivial solution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/). The columns of $A$ are independent exactly when the [null space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $A$ holds only $\mathbf{0}$.
 
-Row operations change the numbers in the columns, but they do not change the solutions of $A\lambda = \mathbf{0}$. So a combination that gives $\mathbf{0}$ in the reduced matrix gives $\mathbf{0}$ with the same numbers in the original matrix, and the other way round.
+[Gaussian elimination](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) solves the system. In the echelon form:
+
+- The pivot columns, taken together, are independent.
+- Each non-pivot column is a combination of the pivot columns to its left. Those pivot columns are enough; no others are needed.
+- A zero column with no pivot column before it is just $\mathbf{0}$, which makes the set dependent on its own.
+
+Why does independence or dependence found in the echelon form apply to the original matrix? Row operations change the numbers in the columns, but they do not change the solutions of $A\lambda = \mathbf{0}$. A combination that gives $\mathbf{0}$ in the reduced matrix gives $\mathbf{0}$ with the same $\lambda$'s in the original, and the other way round. The columns to keep are those of the original matrix, at the pivot positions.
 
 ## Back to the data set
 
-The data set from the start is the matrix with the features as columns. One row operation brings it to echelon form.
+Call the three feature columns $c_1$, $c_2$, $c_3$. One row operation, $R_2 \to R_2 - 2R_1$, clears the 2 below the first pivot: $2 - 2 = 0$, $4 - 4 = 0$, $4 - 6 = -2$.
+
+$$
+\begin{bmatrix}
+1 & 2 & 3 \\
+2 & 4 & 4
+\end{bmatrix}
+\to
+\begin{bmatrix}
+1 & 2 & 3 \\
+0 & 0 & -2
+\end{bmatrix}
+$$
+
+The pivots are 1 and $-2$, in columns 1 and 3. Column 2 has no pivot.
+
+Column 2 has only column 1 to its left, so it must be a multiple of column 1. In the reduced matrix, $(2, 0) = 2(1, 0)$. In the original, $(2, 4) = 2(1, 2)$. Written as a combination that gives $\mathbf{0}$: $2c_1 - c_2 + 0c_3 = \mathbf{0}$.
+
+So $c_1$ and $c_3$ are independent, while $c_2$ is made from $c_1$. Drop feature 2: features 1 and 3 carry everything in this data set.
 
 ```figure
 ex3
-R2 − 2R1 in place of R2 gives the echelon form, with pivots in columns 1 and 3. Column 2 has no pivot, and it is twice column 1 in both matrices.
+Row reduction of the feature matrix, with pivots in columns 1 and 3 marked. Column 2 is twice column 1 in both the original and the echelon form.
 ```
 
-Column 2 has only column 1 to its left, so it must be a multiple of column 1, in the reduced matrix and in the original. Written as a combination that gives $\mathbf{0}$, this is $2 c_1 - c_2 + 0 c_3 = \mathbf{0}$, where $c_1, c_2, c_3$ are the columns. Columns 1 and 3 are independent, and column 2 is a combination of column 1, so feature 2 can be dropped: features 1 and 3 carry everything in this data set.
+The relationship was found in the reduced matrix but used in the original. Why does it still hold?
 
-The relation was found in the reduced matrix and then used in the original one. Why does it still hold there?
-
-> **Answers.**
->
-> It says that $\lambda = (2, -1, 0)$ solves $A\lambda = \mathbf{0}$, and a row operation never changes the solutions of a system.
+> **Answers.** It says $\lambda = (2, -1, 0)$ solves $A\lambda = \mathbf{0}$. A row operation never changes the solutions of a system.
 
 ## Three vectors in four dimensions
 
-The same test works for vectors of any size. Here are three vectors in $\mathbb{R}^4$, and a second set that differs from it in one number, the third entry of $x_3$:
+The same test works for vectors of any size. Consider two sets that differ only in the third entry of $x_3$:
 
 $$
-x_1 = \begin{bmatrix} 1 \\ 1 \\ 2 \\ 0 \end{bmatrix}, \quad
-x_2 = \begin{bmatrix} 2 \\ 3 \\ 4 \\ 1 \end{bmatrix}, \quad
-x_3 = \begin{bmatrix} 1 \\ 2 \\ 3 \\ 1 \end{bmatrix} \text{ or } \begin{bmatrix} 1 \\ 2 \\ 2 \\ 1 \end{bmatrix}
+x_1 = \begin{bmatrix}
+1 \\ 1 \\ 2 \\ 0
+\end{bmatrix}, \quad
+x_2 = \begin{bmatrix}
+2 \\ 3 \\ 4 \\ 1
+\end{bmatrix}
 $$
 
-Each set goes into a $4 \times 3$ matrix, one vector per column, and both are reduced with the same row operations. Before looking at the last panel, say at which step the two sets first differ.
+$$
+x_3 = \begin{bmatrix}
+1 \\ 2 \\ 3 \\ 1
+\end{bmatrix}
+\quad \text{or} \quad
+x_3 = \begin{bmatrix}
+1 \\ 2 \\ 2 \\ 1
+\end{bmatrix}
+$$
+
+Each set gives a $4 \times 3$ matrix, one vector per column. The same operations apply to both. Before reading the steps, a question: at which step does one set first get a zero row where the other does not?
+
+**Step 1:** clear column 1 below its pivot. $R_2 \to R_2 - R_1$ and $R_3 \to R_3 - 2R_1$. Row 4 already starts with 0.
+
+- Row 2 becomes $(0, 1, 1)$ in both sets.
+- Row 3 becomes $(0, 0, 1)$ in the first set, but $(0, 0, 0)$ in the second.
+
+**Step 2:** clear column 2 below its pivot. $R_4 \to R_4 - R_2$. Row 4, which is $(0, 1, 1)$, becomes $(0, 0, 0)$ in both.
 
 ```figure
 ex4
-The same two steps on both sets. On the left, three pivots form a staircase, so all three columns are pivot columns. On the right, column 3 has no pivot, and it equals column 2 minus column 1.
+Both sets reduced side by side. Step 1, then step 2, with pivots marked at the end. The first set has pivots in all three columns; the second has pivots only in columns 1 and 2.
 ```
 
-> **Answers.**
->
-> At step 1: $R_3 - 2R_1$ leaves $(0, 0, 1)$ on the left and a zero row on the right.
+> **Answers.** Step 1. The operation $R_3 \to R_3 - 2R_1$ leaves $(0, 0, 1)$ in the first set but a zero row in the second. That row gives the first set its third pivot, and the second set never gets one.
 
-On the left every column is a pivot column, so $x_1, x_2, x_3$ are independent. The zero fourth row does not matter: it says the four rows are dependent, and the question is about the columns.
+**First set:** pivots in columns 1, 2, and 3. Every column is a pivot column, so $x_1, x_2, x_3$ are independent. The zero fourth row does not matter here. It tells us something about the rows (the four rows are dependent), but the question is about the columns.
 
-On the right, column 3 has no pivot, so the third vector depends on the first two. In the reduced matrix $(1, 1, 0, 0)$ is $-1 \cdot (1, 0, 0, 0)$ plus $1 \cdot (2, 1, 0, 0)$, and the same numbers in the original: $x_3 = -x_1 + x_2$, since $-(1, 1, 2, 0) + (2, 3, 4, 1)$ is $(1, 2, 2, 1)$. Dropping $x_3$ leaves $x_1, x_2$, two pivot columns, which are independent.
+**Second set:** no pivot in column 3, so $x_3$ is made from $x_1$ and $x_2$. The reduced column 3 is $(1, 1, 0, 0)$, which equals $-1 \cdot (1, 0, 0, 0) + 1 \cdot (2, 1, 0, 0)$: that is, $-1$ times reduced column 1 plus $1$ times reduced column 2.
 
-## The test, step by step
+The same scalars work in the original: $x_3 = -x_1 + x_2$. Check: $-(1, 1, 2, 0) + (2, 3, 4, 1)$ is $(1, 2, 2, 1)$. All three vectors together are dependent. Drop $x_3$, and the remaining pair $x_1$, $x_2$ (the two pivot columns) are independent.
 
-To decide whether vectors $x_1$ to $x_k$ are linearly independent:
+## Vectors built from independent vectors
 
-1. Write $x_1$ as the first column of a matrix, $x_2$ as the second, and so on to $x_k$.
-2. Reduce the matrix to echelon form with row operations.
+Sometimes the vectors you want to test are not given as lists of numbers but as combinations of other vectors. Suppose $b_1, \dots, b_k$ are known to be independent, and $p$ new vectors are built from them, each with its own scalars. Are the new vectors independent? Here is an example with $k = 4$ and $p = 4$:
+
+$$
+\begin{aligned}
+x_1 &= b_1 - 2b_2 + b_3 - b_4 \\
+x_2 &= -4b_1 - 2b_2 + 4b_4 \\
+x_3 &= 2b_1 + 3b_2 - b_3 - 3b_4 \\
+x_4 &= 17b_1 - 10b_2 \\
+&\quad + 11b_3 + b_4
+\end{aligned}
+$$
+
+You never need to write out the $b$'s. Each $x_j$ contributes one column to a matrix $A$, with four entries: the scalars in front of $b_1, b_2, b_3, b_4$, in that order. A missing $b$ means 0 (there is no $b_3$ in $x_2$).
+
+$$
+A = \begin{bmatrix}
+1 & -4 & 2 & 17 \\
+-2 & -2 & 3 & -10 \\
+1 & 0 & -1 & 11 \\
+-1 & 4 & -3 & 1
+\end{bmatrix}
+$$
+
+Why is it safe to ignore the $b$'s? A combination of the $x$'s is itself a combination of the $b$'s. Because the $b$'s are independent, that combination of $b$'s equals $\mathbf{0}$ only when the scalar in front of each $b$ is 0. Those four scalars are exactly the four rows of $A\lambda$. So the $x$'s combine to $\mathbf{0}$ exactly when the columns of $A$ do, with the same $\lambda$'s. This reasoning requires the $b$'s to be independent.
+
+**Step 1**, clear column 1: $R_2 \to R_2 + 2R_1$ gives $(0, -10, 7, 24)$. $R_3 \to R_3 - R_1$ gives $(0, 4, -3, -6)$. $R_4 \to R_4 + R_1$ gives $(0, 0, -1, 18)$.
+
+**Step 2**, clear column 2: we want to zero out the 4 in row 3 without introducing fractions. Two allowed operations at once: multiply row 3 by 5 (not zero, so this is a valid row scaling), then add twice row 2. $R_3 \to 5R_3 + 2R_2$ gives $(0, 0, -1, 18)$, since $5 \cdot 4 - 2 \cdot 10 = 0$, $-15 + 14 = -1$, and $-30 + 48 = 18$.
+
+**Step 3:** $R_4 \to R_4 - R_3$ gives a zero row.
+
+```figure
+built
+The matrix A and three reduction steps. Pivots land in columns 1, 2, and 3, with none in column 4.
+```
+
+Pivots in columns 1, 2, and 3. No pivot in column 4. So $x_1, \dots, x_4$ are **dependent**.
+
+To find the actual combination, use [back substitution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) from the bottom row up. Column 4 has no pivot, so $\lambda_4$ is a free variable. Choose $\lambda_4 = 1$:
+
+$$
+\begin{aligned}
+-\lambda_3 + 18 &= 0 \\
+-10\lambda_2 + 7 \cdot 18
+  + 24 &= 0 \\
+\lambda_1 - 4 \cdot 15
+  + 2 \cdot 18 + 17 &= 0
+\end{aligned}
+$$
+
+Row 3 gives $\lambda_3 = 18$. Row 2 gives $\lambda_2 = 150/10 = 15$. Row 1 gives $\lambda_1 = 60 - 36 - 17 = 7$.
+
+$$
+7x_1 + 15x_2
+  + 18x_3 + x_4 = \mathbf{0}
+$$
+
+The scalars are not all zero, confirming dependence. As a check, row 1 of $A$ gives $7 - 60 + 36 + 17 = 0$. Rows 2 through 4 also give 0.
+
+## Rank, and too many vectors
+
+The [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) of $A$, written $\rho(A)$ and said "rho of $A$" (some books write $\operatorname{rk}(A)$), is the number of pivot columns in its echelon form. Each pivot occupies its own row, so the rank also equals the number of non-zero rows of the echelon form. Count these in the echelon form, not the original: the original may have all non-zero rows yet still have a low rank.
+
+The $4 \times 4$ matrix $A$ just above has four non-zero rows in the original but rank 3.
+
+Each pivot needs a row and a column of its own. For any $m \times n$ matrix ($m$ rows, $n$ columns):
+
+$$
+\rho(A) \le \min(m, n)
+$$
+
+The function $\min(m, n)$ gives the smaller of the two. A $10 \times 5$ matrix has rank at most 5. A $2 \times 3$ matrix has rank at most 2.
+
+When vectors are columns of $A$, rank decides the question:
+
+- **Rank = number of columns:** every column is a pivot column, $A\lambda = \mathbf{0}$ has only the trivial solution, and the vectors are independent.
+- **Rank < number of columns:** at least one free variable, $A\lambda = \mathbf{0}$ has infinitely many solutions, and the vectors are dependent. "Infinitely many" holds because the right side is $\mathbf{0}$, so there is always at least one solution. With a different right side there might be none.
+
+```figure
+wide
+An echelon form with 3 rows and 5 columns. Pivots in columns 1, 2, and 4. Columns 3 and 5 are free. At most 3 pivots, so at least 2 of the 5 columns have none.
+```
+
+This gives a rule that needs no row reduction at all: **more than $n$ vectors in $\mathbb{R}^n$ are always dependent**. As columns they form a matrix with $n$ rows and more than $n$ columns. There are at most $n$ pivots, so at least one column has none. Three vectors in the plane, five vectors in $\mathbb{R}^4$: always dependent.
+
+The rule goes one way only. Having $n$ or fewer vectors in $\mathbb{R}^n$ does not guarantee independence. $(1, 1)$ and $(2, 2)$ are two vectors in $\mathbb{R}^2$ and they are dependent. You still need to run the test.
+
+The same reasoning applies to built vectors: $p$ vectors built from $k$ independent vectors, with $p > k$, give a matrix of scalars with $k$ rows and $p$ columns. At most $k$ pivots, fewer than $p$ columns: always dependent.
+
+## The test in steps, and in code
+
+To decide whether $x_1, \dots, x_k$ are independent:
+
+1. Place $x_1$ as the first column of a matrix, $x_2$ as the second, and so on through $x_k$.
+2. Reduce to echelon form with row operations.
 3. Mark the pivot columns.
-4. If every column is a pivot column, the vectors are independent. If any column is not, they are dependent.
+4. Every column is a pivot column: independent. Any column without a pivot: dependent.
 
-The same steps in code, with each part named after the step it does. It works in floating-point numbers, so with any data that is not whole numbers the test "is this entry zero" needs a small tolerance, such as `Math.abs(x) > 1e-9`.
+The code below does the same thing, with a comment on each function saying which step it does. It returns `true` for the first set above (three vectors in $\mathbb{R}^4$ with $x_3 = (1, 2, 3, 1)$) and `false` for the second.
 
 ```js
 // Step 1: the vectors become the columns of a matrix (an array of rows).
@@ -338,110 +541,68 @@ independent([[1, 1, 2, 0], [2, 3, 4, 1], [1, 2, 3, 1]]); // true
 independent([[1, 1, 2, 0], [2, 3, 4, 1], [1, 2, 2, 1]]); // false
 ```
 
-## Vectors built from independent vectors
-
-In general, $m$ new vectors are built from $k$ vectors $b_1, \dots, b_k$ already known to be independent, each new vector with its own numbers. Here $k = m = 4$:
-
-$$
-\begin{aligned}
-x_1 &= b_1 - 2b_2 + b_3 - b_4 \\
-x_2 &= -4b_1 - 2b_2 + 4b_4 \\
-x_3 &= 2b_1 + 3b_2 - b_3 - 3b_4 \\
-x_4 &= 17b_1 - 10b_2 + 11b_3 + b_4
-\end{aligned}
-$$
-
-The $b$'s themselves are never written out, so the test runs on the numbers in front of them. Each $x_j$ gives one column: its four numbers, in the order $b_1, b_2, b_3, b_4$, with 0 for a missing $b$ (there is no $b_3$ in $x_2$).
-
-```figure
-built
-The numbers in front of the b's become the columns of A. Three steps reach echelon form: three pivots, and no pivot in column 4.
-```
-
-Step 2 multiplies row 3 by 5 and then adds twice row 2: two allowed row operations done at once, which keeps fractions out. Column 4 has no pivot, so $x_1$ to $x_4$ are dependent. To find the numbers, set the free $\lambda_4 = 1$ and solve the rows of the echelon form from the bottom up:
-
-$$
-\begin{aligned}
--\lambda_3 + 18 &= 0 \\
--10\lambda_2 + 7 \cdot 18 + 24 &= 0 \\
-\lambda_1 - 4 \cdot 15 + 2 \cdot 18 + 17 &= 0
-\end{aligned}
-$$
-
-The rows give $\lambda_3 = 18$, then $\lambda_2 = 15$, then $\lambda_1 = 7$, so
-
-$$
-7x_1 + 15x_2 + 18x_3 + x_4 = \mathbf{0}
-$$
-
-is a combination with numbers not all zero that gives $\mathbf{0}$.
-
-Leaving out the $b$'s is allowed for this reason. A combination of the $x$'s is a combination of the $b$'s, and because the $b$'s are independent, that is $\mathbf{0}$ only when the number in front of each $b$ is 0. Those four numbers are exactly the four rows of $A\lambda$, so the $x$'s combine to $\mathbf{0}$ exactly when the columns of $A$ do.
-
-## Rank, and why too many vectors are always dependent
-
-The **rank** of a matrix $A$, written $\rho(A)$ (said "rho of A"; some books write $\operatorname{rk}(A)$), is the number of pivot columns of its echelon form (week 1, [post 07](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)). Each pivot sits in its own row, so this is also the number of non-zero rows of the echelon form (the rows of the original matrix may all be non-zero). In the matrix $A$ just above, the rank is 3.
-
-A pivot needs a row and a column of its own, so for an $m \times n$ matrix (m rows, n columns)
-
-$$
-\rho(A) \le \min(m, n)
-$$
-
-where $\min(m, n)$ is the smaller of the two numbers. A $10 \times 5$ matrix has rank 5 or less, and a $2 \times 3$ matrix has rank 2 or less.
-
-For the test of independence, put the vectors as columns. The rank against the number of columns decides it:
-
-- rank equal to the number of columns: every column is a pivot column, $A\lambda = \mathbf{0}$ has only the trivial solution, and the vectors are independent;
-- rank less than the number of columns: there is a free variable, $A\lambda = \mathbf{0}$ has infinitely many solutions, and the vectors are dependent.
-
-```figure
-wide
-A matrix with 3 rows and 5 columns. Each pivot takes its own row, so there are at most 3 pivots, and at least 2 of the 5 columns have none.
-```
-
-This gives a rule that needs no working. If $m$ vectors are built as combinations of $k$ independent vectors and $m > k$, the matrix of their numbers has $k$ rows and $m$ columns. It has at most $k$ pivots, fewer than its $m$ columns, so some column has no pivot and the $m$ vectors are dependent. The same argument works directly in $\mathbb{R}^n$: more than $n$ vectors of $\mathbb{R}^n$, put as columns, make a matrix with $n$ rows and more than $n$ columns, so some column has no pivot. Three vectors in the plane, or five in $\mathbb{R}^4$, are always dependent.
+One caveat about floating-point numbers: for data that is not whole numbers, checking "is this entry zero" needs a small tolerance, such as `Math.abs(x) > 1e-9` in place of `!== 0`. For example, the vectors $(0.1, 0.2, 0.3)$ and $(0.3, 0.6, 0.9)$ are dependent (the second is 3 times the first), but the code as written reports them as independent because of rounding.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $x_1, \dots, x_k$ | "x one" to "x k" | the $k$ vectors being tested |
-| $\lambda_1, \dots, \lambda_k$ | "lambda one" | the numbers that multiply them |
-| $\mathbf{0}$ | "the zero vector" | the vector with every component 0 |
-| $b_1, \dots, b_k$ | "b one" | $k$ independent vectors that $m$ new vectors are built from |
-| $c_1, c_2, c_3$ | "c one" | the columns of a matrix |
-| $\rho(A)$ | "rho of A" | the rank of $A$ |
-| $m \times n$ | "m by n" | a matrix with $m$ rows and $n$ columns |
-| $\min(m, n)$ | "min of m and n" | the smaller of $m$ and $n$ |
+| Symbol | How to say it, and what it means |
+|---|---|
+| $x_1, \dots, x_k$ | "x one" to "x k": the $k$ vectors being tested |
+| $\lambda_1, \dots, \lambda_k$ | "lambda one" to "lambda k": the scalars that multiply them |
+| $\lambda$ | "lambda": the column of those scalars |
+| $\mathbf{0}$ | "the zero vector": every component 0 |
+| $A\lambda$ | "A lambda": the combination of the columns of $A$ with those scalars |
+| $b_1, \dots, b_k$ | "b one" to "b k": independent vectors that new ones are built from |
+| $c_1, c_2, c_3$ | "c one" and so on: the columns of a matrix |
+| $\rho(A)$ | "rho of A": the rank of $A$ |
+| $m \times n$ | "m by n": $m$ rows, $n$ columns |
+| $\min(m, n)$ | "min of m and n": the smaller of the two |
 
 ## What to remember
 
-- A linear combination multiplies each vector by a number and adds the results.
-- Vectors are independent when the only combination that gives $\mathbf{0}$ is the one with every number 0. Otherwise they are dependent, and at least one of them is a combination of the others.
-- In a data set, a column that is a combination of other columns is a redundant feature.
-- To test: put the vectors as columns, reduce to echelon form, and look for a column with no pivot. All pivot columns means independent.
-- A non-pivot column is a combination of the pivot columns to its left, with the same numbers in the reduced and the original matrix.
-- A zero row in the echelon form says nothing about the columns' independence.
-- Rank is the number of pivots, at most the smaller of the numbers of rows and columns. More than $n$ vectors in $\mathbb{R}^n$ are always dependent.
+- **Linear combination:** each vector times a scalar, results added.
+- **Independent:** only the all-zero combination gives $\mathbf{0}$. Otherwise dependent, and (for two or more vectors) at least one is a combination of the others.
+- **Data set:** a column that is a combination of other columns is a redundant feature.
+- **Test:** vectors as columns, echelon form, look for a column with no pivot. All pivot columns means independent.
+- A non-pivot column is a combination of the pivot columns to its left, with the same scalars in the reduced and original matrix.
+- A zero row in the echelon form says nothing about the columns.
+- Rank = number of pivots, at most the smaller of the number of rows and the number of columns. More than $n$ vectors in $\mathbb{R}^n$: always dependent.
 
 ## Test yourself
 
-1. Which of these sets are independent? (a) $(1, 0), (0, 1)$. (b) $(1, 2), (2, 4)$. (c) $(3, 1)$ alone. (d) $(0, 0), (1, 3)$. (e) $(1, 2), (3, 4), (5, 6)$.
-2. Test $(1, 0, 1), (0, 1, 1), (1, 1, 2)$ by row reduction. If they are dependent, write a combination with numbers not all zero that gives $\mathbf{0}$.
-3. Find the error: "No two of $(1, 0), (0, 1), (1, 1)$ are multiples of each other, so the three are independent."
-4. Draw two arrows in the plane whose combinations fill the plane, and two whose combinations stay on one line. Mark one combination of each.
-5. A data set has 4 features and 3 rows. Without any working, say whether its 4 columns can be independent, and why.
-6. From week 1: what is the rank of $\begin{bmatrix} 1 & 2 & 1 \\ 0 & 0 & 3 \\ 0 & 0 & 0 \end{bmatrix}$, and is it in echelon form?
+**1.** Independent or dependent? (a) $(1, 0)$ and $(0, 1)$. (b) $(1, 2)$ and $(2, 4)$. (c) $(3, 1)$ alone. (d) $(0, 0)$ and $(1, 3)$. (e) $(1, 2)$, $(3, 4)$, and $(5, 6)$.
+
+**2.** Test $(1, 0, 1)$, $(0, 1, 1)$, $(1, 1, 2)$ by row reduction. If they are dependent, find a combination with scalars not all zero that gives $\mathbf{0}$.
+
+**3.** Find the error: "No two of $(1, 0)$, $(0, 1)$, $(1, 1)$ are multiples of each other, so the three are independent."
+
+**4.** Draw two arrows whose combinations fill the plane, and two whose combinations stay on one line. Mark one combination of each pair.
+
+**5.** A data set has 4 features and 3 rows. Can its 4 feature columns be independent? No working needed.
+
+**6.** What is the rank of this matrix, and is it in echelon form?
+
+$$
+\begin{bmatrix}
+1 & 2 & 1 \\
+0 & 0 & 3 \\
+0 & 0 & 0
+\end{bmatrix}
+$$
 
 > **Answers.**
 >
-> 1. (a) Independent. (b) Dependent: $(2, 4) = 2(1, 2)$. (c) Independent: $\lambda(3, 1) = (0, 0)$ only for $\lambda = 0$. (d) Dependent: $1 \cdot (0, 0) + 0 \cdot (1, 3) = (0, 0)$, so any set that holds $\mathbf{0}$ is dependent. (e) Dependent: three vectors in $\mathbb{R}^2$.
-> 2. As columns, $R_3 \to R_3 - R_1$ gives row 3 as $(0, 1, 1)$, and $R_3 \to R_3 - R_2$ makes it zero. Column 3 has no pivot, and $x_3 = x_1 + x_2$, so $x_1 + x_2 - x_3 = \mathbf{0}$: dependent.
-> 3. Checking pairs is not enough. $(1, 1) = (1, 0) + (0, 1)$, so $(1, 0) + (0, 1) - (1, 1) = \mathbf{0}$ and the three are dependent; they are also three vectors in $\mathbb{R}^2$.
-> 4. Any two arrows that point different ways, such as $(1, 1)$ and $(2, 1)$, fill the plane; any two on one line through the origin, such as $(1, 1)$ and $(2, 2)$, stay on it.
-> 5. No. Each column has 3 numbers, so the matrix is $3 \times 4$, its rank is at most 3, and at least one of the 4 columns has no pivot. The features are dependent.
-> 6. Rank 2: it is in echelon form, with pivots 1 and 3 in columns 1 and 3, and two non-zero rows.
+> **1.** (a) Independent. (b) Dependent: $(2, 4) = 2(1, 2)$. (c) Independent: $\lambda(3, 1) = (0, 0)$ only for $\lambda = 0$. (d) Dependent: $1 \cdot (0, 0) + 0 \cdot (1, 3) = (0, 0)$; any set containing $\mathbf{0}$ is dependent. (e) Dependent: three vectors in $\mathbb{R}^2$.
+>
+> **2.** Place the vectors as columns. The rows are $(1, 0, 1)$, $(0, 1, 1)$, $(1, 1, 2)$. Apply $R_3 \to R_3 - R_1$: row 3 becomes $(0, 1, 1)$. Then $R_3 \to R_3 - R_2$: row 3 becomes $(0, 0, 0)$, a zero row. No pivot in column 3. So $x_3 = x_1 + x_2$, which means $x_1 + x_2 - x_3 = \mathbf{0}$. Dependent.
+>
+> **3.** Checking pairs is not enough. $(1, 0) + (0, 1) - (1, 1) = (0, 0)$, so the set is dependent. Also, three vectors in $\mathbb{R}^2$ are always dependent.
+>
+> **4.** Any two arrows pointing along different lines through the origin fill the plane, such as $(1, 1)$ and $(2, 1)$ with the combination $(3, 2)$. Any two along the same line stay on that line, such as $(1, 1)$ and $(2, 2)$ with the combination $(3, 3)$.
+>
+> **5.** No. Each column has 3 entries, so the matrix is $3 \times 4$. Its rank is at most 3, so at least one of the 4 columns has no pivot. The features are dependent.
+>
+> **6.** Yes, it is in echelon form. The pivots are 1 and 3, in columns 1 and 3. Two non-zero rows, rank 2.
 
 ## Figures
 
@@ -597,7 +758,7 @@ This gives a rule that needs no working. If $m$ vectors are built as combination
   <circle class="twopairs-pt" cx="189" cy="240" r="3.5"/>
   <circle class="twopairs-pt" cx="225" cy="258" r="3.5"/>
   <circle class="twopairs-pt" cx="261" cy="276" r="3.5"/>
-  <text class="fig-note" x="191" y="232" text-anchor="middle">(−2, 1)</text>
+  <text class="fig-note" x="199" y="228" text-anchor="middle">(−2, 1)</text>
   <text class="fig-text" x="225" y="314" text-anchor="middle">every (−2c, c)</text>
 </svg>
 ```
@@ -629,7 +790,7 @@ This gives a rule that needs no working. If $m$ vectors are built as combination
   <text class="fig-note" x="148" y="40" text-anchor="middle">R<tspan dy="3">2</tspan><tspan dy="-3"> − 2R</tspan><tspan dy="3">1</tspan></text>
   <defs><marker id="ex3-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <path class="fig-line" d="M118 48 H182" marker-end="url(#ex3-arrow)"/>
-  <text class="fig-note" x="190" y="84">pivots in columns 1, 3</text>
+  <text class="fig-note" x="296" y="84" text-anchor="end">pivots in columns 1, 3</text>
   <path class="fig-line" d="M8 96 H292"/>
   <text class="fig-text" x="8" y="114">column 2 = 2 × column 1</text>
   <text class="fig-note" x="8" y="136">(2, 4) = 2·(1, 2)</text>
