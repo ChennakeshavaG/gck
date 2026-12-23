@@ -615,10 +615,9 @@ Diagnosing new brain scans, naming people in photos, and sorting documents by to
 ```
 
 ```html figure=semi-bands
-<svg viewBox="0 0 300 410" role="img" aria-label="Two copies of one scatter plot. Top, the labelled rows alone: three triangles at the upper left, four squares spread along the bottom and the right, and a new point near the middle. Dashed lines join it to its three nearest labelled points, a square below it, a triangle up to the left and a square down to the left, so the vote says square. The new point is a hollow dot labelled new. Bottom, the same with 42 unlabelled dots added: they form two bands with a gap between them. The upper band runs from the top left to the middle and holds all three triangles and the new point; the lower band runs along the bottom and up the right side and holds the four squares.">
+<svg viewBox="0 0 300 410" role="img" aria-label="Two copies of one scatter plot. Top, the labelled rows alone: three triangles at the upper left, four squares spread along the bottom and the right, and a new point near the middle. Dashed lines join it to its three nearest labelled points, a square below it, a triangle up to the left and a square down to the left. The new point is a hollow dot labelled new. Bottom, the same with 42 unlabelled dots added: they form two bands with a gap between them. The upper band runs from the top left to the middle and holds all three triangles and the new point; the lower band runs along the bottom and up the right side and holds the four squares.">
   <style>.semi-bands-dot { fill: var(--muted); } .semi-bands-lab { fill: var(--fg); } .semi-bands-new { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }</style>
   <text class="fig-note" x="8" y="12">the labelled rows alone</text>
-  <text class="fig-text" x="292" y="12" text-anchor="end">vote: square</text>
   <path class="fig-line" d="M12 22 V196 H292"/>
   <path class="fig-line" stroke-dasharray="3 3" d="M155.7 107 L154 171.6 M155.7 107 L97.9 56 M155.7 107 L96.2 169.9"/>
   <path class="semi-bands-lab" d="M52 57.3 L58 67.3 H46 z"/>

@@ -127,7 +127,7 @@ shapes
 The same six samples under two learning algorithms. One draws a straight boundary, the other draws a curve. Both put every sample on its own side, but the shapes differ.
 ```
 
-The learning algorithm fixes the kind of boundary it can draw. The training samples decide where it goes. How each method finds its boundary is covered in later weeks.
+The learning algorithm fixes the kind of boundary it can draw. The training samples decide where it goes. How each method finds its boundary is covered in later weeks, starting with [a line as a classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/05-a-line-as-a-classifier/).
 
 ## What the model keeps: its parameters
 

@@ -391,9 +391,14 @@ Here $a_j$ and $b_j$ are the values of feature $j$ in rows $a$ and $b$. Each add
 
 Take one simple case: every feature is an independent random number spread evenly between 0 and 1. For large $p$, almost every distance is then close to $\sqrt{p/6}$.
 
-> **Deeper: where the 6 comes from.** The [variance](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) of such a number, the average squared distance from the average, is $1/12$. For two independent numbers with the same average, the average of their squared difference is the sum of the two variances: $1/12 + 1/12 = 1/6$. So the squared distance across $p$ features averages $p/6$.
->
-> A sum of many independent random terms varies little compared with its own size, the same way the average of many dice rolls stays close to 3.5. So for large $p$, almost every squared distance is close to $p/6$.
+<details class="answers">
+<summary>Deeper: where the 6 comes from</summary>
+
+The [variance](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) of such a number, the average squared distance from the average, is $1/12$. For two independent numbers with the same average, the average of their squared difference is the sum of the two variances: $1/12 + 1/12 = 1/6$. So the squared distance across $p$ features averages $p/6$.
+
+A sum of many independent random terms varies little compared with its own size, the same way the average of many dice rolls stays close to 3.5. So for large $p$, almost every squared distance is close to $p/6$.
+
+</details>
 
 ```figure
 bunching
