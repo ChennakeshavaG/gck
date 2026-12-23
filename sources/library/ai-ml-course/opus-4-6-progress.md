@@ -57,7 +57,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt
 - [x] mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu
 - [x] mathematical-foundation-to-machine-learning/week-03: week page and link check
-- [ ] mathematical-foundation-to-machine-learning/week-04/01-determinants
+- [x] mathematical-foundation-to-machine-learning/week-04/01-determinants
 - [ ] mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants
 - [ ] mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors
 - [ ] mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity

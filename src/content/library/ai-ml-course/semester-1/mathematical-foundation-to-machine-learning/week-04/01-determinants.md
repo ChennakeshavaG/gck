@@ -1,69 +1,103 @@
 ---
 title: "[Draft] The determinant: minors, cofactors and expansion"
 date: 2026-11-22
-description: "What the determinant of a square matrix is, how it is computed from minors and cofactors along any row, and what the number measures: the signed area of the shape the columns span."
+description: "What the determinant measures, how minors and cofactors break it into smaller pieces, and the cofactor expansion that computes it."
 ---
 
-The determinant is one number computed from a square matrix. It says whether the matrix can be undone: a square matrix has an inverse exactly when its determinant is not 0 (proved in [post 02 of this week](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/)). Machine learning meets it in the closed form solution of linear regression, which needs the inverse of $X^\top X$ ([The closed form solution: the best line from one formula](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)), and in eigenvalues, which are found by setting a determinant to 0 ([post 03 of this week](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/)). For a 2 by 2 matrix the number has a picture: the area of the parallelogram its two columns span, with a sign.
+## Why one number matters
+
+A determinant is a single number computed from a square matrix. The question it answers: can the matrix be undone? A square matrix has an [inverse](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/) exactly when its determinant is not zero (the [proof](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/) uses row reduction and is in the properties post).
+
+If you work in machine learning, you will meet the determinant in at least two places. The [closed form of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) needs the inverse of $X^\top X$, and that inverse exists only when the determinant of $X^\top X$ is not zero. [Eigenvalues](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/) are found by setting a determinant to zero and solving.
+
+For a 2 by 2 matrix, you may already know the formula $ad - bc$ from the [inverse formula](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/). What is new here is what that number measures, and the rule that handles larger matrices.
 
 ## Taking a matrix apart
 
-A matrix decomposition writes a matrix as a product of simpler matrices, the way a whole number is written as a product of primes: $6 = 2 \times 3$, $12 = 2 \times 2 \times 3$. Another name for it is matrix factorization. Week 3 ended with one: $A = LU$, a lower triangular matrix $L$ (zeros above the diagonal) times an upper triangular matrix $U$ (zeros below it), for a square matrix $A$ whose elimination needs no row swaps ([Row operations as matrices, and A = LU](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu/)).
+Before diving in, one idea that will come up again: **matrix decomposition**, also called **matrix factorization**. It means writing a matrix as a product of simpler matrices, the way you factor a whole number into primes: $6 = 2 \times 3$, $12 = 2 \times 2 \times 3$.
+
+One decomposition you have already seen is [$A = LU$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu/). $L$ is [lower triangular](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) (zeros above the diagonal) and $U$ is [upper triangular](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) (zeros below it). This factorization exists when $A$ is square and elimination needs no row swaps.
 
 ```figure
 factor
-The number 12 splits into the primes 2, 2 and 3. The matrix A splits into L and U; the outlined part of each factor holds its non-zero entries, and the grey 0 is what makes it triangular.
+Top: the number 12 as a product of primes. Bottom: a matrix written as L times U, with the triangular regions outlined and the forced zeros shown.
 ```
 
-A second decomposition, the Cholesky decomposition, uses one triangular matrix twice:
+$$
+\begin{bmatrix} 2 & 1 \\ 4 & 5 \end{bmatrix}
+= \begin{bmatrix} 1 & 0 \\ 2 & 1 \end{bmatrix}
+\begin{bmatrix} 2 & 1 \\ 0 & 3 \end{bmatrix}
+$$
+
+A second decomposition is the [Cholesky decomposition](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/06-the-cholesky-decomposition/), which uses one triangular matrix twice:
 
 $$
 A = L L^\top
 $$
 
-Here $L$ is lower triangular and $L^\top$, its transpose (rows written as columns), is upper triangular, so $L^\top$ takes the place of $U$. It exists when $A$ is symmetric ($A^\top = A$) and positive definite ($x^\top A x > 0$ for every non-zero vector $x$), two conditions defined in [The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/). The decompositions built on eigenvalues come later, and they need the determinant first.
+$L$ is lower triangular. $L^\top$, "L [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)", is $L$ with its rows written as columns, which makes it upper triangular, taking the place of $U$. This works when $A$ is a real matrix that is [symmetric](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) ($A^\top = A$) and [positive definite](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) ($x^\top A x > 0$ for every non-zero vector $x$).
+
+There are further decompositions built on eigenvalues, but those need the determinant first. That is the reason for this post.
 
 ## One number for a square matrix
 
-A determinant exists only for a square matrix, one with as many rows as columns. This matrix has 2 rows and 3 columns, so it has no determinant:
+The determinant exists only for a square matrix: one with as many rows as columns. An $n \times n$ matrix ("n by n") has $n$ rows and $n$ columns. A matrix with 2 rows and 3 columns has no determinant:
 
 $$
 \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix}
 $$
 
-For an $n \times n$ matrix $A$ (said "n by n": $n$ rows and $n$ columns) the determinant is a single real number, written $|A|$ or $\det(A)$, said "det A". The single bars mean the determinant. Double bars, $\|x\|$ (and $\|A\|$ for a matrix), mean a norm. The norm of a vector is its length ([Norms: measuring the length of a vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/)), and it is never negative. A determinant is a different quantity. It can be negative, zero or positive, and it measures how the matrix changes areas, as the pictures below show.
+When the entries are real numbers, the determinant is a single real number. It is written $|A|$ or $\det(A)$, said "det A".
 
-## The 2 by 2 case: ad minus bc
+A quick note on notation. Single bars mean the determinant. Double bars, $\|x\|$ or $\|A\|$, mean a [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/). The norm of a vector is its length, and it is never negative. The determinant is a different quantity: it can be negative, zero, or positive. For a 2 by 2 matrix, the determinant tells you how areas change.
 
-Before reading on, recall the determinant of this 2 by 2 matrix from school or an engineering course.
+## The 2 by 2 determinant
+
+Before reading on, recall the determinant of
 
 $$
 A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}
 $$
 
-> **Answers.**
->
-> $\det(A) = ad - bc$.
+> **Answers.** $\det(A) = ad - bc$
+
+This formula is often called cross multiplication. The name comes from the two diagonals you multiply along.
 
 ```figure
 cross
-Multiply along the solid diagonal, from a to d, and subtract the product along the dashed one, from c to b. With numbers: 3 times 2 minus 1 times 1 is 5.
+Left: the letters a, b, c, d with a solid diagonal from a to d (plus) and a dashed diagonal from c to b (minus), giving ad minus bc. Right: the same with numbers, giving 3 times 2 minus 1 times 1 equals 5.
 ```
 
-This rule is often called cross multiplication. It is the only formula to remember; every larger determinant is built from 2 by 2 ones by the expansion below.
+This is the one formula to remember. Larger determinants will all come down to 2 by 2 ones, through the expansion described further below.
 
-### What the number measures
+## What the number measures
 
-The columns of $A$ say where the matrix sends the two unit vectors: $(1, 0)$ goes to the first column $(a, c)$ and $(0, 1)$ to the second column $(b, d)$. So the unit square, of area 1, goes to the parallelogram the two columns span. Its area is $ad - bc$ without its sign, the size of the determinant. The sign says whether the order of the columns is kept: positive when the turn from column 1 to column 2 is anticlockwise, as it is from $(1, 0)$ to $(0, 1)$, and negative when it is clockwise. The determinant is 0 when the two columns lie on one line: the square is flattened to a segment, and no area is left.
+The columns of $A$ tell you where the matrix sends the two unit vectors. The first column, $(a, c)$, is where $(1, 0)$ goes, and the second column, $(b, d)$, is where $(0, 1)$ goes. So the unit square, which has area 1, is sent to the parallelogram spanned by the two columns.
+
+The area of that parallelogram is $ad - bc$ without its sign. The sign tells you whether the turn from column 1 to column 2, taken the short way (less than half a turn), keeps its direction:
+
+- Positive: the turn is anticlockwise, as from $(1, 0)$ to $(0, 1)$.
+- Negative: the turn is clockwise.
+- Zero: the two columns lie on one line through the origin (a zero column counts). The square has been flattened to a segment, or to a point for the zero matrix. No area is left.
 
 ```figure
 area
-Three matrices on one scale. Swapping the columns of the first gives the second: the same parallelogram with its two sides taken in the other order, so the sign flips from 5 to −5. In the third, column 2 is twice column 1, and the shape is flat.
+Three matrices on one scale, each with a dashed unit square. Left: columns (3,1) and (1,2), determinant 5, anticlockwise. Middle: the same columns swapped, determinant minus 5, clockwise. Right: columns (2,1) and (4,2) on one line, determinant 0, flat.
 ```
 
-A check on one case: when $b = c = 0$, the parallelogram is an $a$ by $d$ rectangle, and $ad - bc = ad$ is its area. The area picture also explains a result proved in [post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/): a matrix with determinant 0 squashes the plane onto a line or a point, and points that land on the same spot cannot be sent back to where they came from, so the matrix has no inverse.
+The first matrix has columns $(3, 1)$ and $(1, 2)$. Its determinant is $6 - 1 = 5$, and the turn is anticlockwise. The second matrix has the same two columns swapped. Its determinant is $1 - 6 = -5$, clockwise. The parallelogram is the same shape, its two sides taken in the other order, and only the sign changes. The third matrix has columns $(2, 1)$ and $(4, 2)$, where the second is twice the first. Its determinant is $4 - 4 = 0$: flat.
 
-In the demo, drag the tip of either column, or tap a point to move the nearer tip there. The strip under the plot runs over every direction column 2 can point, measured as a turn from column 1: the area is positive on the first half turn, negative on the second, and 0 at the three white ticks, where the columns point the same way or opposite ways. Find a setting where the determinant is 0 but neither column is zero.
+As a quick check, take the case $b = c = 0$ with $a$ and $d$ positive. The parallelogram is a rectangle $a$ by $d$, with area $ad$. And $ad - bc = ad$, which matches.
+
+This picture also explains why a zero determinant means no inverse ([proof](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/)). The plane has been squashed onto a line, or a point. Different points land on the same spot, and they cannot be sent back to where each one came from.
+
+### Try it yourself
+
+The demo below shows the plane with the two columns as arrows: column 1 in blue (solid) and column 2 in orange (dashed). It starts at $(3, 1)$ and $(1, 2)$, with determinant 5. Drag the tip of either column, or tap a point, and the nearer tip moves there. Only whole-number points are allowed, and a tip cannot sit on the origin.
+
+Above the plot you will see both columns and $ad - bc$ worked out. Below the plot: the area, and whether the direction from column 1 to column 2 is kept or flipped. The strip under the plot shows every direction column 2 can point, as an anticlockwise turn from column 1, 0 to 360 degrees. The first half turn gives a positive determinant; the second half gives a negative one. Three white ticks mark where the determinant is zero: the start, the middle, and the end. At the start and end the columns point the same way; in the middle they point opposite ways.
+
+Try to find a setting where the determinant is zero even though neither column is the zero vector. Any two columns on one line through the origin will work, for example $(2, 1)$ and $(4, 2)$, or $(2, 1)$ and $(-2, -1)$.
 
 ```js canvas title="Drag the two columns" size=340x396 hide-code
 // The two columns of a 2 by 2 matrix, drawn as arrows from the origin.
@@ -242,24 +276,29 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', touchEnd);
+addListener(canvas, 'touchcancel', touchEnd);
 
 draw();
 ```
 
 ## Minors
 
-A determinant belongs to the whole matrix. A minor and a cofactor belong to one element of it, and every element has its own. Take a square matrix $A = [a_{ij}]$ of size $n \times n$, where $a_{ij}$ is the element in row $i$ and column $j$:
+The determinant belongs to the whole matrix. A minor and a cofactor belong to one element. Every element of the matrix has its own.
+
+Write the matrix as $A = [a_{ij}]$, size $n \times n$. Here $a_{ij}$ ("a i j") is the element in row $i$, column $j$:
 
 $$
-A = \begin{bmatrix}
+\begin{aligned}
+A &= \begin{bmatrix}
 a_{11} & a_{12} & \cdots & a_{1n} \\
 a_{21} & a_{22} & \cdots & a_{2n} \\
 \vdots & \vdots & & \vdots \\
 a_{n1} & a_{n2} & \cdots & a_{nn}
 \end{bmatrix}
+\end{aligned}
 $$
 
-The **minor** of the element $a_{ij}$, written $M_{ij}$ ("M i j"), is the determinant of the smaller matrix left after deleting row $i$ and column $j$. For a 3 by 3 matrix each minor is a 2 by 2 determinant, found by cross multiplication.
+The **minor** of $a_{ij}$, written $M_{ij}$ ("M i j"), is the determinant of the smaller matrix left after deleting row $i$ and column $j$. It needs $n > 1$. For a 3 by 3 matrix, each minor is a 2 by 2 determinant, found by cross multiplication.
 
 $$
 A = \begin{bmatrix}
@@ -269,59 +308,77 @@ a_{31} & a_{32} & a_{33}
 \end{bmatrix}
 $$
 
-The element $a_{13}$ sits in row 1 and column 3, so $M_{13}$ deletes row 1 and column 3. Before looking at the figure, find $M_{32}$: say which row and which column go, and which four elements are left.
+Take the element $a_{13}$: it sits in row 1, column 3. The minor $M_{13}$ deletes row 1 and column 3, leaving four elements. When you see straight bars around a block of numbers, they mean the determinant of that block.
 
-> **Answers.**
->
-> Row 3 and column 2 go, and $a_{11}$, $a_{13}$, $a_{21}$, $a_{23}$ are left.
+Before looking at the figure, work this out: for $M_{32}$, which row and which column go, and which four elements are left?
+
+> **Answers.** Row 3 and column 2 go. The four elements left are $a_{11}$, $a_{13}$, $a_{21}$, $a_{23}$.
 
 ```figure
 minors
-Each minor deletes the row and the column of its own element; the four outlined elements are left. M22, on the right, is the common wrong answer for M32: it deletes column 2 but keeps row 3.
+Three copies of a 3 by 3 matrix. For M13, row 1 and column 3 are struck out, and the four remaining elements are outlined. The same for M32 and M22.
 ```
+
+Working out the two minors:
 
 $$
 \begin{aligned}
-M_{13} &= \begin{vmatrix} a_{21} & a_{22} \\ a_{31} & a_{32} \end{vmatrix} \\
+M_{13} &= \begin{vmatrix}
+a_{21} & a_{22} \\
+a_{31} & a_{32}
+\end{vmatrix} \\
 &= a_{21}a_{32} - a_{31}a_{22} \\[4pt]
-M_{32} &= \begin{vmatrix} a_{11} & a_{13} \\ a_{21} & a_{23} \end{vmatrix} \\
+M_{32} &= \begin{vmatrix}
+a_{11} & a_{13} \\
+a_{21} & a_{23}
+\end{vmatrix} \\
 &= a_{11}a_{23} - a_{21}a_{13}
 \end{aligned}
 $$
 
-Straight bars round a block of numbers, as here, mean the determinant of that block. A common slip for $M_{32}$ is $a_{11}a_{33} - a_{31}a_{13}$, which is $M_{22}$: it keeps row 3, the row that should go.
+A common slip for $M_{32}$: writing $a_{11}a_{33} - a_{31}a_{13}$. That is actually $M_{22}$, the minor you get by deleting row 2 and column 2. The mistake is deleting the right column but the wrong row: row 3 was kept even though it should go.
 
 ## Cofactors
 
-The **cofactor** of $a_{ij}$, written $C_{ij}$, is its minor with a sign:
+The **cofactor** of $a_{ij}$, written $C_{ij}$ ("C i j"), is the minor with a sign attached:
 
 $$
 C_{ij} = (-1)^{i+j} M_{ij}
 $$
 
-$(-1)^{i+j}$ is $+1$ when the row number plus the column number is even, and $-1$ when it is odd. So a cofactor equals the minor or minus the minor, depending only on where the element sits. The signs make a checkerboard that starts with $+$ in the top left corner.
+The factor $(-1)^{i+j}$ is $+1$ when the row number plus the column number is even, and $-1$ when it is odd. So the cofactor equals the minor, or minus the minor. Which one depends only on where the element sits in the matrix, not on its value. The signs form a checkerboard, with $+$ in the top-left corner.
 
 ```figure
 signs
-The sign of each position, with the first row outlined. Along row 1 the signs are +, −, +, so C12 is minus M12 and the other two cofactors equal their minors.
+Left: the 3 by 3 checkerboard of signs, with the first row outlined. Right: the sums 1+1 equals 2, 1+2 equals 3, 1+3 equals 4, giving plus, minus, plus for row 1.
 ```
 
-Written out for row 1 of the 3 by 3 matrix:
+For the first row of a 3 by 3 matrix, the three cofactors are:
 
 $$
 \begin{aligned}
-C_{11} &= +\begin{vmatrix} a_{22} & a_{23} \\ a_{32} & a_{33} \end{vmatrix} \\[4pt]
-C_{12} &= -\begin{vmatrix} a_{21} & a_{23} \\ a_{31} & a_{33} \end{vmatrix} \\[4pt]
-C_{13} &= +\begin{vmatrix} a_{21} & a_{22} \\ a_{31} & a_{32} \end{vmatrix}
+C_{11} &= +\begin{vmatrix}
+a_{22} & a_{23} \\
+a_{32} & a_{33}
+\end{vmatrix} \\[4pt]
+C_{12} &= -\begin{vmatrix}
+a_{21} & a_{23} \\
+a_{31} & a_{33}
+\end{vmatrix} \\[4pt]
+C_{13} &= +\begin{vmatrix}
+a_{21} & a_{22} \\
+a_{31} & a_{32}
+\end{vmatrix}
 \end{aligned}
 $$
 
-## The determinant by expansion along a row
+## Cofactor expansion along a row
 
-The determinant of an $n \times n$ matrix $A$ is defined in two cases.
+Now the definition. For an $n \times n$ matrix $A$, there are two cases.
 
-1. If $n = 1$, $A = [a_{11}]$ has one element, and $|A| = a_{11}$.
-2. If $n > 1$, choose any row $i$. Multiply each element of that row by its own cofactor, and add the products:
+When $n = 1$ and $A = [a_{11}]$, the determinant is simply the element itself: $|A| = a_{11}$.
+
+When $n > 1$, choose any one row $i$. Multiply each element of that row by its own cofactor and add the products:
 
 $$
 \begin{aligned}
@@ -330,35 +387,74 @@ $$
 \end{aligned}
 $$
 
-This is called **cofactor expansion** along row $i$ (also Laplace expansion). Each $C_{ij}$ is plus or minus a determinant one size smaller, so the definition calls itself: a 3 by 3 determinant is three 2 by 2 ones, a 4 by 4 is four 3 by 3 ones, and so on down to case 1. In code this is recursion with a base case, and case 1 is the base case.
+This is called **cofactor expansion** along row $i$, also known as Laplace expansion.
 
-The definition can be checked on the 2 by 2 matrix, where the answer is known: along row 1 and along row 2, side by side.
+Each cofactor $C_{ij}$ is plus or minus a determinant one size smaller. So the definition calls itself: a 3 by 3 determinant becomes three 2 by 2 ones, a 4 by 4 becomes four 3 by 3 ones, and so on down to $n = 1$. If you think in code, this is recursion, and $n = 1$ is the base case.
+
+### Checking the 2 by 2 case
+
+We already know $\det A = ad - bc$ for a 2 by 2 matrix. Let us verify that the expansion gives the same answer. The minors here are 1 by 1 determinants, so each minor is just the element itself.
 
 ```figure
 expand2
-Each step deletes the row and column of one element (grey lines) and keeps what is outlined; the sign comes from row plus column. Both rows end at ad − bc, the cross multiplication rule.
+Left: expansion along row 1. Deleting row 1 and column 1 leaves d, so C11 is plus d. Deleting row 1 and column 2 leaves c, so C12 is minus c. The sum a times d plus b times minus c gives ad minus bc. Right: expansion along row 2, also giving ad minus bc.
 ```
 
-One question on the row 2 side: why does $c$ get the cofactor $-b$ and not $+b$?
+Along row 1: $C_{11} = d$ and $C_{12} = -c$. The expansion gives $a \cdot d + b \cdot (-c) = ad - bc$.
 
-> **Answers.**
->
-> $c$ is in row 2 and column 1. $2 + 1 = 3$ is odd, so $(-1)^3 = -1$ and the cofactor is minus the minor, $-b$.
+Along row 2: $C_{21} = -b$ and $C_{22} = a$. The expansion gives $c \cdot (-b) + d \cdot a = ad - bc$.
 
-Any row gives the same value, so the row with the most zeros is the cheapest to use: a zero element makes its whole term 0, and its cofactor need not be found. Expanding down any column gives the same value as well; the reason, $\det A = \det A^\top$, is in [post 02 of this week](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/).
+Both agree with cross multiplication.
 
-Here is a 3 by 3 matrix with a 0 in its first row, expanded along that row. Steps 1 and 2 are done; finish steps 3 and 4.
+On the row 2 side, why is the cofactor of $c$ equal to $-b$ and not $+b$?
+
+> **Answers.** The element $c$ is in row 2, column 1. The sum $2 + 1 = 3$ is odd, so $(-1)^3 = -1$. The cofactor is minus the minor: $-b$.
+
+Any row gives the same value, for every square matrix with $n > 1$. That is stated here and shown here only for the 2 by 2 case. So choose the row with the most zeros: a zero element makes its term zero, and its cofactor does not need to be computed.
+
+Any column gives the same value too. The reason is that $\det A = \det A^\top$ ([proof](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/)).
+
+### A 3 by 3 example
+
+Take a matrix with a convenient zero in the first row, and expand along that row:
+
+$$
+A = \begin{bmatrix}
+2 & 0 & 1 \\
+1 & 3 & 2 \\
+0 & 1 & 1
+\end{bmatrix}
+$$
+
+Step 1: the first element is 2, and its cofactor is
+
+$$
+C_{11} = +(3 \cdot 1 - 2 \cdot 1) = 1
+$$
+
+Step 2: the second element is 0, so its term is 0 and $C_{12}$ is not needed.
+
+Step 3 is for you: find $C_{13}$ from the 2 by 2 block with rows $(1, 3)$ and $(0, 1)$. Step 4: add the three terms.
 
 ```figure
 expand3
-Step 1 finds the cofactor of 2, and step 2 skips the 0. The last two steps are left to you: find C13 from its 2 by 2 block, then add the three terms.
+Steps 1 and 2 of the expansion are filled in. Steps 3 and 4 are left with question marks for the reader to complete.
 ```
 
-> **Answers.**
+> **Answers.** $C_{13} = +(1 \cdot 1 - 3 \cdot 0) = 1$. The determinant is $|A| = 2 \cdot 1 + 0 + 1 \cdot 1 = 3$.
 >
-> $C_{13} = +(1 \cdot 1 - 0 \cdot 3) = 1$, so $|A| = 2 \cdot 1 + 0 + 1 \cdot 1 = 3$. Expanding along row 2 instead gives the same: $C_{21} = -(0 - 1) = 1$, $C_{22} = +(2 - 0) = 2$, $C_{23} = -(2 - 0) = -2$, and $1 \cdot 1 + 3 \cdot 2 + 2 \cdot (-2) = 3$.
+> As a check, expand along row 2 instead. $C_{21} = -(0 \cdot 1 - 1 \cdot 1) = 1$, $C_{22} = +(2 \cdot 1 - 1 \cdot 0) = 2$, $C_{23} = -(2 \cdot 1 - 0 \cdot 0) = -2$. The sum:
+>
+> $$
+> \begin{aligned}
+> &1 \cdot 1 + 3 \cdot 2 \\
+> &\quad + 2 \cdot (-2) = 3
+> \end{aligned}
+> $$
 
-The definition is short as code. Each line is named after the step it does:
+### In code
+
+Here is the definition written in JavaScript, always expanding along the first row:
 
 ```js
 // The determinant by cofactor expansion along the first row.
@@ -381,59 +477,84 @@ det([[3, 1], [1, 2]]);                     // 5
 det([[2, 0, 1], [1, 3, 2], [0, 1, 1]]);    // 3
 ```
 
-The expansion is clear but slow. Written out in full, an $n \times n$ determinant has $n!$ products ($n! = 1 \cdot 2 \cdots n$): 6 for a 3 by 3 matrix, and 3,628,800 for a 10 by 10. Larger determinants are found by row reduction instead, which [post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/) explains.
+This is slow for large matrices. Written out in full, an $n \times n$ determinant produces $n!$ products ("n factorial", $n! = 1 \cdot 2 \cdots n$). For a 3 by 3 matrix that is 6 products. For 10 by 10 it is 3,628,800. For larger determinants, [row reduction](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/) is used instead.
 
 ## The 1 by 1 case
 
-For a 1 by 1 matrix the determinant is the element itself. If $A = [-2]$, then
+The determinant of a 1 by 1 matrix is the element itself, sign included. For $A = [-2]$:
 
 $$
 |A| = |-2| = -2
 $$
 
-The bars here mean the determinant, not the absolute value. The absolute value of $-2$ is 2, but the determinant of $[-2]$ is $-2$. The picture for areas works on a line too: the matrix $[-2]$ multiplies every number by $-2$, so a segment of length 1 becomes one of length 2 pointing the other way, and the sign of the determinant records the flip.
+The bars here mean the determinant, not the absolute value. The absolute value of $-2$ is 2. The determinant of $[-2]$ is $-2$.
+
+The picture is on a number line, with length in place of area. The matrix $[-2]$ multiplies every number by $-2$. A segment of length 1 becomes a segment of length 2, pointing the other way. The sign records the flip.
 
 ```figure
 one
-The segment from 0 to 1 becomes the segment from 0 to −2: twice as long, and turned round. The determinant is the signed length, −2.
+A number line. The segment from 0 to 1 is sent to the segment from 0 to minus 2. The signed length is minus 2.
 ```
 
 ## Symbols
 
-| Symbol | Means |
+| Symbol | How to say it, and what it means |
 | --- | --- |
-| $\lvert A \rvert$, $\det(A)$ | the determinant of a square matrix $A$, said "det A" |
-| $\lVert x \rVert$ | the length of a vector $x$, said "norm of x" |
-| $a_{ij}$ | the element in row $i$, column $j$, said "a i j" |
-| $M_{ij}$ | the minor of $a_{ij}$, said "M i j" |
-| $C_{ij}$ | the cofactor of $a_{ij}$, said "C i j" |
-| $L^\top$ | $L$ with its rows written as columns, said "L transpose" |
+| $\lvert A \rvert$, $\det(A)$ | "det A": the determinant of a square matrix $A$ |
+| $\lVert x \rVert$ | "norm of x": the length of a vector $x$ |
+| $a_{ij}$ | "a i j": the element in row $i$, column $j$ |
+| $M_{ij}$ | "M i j": the minor of $a_{ij}$ |
+| $C_{ij}$ | "C i j": the cofactor of $a_{ij}$ |
+| $L^\top$ | "L transpose": $L$ with its rows written as columns |
+| $n!$ | "n factorial": $1 \cdot 2 \cdots n$ |
 
 ## What to remember
 
-- Only a square matrix has a determinant, and it is one number: $|A|$ or $\det(A)$. Double bars, $\|x\|$, are a norm, a length.
-- For a 2 by 2 matrix, $\det A = ad - bc$. It is the area of the parallelogram the columns span, negative when the order of the columns is turned round, and 0 when the columns lie on one line.
-- A minor $M_{ij}$ is the determinant left after deleting row $i$ and column $j$. A cofactor is $C_{ij} = (-1)^{i+j} M_{ij}$, with signs in a checkerboard that starts with $+$.
-- The determinant is the sum of each element of one row times its cofactor. Any row gives the same value, and so does any column.
-- For a 1 by 1 matrix, $|[a]| = a$: $|[-2]| = -2$, not 2.
+- Only a square matrix has a determinant: one number, written $|A|$ or $\det(A)$. Double bars mean a norm; for a vector, its length.
+- For a 2 by 2 matrix, $\det A = ad - bc$. It is the signed area of the parallelogram the columns span. Negative when the turn from column 1 to column 2 is clockwise. Zero when the columns lie on one line through the origin.
+- The minor $M_{ij}$ is the determinant left after deleting row $i$ and column $j$. The cofactor is $C_{ij} = (-1)^{i+j} M_{ij}$. The signs form a checkerboard with $+$ in the top-left corner.
+- For $n > 1$, the determinant is the sum over one row of each element times its cofactor. Any row gives the same value. Any column too.
+- For $n = 1$, the determinant is the element itself. $[-2]$ has determinant $-2$, not 2.
 
 ## Test yourself
 
-1. Which of these have a determinant: a 2 by 3 matrix, a 3 by 3 matrix, a 1 by 1 matrix, a 3 by 1 column?
-2. Find the determinant of the 2 by 2 matrix with rows $(4, -1)$ and $(2, 3)$, and sketch the parallelogram its columns span. Is the turn from column 1 to column 2 anticlockwise?
-3. Find the error: "For a 3 by 3 matrix, $M_{23} = a_{11}a_{32} - a_{31}a_{12}$, so $C_{23} = a_{11}a_{32} - a_{31}a_{12}$."
-4. Find the determinant of the 3 by 3 matrix with rows $(1, 2, 0)$, $(3, 1, 4)$ and $(0, 2, 1)$ by expanding along row 1, then check it along row 3.
-5. Build a 2 by 2 matrix with no zero entries whose determinant is 0. What do its columns have in common?
-6. Using $LU$ from week 3: $A$ with rows $(2, 1)$, $(4, 5)$ is $L$ with rows $(1, 0)$, $(2, 1)$ times $U$ with rows $(2, 1)$, $(0, 3)$. Find the determinant of all three. What do you notice?
+**1.** Which of these have a determinant: a 2 by 3 matrix, a 3 by 3 matrix, a 1 by 1 matrix, a 3 by 1 column?
+
+**2.** Find the determinant of the matrix below, and sketch the parallelogram its columns span. Is the turn from column 1 to column 2 anticlockwise?
+
+$$
+\begin{bmatrix} 4 & -1 \\ 2 & 3 \end{bmatrix}
+$$
+
+**3.** Find the error in this claim about a 3 by 3 matrix: "$M_{23} = a_{11}a_{32} - a_{31}a_{12}$, so $C_{23}$ is the same."
+
+**4.** Compute the determinant of the matrix below by expanding along row 1, then check by expanding along row 3.
+
+$$
+\begin{bmatrix}
+1 & 2 & 0 \\
+3 & 1 & 4 \\
+0 & 2 & 1
+\end{bmatrix}
+$$
+
+**5.** Build a 2 by 2 matrix with no zero entries and determinant 0. What do its columns have in common?
+
+**6.** Take the $A$, $L$, $U$ from the [$A = LU$ factorization](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/07-elementary-matrices-and-lu/) in the figure above: $A$ with rows $(2, 1)$, $(4, 5)$; $L$ with rows $(1, 0)$, $(2, 1)$; $U$ with rows $(2, 1)$, $(0, 3)$. Find all three determinants. What do you notice?
 
 > **Answers.**
 >
-> 1. The 3 by 3 and the 1 by 1. The 2 by 3 and the 3 by 1 are not square.
-> 2. $4 \cdot 3 - (-1) \cdot 2 = 12 + 2 = 14$. The columns are $(4, 2)$ and $(-1, 3)$; the turn from the first to the second is anticlockwise, which is why the sign is positive. The parallelogram has area 14.
-> 3. The minor is right: deleting row 2 and column 3 leaves $a_{11}, a_{12}, a_{31}, a_{32}$. The sign is wrong: $2 + 3 = 5$ is odd, so $C_{23} = -M_{23} = a_{31}a_{12} - a_{11}a_{32}$.
-> 4. Along row 1: $1 \cdot (1 \cdot 1 - 4 \cdot 2)$ $- 2 \cdot (3 \cdot 1 - 4 \cdot 0) + 0$, which is $-7 - 6 = -13$. Along row 3: $C_{32} = -(1 \cdot 4 - 0 \cdot 3) = -4$ and $C_{33} = +(1 \cdot 1 - 2 \cdot 3) = -5$, so $0 + 2 \cdot (-4) + 1 \cdot (-5) = -13$.
-> 5. One example is the matrix with rows $(1, 2)$ and $(3, 6)$: $6 - 6 = 0$. Column 2 is twice column 1, so both lie on one line and the parallelogram is flat. Any matrix whose columns are multiples of each other works.
-> 6. $\det A = 10 - 4 = 6$, $\det L = 1 - 0 = 1$ and $\det U = 6 - 0 = 6$. The determinant of $A$ is the product $1 \cdot 6$, and each triangular determinant is the product of its diagonal. Both facts are proved in [post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/).
+> **1.** The 3 by 3 and the 1 by 1. The other two are not square.
+>
+> **2.** $4 \cdot 3 - (-1) \cdot 2 = 14$. The columns are $(4, 2)$ and $(-1, 3)$. The turn is anticlockwise, matching the positive sign. The area is 14.
+>
+> **3.** The minor is right: deleting row 2 and column 3 leaves $a_{11}$, $a_{12}$, $a_{31}$, $a_{32}$. The sign is wrong: $2 + 3 = 5$, which is odd. So $C_{23} = -M_{23} = a_{31}a_{12} - a_{11}a_{32}$.
+>
+> **4.** Row 1: $C_{11} = +(1 \cdot 1 - 4 \cdot 2) = -7$, $C_{12} = -(3 \cdot 1 - 4 \cdot 0) = -3$. The sum is $1 \cdot (-7) + 2 \cdot (-3) + 0 = -13$. Row 3: $C_{32} = -(1 \cdot 4 - 0 \cdot 3) = -4$, $C_{33} = +(1 \cdot 1 - 2 \cdot 3) = -5$. The sum is $0 + 2 \cdot (-4) + 1 \cdot (-5) = -13$.
+>
+> **5.** For example, rows $(1, 2)$ and $(3, 6)$: $6 - 6 = 0$. Column 2 is twice column 1. Both columns lie on one line through the origin, so the parallelogram is flat. Any 2 by 2 matrix with no zero entries where one column is a multiple of the other works.
+>
+> **6.** $\det A = 10 - 4 = 6$. $\det L = 1 - 0 = 1$. $\det U = 6 - 0 = 6$. Notice that $\det A = \det L \cdot \det U$. This is true for a product of any two square matrices of the same size (stated here without proof). Also notice that each [triangular](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) determinant equals the product of its diagonal entries. That holds for every triangular matrix ([proof](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/)).
 
 ## Figures
 
@@ -479,8 +600,8 @@ The segment from 0 to 1 becomes the segment from 0 to −2: twice as long, and t
 <text class="fig-text" x="65" y="50" text-anchor="middle">b</text>
 <text class="fig-text" x="35" y="76" text-anchor="middle">c</text>
 <text class="fig-text" x="65" y="76" text-anchor="middle">d</text>
-<path class="cross-plus" d="M41.0 42.2 L59.0 57.8"/>
-<path class="cross-minus" d="M41.0 57.8 L59.0 42.2"/>
+<path class="cross-plus" d="M42 52 L58 66"/>
+<path class="cross-minus" d="M42 66 L58 52"/>
 <text class="fig-note" x="50" y="16" text-anchor="middle">letters</text>
 <text class="fig-note" x="90" y="71">+</text>
 <text class="fig-note" x="90" y="39">−</text>
@@ -491,8 +612,8 @@ The segment from 0 to 1 becomes the segment from 0 to −2: twice as long, and t
 <text class="fig-text" x="215" y="50" text-anchor="middle">1</text>
 <text class="fig-text" x="185" y="76" text-anchor="middle">1</text>
 <text class="fig-text" x="215" y="76" text-anchor="middle">2</text>
-<path class="cross-plus" d="M191.0 42.2 L209.0 57.8"/>
-<path class="cross-minus" d="M191.0 57.8 L209.0 42.2"/>
+<path class="cross-plus" d="M192 52 L208 66"/>
+<path class="cross-minus" d="M192 66 L208 52"/>
 <text class="fig-note" x="200" y="16" text-anchor="middle">numbers</text>
 <text class="fig-note" x="240" y="71">+</text>
 <text class="fig-note" x="240" y="39">−</text>
