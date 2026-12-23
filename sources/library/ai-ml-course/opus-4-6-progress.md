@@ -113,7 +113,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember
 - [ ] deep-neural-networks/week-07/04-why-images-need-a-different-network
 - [x] deep-neural-networks/week-07/05-convolution-by-hand
-- [ ] deep-neural-networks/week-07/06-how-a-cnn-is-built
+- [x] deep-neural-networks/week-07/06-how-a-cnn-is-built
 - [ ] deep-neural-networks/week-07: week page and link check
 - [x] deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step
 - [ ] deep-neural-networks/week-08/02-convolution-across-channels

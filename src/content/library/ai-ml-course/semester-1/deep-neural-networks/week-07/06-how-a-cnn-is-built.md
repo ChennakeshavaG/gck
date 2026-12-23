@@ -1,179 +1,260 @@
 ---
-title: "[Draft] How a CNN is built: layers of features, pooling, and the fully connected end"
+title: "How a CNN is built: layers of features, pooling, and the fully connected end"
 date: 2026-12-13
-description: "A CNN finds small patterns with convolution, shrinks the grid with pooling, and repeats the two so that later layers see larger parts of the image. What is left is unrolled into one row for a fully connected network, which gives the class scores."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Convolution finds small patterns, pooling shrinks the grid, the two repeat so later layers see larger parts of the image, and what is left becomes one row for a fully connected network that gives the class scores."
 ---
 
-A fully connected network fails on images for two reasons: it needs far too many weights, and it ignores which pixels are next to each other ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)). A kernel fixes both. It is a small grid of weights slid over the image, and the grid of results it gives is a feature map ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/)). One convolution finds one kind of small pattern. A whole network for images stacks convolutions, shrinks the grid between them, and ends with the fully connected layers of earlier weeks, which make the decision.
+A fully connected network on images has [far too many weights and no notion of which pixels are neighbours](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/). A [kernel](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/), a small grid of weights slid over the image, answers both problems: it is small and the same at every position, so it uses few weights, and it looks at a local patch, so it knows which pixels sit next to each other. Its grid of results is a [feature map](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
+
+One convolution finds one kind of small pattern per kernel. A whole object needs more: convolutions stacked, the grid shrunk between them, and fully connected layers at the end for the decision. This post walks through that full structure.
 
 ## What a CNN is
 
-A convolutional neural network (CNN), named in [Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), is a deep neural network built for data laid out on a grid, such as an image, where the position of each value relative to its neighbours carries meaning. Its early layers find simple patterns such as edges and corners, and its later layers combine them into whole objects such as faces and cars. The design was loosely inspired by the visual cortex, the part of the brain that handles sight, where cells near the start of the path respond to small edges and cells further on to larger shapes.
+A **convolutional neural network (CNN)** ([named earlier](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)) is a deep neural network for data laid out on a grid, such as an image, where the position of each value relative to its neighbours carries meaning. Early layers respond to simple patterns: edges and corners. Later layers combine those into whole objects, such as faces or cars. The design is loosely inspired by the visual cortex, the part of the brain that handles sight: cells near the start of the path respond to small edges, and cells further on respond to larger shapes.
 
 Three properties make a CNN suit images:
 
-- **Translation invariance:** an object is recognised wherever it sits in the image. Translation here means moving the whole object along, without turning or resizing it.
-- **Local patterns:** each value is computed from a small patch, so small details such as an edge are found on their own.
-- **Hierarchical features:** simple features are found first and combined into more complex ones, layer by layer, the hierarchical representation of [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#what-depth-buys-features-built-on-features).
+1. **Translation invariance.** An object is recognised wherever it sits in the image. Translation here means the whole object moved along, not turned, not resized.
+2. **Local patterns.** Each value is computed from a small patch, so a small detail such as an edge is found on its own.
+3. **Hierarchical features.** Simple features come first, combined into more complex ones layer by layer. This is the [hierarchical representation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) seen before.
 
-A CNN is also efficient: it has far fewer parameters than a fully connected network on the same image, and the convolutions at different positions can be computed in parallel.
+A CNN is also efficient: in its convolution layers it has far fewer parameters than fully connected layers on the same image, and convolutions at different positions can be computed in parallel.
 
-The first property starts from using one kernel at every position, as the figure shows.
+## Moving the object: equivariance and invariance
+
+The kernel $[0, 1, -1]$ gives 10 where a bright pixel (10) meets a dark one (0), with the bright side on the left. That was the [convolution-by-hand example](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/). The same three weights are used at every position, so the kernel finds the edge wherever the edge is.
+
+Consider two one-row images put through that kernel. Image A is 10, 10, 10, 0, 0 and gives the feature map 0, 10, 0. Image B has the edge one column further left: 10, 10, 0, 0, 0, and gives 10, 0, 0. In both maps the largest value is 10. The 10 in the map moves with the edge, but the largest value does not change.
 
 ```figure
 anywhere
-The same kernel on two images whose edge sits one column apart. The 10 in the feature map moves one column with the edge, and the largest value is 10 in both.
+Two images through the same kernel. The 10 in the map moves with the edge. The largest value stays 10.
 ```
 
-The kernel $[0, 1, -1]$ gives 10 where bright meets dark ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) works it). It has the same three weights everywhere, so it finds the edge wherever the edge is, and the 10 in its map moves along with the edge. The figure shows two different properties, and they have two names:
+Those are two different properties:
 
-- **Equivariance:** when the input moves, the output moves the same way. The feature map is equivariant: the 10 shifts one column with the edge.
-- **Invariance:** when the input moves, the output stays the same. The final answer should be invariant: a cat is "cat" wherever it sits, and here the largest value is 10 in both maps.
+- **Equivariance.** The input moves, the output moves the same way. The feature map is equivariant: the 10 shifts one column left when the edge does.
+- **Invariance.** The input moves, the output stays the same. This is what you want of the final answer: a cat should be "cat" wherever it sits. Here the largest value, 10, is the same both times.
 
-In symbols, equivariance is
+In symbols, equivariance says:
 
 $$
 f(\pi[I]) = \psi[f(I)]
 $$
 
-where $I$ is the image, $\pi$ moves the image, $f$ is the layer that turns an image into a feature map, and $\psi$ is the matching move of the feature map. Moving the image and then computing the map gives the same result as computing the map and then moving it. Invariance is $g(\pi[I]) = g(I)$, where $g$ gives the class: the move makes no difference at all.
+$I$ is the image, $\pi$ is the move applied to the image, $f$ is the layer (image to feature map), and $\psi$ is the matching move of the map. The equation reads: move the image then compute the map, and you get the same result as computing the map then moving it. This holds exactly at stride 1 and away from the borders, when the pattern stays inside the image. With a larger stride it holds exactly only for moves by whole multiples of the stride.
 
-Convolution alone gives equivariance. Pooling, met below, takes small shifts out of the answer: it gives the same result when the object moves a pixel or so. For larger moves the network learns to recognise the object in many places, from training images where it sits in many places. Together these give translation invariance.
+Invariance says $g(\pi[I]) = g(I)$, where $g$ is the whole network, image to class. No single part of a CNN gives full invariance on its own. Each part contributes a piece:
 
-Softmax has a property with the same name ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)): adding one number to every logit leaves the probabilities unchanged. That is a different idea. In a CNN the thing that moves is the object in the image.
+- Convolution alone gives equivariance.
+- Pooling (below) absorbs small shifts: when the object moves a pixel or so and the largest values stay inside their blocks, the pooled result does not change.
+- Larger moves the network learns from training images that show the object in many places.
+- Together, these give translation invariance, in practice approximate rather than guaranteed for every possible shift.
 
-Three principles sum up how a convolution layer works:
+A note on the name: [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) also has a property called "translation invariance," where one number added to every logit leaves the probabilities unchanged. That is a different idea. In a CNN the thing that moves is the object in the image.
 
-1. **Local connectivity**, also called sparse interactions: each output is joined only to a small patch of the input ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from)).
-2. **Parameter sharing**: the same kernel is used at every position ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from)).
-3. **Equivariant representations**: when the input shifts, the feature map shifts with it, as above.
+A convolution layer, then, rests on three principles:
+
+1. **Local connectivity** (also called **sparse interactions**): each output is joined only to a [small patch of the input](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
+2. **Parameter sharing**: the same kernel is used at [every position](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
+3. **Equivariant representations**: when the input shifts, the feature map shifts with it.
 
 ## Features built in layers
 
-A CNN learns its features in the three levels of [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#what-depth-buys-features-built-on-features): edges at the low level, textures and patterns built from edges at the mid level, and objects or large parts of them at the high level. In a network trained on photos of birds, early layers find short edges, a later layer finds a beak in one place and a tail in another, and the last layers join these into "bird". The figure of edges, parts and faces in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/#fig-features) shows the same idea for faces.
+Features in a CNN form three levels. Low-level features are edges. Mid-level features are textures and patterns built from edges. High-level features are objects or large parts of them. This is the [hierarchical representation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) at work, and you can [see it as edges, parts, and faces](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) in the figure of an earlier post.
 
-The first convolution can only find low-level features, because each of its values sees a few pixels. A second convolution, run on the first one's feature map, combines several of those values, so each of its values depends on a larger part of the image. The figure shows two convolutions in a row on the 5 by 5 image of [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
+Consider a network trained on photos of birds. Early layers detect short edges. A later layer responds to a beak in one place and a tail in another. The last layers join those into "bird."
+
+The first convolution can find only low-level features, because each of its values sees just a few pixels. The second convolution runs on the first one's feature map, so each of its values combines several values from that map and therefore depends on a larger part of the original image.
+
+Here is a worked example: two convolutions in a row on the 5 by 5 image from [convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/), where every row is 10, 10, 10, 0, 0. Both are at stride 1 with no padding.
+
+Kernel 1 is $[0, 1, -1]$, a 1 by 3 filter. It produces map 1, which is 5 by 3, and every row is 0, 10, 0. (The size follows from [$n - k + 1$](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/): $5 - 3 + 1 = 3$ columns.)
+
+Kernel 2 is 2 by 2, with rows $1, 0$ and $0, 1$. It fits in $5 - 2 + 1 = 4$ positions down and $3 - 2 + 1 = 2$ across, so map 2 is 4 by 2. At the top-left position, the 2 by 2 window of map 1 has rows $0, 10$ and $0, 10$. The weighted sum is:
+
+$$
+\begin{aligned}
+&0 \times 1 + 10 \times 0 \\
+&+ 0 \times 0 + 10 \times 1 \\
+&= 10
+\end{aligned}
+$$
+
+Every window of map 1 holds one column of 10s and one column of 0s, so every value of map 2 is 10.
 
 ```figure
 stack
-The image goes through the kernel 0, 1, -1 and gives map 1, which goes through a 2 by 2 kernel and gives map 2. The highlighted value of map 2 reads a 2 by 2 window of map 1, which depends on a 2 by 4 patch of the image.
+Two convolutions in a row. The highlighted value of map 2, its window in map 1, and the patch of the image behind that window.
 ```
 
-The first kernel $[0, 1, -1]$ turns the 5 by 5 image into map 1, 5 by 3, with rows $0, 10, 0$. The second kernel is 2 by 2, with rows $1, 0$ and $0, 1$. At stride 1 it fits in 4 positions down and 2 across, so map 2 is 4 by 2. Each position multiplies four values of map 1 by the four kernel weights and adds them. The top left position reads the window with rows $0, 10$ and $0, 10$:
+There is no activation between the two convolutions here, to keep the arithmetic short. A real CNN has one after each convolution (see the pipeline below). ReLU would change nothing in this example because no value is negative. Both kernels are picked by hand to show the steps; in a trained network both are learned.
 
-$$
-0 \times 1 + 10 \times 0 + 0 \times 0 + 10 \times 1 = 10
-$$
+The **receptive field** of a value is the patch of the original image it depends on. For map 1, the receptive field is 1 row by 3 columns: exactly what kernel 1 covers. For map 2, each value reads 2 rows and 2 columns of map 1. The first of those columns covers image columns 1 to 3, and the second covers image columns 2 to 4. So the receptive field of map 2 is 2 rows by 4 columns.
 
-Every window holds one column of 10s and one of 0s, so every value of map 2 is 10. These two kernels were picked by hand to show the steps; in a trained network the values of both are learned.
+The receptive field grows with each convolution whose kernel is wider than 1. That is how later layers see larger parts of the image, even though no single kernel looks at the whole thing.
 
-The **receptive field** of a value is the patch of the original image that it depends on. A value of map 1 depends on 1 by 3 pixels, one row and three columns. A value of map 2 reads 2 rows and 2 columns of map 1, and those two columns of map 1 cover columns 1 to 4 of the image, so its receptive field is a 2 by 4 patch. Each layer adds to the receptive field, and that is how later layers come to see larger parts: no single kernel ever looks at the whole image.
+So instead of the whole image at once, the network breaks the job into small pieces. Each value of the first layer handles a small patch. Each later layer joins results of the layer before into answers about larger regions.
 
-So a CNN breaks the image into small pieces of work. Each value of the first layer handles a small patch, and each later layer joins the results of the layer before into answers about larger regions.
-
-In a real CNN the first layer gives many feature maps, one per filter, and a filter of the second layer spans all of them ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) counts them). That is how it combines different features: a filter that reads a map of vertical edges and a map of horizontal edges can respond where the two meet, at a corner.
+In a real CNN the first layer gives many maps, one per [filter](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/). A filter of the second layer spans all of them, so it can combine different features: a filter that reads a map of vertical edges and a map of horizontal edges can respond where the two meet, forming a corner.
 
 ## Filter sizes and receptive fields
 
-A first question about such a stack is whether every convolution must use the same filter size. It need not: the size of each layer's filter is a choice the designer makes. Small filters, such as 3 by 3 or 5 by 5, suit the early layers, because the features there, edges, corners and short lines, are small and must be found precisely. Deeper layers need larger receptive fields, to see whole parts of objects, and they get them by stacking, even when every filter is small.
+Must every convolution use the same filter size? No. Each layer's filter size is a choice of the designer. Small filters, 3 by 3 or 5 by 5, suit early layers: edges, corners, and short lines are small and must be located precisely. Deeper layers need larger receptive fields to capture whole parts of objects, and they get them by stacking convolutions, even when every filter is small.
 
 ```figure
 field
-Kernels 3 wide at stride 1, drawn in one dimension. The highlighted value of layer 3 reads 3 values of layer 2, which read 5 of layer 1, which read 7 inputs.
+One dimension, kernels 3 wide at stride 1. The highlighted value of layer 3 reads 3 values of layer 2, which read 5 of layer 1, which read 7 inputs.
 ```
 
-With filters $k$ wide at stride 1, a value of layer $L$ depends on
+When every filter is $k$ wide, every stride is 1, and there is no pooling between layers, a value of layer $L$ depends on this many inputs in each direction:
 
 $$
 1 + L\,(k - 1)
 $$
 
-inputs in each direction. For 3 by 3 filters that is 3 by 3 after one layer, 5 by 5 after two and 7 by 7 after three. Two 3 by 3 layers in a row see the same 5 by 5 patch as one 5 by 5 layer, with $2 \times 9 = 18$ weights per channel in place of 25, and with an activation between them that the single layer lacks. For these reasons many modern networks use 3 by 3 filters throughout; VGG is one ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)). The receptive field of layers with different kernels and strides is worked out in [The receptive field: how much of the image one value sees](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/). A pooling layer between convolutions halves the grid, so after it each step of a filter covers twice as much of the image, and the receptive field grows faster.
+The reasoning: you start with 1 input, and each layer adds $k - 1$ in each direction (rows and columns). With 3 by 3 filters that gives a 3 by 3 receptive field after one layer, 5 by 5 after two, and 7 by 7 after three.
 
-In a network of five or more convolution layers, a rough guide to what each part finds is:
+Two 3 by 3 layers see the same 5 by 5 patch as a single 5 by 5 layer. Count the weights for each pair of input and output channel, with the same number of channels throughout and biases left out: $2 \times 9 = 18$ against 25. The two-layer version also has an activation between them, which the single layer lacks. For these reasons many modern networks use mostly 3 by 3 filters. [VGG uses them throughout](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/).
 
-| Layers | Receptive field | What they find |
-| --- | --- | --- |
-| early (1 to 2) | small | edges, corners, lines, colours |
-| middle (3 to 4) | larger | shapes, textures, patterns |
-| deep (5 and on) | a large region of the image | object parts: wheels, faces, eyes, ears |
-| fully connected | the whole image | the decision: the feature vector goes in, class scores come out |
+Pooling between convolutions makes the receptive field grow even faster. A 2 by 2 pooling at stride 2 halves the grid, so one step of a later filter covers twice as much of the image. Different kernel sizes and strides in general are covered in the [receptive field post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/).
 
-Small details need small receptive fields. An eyebrow, a nostril or the pupil of an eye is a small part of a face, and the red patch on a cat's nose is a small part of the cat. A small filter is enough for a small detail, and costs fewer weights. A whole cat can be found from larger regions. Keeping one filter size throughout is common, and it does not by itself make a network overfit.
+As a rough guide, here is what tends to happen at each depth in a network with five or more convolution layers. These are tendencies, not fixed borders.
+
+| Layers | What they find |
+| --- | --- |
+| early (1 to 2) | edges, corners, lines, colours |
+| middle (3 to 4) | shapes, textures, patterns |
+| deep (5 and on) | object parts: wheels, faces, eyes, ears |
+
+The receptive field is small in the early layers, larger in the middle ones, and a large region of the image in the deep ones.
+
+The fully connected layers at the end see the whole image, through the flattened feature maps, and produce the class scores.
+
+Small details need small receptive fields: an eyebrow, a nostril, the pupil of an eye in a face, the red patch on a cat's nose. A small filter is enough and costs fewer weights. A whole cat needs larger regions. Using the same filter size throughout is common and does not by itself make a network overfit.
 
 ## Pooling
 
-Pooling shrinks a feature map by replacing each small block with one number: the largest (max pooling) or the mean (average pooling). [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/#fig-pool) works one example. The usual block is 2 by 2, moved with a stride of 2 so the blocks do not overlap. That halves the height and the width, and keeps a quarter of the numbers.
+**Pooling** replaces each small block of a feature map with one number. **Max pooling** takes the largest value in the block. **Average pooling** takes the mean. You have [seen one worked example before](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/).
+
+The usual block is 2 by 2 at stride 2, so blocks do not overlap. When both sides are even, height and width are halved and a quarter of the numbers are kept. The next convolution then has about a quarter as many positions to compute, which means less work in every later layer.
+
+Here is a worked example. Map A has four rows: 9 1 0 2, then 2 0 7 1, then 0 1 3 0, then 6 2 8 1. Map B is map A moved one column to the right, with zeros entering on the left and the last column gone. Its rows are: 0 9 1 0, then 0 2 0 7, then 0 0 1 3, then 0 6 2 8.
+
+Split each into four 2 by 2 blocks. For map A the top-left block holds 9, 1, 2, 0, so its max is 9 and its mean is 3. The top-right block holds 0, 2, 7, 1: max 7, mean 2.5. The bottom-left block holds 0, 1, 6, 2: max 6, mean 2.25. The bottom-right block holds 3, 0, 8, 1: max 8, mean 3.
+
+For map B the top-left block holds 0, 9, 0, 2: max 9, mean 2.75. Top-right: 1, 0, 0, 7, max 7, mean 2. Bottom-left: 0, 0, 0, 6, max 6, mean 1.5. Bottom-right: 1, 3, 2, 8, max 8, mean 3.5.
+
+Max pooling gives 9, 7, 6, 8 for both maps, because every largest value stayed inside its block when the image shifted. Average pooling changed: 3 versus 2.75 in the top-left block, 2.5 versus 2, and so on.
 
 ```figure
 pool
-Max pooling of map A and of map B, which is map A moved one column right. Each largest value stays inside its block, so both give the same 9, 7, 6, 8.
+Max pooling on maps A and B. Both produce the same 2 by 2 result because each largest value stays in its block.
 ```
 
-In map A the four blocks hold 9, 1, 2, 0; then 0, 2, 7, 1; then 0, 1, 6, 2; then 3, 0, 8, 1. Their largest values are 9, 7, 6 and 8. Moving everything one column right gives map B, and each largest value is still in the same block, so max pooling gives the same result. Average pooling does change here: map A gives 3, 2.5, 2.25 and 3, and map B gives 2.75, 2, 1.5 and 3.5. The tolerance is small. A shift that carries a largest value across a block's edge changes the result, so one pooling layer tolerates a shift of a pixel or so, and a stack of them tolerates more. Pooling after a convolution and a ReLU is worked with numbers in [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), and how the error passes back through it in [How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/#back-through-pooling).
+The tolerance is small. If a largest value is carried across a block's edge by the shift, the max-pooled result changes. One layer of pooling tolerates a shift of a pixel or so, and not every such shift. A stack of pooling layers tolerates more.
 
-Pooling has no weights, so it learns nothing. It computes a maximum or a mean by a fixed rule, and training cannot change that rule. That is the main difference from convolution, whose weights are learned. The table sets the two side by side:
+Pooling after convolution and ReLU, with numbers worked through one after the other, is in the [step-by-step post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/). The error passing back through pooling during training is covered in [how a CNN learns its kernels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/).
 
-| | Convolution | Pooling |
-| --- | --- | --- |
-| What it computes | a weighted sum of each patch | the largest value or the mean of each block |
-| Weights | learned in training | none |
-| Channels | one output map per filter | the same number as its input |
-| Size | a little smaller, $n - k + 1$ at stride 1 | half each side, for 2 by 2 at stride 2 |
-| Its job | find a pattern | shrink the map, keeping the strongest signals |
+Pooling has no weights, so it learns nothing. A maximum or a mean is computed by a fixed rule, and training cannot change it. How does pooling differ from convolution? That is the main difference.
 
-Three properties of images make the parts of a CNN work. Each part relies on one of them:
-
-| Property of images | The part that uses it |
+| Convolution | Pooling |
 | --- | --- |
-| Some patterns are much smaller than the whole image | small kernels |
-| The same pattern appears in different places | one kernel used at every position |
-| Subsampling the pixels does not change the object | pooling |
+| computes a weighted sum | computes a maximum or a mean |
+| weights are learned | no weights |
+| gives one map per filter | gives as many maps as its input has |
 
-**Subsampling** means keeping fewer pixels, such as every second pixel in each direction. A photo of a bird shrunk to half its width and height is still a bird, so a CNN can shrink its maps and keep what it needs. This third property is called **scale invariance**: the object stays the same object at a smaller scale. The relation between neighbouring pixels used by the first two properties is a spatial one, across the image. A temporal relation, one across time, belongs to sequences such as sound or text.
+Convolution gives $n - k + 1$ per side at stride 1 with no padding. Pooling at 2 by 2 and stride 2 halves each side. Convolution finds a pattern; pooling shrinks the map, and max pooling keeps the strongest signals.
+
+Three properties of images, and the part of the network that uses each:
+
+| Image property | Used by |
+| --- | --- |
+| some patterns are much smaller than the image | small kernels |
+| same pattern in different places | one kernel at every position |
+| subsampling does not change the object | pooling |
+
+**Subsampling** means keeping fewer pixels, such as every second one in each direction. A photo of a bird at half its width and height is still a bird, so a CNN can shrink its maps and keep what it needs. Shrink too far and the object is gone. **Scale invariance** is the name for this property: the same object at a smaller scale. It is a property of the images themselves; it does not mean a CNN recognises an object at every size by itself.
+
+The first two properties are about a spatial relation, one that runs across the image. A temporal relation runs across time, and belongs to sequences such as sound or text.
 
 ## The whole pipeline
 
+The stages of a CNN, in order: the input image, then a block of convolution, activation, and pooling repeated $N$ times, then a flatten step, then one or more fully connected layers, then the output.
+
 ```figure
 pipeline
-A CNN from input to output. Convolution, ReLU and pooling are repeated N times, then the grid is flattened into one row. On the right, that row feeds a small fully connected network, whose output is a softmax or a sigmoid.
+The stages of a CNN from input to output. The convolution, ReLU, and pooling block repeats N times. Beside the last stages, the flattened row feeds a small fully connected network. H x W x C stands for height, width and channels.
 ```
 
-A CNN repeats one block, convolution then activation then pooling, $N$ times, and then hands over to a fully connected network.
+The activation, usually ReLU, comes after each convolution. A convolution computes a weighted sum (plus a bias). Two in a row with nothing nonlinear between them collapse into a single weighted sum: the stack becomes one linear step, the [same collapse that happens with fully connected layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). Deeper note: max pooling is itself not linear, but average pooling is.
 
-The activation, usually ReLU, goes after each convolution. A convolution is a weighted sum, so two of them in a row with nothing between would be one weighted sum, and the whole stack would collapse into one linear step ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) shows the same collapse for fully connected layers).
+$N$, the number of times the block repeats, is a design choice:
 
-Each round shrinks the grid, and with it some information is lost. Any reduction of dimensions does this; principal component analysis (PCA) in the Machine Learning subject also keeps fewer numbers and loses some detail ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)). Too few rounds leave a large grid and a large fully connected end; too many lose so much that the object can no longer be recognised. A simple image needs fewer rounds, and more only throw information away. So $N$ is a design choice, made per problem.
+- Each round shrinks the grid and usually loses some information. This is true of reducing dimensions in general: [PCA](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/) keeps fewer numbers and loses some detail.
+- Too few rounds: a large grid remains, which makes the fully connected end large.
+- Too many rounds: so much is lost that the object cannot be recognised.
+- A simple image needs fewer rounds; more only throw information away.
 
-When the rounds are done, the last stack of feature maps is flattened: its numbers are unrolled into one row, a vector, as in [Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/). That row becomes the input features of the fully connected layers.
+**Flatten** unrolls the last stack of feature maps into one row, a vector, just as [an image was unrolled](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/) before a fully connected network. That row becomes the input features of the fully connected layers.
+
+Suppose the last pooling step leaves two maps of 2 by 2. Map 1 has rows 0.5, 0.75 and 0.1, 0.9. Map 2 has rows 0.2, 0 and 0.6, 0.3. Flattening channel by channel, and row by row inside each channel, produces one row of 8 numbers: 0.5, 0.75, 0.1, 0.9, 0.2, 0, 0.6, 0.3.
 
 ```figure
 flatten
-Two 2 by 2 maps become one row of 8 numbers: map 1 row by row, then map 2.
+Two feature maps of 2 by 2 unrolled into one row of 8 numbers. Map 1 and its four entries are highlighted.
 ```
 
-With several channels, flattening copies the stack element by element, for example channel by channel and within each channel row by row. Any fixed order works, but it must be the same for every image, because each weight of the next layer belongs to one position of the row.
+Any fixed order works, but it must be the same for every image: each weight of the next layer belongs to one position of the row.
 
-From here the network is the fully connected network of earlier weeks: hidden layers, as many as the designer chooses, then the output layer. Its job is the final decision: the feature vector goes in, and class scores come out. For several classes the output is a softmax, one probability per class; for two classes it is a single sigmoid ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). The weights of the first fully connected layer number the length of the row times its neurons, so a small final grid keeps the end of the network small. That is one reason for all the shrinking.
+From here, the network is the fully connected network of earlier weeks. Hidden layers, as many as the designer chooses, then the output layer. The job of these layers is the decision: feature vector in, class scores out. For several classes, [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) gives one probability per class. For two classes, a single [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) is enough.
 
-A network that classifies images does not scale its result back up to the size of the input. Its output is one score per class, a short list of numbers. Some networks do give a whole image as output, such as segmentation networks, which label every pixel with what it shows. They add a second half, a decoder, which scales the small grid back up to the input's size ([Transfer learning, and what CNNs are used for](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/)).
+The first fully connected layer has (length of the row) times (its number of neurons) weights. A small final grid means a short row and a small end of the network. That is one reason for all the shrinking.
+
+This is easy to get wrong: a network that classifies images does not scale its result back up to the image's size. Its output is one score per class, a short list. Some networks do output a whole image, such as segmentation networks where every pixel is labelled with what it shows. Most of those add a second half, a **decoder**, which scales the small grid back up to the input's size. That is covered in the [segmentation post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/).
 
 ## Shapes through a small CNN
 
+Here is a small network with concrete numbers. All convolutions use 5 by 5 filters at stride 1 with no padding. All pooling is 2 by 2 max pooling at stride 2. Sizes follow the [$n - k + 1$ rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
+
 ```figure
 shapes
-A small CNN, its feature maps drawn to scale: a 32 by 32 colour image, six maps of 28 by 28 after the first convolution and 14 by 14 after pooling; then sixteen maps of 10 by 10, pooled to 5 by 5, a fully connected layer of 120 and an output of 10. LeNet-5 itself has a second fully connected layer, of 84, before the output.
+Feature maps drawn to scale at each stage. The input is 32 by 32 by 3, and the maps shrink through two convolutions and two pooling steps to 5 by 5 by 16 before the fully connected layer.
 ```
 
-The input is a colour image of 32 by 32 pixels, $32 \times 32 \times 3$. The first convolution gives $28 \times 28 \times 6$. Six maps mean six filters. The size 28 comes from 5 by 5 filters at stride 1 with no padding: a filter 5 wide fits in $32 - 5 + 1 = 28$ positions across and the same down ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) has the rule). Each filter spans the three channels, so it has $5 \times 5 \times 3 = 75$ weights and a bias, and the layer has this many parameters:
+| Stage | Shape |
+| --- | --- |
+| input (colour) | $32 \times 32 \times 3$ |
+| conv 1, 6 filters | $28 \times 28 \times 6$ |
+| pool 1 | $14 \times 14 \times 6$ |
+| conv 2, 16 filters | $10 \times 10 \times 16$ |
+| pool 2 | $5 \times 5 \times 16$ |
+| flatten | 400 |
+| fully connected | 120 |
+| output | 10 scores |
+
+Conv 1 gives $32 - 5 + 1 = 28$ per side, and pool 1 halves that to 14. Conv 2 gives $14 - 5 + 1 = 10$, and pool 2 halves that to 5. The flattened row is $5 \times 5 \times 16 = 400$ numbers. There are six maps after conv 1 because there are six filters. Each filter spans the three input channels: $5 \times 5 \times 3 = 75$ weights plus a bias, so 76 per filter. The total for conv 1:
 
 $$
-(5 \times 5 \times 3 + 1) \times 6 = 76 \times 6 = 456
+\begin{aligned}
+&(5 \times 5 \times 3 + 1) \times 6 \\
+&= 76 \times 6 \\
+&= 456
+\end{aligned}
 $$
 
-That is the whole first layer: 456 parameters, against 3,073,000 for one fully connected layer of 1,000 neurons on the same 32 by 32 colour image: $3{,}072 \times 1{,}000$ weights, one for each of the $32 \times 32 \times 3 = 3{,}072$ input values per neuron, and 1,000 biases. Max pooling in 2 by 2 blocks then halves each side, to $14 \times 14 \times 6$, with no weights. A second convolution of sixteen 5 by 5 filters gives $10 \times 10 \times 16$, and a second pooling $5 \times 5 \times 16$. A fully connected layer of 120 neurons and an output of 10 scores, one per class, end the network. This is a network of LeNet's shape (LeNet-5 itself reads 32 by 32 grayscale images and has a second fully connected layer, of 84 neurons, before the 10 outputs), traced to the end in [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/#lenet-5-traced-layer-by-layer); the parameters of every layer are counted in [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/).
+Compare that with one fully connected layer of 1,000 neurons on the same [32 by 32 by 3 image](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/): $3{,}072$ inputs, $3{,}072 \times 1{,}000$ weights and 1,000 biases, for 3,073,000 parameters.
 
-The demo works out these shapes for any settings. Each stage shows the shape it gives and the parameters it learns, weights and biases together. Before tapping, work out what changes if conv 1 uses stride 2, then tap its stride box and check. Then change the input to 224 by 224 and watch the conv parameters stay the same while the flattened length grows. Stride is taught in full in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), and whole networks are counted layer by layer in [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/).
+In general, a convolution layer with bias has (filter height times filter width times input channels, plus 1) times the number of filters. The image size does not appear in this count.
+
+Pooling has no parameters.
+
+The first fully connected layer takes the 400-long flattened row and maps it to 120 neurons: $400 \times 120 + 120 = 48{,}120$ parameters, most of this network's 52,202. [Every layer counted](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) is in a later post.
+
+This is a network of LeNet's shape, not LeNet-5 itself. LeNet-5 reads 32 by 32 grayscale images and has a second fully connected layer of 84 before the 10 outputs. It is [traced to the end](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) in a later post.
+
+The calculator below starts from the settings above. You can change the input size and channels, each convolution's filter size, number of filters, and stride, and turn each pooling step on or off. Tap a box to change its setting. Each stage shows its output shape and its parameter count, weights and biases together, and the bottom lines give the length of the flattened row and the parameters of both convolutions. Try predicting these two before you tap: if you set conv 1's stride to 2, what changes? Then tap "start again" and set the input to 224 by 224: which numbers change and which stay the same?
 
 ```js canvas title="Shapes through a small CNN" size=340x600 hide-code
 // Shapes through a small CNN. Tap a box to step its setting to the next
@@ -327,37 +408,61 @@ function draw() {
 draw();
 ```
 
+With stride 2 on conv 1, the output side becomes $\lfloor 27/2 \rfloor + 1 = 14$, so the shape is $14 \times 14 \times 6$. Pool 1 gives 7. Conv 2 gives 3. Pool 2 rounds $1.5$ down to 1. The flattened row is just 16 numbers, down from 400. But the parameters of both convolutions are unchanged: 456 for conv 1 and 2,416 for conv 2. Stride changes a convolution's output size, not its number of weights.
+
+With a 224 by 224 input, the sides become 220, 110, 106, 53. The flattened row is $53 \times 53 \times 16 = 44{,}944$. The convolution parameters are still 2,872 together, because they depend on filter size and channel count, not on the image size. Stride in full is covered in the [stride and padding post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), and whole networks are counted in the [counting parameters post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $I$ | "I": the image |
+| $\pi$ | "pi": here a move of the image, not the number 3.14 |
+| $\psi$ | "psi": the matching move of the feature map |
+| $f$ | "f": the layer that turns an image into a feature map |
+| $g$ | "g": the whole network, image to class |
+| $n$ | "n": size of the input in pixels along one direction |
+| $k$ | "k": size of the kernel along the same direction |
+| $L$ | "L": number of convolution layers stacked so far |
+| $N$ | "N": how many times the block convolution, activation, pooling is repeated |
+
 ## What to remember
 
-- A CNN is a deep network for grid-like data. Its early layers find edges and corners, and later layers combine them into parts and objects.
-- One kernel used at every position finds a pattern wherever it is. Pooling makes the answer the same for small shifts, and training on images with the object in many places handles larger ones. Together they give translation invariance. The feature map is equivariant (it moves with the input); the answer is invariant (it stays the same).
-- The three principles of a convolution layer are local connectivity (sparse interactions), parameter sharing and equivariant representations.
-- The receptive field of a value is the patch of the image it depends on. It grows with each layer, $1 + L(k - 1)$ for filters $k$ wide at stride 1, even when every filter is small.
-- Pooling keeps the largest value (max) or the mean (average) of each block. A 2 by 2 block at stride 2 halves each side. Pooling has no weights. It relies on scale invariance: a subsampled object is still the same object.
-- The pipeline is input, then [convolution, activation, pooling] $\times N$, then flatten, then fully connected layers, then a softmax or sigmoid output. A classifier gives class scores; it does not scale back up to the image size.
-- A convolution layer learns (filter height times width times input channels, plus 1) times the number of filters, whatever the size of the image.
+- A CNN is a deep network for grid-like data. Early layers find edges and corners, later layers find parts and objects.
+- One kernel at every position finds a pattern wherever it is: the feature map is equivariant, moving with the input. Pooling absorbs small shifts, training on objects in many places handles larger ones, and the final answer is then (nearly) invariant.
+- Three principles: local connectivity (sparse interactions), parameter sharing, equivariant representations.
+- Receptive field: the patch of the image a value depends on. $1 + L(k - 1)$ for filters $k$ wide at stride 1 with no pooling. It grows even when every filter is small.
+- Pooling: largest (max) or mean (average) of each block. 2 by 2 at stride 2 halves each side. No weights. It relies on scale invariance: a subsampled object is still the same object.
+- Pipeline: input, [convolution, activation, pooling] repeated $N$ times, flatten, fully connected layers, softmax or sigmoid. A classifier gives class scores; it does not scale back up.
+- Conv layer parameters: (height times width times input channels, plus 1) times filters, whatever the image size.
 
 ## Test yourself
 
-1. A grayscale image of 64 by 64 goes through a convolution of eight 3 by 3 filters at stride 1 with no padding, then 2 by 2 max pooling. Give the shape after each stage, the number of parameters of the convolution, and the length of the flattened row.
-2. Max pool and average pool this 4 by 4 map in 2 by 2 blocks. Its rows are 4 0 1 5, 0 2 3 0, 7 1 0 0, 2 2 6 1.
-3. A network has three convolution layers of 5 by 5 filters at stride 1 and no pooling. How large is the receptive field of one value of the third layer? How many 3 by 3 layers would give the same size?
-4. For each statement, say whether it is true of convolution, of pooling, or of both: (a) it has weights that training changes; (b) it makes the grid smaller; (c) it can change the number of channels; (d) it gives the same output when the input moves by one pixel inside a block.
-5. "A CNN shrinks the image to save weights, then scales it back up to the input's size before it gives the class." Say what is wrong with this sentence.
-6. In [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), translation invariance means one thing; in a CNN it means another. State both in a sentence each.
-7. Draw the pipeline of a CNN from memory, with N = 2. Mark the stages that have weights, and the point where the grid becomes one row.
-8. A photo of a cat moves 3 pixels to the left. What happens to the feature maps of the first convolution, and to the class the network gives? Name the property each one shows.
+1. A 64 by 64 grayscale image goes through eight 3 by 3 filters at stride 1, no padding, then 2 by 2 max pooling at stride 2. What is the shape after each step, how many parameters does the convolution have, and how long is the flattened row?
+
+2. Apply max pooling and average pooling in 2 by 2 blocks at stride 2 to this map. Rows: 4 0 1 5, then 0 2 3 0, then 7 1 0 0, then 2 2 6 1.
+
+3. Three layers of 5 by 5 filters, all stride 1, no pooling. What is the receptive field of a value of the third layer? How many 3 by 3 layers give the same receptive field?
+
+4. Which is true of convolution, pooling, or both? (a) Has weights that training changes. (b) Can make the grid smaller. (c) Can change the number of channels. (d) Can give the same output when the input moves by one pixel.
+
+5. What is wrong with this statement? "A CNN shrinks the image to save weights, then scales it back up to the input's size before it gives the class."
+
+6. Explain [translation invariance of softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) and translation invariance of a CNN, one sentence each.
+
+7. Draw the pipeline from memory with $N = 2$. Mark the stages that have weights, and mark where the grid becomes one row.
+
+8. A cat in a photo moves 3 pixels to the left. What happens to the feature maps of the first convolution (stride 1)? What happens to the class? Name each property.
 
 > **Answers.**
->
-> 1. The convolution gives $62 \times 62 \times 8$, since $64 - 3 + 1 = 62$. Its parameters are $(3 \times 3 \times 1 + 1) \times 8 = 80$. Pooling gives $31 \times 31 \times 8$. Flattened, that is $31 \times 31 \times 8 = 7{,}688$ numbers.
-> 2. The blocks are 4 0 0 2; 1 5 3 0; 7 1 2 2; 0 0 6 1. Max pooling gives the rows 4 5 and 7 6. Average pooling gives the rows 1.5 2.25 and 3 1.75.
-> 3. $1 + 3 \times (5 - 1) = 13$, so 13 by 13. Each 3 by 3 layer adds 2, so six layers give $1 + 6 \times 2 = 13$, the same size.
-> 4. (a) Convolution only. (b) Both: convolution a little ($n - k + 1$ without padding), pooling by half for 2 by 2 blocks at stride 2. (c) Convolution only: it gives one map per filter, while pooling keeps the number of channels. (d) Max pooling, when each largest value stays inside its block; a convolution's map moves with the input.
-> 5. A classifier never scales back up. Its fully connected end turns the flattened row into one score per class, a short list of numbers. Only networks whose output is itself an image, such as segmentation networks, scale back up, and they need a separate decoder half for it.
-> 6. For softmax: adding the same number to every logit leaves the probabilities unchanged. For a CNN: the object is recognised wherever it sits in the image.
-> 7. From top to bottom: input image, convolution, ReLU, pooling, convolution, ReLU, pooling, flatten, fully connected layers, output. The convolutions and the fully connected layers have weights; ReLU, pooling and flatten have none. The grid becomes one row at flatten.
-> 8. The feature maps move 3 pixels to the left with the cat: they are equivariant. The class stays "cat": the answer is invariant.
+> 1. After convolution: $64 - 3 + 1 = 62$, so $62 \times 62 \times 8$. After pooling: $31 \times 31 \times 8$. Parameters: $(3 \times 3 \times 1 + 1) \times 8 = 80$. Flattened row: $31 \times 31 \times 8 = 7{,}688$.
+> 2. The four blocks hold: (4, 0, 0, 2), (1, 5, 3, 0), (7, 1, 2, 2), (0, 0, 6, 1). Max pooling rows: 4, 5 then 7, 6. Average pooling rows: 1.5, 2.25 then 3, 1.75.
+> 3. Receptive field: $1 + 3 \times (5 - 1) = 13$, so 13 by 13. Each 3 by 3 layer adds 2, so six layers: $1 + 6 \times 2 = 13$.
+> 4. (a) Convolution only. (b) Both: convolution to $n - k + 1$ without padding, pooling to half for 2 by 2 at stride 2. (c) Convolution only: one map per filter. Pooling keeps the number. (d) Max pooling, when each largest value stays inside its block and nothing larger comes in. A convolution's map moves with the input (equivariant), it does not stay the same.
+> 5. A classifier never scales back up. Its fully connected end turns the flattened row into one score per class. Only networks whose output is itself an image, such as segmentation, scale back up, usually with a separate decoder half.
+> 6. Softmax: the same number added to every logit leaves the probabilities unchanged. CNN: an object is recognised wherever it sits in the image.
+> 7. Input, convolution, ReLU, pooling, convolution, ReLU, pooling, flatten, fully connected layers, output. Weights: the convolutions and the fully connected layers (the output layer included). None: ReLU, pooling, flatten. The grid becomes one row at the flatten step.
+> 8. The feature maps move 3 pixels to the left too: equivariant. The class should stay "cat": invariant.
 
 ## Figures
 
@@ -702,27 +807,27 @@ draw();
 ```
 
 ```html figure=flatten
-<svg viewBox="0 0 300 160" role="img" aria-label="Two feature maps of 2 by 2, map 1 with rows 0.5 0.75 and 0.1 0.9, map 2 with rows 0.2 0 and 0.6 0.3, are unrolled into one row of 8 numbers: 0.5, 0.75, 0.1, 0.9, 0.2, 0, 0.6, 0.3. Map 1 and the first four numbers of the row are highlighted.">
+<svg viewBox="0 0 300 168" role="img" aria-label="Two feature maps of 2 by 2, map 1 with rows 0.5 0.75 and 0.1 0.9, map 2 with rows 0.2 0 and 0.6 0.3, are unrolled into one row of 8 numbers: 0.5, 0.75, 0.1, 0.9, 0.2, 0, 0.6, 0.3. Map 1 and the first four numbers of the row are highlighted.">
   <style>.flatten-c { fill: var(--surface); stroke: var(--muted); stroke-width: 1; } .flatten-one { fill: var(--accent); fill-opacity: 0.18; stroke: var(--accent); stroke-width: 1; }</style>
   <defs><marker id="flatten-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path class="fig-arrowhead" d="M0 0 L8 4 L0 8 z"/></marker></defs>
   <text class="fig-text" x="94" y="18" text-anchor="middle">map 1</text>
-  <rect class="flatten-one" x="64.5" y="26.5" width="30" height="30"/>
-  <text class="fig-text" x="79" y="45" text-anchor="middle">0.5</text>
-  <rect class="flatten-one" x="94.5" y="26.5" width="30" height="30"/>
-  <text class="fig-text" x="109" y="45" text-anchor="middle">0.75</text>
-  <rect class="flatten-one" x="64.5" y="56.5" width="30" height="30"/>
-  <text class="fig-text" x="79" y="75" text-anchor="middle">0.1</text>
-  <rect class="flatten-one" x="94.5" y="56.5" width="30" height="30"/>
-  <text class="fig-text" x="109" y="75" text-anchor="middle">0.9</text>
+  <rect class="flatten-one" x="58.5" y="26.5" width="36" height="30"/>
+  <text class="fig-text" x="76" y="45" text-anchor="middle">0.5</text>
+  <rect class="flatten-one" x="94.5" y="26.5" width="36" height="30"/>
+  <text class="fig-text" x="112" y="45" text-anchor="middle">0.75</text>
+  <rect class="flatten-one" x="58.5" y="56.5" width="36" height="30"/>
+  <text class="fig-text" x="76" y="75" text-anchor="middle">0.1</text>
+  <rect class="flatten-one" x="94.5" y="56.5" width="36" height="30"/>
+  <text class="fig-text" x="112" y="75" text-anchor="middle">0.9</text>
   <text class="fig-text" x="206" y="18" text-anchor="middle">map 2</text>
-  <rect class="flatten-c" x="176.5" y="26.5" width="30" height="30"/>
-  <text class="fig-note" x="191" y="45" text-anchor="middle">0.2</text>
-  <rect class="flatten-c" x="206.5" y="26.5" width="30" height="30"/>
-  <text class="fig-note" x="221" y="45" text-anchor="middle">0</text>
-  <rect class="flatten-c" x="176.5" y="56.5" width="30" height="30"/>
-  <text class="fig-note" x="191" y="75" text-anchor="middle">0.6</text>
-  <rect class="flatten-c" x="206.5" y="56.5" width="30" height="30"/>
-  <text class="fig-note" x="221" y="75" text-anchor="middle">0.3</text>
+  <rect class="flatten-c" x="170.5" y="26.5" width="36" height="30"/>
+  <text class="fig-note" x="188" y="45" text-anchor="middle">0.2</text>
+  <rect class="flatten-c" x="206.5" y="26.5" width="36" height="30"/>
+  <text class="fig-note" x="224" y="45" text-anchor="middle">0</text>
+  <rect class="flatten-c" x="170.5" y="56.5" width="36" height="30"/>
+  <text class="fig-note" x="188" y="75" text-anchor="middle">0.6</text>
+  <rect class="flatten-c" x="206.5" y="56.5" width="36" height="30"/>
+  <text class="fig-note" x="224" y="75" text-anchor="middle">0.3</text>
   <path class="fig-line" d="M150.5 74 L150.5 104" marker-end="url(#flatten-arrow)"/>
   <rect class="flatten-one" x="14.5" y="110.5" width="34" height="28"/>
   <text class="fig-text" x="31" y="128" text-anchor="middle">0.5</text>
@@ -740,7 +845,7 @@ draw();
   <text class="fig-note" x="235" y="128" text-anchor="middle">0.6</text>
   <rect class="flatten-c" x="252.5" y="110.5" width="34" height="28"/>
   <text class="fig-note" x="269" y="128" text-anchor="middle">0.3</text>
-  <text class="fig-note" x="150" y="156" text-anchor="middle">one row: 2 x 2 x 2 = 8 numbers</text>
+  <text class="fig-note" x="150" y="156" text-anchor="middle">one row of 8 numbers</text>
 </svg>
 ```
 
