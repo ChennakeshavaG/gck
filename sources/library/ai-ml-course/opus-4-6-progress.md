@@ -157,7 +157,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-03: week page and link check
 - [x] introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof
 - [x] introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples
-- [ ] introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior
+- [x] introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior
 - [x] introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts
 - [x] introduction-to-statistical-methods/week-04/05-conditional-independence
 - [ ] introduction-to-statistical-methods/week-04: week page and link check

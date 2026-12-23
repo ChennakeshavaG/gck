@@ -1,33 +1,56 @@
 ---
-title: "[Draft] Prior, likelihood, posterior and evidence: Bayes' theorem for a hypothesis"
+title: "Prior, likelihood, posterior and evidence: Bayes' theorem for a hypothesis"
 date: 2026-11-21
-description: "The four names machine learning gives the parts of Bayes' theorem, what each one measures, why the posteriors of competing hypotheses add to 1, and how one word in an email moves the chance that it is spam from 30% to 77%."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The names machine learning gives the parts of Bayes' theorem, what each measures, why posteriors add to 1, one word moving the chance of spam from 30 to 77 percent, and choosing a hypothesis with MAP or maximum likelihood."
 ---
 
-A classifier gives each new case a class, such as spam or not spam for an email, from what is observed about it ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) is one way to make that choice: it turns the chance of the observation under each class into the chance of each class given the observation. Machine learning has a name for each part of the theorem, and the Naive Bayes classifier of week 5 is written in these names.
+A [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) gives a new case a [class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), such as spam or not spam, from what is observed about it. The observations are the [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). The question is: given the features, which class is most probable?
 
-## The same theorem with new names
+[Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) turns that question around. From the chance of the observation under each class, it gives the chance of each class given the observation. Machine learning names each part of the theorem. The Naive Bayes classifier is written in those names. This post works through them, mainly with one example, an email containing the word "offer".
 
-Bayes' theorem answers one kind of question: several explanations could be true, something has been observed, and the question is how probable each explanation is now. An email arrives that contains the word "offer". One explanation is "this email is spam", the other is "this email is not spam". Each is a **hypothesis** $H$: a statement that may be true or false, whose probability is wanted. A statement already known to be true, such as "the email contains offer", has no probability left to find, so it does not count as a hypothesis. What was observed is called the **evidence** $E$.
+## The four names
 
-For one hypothesis $H$ and the evidence $E$, the theorem reads
+Suppose you are building a spam filter. An email arrives containing the word "offer". Two explanations could be true: the email is spam, or it is not spam. You have data on how often each explanation produces an email like this one. Bayes' theorem tells you how probable each explanation is, now that you have seen the evidence.
+
+A **hypothesis** $H$ is a statement that may be true or false, whose probability you want to find. "This email is spam" is a hypothesis. A statement already known to be true, like "the email contains offer", is not one: there is no probability left to find. The **evidence** $E$ is what was observed.
+
+The theorem needs $P(H) > 0$ and $P(E) > 0$, the same [conditions as the general form](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/):
 
 $$
-P(H \mid E) = \frac{P(E \mid H)\,P(H)}{P(E)}
+P(H \mid E)
+= \frac{P(E \mid H)\,P(H)}{P(E)}
 $$
 
-This is the formula of [Bayes' theorem: turning a conditional probability round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/), $P(E_i \mid A)$, with the hypothesis $E_i$ renamed $H$ and the observed event $A$ renamed $E$. The letter $E$ changes role: there it named a hypothesis, here it names the evidence.
+Each part has a name.
 
 ```figure
 parts
-Bayes' theorem for a hypothesis H and evidence E. The posterior, filled, is what the theorem computes; the other three parts are what it is computed from.
+The formula with each part boxed and named. The posterior, filled, is what the theorem computes.
 ```
 
-The **prior** $P(H)$ is the probability of the hypothesis before the evidence is seen. The **likelihood** $P(E \mid H)$ is the probability of the evidence if the hypothesis is true; it measures how well the hypothesis explains the evidence, since a hypothesis under which $E$ is common explains seeing $E$ well. The **posterior** $P(H \mid E)$ is the probability of the hypothesis after the evidence is seen, and it is what Bayes' theorem computes. The numerator still reverses the condition: the posterior has $H$ given $E$, the likelihood $E$ given $H$.
+**Prior**, $P(H)$: the probability of the hypothesis before the evidence is seen. In the spam example, the fraction of all emails that are spam, before you look at any words.
 
-The **evidence probability** $P(E)$, often called simply the evidence, is the probability of the evidence over all the hypotheses together. With hypotheses $H_1, \dots, H_n$ that do not overlap and together cover $E$, it comes from [total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), $P(E) = \sum_j P(E \mid H_j)\,P(H_j)$, so it does not depend on which hypothesis sits in the numerator: it is the same number for every one of them. Dividing by it scales the numerators so that the posteriors add to 1, and for that reason it is called a **normalising constant**. A weighted load balancer does the same with its weights: servers weighted 3 and 1 get $\frac{3}{4}$ and $\frac{1}{4}$ of the traffic, each weight divided by the total. The weights here are the numerators $P(E \mid H_j)\,P(H_j)$; the priors already add to 1 and need no dividing.
+**Likelihood**, $P(E \mid H)$: the probability of the evidence if the hypothesis is true. It measures how well the hypothesis explains the evidence. If $E$ is common under $H$, then seeing $E$ is no surprise.
 
-Two of the problems of [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/), in these names:
+**Posterior**, $P(H \mid E)$: the probability of the hypothesis after the evidence is seen. This is what the theorem computes.
+
+**Evidence probability**, $P(E)$, often called just "the evidence": the probability of the evidence over all hypotheses together. When the hypotheses $H_1, \dots, H_n$ do not overlap and together cover $E$, the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) gives it:
+
+$$
+P(E) = \sum_{j=1}^{n}
+  P(E \mid H_j)\,P(H_j)
+$$
+
+This is the same number whichever hypothesis is on top of the fraction. Dividing by it scales the tops so the posteriors add to 1. For that reason it is called a **normalising constant**.
+
+An analogy: a weighted load balancer that sends traffic to two servers weighted 3 and 1 gives them $\frac{3}{4}$ and $\frac{1}{4}$ of the traffic, each weight over the total. The weights here are the tops $P(E \mid H_j)\,P(H_j)$, not the priors themselves. The priors over all cases already add to 1 on their own.
+
+Notice the reversal. The posterior is $H$ given $E$: the probability of the hypothesis, given what was observed. The likelihood is $E$ given $H$: the probability of the observation, given the hypothesis. Same letters, opposite direction.
+
+### Naming the parts of problems you have seen
+
+The flu and rash problem and the spam filter from the [word problems post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) are the same theorem under these names. As a reminder for the flu problem: 90 percent of sick children have flu, 10 percent have measles, with no other illness possible. A rash appears with probability 0.08 for flu and 0.95 for measles.
 
 | Part | Flu | Filter |
 | --- | --- | --- |
@@ -38,100 +61,123 @@ Two of the problems of [Bayes' theorem worked](/library/ai-ml-course/semester-1/
 | $P(E)$ | 0.167 | 0.52 |
 | posterior | 0.431 | $\frac{5}{104}$ |
 
-When the hypothesis is a class, its prior is how common the class is, which is also called the **base rate**. In the rash example of [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) the base rate weighs nearly as much as the evidence, which is why flu keeps a posterior of 0.431.
+The prior is sometimes called the **base rate** when the hypothesis is a class. It is how common the class is in the population. In the flu problem, the base rate weighs nearly as much as the evidence: flu is 9 times as common as measles, while a rash is about 12 times as likely with measles. Those two forces partly cancel, leaving flu with a posterior of 0.431.
 
-The word "hypothesis" has a second sense in machine learning. In [The words of the textbook](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/) a hypothesis $h$ is a candidate function from input to prediction, one member of the hypothesis space. Here $H$ is a single statement that is true or false. The same formula scores both, and the training-data form further down uses the function sense.
+### Two senses of "hypothesis"
+
+The word "hypothesis" has a different meaning [in the textbook sense](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/): a candidate function $h$ that maps an input to a prediction, one member of the hypothesis space. Here, $H$ is simply one statement, true or false. The same formula scores both. The training-data form below uses the function sense.
 
 ## Posterior or likelihood
 
-$P(H \mid E)$ can be read as the probability that the hypothesis is correct, given the evidence. That reading is right, and it is the posterior. The likelihood is the reverse conditional, $P(E \mid H)$: the probability of the evidence, given the hypothesis. The two hold the same letters, so they are easy to swap. On a table of counts they are shares of different groups.
+Can $P(H \mid E)$ be read as the probability that the hypothesis is correct, given the evidence? Yes, and that is exactly what the posterior is. The likelihood, $P(E \mid H)$, is the reverse: the probability of the evidence if the hypothesis is true.
+
+Because the same two letters appear in both, it is easy to swap them. A table of counts makes the difference concrete: likelihoods and posteriors are shares of different groups.
 
 ```figure
 rowcol
-1,000 sick children, 900 with flu and 100 with measles. The same two cells, 72 and 95, give the likelihoods when divided by their row totals and the posteriors when divided by their column total. The likelihoods add to 1.03; the posteriors add to 1.
+One thousand sick children: likelihoods as shares of rows, posteriors as shares of the rash column.
 ```
 
-A likelihood is not a probability of the hypothesis. The likelihoods of the two hypotheses are shares of two different rows, so nothing makes them add to 1: for flu and measles they add to 1.03, and for the spam filter further down they add to 0.9. What does add to 1 is one row: of the 900 children with flu, 72 have a rash and 828 do not, and $0.08 + 0.92 = 1$. A large likelihood says that a hypothesis explains the evidence well. Whether the hypothesis is probable depends on its prior as well, which is why flu, with the small likelihood, still has a posterior of 0.431.
+The same two cells, 72 and 95, give both. Over their row totals, 900 and 100, they are the likelihoods 0.08 and 0.95. Over the rash column total, 167, they are the posteriors 0.431 and 0.569.
+
+A likelihood is not a probability of the hypothesis. Likelihoods of different hypotheses are shares of different rows, and there is no reason they should add to 1. For flu and measles, $0.08 + 0.95 = 1.03$. In the "offer" filter below, $0.8 + 0.1 = 0.9$. What does add to 1 is one row: of the 900 flu children, 72 have a rash and 828 do not, so $0.08 + 0.92 = 1$.
+
+A large likelihood means the hypothesis explains the evidence well. But whether the hypothesis is probable depends on the prior too. Flu has the smaller likelihood and still ends up with a posterior of 0.431, because its base rate is so high.
 
 ## The posteriors add to 1
 
-For hypotheses $H_1, \dots, H_n$ that are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), so that no two can be true together, and cover the evidence, so that every outcome in $E$ lies in exactly one of them, the posteriors add to 1:
+When the hypotheses $H_1, \dots, H_n$ are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) (no two true at the same time), every outcome in $E$ belongs to exactly one of them, and $P(E) > 0$, the posteriors add to 1:
 
 $$
 \sum_{i=1}^{n} P(H_i \mid E) = 1
 $$
 
-The reason is that the denominator is the sum of all the numerators:
+The reason is that the denominator $P(E)$ is the sum of all the numerators:
 
 $$
 \begin{aligned}
-&\textstyle\sum_i P(E \mid H_i)\,P(H_i) \\
-&\quad = \textstyle\sum_i P(H_i \cap E) \\
-&\quad = P(E)
+&\textstyle\sum_i
+  P(E \mid H_i)\,P(H_i) \\
+&\quad= \textstyle\sum_i
+  P(H_i \cap E) \\
+&\quad= P(E)
 \end{aligned}
 $$
 
-The first step is the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) on each term. The second holds because the pieces $H_i \cap E$ do not overlap and together make up $E$, so their probabilities add to $P(E)$; [the proof of Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) takes this step in full. Every posterior is its numerator divided by this same $P(E)$, so the posteriors add to $\frac{P(E)}{P(E)} = 1$. In the lower panel of the figure the rash column is cut into two shares, 0.431 and 0.569, and nothing is left over.
+The first step applies the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) to each term. The second step uses the fact that the pieces $H_i \cap E$ do not overlap and together make up $E$, so their probabilities add, [as shown in the proof](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/).
 
-The condition is usually stated as "mutually exclusive and exhaustive": the hypotheses fill the whole sample space, the set of all possible outcomes, with no overlap. That is enough, and covering $E$ is enough too, as in the proof. If two hypotheses overlap, a case in both is counted twice and the sum can pass 1. If they leave part of $E$ uncovered, such as a third disease left off the list, the sum falls short of 1.
+Each posterior is its numerator over the same $P(E)$, so the sum is $\frac{P(E)}{P(E)} = 1$. In the figure above, the rash column splits into 0.431 and 0.569, nothing left over.
 
-A classifier fits this exactly. Its hypotheses are the classes $C_1, \dots, C_n$, and its evidence is the feature vector $X$, the features of one case, one row of the data, written as a vector. [From operations to groups](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/) uses the same name for a column, one feature over every row; here it means a row. The classes are mutually exclusive and exhaustive, since every email is spam or not spam and never both, so
+This is often stated as "mutually exclusive and exhaustive": the hypotheses fill the whole [sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), with no overlap. That is enough, but it is more than needed: covering $E$ is enough.
 
-$$
-\sum_{i=1}^{n} P(C_i \mid X) = 1
-$$
+What goes wrong otherwise? If the hypotheses cover $E$ but two of them overlap inside it, some cases are counted twice. The numerator products add to more than $P(E)$, and the sum of posteriors passes 1. If they do not overlap but part of $E$ is uncovered, say a third disease is left off the list, then with the true $P(E)$ in the denominator the sum falls short of 1.
 
-with $P(X)$ as the normalising constant.
+For a classifier, the hypotheses are the classes $C_1, \dots, C_n$, and the evidence is the **feature vector** $X$: the features of one case, one row of the data. (The [maths post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups/) uses the name "feature vector" for a column, one feature over every row. Here it is a row.) The classes are mutually exclusive and exhaustive, since every email is spam or not spam, never both. So $\sum_i P(C_i \mid X) = 1$, and $P(X)$ is the normalising constant.
 
-## A spam filter and the word "offer"
+## Worked example: a spam filter and "offer"
 
-A spam filter's numbers are counted from a training corpus, a collection of past emails already labelled spam or not spam ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). Call spam $H_1$, not spam (also called [ham](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)) $H_2$, and "contains the word offer" $E$. The corpus gives:
+The numbers below are counted from a [training corpus](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/), past emails already labelled spam or not. Let $H_1$ be spam and $H_2$ be not spam, also called [ham](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). Let $E$ be "contains the word offer".
 
-- $P(H_1) = 0.3$: 30% of all emails are spam.
-- $P(H_2) = 0.7$: the rest, since there are only two classes.
-- $P(E \mid H_1) = 0.8$: 80% of spam emails contain "offer".
-- $P(E \mid H_2) = 0.1$: 10% of other emails contain it.
+- $P(H_1) = 0.3$: 30 percent of all emails are spam.
+- $P(H_2) = 0.7$: the rest. Only two classes.
+- $P(E \mid H_1) = 0.8$: 80 percent of spam contains "offer".
+- $P(E \mid H_2) = 0.1$: 10 percent of other email does.
 
-The question is the probability that an email is spam given that it contains "offer", which is $P(H_1 \mid E)$, a posterior. Work it out before reading on.
+What is the chance that this email is spam, given that it contains "offer"? That is $P(H_1 \mid E)$, a posterior. Try working it out before reading on.
 
-[Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) also had a spam problem with the word "offer", but a different one: two features, "offer" with probability 0.6 and a suspicious link with 0.4, independent over all mail, used to practise independent events. The two problems share only the word. That post also has a 0.24, the chance that an email holds both "offer" and a link; the 0.24 below is a different number, the chance that an email is spam and holds "offer".
+This is not the same as the [other "offer" problem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/). In that problem, "offer" and "suspicious link" are two independent features across all email, with probabilities 0.6 and 0.4; the 0.24 there is an email that holds both. The 0.24 here is an email that is spam and holds "offer".
 
 ```figure
 emails
-1,000 emails at the filter's numbers, one square for every 10. Filled squares contain "offer": 24 of the 30 spam squares and 7 of the 70 others. Of the 31 filled squares, 24 are spam.
+One thousand emails, one square for every ten. Filled squares contain the word offer.
 ```
 
-The denominator is $P(E)$, by total probability:
+The figure shows the answer: 24 of the 31 filled squares are spam, so the posterior is 24 out of 31. Here is the calculation.
+
+Start with the denominator, by total probability:
 
 $$
 \begin{aligned}
 P(E) &= P(E \mid H_1)\,P(H_1) \\
-&\quad + P(E \mid H_2)\,P(H_2) \\
-&= 0.8 \times 0.3 + 0.1 \times 0.7 \\
-&= 0.24 + 0.07 = 0.31
+&\quad+ P(E \mid H_2)\,P(H_2) \\
+&= 0.8 \times 0.3 \\
+&\quad+ 0.1 \times 0.7 \\
+&= 0.24 + 0.07 \\
+&= 0.31
 \end{aligned}
 $$
 
-and the posterior is
+Then the posterior:
 
 $$
 \begin{aligned}
-P(H_1 \mid E) &= \frac{P(E \mid H_1)\,P(H_1)}{P(E)} \\
-&= \frac{0.24}{0.31} = \frac{24}{31} \\
-&\approx 0.774
+P(H_1 \mid E)
+  &= \frac{P(E \mid H_1)\,P(H_1)}
+          {P(E)} \\
+  &= \frac{0.24}{0.31}
+   = \frac{24}{31} \\
+  &\approx 0.774
 \end{aligned}
 $$
 
-The other posterior is $P(H_2 \mid E) = \frac{7}{31} \approx 0.226$, and the two add to 1.
+The other posterior is $P(H_2 \mid E) = \frac{7}{31} \approx 0.226$. The two add to 1.
+
+One word moved the probability of spam from 0.3 to about 0.774.
 
 ```figure
 update
-The calculation drawn on one bar whose whole length is 1. Each part is multiplied by its likelihood, which leaves 0.31 of the bar, then divided by 0.31 so the parts fill the bar again. Spam grows from 0.3 to 0.774.
+Three bars showing how the prior is updated. The first bar is the prior, the second is after multiplying by the likelihoods, and the third is after dividing by the evidence.
 ```
 
-The prior of 30% becomes a posterior of 77%. What moves it is the ratio of the two likelihoods, $0.8 / 0.1 = 8$: the word "offer" turns up eight times as often in spam as in other email. The odds of spam are its probability over the probability of not spam: 0.3 to 0.7 before the evidence, written 3 to 7, and 24 to 7 after it, eight times as much.
+What drives the change is the ratio of the likelihoods: $0.8 / 0.1 = 8$. The word "offer" turns up eight times as often in spam as in other email. That is not the same as saying "eight times as likely to be spam".
 
-The demo draws the 1,000 emails at these numbers, and its three sliders set the prior and the two likelihoods. Spam squares are blue and fill the grid from the left; the others are orange. Bright squares contain "offer" and dim ones do not. The posterior is the share of blue among the bright squares. The squares are rounded to whole emails, so at very small settings their count can differ a little from the posterior printed above them. Before moving anything, predict: with the prior pushed down to 1% and the likelihoods left at 0.8 and 0.1, is an email with "offer" more likely spam or not?
+The [**odds**](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) of spam are its probability over the probability of not spam. Before the evidence, the odds are 0.3 to 0.7, written 3 to 7. After, they are 24 to 7: eight times as much. For two hypotheses, the odds after equal the odds before times the ratio of the likelihoods, because $P(E)$ cancels.
+
+### Trying the numbers yourself
+
+The demo below shows 1,000 emails, one small square each. Three sliders control the prior $P(\text{spam})$, the likelihood $P(\text{offer} \mid \text{spam})$, and $P(\text{offer} \mid \text{not spam})$, each from 0.01 to 0.99. Spam squares are blue, filling from the left; the rest are orange. Bright squares contain "offer", dim ones do not. The posterior is the share of blue among the bright squares. Because squares are rounded to whole emails, at very small settings the count can differ a little from the printed posterior.
+
+Before moving anything, predict: with the prior pushed down to 1 percent and the likelihoods left at 0.8 and 0.1, is an email with "offer" more likely spam or not?
 
 ```js canvas title="Prior and likelihoods on 1,000 emails" size=340x420 hide-code
 // 1,000 emails, one small square each. The three sliders set the prior
@@ -252,78 +298,208 @@ addListener(window, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 //
 draw();
 ```
 
-At a prior of 1% the posterior falls to about 0.075: of 1,000 emails, 8 spam emails contain "offer" against 99 others. Spam is so rare that the few false alarms among the many good emails outnumber the hits, even with a strong word. Moving $P(\text{offer} \mid \text{not spam})$ up to equal $P(\text{offer} \mid \text{spam})$ makes the word worthless: both kinds of email contain it equally often, and the posterior falls back to the prior. A prior of 0.5 with likelihoods 0.99 and 0.05 gives the numbers of the filter in [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/), where an email flagged as spam is spam with probability about 0.95.
+At a prior of 1 percent the posterior is about 0.075. There are roughly 8 spam emails with "offer" against 99 others with it. Spam is so rare that false alarms among the many good emails outnumber the hits.
+
+Now try moving $P(\text{offer} \mid \text{not spam})$ up to equal $P(\text{offer} \mid \text{spam})$. The word becomes worthless: the posterior equals the prior, because both hypotheses explain the evidence equally well.
+
+One more setting to try: prior 0.5, likelihoods 0.99 and 0.05. This is the [flagged-email filter from the word problems](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/). A flagged email is spam with probability about 0.95.
 
 ## The training-data form
 
-Machine learning often writes the theorem with $h$ and $D$:
+When the hypothesis is a candidate model and the evidence is the training data, the same theorem appears in a different notation:
 
 $$
-P(h \mid D) = \frac{P(D \mid h)\,P(h)}{P(D)}
+P(h \mid D)
+= \frac{P(D \mid h)\,P(h)}{P(D)}
 $$
 
-Here $h$ is a hypothesis in the function sense, one candidate model, and $D$ is the training data. $P(h)$ is the prior of $h$, its probability before the training data is seen. $P(D \mid h)$ is the likelihood of the training data: how probable this data would be if $h$ were the right hypothesis. $P(h \mid D)$ is the posterior of $h$ given the training data. $P(D)$ is the evidence, also called the marginal probability of the data. The table of past weather in [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) is such a $D$.
+Here $h$ is a [hypothesis in the function sense](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/), one candidate model. $D$ is the training data. $P(h)$ is the prior, the belief about $h$ before the data is seen. $P(D \mid h)$ is the likelihood, how probable this data would be if $h$ were right. $P(h \mid D)$ is the posterior. $P(D)$ is the evidence probability, also called the marginal probability of the data.
 
-A **joint probability** is the chance of two or more events together, such as $P(\text{spam} \cap \text{offer}) = 0.24$; that post writes one with a comma, as $P(\text{Sunny}, \text{Yes})$. A **marginal probability** is the chance of one event over all cases of the others: $P(\text{offer}) = 0.24 + 0.07 = 0.31$ counts the emails with "offer", spam or not. On a table of counts a marginal probability is a row or column total over the grand total, and the name comes from those totals, written in the margins of the table. In the emails figure it is the 31 filled squares of 100.
+An example of $D$: the [table of past weather](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) used to predict whether a player will play.
 
-Since $P(D)$ is the same for every $h$, it is often dropped:
+Two related terms come up here. The **joint probability** is the chance of two or more events together: $P(\text{spam} \cap \text{offer}) = 0.24$. The table-of-counts post writes it with a comma, as in $P(S, Y)$ for a sunny day on which they played. The **marginal probability** is the chance of one event over all cases of the others: $P(\text{offer}) = 0.24 + 0.07 = 0.31$, spam or not. On a table of counts, it is a row or column total divided by the grand total. The name comes from the totals written in the margins of such tables. In the email figure, the 31 filled squares out of 100 are the marginal probability of "offer".
+
+Because $P(D)$ is the same for every $h$, it is often dropped:
 
 $$
-P(h \mid D) \propto P(D \mid h)\,P(h)
+P(h \mid D) \propto
+  P(D \mid h)\,P(h)
 $$
 
-The sign $\propto$ reads "is proportional to": the two sides are equal up to one factor, here $\frac{1}{P(D)}$, that is the same for every $h$. So to find the most probable hypothesis, only the numerators need comparing. For the spam filter, 0.24 for spam against 0.07 for not spam picks spam without working out 0.31, and dividing both by 0.31 would not change which is larger. [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) uses this on a table of past data.
+The symbol $\propto$ means "is proportional to": equal up to one factor, here $\frac{1}{P(D)}$, that is the same for every $h$.
+
+To find the most probable hypothesis, you only need to compare the numerators. In the spam filter, 0.24 against 0.07 picks spam without ever computing 0.31. Dividing both numbers by the same positive number does not change their order. This shortcut is [used on past data in the table-of-counts post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
+
+## Choosing one hypothesis: MAP and maximum likelihood
+
+Often one hypothesis must be picked from a set of candidates. Let $\mathcal{H}$ be a finite set of candidates (not to be confused with the single statement $H$). The notation $\arg\max$ returns the $h$ at which an expression is largest. It returns a hypothesis, not a probability.
+
+The **maximum a posteriori (MAP)** hypothesis is the most probable one given the data. "A posteriori" means "after the evidence":
+
+$$
+\begin{aligned}
+h_{MAP}
+  &= \arg\max_{h \in \mathcal{H}}
+     P(h \mid D) \\
+  &= \arg\max_{h \in \mathcal{H}}
+     \frac{P(D \mid h)\,P(h)}
+          {P(D)} \\
+  &= \arg\max_{h \in \mathcal{H}}
+     P(D \mid h)\,P(h)
+\end{aligned}
+$$
+
+The second line is Bayes' theorem. The third drops $P(D)$, which is the same positive number for every $h$ and so cannot change which one wins.
+
+If every candidate has the same prior, $P(h_i) = P(h_j)$ for all $i, j$, then the prior is also one common factor and can be dropped. What remains is the **maximum likelihood (ML)** hypothesis:
+
+$$
+h_{ML} = \arg\max_{h \in \mathcal{H}}
+  P(D \mid h)
+$$
+
+ML here stands for maximum likelihood, not machine learning. ML can be computed whatever the priors are: it ignores them. It asks which hypothesis explains the data best. MAP asks which hypothesis is most probable. When all priors are equal, the two rules always make the same choice. When priors are unequal, they can differ.
+
+### Where they differ: what caused the fire
+
+A building had a fire. One of exactly two causes is responsible: $h_1$, a short circuit (prior 0.8), or $h_2$, a gas explosion (prior 0.2). The probability of a fire is 0.30 given a short circuit and 0.95 given an explosion. $D$ is the observation that there was a fire.
+
+Which cause does each rule pick? Work it out before reading on.
+
+| | $h_1$ | $h_2$ |
+| --- | --- | --- |
+| prior | 0.8 | 0.2 |
+| likelihood | 0.30 | 0.95 |
+| product | 0.24 | 0.19 |
+
+```figure
+mapml
+Two blocks, one for each cause. Width is the prior, height is the likelihood, area is likelihood times prior.
+```
+
+ML picks the explosion, because $0.95 > 0.30$: the explosion explains a fire better. MAP picks the short circuit, because $0.24 > 0.19$: once you account for how common each cause is, the short circuit is more probable overall.
+
+The posteriors are $\frac{0.24}{0.43} \approx 0.558$ and $\frac{0.19}{0.43} \approx 0.442$ (from $0.24 + 0.19 = 0.43$).
+
+Why does MAP disagree? A fire is about 3.2 times as likely with an explosion ($0.95 / 0.30$), but a short circuit is 4 times as common ($0.8 / 0.2$). Four beats 3.2.
+
+With equal priors of 0.5, the products would be 0.15 and 0.475, and both rules would pick the explosion.
+
+### Where they agree with unequal priors
+
+They do not always disagree when priors are unequal. In the "offer" filter at a prior of 0.3: ML picks spam ($0.8 > 0.1$), and MAP picks spam too ($0.24 > 0.07$). The likelihood ratio, 8, is large enough to outweigh the prior, which favours not spam by 7 to 3.
+
+At a prior of 1 percent, though, they split: ML still picks spam, but MAP picks not spam ($0.008 < 0.099$). That is the demo setting above.
+
+In the rash problem: ML picks measles (likelihood 0.95), and so does MAP ($0.095 > 0.072$). The likelihood ratio is large enough to overcome the prior.
+
+The [Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) uses the MAP rule, with classes as the hypotheses. Maximum likelihood is also a way to [choose a model's weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/): those that make the observed labels most likely.
+
+### What the Bayesian way of learning brings
+
+The Bayesian approach combines prior knowledge with the data. Two things are needed: a prior for each hypothesis, and for each hypothesis a distribution over the data, which gives $P(D \mid h)$.
+
+One benefit goes beyond picking a single winner. A new case can be classified by several hypotheses together, with each prediction weighted by its posterior.
+
+<details class="answers">
+<summary>Deeper: weighing all the hypotheses</summary>
+
+Three candidate models, the only ones, have posteriors 0.4, 0.3, and 0.3. Each gives a definite class for a new email: the first says spam, the other two say not spam.
+
+MAP alone picks the first model, so the answer is spam. But weighted by posteriors: spam gets 0.4, not spam gets $0.3 + 0.3 = 0.6$. So the weighted answer is not spam.
+
+The most probable hypothesis need not give the most probable class.
+
+</details>
 
 ## Where this leads
 
-These four names are the words of the Naive Bayes classifier, used in spam filtering, sentiment analysis (deciding whether a review is positive or negative), sorting documents into categories and medical diagnosis. [Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) introduces it, and [The Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) of week 5 builds it.
+These are the words of the Naive Bayes classifier. Its uses include spam filtering, sentiment analysis (is a review positive or negative?), sorting documents into categories, and medical diagnosis. It is introduced with [conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) and built in the [Naive Bayes post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/).
 
 ## One theorem, many letters
 
-Each form of the theorem uses its own letters for the same two roles, the hypothesis and the evidence. Each row writes the posterior of one form:
+The posts write the same theorem in different letters. The table below collects them. In every case, the left side of the bar is the hypothesis and the right side is the evidence.
 
 | Form | The posterior |
 | --- | --- |
 | week 3 | $P(A_i \mid B)$ |
-| post 01, managers in 02 | $P(E_i \mid A)$ |
-| spam filter in 02 | $P(B^c \mid A)$ |
+| the proof, managers | $P(E_i \mid A)$ |
+| flagged email | $P(B^c \mid A)$ |
 | four names | $P(H \mid E)$ |
 | training data | $P(h \mid D)$ |
 | classes | $P(C_i \mid X)$ |
 | features | $P(Y \mid X_1, \dots, X_n)$ |
 
-Two letters change role. $E$ is a hypothesis in post 01 and the evidence in this form. $B$ is the evidence in week 3, but in the spam filter of post 02 it is the hypothesis "spam", with $A$, "flagged", as the evidence. Read a formula by role: in the posterior, the letter before the bar is the hypothesis and the letter after it is the evidence. The last row is the form of [Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) and week 5: $Y$ is the class (one class is written $Y = y_k$), and $X_1, \dots, X_n$ are the separate features that make up the feature vector $X$.
+Week 3 refers to the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) and its letters. The proof refers to the [Bayes' theorem post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/). Managers and the flagged email are from the [word problems post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/).
+
+Notice how letters change roles: $E$ is a hypothesis in the proof but the evidence here. $B$ is the evidence in week 3 but the hypothesis "spam" in the flagged email problem, with $A$ ("flagged") as the evidence. $D$ is "defective" or "ill" in the word problems but the training data here. The way to read any form is by role: before the bar, the hypothesis; after the bar, the evidence.
+
+The last row is the form used for [conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) and [Naive Bayes](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/). $Y$ is the class (one class written $Y = y_k$), and $X_1, \dots, X_n$ are the separate features making up $X$.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $H$ | "H": the hypothesis; $H_1, \dots, H_n$ the competing ones |
+| $E$ | "E": the evidence, what was observed |
+| $P(H)$ | "probability of H": prior |
+| $P(E \mid H)$ | "probability of E given H": likelihood |
+| $P(H \mid E)$ | "probability of H given E": posterior |
+| $P(E)$ | "probability of E": evidence probability, normalising constant |
+| $h$, $D$ | "h", "D": one candidate model, the training data |
+| $\propto$ | "is proportional to": equal up to one common factor |
+| $\mathcal{H}$ | "script H": the set of candidate hypotheses |
+| $\arg\max$ | "arg max": the candidate at which the expression is largest |
+| $h_{MAP}$ | "h MAP": candidate with the largest posterior |
+| $h_{ML}$ | "h ML": candidate with the largest likelihood |
+| $C_i$, $X$ | "C i", "X": a class, the feature vector of one case |
 
 ## What to remember
 
-- Prior $P(H)$: belief in the hypothesis before the evidence. Likelihood $P(E \mid H)$: how probable the evidence is if the hypothesis is true. Posterior $P(H \mid E)$: belief after the evidence. Evidence $P(E)$: the probability of the evidence over all hypotheses, the same for each.
+- **Prior**: before the evidence. **Likelihood**: how probable the evidence is if the hypothesis is true. **Posterior**: after the evidence. **Evidence probability**: over all hypotheses, the same for each.
 - The posterior is the probability that the hypothesis is right, given the evidence. The likelihood is the reverse conditional.
-- Likelihoods of different hypotheses need not add to 1. Posteriors of mutually exclusive hypotheses that cover the evidence do, because $P(E)$ is the sum of the numerators.
-- When the hypothesis is a class, the prior is the base rate. A small base rate can keep the posterior small even when the evidence points strongly.
-- "Offer": a prior of 0.3 becomes a posterior of $\frac{24}{31} \approx 0.774$.
-- $P(h \mid D) \propto P(D \mid h)\,P(h)$: to pick the most probable hypothesis, compare the numerators.
+- Likelihoods of different hypotheses need not add to 1. Posteriors do, when the hypotheses are mutually exclusive and cover the evidence, because $P(E)$ is the sum of the numerators.
+- Class as hypothesis: the prior is the base rate. A small one can keep the posterior small even when the evidence points strongly.
+- "Offer": prior 0.3, posterior $\frac{24}{31} \approx 0.774$.
+- $P(h \mid D) \propto P(D \mid h)\,P(h)$: compare the numerators.
+- MAP: largest likelihood times prior. ML: largest likelihood. Same choice when all priors are equal, can differ otherwise.
 
 ## Test yourself
 
-1. A filter learns from its corpus that 20% of emails are spam, that 50% of spam contains the word "free", and that 5% of other emails do. Find the probability that an email containing "free" is spam.
-2. In the managers example, take $H$ as "Z becomes manager" and $E$ as "the bonus scheme is introduced". Name the prior, the likelihood, the evidence probability and the posterior, with their values.
+1. 20 percent of emails are spam, 50 percent of spam contains "free", and 5 percent of other emails do. What is the chance that an email containing "free" is spam?
+
+2. The [managers example](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/): $H$ is "Z becomes manager", $E$ is "the bonus scheme is introduced". X, Y, Z are appointed with probabilities $\frac{4}{9}$, $\frac{2}{9}$, $\frac{1}{3}$. Each introduces the bonus with probability $\frac{3}{10}$, $\frac{1}{2}$, $\frac{4}{5}$ respectively. Name the prior, likelihood, evidence probability and posterior, and give each a value.
+
 3. Find the error: "The likelihoods $P(\text{offer} \mid \text{spam}) = 0.8$ and $P(\text{offer} \mid \text{not spam}) = 0.1$ add to 0.9, not 1, so one of them is wrong."
-4. Three classes have priors 0.5, 0.3 and 0.2, and the evidence has likelihoods 0.1, 0.4 and 0.3 under them. Which class is most probable? Answer without working out $P(E)$, then find its posterior.
-5. In the binary channel of [week 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/), $P(\text{1 sent} \mid \text{1 received})$ is $0.95 \times 0.4$ divided by $0.44$. Which number is the prior, which the likelihood, and which the evidence probability?
-6. Draw the three bars of the spam calculation from memory for a prior of 0.5 and likelihoods 0.99 and 0.05, with the numbers on each.
+
+4. Three classes have priors 0.5, 0.3, 0.2 and likelihoods 0.1, 0.4, 0.3. Which class is most probable, without computing $P(E)$? Then find its posterior.
+
+5. In the [binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/), $P(\text{1 sent} \mid \text{1 received})$ equals $0.95 \times 0.4$ over $0.44$. Which quantity is the prior, which the likelihood, and which the evidence probability?
+
+6. Three candidate hypotheses have priors 0.6, 0.3, 0.1 and likelihoods of the data 0.2, 0.5, 0.7. Which is the ML hypothesis and which the MAP? What if the priors were equal?
+
+7. Draw from memory the three bars of the spam calculation for a prior of 0.5 and likelihoods 0.99 and 0.05, with numbers on each segment.
 
 > **Answers.**
 >
-> 1. The numerators are $0.5 \times 0.2 = 0.1$ for spam and $0.05 \times 0.8 = 0.04$ for the rest, so $P(\text{free}) = 0.14$ and the posterior is $\frac{0.1}{0.14} = \frac{5}{7} \approx 0.714$.
-> 2. Prior $P(E_3) = \frac{1}{3}$, likelihood $P(A \mid E_3) = \frac{4}{5}$, evidence probability $P(A) = \frac{23}{45}$, posterior $P(E_3 \mid A) = \frac{12}{23} \approx 0.522$.
-> 3. Nothing is wrong. The two likelihoods are shares of different groups, spam and not spam, so they have no reason to add to 1. What adds to 1 is one group: of the spam emails, 80% contain "offer" and 20% do not, and $0.8 + 0.2 = 1$. The posteriors, $\frac{24}{31}$ and $\frac{7}{31}$, add to 1 as well.
-> 4. The numerators are $0.05$, $0.12$ and $0.06$, so the second class is the most probable. $P(E) = 0.23$, and its posterior is $\frac{0.12}{0.23} = \frac{12}{23} \approx 0.522$.
-> 5. The hypothesis is "1 sent" and the evidence "1 received". The prior is $P(\text{1 sent}) = 0.4$, the likelihood $P(\text{1 received} \mid \text{1 sent}) = 0.95$, and the evidence probability $P(\text{1 received}) = 0.44$. The posterior is $\frac{0.38}{0.44} \approx 0.864$.
-> 6. Prior: spam 0.5 and not spam 0.5, half the bar each. Times the likelihoods: spam 0.495, not spam 0.025, together 0.52 of the bar. Divided by 0.52: spam $\frac{99}{104} \approx 0.952$, not spam $\frac{5}{104} \approx 0.048$.
+> 1. The numerator products are $0.5 \times 0.2 = 0.1$ (spam) and $0.05 \times 0.8 = 0.04$ (not spam). $P(\text{free}) = 0.14$. Posterior: $\frac{0.1}{0.14} = \frac{5}{7} \approx 0.714$.
+>
+> 2. Prior $P(H) = \frac{1}{3}$. Likelihood $P(E \mid H) = \frac{4}{5}$. Evidence probability: $\frac{3}{10} \times \frac{4}{9} = \frac{2}{15}$, $\frac{1}{2} \times \frac{2}{9} = \frac{1}{9}$ and $\frac{4}{5} \times \frac{1}{3} = \frac{4}{15}$ add to $P(E) = \frac{23}{45}$. Posterior $P(H \mid E) = \frac{12}{23} \approx 0.522$. In that post's letters: $P(E_3)$, $P(A \mid E_3)$, $P(A)$, $P(E_3 \mid A)$.
+>
+> 3. Neither likelihood is wrong. Likelihoods of different hypotheses are shares of different groups, so there is no reason they should add to 1. What adds to 1 is one group: of spam emails, 80 percent contain "offer" and 20 percent do not. The posteriors $\frac{24}{31}$ and $\frac{7}{31}$ add to 1 too.
+>
+> 4. The numerator products are 0.05, 0.12, 0.06. The second class has the largest product. $P(E) = 0.23$. Posterior: $\frac{0.12}{0.23} = \frac{12}{23} \approx 0.522$.
+>
+> 5. The hypothesis is "1 was sent", the evidence is "1 was received". Prior: $P(\text{1 sent}) = 0.4$. Likelihood: $P(\text{1 received} \mid \text{1 sent}) = 0.95$. Evidence probability: 0.44. Posterior: $\frac{0.38}{0.44} \approx 0.864$.
+>
+> 6. ML picks the third hypothesis (likelihood 0.7, the largest). The products are 0.12, 0.15, 0.07, so MAP picks the second (posterior $\frac{0.15}{0.34} \approx 0.441$). With equal priors, MAP would also pick the third.
+>
+> 7. Bar 1 (prior): spam 0.5, not spam 0.5. Bar 2 (times likelihoods 0.99 and 0.05): spam 0.495, not spam 0.025, together 0.52. Bar 3 (divide by 0.52): spam $\frac{99}{104} \approx 0.952$, not spam $\frac{5}{104} \approx 0.048$.
 
 ## Figures
 
@@ -431,5 +607,24 @@ Two letters change role. $E$ is a hypothesis in post 01 and the evidence in this
   <text class="fig-text update-onnum" x="120.65" y="167" text-anchor="middle">spam 0.774</text>
   <text class="fig-note" x="250.65" y="167" text-anchor="middle">0.226</text>
   <text class="fig-note" x="8" y="192">0.774 + 0.226 = 1</text>
+</svg>
+```
+
+```html figure=mapml
+<svg viewBox="0 0 300 194" role="img" aria-label="Two blocks side by side for the two causes of a fire. A block's width is the prior and its height is the likelihood, so its area is likelihood times prior. Short circuit: width 0.8, height 0.30, area 0.24, the largest area, the MAP choice. Gas explosion: width 0.2, height 0.95, area 0.19, the tallest block, the maximum likelihood choice.">
+  <style>.mapml-on { fill: var(--accent); } .mapml-off { fill: var(--surface); stroke: var(--fg); } .mapml-onnum { fill: var(--bg); }</style>
+  <text class="fig-text" x="125.6" y="96" text-anchor="middle">short circuit</text>
+  <text class="fig-note" x="125.6" y="111" text-anchor="middle">largest area: MAP</text>
+  <rect class="mapml-on" x="36" y="120" width="179.2" height="30" data-value="30" data-dim="h"/>
+  <text class="fig-text mapml-onnum" x="125.6" y="139" text-anchor="middle">0.30 x 0.8 = 0.24</text>
+  <text class="fig-note" x="31" y="139" text-anchor="end">0.30</text>
+  <text class="fig-text" x="290" y="31" text-anchor="end">gas explosion</text>
+  <text class="fig-note" x="290" y="46" text-anchor="end">tallest: ML</text>
+  <rect class="mapml-off" x="215.2" y="55" width="44.8" height="95" data-value="95" data-dim="h"/>
+  <text class="fig-text" x="237.6" y="106.5" text-anchor="middle">0.19</text>
+  <text class="fig-note" x="265" y="106.5">0.95</text>
+  <text class="fig-note" x="125.6" y="166" text-anchor="middle">prior 0.8</text>
+  <text class="fig-note" x="237.6" y="166" text-anchor="middle">0.2</text>
+  <text class="fig-note" x="36" y="186">width: prior, height: likelihood</text>
 </svg>
 ```
