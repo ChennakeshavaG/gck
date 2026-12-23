@@ -42,3 +42,4 @@ professor's files are in `temp/pages/`.
 - DNN week 6 row in `terms.md`: a deep network has more than one hidden layer (week 1), not "one or more".
 - Revision pages: the method is `.claude/skills/ln/briefs/revision.md`. MFML and DNN are counted and being written; ISM and ML come next, COUNT first.
 - DNN (exam 27 December) goes before ML week 5 post 07 and ML weeks 3, 4, 6, 8.
+- ML: two `small` items left over from week 1: a classifier in code (week-02/06) and a confusion matrix with more than two classes (week 6 post 08).
