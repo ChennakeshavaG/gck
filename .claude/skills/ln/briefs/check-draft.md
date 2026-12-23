@@ -38,3 +38,6 @@ the important ones, test result, anything open.
 
 No table may scroll inside itself at 320 either. Fix it (shorter cells, or two columns); do
 not leave it for the report.
+
+If a demo has a `touchend` listener and no `touchcancel`, add one that does the same (a
+cancelled touch can leave a slider dragging). Change nothing else in the demo.
