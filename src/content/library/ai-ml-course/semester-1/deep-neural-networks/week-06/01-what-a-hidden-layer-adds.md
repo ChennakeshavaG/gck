@@ -103,7 +103,7 @@ So what stops the collapse is an [activation function](/library/ai-ml-course/sem
 
 ## The representational space
 
-One neuron computes one number for every input. A hidden layer of $m$ neurons gives every input $m$ new coordinates. The space those coordinates live in is called the **hidden space**, the **representational space**, or the [latent space](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/): three names for the same thing. Each further hidden layer describes the input again, in yet another new space.
+One neuron computes one number for every input. A hidden layer of $n$ neurons gives every input $n$ new coordinates. The space those coordinates live in is called the **hidden space**, the **representational space**, or the [latent space](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/): three names for the same thing. Each further hidden layer describes the input again, in yet another new space.
 
 The hope (not a guarantee) is that in the last hidden layer's space, one straight line or flat cut splits the classes. The output neuron draws that line. For AND and OR, one line already splits their corners in the input space, so no new space is needed. XOR [needs one](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/).
 
@@ -274,7 +274,7 @@ The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02
 | $h_1$, $h_2$ | "h one", "h two": in the chain, all the values of hidden layers 1 and 2. In the XOR network, the outputs of two neurons in one layer |
 | $\hat{y}$ | "y hat": the network's output |
 | $f$ | "f": any function. In the chain, one layer's sums and activation |
-| $m$ | "m": number of neurons in a layer, which equals the number of new coordinates |
+| $n$ | "n": number of neurons in a layer, which equals the number of new coordinates |
 | $\sigma(z)$ | "sigma of z": the sigmoid of $z$ |
 | $\phi(x)$ | "phi of x": a new column made from $x$ |
 | $\mu$, $s$ | "mu", "s": centre and width of a basis function. Here the column's mean and standard deviation |

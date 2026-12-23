@@ -789,6 +789,8 @@ The loss itself is not computed inside the loop; only its slope is needed. A rea
 
 Starting weights in practice are small random numbers ([why is covered later](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/)). Here we use the post's own values so the numbers can be compared.
 
+Past exam papers ask for this code with one hidden layer of ReLU neurons. [Week 7 has that version](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/#the-same-step-in-numpy), with a sigmoid output and binary cross-entropy. Its weight matrices are the transposes of the ones here, one column per neuron, as in the papers.
+
 One example per update is [stochastic gradient descent](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) (SGD). With mini-batches, there are several updates per epoch: 1,000 examples in batches of 250 give [4 updates per epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/#the-update-and-one-epoch). The last batch may hold fewer than $m$ rows, which is why the code divides by `len(rows)`.
 
 ## Why backpropagation is fast
