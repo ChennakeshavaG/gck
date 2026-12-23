@@ -75,3 +75,4 @@ professor's files are in `temp/pages/`.
 - ML order from here: week 6 posts 05, 06, 04, 07, 08, 03 (scoring a classifier is in 8 of 8 past papers), then week 8 posts 07, 08, 06, then weeks 4, 3, webinar, the pages, the revision page.
 - ML week 6, for posts 06 and 07: the map's "post 05's M1" values are replaced by model A of post 05's ten-row table (6 positive, 4 negative). Threshold 0.5: precision 0.80, recall 0.667, specificity 0.75; 0.42: 0.857, 1, 0.75; 0.35: 0.75, 1, 0.50. AUC 0.875 for A, 0.542 for B. Post 06's cost question (FN 30, FP 85) needs its own data, because the mail story replaced the 1,000 patients.
 - ML week 6 page: class gave threshold 0.85 and a staircase area of 0.60 for the tied-scores question; right is 0.93 and 0.56 (post 07). List it on the page under what was corrected.
+- After the ML practice paper (08) exists: link it on the ML week pages 2, 5, 6, 7 and 8 where it is not named.
