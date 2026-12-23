@@ -138,7 +138,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-01: week page and link check
 - [x] introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation
 - [x] introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients
-- [ ] introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary
+- [x] introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary
 - [ ] introduction-to-statistical-methods/week-02/04-box-plots-and-outliers
 - [ ] introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events
 - [ ] introduction-to-statistical-methods/week-02/06-three-definitions-of-probability

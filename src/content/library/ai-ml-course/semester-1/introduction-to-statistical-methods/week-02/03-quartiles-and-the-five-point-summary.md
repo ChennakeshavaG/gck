@@ -1,101 +1,170 @@
 ---
-title: "[Draft] Quartiles, the five point summary and the interquartile range"
+title: "Quartiles, the five point summary and the interquartile range"
 date: 2026-10-31
-description: "How to find the median and the quartiles of a data set from their positions in the sorted list, how to read the value at a position such as 2.25, and what the interquartile range and the quartile deviation say about spread that the standard deviation does not."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How to find the median and the quartiles by hand from positions in the sorted list, how to read the value at a position such as 2.25, what the interquartile range and the quartile deviation say about spread, and a second rule that uses the median of each half."
 ---
 
-Five numbers read from the sorted values of a column describe where it lies and how it spreads: the smallest value, the largest, and the three quartiles between them. A box plot draws them, and fences built from the quartiles flag outliers before a model is trained ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). In pandas, `df.describe()` prints them for every numeric column as min, 25%, 50%, 75% and max. Here they are found by hand, from positions in the sorted list, with the idea that gave the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) its position $\frac{n+1}{2}$. The quartiles also give a measure of spread, the interquartile range, which behaves differently from the [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) when a value lies far out.
+The [mean and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) use the size of every value, so one extreme value moves both. If you want a short description of a column that an extreme value disturbs less, you can read five values from the sorted list instead. Those five values are what a [box plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/) draws, and fences built from the quartiles [flag outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) before a model is trained. In pandas, `df.describe()` prints them for every numeric column as min, 25%, 50%, 75%, max. This post works them out by hand.
 
-## Five numbers that sketch a data set
+## The five point summary
 
-The mean and the standard deviation use the size of every value, so one extreme value moves both. The **five point summary**, also called the five-number summary, describes a data set by five values taken from its sorted list: the minimum, the first quartile $Q_1$, the median, the third quartile $Q_3$, and the maximum.
+The **five point summary** (also called the five-number summary) is a set of five values that describe a column of numbers:
+
+1. Minimum
+2. First quartile, $Q_1$
+3. Median
+4. Third quartile, $Q_3$
+5. Maximum
+
+A **quartile** is one of three values that cut the sorted data into four parts with roughly equal counts. $Q_1$ is the 25 percent mark, with about a quarter of the values below it. $Q_2$ is the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/), the 50 percent mark. $Q_3$ is the 75 percent mark.
+
+Here is a running example with nine values:
+
+11, 12, 13, 16, 16, 17, 17, 18, 21
+
+The five point summary is 11, 12.5, 16, 17.5, 21.
 
 ```figure
 summary
-Nine values and their five point summary: minimum 11, Q1 12.5, median 16, Q3 17.5, maximum 21.
+The nine values as a dot plot, with lines at the minimum 11, Q1 12.5, the median 16, Q3 17.5 and the maximum 21.
 ```
 
-A **quartile** is one of the three values that cut the sorted data into four parts with about equal counts ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). $Q_1$ is the 25 percent mark, with about a quarter of the values below it. $Q_2$ is the median, the 50 percent mark. $Q_3$ is the 75 percent mark. The quartiles are values on the scale of the data, not places in the list, so the gaps between them can differ ([The box and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/) shows what that means for the box).
+Quartiles are values on the scale of the data, not places in the list. That means the gaps between them can differ: 12.5 to 16 is 3.5, while 16 to 17.5 is only 1.5. The unequal gaps tell you something about the shape of the data, and they are why the parts of a box plot can differ in width.
 
-## The median by its position
+## Median by position
 
-Every number of the summary except the two ends is found the same way: sort the values in ascending order, work out a position, and read the value at that position. For $n$ values the median sits at position $\frac{n+1}{2}$, counted from 1 at the smallest value ([The median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/)). The formula gives a place in the sorted list, not a value, so the data must be sorted first. In the list below as recorded, the 5th value is 6, which is not the median.
+Finding the median and finding the quartiles follow the same three steps: sort the values in ascending order, work out a position, and read the value at that position. For the minimum and maximum, there is nothing to work out: they are the first and last values of the sorted list.
+
+For $n$ values, the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) sits at position $\frac{n+1}{2}$, where positions are counted from 1 at the smallest. The formula gives a place in the sorted list, not a value. That is why the data must always be sorted first. Take the values in their recorded order: 1, 15, 5, 5, 6, 3, 5, 2, 3. The 5th one is 6, but 6 is not the median.
+
+Sorted, those nine values are 1, 2, 3, 3, 5, 5, 5, 6, 15. The median position is $(9+1)/2 = 5$, and the 5th value is 5. If we add 20 to the list, $n = 10$ and the position is 5.5. That falls between the 5th and 6th values, which are both 5, so the median is $(5+5)/2 = 5$.
 
 ```figure
 median
-Nine values, sorted, then with 20 added. The numbers under the boxes are positions. With 9 values the median is the 5th value; with 10 it is halfway between the 5th and the 6th.
+The nine values in recorded order, then sorted with the 5th value picked as the median. With 20 added, positions 5 and 6 are both 5, and the median is still 5.
 ```
 
-With an even count the position ends in .5, and the median is the average of the two values on either side of it. Here those two values are equal, and the average of two equal values is that value: the median stays at 5 when the 20 is added. Had the 5th and 6th values been 5 and 6, the median would be 5.5.
+When the count is even, the position ends in .5, and the median is the average of the two values on either side. If those two neighbours are equal, the median is simply that value. Had they been 5 and 6 instead, the median would have been 5.5.
 
-A formula for the middle can be checked on a case whose answer is known. Nine values have one middle value with four values on each side of it: the 5th. Before reading the next figure, try two other formulas that look plausible, $\frac{n-1}{2}$ and $n + \frac{n+1}{2}$, on $n = 9$.
+### Why $n + 1$?
+
+A good way to check a formula is to try it on a case where you already know the answer. Nine values: the middle one has four on each side, so it must be the 5th. The formula gives $(9+1)/2 = 5$. That checks out.
+
+Before looking at the next figure, try two other formulas on $n = 9$: what positions do $\frac{n-1}{2}$ and $n + \frac{n+1}{2}$ give, and do they split the list evenly?
 
 ```figure
 guesses
-Three formulas tried on the nine sorted values. Only (n + 1) / 2 lands on the 5th value, with four values on each side.
+Three formulas on the nine sorted values. (n + 1) / 2 gives position 5, with four values on each side. (n - 1) / 2 gives position 4, with three below and five above. n + (n + 1) / 2 gives 14, and there is no 14th value.
 ```
 
-The 1 in $n + 1$ comes from counting positions from 1. The middle of the positions 1 to $n$ is their average, $\frac{1 + n}{2}$.
+$\frac{n+1}{2}$ gives 5: four each side. $\frac{n-1}{2}$ gives 4: three below, five above. $n + \frac{n+1}{2}$ gives 14, but there is no 14th value.
 
-## The quartiles by position
+The 1 in $n + 1$ comes from positions being counted from 1. The middle of positions 1 through $n$ is their average, $\frac{1+n}{2}$, which is $\frac{n+1}{2}$.
 
-The median is the 50 percent mark, and the same idea gives the 25 and 75 percent marks. Quartile $k$, for $k$ = 1, 2 or 3, sits at
+## Quartiles by position
+
+The same idea extends to quartiles. The **position rule** says that for quartile $k$ (where $k$ is 1, 2, or 3):
 
 $$
-\text{position of } Q_k = \frac{k(n+1)}{4}
+\text{position of } Q_k
+  = \frac{k(n+1)}{4}
 $$
 
-where $n$ is the number of values and positions are counted from 1 in the sorted list. With $k = 2$ the formula is $\frac{2(n+1)}{4} = \frac{n+1}{2}$, the median. For the nine values of the first figure the positions are $\frac{10}{4} = 2.5$, $5$ and $\frac{30}{4} = 7.5$.
+Here $n$ is the number of values, and positions are counted from 1 in the sorted list. The formula needs at least 3 values; with fewer, a position falls outside the list.
+
+When $k = 2$, the formula gives $\frac{2(n+1)}{4} = \frac{n+1}{2}$, which is the median position. So the position rule is a generalization of the median formula.
+
+For the nine values, $n + 1 = 10$:
+
+- $Q_1$ at position $10/4 = 2.5$
+- $Q_2$ at position $20/4 = 5$
+- $Q_3$ at position $30/4 = 7.5$
+
+The positions are evenly spaced, 2.5 places apart. But the values they pick are not evenly spaced.
 
 ```figure
 quartiles
-The three quartile positions of the nine values. Positions 2.5 and 7.5 fall halfway between two values, so Q1 and Q3 are the averages of the values on either side.
+The nine sorted values with positions 1 to 9. Q1 is halfway between the 2nd and 3rd values: (12 + 13) / 2 = 12.5. Q2 is the 5th value, 16. Q3 is halfway between the 7th and 8th: (17 + 18) / 2 = 17.5.
 ```
 
-The positions are evenly spaced, 2.5 places apart, while the values they pick are not: $Q_1 = 12.5$, $Q_2 = 16$ and $Q_3 = 17.5$.
+$Q_1 = (12 + 13)/2 = 12.5$. The median is the 5th value, 16. $Q_3 = (17 + 18)/2 = 17.5$.
 
-## A position that is not a whole number or a half
+## A position such as 2.25
 
-The eight values 11, 12, 13, 16, 16, 17, 17, 18 are the nine above without the 21. Now $Q_1$ sits at $\frac{8+1}{4} = 2.25$, between the 2nd value, 12, and the 3rd, 13. Before reading the panels, decide what number sits at position 2.25.
+The nine values had quartile positions ending in .5, so each quartile was the average of its two neighbours. But what happens with other positions?
+
+Take the same values without the 21, giving eight: 11, 12, 13, 16, 16, 17, 17, 18. The $Q_1$ position is $\frac{8+1}{4} = 2.25$. That falls between the 2nd value, 12, and the 3rd, 13.
+
+What number sits at position 2.25?
 
 ```figure
 interp
-Q1 of the eight values, then Q3. Position 2.25 is a quarter of the way from the 2nd value to the 3rd, so Q1 is a quarter of the way from 12 to 13. Position 6.75 falls between two equal values, so Q3 is that value.
+Eight values with Q1 at position 2.25. On a ruler from 12 to 13, a quarter of the way along is 12.25. Q3 at position 6.75 falls between two values that are both 17, so Q3 is 17.
 ```
 
-A position has a whole part and a fractional part. The whole part picks the value to start from, and the fractional part says how far to go towards the next value:
+The whole part of the position tells you which value to start from, and the fractional part tells you how far to go towards the next value. Write the position as $i + f$, where $i$ is the whole part and $f$ is the fractional part. Then:
 
 $$
-Q = x_{(i)} + f \, \bigl( x_{(i+1)} - x_{(i)} \bigr)
+Q = x_{(i)} + f \,
+  \bigl( x_{(i+1)} - x_{(i)} \bigr)
 $$
 
-Here the position is $i + f$, with $i$ its whole part and $f$ its fractional part, and $x_{(i)}$ is the $i$-th value of the sorted list (the round brackets around the subscript mean a place in sorted order). The difference in the large brackets is the gap between the two neighbours. For $Q_1$ of the eight values, $i = 2$, $f = 0.25$, $x_{(2)} = 12$ and $x_{(3)} = 13$. This is linear interpolation, the `lerp(a, b, t)` helper of graphics code: start at $a$ and move the fraction $t$ of the way to $b$.
+Here $x_{(i)}$ ("x sub i in brackets") is the $i$-th value of the sorted list. The round brackets mean a place in sorted order. The term $x_{(i+1)} - x_{(i)}$ is the gap between the two neighbours. When $f = 0$, the position lands on the $i$-th value itself, and no neighbour is needed.
 
-The size of the gap matters as well as the fraction. With neighbours 12 and 14 in place of 12 and 13, the gap is 2, and position 2.25 gives $12 + 0.25 \times 2 = 12.5$. When the two neighbours are equal the gap is 0, and the quartile is that value whatever the fraction. That is why $Q_3 = 17$ for the eight values, and why their median, at position 4.5 between 16 and 16, is 16. Their five point summary is 11, 12.25, 16, 17 and 18.
+For $Q_1$ of the eight values, $i = 2$ and $f = 0.25$:
 
-## Shortcuts that give the wrong answer
+$$
+12 + 0.25 \times (13 - 12) = 12.25
+$$
 
-Three quick ways to handle a position like 2.25 look reasonable and fail. Before reading the figure, try each one: divide the sum of the two neighbours by 4; take the average of the two neighbours; and, for a position ending in .75, divide the gap by 4.
+This is called linear interpolation. It is the same as `lerp(a, b, t)` in graphics code: start at $a$, go the fraction $t$ of the way to $b$.
+
+The gap size matters. If the neighbours had been 12 and 14 instead, the gap would be 2, and position 2.25 would give $12 + 0.25 \times 2 = 12.5$.
+
+When both neighbours are equal, the gap is 0, and the quartile is that value no matter what the fraction is. That is why $Q_3 = 17$: position 6.75 falls between the 6th and 7th values, both 17. And the median at position 4.5, between 16 and 16, is 16.
+
+The five point summary of the eight values is 11, 12.25, 16, 17, 18.
+
+## Shortcuts that fail
+
+Here are three tempting shortcuts for a position such as 2.25, between neighbours 12 and 13. Before looking at the figure, try each one and decide where it goes wrong:
+
+(a) Sum of the two neighbours divided by 4: $(12 + 13)/4$.
+
+(b) Average of the two neighbours: $(12 + 13)/2$.
+
+(c) For a position ending in .75, divide the gap by 4.
 
 ```figure
 wrong
-Where each shortcut lands. A quartile lies between the two values it falls between, which rules out 6.25. Between two different values the average fits only a position ending in .5, and a position ending in .75 takes three quarters of the gap.
+Three shortcuts and where they land. (12 + 13) / 4 = 6.25 lies far outside the neighbours. The average 12.5 is halfway, not a quarter of the way. Dividing the gap by 4 gives 12.5, while 0.75 times the gap gives the correct 13.5.
 ```
 
-Dividing the sum by 4 mixes up two steps: the 4 of $\frac{n+1}{4}$ belongs to the position, not to the values. The average of the neighbours is the rule for $f = 0.5$, which is why it was right for the nine values, whose quartile positions were 2.5 and 7.5. Multiplying the gap by $f$ is the rule for every fraction, and dividing the gap by 4 is the same thing only when $f = 0.25$ or the gap is 0. For $Q_3$ of the eight values, at 6.75, both give 17, since the gap is 0; with neighbours 12 and 14 they give 12.5 and 13.5, and 13.5 is right.
+**(a)** $(12 + 13)/4 = 6.25$. A quartile must lie between its two neighbours, 12 and 13, and 6.25 does not. The 4 in $\frac{n+1}{4}$ belongs to the position formula, not to the values.
+
+**(b)** $(12 + 13)/2 = 12.5$ instead of 12.25. The average is the rule for $f = 0.5$. It was correct for the nine values, whose quartile positions happened to be 2.5 and 7.5. For unequal neighbours, the average is right only when $f = 0.5$.
+
+**(c)** Dividing the gap by 4 is the rule for $f = 0.25$ only (or when the gap is 0). At a .75 position, the fraction of the gap is 0.75, not 0.25. With neighbours 12 and 14: the shortcut gives 12.5, but the right answer is $12 + 0.75 \times 2 = 13.5$.
+
+The $Q_3$ of the eight values hides mistake (c): the gap is 0, so both ways give 17.
 
 ## Only four fractional parts
 
-A quartile position cannot come out as an awkward number such as 2.3. It is $\frac{k(n+1)}{4}$, a whole number divided by 4, so its fractional part is one of four:
+Can a position be awkward, such as 2.3? No. The formula $\frac{k(n+1)}{4}$ is a whole number divided by 4, so the fractional part is always one of four possibilities:
 
-| position ends in | where it lies | value |
-| --- | --- | --- |
+| Ends in | Where it lies | Value |
+|---|---|---|
 | .0 | on a value | that value |
-| .25 | a quarter of the way to the next | lower + 0.25 × gap |
-| .5 | halfway | the average of the two |
-| .75 | three quarters of the way | lower + 0.75 × gap |
+| .25 | a quarter along | lower + 0.25 × gap |
+| .5 | halfway | average of the two |
+| .75 | three quarters along | lower + 0.75 × gap |
 
-The demo holds twelve sorted values. Its first eight are the eight values above and its first nine the nine, and "fewer" and "more" remove or add the largest. Before pressing, predict how far each of the three positions moves when one value is added.
+The median's position, $\frac{n+1}{2}$, is a whole number divided by 2, so it ends in .0 or .5 only.
+
+Before trying the demo below, predict: when one value is added to a sorted list, how far does each quartile position move?
+
+The demo shows a row of sorted values, starting with the eight from earlier. Use "more" and "fewer" to add or remove the largest value, or "reset" to go back to the eight. It shows the three quartile positions and the working for each value, for list sizes from 4 to 12. With 9 values it is the nine-value example from earlier.
 
 ```js canvas title="Quartile positions as the count changes" size=340x300 hide-code
 // A sorted row of values whose count can be changed with "fewer" and
@@ -233,57 +302,105 @@ addListener(canvas, 'touchstart', press);
 draw();
 ```
 
-Each added value moves the position of $Q_1$ by a quarter of a place, the median's by a half and $Q_3$'s by three quarters, so the fractional parts of the $Q_1$ and $Q_3$ positions run through the four cases as $n$ grows, and the median's alternates between .0 and .5. When $n + 1$ is a multiple of 4, as for $n = 7$ or $n = 11$, all three positions are whole numbers and every quartile is a value of the data.
+Each time a value is added, $n$ increases by 1 and $n + 1$ increases by 1. The $Q_1$ position moves by $\frac{1}{4}$, the median by $\frac{1}{2}$, and $Q_3$ by $\frac{3}{4}$. So as $n$ grows, the $Q_1$ and $Q_3$ positions run through all four fractional parts, and the median's alternates between .0 and .5.
 
-## The interquartile range and the quartile deviation
+All three positions are whole numbers when $n + 1$ is a multiple of 4: $n = 3, 7, 11, \dots$ In those cases every quartile lands exactly on a value of the data.
 
-The **interquartile range** (IQR) is the distance from the first quartile to the third:
+## Interquartile range and quartile deviation
+
+The **interquartile range** (IQR), also called the **mid-spread**, is the width of the middle half of the sorted data:
 
 $$
 \text{IQR} = Q_3 - Q_1
 $$
 
-It is the width of the middle half of the sorted data, which is why it is also called the **mid-spread**. For the nine values it is $17.5 - 12.5 = 5$, and for the eight it is $17 - 12.25 = 4.75$. The **quartile deviation** (QD) is half of it:
+For the nine values: $17.5 - 12.5 = 5$. For the eight values: $17 - 12.25 = 4.75$.
+
+The **quartile deviation** (QD) is half of the IQR:
 
 $$
 \text{QD} = \frac{\text{IQR}}{2}
+  = \frac{Q_3 - Q_1}{2}
 $$
 
-It is 2.5 for the nine values and 2.375 for the eight. The QD is half the width of the middle half: the distance from the point midway between $Q_1$ and $Q_3$ to either of them. That midpoint need not be the median: for the nine values it is 15, and the median is 16.
+For the nine values: 2.5. For the eight: 2.375.
 
-Before reading the figure: if the largest of the nine values, 21, were 40, which of the range, the standard deviation and the IQR would change?
+You can think of the QD as a distance: it is how far the midpoint between $Q_1$ and $Q_3$ is from either of them. That midpoint need not be the median. For the nine values, the midpoint is $(12.5 + 17.5)/2 = 15$, but the median is 16.
+
+### Why the IQR resists extremes
+
+Suppose the 21 in the nine values becomes 40. Which of the [range, the standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) and the IQR change?
 
 ```figure
 spread
-Moving the largest value from 21 to 40 nearly triples the range and the sample standard deviation s, and leaves the IQR at 5.
+The nine values on an axis. With the original 21, the range is 10 and the standard deviation is 3.16. When the 21 moves to 40, the range grows to 29 and the standard deviation to 8.69, but the IQR stays at 5.
 ```
 
-The IQR is read from the 2nd, 3rd, 7th and 8th values, so the values further out than those, here 11 and 21, can move further out without changing it. Moving the 12 down to 10, or the 18 up to 25, does change a quartile. The range uses only the two extreme values, and the standard deviation squares each deviation from the mean, so one far value counts heavily in both. Adding a value, however extreme, does change the count, and that moves each quartile position by at most three quarters of a place.
+The range nearly triples, from 10 to 29. The sample standard deviation $s$ nearly triples too, from 3.16 to 8.69. But the IQR stays at 5.
 
-## The IQR or the standard deviation
+The IQR of the nine values is read from the 2nd, 3rd, 7th and 8th values. Values further out than those, here 11 and 21, can move further out without changing it.
 
-No fixed rule says which measure of spread to use; the choice follows from what each uses. The standard deviation uses every value and goes with the mean, so it suits data that is roughly symmetric with no extreme values. The IQR uses only the middle half and goes with the median, so it suits skewed data ([Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/)) and data with outliers. Response times of a web service are such data: a few slow requests pull the mean and the standard deviation up, while the median and the IQR stay with the typical requests.
+There are limits to this. Moving a value that the IQR is read from does change it: for example, moving 12 down to 10, or 18 up to 25. And adding a value changes $n$, which moves all three positions by at most three quarters of a place. So "the IQR ignores extremes" holds for how far out the extremes lie, and only while they are few: fewer than about a quarter of the values on either side.
 
-The quartile deviation carries the same information as the IQR, since it is the IQR halved. The IQR is the one usually reported, and it is the length of the box in a [box plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/).
+The [range](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) depends on only the two extreme values. The standard deviation squares each deviation from the mean, so one far value counts heavily in both.
 
-## Other rules for quartiles
+## IQR or standard deviation
 
-Quartiles are worked out in more than one way, and the rules can give different numbers on the same data. This subject follows the position rule of its textbook, $\frac{k(n+1)}{4}$. [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) used a second rule: $Q_1$ is the median of the lower half of the sorted values and $Q_3$ the median of the upper half. That post worked only even counts. For an odd count the rule needs a choice, and the comparison here leaves the median out of both halves, as that post's demo does; kept in both, it gives 13 and 17 for the nine values. NumPy's default, which `df.describe()` also uses, puts quartile $k$ at position $1 + \frac{k(n-1)}{4}$ and interpolates between neighbours in the same way as above.
+There is no fixed rule for choosing between the two. The choice follows from what each uses.
+
+The **standard deviation** uses every value and goes with the mean. It suits roughly [symmetric](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) data without extreme values.
+
+The **IQR** uses only the middle half and goes with the median. It suits [skewed](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) data and data with outliers.
+
+As an example, think of response times of a web service. A few slow requests pull the mean and standard deviation up. The median and IQR stay with the typical requests.
+
+The quartile deviation carries the same information as the IQR, just halved. Choosing between QD and standard deviation comes down to the same reasons. The IQR is the one usually reported, and it is the length of the box in a [box plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/).
+
+## A second rule: the median of each half
+
+Quartiles are worked out by more than one rule, and on the same data the answers can differ. None is a mistake. This subject uses the position rule as the main one, but some of its worked examples use the median of each half. Know both, use one all the way through a problem, and name it beside your answer.
+
+The **median of each half** rule works as follows: sort the values. The median cuts the list into a lower half and an upper half. $Q_1$ is the median of the lower half. $Q_3$ is the median of the upper half. This is the rule used in [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
+
+Take twelve response times of a service in milliseconds, sorted: 12, 15, 18, 19, 21, 22, 24, 25, 27, 29, 31, 65.
+
+```figure
+halves
+Twelve sorted values split into two halves of six by the median 23. Q1 is 18.5, Q3 is 28. Below, the nine values with the middle value 16 left out of both halves. Q1 is 12.5 and Q3 is 17.5.
+```
+
+The median is $(22 + 24)/2 = 23$. The lower half is 12, 15, 18, 19, 21, 22, so $Q_1 = (18 + 19)/2 = 18.5$. The upper half is 24, 25, 27, 29, 31, 65, so $Q_3 = (27 + 29)/2 = 28$. The IQR is $28 - 18.5 = 9.5$.
+
+What do you get for the same twelve values using the position rule?
+
+> **Answers.** $n + 1 = 13$. $Q_1$ at position 3.25: $18 + 0.25 \times 1 = 18.25$. Median at 6.5: $(22 + 24)/2 = 23$. $Q_3$ at 9.75: $27 + 0.75 \times 2 = 28.5$. IQR is $28.5 - 18.25 = 10.25$.
+
+The median is the same under both rules. The quartiles are close but not equal. The five point summaries: halves gives 12, 18.5, 23, 28, 65; the position rule gives 12, 18.25, 23, 28.5, 65. Fences built from either one flag 65 as an outlier (more in the [box plots](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/) post).
+
+With an odd count, a choice is needed about the middle value. Here it is left out of both halves. For the nine values, the middle value 16 is excluded, leaving a lower half of 11, 12, 13, 16 and an upper half of 17, 17, 18, 21. That gives $Q_1 = (12 + 13)/2 = 12.5$ and $Q_3 = (17 + 18)/2 = 17.5$, the same as the position rule in this case. Some books keep the middle value in both halves, which would give 13 and 17 instead.
+
+## What programs do
+
+NumPy's default quartile rule, also used by `df.describe()`, places quartile $k$ at position $1 + \frac{k(n-1)}{4}$ and then uses the same interpolation between neighbours.
 
 ```figure
 rules
-Q1 and Q3 of the eight values under the three rules. The rules put Q1 at three different places between 12 and 13. Q3 falls between two equal values, so all three give 17.
+Q1 of the eight values under three rules, all between 12 and 13. The position rule gives 12.25, the halves rule 12.5, and NumPy's default 12.75. For Q3, all three land on 17, because both neighbours are 17.
 ```
 
-Each cell of the table gives $Q_1$, $Q_3$ and the IQR.
+Here are $Q_1$, $Q_3$ and IQR under each rule:
 
-| rule | nine values | eight values |
-| --- | --- | --- |
-| position rule | 12.5, 17.5, 5 | 12.25, 17, 4.75 |
-| median of each half | 12.5, 17.5, 5 | 12.5, 17, 4.5 |
-| NumPy default | 13, 17, 4 | 12.75, 17, 4.25 |
+| Rule | Nine values | Eight values |
+|---|---|---|
+| Position | 12.5, 17.5, 5 | 12.25, 17, 4.75 |
+| Halves | 12.5, 17.5, 5 | 12.5, 17, 4.5 |
+| NumPy | 13, 17, 4 | 12.75, 17, 4.25 |
 
-The rules differ in where they put a position, and the differences shrink as the count grows: in a column of thousands of rows, neighbouring values lie close together and the rules give almost the same quartiles. In a small data set a value near a fence can be flagged by one rule and not by another, so a quartile is worth reporting with the rule that produced it. NumPy can apply the position rule too:
+For the twelve response times, NumPy's default gives $Q_1 = 18.75$, $Q_3 = 27.5$, IQR $= 8.75$.
+
+The rules pick slightly different positions. With thousands of rows, neighbouring values usually lie close together, so the answers are almost the same. With few values, a value near a fence can be flagged as an outlier under one rule and not under another.
+
+NumPy can use the position rule:
 
 ```python
 import numpy as np
@@ -297,35 +414,64 @@ print(np.quantile(x, q,
 # [12.25 16.   17.  ]
 ```
 
-`method="weibull"` is NumPy's name for the position rule: it puts the quantile for the fraction $p$ (0.25, 0.5 or 0.75) at position $p(n + 1)$. It needs NumPy 1.22 or later. In a spreadsheet, `QUARTILE.EXC` uses the position rule and `QUARTILE.INC` uses NumPy's default.
+The `method="weibull"` option is NumPy's name for the position rule: for a fraction $p$ (0.25, 0.5, or 0.75) it uses position $p(n+1)$. This requires NumPy 1.22 or later.
+
+In a spreadsheet, `QUARTILE.EXC` uses the position rule and `QUARTILE.INC` uses NumPy's default.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|---|---|
+| $n$ | "n", the number of values |
+| $Q_1$, $Q_2$, $Q_3$ | "Q one", "Q two", "Q three": first quartile, median, third quartile |
+| $k$ | "k", which quartile (1, 2, or 3) |
+| $x_{(i)}$ | "x sub i in brackets", the $i$-th value of the sorted list |
+| $i$, $f$ | "i", "f": whole part and fractional part of a position |
+| IQR | interquartile range, $Q_3 - Q_1$ |
+| QD | quartile deviation, half the IQR |
+| $s$ | "s", sample standard deviation |
 
 ## What to remember
 
-- The five point summary is the minimum, $Q_1$, the median, $Q_3$ and the maximum.
-- Sort first. Quartile $k$ sits at position $\frac{k(n+1)}{4}$; with $k = 2$ that is the median's $\frac{n+1}{2}$.
-- At position $i + f$, the quartile is $x_{(i)} + f$ times the gap to $x_{(i+1)}$. The average of the neighbours is right only at .5, unless the two neighbours are equal: then the quartile is that value.
-- A quartile position ends in .0, .25, .5 or .75, nothing else; the median's ends in .0 or .5.
-- $\text{IQR} = Q_3 - Q_1$, the spread of the middle half, also called the mid-spread. The quartile deviation is half of it.
-- Values further out than the ones the quartiles are read from can move further out without changing the IQR. Use the IQR for skewed data or data with outliers, the standard deviation for roughly symmetric data without them.
-- Other rules, such as the median of each half or NumPy's default, can give other quartiles on small data sets.
+- The five point summary is minimum, $Q_1$, median, $Q_3$, maximum.
+- Sort first. Quartile $k$ is at position $\frac{k(n+1)}{4}$.
+- At position $i + f$: start at the $i$-th value and add $f$ times the gap to the next. The average of the neighbours works only at .5, or when they are equal.
+- A quartile position ends in .0, .25, .5, or .75. The median's position ends in .0 or .5.
+- IQR $= Q_3 - Q_1$, the spread of the middle half. QD is half of it.
+- A few extreme values can move further out without changing the IQR. Use the IQR for skewed data or data with outliers, and the standard deviation for roughly symmetric data without them.
+- The median of each half and NumPy's default can give different quartiles. Name the rule you used.
 
 ## Test yourself
 
-1. For the ten sorted values 4, 6, 8, 9, 10, 12, 15, 16, 20, 25, find the five point summary, the IQR and the quartile deviation with the position rule.
-2. Find the error: "$Q_3$ is at position 6.75, between the values 20 and 24, so $Q_3 = 20 + (24 - 20) / 4 = 21$."
-3. Which measure of spread fits each, the IQR or the standard deviation, and why: (a) delivery times of parcels, most taking one to three days and a few lost for weeks; (b) the heights of 500 adults, whose histogram is a symmetric bell.
-4. Explain why a quartile position can never be 4.3. For which counts $n$ do all three quartiles land exactly on values of the data?
-5. The 13 daily counts of server failures from [The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/), sorted, are 0, 1, 2, 2, 3, 3, 3, 3, 3, 4, 6, 7, 26. Find the five point summary and the IQR. What happens to the IQR if the 26 is replaced by 8?
-6. Sketch a sorted row of ten boxes from memory. Mark the three quartile positions, and say which boxes each quartile is read from.
+1. Ten sorted values: 4, 6, 8, 9, 10, 12, 15, 16, 20, 25. Using the position rule, find the five point summary, IQR, and QD.
+
+2. Same ten values. Using the median of each half, find $Q_1$, $Q_3$, and IQR.
+
+3. Find the error: "$Q_3$ is at position 6.75, between the values 20 and 24, so $Q_3 = 20 + (24 - 20)/4 = 21$."
+
+4. IQR or standard deviation, and why? (a) Delivery times of parcels: most arrive in one to three days, but a few are lost for weeks. (b) Heights of 500 adults, whose histogram is a symmetric bell.
+
+5. Why can a quartile position never be 4.3? For which values of $n$ do all three quartiles land exactly on values of the data (by the position rule)?
+
+6. The [13 daily counts of server failures](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/), sorted: 0, 1, 2, 2, 3, 3, 3, 3, 3, 4, 6, 7, 26. Using the position rule, find the five point summary and IQR. Then replace the 26 with 8. What is the IQR now?
+
+7. From memory, sketch a sorted row of ten boxes. Mark the three quartile positions (position rule). Which boxes is each quartile read from?
 
 > **Answers.**
 >
-> 1. $n = 10$. $Q_1$ is at 2.75: $6 + 0.75 \times 2 = 7.5$. The median is at 5.5: $(10 + 12) / 2 = 11$. $Q_3$ is at 8.25: $16 + 0.25 \times 4 = 17$. The summary is 4, 7.5, 11, 17, 25. $\text{IQR} = 17 - 7.5 = 9.5$ and $\text{QD} = 4.75$.
-> 2. Dividing the gap by 4 is right only for a position ending in .25, or when the gap is 0. At .75 the gap is multiplied by 0.75: $Q_3 = 20 + 0.75 \times 4 = 23$.
-> 3. (a) The IQR: the times are skewed, with a long tail of lost parcels that would pull the standard deviation up. (b) The standard deviation: the data are symmetric with no extreme values, and the standard deviation uses every value.
-> 4. The position is $\frac{k(n+1)}{4}$ with $k$ and $n + 1$ whole numbers, so its fractional part is 0, 0.25, 0.5 or 0.75. All three positions are whole when $n + 1$ is a multiple of 4: $n$ = 3, 7, 11, 15 and so on.
-> 5. $n = 13$. $Q_1$ is at 3.5, between 2 and 2, so $Q_1 = 2$. The median is the 7th value, 3. $Q_3$ is at 10.5, between 4 and 6, so $Q_3 = 5$. The summary is 0, 2, 3, 5, 26 and the IQR is 3. With 8 in place of 26 the 8 is still the largest value, the 10th and 11th values are still 4 and 6, so the IQR stays 3; only the maximum changes, to 8.
-> 6. With $n = 10$ the positions are 2.75, 5.5 and 8.25. $Q_1$ is read from the 2nd and 3rd boxes, three quarters of the way along; the median from the 5th and 6th, halfway; $Q_3$ from the 8th and 9th, a quarter of the way.
+> 1. $n = 10$, $n + 1 = 11$. $Q_1$ at position 2.75: $6 + 0.75 \times 2 = 7.5$. Median at 5.5: $(10 + 12)/2 = 11$. $Q_3$ at 8.25: $16 + 0.25 \times 4 = 17$. Five point summary: 4, 7.5, 11, 17, 25. IQR $= 17 - 7.5 = 9.5$. QD $= 4.75$.
+>
+> 2. Lower half: 4, 6, 8, 9, 10. Median is 8, so $Q_1 = 8$. Upper half: 12, 15, 16, 20, 25. Median is 16, so $Q_3 = 16$. IQR $= 16 - 8 = 8$.
+>
+> 3. Dividing the gap by 4 is the rule for a .25 position (or when the gap is 0). At .75, multiply the gap by 0.75: $20 + 0.75 \times 4 = 23$.
+>
+> 4. (a) IQR: the data is skewed, with a long tail of lost parcels that pulls the standard deviation up. (b) Standard deviation: the data is symmetric with no extreme values, and the standard deviation uses every value.
+>
+> 5. $k(n+1)$ is a whole number, divided by 4, so it can only end in .0, .25, .5, or .75. All three quartile positions are whole when $n + 1$ is a multiple of 4: $n = 3, 7, 11, 15, \dots$
+>
+> 6. $n = 13$, $n + 1 = 14$. $Q_1$ at position 3.5, between the 3rd and 4th values (both 2): $Q_1 = 2$. Median is the 7th value: 3. $Q_3$ at 10.5, between the 10th (4) and 11th (6): $Q_3 = 5$. Five point summary: 0, 2, 3, 5, 26. IQR $= 3$. With 8 replacing 26: 8 is still the largest, the 10th and 11th values are still 4 and 6, so IQR stays 3. Only the maximum changes, to 8.
+>
+> 7. Positions 2.75, 5.5, 8.25. $Q_1$ is read from the 2nd and 3rd boxes, three quarters of the way from the 2nd to the 3rd. The median is read from the 5th and 6th, halfway. $Q_3$ is read from the 8th and 9th, a quarter of the way from the 8th to the 9th.
 
 ## Figures
 
@@ -683,6 +829,57 @@ print(np.quantile(x, q,
   <text class="fig-note" x="278" y="198" text-anchor="middle">40</text>
   <path class="spread-gap" d="M28.6 210 H278 M28.6 207 V213 M278 207 V213"/>
   <text class="fig-note" x="153.3" y="225" text-anchor="middle">range 29</text>
+</svg>
+```
+
+```html figure=halves
+<svg viewBox="0 0 300 222" role="img" aria-label="Quartiles as medians of halves. Top: twelve sorted values 12, 15, 18, 19, 21, 22, 24, 25, 27, 29, 31, 65. The median 23 cuts them into two halves of six. Q1 is halfway between 18 and 19, 18.5, and Q3 halfway between 27 and 29, 28. Bottom: nine sorted values 11, 12, 13, 16, 16, 17, 17, 18, 21. The middle value, 16, is left out of both halves of four. Q1 is 12.5 and Q3 is 17.5.">
+  <style>.halves-cell { fill: var(--surface); stroke: var(--line); } .halves-pick { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; } .halves-q { stroke: var(--accent); stroke-width: 1.5; fill: none; } .halves-median { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 5 3; fill: none; } .halves-gap { stroke: var(--fg); fill: none; }</style>
+  <text class="fig-text" x="8" y="16">12 values: two halves of 6</text>
+  <g data-count="12"><rect class="halves-cell" x="7" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-cell" x="31" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-pick" x="55" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-pick" x="79" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-cell" x="103" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-cell" x="127" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-cell" x="151" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-cell" x="175" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-pick" x="199" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-pick" x="223" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-cell" x="247" y="48" width="22" height="22" rx="3" data-item/><rect class="halves-cell" x="271" y="48" width="22" height="22" rx="3" data-item/></g>
+  <text class="fig-text" x="78" y="36" text-anchor="middle">Q1 = 18.5</text>
+  <path class="halves-q" d="M78 40 V74"/>
+  <text class="fig-text" x="150" y="36" text-anchor="middle">median 23</text>
+  <path class="halves-median" d="M150 40 V74"/>
+  <text class="fig-text" x="222" y="36" text-anchor="middle">Q3 = 28</text>
+  <path class="halves-q" d="M222 40 V74"/>
+  <text class="fig-note" x="18" y="63" text-anchor="middle">12</text>
+  <text class="fig-note" x="42" y="63" text-anchor="middle">15</text>
+  <text class="fig-text" x="66" y="63" text-anchor="middle">18</text>
+  <text class="fig-text" x="90" y="63" text-anchor="middle">19</text>
+  <text class="fig-note" x="114" y="63" text-anchor="middle">21</text>
+  <text class="fig-note" x="138" y="63" text-anchor="middle">22</text>
+  <text class="fig-note" x="162" y="63" text-anchor="middle">24</text>
+  <text class="fig-note" x="186" y="63" text-anchor="middle">25</text>
+  <text class="fig-text" x="210" y="63" text-anchor="middle">27</text>
+  <text class="fig-text" x="234" y="63" text-anchor="middle">29</text>
+  <text class="fig-note" x="258" y="63" text-anchor="middle">31</text>
+  <text class="fig-note" x="282" y="63" text-anchor="middle">65</text>
+  <path class="halves-gap" d="M7 82 H149 M7 78 V86 M149 78 V86"/>
+  <text class="fig-note" x="78" y="99" text-anchor="middle">lower half</text>
+  <path class="halves-gap" d="M151 82 H293 M151 78 V86 M293 78 V86"/>
+  <text class="fig-note" x="222" y="99" text-anchor="middle">upper half</text>
+  <text class="fig-text" x="8" y="130">9 values: the middle one left out</text>
+  <g data-count="9"><rect class="halves-cell" x="8" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-pick" x="40" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-pick" x="72" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-cell" x="104" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-cell" x="136" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-cell" x="168" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-pick" x="200" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-pick" x="232" y="162" width="28" height="22" rx="3" data-item/><rect class="halves-cell" x="264" y="162" width="28" height="22" rx="3" data-item/></g>
+  <text class="fig-text" x="70" y="150" text-anchor="middle">Q1 = 12.5</text>
+  <path class="halves-q" d="M70 154 V188"/>
+  <text class="fig-text" x="150" y="150" text-anchor="middle">median 16</text>
+  <path class="halves-median" d="M150 154 V161"/>
+  <text class="fig-text" x="230" y="150" text-anchor="middle">Q3 = 17.5</text>
+  <path class="halves-q" d="M230 154 V188"/>
+  <text class="fig-note" x="22" y="177" text-anchor="middle">11</text>
+  <text class="fig-text" x="54" y="177" text-anchor="middle">12</text>
+  <text class="fig-text" x="86" y="177" text-anchor="middle">13</text>
+  <text class="fig-note" x="118" y="177" text-anchor="middle">16</text>
+  <text class="fig-note" x="150" y="177" text-anchor="middle">16</text>
+  <text class="fig-note" x="182" y="177" text-anchor="middle">17</text>
+  <text class="fig-text" x="214" y="177" text-anchor="middle">17</text>
+  <text class="fig-text" x="246" y="177" text-anchor="middle">18</text>
+  <text class="fig-note" x="278" y="177" text-anchor="middle">21</text>
+  <path class="halves-gap" d="M8 196 H132 M8 192 V200 M132 192 V200"/>
+  <text class="fig-note" x="70" y="213" text-anchor="middle">lower half</text>
+  <path class="halves-gap" d="M168 196 H292 M168 192 V200 M292 192 V200"/>
+  <text class="fig-note" x="230" y="213" text-anchor="middle">upper half</text>
 </svg>
 ```
 
