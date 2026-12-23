@@ -426,7 +426,7 @@ Comparing the mean against the median: $49.86 < 85$, which points to a left skew
 
 A second check is the **sample skewness**, the usual single number for skew. It is built from the cubed deviations from the mean, and it carries the sign of their sum. It is positive for a right skew, negative for a left skew, and 0 for a symmetric set. Why cubes? A cube keeps the sign of the deviation, and far values count much more than near ones. For this data, the three zeros contribute together about $-372{,}000$ to the sum, the four large values contribute about $+210{,}000$, and the total is about $-162{,}000$. The sign is negative: left skew.
 
-A simpler number for skew is $(\text{mean} - \text{mode})$ divided by the [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/). This needs a single mode. When it is positive, the mean lies to the right of the mode. Here it is positive ($49.86 > 0$), which points to a right skew, against the other two checks.
+A simpler number for skew, the [coefficient of skewness](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/), is $(\text{mean} - \text{mode})$ divided by the [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/). This needs a single mode. When it is positive, the mean lies to the right of the mode. Here it is positive ($49.86 > 0$), which points to a right skew, against the other two checks.
 
 Its sign comes from comparing the mean against the mode, $0 < 49.86$, so that comparison points to a right skew too. The checks disagree.
 
