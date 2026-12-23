@@ -1,22 +1,27 @@
 ---
-title: "[Draft] Data, features and labels"
+title: "Data, features and labels"
 date: 2026-10-25
-description: "A data set is a table of examples, each a row of features with a label to predict. Text and images fit the same shape once each word or pixel counts as a feature, which gives an image tens or hundreds of thousands of features. What the labels hold decides the kind of learning and the kind of task."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "What counts as one example, one feature and one label, from a table of houses to an image of 150,000 numbers."
 ---
 
-Every model in this course learns from a data set, and the shape of that data explains much of why deep learning is needed. A table of houses has a few columns, a photo has tens of thousands of pixels, and a sentence has as many words as it happens to have.
+Every model in this course learns from a data set. The shape of that data, how many numbers describe one example, explains much of why deep learning exists. A table of houses has a handful of columns. A photo has tens of thousands of pixels. A sentence has as many words as it happens to have. This post settles what counts as one example and one feature in each case, what the model must predict, and what kind of task that makes it.
 
-## A data set is a table you already know
+## A data set is a table
 
-A data set has the same shape as a database table. A schema holds entities, each entity is a table, its attributes are the columns, and each row is one record, an instance of the entity: one student in a student table, with an ID, a name, a roll number and a course. The same shape appears in object-oriented code, where an entity is like a class, its attributes like the class's fields, and a row like one object made from the class.
+If you have worked with a relational database, you already know the shape. A schema holds entities. Each entity is a table, its columns are attributes, and each row is one record, an instance of that entity. A student table might have columns ID, name, roll number and course; one row is one student.
 
-| Database | Java | Machine learning |
-| --- | --- | --- |
-| entity (a table) | class | data set |
-| attribute (a column) | field | feature |
-| record (a row) | object, an instance of the class | example, also called an instance, sample or data point |
+The same shape appears in object-oriented code. An entity is like a class, its attributes are like its fields, and a row is like one object made from that class. Machine learning uses different words for the same structure:
 
-A house in Java, and one row of a table of houses:
+| database | Java | ML |
+|---|---|---|
+| entity (table) | class | data set |
+| attribute (column) | field | feature |
+| record (row) | object | example |
+
+An example is also called an instance, a sample or a data point. The match "attribute equals feature" is loose: not every column is a feature, as you will see shortly.
+
+Here is a row in Java:
 
 ```java
 record House(int bedrooms, String location, int sqFt, int price) {}
@@ -24,18 +29,26 @@ record House(int bedrooms, String location, int sqFt, int price) {}
 House h = new House(3, "Urban", 1500, 350_000);  // one example: one row
 ```
 
-Every `House` object has all four fields, each of its declared type, and a row keeps to its table's columns and constraints in the same way. A data set is many such rows about one theme, hundreds to millions of them, and because every row has the same columns, a model can read every example the same way.
+Every `House` object has all four fields, each of its declared type. A row in a database table keeps to its table's columns and constraints in the same way. A data set is many such rows about one theme, from hundreds to millions, and because every row has the same columns, a model can read every example the same way.
 
 ## Features and the target
 
+Look at four houses. One column stands apart from the rest.
+
 ```figure
 houses
-The parts of a data set. The top bracket marks the features, the tinted column is the target, and the side bracket counts the examples. The ID column sits outside both brackets.
+Four houses. The top bracket marks the features, the tinted column is the target, and the side bracket counts the examples. The ID column sits outside both brackets.
 ```
 
-Each **example** is one row, here one house. A **feature** is a column the model reads to make its prediction: bedrooms, location and floor area in square feet. Features are also called attributes, and in statistics **covariates**. The **label**, also called the **target**, is the column the model must predict, here the price ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). In supervised learning an example is a feature and label pair, since it holds both.
+An [**example**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) is one row: here, one house. A **feature** is a column the model reads to make its prediction. Here the features are bedrooms, location and floor area in square feet. Features are also called attributes, and in statistics, **covariates**.
 
-The ID column is neither. It only names the row, as a primary key does, and says nothing about the price. A model given the ID could at best learn which ID went with which price, no help for a new house with a new ID, so it is left out of the features.
+The [**label**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), also called the **target**, is the column the model must predict. Here it is the price.
+
+In [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), each example holds both: a feature and label pair.
+
+The ID column is neither a feature nor a label. It [only names the row](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), like a primary key. If you gave the model the ID, it could at best memorise which ID went with which price, with no help for a new house that has a new ID. So the ID is left out of the features. This holds when the ID was handed out with no link to the price, as it is here.
+
+### Writing the data set
 
 A data set is written as a pair:
 
@@ -43,121 +56,197 @@ $$
 \mathcal{D} = \{X, t\}
 $$
 
-$\mathcal{D}$ is the data set. $X$ holds the features: $N$ rows, one per example, and $d$ columns, one per feature, so it is a matrix of $N$ by $d$ numbers ([Why machine learning needs linear algebra](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/)). $t$ holds the targets, one per example, so it is a list of $N$ numbers. For the houses in the figure, $N = 4$ and $d = 3$. Books differ in their letters: the Machine Learning subject writes the label as $y$ and counts columns with $p$, so $t$ and $y$ name the same thing, and so do $d$ and $p$.
+$\mathcal{D}$ is the data set. $X$ is the features: $N$ rows, one per example, and $d$ columns, one per feature. $t$ is the targets: one value per example, a list of $N$ numbers when the target is a number. Once every feature is a number, $X$ is a [matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/01-why-linear-algebra/) of $N$ by $d$ values.
 
-The number of features $d$ is also called the number of **dimensions**, because each feature is one axis and each example is a point in a space with $d$ axes. As features are added, the **dimensionality** of the data grows. Many features bring problems of their own, such as columns that match the target by chance ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)).
+In the figure above, $N = 4$ and $d = 3$ (location is still a word, not yet a number).
 
-A model can only use numbers, so every feature has to become one. Location is a word, so it is encoded first, for example as one column per kind of area holding 1 or 0 ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)). Encoding changes the count: the three locations turn one column into three, so the $X$ a model reads has 5 columns, and from here on $d$ counts the columns after encoding. A model also learns whatever pattern its examples hold, including a bias in how they were collected, such as houses gathered mostly from one city ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)).
+Letters differ between books. The Machine Learning posts use $y$ for the label and $p$ for the number of columns, so $t$ and $y$ name the same thing, and $d$ and $p$ do too.
+
+$d$ stands for the number of **dimensions**. The name makes sense once you think of each feature as one axis: each example becomes a point in a space with $d$ axes (once every feature is a number). When features are added, the **dimensionality** of the data grows. Many features bring problems of their own, such as [columns that match the target by chance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).
+
+### Every feature must be a number
+
+A model computes with numbers only, so every feature has to become one. Location is a word. One way to handle it: create [one column per kind of area, holding 1 or 0](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/). House 1 after encoding:
+
+| column | house 1 |
+|---|---|
+| Bedrooms | 3 |
+| Sq ft | 1500 |
+| Urban | 1 |
+| Suburban | 0 |
+| Rural | 0 |
+
+Encoding changes the count: one location column becomes three, so $d$ goes from 3 to 5. From here on, $d$ counts columns after encoding.
+
+One thing to watch: a model learns whatever pattern its examples hold, including a [bias in how the data was collected](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). If the houses were gathered mostly from one city, the model learns that city's prices and may be wrong elsewhere.
 
 ## Features when the data is not a table
 
-Text and images are not tables, but both take the same shape, one row of features per example, once the right unit is taken as the feature.
+Text and images are not tables. But they take the same shape, one row of features per example, once you pick the right unit as the feature.
 
 ```figure
 features
-Three kinds of example as rows of features: a house gives 3 columns, a sentence 6 tokens, and an image 16 pixels, row after row. Bright pixels are tinted.
+A house becomes 3 features, a sentence becomes 6 tokens, a 4 by 4 image becomes 16 pixel values. The bright pixels are tinted.
 ```
 
-In text, the units a sentence is cut into are called **tokens**, words or pieces of words, and each token of a sentence is one input: "I love to learn deep learning" is six tokens. In a bag-of-words table each distinct word becomes a column instead, and a cell counts how often it appears ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). Text differs from a table in three ways. The number of tokens changes from one sentence to the next. The order carries meaning: "the dog bit the man" and "the man bit the dog" have the same tokens. And a token is text, so it is turned into numbers before a network reads it, in ways that come later in the course. The recurrent networks and transformers in [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) are built for such data.
+### Text
 
-In an image, each **pixel** is a feature. A pixel is one small square of the image, holding a number for how bright it is, usually from 0 for black to 255 for white. No single pixel says what the image shows; the information is in the pixels together. Laid out row after row, as in the figure, an image becomes one long row of numbers.
+A [**token**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) is the unit a sentence is cut into: a word, or a piece of a word. Each token of a sentence is one input. "I love to learn deep learning" gives 6 tokens when cut into words.
+
+Another way to represent text is a [bag-of-words table](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/): each distinct word is a column, and a cell counts how often that word appears in the document.
+
+Three things make text different from a table of houses. First, the number of tokens changes from one sentence to the next, so there is no fixed set of columns. Second, order carries meaning: "the dog bit the man" and "the man bit the dog" have the same tokens but mean very different things. Third, each token is text, so it must be turned into numbers before a network can read it (how is covered later). [Recurrent networks and transformers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) are built for data like this.
+
+### Images
+
+Each **pixel** is a feature. A pixel is one small square of the image. It holds a number for how bright it is, usually 0 for black to 255 for white. No single pixel says what the image shows; the information is in the pixels together. To feed an image to a model, lay its rows out end to end: one long row of numbers.
 
 ```figure
 pixels
-The square with the heavy outline is one pixel. In a grey image it holds one number; in a colour image it holds three, one in each of the red, green and blue grids.
+A grey 4 by 4 image with a number in each pixel, and a colour image drawn as three grids, one per channel. The heavy outline marks the same single pixel in both. The bright pixels, 225 and over in the grey image, are tinted and form a 7.
 ```
 
-In both figures, bright cells (high values) are drawn tinted, so in the grey image the pixels of 225 and over draw a 7. A colour pixel holds three numbers, for how much red, green and blue it has. Each of the three grids is a **colour channel**.
+A colour pixel holds three numbers: how much red, how much green, how much blue. Each of the three grids is a **colour channel**. In the grey image, the top-left pixel is one number (250). In the colour image, the same pixel is three numbers, one in each channel.
 
-That gives images far more features than tables. An image of 224 by 224 pixels, a common size for networks that recognise images, has $224 \times 224 = 50{,}176$ pixels. In grey that is 50,176 features, and in colour three times as many, $224 \times 224 \times 3 = 150{,}528$.
+### How fast the numbers grow
 
-| One example | Features |
-| --- | --- |
-| a house in the table above | 3 |
-| a row of a typical business table | tens to a few hundred, rarely more than 500 |
+Take an image of 224 by 224 pixels, a common size for networks that recognise images. A grey version has $224 \times 224 = 50{,}176$ features. A colour version, with 3 numbers per pixel, has:
+
+$$
+224 \times 224 \times 3 = 150{,}528
+$$
+
+Compare that with a table:
+
+| one example | features |
+|---|---|
+| a house (above) | 3 (before encoding) |
+| a typical business table | tens to a few hundred |
 | the sentence above | 6 |
-| a grey image, 224 by 224 | 50,176 |
-| a colour image, 224 by 224 | 150,528 |
+| a grey 224 by 224 image | 50,176 |
+| a colour 224 by 224 image | 150,528 |
 
-So many features, with the pattern spread across groups of them, is one of the reasons deep learning is needed: which pixels together make the tail of a cat is something a network has to find for itself. [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) takes this up.
+A typical business table rarely has more than 500 columns (some tables are far wider, such as gene data, but 500 is a rough guide for business data). An image can have over a hundred thousand features, with the pattern spread across groups of them. Which pixels together make the tail of a cat, for example, is something [a network has to find for itself](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). That scale is one reason [deep learning is needed](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
 
 ## What the data holds decides the kind of learning
 
-The kind of learning follows from what each example holds ([Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/)). Here $x_i$ stands for the features of example $i$, and $y_i$ for its label.
+The [kind of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) follows from what each example holds. Write $x_i$ for the features of example $i$ (a whole row) and $y_i$ for its label (one of the values in $t$, written with the letter most books use here).
 
-| Kind | Each example holds | Used for |
-| --- | --- | --- |
-| Supervised | features and label, $(x_i, y_i)$ | classification, regression |
-| Unsupervised | features only, $x_i$ | clustering, making synthetic data |
-| Reinforcement | no examples at the start: an agent acts and is scored | learning by trial and error |
+| kind, and what it is used for | each example holds |
+|---|---|
+| supervised: classification, regression | features and label, $(x_i, y_i)$ |
+| unsupervised: clustering, synthetic data | features only, $x_i$ |
+| reinforcement: learning by trial and error | no examples at the start |
 
-In supervised learning the model learns to give the label from the features. In unsupervised learning no labels are given, and the model finds the pattern the data follows, such as groups of similar examples, which is clustering. Making new data that looks real, such as faces of nobody, is also unsupervised; one network for it is the generative adversarial network (GAN), which this subject does not cover. In reinforcement learning an agent acts in an environment over a series of steps and receives a reward or a penalty, so it learns by trial and error ([Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/)). It has a subject of its own next semester. This course is mostly about supervised learning, which runs in two stages.
+**Supervised learning** has both features and labels, and learns to predict the label from the features.
+
+**Unsupervised learning** has no labels. The model finds the pattern the data follows on its own. Clustering, for instance, groups similar examples. Generating new data that looks real, such as faces of people who do not exist, is usually unsupervised too. One network for it is the generative adversarial network (GAN), not covered in these posts.
+
+**Reinforcement learning** has no data set at all at the start. An [agent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) acts in an [environment](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) over a series of steps, receives a [reward](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) or a penalty, and learns by trial and error. It is not covered in these deep learning posts.
+
+### Supervised learning in two stages
+
+These posts focus mostly on supervised learning. It works in two stages: training, then use.
 
 ```figure
 supervised
-Training inputs and their labels go into training, which produces a model. In use, the model turns a new input into an output.
+Training inputs and labels go into supervised learning, producing a model. Then a new input goes into the model and an output comes out.
 ```
 
-In use, the model is given an input with no label, and its output is its prediction of the label. The goal is a model that gives the right label for any input, including ones it never saw in training. The name comes from the labels: whoever provides them acts as a supervisor who knows the right answer to every training example. [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) shows how training uses them.
+During training, the model sees both features and labels and learns the connection between them. In use, it receives an input with no label, and its output is its prediction of that label. The goal is to give the right label for any input, including ones never seen in training. That is an aim; no model is always right.
 
-In terms of probability, a classifier that gives probabilities estimates the chance of each label once the features are known, $P(y \mid x)$, a conditional probability ([Conditional probability: the chance of B once A is known](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)). A spam filter that says "spam, 0.9" is giving one value of it. A regression model usually predicts the average label for that input.
+The name comes from the labels: whoever provides them acts as a supervisor who knows the right answer to every training example. How training uses the labels to improve the model is covered in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/).
+
+There is a deeper way to read a supervised classifier. When a classifier gives probabilities, it estimates $P(y \mid x)$: the chance of label $y$ once the features $x$ are known, a [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/). A spam filter that says "spam, 0.9" is giving one value of $P(y \mid x)$. Some classifiers give only a class with no probability. A regression model trained on squared error estimates the average label for that input.
 
 ## Regression or classification
 
-Supervised learning splits into two main kinds by what the label is ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Before looking at the figure, decide what the output looks like for a house price, and for the animal in a photo.
+[Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) splits into two main kinds, depending on what the label is. Think about it before reading on: what does the output look like when predicting a house's price? What about the animal in a photo?
 
 ```figure
 outputs
-A regression output, the ring, here a predicted price of 350K, can land anywhere on a scale. A classification output picks from separate boxes: binary picks one of two, multi-class exactly one of many, and multi-label any number of many.
+Regression places a value, the ring at 350K, anywhere on a number line. Binary classification picks one of two classes. Multi-class picks exactly one of several. Multi-label picks any number of them.
 ```
 
-In **regression** the label is a number on a continuous scale, such as a price, and the model answers a "how much" or "how many" question. In **classification** the label is a category from a fixed set, a discrete value. A predicted price can be close to the true one or far from it, while a predicted class is right or wrong. A count, such as how many items a shop will sell tomorrow, is also regression: its values are whole numbers, but they are amounts, so 98 for 100 is nearly right.
+**Regression**: the label is a number on a continuous scale, such as a price. It answers "how much" or "how many."
+
+**Classification**: the label is a category from a fixed set, a discrete value.
+
+The difference shows up in the error. A predicted price can be close to the true one or far from it. A single predicted class is simply right or wrong.
+
+A count, such as the number of items a shop will sell tomorrow, is usually treated as regression. The values are whole numbers, but they are amounts: predicting 98 when the answer is 100 is nearly right.
 
 Classification comes in three kinds:
 
-- **Binary classification** has two classes, such as dog or not dog.
-- **Multi-class classification** has more than two classes, and each example belongs to exactly one of them, such as which of four animals a photo shows.
-- **Multi-label classification** gives each example any number of labels at once, such as everything a photo shows: a dog, a ball and grass. The model answers yes or no for each label, like one binary classifier per label, all reading the same input.
+- **Binary**: two classes. Dog or not dog.
+- **Multi-class**: more than two classes, and each example belongs to exactly one. Which of four animals a photo shows.
+- **Multi-label**: any number of labels at once, or none. Everything a photo shows: a dog, a ball, grass. The model answers yes or no for each label, like one binary classifier per label, all reading the same input.
 
-Supervised learning also covers tasks whose output is neither a single number nor a single category:
+### Beyond one number or one category
 
-| Task | Input | Output |
-| --- | --- | --- |
-| Recommender system | what a person and others have chosen | the items this person is most likely to want |
-| Tagging | a sentence | a label for each word, such as noun or verb, or "name of a place" |
-| Parsing | a sentence | its grammatical structure: which words belong together |
-| Speech recognition | a recording of speech | the words, as text |
-| Text to speech | text | a recording of it spoken |
-| Machine translation | a sentence in one language | the same sentence in another |
+Some tasks produce output that is neither a single number nor a single category:
 
-The last five are **sequence learning**: the input, the output or both are sequences, such as words in order or sound over time, whose length changes from one example to the next. The recurrent networks and transformers of the course are built for these. A recommender usually predicts how much a person will like each item and shows the highest ([Where machine learning is used, and when to use it](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)).
+| task | from input to output |
+|---|---|
+| [recommender](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) | what a person and others chose, to items this person may want |
+| tagging | a sentence, to a label per word: noun, verb, "name of a place" |
+| parsing | a sentence, to its grammar: which words belong together |
+| speech recognition | recorded speech, to the words as text |
+| text to speech | text, to a recording of it spoken |
+| translation | a sentence, to the same sentence in another language |
+
+The last five are **sequence learning**: input, output or both are sequences, such as words in order or sound over time, and the length changes from one example to the next. [Recurrent networks and transformers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) are built for these. A [recommender](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) usually predicts how much a person will like each item and shows the highest.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $\mathcal{D}$ | "D": the data set |
+| $X$ | "capital X": features of all examples, $N$ rows by $d$ columns |
+| $t$ | "t": the targets, one per example |
+| $N$ | "N": the number of examples |
+| $d$ | "d": the number of features, or dimensions |
+| $x_i$ | "x i": the features of example $i$ |
+| $y_i$ | "y i": the label of example $i$ |
+| $P(y \mid x)$ | "P of y given x": the chance of label $y$ once features $x$ are known |
 
 ## What to remember
 
-- A data set is a table: each row is an example, each column a feature, and one column is the label (target) to predict. A column that only names the row, such as an ID, is not a feature.
-- $\mathcal{D} = \{X, t\}$: $X$ is $N$ examples by $d$ features, and $t$ holds the $N$ targets. $d$ is the number of dimensions.
-- Features must be numbers. In text each token is a feature, in an image each pixel. A grey pixel is one number from 0 to 255, a colour pixel three, one per channel.
-- A colour image of 224 by 224 pixels has 150,528 features, against tens to a few hundred, rarely more than 500, in a typical table.
-- Supervised data holds $(x_i, y_i)$ pairs and unsupervised data only $x_i$; reinforcement learning learns from rewards for its actions.
-- Regression predicts an amount and classification a category: binary, multi-class (exactly one of many) or multi-label (any number of many). Sequence learning has a sequence as its input, its output or both.
+- A data set is a table. A row is an example, a column is a feature, and one column is the label (target). A column that only names the row, such as an ID, is not a feature.
+- $\mathcal{D} = \{X, t\}$: $X$ is $N$ examples by $d$ features, $t$ is the $N$ targets. $d$ is the number of dimensions.
+- Features must become numbers. Encoding a word can turn one column into several.
+- Text: each token is a feature. Image: each pixel. A grey pixel is one number, usually 0 to 255. A colour pixel is three, one per channel.
+- A colour image of 224 by 224 has 150,528 features. A typical business table has tens to a few hundred, rarely more than 500.
+- Supervised: $(x_i, y_i)$ pairs. Unsupervised: only $x_i$. Reinforcement: rewards for actions.
+- Regression predicts an amount. Classification predicts a category: binary, multi-class (exactly one of many) or multi-label (any number of many). Sequence learning takes a sequence as input, output or both.
 
 ## Test yourself
 
-1. A bank's data set has 12,000 rows with the columns application ID, age, income, loan amount, city and repaid (yes or no). To predict repaid, give $N$ and the number of features before encoding, and say which column is the target, which column is not a feature, and which feature must be turned into numbers first. What kind of task is it?
-2. How many numbers does a colour image of 32 by 32 pixels hold? And a grey image of 28 by 28?
-3. Which fits each case, regression, binary, multi-class or multi-label classification? (a) Which digit, 0 to 9, a handwritten mark is. (b) The genres a film is tagged with, from comedy, drama, crime and romance. (c) Tomorrow's highest temperature. (d) Whether a payment is fraud. (e) How many people will visit a site tomorrow.
-4. Give three ways in which a set of sentences differs from a table of houses, as data for a model.
-5. Draw from memory the two stages of supervised learning: what goes into training, what comes out, and how it is then used.
+1. A bank data set has 12,000 rows. The columns are application ID, age, income, loan amount, city and repaid (yes or no). The task is to predict repaid. Give $N$, the number of features before encoding, the target, the column that is not a feature, the feature that must be turned into numbers first, and the kind of task.
+
+2. How many numbers describe one colour image of 32 by 32 pixels? One grey image of 28 by 28?
+
+3. Regression, binary, multi-class or multi-label? (a) Which digit, 0 to 9, a handwritten mark is. (b) The genres a film is tagged with, from comedy, drama, crime, romance. (c) Tomorrow's highest temperature. (d) Whether a payment is fraud. (e) How many people will visit a site tomorrow.
+
+4. Give three ways a set of sentences differs from a table of houses, as data for a model.
+
+5. Draw from memory the two stages of supervised learning: what goes into training, what comes out, and how the model is then used.
+
 6. From the Machine Learning subject: how does a document-term matrix turn a set of documents into a table, and what does it lose?
 
 > **Answers.**
 >
-> 1. $N = 12{,}000$. The features are age, income, loan amount and city: 4 before encoding. The target is repaid. The application ID only names the row, so it is not a feature. City is a word and must be encoded, for example as one column per city holding 1 or 0, so $d$ after encoding is 3 plus the number of cities. It is binary classification.
-> 2. $32 \times 32 \times 3 = 3{,}072$ numbers. $28 \times 28 = 784$.
-> 3. (a) Multi-class: ten classes, exactly one per mark. (b) Multi-label: a film can be both a comedy and a romance. (c) Regression. (d) Binary classification. (e) Regression: a count is an amount, so a guess close to the true number is nearly right.
-> 4. Sentences differ in length, so there is no fixed set of columns. The order of the words carries meaning. The tokens are text, so they must be turned into numbers before a model can use them.
-> 5. Two stacks, training inputs and training labels, both go into supervised learning, which produces a model. Then a new input goes into the model and an output comes out.
-> 6. It has one row per document and one column per distinct term, and each cell counts how often the term appears in the document ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). It loses the order of the words.
+> 1. $N = 12{,}000$. Features: age, income, loan amount, city, so 4 before encoding. Target: repaid. Application ID only names the row, so it is not a feature. City is a word and must be encoded, for example one column per city holding 1 or 0. After encoding, $d$ = 3 plus the number of distinct cities. The task is binary classification.
+>
+> 2. $32 \times 32 \times 3 = 3{,}072$. $28 \times 28 = 784$.
+>
+> 3. (a) Multi-class: ten classes, exactly one per mark. (b) Multi-label: a film can be both comedy and romance. (c) Regression. (d) Binary. (e) Regression: a count is an amount, and a guess close to the true number is nearly right.
+>
+> 4. Sentences differ in length, so there is no fixed set of columns. The order of the words carries meaning. Tokens are text and must be turned into numbers first.
+>
+> 5. Training inputs and training labels both go into supervised learning, and a model comes out. Then a new input goes into the model and an output comes out.
+>
+> 6. One row per document, one column per distinct term, and each cell counts how often the term appears in the document ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). It loses the order of the words.
 
 ## Figures
 
