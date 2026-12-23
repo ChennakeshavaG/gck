@@ -253,7 +253,7 @@ The last column says whether you can work out chances for $\bar X$ from the norm
 
 In every row, the centre is $\mu$ and the [standard error](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/) is $\sigma / \sqrt{n}$. Those hold for any $n$.
 
-When $\sigma$ is unknown, the sample standard deviation $s$ takes its place. For $n \ge 30$ the approximation still works well. For small $n$ with a normal population, another curve called the t distribution is used instead (a topic for a later post).
+When $\sigma$ is unknown, the sample standard deviation $s$ takes its place. For $n \ge 30$ the approximation still works well. For small $n$ with a normal population, another curve called the [t distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions/) is used instead.
 
 If the shape is not known, or the population is very [lopsided](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/): take a larger sample, or do not use normal probabilities.
 

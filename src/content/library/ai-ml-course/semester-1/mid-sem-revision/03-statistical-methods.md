@@ -1296,4 +1296,4 @@ Asked in 1 of 13: a t interval, as half of a 4-mark part in February 2024.
 
 > **Answers.** $t = 2/(4/4) = 2$, 15 degrees of freedom. $2 < 2.131$: do not reject. With the normal value 1.96 the decision would have been the other one, which is why t is used for a small sample.
 
-**Read again.** The t, chi-square and F distributions.
+**Read again.** [The t, chi-square and F distributions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions/).

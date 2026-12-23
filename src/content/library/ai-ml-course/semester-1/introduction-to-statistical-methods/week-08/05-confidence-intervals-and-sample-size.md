@@ -76,7 +76,7 @@ The formula needs all of these conditions to hold:
 - $\sigma$ is known, for example from earlier studies.
 - The population is normal (then any $n$ works and the confidence level is exact), or $n \ge 30$ as a rule of thumb, the population is not very lopsided, and the level is approximate. The reason is that the [central limit theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/) makes $\bar X$ approximately normal for large $n$.
 
-When $\sigma$ is not known and you have only the [sample SD $s$](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/), the common shortcut for $n \ge 30$ is to put $s$ in place of $\sigma$. That is an approximation. For small $n$ with a normal population, $z$ gives an interval that is too short, because it leaves out the extra uncertainty in $s$. The fix is the t distribution, the subject of the next post.
+When $\sigma$ is not known and you have only the [sample SD $s$](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/), the common shortcut for $n \ge 30$ is to put $s$ in place of $\sigma$. That is an approximation. For small $n$ with a normal population, $z$ gives an interval that is too short, because it leaves out the extra uncertainty in $s$. The fix is the [t distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions/), the subject of the next post.
 
 One more thing the margin of error does not cover: bias. If the sample was not truly random, if respondents gave wrong answers, or if the instrument was faulty, no amount of data corrects those problems.
 
@@ -479,7 +479,7 @@ When you sit down with a problem, work through these steps:
 > 2. $n = \left(\frac{1.96 \times 20}{4}\right)^2 = 9.8^2 = 96.04$, so 97, not 96.
 > 3. The interval is about the population mean, not about individual values. Single values spread with $\sigma = 12$, far wider than this interval.
 > 4. Both ends and $\mu$ are fixed numbers. Nothing random is left. What may be said: the method catches $\mu$ for 95% of samples.
-> 5. (a) Yes: $\sigma$ known and population normal, so any $n$ works. (b) No: only $s$ and $n$ is small, so the t distribution is needed. (c) No: the population is very lopsided and $n = 12$ is too small for $\bar X$ to be close to normal. A larger sample is needed.
+> 5. (a) Yes: $\sigma$ known and population normal, so any $n$ works. (b) No: only $s$ and $n$ is small, so the [t distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions/) is needed. (c) No: the population is very lopsided and $n = 12$ is too small for $\bar X$ to be close to normal. A larger sample is needed.
 > 6. $\hat p = 0.6$, $\hat q = 0.4$. Counts: 240 and 160, both above 15. Standard error: $\sqrt{\frac{0.6 \times 0.4}{400}} \approx 0.0245$. Margin: $1.96 \times 0.0245 \approx 0.048$. Interval: 0.552 to 0.648.
 > 7. Both are divided by 3, since $\sqrt{9} = 3$.
 > 8. All intervals are equally long (when $\sigma$ is known). Their centres are scattered around the line for $\mu$. One interval lies wholly to one side of the line.
