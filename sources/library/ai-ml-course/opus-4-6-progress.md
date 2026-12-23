@@ -126,3 +126,8 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] deep-neural-networks/week-08/09-residual-connections-and-famous-cnns
 - [ ] deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for
 - [ ] deep-neural-networks/week-08: week page and link check
+
+## After the last post
+
+- Demos in MFML and DNN with a `touchend` listener and no `touchcancel`: add one that does the same (a cancelled touch can leave a slider dragging). Then try each demo by touch at 375.
+- Final link and page check across both subjects.
