@@ -1199,7 +1199,7 @@ A sample proportion $\hat p$ is the share in the sample. Its mean is P and its s
 
 **The mistake that costs marks.** Dividing by $\sigma$ and not by $\sigma/\sqrt{n}$. Using the sample share under the root. In three of the four papers z was far outside the table: above about 3.5 write "about 1" or "about 0" with the reason.
 
-**Read again.** Populations, samples and statistics; [the sampling distribution of the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/); [the central limit theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/); [probabilities for a sample mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/); the sampling distribution of a proportion.
+**Read again.** [Populations, samples and statistics](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/); [the sampling distribution of the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/); [the central limit theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/); [probabilities for a sample mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/); the sampling distribution of a proportion.
 
 ## Sitting 10: the practice paper
 

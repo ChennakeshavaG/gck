@@ -5,9 +5,9 @@ ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 description: "Why every sample gives a different mean, how the means spread out, and why four times the sample only halves the uncertainty."
 ---
 
-In an earlier post, we looked at a small company with 100 employees and a population mean wage of about 2162. We drew ten random samples of 8 to 12 people each, and the ten sample means ranged from 1338.00 to 3035.33. No two were the same, and none hit 2162 exactly.
+In an [earlier post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/), we looked at a small company with 100 employees and a [population](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/) mean wage of about 2162. We drew ten [samples](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/) of 8 to 12 people each, and the ten sample means ranged from 1338.00 to 3035.33. No two were the same, and none hit 2162 exactly.
 
-The sample mean depends on which members chance picks, so it is a [random variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/). The fact that it changes from one sample to the next is called sampling variation.
+The sample mean depends on which members chance picks, so it is a [random variable](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/). The fact that it changes from one sample to the next is called [sampling variation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/).
 
 In practice you draw one sample and get one mean. How far from the population mean could it be? To answer that, you need the pattern of all the means that could have come up: how they spread and where they concentrate. With 100 employees the number of possible samples is enormous, so we will start with populations small enough to list every sample.
 
@@ -121,7 +121,7 @@ The function `pstdev` computes the SD by dividing by the count, and `product(...
 
 ## The sampling distribution and standard error
 
-The **sampling distribution** of a statistic is the [probability distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/) of that statistic over all possible samples of one fixed size, drawn in one fixed way from one population. Any statistic has one: the sample variance, the sample proportion, and so on. Here we are looking at the mean.
+The **sampling distribution** of a [statistic](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/) is the [probability distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/) of that statistic over all possible samples of one fixed size, drawn in one fixed way from one population. Any statistic has one: the sample variance, the sample proportion, and so on. Here we are looking at the mean.
 
 The sampling distribution depends on three things: the population, the sample size $n$, and how the sample is drawn (with or without replacement, for instance).
 
@@ -226,7 +226,7 @@ A concrete example: suppose the heights of adults have $\mu = 170$ cm and $\sigm
 
 As $n$ grows, the SE shrinks, but $\sigma$ stays the same. People do not become more alike when you measure more of them.
 
-The SD of the values inside one sample, usually called $s$ (computed by [dividing by $n - 1$](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/)), is an estimator of $\sigma$. It is not the standard error. In practice, $\sigma$ is usually unknown, so $\frac{s}{\sqrt n}$ is used as an estimate of the SE.
+The SD of the values inside one sample, usually called $s$ (computed by [dividing by $n - 1$](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/)), is an [estimator](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/) of $\sigma$. It is not the standard error. In practice, $\sigma$ is usually unknown, so $\frac{s}{\sqrt n}$ is used as an estimate of the SE.
 
 The rule of thumb: if the question is about one value, use $\sigma$. If the question is about an average of $n$ values, use $\frac{\sigma}{\sqrt n}$.
 
