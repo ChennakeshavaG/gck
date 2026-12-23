@@ -9,6 +9,8 @@ names your job (FACTS or CHECK), the subject folder, the week folder and the pos
 - `sources/B/working_folder/file-comparison.md`, if it exists: what the professor's files hold that
   the posts miss. Every item it gives this post goes in, and every wrong statement it reports is put right.
 - temporary files: `sources/library/ai-ml-course/working_folder/temp/WEEK-POST-JOB/` (not in git)
+- Python with NumPy, pandas and scikit-learn, for running a post's code (use it, install nothing):
+  `sources/library/ai-ml-course/semester-1/introduction-to-machine-learning/assignments/assignment-1/.venv/bin/python -I`
 
 The post exists and is mostly correct, but heavy to read. It is written again by Opus 4.6.
 
