@@ -552,7 +552,7 @@ Before debugging, check which way the error is written. The code above uses $\ha
 ```
 
 ```html figure=stop
-<svg viewBox="0 0 300 196" role="img" aria-label="The training loss of the notebook over 200 epochs at learning rate 0.05. It starts at 1.020, falls fast, and is flat at 0.388 from about epoch 40. Rings mark the values the notebook printed every 20 epochs. A dashed line at epoch 36 marks where the loss changes by less than 0.0001 per epoch; another at epoch 93 marks where the gradient falls below 0.0001.">
+<svg viewBox="0 0 304 202" role="img" aria-label="The training loss of the notebook over 200 epochs at learning rate 0.05. It starts at 1.020, falls fast, and is flat at 0.388 from about epoch 40. Rings mark the values the notebook printed every 20 epochs. A dashed line at epoch 36 marks where the loss changes by less than 0.0001 per epoch; another at epoch 93 marks where the gradient falls below 0.0001.">
   <style>.stop-curve { fill: none; stroke: var(--accent); stroke-width: 1.5; } .stop-ring { fill: var(--bg); stroke: var(--fg); stroke-width: 1.2; } .stop-mark { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; }</style>
   <path class="fig-line" d="M36 40 V160 H288"/>
   <path class="fig-line" d="M32 160 H36"/>
@@ -562,16 +562,16 @@ Before debugging, check which way the error is written. The code above uses $\ha
   <path class="fig-line" d="M32 54.5 H36"/>
   <text class="fig-note" x="29" y="58.5" text-anchor="end">1</text>
   <path class="fig-line" d="M36 160 V164"/>
-  <text class="fig-note" x="36" y="176" text-anchor="middle">0</text>
+  <text class="fig-note" x="36" y="180" text-anchor="middle">0</text>
   <path class="fig-line" d="M99 160 V164"/>
-  <text class="fig-note" x="99" y="176" text-anchor="middle">50</text>
+  <text class="fig-note" x="99" y="180" text-anchor="middle">50</text>
   <path class="fig-line" d="M162 160 V164"/>
-  <text class="fig-note" x="162" y="176" text-anchor="middle">100</text>
+  <text class="fig-note" x="162" y="180" text-anchor="middle">100</text>
   <path class="fig-line" d="M225 160 V164"/>
-  <text class="fig-note" x="225" y="176" text-anchor="middle">150</text>
+  <text class="fig-note" x="225" y="180" text-anchor="middle">150</text>
   <path class="fig-line" d="M288 160 V164"/>
-  <text class="fig-note" x="288" y="176" text-anchor="middle">200</text>
-  <text class="fig-note" x="288" y="192" text-anchor="end">epoch</text>
+  <text class="fig-note" x="288" y="180" text-anchor="middle">200</text>
+  <text class="fig-note" x="288" y="197" text-anchor="end">epoch</text>
   <path class="stop-mark" d="M81.4 20 V160"/>
   <text class="fig-note" x="85.4" y="16">loss change &lt; 0.0001: 36</text>
   <path class="stop-mark" d="M153.2 36 V160"/>
@@ -660,7 +660,7 @@ Before debugging, check which way the error is written. The code above uses $\ha
   <path class="fig-line" d="M235.5 60.5 V128.5" marker-end="url(#loop-arrow)" data-to="loop-obj"/>
   <text class="fig-note" x="243" y="98">compute</text>
   <path class="fig-line" d="M179.5 154.5 H120.5" marker-end="url(#loop-arrow)" data-to="loop-learn"/>
-  <text class="fig-note" x="150" y="168" text-anchor="middle">gradient</text>
+  <text class="fig-note" x="150" y="148" text-anchor="middle">gradient</text>
   <path class="fig-line" d="M64.5 128.5 V60.5" marker-end="url(#loop-arrow)" data-to="loop-data"/>
   <text class="fig-note" x="57" y="98" text-anchor="end">iterate</text>
 </svg>

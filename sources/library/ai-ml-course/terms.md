@@ -62,7 +62,7 @@ of the course explains them.
 | learning algorithm | The procedure training runs to produce a model from data |  | ml/week-01/01-what-machine-learning-is |
 | lazy, eager learning | Doing the work only when asked for an answer (instance-based); building a model ahead of time (model-based) |  | ml/week-02/05-instance-based-and-model-based-learning |
 | k-nearest neighbours | Answer by a vote of the k stored samples closest to the new one | k | ml/week-02/05-instance-based-and-model-based-learning |
-| loss, objective function | One number for how wrong the model is; the number being optimised |  | ml/week-02/06-judging-a-model-and-the-workflow |
+| loss | One number for how wrong the model is on a set of rows; smaller is better |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | regularization | An extra penalty that keeps a model simple |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | hyperparameter | A setting chosen before training, not learned |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | training set, test set | Data the model learns from; data held back to score it |  | ml/week-02/06-judging-a-model-and-the-workflow |
@@ -91,12 +91,12 @@ of the course explains them.
 | sum of squared errors (SSE) | The squared distances from each row to its cluster's centroid, added up; smaller means tighter clusters |  | ml/week-01/06-unsupervised-learning |
 | elbow | The bend in the curve of lowest SSE against number of clusters, after which more clusters help little |  | ml/week-01/06-unsupervised-learning |
 | dimensionality | The number of columns of the data | p | ml/week-02/01-choosing-a-clustering |
-| hierarchical clustering, DBSCAN | Clustering into groups inside groups; clustering by dense regions, without choosing the number first |  | ml/week-02/01-choosing-a-clustering |
+| hierarchical clustering, DBSCAN | Clustering into groups inside groups; clustering by dense regions, without choosing the number first, where a row in a sparse place joins no cluster |  | ml/week-02/01-choosing-a-clustering |
 | reward function | The rule, written by a person, that scores what the agent does |  | ml/week-02/02-reinforcement-learning |
 | ensemble, bagging, boosting, random forest | Many models combined; models trained on resamples and averaged; models trained in turn on the previous ones' mistakes; bagging over decision trees |  | ml/week-02/02-reinforcement-learning |
 | self-training, pseudo-label | Labelling confident unlabelled rows with the model's own answers and training again; such a label |  | ml/week-02/03-semi-supervised-learning |
 | cluster-then-label, active learning | Clustering everything, then passing labels within clusters; asking a person to label the cases the model is least sure of |  | ml/week-02/03-semi-supervised-learning |
-| concept drift | The pattern between features and label changing over time while the features stay the same |  | ml/week-02/04-batch-mini-batch-and-online-learning |
+| concept drift | A change over time in how the features relate to the answer, with the columns unchanged |  | ml/week-02/04-batch-mini-batch-and-online-learning |
 | overfitting, noise | Fitting the training data so closely that new data goes wrong; random error in the data |  | ml/week-02/05-instance-based-and-model-based-learning |
 | weights, bias | The numbers a linear model multiplies the features by; the number it adds | w, b | ml/week-02/05-instance-based-and-model-based-learning |
 | validation set | Rows held back to choose settings, so the test set stays untouched |  | ml/week-02/06-judging-a-model-and-the-workflow |
@@ -112,17 +112,19 @@ of the course explains them.
 | sparse data | Data in which most cells are zero |  | ml/week-02/09-what-real-data-looks-like |
 | high-dimensional, small n large p | Data with very many columns; far more columns than rows | n, p | ml/week-02/09-what-real-data-looks-like |
 | curse of dimensionality | With many features the space thins out and distances become alike |  | ml/week-02/09-what-real-data-looks-like |
-| resolution | How fine the scale of measurement is |  | ml/week-02/09-what-real-data-looks-like |
-| token, term, document-term matrix | A unit text is split into; each distinct token; a table of documents by terms holding counts |  | ml/week-02/09-what-real-data-looks-like |
-| time series, sequence data | Values recorded over time; items in order without time stamps, such as DNA |  | ml/week-02/09-what-real-data-looks-like |
+| resolution | How fine the detail in the data is: how often a reading is taken, how many pixels an image has |  | ml/week-02/09-what-real-data-looks-like |
+| expression level | How much a cell is using a gene, compared with healthy tissue; 1 means as much as usual |  | ml/week-02/09-what-real-data-looks-like |
+| binarising | Turning each number into 1 when it is above a cut-off, and 0 when it is not |  | ml/week-02/09-what-real-data-looks-like |
+| corpus | A collection of documents, one row per document |  | ml/week-02/09-what-real-data-looks-like |
+| token, term, document-term matrix | A unit a text is cut into, usually a word; each distinct token; a table of documents by terms holding counts |  | ml/week-02/09-what-real-data-looks-like |
+| network data (graph data) | Things and the links between them, such as people and who knows whom |  | ml/week-02/09-what-real-data-looks-like |
+| spatial data | Where something happened, usually a latitude and a longitude; with a time column, spatio-temporal |  | ml/week-02/09-what-real-data-looks-like |
+| time series, sequence data | The same measurement taken at successive times; symbols in order with no times attached, such as DNA |  | ml/week-02/09-what-real-data-looks-like |
+| sequencing | Reading the bases of DNA or RNA in order |  | ml/week-02/09-what-real-data-looks-like |
 | support (of a rule) | The share of all baskets that hold the items of a rule together |  | ml/week-01/06-unsupervised-learning |
 | confidence (of a rule) | Of the baskets that hold X, the share that also hold Y |  | ml/week-01/06-unsupervised-learning |
 | intercept | Where a line crosses the axis at x = 0; with the slope, one of a straight line's two numbers | b | ml/week-01/05-supervised-learning |
-| DBSCAN | A clustering method that grows clusters from dense regions and leaves rows in sparse places in no cluster |  | ml/week-02/01-choosing-a-clustering |
-| active learning | Choosing which rows to label next, starting with those the model is least sure about |  | ml/week-02/03-semi-supervised-learning |
-| pseudo-label | A class a model predicts for an unlabelled row and then uses as if it were a label |  | ml/week-02/03-semi-supervised-learning |
 | reference data | Data that rarely changes, such as the facts in a textbook, which suits batch learning |  | ml/week-02/04-batch-mini-batch-and-online-learning |
-| F1 score | One number that combines precision and recall |  | ml/week-02/06-judging-a-model-and-the-workflow |
 | sample (a set of rows) | A set of rows picked from a larger data set. The same word also means one row (see above); the post says which |  | ml/week-03/05-sampling-and-imbalanced-data |
 | data quality | How far data is complete, trustworthy, consistent, correct, interpretable and usable on demand |  | ml/week-03/01-data-quality-noise-and-outliers |
 | garbage in, garbage out | A model trained on poor data gives poor answers, whatever the model |  | ml/week-03/01-data-quality-noise-and-outliers |
@@ -406,24 +408,34 @@ remind the reader of each and link back.
 | range | The largest value minus the smallest |  | ism/week-01/06-why-the-centre-is-not-enough |
 | deviation score, sum of squares (SS) | A value minus the mean (the deviation from the mean above); the squared deviations added up. Not the sum of squared errors of a fit or a clustering | SS | ism/week-02/01-range-variance-and-standard-deviation |
 | population and sample variance, standard deviation | Worked by hand for the first time: divide SS by N for a population, by n - 1 for a sample; the standard deviation is the square root | sigma, s | ism/week-02/01-range-variance-and-standard-deviation |
-| unbiased estimate | An estimate that is right on average over many samples. Not the same idea as a biased sample |  | ism/week-02/01-range-variance-and-standard-deviation |
 | mean absolute deviation | The average distance of the values from the mean, ignoring sign |  | ism/week-02/01-range-variance-and-standard-deviation |
 | real limits | Half a unit either side of a whole-number score, when the score stands for a continuous quantity |  | ism/week-02/01-range-variance-and-standard-deviation |
+| unbiased estimate | An estimate that is right on average over many samples. Not the same idea as a biased sample |  | ism/week-02/02-dividing-by-n-minus-1-and-two-coefficients |
+| degrees of freedom | How many values can still be chosen freely once a condition holds; n - 1 for the deviations from a sample's own mean, which add to 0 | df | ism/week-02/02-dividing-by-n-minus-1-and-two-coefficients |
+| coefficient of variation | The standard deviation divided by the mean, as a percentage: spread with no unit, for ratio data with a mean above 0 | CV | ism/week-02/02-dividing-by-n-minus-1-and-two-coefficients |
+| coefficient of skewness (Pearson) | Mean minus mode, over the standard deviation; second form 3 (mean - median) over it. Positive: tail to the right. Not the sample skewness above | S_k | ism/week-02/02-dividing-by-n-minus-1-and-two-coefficients |
 | five point summary | Minimum, first quartile, median, third quartile, maximum |  | ism/week-02/03-quartiles-and-the-five-point-summary |
 | quartile position | Where a quartile sits in the sorted list under the rule this subject follows; a fractional part says how far to go toward the next value | k(n+1)/4 | ism/week-02/03-quartiles-and-the-five-point-summary |
+| median of each half | A second quartile rule: Q1 and Q3 are the medians of the lower and the upper half of the sorted list, the middle value left out when the count is odd |  | ism/week-02/03-quartiles-and-the-five-point-summary |
 | quartile deviation, mid-spread | Half the interquartile range; another name for the interquartile range | QD | ism/week-02/03-quartiles-and-the-five-point-summary |
 | major outlier, inner and outer fences | A value beyond Q1 - 3 IQR or Q3 + 3 IQR; the fences at 1.5 IQR and at 3 IQR. A value between them is a mild outlier |  | ism/week-02/04-box-plots-and-outliers |
 | random experiment, outcome | An action whose result is not known in advance; one possible result |  | ism/week-02/05-experiments-sample-spaces-and-events |
 | sample space | The set of all possible outcomes of a random experiment | S | ism/week-02/05-experiments-sample-spaces-and-events |
 | event, null event | A set of outcomes; the event with no outcomes, which cannot occur |  | ism/week-02/05-experiments-sample-spaces-and-events |
 | complement, union, intersection | The outcomes not in A; those in A or in B or in both; those in both | A^c, A U B, A n B | ism/week-02/05-experiments-sample-spaces-and-events |
-| mutually exclusive events | Events with no outcome in common, so they cannot occur together |  | ism/week-02/05-experiments-sample-spaces-and-events |
+| mutually exclusive (disjoint) events | Events with no outcome in common, so they cannot occur together |  | ism/week-02/05-experiments-sample-spaces-and-events |
+| exhaustive events | Events whose union is the whole sample space | A_1 U ... U A_k = S | ism/week-02/05-experiments-sample-spaces-and-events |
 | Venn diagram | A picture of events as regions inside a frame that stands for the sample space |  | ism/week-02/05-experiments-sample-spaces-and-events |
 | probability: classical, empirical, axiomatic | Favourable outcomes over all outcomes, when all are equally likely; the fraction of trials in which the event occurred; any assignment of numbers to events that obeys the three axioms | P(A) | ism/week-02/06-three-definitions-of-probability |
 | axiom | A rule taken as given, from which the rest is derived |  | ism/week-02/06-three-definitions-of-probability |
 | law of large numbers, true probability | With more trials the fraction of times an event occurs tends to its true probability; the event's actual chance. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/06-three-definitions-of-probability |
 | addition rule, complement rule | P(A or B) = P(A) + P(B) - P(A and B); P(A) = 1 - P(not A) |  | ism/week-02/06-three-definitions-of-probability |
+| only A, exactly one, neither, not both | For two events: in A and not in B; in one of them and not the other; outside both; anything but both | P(A) - P(A n B); P(A) + P(B) - 2 P(A n B); 1 - P(A U B); 1 - P(A n B) | ism/week-02/06-three-definitions-of-probability |
+| De Morgan's laws | Outside both events is outside their union; outside at least one is outside their intersection. Used on three events in ism/week-03/04-conditional-probability-with-venn-regions | A^c n B^c = (A U B)^c; A^c U B^c = (A n B)^c | ism/week-02/06-three-definitions-of-probability |
 | independent, dependent events | Independent when P(A and B) = P(A) P(B), so one tells nothing about the other; dependent otherwise. Not the independent variable of regression or linear independence. First used informally in ml/week-02/07-data-and-iid |  | ism/week-02/08-independent-and-dependent-events |
+| product rule (of counting) | If a first step can be done in a ways, and after each of them a second in b ways, both together can be done in a x b ways. Not the product rule for derivatives (mfml/week-06/01-the-derivative-and-its-rules) | a x b | ism/week-02/09-counting-permutations-and-combinations |
+| permutation | An ordered pick of r objects from n different ones, none used twice | nPr = n! / (n - r)! | ism/week-02/09-counting-permutations-and-combinations |
+| combination, n choose r | A set of r objects from n different ones, order ignored. Not a linear combination | nCr = n! / (r! (n - r)!) | ism/week-02/09-counting-permutations-and-combinations |
 | conditional probability, given, conditioning event | The chance of B once A is known to have happened, read "B given A": the chance of both over the chance of A; A, the event after the bar, is the conditioning event | P(B \| A) = P(A n B) / P(A), also written P(B/A) | ism/week-03/01-conditional-probability |
 | unconditional probability | The chance of an event with no condition, as against its chance given another event | P(B) | ism/week-03/01-conditional-probability |
 | reduced (new effective) sample space | The condition taken as the whole: once it is known to have happened, every outcome outside it is excluded |  | ism/week-03/01-conditional-probability |
@@ -432,10 +444,8 @@ remind the reader of each and link back.
 | contingency table | A table of counts of two categorical variables, one along the rows and one along the columns; each cell counts the cases with one value of each |  | ism/week-03/03-conditional-probability-on-a-table-of-counts |
 | subset, set difference | Every outcome of B is also in A; the outcomes of A with those of B taken away | B ⊆ A, A - B | ism/week-03/04-conditional-probability-with-venn-regions |
 | distributive law (of sets) | Intersection spreads over union, as multiplication does over addition. Used again in the proof of ism/week-03/07-the-law-of-total-probability | Z n (X U Y) = (Z n X) U (Z n Y) | ism/week-03/04-conditional-probability-with-venn-regions |
-| De Morgan's law | Outside both events is outside their union: not A and not B is the complement of A or B | A' n B' = (A U B)' | ism/week-03/04-conditional-probability-with-venn-regions |
 | with replacement, without replacement | Each item picked is put back before the next pick, so the picks are independent; it is not, so the group shrinks and each pick depends on the ones before. Sampling with replacement first named in ml/week-04/06-batch-stochastic-and-mini-batch |  | ism/week-03/06-independent-events-worked-examples |
 | tree diagram | A branch for each result of each stage, labelled with its chance given the stages before; multiply along a path, add the paths that end in the event |  | ism/week-03/06-independent-events-worked-examples |
-| exhaustive events | Events whose union is the whole sample space | A_1 U ... U A_k = S | ism/week-03/07-the-law-of-total-probability |
 | partition | Events that are exhaustive and mutually exclusive: pieces of the sample space with no gaps and no overlaps, so every outcome lies in exactly one | A_1, ..., A_k | ism/week-03/07-the-law-of-total-probability |
 | law of total probability | For a partition and any event B, P(B) is the sum of the chance of B inside each piece times the piece's chance: a weighted average of the rates | P(B) = sum_i P(B \| A_i) P(A_i) | ism/week-03/07-the-law-of-total-probability |
 | leaf (of a tree diagram) | The end of a path, holding the product of the chances along it |  | ism/week-03/07-the-law-of-total-probability |
@@ -547,12 +557,15 @@ posts remind the reader of each and link back.
 | contours | Rings that join weights of equal cost, the cost surface seen from above like height lines on a map |  | dnn/week-03/03-the-matrix-form |
 | computational graph | A calculation drawn as a chain of values, each computed from the ones before; the forward pass runs down it and the backward pass multiplies local derivatives back up it |  | dnn/week-03/03-the-matrix-form |
 | differentiable | Having a slope at every point, which a loss needs for gradient descent |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
+| error surface | The cost plotted over the weights: a bowl for a linear neuron with squared error, in general not one bowl with hidden layers |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
 | diverge | Training in which each step lands higher than the last, so the loss grows and the weights run off without limit |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
 | grid search | Trying every value on a fixed list, or every combination of several settings, and keeping the best |  | dnn/week-03/04-the-loss-bowl-and-the-learning-rate |
 | LMS (Widrow-Hoff) rule | Gradient descent for a linear neuron that updates after every example; LMS stands for least mean squares |  | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
 | automatic differentiation | Working out derivatives from a record of the computation, as every deep learning library does; backpropagation done for you. In full: mfml/week-07/03-computation-graphs-and-automatic-differentiation | GradientTape | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
+| converged (training) | At the lowest loss the model can reach, so the loss stays flat and more epochs change nothing |  | dnn/week-03/05-perceptron-rule-and-the-auto-mpg-notebook |
 | mean absolute error | The average size of a miss, nothing squared, so less sensitive to outliers | MAE | dnn/week-03/06-scoring-the-model-and-practical-tips |
 | R-squared | How much better the model does than predicting the mean for every row: 1 is a perfect fit, 0 no better than the mean | R^2 = 1 - SS_res / SS_tot | dnn/week-03/06-scoring-the-model-and-practical-tips |
+| extrapolation | Predicting for inputs outside the range of the training rows, where the model has not been tested |  | dnn/week-03/06-scoring-the-model-and-practical-tips |
 | early stopping | Ending training when the validation loss turns upward, the first sign the model has begun to fit noise |  | dnn/week-03/06-scoring-the-model-and-practical-tips |
 | positive class, negative class | In binary classification, class 1, the class being looked for (not the good one); class 0 |  | dnn/week-04/02-from-regression-to-classification |
 | misclassified | A point the model gives the other class |  | dnn/week-04/02-from-regression-to-classification |
@@ -569,7 +582,7 @@ posts remind the reader of each and link back.
 | harmonic mean | The reciprocal of the average of the reciprocals; F1 is the harmonic mean of precision and recall | H = 2ab / (a + b) | dnn/week-04/06-judging-a-classifier |
 | precision-recall trade-off | For one trained model, moving the threshold usually raises one of the two scores and lowers the other |  | dnn/week-04/06-judging-a-classifier |
 | data leakage | Information reaching training that the model will not have when it is used |  | dnn/week-04/06-judging-a-classifier |
-| softmax | The output activation that turns K logits into K probabilities between 0 and 1 that add to 1; it takes the sigmoid's place for many classes | y-hat_k = e^{z_k} / sum_j e^{z_j} | dnn/week-05/01-from-two-classes-to-many |
+| softmax | The output activation that turns K logits into K probabilities between 0 and 1 that add to 1; it takes the sigmoid's place for many classes | y-hat_k = e^{z_k} / sum_j e^{z_j} | dnn/week-05/02-softmax |
 | translation invariance (of softmax) | Adding the same number to every logit leaves the output unchanged; only the gaps between logits matter |  | dnn/week-05/02-softmax |
 | overflow, stable softmax | A number too large for its type coming out as infinity; softmax computed after subtracting the largest logit, so it never overflows |  | dnn/week-05/02-softmax |
 | log-sum-exp trick | Computing log y-hat_k directly from the logits, so the log of a number rounded to 0 is never taken | z_k - c - log sum_j e^{z_j - c} | dnn/week-05/02-softmax |
@@ -578,14 +591,17 @@ posts remind the reader of each and link back.
 | inference | Computing the model's answer for a new input that has no label |  | dnn/week-05/05-inference-and-generalising |
 | confidence score | The probability the model gives its predicted class | y-hat_{k-hat} | dnn/week-05/05-inference-and-generalising |
 | decision region | The set of points the model calls one class |  | dnn/week-05/05-inference-and-generalising |
+| generalisation | Doing well on data never seen in training; estimated by the score on held-back test rows |  | dnn/week-05/05-inference-and-generalising |
+| batch normalization | Rescaling the values inside a network, for each mini-batch, to a steady mean and spread, so training is faster and more stable |  | dnn/week-05/05-inference-and-generalising |
 | indicator | 1 when the statement inside the brackets is true, 0 when it is false | 1[.] | dnn/week-05/06-scoring-a-multi-class-model |
 | one-vs-all (one-vs-rest) | Scoring one class at a time as if there were two classes: that class against all the others together |  | dnn/week-05/06-scoring-a-multi-class-model |
 | macro average, weighted average | The plain mean of the per-class scores; the per-class scores weighted by each class's share of the examples | w_k = N_k / N | dnn/week-05/06-scoring-a-multi-class-model |
 | top-K accuracy | A prediction counts as correct when the true class is among the K classes given the highest probabilities |  | dnn/week-05/06-scoring-a-multi-class-model |
+| false positive rate | Of the examples that are not the class, the share wrongly called it | FP / (FP + TN) | dnn/week-05/06-scoring-a-multi-class-model |
 | saturate | An activation's output sitting on a flat end of its curve, where the slope is close to 0 |  | dnn/week-05/07-the-module-side-by-side-and-in-code |
 | clipping | Replacing anything below a floor with the floor and anything above a ceiling with the ceiling |  | dnn/week-05/07-the-module-side-by-side-and-in-code |
 | linear network | A network whose input layer is joined straight to its output layer by one matrix of weights, so its boundaries are flat |  | dnn/week-05/07-the-module-side-by-side-and-in-code |
-| deep feedforward network | A neural network with one or more hidden layers, in which information flows forward through non-linear transformations | DFNN | dnn/week-06/01-what-a-hidden-layer-adds |
+| deep feedforward network | The family name for a neural network with one or more hidden layers, in which information flows forward through non-linear transformations. "Deep" on its own means more than one hidden layer; one hidden layer is shallow | DFNN | dnn/week-06/01-what-a-hidden-layer-adds |
 | linear, non-linear function | A function for which f(a x_1 + b x_2) = a f(x_1) + b f(x_2) holds for every choice; one for which it fails at least once |  | dnn/week-06/01-what-a-hidden-layer-adds |
 | affine | A linear function plus a constant; its graph is still straight, and networks still call it linear | f(x) = 2x + 1 | dnn/week-06/01-what-a-hidden-layer-adds |
 | hidden space, representational space | Two more names for the latent space, where a hidden layer's new coordinates live |  | dnn/week-06/01-what-a-hidden-layer-adds |
@@ -627,18 +643,19 @@ posts remind the reader of each and link back.
 | image classification | One image in, one label for all of it out |  | dnn/week-07/04-why-images-need-a-different-network |
 | object recognition (object detection), bounding box | Finding each of several objects in one image, with a label and a confidence score for each; the rectangle that encloses one object |  | dnn/week-07/04-why-images-need-a-different-network |
 | flatten | Laying the rows of an image end to end into one long list, so each value becomes one input |  | dnn/week-07/04-why-images-need-a-different-network |
-| spatial relationship (locality of reference), locality | The link between pixels that are close together in an image; the idea that each output looks only at a small patch |  | dnn/week-07/04-why-images-need-a-different-network |
+| locality (spatial relationship) | The link between pixels that are close together in an image: neighbours are usually alike and belong to the same object |  | dnn/week-07/04-why-images-need-a-different-network |
 | semantic gap | The gap between what an image's numbers are and what the image means |  | dnn/week-07/04-why-images-need-a-different-network |
 | edge, vertical edge detector | A boundary between bright and dark; a kernel whose feature map is zero except along vertical edges | [0, 1, -1] | dnn/week-07/05-convolution-by-hand |
-| padding | A border of zeros added around an image so the kernel can sit over the edges and the map keeps the image's size. Named only; in full in week 8 post 03 |  | dnn/week-07/05-convolution-by-hand |
-| local connectivity, parameter sharing | Each output connected only to a small patch of neighbouring pixels; every output using the same weights, the kernel's |  | dnn/week-07/05-convolution-by-hand |
+| padding | A border of zeros added around an image so the kernel can sit over the edges and the map can keep the image's size. In full: week 8 post 03 |  | dnn/week-07/05-convolution-by-hand |
+| local connectivity (sparse connections, sparse interactions), parameter sharing | Each output joined only to a small patch of neighbouring pixels; every output using the same weights, the kernel's. Counted in post 05 |  | dnn/week-07/04-why-images-need-a-different-network |
 | Haar-like features | The rectangle kernels of +1 and -1 of the Viola-Jones face detector (2001), designed by hand |  | dnn/week-07/05-convolution-by-hand |
 | face recognition | Telling whose face it is, by comparing it with a stored face |  | dnn/week-07/05-convolution-by-hand |
+| document-word matrix | One row per document and one column per word, with a 1 where the word appears |  | dnn/week-07/05-convolution-by-hand |
 | TF-IDF | Term frequency and inverse document frequency: a weight for each word in a document, high for a word frequent in that document and rare in the others |  | dnn/week-07/05-convolution-by-hand |
 | embedding, distributional hypothesis | A list of numbers for each word, so that related words get similar vectors; the idea behind it, that words in similar contexts tend to have similar meanings |  | dnn/week-07/05-convolution-by-hand |
-| translation invariance (of a CNN) | An object is recognised wherever it sits in the image |  | dnn/week-07/06-how-a-cnn-is-built |
+| translation invariance (of a CNN), equivariance | An object is recognised wherever it sits in the image: the input moves and the output stays the same; the input moves and the output moves with it, as a feature map does | f(pi[I]) = psi[f(I)] | dnn/week-07/06-how-a-cnn-is-built |
 | receptive field | The patch of the original image that one value depends on |  | dnn/week-07/06-how-a-cnn-is-built |
-| subsampling | Keeping fewer pixels, such as every second one in each direction |  | dnn/week-07/06-how-a-cnn-is-built |
+| subsampling, scale invariance | Keeping fewer pixels, such as every second one in each direction; the property of images that makes this safe: a smaller copy still shows the same object |  | dnn/week-07/06-how-a-cnn-is-built |
 | cross-correlation | Sliding a kernel over an image and summing the products at each position, without flipping the kernel; what deep learning calls convolution | (I * K)(i,j) = sum_m sum_n I(i+m, j+n) K(m,n) | dnn/week-08/01-convolution-relu-and-pooling-step-by-step |
 | feature map (activation map) | The grid of values one filter produces over an input; after an activation it is also called an activation map |  | dnn/week-08/01-convolution-relu-and-pooling-step-by-step |
 | max pooling, average pooling, overlapping pooling | Keeping the largest or the mean value of each window; windows that share cells because the stride is smaller than the window |  | dnn/week-08/01-convolution-relu-and-pooling-step-by-step |
