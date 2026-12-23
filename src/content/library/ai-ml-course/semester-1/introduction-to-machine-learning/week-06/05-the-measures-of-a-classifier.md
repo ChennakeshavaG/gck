@@ -11,7 +11,7 @@ For regression, the answer is straightforward: the error is the distance between
 
 Worse, there are two ways to be wrong, and the consequences can be very different. A [fraud detector that flags a legitimate purchase](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) is annoying. A fraud detector that lets a stolen card through is expensive. One number cannot show both kinds of mistake.
 
-The measures in this post work for every classifier: logistic regression, decision tree, nearest neighbours, neural network. They need only two things per row: the actual class and the predicted class. They should be counted on [test rows that the model did not see during training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). On training rows the numbers come out too good, as a rule. How those rows are set aside is the subject of the post on validation and cross-validation.
+The measures in this post work for every classifier: logistic regression, decision tree, nearest neighbours, neural network. They need only two things per row: the actual class and the predicted class. They should be counted on [test rows that the model did not see during training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). On training rows the numbers come out too good, as a rule. How those rows are set aside is the subject of the post on [validation and cross-validation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/).
 
 ## The positive class
 

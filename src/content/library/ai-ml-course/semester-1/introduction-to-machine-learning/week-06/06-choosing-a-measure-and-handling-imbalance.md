@@ -392,7 +392,7 @@ The first fraction belongs to the classifier and stays the same at every size: 5
 
 ## The best model depends on the measure
 
-On a made-up fraud dataset with 3,000 payments and 163 frauds (5.4%), here are mean scores over 5 folds (folds: covered in the upcoming post on validation and cross-validation):
+On a made-up fraud dataset with 3,000 payments and 163 frauds (5.4%), here are mean scores over 5 folds (folds: covered in the post on [validation and cross-validation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/)):
 
 | Model | prec. | recall |
 |---|---|---|

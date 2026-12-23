@@ -245,7 +245,7 @@ As $\lambda$ grows in the L2 form, the sum of squared weights at the lowest cost
 
 At $\lambda = 2.5$, the classes are still right at the 0.5 cut, but the model is unsure of everything.
 
-$\lambda$ is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), chosen by the score on [validation rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). A more careful form is covered in the later post of this week on validation and cross-validation.
+$\lambda$ is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), chosen by the score on [validation rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). A more careful form is covered in the later post of this week on [validation and cross-validation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/).
 
 ### Three ways to write the penalty
 

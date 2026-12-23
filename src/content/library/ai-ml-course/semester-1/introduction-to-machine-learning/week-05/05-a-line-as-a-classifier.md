@@ -53,7 +53,7 @@ zeroone
 Squares are label 0, triangles label 1. The fitted line crosses 0.5 at x = 5. The tinted region to the right is called class 1.
 ```
 
-The threshold is chosen to suit the problem and the data. 0.5 is only the usual default. How to choose a better one is a topic for week 6.
+The threshold is chosen to suit the problem and the data. 0.5 is only the usual default. How to choose a better one is [a topic for week 6](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance/).
 
 ### What is odd already
 
@@ -239,7 +239,7 @@ means
 Triangles are positive, squares negative. Crosses mark the two class means. The boundary is a horizontal line at x2 = 0.83. The outlined square at (0, 0) is on the wrong side.
 ```
 
-What happens when one point at a time is left out and the boundary is found again: that is leave-one-out, a topic for week 6.
+What happens when one point at a time is left out and the boundary is found again: that is [leave-one-out](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/), a topic for week 6.
 
 ### When the nearest-mean boundary works, and when it fails
 
