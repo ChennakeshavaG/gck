@@ -289,7 +289,7 @@ Should a limit be set on the number of levels? Yes, that is the usual approach. 
 
 A leaf that is still mixed must still name a class. It uses majority voting. Libraries do this by themselves.
 
-The smallest-gain limit is the same idea as stopping [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) when a step improves by less than a [chosen threshold](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/). But be cautious: a column can gain almost nothing now and matter a lot after one more question (next post of this week).
+The smallest-gain limit is the same idea as stopping [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) when a step improves by less than a [chosen threshold](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/). But be cautious: a column can gain almost nothing now and matter a lot after one more question ([next post of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree/)).
 
 How to choose these limits, and cutting a tree back after growing it, are covered in week 8.
 
@@ -451,7 +451,7 @@ So Income wins. For checking: the gain of Income is 0.954, Occupation 0.049, and
 
 One more question: a new customer is Young, Low, Professional. If you use majority voting on the Young rows only, the class is Yes (3 votes to 1). But the tree grown further, with Income below Young, says No, because the customer's income is Low. Two methods, two answers. Use the one that is named: a vote in the Young group uses nothing but age.
 
-Judging a tree on new rows, and two columns that only help together, are covered in the next post of this week.
+Judging a tree on new rows, and two columns that only help together, are covered in the [next post of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree/).
 
 ## Symbols
 

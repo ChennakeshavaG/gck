@@ -309,7 +309,7 @@ You might ask: would high entropy not give the model more varied data to learn f
 
 Entropy of a group is not the error of a model. It is a score for picking questions.
 
-A question splits the data into several groups, so it produces several entropies. How to combine them into one number is the topic of the next post of this week.
+A question splits the data into several groups, so it produces several entropies. How to combine them into one number is the topic of the [next post of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/03-choosing-the-root-by-weighted-entropy/).
 
 One more connection: [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) also uses $-\log$ under a weighted sum. Cross-entropy averages $-\log q_i$ weighted by the true shares $p_i$: $-\sum_i p_i \log q_i$, where $q_i$ is the predicted probability. When the prediction matches the true shares exactly ($q_i = p_i$ for every class), cross-entropy equals the entropy, in the same log base. Any other prediction gives a higher value.
 

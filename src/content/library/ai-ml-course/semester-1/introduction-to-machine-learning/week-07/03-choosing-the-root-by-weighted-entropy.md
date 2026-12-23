@@ -42,7 +42,7 @@ $$
 
 Why do this first? Two reasons. If all four rows were Yes, the entropy would be 0, the node would already be [pure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/), and there would be nothing to learn: one [leaf](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/), answer Yes, done. Here the entropy is 0.811, far from 0, so the classes are mixed. Answering Yes for every day would be wrong on row 3. We need to look at the columns.
 
-The second reason: 0.811 is the mark to measure against. A question is useful only if it brings the number below 0.811. The next post of this week builds on this, writing the same comparison as a drop in entropy called information gain.
+The second reason: 0.811 is the mark to measure against. A question is useful only if it brings the number below 0.811. The [next post of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/04-information-gain/) builds on this, writing the same comparison as a drop in entropy called information gain.
 
 ## Splitting on Humidity
 
@@ -251,7 +251,7 @@ If a group were still mixed after the second question, the same procedure would 
 
 ## When to stop
 
-A full list of stopping rules appears in a later post of this week. The short version: a branch stops when its rows are all one class, or when no column is left that separates its rows, or when a limit set beforehand is reached (such as a maximum depth of 2 or 4, from someone who knows the field, or from a library setting).
+A full list of stopping rules appears in a [later post of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/05-growing-the-whole-tree-with-id3/). The short version: a branch stops when its rows are all one class, or when no column is left that separates its rows, or when a limit set beforehand is reached (such as a maximum depth of 2 or 4, from someone who knows the field, or from a library setting).
 
 A branch that stops while still mixed becomes a leaf that predicts the [majority class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/) of its rows.
 

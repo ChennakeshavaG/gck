@@ -22,8 +22,7 @@ so a last digit can differ from the slides (0.247 for the slide's 0.246).
   Marital Status splits (0.400, 0.400, 0.343) and the tie with Home Owner at 0.343 (T8 01:32:25).
   The trees of D slide 10 fit all ten rows either way. Only the unsolved exercise on D slide 85
   prints Married; it is worked with Single, which also removes a tie in one of its leaves.
-- **Shapes tree, Oval branch: "Brown or any other colour" gives Allow** (D slide 63), so the
-  untouched tree scores 1 of 4 on the held-back rows, as in class.
+- **Shapes tree, Oval branch: corrected 2026-12-23.** ID3's rule gives the empty Black branch the Oval majority, Reject, so the untouched tree scores 2 of 4 (TP 1, FN 2, FP 0, TN 1), not the 1 of 4 of class ("Brown or any other colour" gives Allow, D slide 63), here and in 06 below.
 - PlayTennis under Rain: Strong gives No (D6, D14), Weak gives Yes (D4, D5, D10).
 - The December 2025 tree question is worked in post 05 here (its ideas are this week's), although
   the class solved it in week 8.

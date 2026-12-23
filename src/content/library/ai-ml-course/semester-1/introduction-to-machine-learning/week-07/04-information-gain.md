@@ -301,7 +301,7 @@ The figure makes it clear why the two rules agree: the bar with the longest gain
 
 **Outlook is the root.** Its main advantage is the Overcast group: 4 days, all Yes, [pure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/) and immediately a [leaf](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/).
 
-Even the best question takes away only about a quarter of the entropy (0.247 of 0.940). The Sunny and Rain groups are still mixed, with 5 days each, and need more questions. How those [branches](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/) are grown is the topic of the next post.
+Even the best question takes away only about a quarter of the entropy (0.247 of 0.940). The Sunny and Rain groups are still mixed, with 5 days each, and need more questions. How those [branches](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/) are grown is the topic of the [next post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/05-growing-the-whole-tree-with-id3/).
 
 Remember that tree-building is [greedy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/): gain looks only one question ahead. A column with a small gain at the root can be the best choice inside a branch later.
 
@@ -440,7 +440,7 @@ For number columns in C4.5, splits produce two branches. The gain ratio and Gini
 
 4. Two people score the same columns at the same node. One picks the lowest weighted entropy, the other the highest gain. Can they choose different columns?
 
-5. From the previous post: ten loans, (3, 7), entropy 0.881. Home owner: weighted entropy 0.690. Marital status: weighted entropy 0.685. What are the gains, and which column comes first?
+5. From the [previous post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/03-choosing-the-root-by-weighted-entropy/): ten loans, (3, 7), entropy 0.881. Home owner: weighted entropy 0.690. Marital status: weighted entropy 0.685. What are the gains, and which column comes first?
 
 6. A library always splits a node in two and uses the Gini index. Is it ID3, C4.5, or CART?
 

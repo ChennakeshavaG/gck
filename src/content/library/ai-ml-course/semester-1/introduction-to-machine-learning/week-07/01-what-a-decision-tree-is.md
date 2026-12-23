@@ -37,7 +37,7 @@ Notice the leopard shark. It gives birth, but it is not a mammal. The tree still
 
 A node where every row belongs to the same class is called a **pure** node. A node that is still mixed may need another question below it.
 
-One thing to keep in mind: a tree is only as good as its rows. A platypus is warm-blooded, lays eggs, and is a mammal. It is not in the table. This tree would call it "not mammal," because it follows the warm-blooded, does-not-give-birth path and lands among the birds. Common sense picked these two questions; for a real table, a score computed from the rows picks them. That score is the subject of the next posts this week.
+One thing to keep in mind: a tree is only as good as its rows. A platypus is warm-blooded, lays eggs, and is a mammal. It is not in the table. This tree would call it "not mammal," because it follows the warm-blooded, does-not-give-birth path and lands among the birds. Common sense picked these two questions; for a real table, a score computed from the rows picks them. That score is the subject of the next posts this week, starting with [entropy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/02-entropy/).
 
 ## The parts of a tree
 
@@ -68,7 +68,7 @@ All rows start at the root. Each question divides the rows among its branches. E
 
 ## Reading a tree: the tennis example
 
-Here is a finished tree that decides whether to go outside and play tennis today. It was learned from 14 past days and gets all 14 right (how it was learned is the subject of later posts this week). The four [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) are Outlook (Sunny, Overcast, Rain), Temperature (Hot, Mild, Cool), Humidity (High, Normal), and Wind (Strong, Weak). The [class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is Yes or No.
+Here is a finished tree that decides whether to go outside and play tennis today. It was learned from 14 past days and gets all 14 right (how it was learned is the subject of [a later post this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/05-growing-the-whole-tree-with-id3/)). The four [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) are Outlook (Sunny, Overcast, Rain), Temperature (Hot, Mild, Cool), Humidity (High, Normal), and Wind (Strong, Weak). The [class](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is Yes or No.
 
 The tree works like this:
 
@@ -156,7 +156,7 @@ Twenty-four points classified by a straight line on the left and by two axis-ali
 
 The left side shows a fitted logistic regression line: 3 of the 24 points, drawn filled, end up on the wrong side. The right side shows a tree. The first cut, $x_1 = 0.45$, runs the whole height of the square. The second cut, $x_2 = 0.4$, applies only in the right-hand part. That gives three leaves: left side, all triangles; lower right, all triangles; upper right, all squares. Zero of 24 wrong.
 
-These points were made to suit a tree. When two classes are divided by a slanted line, one straight line fits better: a tree then needs many small staircase steps (a topic for later this week).
+These points were made to suit a tree. When two classes are divided by a slanted line, one straight line fits better: a tree then needs many small staircase steps ([shown later this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree/)).
 
 For category features such as Outlook, there is no axis and no line to draw. The question simply splits rows by value.
 
@@ -236,7 +236,7 @@ The practical solution is a **greedy** algorithm: one that takes the best choice
 
 The price is that a good first question can lead to a larger or worse tree than a different first question would have. The best tree overall is not guaranteed. But the algorithm is fast, and usually good enough.
 
-What "best question" means is a score that measures how mixed the groups are after the split. That score is the subject of the next post.
+What "best question" means is a score that measures how mixed the groups are after the split. That score is the subject of the [next post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/02-entropy/).
 
 ## When a value is missing
 
