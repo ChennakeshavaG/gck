@@ -263,7 +263,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-06/04-joint-and-marginal-distributions
 - [x] introduction-to-statistical-methods/week-06/05-joint-densities
 - [ ] introduction-to-statistical-methods/week-06/06-conditional-distributions
-- [ ] introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions
+- [x] introduction-to-statistical-methods/week-06/07-the-bernoulli-and-binomial-distributions
 - [ ] introduction-to-statistical-methods/week-06: week page and link check
 - [ ] introduction-to-statistical-methods/week-07/01-the-poisson-distribution
 - [ ] introduction-to-statistical-methods/week-07/02-the-normal-distribution
