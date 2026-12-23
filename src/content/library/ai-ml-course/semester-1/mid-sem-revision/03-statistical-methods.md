@@ -1131,7 +1131,7 @@ One key takes a mark off when the correction is missing.
 
 **Practice question.** 40% of visitors use the mobile site. Of 100 visitors, find the probability that (a) at least 50 do, (b) more than 35 and fewer than 45 do, (c) exactly 40 do. First check that the normal curve may be used.
 
-> **Answers.** $np = 40$, $nq = 60$, both above 15, so the normal curve may be used. $\sigma = \sqrt{24} = 4.899$.
+> **Answers.** $np = 40$, $nq = 60$, both at least 15, so the normal curve may be used. $\sigma = \sqrt{24} = 4.899$.
 >
 > (a) From 49.5: $z = 9.5/4.899 = 1.94$, $1 - 0.9738 = 0.0262$.
 >
@@ -1167,7 +1167,7 @@ The central limit theorem says that for large n (rule of thumb $n \ge 30$) the s
 
 Small population: when the sample is 5% of the population or more, drawn without putting back, multiply the standard error by $\sqrt{\frac{N - n}{N - 1}}$ where N is the size of the population.
 
-A sample proportion $\hat p$ is the share in the sample. Its mean is P and its standard error is $\sqrt{\frac{P(1-P)}{n}}$, with the population value P under the root. It is close to normal when nP and $n(1 - P)$ are both above 15. No continuity correction is used here.
+A sample proportion $\hat p$ is the share in the sample. Its mean is P and its standard error is $\sqrt{\frac{P(1-P)}{n}}$, with the population value P under the root. It is close to normal when nP and $n(1 - P)$ are both at least 15. No continuity correction is used here.
 
 **Practice question.** (a) Session length has mean 120 seconds and SD 15 seconds. For a random sample of 36 sessions find the probability that the sample mean is between 115 and 123. Why may z be used, though nothing says the lengths are normal?
 
@@ -1191,7 +1191,7 @@ A sample proportion $\hat p$ is the share in the sample. Its mean is P and its s
 >
 > A little higher, since the means now vary less.
 >
-> (c) $nP = 63$ and $n(1-P) = 147$, both above 15. Standard error: $\sqrt{0.3 \times 0.7/210} = 0.0316$. $z = 0.05/0.0316 = 1.58$.
+> (c) $nP = 63$ and $n(1-P) = 147$, both at least 15. Standard error: $\sqrt{0.3 \times 0.7/210} = 0.0316$. $z = 0.05/0.0316 = 1.58$.
 >
 > $$
 > 1 - 0.9429 = 0.0571
@@ -1199,7 +1199,7 @@ A sample proportion $\hat p$ is the share in the sample. Its mean is P and its s
 
 **The mistake that costs marks.** Dividing by $\sigma$ and not by $\sigma/\sqrt{n}$. Using the sample share under the root. In three of the four papers z was far outside the table: above about 3.5 write "about 1" or "about 0" with the reason.
 
-**Read again.** [Populations, samples and statistics](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/); [the sampling distribution of the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/); [the central limit theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/); [probabilities for a sample mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/); the sampling distribution of a proportion.
+**Read again.** [Populations, samples and statistics](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics/); [the sampling distribution of the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/); [the central limit theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/); [probabilities for a sample mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/); [the sampling distribution of a proportion](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/04-the-sampling-distribution-of-a-proportion/).
 
 ## Sitting 10: the practice paper
 

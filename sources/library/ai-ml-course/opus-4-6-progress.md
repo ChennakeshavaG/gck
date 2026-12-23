@@ -275,7 +275,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean
 - [x] introduction-to-statistical-methods/week-08/02-the-central-limit-theorem
 - [x] introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean
-- [ ] introduction-to-statistical-methods/week-08/04-the-sampling-distribution-of-a-proportion
+- [x] introduction-to-statistical-methods/week-08/04-the-sampling-distribution-of-a-proportion
 - [ ] introduction-to-statistical-methods/week-08/05-confidence-intervals-and-sample-size
 - [ ] introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions
 - [ ] introduction-to-statistical-methods/week-08/07-hypothesis-testing-with-the-z-test

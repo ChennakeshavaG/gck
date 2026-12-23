@@ -70,20 +70,20 @@ $$
 - how large: rule of thumb for a proportion
 
 $$
-nP > 15 \quad \text{and} \quad nQ > 15
+nP \ge 15 \quad \text{and} \quad nQ \ge 15
 $$
 
 - $nP$ = expected number in the sample with the characteristic, $nQ$ = expected number without. both must be large enough
 - why not $n \ge 30$: 0s and 1s with $P$ near 0 or 1 are very lopsided. $n = 100$, $P = 0.02$: $nP = 2$, and 13 samples in 100 have $\hat p = 0$ exactly ($0.98^{100} \approx 0.133$). not a bell, though $100 \ge 30$
 
-| $P$ | $n$ must be above |
+| $P$ | $n$ must be at least |
 | --- | --- |
 | 0.5 | 30 |
 | 0.3 | 50 |
 | 0.1 | 150 |
 | 0.02 | 750 |
 
-- 15 is a rule of thumb. other books use 5 or 10. same rule as for the binomial count (link); that post says "15 or more", here "above 15": no practical difference
+- 15 is a rule of thumb. other books use 5 or 10. same rule as for the binomial count (link)
 - z score, same pattern: value, less its mean, divided by its SD
 
 $$
@@ -111,7 +111,7 @@ $$
 ## Worked example: a cure rate of 60%. Figure `mirror`
 - 60% of patients are cured by a new drug. random sample of 120. chance that 50% or more of them are cured?
 - 60% is about all patients: $P = 0.6$, $Q = 0.4$. $n = 120$. wanted: $P(\hat p \ge 0.5)$
-- shape: $nP = 72$, $nQ = 48$. both above 15
+- shape: $nP = 72$, $nQ = 48$. both 15 or more
 - no population size given, patients very many: no correction factor
 
 $$
@@ -177,7 +177,7 @@ print(round(1 - share.cdf(0.5), 4))  # 0.9873
 ## Worked example: election night. Figure `election`
 - two candidates. exit poll of $n$ voters at random. rule of a TV channel: forecast a win for candidate A when 55% or more of the sample voted for A
 - true share $P$ of all voters decides who wins: above 0.5, A wins
-- 100 voters. chance of the forecast "A wins" for three possible true shares. each: $nP$ and $nQ$ above 15. each $z = \frac{0.55 - P}{\sqrt{PQ/n}}$, right side
+- 100 voters. chance of the forecast "A wins" for three possible true shares. each: $nP$ and $nQ$ 15 or more. each $z = \frac{0.55 - P}{\sqrt{PQ/n}}$, right side
 
 | true $P$ | SE | $z$ | forecast a win |
 | --- | --- | --- | --- |
@@ -199,14 +199,14 @@ print(round(1 - share.cdf(0.5), 4))  # 0.9873
 | .49 | 0.0250 | 2.40 | 0.0082 |
 
 - four times the sample: standard error halved, $z$ doubled
-- both wrong calls much rarer: 0.1151 to 0.0082, and 0.1539 to 0.0207
-- but $P = .501$: A wins by a hair, and a win is forecast even less often, 0.1635 to 0.0250. reason: .501 lies below the line at .55. a larger sample puts $\hat p$ nearer to $P$, so more surely below .55. the larger sample shows more clearly which side of .55 the true share is on, not which side of .50
+- the two wrong calls above (for $P = .49$ and $P = .60$) much rarer: 0.1151 to 0.0082, and 0.1539 to 0.0207
+- but $P = .501$: A really wins, by a hair. the event "the channel forecasts a win for A" ($\hat p \ge 0.55$), which would be the right call, falls from 0.1635 to 0.0250. so the event "no win is forecast", though A wins, rises from 0.8365 to 0.9750. reason: .501 lies below the line at .55. a larger sample puts $\hat p$ nearer to $P$, so more surely below .55. the larger sample shows more clearly which side of .55 the true share is on, not which side of .50
 - line at .55 in place of .50: a cautious rule. few false forecasts of a win, at the price of missing narrow wins
 - `election`: true shares 0.49 (grey) and 0.60 (blue). line at 0.55. dark parts = wrong calls: grey past the line, blue short of the line. top $n = 100$, bottom $n = 400$, same axis and same vertical scale
 
 ## Between two values
 - true share of voters for a proposal $P = .4$. sample of 200. chance that the sample proportion is between .40 and .45?
-- $nP = 80$, $nQ = 120$. both above 15
+- $nP = 80$, $nQ = 120$. both 15 or more
 
 $$
 \begin{aligned}
@@ -222,7 +222,7 @@ $$
 ## Order of work
 1. about a share or about a mean of measurements? share: this post
 2. which number is $P$ (everyone), which is $\hat p$ (the sample)
-3. $nP$ and $nQ$ both above 15?
+3. $nP$ and $nQ$ both 15 or more?
 4. population size given, and sample 5% of it or more? correction factor
 5. standard error with $P$ and $Q$
 6. $z$, sketch, table
@@ -252,7 +252,7 @@ $$
 ## To remember
 - a proportion is a mean of 0s and 1s
 - centre $P$, standard error $\sqrt{\frac{PQ}{n}}$, population values under the root
-- close to normal when $nP$ and $nQ$ are both above 15. $n \ge 30$ alone is not enough
+- close to normal when $nP$ and $nQ$ are both 15 or more. $n \ge 30$ alone is not enough
 - count or share: same $z$. continuity correction for a count, usually left out for a share
 - four times the sample halves the standard error
 
@@ -262,7 +262,7 @@ Table values needed: $F(1.25) = 0.8944$, $F(1.33) = 0.9082$, $F(1.37) = 0.9147$,
 2. 10% of all parcels are returned. 400 parcels at random. chance that between 8% and 13% of them are returned? -> $nP = 40$, $nQ = 360$. SE $\sqrt{\frac{0.09}{400}} = 0.015$. $z = -1.33$ and $2$. $0.9772 - (1 - 0.9082) = 0.8854$
 3. a classifier is right on 90% of all rows. test set of 400 independent rows. chance that the measured accuracy is 87% or less? -> $nP = 360$, $nQ = 40$. SE 0.015. $z = -2$. $1 - 0.9772 = 0.0228$
 4. find the error: "$P = .36$, $n = 100$, chance of $\hat p$ below .42: SE $= \sqrt{\frac{0.42 \times 0.58}{100}}$" -> population values belong under the root. $\sqrt{\frac{0.36 \times 0.64}{100}} = 0.048$. $z = 1.25$, 0.8944
-5. 5% of parts are faulty, $n = 100$. may the normal curve be used for the share of faulty parts? smallest $n$ for which it may? -> $nP = 5$, no, though $n \ge 30$. $0.05n > 15$ needs $n$ above 300, so 301 (300 with the "15 or more" form of the rule)
+5. 5% of parts are faulty, $n = 100$. may the normal curve be used for the share of faulty parts? smallest $n$ for which it may? -> $nP = 5$, no, though $n \ge 30$. $0.05n \ge 15$ needs $n$ of 300 or more, so 300
 6. a club has 500 members, 40% want new opening hours. 100 are asked, nobody twice. chance that 46% or more of them want it? -> $\frac{100}{500} = 20\%$, factor needed: $\sqrt{\frac{400}{499}} \approx 0.895$. SE $0.0490 \times 0.895 \approx 0.0439$. $z \approx 1.37$. $1 - 0.9147 = 0.0853$
 7. cure example as a count, 60 or more of 120: mean, SD and $z$, without and with the continuity correction -> 72, 5.37. without: $-2.24$, as for the share. with: $\frac{59.5 - 72}{5.37} \approx -2.33$
 8. from an earlier post: SE of a proportion is 0.04 with $n = 150$. which $n$ gives 0.02 -> $4 \times 150 = 600$
