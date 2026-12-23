@@ -1,0 +1,1 @@
+- In `02-overfitting-in-decision-trees`, "What to do about it", **Pruning**: "the next post" is plain words. Link it to `03-pre-pruning-and-post-pruning` once that post is on the site.

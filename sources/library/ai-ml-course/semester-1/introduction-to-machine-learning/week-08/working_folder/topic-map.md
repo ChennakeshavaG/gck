@@ -57,8 +57,8 @@ Builds on week 7 posts 01 to 06 (tree, entropy, weighted entropy, gain, ID3, jud
      Growing that leaf to fit it: Temperature splits it into three leaves of one row each (gain
      0.918). Run ID3 again on all 15 rows and the Sunny node changes its question from Humidity
      (0.459) to Temperature (0.585): one row can redraw a branch. Real noise is not labelled.
-  3. **A tree that is perfect on its training rows**: the shapes tree, 9 of 9 on training, 1 of 4 on
-     held-back rows. Exam: "why not judge a tree on training data".
+  3. **A tree that is perfect on its training rows**: the shapes tree, 9 of 9 on training, 2 of 4 on
+     held-back rows (empty Black branch says Reject, ID3's rule, as in week 7). Exam: "why not judge a tree on training data".
   4. **Error against size**: two classes of 5,200 points (5,000 from a Gaussian at (10, 10) plus 200
      noisy; the other class spread evenly), 10% to train, 90% to test. Training error falls to 0 at
      about 150 nodes. Test error is lowest, about 0.10, at 4 or 5 nodes and climbs to about 0.17. The
@@ -95,9 +95,12 @@ Builds on week 7 posts 01 to 06 (tree, entropy, weighted entropy, gain, ID3, jud
   3. **Where pre-pruning fails**: XOR (week 7 post 06): the first split gains 0, so growth stops
      before the useful second split. Practice sheet Q4.
   4. **Post-pruning, worked**: grow fully, go from the bottom up, replace a node by a majority leaf,
-     keep the change if the error on the prune set falls. Error rate = 1 - accuracy. Full tree 1 of
-     4 right, error 0.75. Colour pruned (Oval becomes Reject): 2 of 4, 0.5, prune. Size pruned (Square
-     becomes Allow): 1 of 4, 0.75, keep. Table of the three predictions.
+     keep the change if the error on the prune set falls. Error rate = 1 - accuracy. Full tree 2 of
+     4 right, error 0.5 (Black under Oval says Reject, ID3's rule, as in week 7). Colour pruned (Oval
+     becomes Reject): 2 of 4, 0.5, no gain. Size pruned (Square becomes Allow): 2 of 4, 0.5, no gain.
+     So the rule "prune if the error falls" keeps both; pruning on a tie removes both. The class sent
+     Black to Allow: 1 of 4, 0.75, then Colour pruned 0.5 (prune), Size pruned 0.75 (keep). Table of
+     the three predictions.
   5. **The loan tree, from start to finish** (D slide 85): three income bins. At the root Home Owner
      and Marital Status tie at 0.192 (bins 0.071); take Home Owner. Owner Yes: No (3 rows). Owner No
      (3 Yes, 4 No, 0.985): Marital Status 0.292 against bins 0.128. Married: No. {Single, Divorced}

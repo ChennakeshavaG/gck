@@ -246,7 +246,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree
 - [x] introduction-to-machine-learning/week-07: week page and link check
 - [x] introduction-to-machine-learning/week-08/01-splitting-on-categories-and-numbers
-- [ ] introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees
+- [x] introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees
 - [ ] introduction-to-machine-learning/week-08/03-pre-pruning-and-post-pruning
 - [ ] introduction-to-machine-learning/week-08/04-the-gini-index-and-cart
 - [ ] introduction-to-machine-learning/week-08/05-gain-ratio
