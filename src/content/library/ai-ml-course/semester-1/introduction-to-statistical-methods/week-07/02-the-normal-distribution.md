@@ -141,7 +141,7 @@ You can combine strips with the 50% half to get other areas. Above 1300: $50 - 3
 
 What share lies between 1300 and 1450? Think about it before reading on; the answer appears in "Test yourself" at the end.
 
-This approach works only when the endpoints are a whole number of standard deviations from the mean. The value 1200 is a third of an SD away, and for that you need a table. That table is the subject of the next post, on the standard normal distribution.
+This approach works only when the endpoints are a whole number of standard deviations from the mean. The value 1200 is a third of an SD away, and for that you need a table. That table is the subject of [the next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table/), on the standard normal distribution.
 
 A common slip: 3 SDs hold 99.7%, not 99.97%. The difference matters when you are flagging [outliers with the 3-sigma rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
 
@@ -248,7 +248,7 @@ You might recall that $x\,e^{-4x^2}$ was handled by [substitution](/library/ai-m
 
 Some areas are still known exactly: the whole curve is 1 and each half is 0.5. The rest, including the 68, 95, and 99.7 percent, must be computed numerically, by adding up thin strips. For example, summing 20 strips of equal width from $\mu - \sigma$ to $\mu + \sigma$, with the height taken at the middle of each strip, gives 0.6829. The true value is 0.6827.
 
-Building a separate table for every $\mu$ and $\sigma$ would be endless, but it turns out the area depends only on how many standard deviations the endpoints are from the mean. So one single curve is tabulated and serves all normal distributions. That curve and its table are the standard normal distribution, the topic of the next post.
+Building a separate table for every $\mu$ and $\sigma$ would be endless, but it turns out the area depends only on how many standard deviations the endpoints are from the mean. So one single curve is tabulated and serves all normal distributions. That curve and its table are the standard normal distribution, the topic of [the next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table/).
 
 ## Symbols
 
