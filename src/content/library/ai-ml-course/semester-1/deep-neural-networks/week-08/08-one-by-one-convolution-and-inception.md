@@ -1,29 +1,45 @@
 ---
-title: "[Draft] The 1 x 1 convolution, bottlenecks and the Inception module"
+title: "The 1 x 1 convolution, bottlenecks and the Inception module"
 date: 2026-12-20
-description: "A 1 by 1 convolution mixes the channels at each pixel and leaves the height and width alone. Used to squeeze 256 channels down to 64 before an expensive convolution, it cuts the weights and the multiplications by about ten times, and it is what makes Network in Network, GoogLeNet's Inception module and ResNet's bottleneck block affordable."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How a single-pixel filter mixes channels, cuts the cost of a larger convolution about ten times, and makes Network in Network, the Inception module and ResNet's bottleneck block affordable."
 ---
 
-Through a CNN the feature maps get smaller and the stack of them gets deeper: a $224 \times 224 \times 3$ image becomes $28 \times 28 \times 256$ a few layers in ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)). Every filter reaches through all the channels of its input, so deep in a network one 5 by 5 filter on 256 channels has $5 \times 5 \times 256 = 6{,}400$ weights, and a layer of 256 such filters has more than 1.6 million. A filter of size 1 by 1 changes the number of channels for a small fraction of that.
+A typical CNN shrinks its maps while stacking more and more of them: an image that starts at $224 \times 224 \times 3$ might be $28 \times 28 \times 256$ after a few layers. Each [filter has one slice per input channel](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/), so a single 5 by 5 filter on 256 channels needs $5 \times 5 \times 256 = 6{,}400$ weights. Use 256 such filters to keep the depth and that is 1,638,400 weights in one layer.
 
-## A 1 by 1 convolution mixes the channels at each pixel
+A 1 by 1 filter changes the number of channels for a small fraction of that cost. This post works through what a 1 by 1 convolution does, counts the saving it gives, and follows it into the Inception module that GoogLeNet used to win ImageNet in 2014.
+
+## What a 1 by 1 convolution does
+
+A **1 by 1 convolution** has a kernel one pixel high and one pixel wide. It still runs through all channels, like any convolution filter: on an input of shape $H \times W \times C_{in}$ the filter is $1 \times 1 \times C_{in}$.
 
 ```figure
 onebyone
-A 1 by 1 convolution keeps the height and width and changes the number of channels, here from 6 to 3. At each pixel it is a small fully connected layer from that pixel's 6 channel values to 3 outputs, with the same weights at every pixel.
+A stack of six feature maps goes through a 1 by 1 convolution with three filters, giving three maps at the same height and width. At one pixel the six channel values are connected to three outputs like a small fully connected layer.
 ```
 
-A **1 by 1 convolution** is a convolution whose kernel is 1 pixel high and 1 pixel wide. Like every filter it reaches through all the channels of its input, so on an input of $H \times W \times C_{in}$ the kernel is $1 \times 1 \times C_{in}$. At each position it multiplies the $C_{in}$ values of one pixel by its $C_{in}$ weights and adds them and a bias:
+At each position $(i, j)$ the filter takes the pixel's $C_{in}$ channel values, multiplies each by its weight, adds them up, and adds a bias:
 
 $$
-\text{Output}(i, j) = \sum_{c=1}^{C_{in}} \text{Input}(i, j, c) \cdot w_c + b
+\begin{aligned}
+&\text{Output}(i, j) = \\
+&\quad \sum_{c=1}^{C_{in}}
+  \text{Input}(i, j, c)
+  \cdot w_c + b
+\end{aligned}
 $$
 
-Here $(i, j)$ is the pixel's row and column, $\text{Input}(i, j, c)$ is the value of that pixel in channel $c$, $w_c$ is the filter's weight for channel $c$, and $b$ is its bias. A layer with $C_{out}$ such filters gives $C_{out}$ maps, so it turns $H \times W \times C_{in}$ into $H \times W \times C_{out}$.
+Here $(i, j)$ is the row and column, $\text{Input}(i, j, c)$ is the value of that pixel in channel $c$, $w_c$ is the filter's weight for channel $c$, and $b$ is the filter's bias.
 
-At first sight a 1 by 1 filter looks useless: it sees a single pixel, so it cannot find an edge or any other shape. What it does see is every channel of that pixel. After a few layers each channel is a feature, such as "vertical edge here" or "fur texture here", and a 1 by 1 filter computes a new feature as a weighted mix of all of them, at that one place. It never looks at neighbouring pixels.
+Using $C_{out}$ filters gives $C_{out}$ output maps: the shape goes from $H \times W \times C_{in}$ to $H \times W \times C_{out}$. Height and width stay the same at stride 1, and no padding is needed because a 1 by 1 kernel fits at every pixel.
 
-In the figure, 6 channel values go in and 3 come out, through $6 \times 3 = 18$ weights and 3 biases, and the same 21 numbers are used at every pixel of the map. Written as code, the layer is one small dense layer called in a loop:
+This looks useless at first. One pixel, never a neighbouring pixel, so no edge or shape can be detected. But look at what the filter does see: every channel of that pixel. After a few layers, each channel records a feature (vertical edge here, fur texture here). The output is a new feature, a weighted mix of those features at that place.
+
+### A fully connected layer at every pixel
+
+A 1 by 1 convolution is the same as a small [fully connected layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) from $C_{in}$ values to $C_{out}$, using the same weights at every pixel. In the figure above: $6 \times 3 = 18$ weights and 3 biases, the same 21 numbers at every pixel.
+
+In code, think of it as a small dense layer called in a loop:
 
 ```java
 // A 1 x 1 convolution: the same small dense layer applied to every pixel.
@@ -33,129 +49,199 @@ for (int i = 0; i < H; i++)
         out[i][j] = dense.apply(in[i][j]);
 ```
 
-With the input laid out as a matrix of one row per pixel and one column per channel, $(H \cdot W) \times C_{in}$, the whole layer is one product with a weight matrix of $C_{in} \times C_{out}$, as for a fully connected layer, with the pixels playing the part of the examples in a batch ([A network with two hidden layers: the forward pass, the parameters, and predictions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/#one-layer-is-one-matrix-product)). Its parameter count follows the rule for any convolution layer ([Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/)) with $K = 1$:
+As a matrix operation: take one pixel's channel values as a column $x$, then $z = Wx + b$, where $W$ is $C_{out} \times C_{in}$ (one row per filter) and $b$ has one bias per filter. To process all pixels at once, stack each pixel as a row of a matrix $X$ of shape $(H \cdot W) \times C_{in}$. The pixels play the part of a [batch of examples](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/). Because the examples are rows instead of columns, the weight matrix is transposed:
 
 $$
-(1 \times 1 \times C_{in} + 1) \times C_{out}
+X\, W^T
 $$
 
-For example, 64 filters of $1 \times 1$ on a $28 \times 28 \times 256$ map give $28 \times 28 \times 64$, and the layer has $(256 + 1) \times 64 = 16{,}448$ parameters.
+The sizes are $(H \cdot W) \times C_{in}$ times $C_{in} \times C_{out}$, then the biases are added to every row.
 
-A 1 by 1 convolution has three uses:
+### Parameters
 
-- **Changing the number of channels.** It reduces them, 256 to 64 above, or raises them, while the height and width stay the same. The number of channels is also called the width of the layer. Reducing the channels this way is sometimes called **cross-channel pooling**: it pools across the channels at one pixel, where ordinary pooling works across neighbouring pixels in one channel.
-- **Adding a non-linear layer cheaply.** Followed by ReLU, $\max(0, z)$ ([Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)), it adds one more layer that bends its input ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)), at the cost of $C_{in} \times C_{out}$ weights and no change in size.
-- **Saving computation.** Squeezing the channels before an expensive 3 by 3 or 5 by 5 convolution makes that convolution much cheaper, as the next sections work out. Inception and ResNet both do this.
+The [parameter count rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) with kernel size $k = 1$:
 
-Shrinking a map is done by stride or pooling ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)); a 1 by 1 layer works only across the channels.
+$$
+(1 \times 1 \times C_{in} + 1)
+  \times C_{out}
+$$
 
-## A 1 by 1 convolution with two filters, by hand
+For example, 64 filters of 1 by 1 on a $28 \times 28 \times 256$ input: the output is $28 \times 28 \times 64$, with $(256 + 1) \times 64 = 16{,}448$ parameters.
 
-The input is 2 by 2 pixels with 3 channels. The layer has two filters of $1 \times 1 \times 3$, so the output is 2 by 2 with 2 channels. Before reading the panels, work out the output of filter 1 at the top left pixel, whose channel values are 2, 3 and 1.
+### Three uses
+
+A 1 by 1 convolution does three things.
+
+**Change the number of channels.** Reduce 256 channels to 64, or raise them. Height and width stay the same. The number of channels is also called the width of a layer. Reducing this way is sometimes called **cross-channel pooling**: it pools across channels at one pixel, while ordinary [pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) pools across neighbouring pixels in one channel. Unlike ordinary pooling, its weights are learned. Shrinking the spatial size of the maps (height and width) is the job of [stride or pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/).
+
+**Add a nonlinear layer cheaply.** Followed by [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/), $\max(0, z)$, it gives one more [nonlinear bend](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) for only $C_{in} \times C_{out}$ weights plus biases. Without an activation after it, the layer gives only a linear mix.
+
+**Save computation.** Squeeze the channels before a 3 by 3 or 5 by 5 convolution. The Inception module and ResNet both do this.
+
+## Two filters by hand
+
+Take an input of 2 by 2 pixels with 3 channels, written with a slash between the two rows:
+
+- Channel 1: 2, 1 / 3, 2.
+- Channel 2: 3, 4 / 2, 1.
+- Channel 3: 1, 2 / 4, 3.
+
+Two filters, each $1 \times 1 \times 3$:
+
+- Filter 1: weights $[1, -1, 2]$, bias 1.
+- Filter 2: weights $[0, 2, -1]$, bias $-1$.
+
+Before looking at the figure below, try this yourself: what is filter 1's output at the top left pixel, whose channel values are 2, 3, 1?
 
 ```figure
 worked
-Each filter has one weight per channel, written under that channel. At each pixel, multiply the pixel's three channel values by the three weights, add, and add the bias. The highlighted pixel gives 2 in map 1 and 4 in map 2.
+Input with three channels, two filters with one weight per channel, and two output maps. The top left pixel is highlighted through each step.
 ```
 
-At the top left pixel the three channel values are $[2, 3, 1]$. Filter 1 has the weights $[1, -1, 2]$ and bias 1; filter 2 has $[0, 2, -1]$ and bias $-1$:
+Rows and columns are counted from 0. At the top left pixel $(0, 0)$:
 
 $$
 \begin{aligned}
-\text{filter 1:} \quad & 1(2) + (-1)(3) + 2(1) + 1 = 2 - 3 + 2 + 1 = 2 \\
-\text{filter 2:} \quad & 0(2) + 2(3) + (-1)(1) - 1 = 0 + 6 - 1 - 1 = 4
+&\text{filter 1:} \\
+&\quad 1(2) + (-1)(3) + 2(1) + 1 \\
+&\quad = 2 - 3 + 2 + 1 = 2 \\
+&\text{filter 2:} \\
+&\quad 0(2) + 2(3) + (-1)(1) - 1 \\
+&\quad = 0 + 6 - 1 - 1 = 4
 \end{aligned}
 $$
 
-So the top left pixel of the output is $[2, 4]$. The other three pixels work the same way, each from its own three values only:
+Each of the other three pixels is computed from its own three channel values:
 
-$$
-\begin{aligned}
-(0, 1),\ [1, 4, 2]: \quad & 1 - 4 + 4 + 1 = 2, \quad 0 + 8 - 2 - 1 = 5 \\
-(1, 0),\ [3, 2, 4]: \quad & 3 - 2 + 8 + 1 = 10, \quad 0 + 4 - 4 - 1 = -1 \\
-(1, 1),\ [2, 1, 3]: \quad & 2 - 1 + 6 + 1 = 8, \quad 0 + 2 - 3 - 1 = -2
-\end{aligned}
-$$
+- $(0, 1)$, values $[1, 4, 2]$: $1 - 4 + 4 + 1 = 2$ and $0 + 8 - 2 - 1 = 5$.
+- $(1, 0)$, values $[3, 2, 4]$: $3 - 2 + 8 + 1 = 10$ and $0 + 4 - 4 - 1 = -1$.
+- $(1, 1)$, values $[2, 1, 3]$: $2 - 1 + 6 + 1 = 8$ and $0 + 2 - 3 - 1 = -2$.
 
-Map 1 is $[[2, 2], [10, 8]]$ and map 2 is $[[4, 5], [-1, -2]]$. No output value depends on a neighbouring pixel: changing the bottom right pixel of the input would change only the bottom right of each map. The layer has $(3 + 1) \times 2 = 8$ parameters. A ReLU after it would turn the two negative values of map 2 into 0.
+Output map 1: 2, 2 / 10, 8. Map 2: 4, 5 / $-1$, $-2$.
 
-## The bottleneck: squeeze, convolve, expand
+No output depends on a neighbour: changing the input's bottom right pixel changes only the bottom right of each output map. This is the same as $Wx + b$ where the rows of $W$ are $[1, -1, 2]$ and $[0, 2, -1]$, and $b = (1, -1)$.
+
+Parameters: $(3 + 1) \times 2 = 8$. If a ReLU follows, the two negative values in map 2 become 0.
+
+## The bottleneck
+
+Instead of running 256 filters of $5 \times 5 \times 256$ directly (1,638,400 weights without biases), a **bottleneck** squeezes the channels first, convolves in the smaller space, then expands. The name comes from the narrow neck in the middle, like a bottle.
 
 ```figure
 bottleneck
-Two ways from 256 channels to 256 channels, with each bar drawn as wide as its number of channels. The bottleneck squeezes to 64 channels, does the 5 by 5 convolution there, and expands back to 256, with about 12 times fewer weights. Biases are left out.
+Two paths from 256 channels to 256. The direct path uses one 5 by 5 convolution. The bottleneck path squeezes to 64 channels with a 1 by 1, convolves with a 5 by 5, and expands back to 256 with another 1 by 1.
 ```
 
-A 5 by 5 convolution that keeps 256 channels has 256 filters of $5 \times 5 \times 256$:
+Three steps, each producing the same height and width (same padding in the 5 by 5):
+
+1. 1 by 1 squeezes 256 channels to 64.
+2. 5 by 5 works on 64 channels, producing 64.
+3. 1 by 1 expands 64 back to 256.
+
+Counting weights without biases:
 
 $$
-5 \times 5 \times 256 \times 256 = 1{,}638{,}400
+\begin{aligned}
+&\text{squeeze:} \\
+&\quad 256 \times 64 = 16{,}384 \\
+&\text{5 by 5:} \\
+&\quad 25 \times 64 \times 64 = 102{,}400 \\
+&\text{expand:} \\
+&\quad 64 \times 256 = 16{,}384 \\
+&\text{total:} \\
+&\quad 135{,}168
+\end{aligned}
 $$
 
-weights, leaving out the biases. The bottleneck design does the same job in three steps: a 1 by 1 convolution squeezes the 256 channels to 64, the 5 by 5 convolution works on those 64, and a second 1 by 1 convolution expands the result back to 256:
+That is $1{,}638{,}400 / 135{,}168 \approx 12.1$ times fewer weights.
+
+Why not let the 5 by 5 do the channel reduction itself? Cutting 256 to 64 with a 5 by 5 takes $25 \times 256 \times 64 = 409{,}600$ weights, 25 times the 16,384 of the 1 by 1. The saving comes from separating the two jobs: the 1 by 1 handles the channel change cheaply, and the 5 by 5 works in the smaller space. A convolution has $k \times k \times C_{in} \times C_{out}$ weights, so dividing both $C_{in}$ and $C_{out}$ by 4 cuts the 5 by 5's weights by a factor of 16. The two 1 by 1 layers add back a little.
+
+### The general ratio
+
+With $C$ channels outside the neck, $C/4$ in the neck, kernel size $k$ by $k$, and no biases:
 
 $$
-256 \times 64 + 25 \times 64 \times 64 + 64 \times 256 = 16{,}384 + 102{,}400 + 16{,}384 = 135{,}168
+\begin{aligned}
+\text{direct} &= k^2 C^2 \\
+\text{bottleneck} &=
+  \frac{C^2}{4}
+  + \frac{k^2 C^2}{16}
+  + \frac{C^2}{4} \\
+&= \frac{(8 + k^2)\, C^2}{16} \\
+\frac{\text{direct}}{\text{bottleneck}}
+  &= \frac{16 k^2}{8 + k^2}
+\end{aligned}
 $$
 
-That is about 12 times fewer weights ($1{,}638{,}400 / 135{,}168 = 12.1$), for the same input and output shapes. This three-step pattern is called a **bottleneck**, after the narrow neck in the middle, where the data passes through few channels. Using the 5 by 5 layer itself to cut the channels would waste most of its weights on a job a 1 by 1 layer does for a 25th of the price per channel pair.
-
-The saving comes from where the weights of a convolution go: a layer has $K \times K \times C_{in} \times C_{out}$ weights, so it grows with the channels in and the channels out multiplied together. Squeezing 256 to 64 divides both by 4, so the 5 by 5 layer needs 16 times fewer weights, and the two 1 by 1 layers add back only a little. For $C$ channels outside, $C/4$ inside and a $K \times K$ kernel, the ratio is
-
-$$
-\frac{K^2 C^2}{C \cdot \frac{C}{4} + K^2 \left(\frac{C}{4}\right)^2 + \frac{C}{4} \cdot C} = \frac{16 K^2}{8 + K^2}
-$$
-
-which is $400/33 = 12.1$ for a 5 by 5 kernel and $144/17 = 8.5$ for a 3 by 3. The larger the kernel, the more a bottleneck saves, because the expensive layer is a larger part of the total.
+$C$ cancels out. For a 5 by 5: $400/33 \approx 12.1$. For a 3 by 3: $144/17 \approx 8.5$. The larger the kernel, the larger the saving, but the ratio is always below 16. This formula holds only when the neck is a quarter of the outside channels and the input and output have the same number of channels.
 
 ### The 3 by 3 bottleneck on 56 by 56 by 256, with biases
 
-The input is $56 \times 56 \times 256$. The task is to compare a 3 by 3 convolution from 256 channels to 256, with padding 1 so the output stays $56 \times 56 \times 256$, against a bottleneck that reduces to 64 channels with a 1 by 1 convolution, applies the 3 by 3 convolution, and expands back to 256. Each layer gets one bias per filter, so the rule $(K \times K \times C_{in} + 1) \times C_{out}$ applies to each:
+Input $56 \times 56 \times 256$. The direct path: a 3 by 3 convolution with 256 filters, padding 1, same output shape. The bottleneck: 1 by 1 to 64, 3 by 3 with 64 filters (padding 1), 1 by 1 to 256. Using the rule $(k \times k \times C_{in} + 1) \times C_{out}$, with one bias per filter:
 
 $$
 \begin{aligned}
-\text{direct:} \quad & (3 \times 3 \times 256 + 1) \times 256 = 2{,}305 \times 256 = 590{,}080 \\
-\text{reduce:} \quad & (1 \times 1 \times 256 + 1) \times 64 = 257 \times 64 = 16{,}448 \\
-\text{3 by 3:} \quad & (3 \times 3 \times 64 + 1) \times 64 = 577 \times 64 = 36{,}928 \\
-\text{expand:} \quad & (1 \times 1 \times 64 + 1) \times 256 = 65 \times 256 = 16{,}640
+&\text{direct:} \\
+&\quad (9 \times 256 + 1) \times 256 \\
+&\quad = 2{,}305 \times 256 = 590{,}080 \\
+&\text{reduce:} \\
+&\quad (256 + 1) \times 64 = 16{,}448 \\
+&\text{3 by 3:} \\
+&\quad (9 \times 64 + 1) \times 64 \\
+&\quad = 577 \times 64 = 36{,}928 \\
+&\text{expand:} \\
+&\quad (64 + 1) \times 256 = 16{,}640
 \end{aligned}
 $$
 
-The bottleneck has
+Bottleneck total: $16{,}448 + 36{,}928 + 16{,}640 = 70{,}016$. That is $590{,}080 / 70{,}016 \approx 8.4$ times fewer. Without biases the counts are 589,824 and 69,632, giving a ratio of 8.5, exactly what the formula predicts. Biases change almost nothing.
 
-$$
-16{,}448 + 36{,}928 + 16{,}640 = 70{,}016
-$$
+Notice that the 56 by 56 spatial size does not appear in any of these counts. The same weights are used at every position.
 
-parameters, and $590{,}080 / 70{,}016 = 8.4$, so it has about 8.4 times fewer. Without the biases the counts are 589,824 and 69,632, a ratio of 8.5, which is the formula above: the biases change almost nothing. The height and width, 56 by 56, appear nowhere in the counts, since a filter's weights are the same at every position. This block, with a shortcut added around it, is the bottleneck block of ResNet-50, ResNet-101 and ResNet-152 ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)).
+This three-layer block with a [shortcut connection](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) added around it is the bottleneck block of ResNet-50, ResNet-101, and ResNet-152.
 
-The squeeze has a price. Every value that reaches the 5 by 5 or 3 by 3 layer has passed through only 64 channels, so whatever the 256 channels held that 64 weighted mixes cannot keep is lost. A neck that is too narrow hurts accuracy. The width of the neck is a design choice, and a quarter of the outside width, as here, is a common one.
+The price of the bottleneck is that everything reaching the middle layer must pass through 64 channels. What 64 weighted mixes cannot keep of the original 256 is lost. If the neck is too narrow, accuracy falls. The neck width is a design choice; a quarter of the outside channels is common.
 
 ## Multiplications as well as weights
 
-Weights measure the size of a layer; multiplications measure the work it does on each image. A layer does $H_{out} W_{out} C_{out} K^2 C_{in}$ multiplications, one per weight of a filter for each output value ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/#through-the-network-smaller-maps-more-channels)). Each is followed by an addition, so this is also the number of multiply-add operations. Unlike the parameter count, it grows with the size of the map.
-
-### The cost of a 5 by 5 convolution on 28 by 28 by 192, with and without a 1 by 1 reduction
-
-The input is $28 \times 28 \times 192$, and the layer is a 5 by 5 convolution with 32 filters and same padding, so the output is $28 \times 28 \times 32$, which has $28 \times 28 = 784$ positions per map. Directly, each of the $784 \times 32$ output values needs $5 \times 5 \times 192 = 4{,}800$ multiplications. With a 1 by 1 convolution to 16 channels first, the 1 by 1 layer gives $784 \times 16$ values of 192 multiplications each, and the 5 by 5 layer then needs only $5 \times 5 \times 16 = 400$ per value:
+The parameter count tells you how large a layer is. The number of multiplications tells you how much work it does per image. Each filter weight is multiplied once for every position in the [output map](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/):
 
 $$
 \begin{aligned}
-\text{direct:} \quad & 784 \times 32 \times 4{,}800 = 120{,}422{,}400 \\
-\text{1 by 1 to 16:} \quad & 784 \times 16 \times 192 = 2{,}408{,}448 \\
-\text{then 5 by 5:} \quad & 784 \times 32 \times 400 = 10{,}035{,}200
+&H_{out} \times W_{out}
+  \times C_{out} \\
+&\quad \times k^2 \times C_{in}
 \end{aligned}
 $$
 
-The reduced version costs
+$H_{out}$ and $W_{out}$ are the height and width of the output maps. Biases need no multiplication. Each multiplication is followed by an addition, so this count also gives the number of **multiply-adds**.
+
+Unlike the parameter count, the multiplication count grows with the size of the map.
+
+### Worked example: 5 by 5 on 28 by 28 by 192
+
+Input $28 \times 28 \times 192$, a 5 by 5 convolution, 32 filters, same padding, output $28 \times 28 \times 32$. That gives $28 \times 28 = 784$ positions per map. Each output value needs $5 \times 5 \times 192 = 4{,}800$ multiplications.
+
+Now put a 1 by 1 layer before it, squeezing from 192 to 16 channels. The 1 by 1 needs 192 multiplications per output value and produces $784 \times 16$ values. The 5 by 5 after it needs only $5 \times 5 \times 16 = 400$ per value.
 
 $$
-2{,}408{,}448 + 10{,}035{,}200 = 12{,}443{,}648
+\begin{aligned}
+&\text{direct:} \\
+&\quad 784 \times 32 \times 4{,}800 \\
+&\quad = 120{,}422{,}400 \\
+&\text{1 by 1 to 16:} \\
+&\quad 784 \times 16 \times 192 \\
+&\quad = 2{,}408{,}448 \\
+&\text{5 by 5 on 16:} \\
+&\quad 784 \times 32 \times 400 \\
+&\quad = 10{,}035{,}200
+\end{aligned}
 $$
 
-multiplications, about 12.4 million against 120.4 million, roughly ten times fewer ($120.4 / 12.4 = 9.7$), with the same $28 \times 28 \times 32$ output.
+Reduced total: 12,443,648. That is about 12.4 million against 120.4 million, 9.7 times fewer, for the same output shape. There is no expand step here: the 5 by 5 itself produces the 32 output channels wanted. Squeezing 192 down to 16 can lose information, as with any bottleneck.
 
-In the demo the slider sets $c$, the number of channels the 1 by 1 layer squeezes to. The orange bar is the direct 5 by 5 convolution. The blue bar has two parts: darker blue for the 1 by 1 layer, lighter blue for the 5 by 5 after it, as the key under the bar shows. Before dragging, guess the value of $c$ at which the two bars are the same length.
+The interactive demo below shows this same layer. The slider sets $c$, the number of channels the 1 by 1 squeezes to, from 4 to 192. The orange bar is the direct 5 by 5 cost. The second bar is in two blues: a darker segment for the 1 by 1 and a lighter segment for the 5 by 5 after it. It starts at $c = 16$. Before dragging, try to guess: at what value of $c$ are the two bars equally long?
 
 ```js canvas title="How narrow to make the bottleneck" size=340x320 hide-code
 // A 1 x 1 reduction in front of a 5 x 5 convolution.
@@ -296,213 +382,318 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-The two bars meet at about $c = 155$. Below that the squeeze saves work, and at $c = 4$ it is almost 39 times cheaper; above it the extra 1 by 1 layer costs more than it saves, and at $c = 192$, no squeeze at all, the reduced version is about 1.24 times dearer. The demo counts only work, not accuracy, which a narrow neck costs (see the bottleneck section above).
+The crossover is at about 155. Setting $784 \times c \times (192 + 800)$ equal to the direct cost gives $c \approx 154.8$. Below that, the squeeze saves work: $c = 4$ is about 38.7 times cheaper. Above it, the extra layer costs more than it saves. At $c = 192$ (no squeeze) the total is 1.24 times the direct cost. These counts measure only the amount of work, not the accuracy a narrow neck might cost.
 
-## Network in Network: a small network at every patch
+## Network in Network
 
 ```figure
 nin
-An ordinary convolution computes one weighted sum per filter and a ReLU. A Network in Network block follows its convolution with two 1 by 1 convolutions, each with a ReLU, which act as a small multi-layer network at every position.
+An ordinary convolution applies a k by k filter and a ReLU. A Network in Network block applies a k by k convolution with ReLU, then two 1 by 1 convolutions each with ReLU.
 ```
 
-An ordinary convolution layer computes, at each patch $x$ and for each filter, one weighted sum and a ReLU: $y = \max(0, w^T x + b)$, where $w$ holds the filter's weights and $b$ its bias. Each filter is a linear pattern detector followed by a bend. **Network in Network** (NiN), a design published in 2013, replaces that single step with a small multi-layer perceptron, a fully connected network with hidden layers ([How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/)), run on every patch:
+An ordinary convolution layer takes a patch $x$ (the values of that patch across all channels, as a column), applies one filter's weights $w$ and bias $b$, then passes the result through [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/):
+
+$$
+y = \max(0, w^T x + b)
+$$
+
+This is a linear pattern detector followed by a bend.
+
+**Network in Network** (NiN), published in 2013, replaced that single step with a small [multi-layer perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) run on every patch. The resulting layer is called an **MLPconv**:
 
 $$
 \begin{aligned}
-h_1 &= \max(0, W_1^T x + b_1) \\
-h_2 &= \max(0, W_2^T h_1 + b_2) \\
-y &= \max(0, W_3^T h_2 + b_3)
+h_1 &= \max(0, W_1 x + b_1) \\
+h_2 &= \max(0, W_2 h_1 + b_2) \\
+y &= \max(0, W_3 h_2 + b_3)
 \end{aligned}
 $$
 
-Here $h_1$ and $h_2$ are the hidden layers of the small network, and $W_1, W_2, W_3$ and $b_1, b_2, b_3$ its weights and biases. This layer is called **MLPconv**. In practice it is built from layers already met: the first line is an ordinary $k \times k$ convolution with ReLU, and the next two are 1 by 1 convolutions with ReLU, since a 1 by 1 convolution is a fully connected layer applied at every position. A NiN block is therefore one convolution followed by two 1 by 1 convolutions, as in the figure. NiN was the first network to use 1 by 1 convolutions this way, to add non-linear layers that mix channels, and the idea was taken up by GoogLeNet, ResNet and MobileNet, a network built to run on phones.
+$h_1$ and $h_2$ are hidden layers. $y$ is the vector of outputs at this position, one per channel. $W_1, W_2, W_3$ are weight matrices (one row per output, so a row of $W_1$ is one filter's $w^T$). $b_1, b_2, b_3$ are bias vectors. The max is taken entry by entry.
 
-The whole network for $224 \times 224$ colour images stacks four NiN blocks with max pooling between them:
+This is built entirely from known layers. The first line is an ordinary $k \times k$ convolution with ReLU. Lines 2 and 3 are 1 by 1 convolutions with ReLU, because a 1 by 1 convolution is exactly a fully connected layer applied at every position.
 
-| Layer | What it does | Output |
-| --- | --- | --- |
-| input | colour image | $224 \times 224 \times 3$ |
-| NiN block 1 | 11 by 11 convolution, 96 filters | $54 \times 54 \times 96$ |
-| max pool | 3 by 3, stride 2 | $26 \times 26 \times 96$ |
-| NiN block 2 | 5 by 5 convolution, 256 filters | $26 \times 26 \times 256$ |
-| max pool | 3 by 3, stride 2 | $12 \times 12 \times 256$ |
-| NiN block 3 | 3 by 3 convolution, 384 filters | $12 \times 12 \times 384$ |
-| max pool | 3 by 3, stride 2 | $5 \times 5 \times 384$ |
-| NiN block 4 | 3 by 3 convolution, 1,000 filters | $5 \times 5 \times 1{,}000$ |
-| global average pooling | the mean of each map | $1 \times 1 \times 1{,}000$ |
-| softmax | one probability per class | 1,000 classes |
+A **NiN block**, in its usual form, is one $k \times k$ convolution followed by two 1 by 1 convolutions, with ReLU after each.
 
-The sizes follow the output-size formula of [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) when block 1 uses stride 4 with no padding, $\lfloor (224 - 11)/4 \rfloor + 1 = 54$, blocks 2 to 4 use same padding, and each pool rounds down: $\lfloor (54 - 3)/2 \rfloor + 1 = 26$, then 12, then 5. The last block has 1,000 filters, one per class, and the network ends without any fully connected layer.
+The name "NiN block" is also used loosely for a 1 by 1 layer together with several 3 by 3 and 5 by 5 layers. That looser reading can be counted two ways: the larger layers all read the 1 by 1's output, or all layers read the block's input. The counts differ, so settle what each layer reads before [counting parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/).
 
-## Global average pooling in place of the fully connected end
+NiN was the first network to use 1 by 1 convolutions widely, as cheap nonlinear layers that mix channels. The idea was taken up by GoogLeNet, ResNet, and MobileNet (a later network built to run on phones).
+
+### The NiN architecture
+
+The whole NiN network takes $224 \times 224$ colour images and uses four NiN blocks. The table shows each block's first convolution, with its kernel size and its number of filters; a block's two 1 by 1 layers keep that output shape.
+
+| Layer | Output |
+| --- | --- |
+| input | $224 \times 224 \times 3$ |
+| NiN block 1: 11 by 11, 96 | $54 \times 54 \times 96$ |
+| max pool | $26 \times 26 \times 96$ |
+| NiN block 2: 5 by 5, 256 | $26 \times 26 \times 256$ |
+| max pool | $12 \times 12 \times 256$ |
+| NiN block 3: 3 by 3, 384 | $12 \times 12 \times 384$ |
+| max pool | $5 \times 5 \times 384$ |
+| NiN block 4: 3 by 3, 1,000 | $5 \times 5 \times 1{,}000$ |
+| global average pooling | $1 \times 1 \times 1{,}000$ |
+| [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) | 1,000 classes |
+
+Every max pool is 3 by 3, stride 2, no padding. Block 1 uses stride 4, no padding. Blocks 2 to 4 use same padding and stride 1. Using the [output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/): $\lfloor (224 - 11)/4 \rfloor + 1 = 54$. The pools round down: $\lfloor (54 - 3)/2 \rfloor + 1 = 26$, then 12, then 5.
+
+The last block produces 1,000 output maps, one per class. There is no fully connected layer at the end. NiN has fewer parameters than [AlexNet](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) (2012), even though it is deeper.
+
+## Global average pooling
 
 ```figure
 gap
-The last layer has one map per class. Global average pooling reduces each map to its mean, and a softmax turns the means into probabilities. It learns nothing: there are no weights between the maps and the softmax.
+Three 2 by 2 maps for cat, dog, and bird are averaged to single numbers, then passed through softmax to give class probabilities.
 ```
 
-**Global average pooling** replaces each whole feature map by the mean of its values, so $H \times W \times C$ becomes $1 \times 1 \times C$, one number per channel:
-
-$$
-\text{Output}_c = \frac{1}{H \times W} \sum_{i=1}^{H} \sum_{j=1}^{W} \text{FeatureMap}_c(i, j)
-$$
-
-Here $\text{FeatureMap}_c(i, j)$ is the value at row $i$ and column $j$ of channel $c$, and the sums add all $H \times W$ values of that channel. It is average pooling ([Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/)) with a window as large as the whole map. In the figure the cat map averages to $(6 + 8 + 4 + 6)/4 = 6$, the dog map to $(2 + 0 + 1 + 1)/4 = 1$ and the bird map to $(0 + 1 + 0 + 3)/4 = 1$. A softmax ([Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)) turns $[6, 1, 1]$ into about $[0.987, 0.007, 0.007]$.
-
-In NiN each of the last 1,000 maps belongs to one class, so its mean is that class's score. The usual end of a CNN does the same job differently: it flattens the last maps into one row and passes it through fully connected layers ([How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)). For NiN's last maps of $5 \times 5 \times 1{,}000$ that row would have 25,000 numbers, and one fully connected layer to 1,000 classes would need
-
-$$
-25{,}000 \times 1{,}000 + 1{,}000 = 25{,}001{,}000
-$$
-
-parameters. Global average pooling needs none. The fully connected end has three problems that this removes:
-
-- **Its weights.** In most CNNs the fully connected end holds most of the parameters ([Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/)), and with them most of the risk of overfitting ([Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). Global average pooling has nothing to overfit.
-- **A fixed input size.** The length of the flattened row depends on the size of the image, so a fully connected end accepts only images of the size it was built for. A mean can be taken over a map of any size.
-- **No link to place.** Flattening mixes every position of every map into one row. With global average pooling each class score comes from one map, which still says where in the image that class was found.
-
-NiN has fewer parameters than AlexNet, the large network of 2012 ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)), although it is deeper.
-
-## Inception: several filter sizes side by side
-
-The same object can fill most of one photo and a small corner of another, so the right filter size for a layer is hard to choose: 1 by 1, 3 by 3 or 5 by 5. The **Inception module** uses all of them at once. Its first form, called the naive module, sends the previous layer's output through four branches in parallel, a 1 by 1 convolution, a 3 by 3 convolution, a 5 by 5 convolution and a 3 by 3 max pooling, and joins their outputs. Each branch looks at a different size of patch, and training decides how much each one counts in each layer.
-
-The outputs are joined by **filter concatenation**: the maps of all branches are stacked along the channel direction, one stack behind the other, so a branch with 64 maps and a branch with 128 give 192 channels. Stacking needs every branch to keep the same height and width, so each convolution runs at stride 1 with same padding ($p = 1$ for 3 by 3, $p = 2$ for 5 by 5), and the pooling runs at stride 1 with padding 1.
-
-The naive module has two problems. The 3 by 3 and 5 by 5 convolutions read all the channels of the previous layer, which deep in a network is hundreds, so the cost explodes. And the pooling branch keeps all its input channels, since pooling never changes the depth: on 256 channels in, with branches of 64, 128 and 32 filters, the output would have $64 + 128 + 32 + 256 = 480$ channels, and the next module would be dearer still. Both problems have the same fix.
-
-```figure
-inception
-The Inception module with 1 by 1 reductions. The highlighted 1 by 1 convolutions squeeze the channels before the 3 by 3 and 5 by 5 convolutions, and after the pooling. Without them the module is the naive one.
-```
-
-The module with dimensionality reduction puts a 1 by 1 convolution in front of each expensive convolution and after the pooling. On an input of $28 \times 28 \times 256$:
-
-- the 1 by 1 branch gives 64 channels;
-- a 1 by 1 convolution reduces to 96 channels, then a 3 by 3 convolution gives 128;
-- a 1 by 1 convolution reduces to 16 channels, then a 5 by 5 convolution gives 32;
-- 3 by 3 max pooling, then a 1 by 1 convolution, gives 32.
-
-Concatenated, that is $64 + 128 + 32 + 32 = 256$ channels, so the output is $28 \times 28 \times 256$, the same depth as the input.
-
-```figure
-inception-cost
-Multiplications in the 3 by 3 and 5 by 5 branches, on one scale. The 1 by 1 reductions, highlighted, cost little, and they shrink the 3 by 3 and 5 by 5 convolutions after them.
-```
-
-The cost of the two expensive branches, counted with the multiplication rule above ($28 \times 28 = 784$ positions):
+**Global average pooling** replaces each whole map by its mean. It takes a volume of shape $H \times W \times C$ down to $1 \times 1 \times C$. It is [average pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) with a window as large as the map:
 
 $$
 \begin{aligned}
-\text{naive 3 by 3:} \quad & 784 \times 128 \times (3 \times 3 \times 256) = 231{,}211{,}008 \\
-\text{naive 5 by 5:} \quad & 784 \times 32 \times (5 \times 5 \times 256) = 160{,}563{,}200 \\
-\text{reduce to 96:} \quad & 784 \times 96 \times 256 = 19{,}267{,}584 \\
-\text{3 by 3 on 96:} \quad & 784 \times 128 \times (3 \times 3 \times 96) = 86{,}704{,}128 \\
-\text{reduce to 16:} \quad & 784 \times 16 \times 256 = 3{,}211{,}264 \\
-\text{5 by 5 on 16:} \quad & 784 \times 32 \times (5 \times 5 \times 16) = 10{,}035{,}200
+&\text{Output}_c = \\
+&\quad \frac{1}{H \times W}
+  \sum_{i=1}^{H} \sum_{j=1}^{W} \\
+&\qquad \text{FeatureMap}_c(i, j)
 \end{aligned}
 $$
 
-The naive branches cost about 391.8 million multiplications, the reduced ones about 119.2 million, a reduction of about 3.3 times. (A total of 118 million, which is sometimes given, comes from rounding each of the four parts down before adding them.) Both totals count only the two branches that the reductions change. The 1 by 1 branch of 64 filters and the 1 by 1 after the pooling add about 12.8 million and 6.4 million to the module.
+$\text{FeatureMap}_c(i, j)$ is the value at row $i$, column $j$ of channel $c$. All $H \times W$ values are summed.
 
-## GoogLeNet: Inception modules in a stack
+In the figure: cat $(6 + 8 + 4 + 6)/4 = 6$, dog $(2 + 0 + 1 + 1)/4 = 1$, bird $(0 + 1 + 0 + 3)/4 = 1$. [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) of $(6, 1, 1)$ gives about $(0.987, 0.007, 0.007)$.
 
-GoogLeNet, the network that introduced the Inception module, won the ImageNet image classification challenge (ILSVRC) of 2014. ImageNet is a large collection of labelled photos ([Transfer learning, and what CNNs are used for](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/)), and GoogLeNet's top-5 error was 6.67%, which is one minus the top-5 accuracy of [Scoring a multi-class model: per-class metrics, averages and top-K](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/#top-k-accuracy). It is 22 layers deep, very deep for 2014, and has about 5 million parameters, 12 times fewer than AlexNet.
+Global average pooling has no parameters.
 
-| Layer | Output | Note |
-| --- | --- | --- |
-| conv 7 by 7, stride 2 | $112 \times 112 \times 64$ | |
-| max pool 3 by 3, stride 2 | $56 \times 56 \times 64$ | |
-| conv 3 by 3, stride 1 | $56 \times 56 \times 192$ | |
-| max pool 3 by 3, stride 2 | $28 \times 28 \times 192$ | |
-| Inception (3a) | $28 \times 28 \times 256$ | first module |
-| Inception (3b) | $28 \times 28 \times 480$ | |
-| max pool 3 by 3, stride 2 | $14 \times 14 \times 480$ | |
-| Inception (4a to 4e) | $14 \times 14 \times 512$ to $832$ | 5 modules |
-| max pool 3 by 3, stride 2 | $7 \times 7 \times 832$ | |
-| Inception (5a, 5b) | $7 \times 7 \times 832$ to $1{,}024$ | 2 modules |
-| global average pooling | $1 \times 1 \times 1{,}024$ | as in NiN |
-| dropout, 40% | $1 \times 1 \times 1{,}024$ | against overfitting |
-| fully connected and softmax | 1,000 classes | output |
+In NiN the last convolution produces one map per class, and the map's mean is that class's score. The usual CNN ending instead is to [flatten the maps and feed them into fully connected layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/). For NiN's $5 \times 5 \times 1{,}000$ output: flattening gives 25,000 numbers, and a single fully connected layer to 1,000 classes needs:
 
-Nine Inception modules are stacked, with max pooling between groups of them to halve the height and width. The module above, with 256 channels in, has the channel counts of the first module, 3a, whose real input has 192 channels. The 5 by 5 example above, 192 channels reduced to 16 and then 32 filters of 5 by 5 on $28 \times 28$, is 3a's 5 by 5 branch. Dropout switches off a random 40% of the values in each training step ([Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/#regularization-named)). The end borrows NiN's global average pooling, then adds one fully connected layer to the 1,000 classes. Most later networks end the same way.
+$$
+\begin{aligned}
+&25{,}000 \times 1{,}000 + 1{,}000 \\
+&\quad = 25{,}001{,}000
+\end{aligned}
+$$
 
-GoogLeNet also had **auxiliary classifiers**: two small extra outputs attached partway up the network, each with its own softmax and loss, used only in training. Their losses are added to the main loss with a smaller weight, so the early layers also get a gradient from a nearby output, as well as from the main output 22 layers away, which helps against the vanishing gradient ([How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/)). They are removed when the trained network is used.
+Global average pooling: 0 parameters.
 
-Two more things make the design work. The connections are sparse: a 3 by 3 or 5 by 5 filter reads directly only the few channels its own 1 by 1 layer gives it, not every channel of the layer before. And with the cost held down by the bottlenecks, the network can be made both deeper and wider and still have far fewer parameters than VGG, a 2014 network of 3 by 3 layers with 138 million parameters ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/#vgg-only-3-by-3-kernels)).
+A flattened, fully connected ending has three problems that global average pooling avoids.
 
-Later versions changed the module:
+**Weights.** The fully connected end usually holds [most of a CNN's parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/), and with them much of the risk of [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). Global average pooling has no weights to overfit. (The convolutions before it still can.)
 
-| Version | Year | What it added |
-| --- | --- | --- |
-| Inception v1 (GoogLeNet) | 2014 | the module above |
-| Inception v2 | 2015 | batch normalization |
-| Inception v3 | 2015 | factorized convolutions |
-| Inception v4 and Inception-ResNet | 2016 | Inception-ResNet adds residual connections |
+**Fixed input size.** The flattened length depends on the image size, so a fully connected end accepts only images of the size it was built for. A mean can be taken over a map of any size, as long as the image is large enough to pass through the layers before it.
 
-Batch normalization, from [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/#regularization-named), steadies the values coming out of each layer and lets deep networks train faster. A factorized convolution replaces one convolution by smaller ones that cover the same patch. Two 3 by 3 layers in a row see the same 5 by 5 patch as one 5 by 5 layer ([The receptive field: how much of the image one value sees](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/)), and with $n$ channels in and out they cost $9n^2 + 9n^2 = 18n^2$ multiplications per output position against $25n^2$, 28% fewer. A 3 by 3 layer can in turn be replaced by a 3 by 1 layer followed by a 1 by 3, $3n^2 + 3n^2 = 6n^2$ against $9n^2$, 33% fewer. Inception v4 and Inception-ResNet came out together in 2016; the second combines Inception modules with the residual connections of ResNet ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)).
+**Lost link to place.** Flattening puts all positions of all maps into one row. With one map per class, each score comes from one map, which still shows where in the image the class was found. (The mean itself does not say where, but the map it came from does.)
+
+## The Inception module
+
+The same object can fill one photo and sit in a small corner of another. That makes the best filter size for a layer hard to choose: 1 by 1? 3 by 3? 5 by 5?
+
+The **Inception module** answers: use all of them at once. In its first form, the naive module, the previous layer's output feeds four parallel branches: a 1 by 1 convolution, a 3 by 3 convolution, a 5 by 5 convolution, and a 3 by 3 max pooling. The outputs of all branches are joined into one volume. Each branch looks at a different patch size, and training decides how much each one counts.
+
+The joining step is **filter concatenation**: the maps of all branches are stacked along the channels. If one branch produces 64 maps and another 128, the result has $64 + 128 = 192$ channels. This needs every branch to produce maps of the same height and width. That means stride 1 and [same padding](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) everywhere: $p = 1$ for the 3 by 3, $p = 2$ for the 5 by 5, and the pooling uses a 3 by 3 window with stride 1 and padding 1.
+
+### Two problems of the naive module
+
+**Cost.** The 3 by 3 and 5 by 5 branches read all channels of the previous layer, which can be hundreds deep in a network. The computation is very high.
+
+**Growing depth.** Pooling keeps its channel count. With 256 channels in and branches producing 64, 128, and 32, the total is $64 + 128 + 32 + 256 = 480$ out. The next module is dearer still.
+
+One fix for both: 1 by 1 convolutions. Place one before the 3 by 3, one before the 5 by 5, and one after the pooling.
+
+```figure
+inception
+The Inception module with four branches. The 1 by 1 reduction layers before the 3 by 3, before the 5 by 5, and after the pooling are highlighted.
+```
+
+On an input of $28 \times 28 \times 256$:
+
+- Branch 1: 1 by 1, 64 filters.
+- Branch 2: 1 by 1 to 96, then 3 by 3, 128 filters.
+- Branch 3: 1 by 1 to 16, then 5 by 5, 32 filters.
+- Branch 4: 3 by 3 max pool, then 1 by 1, 32 filters.
+
+Concatenated output: $64 + 128 + 32 + 32 = 256$ channels, so the output is $28 \times 28 \times 256$, the same depth as the input.
+
+### The cost saving
+
+Each output map has $28 \times 28 = 784$ positions. Each filter weight is used once per position. So a layer costs 784 times its number of filters times the weights of one filter. One filter has $9 \times 256 = 2{,}304$ weights for a 3 by 3 on 256 channels and $25 \times 256 = 6{,}400$ for a 5 by 5. After the squeeze it has $9 \times 96 = 864$ for the 3 by 3 and $25 \times 16 = 400$ for the 5 by 5.
+
+```figure
+inception-cost
+Multiplications in the 3 by 3 and 5 by 5 branches shown as bars, with and without the 1 by 1 reductions. The reduced total is about 3.3 times smaller.
+```
+
+| Layer | Multiplications |
+| --- | --- |
+| naive 3 by 3 | 231,211,008 |
+| naive 5 by 5 | 160,563,200 |
+
+| Layer | Multiplications |
+| --- | --- |
+| 1 by 1 to 96 | 19,267,584 |
+| 3 by 3 on 96 | 86,704,128 |
+| 1 by 1 to 16 | 3,211,264 |
+| 5 by 5 on 16 | 10,035,200 |
+
+The working for each: naive 3 by 3 is $784 \times 128 \times 2{,}304$, naive 5 by 5 is $784 \times 32 \times 6{,}400$. With reductions: $784 \times 96 \times 256$, then $784 \times 128 \times 864$, then $784 \times 16 \times 256$, then $784 \times 32 \times 400$.
+
+Naive total for the two branches: 391,774,208, about 391.8 million. Reduced total: 119,218,176, about 119.2 million. That is about 3.3 times fewer multiplications.
+
+(A total of 118 million is sometimes given; it comes from rounding each of the four parts down before adding.)
+
+Both totals cover only the two branches that the reductions change. The 1 by 1 branch adds about 12.8 million and the 1 by 1 after the pooling adds about 6.4 million. For the whole module, like for like: the naive module costs about 404.6 million ($391.8 + 12.8$), the reduced module about 138.5 million, about 2.9 times fewer. So 391.8 million for two branches should not be compared against 138.5 million for all four.
+
+## GoogLeNet
+
+GoogLeNet is the network that introduced the Inception module. It won the [ImageNet](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/) image classification challenge (ILSVRC) of 2014 with a [top-5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/) error of 6.67 percent (one minus the top-5 accuracy).
+
+It is 22 layers deep, very deep for 2014, and has about 5 million parameters, roughly 12 times fewer than AlexNet's 60 million. That is the paper's own figure, and the one usually quoted. The layer table in the same paper adds up to about 6.8 million.
+
+| Layer | Output |
+| --- | --- |
+| conv 7 by 7, stride 2 | $112 \times 112 \times 64$ |
+| max pool | $56 \times 56 \times 64$ |
+| conv 3 by 3, stride 1 | $56 \times 56 \times 192$ |
+| max pool | $28 \times 28 \times 192$ |
+| Inception 3a | $28 \times 28 \times 256$ |
+| Inception 3b | $28 \times 28 \times 480$ |
+| max pool | $14 \times 14 \times 480$ |
+| Inception 4a to 4e | $14 \times 14 \times 512$ to $832$ |
+| max pool | $7 \times 7 \times 832$ |
+| Inception 5a, 5b | $7 \times 7 \times 832$ to $1{,}024$ |
+| global average pooling | $1 \times 1 \times 1{,}024$ |
+| [dropout](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/), 40 percent | $1 \times 1 \times 1{,}024$ |
+| fully connected, softmax | 1,000 classes |
+
+The input is $224 \times 224 \times 3$. Every max pool in the table is 3 by 3, stride 2. They halve exactly with padding 1: $\lfloor (112 + 2 - 3)/2 \rfloor + 1 = 56$.
+
+Nine Inception modules sit in three groups ($2 + 5 + 2$), with max pooling between groups to halve the height and width.
+
+The count of 22 layers: 3 convolutions at the start (a 1 by 1 before the 3 by 3 is not shown in the table), 2 for each of the 9 modules (counting the longest path through each), and 1 fully connected layer. $3 + 18 + 1 = 22$. Pooling layers have no weights and are not counted.
+
+The module worked above has the channel counts of Inception 3a. The real 3a has 192 input channels, not 256. The 5 by 5 example earlier ($28 \times 28 \times 192$, squeezed to 16, then 32 filters) is exactly 3a's 5 by 5 branch.
+
+Dropout switches off a random 40 percent of the values at each training step, guarding against [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
+
+The network ends with global average pooling (from NiN) followed by a single fully connected layer to 1,000 classes. Most later classification CNNs end the same way.
+
+### Auxiliary classifiers
+
+GoogLeNet adds **auxiliary classifiers**: two small extra outputs partway through the network, each with its own softmax and loss. These are used only during training. Their losses are added to the main loss with a smaller weight, so that early layers also receive a gradient from a nearby output. This was meant to help against the [vanishing gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/). The auxiliary classifiers are removed when the trained network is used for predictions.
+
+### Why the design works
+
+Two more points about the Inception architecture.
+
+**Sparse connections.** A 3 by 3 or 5 by 5 filter reads directly only the few channels of its own 1 by 1 layer, not every channel of the layer before. Each of those few channels is itself a mix of all of them, so the information is still available, but the filter's direct connections are sparse.
+
+**Cost held down by bottlenecks.** The network can be deeper and wider while having far fewer parameters than [VGG](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) (2014, 3 by 3 convolutions throughout, 138 million parameters).
+
+## Later versions
+
+| Version | Key addition |
+| --- | --- |
+| v1 (GoogLeNet), 2014 | the module above |
+| v2, 2015 | batch normalization |
+| v3, 2015 | factorized convolutions |
+| v4, Inception-ResNet, 2016 | residual connections, in the second only |
+
+[Batch normalization](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) keeps the values inside the network at a steady mean and spread, so deep networks train faster.
+
+A **factorized convolution** replaces one convolution with smaller ones that cover the same patch. Two 3 by 3 layers at stride 1 see the same [5 by 5 patch](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/) as one 5 by 5 layer. With $n$ channels in and out of every layer, the multiplications per output position are $9n^2 + 9n^2 = 18n^2$ against $25n^2$, 28 percent fewer.
+
+A 3 by 3 can be factored further into a 3 by 1 followed by a 1 by 3: $3n^2 + 3n^2 = 6n^2$ against $9n^2$, about 33 percent fewer.
+
+Inception v4 and Inception-ResNet were published together. v4 has no residual connections. Inception-ResNet combines Inception modules with [ResNet's residual connections](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/).
+
+## Symbols
+
+| Symbol | Meaning |
+| --- | --- |
+| $H$, $W$ | "H, W": height and width of a map ($W$ is also a weight matrix in $Wx + b$; context tells which) |
+| $C_{in}$ | "C in": channels of the input |
+| $C_{out}$ | "C out": number of filters, channels of the output |
+| $k$ | "k": kernel size, the filter is $k$ by $k$ |
+| $w_c$ | "w sub c": filter weight for channel $c$ |
+| $b$ | "b": bias |
+| $C$ | "C": channels outside a bottleneck, or of the maps that are averaged |
+| $H_{out}$, $W_{out}$ | "H out, W out": height and width of the output maps |
+| $h_1$, $h_2$ | "h one, h two": hidden layers inside a NiN block |
+| $W_1, W_2, W_3$ | "W one, W two, W three": weight matrices, one row per output |
+| $\lfloor \cdot \rfloor$ | "floor": round down |
+| $p$ | "p": padding |
+| $n$ | "n": channels in and out, in the factorized counts |
 
 ## What to remember
 
-- A 1 by 1 convolution is a fully connected layer across the channels, applied at every pixel with the same weights. It turns $H \times W \times C_{in}$ into $H \times W \times C_{out}$ and has $(C_{in} + 1) \times C_{out}$ parameters. It never looks at neighbouring pixels and never changes the height and width.
-- It changes the number of channels, adds a cheap non-linear layer when followed by ReLU, and makes a following 3 by 3 or 5 by 5 convolution cheaper by squeezing its input.
-- A bottleneck squeezes, convolves and expands: 256 to 64, the $K \times K$ convolution on 64, back to 256. It has $16K^2/(8 + K^2)$ times fewer weights: about 12 for a 5 by 5, 8.5 for a 3 by 3. Too narrow a neck loses information.
-- A convolution layer does $H_{out} W_{out} C_{out} K^2 C_{in}$ multiplications. Its parameters do not depend on the map size; its work does.
-- Network in Network puts a small multi-layer network at every patch (a convolution and two 1 by 1 convolutions, each with ReLU) and ends with global average pooling, which reduces each map to its mean and has no parameters.
-- The Inception module runs 1 by 1, 3 by 3, 5 by 5 and pooling branches side by side and concatenates their maps. The 1 by 1 reductions cut its two expensive branches from 391.8 to 119.2 million multiplications on $28 \times 28 \times 256$. GoogLeNet stacks nine modules into 22 layers with about 5 million parameters.
+- A 1 by 1 convolution is a fully connected layer across channels, same weights at every pixel. It takes $H \times W \times C_{in}$ to $H \times W \times C_{out}$ at stride 1, with $(C_{in} + 1) \times C_{out}$ parameters. It never sees a neighbouring pixel.
+- Three uses: change the channels, add a cheap nonlinear layer with ReLU, make the next larger convolution cheaper.
+- Bottleneck: squeeze to a quarter, convolve, expand. Without biases, $16k^2/(8 + k^2)$ times fewer weights: about 12 for 5 by 5, 8.5 for 3 by 3. Too narrow a neck loses information.
+- Multiplications: $H_{out} W_{out} C_{out} k^2 C_{in}$. Parameters do not depend on the map size; work does.
+- NiN block: a $k$ by $k$ convolution, then two 1 by 1 convolutions, ReLU after each. The network ends with global average pooling (mean of each map, no parameters).
+- Inception module: 1 by 1, 3 by 3, 5 by 5, and pooling side by side, maps concatenated. The 1 by 1 reductions cut the two costly branches from 391.8 to 119.2 million multiplications on $28 \times 28 \times 256$. GoogLeNet: nine Inception modules, 22 layers, about 5 million parameters.
 
 ## Test yourself
 
-1. A 1 by 1 convolution with 32 filters is applied to a $14 \times 14 \times 512$ map. Give the output shape, the number of parameters and the number of multiplications.
-2. A pixel has the channel values $[3, 5, 4]$. Give the output of a 1 by 1 filter with weights $[2, 0, -1]$ and bias 0, and of one with weights $[1, 1, 1]$ and bias $-5$.
-3. A 7 by 7 convolution keeps 256 channels. Count its weights directly and through a bottleneck of 64 channels, without biases, and check the ratio against $16K^2/(8 + K^2)$.
-4. Which fits each need: a 1 by 1 convolution, pooling, or global average pooling? (a) Cut a $14 \times 14 \times 512$ map to $14 \times 14 \times 128$. (b) Halve a $56 \times 56 \times 64$ map to $28 \times 28 \times 64$. (c) Let a classifier accept images of any size.
-5. "A 1 by 1 convolution sees only one pixel, so it cannot learn anything a network needs." Say what is wrong with this sentence.
-6. GoogLeNet's last maps are $7 \times 7 \times 1{,}024$. Count the parameters of a fully connected layer to 1,000 classes after flattening them, and after global average pooling.
-7. From [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/): why must every branch of an Inception module keep the height and width of its input, and what padding does the 5 by 5 branch need at stride 1?
-8. Draw the Inception module with 1 by 1 reductions from memory, with the channel count of every convolution, and mark the convolutions that are reductions.
+1. A 1 by 1 convolution with 32 filters on $14 \times 14 \times 512$: what is the output shape, the number of parameters, and the number of multiplications?
+
+2. A pixel has channel values $[3, 5, 4]$. What is the output of a 1 by 1 filter with weights $[2, 0, -1]$ and bias 0? What about weights $[1, 1, 1]$ and bias $-5$?
+
+3. A 7 by 7 convolution keeping 256 channels: how many weights directly, and through a bottleneck of 64, without biases? Check against $16k^2/(8 + k^2)$.
+
+4. Which operation: 1 by 1 convolution, pooling, or global average pooling?
+   (a) $14 \times 14 \times 512$ to $14 \times 14 \times 128$.
+   (b) $56 \times 56 \times 64$ to $28 \times 28 \times 64$.
+   (c) A classifier that accepts images of any size.
+
+5. What is wrong with this claim: "A 1 by 1 convolution sees only one pixel, so it cannot learn anything a network needs."
+
+6. GoogLeNet's last feature maps are $7 \times 7 \times 1{,}024$. How many parameters does a fully connected layer to 1,000 classes need after flattening? After global average pooling?
+
+7. Why must every branch of an Inception module keep the input's height and width? What is the [padding](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) of the 5 by 5 branch at stride 1?
+
+8. Draw from memory the Inception module with its reductions. Label the channel count on every convolution and mark which layers are the reductions.
 
 > **Answers.**
 >
-> 1. The output is $14 \times 14 \times 32$.
+> 1. Output $14 \times 14 \times 32$. Parameters: $(512 + 1) \times 32 = 16{,}416$. Multiplications: $14 \times 14 \times 32 \times 512 = 3{,}211{,}264$.
+>
+> 2. First filter: $6 + 0 - 4 + 0 = 2$. Second filter: $3 + 5 + 4 - 5 = 7$.
+>
+> 3. Direct: $49 \times 256 \times 256 = 3{,}211{,}264$. Through the neck:
 >
 >    $$
 >    \begin{aligned}
->    \text{parameters:} \quad & (512 + 1) \times 32 = 16{,}416 \\
->    \text{multiplications:} \quad & 14 \times 14 \times 32 \times 512 \\
->    & = 3{,}211{,}264
+>    &256 \times 64 = 16{,}384 \\
+>    &49 \times 64 \times 64 = 200{,}704 \\
+>    &64 \times 256 = 16{,}384 \\
+>    &\text{total: } 233{,}472
 >    \end{aligned}
 >    $$
 >
-> 2. The first gives $2 \times 3 + 0 \times 5 - 1 \times 4 + 0 = 2$. The second gives $3 + 5 + 4 - 5 = 7$.
-> 3. Without biases:
+>    Ratio: about 13.75. Formula: $784/57 \approx 13.75$.
+>
+> 4. (a) 1 by 1 convolution, 128 filters: channels change, 14 by 14 stays. (b) 2 by 2 pooling, stride 2: sides halve, channels stay. (c) Global average pooling: one number per map whatever its size, so nothing after it depends on the image size.
+>
+> 5. It sees one pixel but all its channels, each a feature found by earlier layers. It learns weighted mixes: new features, fewer or more channels, and a nonlinear layer when a ReLU follows.
+>
+> 6. Flattened: $7 \times 7 \times 1{,}024 = 50{,}176$ numbers. After global average pooling: 1,024 numbers. The fully connected layer then needs:
 >
 >    $$
 >    \begin{aligned}
->    \text{directly:} \quad & 7 \times 7 \times 256 \times 256 = 3{,}211{,}264 \\
->    \text{bottleneck:} \quad & 256 \times 64 + 49 \times 64 \times 64 + 64 \times 256 \\
->    & = 16{,}384 + 200{,}704 + 16{,}384 = 233{,}472 \\
->    \text{ratio:} \quad & 3{,}211{,}264 / 233{,}472 = 13.75
+>    &\text{flattened:} \\
+>    &\quad 50{,}176 \times 1{,}000 + 1{,}000 \\
+>    &\quad = 50{,}177{,}000 \\
+>    &\text{pooled:} \\
+>    &\quad 1{,}024 \times 1{,}000 + 1{,}000 \\
+>    &\quad = 1{,}025{,}000
 >    \end{aligned}
 >    $$
 >
->    The formula gives $16 \times 49 / 57 = 13.75$ too.
+>    The pooling itself has 0 parameters.
 >
-> 4. (a) A 1 by 1 convolution with 128 filters: it changes the channels and keeps 14 by 14. (b) 2 by 2 pooling at stride 2: it halves the height and width and keeps the channels. (c) Global average pooling: it gives one number per map whatever the map's size, so nothing after it depends on the image size.
-> 5. It sees one pixel, but all the channels of that pixel, and each channel is a feature found by the layers before. It learns weighted mixes of those features, which can make new features, reduce or raise the number of channels, and, with a ReLU, add a non-linear layer.
-> 6. Flattened, the row has $7 \times 7 \times 1{,}024 = 50{,}176$ numbers; after global average pooling there are 1,024:
+> 7. The maps are stacked along the channels (filter concatenation), which needs equal height and width. Same padding at stride 1 with odd $k$: $p = (k - 1)/2 = 2$. Check: $(28 + 4 - 5)/1 + 1 = 28$.
 >
->    $$
->    \begin{aligned}
->    \text{flattened:} \quad & 50{,}176 \times 1{,}000 + 1{,}000 = 50{,}177{,}000 \\
->    \text{pooled:} \quad & 1{,}024 \times 1{,}000 + 1{,}000 = 1{,}025{,}000
->    \end{aligned}
->    $$
->
->    The pooling itself has no parameters.
->
-> 7. The branches are joined by stacking their maps along the channels, which works only if all maps have the same height and width. Same padding at stride 1 needs $p = (k - 1)/2$, so $p = 2$ for the 5 by 5 branch: $(28 + 2 \times 2 - 5)/1 + 1 = 28$.
-> 8. The previous layer, $28 \times 28 \times 256$, feeds four branches: 1 by 1 with 64; 1 by 1 to 96 then 3 by 3 with 128; 1 by 1 to 16 then 5 by 5 with 32; 3 by 3 max pooling then 1 by 1 with 32. They are concatenated into $28 \times 28 \times 256$. The reductions are the 1 by 1 to 96, the 1 by 1 to 16 and the 1 by 1 after the pooling.
+> 8. Input $28 \times 28 \times 256$ into four branches: (1) 1 by 1, 64. (2) 1 by 1 to 96, then 3 by 3, 128. (3) 1 by 1 to 16, then 5 by 5, 32. (4) 3 by 3 max pool, then 1 by 1, 32. Concatenated: $28 \times 28 \times 256$. The reductions are: 1 by 1 to 96, 1 by 1 to 16, and 1 by 1 (32) after the pooling.
 
 ## Figures
 
