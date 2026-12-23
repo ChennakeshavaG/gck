@@ -1,192 +1,253 @@
 ---
 title: "[Draft] The Cauchy-Schwarz inequality, distance and metrics"
 date: 2026-11-21
-description: "Why the inner product of two vectors is never larger than their lengths multiplied, how the proof works step by step, how a distance is built from a norm, and the three rules every distance keeps."
+description: "The bound that connects inner products and norms, the distance a norm gives, and the three rules every metric must keep."
 ---
 
-An inner product measures how far two vectors point the same way, and a norm measures how long one vector is ([post 01](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) and [post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)). The Cauchy-Schwarz inequality ties the two together: the size of an inner product is never larger than the two lengths multiplied. That bound is what lets the angle between two vectors be defined, and with it the cosine similarity used to compare documents ([post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/)). A norm also gives a distance between two vectors. Distance is how k-means groups rows ([unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)) and how [k-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) finds the closest stored samples; here it also finds two features that carry the same information.
+Two earlier posts built up the tools for measuring vectors. The [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) $\langle x, y \rangle$ takes two vectors and returns one number. The [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) $\|x\|$ gives the length of one vector. This post is about the bound that ties them together: the Cauchy-Schwarz inequality. It limits how large an inner product can be, given the lengths of the two vectors. That limit is what makes it possible to define an [angle between any two non-zero vectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/) and, from the angle, cosine similarity, a score used to compare documents.
 
-## The size of an inner product
+The norm also gives a distance between two vectors. Distance is everywhere in machine learning: [k-means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) groups rows by how far apart they are, [k-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) finds the closest stored samples, and later in this post we will use distance to spot two features that carry nearly the same information.
 
-Take $u = (3, 4)$, whose length is 5. Before looking at the figure, choose a vector $v$ of length 5 that makes $u \cdot v$ as large as you can, and one that makes it as negative as you can.
+## The inequality
+
+Take $u = (3, 4)$, which has length 5. Among all vectors $v$ that also have length 5, which one makes the inner product $u \cdot v$ largest? Which one makes it most negative?
 
 ```figure
 cs-four
-The same u against four vectors v of length 5. Turning v changes the inner product, but its size never passes 25, the two lengths multiplied. It reaches 25 only when v lies along u, the same way or the opposite way (in the top row v lies on top of u).
+Four vectors v of length 5 paired with u. The product of the lengths is 25 in every row. The inner product reaches 25 when v points the same way as u (in the top row v lies on top of u), and −25 when v points the opposite way. Its size never passes 25.
 ```
 
-The same holds for every pair of vectors, in any number of dimensions, and for every inner product:
+Turning $v$ changes the inner product. When $v$ points the same way as $u$, the inner product is $25$. When $v$ points the opposite way, it is $-25$. At right angles, it is $0$. In every case, the size of the inner product never passes $25$, the product of the two lengths. It reaches $25$ only when $v$ lies along $u$, the same way or opposite.
+
+This holds in general. For any two vectors $x$ and $y$ of a real [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) with an [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/), in any number of dimensions, with the length taken from that same inner product:
 
 $$
-|\langle x, y \rangle| \le \|x\| \, \|y\|
+\begin{aligned}
+&|\langle x, y \rangle| \\
+&\quad \le \|x\| \, \|y\|
+\end{aligned}
 $$
 
-This is the **Cauchy-Schwarz inequality**. $\langle x, y \rangle$ is the inner product of $x$ and $y$; for the dot product it is $x^\top y$. The single bars on the left are the absolute value: the size of the number, with its sign dropped. $\|x\|$ is the length of $x$ that the inner product gives, $\|x\| = \sqrt{\langle x, x \rangle}$ (post 02).
+This is the **Cauchy-Schwarz inequality**.
 
-In the top and bottom rows both sides are 25, so the sign is "less than or equal". They are equal exactly when one vector is a multiple of the other.
+A few things to read carefully here. $\langle x, y \rangle$ is the inner product of $x$ and $y$. For the dot product it is written $x^\top y$, said "x [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) y", a row times a column. The single bars $|\cdot|$ mean the absolute value: the size of a number without its sign. The double bars $\|\cdot\|$ mean the [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/), the length of a vector. The length used here is the one that comes from the inner product, $\|x\| = \sqrt{\langle x, x \rangle}$. With some other norm it can fail: measured by the largest entry (the $L_\infty$ norm), $x = y = (1, 1)$ has length $1$, but $x^\top x = 2$.
 
-## The idea of the proof: a gap that is never negative
+The sign is "less than or equal". Both sides were $25$ in the first and last rows of the figure. The two sides are equal exactly when one vector is a scalar multiple of the other. The zero vector is included: it is $0$ times any vector, and both sides are $0$.
 
-The proof looks at the gap $u - \alpha v$ between the tip of $u$ and a point $\alpha v$ on the line through $v$, where $\alpha$, said "alpha", is any real number. Its squared length, $\|u - \alpha v\|^2$, is never negative, whatever $\alpha$ is.
+## Idea of the proof
+
+Let $\alpha$ (said "alpha") be any real number. The vector $\alpha v$ is a point on the line through $v$ (assuming $v \neq 0$). The gap $u - \alpha v$ is the arrow from that point to the tip of $u$. Its squared length $\|u - \alpha v\|^2$ is never negative, whatever $\alpha$ is. The whole proof rests on this single fact.
+
+Take the same example, $u = (3, 4)$ and $v = (4, 3)$. We have $\|u\|^2 = 25$, $u^\top v = 24$, and $\|v\|^2 = 25$. The squared gap works out to $25 - 48\alpha + 25\alpha^2$. As a graph in $\alpha$, this is a parabola opening upward.
 
 ```figure
 cs-proof
-Left: three gaps from u = (3, 4) to the line of v = (4, 3), 2.69, 1.4 and 2.2 long. The shortest meets the line at a right angle. Right: the squared gap for every alpha, a parabola that never goes below zero. Its lowest point, 1.96, is at alpha = 0.96.
+Left: three gaps from u to the line of v, at alpha 0.5, 0.96 and 1.3. The shortest gap, at alpha 0.96, meets the line at a right angle. Right: the squared gap plotted against alpha. It starts at 25 when alpha is 0, falls to a low point of 1.96 at alpha 0.96, still above zero, and rises again.
 ```
 
-Here the squared gap is $25 - 48\alpha + 25\alpha^2$, a parabola that opens upwards. For any $u$ and $v$ it is $a\alpha^2 + b\alpha + c$ with $a = \|v\|^2$, $b = -2\,u^\top v$ and $c = \|u\|^2$ (step 2 below), and such a parabola is lowest at $\alpha = -b/(2a)$:
+Different values of $\alpha$ give different gaps. At $\alpha = 0.5$ the gap is about $2.69$. At $\alpha = 0.96$ it is $1.4$, the shortest, and meets the line at a right angle. At $\alpha = 1.3$ it is about $2.20$. The squared gap at the shortest point is $1.4^2 = 1.96$, still above zero.
 
-$$
-\alpha = \frac{u^\top v}{\|v\|^2} = \frac{24}{25} = 0.96
-$$
-
-The proof writes the gap out at this lowest point; that even the lowest point is not below zero turns into the inequality.
-
-## The proof, step by step
-
-The proof is written for the dot product, so the inner product is $u^\top v$ and $\|u\|^2 = u^\top u$. It assumes $v \ne 0$, since step 3 divides by $\|v\|^2$; if $v = 0$, both sides are 0 and there is nothing to prove. Each panel is one step, with its reason under it and, where one term changes, that term boxed.
+The lowest point of a parabola $a\alpha^2 + b\alpha + c$ with $a > 0$ is at $\alpha = -b/(2a)$. Here $a = \|v\|^2$, $b = -2\,u^\top v$, and $c = \|u\|^2$. Because $v \neq 0$, $a$ is positive, so:
 
 $$
 \begin{aligned}
-&\textbf{1}\quad \|u - \alpha v\|^2 \ge 0 \\
-&\text{for every real } \alpha\text{: a length} \\
-&\text{is never negative}
+\alpha &= \frac{u^\top v}{\|v\|^2} \\
+&= \frac{24}{25} = 0.96
 \end{aligned}
 $$
 
+The plan is to write the squared gap at this lowest point, note that it is still not below zero, and rearrange. The result will be the inequality. We choose the lowest point because any other $\alpha$ also gives a true statement, but a weaker one.
+
+## The proof
+
+This proof uses the dot product, so the inner product is $u^\top v$ and the squared length is $\|u\|^2 = u^\top u$.
+
+**Condition:** $v \neq 0$, because step 3 divides by $\|v\|^2$. If $v = 0$ both sides of the inequality are $0$ and there is nothing to prove.
+
+**Step 1.** A squared length is never negative, for every real $\alpha$:
+
+$$
+\|u - \alpha v\|^2 \ge 0
+$$
+
+**Step 2.** Write the squared length as a product, then multiply out. The reasons: $\|a\|^2 = a^\top a$; the [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) of a sum is taken term by term; and $\alpha$ is a number, so $\alpha^\top = \alpha$ and it can be moved to the front.
+
 $$
 \begin{aligned}
-&\textbf{2}\quad \|u - \alpha v\|^2 \\
+&\|u - \alpha v\|^2 \\
 &= (u - \alpha v)^\top (u - \alpha v) \\
-&= (u^\top - \alpha v^\top)(u - \alpha v) \\
-&= \boxed{u^\top u - \alpha\, u^\top v} \\
-&\qquad \boxed{- \alpha\, v^\top u + \alpha^2\, v^\top v} \ge 0 \\
-&\text{transpose term by term:} \\
-&\alpha^\top = \alpha \text{ as } \alpha \text{ is a number;} \\
-&\text{multiply out, } \alpha \text{ to the front}
+&= (u^\top - \alpha v^\top) \\
+&\qquad \cdot (u - \alpha v) \\
+&= u^\top u - \alpha\, u^\top v \\
+&\quad - \alpha\, v^\top u \\
+&\quad + \alpha^2\, v^\top v
 \end{aligned}
 $$
 
+**Step 3.** Choose the $\alpha$ that gives the lowest point of the parabola. This is allowed because step 1 holds for every $\alpha$, and $v \neq 0$ so we can divide:
+
+$$
+\alpha = \frac{u^\top v}{\|v\|^2}
+$$
+
+**Step 4.** Substitute this $\alpha$ into the expansion. Use $u^\top u = \|u\|^2$ and $v^\top v = \|v\|^2$:
+
 $$
 \begin{aligned}
-&\textbf{3}\quad \text{choose } \alpha = \frac{u^\top v}{\|v\|^2} \\
-&\text{the lowest point of the} \\
-&\text{parabola; allowed as } v \ne 0
+&\|u\|^2 - \frac{(u^\top v)^2}{\|v\|^2} \\
+&\quad - \frac{(u^\top v)(v^\top u)}{\|v\|^2} \\
+&\quad + \frac{(u^\top v)^2}{\|v\|^4}\\
+&\qquad \cdot \|v\|^2 \ge 0
 \end{aligned}
 $$
 
+**Step 5.** The last term simplifies: $\|v\|^2$ cancels one power of $\|v\|^2$ in the denominator, leaving $(u^\top v)^2 / \|v\|^2$ with a plus sign. The second term is the same fraction with a minus sign. The two cancel:
+
 $$
 \begin{aligned}
-&\textbf{4}\quad \|u\|^2 - \frac{(u^\top v)^2}{\|v\|^2} \\
-&\qquad - \frac{(u^\top v)(v^\top u)}{\|v\|^2} \\
-&\qquad + \boxed{\frac{(u^\top v)^2}{\|v\|^4}\,\|v\|^2} \ge 0 \\
-&\text{put } \alpha \text{ in, with} \\
-&u^\top u = \|u\|^2,\ v^\top v = \|v\|^2
+&\|u\|^2 \\
+&\quad - \frac{(u^\top v)(v^\top u)}{\|v\|^2} \ge 0
 \end{aligned}
 $$
 
+**Step 6.** Multiply both sides by $\|v\|^2$. It is positive (because $v \neq 0$), so the direction of $\ge$ stays the same:
+
 $$
 \begin{aligned}
-&\textbf{5}\quad \|u\|^2 - \frac{(u^\top v)(v^\top u)}{\|v\|^2} \ge 0 \\
-&\text{the last term is } \frac{(u^\top v)^2}{\|v\|^2}\text{,} \\
-&\text{the second with the other} \\
-&\text{sign: the two cancel}
+&\|u\|^2 \|v\|^2 \\
+&\quad - (u^\top v)(v^\top u) \ge 0
 \end{aligned}
 $$
 
+**Step 7.** Write $v^\top u$ as $(u^\top v)^\top$. A number times itself is the square of its size:
+
 $$
 \begin{aligned}
-&\textbf{6}\quad \|u\|^2 \|v\|^2 \\
-&\qquad - (u^\top v)(v^\top u) \ge 0 \\
-&\text{multiply by } \|v\|^2\text{; it is positive,} \\
-&\text{so } \ge \text{ stays } \ge
+&\|u\|^2 \|v\|^2 \\
+&\quad - (u^\top v)(u^\top v)^\top \ge 0 \\
+&\|u\|^2 \|v\|^2 \\
+&\quad - |u^\top v|^2 \ge 0
 \end{aligned}
 $$
 
-$$
-\begin{aligned}
-&\textbf{7}\quad \|u\|^2 \|v\|^2 \\
-&\qquad - (u^\top v)\boxed{(u^\top v)^\top} \ge 0 \\
-&\|u\|^2 \|v\|^2 - \boxed{|u^\top v|^2} \ge 0 \\
-&\text{write } v^\top u \text{ as } (u^\top v)^\top\text{; a number} \\
-&\text{times itself is its size squared}
-\end{aligned}
-$$
+A question for you before reading on: why is it valid to write $v^\top u$ as $(u^\top v)^\top$? And why does $(u^\top v)(u^\top v)^\top$ equal $|u^\top v|^2$?
+
+> **Answers.** The transpose of a product reverses the order: $(ab)^\top = b^\top a^\top$. So $(u^\top v)^\top = v^\top (u^\top)^\top = v^\top u$. And $u^\top v$ is a single number, a $1 \times 1$ matrix, which is its own transpose. So the product is $(u^\top v)^2 = |u^\top v|^2$.
+
+**Step 8.** A difference $a - b \ge 0$ means $b \le a$:
 
 $$
-\begin{aligned}
-&\textbf{8}\quad |u^\top v|^2 \le \|u\|^2 \|v\|^2 \\
-&a - b \ge 0 \text{ means } b \le a
-\end{aligned}
+|u^\top v|^2 \le \|u\|^2 \|v\|^2
 $$
 
+**Step 9.** Take the square root of both sides. Both sides are zero or positive, so the order is preserved:
+
 $$
-\begin{aligned}
-&\textbf{9}\quad |u^\top v| \le \|u\| \, \|v\| \\
-&\text{take square roots; both sides} \\
-&\text{are } \ge 0\text{, so the order stays}
-\end{aligned}
+|u^\top v| \le \|u\| \, \|v\|
 $$
 
-Since $u^\top v = \langle u, v \rangle$, step 9 is the Cauchy-Schwarz inequality, $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
+Since $u^\top v = \langle u, v \rangle$ for the dot product, step 9 is the Cauchy-Schwarz inequality.
 
-One question on step 7: why may $v^\top u$ be written as $(u^\top v)^\top$, and why is $(u^\top v)(u^\top v)^\top$ the square of $u^\top v$?
+### A second pair, for you to finish
 
-> **Answers.**
->
-> The transpose of a product is the product of the transposes in the other order: $(ab)^\top = b^\top a^\top$. So $(u^\top v)^\top = v^\top (u^\top)^\top = v^\top u$. And $u^\top v$ is a single number (a 1 by 1 matrix), which is its own transpose, so the product is $(u^\top v)^2$, which equals $|u^\top v|^2$.
+Take $u = (1, 2)$ and $v = (3, 1)$. The given values are $u^\top v = 5$, $\|v\|^2 = 10$, and so $\alpha = 0.5$. What is the gap $u - 0.5v$ and its squared length? Is that the same as $\|u\|^2 - (u^\top v)^2 / \|v\|^2$? Does the inequality hold?
 
-Now a second pair to finish yourself: $u = (1, 2)$ and $v = (3, 1)$. Steps 1 to 3 give $u^\top v = 5$, $\|v\|^2 = 10$ and $\alpha = 0.5$. Find the gap $u - 0.5v$ and its squared length, check that it equals $\|u\|^2 - (u^\top v)^2 / \|v\|^2$, and check the inequality.
+> **Answers.** The gap is $(1 - 1.5,\ 2 - 0.5)$, which is $(-0.5, 1.5)$. Its squared length is $0.25 + 2.25 = 2.5$. From the formula: $5 - 25/10 = 2.5$. The same. The inequality: $5 \le \sqrt{5}\,\sqrt{10} = \sqrt{50}$, which is about $7.07$. It holds. The gap is at right angles to $v$: $(-0.5)(3) + (1.5)(1) = 0$.
 
-> **Answers.**
->
-> $u - 0.5v$ is $(1 - 1.5,\ 2 - 0.5)$, which is $(-0.5, 1.5)$, with squared length $0.25 + 2.25 = 2.5$. The formula gives $5 - 25/10 = 2.5$, the same. The inequality: $|5| \le \sqrt5 \, \sqrt{10} = \sqrt{50} \approx 7.07$. The gap is also at right angles to $v$: $(-0.5)(3) + (1.5)(1) = 0$.
+## What the proof used
 
-### What the proof used, and what $\alpha v$ is
+The proof relied on three facts about $u^\top v$: it multiplies out like a product (step 2), $v^\top u = u^\top v$ (step 7), and $a^\top a = \|a\|^2 \ge 0$, with $0$ only for $a = 0$ (steps 1 and 3). These are exactly the three properties of every [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/): bilinear, symmetric, and positive definite.
 
-The proof used three facts about $u^\top v$: it can be multiplied out like a product (step 2), $v^\top u = u^\top v$ (step 7), and $\langle a, a \rangle = \|a\|^2 \ge 0$ (step 1). These are the three properties every inner product has: bilinear, symmetric and positive definite (post 02). So the same nine steps, with $\langle u, v \rangle$ written wherever $u^\top v$ stands, prove the inequality for any inner product, for example $x^\top A y$ with a symmetric positive definite $A$.
+That means the same nine steps work with $\langle u, v \rangle$ in place of $u^\top v$. The proof holds for any inner product on a real vector space. For example, an inner product of the form $x^\top A y$ where $A$ is a symmetric [positive definite](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) matrix.
 
-The chosen $\alpha$ makes the gap meet $v$ at a right angle:
+### What the chosen point is
+
+The gap at $\alpha = \langle u, v \rangle / \|v\|^2$ meets $v$ at a right angle:
 
 $$
 \begin{aligned}
-v^\top (u - \alpha v) &= v^\top u - \alpha \|v\|^2 \\
+&v^\top (u - \alpha v) \\
+&= v^\top u - \alpha \|v\|^2 \\
 &= u^\top v - u^\top v = 0
 \end{aligned}
 $$
 
-so $\alpha v$ is the projection of $u$ on $v$ (post 02), the point of the line closest to $u$. When the shortest gap has length 0, the tip of $u$ is on the line, so $u = \alpha v$; that is the equal case, one vector a multiple of the other.
+The second line becomes the third because $\alpha \|v\|^2 = u^\top v$ by the choice of $\alpha$, and $v^\top u = u^\top v$. So $\alpha v$ is the [projection](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) of $u$ onto $v$: the point on the line of $v$ closest to $u$.
+
+The equality case follows from this. Both sides of the inequality are equal when the shortest gap has length zero. That means the tip of $u$ lies on the line of $v$, so $u = \alpha v$: one vector is a multiple of the other.
+
+### The triangle inequality of the norm follows
+
+One of the three properties of a [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) is the triangle inequality, $\|a + b\| \le \|a\| + \|b\|$. For any norm that comes from an inner product, the Cauchy-Schwarz inequality proves it:
+
+$$
+\begin{aligned}
+&\|a + b\|^2 \\
+&= \|a\|^2 + 2\langle a, b \rangle \\
+&\quad + \|b\|^2 \\
+&\le \|a\|^2 + 2\|a\|\,\|b\| \\
+&\quad + \|b\|^2 \\
+&= (\|a\| + \|b\|)^2
+\end{aligned}
+$$
+
+The first equality comes from multiplying out, using the bilinear and symmetric properties of the inner product. The $\le$ step uses the fact that $\langle a, b \rangle \le |\langle a, b \rangle| \le \|a\|\,\|b\|$. Then take square roots of both sides; both are zero or positive, so the order is preserved.
+
+This derivation covers only norms that come from an inner product. The L1 norm does not come from an inner product, and its triangle inequality has its own proof.
 
 ## Distance between two vectors
 
-With a norm, the distance between two vectors is the length of their difference:
+Given a norm, the distance between two vectors is the length of their difference:
 
 $$
 d(x, y) = \|x - y\|
 $$
 
-$d(x, y)$ is the distance from $x$ to $y$, and $x - y$ is the arrow that joins the tip of $y$ to the tip of $x$.
+Here $d(x, y)$, said "d of x, y", is the distance from $x$ to $y$, and $x - y$ is the arrow from the tip of $y$ to the tip of $x$.
 
 ```figure
 cs-dist
-The distance between x = (1, 3) and y = (4, −1) is the length of x − y, the highlighted segment between their tips: 5. The difference of their lengths is −0.96.
+Vectors x and y drawn from the origin, with the segment joining their tips highlighted. That segment has length 5, the distance. The individual lengths 3.16 and 4.12 differ by −0.96, which is not a distance.
 ```
 
-In an inner product space (a vector space with an inner product, post 02) the norm comes from the inner product, so $d(x, y) = \sqrt{\langle x - y, x - y \rangle}$. With the dot product this is the ordinary straight-line distance, the Euclidean distance of machine learning. With another inner product the same two vectors can be a different distance apart.
+With $x = (1, 3)$ and $y = (4, -1)$, the difference is $x - y = (-3, 4)$, which has length $5$. That is the distance. The individual lengths are $\|x\| = \sqrt{10} \approx 3.16$ and $\|y\| = \sqrt{17} \approx 4.12$, whose difference is about $-0.96$. Subtracting the norms ignores direction and can even be negative: for $x = (1, 0)$ and $y = (2, 0)$ it gives $1 - 2 = -1$, while the distance $\|x - y\| = 1$.
 
-The difference of the norms, $\|x\| - \|y\|$, ignores direction and can be negative: $x = (1, 0)$ and $y = (2, 0)$ give $-1$, while their distance is $\|x - y\| = 1$.
+In an [inner product space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) (a [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) with a chosen inner product), the norm comes from the inner product, so the distance can be written:
 
-A distance takes two vectors and gives one real number. Written as a mapping:
+$$
+\begin{aligned}
+&d(x, y) \\
+&= \sqrt{\langle x - y,\, x - y \rangle}
+\end{aligned}
+$$
+
+With the dot product, this gives ordinary straight-line distance, the Euclidean distance used in machine learning (for example, the distance between two rows in [k-means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)). With a different inner product, the same two vectors can be a different distance apart.
+
+For example, take $x = (2, 1)$, $y = (1, 2)$, so $x - y = (1, -1)$. Under the dot product, the distance is $\sqrt{1 + 1} = \sqrt{2}$. Under the [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) $x^\top A y$ in the standard basis, with
+
+$$
+A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}
+$$
+
+the squared length is $2 - 2 + 3 = 3$, so the distance is $\sqrt{3}$.
+
+### Distance as a mapping
+
+A distance function takes two vectors and returns one real number:
 
 $$
 d : V \times V \to \mathbb{R}
 $$
 
-$V$ is the vector space, $\mathbb{R}$ the real numbers, and $V \times V$, said "V cross V", is the set of ordered pairs $(x, y)$ of vectors of $V$, so $(x, y)$ and $(y, x)$ are different pairs. It works like $\mathbb{R}^2$, whose points are ordered pairs of numbers; $V \times V \times V$ holds triples of vectors, and $V^n$ lists of $n$ vectors. A Java method `double d(Vector x, Vector y)` has the same shape: two arguments in a fixed order, one number back.
+$V$ is the [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/). $\mathbb{R}$ is the real numbers. $V \times V$, said "V cross V", is the set of all ordered pairs $(x, y)$ of vectors from $V$. Ordered means that $(x, y)$ and $(y, x)$ are different pairs when $x \neq y$.
+
+This is the same idea as $\mathbb{R}^2$, whose points are ordered pairs of numbers. $V \times V \times V$ would be ordered triples of vectors, and $V^n$ ordered lists of $n$ vectors.
+
+If you are more comfortable in Java, the same shape is a method `double d(Vector x, Vector y)`: two arguments in a fixed order, one number back.
 
 ## What makes a distance a metric
 
-A **metric** is a function of two vectors that behaves the way a distance should. A mapping $d : V \times V \to \mathbb{R}$ is a metric when, for all $x$, $y$ and $z$ in $V$:
+Not every function of two vectors deserves to be called a distance. A **metric** is a function that behaves the way distance should. A mapping $d : V \times V \to \mathbb{R}$ is called a metric when all three of the following hold for every $x$, $y$, $z$ in $V$:
 
 $$
 \begin{aligned}
@@ -196,55 +257,86 @@ $$
 &\textbf{2}\ \text{symmetric:} \\
 &\quad d(x, y) = d(y, x) \\
 &\textbf{3}\ \text{triangle inequality:} \\
-&\quad d(x, y) \le d(x, z) + d(z, y)
+&\quad d(x, y) \\
+&\quad\quad \le d(x, z) + d(z, y)
 \end{aligned}
 $$
 
-The arrow $\iff$ is said "if and only if": each side implies the other. Rule 1 says a distance is never negative and is zero only from a vector to itself. Rule 2 says the way there is as long as the way back.
+The symbol $\iff$ is said "if and only if" and means each side implies the other.
 
-Rule 3 is easiest to see as a journey. Say $x$ is home, $y$ is the office, and on the way a friend at $z$ asks to be picked up. Going through the friend's place is never shorter than going straight to the office.
+Rule 1 says the distance is never negative. It is zero from a vector to itself, and only then. Two different vectors always have a distance above zero.
+
+Rule 2 says the way there is as long as the way back.
+
+Rule 3 is best seen as a journey. Think of $x$ as home, $y$ as the office, and a friend at $z$ who asks to be picked up. Going from home to the friend and then to the office is never shorter than going straight to the office. This is sometimes called the donkey's law: a donkey walking toward a sheet of paper it wants to eat goes straight to it, because any bend makes the walk longer.
+
+The rule can also be written $d(x, z) \le d(x, y) + d(y, z)$: the same rule with $y$ and $z$ renamed.
+
+Can the detour ever be exactly as long as the straight way?
 
 ```figure
 cs-tri
-Top: the detour through the friend's place z is 11.40 against 8 for the straight way. Bottom: when z lies on the straight way, the detour is exactly as long, 8.
+Two journeys from home to the office. Top: a friend at (3, 4), off the straight way. The detour is 5 plus 6.40, which is 11.40, longer than the straight way of 8. Bottom: a friend at (3, 0), on the straight way. The detour is 3 plus 5, which equals the straight way of 8.
 ```
 
-The same rule is sometimes called the donkey's law: a donkey walking to a sheet of paper it wants to eat goes straight to it, because any bend in the path makes the walk longer. It is also written $d(x, z) \le d(x, y) + d(y, z)$, the same rule with $y$ and $z$ renamed.
+Yes. When the friend sits on the straight path from home to the office, the detour is exactly as long as going direct.
 
-The distance $\|x - y\|$ keeps all three rules, and each follows from a rule of the norm in post 01. Rule 1: a norm is positive definite, so $\|x - y\| = 0$ only when $x - y = 0$. Rule 2: $\|y - x\| = \|-(x - y)\|$, which is $|-1| \, \|x - y\|$. Rule 3: put $a = x - z$ and $b = z - y$ into the triangle inequality of the norm, $\|a + b\| \le \|a\| + \|b\|$; then $a + b = x - y$.
+### Why the norm of the difference keeps all three rules
 
-Each rule matters on its own; each row here breaks one:
+If $\|\cdot\|$ is any [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/), then $d(x, y) = \|x - y\|$ satisfies all three rules. Each rule follows from one property of the norm.
+
+**Rule 1** follows from the positive definiteness of the norm. $\|x - y\| \ge 0$, and it is $0$ only when $x - y = 0$, that is, $x = y$.
+
+**Rule 2** follows from the scaling property: $\|y - x\| = \|{-(x - y)}\|$, which is $|-1|\,\|x - y\| = \|x - y\|$.
+
+**Rule 3** follows from the triangle inequality of the norm, $\|a + b\| \le \|a\| + \|b\|$, with $a = x - z$ and $b = z - y$. Then $a + b = x - y$ and $z$ cancels.
+
+### Candidates that break one rule each
 
 | Candidate | Breaks | Because |
 | --- | --- | --- |
-| $\lvert x_1 - y_1 \rvert$ on $\mathbb{R}^2$ | rule 1 | $(1, 0)$ and $(1, 5)$ differ but get 0 |
-| time to cycle between two places | rule 2 | uphill takes longer than downhill |
-| $\lVert x - y \rVert^2$ | rule 3 | on a line, 0 to 2 gives 4, but 0 to 1 to 2 gives $1 + 1$ |
+| $\lvert x_1 - y_1 \rvert$ on $\mathbb{R}^2$ | rule 1 | $(1,0)$, $(1,5)$ differ but get 0 |
+| cycling time, foot to top of a hill | rule 2 | uphill slower than downhill |
+| $\lVert x - y \rVert^2$ | rule 3 | on a line, 0 to 2: 4, by way of 1: 2 |
 
-The last row is the squared distance, which is the squared error of regression. It is a good loss to minimise, but it is not a metric.
+Here $x_1$ and $y_1$ are the first entries of $x$ and $y$. The last row, the squared distance, uses the same squaring as the [squared error of regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/). It is a good loss to minimise, but it is not a metric.
 
-A vector space together with a metric is a **metric space**, written $(V, d)$. Every inner product space is a metric space, with $d(x, y) = \|x - y\|$.
+### Metric space
+
+A vector space together with a metric is called a **metric space**, written $(V, d)$. Every inner product space is a metric space, with $d(x, y) = \|x - y\|$ and the norm taken from the inner product.
+
+More generally, a metric can be defined on any set of points (places on a map, nodes in a graph), not only a vector space. Here it is always a vector space.
 
 ## Distances between features
 
-A feature of a data set is a column, a vector with one entry per row, so two features have a distance. Here are three features recorded at three times: $x$ and $y$ are the temperatures (°C) from two sensors placed side by side, and $z$ is the humidity (%).
+A feature of a data set is a column: a vector with one entry per row. Two features from the same data set have the same number of entries, so they live in the same vector space and have a distance.
 
-| Reading | $x$ | $y$ | $z$ |
-| --- | --- | --- | --- |
-| 1 | 20 | 20 | 60 |
-| 2 | 22 | 23 | 55 |
-| 3 | 25 | 25 | 40 |
+Consider three features measured at three times. $x$ and $y$ are temperatures in degrees Celsius from two sensors placed side by side, and $z$ is humidity in percent:
 
-Before looking at the grid, guess which two features are closest, then work out $d(x, y)$.
+| $x$ (degrees C) | $y$ (degrees C) | $z$ (%) |
+| --- | --- | --- |
+| 20 | 20 | 60 |
+| 22 | 23 | 55 |
+| 25 | 25 | 40 |
+
+Which two features are closest? What is $d(x, y)$?
 
 ```figure
 cs-grid
-Every distance between the three features. x and y are 1 apart, much closer than either is to z. The diagonal is 0 because each feature is 0 from itself, and the grid is the same on both sides of the diagonal because distance is symmetric.
+A three-by-three grid of Euclidean distances between the features x, y and z. The x-to-y distance is 1, marked as the closest pair. The diagonal is all zeros. The grid reads the same on both sides of the diagonal.
 ```
 
-Two features a small distance apart carry nearly the same information, so one of them is redundant and can be dropped ([redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). A grid like this is sometimes called a similarity matrix, but its entries are distances, where small means alike, so "distance matrix" is the clearer name. A distance depends on units: $z$ is far from $x$ partly because humidity runs in the tens, so features are usually put on a common scale first. And two features can be redundant without being close: the same temperatures doubled, $(40, 44, 50)$, are far from $x$ yet carry the same information. The angle between the two is 0, which is how post 04 catches that case.
+The differences: $x - y = (0, -1, 0)$, so $d(x, y) = 1$. Next, $x - z = (-40, -33, -15)$, so $d(x, z) = \sqrt{2914} \approx 53.98$. And $y - z = (-40, -32, -15)$, so $d(y, z) = \sqrt{2849} \approx 53.38$.
 
-The grid is a double loop over the features:
+The grid shows every distance. $x$ and $y$ are just $1$ apart, the closest pair. The diagonal is all zeros: each feature has distance $0$ to itself (rule 1 of a metric). The grid reads the same on both sides of the diagonal (rule 2). This kind of grid is sometimes called a similarity matrix, though since its entries are distances, small means alike and $0$ means identical. Distance matrix is a clearer name.
+
+When two features measured in the same units are close, compared with how much each one varies, they carry nearly the same information. One is [redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) and can be dropped. A large distance, though, does not by itself mean the features are unrelated, for two reasons.
+
+First, distance depends on units. The humidity column $z$ is far from $x$ partly because its numbers are larger. Features are usually put on a [common scale](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) before comparing them.
+
+Second, a feature that is a rescaled copy of another carries the same information but can be far away. For instance, doubling the temperatures gives $(40, 44, 50)$, which is $\sqrt{1509} \approx 38.85$ from $x$, the length of $x$ itself. Yet it holds exactly the same information, since you can recover $x$ by halving. The [angle](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/) between the two is $0$, and the angle catches this case.
+
+Here is the grid computed in code, with a double loop over the features:
 
 ```js
 // Each feature is an array: one value per reading.
@@ -278,43 +370,60 @@ distanceGrid(features).x.z; // 53.98 (rounded)
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\langle x, y \rangle$ | "inner product of x and y" | any inner product; $x^\top y$ for the dot product |
-| $\lvert a \rvert$ | "size of a" | the absolute value of a number |
-| $\lVert x \rVert$ | "norm of x" | the length of $x$ |
-| $\alpha$ | "alpha" | a real number that scales $v$ |
-| $d(x, y)$ | "d of x, y" | the distance from $x$ to $y$ |
-| $V \times V$ | "V cross V" | all ordered pairs of vectors of $V$ |
-| $\iff$ | "if and only if" | each side implies the other |
-| $(V, d)$ | "V, d" | a metric space |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\langle x, y \rangle$ | "inner product of x and y": any inner product. $x^\top y$ for the dot product |
+| $x^\top y$ | "x transpose y": the dot product, row times column |
+| $\lvert a \rvert$ | "size of a": the absolute value of a number |
+| $\lVert x \rVert$ | "norm of x": the length of $x$ |
+| $\alpha$ | "alpha": a real number that scales $v$ |
+| $d(x, y)$ | "d of x, y": the distance from $x$ to $y$ |
+| $V$ | "V": a vector space |
+| $\mathbb{R}$ | "R": the real numbers |
+| $V \times V$ | "V cross V": all ordered pairs of vectors of $V$ |
+| $\iff$ | "if and only if": each side implies the other |
+| $(V, d)$ | "V, d": a metric space |
 
 ## What to remember
 
-- Cauchy-Schwarz: $|\langle x, y \rangle| \le \|x\| \, \|y\|$, for every pair of vectors and every inner product; equal exactly when one vector is a multiple of the other.
-- The proof: the squared gap $\|u - \alpha v\|^2$ is never negative; write it out at its lowest point, $\alpha = \langle u, v \rangle / \|v\|^2$, and simplify. It needs $v \ne 0$, and $\alpha v$ is the projection of $u$ on $v$.
-- $v^\top u = (u^\top v)^\top = u^\top v$, because $(ab)^\top = b^\top a^\top$ and a number is its own transpose.
-- Distance is the norm of the difference, $d(x, y) = \|x - y\|$, never the difference of norms.
-- A metric is positive definite, symmetric, and keeps the triangle inequality. A vector space with a metric is a metric space, $(V, d)$.
-- In a grid of distances between features, a small entry means two features carry nearly the same information.
+- Cauchy-Schwarz: $|\langle x, y \rangle| \le \|x\|\,\|y\|$ for every pair of vectors, every inner product, with the length taken from that inner product. Equal exactly when one vector is a multiple of the other.
+- The proof: the squared gap $\|u - \alpha v\|^2$ is never negative. Evaluated at its lowest point, $\alpha = \langle u, v \rangle / \|v\|^2$, and simplified. Requires $v \neq 0$. That $\alpha v$ is the projection of $u$ onto $v$.
+- $v^\top u = (u^\top v)^\top = u^\top v$: the transpose of a product reverses the order, and a number is its own transpose.
+- Distance is the norm of the difference, $d(x, y) = \|x - y\|$. Never the difference of the norms.
+- A metric is positive definite, symmetric, and satisfies the triangle inequality. A vector space with a metric is a metric space, $(V, d)$.
+- A grid of distances between features measured in the same units: an entry that is small compared with how much the features vary means they carry nearly the same information.
 
 ## Test yourself
 
-1. For $u = (1, 2, 2)$ and $v = (2, 0, 1)$, check the Cauchy-Schwarz inequality. Then find the $\alpha$ of step 3 and the squared gap $\|u - \alpha v\|^2$.
-2. Which of these are metrics on $\mathbb{R}^2$, and for each that is not, which rule fails? (a) $\|x - y\|_1$, the $L_1$ norm of the difference. (b) $3\|x - y\|$. (c) $\|x - y\|^2$. (d) $\|x\| + \|y\|$.
-3. Find the error: "For $u = (1, 1)$ and $v = (2, 2)$, Cauchy-Schwarz says $u \cdot v$ must be smaller than $\|u\| \, \|v\|$."
-4. Sketch three points $x$, $y$, $z$ for which $d(x, y) = d(x, z) + d(z, y)$, and three for which it is a strict inequality.
-5. Build the grid of distances for $x = (0, 0)$, $y = (3, 4)$ and $z = (6, 8)$. Which rule of a metric holds with equality here, and why?
-6. From post 01: find the $L_1$ and the $L_2$ distance between $(2, 5)$ and $(-1, 1)$.
+1. Let $u = (1, 2, 2)$ and $v = (2, 0, 1)$. Check the Cauchy-Schwarz inequality. Then find the $\alpha$ from step 3 and the squared gap $\|u - \alpha v\|^2$.
+
+2. Which of the following are metrics on $\mathbb{R}^2$? For the others, which rule fails?
+   (a) $\|x - y\|_1$, the [L1 norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) of the difference.
+   (b) $3\|x - y\|$.
+   (c) $\|x - y\|^2$.
+   (d) $\|x\| + \|y\|$.
+
+3. Find the error: "For $u = (1, 1)$ and $v = (2, 2)$, Cauchy-Schwarz says $u \cdot v$ must be smaller than $\|u\|\,\|v\|$."
+
+4. Sketch, using straight-line distance: three points $x$, $y$, $z$ where $d(x, y) = d(x, z) + d(z, y)$, and three where the inequality is strict.
+
+5. Build the grid of distances for $x = (0,0)$, $y = (3,4)$, $z = (6,8)$. Which rule of a metric holds with equality, and why?
+
+6. Find the [L1 and L2](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) distance between $(2, 5)$ and $(-1, 1)$.
 
 > **Answers.**
 >
-> 1. $u \cdot v = 2 + 0 + 2 = 4$, $\|u\| = 3$, $\|v\| = \sqrt5$, and $4 \le 3\sqrt5 \approx 6.71$. $\alpha = 4/5 = 0.8$, the gap is $u - 0.8v = (-0.6, 2, 1.2)$, and its squared length is $0.36 + 4 + 1.44 = 5.8$, the same as $\|u\|^2 - 16/5 = 9 - 3.2$.
-> 2. (a) Yes: the $L_1$ norm is a norm, so the norm of the difference is a metric. (b) Yes: multiplying a metric by a positive number keeps all three rules. (c) No: rule 3 fails, as for 0, 1 and 2 on a line. (d) No: rule 1 fails, since $d(x, x) = 2\|x\|$ is not 0 for $x \ne 0$.
-> 3. Here $u \cdot v = 4$ and $\|u\| \, \|v\| = \sqrt2 \, \sqrt8 = 4$: the two sides are equal. The inequality says "less than or equal", and equality happens because $v = 2u$.
-> 4. Equality: $z$ anywhere on the straight segment from $x$ to $y$. Strict: $z$ anywhere off that segment.
-> 5. $d(x, y) = 5$, $d(y, z) = 5$, $d(x, z) = 10$, zeros on the diagonal, and the grid is the same on both sides of it. The triangle inequality is an equality, $10 = 5 + 5$, because $y$ lies on the straight way from $x$ to $z$.
-> 6. The difference is $(3, 4)$. $L_1$: $3 + 4 = 7$. $L_2$: $\sqrt{9 + 16} = 5$.
+> 1. $u \cdot v = 2 + 0 + 2 = 4$. $\|u\| = 3$, $\|v\| = \sqrt{5}$. Check: $4 \le 3\sqrt{5} \approx 6.71$. It holds. $\alpha = 4/5 = 0.8$. The gap is $u - 0.8v = (-0.6,\, 2,\, 1.2)$. Squared length: $0.36 + 4 + 1.44 = 5.8$. Same as $\|u\|^2 - (u \cdot v)^2/\|v\|^2$, which is $9 - 16/5 = 9 - 3.2 = 5.8$.
+>
+> 2. (a) Yes, L1 is a norm, so the norm of the difference is a metric. (b) Yes: a metric times a positive constant keeps all three rules. (c) No, rule 3 fails. On a line: $d(0,2) = 4$, but via $1$: $d(0,1) + d(1,2) = 1 + 1 = 2$, less than $4$. (d) No, rule 1 fails: $d(x,x) = 2\|x\|$, which is not $0$ when $x \neq 0$.
+>
+> 3. $u \cdot v = 2 + 2 = 4$. $\|u\|\,\|v\| = \sqrt{2}\,\sqrt{8} = 4$. The two sides are equal. The inequality says "less than or equal", not "less than". Equality holds because $v = 2u$, one vector is a multiple of the other.
+>
+> 4. Equality: place $z$ anywhere on the straight segment from $x$ to $y$. Strict inequality: place $z$ anywhere off that segment. This is for straight-line (Euclidean) distance. Under L1 distance, a detour along the grid can also give equality: $(0,0)$ to $(1,1)$ by way of $(1,0)$ gives $2 = 1 + 1$.
+>
+> 5. $d(x, y) = 5$, $d(y, z) = 5$, $d(x, z) = 10$. The diagonal is $0$, and each off-diagonal entry reads the same both ways. The triangle inequality holds with equality: $10 = 5 + 5$, because $y$ lies on the straight line from $x$ to $z$.
+>
+> 6. The difference is $(3, 4)$. L1 distance: $3 + 4 = 7$. L2 distance: $\sqrt{9 + 16} = 5$.
 
 ## Figures
 
@@ -408,7 +517,7 @@ distanceGrid(features).x.z; // 53.98 (rounded)
 
 ```html figure=cs-tri
 <svg viewBox="0 0 300 236" role="img" aria-label="Two panels. Top: home x at (0, 0), office y at (8, 0), friend z at (3, 4). The straight way is 8; the detour through z is 5 plus 6.40, which is 11.40. Bottom: z at (3, 0), on the straight way. The detour is 3 plus 5, which is 8, equal to the straight way.">
-<style>.cs-tri-straight { stroke: var(--fg); stroke-width: 1.5; } .cs-tri-detour { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; } .cs-tri-pt { fill: var(--fg); }</style>
+<style>.cs-tri-straight { stroke: var(--fg); stroke-width: 1.5; } .cs-tri-detour { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; } .cs-tri-pt { fill: var(--fg); }</style>
 <path class="cs-tri-straight" d="M46 132 H254"/>
 <path class="cs-tri-detour" d="M46 132 L124 28 L254 132"/>
 <text class="fig-note" x="79" y="80" text-anchor="end">5</text>
@@ -437,7 +546,7 @@ distanceGrid(features).x.z; // 53.98 (rounded)
 ```
 
 ```html figure=cs-grid
-<svg viewBox="0 0 300 160" role="img" aria-label="A 3 by 3 grid of distances between the features x, y and z. The diagonal is 0. x to y is 1 both ways and is marked closest. x to z is 53.98 and y to z is 53.38.">
+<svg viewBox="0 0 300 164" role="img" aria-label="A 3 by 3 grid of distances between the features x, y and z. The diagonal is 0. x to y is 1 both ways and is marked closest. x to z is 53.98 and y to z is 53.38.">
 <style>.cs-grid-cell { fill: none; stroke: var(--line); } .cs-grid-near { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }</style>
 <text class="fig-text" x="92" y="20" text-anchor="middle">x</text>
 <text class="fig-text" x="156" y="20" text-anchor="middle">y</text>
