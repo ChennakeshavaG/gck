@@ -1,109 +1,150 @@
 ---
 title: "[Draft] Norms: measuring the length of a vector"
 date: 2026-11-21
-description: "How to give a vector one number for its length in more than one way (the L1, L2, L-infinity and p-norms), the three properties every such rule must have, and how dividing a vector by its length gives a unit vector."
+description: "Three ways to measure how long a vector is, the p-norm that unifies them, and the three properties every norm must have."
 ---
 
-A norm gives a vector one number: its length. It belongs to analytic geometry, the study of ordinary vectors such as $a\hat{i} + b\hat{j}$. Four things are built on it: the length of a vector, the unit vector made from that length, the angle between two vectors ([post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/)), and a way to spot features that repeat each other's information ([post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/)). Machine learning uses norms to measure how wrong a model is: the loss of linear regression is built from the straight-line length (the L2 norm, below) of the list of misses. The Machine Learning post [The L1 and L2 norms, in depth](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/10-l1-and-l2-norms-in-depth/) covers that use, and regularization, in full.
+A [vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) is a list of numbers. Often you need a single number that says how long it is. A norm is a rule that gives you that single number.
+
+There is more than one sensible rule, so there is more than one norm. That matters in machine learning: a model misses each training row by some amount. The list of misses is a vector, and the norm of that vector tells you how wrong the model is overall. The loss function of linear regression, for example, is built from the straight-line length of that list of misses.
+
+More broadly, norms belong to analytic geometry, the study of ordinary vectors such as $a\hat{i} + b\hat{j}$. Once you have a norm you have the length of a vector, the unit vector made from it (a vector of length 1 in the same direction), and the [distance between two vectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/). The [angle between two vectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/) uses their lengths too, together with the [dot product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/). A small distance between two feature columns tells you they [nearly repeat each other's information](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/).
 
 ## Length, the school way
 
-In school mathematics a vector in the plane is written $\bar{r} = a\hat{i} + b\hat{j}$, where $\hat{i}$ and $\hat{j}$ are arrows of length 1 along the two axes ([What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)). Its length is found with Pythagoras' theorem, because the two parts $a\hat{i}$ and $b\hat{j}$ meet at a right angle.
+A vector in the plane is $\bar{r} = a\hat{i} + b\hat{j}$. The symbols $\hat{i}$ and $\hat{j}$ (said "i hat" and "j hat") are [arrows of length 1 along the two axes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/), and $a$, $b$ are the numbers in front of them.
 
-```figure
-school
-The arrow r is the long side of a right-angled triangle whose other sides are 3 and 4, so its length is 5.
-```
+Because $a\hat{i}$ and $b\hat{j}$ meet at a right angle, Pythagoras' theorem gives the length directly:
 
 $$
 |\bar{r}| = \sqrt{a^2 + b^2}
 $$
 
-$|\bar{r}|$, said "the magnitude of r", is the length; $a$ and $b$ are the numbers in front of $\hat{i}$ and $\hat{j}$. From here on the length is written with double bars, $\|\bar{r}\|$, said "the norm of r". The value is the same. The double bars keep it apart from $|a|$, the size of a single number, and leave room for a label that says which of several ways of measuring is meant.
+The notation $|\bar{r}|$ is said "the magnitude of r".
+
+Take $\bar{r} = 3\hat{i} + 4\hat{j}$. The two legs of the right triangle are 3 and 4, so the length is $\sqrt{9 + 16} = \sqrt{25} = 5$.
+
+```figure
+school
+The vector r from the origin to (3, 4), forming a right triangle with legs 3 and 4 and length 5.
+```
+
+From here on we use a new notation: double bars, $\|\bar{r}\|$, said "the norm of r". The value is the same as $|\bar{r}|$ for now. The reason for double bars is to keep the length of a vector apart from $|a|$, the size of a single number. The double bars also leave room for a label that says which way of measuring you mean.
 
 ## One vector, three lengths
 
-Before looking at the figure, try three ways to say how far the vector $(3, 4)$ goes: how far a car drives on a grid of streets, how far a bird flies, and the longest single step along one axis.
+Before looking at the next figure, try these three questions about the point $(3, 4)$.
+
+- How far is it from the origin for a car on a grid of streets, driving only along the grid lines?
+- How far for a bird flying straight?
+- What is the longest single step along one axis?
+
+The answers are 7, 5, and 4. Each one is a different norm of the same vector.
 
 ```figure
 three
-The same arrow measured three ways. Along the grid it is 7, in a straight line it is 5, and its longest step along one axis is 4.
+The vector (3, 4) measured three ways: along the grid (7), in a straight line (5), and by the longer leg alone (4).
 ```
 
-Each answer is a norm, and each has a name.
+**L1 norm** (also called the Manhattan norm): add the sizes of the entries. $3 + 4 = 7$. The name comes from the streets of Manhattan, which form a grid. A car going between two corners drives the two legs of the triangle, not the diagonal.
 
-- The **L1 norm**, or Manhattan norm, adds the sizes of the entries: $3 + 4 = 7$. The streets of Manhattan form a grid, so a car between two corners drives the legs of the triangle, never the diagonal.
-- The **L2 norm**, or Euclidean norm, is the straight-line length met in school: $\sqrt{9 + 16} = 5$.
-- The **L-infinity norm**, written $L_\infty$ and said "L infinity", is the size of the largest entry: $4$. In the figures it is labelled L-inf.
+**L2 norm** (also called the Euclidean norm): the straight-line length, the school one. $\sqrt{9 + 16} = 5$.
 
-Which one fits depends on what the numbers stand for: distance by road, distance in a straight line, or the worst single amount.
+**L-infinity norm** (written $L_\infty$, said "L infinity"): the size of the largest entry. $\max(3, 4) = 4$. The figures label it L-inf.
+
+Which one to use depends on what the numbers stand for: distance by road, distance in a straight line, or the worst single amount.
 
 ## The p-norm
 
-The L1 and L2 norms are two members of one family. Take a vector with $n$ entries, $x = (x_1, x_2, \ldots, x_n)$, written as a row here (as a [column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) it is the same vector) and plainly as $x$ from here on, without the bar. For a number $p$ of 1 or more, its **$p$-norm** is
+L1 and L2 are two members of one family. To write it down, let $x = (x_1, x_2, \ldots, x_n)$ be a vector with $n$ entries. It is written as a row here; as a [column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) it is the same vector. From here on, no bar over $x$.
+
+For a real number $p \ge 1$ (not only whole numbers):
 
 $$
-\|x\|_p = \left( |x_1|^p + \cdots + |x_n|^p \right)^{1/p}
+\|x\|_p = \left(
+  |x_1|^p + \cdots + |x_n|^p
+\right)^{1/p}
 $$
 
-$\|x\|_p$ is said "the p-norm of x". $|x_i|$ is the size of the $i$-th entry, its value without the sign. Each size is raised to the power $p$, the results are added, and the power $1/p$ at the end takes the $p$-th root of the sum. The two cases $p = 1$ and $p = 2$ worked out:
+The notation $\|x\|_p$ is said "the p-norm of x". Each $|x_i|$ is the size of the $i$-th entry, its value without the sign.
+
+The order of work: take the size of each entry to the power $p$, add those powers together, then take the result to the power $1/p$ (the $p$-th root of the sum).
+
+Setting $p = 1$ and $p = 2$ recovers the two norms from before:
 
 $$
 \begin{aligned}
-\|x\|_1 &= ( |x_1|^1 + \cdots + |x_n|^1 )^{1/1} \\
+\|x\|_1 &= ( |x_1|^1 + \cdots
+  + |x_n|^1 )^{1} \\
 &= |x_1| + \cdots + |x_n| \\[6pt]
-\|x\|_2 &= ( |x_1|^2 + \cdots + |x_n|^2 )^{1/2} \\
+\|x\|_2 &= ( |x_1|^2 + \cdots
+  + |x_n|^2 )^{1/2} \\
 &= \sqrt{x_1^2 + \cdots + x_n^2}
 \end{aligned}
 $$
 
-With $p = 2$, or any even $p$, the bars can go, since an even power is never negative. With odd powers they cannot. Without them, $p = 1$ gives the vector $(1, -1)$ the length $1 + (-1) = 0$, and $p = 3$ gives $(-2, 1)$ the sum $-8 + 1 = -7$, which has no sensible length at all.
+The absolute value bars inside the formula matter. When $p$ is even, such as 2, the bars can go, because an even power of a real number is never negative. But when $p$ is odd, the bars are essential. Without them, $p = 1$ gives $(1, -1)$ the length $1 + (-1) = 0$, and $p = 3$ gives $(-2, 1)$ the sum $-8 + 1 = -7$. Neither is a sensible length. With the bars, those sums become $1 + 1 = 2$ and $8 + 1 = 9$, as they should.
 
-The L-infinity norm is what the $p$-norm comes to as $p$ grows. Here is $(3, 4)$ under larger and larger $p$:
+What about $p$ below 1? The formula does not give a norm for vectors with two or more entries. The reason is the triangle inequality, which we will reach shortly.
+
+### Large p gives L-infinity
+
+Look at $(3, 4)$ under larger and larger $p$:
 
 | $p$ | $\lVert (3, 4) \rVert_p$ |
 | --- | --- |
 | 1 | 7 |
 | 2 | 5 |
-| 3 | 4.50 |
-| 4 | 4.28 |
-| 6 | 4.11 |
-| 8 | 4.05 |
-| 10 | 4.02 |
+| 3 | about 4.50 |
+| 4 | about 4.28 |
+| 6 | about 4.11 |
+| 8 | about 4.05 |
+| 10 | about 4.02 |
 | $\infty$ | 4 |
 
-A high power makes the largest entry dominate the sum: $4^{10}$ is about 18 times $3^{10}$. The root then brings the value back close to that largest entry, so the values fall towards 4 and never below it. The limit is written
+The values fall towards 4 and never go below it. Why? A high power makes the largest entry dominate the sum: $4^{10}$ is about 18 times $3^{10}$. The root then brings the total back close to that largest entry.
+
+In the limit as $p$ grows without bound:
 
 $$
-\|x\|_\infty = \max( |x_1|, \ldots, |x_n| )
+\|x\|_\infty
+  = \max( |x_1|, \ldots, |x_n| )
 $$
 
-where $\max$ picks the largest of the numbers in the brackets. A power below 1 does not give a norm; the reason is under the triangle inequality below.
+The symbol $\max$ means the largest of the numbers in the brackets.
 
-Now finish one yourself: the L1, L2 and L-infinity norms of $(-6, 8)$.
+What are the L1, L2, and L-infinity norms of $(-6, 8)$?
 
-> **Answers.**
->
-> $\|(-6, 8)\|_1 = 6 + 8 = 14$, $\|(-6, 8)\|_2 = \sqrt{36 + 64} = 10$, and $\|(-6, 8)\|_\infty = 8$. The minus sign changes nothing, because every norm uses the sizes of the entries.
+> **Answers.** $6 + 8 = 14$. $\sqrt{36 + 64} = 10$. $8$. The minus sign changes nothing: each of these three norms uses only the sizes of the entries.
 
 ## The unit circle of each norm
 
-The vectors whose length is 1 draw a different shape under each norm. This shape is called the norm's unit circle, even when it is not round.
+Draw every vector of length 1. The shape you get is different for each norm. It is called the norm's unit circle, even when it is not round.
 
 ```figure
 balls
-The vectors of length 1 under each norm: a diamond under L1, a circle under L2 and a square under L-infinity. All three pass through 1 on each axis.
+Unit circles of L1 (diamond), L2 (circle), and L-infinity (square), all at the same scale.
 ```
 
-Under L1, the vectors with $|x_1| + |x_2| = 1$ in the top right quarter are the line $x_1 + x_2 = 1$ from $(1, 0)$ to $(0, 1)$, and the other three quarters mirror it, which gives the diamond. Under L-infinity, $(1, 0.5)$ and $(0.3, 1)$ both have length 1, since their largest entry is 1; those points make the square. The shapes nest, diamond inside circle inside square, because for every vector
+Why a diamond for L1? The condition is $|x_1| + |x_2| = 1$. In the top right quarter, where both entries are 0 or more, that becomes $x_1 + x_2 = 1$, a straight line from $(1, 0)$ to $(0, 1)$. The other three quarters are mirror images.
+
+Why a square for L-infinity? The condition is that the largest size is 1. Both $(1, 0.5)$ and $(0.3, 1)$ have L-infinity length 1.
+
+Why a circle for L2? Every point at straight-line distance 1 from the origin.
+
+The diamond fits inside the circle, and the circle fits inside the square. They all touch on the axes, at 1 and $-1$. For every vector:
 
 $$
 \|x\|_\infty \le \|x\|_2 \le \|x\|_1
 $$
 
-For $(3, 4)$ this is $4 \le 5 \le 7$. A point on the diamond has L1 length 1, so its L2 length is at most 1, and it lies inside the circle.
+Check with $(3, 4)$: $4 \le 5 \le 7$.
 
-As $p$ grows from 1, the unit circle fills out from the diamond through the circle towards the square. The demo draws it for the $p$ that the slider sets, with the three shapes above dashed in grey. The ring on the orange shape is $(3, 4)$ divided by its $p$-norm, a vector of length 1 in the direction of $(3, 4)$. Under the slider, a strip plots the length of $(3, 4)$ for every $p$ on the slider. Find the first $p$ at which that length is below 4.1.
+The nesting follows from the ordering. A point on the diamond has L1 length 1, so its L2 length is at most 1, so it lies on or inside the circle. The same step takes you from the circle to the square.
+
+As $p$ grows from 1, the shape fills out from the diamond, passes through the circle at $p = 2$, and approaches the square. The demo below shows this in motion. Move the slider to change $p$. The orange shape is the unit circle for that value. The grey dashed shapes are $p = 1$, 2, and infinity for reference. The ring on the orange shape marks $(3, 4)$ divided by its own $p$-norm, which is a vector of length 1 in the direction of $(3, 4)$. The strip under the slider shows the length of $(3, 4)$ at every stop, from 7 down to 4.
+
+Try this: find the first stop of the slider where the length of $(3, 4)$ drops below 4.1.
 
 ```js canvas title="Move p" size=340x404 hide-code
 // The unit circle of the p-norm: every vector (a, b) with length 1 when
@@ -270,75 +311,92 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
-> **Answers.**
->
-> At $p = 8$ the length of $(3, 4)$ is 4.05. At $p = 6$ it is still 4.11. As $p$ grows, the length comes down towards 4, the larger entry.
+> **Answers.** $p = 8$, where the length is about 4.05. At $p = 6$ it is still about 4.11. The length comes down towards 4, the larger entry.
 
 ## L2 is the distance from the origin
 
-The L2 norm of a vector is the straight-line distance from the origin $0 = (0, 0, \ldots, 0)$ to the point $x = (x_1, \ldots, x_n)$. For two entries, the distance formula between two points gives
+The origin is the zero vector $0 = (0, 0, \ldots, 0)$. The L2 norm of $x$ is the straight-line distance from the origin to the point $x$. With two entries, this is just the distance formula:
 
 $$
 \begin{aligned}
 &\sqrt{(x_1 - 0)^2 + (x_2 - 0)^2} \\
-&= \sqrt{x_1^2 + x_2^2} = \|x\|_2
+&= \sqrt{x_1^2 + x_2^2}
+  = \|x\|_2
 \end{aligned}
 $$
 
-and the same holds with $n$ entries. The distance between any two vectors $x$ and $y$ is the length of their difference, $\|x - y\|$; [post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) builds on this.
+The same works with $n$ entries: one more square under the root for each. The [distance between any two vectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) $x$ and $y$ is the length of their difference, $\|x - y\|$.
 
-The L2 norm is the one machine learning and deep learning use most: the sum of squared errors of linear regression is its square, taken over the list of misses. [Ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) adds the squared L2 norm of the weights as a penalty, and [lasso](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/) adds the L1 norm; the [Machine Learning post on norms](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/10-l1-and-l2-norms-in-depth/) shows why the two penalties behave differently.
+L2 is the norm used most in machine learning and deep learning:
+
+- The sum of squared errors of linear regression is the square of the L2 norm of the list of misses.
+- [Ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) adds the squared L2 norm of the weights to the loss, times a chosen number, as a [penalty for large weights](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/).
+- [Lasso](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/) adds the L1 norm of the weights in the same way.
+- Why the two penalties behave differently is covered in the [full post on L1 and L2](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/10-l1-and-l2-norms-in-depth/).
 
 ## A norm is a function
 
-A norm takes a vector in and gives a real number out. For $x = (1, 2)$ the L2 norm gives $\sqrt{1^2 + 2^2} = \sqrt{5}$, a real number.
+A norm takes a vector in and returns a real number out. Under L2, the vector $x = (1, 2)$ goes to $\sqrt{1^2 + 2^2} = \sqrt{5}$. Two different vectors can share a length: $(3, 4)$ and $(-3, -4)$ both go to 5. Only $(0, 0)$ goes to 0.
 
 ```figure
 map
-The L2 norm takes each vector to one number. Two different vectors can share a length: (3, 4) and (−3, −4) both go to 5. Only (0, 0) goes to 0.
+The L2 norm as a function, taking (3, 4) and (−3, −4) both to 5, (1, 2) to the square root of 5, and (0, 0) to 0.
 ```
 
-This is written
+In notation:
 
 $$
-\|\cdot\| : V \to \mathbb{R}, \qquad x \mapsto \|x\|
+\|\cdot\| : V \to \mathbb{R},
+  \quad x \mapsto \|x\|
 $$
 
-$V$ is a vector space ([Vector spaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/)), $\mathbb{R}$ is the set of real numbers, and $V \to \mathbb{R}$, said "from V to R", says that the function takes members of $V$ and returns real numbers. The dot in $\|\cdot\|$ holds the place of the vector that goes in. $x \mapsto \|x\|$, said "x maps to the norm of x", says what happens to one vector. In Java terms it is the signature `double norm(Vector x)`.
+Here $V$ is a [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) and $\mathbb{R}$ is the real numbers. The arrow $V \to \mathbb{R}$ (said "from V to R") means the function takes members of $V$ and returns real numbers. The dot in $\|\cdot\|$ holds the place of the vector that goes in. The notation $x \mapsto \|x\|$ (said "x maps to the norm of x") says what happens to one vector.
+
+If you prefer a Java signature: `double norm(Vector x)`.
 
 ## What makes a function a norm
 
-Many functions take a vector and return a number: the first entry, the sum of the entries, the sum of the squares. Only some of them behave like a length. A function $\|\cdot\| : V \to \mathbb{R}$ is a **norm** when, for every real number $\lambda$ and every pair of vectors $x, y$ in $V$, it has three properties. $\lambda$ is the Greek letter lambda, used here for a scalar.
+Many functions take a vector and return a number: the first entry, the sum of the entries, the sum of the squares. Few of them behave like a length.
 
-**1. Absolutely homogeneous.** Scaling a vector scales its length by the size of the scale factor:
+A function $\|\cdot\| : V \to \mathbb{R}$ is called a norm when all three properties below hold, for every real number $\lambda$ and all vectors $x$, $y$ in $V$. The letter $\lambda$ (said "lambda") is a Greek letter standing for a [scalar](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) here. One failing case is enough to rule a function out.
+
+### Absolutely homogeneous
 
 $$
 \|\lambda x\| = |\lambda| \, \|x\|
 $$
 
+Scaling a vector scales its length by the size of the scale factor. The formula uses $|\lambda|$ and not $\lambda$ because $\lambda = -1$ turns the arrow round without changing its length. A length is never negative.
+
 ```figure
 homog
-Doubling (3, 4) doubles its length to 10. Turning it round to (−3, −4) leaves the length at 5, because the size of −1 is 1.
+The vector x = (3, 4) has length 5. Doubling it gives 2x = (6, 8), length 10. Negating it gives −x = (−3, −4), length 5.
 ```
 
-A function that fails it is the squared length, $x_1^2 + x_2^2$: doubling $(3, 4)$ takes it from 25 to 100, four times as much.
+A function that fails this property: the squared length $x_1^2 + x_2^2$. For $(3, 4)$ it gives 25. For $(6, 8)$ it gives 100, which is four times as much, not two.
 
-**2. The triangle inequality.** The length of a sum is never more than the sum of the lengths:
+### The triangle inequality
 
 $$
 \|x + y\| \le \|x\| + \|y\|
 $$
 
+The length of a sum is never more than the sum of the lengths.
+
 ```figure
 tri
-Going along x and then along y covers about 7.3. Going straight to the same end point, along x + y, covers 6.4.
+Vectors x = (4, 1) and y = (1, 3) form a triangle with their sum x + y = (5, 4). The two separate lengths add to about 7.3, but the sum vector is only about 6.4.
 ```
 
-In the figure $x = (4, 1)$, $y = (1, 3)$ and $x + y = (5, 4)$. The three arrows form a triangle, and one side of a triangle is never longer than the other two together. Under L2, the two sides are equal only when $x$ and $y$ point the same way (or one of them is 0), so that the detour is a straight line. [Post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) uses this inequality for distances.
+Under L2: $\|x\| = \sqrt{17}$, about 4.1. $\|y\| = \sqrt{10}$, about 3.2. Their sum is about 7.3. But $\|x + y\| = \sqrt{41}$, about 6.4, which is less. The name comes from the shape: the three arrows form a triangle, and one side is never longer than the other two together.
 
-The $p$-norm formula with $p = \tfrac12$ fails it. $(1, 0)$ and $(0, 1)$ each get the length 1, but their sum $(1, 1)$ gets $(1^{1/2} + 1^{1/2})^2 = 4$, more than $1 + 1$. This is why $p$ must be at least 1.
+Under L2, equality holds only when $x$ and $y$ point the same way, or one of them is 0. There is no detour in that case. Other norms can reach equality in more cases. Under L1, take $(1, 0)$ and $(0, 1)$: their sum $(1, 1)$ has L1 length 2, which equals $1 + 1$, even though the two vectors are at right angles. A car on the street grid does not benefit from a diagonal.
 
-**3. Positive definite.** A length is never negative, and it is 0 only for the zero vector:
+The [triangle inequality for distances](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) is built on this property.
+
+A function that fails: the $p$-norm formula with $p = \tfrac12$. Each of $(1, 0)$ and $(0, 1)$ gets the value 1. Their sum $(1, 1)$ gets $(1^{1/2} + 1^{1/2})^2 = 2^2 = 4$, which is more than $1 + 1 = 2$. The same two vectors rule out every $p$ between 0 and 1: $(1, 1)$ gets $2^{1/p}$, which is more than 2 when $1/p > 1$. This is why the $p$-norm requires $p \ge 1$.
+
+### Positive definite
 
 $$
 \begin{aligned}
@@ -347,85 +405,116 @@ $$
 \end{aligned}
 $$
 
-$\iff$, said "if and only if", means each side implies the other. The function $|x_1|$, the size of the first entry, fails this: it gives $(0, 5)$ the length 0, as the $p = 1$ formula without its absolute values gives $(1, -1)$. The same word, positive definite, comes back for matrices in [post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/).
+The norm is never negative. It is 0 for the zero vector and for no other. The symbol $\iff$ is said "if and only if" and means each side implies the other. In $x = 0$ the right-hand side is the zero vector; in $\|x\| = 0$ the right-hand side is the number zero.
 
-The L1, L2, L-infinity and every $p$-norm with $p \ge 1$ have all three properties. Sort these five functions of $x = (x_1, x_2)$ into norms and non-norms, and name the property each non-norm breaks: (a) $|x_1| + 2|x_2|$, (b) $x_1 + x_2$, (c) $\max(|x_1|, |x_2|)$, (d) $|x_2|$, (e) $x_1^2 + x_2^2$.
+A function that fails: $|x_1|$, the size of the first entry. It gives $(0, 5)$ the length 0, even though that is not the zero vector. The same fault appears in the $p = 1$ formula without absolute values: $(1, -1)$ gets 0.
 
-> **Answers.**
->
-> (a) A norm: it is the L1 norm with the second entry counted twice, and all three properties still hold. (b) Not a norm: $(-1, 0)$ gets $-1$, a negative length, so it is not positive definite. (c) A norm: L-infinity. (d) Not a norm: $(5, 0)$ gets 0, so it is not positive definite. (e) Not a norm: doubling a vector multiplies it by 4, so it is not absolutely homogeneous.
+The same term, [positive definite](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/), is used of matrices too.
+
+### Which functions pass
+
+L1, L2, L-infinity, and every $p$-norm with $p \ge 1$ satisfy all three properties.
+
+For each function below, defined on $x = (x_1, x_2)$, decide whether it is a norm. If it is not, which property breaks?
+
+(a) $|x_1| + 2|x_2|$
+
+(b) $x_1 + x_2$
+
+(c) $\max(|x_1|, |x_2|)$
+
+(d) $|x_2|$
+
+(e) $x_1^2 + x_2^2$
+
+> **Answers.** (a) Norm. This is L1 with the second entry counted twice. All three properties still hold. (b) Not a norm. $(-1, 0)$ gets $-1$, which is negative, so it is not positive definite. It is also not absolutely homogeneous: $(1, 0)$ gets 1, and $-1$ times it gets $-1$, not 1. (c) Norm. This is L-infinity. (d) Not a norm. $(5, 0)$ gets 0, so it is not positive definite. (e) Not a norm. Doubling a vector multiplies the value by 4, not 2, so it is not absolutely homogeneous. It also breaks the triangle inequality: $(1, 0)$ added to itself gets 4, which is more than $1 + 1$.
 
 ## Unit vectors
 
-A **unit vector** is a vector of length 1, such as $\hat{i}$ and $\hat{j}$. Any vector other than zero gives one by being divided by its own length:
+A unit vector is a vector of length 1. The basis vectors $\hat{i}$ and $\hat{j}$ are two examples. Any vector except the zero vector, divided by its own length, becomes a unit vector:
 
 $$
 \hat{x} = \frac{x}{\|x\|}
 $$
 
-$\hat{x}$, said "x hat", points the same way as $x$. Its length is 1 by the first property, with $\lambda = 1 / \|x\|$:
+The notation $\hat{x}$ is said "x hat". It points in the same direction as $x$, because you are dividing by a positive number.
+
+Why does it have length 1? Use the first property (absolutely homogeneous) with $\lambda = 1/\|x\|$, which is positive:
 
 $$
-\left\| \frac{1}{\|x\|} \, x \right\| = \frac{1}{\|x\|} \, \|x\| = 1
+\left\| \frac{1}{\|x\|} \, x \right\|
+  = \frac{1}{\|x\|} \, \|x\| = 1
 $$
 
-For $x = (3, 4)$ under L2:
+Under L2, with $x = (3, 4)$:
 
 $$
 \begin{aligned}
-\hat{x} &= \tfrac{1}{5} (3, 4) = (0.6, 0.8) \\
-\|\hat{x}\|_2 &= \sqrt{0.36 + 0.64} = 1
+\hat{x} &= \tfrac{1}{5} (3, 4)
+  = (0.6, 0.8) \\
+\|\hat{x}\|_2
+  &= \sqrt{0.36 + 0.64} = 1
 \end{aligned}
 $$
 
+The result depends on the norm. Under L1, the unit vector in the direction of $(3, 4)$ is $(3, 4)/7 = (\tfrac37, \tfrac47)$, whose entry sizes add to 1.
+
 ```figure
 unit
-Dividing (3, 4) by its length shrinks it onto the unit circle of the norm used: by 5 onto the L2 circle, by 7 onto the L1 diamond.
+The vector (3, 4) shrunk onto the unit circle: by 5 onto the L2 circle, by 7 onto the L1 diamond. Same direction both times.
 ```
 
-Which unit vector comes out depends on the norm: under L1, $(3, 4) / 7 = (\tfrac37, \tfrac47)$, whose entries add to 1. The zero vector has no unit vector, since its length is 0 and cannot be divided by. Unless a post says otherwise, "the unit vector" means the L2 one.
+The zero vector has no unit vector. Its length is 0, and you cannot divide by 0.
+
+On this site, "the unit vector" with no norm named means the L2 one.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\lvert \bar{r} \rvert$ | "magnitude of r" | the school length of a vector |
-| $\lVert x \rVert$ | "norm of x" | the length of $x$ under a norm |
-| $\lVert x \rVert_p$ | "p-norm of x" | the length under the $p$-norm |
-| $\lVert x \rVert_\infty$ | "L infinity norm" | the size of the largest entry |
-| $\max$ | "max" | the largest of a list |
-| $V \to \mathbb{R}$ | "V to R" | takes vectors, returns real numbers |
-| $x \mapsto \lVert x \rVert$ | "x maps to" | what happens to one vector |
-| $\lambda$ | "lambda" | a scalar |
-| $\iff$ | "if and only if" | each side implies the other |
-| $\hat{x}$ | "x hat" | the unit vector of $x$ |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\lvert \bar{r} \rvert$ | "magnitude of r": the school length of a vector |
+| $\lvert x_i \rvert$ | "size of x i": the $i$-th entry without its sign |
+| $\lVert x \rVert$ | "norm of x": the length of $x$ under a norm |
+| $\lVert x \rVert_p$ | "p-norm of x": the length under the $p$-norm |
+| $\lVert x \rVert_\infty$ | "L infinity norm of x": the size of the largest entry |
+| $\max$ | "max": the largest of a list |
+| $V \to \mathbb{R}$ | "from V to R": takes vectors, returns real numbers |
+| $x \mapsto \lVert x \rVert$ | "x maps to the norm of x": what happens to one vector |
+| $\lambda$ | "lambda": a scalar |
+| $\iff$ | "if and only if": each side implies the other |
+| $\hat{x}$ | "x hat": the unit vector of $x$ |
 
 ## What to remember
 
-- A norm gives a vector one number, its length. The L2 norm is the straight-line length, the L1 norm adds the sizes of the entries, and the L-infinity norm is the largest size.
-- The $p$-norm is $(|x_1|^p + \cdots + |x_n|^p)^{1/p}$ for $p \ge 1$, with absolute values inside; $p = 1$ and $p = 2$ give L1 and L2, and large $p$ comes down to L-infinity.
-- The vectors of length 1 form a diamond under L1, a circle under L2 and a square under L-infinity.
+- A norm gives one number for a vector, its length. L2 is the straight-line length. L1 is the sizes of the entries added. L-infinity is the largest size.
+- The $p$-norm is $(|x_1|^p + \cdots + |x_n|^p)^{1/p}$ with $p \ge 1$ and absolute values inside. $p = 1$ is L1, $p = 2$ is L2, and large $p$ approaches L-infinity.
+- Vectors of length 1 form a diamond under L1, a circle under L2, and a square under L-infinity.
 - A norm is a function from a vector space to the real numbers with three properties: absolutely homogeneous, the triangle inequality, and positive definite (never negative, 0 only for the zero vector).
-- Dividing a non-zero vector by its norm gives a unit vector in the same direction.
-- L2 is the norm machine learning uses most, for losses and for the ridge penalty.
+- A non-zero vector divided by its norm gives a unit vector in the same direction.
+- L2 is the norm used most in machine learning, for losses and for the ridge penalty.
 
 ## Test yourself
 
-1. For $x = (1, -2, 2)$, find $\|x\|_1$, $\|x\|_2$ and $\|x\|_\infty$, and the L2 unit vector of $x$.
-2. Find the error: "$\|(-3, 4)\|_1 = -3 + 4 = 1$."
+1. Let $x = (1, -2, 2)$. Find $\|x\|_1$, $\|x\|_2$, $\|x\|_\infty$, and the L2 unit vector.
+
+2. Find the error: $\|(-3, 4)\|_1 = -3 + 4 = 1$.
+
 3. Sketch every vector $x$ in the plane with $\|x\|_1 = 2$.
-4. Give a vector whose L1 and L2 norms are equal, and say which vectors have this property.
-5. Using only the three properties, show that $\|-x\| = \|x\|$ for every vector $x$.
-6. From [Subspaces](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/): is the set of all vectors in $\mathbb{R}^2$ with $\|x\|_2 = 1$ a subspace?
+
+4. Find a vector whose L1 and L2 norms are equal. Which vectors have this property?
+
+5. Using only the three properties, show that $\|-x\| = \|x\|$ for every $x$.
+
+6. The set of all vectors in $\mathbb{R}^2$ with $\|x\|_2 = 1$: is it a [subspace](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/)?
 
 > **Answers.**
 >
-> 1. $\|x\|_1 = 1 + 2 + 2 = 5$, $\|x\|_2 = \sqrt{1 + 4 + 4} = 3$, $\|x\|_\infty = 2$. The unit vector is $(\tfrac13, -\tfrac23, \tfrac23)$.
-> 2. The L1 norm adds the sizes of the entries, so the minus sign goes: $\|(-3, 4)\|_1 = 3 + 4 = 7$.
-> 3. A diamond with corners at $(2, 0)$, $(0, 2)$, $(-2, 0)$ and $(0, -2)$: the L1 unit diamond made twice as large.
-> 4. $(0, 5)$: both norms give 5. The two are equal exactly when at most one entry is non-zero, because then the sum of sizes and the root of the sum of squares are both that one size.
-> 5. By absolute homogeneity with $\lambda = -1$: $\|-x\| = |-1| \, \|x\| = \|x\|$.
-> 6. No. The zero vector has length 0, so it is not in the set, and every subspace contains the zero vector. Doubling $(1, 0)$ also leaves the set.
+> 1. $\|x\|_1 = 1 + 2 + 2 = 5$. $\|x\|_2 = \sqrt{1 + 4 + 4} = 3$. $\|x\|_\infty = 2$. The L2 unit vector is $(\tfrac13, -\tfrac23, \tfrac23)$.
+> 2. The L1 norm adds sizes, so the minus sign goes: $3 + 4 = 7$.
+> 3. A diamond with corners at $(2, 0)$, $(0, 2)$, $(-2, 0)$, $(0, -2)$. It is the L1 unit diamond scaled up by 2.
+> 4. $(0, 5)$: both norms give 5. Exactly the vectors with at most one non-zero entry have this property, because the sum of sizes and the root of the sum of squares are then both that one size.
+> 5. Use absolute homogeneity with $\lambda = -1$: $\|-x\| = |-1| \, \|x\| = \|x\|$.
+> 6. No. The zero vector has length 0, so it is not in the set, and every subspace must contain the zero vector. Also, doubling $(1, 0)$ gives a vector of length 2, which leaves the set.
 
 ## Figures
 
@@ -484,19 +573,19 @@ Which unit vector comes out depends on the norm: under L1, $(3, 4) / 7 = (\tfrac
   <style>.balls-hi { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }</style>
   <path class="fig-line" d="M6 68 H94 M50 112 V24"/>
   <path class="fig-line" d="M84 68 v4 M50 34 h-4"/>
-  <text class="fig-note" x="87" y="82" text-anchor="middle">1</text>
+  <text class="fig-note" x="92" y="82" text-anchor="middle">1</text>
   <path class="balls-hi" d="M84 68 L50 34 L16 68 L50 102 Z"/>
   <text class="fig-text" x="50" y="16" text-anchor="middle">L1</text>
-  <text class="fig-note" x="50" y="132" text-anchor="middle">|x<tspan dy="3">1</tspan><tspan dy="-3"></tspan>|+|x<tspan dy="3">2</tspan><tspan dy="-3"></tspan>| = 1</text>
+  <text class="fig-note" x="50" y="132" text-anchor="middle">|x<tspan dy="3">1</tspan><tspan dy="-3">|+|x</tspan><tspan dy="3">2</tspan><tspan dy="-3">|=1</tspan></text>
   <path class="fig-line" d="M106 68 H194 M150 112 V24"/>
   <path class="fig-line" d="M184 68 v4 M150 34 h-4"/>
-  <text class="fig-note" x="187" y="82" text-anchor="middle">1</text>
+  <text class="fig-note" x="192" y="82" text-anchor="middle">1</text>
   <circle class="balls-hi" cx="150" cy="68" r="34"/>
   <text class="fig-text" x="150" y="16" text-anchor="middle">L2</text>
-  <text class="fig-note" x="150" y="132" text-anchor="middle">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan>² + x<tspan dy="3">2</tspan><tspan dy="-3"></tspan>² = 1</text>
+  <text class="fig-note" x="150" y="132" text-anchor="middle">x<tspan dy="3">1</tspan><tspan dy="-3">²+x</tspan><tspan dy="3">2</tspan><tspan dy="-3">²=1</tspan></text>
   <path class="fig-line" d="M206 68 H294 M250 112 V24"/>
   <path class="fig-line" d="M284 68 v4 M250 34 h-4"/>
-  <text class="fig-note" x="287" y="82" text-anchor="middle">1</text>
+  <text class="fig-note" x="292" y="82" text-anchor="middle">1</text>
   <rect class="balls-hi" x="216" y="34" width="68" height="68"/>
   <text class="fig-text" x="250" y="16" text-anchor="middle">L-inf</text>
   <text class="fig-note" x="250" y="132" text-anchor="middle">largest = 1</text>

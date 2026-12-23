@@ -49,7 +49,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-02/04-linear-independence
 - [x] mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension
 - [x] mathematical-foundation-to-machine-learning/week-02: week page and link check
-- [ ] mathematical-foundation-to-machine-learning/week-03/01-norms
+- [x] mathematical-foundation-to-machine-learning/week-03/01-norms
 - [ ] mathematical-foundation-to-machine-learning/week-03/02-inner-products
 - [ ] mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance
 - [ ] mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality
