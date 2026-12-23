@@ -1,38 +1,42 @@
 ---
-title: "[Draft] A zero count, and Laplace smoothing"
+title: "A zero count, and Laplace smoothing"
 date: 2026-11-28
-description: "Why one word never seen in a class makes a Naive Bayes product 0 and outvotes every other word of a message, how adding one to every count fixes it, and how the corrected table decides that Lunch with four Moneys is spam."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "One word never seen in a class makes a Naive Bayes product zero, whatever the other words say. Adding one to every count fixes it. With the corrected table, a message of Lunch and four Moneys is spam."
 ---
 
-A Naive Bayes classifier scores a message by multiplying probabilities that were counted from past, labelled emails ([The Naive Bayes classifier, worked on a spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/)). A spam filter learned from labelled mail is the usual first example of a classifier ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). Multiplying has a weak point. If one count in the table is 0, the probability made from it is 0, and so is every product it enters. This is the **zero count** problem, also called the zero-frequency problem, and **Laplace smoothing** is the usual fix.
+The [Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) scores a class by multiplying a prior times one factor per word, where each factor is counted from [labelled emails](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). That multiplication has a weak point: if any one of those counts is zero, the factor is zero, and the entire product is zero, no matter what the other factors say. This is called a **zero count** (also the zero-frequency problem). The usual fix is **Laplace smoothing**, and working through it is the subject of this post.
 
-## The new message: Lunch, and Money four times
+## A new message
 
-The training data are the 24 one-word emails of the "Dear Friend" example, 17 normal and 7 spam, counted into a table of word by class. A new message holds the word Lunch once and the word Money four times. The method is the same as for "Dear Friend": work out how likely the message is to be normal and how likely it is to be spam, and pick the larger.
+We will use the same training data as the classifier post: 24 emails, each one word long, 17 normal and 7 spam. The new message holds the word Lunch once and the word Money four times. Here are the five words of the message, and the frequency table counted from the training emails.
 
 ```figure
 table
-The new message, and the frequency table of the 24 training emails. No spam email held Lunch, so that cell is 0.
+The five word tiles of the message and the frequency table from the 24 training emails, with the zero in the Lunch and spam cell circled.
 ```
 
-Money points strongly to spam: 4 of the 7 spam emails are Money, against 1 of the 17 normal ones. Lunch was seen only in normal mail. Before reading on, decide which class the message ought to get, with one Lunch against four Moneys.
+Money points strongly to spam: 4 of the 7 spam emails are Money, against only 1 of the 17 normal emails. Lunch, on the other hand, was seen only in normal mail: 3 times out of 17, and never in spam. That zero in the Lunch-spam cell is the problem we are going to solve.
 
-The same question with three Moneys gives the same class; it is worked as the first question of Test yourself.
+Before we start the calculation, ask yourself: which class should this message get? One Lunch pulling toward normal, four Moneys pulling toward spam.
 
-## What to compute
+## Setting up the posteriors
 
-The two numbers to compare are the posteriors ([Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/)) $P(N \mid L, M, M, M, M)$ and $P(S \mid L, M, M, M, M)$. Here $N$ is the class normal, $S$ is the class spam, $L$ stands for one Lunch in the message, each $M$ for one Money, and a comma means "and". For short they are written $P(N \mid L, M^4)$ and $P(S \mid L, M^4)$, where $M^4$ means Money four times; the next section shows why it also ends up as a power. Read as a sentence, the first is the question itself: the chance that an email holding Lunch once and Money four times is normal.
+We need a [posterior](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) for each class. Let $N$ stand for the class normal, $S$ for spam, $L$ for one Lunch, and $M$ for one Money. The shorthand $M^4$ means Money four times: $M, M, M, M$. A comma means "and".
 
-$P(L \mid N)$, the share of normal emails that are Lunch, is a tempting first answer. It is one piece of the calculation, the likelihood of one word, but it gives a word for a known class, and the question asks for a class for known words. [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) turns the condition round:
+The two posteriors are $P(N \mid L, M^4)$ and $P(S \mid L, M^4)$. The first one, in words: an email holds Lunch once and Money four times; what is the chance that it is normal? That is the question itself, written in symbols.
+
+A tempting wrong start is $P(L \mid N)$: the chance of a word given a known class, which is one factor of the likelihood. What we want is the class given known words. [Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) turns the condition round:
 
 $$
 \begin{aligned}
 &P(N \mid L, M^4) \\
-&= \frac{P(L, M^4 \mid N)\,P(N)}{P(L, M^4)}
+&= \frac{P(L, M^4 \mid N)\,P(N)}
+        {P(L, M^4)}
 \end{aligned}
 $$
 
-The denominator is the probability of the message, split by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) over the two classes:
+The denominator is the chance of the message itself, expanded by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) over the two classes:
 
 $$
 \begin{aligned}
@@ -42,11 +46,13 @@ $$
 \end{aligned}
 $$
 
-Both terms hold the same message, $L, M, M, M, M$, because the message is fixed and only the class changes: normal in the first term, spam in the second. $P(S \mid L, M^4)$ has the same denominator, with the spam term as its numerator.
+A question that comes up often: does the second part hold the same $L, M, M, M, M$? Yes. The message is fixed; only the class changes.
+
+For $P(S \mid L, M^4)$ the formula is the same except that the spam part goes on top and the denominator stays the same.
 
 ## Four Moneys make a fourth power
 
-No training email looks like this message, so $P(L, M^4 \mid N)$ cannot be counted directly. [Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) of the words given the class splits it into one factor for each word of the message:
+No training email looks like this five-word message, so $P(L, M^4 \mid N)$ cannot be counted directly from the data. We assume the words are [conditionally independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) given the class, so the likelihood splits into one factor per word of the message:
 
 $$
 \begin{aligned}
@@ -58,106 +64,154 @@ $$
 \end{aligned}
 $$
 
-The power 4 is the number of times Money occurs in the message. Each occurrence is one more piece of evidence and gets its own factor, and four equal factors make a fourth power. A word that is not in the message gets no factor, so Dear and Friend play no part here. The spam likelihood splits the same way, with $S$ in place of $N$.
+The power of 4 is there because Money occurs four times in the message. Each occurrence contributes its own factor, and the four factors are equal, so they collapse into a fourth power. Dear and Friend do not appear in the message, so they contribute no factor.
 
-Call the numerator, $P(N)\,P(L \mid N)\,[P(M \mid N)]^4$, the **normal term**, and $P(S)\,P(L \mid S)\,[P(M \mid S)]^4$ the **spam term**. The denominator is their sum. The prior is written first here; the order of the factors makes no difference to a product.
+The spam likelihood splits the same way, with $S$ in place of $N$.
+
+This gives us the two numerators. The **normal term** is $P(N)\,P(L \mid N)\,[P(M \mid N)]^4$. The **spam term** is $P(S)\,P(L \mid S)\,[P(M \mid S)]^4$. The denominator is their sum. The order of the factors makes no difference.
 
 ## The numbers, and the zero
 
-Every factor is a count over a total from the table ([Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)): $P(L \mid N) = \frac{3}{17}$, $P(M \mid N) = \frac{1}{17}$ and $P(N) = \frac{17}{24}$, and for spam $P(L \mid S) = \frac{0}{7}$, $P(M \mid S) = \frac{4}{7}$ and $P(S) = \frac{7}{24}$.
+Each factor is a [count over its column total](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/):
 
-Money four times on its own, with no Lunch, gives the spam term 0.0311 against 0.0000085 for normal: a spam posterior of 0.9997. Before looking at the figure, predict what one Lunch added to that message does to it.
+$$
+\begin{aligned}
+&P(L \mid N) = \tfrac{3}{17} \\
+&P(M \mid N) = \tfrac{1}{17} \\
+&P(N) = \tfrac{17}{24} \\[4pt]
+&P(L \mid S) = \tfrac{0}{7} \\
+&P(M \mid S) = \tfrac{4}{7} \\
+&P(S) = \tfrac{7}{24}
+\end{aligned}
+$$
+
+To see why the zero matters, consider the message without Lunch first: Money four times only. The spam term is about 0.0311, the normal term about 0.0000085, and the spam posterior is about 0.9997. Four Moneys are almost certainly spam.
+
+Now, what does adding one Lunch to that message do?
 
 ```figure
 before
-The two terms as rows of factors to multiply. The spam row holds one factor of 0, from Lunch, and its product is 0 although its four Money factors are the largest word factors in the figure.
+Each term as a row of six factors from the original table: the prior, Lunch, and four Moneys. The zero over seven factor in the spam row is outlined.
 ```
 
 $$
 \begin{aligned}
-\text{normal} &= \tfrac{17}{24} \cdot \tfrac{3}{17} \cdot \left(\tfrac{1}{17}\right)^4 \\
-&= \tfrac{1}{668168} \approx 1.50 \times 10^{-6} \\
-\text{spam} &= \tfrac{7}{24} \cdot \tfrac{0}{7} \cdot \left(\tfrac{4}{7}\right)^4 = 0
+\text{normal} &= \tfrac{17}{24}
+  \cdot \tfrac{3}{17}
+  \cdot \left(\tfrac{1}{17}\right)^4 \\
+&= \tfrac{1}{668168}
+  \approx 1.50 \times 10^{-6} \\[4pt]
+\text{spam} &= \tfrac{7}{24}
+  \cdot \tfrac{0}{7}
+  \cdot \left(\tfrac{4}{7}\right)^4
+  = 0
 \end{aligned}
 $$
 
-A product with one factor of 0 is 0, whatever the other factors are. The posteriors are
+One factor of zero makes the whole product zero, whatever the others are. The four $\frac{4}{7}$ factors are the largest word factors in the figure, but they never get a chance to matter. The posteriors follow:
 
 $$
 \begin{aligned}
 &P(N \mid L, M^4) \\
-&= \frac{1.50 \times 10^{-6}}{1.50 \times 10^{-6} + 0} = 1 \\
+&= \frac{1.50 \times 10^{-6}}
+        {1.50 \times 10^{-6} + 0}
+  = 1 \\[4pt]
 &P(S \mid L, M^4) = 0
 \end{aligned}
 $$
 
-The denominator is $1.50 \times 10^{-6}$, not 0, so the classifier does reach a decision: normal, with certainty. The fault is in how it gets there. Any message that holds Lunch is called normal, however many times Money appears, because one word never seen in spam outvotes all the other words. And Lunch may be missing from spam only because 7 spam emails are a small sample; they say little about whether spam ever mentions lunch.
+The denominator is $1.50 \times 10^{-6}$, small but not zero, so the classifier does reach a decision: normal, with certainty.
 
-In access-control terms, a zero factor acts like a deny rule under a deny-overrides policy, where one deny beats any number of allows. Smoothing makes sure that no single word can be an absolute deny.
+Here is the fault. With this table, every message that contains Lunch is called normal, however many Moneys it holds. The normal counts are all above zero, so the normal term is always positive, while the spam term is always zero. One word never seen in spam overrules everything else. The [animals example](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) in the classifier post has the same fault: one zero gives a species a posterior of exactly 1.
 
-In [Naive Bayes for text](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/) a message gets a zero in both classes, both terms are 0, and there no decision can be made at all.
+Lunch may be missing from spam only because seven spam emails are few. That small sample says little about whether spam ever mentions lunch. Think of it as access control under a deny-overrides policy: a zero factor acts like one deny rule that beats any number of allows. After smoothing, no single word is an absolute deny.
 
-## Laplace smoothing: add one to every count
+It can get worse. If each class has a zero for some word of the message, not necessarily the same word, both terms are zero, the denominator is zero, and the classifier cannot decide at all. That situation comes up in the [text classification post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/).
 
-Smoothing keeps a count that happens to be 0 from wiping out a product, while changing the table as little, and as evenly, as possible. **Laplace smoothing**, also called add-one smoothing, adds 1 to every cell of the frequency table before any probability is worked out. Each count of 0 becomes 1, so every probability is above 0, and no single factor can make a product 0.
+## Laplace smoothing: add 1 to every count
 
-Adding 1 to the zero cell alone is not Laplace smoothing. Lunch in spam would become 1, the same as Friend in spam, which was actually seen once, so a word never seen in spam would count as much as a word seen once. Adding 1 to every cell keeps the order of the counts: never seen becomes 1, and seen once becomes 2.
+**Laplace smoothing**, also called add-one smoothing, adds 1 to every cell of the frequency table before any probability is worked out. A zero becomes 1, every probability is above zero, and no factor can make a product zero.
 
-In a table built from thousands of emails, adding 1 changes a large count very little: 800 becomes 801. With only 24 emails the shifts are larger. Dear in normal moves from $\frac{8}{17} \approx 0.47$ to $\frac{9}{21} \approx 0.43$.
+The rule is every cell, never some cells only. If only the zero cell got a 1, Lunch in spam would be 1, the same as Friend in spam, which really was seen once. By adding 1 everywhere, a word never seen gets 1 and a word seen once gets 2, so the ordering of counts within a column is preserved.
 
-**Additive smoothing** is the general form: it adds a constant $\alpha$ (alpha), any number above 0, to every count. $\alpha = 1$ is Laplace smoothing and the usual choice; a smaller $\alpha$, such as 0.5, moves the table less. Smoothing is used when a problem asks for it, and when a zero count would otherwise wipe out a product, as it does here.
+The effect on large counts is small: 800 becomes 801. With only 24 emails the shift is larger. Dear in normal goes from $\frac{8}{17} \approx 0.47$ to $\frac{9}{21} \approx 0.43$.
+
+**Additive smoothing** is the general form: add a constant $\alpha$ (alpha), any number above zero. Setting $\alpha = 1$ gives Laplace smoothing, the most common choice. A smaller value such as 0.5 moves the table less.
 
 ## The smoothed table
 
+A question that comes up often: do the totals change too? Yes, all of them.
+
 ```figure
 smoothed
-Every cell with 1 added. The boxed totals change too: each row grows by 2, each column by 4, and the grand total by 8.
+The frequency table with 1 added to every cell. All the new totals are boxed: the rows, the columns (21 normal, 11 spam), and 32 in all.
 ```
 
-Adding 1 to the cells changes the totals as well: Dear's row goes from 10 to 12, the normal column from 17 to 21, spam from 7 to 11, and the grand total, with 1 added to eight cells, from 24 to 32. From here on the smoothed table is used exactly as the original was.
+The smoothed counts are: Dear 9 and 3 (row total 12), Friend 6 and 2 (8), Lunch 4 and 1 (5), Money 2 and 5 (7). The column totals are 21 normal and 11 spam, 32 in all.
 
-Each column total grows by 4, the number of different words, and that keeps each column's probabilities adding to 1:
+Each row grows by 2 (one added in each of the two classes). Each column grows by 4 (one added for each of the four words). The grand total grows by 8 (one for each of the eight cells).
+
+From here the smoothed table is used exactly as the original one was.
+
+The column total must grow so that each column's shares still add to 1:
 
 $$
 \begin{aligned}
-\tfrac{9}{21} + \tfrac{6}{21} + \tfrac{4}{21} + \tfrac{2}{21} &= 1 \\
-\tfrac{3}{11} + \tfrac{2}{11} + \tfrac{1}{11} + \tfrac{5}{11} &= 1
+\tfrac{9}{21} + \tfrac{6}{21}
+  + \tfrac{4}{21} + \tfrac{2}{21}
+  &= 1 \\
+\tfrac{3}{11} + \tfrac{2}{11}
+  + \tfrac{1}{11} + \tfrac{5}{11}
+  &= 1
 \end{aligned}
 $$
 
-The first line is the normal column and the second the spam column. In general, the smoothed probability of word $i$ in class $c$ is
+The first line is normal, the second spam.
+
+The general rule, for word $i$ in class $c$:
 
 $$
-P(\text{word } i \mid c) = \frac{N_{ic} + 1}{N_c + T}
+P(\text{word } i \mid c)
+  = \frac{N_{ic} + 1}{N_c + T}
 $$
 
-where $N_{ic}$ is the count of word $i$ in class $c$, $N_c$ is the total count of class $c$, and $T$ is the number of different words, 4 here. With $\alpha$ in place of 1 it is $\frac{N_{ic} + \alpha}{N_c + \alpha T}$. [Naive Bayes for text](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/) builds this formula in full.
+Here $N_{ic}$ is the count of word $i$ in class $c$, $N_c$ is the total count of class $c$ before smoothing, and $T$ is the number of different words in the whole table (4 here). With $\alpha$ in place of 1 the formula is $\frac{N_{ic} + \alpha}{N_c + \alpha T}$. The full derivation is built up in the [text classification post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/).
 
 ## The smoothed products
 
-Both terms are now worked from the smoothed table. Here the priors are also taken from its totals, $P(N) = \frac{21}{32}$ and $P(S) = \frac{11}{32}$. Before reading the figure, work out which factor of the spam row has changed the most.
+The priors here also come from the smoothed totals: $P(N) = \frac{21}{32}$ and $P(S) = \frac{11}{32}$.
+
+Before looking at the figure, ask yourself: which factor of the spam row changed the most?
 
 ```figure
 after
-The same rows from the smoothed table. Lunch's factor in spam is now 1/11, and the spam product is about 130 times the normal one.
+The same two rows of six factors, now from the smoothed table. The one over eleven factor, which was zero over seven, is outlined.
 ```
 
 $$
 \begin{aligned}
-\text{normal} &= \tfrac{21}{32} \cdot \tfrac{4}{21} \cdot \left(\tfrac{2}{21}\right)^4 \\
-&= \tfrac{2}{194481} \approx 1.03 \times 10^{-5} \\
-\text{spam} &= \tfrac{11}{32} \cdot \tfrac{1}{11} \cdot \left(\tfrac{5}{11}\right)^4 \\
-&= \tfrac{625}{468512} \approx 0.001334
+\text{normal} &= \tfrac{21}{32}
+  \cdot \tfrac{4}{21}
+  \cdot \left(\tfrac{2}{21}\right)^4 \\
+&= \tfrac{2}{194481}
+  \approx 1.03 \times 10^{-5} \\[4pt]
+\text{spam} &= \tfrac{11}{32}
+  \cdot \tfrac{1}{11}
+  \cdot \left(\tfrac{5}{11}\right)^4 \\
+&= \tfrac{625}{468512}
+  \approx 0.001334
 \end{aligned}
 $$
 
-The spam term is the larger, so the message is spam. The denominator was not needed for the decision. Both posteriors are divided by the same positive number, so the larger numerator gives the larger posterior ([comparing the numerators](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)). It is needed only when the probabilities themselves are asked for.
+The spam term is larger, about 130 times the normal one. The message is classified as spam.
 
-Taking the priors from the smoothed table is one choice. The more common one smooths only the word counts and keeps the priors from the emails, $\frac{17}{24}$ and $\frac{7}{24}$: the class of every email is known, and neither class has a count of 0. The word probabilities are the same either way, since $\frac{3 + 1}{17 + 4} = \frac{4}{21}$. With those priors the terms are $1.11 \times 10^{-5}$ and $0.00113$, and the message is spam again.
+We did not need the denominator for that decision. Both posteriors are divided by the same positive number, so the [larger numerator gives the larger posterior](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/). The denominator is needed only when you want the actual probabilities.
+
+A note on priors. The more common approach is to smooth the word counts only and keep the priors from the raw email counts, $\frac{17}{24}$ and $\frac{7}{24}$. The reason is that the class of every training email is known, and neither class has a count of zero. The word shares work out the same either way: $\frac{3 + 1}{17 + 4} = \frac{4}{21}$. The terms then come to about $1.11 \times 10^{-5}$ and $0.00113$, and the message is still spam.
 
 ## The real posteriors
 
-A spam term of 0.001334 looks small, but it is not yet a probability. Each posterior is its term divided by the sum of the two terms. The answers sit almost on a rounding boundary, so the terms are written to ten decimal places.
+The spam term, 0.001334, looks small. It is not yet the probability of spam. A posterior equals the term divided by the sum of the two terms. The exact answers sit almost on a rounding boundary, so we keep ten decimal places in the working:
 
 $$
 \begin{aligned}
@@ -165,22 +219,28 @@ $$
 &\qquad + 0.0013340107 \\
 &\quad = 0.0013442945 \\[4pt]
 &P(N \mid L, M^4) \\
-&= \frac{0.0000102838}{0.0013442945} \approx 0.0076 \\[4pt]
+&= \frac{0.0000102838}
+        {0.0013442945}
+  \approx 0.0076 \\[4pt]
 &P(S \mid L, M^4) \\
-&= \frac{0.0013340107}{0.0013442945} \approx 0.9924
+&= \frac{0.0013340107}
+        {0.0013442945}
+  \approx 0.9924
 \end{aligned}
 $$
 
-The denominator is a small number too, and dividing by it scales both terms up until they add to 1. With the two products first rounded to 0.00001 and 0.00133, the same division gives 0.0075 and 0.9925.
+The denominator is small too. Dividing by it scales both terms up until they add to 1. If you round the terms first to 0.00001 and 0.00133, you get posteriors of 0.0075 and 0.9925, the same class.
 
 ```figure
 bars
-The two posteriors before and after smoothing, on one scale: normal bars in the accent colour, spam bars in grey, as in the Naive Bayes classifier post. Before, the single zero gives normal everything; after, spam has 0.9924.
+Posterior bars on one scale from 0 to 1, normal in the accent colour and spam in grey. Before smoothing: normal 1 and spam 0. After smoothing: normal 0.0076 and spam 0.9924.
 ```
 
-## Score a message
+## Try it yourself
 
-The demo scores any message made of the four words. Tap minus and plus to set how many times each word appears, and pick $\alpha$, the number added to every count; $\alpha = 0$ is no smoothing. The priors stay at $\frac{17}{24}$ and $\frac{7}{24}$, from the emails, so at $\alpha = 1$ Lunch with four Moneys gives $1.11 \times 10^{-5}$ and $0.00113$, the second pair of numbers above. Normal is drawn in the accent colour and spam in grey, each with its name beside it. Before touching it, predict how many Moneys it takes, at $\alpha = 0$ and with one Lunch, to make the message spam. Then set $\alpha$ to 1 and remove Moneys one at a time.
+The demo below lets you set how often each of the four words occurs (0 to 5), and pick $\alpha$: 0 (no smoothing), 0.5, 1, or 2. It shows both terms, both posteriors as bars, and the winning class. Normal is in the accent colour, spam in grey. The priors stay at $\frac{17}{24}$ and $\frac{7}{24}$, from the raw email counts. The demo starts with our message, one Lunch and four Moneys, at $\alpha = 0$. At $\alpha = 1$ that message gives about $1.11 \times 10^{-5}$ and $0.00113$, the second pair above, and the spam posterior is about 0.990 rather than 0.9924.
+
+Before touching it, think: at $\alpha = 0$ with one Lunch, how many Moneys does it take to make the message spam?
 
 ```js canvas title="Score a message" size=340x420 hide-code
 // Score a message made of the four words of the email table. Tap - and +
@@ -380,46 +440,125 @@ addListener(window.matchMedia('(prefers-color-scheme: dark)'), 'change', draw);
 draw();
 ```
 
-At $\alpha = 0$ the spam bar stays at 0 whatever the number of Moneys: no number of them is enough. At $\alpha = 1$, Lunch alone is normal (spam 0.16), Lunch with one Money is close to even (spam 0.48), and from two Moneys on the message is spam (0.82, then 0.96, then 0.99). Dear once and Friend once at $\alpha = 0$ give the "Dear Friend" answer, 0.892 normal.
+The answer is that no number does. The spam bar stays at zero as long as the message contains Lunch and $\alpha = 0$, because $\frac{0}{7}$ makes the spam term zero regardless.
+
+At $\alpha = 1$ with one Lunch, the spam posterior by number of Moneys is roughly: 0 Moneys gives 0.16 (normal), 1 Money gives 0.48 (nearly even, still normal), 2 Moneys gives 0.82 (spam), 3 gives 0.96, and 4 gives 0.99.
+
+You can also try Dear 1, Friend 1 with $\alpha = 0$: this is the [Dear Friend answer](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/), normal with posterior 0.892.
 
 ## When smoothing is needed
 
-A zero somewhere in the table does not by itself call for smoothing. What matters is whether a word of the message has a count of 0 in some class. "Dear Friend" used only Dear and Friend, whose counts are all above 0, so no factor was 0 and its answer stood without smoothing, although Lunch's zero was in the same table.
+A zero somewhere in the table is not enough by itself. What matters is whether a word of the message has a count of zero in some class.
 
-A working filter builds the smoothed table once, for every word, before any message arrives, and scores every message from it, as [Naive Bayes for text](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/) does. "Dear Friend" is then scored from the smoothed table as well, and its normal posterior moves from 0.892 to 0.857 with the priors from the emails: still normal. For a message with no zero in play, smoothing shifts the numbers a little and usually leaves the class as it was. It can change which class wins, and the same post shows a small case where it does.
+The "Dear Friend" message is a good example. Both Dear and Friend have counts above zero in both classes, so no factor is zero, and that message's answer stood without smoothing, even though Lunch's zero was sitting in the same table.
+
+In practice, the smoothed table is built once, for every word, before any message arrives, and [every message is scored from it](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/). "Dear Friend" scored from the smoothed table, with priors from the emails, gives a normal posterior of 0.857 in place of 0.892. Still normal.
+
+For a message with no zero in play, the numbers shift. The shift is small and the class usually unchanged when each class has many more counted words than there are different words. But it can change the class when counts are small, as here. Another case appears in the [text classification post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/).
+
+Here is an example you can try in the demo: Dear, Friend, and Money once each, with priors from the emails. At $\alpha = 0$ the spam posterior is about 0.541, spam. At $\alpha = 1$ it is about 0.443, normal.
 
 ## A zero count is not a missing value
 
-Data cleaning has its own way of handling gaps: a missing cell is filled with an estimate such as the column's median or mode, which is called imputation ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)). A missing value is a cell with nothing in it, a fact that was never recorded. A zero count is a value that was recorded: all 7 spam emails were looked at, and none of them was Lunch. The count is 0 most likely because the sample is small, not because data are absent, so there is nothing to fill in. Smoothing adjusts a count that is known but too extreme to trust.
+A question that comes up often: elsewhere in machine learning, a gap in the data is filled with the median or the mode. Is adding 1 only a Naive Bayes trick?
 
-The same fix applies wherever probabilities counted from data are multiplied and one of them can be 0. Naive Bayes, whose score is a product of many such probabilities, is where it is met most.
+Filling a gap with an estimate such as the median or mode is called [imputation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/). It applies to a **missing value**: a cell with nothing in it, a fact that was never recorded. A zero count is different. All 7 spam emails were looked at, and none of them was Lunch. The count of zero is a recorded value. There is nothing to fill in.
+
+The zero is most likely there because the sample is small. Smoothing adjusts a known count that is too extreme to trust.
+
+The same fix applies anywhere that probabilities counted from data are multiplied and one of them can be zero. It is met mostly with Naive Bayes, whose score is exactly such a product.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $N$, $S$ | "N", "S". Class normal, class spam |
+| $L$, $M$ | "L", "M". One Lunch, one Money in the message. $M^4$: Money four times |
+| $P(M \mid S)$ | "P of M given S". Share of the spam emails that are Money |
+| $\alpha$ | "alpha". The number added to every count; 1 for Laplace smoothing |
+| $N_{ic}$ | "N i c". Count of word $i$ in class $c$ |
+| $N_c$ | "N c". Total count of class $c$ |
+| $T$ | "T". Number of different words |
 
 ## What to remember
 
-- A Naive Bayes term is the prior times one factor per word of the message; a word that occurs four times gives a factor to the fourth power.
-- One count of 0 makes its factor 0 and the whole term 0, whatever the other words say. The classifier still decides, but one unseen word outvotes all the rest.
-- Laplace smoothing adds 1 to every cell of the table, never to some cells only. Each column total grows by the number of words, so each column still adds to 1. Additive smoothing adds $\alpha$ in place of 1.
-- After smoothing, Lunch with four Moneys is spam: terms $1.03 \times 10^{-5}$ and $0.001334$, posteriors 0.0076 and 0.9924. Priors taken from the emails give the same class.
-- To decide, compare the terms; the shared denominator is needed only for the probabilities. A small term is not a small probability.
-- Smoothing is needed when a word of the message has a zero count. A zero count is an observed value, not a missing one, so imputation does not apply.
+- The term of a class equals the prior times one factor per word of the message. A word occurring four times contributes its factor to the fourth power.
+- One count of zero makes the whole term zero. A class is still chosen if the other term is above zero, but one unseen word overrules the rest.
+- Laplace smoothing: add 1 to every cell, never to some only. Each column total grows by the number of different words, so shares still add to 1. Additive smoothing uses $\alpha$ in place of 1.
+- Lunch with four Moneys: normal with posterior 1 before smoothing, spam with posterior 0.9924 after. With priors from the emails: spam too.
+- To decide the class, compare the terms. Divide by their sum only when you need the actual probabilities. A small term is not a small probability.
+- Smoothing is needed when a word of the message has a zero count in some class. A zero count is an observed value, not a missing one, so imputation does not apply.
 
 ## Test yourself
 
-1. Score "Lunch Money Money Money", with three Moneys: first from the original table, then from the smoothed table with the priors $\frac{21}{32}$ and $\frac{11}{32}$. Give both terms and the class each time.
+1. "Lunch Money Money Money" (three Moneys). Find both terms and the class from the original table, then from the smoothed table with priors $\frac{21}{32}$ and $\frac{11}{32}$.
+
 2. Find the error: "Lunch has a count of 0 in spam, so the spam term is 0, the denominator is 0, and the classifier cannot classify the message."
-3. In a customer table, one row has an empty income cell. In the email table, no spam email held Lunch. Which of the two calls for imputation and which for smoothing, and why?
-4. With $\alpha = 2$, find $P(\text{Lunch} \mid \text{spam})$ and $P(\text{Money} \mid \text{spam})$, and check that the spam column still adds to 1.
+
+3. A customer table has a row with an empty income cell. In the email table, no spam email held Lunch. Which calls for imputation, which for smoothing, and why?
+
+4. With $\alpha = 2$: find $P(\text{Lunch} \mid \text{spam})$ and $P(\text{Money} \mid \text{spam})$, and check that the spam column adds to 1.
+
 5. From week 4: after smoothing, which two numbers decide the class of Lunch with four Moneys, and why can the denominator be left out?
-6. Draw the smoothed table from memory, with its row and column totals, and circle the cell that was 0.
+
+6. Draw the smoothed table from memory with row and column totals, and circle the cell that was zero.
 
 > **Answers.**
 >
-> 1. Original table: the spam term is $\frac{7}{24} \cdot 0 \cdot \left(\frac{4}{7}\right)^3 = 0$ and the normal term is $\frac{17}{24} \cdot \frac{3}{17} \cdot \left(\frac{1}{17}\right)^3$, about $2.54 \times 10^{-5}$, so the message is normal with posterior 1, the same fault as before. Smoothed: normal $\frac{21}{32} \cdot \frac{4}{21} \cdot \left(\frac{2}{21}\right)^3$, which is $\frac{1}{9261} \approx 1.08 \times 10^{-4}$, and spam $\frac{11}{32} \cdot \frac{1}{11} \cdot \left(\frac{5}{11}\right)^3$, which is $\frac{125}{42592} \approx 2.93 \times 10^{-3}$. Spam, with posterior about 0.965.
-> 2. The denominator is the normal term plus the spam term, $1.50 \times 10^{-6} + 0$, which is not 0. The posteriors are 1 for normal and 0 for spam, so the message is classified, as normal. The real fault is that one zero count overrules four Moneys.
-> 3. The empty income cell is a missing value: nothing was recorded, so it is imputed (or the row is left out). The Lunch and spam cell holds a recorded count of 0 from a small sample; there is nothing to fill in, and smoothing adjusts it so that it cannot make a product 0.
-> 4. The spam total grows by $\alpha T = 2 \times 4 = 8$, to 15. Lunch is $\frac{0 + 2}{15} = \frac{2}{15}$ and Money $\frac{4 + 2}{15} = \frac{6}{15}$. With Dear $\frac{4}{15}$ and Friend $\frac{3}{15}$ the column adds to $\frac{15}{15} = 1$.
-> 5. The two terms, about 0.0000103 for normal and 0.001334 for spam. Both posteriors are a term divided by the same positive denominator, so the larger term gives the larger posterior.
-> 6. Dear 9 and 3, total 12; Friend 6 and 2, total 8; Lunch 4 and 1, total 5; Money 2 and 5, total 7; columns 21 and 11; grand total 32. The circled cell is Lunch in spam, now 1.
+> 1. Original table. Normal:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{17}{24} \cdot \tfrac{3}{17}
+>   \cdot \left(\tfrac{1}{17}\right)^3 \\
+> &= \tfrac{1}{39304}
+>   \approx 2.54 \times 10^{-5}
+> \end{aligned}
+> $$
+>
+> Spam:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{7}{24} \cdot \tfrac{0}{7}
+>   \cdot \left(\tfrac{4}{7}\right)^3
+>   = 0
+> \end{aligned}
+> $$
+>
+> Normal with posterior 1, same fault. Smoothed table. Normal:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{21}{32} \cdot \tfrac{4}{21}
+>   \cdot \left(\tfrac{2}{21}\right)^3 \\
+> &= \tfrac{1}{9261}
+>   \approx 1.08 \times 10^{-4}
+> \end{aligned}
+> $$
+>
+> Spam:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{11}{32} \cdot \tfrac{1}{11}
+>   \cdot \left(\tfrac{5}{11}\right)^3 \\
+> &= \tfrac{125}{42592}
+>   \approx 2.93 \times 10^{-3}
+> \end{aligned}
+> $$
+>
+> Spam, with posterior about 0.965.
+>
+> 2. The denominator is the sum of both terms: $1.50 \times 10^{-6} + 0$, which is not zero. The posteriors are 1 and 0, and the message is classified as normal. The real fault is that one zero count overrules four Moneys.
+>
+> 3. The empty income cell is a missing value: a fact that was never recorded. Impute it, or leave the row out. Lunch in spam is a recorded zero from a small sample. There is nothing to fill in. Smoothing keeps that zero from making a product zero.
+>
+> 4. The column total grows by $\alpha T = 2 \times 4 = 8$, to $7 + 8 = 15$. Lunch: $\frac{0 + 2}{15} = \frac{2}{15}$. Money: $\frac{4 + 2}{15} = \frac{6}{15}$. With Dear $\frac{2 + 2}{15} = \frac{4}{15}$ and Friend $\frac{1 + 2}{15} = \frac{3}{15}$: $\frac{2 + 3 + 4 + 6}{15} = \frac{15}{15} = 1$.
+>
+> 5. The two terms: about 0.0000103 (normal) and 0.001334 (spam). Both are divided by the same positive denominator, so the larger term gives the larger posterior. The denominator can be left out.
+>
+> 6. Dear 9, 3 (row total 12). Friend 6, 2 (8). Lunch 4, 1 (5). Money 2, 5 (7). Column totals 21 normal, 11 spam, 32 in all. Circle Lunch in spam, now 1.
 
 ## Figures
 

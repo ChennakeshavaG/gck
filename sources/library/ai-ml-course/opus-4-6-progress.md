@@ -163,7 +163,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-statistical-methods/week-04: week page and link check
 - [ ] introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence
 - [x] introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier
-- [ ] introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing
+- [x] introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing
 - [ ] introduction-to-statistical-methods/week-05/04-naive-bayes-for-text
 - [ ] introduction-to-statistical-methods/week-05/05-random-variables
 - [ ] introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value
