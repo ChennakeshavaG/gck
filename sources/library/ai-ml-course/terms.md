@@ -178,10 +178,10 @@ link back to those posts.
 | --- | --- | --- | --- |
 | linear algebra | The maths of vectors, matrices and linear equations |  | mfml/week-01/01-why-linear-algebra |
 | matrix | A table of numbers in rows and columns; a data set is one, with a row per example and a column per feature | A | mfml/week-01/01-why-linear-algebra |
-| linear equation, nonlinear | An equation in which each unknown is only multiplied by a number and added; one with powers, products of unknowns or other functions of them | a_1 x_1 + ... + a_n x_n = b | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
+| linear equation, nonlinear | An equation in which each unknown is only multiplied by a number and added; one with powers, products of unknowns or other functions of them | a_1 x_1 + ... + a_n x_n = d | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
 | R^2, R^3, R^n | All pairs, all triples, all lists of n real numbers | R^n | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
-| plane, hyperplane | The flat surface a linear equation draws in three unknowns; the same flat shape in four or more | w^T x + b = 0 | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
-| activation function | The nonlinear function applied after the linear step of a layer of neurons; it is what makes a network nonlinear |  | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
+| plane, hyperplane | The flat surface a linear equation draws in three unknowns; the same flat shape in four or more. "Hyperplane" also covers the line and the plane | a_1 x_1 + ... + a_n x_n = d; as a class boundary, w_1 x_1 + ... + w_n x_n + b = 0 | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
+| activation function | The nonlinear function applied after the linear step of a layer of neurons; it is what makes a network nonlinear (in full in dnn/week-02/04-xor-and-the-activation-function) |  | mfml/week-01/02-linear-equations-lines-planes-hyperplanes |
 | vector | Anything that can be added to another of its kind and scaled by a number, giving the same kind of thing back | x | mfml/week-01/03-what-a-vector-is |
 | closure, closed | A set is closed under an operation when the result always stays in the set (formal, for a binary operation, in mfml/week-02/01-from-operations-to-groups) |  | mfml/week-01/03-what-a-vector-is |
 | scalar | A number a vector is multiplied by | lambda | mfml/week-01/03-what-a-vector-is |
@@ -193,20 +193,21 @@ link back to those posts.
 | augmented matrix | The coefficient matrix with the right-hand sides added as a last column | [A \| b] | mfml/week-01/05-matrices-and-row-operations |
 | elementary row operations | Swap two rows, multiply a row by a number that is not 0, add a multiple of one row to another; none changes the solutions | R_i <-> R_j, R_i -> lambda R_i, R_i -> R_i + lambda R_j | mfml/week-01/05-matrices-and-row-operations |
 | Gaussian elimination, key element | Using row operations to make zeros below the diagonal; the entry used to clear the entries under it |  | mfml/week-01/05-matrices-and-row-operations |
-| square, rectangular, diagonal, upper and lower triangular matrix | As many rows as columns, or not; the entries a_11, a_22, ...; all zeros below, or above, the diagonal | U, L | mfml/week-01/05-matrices-and-row-operations |
+| square, rectangular matrix; diagonal, upper and lower triangular entries | As many rows as columns, or not; the entries a_11, a_22, ...; the entries above the diagonal, and those below it. An upper triangular matrix has only zeros below the diagonal, a lower triangular one only zeros above it | U, L | mfml/week-01/05-matrices-and-row-operations |
 | transpose | The matrix with its rows written as columns | A^T | mfml/week-01/05-matrices-and-row-operations |
 | row echelon form, reduced row echelon form | A staircase shape with zeros under each step; the same with each leading entry 1 and the only non-zero in its column | REF, RREF | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
 | leading entry, pivot, pivot column | The first non-zero entry of a row in echelon form; that entry; its column |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
+| row equivalent | Said of two matrices when row operations turn one into the other; as augmented matrices they have the same solutions | A ~ B | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
 | basic variable, free variable | An unknown whose column has a pivot; one whose column has none, which can take any value |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
 | back substitution | Solving an echelon form from the bottom row up |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
-| rank | The number of non-zero rows left in an echelon form: the largest number of independent rows | rho(A), rk(A) | mfml/week-01/07-rank-and-how-many-solutions |
+| rank | The number of non-zero rows left in an echelon form: the largest number of independent rows (first met in mfml/week-01/01-why-linear-algebra) | rho(A), rk(A) | mfml/week-01/07-rank-and-how-many-solutions |
 | consistent, inconsistent | A system with at least one solution; one with none |  | mfml/week-01/07-rank-and-how-many-solutions |
 | particular solution, general solution | One solution of AX = b; the whole set: a particular solution plus every combination of solutions of Ax = 0 |  | mfml/week-01/08-particular-and-general-solutions |
 | homogeneous, non-homogeneous system | A system whose right-hand sides are all 0; one where some are not | Ax = 0 | mfml/week-01/10-homogeneous-systems |
 | trivial, non-trivial solution | The solution x = 0 of Ax = 0; any other |  | mfml/week-01/10-homogeneous-systems |
 | identity matrix | The square matrix with 1 on the diagonal and 0 elsewhere; multiplying by it changes nothing | I_n | mfml/week-01/11-the-inverse-by-gauss-jordan |
 | inverse, invertible (non-singular), singular | The matrix that undoes A; a square matrix that has one; one that does not | A^-1 | mfml/week-01/11-the-inverse-by-gauss-jordan |
-| Gauss-Jordan method | Row operations on A written beside I until A becomes I; I has then become A^-1 | [A \| I] | mfml/week-01/11-the-inverse-by-gauss-jordan |
+| Gauss-Jordan elimination, Gauss-Jordan method | Elimination carried on to the reduced row echelon form; the same done on A written beside I until A becomes I, when I has become A^-1 | [A \| I] | mfml/week-01/11-the-inverse-by-gauss-jordan |
 | feature vector | The features of one example written as a vector | x | mfml/week-02/01-from-operations-to-groups |
 | binary operation, operand | A rule that takes two elements of a set and gives one; each of the two |  | mfml/week-02/01-from-operations-to-groups |
 | structure | A set together with an operation on it |  | mfml/week-02/01-from-operations-to-groups |
@@ -222,7 +223,7 @@ link back to those posts.
 | n-tuple, row vector | An ordered list of n numbers; a vector written as one row | x^T | mfml/week-02/02-vector-spaces |
 | subspace, trivial subspaces | A part of a vector space that is a vector space itself under the same operations; {0} and the whole space | U | mfml/week-02/03-subspaces-and-the-null-space |
 | null space (kernel) | All solutions of Ax = 0; a subspace (named in mfml/week-01/10-homogeneous-systems) | N(A) | mfml/week-02/03-subspaces-and-the-null-space |
-| linear combination | Vectors each multiplied by a number, then added | lambda_1 x_1 + ... + lambda_k x_k | mfml/week-02/04-linear-independence |
+| linear combination | Vectors each multiplied by a number, then added (first met, for columns of data, in mfml/week-01/01-why-linear-algebra) | lambda_1 x_1 + ... + lambda_k x_k | mfml/week-02/04-linear-independence |
 | linearly independent, dependent | No vector of the set is a combination of the others, so only the all-zero combination gives 0; some vector is |  | mfml/week-02/04-linear-independence |
 | trivial combination | The combination with every number 0 |  | mfml/week-02/04-linear-independence |
 | generating set, span | A set of vectors whose combinations reach every vector of the space; all the combinations of a set | span{x_1, ..., x_k} | mfml/week-02/05-basis-span-and-dimension |
@@ -259,7 +260,7 @@ link back to those posts.
 | forward substitution | Solving a lower triangular system from the top row down |  | mfml/week-03/07-elementary-matrices-and-lu |
 | matrix decomposition (factorization) | Writing a matrix as a product of simpler matrices |  | mfml/week-04/01-determinants |
 | Cholesky decomposition | A symmetric positive definite matrix written as a lower triangular matrix times its transpose | A = L L^T | mfml/week-04/06-the-cholesky-decomposition |
-| determinant | One number from a square matrix; not 0 exactly when the matrix has an inverse; in 2 by 2, the signed area its columns span (named in mfml/week-01/11-the-inverse-by-gauss-jordan) | det(A), \|A\| | mfml/week-04/01-determinants |
+| determinant | One number from a square matrix; not 0 exactly when the matrix has an inverse; in 2 by 2, the signed area its columns span (the 2 by 2 case, ad - bc, first in mfml/week-01/11-the-inverse-by-gauss-jordan) | det(A), \|A\| | mfml/week-04/01-determinants |
 | minor, cofactor | The determinant left after deleting row i and column j; the minor with the sign (-1)^(i+j) | M_ij, C_ij | mfml/week-04/01-determinants |
 | cofactor expansion | A determinant as the sum of each entry of one row times its cofactor |  | mfml/week-04/01-determinants |
 | full rank | A square n by n matrix of rank n |  | mfml/week-04/02-properties-of-determinants |
