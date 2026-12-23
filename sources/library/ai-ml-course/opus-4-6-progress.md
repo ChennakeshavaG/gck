@@ -197,7 +197,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding
 - [ ] introduction-to-machine-learning/week-03/08-the-words-of-the-textbook
 - [x] introduction-to-machine-learning/week-03/09-linear-regression-the-setup
-- [ ] introduction-to-machine-learning/week-03/10-the-cost-function
+- [x] introduction-to-machine-learning/week-03/10-the-cost-function
 - [ ] introduction-to-machine-learning/week-03: week page and link check
 - [x] introduction-to-machine-learning/week-04/01-finding-the-lowest-point
 - [x] introduction-to-machine-learning/week-04/02-the-closed-form-solution

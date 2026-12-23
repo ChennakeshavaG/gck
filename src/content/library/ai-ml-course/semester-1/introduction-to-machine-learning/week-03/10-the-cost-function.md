@@ -1,131 +1,266 @@
 ---
-title: "[Draft] The cost function"
+title: "The cost function"
 date: 2026-11-14
-description: "A cost function scores a line with one number: half the average squared gap between its predictions and the true values. Training looks for the line with the lowest cost, and for linear regression that cost has a single lowest point."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A single number that says how far a line's predictions are from the true values, and why the formula looks the way it does."
 ---
 
-Linear regression predicts a number with a straight line, $h_\theta(x) = \theta_0 + \theta_1 x$, with intercept $\theta_0$ and slope $\theta_1$ ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). Each pair of values gives a different line, and training has to choose one. To choose, it needs one number that says how far a line's predictions are from the true values. That number is the **cost**, the loss of [Judging a model, and the workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), and the formula that computes it is the **cost function**. Training looks for the line whose cost is lowest.
+A [line](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) in linear regression predicts a number: $h_\theta(x) = \theta_0 + \theta_1 x$, where $\theta_0$ is the intercept and $\theta_1$ is the slope. Each pair of values for those two [parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) gives a different line, and training must choose one. To choose, training needs a single number that says how far a line's predictions are from the true values. That number is the **cost**, the same idea as the [loss](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) from an earlier post. The formula that computes it is the **cost function**. Training looks for the line with the lowest cost.
 
-## The question: which line is best
+Here is the data for the post: six meals at a restaurant, with the total bill in dollars as the input $x$ and the tip in dollars as the target $y$.
 
-Six meals at a restaurant give the data: the total bill and the tip left on it, in dollars. Guess which line fits the dots better, A or B.
+| Meal | Bill | Tip |
+|------|------|-----|
+| 1 | 34 | 5 |
+| 2 | 108 | 17 |
+| 3 | 64 | 11 |
+| 4 | 88 | 8 |
+| 5 | 99 | 14 |
+| 6 | 51 | 5 |
+
+The mean bill is 74 dollars and the mean tip is 10 dollars.
+
+Two candidate lines are drawn through these six points. Line A is solid, and line B is dashed and steeper. Before looking at any numbers: which line fits the tips better?
 
 ```figure
 which
-Six meals, bill against tip. Lines A and B both pass close to the dots, and from the picture alone neither is clearly better.
+Six meals plotted as bill against tip, with line A solid and line B dashed and steeper.
 ```
 
-A is closer to some dots and B to others, so looking cannot settle it. The cost is easiest to build on the tips alone, and it then carries over to lines A and B unchanged.
+Line A passes nearer to four of the six dots (meals 1, 3, 4, and 5), while line B passes nearer to the other two (meals 2 and 6). The eye alone cannot settle it. The lines here, A and B, are lines for the tips in this data, not the lines A through D drawn for the houses in [the post before](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/).
+
+To build the cost step by step, it is easiest to start with the tips alone, without the bill. The result is a formula that works unchanged when the bill is brought back in.
 
 ## Residuals
 
-Without the bill, the only information is the six tips: 5, 17, 11, 8, 14 and 5 dollars. The best single guess for every meal is then their mean, the sum divided by the count ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)): $60 / 6 = 10$ dollars. Of all flat lines, the one at the mean has the lowest sum of squared errors, the score built below. As a hypothesis this is a flat line, $h_\theta(x) = \theta_0$ with $\theta_0 = 10$ and no slope.
+With no bill, the six tips are 5, 17, 11, 8, 14, and 5. One guess that covers every meal is the [mean](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/): $60 / 6 = 10$ dollars. Written as a [hypothesis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), this is the flat line $h_\theta(x) = \theta_0$, with $\theta_0 = 10$ and no slope.
+
+A **residual** is the difference between the true value and the predicted value for one row:
+
+$$
+y - \hat{y}
+$$
+
+Here $y$ is the tip actually left and $\hat{y}$ ("y hat") is the line's prediction. Residuals are also called errors.
+
+For meal 2 the residual is $17 - 10 = +7$: the flat line predicted too little. For meal 1 it is $5 - 10 = -5$: the flat line predicted too much. All six residuals against the flat line at the mean are $-5, +7, +1, -2, +4, -5$.
+
+A positive residual means the line predicted too little. A negative residual means the line predicted too much.
 
 ```figure
 residuals
-Each tip against the flat line at the mean. The ticked line from a dot to the flat line is that meal's residual, written beside it.
+Each tip shown against the flat line at 10 dollars, with its residual drawn beside it as a line with end ticks. In these figures a line with end ticks marks a distance.
 ```
-
-A **residual** is the true value minus the predicted value, $y - \hat{y}$, for one row. Here $y$ is the tip actually left and $\hat{y}$, read "y hat", is the line's prediction. Meal 2 got 17 dollars where the line said 10, so its residual is $17 - 10 = +7$; meal 1 got 5, so its residual is $-5$. A positive residual means the line predicted too little, a negative one too much. Residuals are also called errors. In the figures, a line with end ticks is a distance, with its size written beside it.
 
 ## Why the residuals cannot simply be added
 
-The residuals give six numbers, and a score needs one. The obvious way to get one is to add them up. For the flat line at the mean that gives
+Six numbers need to become one score. The obvious first try is to add them:
 
 $$
 -5 + 7 + 1 - 2 + 4 - 5 = 0
 $$
 
-which would call the line perfect, though it misses meal 2 by 7 dollars. The positive residuals add to 12 and the negative ones to $-12$, so they cancel.
+A sum of zero would call the flat line a perfect fit. It misses meal 2 by 7 dollars. The positive residuals add to 12 and the negative residuals add to $-12$: they cancel exactly, and a plain sum lets misses in opposite directions hide each other.
 
-For a line at the mean they always cancel, whatever the data. Write $y^{(i)}$ for the value in row $i$ (the raised $(i)$ is a row number, not a power), $\bar{y}$ for the mean of the $n$ values, and $\sum$ for a sum over all rows. The residuals add to $\sum (y^{(i)} - \bar{y}) = \sum y^{(i)} - n\bar{y}$; the mean is defined so that $n\bar{y}$ equals the total $\sum y^{(i)}$, so the difference is 0. Other lines can cancel too, such as a line far above the dots on one side and far below them on the other. A plain sum lets misses in opposite directions hide each other.
+This is not a coincidence for the mean. Write $\bar{y}$ ("y bar") for the mean of the $n$ true values, $y^{(i)}$ for the true value in row $i$ (the raised $(i)$ is a row number, not a power), and $\sum$ for adding over all rows. Then:
+
+$$
+\begin{aligned}
+\sum (y^{(i)} - \bar{y})
+  &= \sum y^{(i)} - n\bar{y}
+\end{aligned}
+$$
+
+The mean is defined so that $n\bar{y} = \sum y^{(i)}$, which makes the difference zero. So the residuals around the flat line at the mean always cancel, for any data.
+
+Other lines cancel too: every line that passes through the point of the two means, here $(74, 10)$, has residuals summing to zero regardless of its slope. Such a line could be far too high on one side and far too low on the other, and a plain sum would still score it zero.
 
 ## Squaring: the sum of squared errors
 
+The fix is to square each residual before adding. Squaring removes the sign: $(-5)^2 = 25$ and $7^2 = 49$. A miss in either direction adds a positive amount to the total. The result is the **sum of squared errors (SSE)**:
+
+$$
+\text{SSE} = \sum_{i=1}^{n}
+  ( y^{(i)} - \hat{y}^{(i)} )^2
+$$
+
+The index $i$ counts the $n$ rows. For the flat line at the mean:
+
+$$
+25 + 49 + 1 + 4 + 16 + 25 = 120
+$$
+
+The order matters. Square first, then add: 120. Add first, then square: $0^2 = 0$, the same fault as before.
+
 ```figure
 squares
-Top: the residuals as bars, which add to zero because those above the line cancel those below. Bottom: each residual squared is the area of a square built on it, and no area is negative, so the six add to 120.
+Top, residuals as bars that sum to zero. Bottom, a square built on each residual, all positive, summing to 120.
 ```
 
-Squaring each residual before adding removes the signs: $(-5)^2 = 25$ and $7^2 = 49$, so a miss in either direction adds to the total. The result is the **sum of squared errors** (SSE):
+This is the same score used for [clusters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/): there, the squared distance from each row to its cluster's [centroid](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/); here, the squared distance from each row to the line.
+
+Why squares, and not the absolute value $\lvert y - \hat{y} \rvert$, which also removes the sign? Two reasons favour the usual choice.
+
+First, the square grows faster than the miss itself. A single miss of 4 costs $4^2 = 16$, while two misses of 2 cost $2 \times 4 = 8$. With absolute values both cases cost 4, so there is no distinction. Squaring punishes large misses the most.
+
+Second, $u^2$ is a smooth curve, while $\lvert u \rvert$ has a sharp corner at zero where the slope is undefined. The lowest point of a sum of squares is easier to find with calculus.
+
+The price of squaring is that a single [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) can pull the line a long way towards itself, because its large residual is amplified by the square.
+
+## The mean is the best flat line
+
+Of all flat lines, the flat line at the mean has the lowest sum of squared errors. A quick check with the tips: a flat line at 8 gives an SSE of 144, at 9 it gives 126, at 10 it gives 120, and at 11 it gives 126. The mean, 10, wins.
+
+## The cost function $J$ and its $1/2n$
+
+The cost function divides the SSE by $2n$:
 
 $$
-\text{SSE} = \sum_{i=1}^{n} \left( y^{(i)} - \hat{y}^{(i)} \right)^2
+J(\theta) = \frac{1}{2n}
+  \sum_{i=1}^{n}
+  ( h_\theta(x^{(i)}) - y^{(i)} )^2
 $$
 
-Here $i$ counts through the $n$ rows, $y^{(i)}$ is the true value in row $i$ and $\hat{y}^{(i)}$ is the line's prediction for it. For the flat line at the mean, the SSE is $25 + 49 + 1 + 4 + 16 + 25 = 120$.
+Here $x^{(i)}$ is the input of row $i$, $h_\theta(x^{(i)})$ is the prediction for that row (the same as $\hat{y}^{(i)}$), and $\theta$ stands for all parameters together, here $\theta_0$ and $\theta_1$. $J(\theta)$ is read "J of theta."
 
-The same score measured clusters in [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), with the distance from each row to its cluster's centroid in place of the distance to the line.
+One thing to note about the sign: inside the cost function the order is prediction minus actual, the opposite of a residual. Later posts call this the gap and keep this order. It makes no difference to the cost: $5 - 10 = -5$ and $10 - 5 = 5$ both square to 25.
 
-The absolute value, $|y - \hat{y}|$, would also remove the signs. Squares are the usual choice for two reasons. A square grows faster than the miss: one miss of 4 costs 16, while two misses of 2 cost 8, so large misses are punished most. And $u^2$ is a smooth curve, while $|u|$ has a sharp corner at zero, so the lowest point of a sum of squares is easier to find with calculus. The price is that one outlier ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)) can pull the line a long way towards itself.
-
-## The cost function J and its 1/2n
-
-The cost function of linear regression is the SSE divided by $2n$:
+For the flat line at the mean, with SSE = 120 and $n = 6$:
 
 $$
-J(\theta) = \frac{1}{2n} \sum_{i=1}^{n} \left( h_\theta(x^{(i)}) - y^{(i)} \right)^2
+J = 120 / (2 \times 6) = 120 / 12 = 10
 $$
 
-$x^{(i)}$ is the input in row $i$, so $h_\theta(x^{(i)})$ is the line's prediction for that row, the same as $\hat{y}^{(i)}$. $\theta$ stands for all the parameters together, here $\theta_0$ and $\theta_1$, and $J(\theta)$ is read "J of theta". The difference is written as prediction minus truth, the other way round from a residual; once it is squared, the order makes no difference. For the flat line at the mean, $J = 120 / (2 \times 6) = 120 / 12 = 10$. With two features the line becomes a flat plane, and each residual is the vertical gap from a point to the plane; $J$ is computed the same way.
+The cost is never negative. It reaches zero only when every row lies exactly on the line.
 
-The $1/n$ turns the sum into an average. SSE divided by $n$ is the **mean squared error** (MSE), the cost per row: for the tips, $120 / 6 = 20$. A sum grows with every row added, so without the average a data set of 1,000 rows would usually look worse than one of 10, and costs on different numbers of rows could not be compared.
+When there are two features, the [line becomes a flat plane](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), the residual is the vertical gap from each point to that [plane](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), and $J$ is computed the same way.
 
-The $1/2$ is a convenience for later. Finding the lowest point of $J$ uses its derivative, the rate at which $J$ changes as a parameter changes. The derivative of a square brings down a factor of 2, as $\frac{d}{du}u^2 = 2u$, and the $1/2$ cancels it, so the formulas of week 4 come out without a stray 2.
+### Why divide by $n$
 
-Halving every cost does not change which line costs least, as halving every price does not change which item is cheapest. So SSE, MSE and $J$ all pick the same best line.
+The SSE is a total. It grows with every row that is missed, so a data set of 1,000 rows would usually look worse than one of 10, even if the line fits equally well. Dividing by $n$ turns the total into an average: a cost per row. That average is the **mean squared error (MSE)**. For the tips: $120 / 6 = 20$. Without the average, costs computed on different numbers of rows cannot be compared.
 
-The cost is close to a variance. The **variance** of a column is its standard deviation squared, $\sigma^2$ ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)): the average squared distance from its mean, here dividing by $n$ (the sample variance divides by $n - 1$). The MSE of the flat line is exactly that average, so the variance of the tips is 20 and $J = 10$ is half of it. For any other line the MSE is the same average measured from the line: the spread of the dots around it. Many machine learning methods come down in the same way to a few quantities met already: distance, variance, standard deviation and correlation.
+### Why the extra $1/2$
 
-> **The cost function and activation functions.** A neural network, a model built from many layers of simple connected units, also contains functions, called activation functions, but they do a different job. An activation function is part of the model: it shapes the output of each unit before that output is passed on. The cost function sits outside the model and scores the model's predictions against the true values, as $J$ does here. Choosing parameters by their cost carries over unchanged: a neural network is also trained by choosing the weights that make a cost function as small as possible, only with a different model in place of $h_\theta(x)$, and often a different cost.
+The lowest point of $J$ is found with the derivative, the rate at which $J$ changes as a parameter changes. The derivative of a square brings down a 2: $\frac{d}{du}u^2 = 2u$. The half in front of the sum cancels that 2, leaving no stray 2 in the formulas of [week 4](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/).
+
+Does the half change which line wins? No. Every cost is halved, like every price in a shop being halved: the cheapest item stays the cheapest. For the same data, SSE, MSE, and $J$ all pick the same best line. $J$ is half the MSE. Some textbooks and programs leave the half out, so a cost is twice as large, but the best line is the same.
+
+### By hand, for any line
+
+Computing the cost takes five steps.
+
+1. Predict every row.
+2. Compute the residual for every row.
+3. Square each residual.
+4. Add the squares (this is the SSE).
+5. Divide by $2n$ (twice the number of rows).
+
+Common slips: dividing by $n$ only, adding before squaring, or keeping a minus sign after squaring.
+
+### Is the cost a variance?
+
+Close. The [variance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) of a column is the [standard deviation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) squared, $\sigma^2$: the average squared distance from the mean, dividing by $n$ here (sample variance divides by $n - 1$).
+
+The MSE of the flat line at the mean is exactly that. The variance of the tips is 20, and $J = 10$ is half of it. For any other line the MSE is the same kind of average, measured from the line in place of the mean: it captures how much the dots spread around the line.
+
+Many machine learning methods come down to a few quantities already met: distance, variance, standard deviation, and correlation.
+
+> **The cost function and activation functions.** Is the cost function the same thing as the functions inside a neural network? No. A neural network is a model of many layers of connected units, and an [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) is part of the model: it shapes the output of a unit before it is passed on. The cost function sits outside the model and scores its predictions against the true values. What carries over is the idea: a neural network too is trained by choosing weights that make a cost as small as possible, with a different model in place of $h_\theta(x)$ and often a different cost.
 
 ## A full example with a feature: bill and tip
 
-With the bill as the input $x$, line A predicts the tip as $\hat{y} = 0.1462x - 0.8188$. Its slope, $\theta_1 = 0.1462$, is about 15 cents of tip for each dollar of bill, and its intercept is $\theta_0 = -0.8188$. For meal 1, with a bill of 34 dollars, the prediction is $0.1462 \times 34 - 0.8188 = 4.15$ and the residual is $5 - 4.15 = 0.85$.
+Line A is $\hat{y} = 0.1462x - 0.8188$. Its slope $\theta_1 = 0.1462$ means about 15 cents of tip per dollar of bill, and its intercept is $\theta_0 = -0.8188$.
+
+Take meal 1, with a bill of 34 dollars:
+
+$$
+\begin{aligned}
+\hat{y} &= 0.1462 \times 34 - 0.8188 \\
+        &= 4.15
+\end{aligned}
+$$
+
+The residual is $5 - 4.15 = 0.85$, and its square is $0.72$.
+
+The figure below shows every row worked out the same way.
 
 ```figure
 bill
-Line A, worked for every meal. The residuals add to zero again (before rounding), and the squares add to 30.10, so line A costs 2.51.
+Line A applied to all six meals: predicted tip, residual, and squared residual for each, with the SSE and cost at the bottom.
 ```
 
-Line A costs 2.51, against 10 for the flat line at the mean, so knowing the bill cuts the cost to a quarter. Its residuals add to zero, as the flat line's did, so a plain sum would have scored the two lines the same. Computed without rounding the predictions, the SSE is 30.07, and $J$ is still 2.51.
+The residuals add to zero before rounding, because line A passes through the point of the two means, $(74, 10)$. A plain sum would score line A and the flat line at the mean the same.
 
-Line B, $\hat{y} = 0.2x - 5$, worked the same way, has residuals 3.2, 0.4, 3.2, $-4.6$, $-0.8$ and $-0.2$, an SSE of 42.48 and a cost of $42.48 / 12 = 3.54$. So line A fits better than line B. Line A's $\theta_0$ and $\theta_1$ are those of the lowest-cost line for these six meals, rounded to four decimal places; how they are found is taught in week 4.
+One meal gives more than half the SSE: meal 4 contributes 16.40 out of 30.10. This is squaring at work, amplifying the largest miss. With unrounded predictions the SSE is 30.07, but $J$ rounds to the same 2.51.
 
-## J as a curve: one line, one point
+The cost of line A is $J = 30.10 / 12 = 2.51$. Compared with $J = 10$ for the flat line at the mean, the bill cuts the cost to about a quarter.
 
-$h_\theta(x)$ and $J(\theta)$ are functions of different things. For a fixed $\theta$, $h_\theta(x)$ takes an input $x$ and gives a prediction. $J$ holds the data fixed and takes the parameters: each line gives one cost, so every line is one point on a graph of $J$ against $\theta$. In software terms, $J$ is a benchmark: it runs the fixed set of training rows under one configuration $\theta$ and reports one number.
+### Line B
 
-To draw that graph on paper, only one parameter may vary. Take three rows, $(1, 1)$, $(2, 2)$ and $(3, 3)$. They lie on a line that gives $y = 0$ when $x = 0$, and $\theta_0$ is the value of $y$ at $x = 0$, so the data puts the intercept at $\theta_0 = 0$. Fix it there, so that every line passes through the origin and $h_\theta(x) = \theta_1 x$. With $n = 3$ the factor in front is $1 / (2 \times 3) = 1/6$. Work out $J$ for slope 0 before looking at the last row of the figure.
+Line B is $\hat{y} = 0.2x - 5$. Before reading on, try working out the cost yourself with the five steps.
+
+The predictions are 1.8, 16.6, 7.8, 12.6, 14.8, and 5.2. The residuals are $3.2, 0.4, 3.2, -4.6, -0.8, -0.2$. The squares are 10.24, 0.16, 10.24, 21.16, 0.64, and 0.04. The SSE is 42.48.
+
+$$
+J = 42.48 / 12 = 3.54
+$$
+
+Line A costs 2.51 and line B costs 3.54, so line A fits these six meals better. That is the answer to the opening guess.
+
+Line A is the lowest-cost line for these six meals, apart from rounding: its slope is rounded to four decimal places, and its intercept is worked out from that rounded slope, $10 - 0.1462 \times 74 = -0.8188$. Without rounding, the intercept of the best line is $-0.8203$, and the cost is still 2.51. How those parameters are found is the subject of week 4.
+
+## $J$ as a curve: one line, one point
+
+The [hypothesis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) $h_\theta(x)$ and the cost $J(\theta)$ are functions of different things. The hypothesis takes $\theta$ as fixed and varies the input $x$ to produce a prediction. The cost takes the data as fixed and varies the parameters to produce a single number. So every line in the [hypothesis space](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) maps to exactly one point on a graph of $J$ against $\theta$.
+
+If you have benchmarked software, the idea is the same: the training rows are a fixed workload, each configuration $\theta$ is a run, and the cost is the number reported.
+
+To draw $J$ on paper, only one parameter can vary. Take three rows: $(1, 1)$, $(2, 2)$, $(3, 3)$. All three lie on a line that passes through the origin with slope 1. Hold the intercept at $\theta_0 = 0$, so every candidate line goes through the origin: $h_\theta(x) = \theta_1 x$. With $n = 3$ the factor out front is $1/(2 \times 3) = 1/6$.
+
+**Slope 1.** Predictions: 1, 2, 3. Every difference is 0, so $J = 0$.
+
+**Slope 0.5.** Predictions: 0.5, 1, 1.5.
+
+$$
+\begin{aligned}
+J(0.5) &= \tfrac{1}{6}
+  [(0.5 - 1)^2 \\
+  &\quad+ (1 - 2)^2 \\
+  &\quad+ (1.5 - 3)^2] \\
+  &= \tfrac{1}{6}
+  (0.25 + 1 + 2.25) \\
+  &= 3.5/6 \approx 0.58
+\end{aligned}
+$$
+
+**Slope 0.** The line is flat along the $x$-axis, predicting 0 for every row. What is the cost before you look at the answer?
+
+$$
+J = (1 + 4 + 9)/6 = 14/6 \approx 2.33
+$$
 
 ```figure
 panels
-Three slopes, three costs. Each row draws a line on the left and its cost as a filled point on the right; points from earlier rows stay, hollow. In the last row a dashed curve joins the costs of every slope.
+Three rows, each showing a line on the left and its cost as a point on the right. Points from earlier rows stay, hollow. The last row adds a dashed U through the costs of every slope.
 ```
 
-For slope 0.5 the predictions are 0.5, 1 and 1.5, and
+The whole curve can be written as one formula. For this data each prediction is $\theta_1 x$ and the true value is $x$, so the difference is $(\theta_1 - 1)x$.
 
 $$
 \begin{aligned}
-J(0.5) &= \tfrac{1}{6}\left[ (0.5 - 1)^2 + (1 - 2)^2 \right. \\
-&\qquad \left. + \, (1.5 - 3)^2 \right] \\
-&= \tfrac{1}{6}(0.25 + 1 + 2.25) \\
-&= \tfrac{3.5}{6} \approx 0.58
+J(\theta_1) &= \tfrac{1}{6}
+  (\theta_1 - 1)^2
+  (1 + 4 + 9) \\
+  &= \tfrac{7}{3}
+  (\theta_1 - 1)^2
 \end{aligned}
 $$
 
-The whole curve can be written down. With slope $\theta_1$, the prediction for a row is $\theta_1 x$ and the true value is $x$, so each difference is $(\theta_1 - 1)x$. Squaring and adding over $x = 1, 2, 3$ gives
+This is a parabola: a U shape, lowest at $\theta_1 = 1$ and symmetric about it. A slope of 1.5 costs about 0.58, the same as a slope of 0.5, because both are the same distance from the best slope.
 
-$$
-\begin{aligned}
-J(\theta_1) &= \tfrac{1}{6} (\theta_1 - 1)^2 (1 + 4 + 9) \\
-&= \tfrac{7}{3} (\theta_1 - 1)^2
-\end{aligned}
-$$
+The demo below shows the same three rows. On the left is the line with its residuals; on the right, a dot on the $J$ graph for each slope you try. Drag the slider, or use the "less" and "more" buttons, to sweep the slope from $-0.5$ to 2.5. The "clear" button removes the earlier dots.
 
-This is a parabola, a U, with its lowest point at $\theta_1 = 1$. It is symmetric about that point: slope 1.5 costs 0.58, the same as slope 0.5.
-
-The demo below draws the same three rows. Drag along the track, or tap "less" and "more", to change the slope. Each slope tried leaves a dot on the $J$ graph, so the U appears as the slope moves; "clear" removes the dots. Predict the cost at slope 2 before trying it.
+Before trying it: what is the cost at slope 2?
 
 ```js canvas title="One line, one point on J" size=340x316 hide-code
 // Three rows, (1, 1), (2, 2) and (3, 3), and a line through the origin,
@@ -222,6 +357,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 // A horizontal axis from x0 to x1 at height y0, and a vertical one at xv.
 function axes(x0, x1, y0, y1, xv) {
@@ -331,65 +467,108 @@ function draw() {
 draw();
 ```
 
-Slope 2 costs 2.33, the same as slope 0: a line too steep misses by as much as a line equally too flat.
+At slope 2 the cost is about 2.33, the same as at slope 0. Too steep by 1 misses by exactly as much as too flat by 1.
 
 ## The lowest point is the best line
 
-The goal of training is written
+The goal of training, in one line:
 
 $$
-\min_{\theta_0, \theta_1} J(\theta_0, \theta_1)
+\min_{\theta_0, \theta_1}
+  J(\theta_0, \theta_1)
 $$
 
-which is read "the smallest value of $J$ over all choices of $\theta_0$ and $\theta_1$". The parameters that reach it give the best fit line. Fitting a line by making the sum of squared errors as small as possible is called the method of **least squares**. In the three-row example the answer is $\theta_1 = 1$ with $J = 0$. For real data the lowest cost is almost always above zero, because real points rarely all lie on one straight line.
+Read this as "the smallest value of $J$ over all choices of $\theta_0$ and $\theta_1$." The parameters that reach it give the best-fit line.
 
-The four parts of linear regression, side by side:
+The lowest cost is wanted, never the highest, because the cost measures how wrong a line is.
 
-| Part | In linear regression |
-| --- | --- |
-| Hypothesis | $h_\theta(x) = \theta_0 + \theta_1 x$, the line |
-| Parameters | $\theta_0$ and $\theta_1$, learned in training |
-| Cost function | $J(\theta_0, \theta_1)$, the SSE divided by $2n$ |
-| Goal | the $\theta_0$ and $\theta_1$ with the lowest $J$ |
+**Least squares** is the name for fitting by making the sum of squared errors as small as possible. In the three-row example, the lowest cost was $J = 0$ at slope 1. With real data the lowest cost is almost always above zero, because real points rarely all fall exactly on one line.
+
+Here is a summary of the four parts that make up linear regression so far.
+
+| Part | What it is |
+|------|------------|
+| Hypothesis | $h_\theta(x) = \theta_0 + \theta_1 x$ |
+| Parameters | $\theta_0$, $\theta_1$, learned in training |
+| Cost | $J(\theta_0, \theta_1)$, the SSE divided by $2n$ |
+| Goal | The $\theta_0$ and $\theta_1$ with the lowest $J$ |
+
+### Convex
+
+A **convex** function is one where the straight segment between any two points on its graph lies on or above the graph. Its graph is a single bowl with no other dips.
+
+On a convex curve, a point where every small step leads uphill is the lowest point of all: the **global minimum**.
+
+A function that is not convex can have a higher dip called a **local minimum**. A search that stops once every small step leads uphill can get stuck there, never reaching the true bottom.
 
 ```figure
 bowl
-A convex curve has one lowest point. A curve that is not convex can have a dip that is higher than the lowest point, where every small step leads uphill.
+Left, a convex curve with one lowest point. Right, a non-convex curve with the global minimum and a higher dip.
 ```
 
-A function is **convex** when the straight segment between any two points of its graph lies on or above the graph. Its graph is then one bowl with no other dips, so a point from which every direction leads uphill is the lowest point of all, the **global minimum**. A curve that is not convex can have a higher dip, called a **local minimum**, where a search that stops once every step leads uphill can get stuck.
+The cost of linear regression with squared errors is convex, for any data and any number of features. When both $\theta_0$ and $\theta_1$ are free to vary, the graph of $J$ is a bowl-shaped surface over the $(\theta_0, \theta_1)$ plane, with no higher dips.
 
-The cost of linear regression with squared errors is convex. With both $\theta_0$ and $\theta_1$ free, $J$ is a bowl-shaped surface over the plane of $(\theta_0, \theta_1)$ values, and it still has one lowest point: the line that training looks for.
+For a line with one feature there is exactly one lowest point, and therefore one best line, as long as the $x$ values are not all the same. If every bill were 50 dollars, many different lines would tie for the lowest cost.
 
 ## What comes next
 
-Two methods find the lowest point of $J$: the **closed form solution** and **gradient descent**. For a straight line both find the same $\theta_0$ and $\theta_1$ (gradient descent to as many decimal places as wanted), and week 4 teaches how each one works. Week 4 also uses the sign of the slope of $J$, positive or negative, to tell which way to move a parameter to get closer to the lowest point.
+Two methods find the lowest point of $J$. The [closed-form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) is a formula that computes the answer directly. [Gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) takes small steps downhill. For a line, both find the same $\theta_0$ and $\theta_1$ when there is one best line; gradient descent reaches as many decimal places as wanted, given a suitable step size.
+
+Week 4 also covers how the [sign of the slope of the cost curve, positive or negative, tells which way to move a parameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/).
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|--------|---------------------------------|
+| $y^{(i)}$ | "y i", true value in row $i$ |
+| $\hat{y}^{(i)}$ | "y hat i", prediction for row $i$, same as $h_\theta(x^{(i)})$ |
+| $\bar{y}$ | "y bar", mean of the true values |
+| $n$ | "n", number of rows |
+| $\sum$ | "sum", add over all rows |
+| SSE | "S S E", sum of squared errors |
+| MSE | "M S E", mean squared error, SSE divided by $n$ |
+| $J(\theta)$ | "J of theta", cost, SSE divided by $2n$ |
+| $\min$ | "min", the smallest value over all choices |
 
 ## What to remember
 
-- A residual is the true value minus the predicted value, $y - \hat{y}$, one for each row.
-- Residuals cannot simply be added: misses in opposite directions cancel, and around the mean they always add to zero.
-- The sum of squared errors squares each residual, then adds. $J(\theta) = \text{SSE} / 2n$, which is the mean squared error divided by 2. The $1/n$ makes it a cost per row; the $1/2$ cancels a 2 in later calculus. Neither changes which line is best.
-- $J$ is a function of the parameters with the data held fixed. Each line is one point on its graph.
-- For linear regression $J$ is convex: one bowl, one lowest point, and that point is the best fit line.
+- Residual = true minus predicted, $y - \hat{y}$, one per row.
+- Not simply added: opposite misses cancel. Around the mean, always zero.
+- SSE: square each, then add. $J = \text{SSE} / 2n$ = half the MSE. Dividing by $n$ gives a cost per row. The $1/2$ cancels a 2 in later calculus. Neither changes which line is best.
+- $J$ is a function of the parameters, with the data fixed. Each line maps to one point on its graph.
+- Linear regression with squared errors: $J$ is convex, one bowl, no higher dips. The lowest point is the best-fit line.
 
 ## Test yourself
 
-1. The line $\hat{y} = 2 + x$ is fitted to the rows $(1, 4)$, $(2, 3)$ and $(3, 6)$. Find the residuals, the SSE and $J$.
-2. A line has residuals 3, $-3$, 3 and $-3$. What do they add to, and what is the SSE? What does the plain sum hide?
-3. A line has an SSE of 48 on 8 rows. What are its MSE and $J$? If every row is copied once, making 16 rows, which of SSE, MSE and $J$ change for the same line?
-4. Draw from memory the $J$ curve for the rows $(1, 1)$, $(2, 2)$ and $(3, 3)$ with $\theta_0 = 0$. Mark slopes 0, 0.5, 1 and 1.5 with their costs.
-5. In [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), the SSE scored clusters. What plays the part of the line there?
-6. A model with many parameters reaches $J = 0$ on its training rows. Does that show it is a good model?
+1. Line $\hat{y} = 2 + x$, rows $(1, 4)$, $(2, 3)$, $(3, 6)$. What are the residuals, the SSE, and $J$?
+
+2. Residuals $3, -3, 3, -3$. What is their sum? What is the SSE? What does the plain sum hide?
+
+3. SSE is 48 on 8 rows. What are the MSE and $J$? Now every row is copied once, giving 16 rows with the same line. Which of SSE, MSE, and $J$ change?
+
+4. Draw from memory the $J$ curve for $(1, 1)$, $(2, 2)$, $(3, 3)$ with $\theta_0 = 0$. Mark slopes 0, 0.5, 1, and 1.5 with their costs.
+
+5. SSE scored [clusters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) in an earlier post. What plays the part of the line there?
+
+6. A model with many parameters has $J = 0$ on its training rows. Is it a good model?
+
+7. Rows $(0, 2)$, $(1, 3)$, $(2, 4)$, $(4, 10)$. Line P: $\hat{y} = 1 + 2x$. Line Q: $\hat{y} = 3 + x$. Find the sum of residuals and $J$ for each. Which fits better, and what would the plain sum have said?
 
 > **Answers.**
 >
-> 1. The predictions are 3, 4 and 5, so the residuals are 1, $-1$ and 1. The SSE is $1 + 1 + 1 = 3$, and $J = 3 / (2 \times 3) = 0.5$.
-> 2. They add to 0. The SSE is $9 + 9 + 9 + 9 = 36$. The sum hides a miss of 3 on every row.
-> 3. MSE $= 48 / 8 = 6$ and $J = 48 / 16 = 3$. With the rows copied, the SSE doubles to 96, while MSE and $J$ stay at 6 and 3: they are averages per row.
-> 4. A U with its bottom at slope 1: slope 0 costs 2.33, 0.5 costs 0.58, 1 costs 0 and 1.5 costs 0.58. The formula is $J = \frac{7}{3}(\theta_1 - 1)^2$.
-> 5. The centroid of each cluster: SSE adds the squared distance from each row to its centroid, where here it adds the squared distance to the line.
-> 6. No. A model can fit its training rows exactly and still be wrong on new rows, which is overfitting ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Its cost on rows kept out of training shows how good it is.
+> 1. Predictions 3, 4, 5. Residuals $1, -1, 1$. SSE = 3. $J = 3 / (2 \times 3) = 0.5$.
+>
+> 2. Sum is 0. SSE is $9 \times 4 = 36$. The plain sum hides that every row is missed by 3.
+>
+> 3. MSE = $48 / 8 = 6$. $J = 48 / 16 = 3$. With 16 rows the SSE doubles to 96. MSE and $J$ stay the same, because they are averages per row.
+>
+> 4. A U with its bottom at slope 1. Costs: 2.33, 0.58, 0, 0.58. The curve is $J = \frac{7}{3}(\theta_1 - 1)^2$.
+>
+> 5. The centroid of each cluster: the SSE is the sum of squared distances from each row to its centroid.
+>
+> 6. Not necessarily. The model can fit the training rows exactly and still be wrong on new rows. That is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). The cost on rows kept out of training shows how good the model really is.
+>
+> 7. P: predictions 1, 3, 5, 9. Residuals $1, 0, -1, 1$. Sum = 1. SSE = 3. $J = 3/8 = 0.375$. Q: predictions 3, 4, 5, 7. Residuals $-1, -1, -1, 3$. Sum = 0. SSE = 12. $J = 12/8 = 1.5$. P fits better. The plain sum would have picked Q, because its sum is 0.
 
 ## Figures
 
@@ -401,15 +580,15 @@ Two methods find the lowest point of $J$: the **closed form solution** and **gra
   <text class="fig-note" x="32" y="99.0" text-anchor="end">10</text>
   <path class="fig-line" d="M36 20.0 H40"/>
   <text class="fig-note" x="32" y="24.0" text-anchor="end">20</text>
-  <text class="fig-note" x="32" y="174.0" text-anchor="end">0</text>
+  <text class="fig-note" x="32" y="171.0" text-anchor="end">0</text>
   <path class="fig-line" d="M40 170.0 V174.0"/>
-  <text class="fig-note" x="40" y="186.0" text-anchor="middle">20</text>
+  <text class="fig-note" x="38" y="187.0" text-anchor="start">20</text>
   <path class="fig-line" d="M90.0 170.0 V174.0"/>
   <text class="fig-note" x="90.0" y="186.0" text-anchor="middle">40</text>
   <path class="fig-line" d="M190.0 170.0 V174.0"/>
   <text class="fig-note" x="190.0" y="186.0" text-anchor="middle">80</text>
   <path class="fig-line" d="M290.0 170.0 V174.0"/>
-  <text class="fig-note" x="290.0" y="186.0" text-anchor="middle">120</text>
+  <text class="fig-note" x="296" y="186.0" text-anchor="end">120</text>
   <text class="fig-note" x="46" y="18">tip ($)</text>
   <text class="fig-note" x="292" y="164.0" text-anchor="end">bill ($)</text>
   <path class="fig-line" d="M60.0 145.4 L280.0 48.9"/>
@@ -458,7 +637,7 @@ Two methods find the lowest point of $J$: the **closed form solution** and **gra
   <text class="fig-text" x="242" y="78.0">+4</text>
   <circle class="residuals-dot" cx="226" cy="57.0" r="3.5"/>
   <path class="fig-line" d="M277 133.5 H283 M280 133.5 V91.0 M277 91.0 H283"/>
-  <text class="fig-text" x="286" y="116.25">−5</text>
+  <text class="fig-text" x="274" y="116.25" text-anchor="end">−5</text>
   <circle class="residuals-dot" cx="270" cy="133.5" r="3.5"/>
 </svg>
 ```
@@ -574,7 +753,7 @@ Two methods find the lowest point of $J$: the **closed form solution** and **gra
   <path class="fig-line" d="M170.0 60 H173.0"/>
   <text class="fig-note" x="167.0" y="64" text-anchor="end">2</text>
   <circle class="panels-j" cx="219.0" cy="108.0" r="4"/>
-  <text class="fig-note" x="34" y="30.4">y</text>
+  <text class="fig-note" x="34" y="37">y</text>
   <text class="fig-note" x="113.6" y="112">x</text>
   <text class="fig-note" x="179.0" y="30.4">J</text>
   <text class="fig-note" x="288.0" y="102" text-anchor="end">slope</text>
