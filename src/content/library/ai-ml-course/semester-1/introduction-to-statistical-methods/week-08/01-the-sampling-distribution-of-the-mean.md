@@ -146,7 +146,7 @@ The first rule holds for any random sample where each member of the population i
 
 The second rule needs independent draws and a finite $\sigma$. Sampling with replacement gives independent draws. Sampling without replacement from a population much larger than the sample comes very close, so the rule is used there too (a common rule of thumb: the sample should be under 5% of the population).
 
-Without replacement from a small population, the standard error is smaller than $\frac{\sigma}{\sqrt n}$; a correction factor for that case is covered in a later post. You can check with our first example: draw from 2, 4, 6 without replacement, and the possible samples of two are (2, 4), (2, 6), (4, 2), (4, 6), (6, 2), (6, 4), giving means 3, 4, 3, 5, 4, 5. The mean of those is still 4, but the variance is $\frac{2}{3}$, not $\frac{4}{3}$.
+Without replacement from a small population, the standard error is smaller than $\frac{\sigma}{\sqrt n}$; a correction factor for that case is covered in [a later post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/). You can check with our first example: draw from 2, 4, 6 without replacement, and the possible samples of two are (2, 4), (2, 6), (4, 2), (4, 6), (6, 2), (6, 4), giving means 3, 4, 3, 5, 4, 5. The mean of those is still 4, but the variance is $\frac{2}{3}$, not $\frac{4}{3}$.
 
 Under these conditions, both rules hold for any shape of population and any sample size, even $n = 2$. Neither rule says anything about the means being normally distributed.
 

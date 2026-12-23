@@ -249,7 +249,7 @@ The table below summarizes the same logic. It assumes $\sigma$ is known and the 
 | roughly symmetric, no far-out values, $n < 30$ | roughly normal | with care |
 | skewed or unknown, $n < 30$ | not known | no |
 
-The last column says whether you can work out chances for $\bar X$ from the normal curve, with a [$z$ score](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table/). How to do that is the subject of the next post, on probabilities for a sample mean.
+The last column says whether you can work out chances for $\bar X$ from the normal curve, with a [$z$ score](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table/). How to do that is the subject of the next post, on [probabilities for a sample mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean/).
 
 In every row, the centre is $\mu$ and the [standard error](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean/) is $\sigma / \sqrt{n}$. Those hold for any $n$.
 
