@@ -1,165 +1,330 @@
 ---
-title: "[Draft] What a hidden layer adds: learned features and the bend"
+title: "What a hidden layer adds: learned features and the bend"
 date: 2026-12-06
-description: "A hidden layer gives every input new coordinates: weighted sums, bent by an activation function. Without the bend, stacked layers collapse into one. With it, the network learns its own non-linear features, where polynomial and Gaussian features have to be chosen by hand."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A hidden layer gives a network two things a single neuron cannot have: features it learns for itself, and a non-linear bend between layers."
 ---
 
-A single neuron computes a weighted sum of its inputs and passes it through an activation function, so it can only draw one straight boundary. Five weeks of this subject built and trained such neurons. A network with hidden layers adds two things: features that the network computes and learns for itself, and a bend between one layer and the next. Both are easiest to see next to the hand-made features of polynomial regression.
-
-## Where this week sits
+So far every model we have trained has been a single layer of weights. Week 5 gave us several output neurons, but still no hidden layer. Week 2's XOR network had one, with weights [set by hand, not learned](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/). This week, every weight of every layer is found from data, [worked by hand from the next post on](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/).
 
 ```figure
 course
-The first five weeks built and trained one neuron at a time. This week adds hidden layers and trains them.
+The first six weeks, with weeks one through five done and week six highlighted.
 ```
 
-Weeks 1 to 5 covered the perceptron and how it learns, why it cannot compute XOR, code that trains one neuron ([The perceptron rule against gradient descent, and one neuron trained in TensorFlow](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/)), and the loss and output activation for each task: squared error for regression, the sigmoid with binary cross-entropy for two classes, softmax with categorical cross-entropy for many ([Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). None of those models had a hidden layer with learned weights; the XOR network of week 2 had its weights set by hand. This week finds every weight of every layer from data, worked by hand from [One neuron trained by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/) on.
+The five weeks before this one covered the perceptron and how it learns, why it cannot compute XOR, and [code that trains one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/05-perceptron-rule-and-the-auto-mpg-notebook/). Along the way, each task got its own output activation and loss:
+
+| Task | Output activation, then loss |
+| --- | --- |
+| A number | identity (none), squared error |
+| Two classes | sigmoid, binary cross-entropy |
+| Many classes | [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), categorical cross-entropy |
+
+A single neuron computes a weighted sum of its inputs, then an activation function. With the usual activations (step, sigmoid, tanh, ReLU) it can draw one straight boundary at most.
+
+What a hidden layer adds is the subject of this post: two things a single layer of weights cannot give you. One is a set of features the network computes and learns for itself. The other is a bend between one layer and the next. Both are easiest to see beside the features a person makes by hand in polynomial regression.
 
 ## The deep feedforward network
 
+A network with one or more [hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) between its input and output is called a [**multi-layer perceptron**](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) (MLP). A single perceptron has none. Each hidden and output node adds a [bias](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/), a weight on an extra input that is always 1.
+
+A **deep feedforward network** (DFNN) is a neural network with one or more hidden layers between input and output, where information flows forward through non-linear transformations. [Feedforward](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) means values move one way, from input to output.
+
+The word "deep" shows up in two ways. DFNN is the name of the whole family: one hidden layer already fits. But "deep" on its own means more than one hidden layer. A network with just one hidden layer is usually called [shallow](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/). The [depth](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), counted exactly, is the number of layers that compute: hidden layers plus the output layer. Some sources, and many people in speech, count hidden layers only, which is one less.
+
 ```figure
 dfnn
-Two hidden layers between the input and the output. Each layer is a function of the one before, so the output is a function of a function of a function of the input.
+A deep feedforward network with three inputs, two hidden layers of four nodes each, and one output. Under each layer is what it computes, and at the bottom the whole chain.
 ```
 
-As [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) defined it, a network with one or more hidden layers between the input and the output is a multi-layer perceptron (MLP); a perceptron has none. Each node also adds a bias, which is drawn as a weight on an extra input that is always 1 ([From a brain cell to an artificial neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/)).
+The first hidden layer reads only the input: $h_1 = f(x)$. The second reads only the first: $h_2 = f(h_1)$. The output reads the second: $\hat{y} = f(h_2)$. Each is put into the next:
 
-A **deep feedforward network** (DFNN) is a neural network with one or more hidden layers between the input and output layers, in which information flows forward through non-linear transformations. Feedforward means the values move one way, from the input to the output. The more hidden layers, the deeper the network. A network with one hidden layer fits this definition but is usually called shallow: the name covers the whole family, while "deep" on its own means more than one hidden layer. Counted exactly, depth is the number of layers that compute, the hidden layers and the output layer ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). Some sources, and most people when speaking, count only the hidden layers, which gives one less.
+$$
+\hat{y} = f(f(f(x)))
+$$
 
-The first hidden layer reads only the input, so its values are a function of the input: $h_1 = f(x)$. The second reads only the first, $h_2 = f(h_1)$, and the output reads the second, $\hat{y} = f(h_2)$. Putting each into the next gives $\hat{y} = f(f(f(x)))$. Here $x$, $h_1$ and $h_2$ are lists of values, one per node, and each $f$ stands for one layer's own weighted sums and activation function: three different functions written with one letter.
+Here $x$, $h_1$, $h_2$ are lists of values, one per node in their layer. Each $f$ is one layer's own weighted sums and activation. These are three different functions written with one letter, loose shorthand. With numbers: $\hat{y} = f_3(f_2(f_1(x)))$. The network in the figure has two hidden layers, depth 3, and counts as deep.
 
 ## Without a bend, layers collapse
 
-Two layers that only compute weighted sums add up to one. With $h = 2x + 1$ and $\hat{y} = 3h - 4$, putting the first into the second gives $\hat{y} = 6x - 1$, a single neuron ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) works this through). However many such layers are stacked, the network draws one straight boundary, while many relationships are not straight: from pixels to the object in an image, from words to sentiment, from symptoms to the chance of a disease. XOR is the smallest case. A non-linear activation function between layers stops the collapse.
-
-A function $f$ is **linear** when
+Two layers of weighted sums only are the same as one. Take $h = 2x + 1$ and $\hat{y} = 3h - 4$:
 
 $$
-f(a x_1 + b x_2) = a f(x_1) + b f(x_2)
+\hat{y} = 3(2x + 1) - 4 = 6x - 1
 $$
 
-holds for every pair of numbers $a, b$ and every pair of inputs $x_1, x_2$. It is **non-linear** when the equality fails for at least one choice. One failing case is enough to show that a function is non-linear. Read the other way round ("not equal for every choice"), no function at all would count as non-linear, since with $a = 1$ and $b = 0$ both sides are $f(x_1)$.
+A single neuron [computes $6x - 1$](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). Any number of such layers stacked this way still give at most one straight boundary for a two-class output. Many relationships are not straight: pixels to the object in an image, words to sentiment, symptoms to the chance of a disease. [XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) is the smallest case. What stops the collapse is a non-linear activation between the layers.
 
-The quickest test takes $a = b = 1$ and $x_1 = x_2 = 1$, and compares $f(1 + 1)$ with $f(1) + f(1)$.
+### What "linear" and "non-linear" mean
+
+A function $f$ is **linear** when this holds for every pair of numbers $a$, $b$ and every pair of inputs $x_1$, $x_2$:
+
+$$
+\begin{aligned}
+f(a x_1 + b x_2)
+&= a\, f(x_1) \\
+&\quad + b\, f(x_2)
+\end{aligned}
+$$
+
+In this test only, $x_1$ and $x_2$ are any two inputs to $f$, and $a$ and $b$ are any two plain numbers. The $b$ here is not a bias.
+
+**Non-linear** means the equality fails for at least one choice of $a$, $b$, $x_1$, $x_2$. One failing case is enough. The definition does not say "fails for every choice" because with $a = 1$ and $b = 0$ both sides are $f(x_1)$ for any function, and nothing would ever count as non-linear.
+
+The quickest test: set $a = b = 1$ and $x_1 = x_2 = 1$. Then compare $f(1 + 1)$ with $f(1) + f(1)$. If they differ, the function is non-linear. If they match, that one case proves nothing by itself.
 
 ```figure
 check
-The test f(1 + 1) against f(1) + f(1). On the straight line the two land on the same spot. For the sigmoid, f(1) + f(1), the ring, is 0.581 above f(2).
+Two plots. The straight line 0.5x, where f(2) and f(1) + f(1) land on the same spot. The sigmoid, where f(1) + f(1) is 0.581 above f(2).
 ```
 
-For $f(x) = 0.5x$ both sides are 1, and the equality holds for every choice, since
+Recall that $\sigma(z) = 1/(1 + e^{-z})$ and $\text{ReLU}(z) = \max(0, z)$. For the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), $\sigma(1) = 0.731$.
+
+| $f$ | The two sides |
+| --- | --- |
+| $0.5x$ | $f(2) = 1$ and $f(1) + f(1) = 1$: equal |
+| sigmoid | $\sigma(2) = 0.881$ but $\sigma(1) + \sigma(1) = 1.462$: non-linear |
+| [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) | $f(0) = 0$ but $f(-1) + f(1) = 1$: non-linear |
+
+ReLU passes the test at $x_1 = x_2 = 1$ (both on the same side of its corner, $2 = 1 + 1$). With $a = b = 1$, exposing the non-linearity takes inputs on different sides of the corner, like $-1$ and $1$.
+
+The function $0.5x$ is linear for every choice, not only the one above:
 
 $$
-0.5(ax_1 + bx_2) = a(0.5x_1) + b(0.5x_2)
+\begin{aligned}
+&0.5(ax_1 + bx_2) \\
+&= a(0.5\,x_1) + b(0.5\,x_2)
+\end{aligned}
 $$
 
-For the sigmoid $\sigma(z) = 1/(1 + e^{-z})$, $\sigma(2) = 0.881$, while $\sigma(1) = 0.731$, so $\sigma(1) + \sigma(1) = 1.462$: the sigmoid is non-linear. ReLU fails too: $\text{ReLU}(-1 + 1) = 0$, while $\text{ReLU}(-1) + \text{ReLU}(1)$ is $0 + 1 = 1$.
+What about a weighted sum with a non-zero bias? Take $f(x) = 2x + 1$. Then $f(2) = 5$, but $f(1) + f(1) = 3 + 3 = 6$. It fails the test. A function like this, a linear part plus a constant, is called **affine**. Its graph is still a straight line. Affine layers in a chain collapse just the same, as $6x - 1$ showed. In neural networks they are still called linear.
 
-By this test a neuron's weighted sum with a bias is not linear either: for $f(x) = 2x + 1$, $f(2) = 5$ but $f(1) + f(1) = 6$. A linear function plus a constant is called **affine**. Its graph is still a straight line, and affine layers in a chain collapse just the same, as $6x - 1$ showed; in networks they are still called linear. What stops the collapse is an activation whose graph is not a straight line, such as the sigmoid, tanh or ReLU ([Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)).
+So what stops the collapse is an [activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) whose graph is not one straight line: sigmoid, tanh, ReLU. A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) covers how to choose between them.
 
 ## The representational space
 
+One neuron computes one number for every input. A hidden layer of $m$ neurons gives every input $m$ new coordinates. The space those coordinates live in is called the **hidden space**, the **representational space**, or the [latent space](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/): three names for the same thing. Each further hidden layer describes the input again, in yet another new space.
+
+The hope (not a guarantee) is that in the last hidden layer's space, one straight line or flat cut splits the classes. The output neuron draws that line. For AND and OR, one line already splits their corners in the input space, so no new space is needed. XOR [needs one](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/).
+
+### XOR in the hidden space
+
+Here is a network with two [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) neurons in one hidden layer, one acting as OR and one as NAND:
+
+$$
+\begin{aligned}
+h_1 &= \sigma(20x_1 + 20x_2 - 10) \\
+h_2 &= \sigma(-20x_1 - 20x_2 + 30) \\
+\hat{y} &= \sigma(20h_1 + 20h_2 - 30)
+\end{aligned}
+$$
+
+The large weights (20) push the sigmoid close to a [step function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) at the corners. Each hidden neuron draws one straight line across the input space: $h_1$ (OR) at $x_1 + x_2 = 0.5$ and $h_2$ (NAND) at $x_1 + x_2 = 1.5$. At the corners, the neuron outputs about 1 on one side of its line and about 0 on the other. Close to the line its values lie in between.
+
+From here, $h_1$ and $h_2$ are the outputs of the two neurons in one hidden layer, two single numbers. (In the chain notation above they stood for whole layers.)
+
 ```figure
 spaces
-The XOR corners before and after a hidden layer of two sigmoid neurons, one acting as OR and one as NAND, their outputs rounded to 0 and 1. Triangles are where XOR gives 1, squares where it gives 0. In the hidden space one straight line splits them.
+The four XOR corners in the input space, then in the hidden space after the two sigmoid neurons. Triangles are the corners where XOR gives 1, squares where it gives 0. In the hidden space one straight line separates triangles from squares.
 ```
 
-Each hidden neuron computes one number for every input, so a layer of $m$ neurons gives every input a list of $m$ new coordinates. The space those coordinates live in is called the **hidden space**, the **representational space**, or the latent space ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)): three names for one thing. Each further layer describes the input again, in another new space. The hope is that in some layer's space the classes can be split by one straight line, which the output neuron then draws. AND and OR need no new space, since one line already splits their corners; XOR does ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)).
+Where does each corner land? Since the weights are large, the sigmoid outputs round to 0 or 1 at the corners:
 
-In the figure each hidden neuron draws one straight line across the input space, marked OR and NAND (their weights are in question 3 of the test), and gives about 1 on one side and about 0 on the other. Each corner's pair of outputs is its new position: both triangles land on $(1, 1)$, and the line $h_1 + h_2 = 1.5$ separates them from the squares. Each hidden neuron learns one line, and the output neuron combines them. [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) works a hand-set XOR network in full, with other weights, and shows the bent boundary it gives in the input space.
+| Corner | Lands at $(h_1, h_2)$ | XOR |
+| --- | --- | --- |
+| (0, 0) | (0, 1) | 0 |
+| (0, 1) and (1, 0) | (1, 1) | 1 |
+| (1, 1) | (1, 0) | 0 |
 
-A new space does not mean the point has moved. The point $(1, 2)$ in a plane can be written as $(1, 2, 0)$ in three dimensions: the same point, with one more coordinate. A point measured on a different grid also keeps its place while its coordinates change ([Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/)). A hidden layer computes a new description of each input, and the input stays as it was.
+Both triangles land on $(1, 1)$. The output neuron's decision line is $h_1 + h_2 = 1.5$, found from $20h_1 + 20h_2 - 30 = 0$. It separates both triangles from both squares. Each hidden neuron draws one line; the output neuron combines them. Here, XOR = OR and NAND both true.
 
-A layer's space has as many dimensions as the layer has neurons, more than the input, as many (two in the figure) or fewer, so "a different space" describes it better than "more dimensions", and without the bend no number of neurons helps. Nothing is projected back to the input space: the network runs forward only, and the output, a class or a number in a space of its own, is computed from the last hidden layer's coordinates ([How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/), section "The bend matters, not the number of dimensions").
+A [different hand-set XOR network](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) using step neurons, OR and AND, was worked in full earlier, including the bent boundary in the input space. Many weight settings compute XOR.
+
+### New description, same input
+
+The week 2 post says a hidden layer "moves" the points. That is a way of speaking for new coordinates. The input itself stays as it was; its description changes. It is like writing the point $(1, 2)$ in a plane as $(1, 2, 0)$ in three dimensions: same point, one more coordinate. Or like a point measured on a [different grid](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/): the point keeps its place, but its coordinates change.
+
+A hidden layer goes further than either of those. Two different inputs can get the same new coordinates, or nearly so, as the two triangles both landing at $(1, 1)$ show.
+
+### Space, not "more dimensions"
+
+The number of dimensions in a layer's space equals the number of neurons in that layer. A hidden layer can have more dimensions than the input, the same number (two, in the XOR figure), or fewer. So "a different space" is a better phrase than "more dimensions".
+
+Without the [bend](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/), no number of neurons helps. And the input space and output space are not the same. Nothing is projected back to the input space: the network runs forward only. The output, a class or a number, lives in a space of its own, computed from the last hidden layer's coordinates.
 
 ## Hand-made features against learned ones
 
-Polynomial regression also gives each input new coordinates. It adds powers of $x$ as new columns, so $x = 1, 2, 3, 4$ gives $x^2 = 1, 4, 9, 16$ and $x^3 = 1, 8, 27, 64$, and linear regression fits a weight to each column ([When a line does not fit: polynomial regression and basis functions](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)). A **Gaussian** transformation places each point by its distance from a centre:
+A hidden layer is not the only way to give each input new coordinates. [Polynomial regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/) does it too, using powers of $x$ as new columns. Linear regression then fits a weight to each column.
+
+Here is a worked example. Take four values of $x$: 1, 2, 3, 4. The new columns are $x^2$, $x^3$, a Gaussian transformation, and [standardisation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
+
+The **Gaussian** transformation places each point by its distance from a centre:
 
 $$
 \phi(x) = e^{-(x - \mu)^2 / (2s^2)}
 $$
 
-Here $\phi(x)$ ("phi of x") is the new column, $\mu$ is the centre and $s$ sets the width of the bump. With $\mu$ the mean of the column and $s$ its standard deviation ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) recalls both), the four values have $\mu = 2.5$ and $s = 1.118$ (the population standard deviation, dividing by 4 rather than 3). The letter $s$ is used here because $\sigma$ stands for the sigmoid below. Standardisation, $(x - \mu)/s$, uses the same two numbers in a different way.
+Here $\phi(x)$ is the new column, $\mu$ is the centre, and $s$ is the width of the bump (above 0). The letter is $s$ and not $\sigma$ because $\sigma$ is the sigmoid in this post.
 
-| $x$ | $x^2$ | $x^3$ | Gaussian | $(x - \mu)/s$ |
-| --- | --- | --- | --- | --- |
-| 1 | 1 | 1 | 0.407 | $-1.342$ |
-| 2 | 4 | 8 | 0.905 | $-0.447$ |
-| 3 | 9 | 27 | 0.905 | 0.447 |
-| 4 | 16 | 64 | 0.407 | 1.342 |
+For the centre and width, choose $\mu$ as the [mean](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) of the column and $s$ as its [standard deviation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/). With $x = 1, 2, 3, 4$, the mean is $\mu = 2.5$. The population standard deviation divides by 4, not 3:
+
+$$
+\begin{aligned}
+s &= \sqrt{\frac{2.25 + 0.25 + 0.25 + 2.25}{4}} \\
+  &= \sqrt{1.25} = 1.118
+\end{aligned}
+$$
+
+Standardisation uses the same two numbers differently: $(x - \mu)/s$.
+
+Now compute the Gaussian at $x = 1$. The squared distance from the centre is $(1 - 2.5)^2 = 2.25$, and $2s^2 = 2 \times 1.25 = 2.5$. So $\phi(1) = e^{-2.25/2.5} = e^{-0.9} = 0.407$. At $x = 2$: $\phi(2) = e^{-0.25/2.5} = e^{-0.1} = 0.905$.
+
+| New column | At $x = 1, 2, 3, 4$ |
+| --- | --- |
+| $x^2$ | 1, 4, 9, 16 |
+| $x^3$ | 1, 8, 27, 64 |
+| Gaussian | 0.407, 0.905, 0.905, 0.407 |
+| $(x - \mu)/s$ | $-1.342$, $-0.447$, 0.447, 1.342 |
+
+Notice that the Gaussian gives $x = 1$ and $x = 4$ the same value: both are 1.5 away from the centre. The standardised column is a straight line through its four points, because standardisation only shifts and stretches. No bend.
 
 ```figure
 columns
-Each new column plotted against x. The squares and the Gaussian bump bend; the standardised column is a straight line through the same four points.
+Three plots of a new column against x. x squared bends upward. The Gaussian bump rises and falls. The standardised column is a straight line.
 ```
 
-The Gaussian gives 1 and 4 the same value, since both are 1.5 from the centre. Standardisation only shifts and stretches the column, so it adds no bend.
+So what makes a hidden layer different from these hand-made columns?
 
-Powers and the Gaussian bump share three properties, and a hidden layer differs on the last two:
+Powers above the first and the Gaussian share three properties. A hidden layer shares the first but differs on the last two.
 
-- They are non-linear in $x$, so a straight line fitted to them is a curve when drawn against $x$.
-- The weights stay outside them. The model $\theta_0 + \theta_1 x + \theta_2 x^2$ multiplies each weight by a number that is known once $x$ is known. It is **linear in the weights**, so it is still fitted as linear regression, by the same closed form or the same gradient descent.
-- A person chooses them: which powers, and where the bump sits and how wide it is, are fixed before training. Above, the person chose to put the centre at the mean and set the width by the standard deviation.
+**Property 1: non-linear in $x$.** A straight-line fit to these columns is a curve when drawn against $x$. A hidden neuron shares this.
 
-A hidden neuron also makes a non-linear feature, $\sigma(wx + b)$, but its weights sit inside the bend, and training learns them. A **basis function** is a fixed function that makes a new column from $x$, as $x^2$ and the Gaussian do ([When a line does not fit](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)). This feature has the same shape as the sigmoid basis function $\sigma((x - \mu)/s)$ of that post, with $w = 1/s$ and $b = -\mu/s$. The difference is who sets the numbers: in basis-function regression a person fixes $\mu$ and $s$, while a network's training finds $w$ and $b$ along with the output weights. So a network with one hidden layer and a weighted sum at the output is a basis-function model that learns its own basis functions. The price is that it is no longer linear in its weights, and the gradients have to be followed back through the bend, which is what backpropagation does ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/)).
+**Property 2: linear in the weights.** Take the polynomial $\theta_0 + \theta_1 x + \theta_2 x^2$. Each weight multiplies a number that is known once $x$ is known. The model is [linear in the parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/), so it can be fitted as linear regression, with the same closed form or the same gradient descent. A hidden neuron does not share this.
 
-| Transformation | Bends the curve in $x$? | Linear in the weights? | Who chooses it |
-| --- | --- | --- | --- |
-| Powers $x^2$, $x^3$ | yes | yes | a person |
-| Gaussian bump | yes | yes | a person (here, the mean and spread) |
-| Standardisation $(x - \mu)/s$ | no | yes | a person (here, the mean and spread) |
-| Hidden neuron $\sigma(wx + b)$ | yes | no | training |
+**Property 3: chosen by a person before training.** Which powers to include, where the Gaussian bump sits, how wide it is. Using the mean and standard deviation is also a person's choice.
 
-An activation function could replace $x^2$ in polynomial regression. If its shape is fixed in advance, as in a column $\sigma(x - 2)$, the model is no longer polynomial but is still linear regression, with a sigmoid basis function. If the numbers inside it are learned, the model is a network with one hidden layer. A **kernel** here is a fixed function, chosen before training, that builds features from the input, usually by scoring how similar two inputs are; methods such as support vector machines use one. It is a different thing from the small grid of weights that a convolutional network slides over an image, also called a kernel ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/)). Kernels such as the RBF (radial basis function) kernel, built on the same Gaussian bump, and the Laplace kernel are hand-chosen in the same way as basis functions: their formula is fixed before training.
+### The hidden neuron's feature
 
-A layer does contain a matrix operation, which raises the question of whether it is a change of basis. A layer first computes $Wx + b$: the weight matrix $W$ multiplies the input and the bias vector $b$ shifts the result. ([A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) writes the same product as $xW$, with $W$ turned on its side.) When $W$ is square and invertible, $Wx$ is the input written in the coordinates of another basis, a **change of basis**. Usually $W$ is not square (three inputs into four neurons, say) and maps into a space with a different number of dimensions. Either way straight lines stay straight.
+Consider $\sigma(wx + b)$. It is non-linear in $x$ (when $w$ is not 0). But its weights $w$ and $b$ sit inside the bend, and training learns them. This is the difference.
+
+A **basis function** is a fixed function that makes a new column from $x$, as $x^2$ and the Gaussian do. The [polynomial regression post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/) introduced them, including a sigmoid basis function $\sigma((x - \mu)/s)$. A hidden neuron $\sigma(wx + b)$ has the same shape when $w > 0$: set $w = 1/s$ and $b = -\mu/s$. When $w$ is negative, the step falls instead of rising: a rising step turned over.
+
+The difference is who sets the numbers. In basis-function regression, a person fixes $\mu$ and $s$ before training, and the model stays linear in its weights. In a network, training finds $w$ and $b$ together with the output weights.
+
+So a network with one hidden layer and a plain weighted sum at the output is a basis-function model that learns its own basis functions.
+
+The price: the model is no longer linear in its weights. There is no closed-form solution in general. Gradients must be followed back through the bend. That is [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
+
+| Column | Bends in $x$? Linear in the weights? Who sets it? |
+| --- | --- |
+| Powers $x^2$, $x^3$ | bends, linear, a person |
+| Gaussian bump | bends, linear, a person |
+| Standardisation | no bend, linear, a person |
+| Hidden neuron | bends, not linear, training |
+
+Could an activation function replace $x^2$ in polynomial regression? Yes. Two cases arise. If the shape is fixed in advance, as a column $\sigma(x - 2)$, it is no longer polynomial, but it is still linear regression with a sigmoid basis function. If the numbers inside are learned, it is a network with one hidden layer.
+
+### Kernels
+
+A **kernel**, in this context, is a fixed function chosen before training that builds features from the input, usually by scoring how similar two inputs are. Support vector machines use one. The RBF (radial basis function) kernel is built on the same Gaussian bump; the Laplace kernel is another example. Like basis functions, the formula is fixed before training.
+
+A different thing with the same name is the small grid of weights a convolutional network slides over an image. That one is [learned in training](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
+
+## Is a layer a change of basis?
+
+This is a question worth asking. A layer contains a matrix operation, so could it be only a [change of basis](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/)?
+
+A layer first computes $Wx + b$: the weight matrix $W$, one row of weights per neuron, multiplies the input list $x$. The bias list $b$ shifts the result, one bias per neuron. (A [later post on two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) uses the same form for every layer.)
+
+When $W$ is square and invertible, $Wx$ gives the input written in the coordinates of another basis: a change of basis. But usually $W$ is not square. Three inputs into four neurons, for example, maps to a space with a different number of dimensions. Either way, straight lines stay straight (or, for some $W$, a line shrinks to a point). They never curve.
 
 ```figure
 grid
-A grid of inputs, then the same grid after the weights and after a sigmoid on each coordinate. The weights tilt and stretch the grid but keep every line straight. The sigmoid curves it.
+A grid of input points with one highlighted line, all straight. After the weights the grid is tilted and stretched, but every line is still straight. After the sigmoid each line is curved.
 ```
 
-So classes that no line splits before the weights cannot be split by a line after them: a line in the new coordinates would be a line in the old ones too. The activation function bends the grid, which no change of basis can do, and that bend is what makes the new coordinates useful.
+This matters for splitting classes. If no line splits the classes before the weights, no line can split them after the weights either: that line would be a line in the old coordinates too.
+
+The activation function bends the grid. No change of basis can. The bend is what can make the new coordinates useful.
+
+Short answer: weights give at most a change of coordinates plus a shift. The bend is the new part.
 
 ## A neuron is linear regression plus a bend
 
-Linear regression with two inputs computes $y = w_1x_1 + w_2x_2 + b$. Passing that through the sigmoid gives
+Linear regression with two inputs: $\hat{y} = w_1 x_1 + w_2 x_2 + b$. Push the same sum through the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/):
 
 $$
-y = \frac{1}{1 + e^{-(w_1x_1 + w_2x_2 + b)}}
+\hat{y} = \frac{1}{1 + e^{-(w_1 x_1 + w_2 x_2 + b)}}
 $$
 
-which is logistic regression, the model for two classes ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Here $w_1$ and $w_2$ are the weights of the inputs $x_1$ and $x_2$, $b$ is the bias, and $y$ is the output between 0 and 1. So one neuron is a linear regression followed by a bend, and a network is many of them, layer on layer, each layer's outputs being the next layer's inputs. For data a straight line describes, linear regression is enough; a network is worth its cost when the data is non-linear.
+This is [logistic regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), the model for two classes. Here $w_1$ and $w_2$ are weights of the inputs $x_1$ and $x_2$, $b$ is the bias, and $\hat{y}$ is the output, between 0 and 1. It has the same form of sum, but logistic regression is trained with its own loss, binary cross-entropy.
 
-A network for real data has thousands or millions of weights, too many to set by hand. They are learned: the forward pass computes the output and the loss, and the backward pass finds how each weight should change. [One neuron trained by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/) works both passes for a single sigmoid neuron, and [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) takes them through a network.
+One sigmoid neuron is linear regression's sum, then a bend. A network is many of them, layer on layer, where one layer's outputs become the next layer's inputs.
+
+When a straight line describes the data, linear regression is enough. A network is worth its cost when the data is non-linear. A network for real data has thousands or millions of weights, too many to set by hand, so they are learned. The forward pass computes the output and the loss. The backward pass computes how each weight should change.
+
+The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/02-one-neuron-trained-by-hand/) works both passes for one sigmoid neuron. Then a network with two hidden layers: [forward](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) and [backward](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x$ | "x": the input, one number or a list |
+| $x_1$, $x_2$ | "x one", "x two": the first and second input of a network. In the test of linearity, any two inputs to $f$ |
+| $h_1$, $h_2$ | "h one", "h two": in the chain, all the values of hidden layers 1 and 2. In the XOR network, the outputs of two neurons in one layer |
+| $\hat{y}$ | "y hat": the network's output |
+| $f$ | "f": any function. In the chain, one layer's sums and activation |
+| $m$ | "m": number of neurons in a layer, which equals the number of new coordinates |
+| $\sigma(z)$ | "sigma of z": the sigmoid of $z$ |
+| $\phi(x)$ | "phi of x": a new column made from $x$ |
+| $\mu$, $s$ | "mu", "s": centre and width of a basis function. Here the column's mean and standard deviation |
+| $\theta_0$, $\theta_1$ | "theta zero", "theta one": weights of a regression model |
+| $W$ | "W": a layer's weights as a matrix, one row per neuron |
+| $w$, $b$ | "w", "b": a neuron's weight and bias. In $Wx + b$, the list of biases, one per neuron. In the test of linearity, $b$ is any number |
 
 ## What to remember
 
-- A deep feedforward network has one or more hidden layers, and information flows forward through non-linear transformations. With more than one hidden layer it is deep. Each layer is a function of the one before: $\hat{y} = f(f(f(x)))$.
-- A function is linear when $f(ax_1 + bx_2)$ equals $af(x_1) + bf(x_2)$ for every choice, and non-linear when it fails for at least one: $\sigma(2) = 0.881$ but $\sigma(1) + \sigma(1) = 1.462$.
-- Layers of weighted sums collapse into one. A non-linear activation between them stops the collapse.
-- A hidden layer gives every input new coordinates in a hidden (representational, latent) space, with one dimension per neuron. The hope is that one straight line splits the classes there.
-- Polynomial and Gaussian features bend the curve in $x$, stay linear in the weights, and are chosen by a person. A hidden neuron's feature $\sigma(wx + b)$ has its weights inside the bend, and training learns them.
-- The weights of a layer change coordinates and keep straight lines straight; the activation function bends them.
+- **DFNN**: one or more hidden layers, information flows forward through non-linear transformations. "Deep" on its own means more than one hidden layer. Each layer is a function of the one before: $\hat{y} = f(f(f(x)))$ for two hidden layers.
+- **Linear**: $f(ax_1 + bx_2) = af(x_1) + bf(x_2)$ for every choice. **Non-linear**: fails for at least one. $\sigma(2) = 0.881$, but $\sigma(1) + \sigma(1) = 1.462$.
+- Layers of weighted sums collapse into one. A non-linear activation between them stops it.
+- A hidden layer gives new coordinates in a hidden (representational, latent) space, one dimension per neuron. The hope: one straight line splits the classes there.
+- Polynomial and Gaussian features bend in $x$, are linear in the weights, and are chosen by a person. A hidden neuron $\sigma(wx + b)$ has weights inside the bend, learned by training.
+- Weights keep straight lines straight. The activation function bends them.
 
 ## Test yourself
 
-1. Use the test $f(a x_1 + b x_2)$ against $a f(x_1) + b f(x_2)$ with $a = b = 1$, $x_1 = 1$ and $x_2 = 2$ to check $f(x) = 3x$ and $f(x) = x^2$. Which one is linear, and why does one passing case not prove it?
-2. Say which of these models is linear in its trained weights: (a) $\theta_0 + \theta_1 x + \theta_2 x^3$; (b) $\theta_1 \sigma(x - 2)$ plus $\theta_2 \sigma(x - 4)$; (c) $v \sigma(wx + b)$, with $v$, $w$ and $b$ all trained; (d) $\theta_1 e^{\theta_2 x}$.
-3. A hidden layer has two sigmoid neurons. The first computes $z_1 = 20x_1 + 20x_2 - 10$ and the second $z_2 = -20x_1 - 20x_2 + 30$. The output computes $z = 20h_1 + 20h_2 - 30$ from their outputs $h_1$ and $h_2$, then a sigmoid. Trace the input $(1, 1)$: find $z_1$, $z_2$, $h_1$, $h_2$, $z$ and the output. Then check where $(1, 1)$ lands in the hidden space of the figure.
-4. Which of these could make XOR splittable by one straight line? (a) rotating the axes by 45 degrees; (b) standardising each input; (c) multiplying the inputs by an invertible 2 by 2 matrix and adding a vector; (d) two weighted sums of the inputs, each passed through ReLU.
-5. A network has 2 inputs, one hidden layer of 3 sigmoid neurons and 1 output. Is it a deep feedforward network by the definition above, is it deep, and what is its depth? Which model from week 4 is the same network with the hidden layer taken out and a sigmoid at the output?
-6. After training, a hidden neuron computes $\sigma(2x - 5)$. Find the centre $\mu$ and width $s$ of the sigmoid basis function $\sigma((x - \mu)/s)$ with the same shape. What differs between the two, if the curves are the same?
+1. Test $f(ax_1 + bx_2)$ against $af(x_1) + bf(x_2)$ with $a = b = 1$, $x_1 = 1$, $x_2 = 2$, for $f(x) = 3x$ and $f(x) = x^2$. Which is linear? Why does one passing case not prove it?
+
+2. Which of these are linear in their trained weights? (a) $\theta_0 + \theta_1 x + \theta_2 x^3$. (b) $\theta_1 \sigma(x - 2) + \theta_2 \sigma(x - 4)$. (c) $v\,\sigma(wx + b)$, with $v$, $w$, $b$ all trained. (d) $\theta_1 e^{\theta_2 x}$.
+
+3. The XOR network of this post: $z_1 = 20x_1 + 20x_2 - 10$, $z_2 = -20x_1 - 20x_2 + 30$, $z = 20h_1 + 20h_2 - 30$, with a sigmoid after each. Trace the corner $(1, 1)$: find $z_1$, $z_2$, $h_1$, $h_2$, $z$, and the output. Where does $(1, 1)$ land in the hidden space? Then trace the other three corners.
+
+4. Which of these could make XOR splittable by one straight line? (a) Rotating the axes by 45 degrees. (b) Standardising each input. (c) Multiplying by an invertible 2-by-2 matrix and adding a vector. (d) Two weighted sums of the inputs, each through ReLU.
+
+5. A network has 2 inputs, one hidden layer of 3 sigmoid neurons, and 1 output. Is it a deep feedforward network by the definition in this post? Is it deep? What is its depth? Which week-4 model is left when the hidden layer is taken out and the output is a sigmoid?
+
+6. After training, a hidden neuron computes $\sigma(2x - 5)$. What are the centre $\mu$ and width $s$ of the sigmoid basis function $\sigma((x - \mu)/s)$ with the same shape? The curves are identical, so what differs?
 
 > **Answers.**
 >
-> 1. For $3x$: $f(1 + 2) = 9$ and $f(1) + f(2) = 3 + 6 = 9$, equal. For $x^2$: $f(1 + 2) = 9$ but $f(1) + f(2) = 1 + 4 = 5$, so $x^2$ is non-linear; one failing case is enough. $3x$ is linear because $3(ax_1 + bx_2)$ multiplies out to $a(3x_1) + b(3x_2)$ for every choice. One passing case shows only that the equality held there.
-> 2. (a) Yes: each weight multiplies a known number. (b) Yes: the two sigmoids have fixed shapes, so they are basis functions. (c) No: $w$ and $b$ sit inside the sigmoid. (d) No: $\theta_2$ sits inside the exponential.
-> 3. $z_1 = 20 + 20 - 10 = 30$, so $h_1 = \sigma(30) \approx 1$. $z_2 = -20 - 20 + 30 = -10$, so $h_2 = \sigma(-10) \approx 0$. Then $z = 20 + 0 - 30 = -10$ (with the unrounded $h$ values, $-9.999$), and the output is $\sigma(-10) \approx 0.00005$, about 0, which is XOR of 1 and 1. The corner lands at $(1, 0)$, a square, below the splitting line. The first neuron acts as OR and the second as NAND. This is a different hand-set XOR network from the one in [How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/): many weight settings compute XOR.
-> 4. Only (d). Rotating, standardising and multiplying by a matrix and adding a vector all keep straight lines straight, so the corners stay as unsplittable as before. ReLU bends: $h_1 = \text{ReLU}(x_1 + x_2)$ and $h_2 = \text{ReLU}(x_1 + x_2 - 1)$ send the corners to $(0, 0)$, $(1, 0)$, $(1, 0)$ and $(2, 1)$, and the line $h_1 - 2h_2 = 0.5$ has both triangles on one side and both squares on the other.
-> 5. It is a deep feedforward network: the definition asks for one or more hidden layers. With only one hidden layer it is called shallow in the usual sense. Its depth is 2 counting the layers that compute, the hidden layer and the output layer, or 1 counting only the hidden layers. Without the hidden layer it is logistic regression, one sigmoid neuron.
-> 6. Match $w = 1/s$ and $b = -\mu/s$: $w = 2$ gives $s = 0.5$, and $b = -5$ gives $\mu = 5 \times 0.5 = 2.5$. Check: $(x - 2.5)/0.5 = 2x - 5$. The curve is the same; what differs is who set the numbers. A person fixes $\mu$ and $s$ of a basis function before training, and the model stays linear in its weights. The network found $w = 2$ and $b = -5$ by training, with the gradient followed back through the sigmoid.
+> 1. $3x$: $f(3) = 9$, and $f(1) + f(2) = 3 + 6 = 9$. Equal. $x^2$: $f(3) = 9$, and $f(1) + f(2) = 1 + 4 = 5$. Not equal, so $x^2$ is non-linear. One failure is enough. $3x$ is linear because $3(ax_1 + bx_2) = a(3x_1) + b(3x_2)$ for every choice. One passing case shows only that one case works.
+>
+> 2. (a) Yes. Each weight multiplies a number known once $x$ is known. (b) Yes. The two sigmoids have fixed shapes, so they are basis functions. (c) No. $w$ and $b$ sit inside the sigmoid. (d) No. $\theta_2$ sits inside the exponential.
+>
+> 3. At $(1, 1)$: $z_1 = 20 + 20 - 10 = 30$, so $h_1 = \sigma(30) \approx 1$. $z_2 = -20 - 20 + 30 = -10$, so $h_2 = \sigma(-10) \approx 0.00005$, about 0. $z = 20(1) + 20(0) - 30 = -10$ (using rounded $h$ values; unrounded gives about $-9.999$). Output: $\sigma(-10) \approx 0.00005$, about 0. This is correct: XOR of 1 and 1 is 0. The corner lands at $(1, 0)$, a square, below the line $h_1 + h_2 = 1.5$. All corners, with $z$ from rounded $h$ values and the output rounded too:
+>
+> | Corner | Sums, then the output |
+> | --- | --- |
+> | (0, 0) | $z_1 = -10$, $z_2 = 30$, $z = -10$, output 0 |
+> | (0, 1) | $z_1 = 10$, $z_2 = 10$, $z = 10$, output 1 |
+> | (1, 0) | $z_1 = 10$, $z_2 = 10$, $z = 10$, output 1 |
+> | (1, 1) | $z_1 = 30$, $z_2 = -10$, $z = -10$, output 0 |
+>
+> 4. Only (d). Options (a), (b), and (c) all keep straight lines straight, so the corners stay unsplittable. ReLU bends. For example, $h_1 = \text{ReLU}(x_1 + x_2)$ and $h_2 = \text{ReLU}(x_1 + x_2 - 1)$ send $(0,0)$, $(0,1)$, $(1,0)$, $(1,1)$ to $(0,0)$, $(1,0)$, $(1,0)$, $(2,1)$. There $h_1 - 2h_2$ gives 0, 1, 1, 0. The line $h_1 - 2h_2 = 0.5$ puts both triangles on one side and both squares on the other. Not every choice of the two sums works; "could" is the key word.
+>
+> 5. Yes, it is a deep feedforward network: one or more hidden layers is enough. It is not "deep" in the sense the word has on its own: one hidden layer is called shallow. Depth is 2 (hidden layer plus output layer), or 1 if counting hidden layers only. Without the hidden layer and with a sigmoid output, it is logistic regression: one sigmoid neuron.
+>
+> 6. From $w = 1/s = 2$, so $s = 0.5$. From $b = -\mu/s = -5$, so $\mu = 5 \times 0.5 = 2.5$. Check: $(x - 2.5)/0.5 = 2x - 5$. The curves are the same. What differs is who set the numbers. A person fixes $\mu$ and $s$ before training, and the model stays linear in its weights. The network found $w = 2$ and $b = -5$ by training, with gradients followed back through the sigmoid.
 
 ## Figures
 
@@ -298,7 +463,7 @@ A network for real data has thousands or millions of weights, too many to set by
 ```
 
 ```html figure=columns
-<svg viewBox="0 0 300 144" role="img" aria-label="Three small plots of a new column against x, for x = 1, 2, 3, 4. x squared: 1, 4, 9, 16, a curve that bends upward. Gaussian bump centred on the mean 2.5: 0.41, 0.90, 0.90, 0.41, a curve that rises and falls. Standardised, x minus the mean over the standard deviation: -1.34, -0.45, 0.45, 1.34, a straight line.">
+<svg viewBox="0 0 300 150" role="img" aria-label="Three small plots of a new column against x, for x = 1, 2, 3, 4. x squared: 1, 4, 9, 16, a curve that bends upward. Gaussian bump centred on the mean 2.5: 0.41, 0.90, 0.90, 0.41, a curve that rises and falls. Standardised, x minus the mean over the standard deviation: -1.34, -0.45, 0.45, 1.34, a straight line.">
   <style>.columns-curve { fill: none; stroke: var(--muted); stroke-width: 1.5; } .columns-dot { fill: var(--fg); } .columns-flat { fill: none; stroke: var(--accent); stroke-width: 1.5; }</style>
   <rect class="fig-box" x="8.5" y="24.5" width="86" height="86" rx="4"/>
   <text class="fig-text" x="51" y="15" text-anchor="middle">x squared</text>
