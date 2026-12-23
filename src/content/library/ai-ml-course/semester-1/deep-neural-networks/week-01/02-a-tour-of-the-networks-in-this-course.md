@@ -1,76 +1,130 @@
 ---
-title: "[Draft] A tour of the networks this course covers"
+title: "A tour of the networks this course covers"
 date: 2026-10-25
-description: "Each family of deep network is built for one shape of data: feedforward networks for rows of a table, convolutional networks for images, and recurrent networks, LSTMs and transformers for sequences. Each later family fixes a problem of the one before, which is the order the course follows."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A first look at four families of neural network: CNN, RNN, LSTM and transformer, what problem each one solves, and where they are used."
 ---
 
-A feedforward network ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)) reads a fixed list of numbers, one per input node, as separate columns. Much data has more shape than that. In an image, neighbouring pixels belong together. In a sentence, the order of the words carries the meaning, and the length changes from one sentence to the next. Each family of network in this course was built for one of these shapes, and each later family fixes a problem of the one before.
+A [feedforward network](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) reads a fixed number of inputs, one per input node, each as a separate number. Information goes one way, from input to output. That works well when the data is a single row of a table: the size, number of rooms and age of a house, for example.
 
-## The course in one picture
+Much data has more shape than that. In an image, neighbouring pixels belong together. In a sentence, the order of the words carries meaning, and the length changes from one sentence to the next. Each family of network we will meet is built for one shape of data, and each one answers a problem left by an earlier family.
+
+This post is a first look at each family. The details come in later posts.
+
+## The road ahead
+
+The course runs over 16 sessions. The first five build a feedforward network from its smallest part: the artificial neuron, modelled loosely on a neuron of the brain; the perceptron, a single neuron that answers yes or no; linear networks with no hidden layer, for [regression and classification](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/); and then [layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) stacked into a deep feedforward network. Sessions 14 and 15 cover optimisation and regularisation, which apply to every family. Session 16 is a review.
+
+Sessions 6 through 13, highlighted in the figure below, are the network families for images and sequences.
 
 ```figure
 plan
-The 16 sessions of the course in order. Sessions 6 to 13, highlighted, are the network families described below.
+Sixteen sessions from top to bottom, with sessions 6 to 13 highlighted: the network families for images and sequences.
 ```
 
-The first five sessions build the network of [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) from its smallest part: the artificial neuron, modelled loosely on a neuron of the brain; the perceptron, a single neuron that answers yes or no; networks with no hidden layer for regression and classification ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)); then layers stacked into a deep feedforward network. Sessions 6 to 13 are the families built for images and sequences, sessions 14 and 15 are about training any deep network well, and session 16 is a review.
+Which family you reach for depends mostly on the shape of the input.
 
-Which family to use depends mostly on the shape of the input:
+| Data | Network |
+| --- | --- |
+| Table row: the size, rooms and age of a house | Feedforward |
+| Image: a photo | CNN, vision transformer |
+| Sequence: a sentence, a share's daily prices | RNN, LSTM, transformer |
 
-| Data | Example | Network |
-| --- | --- | --- |
-| A row of a table | the size, rooms and age of a house | feedforward network |
-| An image | a photo | convolutional network (CNN), vision transformer |
-| A sequence | a sentence, a share's daily prices | recurrent network (RNN), LSTM, transformer |
+Here is the chain of problems and answers that connects them:
 
-## CNNs: looking at an image a patch at a time
+- **CNN**: a feedforward network has too many weights, and no sense of neighbours, when it reads an image.
+- **RNN**: a feedforward network has no fixed place for a sequence of changing length.
+- **LSTM**: an RNN loses what it read long ago.
+- **Transformer**: an LSTM has one memory of fixed size and works one step at a time.
 
-A colour photo of 224 by 224 pixels is 150,528 numbers ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/) counts them). Joined fully to a hidden layer of 1,000 nodes, that is about 150 million weights in the first layer alone, and the network has no idea which pixels are next to each other. A **convolutional neural network (CNN)** looks at a small patch at a time, with the same few weights everywhere.
+## Convolutional neural networks (CNNs)
+
+### The weight problem
+
+Consider a colour photo of 224 by 224 pixels with 3 colour values each. That is $224 \times 224 \times 3 = 150{,}528$ numbers (counted in [the data-and-features post](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)). If you connect every one of those inputs to a [hidden layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) of 1,000 nodes in a [fully connected](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) network (every node joined to every node of the next layer), the first layer alone has 150,528,000 weights, about 150 million. And nothing in that arrangement tells the network which pixels are neighbours.
+
+A **convolutional neural network (CNN)** solves both problems by looking at a small patch at a time and reusing the same few weights at every position.
+
+### Kernels and feature maps
+
+The key piece is the **kernel**, also called a **filter**: a small grid of weights, often 3 by 3, so just 9 weights. At one position on the image, each weight is multiplied by the pixel under it. The 9 products are added to give a single number. The kernel then moves one pixel along and does the same thing again, row by row, at every position where it fits. The numbers that come out, laid out in the same spatial order, form a new grid called the **feature map**.
+
+This sliding, multiplying and adding is called **convolution** (worked through number by number in [a later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/)).
 
 ```figure
 cnn
-A 3 by 3 kernel slides over an 8 by 8 image one pixel at a time and gives a 6 by 6 feature map. Pooling then shrinks the map to 3 by 3. A real image is 224 by 224 or larger.
+An 8 by 8 image with a 3 by 3 kernel at the top left and a dashed outline one pixel to the right showing its next position. The kernel produces a 6 by 6 feature map, which pooling shrinks to 3 by 3. The image is small on purpose: a real one is 224 by 224 or so.
 ```
 
-The **kernel**, also called a **filter**, is a small grid of weights, here 3 by 3. Placed on the image, it multiplies each of its 9 weights by the pixel under it and adds the 9 products into one number. Then it moves one pixel along and does the same, row by row, until it has visited every position. The numbers it produces form a smaller grid, the feature map. This sliding and summing is **convolution**.
+Why is the feature map 6 by 6? A kernel 3 wide on an image 8 wide can start at columns 1 through 6. The formula is $8 - 3 + 1 = 6$, and the same applies to rows.
 
-The kernel's weights are learned in training. A kernel whose weights match a vertical edge gives a large number wherever the patch under it holds one, so its feature map shows where the edges are. A convolution layer has many kernels, each learning a different feature, such as the edges and parts of the faces in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/). Because one kernel is used at every position, its 9 weights find its feature anywhere in the image.
+The 9 weights hold for an image with one number per pixel, as drawn above. A colour image has 3 numbers per pixel, so the kernel uses 3 by 3 weights for each of the 3 colour channels, giving 27 weights in total (covered in [the channels post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)).
 
-The idea is sometimes drawn as a few large tiles, say 16 in a 4 by 4 grid, each visited once. A real kernel is small and visits every position, moving by a fixed step called the stride. With a stride of 1, as in the figure, neighbouring positions overlap; a stride of 2 skips every other position and gives a smaller map.
+The kernel's weights are learned during training; nobody chooses them by hand. A kernel whose weights happen to match a vertical edge will produce a large number wherever the patch under it contains such an edge. Its feature map, then, is a picture of where vertical edges are. Because the same kernel is used at every position, it can find its feature anywhere in the image with the same 9 weights.
+
+A convolution layer has many kernels, each with its own feature map, each learning a different feature. Early layers tend to learn [edges; later layers learn parts, then whole faces](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/).
+
+### Stride
+
+The **stride** is the number of pixels the kernel moves each time. Stride 1, as in the figure above, means neighbouring positions overlap. Stride 2 skips every other position and gives a smaller map. The full formula for the output size is worked out in [a later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/).
+
+You may have seen a picture elsewhere of an image cut into a few large tiles, say 16 in a 4 by 4 grid, each visited once. A CNN kernel is usually much smaller than such a tile and visits every position, with overlap. The tile picture fits a vision transformer better (see the transformer section below).
+
+### Pooling
+
+After convolution, **pooling** shrinks the feature map. It cuts the map into blocks, usually 2 by 2 with no overlap, and replaces each block with a single number.
+
+- **Max pooling** keeps the largest number in the block.
+- **Average pooling** keeps the mean.
 
 ```figure
 pool
-Pooling a 4 by 4 feature map in blocks of 2 by 2. Max pooling keeps the largest number of each block; average pooling keeps the mean.
+A 4 by 4 feature map split into four blocks of 2 by 2. Max pooling and average pooling shown side by side, with the top left block highlighted.
 ```
 
-**Pooling** shrinks a feature map. It cuts the map into blocks, usually 2 by 2, and replaces each block with one number: the largest (max pooling) or the mean (**average pooling**). A large number means the kernel found its feature there, so max pooling keeps the strongest signal of each block and drops its exact position. The map keeps a quarter of its numbers and most of what they said.
+Take the top left block: 1, 3, 2, 8.
 
-A CNN alternates the two, convolution then pooling, several times, and one or two fully connected layers at the end (every node joined to every node of the layer before, as in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)) turn the last small grid into the answer. Each round makes the grid smaller and its features higher level, so the information is squeezed into less space: a few numbers near the end can say "there is a face here", where the input needed thousands of pixels.
+- Max: 8.
+- Average: $(1 + 3 + 2 + 8)/4 = 14/4 = 3.5$.
 
-## RNNs: reading a sequence in order
+The other three blocks give max 4, 5, 3 and average 2, 2, 2. So the max-pooled result has rows 8 4 and 5 3, while the average-pooled result has rows 3.5 2 and 2 2.
 
-To predict the word after "I love to read", a network needs the words so far, in order, and the next sentence may be three words long or thirty.
+Why does max pooling make sense? A large number means the kernel found its feature at that spot. Max pooling keeps the strongest signal in each block and drops the exact position inside the block. With 2 by 2 blocks, only a quarter of the numbers survive (16 become 4).
 
-```figure
-rnn
-An RNN reading "I love to read", drawn as one box per step. Each step passes its state to the next, and the last state is used to predict the next word.
-```
+### Putting it together
 
-A **recurrent neural network (RNN)** reads a sequence one item at a time and keeps a **state**, a list of numbers that sums up what it has read so far. At each step it combines the state with the next item to make a new state:
+A whole CNN alternates convolution and pooling several times. After several rounds, the grid is small and the features are high-level. At the end, one or two fully connected layers usually turn the last small grids into the final answer. Each round squeezes information into less space: a few numbers near the end can say "there is a face here," where the input needed thousands of pixels.
+
+## Recurrent neural networks (RNNs)
+
+### Reading a sequence
+
+Suppose the task is to predict the word after "I love to read." The network needs the words so far, in order. The next sentence might have three words or thirty. A feedforward network has no natural place for a sequence of changing length.
+
+A **recurrent neural network (RNN)** reads a sequence one item at a time and keeps a **state**: a list of numbers that sums up everything read so far. At each step the old state and the next item are combined into a new state:
 
 $$
 h_t = f(h_{t-1}, x_t)
 $$
 
-Here $x_t$ is the item at step $t$, such as a word written as a list of numbers, $h_{t-1}$ is the state before that step, and $h_t$ is the state after it.
+Here $x_t$ is the item at step $t$ (such as a word written as a list of numbers), $h_{t-1}$ is the state before the step, and $h_t$ is the state after it. The function $f$ and its weights are the same at every step, which is what lets one network read a sequence of any length.
 
-The four boxes are one cell drawn once per step, which is called unrolling. The same $f$, with the same weights, is used at every step, so one network reads a sequence of any length. In the chain of functions of [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) each layer had its own function; here one function is applied again and again:
+```figure
+rnn
+Four boxes labelled h1 through h4, one per word of "I love to read." Each word enters from below; each state passes to the next box. The last state predicts the next word.
+```
+
+The four boxes in the figure are the same cell drawn once per step. This is called **unrolling**. Written out for three steps:
 
 $$
 h_3 = f(f(f(h_0, x_1), x_2), x_3)
 $$
 
-where $h_0$ is a starting state, usually all zeros. In Java it is a loop that updates one variable:
+The starting state $h_0$ is usually all zeros.
+
+Compare this with a [feedforward chain of functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), where each layer has its own function. Here one function is applied again and again, with a new input at each step.
+
+In Java this is a loop that updates one variable:
 
 ```java
 double[] state = new double[size];        // h0, all zeros
@@ -80,120 +134,199 @@ for (double[] word : sentence) {
 double[] next = predict(state);           // scores for the next word
 ```
 
-To predict tomorrow's closing price of a share, an RNN reads the closing prices of, say, the last 30 days, one per step: a time series ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)).
+### Long-term dependencies
+
+A second example: predict tomorrow's closing price of a share from the last 30 days' closing prices, one per step. This is a [time series](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).
 
 ```figure
 prices
-Thirty closing prices, one a day. To predict day 31 the network may need what happened on day 1, thirty steps back.
+Thirty dots showing the daily closing price of a share, with a hollow dot and question mark on day 31. A dashed arc from day 1 to day 31 shows that the prediction may depend on a value 30 steps back.
 ```
 
-A **long-term dependency** is an answer that depends on an item far back in the sequence: 30, 40 or 100 days back. What the RNN knows about day 1 has to survive 29 more updates of its state, and each update rewrites the whole state, so in practice a plain RNN uses the last few steps well and loses older ones. In training, the cause is the **vanishing gradient**: the correction for an early step is passed back through every later step and shrinks each time, until it changes nothing ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) explains it).
+A **long-term dependency** arises when the answer depends on an item far back in the sequence, 30, 40 or 100 days back.
 
-## LSTMs: adding a memory cell
+This is hard for a plain RNN. What it knows about day 1 must survive 29 more updates as days 2 through 30 are read. Each update rewrites the whole state, so in practice the network uses recent steps well and loses older ones.
 
-An **LSTM**, short for long short-term memory, is an RNN that carries a second list of numbers from step to step, the **memory cell**, which is controlled by three gates: two change it and one reads it.
+Training does not repair this. The reason is the **vanishing gradient**: the correction for an early step is passed back through every later step during [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). It usually shrinks at each step, so after many steps almost nothing is left, and the network hardly learns to use early items. (More on this in a later post.)
+
+## LSTMs
+
+### A memory that is edited, not rewritten
+
+An **LSTM** (long short-term memory) is a kind of RNN. Besides the state passed from step to step, it carries a second list of numbers: the **memory cell**. Three **gates** control it.
 
 ```figure
 lstm
-One step of an LSTM. The memory runs across the top. The forget gate and the input gate change it, and the output gate reads it to make the new state.
+One step of an LSTM. The memory runs across the top. The forget gate drops part of it, the input gate adds new information, and the output gate below reads it and gives the new state.
 ```
 
-- The **forget gate** decides which part of the memory to drop, because it is no longer needed.
-- The **input gate** decides which part of the new input to add to the memory.
-- The **output gate** decides which part of the memory to pass on as the new state, the output of this step.
+- The **forget gate** decides which parts of the memory to drop because they are no longer needed.
+- The **input gate** decides which parts of the new information to add to the memory.
+- The **output gate** decides which parts of the memory to pass on as the new state, the output of this step.
 
-Each gate is a small layer with its own learned weights. It reads the current input and the previous state, and gives a number between 0 (block) and 1 (let through) for every number in the memory. The memory changes only by these controlled edits, and is not rewritten in full as an RNN's state is, so it can carry something from step 1 to step 100, and the correction in training shrinks less on its way back. An LSTM reduces the long-term dependency problem and the vanishing gradient, without removing them. Session 10 also covers the **GRU** (gated recurrent unit), a simpler gated cell with two gates and no separate memory.
+Each gate is a small layer with its own learned weights. It reads the current input and the previous state, and produces one number between 0 (block) and 1 (let through) for every number in the memory.
 
-This raises two questions: how big the memory cell is, and whether it grows as it takes in more of the sequence.
+Why does this help? In a plain RNN the state is rewritten in full at every step. An LSTM's memory is only edited: the forget gate clears what is stale, the input gate writes what is new. Something stored at step 1 can survive to step 100, as long as the gates let it through. The correction signal in training also shrinks less on the way back through such a path.
+
+This reduces the long-term dependency and vanishing gradient problems. It does not remove them entirely.
+
+A related design is the **GRU** (gated recurrent unit): a simpler gated cell with two gates and no separate memory. It is covered in session 10.
+
+### How big is the memory?
+
+You might wonder whether the memory cell grows as it takes in more of the sequence. It does not. The memory is a vector (a list of numbers) of a fixed length. That length is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) chosen before training, not learned. A few hundred numbers is common. The length never grows while reading.
 
 ```figure
 cellsize
-The memory of an LSTM at three moments. The length stays the same; only the numbers change.
+The memory cell, shown as a row of 4 numbers, at three moments: after word 1, after word 2 and after word 50. Changed numbers are highlighted. The row has the same length every time.
 ```
 
-The memory cell is a vector, a list of numbers, whose length is a **hyperparameter**: a setting chosen before training and not learned ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). A few hundred numbers is common. As the LSTM reads, the forget gate clears room and the input gate overwrites numbers with new information. The text read grows and the memory does not, so the cell keeps what matters and drops the rest. In Java terms it is a `double[256]` rewritten in place, never an `ArrayList` that grows.
+As the text grows, the memory does not. The forget gate clears room, and the input gate writes new information in. The cell has to keep what matters and drop the rest. In Java terms, it is a `double[256]` updated in place, never an `ArrayList` that grows.
 
-The same holds across the layers of any network, a different direction from the time steps above: in a network of two hidden layers, $h_2 = f_2(f_1(x))$, the second layer holds what it needs of the input without holding the input itself, much as a final-year student builds on earlier years without resitting their exams.
+The same idea appears from a different direction in a feedforward network, where it is [layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), not time steps, that compress information. The second hidden layer $h_2 = f_2(f_1(x))$ holds what it needs of the input, not the input itself. Think of a final-year student who uses what earlier years taught but does not sit those exams again. The exams do not pile up.
 
 ## Attention and transformers
 
-Two problems remain with an LSTM. Its one memory of fixed size still has to hold everything about a long sequence, so old details get squeezed out. And it is slow: step $t$ needs $h_{t-1}$, so a sentence of 100 words takes 100 steps one after another, while a GPU, built to do thousands of calculations at once, mostly waits.
+### Two problems left
 
-**Attention** lets each position of a sequence look straight at the other positions, instead of receiving them through a chain of states. In a decoder such as GPT, a position looks only at the earlier ones.
+Even an LSTM has limits. Its memory of fixed size must hold everything about a long sequence, so old details get squeezed out. And it is slow: step $t$ needs $h_{t-1}$, so a sentence of 100 words means 100 steps, one after another. A GPU can do thousands of calculations at once, but here it mostly waits.
+
+### Attention
+
+**Attention** addresses both problems. Each position of a sequence looks straight at other positions, with no chain of states in between. For each position, it scores the positions it can see for how relevant they are and takes a weighted mix of them. (How the scores are computed is the subject of session 11.)
 
 ```figure
 attention
-To predict the next word, an RNN reaches the first word only through every step in between. With attention, the prediction looks at every earlier word directly, and all four links are computed at the same time.
+Two rows of the same five boxes: four words and a question mark for the next word. In the RNN row, arrows run only from each box to the next. In the attention row, curved arrows run from every earlier word straight to the last position.
 ```
 
-For each position, attention scores the positions it can see for how relevant they are and takes a weighted mix of them (how the scores are computed is session 11), so a word 100 places back is as easy to use as the one just before. All positions are computed in parallel, which makes training on huge amounts of text practical. The figure draws only the links into the last box; in a real network every word has such links.
+A word 100 places back is reached in one step, the same as the word just before. The figure draws only the links into the last box; in a real network every word has such links.
 
-A **transformer** is a network built from attention layers, with small feedforward layers between them, and no recurrence. It was introduced in 2017 in the paper "Attention Is All You Need". It has two halves: an **encoder**, which reads the input and turns each word into a representation, and a **decoder**, which produces the output one word at a time. Translation uses both. **BERT** (2018) uses only the encoder; the GPT models behind ChatGPT use only the decoder. A **vision transformer** cuts an image into a grid of patches, often 16 by 16 pixels each, and treats each patch as a word, so the picture of large tiles fits it better than it fits a CNN.
+Which positions can be seen depends on the design. In a decoder such as GPT, a word uses only itself and earlier words. In an encoder such as BERT, every word can attend to every other word, before and after.
 
-Transformers are the strongest models for language today, and very large: BERT's base version has about 110 million weights, GPT-3 has 175 billion. Training one from scratch takes a great deal of data, time and computing power, so it is usually avoided:
+During training, all positions are computed in parallel, which makes training on huge amounts of text practical. When a decoder writes text, it still produces one word at a time, because each new word depends on the ones before.
 
-- A pre-trained model is one already trained on a very large general collection of data, as BERT was on books and Wikipedia.
-- Transfer learning reuses a pre-trained model for a new task in place of training from scratch ([Transfer learning, and what CNNs are used for](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/) teaches it in full). A related idea, domain adaptation, adjusts a model trained on one kind of data, such as news, to another, such as medical notes.
-- Fine-tuning is the training step of transfer learning: train the pre-trained model a little more on a small data set for the new task.
+### The transformer
 
-A large transformer also needs much computing power to run, so much current research is on making it smaller and faster for the same results; no design has replaced it so far.
+A **transformer** is a network built from attention layers with small feedforward layers between them, and no recurrence at all. It was introduced in 2017 in the paper "Attention Is All You Need."
 
-ChatGPT is a large language model (LLM), a transformer decoder with many layers, trained on a very large amount of text and then fine-tuned to hold a conversation. A transformer is a deep neural network, so ChatGPT is a system built with deep learning; deep learning is the field and the method.
+The original design has two halves. The **encoder** reads the input and turns each word into a representation (a list of numbers describing it). The **decoder** produces the output one word at a time. Translation uses both halves.
+
+Encoder only: **BERT**, released in 2018. Decoder only: the **GPT** models behind ChatGPT.
+
+### Vision transformers
+
+A **vision transformer** cuts an image into a grid of patches, often 16 by 16 pixels each, and treats each patch as a word. Here the picture of large tiles, mentioned earlier in the CNN section, is the right one.
+
+### Do you need to train from scratch?
+
+The strongest models for language today are transformers. They can be very large: BERT base has about 110 million weights; GPT-3 has 175 billion. Training one from scratch takes a great deal of data, time and computing power, and is usually avoided.
+
+Instead, a **pre-trained model** that has already been trained on a very large general collection (BERT was trained on books and Wikipedia) can be reused. **Transfer learning** means reusing a pre-trained model for a new task instead of starting from scratch (covered in detail in [a later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/)). The usual training step of transfer learning is **fine-tuning**: train the pre-trained model a little more, on a small data set for the new task.
+
+A related idea is domain adaptation: adjust a model trained on one kind of data, such as news, to another, such as medical notes.
+
+A large model also needs much computing power just to run. There is active research into making them smaller and faster for the same results, which may lead to simpler designs, but nothing has replaced the transformer widely so far.
+
+### Is ChatGPT deep learning?
+
+ChatGPT is a system built on a **large language model (LLM)**: a very large network trained on text to predict the next word. Under the hood it is a transformer decoder with many layers, trained on a very large amount of text and then fine-tuned to hold a conversation. A transformer is a deep neural network, so yes, ChatGPT is built with deep learning. Deep learning is the field and the method; ChatGPT is one system made with it.
 
 ## Training any deep network well
 
-Sessions 14 and 15 apply to every family above. **Optimisation**, session 14, is about training faster and more reliably: its goal, what makes it hard for a deep network, a review of gradient descent ([Gradient descent: walking down the cost curve](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/)) in its stochastic and minibatch forms, and variants that adjust the step as training goes, named here only: momentum, AdaGrad, RMSProp, AdaDelta and Adam. How well a deep model trains also depends on the choice of activation functions and of hyperparameters, such as the learning rate.
+Sessions 14 and 15 apply to every family above.
 
-**Regularisation**, session 15, reduces overfitting, where a model fits its training data so closely that it does badly on new data; underfitting is the opposite, a model too simple to fit even the training data ([Fitting too little and too much](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). One method is the penalty on large weights of ridge regression ([Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)), called weight decay in a network; others exist only for networks, such as dropout, which during training switches off a random set of nodes at each step so the network cannot lean on any one of them.
+**Optimisation** is about training faster and more reliably, and about what makes that hard for a deep network. The core tool is [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/), along with its stochastic and minibatch forms (where each step uses one example, or a small group, instead of all the data). Variants that change how each step is taken include momentum, AdaGrad, RMSProp, AdaDelta and Adam (only the names for now). The choice of activation functions and of [hyperparameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) such as the learning rate also matters a great deal.
+
+**Regularisation** reduces [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) (fitting the training data so closely that the model does badly on new data; underfitting is the opposite, too simple to fit even the training data). One method is a [penalty on large weights, as in ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/). In a network this is usually called weight decay. **Dropout**, made specifically for networks, switches off a random set of nodes at each training step, so the network cannot lean on any single one. Dropout is used only during training.
 
 ## Where these networks are used
 
 ```figure
 timeline
-Milestones of neural networks. Filled dots are ideas this course teaches. The early ideas are decades apart; after 2010 results come every year or two.
+A timeline from the 1940s to 2025, with ideas taught in this course marked as filled dots and other milestones as hollow dots.
 ```
 
-The ideas are old, as the timeline shows. The XOR problem showed that a single perceptron cannot learn even some very simple patterns (session 2), and interest faded. Backpropagation, the method that trains a network of many layers, came into wide use in the 1980s. Progress sped up after AlexNet, a deep CNN trained on GPUs, won the ImageNet challenge, the main contest in image recognition, by a wide margin in 2012. Why it took until then is in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/).
+The early ideas are far apart; after 2010 something new arrives every year or two. One of the hollow dots, the GAN (generative adversarial network) of 2014, is two networks trained against each other: one makes fake examples and the other tries to spot them. This course does not teach it.
 
-| Application | Input | Output | Network |
-| --- | --- | --- | --- |
-| Real estate | house features | price | feedforward |
-| Photo tagging | image | text | CNN |
-| Object detection | image | boxes around objects | CNN |
-| Speech recognition | audio | transcript | RNN |
-| Translation | English text | French text | RNN |
-| Self-driving car | camera images, radar, other sensors | where other cars, objects and signals are | hybrid, several kinds combined |
+Two early ideas not shown in the figure are worth knowing. In 1949, the Hebbian learning rule proposed that a connection between two units that are active together grows stronger. In 1960, ADALINE was a [single linear neuron trained on squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/). MADALINE, from the same group, put several of them together.
 
-Most translation and speech recognition systems built today use transformers in place of RNNs. In 2016 a speech recogniser matched professional human transcribers, Google Translate moved to a neural network, and AlphaGo beat a world champion at Go; AlphaZero then taught itself chess, shogi and Go. ChatGPT followed in 2022.
+The [XOR problem](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) in 1969 showed that a single perceptron cannot learn even some very simple patterns, and interest in the field faded. [Backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), described in 1974 and in wide use from the 1980s, gave a method that could train networks of many layers. Also not shown in the figure: 2006 saw deep belief networks, an early way to train networks of many layers; 2020 brought GPT-3; 2024, the sixth generation of TPU, Google's chip made for neural networks; and 2025, AlphaGenome, a model that predicts what a change in DNA does.
 
-Other tasks of the kind: predicting tomorrow's weather from satellite images and past weather, answering a question written in free text, outlining every person in a photo, recommending products a user would not find by browsing. Their input is unstructured data, which does not fit a table with fixed columns ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). The link from input to answer, such as from pixels to "cat", is too complicated to write as rules. And the patterns change over time, so the program has to keep learning.
+In 2012, AlexNet, a deep CNN trained on GPUs, won the ImageNet challenge (then the main contest in image recognition) by a wide margin. Progress sped up after it. [Why it took until 2012](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) to get there is a story of data, hardware and algorithms coming together.
+
+In 2016, a speech recogniser matched professional human transcribers, Google Translate moved to a neural network, and AlphaGo beat a top champion at Go. In 2017, AlphaZero taught itself chess, shogi and Go by playing against itself.
+
+### Applications
+
+| Application: input, then output | Network |
+| --- | --- |
+| Real estate: house features, then price | Feedforward |
+| Photo tagging: image, then text | CNN |
+| Object detection: image, then boxes around objects | CNN |
+| Speech recognition: audio, then transcript | RNN |
+| Translation: English text, then French text | RNN |
+| Self-driving car: camera images, radar and other sensors, then where cars, objects and signals are | Hybrid (several kinds combined) |
+
+Object detection can find an object inside another object's box: a car in the box around a truck. The RNN entries for speech and translation are the classic answer; most such systems built today use transformers.
+
+Other tasks include predicting tomorrow's weather from satellite images and past weather, answering a question written in free text, outlining every person in a photo, and recommending products a user would like but would not find by browsing.
+
+What these tasks share:
+
+- The input is mostly [unstructured data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) (it does not fit a table with fixed columns).
+- The link from input to answer (such as [pixels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/) to "cat") is too complicated to write as rules.
+- Patterns can change over time, so the program has to be trained again on new data.
+
+## Symbols
+
+| Symbol | How to say it, what it means |
+| --- | --- |
+| $x_t$ | "x t": the item read at step t |
+| $h_t$ | "h t": the state after step t |
+| $h_{t-1}$ | "h t minus one": the state before step t |
+| $h_0$ | "h zero": the starting state, usually all zeros |
+| $f$ | "f": the one function an RNN uses at every step |
+| $f_1$, $f_2$ | "f one", "f two": in a feedforward network, what each layer computes, one function per layer |
+
+Note: in a feedforward network, $h_2$ means the values of the second hidden layer. In an RNN, $h_2$ means the state after step 2.
 
 ## What to remember
 
-- Each family of network suits one shape of data: feedforward networks rows of a table, CNNs images, RNNs, LSTMs and transformers sequences.
-- A CNN slides a small kernel of learned weights over every position of an image to make a feature map, and pooling shrinks the map by keeping the largest number (or the mean) of each block. Convolution and pooling layers alternate.
-- An RNN reads a sequence one item at a time with one cell, $h_t = f(h_{t-1}, x_t)$. It struggles with long-term dependencies, and in training with the vanishing gradient.
-- An LSTM adds a memory cell of fixed length, changed only through the forget and input gates, and read through the output gate. The cell never grows; its contents change.
-- Attention lets each position look directly at the other positions (in a decoder such as GPT, only at the earlier ones), so long-range links are easy and all positions are computed in parallel. A transformer is built from attention layers; BERT uses its encoder and GPT its decoder.
-- Transformers are very large, so they are usually pre-trained once and then fine-tuned for a new task (transfer learning).
+- The shape of the data picks the family: feedforward for rows of a table, CNN for images, RNN, LSTM or transformer for sequences.
+- A CNN slides a small kernel of learned weights over every position to produce a feature map. Pooling shrinks it by keeping the largest or the mean of each block. The two alternate.
+- An RNN reads one item at a time with one cell: $h_t = f(h_{t-1}, x_t)$. It is weak at long-term dependencies, partly because of the vanishing gradient in training.
+- An LSTM adds a memory cell of fixed length, changed through forget and input gates, read through the output gate. The contents change; the length does not.
+- Attention lets each position look straight at others (in a decoder, only itself and earlier ones), computed in parallel during training. A transformer is built from attention layers. BERT is its encoder side, GPT its decoder side.
+- Large transformers are usually pre-trained once, then fine-tuned for a new task (transfer learning).
 
 ## Test yourself
 
-1. Pick a network family for each, and say why: (a) predicting whether a loan will be repaid from 20 columns of an application form; (b) finding tumours in X-ray images; (c) suggesting the next word as someone types; (d) forecasting tomorrow's electricity demand from hourly readings of the past month.
-2. Pool this 4 by 4 feature map in blocks of 2 by 2, first with max pooling and then with average pooling. Its rows are 2 0 1 1, 4 6 3 1, 0 0 5 9, 2 2 7 3.
-3. A 3 by 3 kernel moves over an 8 by 8 image. How many positions does it visit with a stride of 1, and how big is the feature map? What changes with a stride of 2?
-4. "An LSTM's memory cell must grow as the sequence gets longer, or it would run out of room." Say what is wrong with this sentence.
-5. Give two reasons a transformer handles long text better than an LSTM. Then say why most people fine-tune a pre-trained transformer and do not train one from scratch.
-6. Draw an RNN unrolled over the words "the cat sat". As it reads the three words, what is used again at every step, and what is new at each step? Then compare it with a feedforward network of depth 3 (two hidden layers and the output layer), $\hat{y} = f_3(f_2(f_1(x)))$, from [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/): what is the same, and what is different?
+1. Pick a family for each task and say why. (a) Whether a loan will be repaid, from 20 columns of an application form. (b) Finding tumours in X-ray images. (c) Suggesting the next word as someone types. (d) Tomorrow's electricity demand from hourly readings of the past month.
+
+2. Pool this 4 by 4 feature map in 2 by 2 blocks, first with max pooling, then with average pooling. Rows: 2 0 1 1, then 4 6 3 1, then 0 0 5 9, then 2 2 7 3.
+
+3. A 3 by 3 kernel slides over an 8 by 8 image. How many positions does it land on, and how big is the feature map, with stride 1? With stride 2?
+
+4. What is wrong with this claim? "An LSTM's memory cell must grow as the sequence gets longer, or it would run out of room."
+
+5. Give two reasons a transformer handles long text better than an LSTM. Then: why do most people fine-tune a pre-trained transformer instead of training one from scratch?
+
+6. Draw an RNN unrolled over "the cat sat." What is reused at every step, and what is new? Compare with a feedforward network of [depth](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) 3 (two hidden layers and the output layer), $\hat{y} = f_3(f_2(f_1(x)))$.
 
 > **Answers.**
 >
-> 1. (a) A feedforward network: the input is one row of a table. (b) A CNN, or a vision transformer: the input is an image. (c) An RNN, an LSTM or a transformer: the input is a sequence of words and its order matters; a transformer is the usual choice today. (d) An LSTM or a transformer: hourly readings of a month are a time series about 720 steps long, too long a dependency for a plain RNN.
-> 2. The blocks are 2 0 4 6, 1 1 3 1, 0 0 2 2 and 5 9 7 3. Max pooling gives the rows 6 3 and 2 9. Average pooling gives the rows 3 1.5 and 1 6.
-> 3. With a stride of 1 the kernel can start at columns 1 to 6 and rows 1 to 6, so it visits $6 \times 6 = 36$ positions and the feature map is 6 by 6. With a stride of 2 it starts at columns 1, 3 and 5 (column 7 would run past the edge) and the same rows, so 9 positions and a 3 by 3 map.
-> 4. The cell's length is a hyperparameter, fixed before training, so it never grows. The forget gate clears room and the input gate overwrites numbers, so the cell keeps only what matters.
-> 5. Attention reaches every earlier word in one step, so nothing has to survive a long chain of updates, where an LSTM squeezes everything into one memory of fixed size. And no position waits for the one before, so all are computed in parallel. A transformer has hundreds of millions of weights or more, so training one from scratch needs a huge data set and much computing power; fine-tuning a pre-trained one needs a small data set and a short run.
-> 6. Three boxes in a row, one per word, each word entering its box from below and the state passing from box to box. The function $f$ and its weights are used again at every step. What is new at each step is the word $x_t$ and the state $h_t$ it produces. Both are a chain of functions, each step reading the result of the one before. In the feedforward network each layer has its own function and weights, and the input enters once, at the start. In the RNN one function with one set of weights is used at every step, and a new input enters at each step, which is why it can read a sequence of any length.
+> 1. (a) Feedforward: one row of a table, fixed columns. (b) CNN, or a vision transformer: the input is an image. (c) RNN, LSTM or transformer: a sequence where order matters; the transformer is the usual choice today. (d) LSTM or transformer: a time series with $30 \times 24 = 720$ steps, too long for a plain RNN to use the early readings well.
+>
+> 2. The four 2 by 2 blocks are: top left 2, 0, 4, 6; top right 1, 1, 3, 1; bottom left 0, 0, 2, 2; bottom right 5, 9, 7, 3. Max pooling gives rows 6 3 and 2 9. Average pooling gives rows 3 1.5 and 1 6.
+>
+> 3. Stride 1: the kernel can start at columns 1 through 6 and rows 1 through 6, so $6 \times 6 = 36$ positions and a 6 by 6 feature map. Stride 2: it starts at columns 1, 3, 5 (column 7 would run past the edge), same for rows, so $3 \times 3 = 9$ positions and a 3 by 3 map.
+>
+> 4. The length of the memory cell is a hyperparameter, fixed before training. It never grows. The forget gate clears room and the input gate writes new numbers in. The cell keeps part of what it has read, not all of it.
+>
+> 5. Attention reaches every earlier word in one step; nothing has to survive a long chain of updates in a memory of fixed size. During training, no position waits for the one before, so all positions are computed in parallel. Training from scratch is usually avoided because even BERT base has about 110 million weights, so it needs a huge data set and a great deal of computing power. Fine-tuning needs only a small data set and a short run.
+>
+> 6. Three boxes in a row. Each word ("the", "cat", "sat") enters its box from below; the state passes from each box to the next. Reused at every step: the function $f$ and its weights. New at each step: the word $x_t$ and the resulting state $h_t$. Both the RNN and the feedforward network are chains of functions, where each reads the result of the one before. The difference: the feedforward network has its own function and weights per layer, and the input enters once at the start. The RNN has one function reused at every step and takes a new input each time, so it can read a sequence of any length.
 
 ## Figures
 
