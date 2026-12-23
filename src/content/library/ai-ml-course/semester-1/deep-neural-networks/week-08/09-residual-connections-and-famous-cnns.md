@@ -1,103 +1,180 @@
 ---
-title: "[Draft] Residual connections, and the CNNs everyone builds on"
+title: "Residual connections, and the CNNs everyone builds on"
 date: 2026-12-20
-description: "From LeNet to VGG, image networks grew deeper with the same pipeline of convolution, pooling and a fully connected end, until extra layers began to make training worse. ResNet's shortcut, which adds a block's input to its output, gives the gradient a direct path back and lets networks of 50 to 152 layers train. These designs are where a new image model usually starts."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "LeNet to VGG shared one pipeline, deeper each time. Then extra layers made training worse. ResNet's shortcut, which adds a block's input to its output, lets 50 to 152 layers train. A new image model usually starts from one of these designs."
 ---
 
-All the parts of a CNN are now in place: convolution and ReLU ([Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/)), stride and padding ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)), the 1 by 1 convolution ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/)) and the fully connected end ([How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)). A few published networks put these parts together in ways that later designs copy. From 1998 to 2015 each new one was deeper than the one before, until adding layers to a plain stack began to make training worse. The residual connection, a shortcut that adds a block's input to its output, removed that limit, and nearly every deep network since uses it.
+The parts of a convolutional neural network are already in place: [convolution, ReLU, and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), [stride and padding](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/), [1 by 1 convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/), and the [fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/). This post is about a few published networks that put them together, from 1998 to 2015, each copied by later designs. They got deeper and deeper. Then a problem appeared: adding layers to a plain stack (layers one after another, no shortcuts) began to make training worse, not better. The solution was the residual connection, a shortcut that adds a block's input to its output. It is in most deep networks since.
 
 ## Six networks, 1998 to 2015
 
+When counting depth here, a "layer" means one with learnable weights: a convolution or a fully connected layer. Pooling has no weights and is not counted.
+
 ```figure
 timeline
-Six well-known CNNs in order of year, with their depth drawn to scale. Depth grew from 5 layers to 152, while the parameter count went up and down.
+Six networks by year, with bars for depth and parameter counts beside them.
 ```
 
-**LeNet-5** (1998) read handwritten digits. **AlexNet** (2012) made CNNs the standard method for photos. **VGG** (2014) used only 3 by 3 kernels. **GoogLeNet** (2014) was built from Inception modules, parallel branches of different kernel sizes ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/)). **ResNet** (2015) added residual connections and comes in several depths, of which ResNet-50 and ResNet-152 are the most used. AlexNet, GoogLeNet and ResNet each won the competition of their year on ImageNet, the large labelled photo collection of [Transfer learning, and what CNNs are used for](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/).
+| Network | Known for |
+|---|---|
+| LeNet-5, 1998 | handwritten digits |
+| AlexNet, 2012 | made CNNs the standard method for photos |
+| VGG-16, 2014 | only 3 by 3 kernels |
+| GoogLeNet, 2014 | [Inception modules](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#the-inception-module): parallel branches of different kernel sizes |
+| ResNet-50 and ResNet-152, 2015 | residual connections |
 
-Depth here counts the layers that have weights, convolutions and fully connected layers; pooling layers have none and are not counted. The parameter counts do not follow the depth. VGG-16 has 16 layers and 138 million parameters, and GoogLeNet has 22 layers and about 5 million, because most of VGG's parameters sit in its large fully connected end ([Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/)), while GoogLeNet ends in a single small fully connected layer and squeezes its channels with 1 by 1 convolutions before each costly layer. ResNet-152 is three times as deep as ResNet-50 and has a little over twice its parameters.
+AlexNet, GoogLeNet, and ResNet each won the image classification challenge on [ImageNet](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/) (a large labelled photo collection) in its year. VGG came second in classification in 2014.
 
-## LeNet, AlexNet and VGG: one pipeline, deeper each time
+Parameter count does not follow depth. VGG-16 has 138 million parameters and GoogLeNet about 5 million, even though GoogLeNet is deeper. Most of VGG's parameters sit in its [large fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/#where-the-parameters-live). GoogLeNet uses only one small fully connected layer, and its channels are squeezed by [1 by 1 convolutions](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) before the costly layers. ResNet-152 is three times as deep as ResNet-50, but has only about 2.4 times the parameters.
+
+The 5 million figure for GoogLeNet is the paper's own claim, 12 times fewer than AlexNet. The layer table in the same paper adds up to about 6.8 million, and the GoogLeNet in PyTorch's model library has 6.6 million.
+
+## LeNet, AlexNet, VGG: one pipeline
 
 ```figure
 families
-The layers of LeNet-5, AlexNet and VGG-16 in order, drawn on one scale. All three repeat convolution and pooling and end in three fully connected layers; each is longer than the one before.
+Every layer of the three networks in order, with tall boxes for convolutions, short boxes for pooling, and circles for fully connected layers.
 ```
 
-The three networks have the shape of [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/): convolution and pooling repeated, then flatten, then fully connected layers and a softmax. What changes is the size of the input, the number of convolutions between poolings, and the kernel sizes.
+All three share the same shape: [convolution and pooling repeated, flatten, three fully connected layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), the last with one output per class. What changes from one to the next is the input size, the number of convolutions between poolings, and the kernel sizes.
 
-### LeNet-5, traced layer by layer
+### LeNet-5, layer by layer
 
-LeNet-5 is the best-known early CNN, the version that was put to work reading the amounts on bank cheques. It was trained on MNIST, a standard set of handwritten digits 0 to 9 in grayscale. Its input is 32 by 32 with one channel. It used sigmoid or tanh activations, and average pooling, which it called subsampling. [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#shapes-through-a-small-cnn) took a colour version of its first two layers to 14 by 14 by 6. The table carries on to the end, with the output-size rule of [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) and the counting rules of [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/). Every convolution uses 5 by 5 kernels at stride 1 with no padding, and every pooling is 2 by 2 at stride 2.
+LeNet-5 is the best-known early CNN. It classifies handwritten digits 0 to 9 and was used to read amounts on bank cheques. It was tested on MNIST, a standard set of handwritten digit images in grayscale.
 
-| Layer | Output | Parameters |
-| --- | --- | --- |
-| input | $32 \times 32 \times 1$ | 0 |
-| conv, 6 filters | $28 \times 28 \times 6$, since $32 - 5 + 1 = 28$ | $(5 \cdot 5 \cdot 1 + 1) \cdot 6 = 156$ |
-| pool | $14 \times 14 \times 6$ | 0 |
-| conv, 16 filters | $10 \times 10 \times 16$, since $14 - 5 + 1 = 10$ | $(5 \cdot 5 \cdot 6 + 1) \cdot 16 = 2{,}416$ |
-| pool | $5 \times 5 \times 16$, flattened to 400 | 0 |
-| fully connected | 120 | $400 \cdot 120 + 120 = 48{,}120$ |
-| fully connected | 84 | $120 \cdot 84 + 84 = 10{,}164$ |
-| output | 10, one per digit | $84 \cdot 10 + 10 = 850$ |
-| total | | 61,706 |
+The 5 in the name is a version number: LeNet-1 and LeNet-4 came earlier. By coincidence, it also has five layers with weights.
 
-Five layers have weights, two convolutions and three fully connected layers, and the total is about 60 thousand. The 5 in the name is a version number: LeNet-1 and LeNet-4 came before it. The 1998 network differed from the table in small ways, with about 60,000 parameters of its own, and its shapes are the same.
+The input is $32 \times 32$, one channel. Its activations are tanh-like (from the sigmoid family, not [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/)). Its pooling is average pooling, called subsampling at the time. The network continues the [colour CNN seen before](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), here in grayscale and with one more fully connected layer. Every convolution is $5 \times 5$, stride 1, no padding. Every pooling is $2 \times 2$, stride 2. The [output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) and [parameter-counting rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) give the shapes in this table, where FC means fully connected.
+
+| Layer | Output |
+|---|---|
+| input | $32 \times 32 \times 1$ |
+| conv, 6 filters | $28 \times 28 \times 6$ |
+| pool | $14 \times 14 \times 6$ |
+| conv, 16 filters | $10 \times 10 \times 16$ |
+| pool | $5 \times 5 \times 16$ |
+| flatten | 400 |
+| FC | 120 |
+| FC | 84 |
+| output | 10, one per digit |
+
+The side lengths: $32 - 5 + 1 = 28$, halved to 14. Then $14 - 5 + 1 = 10$, halved to 5. Two convolutions and three fully connected layers: five layers with weights. Pooling and flatten have none, so these five hold all the parameters:
+
+$$
+\begin{aligned}
+&\text{conv, 6 filters:} \\
+&\quad (5 \cdot 5 \cdot 1 + 1) \cdot 6 = 156 \\
+&\text{conv, 16 filters:} \\
+&\quad (5 \cdot 5 \cdot 6 + 1) \cdot 16 = 2{,}416 \\
+&\text{FC, 120:} \\
+&\quad 400 \cdot 120 + 120 = 48{,}120 \\
+&\text{FC, 84:} \\
+&\quad 120 \cdot 84 + 84 = 10{,}164 \\
+&\text{output, 10:} \\
+&\quad 84 \cdot 10 + 10 = 850
+\end{aligned}
+$$
+
+The total is 61,706.
+
+<details class="answers">
+<summary>Deeper: how the 1998 network differed</summary>
+
+The table shows the modern form. The 1998 network had the same shapes with small differences inside, about 60,000 parameters total. Its second convolution's filters each read only some of the 6 maps, not all. Each subsampling layer had a learnable weight and bias per map. The output layer compared distances instead of using softmax.
+
+</details>
 
 ### AlexNet: bigger, with ReLU
 
-AlexNet kept the pipeline and scaled it up to colour photos of 227 by 227 and 1,000 classes. It had five convolutions and three fully connected layers, eight layers with weights. It brought in these changes, all but the last kept by later networks:
+AlexNet is the same pipeline scaled up: colour photos $227 \times 227$, 1,000 classes. Five convolutions, three fully connected layers, eight layers with weights.
 
-- ReLU in place of sigmoid and tanh, which trains faster in a deep network because its slope is 1 wherever it is active ([Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)).
-- Dropout, which switches off a random set of nodes at each training step, in the fully connected layers ([Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/)).
-- Data augmentation: more training images made by flipping and cropping the ones there are ([Transfer learning, and what CNNs are used for](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/)).
-- Training on GPUs, graphics cards that do many multiplications at once.
-- Local response normalization, a rescaling across neighbouring channels, later dropped.
+The changes it brought to large image networks:
 
-Its error on ImageNet was 15.3 percent, measured as the top-5 error: the share of test photos whose true class is not among the five classes the network scores highest, which is one minus the top-5 accuracy of [Scoring a multi-class model: per-class metrics, averages and top-K](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/#top-k-accuracy). Its shapes follow from the output-size formula:
+- **ReLU** in place of sigmoid and tanh. It trains faster in deep networks because its slope is 1 wherever the input is positive, so active nodes do not shrink the gradient the way a sigmoid does ([why ReLU helps](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#why-relu-helps)).
+- **Dropout**, random nodes switched off at each training step, in the first two fully connected layers. A regularizer covered in the post on [inference and generalising](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/). Later VGG and GoogLeNet use it; ResNet does not.
+- **[Data augmentation](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/)**: creating more training images from the ones available, by flipping, cropping, and shifting colours a little.
+- **Training on two GPUs**, graphics cards that do many multiplications at once.
+- **Local response normalization**: rescaling across neighbouring channels. VGG found no gain from it, and it was later dropped.
 
-| Layer | Setting | Output |
-| --- | --- | --- |
-| conv 1 | 96 filters of $11 \times 11$, stride 4 | $(227 - 11)/4 + 1 = 55$, so $55 \times 55 \times 96$ |
-| pool | $3 \times 3$, stride 2 | $(55 - 3)/2 + 1 = 27$, so $27 \times 27 \times 96$ |
-| conv 2 | 256 filters of $5 \times 5$, same padding | $27 \times 27 \times 256$ |
-| pool | $3 \times 3$, stride 2 | $13 \times 13 \times 256$ |
-| conv 3 to 5 | 384, 384, 256 filters of $3 \times 3$, same | $13 \times 13 \times 256$ |
-| pool | $3 \times 3$, stride 2 | $6 \times 6 \times 256 = 9{,}216$ values |
-| fully connected | 4,096, then 4,096, then 1,000 | softmax over 1,000 classes |
+ReLU, data augmentation, and GPUs are still standard.
 
-The input is often given as 224 by 224, but 227 is the size for which the first layer's sum comes out whole. Its pools are overlapping pooling: windows 3 wide moved 2 at a time ([Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/)). Counted with the rules of [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/), these layers hold 62,378,344 parameters, and 58,631,144 of them, 94 percent, are in the three fully connected layers. The original split three of its convolutions into two halves, one per GPU, which brings the total to about 61 million, the 60 million usually quoted.
+AlexNet's top-5 error on ImageNet's 2012 test set was 15.3%, against 26.2% for the second-best entry. [Top-5 error](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/#top-k-accuracy) is the share of test photos whose true class is not among the model's five highest scores (one minus top-5 accuracy). The 15.3% is an average over seven networks. A single network alone scored 18.2% on the validation photos.
+
+| Layer and setting | Output |
+|---|---|
+| conv 1<br>96, $11 \times 11$, stride 4 | $55 \times 55 \times 96$ |
+| pool<br>$3 \times 3$, stride 2 | $27 \times 27 \times 96$ |
+| conv 2<br>256, $5 \times 5$, same pad | $27 \times 27 \times 256$ |
+| pool<br>$3 \times 3$, stride 2 | $13 \times 13 \times 256$ |
+| conv 3<br>384, $3 \times 3$, same | $13 \times 13 \times 384$ |
+| conv 4<br>384, $3 \times 3$, same | $13 \times 13 \times 384$ |
+| conv 5<br>256, $3 \times 3$, same | $13 \times 13 \times 256$ |
+| pool<br>$3 \times 3$, stride 2 | $6 \times 6 \times 256$ |
+| FC, three layers<br>4,096, 4,096, 1,000 | softmax over 1,000 classes |
+
+The sizes, with no padding in conv 1 and the pools: $(227 - 11)/4 + 1 = 55$. $(55 - 3)/2 + 1 = 27$. $(27 - 3)/2 + 1 = 13$. $(13 - 3)/2 + 1 = 6$. Flattened: $6 \times 6 \times 256 = 9{,}216$.
+
+The input is often given as $224 \times 224$, as in the original paper. Using 227 makes the first layer's arithmetic come out to a whole number.
+
+The pools use [overlapping pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/): window 3, step 2.
+
+The layers listed above have 62,378,344 parameters. Of those, 58,631,144 (94%) belong to the three fully connected layers.
+
+<details class="answers">
+<summary>Deeper: where the usual 60 million comes from</summary>
+
+The original design split three of the convolutions (2, 4, 5) into two halves, one per GPU, bringing the total to 60,965,224, about 61 million. It is usually quoted as 60 million.
+
+</details>
 
 ### VGG: only 3 by 3 kernels
 
-VGG made the design uniform. Every convolution is 3 by 3 at stride 1 with same padding, so it keeps the size of its input, and every pooling is 2 by 2 at stride 2, so it halves it. VGG-16 has 13 convolutions in five groups and three fully connected layers:
+VGG has a uniform design. Every convolution is $3 \times 3$, stride 1, same padding ($p = 1$), which keeps height and width unchanged. Every pooling is $2 \times 2$ max, stride 2, which halves them.
 
-| Group | Convolutions | Shape after the group's pooling |
-| --- | --- | --- |
-| 1 | 2 of 64 filters | $112 \times 112 \times 64$ |
-| 2 | 2 of 128 filters | $56 \times 56 \times 128$ |
-| 3 | 3 of 256 filters | $28 \times 28 \times 256$ |
-| 4 | 3 of 512 filters | $14 \times 14 \times 512$ |
-| 5 | 3 of 512 filters | $7 \times 7 \times 512$ |
+VGG-16 has 13 convolutions arranged in five groups, followed by 3 fully connected layers. The input is $224 \times 224 \times 3$.
 
-The input is 224 by 224 by 3, and the end is fully connected layers of 4,096, 4,096 and 1,000. Two 3 by 3 layers in a row see the same 5 by 5 patch as one 5 by 5 layer, with fewer weights and an extra ReLU ([The receptive field: how much of the image one value sees](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/#why-stack-small-kernels) works the numbers). [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/#a-deeper-cnn-and-where-the-parameters-live) adds up VGG-16's 138 million, almost 90 percent of them in the fully connected end. VGG-19 adds one convolution to each of the last three groups.
+| Group | After pooling |
+|---|---|
+| 1: 2 of 64 filters | $112 \times 112 \times 64$ |
+| 2: 2 of 128 filters | $56 \times 56 \times 128$ |
+| 3: 3 of 256 filters | $28 \times 28 \times 256$ |
+| 4: 3 of 512 filters | $14 \times 14 \times 512$ |
+| 5: 3 of 512 filters | $7 \times 7 \times 512$ |
+
+The end: fully connected layers of 4,096, 4,096, and 1,000 outputs.
+
+Why only $3 \times 3$? Two in a row see the same $5 \times 5$ patch as a single $5 \times 5$ layer, with [28% fewer weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/#why-stack-small-kernels) when all channel counts are equal, and one more ReLU in between.
+
+VGG-16 has [138 million parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/#where-the-parameters-live), about 89% in the fully connected end.
+
+VGG-19 adds one more convolution in each of the last three groups, reaching 144 million parameters.
 
 ## The depth problem
 
+Going from 8 layers to 16 brought accuracy. But adding more layers to a plain stack does not keep helping.
+
 ```figure
 degrade
-Training error over training for a plain network of 20 layers and one of 56 layers. The deeper network, highlighted, ends with the higher error on its own training data. The curves show the shape of the result, not measured values.
+Training error against training steps for a plain 20-layer and a plain 56-layer network. The deeper network ends with higher training error. The curves show the shape of the result, not measured values.
 ```
 
-Going from 8 layers to 16 improved accuracy, but adding still more layers to a plain stack does not keep helping. The ResNet paper showed it twice. On CIFAR-10, a set of 60,000 small photos of 32 by 32 in 10 classes, a plain stack of 56 layers ended training with a higher error on its own training data than a stack of 20. On ImageNet, a plain stack of 34 layers did worse than one of 18. This is degradation, defined in [Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#when-gradients-grow-instead). It is not overfitting: an overfitted network does well on its training data and badly on new data, while this one does worse on the training data itself. The extra layers make the network harder to optimise.
+This was shown in the ResNet paper, both times with plain stacks:
 
-The deeper network could in principle do at least as well as the shallow one. Copy the 20 trained layers, and let the other 36 pass their input through unchanged: each of them would compute the identity, $H(x) = x$. Training does not find that solution. A stack of convolutions and ReLUs, starting from random weights, finds it hard to learn to output exactly what it was given.
+- On CIFAR-10 (60,000 small photos, $32 \times 32$, 10 classes), a 56-layer network ended with higher training error than a 20-layer one, and higher test error too.
+- On ImageNet, 34 layers had higher training error than 18.
+
+This is called **degradation**: past some depth, adding more layers to a plain network gives a higher training error. The term appeared in [the post on activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#degradation-a-third-problem-of-very-deep-networks).
+
+Degradation is not [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). Overfitting means a low training error but a high error on new data. Here the training error itself is higher. The network is harder to optimise.
+
+That is surprising. A solution exists for the deeper network: copy the 20 trained layers, and let the other 36 pass their input on unchanged, the identity $H(x) = x$. That would make the deeper network at least as good as the shallow one on the training data. But training does not find that solution. The likely reason is that it is hard for a stack of convolutions and ReLUs, starting from random weights, to learn to output exactly their input.
 
 ## The residual block
 
 ```figure
 block
-A plain block learns the whole mapping H(x). A residual block learns F(x), and an identity shortcut adds the input x back at the end, so y = F(x) + x.
+A plain block with output H(x) next to a residual block where the layers give F(x), a shortcut adds x, and the output is F(x) plus x.
 ```
 
 A **residual block** is a few layers whose input is also carried around them and added to their output:
@@ -106,258 +183,408 @@ $$
 y = F(x) + x
 $$
 
-Here $x$ is the block's input, a stack of feature maps, $F(x)$ is what the block's layers compute from it, and $y$ is the block's output, of the same shape as $x$. The path that carries $x$ around the layers is the **identity shortcut**, and the addition at the end, value by value, is a **residual connection**, also called a **skip connection**, because $x$ skips over the layers. The shortcut has no weights.
+Here $x$ is the block's input (a stack of feature maps), $F(x)$ is what the block's layers compute, and $y$ is the output. The addition is value by value, so $y$ must have the same shape as $x$.
 
-Call $H(x)$ the mapping the block should compute. A plain block must learn $H(x)$ directly. A residual block computes $H(x) = F(x) + x$, so its layers learn only the difference
+The path carrying $x$ around the layers is called the **identity shortcut**: it has no weights. The shortcut together with the addition is called a **residual connection** (also **skip connection**).
+
+Suppose $H(x)$ is the mapping the block should compute. A plain block learns $H(x)$ directly. A residual block computes $H(x) = F(x) + x$, so its layers learn only the difference:
 
 $$
 F(x) = H(x) - x
 $$
 
-which is called the **residual**: what is left of the wanted output once the input is taken away. The word has the same sense as the residual of a regression line, the part the prediction leaves over ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)).
+This difference is called the **residual**: what is left of the wanted output after taking the input away. The word is used in the same sense as the [residual of a regression line](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/#residuals).
 
-When the best thing for a block is to pass its input on, its layers only have to learn $F(x) = 0$, which they reach by moving their weights towards zero. That is much easier than building the identity out of convolutions and ReLUs. So a residual block added to a network costs little in the worst case: it learns to do nothing, and the deeper network behaves like the shallower one. In Java terms, a plain block is `y = f(x)`, and a residual block is `y = x.plus(f(x))`, where `f` only has to describe the change.
+If the best thing a block can do is pass its input on unchanged, its layers need to learn $F(x) = 0$, which they can reach by moving weights towards zero. That is much easier than building the identity mapping from convolutions and ReLUs. So an extra block can cost little: if it learns to do nothing, the deeper network simply behaves like the shallower one.
 
-The **basic block** of ResNet-18 and ResNet-34 has two 3 by 3 convolutions, with 64 filters each in the first stage. Each convolution is followed by batch normalization, which rescales the values of each mini-batch to a steady mean and spread ([Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/)). A ReLU sits between the two convolutions, and a second ReLU comes after the addition. In order: convolution, batch normalization, ReLU, convolution, batch normalization, add $x$, ReLU.
+In code, a plain block is `y = f(x)`. A residual block is `y = x.plus(f(x))`: the function `f` describes only the change.
+
+The **basic block**, used in ResNet-18 and ResNet-34, contains two $3 \times 3$ convolutions (64 filters each in the first stage). The order inside the block is: convolution, [batch normalization](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) (which rescales the values of each mini-batch to a steady mean and spread), ReLU, convolution, batch normalization, add $x$, ReLU.
+
+<details class="answers">
+<summary>Deeper: how F reaches zero with batch normalization</summary>
+
+Batch normalization also learns a scale and a shift of its own. With that, the block's $F$ becomes zero when the last batch normalization's scale and shift go to zero, since small convolution weights alone are rescaled back up.
+
+</details>
 
 ### A residual block on three numbers
 
-Take an input with three values, $x = [4, -2, 3]$, and suppose the block's layers give $F(x) = [1.5, 2, -1]$. The last column shrinks $F$ to zero, the case of a block that has learned to do nothing.
+Take $x = [4, -2, 3]$, and suppose the block's layers give $F(x) = [1.5, 2, -1]$. Beside it, consider the case where $F$ has shrunk to zero: a block that does nothing.
 
-| Step | $F$ as given | $F = 0$ |
-| --- | --- | --- |
-| $x$ | $[4, -2, 3]$ | $[4, -2, 3]$ |
-| $F(x)$ | $[1.5, 2, -1]$ | $[0, 0, 0]$ |
-| $F(x) + x$ | $[5.5, 0, 2]$ | $[4, -2, 3]$ |
-| $y = \text{ReLU}$ | $[5.5, 0, 2]$ | $[4, 0, 3]$ |
+What is $y$ in both cases?
 
-The middle column adds value by value: $4 + 1.5 = 5.5$, $-2 + 2 = 0$ and $3 - 1 = 2$, and ReLU changes nothing, since no value is negative. In the last column, $F(x) + x$ is $x$ itself, but the final ReLU turns the $-2$ into 0, so $y$ is not exactly $x$. Inside a real ResNet this case does not arise: the input to every block is the output of the ReLU that ends the block before it, so it has no negative values, and $F = 0$ gives $y = x$ exactly.
+| $F$ as given | $F = 0$ |
+|---|---|
+| $x$:<br>$[4, -2, 3]$ | $x$:<br>$[4, -2, 3]$ |
+| $F(x)$:<br>$[1.5, 2, -1]$ | $F(x)$:<br>$[0, 0, 0]$ |
+| $F(x) + x$:<br>$[5.5, 0, 2]$ | $F(x) + x$:<br>$[4, -2, 3]$ |
+| $y$, after ReLU:<br>$[5.5, 0, 2]$ | $y$, after ReLU:<br>$[4, 0, 3]$ |
+
+For the left column: $4 + 1.5 = 5.5$, $-2 + 2 = 0$, $3 - 1 = 2$. Nothing is negative, so the final ReLU changes nothing.
+
+For the right column: the sum is $x$ itself, but the final ReLU turns $-2$ into 0, so $y$ is not exactly $x$. In an actual ResNet this does not arise: the input to every block already came out of a ReLU (and for the first block, a ReLU followed by max pooling), so it has no negative values. When all entries of $x$ are non-negative, $F = 0$ gives $y = x$ exactly.
 
 ## Why the shortcut helps the gradient
 
-Backpropagation multiplies the local slopes of the layers it passes back through, so twenty layers each with a slope of about 0.5 leave layer 1 with
+Backpropagation multiplies local slopes along the path from the loss to each weight. In a plain chain of 20 layers, if each has a slope of about 0.5, the share of the gradient that reaches layer 1 is:
 
 $$
-0.5^{20} = \frac{1}{1{,}048{,}576} \approx 9.5 \times 10^{-7}
+0.5^{20} = \frac{1}{1{,}048{,}576}
+\approx 9.5 \times 10^{-7}
 $$
 
-of the gradient at the output, about a millionth. This is the vanishing gradient of [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/), and [Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#fig-grow) draws this same 0.5 over 20 layers. The early layers barely learn.
+About a millionth. This is the [vanishing gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/): the early layers barely learn. An earlier post measured [gradients shrinking with depth](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/), and another [draws this same 0.5 over 20 layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/#when-gradients-grow-instead).
 
-In a residual block, $y = F(x) + x$, and the slope of a sum is the sum of the slopes. The slope of $x$ with respect to itself is 1, so for one value
-
-$$
-\frac{\partial y}{\partial x} = 1 + \frac{\partial F}{\partial x}
-$$
-
-and by the chain rule the gradient passed back through the block is
+Now consider a residual block. The slope of a sum is the sum of the slopes, and the slope of $x$ by itself is 1. For one value, writing $y$ for the sum before the final ReLU:
 
 $$
-\frac{\partial L}{\partial x} = \frac{\partial L}{\partial y} \left( 1 + \frac{\partial F}{\partial x} \right)
+\frac{\partial y}{\partial x}
+= 1 + \frac{\partial F}{\partial x}
 $$
 
-Here $L$ is the loss, $\partial L / \partial y$ is the gradient arriving at the block's output, and $\partial F / \partial x$ is the slope through the block's own layers. For a stack of values the 1 becomes the identity matrix, but the idea is the same. Here $y$ is the sum before the final ReLU. That ReLU has a slope of 1 wherever it is active, as it is for the positive values inside a ResNet, so there it leaves the factor unchanged.
+$$
+\frac{\partial L}{\partial x}
+= \frac{\partial L}{\partial y}
+\!\left(1 + \frac{\partial F}{\partial x}\right)
+$$
 
-In a plain network the factor for a layer is its slope alone; when that is small, the product over many layers vanishes. In a residual network the factor for a block is 1 plus the slope of its layers. When those layers have a small slope, the factor stays close to 1. Their slope is usually small: batch normalization and small starting weights keep $F(x)$ a small change to $x$, which is why the example uses 0.05 per block and not the plain chain's 0.5. With $\partial F / \partial x = 0.05$ in each of 20 blocks the product is $1.05^{20} \approx 2.65$, and with $-0.05$ it is $0.95^{20} \approx 0.36$. Either way layer 1 gets a gradient of usable size, where the plain chain gave it a millionth.
+Here $L$ is the loss, $\partial L / \partial y$ is the gradient arriving at the block's output, and $\partial F / \partial x$ is the slope through the block's own layers. (For a stack of values, 1 becomes the identity matrix, but the idea is the same.)
+
+The final ReLU has slope 1 where the sum is positive, leaving the factor alone there, and slope 0 where the sum is negative, blocking the gradient there.
+
+In a plain network, the factor at each layer is the slope alone. In a residual network, the factor at each block is $1 + (\text{slope of its layers})$. When the slope is small, the factor is near 1 instead of near 0.
+
+Consider 20 blocks, each with a slope of 0.05 through its layers. The product of the factors is $1.05^{20} \approx 2.65$. If the slopes are $-0.05$, it is $0.95^{20} \approx 0.36$. Either way, the gradient stays a usable size.
+
+Why 0.05 and not 0.5? A block that only makes a small change to $x$ has a small slope $\partial F / \partial x$. This was measured in the ResNet paper: layers of residual networks generally give smaller outputs than those of plain networks. If the slope were 0.5 per block, the product would grow: $1.5^{20} \approx 3{,}325$. So the shortcut prevents vanishing from small slopes; it does not prevent growth from large ones.
 
 ```figure
 paths
-Two residual blocks offer the gradient four paths back, with factors 1, a, b and a times b. The highlighted path takes both shortcuts and keeps a factor of 1. A plain chain has only the path a times b.
+Two residual blocks with four gradient paths (factors 1, a, b, and ab) compared to a plain chain with only one path (ab).
 ```
 
-Multiplying out the factors of two blocks shows where the 1 comes from. Write $a$ and $b$ for the slopes of the two blocks' layers:
+With two residual blocks whose layers have slopes $a$ and $b$, the total factor from output to input is:
 
 $$
-(1 + a)(1 + b) = 1 + a + b + ab
+(1 + a)(1 + b)
+= 1 + a + b + ab
 $$
 
-Each term is one path between the input and the output; the figure's arrows point forward, and the gradient travels each path backwards. The 1 is the path through both shortcuts, $a$ goes through the first block's layers and the second shortcut, $b$ the other way round, and $ab$ goes through both blocks' layers. A plain network of the same layers has only the $ab$ path. With 20 blocks there are $2^{20}$, about a million, paths, and one of them carries the gradient back with a factor of exactly 1, however small the slopes of the layers are. The other terms can add to it or partly cancel it; the shortcut removes the single long product of small factors that a plain chain depends on.
+That is four terms, one for each path. The term 1 takes both shortcuts. The term $a$ goes through the first block's layers and the second shortcut. The term $b$ does the reverse. The term $ab$ goes through both blocks' layers. A plain chain has only the $ab$ path.
 
-There are three ways of seeing why residual networks train well, and they agree:
+With 20 blocks, there are $2^{20} = 1{,}048{,}576$ paths, about a million. One of them takes every shortcut and has a factor of exactly 1, however small the individual slopes, as long as every shortcut is an identity and the final ReLUs are active. The other terms add to it or partly cancel it.
 
-- The shortcuts give the gradient a direct path back to the early layers.
-- A network of $n$ blocks behaves somewhat like a group of $2^n$ networks of many different depths that share their weights, one network per path.
-- A later block receives the earlier features unchanged, through the shortcut, so it can refine them and does not have to rebuild them.
+Three ways to see why residual networks train well:
 
-Vanishing gradients are one cause of degradation, and the one that can be worked by hand. Degradation also appears in plain networks whose gradients are kept a healthy size by batch normalization; there the explanation is the one given with the residual block above, that a residual block can learn the identity easily.
+1. There is a direct path for the gradient back to the early layers.
+2. With $n$ blocks, the network has $2^n$ paths of many different depths that share weights. It behaves somewhat like a group of networks. Most of the gradient in training comes through the short paths.
+3. A later block receives earlier features unchanged through the shortcut and only needs to refine them, not rebuild them.
 
-With residual blocks, networks of 50 to 152 layers trained well, and networks of over 1,000 layers were trained as a test. ResNet won ImageNet in 2015 with a top-5 error of 3.6 percent, against AlexNet's 15.3 three years before. Shortcuts of the same kind are now in almost every deep network, transformers (the networks behind language models) included. Two other image networks use them in a different form. **DenseNet** joins each layer to the outputs of all the layers before it in its block, by stacking their feature maps rather than adding them. **U-Net**, a network for labelling every pixel, is an encoder-decoder: its first half shrinks the image to features, and its second half grows them back to full size. It carries the feature maps of each stage of its shrinking half across to the stage of the same size in its growing half.
+An important distinction: vanishing gradients and degradation are two separate things. The ResNet paper's plain networks used batch normalization, which kept their gradients a healthy size, and degradation still appeared. So the paper says vanishing gradients are unlikely to be its cause. The explanation it offers for residual blocks is the one given earlier: the identity is easy for a residual block to learn but hard for a plain one. It is easy to mix the two up and think "the shortcut only cures vanishing gradients."
+
+The result: 50 to 152 layers trained well on ImageNet. There, a 34-layer network beat an 18-layer one once shortcuts were added. A 1,202-layer network trained without difficulty on CIFAR-10, but did worse on test photos than one of 110 layers, which was put down to [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
+
+ResNet won ImageNet 2015 with a top-5 error of 3.57%, against AlexNet's 15.3% three years before. Both figures are averages over several networks. The best single ResNet-152 scored 4.49% on the validation photos.
+
+Shortcuts are now in almost every deep network, transformers (the architecture behind language models) included. Two image networks use a different form, where maps are joined along the channels instead of added:
+
+- **DenseNet**: inside a block, each layer reads the maps of all layers before it, stacked along the channel dimension.
+- **U-Net**: used when every pixel needs a label. It has an encoder-decoder structure: the first half shrinks the image to features, the second half grows them back. Maps from each stage of the first half are carried across to the matching stage of the second.
 
 ## When the shapes do not match
 
 ```figure
 project
-A residual block that takes x, 56 by 56 by 64, to y, 28 by 28 by 128. The shortcut, highlighted, goes through a 1 by 1 convolution with stride 2, so that both paths give the same shape and can be added.
+A residual block from 56 by 56 by 64 to 28 by 28 by 128, with a projection shortcut through a 1 by 1 convolution at stride 2.
 ```
 
-The addition $F(x) + x$ needs $F(x)$ and $x$ to have the same shape. Where a stage of the network halves the size and doubles the channels, the block's first convolution uses stride 2 and twice the filters, so $F(x)$ comes out at 28 by 28 by 128 while $x$ is 56 by 56 by 64. The fix is a **projection shortcut**: the shortcut goes through a 1 by 1 convolution with stride 2 and 128 filters.
+The addition $F(x) + x$ requires both sides to have the same shape. At the start of a new stage, the size halves and the channels double. The block's first convolution uses stride 2 and twice the filters, so $F(x)$ comes out at $28 \times 28 \times 128$. But $x$ is still $56 \times 56 \times 64$: the two cannot be added.
+
+The fix is a **projection shortcut**: the shortcut passes $x$ through a $1 \times 1$ convolution with stride 2 and 128 filters.
 
 $$
-y = F(x) + W_s x
+y = F(x) + W_s\, x
 $$
 
-Here $W_s x$ stands for that 1 by 1 convolution applied to $x$. Stride 2 halves the size, $\lfloor (56 - 1)/2 \rfloor + 1 = 28$, and the 128 filters give 128 channels. It costs $(1 \cdot 1 \cdot 64 + 1) \cdot 128 = 8{,}320$ parameters, little next to the 3 by 3 layers of the block. The bottleneck networks, ResNet-50 and deeper, also need a projection in their very first block, where 64 channels come in and 256 go out. Every other block keeps the plain identity shortcut.
+Here $W_s\, x$ is that $1 \times 1$ convolution applied to $x$. $W_s$ stands for its weights: at each kept pixel, $W_s$ is a matrix of $C_{out} \times C_{in}$, here $128 \times 64$, with one row per filter.
+
+The [output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) gives $\lfloor (56 - 1)/2 \rfloor + 1 = 28$. The output has 128 channels, one per filter.
+
+The projection shortcut has $(1 \cdot 1 \cdot 64 + 1) \cdot 128 = 8{,}320$ parameters. The block's two $3 \times 3$ layers together have $73{,}856 + 147{,}584 = 221{,}440$.
+
+In ResNet-50 and deeper, the very first block also needs a projection shortcut: 64 channels in, 256 out. The stride is 1 there, so the size stays the same. All the remaining blocks use the plain identity shortcut.
 
 ## The bottleneck block
 
 ```figure
 bottleneck
-Two residual blocks on 256 channels, each with a shortcut that adds its input back at the end, and with box widths in proportion to their channels. The bottleneck block squeezes to 64 channels, does its 3 by 3 work there and expands back, for about a seventeenth of the parameters.
+A basic block and a bottleneck block side by side, both on 256 channels, with box widths in proportion to channels.
 ```
 
-ResNet-50, ResNet-101 and ResNet-152 use a cheaper block. A **bottleneck block** has three convolutions: a 1 by 1 that cuts the channels from 256 to 64, a 3 by 3 that does the spatial work on 64 channels, and a 1 by 1 that brings them back to 256 so that the shortcut can add $x$. A 1 by 1 convolution mixes the channels at each pixel and keeps the size of the map ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/)). The costly 3 by 3 layer pays for 64 channels in and out instead of 256.
+ResNet-50, 101, and 152 use the **bottleneck block**, which has three convolutions: a $1 \times 1$ that cuts 256 channels to 64, a $3 \times 3$ that works on 64, and a $1 \times 1$ that expands back to 256 so the shortcut can add $x$. Those are the numbers in the first stage; later stages have more channels and the same ratio of 4 to 1. ReLU follows the first two convolutions, and the last ReLU comes after the addition. Batch normalization is applied after each convolution.
 
-### The parameters and work of a basic and a bottleneck block
+The [1 by 1 convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) mixes channels at each pixel without changing the map's height or width. The costly $3 \times 3$ layer pays for only 64 channels in and out, not 256.
 
-Both blocks take 56 by 56 by 256 and give 56 by 56 by 256. The basic block has two 3 by 3 convolutions of 256 filters; the bottleneck block has 1 by 1 to 64, 3 by 3 with 64, and 1 by 1 to 256. The bottleneck's three layers have 16,448, 36,928 and 16,640 parameters, 70,016 in all, as counted in [The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#the-3-by-3-bottleneck-on-56-by-56-by-256-with-biases). The basic block, with the rule $(K \cdot K \cdot C_{in} + 1) \cdot C_{out}$:
+### Parameters and work: basic against bottleneck
 
-$$
-\begin{aligned}
-\text{basic, each layer} &= (3 \cdot 3 \cdot 256 + 1) \cdot 256 = 590{,}080 \\
-\text{basic, both layers} &= 2 \times 590{,}080 = 1{,}180{,}160
-\end{aligned}
-$$
+Both blocks take $56 \times 56 \times 256$ in and produce $56 \times 56 \times 256$ out. The basic block has two $3 \times 3$ convolutions with 256 filters each. The bottleneck block has a $1 \times 1$ to 64, a $3 \times 3$ with 64 filters, and a $1 \times 1$ to 256. Each convolution has one bias per filter.
 
-The ratio is $1{,}180{,}160 / 70{,}016 \approx 16.9$, so the bottleneck block has about a seventeenth of the parameters.
+How many times fewer parameters does the bottleneck block have?
 
-The work is counted in multiply-adds, one multiplication and the addition that follows it ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#multiplications-as-well-as-weights)). One output value of a filter of $K \times K \times C_{in}$ weights takes $K \cdot K \cdot C_{in}$ of them, so one output position of a layer takes $K \cdot K \cdot C_{in} \cdot C_{out}$. Each map has $56 \times 56 = 3{,}136$ positions, and biases are left out.
-
-For one output position:
+Using the [parameter-counting rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) $(k \cdot k \cdot C_{in} + 1) \cdot C_{out}$, the bottleneck's three layers were [counted in the 1 by 1 convolution post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#the-3-by-3-bottleneck-on-56-by-56-by-256-with-biases):
 
 $$
 \begin{aligned}
-\text{basic} &= 2 \times (9 \cdot 256 \cdot 256) = 1{,}179{,}648 \\
-\text{bottleneck} &= 256 \cdot 64 + 9 \cdot 64 \cdot 64 + 64 \cdot 256 \\
-&= 16{,}384 + 36{,}864 + 16{,}384 = 69{,}632
+&16{,}448 + 36{,}928 + 16{,}640 \\
+&= 70{,}016
 \end{aligned}
 $$
 
-and for all 3,136 positions:
+The basic block:
 
 $$
 \begin{aligned}
-\text{basic} &= 3{,}136 \times 1{,}179{,}648 = 3{,}699{,}376{,}128 \\
-\text{bottleneck} &= 3{,}136 \times 69{,}632 = 218{,}365{,}952
+&\text{each layer:} \\
+&\quad (3 \cdot 3 \cdot 256 + 1) \cdot 256 \\
+&\quad = 590{,}080 \\
+&\text{both layers:} \\
+&\quad 2 \times 590{,}080 \\
+&\quad = 1{,}180{,}160
 \end{aligned}
 $$
 
-That is about 3.70 billion multiply-adds against 0.22 billion. The 3,136 positions cancel in the ratio, so it is $1{,}179{,}648 / 69{,}632 \approx 16.9$ again. Both ratios are 16.9 when rounded (16.86 and 16.94).
+The ratio is $1{,}180{,}160 / 70{,}016 \approx 16.9$: about a seventeenth.
 
-The saving of about 8.4 times also quoted for this block compares it with a single 3 by 3 layer of 256 channels (8.5 if the biases are left out) ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#the-3-by-3-bottleneck-on-56-by-56-by-256-with-biases)).
+**Work**, measured in [multiply-adds](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#multiplications-as-well-as-weights) (one multiplication and the addition after it): per output position, $k \cdot k \cdot C_{in} \cdot C_{out}$. There are $56 \times 56 = 3{,}136$ positions. Biases are left out.
+
+At one position:
+
+$$
+\begin{aligned}
+\text{basic} &= 2 \times (9 \cdot 256 \cdot 256) \\
+&= 1{,}179{,}648 \\
+\text{bottleneck} &= 256 \cdot 64 \\
+&\quad + 9 \cdot 64 \cdot 64 \\
+&\quad + 64 \cdot 256 \\
+&= 16{,}384 + 36{,}864 \\
+&\quad + 16{,}384 \\
+&= 69{,}632
+\end{aligned}
+$$
+
+Over all positions:
+
+$$
+\begin{aligned}
+\text{basic} &= 3{,}136 \times 1{,}179{,}648 \\
+&= 3{,}699{,}376{,}128 \\
+\text{bottleneck} &= 3{,}136 \times 69{,}632 \\
+&= 218{,}365{,}952
+\end{aligned}
+$$
+
+About 3.70 billion against 0.22 billion. The 3,136 cancels in the ratio: $1{,}179{,}648 / 69{,}632 \approx 16.9$ again. More exactly, the ratio is 16.86 for parameters and 16.94 for work; the biases make the small difference.
+
+It is easy to mix up: a ratio of 8.4 (or 8.5 without biases) is also quoted for this block. That compares the bottleneck with [one $3 \times 3$ layer of 256 channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#the-3-by-3-bottleneck-on-56-by-56-by-256-with-biases), not two.
 
 ## The ResNet family
 
-Every ResNet has the same frame. A first convolution of 64 filters of 7 by 7 at stride 2 takes 224 by 224 to 112 by 112 ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#output-sizes-in-well-known-networks)), and a 3 by 3 max pooling at stride 2 takes it to 56 by 56. Four stages of residual blocks follow; each stage after the first halves the size and doubles the channels, with a projection shortcut in its first block (in the bottleneck networks the very first block has one too). The end is global average pooling, which reduces each map to its mean ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/)), and one fully connected layer of 1,000 outputs. Only the block type and the number of blocks per stage differ:
+All ResNets share the same frame. The input is $224 \times 224 \times 3$:
 
-| Network | Block | Blocks in the four stages | Layers with weights | Parameters |
-| --- | --- | --- | --- | --- |
-| ResNet-18 | basic, 2 convolutions | 2, 2, 2, 2 | $8 \cdot 2 + 2 = 18$ | 11.7 million |
-| ResNet-34 | basic, 2 convolutions | 3, 4, 6, 3 | $16 \cdot 2 + 2 = 34$ | 21.8 million |
-| ResNet-50 | bottleneck, 3 | 3, 4, 6, 3 | $16 \cdot 3 + 2 = 50$ | 25.6 million |
-| ResNet-101 | bottleneck, 3 | 3, 4, 23, 3 | $33 \cdot 3 + 2 = 101$ | 44.5 million |
-| ResNet-152 | bottleneck, 3 | 3, 8, 36, 3 | $50 \cdot 3 + 2 = 152$ | about 60 million |
+1. A first convolution: 64 filters of $7 \times 7$, [stride 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#output-sizes-in-well-known-networks), giving $112 \times 112$.
+2. A $3 \times 3$ max pooling, stride 2, padding 1: $56 \times 56$.
+3. Four stages of residual blocks. Each stage after the first halves the size, doubles the channels, and uses a projection shortcut in its first block. So the sizes are 56, 28, 14, 7.
+4. [Global average pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#global-average-pooling): each map is replaced by its mean. Then one fully connected layer of 1,000 outputs.
 
-The name is the layer count: the blocks times their convolutions, plus 2 for the first convolution and the last fully connected layer. ResNet-101's 23 blocks are in its third stage of blocks, the one at 14 by 14; with 4 blocks in the stage before it the count comes to 101. The basic blocks work on 64, 128, 256 and 512 channels; the bottleneck blocks give out 256, 512, 1,024 and 2,048. ResNet-50 has fewer parameters than VGG-16 with three times the depth, for the same reasons as GoogLeNet.
+They differ only in the block type and the number of blocks per stage:
 
-## Patterns that good designs share
+| Network and blocks | Layers |
+|---|---|
+| ResNet-18, basic<br>2, 2, 2, 2 | $8 \cdot 2 + 2$ |
+| ResNet-34, basic<br>3, 4, 6, 3 | $16 \cdot 2 + 2$ |
+| ResNet-50, bottleneck<br>3, 4, 6, 3 | $16 \cdot 3 + 2$ |
+| ResNet-101, bottleneck<br>3, 4, 23, 3 | $33 \cdot 3 + 2$ |
+| ResNet-152, bottleneck<br>3, 8, 36, 3 | $50 \cdot 3 + 2$ |
 
-Five patterns recur in the networks above and in most designs since. Each one trades between how much the network can learn, how much computing and memory it needs, and how stably it trains.
+The name is the layer count: total blocks times convolutions per block (2 for basic, 3 for bottleneck), plus 2 for the first convolution and the last fully connected layer. Projection shortcuts are not counted.
 
-| Pattern | What it means | Where to read more |
-| --- | --- | --- |
-| Shrink the grid, add channels | halve the height and width and double the channels at each stage, by pooling or a strided convolution | [Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/#through-the-network-smaller-maps-more-channels) |
-| Repeat one block | VGG repeats 3 by 3 convolutions and a pooling; ResNet repeats a residual block | the sections above |
-| Skip connections | add the input of a block to its output | [The residual block](#the-residual-block) |
-| Bottlenecks | 1 by 1 convolutions around the costly layer | [The bottleneck block](#the-bottleneck-block), and [The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) |
-| Several scales at once | parallel branches of 1 by 1, 3 by 3, 5 by 5 and pooling, joined | [The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) |
+| Network | Parameters |
+|---|---|
+| ResNet-18 | 11.7 million |
+| ResNet-34 | 21.8 million |
+| ResNet-50 | 25.6 million |
+| ResNet-101 | 44.5 million |
+| ResNet-152 | 60.2 million |
 
-Repeating one block works like a library function called many times: it is designed and tested once, and the network is scaled by calling it more often, which is how ResNet-18 becomes ResNet-152.
+ResNet-101's 23 blocks are all in the third stage, at $14 \times 14$.
 
-How deep a network should be depends on three things. A simple task needs few layers: 5 to 10 are enough for MNIST, while ImageNet's 1,000 classes take 50 to 152. A small data set calls for a shallow network or a pre-trained one, since a deep network trained from scratch on fewer than about 10,000 images tends to overfit; 10,000 to 100,000 images suit 20 to 50 layers, and over a million suit 50 to 200. The computing budget sets the last limit: a phone runs networks of a few million parameters such as MobileNet and EfficientNet-B0, a server runs ResNet-50 or VGG-16, and a data centre runs ResNet-152 and larger. These are rough guides; the rule behind them is to start shallow, and to add depth when the network underfits (does badly even on its training data) and there is enough data.
+The output channels of the four stages are: 64, 128, 256, 512 for the basic blocks, and 256, 512, 1,024, 2,048 for the bottleneck blocks.
 
-Each of the well-known networks has a use it suits:
+ResNet-50 is three times VGG-16's depth with under a fifth of its parameters, thanks to one small fully connected layer and bottleneck blocks.
 
-| Network | Parameters | What it suits |
-| --- | --- | --- |
-| LeNet-5 | 60 thousand | digits and other simple tasks |
-| AlexNet | 60 million | ImageNet in 2012; now mostly history |
-| VGG-16 | 138 million | high accuracy, and features for other tasks |
-| ResNet-50 | 25.6 million | general use |
-| ResNet-152 | 60 million | the highest accuracy of these |
-| EfficientNet-B0 | about 5 million | phones and other small devices |
+<details class="answers">
+<summary>Deeper: no biases in a real ResNet</summary>
+
+Real ResNets leave out the convolutions' biases, since the shift in batch normalization does that job. The parameter counts above are for those bias-free versions.
+
+</details>
+
+## Patterns good designs share
+
+Each pattern trades between how much the network can learn, the computing and memory it needs, and how stably it trains.
+
+| Pattern | Meaning |
+|---|---|
+| Shrink, add channels | Halve height and width, double channels at each stage, by pooling or strided convolution ([smaller maps, more channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/#through-the-network-smaller-maps-more-channels)) |
+| Repeat one block | Same structure stacked: VGG's groups, ResNet's blocks |
+| Skip connections | Add a block's input to its output |
+| Bottlenecks | 1 by 1 convolutions around the costly layer ([the bottleneck](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#the-bottleneck)) |
+| Several scales | Parallel 1 by 1, 3 by 3, 5 by 5 and pooling, joined: [Inception](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/#the-inception-module) |
+
+Repeating a block is like a library function: designed and tested once, called more often to scale up. ResNet-50 to ResNet-101 to ResNet-152 differ only in how many times each stage's block is repeated.
+
+### How deep
+
+Three things decide. The numbers are rough guides, not laws:
+
+- **Task.** Five to ten layers is enough for MNIST. ImageNet's 1,000 classes usually get 50 to 152.
+- **Data, training from scratch.** Under about 10,000 images: stay shallow, or start from a [pre-trained](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/) network, since a deep one tends to [overfit](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). 10,000 to 100,000 images: 20 to 50 layers. Over a million: 50 to 200 layers.
+- **Computing.** Phone: a few million parameters (MobileNet, EfficientNet-B0). Server: ResNet-50, VGG-16. Data centre: ResNet-152 and larger.
+
+The rule behind them: start shallow. Add depth when the network [underfits](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) (does badly even on training data) and there is enough data.
+
+| Network and parameters | Suits |
+|---|---|
+| LeNet-5<br>60 thousand | digits, simple tasks |
+| AlexNet<br>60 million | ImageNet in 2012, now mostly history |
+| VGG-16<br>138 million | features for other tasks |
+| ResNet-50<br>25.6 million | general use |
+| ResNet-152<br>60 million | highest accuracy of these on ImageNet |
+| EfficientNet-B0<br>5.3 million | phones, small devices |
 
 ### Deeper or wider
 
-Depth is the number of layers, and width the number of channels in each layer ([Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) set the two against each other for fully connected networks).
+[Depth](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) is the number of layers. Width is the number of channels per layer. This table is a rough guide too: it says what usually happens, not what always does.
 
-| | Deeper | Wider |
-| --- | --- | --- |
-| Features | more levels, each built on the one below | more features at the same level |
-| Receptive field | grows with each layer | stays the same |
-| Parameters | grow in proportion to the layers added | grow with the square of the channels, since a layer has $K^2 C_{in} C_{out}$ weights |
-| Training | harder, unless there are skip connections | easier |
-| Overfitting risk | lower, if regularized | higher |
-| Speed | layers run one after another | more work per layer, done in parallel |
+| Deeper | Wider |
+|---|---|
+| **Features:** more levels, each built on the one below | more at the same level |
+| **Receptive field:** grows with each layer wider than 1 by 1 | same |
+| **Parameters:** with layers added | with the square of channels |
+| **Training:** harder without skips | easier |
+| **Overfitting:** lower, if regularized | higher |
+| **Speed:** layers wait in turn | more work per layer, done in parallel |
 
-ResNet-50 is deep, with 50 layers of 256 to 2,048 channels. Wide ResNet goes the other way, with 16 to 28 layers and up to 10 times the channels. Depth suits large, varied data sets and tasks with many levels of features, when skip connections and enough computing are available. Width suits smaller, more uniform data, the need for fast training and use, and networks that must stay shallow; the many filters of a wide layer learn different patterns side by side, a little like several models whose answers are combined. Both matter, and the best balance depends on the task. EfficientNet scales depth, width and the input's resolution together, by fixed ratios chosen so that each step roughly doubles the computation.
+The parameter count grows with the square of the width because a convolution's weight count is $k^2 \cdot C_{in} \cdot C_{out}$, and widening the network grows both $C_{in}$ and $C_{out}$.
+
+An example of deep: ResNet-50, with blocks giving 256 to 2,048 channels. An example of wide: Wide ResNet, for example 16 to 28 layers with 8 or 10 times the usual channels, for CIFAR photos. It keeps the skip connections.
+
+Depth suits large, varied data with many levels of features, when skip connections and computing are available. Width suits smaller, more uniform data, when fast training and inference matter and the network must stay shallow. Many filters learn different patterns side by side, a little like several models combined.
+
+Both matter. The best balance depends on the task.
+
+**EfficientNet** scales depth, width, and input resolution together in fixed ratios. Each step roughly doubles the computation.
+
+<details class="answers">
+<summary>Deeper: EfficientNet's scaling rule</summary>
+
+A step $\phi$ multiplies them by $\alpha^\phi$, $\beta^\phi$, and $\gamma^\phi$, with $\alpha \beta^2 \gamma^2 \approx 2$. The squares appear because work grows with the square of the width and of the resolution. The values used are 1.2, 1.1, and 1.15, whose product $1.2 \times 1.1^2 \times 1.15^2$ is about 1.92.
+
+</details>
 
 ### A way to decide
 
-1. Start from a proven design, such as ResNet or EfficientNet, and from its trained weights where possible ([Transfer learning, and what CNNs are used for](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/)).
-2. Estimate what is needed. The size of the data limits the depth, the computing budget sets the balance of width and depth, and the input's resolution sets how large a receptive field is needed ([The receptive field: how much of the image one value sees](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/)).
-3. Adjust one thing at a time. Underfitting: add depth or width. Overfitting: regularize first, with dropout or data augmentation, before making the network smaller ([Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). Too slow: cut the width or use cheaper blocks.
+1. Start from a proven design, ResNet or EfficientNet, with [trained weights where possible](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/10-transfer-learning-and-what-cnns-are-used-for/).
+2. Estimate: data size limits depth. Computing sets width against depth. Input resolution sets how large a [receptive field](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/04-the-receptive-field/) is needed.
+3. Change one thing at a time. Underfitting: add depth or width. [Overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/): first regularize with [dropout or data augmentation](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) before trying a smaller network. Too slow: reduce width, or use cheaper blocks.
 
 ## Choosing a network for a task
 
-Try each case before reading the answer column.
+For each case below, predict a reasonable choice before reading the answer.
 
-| Case | A reasonable choice | Why |
-| --- | --- | --- |
-| A hospital has 2,000 labelled chest X-rays | a pre-trained ResNet or EfficientNet, fine-tuned, with heavy data augmentation | a deep network is needed for fine detail, and 2,000 images are far too few to train one from scratch |
-| A phone app must classify in real time | a light network, MobileNet or EfficientNet-B0, with 1 by 1 bottlenecks | a phone has little memory and computing, so the network must have few parameters and little work |
-| Road segmentation in satellite images | dilated convolutions, or an encoder-decoder with skip connections such as U-Net | every pixel needs a label, so the map must keep its resolution while seeing wide context ([Dilated convolution: a wider view for the same weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/)) |
-| Training error rises as layers are added | add residual connections and batch normalization | that is degradation, which skip connections fix |
+| Case | Choice, and why |
+|---|---|
+| Hospital, 2,000 labelled chest X-rays | Pre-trained ResNet or EfficientNet, fine-tuned, heavy data augmentation. Fine detail needs a deep network. 2,000 images is far too few to train one from scratch |
+| Phone app, classify in real time | MobileNet or EfficientNet-B0 with 1 by 1 bottlenecks. Little memory and computing on a phone |
+| Road segmentation in satellite images | [Dilated convolutions](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/), or encoder-decoder with skip connections such as U-Net. Every pixel needs a label: full resolution and wide context |
+| Training error rises as layers are added | Residual connections and batch normalization. Degradation |
+
+## Symbols
+
+| Symbol | How to read it |
+|---|---|
+| $x$ | "x", block's input |
+| $y$ | "y", block's output |
+| $H(x)$ | "H of x", mapping the block should compute |
+| $F(x)$ | "F of x", residual, what the layers compute |
+| $W_s$ | "W sub s", weights of the projection shortcut, a $C_{out} \times C_{in}$ matrix |
+| $L$ | "L", loss |
+| $\partial y / \partial x$ | "partial y by partial x", slope of y with respect to x |
+| $a$, $b$ | slopes of two blocks' layers |
+| $n$ | number of blocks |
+| $k$ | kernel size |
+| $C_{in}$, $C_{out}$ | "C in", "C out", channels in and out |
 
 ## What to remember
 
-- LeNet-5 (1998, 5 layers, about 60 thousand parameters), AlexNet (2012, 8, about 60 million), VGG-16 (2014, 16, 138 million), GoogLeNet (2014, 22, 5 million) and ResNet (2015, 50 to 152 layers, 25.6 to 60 million) all follow the pipeline of convolution, pooling and a classifier at the end.
-- AlexNet brought ReLU, dropout, data augmentation and GPUs. VGG uses only 3 by 3 convolutions at stride 1 with same padding and 2 by 2 pooling.
-- A deeper plain network can have a higher training error than a shallower one: degradation, an optimisation problem and not overfitting.
-- A residual block computes $y = F(x) + x$; its layers learn the residual $F(x) = H(x) - x$, and learning to do nothing only needs $F = 0$.
-- The block's slope is $1 + \partial F / \partial x$, so the gradient has a path back with a factor of 1 through every block. Twenty plain layers of slope 0.5 leave $0.5^{20} \approx 9.5 \times 10^{-7}$.
-- When the shapes differ, a projection shortcut, a 1 by 1 convolution with stride 2, matches them.
-- A bottleneck block (1 by 1 down to 64, 3 by 3, 1 by 1 up to 256) has 70,016 parameters against 1,180,160 for a basic block on 256 channels, about 16.9 times fewer, and about 16.9 times less work.
-- A ResNet's name counts its layers: blocks times convolutions per block, plus 2.
+- LeNet-5 (1998, 5 layers, 60 thousand parameters), AlexNet (2012, 8, 60 million), VGG-16 (2014, 16, 138 million), GoogLeNet (2014, 22, 5 million), ResNet (2015, 50 to 152, 25.6 to 60 million): convolutions and pooling, then a classifier.
+- AlexNet brought ReLU, dropout, data augmentation, and GPUs to large image networks. VGG uses only $3 \times 3$ at stride 1, same padding, and $2 \times 2$ pooling.
+- Degradation: a deeper plain network has a higher training error. It is an optimisation problem, not overfitting.
+- $y = F(x) + x$: the layers learn $F(x) = H(x) - x$. Doing nothing needs only $F = 0$.
+- Slope $1 + \partial F / \partial x$: a path back with factor 1. The path is open where the final ReLUs are active. A plain network of 20 layers at slope 0.5 leaves $9.5 \times 10^{-7}$.
+- When shapes differ: a projection shortcut, a $1 \times 1$ convolution with stride 2 when the size halves.
+- A bottleneck block on 256 channels: 70,016 parameters against 1,180,160 for a basic block, about 16.9 times fewer. The same ratio holds for work.
+- The name in "ResNet-50": blocks times convolutions per block, plus 2.
 
 ## Test yourself
 
-1. A residual block gets $x = [2, 0, 1]$, and its layers give $F(x) = [-1, 3, 0.5]$. Work out $y$, with the final ReLU. Then work out $y$ when the layers give $F(x) = 0$, and say why the answer is exactly $x$ here.
-2. A plain network has 30 layers, each with a local slope of 0.6. What share of the gradient reaches layer 1? A residual network has 30 blocks whose layers each have a slope of 0.02. What factor does the product of the blocks' slopes give?
-3. A residual block works on 14 by 14 by 512. Count the parameters of a basic block (two 3 by 3 convolutions of 512 filters) and of a bottleneck block (1 by 1 to 128, 3 by 3 with 128, 1 by 1 to 512), and their ratio.
-4. Pick a design for each and say why: (a) 300 photos of rare birds to sort into 12 species; (b) a doorbell camera chip with very little memory that must spot people; (c) marking every pixel of a CT scan as tumour or not; (d) a ResNet built with bottleneck blocks in stages of 2, 2, 2, 2: how many layers does it have?
-5. "The 56-layer network has a higher training error than the 20-layer one because it overfits." Say what is wrong with this sentence.
-6. Draw from memory a residual block that takes 56 by 56 by 64 to 28 by 28 by 128. Mark the stride of each convolution, the shortcut, and the shape on each path just before the addition.
-7. From [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/): if LeNet-5's first layer read a colour image of 32 by 32 by 3, what would its output shape and parameter count be?
+1. Residual block, $x = [2, 0, 1]$, $F(x) = [-1, 3, 0.5]$. What is $y$ after the final ReLU? And with $F(x) = 0$, why is $y$ exactly $x$ here?
+
+2. Plain network, 30 layers, slope 0.6 each: what share of the gradient reaches layer 1? Residual network, 30 blocks, each with layer slope 0.02: what is the product of the factors?
+
+3. A block on $14 \times 14 \times 512$. How many parameters in a basic block (two $3 \times 3$ convolutions, 512 filters each) and a bottleneck block ($1 \times 1$ to 128, $3 \times 3$ with 128, $1 \times 1$ to 512)? What is the ratio? Include biases.
+
+4. Pick a design and say why: (a) 300 photos of rare birds, 12 species. (b) A doorbell camera chip with very little memory, must spot people. (c) Every pixel of a CT scan, tumour or not. (d) A ResNet of bottleneck blocks, stages 2, 2, 2, 2: how many layers?
+
+5. What is wrong with this statement? "The 56-layer network has a higher training error than the 20-layer one because it overfits."
+
+6. Draw from memory a residual block from $56 \times 56 \times 64$ to $28 \times 28 \times 128$. Mark the strides, the shortcut, and the shape on each path before the addition.
+
+7. LeNet-5's first convolution layer on a colour image $32 \times 32 \times 3$ instead of grayscale: what is the [output shape](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), and how many parameters?
 
 > **Answers.**
 >
-> 1. $F(x) + x = [1, 3, 1.5]$, and ReLU leaves it as it is, so $y = [1, 3, 1.5]$. With $F(x) = 0$, $F(x) + x = [2, 0, 1]$ and ReLU leaves it unchanged, since no value is negative. So $y = x$ exactly; it would differ only if $x$ had a negative value.
-> 2. $0.6^{30} \approx 2.2 \times 10^{-7}$, about one in 4.5 million. In the residual network each block's factor is $1.02$, and $1.02^{30} \approx 1.81$: the gradient keeps a usable size.
-> 3. Using $(K \cdot K \cdot C_{in} + 1) \cdot C_{out}$:
+> 1. The sum, value by value: $2 - 1 = 1$, $0 + 3 = 3$, $1 + 0.5 = 1.5$. All non-negative, so ReLU leaves it: $y = [1, 3, 1.5]$. With $F = 0$: $y = [2, 0, 1]$, which equals $x$. No value in $x$ is negative, so the final ReLU changes nothing. It would differ only if $x$ had a negative entry.
+>
+> 2. $0.6^{30} \approx 2.2 \times 10^{-7}$, about one in 4.5 million. With residual blocks: $1.02^{30} \approx 1.81$.
+>
+> 3. The parameter-counting rule, layer by layer:
 >
 >    $$
 >    \begin{aligned}
->    \text{basic} &= 2 \times (3 \cdot 3 \cdot 512 + 1) \cdot 512 = 4{,}719{,}616 \\
->    \text{1 by 1 to 128} &= (512 + 1) \cdot 128 = 65{,}664 \\
->    \text{3 by 3 with 128} &= (9 \cdot 128 + 1) \cdot 128 = 147{,}584 \\
->    \text{1 by 1 to 512} &= (128 + 1) \cdot 512 = 66{,}048
+>    &\text{basic:} \\
+>    &\quad 2 \times (9 \cdot 512 + 1) \cdot 512 \\
+>    &\quad = 4{,}719{,}616 \\
+>    &\text{1 by 1 to 128:} \\
+>    &\quad (512 + 1) \cdot 128 = 65{,}664 \\
+>    &\text{3 by 3 with 128:} \\
+>    &\quad (9 \cdot 128 + 1) \cdot 128 \\
+>    &\quad = 147{,}584 \\
+>    &\text{1 by 1 to 512:} \\
+>    &\quad (128 + 1) \cdot 512 = 66{,}048
 >    \end{aligned}
 >    $$
 >
->    The bottleneck block has $65{,}664 + 147{,}584 + 66{,}048 = 279{,}296$. The ratio is about 16.9, the same as on 256 channels, because both blocks scale with the square of the channels. The size of the map, 14 by 14, does not enter the count.
-> 4. (a) A pre-trained network such as ResNet, fine-tuned, with data augmentation: 300 photos are far too few to train a deep network from scratch. (b) A light network such as MobileNet or EfficientNet-B0, with 1 by 1 bottlenecks, since memory and computing are the limit. (c) A segmentation network that keeps the resolution: an encoder-decoder with skip connections such as U-Net, or dilated convolutions. (d) $(2 + 2 + 2 + 2) \cdot 3 + 2 = 26$ layers.
-> 5. Overfitting lowers the training error and raises only the error on new data. Here the training error itself is higher, which is degradation: the deeper plain network is harder to optimise. The fix is residual connections, not more regularization.
-> 6. The main path: a 3 by 3 convolution of 128 filters at stride 2, then a 3 by 3 convolution of 128 filters at stride 1, giving 28 by 28 by 128. The shortcut: a 1 by 1 convolution of 128 filters at stride 2, also giving 28 by 28 by 128. The two are added, then ReLU.
-> 7. The output is still $28 \times 28 \times 6$, since the size depends on the kernel, stride and padding and not on the input's channels. Each filter becomes $5 \times 5 \times 3$, so the parameters are $(5 \cdot 5 \cdot 3 + 1) \cdot 6 = 456$, against 156 for one channel.
+>    The bottleneck total is 279,296. Ratio: about 16.9, the same as on 256 channels, because the weights of both blocks grow with the square of the channel count. The spatial size $14 \times 14$ does not appear in the parameter count.
+>
+> 4. (a) Pre-trained network such as ResNet, fine-tuned, with data augmentation: 300 photos is far too few to train from scratch. (b) A light network such as MobileNet or EfficientNet-B0: memory and computing are the limit. (c) U-Net or dilated convolutions: every pixel needs a label, so the network must keep full resolution and wide context. (d) $8 \times 3 + 2 = 26$ layers.
+>
+> 5. Overfitting means a low training error but a high error on new data. Here the training error itself is higher: that is degradation, an optimisation problem. The fix is residual connections, not more regularization.
+>
+> 6. Main path: $3 \times 3$, 128 filters, stride 2, then $3 \times 3$, 128 filters, stride 1, giving $28 \times 28 \times 128$. Shortcut: $1 \times 1$, 128 filters, stride 2, also giving $28 \times 28 \times 128$. The two are added, then ReLU.
+>
+> 7. The output shape is still $28 \times 28 \times 6$: the spatial size depends on the kernel, stride, and padding, not on the input channels. Each filter is now $5 \times 5 \times 3$: $(75 + 1) \cdot 6 = 456$ parameters, against 156 for grayscale.
 
 ## Figures
 
