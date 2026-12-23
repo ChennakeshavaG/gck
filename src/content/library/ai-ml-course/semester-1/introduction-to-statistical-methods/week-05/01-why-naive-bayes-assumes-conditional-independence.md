@@ -1,35 +1,55 @@
 ---
-title: "[Draft] Why Naive Bayes assumes conditional independence: counting the parameters"
+title: "Why Naive Bayes assumes conditional independence: counting the parameters"
 date: 2026-11-28
-description: "How many probabilities a classifier with n yes-or-no features has to learn, with and without the Naive Bayes assumption, why the count falls from more than 2 to the power n to 2n + 1, why that decides whether the probabilities can be learned at all, and what the assumption costs."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A classifier with n yes-or-no features needs 2(2^n - 1) + 1 probabilities without the Naive Bayes assumption, but only 2n + 1 with it. Why that difference decides whether the probabilities can be learned at all, and what the assumption costs."
 ---
 
-The Naive Bayes classifier is one of the classifiers listed in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), and the one behind many spam filters: it learns from emails already marked spam or not, then names the class of a new email. It rests on Bayes' theorem and on one assumption, that the [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) (the columns recorded for each email) are conditionally independent given the class. Counting the probabilities it has to learn shows why it makes that assumption. Without it, the count more than doubles with every feature added; with it, each feature adds two.
+A spam filter learns from emails already marked spam or not spam, then names the class of a new email. The Naive Bayes classifier is behind many such filters. It rests on two things: Bayes' theorem, and one assumption, that the [features](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) (the columns recorded about every email) are conditionally independent given the class.
 
-## Bayes' theorem, in brief
+Why make that assumption? The short answer is: count the probabilities the classifier has to learn. Without it, the count more than doubles with every feature added. With it, each feature adds only two. This post works through that count.
 
-Stating Bayes' theorem means giving its conditions as well as its formula. Let $E_1, \dots, E_n$ be mutually exclusive events, each with $P(E_i) > 0$, and let $A$ be an event with $P(A) > 0$ that lies inside their union, $A \subseteq E_1 \cup \dots \cup E_n$. Then for each $i$:
+## Bayes' theorem, briefly
+
+[Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) comes with conditions. Events $E_1, \dots, E_n$ must be mutually exclusive (no two can happen together), and each must have $P(E_i) > 0$. An event $A$ with $P(A) > 0$ must lie inside their union: $A \subseteq E_1 \cup \dots \cup E_n$. Then for each $i$:
 
 $$
 \begin{aligned}
 &P(E_i \mid A) \\
-&\quad = \frac{P(A \mid E_i)\,P(E_i)}{\sum_{j=1}^{n} P(A \mid E_j)\,P(E_j)}
+&\quad = \frac{
+  P(A \mid E_i)\,P(E_i)
+}{
+  \sum_{j=1}^{n} P(A \mid E_j)\,P(E_j)
+}
 \end{aligned}
 $$
 
-The numerator is $P(A \cap E_i)$ by [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) and the denominator is $P(A)$ by [the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), so the theorem is the definition of $P(E_i \mid A)$ written out, the last step of [its proof](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/).
+The numerator is $P(A \cap E_i)$, written out by the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/). The denominator is $P(A)$, written out by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/). So the theorem is the definition of conditional probability with both parts expanded.
 
-Week 4 worked the theorem on managers and on flu and measles ([Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)), counted it from 14 days of weather and play ([Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)), and named its parts prior, likelihood, posterior and evidence ([Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/)). In a classifier the hypotheses are the classes, which are mutually exclusive and cover every case, so the posteriors of the classes add to 1. The denominator, $P(X)$ for the features $X$, is the same for every class and only scales the numerators so that they add to 1: a normalising constant. Text, where every word can be a feature, comes in [Naive Bayes for text](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/).
+The parts have [names](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/). The **prior** $P(E_i)$ is the chance of a hypothesis before the evidence. The **likelihood** $P(A \mid E_i)$ is the chance of the evidence if the hypothesis is true. The **posterior** $P(E_i \mid A)$ is the chance of the hypothesis after the evidence. The denominator is the **evidence**. We have already [worked the theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) on managers, on flu and measles, and on [14 days of weather and play](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
 
-## Conditional independence, in brief
+In a classifier the hypotheses are the classes. They are mutually exclusive and cover every case, so the posteriors of the classes add to 1. The letter $n$ in the theorem above counts the events $E_i$. Everywhere below, $n$ counts the features.
 
-$X$ is conditionally independent of $Y$ given $Z$ when
+## Conditional independence, briefly
+
+$X$ is [conditionally independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) of $Y$ given $Z$ when, once $Z$ is known, $Y$ adds nothing about $X$. A comma inside a probability means "and":
 
 $$
 P(X \mid Y, Z) = P(X \mid Z)
 $$
 
-that is, once $Z$ is known, $Y$ adds nothing about $X$. A comma inside a probability means "and". Once lightning is known, rain says nothing more about thunder, so $P(\text{Thunder} \mid \text{Rain}, \text{Lightning})$ equals $P(\text{Thunder} \mid \text{Lightning})$. [Conditional independence, and the product rule for features given the class](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) works the definition on counts and proves the result a classifier uses. If the features $X_1, \dots, X_n$ are conditionally independent given the class $Y$, then
+The standard example is thunder. Once lightning is known, rain says nothing more about thunder:
+
+$$
+\begin{aligned}
+&P(\text{Thunder} \mid
+  \text{Rain}, \text{Lightning}) \\
+&\quad = P(\text{Thunder} \mid
+  \text{Lightning})
+\end{aligned}
+$$
+
+For the classifier we need a result [proved in that post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/). Its condition is: given the class $Y$, each of $X_1, \dots, X_n$ is conditionally independent of the others taken together. Then:
 
 $$
 \begin{aligned}
@@ -38,78 +58,107 @@ $$
 \end{aligned}
 $$
 
-where $\prod$, the product sign, multiplies the factors $P(X_1 \mid Y)$ to $P(X_n \mid Y)$. This product is the only form of the assumption the classifier ever uses.
+The $\prod$ sign means "multiply the factors": $P(X_1 \mid Y)$ times $P(X_2 \mid Y)$ through to $P(X_n \mid Y)$. This product is the only form of the assumption the classifier uses.
+
+Notice that the letters change jobs. In the definition of conditional independence, $Y$ was the variable whose effect was dropped. Here $Y$ is the class, the condition that is kept.
 
 ## The Naive Bayes classifier
 
-A classifier sees the features of a new row and has to name its class. Bayes' theorem answers with the class as the hypothesis and the features as the evidence:
+The task is: given the features of a new row, name its class. We apply Bayes' theorem with the class as hypothesis and the features as evidence:
 
 $$
 \begin{aligned}
 &P(Y \mid X_1, \dots, X_n) \\
-&\quad = \frac{P(X_1, \dots, X_n \mid Y)\,P(Y)}{P(X_1, \dots, X_n)}
+&\quad = \frac{
+  P(X_1, \dots, X_n \mid Y)\,P(Y)
+}{
+  P(X_1, \dots, X_n)
+}
 \end{aligned}
 $$
 
-Here $Y$ is the class, $P(Y)$ its prior, and $X_1, \dots, X_n$ are the $n$ features of the row. The likelihood $P(X_1, \dots, X_n \mid Y)$ is the **joint distribution** of the features in the class: a probability for every combination of their values (the joint probability of [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/), for every combination).
+Here $Y$ is the class and $P(Y)$ is its prior. $X_1, \dots, X_n$ are the $n$ features of the row. The likelihood $P(X_1, \dots, X_n \mid Y)$ is the **joint distribution** of the features in the class: a [joint probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) (the chance of several things together) for every combination of the features' values.
 
-The **Naive Bayes classifier** is Bayes' theorem used this way, with the features assumed conditionally independent given the class, so that the joint distribution is replaced by the product:
+The denominator $P(X_1, \dots, X_n)$ is the same for every class. It only scales the numerators so that they add to 1. Its name is the **normalising constant**.
+
+The **Naive Bayes classifier** uses Bayes' theorem this way and assumes the features are conditionally independent given the class, so the joint distribution is replaced by the product:
 
 $$
 \begin{aligned}
 &P(Y \mid X_1, \dots, X_n) \\
-&\quad = \frac{P(Y) \prod_{j=1}^{n} P(X_j \mid Y)}{P(X_1, \dots, X_n)}
+&\quad = \frac{
+  P(Y) \prod_{j=1}^{n} P(X_j \mid Y)
+}{
+  P(X_1, \dots, X_n)
+}
 \end{aligned}
 $$
 
-Take a spam filter with two features: whether an email contains "Dear", and whether it contains "Friend". Naive Bayes takes $P(\text{Dear}, \text{Friend} \mid \text{spam})$ to be $P(\text{Dear} \mid \text{spam})\,P(\text{Friend} \mid \text{spam})$, two numbers each counted on its own. A filter that estimates $P(\text{Dear}, \text{Friend} \mid \text{spam})$ directly, as the share of spam emails that hold both words, is not Naive Bayes: it applies Bayes' theorem with no assumption. How the classifier then picks a class, and the steps of using it, are in [The Naive Bayes classifier, worked on a spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/).
+Take a spam filter with two features: "email contains Dear" and "email contains Friend". Naive Bayes replaces the joint probability with two numbers, each counted on its own:
 
-The name "naive" says that the assumption is seldom true. In real mail "Dear" and "Friend" often come together as a greeting, so within one class an email holding one of the words is more likely to hold the other. The classifier ignores this and still often classifies well, because choosing a class needs only to know which class scores highest, not the exact probabilities.
+$$
+\begin{aligned}
+&P(\text{Dear}, \text{Friend}
+  \mid \text{spam}) \\
+&\quad = P(\text{Dear} \mid \text{spam}) \\
+&\qquad \times P(\text{Friend}
+  \mid \text{spam})
+\end{aligned}
+$$
+
+A filter that counts $P(\text{Dear}, \text{Friend} \mid \text{spam})$ directly, as the share of spam emails holding both words, is not Naive Bayes. That would be Bayes' theorem with no assumption about independence.
+
+The word "naive" is the point: the assumption is seldom true. In real mail, "Dear" and "Friend" often come together as a greeting, so within one class an email with one word is more likely to hold the other. But Naive Bayes still often classifies well, because choosing a class needs only which class scores highest, not exact probabilities.
+
+How the classifier picks a class, step by step, is covered in the [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/).
 
 ## Counting the numbers to learn
 
-Take $n$ features and a class, each of which is 0 or 1: a yes-or-no column, such as "contains Dear". The question is how many numbers it takes to describe $P(X_1, \dots, X_n \mid Y)$ and $P(Y)$. Each such number is a **parameter**, a number the model learns in training ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)); here every parameter is a probability counted from the training data.
+Suppose we have $n$ features and a class, each taking two values, 0 or 1: a yes-or-no column, such as "contains Dear". The counts below hold for this case only. A note near the end covers more values and more classes.
 
-Fewer parameters make a model cheaper to train, store and run, and this is the reason usually given for the assumption: it cuts the complexity and the computing time. The count says by how much. Before reading on, count the numbers for three features, first without the assumption and then with it.
+The question is: how many numbers describe $P(X_1, \dots, X_n \mid Y)$ and $P(Y)$? Each such number is a [parameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/), a number the model learns in training. Here every parameter is a probability counted from the training data.
+
+The usual reason given for the assumption is that fewer parameters make the model cheaper to train, store and run, with less complexity and computing time. The count below shows by how much.
+
+Before reading on, try this yourself: with three yes-or-no features and a yes-or-no class, count the numbers the classifier needs to learn, first without the independence assumption, then with it.
 
 ## Without the assumption
 
+Three yes-or-no features have $2 \times 2 \times 2 = 8$ combinations of values. In general, $n$ features have $2^n$ combinations, before anything is taken off.
+
+Each class needs a probability for each combination. That is the whole joint distribution. The probabilities in one class add to 1 (this is total probability), so the last one is 1 minus the sum of the others. It carries no information the others do not, so it is not a parameter. That leaves $2^n - 1$ parameters per class.
+
 ```figure
-full
-Each cell is one probability. From step 2, a filled cell is a number to learn, and a dashed cell is worked out as 1 minus the rest of its row. The accent marks what each step adds.
+lastcell
+Two features in one class: four cells, one worked out.
 ```
 
-Three yes-or-no features take $2 \times 2 \times 2 = 8$ combinations of values, and $n$ features take $2^n$. Without the assumption, a class needs a probability for each combination: the whole joint distribution. Their probabilities add to 1, so one of them is 1 minus the sum of the others and need not be learned, which leaves $2^n - 1$.
+To see why one is taken off, consider two features in one class. There are four combinations. Store three probabilities: 0.4, 0.3, and 0.2. They add to 0.9. The fourth must be $1 - 0.9 = 0.1$. It follows from the other three and is not a separate parameter.
 
-Each class has a table of its own, so two classes need $2(2^n - 1)$. The prior adds one number, $P(Y = 1)$, and only one, although $Y$ takes two values: $P(Y = 0) = 1 - P(Y = 1)$. The count is
+Each class has its own table, so with two classes we need $2(2^n - 1)$ parameters. The prior adds one more number, $P(Y = 1)$. Only one, even though $Y$ takes two values, because $P(Y = 0) = 1 - P(Y = 1)$. The $-1$ inside $2^n - 1$ belongs to the combinations of the features, taken once in each class's table. The class has its own $-1$, inside the prior: of $P(Y = 0)$ and $P(Y = 1)$ only one is learned, so the prior adds 1, not 2.
+
+The total is:
 
 $$
 2(2^n - 1) + 1 = 2^{n+1} - 1
 $$
 
-The right side is a check. The $n$ features and the class are $n + 1$ yes-or-no variables, with $2^{n+1}$ combinations and so $2^{n+1} - 1$ free probabilities. The two class tables and the prior together say exactly what one table of all $n + 1$ variables says, so the two counts have to agree, and they do.
+The right side follows by algebra: $2 \cdot 2^n - 2 + 1 = 2^{n+1} - 1$. It also serves as a check by a second way of counting: $n$ features and the class are $n + 1$ yes-or-no variables, giving $2^{n+1}$ combinations and $2^{n+1} - 1$ free probabilities. The two class tables and the prior together say exactly what one table of all $n + 1$ variables says.
 
-In code, the table for one class is a lookup map keyed on the features' bit pattern, such as `011`: $2^n$ keys, one probability each.
-
-## Why one is taken off
-
-The probabilities of all the combinations add to 1, the total probability of the class's table. So once all but one of them are known, the last one follows: it is 1 minus their sum. Two features in one class show it.
+For $n = 3$: $2 \times 7 + 1 = 15$, and $2^4 - 1 = 15$. Both routes agree.
 
 ```figure
-lastcell
-Two features in one class have four combinations. Three probabilities are stored, and the fourth is worked out from them.
+full
+Three yes-or-no features, without the assumption: building the full count in four steps. Each cell is one probability. From step 2, a filled cell is a number to learn, and a dashed cell is 1 minus the rest of its row. The accent colour marks what each step adds.
 ```
 
-The fourth probability carries nothing the other three do not, so it does not count as a parameter. The $-1$ is taken once in each class's table, from the probabilities of the features' combinations. The class has its own $-1$ as well, inside the prior: of $P(Y = 0)$ and $P(Y = 1)$ only one is learned, which is why the prior adds 1 and not 2.
+In code, one class's table is a lookup map keyed on the features' bit pattern, such as `011`. There are $2^n$ keys, one probability each, and one of them is computable from the rest.
 
 ## With the assumption
 
-```figure
-naive
-The same three features under the assumption, in the same cells. Each feature has a pair of cells per class, and one of each pair is worked out from the other.
-```
+Under conditional independence, the classifier needs each factor $P(X_j \mid Y)$ and the prior. Nothing else.
 
-Under the assumption the classifier needs each factor $P(X_j \mid Y)$ and nothing else. One factor is a table of two probabilities, for $X_j = 0$ and $X_j = 1$, and they add to 1:
+One factor in one class has two probabilities, for $X_j = 0$ and $X_j = 1$, and they add to 1:
 
 $$
 \begin{aligned}
@@ -118,17 +167,24 @@ $$
 \end{aligned}
 $$
 
-So each feature needs one number in each class: $n$ for a class, $2n$ for both, and 1 more for the prior. For three features that is 7 against 15. In general:
+So there is one free number per feature per class. That gives $n$ parameters for a class, $2n$ for both classes, and 1 more for the prior:
 
 $$
 2n + 1
 $$
 
+For three features: $2 \times 3 + 1 = 7$, against 15 without the assumption.
+
+```figure
+naive
+Three yes-or-no features, with the assumption: building the count in five steps. Each feature has a pair of cells per class, and one of each pair is worked out from the other.
+```
+
 ## How fast the two counts grow
 
 ```figure
 growth
-Numbers to learn for one to four features, one small cell per number. Without the assumption the row more than doubles with each feature; with it, the row grows by two.
+Parameters to learn for one to four features, one cell per parameter.
 ```
 
 | Features | Without | With |
@@ -139,53 +195,148 @@ Numbers to learn for one to four features, one small cell per number. Without th
 | 10 | 2,047 | 21 |
 | 30 | 2,147,483,647 | 61 |
 
-With one feature the counts are equal: there is no other feature to be independent of, so the assumption changes nothing. From two features on, the first count roughly doubles with each feature, and the second grows by 2. A spam filter with a yes-or-no feature for each of 30 words would need more than two billion probabilities without the assumption, and 61 with it. Real filters use thousands of words.
+With one feature the two counts are equal. There is no other feature to be independent of, so the assumption changes nothing.
+
+Each added feature doubles the first count and adds 1 (3 to 7, 7 to 15, 15 to 31). The second count grows by 2.
+
+A spam filter with a yes-or-no feature for each of 30 words would need more than two billion probabilities without the assumption, against 61 with it. Real filters use [thousands of words](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/).
 
 ## Filling the table: the larger gain
 
-Speed is a real gain, and the larger one is that the probabilities can be learned at all. Each probability is a share of training rows, such as the share of spam emails that fall in a given cell. [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) drew the problem as a grid: four weather features have 36 combinations, and 14 days left 22 of them empty.
+Speed is a real gain. The larger one is that the probabilities can be estimated from the data there is.
 
-Without the assumption each class needs a probability for each of its $2^n$ cells. With 30 features that is over a billion cells per class, so even a million emails leave nearly every cell empty, with an estimated probability of 0, and many of the rest hold only a few, too few for a share to mean much. With the assumption each of the $2n + 1$ numbers is a share counted over all the emails of a class, or of all the emails for the prior, so every email helps fill every number.
+Each probability is a share of training rows, such as the share of spam emails that fall in one cell. We have [seen before](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) what happens with a table like this: four weather features gave 36 combinations but only 14 days of data, filling 14 cells and leaving 22 empty.
 
-The spam filter of [The Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) has a small case of an empty cell. Each of its 24 training emails holds one word, so no email holds both "Dear" and "Friend", and a new email with both words falls in a cell that is empty in both classes. The cell is empty because of how the data were made, and it stands in here for the empty cells of a large table: counted directly, the likelihood of the new email is 0 in both classes, while the product of one count per word still scores it, as [Why the product can score this email](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/#why-the-product-can-score-this-email) works out. A product can still be 0 when one word never appears in a class; that problem and its fix are in [A zero count, and Laplace smoothing](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/).
+Without the assumption, 30 features produce $2^{30} = 1{,}073{,}741{,}824$ cells per class, over a billion. Each email fills one cell, so a million emails still leave more than 99.9% of a class's cells empty. Each empty cell has an estimated probability of 0 when counted directly. Many of the other cells hold only a few emails, too few for a share to mean much.
+
+With the assumption, each feature's number in a class is a share over all the emails of that class. The prior is a share over all the emails. So one email helps every feature's number in its own class, and the prior.
+
+A small case makes this concrete. The [spam filter worked in the next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/) has 24 training emails, one word each. No email holds both "Dear" and "Friend", so a new email with both falls in a cell that is empty in both classes. Counted directly, the likelihood is 0 in both classes, and no decision can be made. The product of one count per word still scores it ([the working](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/#why-the-product-can-score-this-email) is in that post, not here). The cell is empty because each training email was made with one word, not because 24 emails are too few for 4 cells. It stands in for the empty cells of a large table.
+
+A product can still be 0, when one word never appears in a class. That problem and its fix are covered in the [post on zero counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/).
 
 ## What the assumption costs
 
-The assumption is wrong whenever features go together within a class. The extreme case is a redundant feature, one that can be worked out from others ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). In the house example of [Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/), the area is the length times the breadth, and Naive Bayes, multiplying one factor per feature, counts the same evidence about size twice. The figure shows what that does, with a prior of 0.5 for each class and a feature found in 80% of spam and 20% of normal mail, recorded once and then twice under two names.
+The assumption is wrong whenever features go together within a class. The extreme case is a [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), one that can be worked out from others. The [house example](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/): area is length times breadth. Naive Bayes multiplies one factor per feature, so evidence about size is counted twice.
 
 ```figure
 twice
-One feature, counted once and then twice. The copy adds no information, yet P(spam) rises from 0.80 to 0.94. Spam wins both times.
+One feature recorded once, then twice under two names.
 ```
 
-A copy of a feature says nothing new, so the correct posterior stays at 0.80, and the product, counting the evidence twice, gives 0.94. Features that go together push the posteriors towards 0 and 1, so the probabilities Naive Bayes prints are often too confident. The ranking of the classes usually stays right, and classification uses only the ranking: which class is more likely, not by how much. When doubled evidence outweighs a feature that points the other way, the ranking can change too, so the classifier usually classifies well, not always.
+Set the prior to 0.5 for each class, and suppose one feature appears in 80% of spam and 20% of normal mail. Counted once, the numerators are:
+
+- spam: $0.5 \times 0.8 = 0.40$
+- normal: $0.5 \times 0.2 = 0.10$
+
+The posterior is $P(\text{spam}) = \frac{0.40}{0.50} = 0.80$.
+
+Now record the same feature a second time under a different name. The product multiplies it in again:
+
+- spam: $0.5 \times 0.8^2 = 0.32$
+- normal: $0.5 \times 0.2^2 = 0.02$
+
+The posterior becomes $P(\text{spam}) = \frac{0.32}{0.34} \approx 0.94$.
+
+A copy says nothing new, so the correct posterior stays 0.80. The product gives 0.94. Spam wins both times, but the probability is too confident. When features that agree go together, their shared evidence is counted more than once, which often pushes the posteriors too close to 0 or 1. So the printed probabilities are often overconfident.
+
+The ranking of the classes usually stays right, and classification uses only the ranking: which class is more likely, not by how much.
+
+But not always. The ranking can change when the doubled evidence outweighs something that points the other way, whether that is another feature or the prior.
+
+<details class="answers">
+<summary>Deeper: a case where the chosen class changes</summary>
+
+Priors are 0.5. Feature $A$ appears in 80% of spam and 20% of normal mail. Feature $B$ points to normal: it appears in 10% of spam and 60% of normal mail. $A$ and $B$ are conditionally independent given the class. An email arrives with both features.
+
+With $A$ counted once:
+
+- spam: $0.5 \times 0.8 \times 0.1 = 0.04$
+- normal: $0.5 \times 0.2 \times 0.6 = 0.06$
+
+Normal wins. That is correct.
+
+With $A$ recorded twice (under two names):
+
+- spam: $0.5 \times 0.8^2 \times 0.1 = 0.032$
+- normal: $0.5 \times 0.2^2 \times 0.6 = 0.012$
+
+Spam wins. That is wrong.
+
+</details>
+
+So: the Naive Bayes classifier usually classifies well, but not always.
+
+<details class="answers">
+<summary>Deeper: more than two values, more than two classes</summary>
+
+The same reasoning extends. Suppose $K$ classes, $n$ features, and each feature takes $m$ values.
+
+Without the assumption, each class's table has $m^n$ combinations, one of which can be worked out. The prior has $K$ values, one of which can be worked out. The total is:
+
+$$
+K(m^n - 1) + (K - 1)
+$$
+
+With the assumption, each factor has $m$ values, one of which can be worked out, giving $m - 1$ free numbers per feature per class:
+
+$$
+Kn(m - 1) + (K - 1)
+$$
+
+Setting $K = 2$ and $m = 2$ gives back the formulas from earlier: $2(2^n - 1) + 1$ and $2n + 1$.
+
+</details>
+
+## Symbols
+
+| Symbol | How to read it |
+| --- | --- |
+| $Y$ | "Y", the class, 0 or 1 |
+| $X_j$ | "X j", feature $j$, 0 or 1 |
+| $n$ | "n", how many features |
+| $P(Y)$ | "P of Y", the prior |
+| $P(X_j \mid Y)$ | "P of X j given Y", one factor |
+| $P(X_1, \dots,$ $X_n \mid Y)$ | "P of X 1 to X n given Y", joint distribution of the features in a class |
+| $\prod_{j=1}^{n}$ | "product over j from 1 to n", multiply the $n$ factors |
+| $2^n$ | "2 to the n", combinations of $n$ yes-or-no features |
 
 ## What to remember
 
-- The Naive Bayes classifier is Bayes' theorem with the class as the hypothesis and the features as the evidence, with the features assumed conditionally independent given the class, so that their joint distribution in a class is the product of one factor $P(X_j \mid Y)$ per feature.
-- "Naive": the assumption is seldom true, and the classifier often works anyway.
-- For $n$ yes-or-no features and a yes-or-no class: without the assumption, $2(2^n - 1) + 1$ parameters; with it, $2n + 1$.
-- $2^n$ is the number of combinations. One is taken off because the probabilities in a table add to 1, so the last is 1 minus the rest. The $+1$ is one number, the prior $P(Y = 1)$.
-- The larger gain is in learning: the full table has far more cells than there is data, and with the assumption every number is counted over a whole class.
-- The cost: features that go together are counted more than once, so the printed probabilities are often too confident, while the chosen class is usually still right.
+- Naive Bayes: Bayes' theorem with the class as hypothesis, the features as evidence, and features assumed conditionally independent given the class. That replaces the joint distribution with one factor $P(X_j \mid Y)$ per feature.
+- "Naive": the assumption is seldom true. The classifier often works anyway.
+- For yes-or-no features and class: $2(2^n - 1) + 1$ parameters without the assumption, $2n + 1$ with it.
+- $2^n$ combinations. One off because each class's table adds to 1. The $+1$ is the prior $P(Y = 1)$.
+- The larger gain: the full table has far more cells than there is data. With the assumption, every number is counted over a whole class, or over all the data for the prior.
+- The cost: features that go together have their shared evidence counted more than once. The probabilities are often too confident. The chosen class is usually still right.
 
 ## Test yourself
 
-1. Five yes-or-no features and a yes-or-no class. How many parameters are needed without the assumption, and how many with it?
+1. Five yes-or-no features, yes-or-no class. How many parameters without the assumption, and how many with it?
+
 2. Find the error: "The class takes two values, 0 and 1, so the prior needs two numbers, and the count without the assumption is $2(2^n - 1) + 2$."
-3. Each of two features takes three values (never, once, often), and the class is yes or no. Count the parameters without the assumption and with it.
+
+3. Two features, each with three values (never, once, often), and a yes-or-no class. Count the parameters both ways.
+
 4. Under the assumption, $P(X_1 = 1 \mid Y = 1) = 0.3$ and $P(X_2 = 1 \mid Y = 1) = 0.6$. Find $P(X_1 = 1, X_2 = 0 \mid Y = 1)$.
-5. A filter has 20 yes-or-no word features and 1,000 training emails. How many cells does the full table of one class have, and at least how many of them are sure to be empty? How many parameters does Naive Bayes need?
-6. Draw the cells for two features from memory: the full tables of both classes and the prior, and the Naive Bayes tables. Mark the cells worked out as 1 minus the rest, and count both.
+
+5. 20 yes-or-no word features, 1,000 training emails. How many cells are in the full table of one class? At least how many are sure to be empty? How many parameters does Naive Bayes need?
+
+6. Draw the cells for two features from memory: the full tables of both classes and the prior, then the Naive Bayes tables. Mark cells that are worked out as 1 minus the rest. Count both totals.
 
 > **Answers.**
 >
 > 1. Without: $2(2^5 - 1) + 1$, which is $2 \times 31 + 1 = 63$. With: $2 \times 5 + 1 = 11$.
-> 2. $P(Y = 0) = 1 - P(Y = 1)$, so the prior adds one number. The count is $2(2^n - 1) + 1$.
-> 3. Without: $3 \times 3 = 9$ combinations, 8 free per class, 16 for both, and 1 for the prior: 17. With: each feature has 3 values and 2 free numbers per class, so 4 per class, 8 for both, and 1 for the prior: 9.
-> 4. $P(X_2 = 0 \mid Y = 1)$ is $1 - 0.6 = 0.4$, so the product is $0.3 \times 0.4 = 0.12$.
-> 5. $2^{20} = 1{,}048{,}576$ cells. Each email of the class fills one cell, so at most 1,000 can hold an email, and at least $1{,}048{,}576 - 1{,}000$, which is $1{,}047{,}576$, are empty. Naive Bayes needs $2 \times 20 + 1 = 41$.
-> 6. Full: four cells per class, one of them dashed, so 3 + 3, and the prior's pair with one dashed: 7. Naive Bayes: a pair per feature per class, one of each pair dashed, so 2 + 2, and the prior: 5.
+>
+> 2. $P(Y = 0) = 1 - P(Y = 1)$, so the prior adds one number, not two. The correct count is $2(2^n - 1) + 1$.
+>
+> 3. Without: $3 \times 3 = 9$ combinations, 8 free per class, 16 for both, 1 prior: 17. With: 2 free per feature per class, 4 per class, 8 for both, 1 prior: 9.
+>
+> 4. $P(X_2 = 0 \mid Y = 1)$ is $1 - 0.6 = 0.4$. The product is $0.3 \times 0.4 = 0.12$.
+>
+> 5. $2^{20} = 1{,}048{,}576$ cells. Each email of the class fills one cell, so at most 1,000 are filled and at least $1{,}047{,}576$ are empty. Naive Bayes needs $2 \times 20 + 1 = 41$ parameters.
+>
+> 6. Full: four cells per class, one dashed, so 3 + 3 stored. The prior's pair has one dashed, so 1 stored. Total: 7. Naive Bayes: a pair per feature per class, one of each pair dashed, so 2 + 2 stored. Prior: 1. Total: 5.
 
 ## Figures
 
