@@ -1,82 +1,153 @@
 ---
-title: "[Draft] Finding outliers: the IQR and the 3 sigma rule"
+title: "Finding outliers: the IQR and the 3 sigma rule"
 date: 2026-11-14
-description: "Two rules mark the values that lie far from the rest of one column: the 1.5 × IQR fences, read off a box plot, and the 3 sigma rule for bell-shaped data. Both work one column at a time, and a flagged value is checked before its row is removed."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Two rules for finding values that sit far from the rest: one built on quartiles, one on the bell curve."
 ---
 
-An outlier is a value, or a row, that lies far from the rest; it may be an error or a true case, and only checking tells which ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)). With thousands of rows nobody can read every value, so outliers are found by a rule that sets a cut-off below and above the bulk of the values. The **IQR rule** builds its cut-offs from the middle half of the sorted values and assumes nothing about the column's shape. The **3 sigma rule** builds them from the mean and the standard deviation (the typical distance from the mean), and assumes a bell shape.
+An [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) is a value, or a whole row, that sits far from the rest of the data. It might be a typing error, a sensor glitch, or a perfectly real but rare case. Only checking at the source tells you which. With thousands of rows nobody can read every value by hand, so you need a rule that gives you a low cut-off and a high cut-off and says "look at everything outside these."
+
+This post covers two such rules.
+
+- The **IQR rule** sets its cut-offs from the middle half of the sorted values. It does not assume a bell shape.
+- The **3 sigma rule** sets its cut-offs from the mean and standard deviation. It assumes the data follows a bell curve.
+
+Both produce the same thing: a list of values to investigate. Not a list to delete.
 
 ## One column at a time
 
+**Univariate analysis** studies one feature (one variable) alone, looking at its values across all rows and ignoring every other column. Both rules are univariate. If your table has $p$ features $X_1$ to $X_p$, you check each column separately, with its own cut-offs. A salary column and an age column share no scale, so they cannot share a threshold.
+
 ```figure
 uni
-Univariate analysis takes one column, here X1, and looks at all of its values together, as dots on a number line. The other columns play no part.
+A table with four columns. Column X1 is outlined, and all twelve of its values are shown as dots on a number line. The table draws only the first four rows.
 ```
 
-**Univariate analysis** is the study of one feature, one variable, on its own: its values across all the rows, with every other column ignored. The IQR rule and the 3 sigma rule are both univariate. A table with $p$ features, $X_1$ to $X_p$, is checked column by column, and each column gets its own cut-offs, since a salary and an age have nothing in common. Looking at several columns together is multivariate analysis.
+Studying several columns together is called **multivariate analysis**, and it catches problems that univariate rules miss. We will come back to that after the two rules.
 
 ## Quartiles and the box plot
 
-The IQR rule rests on the median: the middle value of the sorted list, or the mean of the two middle values when the count is even. One very large value moves the mean a long way and the median hardly at all ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)).
+The [median](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) is the middle value of a sorted list. When the count is even, it is the mean of the two middle values. One very large value drags the mean a long way, but moves the median hardly at all, which is why the IQR rule is built on the median rather than the mean.
 
-**Quartiles** are the three values that cut a sorted column into four parts with equal counts. Q1, the lower quartile, has a quarter of the values below it. Q2 is the median, with half below. Q3, the upper quartile, has three quarters below. In terms of percentiles, where the $p$th percentile is the value with $p$ percent of the values below it, Q1 is the 25th percentile and Q3 the 75th.
+**Quartiles** are three values that cut the sorted column into four parts of equal count (as near as possible when the count does not divide evenly by four, or when values repeat).
 
-```figure
-quarters
-Twenty sorted values cut into four groups of 5 by Q1 = 7.5, Q2 = 12.5 and Q3 = 18.5. The groups hold equal counts but cover unequal widths: the top quarter, 19 to 30, is the widest. The box plot below is drawn from the same cuts.
-```
+- $Q_1$, the lower quartile: about a quarter of the values lie below it.
+- $Q_2$, the median: about half lie below it.
+- $Q_3$, the upper quartile: about three quarters lie below it.
 
-The **interquartile range** is the distance between the two outer quartiles:
+If you have worked with service dashboards, you already know this idea: p25, p50 and p75 of a latency column are exactly $Q_1$, the median, and $Q_3$.
+
+More generally, the $p$th **percentile** is the value with about $p$ percent of the values below it. So $Q_1$ is the 25th percentile, $Q_2$ the 50th, and $Q_3$ the 75th. For the [full rules on computing quartiles step by step](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/), see the Statistical Methods post.
+
+The **interquartile range (IQR)** is the width of the middle half:
 
 $$
 \text{IQR} = Q_3 - Q_1
 $$
 
-It is the width of the middle half of the values. The full range, largest minus smallest, depends on the two most extreme values, which are the values in doubt. The IQR depends only on the middle half, so one wild value barely moves it.
+The full range (largest minus smallest) depends on the two most extreme values, which are exactly the ones in doubt. The IQR depends on the middle half of the data, so a single wild value barely moves it. (This holds when the column has more than a handful of values. With four or five values the middle half is too thin to be stable.)
 
-A **box plot** draws this summary. The box runs from Q1 to Q3, so its width is the IQR, and a line inside it marks the median. A **whisker**, a line with an end tick, reaches out from each side of the box to the furthest value inside the fences, the cut-offs defined below. Any value beyond the whiskers is drawn as a dot on its own. The five numbers smallest, Q1, median, Q3 and largest are called the five-number summary of the column; with no outliers, the box plot draws exactly these.
+```figure
+quarters
+Twenty sorted values split into four groups of five by Q1, Q2 and Q3, with a box plot below.
+```
 
-Q1, the median and Q3 are the p25, p50 and p75 of a column, worked out the same way as the latency percentiles on a service dashboard.
+The figure above shows twenty sorted values. $Q_1 = 7.5$, $Q_2 = 12.5$, $Q_3 = 18.5$, giving four groups of five. Notice that the groups have equal counts but unequal widths: the top group, 19 to 30, is the widest. The IQR is $18.5 - 7.5 = 11$.
+
+A **box plot** draws these numbers directly:
+
+- The box runs from $Q_1$ to $Q_3$, so its width is the IQR. A line inside marks the median.
+- A **whisker** is a line with a small end tick, reaching from each side of the box to the furthest value that is still inside the cut-offs (called fences, explained next).
+- Any value beyond the fences appears as a dot on its own.
+
+The **five-number summary** is the smallest value, $Q_1$, the median, $Q_3$, and the largest value. When there are no outliers, the box plot draws exactly these five numbers.
 
 ## The 1.5 × IQR fences
 
-The IQR rule puts a cut-off, called a fence (also a lower or upper bound), at 1.5 IQR outside each end of the box:
+A **fence** is a cut-off placed 1.5 IQR outside each end of the box:
 
 $$
 \begin{aligned}
-\text{lower fence} &= Q_1 - 1.5 \times \text{IQR} \\
-\text{upper fence} &= Q_3 + 1.5 \times \text{IQR}
+\text{lower fence}
+  &= Q_1 - 1.5 \times \text{IQR} \\
+\text{upper fence}
+  &= Q_3 + 1.5 \times \text{IQR}
 \end{aligned}
 $$
 
-A value below the lower fence or above the upper fence is an outlier.
+Any value below the lower fence or above the upper fence is flagged as an outlier. A value exactly on a fence is not flagged.
+
+The factor 1.5 is a convention. A factor of 3 is sometimes used instead, which flags only the most extreme cases. For [where the 1.5 and 3 come from](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/), see the Statistical Methods post on box plots.
 
 ```figure
 fences
-Each arm is 1.5 times the width of the box. A value past either fence is an outlier.
+A box from Q1 to Q3, with arms 1.5 times the IQR on each side reaching to the fences. A dot past either fence is an outlier.
 ```
 
-The factor 1.5 is a convention. A factor of 3 is sometimes used to flag only the extreme cases.
+Each arm in the figure is exactly 1.5 times the width of the box. Any dot that lands past a fence is flagged.
 
 ## Worked example, by hand
 
-Twelve values of one column, in the order they were recorded: 10, 12, 11, 15, 11, 14, 13, 17, 12, 22, 14, 11. Before reading the panels, work out the median, Q1, Q3 and the two fences, and decide which values are outliers.
+Here are twelve values of one column, in the order they were recorded:
+
+10, 12, 11, 15, 11, 14, 13, 17, 12, 22, 14, 11
+
+Before reading on, try working it out yourself: what are the median, $Q_1$, $Q_3$, both fences, and which values are outliers?
+
+**Step 1. Sort.** Put the values in order:
+
+10, 11, 11, 11, 12, 12, 13, 14, 14, 15, 17, 22
+
+**Step 2. Median.** There are 12 values, an even count, so the median is the mean of the 6th and 7th: $(12 + 13) / 2 = 12.5$.
+
+**Step 3. Quartiles.** Take the lower half (the six values below the median) and the upper half (the six above). The quartile rule used here is: take the median of each half. When the count is odd, the overall median is left out of both halves.
+
+- Lower half: 10, 11, 11, 11, 12, 12. Its median: $(11 + 11) / 2 = 11$. So $Q_1 = 11$.
+- Upper half: 13, 14, 14, 15, 17, 22. Its median: $(14 + 15) / 2 = 14.5$. So $Q_3 = 14.5$.
+
+**Step 4. IQR and fences.**
+
+$$
+\begin{aligned}
+\text{IQR} &= 14.5 - 11 = 3.5 \\
+1.5 \times \text{IQR} &= 5.25
+\end{aligned}
+$$
+
+The two fences are then:
+
+$$
+\begin{aligned}
+\text{lower}
+  &= 11 - 5.25 = 5.75 \\
+\text{upper}
+  &= 14.5 + 5.25 = 19.75
+\end{aligned}
+$$
+
+The smallest value, 10, is above 5.75. Only 22 is above 19.75. So 22 is the only outlier.
 
 ```figure
 worked
-Sort, then take the median of all twelve, then the median of each half. The IQR and the fences follow from Q1 and Q3.
+The four steps of the worked example, from the recorded order through sorting, median and quartiles, to the IQR and fences.
 ```
-
-With an even count the median is the mean of the 6th and 7th values. Each quartile is the median of its half: the first six sorted values for Q1, the last six for Q3. The smallest value, 10, is above the lower fence of 5.75, and only 22 is above the upper fence of 19.75, so 22 is the only outlier.
 
 ```figure
 box
-The same twelve values as a box plot. The whiskers stop at 10 and 17, the furthest values inside the fences, and 22 is drawn on its own past the upper fence.
+The same twelve values as a box plot. Whiskers reach to 10 and 17, the furthest values inside the fences. 22 appears alone past the upper fence.
 ```
 
-> **Quartiles differ a little between tools.** The example takes the median of each half. Other rules interpolate between neighbouring values: the $(n+1)/4$ rule puts Q3 at 14.75, and the default of NumPy and of the spreadsheet function `QUARTILE.INC` puts it at 14.25. The upper fence moves to 20.375 or 19.125, and 22 is still flagged. With few values the rules can disagree about a value close to a fence.
+In the box plot, the whiskers stop at 10 and 17 because those are the furthest values that still fall inside the fences at 5.75 and 19.75. The value 22 sits beyond the upper fence and is drawn as a lone dot.
 
-The demo below holds the same twelve values with their box plot and fences. Drag a dot, or tap it and use "lower" and "higher"; a tap on the number line moves the selected dot there. Guess first what happens to the fences when 22 is pushed out to 30. Then, from the start each time, move 22 down to 19, move 10 down to 4, and move 13 up to 25.
+> **Quartiles differ a little between tools.** [Other rules](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/) interpolate (go part of the way) between neighbouring values instead of taking the median of each half. The $(n+1)/4$ rule gives $Q_1 = 11$, $Q_3 = 14.75$, and an upper fence of 20.375. The default of NumPy and of the spreadsheet function `QUARTILE.INC` gives $Q_1 = 11$, $Q_3 = 14.25$, and an upper fence of 19.125. All three rules flag 22. With few values, though, the rules can disagree about a value that lands close to a fence.
+
+## Try it yourself
+
+The demo below shows the same twelve values as dots, with the box plot and fences underneath. Drag a dot to move it, or tap it and use the "lower" and "higher" buttons. Tapping directly on the number line moves the selected dot there. "Reset" puts everything back. The range is 0 to 30.
+
+Before you try each change, predict what will happen to the fences.
+
+What happens when you drag 22 out to 30?
 
 ```js canvas title="The fences follow the quartiles" size=340x300 hide-code
 // The twelve values of the worked example, as dots on a number line, with
@@ -204,6 +275,7 @@ addListener(window, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 function draw() {
   var s = summary();
@@ -318,105 +390,174 @@ function draw() {
 draw();
 ```
 
-Pushing 22 out to 30 leaves the fences where they were, since the middle half has not changed. Moving 13 up to 25 does change the upper half: Q3 rises to 16 and the upper fence to 23.5, so 25 is flagged and 22 no longer is. Moving 22 down to 19 brings it inside the upper fence of 19.75, so nothing is flagged; moving 10 down to 4 takes it below the lower fence of 5.75 while Q1 stays at 11, so 4 is flagged with 22. A second large value can widen the fences enough to hide the first, so the plot is worth a look as well as the list of flags.
+Here is what to look for, starting from the original values each time:
 
-## When is a row an outlier
+- **22 to 30.** The fences stay at 5.75 and 19.75. The middle half has not changed, so the IQR has not changed. 30 is flagged instead of 22.
+- **22 to 19.** Now 19 is inside 19.75. Nothing is flagged at all.
+- **10 to 4.** The value 4 falls below 5.75, so it is flagged. $Q_1$ is still 11. Both 4 and 22 are flagged.
+- **13 to 25.** The upper half changes. $Q_3$ rises to 16, the IQR becomes 5, and the upper fence moves to $16 + 7.5 = 23.5$. The value 25 is flagged, but 22 is no longer outside.
+
+That last case is worth remembering: a second large value can widen the fences enough to hide the first one. Always look at the box plot as well as the list of flags.
+
+## When is a row an outlier?
+
+The fences flag individual values. Each value sits in a row that may be perfectly ordinary in every other column. Before removing a row, check its other values too.
 
 ```figure
 rows
-Rows 8 to 12 of a table, with each column checked against its own fences. A filled cell lies outside them. Row 10 is flagged in one column, and row 11 in three.
+Rows 8 to 12 of a table, each column tested against its own fences. Row 10 is flagged in one column, row 11 in three.
 ```
 
-The fences flag values, and each value sits in a row that may be ordinary in all its other columns. So before a row is removed, its other values are checked too.
+How many flagged columns should it take before a row is removed? There is no fixed number. Some data sets have no outliers at all. When there are some, the decision depends on what the data is for.
 
-There is no fixed number of flagged columns after which a row is removed. Some data sets have no outliers at all, and in others the answer depends on what the data is for. A salary of 200,000 dollars among salaries of a few thousand may be a typing mistake, or a footballer's real pay ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)). For a model of what ordinary households spend, the row would pull every result towards one person. For a study of high earners it is among the rows that count most. Only someone who understands the data and the problem can say whether a row flagged once, or in five columns, should go.
+Consider a [salary of \$200,000 among salaries of a few thousand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/). It might be a typing mistake, or it might be a footballer's real pay. If you are building a model of what ordinary households spend, that row pulls every result towards one person. If you are studying high earners, it is among the rows that matter most. The decision, whether a value is flagged in one column or in five, needs someone who understands the data and the problem.
 
-Univariate rules also miss one kind of outlier: a row whose values are each ordinary in their own column but impossible together. A person aged 25 with 30 years of work experience passes the fences of both columns. Finding such rows takes multivariate analysis, which looks at the columns together.
+There is also something that univariate rules cannot catch at all. A row can be ordinary in every column on its own yet impossible in combination: a person aged 25 with 30 years of work experience passes both columns' fences in a table of working adults of many ages, but the combination makes no sense. Only multivariate analysis finds that kind of outlier.
 
 ## Other pictures of one column
 
+Before moving to the second rule, it helps to know the standard ways to visualize a single column, because picking a rule starts with looking at the shape.
+
 ```figure
 views
-One column of 60 values drawn three ways on the same axis. The histogram shows the shape, the box plot the quartiles and the two outliers, and the violin plot both. The scatter plot below shows two columns, so it is not a picture of one.
+One column of 60 values drawn three ways on the same axis: a histogram, a box plot, and a violin plot. Below, a scatter plot of two columns.
 ```
 
-Besides the box plot, two pictures of a single column are common. A **histogram** counts how many values fall in each range and draws the counts as bars ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). A histogram shows the shape of the column and is the usual first look at a new feature. A **violin plot** is a box plot with a smooth outline around it, drawn the same on both sides. The outline is a kernel density estimate: a small bell-shaped bump is placed on every value and the bumps are added up, which gives a smoothed histogram. Where the outline is wide, values lie close together. A violin plot shows a shape that a box hides, such as a column with two separate peaks.
+A [histogram](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) counts how many values fall in each range and draws the counts as bars. It shows the shape of the column and is usually the first thing to plot for a new number column. In the figure, the two outliers at 31.5 and 68 are visible as isolated short bars.
 
-A **scatter plot** puts one column on each axis and draws each row as a dot, so it shows two variables at once, which makes it a bivariate picture. It is the simplest way to see rows that are ordinary in each column but odd in combination.
+A **violin plot** is a box plot with a smooth outline drawn around it, mirrored on both sides. The outline is a **kernel density estimate**: a small bell-shaped bump placed on every value, with all the bumps added up. The result is a smoothed histogram. Where the outline is wide, many values are close together. The violin shows what a box hides, such as two separate peaks in the data.
 
-The histogram also answers a question the next rule depends on: whether the column has a bell shape.
+A **scatter plot** puts one column on each axis and draws one dot per row. Because it shows two variables at once, it is bivariate, not univariate. It is the simplest way to spot rows that look ordinary in each column alone but odd in combination.
+
+The histogram also tells you whether the column has a bell shape. The next rule depends on that.
 
 ## The 3 sigma rule
 
-The **normal distribution** is the bell-shaped distribution: symmetric about its mean, highest there, and falling away evenly on both sides ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) met it by name). It is set entirely by two numbers, its mean $\mu$ (mu) and its standard deviation $\sigma$ (sigma). Many measurements are close to normal, such as the heights of adult women.
+The [normal distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) is the bell-shaped distribution. It is symmetric about its mean, highest there, and falls away evenly on both sides. It is fixed entirely by two numbers: the mean $\mu$ (mu) and the standard deviation $\sigma$ (sigma). An example that is close to normal in practice: the heights of adult women (one sex, not men and women mixed).
 
-The **standard deviation** is the typical distance of the values from their mean. For $n$ values $x_1$ to $x_n$ with mean $\mu$:
+The **standard deviation** is the typical distance of a value from the mean. For $n$ values $x_1$ to $x_n$ with mean $\mu$:
 
 $$
-\sigma = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (x_i - \mu)^2}
+\sigma = \sqrt{
+  \frac{1}{n}
+  \sum_{i=1}^{n} (x_i - \mu)^2
+}
 $$
 
-Each value's distance from the mean, $x_i - \mu$, is squared so that distances below the mean do not cancel those above; the squares are averaged (that average is the variance), and the square root brings the result back to the column's own units. For the twelve values of the worked example the mean is 13.5 and $\sigma$ is 3.2. Many tools divide by $n - 1$ in place of $n$ for a sample, which gives 3.34 here; the numbers below shift a little, and no conclusion changes.
+The steps, and why each is needed: take the distance of each value from the mean, $x_i - \mu$. Square it, so that distances below the mean do not cancel those above. Average the squares: this gives the **variance**. Take the square root to get back to the column's own units. For a [full worked example by hand](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/), see the Statistical Methods post.
+
+For our twelve values (sum 162), the mean is $162 / 12 = 13.5$ and $\sigma = 3.20$. Many tools divide by $n - 1$ instead of $n$ when working with a sample, which gives 3.34 here. The numbers that follow shift a little, but no conclusion changes.
+
+For any normal distribution, regardless of its mean and standard deviation:
+
+- About 68% of the values lie within 1 standard deviation of the mean.
+- About 95% lie within 2.
+- About 99.7% lie within 3.
 
 ```figure
 bell
-A normal curve with mean 50 and standard deviation 5. The middle band, one standard deviation either side, holds 68.3 percent of the values, two hold 95.4 percent, and three hold 99.7 percent. Only 0.3 percent lie beyond 35 and 65.
+A normal curve with mean 50 and standard deviation 5, showing that 68.3 percent of values fall between 45 and 55, 95.4 percent between 40 and 60, and 99.7 percent between 35 and 65.
 ```
 
-For any normal distribution the shares are the same: about 68 percent of the values lie within one standard deviation of the mean, 95 percent within two, and 99.7 percent within three. The **3 sigma rule** calls a value an outlier when it lies more than three standard deviations from the mean:
+The **3 sigma rule** calls a value an outlier when it lies more than three standard deviations from the mean:
 
 $$
 \begin{aligned}
-\text{lower bound} &= \mu - 3\sigma \\
-\text{upper bound} &= \mu + 3\sigma
+\text{lower bound}
+  &= \mu - 3\sigma \\
+\text{upper bound}
+  &= \mu + 3\sigma
 \end{aligned}
 $$
 
-With $\mu = 50$ and $\sigma = 5$, as in the figure, the bounds are 35 and 65. On truly normal data only 3 values in 1,000 fall outside by chance. The 1.5 × IQR fences sit closer, about 2.7 standard deviations from the mean, so about 7 values in 1,000 land outside them by chance.
+With a mean of 50 and a standard deviation of 5: $50 - 15 = 35$ and $50 + 15 = 65$.
 
-The same test can be written with the z-score, $z = (x - \mu)/\sigma$: the number of standard deviations a value lies from the mean, explained in full in [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/). The 3 sigma rule flags a value whose z-score is above 3 or below $-3$, which is why it is also called the z-score method.
+In truly normal data, about 3 values in 1,000 will fall outside these bounds by chance alone, with nothing wrong with them. For comparison, on a large truly normal column the 1.5 × IQR fences sit closer in, at about 2.7 standard deviations from the mean, so about 7 values in 1,000 land outside by chance.
 
-### Where the 3 sigma rule fails
+This test is the same as checking the [z-score](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/): $z = (x - \mu) / \sigma$, which measures how many standard deviations a value lies from the mean. A value is flagged when $z > 3$ or $z < -3$. For this reason the 3 sigma rule is also called the z-score method.
 
-The 3 sigma rule assumes the bell shape, and the IQR rule does not. Before reading the figure, decide whether the 3 sigma rule flags 22 in the twelve values of the worked example.
+## Where the 3 sigma rule fails
+
+Does the 3 sigma rule flag 22 in our twelve values? Work it out before looking at the figure.
 
 ```figure
 compare
-The same twelve values under both rules. The IQR fences leave 22 outside. The 3 sigma bounds, built from a mean and a standard deviation that 22 itself has pulled upwards, leave it inside.
+The twelve values with both sets of limits. The IQR fences, 5.75 to 19.75, leave 22 outside. The 3 sigma bounds, 3.9 to 23.1, leave 22 inside.
 ```
 
-The 3 sigma rule misses 22, which is 2.65 standard deviations from the mean, for two reasons. Twelve values do not form a clear bell. And the mean and the standard deviation are computed from all the values, outliers included, so an outlier stretches the bounds meant to catch it. In a large column one value has little effect, but in a small one it can hide itself. With ten values or fewer the rule can never flag anything: even one value far from nine equal ones lies at most 3 standard deviations from the mean.
+No. The bounds are $13.5 - 9.6 = 3.9$ and $13.5 + 9.6 = 23.1$, and 22 falls inside. Its z-score is $8.5 / 3.20 = 2.65$, below the threshold of 3.
 
-So the IQR rule is the safer default, especially for small columns. The 3 sigma rule suits a large column whose histogram looks like a bell. A strongly skewed column, such as incomes with a long tail to the right, troubles both: each flags many genuine large values, so the flags there need judgement, or the column is first transformed towards a bell shape ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). Either way the result is a list of values to investigate.
+The reason is that the mean and standard deviation are computed from all values, outliers included. So an outlier stretches the very bounds that are meant to catch it. As a check: the other eleven values alone have a mean of 12.73, a standard deviation of 2.00, and an upper bound of $12.73 + 6.00 = 18.74$. By that measure, 22 is far outside.
+
+There is also the problem that twelve values are too few to show a clear bell shape, so the 99.7% figure behind the rule is not known to hold.
+
+With a large column, one value among thousands has little effect on the mean and standard deviation. With a small column, it can hide itself. In fact, with ten values or fewer, the 3 sigma rule can never flag anything. Take ten values, nine of them equal and one far away: the far one lies exactly 3 standard deviations out, never more, no matter how far it is (when dividing by $n$; dividing by $n - 1$ gives 2.85, which is still below 3).
+
+So the **IQR rule is the safer default** when the shape is unknown or the column is small. The 3 sigma rule suits a large column whose histogram looks like a bell.
+
+<details class="answers">
+<summary>Deeper: a column of only five values</summary>
+
+The IQR rule has limits on tiny columns too. Take the [five salaries](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) \$1,000, \$2,000, \$5,000, \$10,000, and \$200,000. Using the median-of-each-half rule: $Q_1 = 1{,}500$, $Q_3 = 105{,}000$, $\text{IQR} = 103{,}500$, and the upper fence is $105{,}000 + 155{,}250 = 260{,}250$. The value \$200,000 is not flagged, because with only five values it is part of $Q_3$ itself. The 3 sigma rule cannot flag it either, since the column has fewer than ten values. With five values, just read them. No rule is needed.
+
+</details>
+
+A strongly skewed column, such as incomes with a long tail to the right, is trouble for both rules. Each one flags many genuine large values. The flags need human judgement, or the column can first be [transformed towards a bell shape](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) before applying the rule.
+
+Either way, the result is a list of values to investigate, not a list to throw away.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $Q_1$, $Q_2$, $Q_3$ | "Q one, Q two, Q three": lower quartile, median, upper quartile |
+| $\text{IQR}$ | "I Q R": interquartile range, $Q_3 - Q_1$ |
+| $n$ | "n": how many values |
+| $x_i$ | "x i": the i-th value |
+| $\mu$ | "mu": the mean |
+| $\sigma$ | "sigma": the standard deviation |
+| $z$ | "z": number of standard deviations from the mean |
 
 ## What to remember
 
-- Outliers are found one column at a time (univariate analysis), and each column gets its own cut-offs.
-- Quartiles cut the sorted values into four equal counts. $\text{IQR} = Q_3 - Q_1$, the width of the middle half.
-- The fences are $Q_1 - 1.5 \times \text{IQR}$ and $Q_3 + 1.5 \times \text{IQR}$. A box plot draws the box, the median, the whiskers and any value past the fences.
-- No count of flagged columns decides whether a row goes. The data and the problem decide, after investigation.
-- Histograms, box plots and violin plots show one column; a scatter plot shows two.
-- The 3 sigma rule flags values more than $3\sigma$ from the mean. It assumes a bell shape, where 68, 95 and 99.7 percent of values lie within one, two and three standard deviations. Its bounds are stretched by the outliers they are meant to catch, so it fails on small columns.
+- One column at a time (univariate), with its own cut-offs for each.
+- Quartiles cut the sorted values into four equal counts. The IQR is the width of the middle half.
+- Fences sit at $Q_1 - 1.5 \times \text{IQR}$ and $Q_3 + 1.5 \times \text{IQR}$. The box plot draws the box, median, whiskers, and dots past the fences.
+- No count of flagged columns decides whether a row goes. The data and the problem decide, after a check.
+- Histogram, box plot, and violin plot show one column. A scatter plot shows two.
+- The 3 sigma rule flags values more than $3\sigma$ from the mean. It assumes a bell shape, where 68%, 95%, and 99.7% of values lie within 1, 2, and 3 standard deviations. The bounds are stretched by the outliers themselves, so the rule fails on small columns.
 
 ## Test yourself
 
-1. For the ten values 4, 7, 8, 9, 9, 10, 11, 12, 13, 30, find the median, Q1 and Q3 (median of each half), the IQR, the fences and any outliers. Would the 3 sigma rule flag 30?
-2. A column has Q1 = 10 and Q3 = 20. Is 36 an outlier? Is $-4$?
-3. Adult heights in a large survey have a mean of 170 cm and a standard deviation of 8 cm, and the histogram is bell-shaped. Which heights does the 3 sigma rule flag, and about how many of 10,000 people would fall outside by chance?
-4. Which rule fits each column, and why: (a) 15 lengths of a part, measured on a new machine; (b) 50,000 readings from a temperature sensor whose histogram is a clear bell?
-5. From [Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/): five salaries are 1,000, 2,000, 5,000, 10,000 and 200,000 dollars. What are the mean and the median, and which describes a typical salary?
-6. A row is outside the fences in one of its twenty columns. Should it be removed? Say what you would check first.
-7. Draw a box plot from memory and label Q1, the median, Q3, the IQR, both whiskers, both fences and an outlier.
+1. Ten sorted values: 4, 7, 8, 9, 9, 10, 11, 12, 13, 30. Find the median, $Q_1$ and $Q_3$ (median of each half), IQR, fences, and outliers. Would the 3 sigma rule flag 30?
+
+2. $Q_1 = 10$, $Q_3 = 20$. Is 36 an outlier? Is $-4$?
+
+3. Adult heights in a large survey: mean 170 cm, standard deviation 8 cm, histogram bell-shaped. Which heights does 3 sigma flag, and about how many of 10,000 people would fall outside by chance?
+
+4. Which rule, and why? (a) 15 measured lengths of a part from a new machine. (b) 50,000 readings of a temperature sensor, histogram a clear bell.
+
+5. Five salaries: \$1,000, \$2,000, \$5,000, \$10,000, \$200,000. What are the [mean and median](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/), and which describes a typical salary?
+
+6. A row falls outside the fences in one of twenty columns. Remove it? What should you check first?
+
+7. Draw a box plot from memory and label $Q_1$, the median, $Q_3$, the IQR, both whiskers, both fences, and one outlier.
 
 > **Answers.**
 >
-> 1. The median is the mean of 9 and 10, 9.5. The lower half 4, 7, 8, 9, 9 gives Q1 = 8, and the upper half 10, 11, 12, 13, 30 gives Q3 = 12. IQR = 4, so the fences are $8 - 6 = 2$ and $12 + 6 = 18$. Only 30 is an outlier. The 3 sigma rule would not flag it: with ten values no value can lie more than 3 standard deviations from the mean (30 lies 2.79 away).
-> 2. IQR = 10, so the fences are $10 - 15 = -5$ and $20 + 15 = 35$. 36 is an outlier; $-4$ is not.
-> 3. Below $170 - 24 = 146$ cm or above $170 + 24 = 194$ cm. About 0.3 percent fall outside, so about 27 of 10,000.
-> 4. (a) The IQR rule: 15 values are too few to show a bell, and one wrong length would stretch the mean and standard deviation enough to hide itself. (b) Either works; the column is large and bell-shaped, which is what the 3 sigma rule assumes.
-> 5. The mean is $218{,}000 / 5 = 43{,}600$ dollars and the median is 5,000. The median describes a typical salary; four of the five are far below the mean.
-> 6. Not straight away. Check whether the value is a mistake (a typing error, a wrong unit) or a real rare case, look at the row's other columns, and ask whether the problem needs such rows. No fixed count of flags decides.
-> 7. Compare your drawing with the figures of the box plot and the fences: a box from Q1 to Q3 with a line at the median, whiskers out to the furthest values inside the fences, fences 1.5 IQR outside the box, and outliers as lone dots beyond them.
+> 1. Median: $(9 + 10) / 2 = 9.5$. Lower half 4, 7, 8, 9, 9: $Q_1 = 8$. Upper half 10, 11, 12, 13, 30: $Q_3 = 12$. IQR = 4. Fences: $8 - 6 = 2$ and $12 + 6 = 18$. Only 30 is outside. The 3 sigma rule would not flag it: with ten values, nothing can lie more than 3 standard deviations away. The mean is 11.3, the standard deviation is 6.69, and 30 lies 2.79 standard deviations out.
+>
+> 2. IQR = 10. Fences: $10 - 15 = -5$ and $20 + 15 = 35$. 36 is above 35, so yes. $-4$ is above $-5$, so no.
+>
+> 3. Below $170 - 24 = 146$ cm and above $170 + 24 = 194$ cm. About 0.27% fall outside, so about 27 people out of 10,000.
+>
+> 4. (a) IQR rule. 15 values are too few to show a bell shape, and one wrong length would stretch the mean and standard deviation, potentially hiding itself. (b) Either rule works. The column is large and bell-shaped, which is what the 3 sigma rule assumes.
+>
+> 5. Mean: $218{,}000 / 5 = 43{,}600$. Median: \$5,000. The median describes a typical salary: four of the five are far below the mean.
+>
+> 6. Not straight away. Check whether the value is a mistake (typing error, wrong unit) or a real rare case. Check the row's other columns. Consider whether the problem needs such rows. No fixed count of flagged columns decides.
+>
+> 7. Compare with the figures in the worked example and the fences section: the box runs from $Q_1$ to $Q_3$, a line marks the median, whiskers reach to the furthest values inside the fences, fences sit 1.5 IQR outside the box, and outliers appear as lone dots beyond.
 
 ## Figures
 
