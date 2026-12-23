@@ -1,201 +1,198 @@
 ---
-title: "[Draft] Softmax: turning K scores into probabilities"
+title: "Softmax: turning K scores into probabilities"
 date: 2026-11-29
-description: "How softmax turns the K scores of a multi-class model into probabilities that add to 1, and why the result depends only on the gaps between the scores."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The softmax function takes K real-valued scores and returns K numbers that are all positive and add to 1, ready to be used as probabilities."
 ---
 
-A multi-class model gives each example $K$ scores, one per class: the logits $z_1, \dots, z_K$, where $z_k = w_k^T x$ is the weighted sum computed by class $k$'s own output neuron ([From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). A logit can be any real number, negative or larger than 1, so the scores are not yet probabilities. A probability for each class needs two things: every value at least 0, and all $K$ values adding to 1 ([Discrete probability distributions, and the expected value](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/#the-two-conditions)). **Softmax** is the function that turns $K$ logits into $K$ numbers with both properties. It is the activation function of the output layer, and it takes the place the sigmoid had in binary classification ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)).
+A [multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) gives each example $K$ scores, one per class. These scores are called **logits**: $z_1, \dots, z_K$, where $z_k = w_k^T x$ is the weighted sum computed by class $k$'s own output neuron. A logit can be any real number, negative or above 1, so it is not yet a probability.
 
-## What softmax does
+We want one probability per class. A valid probability distribution must satisfy [two conditions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/#the-two-conditions): every value is at least 0, and all $K$ values add to 1. **Softmax** is the function that turns $K$ logits into $K$ numbers with both properties. It is the activation function of the output layer, taking the place that the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) held for two classes.
+
+## The three steps
+
+Softmax works in three steps, followed by a decision:
+
+1. Raise $e$ to the power of each logit. Every result is positive.
+2. Add those results into a single sum, shared by every class.
+3. Divide each result by that sum. The $K$ numbers now add to 1.
+4. Pick the class with the largest probability.
+
+Take the logits $z = (2.0, 1.0, 0.1)$ for three classes. After step 1, the exponentials are 7.389, 2.718, and 1.105, which add to 11.212. After step 3, dividing each by 11.212 gives probabilities 0.659, 0.242, and 0.099, which add to 1. The bars in panels 2 and 3 of the figure have the same lengths: dividing by one shared sum changes the scale from raw exponentials to 0-to-1, but it does not change which bar is longest. Step 1, on the other hand, changes the shape. The logit 2.0 is twice the logit 1.0, but $e^{2.0}$ is about 2.7 times $e^{1.0}$. Step 3 only rescales: whichever class is largest after step 1 is still largest after step 3.
 
 ```figure
 steps
-Three logits become three probabilities, and the largest gives the class. Panels 2 and 3 have bars of the same lengths: dividing by the sum changes the scale to 0 to 1 and keeps the shape.
+Softmax in three steps, from logits to exponentials to probabilities, then picking the largest class.
 ```
 
-Softmax works in three steps, and a fourth turns its output into a decision:
+## A refresher on e to the power z
 
-1. Raise $e$ to the power of each logit. Every result is positive.
-2. Add the results. The sum is the same for every class.
-3. Divide each result by the sum. The $K$ numbers now add to 1.
-4. Pick the class with the largest probability.
+The number $e \approx 2.718$ is the base of the natural logarithm. The function $e^z$ has three properties that softmax relies on:
 
-Step 1 changes the shape of the bars: the logit 2.0 is twice the logit 1.0, but $e^{2.0}$ is almost three times $e^{1.0}$. Step 3 only rescales, so the class that was largest after step 1 is still largest.
-
-## The formula
-
-For a vector of logits $z = [z_1, z_2, \dots, z_K]^T$, softmax gives one number per class:
-
-$$
-\hat{y}_k = \text{softmax}(z)_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}} \qquad k = 1, 2, \dots, K
-$$
-
-Here $z_k$ is the logit of class $k$, and $e^{z_k}$ is step 1 for that class. The sum in the denominator runs over every class, $j = 1$ to $K$; the letter $j$ is used for it so that it is not mixed up with the one class $k$ on top. $\hat{y}_k$ is the model's predicted probability that the example belongs to class $k$, written $P(y = k \mid x)$: "the probability that the label is $k$, given the input $x$". The $K$ values together form the vector $\hat{y} = [\hat{y}_1, \dots, \hat{y}_K]^T$, a probability distribution over the classes.
-
-With three classes the formula is three fractions with the same denominator:
-
-$$
-\hat{y}_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2} + e^{z_3}}, \quad
-\hat{y}_2 = \frac{e^{z_2}}{e^{z_1} + e^{z_2} + e^{z_3}}, \quad
-\hat{y}_3 = \frac{e^{z_3}}{e^{z_1} + e^{z_2} + e^{z_3}}
-$$
-
-Each output depends on all the logits, through the shared denominator. A sigmoid neuron's output depends only on its own $z$. In softmax, raising one logit raises its own probability and lowers every other one.
-
-### A refresher on e to the power z
+- It is **positive for every real $z$**, including negative values. For example, $e^{-2} = 1/e^2 \approx 0.14$, and $e^0 = 1$.
+- It **always rises**: a larger $z$ gives a larger $e^z$.
+- It obeys $e^{a+b} = e^a \, e^b$. Adding 1 to $z$ multiplies $e^z$ by $e \approx 2.718$. Equal steps in $z$ produce equal multiples in $e^z$.
 
 ```figure
 exp
-The curve of e to the power z is above 0 everywhere and climbs faster the further right it goes.
+The curve of e to the z, for z from minus 3 to 2. Above zero everywhere, steep on the right.
 ```
 
-The number $e \approx 2.718$ is the base of the natural logarithm. Three facts about $e^z$ are used below:
+## Why exponentials, and not something simpler
 
-- $e^z$ is positive for every $z$, including negative ones: $e^{-2} = 1/e^2 \approx 0.14$, and $e^0 = 1$.
-- It always rises: a larger $z$ gives a larger $e^z$.
-- $e^{a + b} = e^a e^b$. Adding 1 to $z$ multiplies $e^z$ by $e \approx 2.718$, so equal steps in $z$ give equal multiples in $e^z$.
+You might wonder whether a simpler function could do the job. Two natural ideas fail.
 
-### Why exponentials
+**Divide each logit by the sum of the logits.** The fractions add to 1 when the sum is not zero. But logits of mixed sign can give a negative "probability", and logits that add to zero cause a division by zero.
 
-Simpler ways to turn scores into shares fail. Dividing each logit by the sum of the logits keeps the total at 1, but a negative logit gives a negative "probability", and logits that add to 0 give a division by zero. Squaring first makes every value 0 or more, but it breaks the order: a logit of $-3$ would beat a logit of 2. The exponential keeps both properties, because it is positive (the first fact above) and rising (the second).
+**Square first, then divide.** Squaring makes every value 0 or more, which avoids negatives. But the order breaks: a logit of $-3$ (square 9) beats a logit of 2 (square 4). And if all logits are 0, you get 0 divided by 0.
 
-| Logits | Each divided by their sum | Softmax |
+The exponential is both positive and rising, so both problems disappear and the order of the logits is preserved.
+
+| Logits | Divided by sum | Softmax |
 | --- | --- | --- |
-| $(2.0, 1.0, -1.0)$ | $(1.0, 0.5, -0.5)$: one is negative | $(0.705, 0.259, 0.035)$ |
-| $(1.0, 0.0, -1.0)$ | the sum is 0: no answer | $(0.665, 0.245, 0.090)$ |
+| 2, 1, $-1$ | 1, 0.5, $-0.5$ | 0.705, 0.259, 0.035 |
+| 1, 0, $-1$ | sum 0: none | 0.665, 0.245, 0.090 |
 
-The formula itself is a definition, as the sigmoid's is. What can be checked is that it has the properties a probability needs, and that it fits the rest of the model: its slope is simple, and with two classes it is the sigmoid (both shown below).
+The first row of the softmax column adds to 0.999 as printed; the gap is rounding only.
 
-## Working one example
+The softmax formula is a definition, like the sigmoid's. It is not derived from first principles. What can be checked is that it has the properties a probability needs and that it fits the rest of the model: a simple slope, and a reduction to the sigmoid when there are two classes. Both are covered below.
 
-The logits are $z = [2.0, 1.0, 0.1]^T$ for $K = 3$ classes, the numbers drawn in the step panels above.
+## The formula
+
+Write the logits as a vector $z = [z_1, \dots, z_K]^T$, one entry per class. Softmax is:
+
+$$
+\hat{y}_k =
+\frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}
+$$
+
+for $k = 1, 2, \dots, K$. On top is $e^{z_k}$, the exponential for class $k$ alone (step 1 for that class). On the bottom is the sum of the exponentials over every class, with the index $j$ running from 1 to $K$. The letter $j$ is used in the denominator so it is not mixed up with the single class $k$ on top.
+
+The output $\hat{y}_k$ is the predicted probability of class $k$: $P(y = k \mid x)$, the probability that the label is $k$ given the input $x$. All $K$ outputs together form the vector $\hat{y} = [\hat{y}_1, \dots, \hat{y}_K]^T$, a probability distribution over the classes.
+
+For three classes, write $S$ for the shared denominator:
+
+$$
+S = e^{z_1} + e^{z_2} + e^{z_3}
+$$
+
+$$
+\hat{y}_1 = \frac{e^{z_1}}{S}, \quad
+\hat{y}_2 = \frac{e^{z_2}}{S}, \quad
+\hat{y}_3 = \frac{e^{z_3}}{S}
+$$
+
+Three fractions, same denominator. This means the outputs are **coupled**: each probability depends on all the logits through $S$. A [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) neuron's output depends on its own $z$ only. Here, raising one logit while holding the others fixed makes its own probability rise and every other probability fall.
+
+## One example, worked
+
+Take $z = [2.0, 1.0, 0.1]^T$ with $K = 3$, the same numbers as the step panels above.
+
+**Step 1**, make every score positive:
 
 $$
 \begin{aligned}
-e^{2.0} &\approx 7.389, \quad e^{1.0} \approx 2.718, \quad e^{0.1} \approx 1.105 \\
-7.389 + 2.718 + 1.105 &= 11.212 \\
-\hat{y} &= \left( \tfrac{7.389}{11.212}, \; \tfrac{2.718}{11.212}, \; \tfrac{1.105}{11.212} \right) = (0.659, \; 0.242, \; 0.099)
+e^{2.0} &\approx 7.389 \\
+e^{1.0} &\approx 2.718 \\
+e^{0.1} &\approx 1.105
 \end{aligned}
 $$
 
-The first line is step 1, the second is the denominator, and the third divides. As a check, $0.659 + 0.242 + 0.099 = 1.000$. With the exponentials rounded to two decimals ($7.39$, $2.72$ and $1.11$, with a sum of $11.22$) the three results are the same to three decimals.
+**Step 2**, the shared denominator: $7.389 + 2.718 + 1.105 = 11.212$.
 
-This model predicts class 1, with $\hat{y}_1 = 0.659$, the largest of the three. The rule is written with **argmax**, the argument that gives the largest value:
+**Step 3**, each one's share of the total:
+
+$$
+\begin{aligned}
+\hat{y}_1 &= \frac{7.389}{11.212}
+= 0.659 \\
+\hat{y}_2 &= \frac{2.718}{11.212}
+= 0.242 \\
+\hat{y}_3 &= \frac{1.105}{11.212}
+= 0.099
+\end{aligned}
+$$
+
+Check: $0.659 + 0.242 + 0.099 = 1.000$. If the exponentials are rounded to two decimals (7.39, 2.72, 1.11, sum 11.22), the three probabilities come out the same to three decimals.
+
+**Step 4**: which class is highest? Class 1, with $\hat{y}_1 = 0.659$. The operation that finds the position of the largest value is [argmax](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/), short for "the argument that gives the largest value":
 
 $$
 \hat{k} = \arg\max_k \hat{y}_k = 1
 $$
 
-$\hat{k}$ is the predicted class. Argmax returns the position of the largest value, a class, and not the value 0.659 itself ([The Naive Bayes classifier, worked on a spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/)). In Java terms, it is the index found by a loop that keeps the index of the best value seen so far. Because softmax keeps the order of the logits, the largest logit always gives the largest probability. So choosing a class needs only the logits. The exponentials give the probabilities, and the loss in [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) uses those.
+Here $\hat{k}$ is the predicted class. Argmax returns the position (a class index), not the value 0.659. In Java, it is the index a loop ends with when it keeps the index of the best value so far.
+
+Because softmax preserves the order of the logits, the largest logit always gives the largest probability. So choosing a class only needs the logits; the probabilities are needed by the [loss function (categorical cross-entropy)](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), covered in the next post.
 
 ## The six properties
 
-| Property | What it says | On $z = (2.0, 1.0, 0.1)$ |
-| --- | --- | --- |
-| Range | every $\hat{y}_k$ lies between 0 and 1, never at either end | 0.659, 0.242, 0.099 |
-| Adds to 1 | $\sum_k \hat{y}_k = 1$ | $0.659 + 0.242 + 0.099 = 1$ |
-| Keeps order | if $z_i > z_j$ then $\hat{y}_i > \hat{y}_j$ | $2.0 > 1.0 > 0.1$ and $0.659 > 0.242 > 0.099$ |
-| Shift changes nothing | $\text{softmax}(z + c) = \text{softmax}(z)$ for any number $c$ | $(7.0, 6.0, 5.1)$ gives the same |
-| Differentiable | every output has a slope with respect to every logit | slope of $\hat{y}_1$ in $z_1$: 0.225 |
-| Two classes give the sigmoid | with $K = 2$, $\hat{y}_1 = \sigma(z_1 - z_2)$ | see the next section |
+For finite logits, $K \ge 2$, and exact arithmetic, softmax has six properties.
 
-The first three follow from the exponential. Each $e^{z_k}$ is positive, so each $\hat{y}_k$ is above 0, and the other terms of the denominator are positive too, so each $\hat{y}_k$ is below 1. The denominator is the total of the tops of all $K$ fractions, so the fractions add to 1. All $K$ tops are divided by the same number, so their order is the order of the $e^{z_k}$, which is the order of the $z_k$. Together the first two are the conditions for a valid probability distribution. In a computer the range can reach its ends by rounding: with logits that differ by more than about 37, the largest probability is stored as exactly 1.0 in double precision.
+| Property | What it says |
+| --- | --- |
+| Range | every $\hat{y}_k$ above 0, below 1 |
+| Adds to 1 | the $K$ outputs sum to 1 |
+| Keeps order | $z_i > z_j$ gives $\hat{y}_i > \hat{y}_j$ |
+| Shift-invariant | same $c$ added to every logit: same output |
+| Differentiable | a slope for every output in every logit |
+| Two classes | with $K = 2$, it is the sigmoid of $z_1 - z_2$ |
 
-### Adding a number, doubling, halving
+On the worked example $z = (2.0, 1.0, 0.1)$: the range and sum are confirmed by 0.659, 0.242, 0.099 adding to 1. Order: $2.0 > 1.0 > 0.1$ and $0.659 > 0.242 > 0.099$. Shift: $(7.0, 6.0, 5.1)$ gives the same three probabilities. The slope of $\hat{y}_1$ in $z_1$ is 0.225, computed in the section on slopes below.
+
+**Why the range holds.** Each $e^{z_k}$ is positive, so $\hat{y}_k$ is above 0. The other terms in the denominator are positive too, making the denominator strictly larger than the numerator, so $\hat{y}_k$ is below 1.
+
+**Why the sum is 1.** The denominator is the total of all $K$ numerators, so the $K$ fractions add to exactly 1.
+
+**Why the order is preserved.** All numerators are divided by the same positive number, so the order of $\hat{y}_k$ is the order of $e^{z_k}$, which is the order of $z_k$ because the exponential is a rising function.
+
+The first two properties together meet the [two conditions for a valid probability distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/#the-two-conditions).
+
+One caveat in practice: in a computer using double-precision arithmetic, the extreme ends of the range can be reached by rounding. With two classes, a gap above about 37 between the logits causes the larger probability to be stored as exactly 1.0.
+
+## Adding a number, doubling, halving
+
+Before looking at the figure below, try to answer: if you add 5 to every logit in $(2.0, 1.0, 0.1)$, what happens to the probabilities? And if you double every logit instead?
 
 ```figure
 shift
-Each bar is split into the shares of class 1, 2 and 3, and the whole bar is 1. Adding 5 to every logit gives exactly the same probabilities. Doubling every logit gives class 1 a larger share; halving them makes the shares more even.
+Four stacked bars showing how the probability shares change when the logits are shifted, doubled, or halved.
 ```
 
-Adding the same number $c$ to every logit changes nothing, and one line of algebra shows why. By $e^{a+b} = e^a e^b$, every term gains the same factor $e^c$, top and bottom, and it cancels:
+| Logits | Probabilities |
+| --- | --- |
+| start: 2.0, 1.0, 0.1 | 0.659, 0.242, 0.099 |
+| all $+ 5$: 7.0, 6.0, 5.1 | 0.659, 0.242, 0.099 |
+| all $\times 2$: 4.0, 2.0, 0.2 | 0.864, 0.117, 0.019 |
+| all $/ 2$: 1.0, 0.5, 0.05 | 0.502, 0.304, 0.194 |
 
-$$
-\frac{e^{z_k + c}}{\sum_j e^{z_j + c}} = \frac{e^{c}\, e^{z_k}}{e^{c} \sum_j e^{z_j}} = \frac{e^{z_k}}{\sum_j e^{z_j}}
-$$
-
-This is called **translation invariance**: moving all the logits along the number line together leaves the output where it was. Only the gaps between the logits matter. The ratio of two probabilities shows this directly, since the denominators cancel:
-
-$$
-\frac{\hat{y}_i}{\hat{y}_j} = \frac{e^{z_i}}{e^{z_j}} = e^{z_i - z_j}
-$$
-
-A gap of 1 between two logits makes one probability $e \approx 2.72$ times the other; a gap of 2 makes it $7.39$ times, and a gap of 5 makes it $148$ times. This is what is meant by "the exponential amplifies differences": a moderate gap in logits becomes a large gap in probabilities. Doubling every logit doubles every gap, so the largest class takes a larger share (0.864 in the figure); halving them halves the gaps, and the shares move towards $1/3$ each. With all logits equal, every class gets $1/K$.
-
-### The slope
-
-Softmax is differentiable: each output changes smoothly with each logit. Gradient descent needs this to pass a gradient back through it. The slopes come from the quotient rule: the derivative of $u/v$ is $(u'v - uv')/v^2$. Here $u = e^{z_k}$ and $v = S = \sum_j e^{z_j}$. The derivative of $S$ with respect to any one logit $z_j$ is $e^{z_j}$, since only that term of the sum changes, and the derivative of $e^{z_k}$ is $e^{z_k}$ with respect to $z_k$ and 0 with respect to any other logit:
+Adding 5 changed nothing. The reason is that adding the same constant $c$ to every logit puts a factor of $e^c$ into every term, top and bottom, and it cancels:
 
 $$
 \begin{aligned}
-\frac{\partial \hat{y}_k}{\partial z_k} &= \frac{e^{z_k} S - e^{z_k} e^{z_k}}{S^2} = \hat{y}_k (1 - \hat{y}_k) \\
-\frac{\partial \hat{y}_k}{\partial z_j} &= \frac{0 \cdot S - e^{z_k} e^{z_j}}{S^2} = -\hat{y}_k \hat{y}_j \qquad (j \ne k)
+\frac{e^{z_k + c}}{\sum_j e^{z_j + c}}
+&= \frac{e^{c}\, e^{z_k}}{e^{c} \sum_j e^{z_j}} \\
+&= \frac{e^{z_k}}{\sum_j e^{z_j}}
 \end{aligned}
 $$
 
-The first line has the same form as the sigmoid's slope, $\sigma(1 - \sigma)$. The second is negative, as the coupling through the denominator says it must be: raising another class's logit lowers this class's probability. For the example, the two slopes are
+This uses the rule $e^{a+b} = e^a e^b$, with the common factor $e^c$ appearing in every term of both the numerator and the denominator.
+
+This property is called **translation invariance**: all logits move together along the number line, and the output stays the same. The constant $c$ can be any real number, as long as it is the same for every logit.
+
+Because of translation invariance, only the gaps between logits matter. The ratio of any two probabilities depends only on the gap between their logits; the shared denominators cancel:
 
 $$
-\begin{aligned}
-\frac{\partial \hat{y}_1}{\partial z_1} &= 0.659 \times 0.341 = 0.225 \\
-\frac{\partial \hat{y}_1}{\partial z_2} &= -0.659 \times 0.242 = -0.160
-\end{aligned}
+\frac{\hat{y}_i}{\hat{y}_j}
+= \frac{e^{z_i}}{e^{z_j}}
+= e^{z_i - z_j}
 $$
 
-Like the sigmoid's slope, both use only the outputs already computed. Combined with the loss of [Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), these slopes reduce to something much simpler, worked out in [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
+A gap of 1 makes one probability $e \approx 2.72$ times the other. A gap of 2 makes it 7.39 times. A gap of 5 makes it 148 times. The exponential amplifies differences: a moderate gap in logits produces a large ratio in probabilities.
 
-## Two classes: softmax is the sigmoid
+Doubling every logit doubles every gap, so the largest class takes a larger share (provided the logits are not all equal). Halving every logit halves every gap, pushing the shares towards $1/K$, which is $1/3$ for three classes. When all logits are equal, every class gets exactly $1/K$.
 
-```figure
-two
-With two classes, the probability of class 1 depends only on the gap between the two logits, and as a function of that gap it is the sigmoid.
-```
-
-With $K = 2$, divide the top and the bottom of $\hat{y}_1$ by $e^{z_1}$, then use $e^{z_2} / e^{z_1} = e^{-(z_1 - z_2)}$:
-
-$$
-\hat{y}_1 = \frac{e^{z_1}}{e^{z_1} + e^{z_2}} = \frac{1}{1 + e^{z_2 - z_1}} = \frac{1}{1 + e^{-(z_1 - z_2)}} = \sigma(z_1 - z_2)
-$$
-
-The last step is the definition of the sigmoid, $\sigma(t) = 1/(1 + e^{-t})$, with $t = z_1 - z_2$. And $\hat{y}_2 = 1 - \hat{y}_1$: the two add to 1, as the binary model's $\hat{y}$ and $1 - \hat{y}$ do. For example, $z = (1.5, 0.3)$ gives $e^{1.5} = 4.482$ and $e^{0.3} = 1.350$, so $\hat{y}_1 = 4.482 / 5.832 = 0.7685$. The gap is 1.2, and
-
-$$
-\sigma(1.2) = \frac{1}{1 + e^{-1.2}} = \frac{1}{1.3012} = 0.7685
-$$
-
-The logits $(3.0, 1.8)$ have the same gap and give the same answer, by translation invariance.
-
-So a sigmoid neuron is softmax with two output neurons. The two-neuron version has two weight vectors, $w_1$ and $w_2$, but only their difference affects the output, since $z_1 - z_2 = (w_1 - w_2)^T x$. The one-neuron version learns that difference directly, as its single weight vector. The binary loss and the multi-class loss line up in the same way ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). The sigmoid's own S-shape is drawn in [its figure](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#fig-shape).
-
-## Several scores, one decision
-
-```figure
-model
-The whole model for one example: one logit per class, softmax over all of them together, then argmax picks the class.
-```
-
-The figure is the model of [From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/), now with the numbers of the worked example. Every model so far computed one $z$ from a weighted sum and applied an activation to it. The multi-class model computes $K$ values of $z$, one per output neuron, all from the same input: $z = W^T x$, with $W$ the weight matrix whose column $k$ holds class $k$'s weights ([From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). Softmax is applied to all of them at once, giving one probability per class, and the example goes to the class with the largest. This is the whole forward pass of the multi-class model.
-
-The true label is a one-hot vector $y = (y_1, \dots, y_K)$, with a 1 for the true class and 0 elsewhere ([From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). The prediction $\hat{y}$ has the same shape, so the two can be compared entry by entry: $y_1$ with $\hat{y}_1$, $y_2$ with $\hat{y}_2$, and so on. The comparison is made by the loss, [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), which takes logs of the $\hat{y}_k$. The plain difference $\hat{y} - y$ does appear too: it is the gradient of that loss with respect to the logits, used in [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
-
-### A batch at once
-
-```figure
-batch
-For a batch, the logits form a matrix with one row per example. Softmax works on each row by itself, and argmax picks one class per row.
-```
-
-For $N$ examples stacked as the rows of the design matrix $X$ (one row per example, with a column of ones for the bias, as in [From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)), the forward pass is three steps:
-
-1. $Z = XW$, an $N \times K$ matrix: row $i$ holds the $K$ logits of example $i$.
-2. $\hat{Y} = \text{softmax}(Z)$, applied to each row on its own. Each row of $\hat{Y}$ adds to 1; the columns do not.
-3. $\hat{k}_i = \arg\max_k \hat{Y}_{ik}$ for each row $i$.
-
-The figure uses the two rows of the first mini-batch in [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/). Their logits are the same three numbers in a different order, so their probabilities are too.
-
-## Try it
-
-The demo below shows the three logits of the worked example as sliders and their softmax as bars. Before touching it, predict what "+1 all" will do to the bars, then press it. Then press "×2 all" and "÷2 all" a few times each, and move one slider to see the other two bars shrink as its bar grows. The top line shows that the three probabilities always add to 1.
+The slider demo below lets you see all of this in motion. What do you think pressing "+1 all" will do to the bars? Try it: nothing moves, though every $e^z$ value under the bars changes. The top line shows that the three probabilities always add to 1. Press "−1 all" to return to the original logits, then press "×2 all" once and watch class 1 take a larger share (a second press is refused because 8 would exceed the slider range). Press "÷2 all" a few times and watch the bars even out. Finally, move one slider to the right on its own: its bar grows while the other two shrink.
 
 ```js canvas title="Softmax: move the logits" size=340x552 hide-code
 // Three logits z1, z2, z3 set by sliders, and the softmax of them
@@ -373,22 +370,148 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
+## The slope
+
+Softmax is differentiable: each output changes smoothly with each logit. Gradient descent needs this property to pass a gradient back through the softmax layer.
+
+The quotient rule says the derivative of $u/v$ is $(u'v - uv') / v^2$. For softmax, $u = e^{z_k}$ and $v = S = \sum_j e^{z_j}$. The derivative of $S$ with respect to any one logit $z_j$ is $e^{z_j}$, because only that one term of the sum changes. The derivative of $e^{z_k}$ is $e^{z_k}$ if the logit is $z_k$ itself, and 0 for any other logit.
+
+For the **own logit** ($j = k$):
+
+$$
+\begin{aligned}
+\frac{\partial \hat{y}_k}{\partial z_k}
+&= \frac{e^{z_k} S - e^{z_k} e^{z_k}}{S^2} \\
+&= \hat{y}_k (1 - \hat{y}_k)
+\end{aligned}
+$$
+
+For **another class's logit** ($j \ne k$):
+
+$$
+\begin{aligned}
+\frac{\partial \hat{y}_k}{\partial z_j}
+&= \frac{0 \cdot S - e^{z_k} e^{z_j}}{S^2} \\
+&= -\hat{y}_k \hat{y}_j
+\end{aligned}
+$$
+
+The first form is the same as the [sigmoid's slope](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) $\sigma(1 - \sigma)$. The second is always negative: raising another class's logit lowers this class's probability. That is the coupling at work again.
+
+Using the worked example, keeping four decimals so the last digit is right:
+
+$$
+\begin{aligned}
+\frac{\partial \hat{y}_1}{\partial z_1}
+&= 0.6590 \times 0.3410 \\
+&= 0.225 \\
+\frac{\partial \hat{y}_1}{\partial z_2}
+&= -0.6590 \times 0.2424 \\
+&= -0.160
+\end{aligned}
+$$
+
+Both slopes use only outputs that have already been computed, just as the sigmoid's slope does.
+
+When these slopes are combined with [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) (the loss function used with softmax), the gradient with respect to the logits reduces to something much simpler: $\hat{y} - y$. That calculation is worked out in a [later post on mini-batch SGD](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
+
+## Two classes: softmax is the sigmoid
+
+When $K = 2$, softmax reduces to the sigmoid applied to the gap between the two logits. Start from the softmax formula for $\hat{y}_1$ and divide both the numerator and the denominator by $e^{z_1}$, so the numerator becomes 1:
+
+$$
+\begin{aligned}
+\hat{y}_1
+&= \frac{e^{z_1}}{e^{z_1} + e^{z_2}} \\
+&= \frac{1}{1 + e^{z_2 - z_1}} \\
+&= \frac{1}{1 + e^{-(z_1 - z_2)}} \\
+&= \sigma(z_1 - z_2)
+\end{aligned}
+$$
+
+The second line uses $e^{z_2} / e^{z_1} = e^{-(z_1 - z_2)}$. The last step is the definition $\sigma(t) = 1/(1 + e^{-t})$ with $t = z_1 - z_2$.
+
+The other class is $\hat{y}_2 = 1 - \hat{y}_1 = \sigma(z_2 - z_1)$. The two add to 1, just as the binary model's $\hat{y}$ and $1 - \hat{y}$ do.
+
+**Worked example.** Take $z = (1.5, 0.3)$. The exponentials are $e^{1.5} = 4.482$ and $e^{0.3} = 1.350$, summing to 5.832. So $\hat{y}_1 = 4.482 / 5.832 = 0.7685$.
+
+The same answer through the gap, $1.5 - 0.3 = 1.2$:
+
+$$
+\begin{aligned}
+\sigma(1.2)
+&= \frac{1}{1 + e^{-1.2}} \\
+&= \frac{1}{1.3012}
+= 0.7685
+\end{aligned}
+$$
+
+The logits $(3.0, 1.8)$ have the same gap and give the same answer, by translation invariance.
+
+```figure
+two
+With two classes, the probability of class 1 against the gap, tracing the sigmoid S curve through 0.5 at gap 0.
+```
+
+So one sigmoid neuron can give the same predictions as softmax over two output neurons. In the two-neuron version, the weight vectors are $w_1$ and $w_2$, but only their difference affects the output: $z_1 - z_2 = (w_1 - w_2)^T x$. The one-neuron version learns that difference directly as its single weight vector. The binary loss and the multi-class loss match in the same way, as described in the [categorical cross-entropy post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/). The S curve itself is drawn in the [sigmoid post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/#fig-shape).
+
+## Several scores, one decision
+
+Here is the complete picture for one example. The inputs $1, x_1, x_2$ are each connected to three output neurons, which compute the logits 2.0, 1.0, and 0.1. All three logits go into a single softmax box, which gives the probabilities 0.66, 0.24, and 0.10. Argmax picks the class with the largest probability: class 1.
+
+```figure
+model
+The multi-class model for one example: inputs, logits, softmax, probabilities, and the argmax decision.
+```
+
+This is the [multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) with the numbers from the worked example. What goes into softmax is the weighted sums $z = W^T x$, where $W$ is the [weight matrix whose column $k$ holds the weights of class $k$](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/).
+
+In the regression and binary models before this one, the output layer had one value of $z$ and one activation applied to it. Here there are $K$ values of $z$, one per output neuron, all from the same input. Softmax takes all of them at once and returns one probability per class. The example goes to the class with the largest probability. This is the whole forward pass of the multi-class model.
+
+The true label is a [one-hot vector](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) $y = (y_1, \dots, y_K)$: 1 for the true class, 0 elsewhere. The prediction $\hat{y}$ has the same shape, so the two are compared entry by entry: $y_1$ with $\hat{y}_1$, $y_2$ with $\hat{y}_2$, and so on. That comparison is made by [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), which takes logs of the $\hat{y}_k$ values. The plain difference $\hat{y} - y$ also appears: it is the gradient of that loss with respect to the logits, not the loss value itself, as shown in the [mini-batch SGD post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
+
+## A batch at once
+
+With $N$ examples, the inputs form a [design matrix](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) $X$ of size $N \times (d+1)$: one row per example, $d$ features, and a column of ones in front for the bias. The forward pass has three steps:
+
+1. $Z = XW$, size $N \times K$. Row $i$ holds the $K$ logits of example $i$.
+2. $\hat{Y} = \text{softmax}(Z)$, applied to each row on its own. Each row of $\hat{Y}$ adds to 1; the columns need not.
+3. $\hat{k}_i = \arg\max_k \hat{Y}_{ik}$, for each row $i$.
+
+Softmax is applied row by row because each row is one example and needs its own $K$ probabilities.
+
+```figure
+batch
+A batch of two examples: logit matrix Z, softmax row by row giving Y-hat, and argmax picking each row's class.
+```
+
+Row 1 has logits 0.1, 0.4, 0.3, giving probabilities 0.280, 0.378, 0.342 and picking class 2. Row 2 has logits 0.4, 0.3, 0.1, giving probabilities 0.378, 0.342, 0.280 and picking class 1. The same three numbers appear in a different order, so the same three probabilities appear in that other order. This is the first mini-batch of the [step-by-hand post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
+
 ## Computing it safely
+
+A real number in a computer is often stored as a `double`, whose largest value is about $1.8 \times 10^{308}$. The exponential $e^{710}$ is already larger than that. So $e^{1000}$ **overflows**: the computer stores it as infinity. Infinity divided by infinity gives `NaN` ("not a number"), and the computation is lost.
+
+Logits this large are rare when the inputs are scaled and the weights are small. But large weights or unscaled inputs can produce them, and a library cannot assume they never come.
 
 ```figure
 stable
-With logits of 1000 and 999, computing e to the z directly overflows. Subtracting the largest logit first gives the same probabilities with small numbers.
+Two paths for the logits 1000 and 999: computing as written gives NaN, but subtracting the max first gives clean probabilities.
 ```
 
-A computer stores a real number as a `double`, whose largest value is about $1.8 \times 10^{308}$. $e^{710}$ is already larger, so $e^{1000}$ **overflows**: it comes out as infinity, and infinity divided by infinity is NaN, "not a number". Logits this large are rare when the inputs are scaled and the weights small, but large weights or unscaled inputs can produce them, and a library cannot assume they never appear.
-
-Translation invariance gives the fix. Subtract the largest logit $c = \max_k z_k$ from every logit before taking exponentials:
+The fix comes from translation invariance. Subtract the largest logit $c = \max_k z_k$ from every logit before computing the exponentials:
 
 $$
-\hat{y}_k = \frac{e^{z_k - c}}{\sum_j e^{z_j - c}}
+\hat{y}_k =
+\frac{e^{z_k - c}}{\sum_j e^{z_j - c}}
 $$
 
-The output is unchanged, and now the largest exponent is $e^0 = 1$, while every other is between 0 and 1, so nothing can overflow. The denominator is at least 1, so it cannot become 0 either. For $(1000, 999)$ the shifted logits are $(0, -1)$, the exponentials are $1$ and $e^{-1} = 0.368$, and the probabilities are $1/1.368 = 0.731$ and $0.269$. This is the **stable softmax**, the form every library uses:
+The output is unchanged, because translation invariance says subtracting the same number from every logit does not affect the result. The largest exponential is now $e^0 = 1$, and every other exponential is at most 1. Nothing can overflow. The denominator is at least 1, so it is never zero. A logit far below the largest may round to a probability of 0, but that is harmless here, not `NaN`.
+
+**Worked.** Take $(1000, 999)$. Subtract 1000 to get $(0, -1)$. The exponentials are 1 and $e^{-1} = 0.368$, summing to 1.368. Then $1 / 1.368 = 0.731$ and $0.368 / 1.368 = 0.269$.
+
+This is called **stable softmax**, and it is the standard form used in libraries. The only condition is that the logits themselves are finite.
+
+In Java:
 
 ```java
 static double[] softmax(double[] z) {
@@ -404,48 +527,85 @@ static double[] softmax(double[] z) {
 }
 ```
 
-The TensorFlow version for the Iris model ([Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/)) does the same in its first line, `z = z - tf.reduce_max(z, axis=1, keepdims=True)`, where `axis=1` takes the largest logit of each row of a batch. The problem is the mirror image of the underflow met in Naive Bayes, where a product of many small probabilities fell to 0 and the fix was to add logarithms instead ([Naive Bayes for text](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/#very-small-numbers)). The two fixes meet in the **log-sum-exp trick**: when the loss needs $\log \hat{y}_k$, libraries compute it directly as $z_k - c - \log \sum_j e^{z_j - c}$, which never takes the log of a number that has rounded to 0.
+In TensorFlow, the first line of the softmax function for the [Iris model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) does the same thing:
+
+```python
+z = z - tf.reduce_max(z, axis=1, keepdims=True)
+```
+
+The argument `axis=1` means: find the largest logit of each row in a batch.
+
+This is the mirror image of a problem from [Naive Bayes for text](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/#very-small-numbers): there, a product of many small probabilities fell to 0 (underflow), and the fix was to add logarithms instead of multiplying. Here, exponentials grow too large (overflow), and the fix is to subtract the max first.
+
+The two fixes meet in the **log-sum-exp trick**. The [loss function](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) needs $\log \hat{y}_k$. Libraries compute it straight from the logits, without ever forming $\hat{y}_k$ as an intermediate:
+
+$$
+\log \hat{y}_k = z_k - c
+- \log \sum_j e^{z_j - c}
+$$
+
+This is safe because the sum is at least 1 (the largest term is $e^0 = 1$), so the logarithm never receives a number that has rounded to 0.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $K$ | "capital K": the number of classes |
+| $k$, $j$ | "k", "j": one class; $j$ runs over all classes in a sum |
+| $z_k$ | "z k": the logit, or score, of class $k$ |
+| $z$ | "z": the vector of all $K$ logits |
+| $e^{z}$ | "e to the z": 2.718... raised to the power $z$ |
+| $\sum_{j}$ | "the sum over j": add over all classes |
+| $\hat{y}_k$ | "y hat k": predicted probability of class $k$ |
+| $P(y = k \mid x)$ | "the probability that y is k, given x" |
+| $\arg\max_k$ | "arg max over k": the class with the largest value |
+| $\hat{k}$ | "k hat": the predicted class |
+| $\sigma$ | "sigma": the sigmoid |
+| $S$ | "capital S": the sum of the exponentials |
+| $c$ | "c": one number added to, or taken from, every logit |
+| $\frac{\partial \hat{y}_k}{\partial z_j}$ | "the partial derivative of y hat k with respect to z j": slope of one output in one logit |
+| $W$, $w_k$ | "capital W", "w k": all weights; column $k$, the weights of class $k$ |
+| $N$, $d$ | "capital N", "d": number of examples, number of features |
+| $X$, $Z$, $\hat{Y}$ | "capital X", "capital Z", "capital Y hat": inputs, logits, probabilities, one row per example |
 
 ## What to remember
 
-- Softmax turns $K$ logits into $K$ probabilities: $\hat{y}_k = e^{z_k} / \sum_j e^{z_j}$. Each lies between 0 and 1, and together they add to 1.
-- The exponential makes every value positive and keeps the order of the logits. Dividing by the sum makes them add to 1.
-- The predicted class is $\arg\max_k \hat{y}_k$, which is also the class with the largest logit.
-- Adding the same number to every logit changes nothing; only the gaps matter, and a gap of $g$ makes one probability $e^g$ times the other. Doubling the logits sharpens the output; halving flattens it.
-- With two classes, softmax is the sigmoid of the gap: $\hat{y}_1 = \sigma(z_1 - z_2)$.
-- For a batch, $Z = XW$, softmax on each row, argmax on each row.
-- Subtract the largest logit before taking exponentials, so nothing overflows.
+- Softmax turns $K$ logits into $K$ probabilities: $\hat{y}_k = e^{z_k} / \sum_j e^{z_j}$. Each is between 0 and 1, and together they sum to 1.
+- The exponential is positive and rising, which keeps the order. Dividing by the sum makes the values add to 1.
+- The predicted class $\arg\max_k \hat{y}_k$ is always the class with the largest logit.
+- Adding the same number to every logit changes nothing. Only gaps matter. A gap of $g$ makes one probability $e^g$ times the other. Doubling logits sharpens the distribution (when the logits are not all equal); halving evens it out.
+- Slopes: $\hat{y}_k(1 - \hat{y}_k)$ in the class's own logit, $-\hat{y}_k \hat{y}_j$ in another class's logit.
+- Two classes: $\hat{y}_1 = \sigma(z_1 - z_2)$.
+- A batch: $Z = XW$, softmax on each row, argmax on each row.
+- Subtract the largest logit before computing exponentials, so nothing overflows.
 
 ## Test yourself
 
-1. Work out the softmax of $z = (1.0, 0.0, -1.0)$ to three decimals, and say which class is predicted.
-2. Start from the logits $(2.0, 1.0, 0.1)$. For each change, say which fits: the probabilities stay the same, become sharper (the largest takes more), or become more even. (a) Subtract 2 from each. (b) Multiply each by 3. (c) Multiply each by 0.1. (d) Add 100 to each.
-3. Someone proposes $\hat{y}_k = z_k / \sum_j z_j$ for the logits $(1, -1, 2)$. Work it out and say what is wrong. Then say why $e^{z}$ fixes it where $z^2$ would not.
-4. With two classes and logits $(1000, 1002)$, find $\hat{y}_1$ as the sigmoid of the gap, then check it with the stable softmax. Say what happens if a program computes $e^{1000}$ and $e^{1002}$ first.
-5. The sigmoid gives $\sigma(0) = 0.5$ and is read as the chance of class 1 ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). What does a three-class softmax give when all three logits are equal, and what does that say about the model?
-6. Draw from memory the model figure: inputs, logits, softmax, probabilities and the decision. Mark which part is linear and where the output first becomes a probability.
+1. Compute the softmax of $z = (1.0, 0.0, -1.0)$ to three decimals. Which class wins?
+
+2. Starting from the logits $(2.0, 1.0, 0.1)$, do the probabilities stay the same, get sharper (the largest class takes more), or get more even? (a) Subtract 2 from each. (b) Multiply each by 3. (c) Multiply each by 0.1. (d) Add 100 to each.
+
+3. Someone proposes $\hat{y}_k = z_k / \sum_j z_j$ for the logits $(1, -1, 2)$. Work it out and say what is wrong. Why does $e^z$ fix the problem where $z^2$ would not?
+
+4. Two classes, logits $(1000, 1002)$. Find $\hat{y}_1$ using the sigmoid of the gap. Check it with stable softmax. What happens if a program computes $e^{1000}$ and $e^{1002}$ directly?
+
+5. The sigmoid gives $\sigma(0) = 0.5$. What does three-class softmax give when all three logits are equal? What does the result say about the model?
+
+6. Draw from memory the whole model: inputs, logits, softmax, probabilities, decision. Which part is linear? Where does the output first become a probability?
 
 > **Answers.**
 >
-> 1. $e^{1} = 2.718$, $e^{0} = 1$, $e^{-1} = 0.368$; sum $4.086$. So $\hat{y} = (0.665, 0.245, 0.090)$, and class 1 is predicted.
-> 2. (a) The same: every logit moves by the same amount, and only the gaps matter. (b) Sharper: the gaps triple, and the logits $(6.0, 3.0, 0.3)$ give $(0.950, 0.047, 0.003)$. (c) More even: the gaps shrink to a tenth, and $(0.2, 0.1, 0.01)$ gives $(0.366, 0.331, 0.303)$, close to $1/3$ each. (d) The same, for the same reason as (a); a program should still subtract the largest logit first, since $e^{102}$ is large.
-> 3. The sum is 2, giving $(0.5, -0.5, 1.0)$: one value is negative, so this is not a probability distribution, and logits that add to 0 would give a division by zero. $e^z$ is positive and rises with $z$, so it keeps the order. $z^2$ is 0 or more but not rising: $(-1)^2 = 1^2$, and a logit of $-3$ would beat a logit of 2.
-> 4. The gap is $1000 - 1002 = -2$, so
+> 1. $e^1 = 2.718$, $e^0 = 1$, $e^{-1} = 0.368$, sum 4.086. Probabilities: $(0.665, 0.245, 0.090)$. Class 1.
 >
-> $$
-> \hat{y}_1 = \sigma(-2) = \frac{1}{1 + e^{2}} = \frac{1}{8.389} = 0.119
-> $$
+> 2. (a) Same: subtracting a constant from every logit does not change the gaps. (b) Sharper: the gaps triple. Logits $(6.0, 3.0, 0.3)$ give $(0.950, 0.047, 0.003)$. (c) More even: the gaps shrink to a tenth. Logits $(0.2, 0.1, 0.01)$ give $(0.366, 0.331, 0.303)$, close to $1/3$ each. (d) Same, by the same reasoning as (a). A program should still subtract the largest first, since $e^{102}$ is very large.
 >
-> Stable softmax subtracts 1002 to get $(-2, 0)$, with exponentials $0.135$ and $1$, so
+> 3. Sum is 2, giving $(0.5, -0.5, 1.0)$. One value is negative, so this is not a valid probability distribution. Logits that add to 0 would cause a division by zero. The exponential $e^z$ is positive and rising, so it keeps the order. Squaring gives values that are 0 or more but is not rising: $(-1)^2 = 1^2$, and a logit of $-3$ would beat a logit of 2.
 >
-> $$
-> \hat{y} = \left(\frac{0.135}{1.135}, \frac{1}{1.135}\right) = (0.119, 0.881)
-> $$
+> 4. Gap: $1000 - 1002 = -2$. $\sigma(-2) = 1/(1 + e^2)$, which is $1/8.389 = 0.119$. Stable softmax: subtract 1002 to get $(-2, 0)$. Exponentials: 0.135 and 1, sum 1.135. Probabilities: $(0.119, 0.881)$. Directly: both $e^{1000}$ and $e^{1002}$ exceed the largest `double` (anything above about $e^{709.8}$), so both are stored as infinity, and infinity over infinity gives `NaN`.
 >
-> Computed directly, both exponentials are above the largest `double` (anything past about $e^{709.8}$ is), so both become infinity, and infinity over infinity gives NaN.
+> 5. Each class gets $1/3$: $e^c / (3e^c) = 1/3$. The model has no preference between the classes for this example. This is the three-class version of $\sigma(0) = 0.5$. Argmax has a tie; most libraries (NumPy, for one) return the first class.
 >
-> 5. Each class gets $1/3$: $e^{c} / (3 e^{c})$. The model has no preference at all; it is the three-class version of $\sigma(0) = 0.5$. Argmax then has a tie, and a program picks the first class.
-> 6. Inputs $1, x_1, \dots, x_d$, each joined to every logit node $z_1, \dots, z_K$; the logits go together into one softmax box; out come $\hat{y}_1, \dots, \hat{y}_K$; argmax picks the class. The part up to the logits, $z = W^T x$, is linear. The output first becomes a probability after softmax.
+> 6. Inputs $1, x_1, \dots, x_d$, each connected to every logit node $z_1, \dots, z_K$. All logits feed into one softmax box. Out come $\hat{y}_1, \dots, \hat{y}_K$. Argmax picks the class. The linear part is everything up to the logits: $z = W^T x$. The output first becomes a probability after softmax.
 
 ## Figures
 
