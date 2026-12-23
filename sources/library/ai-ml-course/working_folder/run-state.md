@@ -44,3 +44,4 @@ professor's files are in `temp/pages/`.
 - DNN (exam 27 December) goes before ML week 5 post 07 and ML weeks 3, 4, 6, 8.
 - ML: two `small` items left over from week 1: a classifier in code (week-02/06) and a confusion matrix with more than two classes (week 6 post 08).
 - ML week 8, pruning (post 03): the shapes tree scores 2 of 4 on the held-back rows by ID3's rule (posts 07/05 and 07/06). The maps still say 1 of 4: start from 2 of 4, or say why not.
+- ISM week 2 page, `terms.md`: "exhaustive" and "disjoint" now come first in week-02/05, De Morgan's law and "exactly one" in week-02/06 (the rows credit week 3 or are missing).
