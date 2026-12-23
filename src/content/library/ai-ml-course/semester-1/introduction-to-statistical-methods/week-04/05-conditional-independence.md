@@ -1,154 +1,265 @@
 ---
-title: "[Draft] Conditional independence, and the product rule for features given the class"
+title: "Conditional independence, and the product rule for features given the class"
 date: 2026-11-21
-description: "When a third fact makes one variable say nothing more about another, and why assuming this of the features, given the class, lets a classifier multiply one probability per feature in place of counting every combination of features."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "When a third variable makes one say nothing more about another, and how that assumption lets a classifier multiply one probability per feature instead of counting every combination."
 ---
 
-A classifier built on Bayes' theorem takes the class as the hypothesis and all the features of a row together as the evidence ([Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/)). With one feature, the probabilities it needs can be counted from a table ([Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)). With many features the table needs a cell for every combination of their values, and most cells stay empty. The **Naive Bayes classifier** gets round this with one assumption: the features are conditionally independent of one another, given the class. The probabilities it has to estimate then fall from one per combination of feature values to one small table per feature. It is a classifier, listed in the table of [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), and it works well on text, where each word is a feature ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). One kind of it, Gaussian Naive Bayes, was named in [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/). The classifier itself and the reason for its name are in [Why Naive Bayes assumes conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/), and its steps are in [The Naive Bayes classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/).
+A classifier built on Bayes' theorem treats the class as the [hypothesis and the features as the evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/). With one feature, the probabilities can be [counted straight from a small table](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/). With many features, every combination of values needs its own cell, and most cells end up empty. This post is about the assumption that fixes the problem, and the formula it gives.
+
+A **Naive Bayes classifier** is Bayes' theorem used this way, plus one assumption: the features are conditionally independent of one another, given the class. That assumption turns what has to be estimated, in each class, from one probability per combination of feature values down to one small table per feature. It is called "naive" because the assumption is seldom true. The [reason for the name and the full count of parameters](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) are covered in week 5, along with [the classifier step by step](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/02-the-naive-bayes-classifier/).
+
+Naive Bayes is a [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): its output is a class, not a number. It is used in text classification among others, where [each word is a feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) in a table with one column per word. One kind is [Gaussian Naive Bayes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/).
+
+This post covers the assumption itself and the product formula it gives. Everything starts with a weather example.
 
 ## Rain, thunder and lightning
 
-The tables below are made-up counts for 100 days: whether it rained and whether there was thunder, first over all the days and then over the 20 days with lightning only. Before reading the notes under each table, work out from the counts whether knowing it rained changes the chance of thunder.
+Here are made-up counts for 100 days, recording whether it rained and whether thunder was heard.
+
+Before reading on: does knowing it rained change the chance of thunder?
 
 ```figure
 storm
-All 100 days, made-up counts. Rain raises the chance of thunder from 0.15 over all days to 0.375 on rainy days.
+All 100 days, made-up counts: did it rain, and was thunder heard?
 ```
 
-The second table keeps only the 20 days with lightning, and asks the same question of them.
+The chance of thunder given rain is $\frac{12}{32} = 0.375$. Over all days it is $\frac{15}{100} = 0.15$. Those are different, so rain and thunder are dependent.
+
+Now take only the 20 days with lightning.
 
 ```figure
 lightning
-The 20 lightning days. Thunder comes on 12 of the 16 rainy ones, 0.75, the same share as over all 20.
+The same layout for the 20 lightning days only.
 ```
 
-Over all the days, rain and thunder are dependent: rainy days are more often stormy days, and storms bring lightning. Among the lightning days, rain changes nothing. Thunder follows three lightning days in four whether it rained or not: 12 of the 16 rainy ones, and 3 of the 4 dry ones. On the 80 days without lightning there is no thunder at all, rain or no rain (16 rainy days and 64 dry, none with thunder). So once it is known whether there was lightning, also knowing whether it rained does not change the chance of thunder. This is what it means for thunder to be conditionally independent of rain, given lightning.
+Given rain and lightning, the chance of thunder is $\frac{12}{16} = 0.75$. Given no rain and lightning it is $\frac{3}{4} = 0.75$. Over all 20 lightning days it is $\frac{15}{20} = 0.75$. The same number everywhere. Rain changes nothing once lightning is known.
+
+What about the other 80 days, those without lightning? Of those 80 days, 16 were rainy and 64 were dry, and none had thunder. The chance of thunder is 0 with rain and 0 without.
+
+So over all days, rain and thunder go together, because rainy days are more often stormy, and storms bring lightning. But once lightning is known, yes or no, rain adds nothing about thunder.
+
+The name for this: thunder is **conditionally independent** of rain, given lightning.
 
 ## The definition
 
-A conditional probability is a share of the condition: $P(B \mid A) = P(A \cap B)/P(A)$, the part of $A$ that is also in $B$ ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)). A comma on either side of the bar means "and", an intersection: $P(X \mid Y, Z)$ is $P(X \mid Y \cap Z)$, the chance of $X$ when both $Y$ and $Z$ are known, and $P(X, Y \mid Z)$ is $P(X \cap Y \mid Z)$, the chance of $X$ and $Y$ together, given $Z$.
+Recall that [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) is defined as $P(B \mid A) = P(A \cap B) / P(A)$ for $P(A) > 0$, the share of $A$ that is also in $B$.
+
+A comma on either side of the bar means "and" (an intersection). $P(X \mid Y, Z)$ is $P(X \mid Y \cap Z)$, the chance of $X$ when both $Y$ and $Z$ are known. $P(X, Y \mid Z)$ is $P(X \cap Y \mid Z)$, the chance of $X$ and $Y$ together, given $Z$.
+
+$X$, $Y$ and $Z$ are [random variables](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables/): quantities whose value depends on the outcome. Thunder on a day is yes or no, written 1 or 0. The notation $X = x_i$ is read "$X$ takes the value $x_i$".
 
 $X$ is **conditionally independent** of $Y$ given $Z$ when
 
 $$
 \begin{aligned}
-&P(X = x_i \mid Y = y_j, Z = z_k) \\
-&\qquad = P(X = x_i \mid Z = z_k)
+&P(X = x_i \mid Y = y_j, \\
+&\qquad Z = z_k) \\
+&\quad = P(X = x_i \mid Z = z_k)
 \end{aligned}
 $$
 
-for all $i$, $j$ and $k$. Here $X$, $Y$ and $Z$ are random variables: quantities whose value depends on the outcome, such as thunder, which is yes or no on each day. $X = x_i$ reads "$X$ takes the value $x_i$" (week 5 defines random variables properly). "For all $i$, $j$ and $k$" asks for the equation at every combination of values: rain and no rain, lightning and no lightning, thunder and no thunder. The storm counts pass at every one: with lightning, thunder is 0.75 on rainy and dry days alike, and without lightning it is 0 on both. In short,
+for all $i$, $j$, $k$ wherever the condition can happen ($P(Y = y_j, Z = z_k) > 0$).
+
+"For all" means every combination of values. Thunder or none, rain or none, lightning or none. The storm counts pass at every one: with lightning, 0.75 on rainy and on dry days; without lightning, 0 on both. The chances of no thunder follow too, 0.25 and 1. One failing combination is enough to break conditional independence.
+
+The short form is:
 
 $$
 P(X \mid Y, Z) = P(X \mid Z)
 $$
 
-which says that once $Z$ is known, $Y$ adds nothing about $X$, whether $Y$ happens or not. Read as a lookup table of thunder chances keyed on (rain, lightning), the definition says that every pair of entries with the same lightning value holds the same chance, so the key can drop rain.
+Once $Z$ is known, $Y$ adds nothing about $X$, whatever value $Y$ takes.
 
-## Two examples, and why Y drops out
+For a programmer: think of a lookup table of thunder chances keyed on (rain, lightning). Entries with the same lightning value hold the same chance, so rain can leave the key.
 
-Two everyday cases fit the pattern, each with $Y$ dropped:
+## Two everyday examples
 
 $$
 \begin{aligned}
-&P(\text{Thunder} \mid \text{Rain}, \text{Lightning}) \\
-&\quad = P(\text{Thunder} \mid \text{Lightning}) \\[6pt]
-&P(\text{Flu} \mid \text{Fever}, \text{Blood test}) \\
+&P(\text{Thunder} \mid \\
+&\qquad \text{Rain}, \text{Lightning}) \\
+&\quad = P(\text{Thunder} \mid \\
+&\qquad \text{Lightning})
+\end{aligned}
+$$
+
+Here $X$ is thunder, $Y$ is rain, $Z$ is lightning. Thunder comes from lightning, so once lightning is known, rain adds nothing.
+
+$$
+\begin{aligned}
+&P(\text{Flu} \mid \\
+&\qquad \text{Fever}, \text{Blood test}) \\
 &\quad = P(\text{Flu} \mid \text{Blood test})
 \end{aligned}
 $$
 
-Thunder comes from lightning, so once lightning is known, rain says nothing more about thunder. In the second, $X$ is having flu, $Y$ is a fever and $Z$ the result of a blood test for flu: the result tells whether there is flu, and the fever adds nothing once it is known. That holds if the test settles the question. A real test is sometimes wrong, and then a fever still adds a little.
+Here $X$ is having flu, $Y$ is a fever, $Z$ is the result of a blood test for flu. The condition: the test settles the question. A real test is sometimes wrong, in which case a fever still adds a little.
 
-This raises the question why rain may be dropped at all, when thunder and rain plainly go together. Conditional independence does not say they are unrelated. They come together because both come with storms, which the first table shows. It says that once lightning is known, rain adds nothing about thunder. The figure changes how often lightning storms bring rain and keeps the thunder counts and the 80 days without lightning.
+## Why can rain be dropped?
+
+A fair question: thunder and rain plainly go together, so why may rain be dropped from the condition?
+
+Conditional independence does not say they are unrelated. They go together because both come with storms. It says that once lightning is known, rain adds nothing about thunder.
 
 ```figure
 settings
-The storm counts at three settings of how often lightning days are rainy; the 80 days without lightning stay as they were. Thunder given rain (filled bar) moves with the setting and stays above 0.15, its value over all days. Thunder given rain and lightning (outlined bar) is 0.75 every time.
+Three versions of the counts. The filled bar, the chance of thunder given rain, changes; the outlined bar, given rain and lightning, does not. The dashed line at 0.15 is the chance of thunder over all days.
 ```
 
-How strongly rain and thunder go together depends on the weather; the conditional independence given lightning does not. This is the shape of the confounder of [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/), a hidden common cause behind two things that go together. Rain and thunder are linked through the storm, and once the storm's lightning is known, rain tells nothing more about thunder.
+The figure holds three versions of the 20 lightning days, with 8, 12 and 16 of them rainy. In all three versions, 15 of the 20 lightning days had thunder, and the 80 days without lightning stay the same. The chance of thunder given rain moves from version to version, always above $0.15$. But the chance of thunder given rain and lightning stays at 0.75 every time. How strongly rain and thunder go together depends on the weather. The conditional independence does not.
+
+This has the same shape as a [confounder](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/): a hidden common cause behind two things that go together. Here the storm is the common cause. Once its lightning is known, rain tells nothing more about thunder.
 
 ## Independent and conditionally independent are different
 
-Neither implies the other. Rain and thunder are dependent, yet conditionally independent given lightning. The reverse also happens. Toss two fair coins, and let $A$ be "the first is heads", $B$ "the second is heads" and $C$ "the two landed the same way". $A$ and $B$ are independent, $P(B \mid A) = \frac{1}{2} = P(B)$ ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)). Given $C$, the first coin fixes the second:
+Neither implies the other.
+
+One direction you have already seen: rain and thunder are dependent, but conditionally independent given lightning.
+
+The other direction: two fair coins. Let $A$ be "first is heads", $B$ be "second is heads", and $C$ be "the two landed the same way" (HH or TT). Since $P(B \mid A) = \frac{1}{2} = P(B)$, the coins are [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/). But given $C$, the first coin fixes the second:
 
 $$
 \begin{aligned}
-P(B \mid C) &= \frac{P(\text{HH})}{P(C)} \\
-&= \frac{1/4}{1/2} = \frac{1}{2} \\[6pt]
-P(B \mid A, C) &= \frac{P(\text{HH})}{P(\text{HH})} = 1
+P(B \mid C)
+  &= \frac{P(\text{HH})}{P(C)} \\
+  &= \frac{1/4}{1/2} = \frac{1}{2}
 \end{aligned}
 $$
 
-So $A$ and $B$ are independent but not conditionally independent given $C$. The same three events showed, in [The multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), that independence in pairs is not enough for three events.
+$$
+\begin{aligned}
+P(B \mid A, C)
+  &= \frac{P(\text{HH})}{P(\text{HH})} \\
+  &= 1
+\end{aligned}
+$$
+
+$\frac{1}{2} \ne 1$, so $A$ and $B$ are independent but not conditionally independent given $C$.
+
+These same three events appear in the [multiplication rule post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), where independence in pairs is not enough for three events.
 
 ```figure
 twobytwo
-A pair of variables can be independent or not, and conditionally independent given Z or not. Rain and thunder, and the two coins, sit in opposite corners; the other two combinations also occur.
+Four cells showing that independence and conditional independence can hold in any combination.
 ```
 
-The relation reads both ways. If $Y$ adds nothing about $X$ once $Z$ is known, then $X$ adds nothing about $Y$ once $Z$ is known: both statements come to the product form derived below, with $Z$ as the condition.
+Examples for the other two cells: three separate fair coins, where the first and second given the third are independent both ways. Height in centimetres and in inches, given a coin toss, are dependent both ways.
 
-## The letters move to features and a class
+## The relation reads both ways
 
-In a classifier the variables are features $X_1, X_2$ and a class $Y$. Taking $X = X_1$, $Y = X_2$ and $Z = Y$, the definition becomes
+If $X$ is conditionally independent of $Y$ given $Z$, then $Y$ is conditionally independent of $X$ given $Z$ (wherever both conditions can happen). The reason is that both are equivalent to the product form $P(X, Y \mid Z) = P(X \mid Z)\,P(Y \mid Z)$, which does not change when $X$ and $Y$ swap. The product form is derived further down when it appears for features.
+
+A quick check on the 20 lightning days: rain and thunder together, $\frac{12}{20} = 0.6$. Thunder alone, $0.75$. Rain alone, $\frac{16}{20} = 0.8$. Product: $0.75 \times 0.8 = 0.6$. Reversed: rain given thunder and lightning is $\frac{12}{15} = 0.8$, the same as rain given lightning alone.
+
+## From the definition to features and a class
+
+In a classifier the letters are features $X_1$, $X_2$ and class $Y$. The definition's $X$ becomes $X_1$, its $Y$ becomes $X_2$, and its $Z$ becomes the class $Y$.
+
+```figure
+letters
+How the letters in the definition map to the letters used for features. The feature X2 is the one dropped, and the class Y is the condition kept.
+```
+
+Notice that $Y$ changes its part: in the definition it was the variable dropped, but with features it is the condition kept.
 
 $$
 P(X_1 \mid X_2, Y) = P(X_1 \mid Y)
 $$
 
-which says that once the class is known, the feature $X_2$ adds nothing about the feature $X_1$. The letter $Y$ changes its part: in the definition it was the variable dropped, and here it is the condition kept.
-
-```figure
-letters
-The same pattern in new letters. The class Y takes the place of Z, the condition kept, and the feature X2 is the one dropped.
-```
+Once the class is known, feature $X_2$ adds nothing about feature $X_1$.
 
 ## The multiplication rule, given the class
 
-The two-event rule of [The multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), $P(A \cap B) = P(A \mid B)\,P(B)$, still holds when every probability in it is also conditioned on one more event. With $Y$ as that event, the "and" now sits on the left of the bar: $P(X_1, X_2 \mid Y)$ is the chance of $X_1$ and $X_2$ together, given $Y$.
+The [multiplication rule for two events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) says $P(A \cap B) = P(A \mid B)\,P(B)$. The same rule holds when every probability is also conditioned on one more event, here $Y$ (standing for one value of the class). The "and" now sits on the left of the bar: $P(X_1, X_2 \mid Y)$, the chance of $X_1$ and $X_2$ together, given $Y$.
 
 $$
 \begin{aligned}
 &P(X_1, X_2 \mid Y) \\
-&\quad = P(X_1 \mid X_2, Y)\,P(X_2 \mid Y)
+&\quad = P(X_1 \mid X_2, Y) \\
+&\qquad \times P(X_2 \mid Y)
 \end{aligned}
 $$
 
-This needs no assumption about the features, only $P(X_2 \cap Y) > 0$ so that every fraction is defined. The proof writes each conditional probability out by the definition $P(A \mid B) = P(A \cap B)/P(B)$, with different events as $A$ and $B$, and starts with the right side (RHS in the figures).
+This requires no assumption about the features. It only needs $P(X_2 \cap Y) > 0$ so that every fraction is defined ($P(Y) > 0$ follows).
+
+### Proof
+
+Start from the right side (RHS in the figures; the left side is LHS). Expand each factor using the definition of conditional probability, $P(A \mid B) = P(A \cap B) / P(B)$, with different events standing in for $A$ and $B$ each time.
+
+**Step 1.** The first factor, with $A = X_1$ and $B = X_2 \cap Y$:
+
+$$
+\begin{aligned}
+&P(X_1 \mid X_2, Y) \\
+&\qquad = \frac{P(X_1, X_2, Y)}
+  {P(X_2, Y)}
+\end{aligned}
+$$
+
+**Step 2.** The second factor, with $A = X_2$ and $B = Y$:
+
+$$
+P(X_2 \mid Y) = \frac{P(X_2, Y)}{P(Y)}
+$$
+
+**Step 3.** Multiply the two fractions. The $P(X_2, Y)$ below the first cancels with the $P(X_2, Y)$ above the second.
 
 ```figure
 proof
-Each factor of the right side written out by the definition, a comma meaning and. In the product the two P(X2, Y) cancel.
+Steps 1 to 3, showing each factor expanded and the cancellation.
 ```
 
-That leaves the left side (LHS). Before reading the next figure, write $P(X_1, X_2 \mid Y)$ with the same definition, taking $X_1 \cap X_2$ as $A$ and $Y$ as $B$.
+**Step 4.** What is left on the right side is:
+
+$$
+\text{RHS} = \frac{P(X_1, X_2, Y)}{P(Y)}
+$$
+
+Now try the left side yourself before reading on.
+
+**Step 5.** The left side, with $A = X_1 \cap X_2$ and $B = Y$:
+
+$$
+\begin{aligned}
+\text{LHS}
+  &= P(X_1, X_2 \mid Y) \\
+  &= \frac{P(X_1, X_2, Y)}{P(Y)}
+\end{aligned}
+$$
+
+That is the same fraction as in step 4, so the rule holds.
 
 ```figure
 proofend
-What is left of the right side, and the left side by the definition: both are P(X1, X2, Y) over P(Y), so the rule holds.
+Steps 4 and 5, showing the left and right sides are equal.
 ```
 
 ## Adding the assumption
 
-The rule holds for any features. The assumption changes only its first factor: if $X_1$ is conditionally independent of $X_2$ given $Y$, then $X_2$ drops out of that factor's condition.
+The multiplication rule holds for any features. The assumption changes only its first factor. If $X_1$ is conditionally independent of $X_2$ given $Y$, then $X_2$ leaves that factor's condition:
 
 $$
 \begin{aligned}
 &P(X_1, X_2 \mid Y) \\
-&\quad = P(X_1 \mid X_2, Y)\,P(X_2 \mid Y) \\
-&\quad = P(X_1 \mid Y)\,P(X_2 \mid Y)
+&\quad = P(X_1 \mid X_2, Y) \\
+&\qquad \times P(X_2 \mid Y) \\
+&\quad = P(X_1 \mid Y) \\
+&\qquad \times P(X_2 \mid Y)
 \end{aligned}
 $$
 
-Within one class, the chance of two features together is the product of their separate chances within that class. This is the formula the Naive Bayes classifier uses throughout.
+Within one class, the chance of two features together is the product of their separate chances within that class. This is the formula Naive Bayes uses throughout.
 
-$X_2$ leaves the first factor because $X_1$ and $X_2$ are conditionally independent given $Y$, and for no other reason. The assumption is about the two features within a class. It does not make $X_2$ and $Y$ independent: the second factor, $P(X_2 \mid Y)$, stays, and a feature independent of the class would say nothing about the class, so a classifier would have no use for it.
+Was $X_2$ removed because the features are independent given $Y$? Yes, for that reason and no other.
+
+Two things are not assumed here. First, $X_2$ and $Y$ are not assumed independent. The factor $P(X_2 \mid Y)$ stays. A feature that was independent of the class would have the same value of that factor for every class, which is no help in choosing one, so Naive Bayes would have no use for it. Second, $X_1$ and $X_2$ are not assumed independent over all rows. Only within each class.
 
 ## Any number of features
 
-For $n$ features the product has one factor per feature:
+The condition is: given $Y$, each feature is conditionally independent of the others taken together. (In pairs is not enough.)
+
+Then:
 
 $$
 \begin{aligned}
@@ -157,96 +268,154 @@ $$
 \end{aligned}
 $$
 
-The sign $\prod$ is a capital pi, the product sign. It multiplies, as $\sum$ adds: here the factors for $j = 1$ to $n$, so $\prod_{j=1}^{n} P(X_j \mid Y)$ is $P(X_1 \mid Y)$ times $P(X_2 \mid Y)$, and so on up to $P(X_n \mid Y)$. It follows in two steps. The multiplication rule for $n$ events, with every probability also conditioned on $Y$, gives the first line below, each feature given all the features after it and the class. The assumption for $n$ features is that, given $Y$, each feature is conditionally independent of the others taken together, so each condition shrinks to $Y$ alone:
+$\prod$ is the capital pi, the product sign. It multiplies, as $\sum$ adds. The factors run from $j = 1$ to $n$: $P(X_1 \mid Y)$ times $P(X_2 \mid Y)$, up to $P(X_n \mid Y)$. One factor per feature.
+
+The reason is the same as for two features: the multiplication rule, then the assumption applied to each factor.
+
+<details class="answers">
+<summary>Deeper: the proof for n features</summary>
+
+The reasoning has two steps. First, the [multiplication rule for $n$ events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), all conditioned on $Y$: each feature given the features after it and the class. This needs $P(X_2, \dots, X_n, Y) > 0$.
 
 $$
 \begin{aligned}
 &P(X_1, \dots, X_n \mid Y) \\
-&\quad = P(X_1 \mid X_2, \dots, X_n, Y) \\
-&\qquad \times P(X_2 \mid X_3, \dots, X_n, Y) \\
-&\qquad \times \cdots \times P(X_n \mid Y) \\
-&\quad = P(X_1 \mid Y) \cdots P(X_n \mid Y)
+&\; = P(X_1 \mid X_2, \dots, X_n, Y) \\
+&\;\; \times P(X_2 \mid X_3, \dots, X_n, Y) \\
+&\;\; \times \cdots \times P(X_n \mid Y)
 \end{aligned}
 $$
+
+Then the assumption cuts each condition down to $Y$:
+
+$$
+\begin{aligned}
+&P(X_1, \dots, X_n \mid Y) \\
+&= P(X_1 \mid Y) \cdots P(X_n \mid Y)
+\end{aligned}
+$$
+
+</details>
 
 ## Why assume it: fewer numbers to estimate
 
-Each probability a model has to estimate from the data is a parameter, a number learned in training ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). Without the assumption, $P(X_1, \dots, X_n \mid Y)$ needs a probability for every combination of feature values in each class: the grid of [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/), with one cell per combination, where 14 days left most of the 36 cells empty, and each class needs its own probability for all 36. With the assumption, one small table per feature and class is enough, and each is filled from all the rows of its class. For three yes-or-no features and a yes-or-no class, describing $P(X_1, X_2, X_3 \mid Y)$ and $P(Y)$ takes 15 numbers without the assumption and 7 with it, and the gap widens quickly as features are added. How those counts come out is worked in [Why Naive Bayes assumes conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/).
+A [parameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) is a number learned in training. Here, each probability is a parameter estimated from the data.
+
+Without the assumption, $P(X_1, \dots, X_n \mid Y)$ needs a probability for every combination of feature values, in each class. Think of the [weather grid](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/): 36 combinations, 14 days, 22 cells empty, and each class needs its own probability for all 36.
+
+With the assumption, you need one small table per feature and class, each filled from all the rows of its class.
+
+For three yes-or-no features and a yes-or-no class, to describe $P(X_1, X_2, X_3 \mid Y)$ and $P(Y)$: 15 numbers without the assumption, 7 with it. The gap widens quickly as features are added. (The count itself is worked through in [week 5](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/).)
+
+Computation becomes simpler and cheaper too.
 
 ## A real example: house prices
 
-Data on houses sold has columns such as the house number, the length, the breadth, the area in square feet, the location and the price. The price is the value to predict, the dependent variable of [Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/). The price depends on the area, and the area is the length times the breadth. If the size of a house affects its price only through the area, then once the area is known, the length tells nothing more about the price. Without an area column, the price would need both the length and the breadth. With Length as $X$, Price as $Y$ and Area as $Z$, the definition reads
+Consider a table of houses sold. The columns are house number, length, breadth, area in square feet, location and price. Price is the value to predict, the [dependent variable](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/).
+
+Price depends on area. Area is length times breadth.
+
+Suppose that length and breadth affect the price only through the area. Then once the area is known, the length tells nothing more about the price. (Without an area column, price needs both length and breadth.)
+
+With $X$ as Length, $Y$ as Price and $Z$ as Area:
 
 $$
 \begin{aligned}
-&P(\text{Length} \mid \text{Price}, \text{Area}) \\
-&\qquad = P(\text{Length} \mid \text{Area})
+&P(\text{Length} \mid \\
+&\qquad \text{Price}, \text{Area}) \\
+&\quad = P(\text{Length} \mid \text{Area})
 \end{aligned}
 $$
 
-and, read the other way round,
+Read the other way round:
 
 $$
 \begin{aligned}
-&P(\text{Price} \mid \text{Length}, \text{Area}) \\
-&\qquad = P(\text{Price} \mid \text{Area})
+&P(\text{Price} \mid \\
+&\qquad \text{Length}, \text{Area}) \\
+&\quad = P(\text{Price} \mid \text{Area})
 \end{aligned}
 $$
-
-In the figure an arrow runs from a value to what depends on it.
 
 ```figure
 estate
-Top: with Area known, Length adds nothing about Price, and the conditional independence holds. Bottom: with Price known, Length and Area still go together, since Area is computed from Length, so the kind Naive Bayes needs fails.
+Each arrow runs from a value to what depends on it, and the filled box is the value that is known. With Area known, Length and Price are conditionally independent. With Price known, Length and Area are not.
 ```
 
-The obvious objection is that length and area are dependent, so they are not independent features. For the Naive Bayes assumption the objection is right. Naive Bayes conditions on the class, and its class has to be a category, so the price would first be put into bands such as cheap, middle and dear. Within one band a longer house still tends to have a larger area, so length and area are not conditionally independent given the price. Both readings are correct; they condition on different things, the area in the first and the price in the second.
+An objection: length and area are dependent, so they are not independent features. That is right, and it matters for the Naive Bayes assumption.
 
-A redundant feature, one that can be worked out from others ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), is the extreme case. With length and breadth in the table, the area is redundant, and Naive Bayes, which multiplies one factor per feature, counts the same evidence about size twice.
+Naive Bayes conditions on the class, and a class is a category, so price would first be put into bands: cheap, middle, dear. Within one band, a longer house still tends to have a larger area. Length and area are not conditionally independent given the price.
+
+Both readings above are correct. They condition on different things: the area in one case, the price in the other.
+
+A [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is one that can be worked out from others. With length and breadth in the table, area is redundant. This is the extreme case of features that depend on each other: Naive Bayes multiplies one factor per feature, so evidence about size is counted twice.
 
 ## Three kinds of independence
 
-Three ideas in these notes are called independence.
-
-| Kind, and of what | Holds when |
+| Kind | Holds when |
 | --- | --- |
 | Independent: two events | one says nothing about the other |
 | Conditionally independent: two variables, given a third | one says nothing more about the other once the third is known |
-| Linearly independent: vectors | no vector is a linear combination of the others |
+| [Linearly independent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/): vectors | no vector is a linear combination of the others |
 
-The third is from [Linear combinations and linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/). All three ask whether something adds anything beyond what is already there, and a redundant column can break more than one: height in centimetres and height in inches are linearly dependent columns and also break the Naive Bayes assumption. They differ in what they apply to. Linear independence is about vectors and exact linear combinations, while area, length times breadth, is a product, not a linear combination. Columns of length, breadth and area can therefore be linearly independent while the area is still redundant.
+All three ask whether something adds anything beyond what is already there. A redundant column can break more than one kind: height in centimetres and in inches gives linearly dependent columns, and they also break the Naive Bayes assumption (the heights vary together within a class).
+
+But the three are not the same. Linear independence is about vectors and exact linear combinations. Area is a product, not a linear combination of length and breadth, so the columns length, breadth and area can be linearly independent while area is still redundant for a classifier.
+
+A small case: three houses, 30 by 20, 40 by 30 and 50 by 20 feet. Areas: 600, 1,200 and 1,000. The columns $(30, 40, 50)$, $(20, 30, 20)$ and $(600, 1200, 1000)$ are linearly independent (no column is a sum of multiples of the other two), yet area is computed from length and breadth.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $P(X \mid Y, Z)$ | "probability of X given Y and Z": chance of $X$ when both are known |
+| $P(X, Y \mid Z)$ | "probability of X and Y given Z": chance of both together, once $Z$ is known |
+| $X = x_i$ | "X takes the value x i" |
+| $X_1, \dots, X_n$ | "X 1 to X n": the features |
+| $Y$ | "Y": in the definition, the variable dropped; with features, the class |
+| $\prod_{j=1}^{n}$ | "product over j from 1 to n": multiply the $n$ factors |
 
 ## What to remember
 
-- $X$ is conditionally independent of $Y$ given $Z$ when $P(X \mid Y, Z) = P(X \mid Z)$ for every value of each: once $Z$ is known, $Y$ adds nothing about $X$.
-- Conditional independence does not mean unrelated. Rain and thunder go together, and given lightning, rain adds nothing about thunder.
-- Independence and conditional independence are different, and neither implies the other.
-- The multiplication rule given the class holds for any features. Conditional independence given the class turns its factor $P(X_1 \mid X_2, Y)$ into $P(X_1 \mid Y)$, so within a class the chance of the features together is the product of their separate chances: $\prod_{j} P(X_j \mid Y)$ for $n$ features.
-- The assumption is about the features within a class. A feature is not assumed independent of the class.
-- The Naive Bayes classifier makes this assumption so that it estimates one small table per feature, not one probability per combination of features: 15 numbers against 7 for three yes-or-no features.
+- $X$ conditionally independent of $Y$ given $Z$: $P(X \mid Y, Z) = P(X \mid Z)$ for every value of each. Once $Z$ is known, $Y$ adds nothing about $X$.
+- Not the same as unrelated. Rain and thunder go together. Given lightning, rain adds nothing about thunder.
+- Independence and conditional independence: neither implies the other.
+- The multiplication rule given the class holds for any features. Conditional independence given the class turns $P(X_1 \mid X_2, Y)$ into $P(X_1 \mid Y)$. Features together: $\prod_j P(X_j \mid Y)$, one factor per feature.
+- The assumption is about features within a class. A feature is not assumed independent of the class.
+- Why: one small table per feature and class, not one probability per combination. 15 against 7 for three yes-or-no features and a yes-or-no class.
 
 ## Test yourself
 
-1. In another town there were 10 days with lightning. It rained on 6 of them, with thunder on 3; on the 4 dry ones there was thunder on 2. Is thunder conditionally independent of rain on these lightning days?
-2. Over all emails, those that contain "offer" contain "free" more often than the rest. Within spam alone, and within ham (genuine mail) alone, whether an email contains "offer" says nothing about "free". Are the two words independent? Are they conditionally independent given the class? Which of the two does Naive Bayes need?
+1. Another town, 10 days with lightning. Rain on 6 of them, thunder on 3 of those 6. Of the 4 dry days, thunder on 2. Is thunder conditionally independent of rain on these lightning days?
+
+2. Over all emails, those with "offer" contain "free" more often than the rest. Within spam alone and within ham (genuine mail) alone, "offer" says nothing about "free". Are "offer" and "free" independent? Conditionally independent given the class? Which does Naive Bayes need?
+
 3. Find the error: "In $P(X_1 \mid X_2, Y) = P(X_1 \mid Y)$, $X_2$ can be dropped because $X_2$ and $Y$ are independent."
-4. Write $P(X_1, X_2, X_3 \mid Y)$ by the multiplication rule for three events, every probability also conditioned on $Y$. Then apply the assumption, and find its value when $P(X_1 \mid Y) = 0.6$, $P(X_2 \mid Y) = 0.4$ and $P(X_3 \mid Y) = 0.5$.
-5. Two fair coins are tossed. Let $A$ be "the first is heads" and $B$ "the second is heads", and let $D$ be "at least one is heads". Are $A$ and $B$ conditionally independent given $D$?
-6. Sketch the house example from memory: length, breadth, area and price, with arrows. Mark the conditional independence that holds, and the one Naive Bayes would need, and say why the second fails.
+
+4. Write $P(X_1, X_2, X_3 \mid Y)$ using the multiplication rule for three events, all conditioned on $Y$. Then apply the assumption. What is the value when $P(X_1 \mid Y) = 0.6$, $P(X_2 \mid Y) = 0.4$, $P(X_3 \mid Y) = 0.5$?
+
+5. Two fair coins. $A$: first is heads. $B$: second is heads. $D$: at least one is heads. Are $A$ and $B$ conditionally independent given $D$?
+
+6. Sketch the house example from memory: length, breadth, area, price, with arrows. Mark the conditional independence that holds and the one Naive Bayes would need, and explain why the second fails.
 
 > **Answers.**
 >
-> 1. Thunder given rain is $\frac{3}{6} = 0.5$, given no rain $\frac{2}{4} = 0.5$, and over all 10 days $\frac{5}{10} = 0.5$. Rain changes nothing, so on these days it is. The definition also asks the same of the days without lightning, which the question does not give.
-> 2. They are dependent, since "offer" raises the chance of "free" over all emails. They are conditionally independent given the class. Naive Bayes needs the second.
-> 3. $X_2$ drops out because $X_1$ and $X_2$ are conditionally independent given $Y$. $X_2$ and $Y$ are not assumed independent: if they were, $P(X_2 \mid Y)$ would equal $P(X_2)$, and the feature would say nothing about the class.
-> 4. The rule gives $P(X_1 \mid X_2, X_3, Y)$ times $P(X_2 \mid X_3, Y)$ times $P(X_3 \mid Y)$. With the assumption the first two factors become $P(X_1 \mid Y)$ and $P(X_2 \mid Y)$, so the value is $0.6 \times 0.4 \times 0.5 = 0.12$.
-> 5. No. $D$ holds HH, HT and TH, so $P(B \mid D) = \frac{2/4}{3/4} = \frac{2}{3}$. Given $A$ as well, the outcomes are HH and HT, so $P(B \mid A, D) = \frac{1/4}{2/4} = \frac{1}{2}$. The two differ.
-> 6. Length and breadth each have an arrow to area, and area has an arrow to price. Given the area, length adds nothing about the price: that holds. Naive Bayes would need length and area to be conditionally independent given the price (in bands), and they are not, because the area is computed from the length.
+> 1. $\frac{3}{6} = 0.5$, $\frac{2}{4} = 0.5$, all lightning days $\frac{5}{10} = 0.5$. Rain changes nothing, so yes on these days. The definition also asks it of days without lightning, which is not given here.
+>
+> 2. Dependent: "offer" raises the chance of "free" over all emails. Conditionally independent given the class. Naive Bayes needs the second.
+>
+> 3. $X_2$ is dropped because $X_1$ and $X_2$ are conditionally independent given $Y$, not because $X_2$ and $Y$ are independent. If $X_2$ and $Y$ were independent, $P(X_2 \mid Y) = P(X_2)$, the same for every class, which is no help in choosing one.
+>
+> 4. $P(X_1 \mid X_2, X_3, Y)$ times $P(X_2 \mid X_3, Y)$ times $P(X_3 \mid Y)$. The assumption turns the first two factors into $P(X_1 \mid Y)$ and $P(X_2 \mid Y)$. The value is $0.6 \times 0.4 \times 0.5 = 0.12$.
+>
+> 5. No. $D$ covers HH, HT, TH. $P(B \mid D) = \frac{2/4}{3/4} = \frac{2}{3}$. With $A$ as well: HH and HT, so $P(B \mid A, D) = \frac{1/4}{2/4} = \frac{1}{2}$. Those are different.
+>
+> 6. Length and Breadth each have an arrow to Area, and Area has an arrow to Price. Given Area, Length adds nothing about Price: this holds. Naive Bayes needs Length and Area conditionally independent given Price (put into bands). It fails because Area is computed from Length, so within a price band a longer house still tends to have a larger area.
 
 ## Figures
 
 ```html figure=storm
-<svg viewBox="0 0 300 144" role="img" aria-label="A table of made-up counts for 100 days. Rain and thunder 12, rain and no thunder 20, rain total 32. No rain and thunder 3, no rain and no thunder 65, total 68. Thunder 15, no thunder 85, 100 days. Thunder given rain is 12 of 32, 0.375, against 15 of 100, 0.15, over all days.">
+<svg viewBox="0 0 300 144" role="img" aria-label="A table of made-up counts for 100 days: whether it rained, and whether thunder was heard. Rain and thunder 12, rain and no thunder 20, rain total 32. No rain and thunder 3, no rain and no thunder 65, total 68. Thunder 15, no thunder 85, 100 days. Thunder given rain is 12 of 32, 0.375, against 15 of 100, 0.15, over all days.">
   <style>.storm-hi { fill: none; stroke: var(--accent); stroke-width: 1.5; } .storm-base { fill: none; stroke: var(--fg); stroke-dasharray: 3 2; } .storm-acc { fill: var(--accent); }</style>
   <text class="fig-text" x="8" y="12">all 100 days</text>
   <text class="fig-note" x="100" y="32" text-anchor="middle">thunder</text>
@@ -391,22 +560,22 @@ The third is from [Linear combinations and linear independence](/library/ai-ml-c
 ```
 
 ```html figure=proof
-<svg viewBox="0 0 300 182" role="img" aria-label="Three steps, a comma meaning and. 1: the first factor, P(X1 | X2, Y), is P(X1, X2, Y) over P(X2, Y). 2: the second factor, P(X2 | Y), is P(X2, Y) over P(Y). 3: the right side is their product, and the P(X2, Y) below the first fraction and above the second are struck through.">
+<svg viewBox="0 0 300 186" role="img" aria-label="Three steps, a comma meaning and. 1: the first factor, P(X1 | X2, Y), is P(X1, X2, Y) over P(X2, Y). 2: the second factor, P(X2 | Y), is P(X2, Y) over P(Y). 3: the right side is their product, and the P(X2, Y) below the first fraction and above the second are struck through.">
   <style>.proof-bar { stroke: var(--fg); stroke-width: 1; } .proof-cut { fill: var(--accent); text-decoration: line-through; } .proof-dot { fill: var(--fg); }</style>
   <text class="fig-note" x="8" y="18">1  first: A = X<tspan dy="3">1</tspan><tspan dy="-3">; B = X</tspan><tspan dy="3">2</tspan><tspan dy="-3">, Y</tspan></text>
-  <text class="fig-note" x="12" y="46">P(X<tspan dy="3">1</tspan><tspan dy="-3"> | X</tspan><tspan dy="3">2</tspan><tspan dy="-3">, Y) = </tspan></text>
+  <text class="fig-note" x="12" y="46">P(X<tspan dy="3">1</tspan><tspan dy="-3"> | X</tspan><tspan dy="3">2</tspan><tspan dy="-3">, Y) =</tspan></text>
   <text class="fig-text" x="157.2" y="36" text-anchor="middle">P(X<tspan dy="3">1</tspan><tspan dy="-3">, X</tspan><tspan dy="3">2</tspan><tspan dy="-3">, Y)</tspan></text>
   <path class="proof-bar" d="M117.6 42 H196.8"/>
   <text class="fig-text" x="157.2" y="56" text-anchor="middle">P(X<tspan dy="3">2</tspan><tspan dy="-3">, Y)</tspan></text>
   <path class="fig-line" d="M8 64 H292"/>
   <text class="fig-note" x="8" y="78">2  second: A = X<tspan dy="3">2</tspan><tspan dy="-3">; B = Y</tspan></text>
-  <text class="fig-note" x="12" y="106">P(X<tspan dy="3">2</tspan><tspan dy="-3"> | Y) = </tspan></text>
+  <text class="fig-note" x="12" y="106">P(X<tspan dy="3">2</tspan><tspan dy="-3"> | Y) =</tspan></text>
   <text class="fig-text" x="117.6" y="96" text-anchor="middle">P(X<tspan dy="3">2</tspan><tspan dy="-3">, Y)</tspan></text>
   <path class="proof-bar" d="M91.2 102 H144"/>
   <text class="fig-text" x="117.6" y="116" text-anchor="middle">P(Y)</text>
   <path class="fig-line" d="M8 124 H292"/>
   <text class="fig-note" x="8" y="138">3  multiply: P(X<tspan dy="3">2</tspan><tspan dy="-3">, Y) cancels</tspan></text>
-  <text class="fig-note" x="12" y="166">RHS = </text>
+  <text class="fig-note" x="12" y="166">RHS =</text>
   <text class="fig-text" x="91.2" y="156" text-anchor="middle">P(X<tspan dy="3">1</tspan><tspan dy="-3">, X</tspan><tspan dy="3">2</tspan><tspan dy="-3">, Y)</tspan></text>
   <path class="proof-bar" d="M51.6 162 H130.8"/>
   <text class="fig-text proof-cut" x="91.2" y="176" text-anchor="middle">P(X<tspan dy="3">2</tspan><tspan dy="-3">, Y)</tspan></text>
@@ -421,13 +590,13 @@ The third is from [Linear combinations and linear independence](/library/ai-ml-c
 <svg viewBox="0 0 300 122" role="img" aria-label="Two steps. 4: what is left of the right side is P(X1, X2, Y) over P(Y). 5: the left side, P(X1, X2 | Y), by the definition with A = X1 and X2 and B = Y, is P(X1, X2, Y) over P(Y), so it equals the right side.">
   <style>.proofend-bar { stroke: var(--fg); stroke-width: 1; } .proofend-hi { fill: none; stroke: var(--accent); stroke-width: 1.5; } .proofend-acc { fill: var(--accent); }</style>
   <text class="fig-note" x="8" y="18">4  what is left</text>
-  <text class="fig-note" x="12" y="46">RHS = </text>
+  <text class="fig-note" x="12" y="46">RHS =</text>
   <text class="fig-text" x="91.2" y="36" text-anchor="middle">P(X<tspan dy="3">1</tspan><tspan dy="-3">, X</tspan><tspan dy="3">2</tspan><tspan dy="-3">, Y)</tspan></text>
   <path class="proofend-bar" d="M51.6 42 H130.8"/>
   <text class="fig-text" x="91.2" y="56" text-anchor="middle">P(Y)</text>
   <path class="fig-line" d="M8 64 H292"/>
   <text class="fig-note" x="8" y="78">5  left side: A = X<tspan dy="3">1</tspan><tspan dy="-3">, X</tspan><tspan dy="3">2</tspan><tspan dy="-3">; B = Y</tspan></text>
-  <text class="fig-note" x="12" y="106">LHS = </text>
+  <text class="fig-note" x="12" y="106">LHS =</text>
   <text class="fig-text" x="91.2" y="96" text-anchor="middle">P(X<tspan dy="3">1</tspan><tspan dy="-3">, X</tspan><tspan dy="3">2</tspan><tspan dy="-3">, Y)</tspan></text>
   <path class="proofend-bar" d="M51.6 102 H130.8"/>
   <text class="fig-text" x="91.2" y="116" text-anchor="middle">P(Y)</text>
