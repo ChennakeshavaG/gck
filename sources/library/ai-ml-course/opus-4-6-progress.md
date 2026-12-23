@@ -226,7 +226,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 
 - [x] introduction-to-machine-learning/week-05/03-classification-and-decision-theory
 - [x] introduction-to-machine-learning/week-05/04-generative-and-discriminative-models
-- [ ] introduction-to-machine-learning/week-05/05-a-line-as-a-classifier
+- [x] introduction-to-machine-learning/week-05/05-a-line-as-a-classifier
 - [ ] introduction-to-machine-learning/week-05/06-the-sigmoid-and-the-log-odds
 - [ ] introduction-to-machine-learning/week-05/07-the-boundary-and-the-cost-of-logistic-regression
 - [ ] introduction-to-machine-learning/week-06/01-gradient-descent-for-logistic-regression
