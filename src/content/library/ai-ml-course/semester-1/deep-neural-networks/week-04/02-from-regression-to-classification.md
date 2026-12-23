@@ -1,73 +1,112 @@
 ---
-title: "[Draft] From regression to classification"
+title: "From regression to classification"
 date: 2026-11-22
-description: "A classifier answers with one class from a fixed list. A threshold can turn a predicted number into a class, a binary classifier cuts a probability at 0.5, and a straight line fitted to labels of 0 and 1 cannot be that probability."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A regression model gives a number; a classifier picks a category. A threshold connects them, but a straight line has problems that need a new kind of function."
 ---
 
-The coronary model of [One step of gradient descent on three patients](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/) predicts a number: a patient's relative risk of coronary heart disease, from their BMI and diastolic blood pressure. Often the answer wanted is shorter: whether the patient will get heart disease, yes or no. A model that answers with one category from a fixed list is a classifier, and this week builds one from a single neuron.
+The [coronary heart disease model](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/01-one-gradient-descent-step-on-three-patients/) takes BMI and diastolic blood pressure and gives back a number: a relative risk score. For the three patients in that post the scores were 1.81, 1.22 and 1.71. A new patient might get 1.6, or 1.6034, or any other real value.
 
-## Continuous or discrete
+But often the question is shorter: does this person have heart disease, yes or no?
 
-A regression target is **continuous**: it can take any real value. The three patients have risks of 1.81, 1.22 and 1.71, and a new patient could have 1.6 or 1.6034. A classification target is **discrete**: it takes one value from a short, fixed list, such as yes or no ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) introduces both kinds, and [Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/#fig-outputs) draws the two side by side).
+A model that answers with one category from a fixed list is called a **classifier**. This post is about what classifiers do, how a regression model can become one, and why a straight line fitted to class labels runs into trouble. The fix, a function called the sigmoid, comes in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/).
 
-**Classification** is supervised learning in which the model predicts a class from the features of an example. Written as a function:
+## Continuous targets, discrete targets
+
+A regression target is **continuous**: it can be any real value. The three coronary risk scores, 1.81, 1.22 and 1.71, are examples. So are a house price in rupees and tomorrow's temperature in degrees.
+
+A classification target is **discrete**: it is one value from a short, fixed list. "Spam" or "not spam." "Disease present" or "disease absent." The model does not get to invent a new category at test time. [Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/#fig-outputs) draws the two kinds of output side by side.
+
+[Classification](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is supervised learning where the model predicts a class from an example's features. Written as a function:
 
 $$
 f : \mathbb{R}^d \to \{1, 2, \dots, K\}
 $$
 
-Here $\mathbb{R}^d$ is the set of all lists of $d$ real numbers, so the input $x$ is one example's $d$ features. $K$ is the number of classes, and the output is one of the class numbers 1 to $K$. The numbers only name the classes: in general, class 3 is not "more" than class 2. The value $y$ that a row's label holds is called its **class label**, and the model's guess $\hat{y}$ is a class label too.
+$\mathbb{R}^d$ is the set of all lists of $d$ real numbers. The input $x$ is one example's $d$ features. $K$ is the number of classes. The output is a single class number, from 1 to $K$.
 
-A Java engineer meets the same split in a method's return type. A regression model is like a method that returns a `double`, and any value is possible. A classifier is like a method that returns an `enum`, so the answer is always one of the constants declared, and there are $K$ of them.
+The numbers 1 through $K$ are names, not quantities. In general, class 3 is not "more" than class 2.
 
-The input can be anything that becomes a row of numbers; text and images do, with each word or pixel as a feature ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)). Four common problems:
+A **class label** is the class recorded for a row, written $y$. The model's prediction $\hat{y}$ is a class label too.
 
-| Problem | Input | Output | $K$ |
-| --- | --- | --- | --- |
-| Spam detection | the email's text, its sender, its attachments | spam or not spam | 2 |
-| Medical diagnosis | symptoms, test results, medical history | disease present or absent | 2 |
-| Image recognition | the pixel values of an image | what the image shows: cat, dog, car, and so on | one per kind of object |
-| Sentiment analysis | the text of a customer review | positive, negative or neutral | 3 |
+If you think in Java: a regression model is a method that returns a `double`, which could be anything. A classifier is a method that returns an `enum`, always one of the $K$ declared constants.
 
-## A threshold turns a regression into a classification
+The input can be anything that becomes a row of numbers. [Text and images count](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/), once they are converted to numerical features.
 
-Take a problem that starts as regression. From a student's years of work experience and hours of study per week, a model predicts the CGPA they will finish with (CGPA is the average grade over the whole degree, on a scale of 10). It is trained on earlier students, whose CGPA is known. Now change the question: only whether each student will finish above 8 is wanted. Before reading on, think how the predicted CGPA could be turned into that yes or no.
+| Problem and its input | Output and $K$ |
+|---|---|
+| **Spam detection:** email text, sender, attachments | spam or not spam, $K = 2$ |
+| **Medical diagnosis:** symptoms, test results, medical history | disease present or absent, $K = 2$ |
+| **Image recognition:** pixel values | what the image shows: cat, dog, car, and so on; $K$ is one per kind of object |
+| **Sentiment analysis:** text of a customer review | positive, negative or neutral, $K = 3$ |
 
-One way is to split the range of the number: every prediction above 8 becomes "yes" and every other one "no". The regression model has become a classifier without being trained again. The value where the range is cut is the threshold of [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/#one-feature-and-a-threshold). The figure does this to three new predicted coronary risks, 1.2, 2.8 and 3.2 (other patients than the three above).
+## A threshold turns a number into a class
+
+Suppose you already have a regression model. It was trained to predict a student's final CGPA (cumulative grade point average on a scale of 10) from years of work experience and hours of study per week, using earlier students whose CGPA is known.
+
+Now someone asks a different question: does this student finish above 8?
+
+Before reading on, think about it: how can a predicted CGPA become that yes-or-no answer?
+
+The answer is simple. Split the range of the number. If the prediction is above 8, say yes. Otherwise, say no. The same model, not retrained, is now used as a classifier.
+
+The value where you cut the range is the [threshold](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/#one-feature-and-a-threshold). The [perceptron post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/#fig-cut) cut a predicted price the same way.
+
+Take three new predicted coronary risks (different patients from the three above): 1.2, 2.8 and 3.2. Set a threshold at 2.5 (chosen for this example, not a medical limit). Below 2.5: heart disease not expected. At 2.5 or above: expected.
+
+- 1.2 is below the threshold: no.
+- 2.8 is at or above: yes.
+- 3.2 is at or above: yes.
+
+Only which side of the cut a prediction falls on matters. Two sides, two classes, $K = 2$.
+
+Now use two cuts instead, at 2 and 3 (any two different values would work):
+
+- 1.2 is below 2: no.
+- 2.8 is between 2 and 3: maybe.
+- 3.2 is at or above 3: yes.
+
+Three regions, three classes, $K = 3$.
 
 ```figure
 threshold
-The same three predictions, cut once and cut twice. One cut at 2.5 gives two classes; cuts at 2 and 3, chosen for the picture, give three.
+Three predicted coronary risks on two number lines. The top line has one cut at 2.5, making two classes. The bottom line has two cuts at 2 and 3, making three classes.
 ```
 
-With the threshold at 2.5, a risk below 2.5 means the patient is not expected to get heart disease and a risk of 2.5 or more means they are. So 1.2 becomes no, and 2.8 and 3.2 become yes. Only the side of the cut matters, and there are two sides, so $K = 2$. Two cuts, at 2 and 3 in the figure (any two values would do), give three ranges, such as no, maybe and yes, so $K = 3$. In general, $K - 1$ cuts split one number into $K$ classes in order. Classes made this way do have an order, unlike cat, dog and car.
+In general, $K - 1$ different cuts split one number into $K$ ordered classes. Classes made this way always have an order. Categories like cat, dog and car have none.
 
-[The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/#fig-cut) cut a predicted price the same way. This route needs a number behind the classes. Many data sets hold only the class: an email is marked spam or not spam, and no "spam score" was ever recorded. Then the model has to learn the class straight from the features, which is the subject of the rest of this week.
+There is a limit to this approach. It needs a recorded number behind the classes so that you can train the regression model on it. Many data sets hold only the class. An email is marked spam or not spam; no one ever recorded a spam score. When only the class is available, the model has to learn the class straight from the features. That is the rest of this week.
 
 ## Three kinds of classification
 
+**Binary classification** has exactly two classes, $K = 2$. The labels are usually written $y \in \{0, 1\}$, using 0 and 1 in place of 1 and 2. (Some books use $\{-1, +1\}$ instead.) Spam detection, disease diagnosis and fraud detection are all binary.
+
+**Multi-class classification** has $K > 2$ classes, with each example in exactly one of them. Recognising a handwritten digit is a ten-class problem (0 through 9). Sorting animal photos into cat, dog and tiger is a three-class problem.
+
+**Multi-label classification** allows each example to belong to several classes at once. Think of film genres: action, comedy, horror, romance. If each film had exactly one genre, that would be multi-class with four classes. But a film can be both action and comedy. The label is then a yes-or-no per genre, like $(1, 1, 0, 0)$. Tagging a document with its topics works the same way.
+
 ```figure
 kinds
-The label y for one example of each kind: an email, a handwritten digit and a film. Binary picks one of two, multi-class picks exactly one of many, and multi-label can pick any number.
+One example of each kind. Binary: an email labelled spam, y equals 1. Multi-class: a handwritten digit, y equals 7. Multi-label: a film tagged action and comedy, y equals (1, 1, 0, 0).
 ```
 
-- **Binary classification** has exactly two classes, so $K = 2$. The labels are usually written $y \in \{0, 1\}$: for two classes the names 0 and 1 are used in place of 1 and 2. Some books use $\{-1, +1\}$. Spam detection, disease diagnosis and fraud detection are binary.
-- **Multi-class classification** has more than two classes, $K > 2$, and each example belongs to exactly one of them. A handwritten digit is one of 0 to 9, so recognising digits has ten classes; sorting photos of animals into cat, dog and tiger has three.
-- **Multi-label classification** lets each example belong to several classes at once. Take four film genres: action, comedy, horror and romance. If every film had exactly one genre, this would be multi-class with four classes. A film can be both action and comedy, so its label is a yes or no for each genre, written here as $(1, 1, 0, 0)$.
-
-Binary and multi-class classification are the two kinds covered here. Multi-label classification is close to multi-class with one change, that each label gets its own yes-or-no answer, so it needs no separate treatment. Binary classification is the rest of this week; multi-class is [From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/), in week 5.
+Multi-label classification is close to multi-class with one change: a separate yes-or-no answer per label. It is not taken further here. Binary classification is the focus for the rest of this week. Multi-class follows in [week 5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/).
 
 ## Binary classification: class 1, class 0 and a cut at 0.5
 
-In binary classification, class 1 is called the **positive class** and class 0 the **negative class**. Positive means the class being looked for, not the good one: "spam" and "disease present" are positive. The data set is $N$ labelled examples,
+In binary classification, class 1 is called the **positive class** and class 0 the **negative class**. "Positive" means the class being looked for, not the good one. Spam is positive. Disease present is positive.
+
+A data set of $N$ labelled examples is written:
 
 $$
 \mathcal{D} = \{(x^{(i)}, y^{(i)})\}_{i=1}^{N}
 $$
 
-where $x^{(i)}$ is the feature vector of example $i$, $y^{(i)}$ is its label, 0 or 1, and the superscript in brackets numbers the examples, as in [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/).
+$x^{(i)}$ is the features of example $i$, and $y^{(i)}$ is its label, 0 or 1. The [superscript in brackets](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) is the number of the example, not a power.
 
-The model is built to give out a number $f(x)$ between 0 and 1: the probability that $x$ belongs to class 1. The class comes from a threshold on that number:
+The model is built to output a number $f(x)$ between 0 and 1: the probability that $x$ belongs to class 1. Notice that $f$ now gives a probability, not the class itself as in the function at the top of this post.
+
+The class comes from a threshold on that probability:
 
 $$
 \hat{y} =
@@ -77,69 +116,138 @@ $$
 \end{cases}
 $$
 
-The 0.5 is a probability. The model says class 1 when it rates class 1 at least as likely as class 0, so 0.7 gives class 1 and 0.3 gives class 0. A model that gives exactly 0.5 cannot tell the two apart, and the rule sends it to class 1 because of the $\ge$. Here $\hat{y}$ is the predicted class; from [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) on, $\hat{y}$ names the probability itself and the class is read from it with this same rule.
+Why 0.5? It is a probability: 50 percent. There are two classes, and their probabilities add to 1. When $f(x)$ is 0.5 or more, class 1 is at least as likely as class 0, so the model picks class 1.
 
-The usual model for binary classification is called logistic regression, and [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) builds it. Binary classification is the task and logistic regression is one model for it, despite the "regression" in its name; the two names are sometimes used as if they meant the same thing.
+An output of 0.7 gives class 1. An output of 0.3 gives class 0. Exactly 0.5 means both classes are equally likely; it goes to class 1 only because the rule uses $\ge$ rather than $>$.
 
-Seen in the space of the features, the rule draws a line. Each example is a point whose coordinates are its feature values, as in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/#fig-twofeatures).
+A note on $\hat{y}$: in the rule above it is the predicted class, 0 or 1. From the next post on, $\hat{y}$ will mean the probability itself, with the class read from it by the same rule.
+
+The usual model for this task is logistic regression, built in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/). Binary classification is the task; logistic regression is one model for it. The two names are sometimes used as if they mean the same thing, despite "regression" appearing in the model's name.
+
+## The decision boundary
+
+Each example is a point whose coordinates are its feature values. The [decision boundary](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/#a-second-feature-the-decision-boundary) is the border between the region the model calls class 0 and the region it calls class 1.
+
+For a model that outputs a probability, the decision boundary is the set of points where $f(x) = 0.5$ exactly. On one side the probability is above 0.5; on the other it is below. A new example gets the class of the side it falls on.
+
+When logistic regression uses two features, the decision boundary is always a straight line, provided at least one feature weight is not zero. With more features, under the same condition, it is a [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/). The next post shows why.
 
 ```figure
 boundary
-Two features, two classes: squares are class 0 and triangles class 1. The line is the decision boundary, and the two hollow points are on the wrong side of it.
+Two features, two classes. Squares for class 0 sit upper left, triangles for class 1 sit lower right. A straight decision boundary runs between them, with two hollow points on the wrong side, one of each class.
 ```
 
-The decision boundary is the border between the region the model calls class 0 and the region it calls class 1 ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/#a-second-feature-the-decision-boundary) introduced it). For a model that gives a probability, it is the set of points where $f(x) = 0.5$ exactly: on one side the probability is above 0.5, on the other below. A new example is classified by the side it falls on. For logistic regression this border is always a straight line, or a flat plane (a hyperplane) with more features, as [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) shows.
+A point that the model assigns to the wrong class is called **misclassified**. The two hollow points in the figure are misclassified. This can happen because the classes overlap in feature space, or because no straight line can separate them, as with [XOR](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/).
 
-A boundary can leave some training points on the wrong side, as the two hollow ones here. Each is **misclassified**: the model gives it the other class. The classes may overlap, or no straight line may split them at all, as with the XOR gate in [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). The aim is a boundary with few mistakes, measured in [Judging a classifier](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/).
+The aim is a boundary with few mistakes. How to count them precisely is the [last post of the week](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/).
 
 ## Why a straight line cannot give probabilities
 
-The labels 0 and 1 are numbers, so the first thing to try is linear regression: fit a straight line to them by least squares and read its output as $f(x)$. Take seven students, with hours of study as the one feature. Four studied 1 to 4 hours and failed (label 0); three studied 6 to 8 hours and passed (label 1). Before looking, guess what the fitted line predicts at 0 hours and at 10 hours.
+The first thing you might try: since the labels are 0 and 1, and those are numbers, fit a straight line by [least squares](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) and read its output as $f(x)$.
+
+Take seven students with one feature, hours studied. Those who studied 1, 2, 3 or 4 hours failed (label 0). Those who studied 6, 7 or 8 hours passed (label 1). The least-squares line is:
+
+$$
+\hat{y} = 0.185x - 0.390
+$$
+
+Before looking at the figure: what does this line give at 0 hours? At 10 hours?
+
+At 0 hours it gives $-0.39$. At 10 hours it gives $1.46$. It crosses 0.5 at 4.8 hours. If you cut there, all seven students are classified correctly. So as a classifier it works here.
+
+But the outputs are not probabilities. On the training students themselves: at 1 hour the model gives $-0.21$, at 2 hours $-0.02$, and at 8 hours $1.09$. A probability of $-0.21$ or $1.09$ has no meaning.
+
+The cause is fundamental. Any line with a nonzero slope keeps rising in one direction and falling in the other. Its output covers all of $(-\infty, \infty)$. A probability must stay between 0 and 1.
 
 ```figure
 straight
-The least squares line through labels of 0 and 1. It gives -0.39 at 0 hours and 1.46 at 10, outside the band where a probability can be.
+Seven students and the fitted line. The line leaves the shaded band from 0 to 1 at both ends, reaching minus 0.39 at 0 hours and 1.46 at 10 hours.
 ```
 
-The line is $\hat{y} = 0.185x - 0.390$, with $x$ the hours studied. It crosses 0.5 at 4.8 hours, so cut at 0.5 it classifies all seven students correctly. Its outputs are not probabilities, though. A sloping line keeps rising one way and falling the other, so its output covers every real number, $(-\infty, \infty)$. Even on the training data it gives $-0.21$ for the student at 1 hour and 1.09 for the student at 8 hours, and a probability of $-0.21$ or 1.09 has no meaning. A probability has to stay between 0 and 1.
+## One far example moves the boundary
 
-The second problem is less obvious: one correct example far away can move the boundary. Add an eighth student who studied 20 hours and passed: a clear pass, with nothing wrong in the data.
+There is a second problem, less obvious. Add an eighth student: 20 hours studied, passed, label 1. This is a clear pass, nothing wrong with the data. It is far from the rest, which makes it an [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/), but here it is a true case.
+
+Least squares finds the line with the smallest [sum of squared errors](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/). The old line gives 3.31 at 20 hours, which is 2.31 above the label of 1. Squared, that is 5.33. The seven other squared errors together add up to only 0.29.
+
+That single point dominates the total error. So the fit tilts the line down towards the new point, accepting larger errors on the others to shrink the one enormous error. The total sum of squared errors drops from 5.62 with the old line to 1.05 with the new one.
+
+The new line is:
+
+$$
+\hat{y} = 0.061x + 0.111
+$$
+
+It crosses 0.5 at 6.4 hours, up from 4.8. The student at 6 hours, who passed, now gets a predicted value of 0.48 and is called a fail. The other seven are still correct.
+
+One more student who clearly passed made the classifier worse. The reason: least squares counts "above 1" as an error just as it counts "below 1", even when the class is already right.
 
 ```figure
 outlier
-One clear pass at 20 hours flattens the line and moves its 0.5 crossing from 4.8 to 6.4 hours. The student at 6 hours, a pass, is now called a fail.
+Two panels on the same scale. Top: seven students, the line crosses 0.5 at 4.8 hours and every student is on the right side. Bottom: eight students, the line crosses 0.5 at 6.4 hours and the student at 6 hours is now misclassified.
 ```
 
-Least squares picks the line with the smallest sum of squared distances to the labels ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)). The old line predicts 3.31 at 20 hours, 2.31 above the label 1. That one error squared is 5.33, while the squared errors of all seven other students add up to 0.29. So the fit tilts the line down to get closer to the new point, accepting larger errors on the others: the new line is $\hat{y} = 0.061x + 0.111$, and its 0.5 crossing moves to 6.4 hours. The student who studied 6 hours now gets 0.48 and is classified as a fail. A student who was more clearly a pass made the classifier worse, because a straight line counts "more than 1" as an error just as it counts "less than 1".
+## What is needed
 
-What the model needs is a function that takes any real number and returns a value strictly between 0 and 1, that rises as its input rises, and that flattens out near 0 and near 1, so a far-away example cannot pull far on it. The linear part can stay: the model still computes a weighted sum of the features, $wx + b$ with one feature, and then passes it through that function. The function is the sigmoid, the subject of [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/).
+Both problems point to the same requirement. We need a function that takes any real number as input and gives a value strictly between 0 and 1 as output. It should rise as its input rises, and flatten out near 0 and near 1.
+
+The flattening is what solves the outlier problem. A far example on its correct side already has an output close to its label, so there is almost no error left and almost no pull on the line. A far example on the wrong side still pulls.
+
+The linear part stays: a weighted sum of the features, $wx + b$ with one feature ($w$ is the weight, $b$ the bias), is computed first and then passed through the new function.
+
+That function is the **sigmoid**, and logistic regression is the model that uses it. Both are built in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $\mathbb{R}^d$ | "R d": all lists of $d$ real numbers |
+| $d$ | "d": number of features |
+| $K$ | "capital K": number of classes |
+| $f(x)$ | "f of x": the model's output for $x$; in binary classification, the probability of class 1 |
+| $x^{(i)}$, $y^{(i)}$ | "x i", "y i": features and label of example $i$ |
+| $\hat{y}$ | "y hat": the prediction; in the 0.5 rule, the predicted class |
+| $\mathcal{D}$ | "D": the data set |
+| $N$ | "capital N": number of examples |
+| $\in$ | "is in": belongs to the set |
+| $(-\infty, \infty)$ | "minus infinity to infinity": every real number |
 
 ## What to remember
 
-- Regression predicts a continuous value; classification predicts one of $K$ classes, a function $f : \mathbb{R}^d \to \{1, \dots, K\}$.
-- A threshold turns a predicted number into a class: one cut gives two classes, and $K - 1$ cuts give $K$ classes in order.
-- Binary classification has two classes, multi-class more than two with exactly one per example, multi-label any number per example.
-- In binary classification class 1 is positive and class 0 negative. The model gives the probability of class 1, and the class is 1 when that probability is at least 0.5.
-- The decision boundary is where the probability is exactly 0.5. Points on the wrong side of it are misclassified.
-- A straight line fitted to 0 and 1 gives values below 0 and above 1, and one far, correct example can move its boundary. A function that squeezes any number into the range 0 to 1 fixes both.
+- Regression gives a continuous value. Classification gives one of $K$ classes, $f : \mathbb{R}^d \to \{1, \dots, K\}$.
+- A threshold turns a predicted number into a class. One cut gives two classes. $K - 1$ cuts give $K$ classes, in order.
+- Binary: two classes. Multi-class: more than two, exactly one per example. Multi-label: any number per example.
+- Class 1 is positive, class 0 is negative. The model gives the probability of class 1, and picks class 1 when it is at least 0.5.
+- The decision boundary is where the probability is exactly 0.5. Points on the wrong side are misclassified.
+- A straight line fitted to labels 0 and 1 gives values below 0 and above 1, and one far, correct example can shift its boundary. A function that squeezes any number into the range 0 to 1 deals with both problems.
 
 ## Test yourself
 
-1. A model predicts the CGPA of four students as 7.6, 8.0, 8.3 and 9.1. Which are "yes" under the rule "above 8"? Which change if the rule is "8 or more"? Then use two cuts, at 7.5 and 8.5, to sort them into low, middle and high.
-2. Which kind of task is each: regression, binary, multi-class or multi-label classification? (a) Whether a card payment is fraud. (b) Which of the 26 letters a handwritten mark is. (c) The tags a news article gets from sport, politics, business and science. (d) Tomorrow's rainfall in millimetres.
-3. A line fitted to labels of 0 and 1 is $\hat{y} = 0.25x - 0.5$. Work out its output at $x = 0$, 4 and 8, and say which are not probabilities. Where is its decision boundary?
-4. In the eight-student example, explain in two sentences why a student at 20 hours, who passed, moved the boundary to the right instead of leaving it alone.
-5. The perceptron of week 2 cut its weighted sum $z$ at 0 ([The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). What does a binary classifier cut, at what value, and what does its output tell you that a perceptron's output does not?
-6. Draw from memory a plot of two features with two classes, a straight decision boundary, and one misclassified point of each class. Mark which side says 1.
+1. Predicted CGPAs: 7.6, 8.0, 8.3, 9.1. Under the rule "above 8," which students get yes? Which answer changes under "8 or more"? Then use two cuts, at 7.5 and 8.5, to sort into low, middle and high.
+
+2. Regression, binary, multi-class, or multi-label? (a) Is a card payment fraud? (b) Which of 26 letters is a handwritten mark? (c) Tags of a news article from sport, politics, business, science. (d) Tomorrow's rainfall in millimetres.
+
+3. A line fitted to labels 0 and 1 gives $\hat{y} = 0.25x - 0.5$. What is the output at $x = 0$, 4 and 8? Which outputs are not valid probabilities? Where is the decision boundary?
+
+4. In the eight-student example, explain in two sentences why a student at 20 hours who passed moved the decision boundary to the right.
+
+5. The [perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) cuts its weighted sum $z$ at 0. What does a binary classifier from this post cut, and at what value? What does its output tell you that a perceptron's output does not?
+
+6. Draw from memory: two features, two classes, a straight decision boundary, one misclassified point of each class. Mark the side that says 1.
 
 > **Answers.**
 >
-> 1. Under "above 8", only 8.3 and 9.1 are yes; 8.0 is not above 8. Under "8 or more", 8.0 also becomes yes. With cuts at 7.5 and 8.5: 7.6, 8.0 and 8.3 are middle, 9.1 is high, and none is low.
-> 2. (a) Binary. (b) Multi-class, with 26 classes and exactly one per mark. (c) Multi-label: an article about a football club's finances is both sport and business. (d) Regression: rainfall is an amount.
-> 3. $-0.5$, 0.5 and 1.5. The values $-0.5$ and 1.5 are outside 0 to 1, so they are not probabilities. The boundary is where $0.25x - 0.5 = 0.5$, at $x = 4$.
-> 4. The old line predicted 3.31 for that student, an error of 2.31 whose square, 5.33, was far larger than the 0.29 of all the other errors together. Least squares lowers the slope to shrink that one error, and a flatter line reaches 0.5 later, at 6.4 hours.
-> 5. It cuts a probability, the model's chance of class 1, at 0.5. The perceptron outputs only the class; this classifier's output also says how sure it is, since 0.51 and 0.99 both give class 1 but mean very different things. The sigmoid of [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) is 0.5 exactly when $z = 0$, so both cuts land in the same place.
-> 6. A drawing like the decision boundary figure above: a straight line between the two groups, one point of each class drawn among the other class, and the label "says 1" on the side of the positive class.
+> 1. "Above 8" means strictly greater than 8: yes for 8.3 and 9.1 only. 8.0 is not above 8. Under "8 or more," 8.0 also gets yes. Two cuts at 7.5 and 8.5: 7.6 is middle (between 7.5 and 8.5), 8.0 is middle, 8.3 is middle, 9.1 is high (above 8.5). None are low.
+>
+> 2. (a) Binary: fraud or not fraud, two classes. (b) Multi-class: 26 classes, exactly one per mark. (c) Multi-label: an article on a football club's finances is both sport and business. (d) Regression: the output is a continuous amount, not a class.
+>
+> 3. At $x = 0$: $-0.5$. At $x = 4$: $0.5$. At $x = 8$: $1.5$. The values $-0.5$ and $1.5$ are outside the range 0 to 1 and cannot be probabilities. The decision boundary is where $0.25x - 0.5 = 0.5$, which gives $x = 4$.
+>
+> 4. The old line gave 3.31 at 20 hours, an error of 2.31, squared to 5.33, against only 0.29 for all seven other students combined. Least squares lowered the slope to shrink that one large error, and the flatter line does not reach 0.5 until 6.4 hours instead of 4.8.
+>
+> 5. A binary classifier cuts a probability, the model's estimated chance of class 1, at 0.5. A perceptron gives only the class (0 or 1), while this model's output also says how confident it is: 0.51 and 0.99 are both class 1 but very different levels of certainty. (Going deeper: the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) equals 0.5 exactly when $z = 0$, so with the same weights both cuts land in the same place.)
+>
+> 6. The drawing should look like the decision boundary figure: a line between two groups, one point of each class on the wrong side of the line, and the side of the positive class (class 1) marked "says 1."
 
 ## Figures
 
@@ -154,9 +262,9 @@ What the model needs is a function that takes any real number and returns a valu
   <circle class="threshold-dot" cx="98.0" cy="52" r="4"/>
   <text class="fig-note" x="98.0" y="42" text-anchor="middle">1.2</text>
   <circle class="threshold-dot" cx="202.0" cy="52" r="4"/>
-  <text class="fig-text" x="202.0" y="42" text-anchor="middle">2.8</text>
+  <text class="fig-text" x="199.0" y="42" text-anchor="middle">2.8</text>
   <circle class="threshold-dot" cx="228.0" cy="52" r="4"/>
-  <text class="fig-text" x="228.0" y="42" text-anchor="middle">3.2</text>
+  <text class="fig-text" x="231.0" y="42" text-anchor="middle">3.2</text>
   <text class="fig-note" x="101.25" y="76" text-anchor="middle">no</text>
   <text class="fig-note" x="231.25" y="76" text-anchor="middle">yes</text>
   <text class="fig-text" x="8" y="108">two cuts: K = 3</text>
@@ -170,9 +278,9 @@ What the model needs is a function that takes any real number and returns a valu
   <circle class="threshold-dot" cx="98.0" cy="148" r="4"/>
   <text class="fig-note" x="98.0" y="138" text-anchor="middle">1.2</text>
   <circle class="threshold-dot" cx="202.0" cy="148" r="4"/>
-  <text class="fig-text" x="202.0" y="138" text-anchor="middle">2.8</text>
+  <text class="fig-text" x="199.0" y="138" text-anchor="middle">2.8</text>
   <circle class="threshold-dot" cx="228.0" cy="148" r="4"/>
-  <text class="fig-text" x="228.0" y="138" text-anchor="middle">3.2</text>
+  <text class="fig-text" x="231.0" y="138" text-anchor="middle">3.2</text>
   <text class="fig-note" x="85.0" y="172" text-anchor="middle">no</text>
   <text class="fig-note" x="182.5" y="172" text-anchor="middle">maybe</text>
   <text class="fig-note" x="247.5" y="172" text-anchor="middle">yes</text>
@@ -255,7 +363,7 @@ What the model needs is a function that takes any real number and returns a valu
 ```
 
 ```html figure=straight
-<svg viewBox="0 0 300 220" role="img" aria-label="Seven students: four who studied 1 to 4 hours and failed, drawn as squares at 0, and three who studied 6 to 8 hours and passed, drawn as triangles at 1. A straight line fitted to them by least squares runs from minus 0.39 at 0 hours to 1.46 at 10 hours. It is below 0 for the students at 1 and 2 hours and above 1 for the student at 8 hours, so it leaves the band from 0 to 1, the only values a probability can take, at both ends.">
+<svg viewBox="0 0 300 226" role="img" aria-label="Seven students: four who studied 1 to 4 hours and failed, drawn as squares at 0, and three who studied 6 to 8 hours and passed, drawn as triangles at 1. A straight line fitted to them by least squares runs from minus 0.39 at 0 hours to 1.46 at 10 hours. It is below 0 for the students at 1 and 2 hours and above 1 for the student at 8 hours, so it leaves the band from 0 to 1, the only values a probability can take, at both ends.">
   <style>.straight-band { fill: var(--muted); fill-opacity: 0.14; } .straight-mark { fill: var(--fg); } .straight-fit { fill: none; stroke: var(--accent); stroke-width: 2; } .straight-end { fill: var(--accent); }</style>
   <rect class="straight-band" x="44" y="64" width="240" height="80"/>
   <path class="fig-line" d="M44 24 V184 H284"/>
@@ -290,7 +398,7 @@ What the model needs is a function that takes any real number and returns a valu
 ```
 
 ```html figure=outlier
-<svg viewBox="0 0 300 282" role="img" aria-label="Two panels on the same scale, hours studied from 0 to 22. Top: the seven students, four fails at 1 to 4 hours and three passes at 6 to 8 hours, with the least squares line; it crosses 0.5 at 4.8 hours, and every student is on the right side. Bottom: the same seven plus one more pass at 20 hours. The line is much flatter and crosses 0.5 at 6.4 hours, so the student who studied 6 hours and passed now gets 0.48 and is called a fail.">
+<svg viewBox="0 0 300 288" role="img" aria-label="Two panels on the same scale, hours studied from 0 to 22. Top: the seven students, four fails at 1 to 4 hours and three passes at 6 to 8 hours, with the least squares line; it crosses 0.5 at 4.8 hours, and every student is on the right side. Bottom: the same seven plus one more pass at 20 hours. The line is much flatter and crosses 0.5 at 6.4 hours, so the student who studied 6 hours and passed now gets 0.48 and is called a fail.">
   <style>.outlier-mark { fill: var(--fg); } .outlier-wrong { fill: none; stroke: var(--accent); stroke-width: 1.5; } .outlier-fit { fill: none; stroke: var(--accent); stroke-width: 2; } .outlier-cut { fill: none; stroke: var(--fg); stroke-width: 1.5; } .outlier-grid { fill: none; stroke: var(--line); }</style>
   <text class="fig-text" x="8" y="14">7 students</text>
   <path class="outlier-grid" d="M44 50 H286 M44 75.0 H286 M44 100 H286"/>
