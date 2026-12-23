@@ -208,12 +208,12 @@ link back to those posts.
 | identity matrix | The square matrix with 1 on the diagonal and 0 elsewhere; multiplying by it changes nothing | I_n | mfml/week-01/11-the-inverse-by-gauss-jordan |
 | inverse, invertible (non-singular), singular | The matrix that undoes A; a square matrix that has one; one that does not | A^-1 | mfml/week-01/11-the-inverse-by-gauss-jordan |
 | Gauss-Jordan elimination, Gauss-Jordan method | Elimination carried on to the reduced row echelon form; the same done on A written beside I until A becomes I, when I has become A^-1 | [A \| I] | mfml/week-01/11-the-inverse-by-gauss-jordan |
-| feature vector | The features of one example written as a vector | x | mfml/week-02/01-from-operations-to-groups |
-| binary operation, operand | A rule that takes two elements of a set and gives one; each of the two |  | mfml/week-02/01-from-operations-to-groups |
-| structure | A set together with an operation on it |  | mfml/week-02/01-from-operations-to-groups |
+| feature vector | A row or a column of a data set written as a vector: all the features of one example (most texts, and the ml posts), or one feature for every example (this post) | x | mfml/week-02/01-from-operations-to-groups |
+| binary operation, operand | A rule that takes any two elements of a set and gives an element of the same set; each of the two | ⊗ | mfml/week-02/01-from-operations-to-groups |
+| structure | A set together with one or more operations on it | (G, ⊗) | mfml/week-02/01-from-operations-to-groups |
 | group | A set with an operation that is closed and associative, has an identity element, and has an inverse for every element |  | mfml/week-02/01-from-operations-to-groups |
-| associativity | The grouping of three operands does not change the result | (a * b) * c = a * (b * c) | mfml/week-02/01-from-operations-to-groups |
-| identity (neutral) element, inverse element | The element that leaves every other unchanged; for an element, the one that gives the identity with it | e, a^-1 | mfml/week-02/01-from-operations-to-groups |
+| associativity | The grouping of three operands does not change the result | (a ⊗ b) ⊗ c = a ⊗ (b ⊗ c) | mfml/week-02/01-from-operations-to-groups |
+| identity (neutral) element, inverse element | The element that leaves every other unchanged; for an element, the one that gives the identity with it | e, b | mfml/week-02/01-from-operations-to-groups |
 | abelian (commutative) group | A group in which the order of the two operands does not matter |  | mfml/week-02/01-from-operations-to-groups |
 | N, N_0, Z | The counting numbers 1, 2, ...; the same with 0; all the integers | N, N_0, Z | mfml/week-02/01-from-operations-to-groups |
 | vector space | A set with addition and scaling that keeps the eight rules: five for adding, three for scaling (named in mfml/week-01/03-what-a-vector-is) | V | mfml/week-02/02-vector-spaces |
@@ -226,10 +226,10 @@ link back to those posts.
 | linear combination | Vectors each multiplied by a number, then added (first met, for columns of data, in mfml/week-01/01-why-linear-algebra) | lambda_1 x_1 + ... + lambda_k x_k | mfml/week-02/04-linear-independence |
 | linearly independent, dependent | No vector of the set is a combination of the others, so only the all-zero combination gives 0; some vector is |  | mfml/week-02/04-linear-independence |
 | trivial combination | The combination with every number 0 |  | mfml/week-02/04-linear-independence |
-| generating set, span | A set of vectors whose combinations reach every vector of the space; all the combinations of a set | span{x_1, ..., x_k} | mfml/week-02/05-basis-span-and-dimension |
+| generating set, span | A set of vectors whose combinations reach every vector of the space; all the combinations of a set | span[A], [A] | mfml/week-02/05-basis-span-and-dimension |
 | basis, ordered basis | An independent generating set: the smallest set that reaches every vector; a basis taken in a fixed order | B | mfml/week-02/05-basis-span-and-dimension |
 | minimal generating set, maximal linearly independent set | Two other names for a basis: no vector can be dropped; no vector can be added |  | mfml/week-02/05-basis-span-and-dimension |
-| standard (canonical) basis | The basis of columns with a single 1 | e_1, ..., e_n | mfml/week-02/05-basis-span-and-dimension |
+| standard (canonical) basis | The basis of columns with a single 1 and zeros elsewhere (written e_1, e_2 from mfml/week-03/02-inner-products) | e_1, ..., e_n | mfml/week-02/05-basis-span-and-dimension |
 | coordinates | The numbers that combine the basis vectors into a given vector |  | mfml/week-02/05-basis-span-and-dimension |
 | dimension | The number of vectors in any basis of a space | dim(V) | mfml/week-02/05-basis-span-and-dimension |
 | nullity, rank-nullity theorem | The dimension of the null space; rank plus nullity equals the number of columns | nullity(A) | mfml/week-02/05-basis-span-and-dimension |
