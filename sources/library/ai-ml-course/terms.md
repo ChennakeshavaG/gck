@@ -158,6 +158,11 @@ of the course explains them.
 | discretization, binning | Turning a number column into a few ranges |  | ml/week-03/07-feature-engineering-binning-and-encoding |
 | equal width, equal depth binning | Bins that span the same range; bins that hold the same number of values |  | ml/week-03/07-feature-engineering-binning-and-encoding |
 | one hot encoding, label encoding | One 0 or 1 column per category; one number per category in a single column |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| binarization (threshold) | Turning a number into 1 when it is above a chosen limit, the threshold, and 0 when it is equal to it or below; the same as binarising in ml/week-02/09-what-real-data-looks-like. Elsewhere the word can also mean one hot or dummy encoding | t | ml/week-03/07-feature-engineering-binning-and-encoding |
+| dummy variable, dummy encoding | A 0 or 1 column that stands for a category; keeping k - 1 such columns for k categories, with the dropped category all 0s |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| effect encoding | Dummy encoding in which the dropped category's row is all -1 instead of all 0 |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| hash encoding | A fixed rule sends each category to one of a chosen number of columns, so some categories share a column |  | ml/week-03/07-feature-engineering-binning-and-encoding |
+| target encoding | Replacing a category by the mean of the target over its training rows; one column, but the answer can leak into the input |  | ml/week-03/07-feature-engineering-binning-and-encoding |
 | dependent, independent variable | The column being predicted; a column it is predicted from | y, x | ml/week-03/09-linear-regression-the-setup |
 | slope | How much y changes for one unit of x; with the intercept, one of a line's two numbers | m, theta_1 | ml/week-03/09-linear-regression-the-setup |
 | hypothesis, hypothesis space | One candidate function from input to prediction; all the candidates a method can choose from | h_theta(x) | ml/week-03/08-the-words-of-the-textbook |

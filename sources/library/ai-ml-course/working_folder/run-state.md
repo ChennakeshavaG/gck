@@ -79,3 +79,4 @@ professor's files are in `temp/pages/`.
 - ML week 8 page and ML revision page, on nearest neighbours: the course handout puts it in session 7, the official mid-sem list ends at decision trees, and none of 8 past mid-sems asked it. Say all three, and advise: know KNN by hand, leave the rest for the end-sem (the March 2026 end-sem asked a weighted vote with mixed column types).
 - 23 December: ML weeks 6 and 8 complete. The ML revision page and practice paper come next, before the rest of weeks 3 and 4 (their topics already have pages, so links work).
 - 23 December, 20:08: second deploy on the owner's word: commit 39662a6 is live (ML weeks 6 and 8, ML revision page and practice paper). All 307 pages answer. After a deploy wait about a minute before opening new pages: Cloudflare keeps an early "not found" for a while.
+- ML week 3 page job: also look at 07 `construct`, `transform`, `onehot`, `depth` at 320.

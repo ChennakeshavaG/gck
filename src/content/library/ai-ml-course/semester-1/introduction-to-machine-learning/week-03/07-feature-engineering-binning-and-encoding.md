@@ -1,121 +1,195 @@
 ---
-title: "[Draft] Feature engineering: binning and encoding"
+title: "Feature engineering: binning and encoding"
 date: 2026-11-14
-description: "Feature engineering decides which columns a model sees and in what form. Binning turns a number into a group, encoding turns a category into numbers, and each one has a cost."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Turning numbers into groups and categories into numbers, so a model can find the pattern the question needs."
 ---
 
-Data engineering makes the values in a table correct: one format per column, gaps filled, outliers checked, columns on one scale. Feature engineering, the second half of pre-processing, decides which columns the model sees and in what form, so that the pattern a question needs is easy for a model to find ([Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/)). It is done in four ways.
+In [an earlier post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) we split pre-processing into two halves. The first, data engineering, makes the values in the table correct: one format per column, gaps [filled](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/), [outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) checked, columns brought to [one scale](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/). The second half is **feature engineering**: deciding which columns the model sees, and in what form. The aim is to present the pattern the question needs in a way a model can find easily.
 
-## Four things done to features
+Feature engineering is done in four ways: extraction, selection, construction and transformation. This post walks through all four and then spends most of its time on the two most common transformations, binning and encoding.
 
 ```figure
 kinds
-The four kinds of feature engineering. The accent marks what each one produces: two new columns mixed from all six, three columns kept unchanged, one column built from two, and one value turned into another form.
+Four kinds of feature engineering. The accent colour marks what each one produces: two new columns mixed from all six, three columns kept, one column built from two, and one value in another form.
 ```
 
-**Feature extraction** makes a few new columns out of many existing ones. **Feature selection** keeps some of the existing columns, unchanged, and drops the rest. **Feature construction** builds one new column from two or more existing ones. **Feature transformation** turns the values of one column into another form, such as a number into a group or a category into numbers. Binning and encoding are two common transformations.
+## Extraction
 
-## Extraction and selection
+Many real tables have far more columns than rows, a situation called [small $n$, large $p$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) (few rows, many columns). How often this happens depends on the field. In genetics, a table might have thousands of gene columns but only a few hundred patients. Text data gives a column per word; image data, a column per pixel. Both are typically small $n$, large $p$. By contrast, a bank's table of transactions may have millions of rows and only a few dozen columns. A rare disease can be small $n$ for a different reason: very few patients exist at all.
 
-Real tables often have far more columns than rows, small $n$ (rows), large $p$ (columns), and with many columns the rows spread thinly through the space, the curse of dimensionality ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). How often depends on the field. Genetics (thousands of genes measured on a few hundred people), text (a column per word) and images (a column per pixel) usually give small $n$, large $p$; a bank's table of transactions, with millions of rows and a few dozen columns, does not. A study of a rare disease has very few rows, because there are few patients.
+When rows are spread thinly through a space of many columns, the [curse of dimensionality](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) makes distances between rows less meaningful and models harder to train. One usual answer is **feature extraction**: building a few new columns out of many existing ones.
 
-Extraction answers small $n$, large $p$, usually with **principal component analysis** (PCA). Each new column PCA makes, a principal component, is a weighted sum of all the original columns ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). The weights of the first are chosen so that the rows spread out along it as much as possible, the second does the same with what is left, and so on. The first few components keep most of the differences between rows in far fewer columns, which is dimensionality reduction ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)). The cost is meaning: a component mixes every column, so it no longer stands for age or income.
+The most common method is **principal component analysis** (PCA), which we [first met in the context of clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/). Each new column, called a principal component, is a [weighted sum of all the original columns](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). The first component chooses its weights so that the rows spread out along it as much as possible. The second does the same with what is left, and so on. When the original columns tend to rise and fall together, the first few components keep most of the differences between rows in far fewer columns. When the original columns are unrelated, a few components keep much less.
 
-[Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) uses "feature extraction" in a wider sense, for turning raw data such as text into columns. In the list of four it means a few columns from many.
+Fewer columns means [dimensionality reduction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/). The cost is meaning: each component mixes every original column, so it no longer stands for something like age or income.
 
-Selection keeps a subset of the columns as they are. The dissertation case study in [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) does this: drop a column that repeats another ([redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), such as date of birth beside age), columns the question does not need (name, batch, job title), and columns missing most of their values, when filling them ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)) would be guesswork. What stays rests on the case study's observation: under the same settings, students with a similar educational background tend to perform similarly. So columns that describe that background, such as the marks in earlier courses, may be kept as features. In pandas, the Python library for tables, dropping is one call: `df.drop(['Name', 'Gender'], axis=1)`, where `axis=1` means columns.
+The term "feature extraction" is sometimes [used in a wider sense](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) to mean turning raw data such as text into columns. In the list of four kinds here, it means specifically building a few columns from many.
+
+## Selection
+
+Feature selection keeps a subset of columns exactly as they are and drops the rest. In a [dissertation case study](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), several columns were dropped:
+
+- A column that repeats another, which is [redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): date of birth beside age.
+- Columns the question does not need: name, batch, job title.
+- Columns [missing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) most of their values, when filling them in would be guesswork. Whether to drop or fill depends on the problem.
+
+Other columns were kept because, under the same settings, students with a similar educational background tended to perform similarly. Columns describing that background, such as marks in earlier courses, were likely to carry useful signal.
+
+In pandas (Python's main library for tables), dropping columns looks like this:
+
+```python
+df.drop(['Name', 'Gender'], axis=1)
+```
+
+The `axis=1` means columns rather than rows.
 
 ## Construction
 
-Construction builds a column the data does not hold from columns it does. Body mass index (BMI), weight divided by height squared, is worked in [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/); the figure builds area from length and width.
+Sometimes the column a model needs is not in the data, but can be built from columns that are. BMI is weight divided by height squared; we [worked through that calculation already](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/). Area is length times width: given plots of land, multiplying the two columns gives a new Area column directly.
 
 ```figure
 construct
-Area is length times width. Length and width can be dropped afterwards if the question needs only area.
+Three plots of land, each with length and width in metres, and the new area column. Length and width can be dropped afterwards if the question needs only the area.
 ```
 
-Density (mass divided by volume) is built the same way. Squaring a column, as BMI squares height, is called polynomial expansion, and multiplying two columns, as area does, feature crossing.
+Density from mass and volume works the same way. These operations have names: squaring a column (as BMI squares height) is called polynomial expansion, and multiplying two columns (as area multiplies length by width) is called feature crossing.
 
-A model can learn only the relations its form allows. A model that takes a weighted sum of weight and height cannot produce weight divided by height squared, whatever its weights; given a BMI column, it needs one weight. Knowing which combination matters, that BMI and not weight alone goes with a disease, takes knowledge of the field, so choosing which column to construct is usually done by a person.
+Why bother? A model learns only the relations its form allows. A [weighted sum](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) of weight and height cannot produce weight divided by height squared, whatever the weights. But given a ready-made BMI column, a single weight on that column is enough. Which combination matters comes from knowledge of the field: BMI, not weight alone, tracks with certain diseases. So the choice of what to construct is usually a person's.
 
-## Transformation: marks to GPA to pass or fail
+## Transformation
 
-In the case study, transformation turns each student's total marks for a semester into a grade point average (GPA), and a GPA into whether the student passed the semester.
+Feature transformation changes the values of one column into another form: a number into a group, or a category into numbers. In the same case study, total marks for a semester are turned into a grade point average (GPA), and the GPA into a pass or fail.
 
 ```figure
 transform
-Each step keeps less. S1 and S2, outlined, differ by 56 marks and both become yes. Here a GPA is taken as marks divided by 50, and the pass mark as 5; both are made up for the example.
+Marks divided by 50 give a GPA, and a pass mark of 5 or more gives passed or not.
 ```
 
-The marks and the GPA are numbers, and passed is a yes or no value, a binary attribute ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)). A column is transformed only as far as the question needs: to count who passed, the last column is enough, and to predict a GPA it throws away what the model has to learn.
+The rule here, made up for the example, is GPA = marks / 50 and a pass mark of 5 or more. Semester 1 has 412 marks, giving a GPA of 8.2 and a pass. Semester 2: 356 marks, GPA 7.1, pass. Semester 3: 221 marks, GPA 4.4, fail.
 
-## Binning: why
+Each step keeps less information. Semesters 1 and 2 differ by 56 marks, but after the last step both are simply "yes". Marks and GPA are numbers. Passed is a [binary attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/): it has exactly two values.
 
-**Discretization** turns a continuous column into a discrete one ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)): each value is replaced by the group, or **bin**, that holds it. It is also called **binning** or bucketing. The column binned is a number measured on an interval or ratio scale, and the result is a set of ordered groups, an ordinal column. The bins can be named by their range, such as 0 to 12 and 13 to 19, or by a concept, such as kids, teens, adults and seniors. In the made-up patients below, look at the top strip and decide which ages needed intensive care most, then read the rows.
+The lesson is to transform only as far as the question needs. If you are counting who passed, the last column is enough. If you are predicting a GPA, that last column throws away exactly what the model has to learn.
+
+The two most common transformations are binning (a number into a group) and encoding (a category into numbers). The rest of this post covers both.
+
+## Binning
+
+**Discretization** turns a [continuous](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) column into a [discrete](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) one. Each value is replaced by the group that holds it. The group is called a **bin**, and the process is also called **binning** or bucketing. Three names, one thing. The input is a number on an [interval or ratio](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) scale. The output is ordered groups, an [ordinal](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) column.
+
+Bins can be named by range (0 to 12, 13 to 19) or by concept (kids, teens, adults, seniors).
+
+### Why bin at all?
+
+Look at the strip of patients at the top of the figure, before reading the rows under it, and try to answer: which ages needed intensive care most?
 
 ```figure
 covid
-Made-up patients. A square needed intensive care (ICU) and a triangle did not. Grouped by age, the pattern can be counted: 5 of 7 seniors, 2 of 10 adults, and no kids or teens.
+Made-up patients on an age line. A square needed intensive care (ICU), a triangle did not. Grouped by age: no kids or teens, 2 of 10 adults and 5 of 7 seniors.
 ```
 
-COVID-19 studies grouped patients by age in this way, and the groups showed that seniors needed intensive care far more often than younger patients, which told hospitals who would need the beds. In one such study, children, teenagers and patients aged 40 to 60 all needed intensive care less often than senior citizens. With age as a raw number, the pattern is spread across many different values.
+The 24 patients are made up, but the idea is real: COVID-19 studies grouped patients by age. Seniors needed intensive care far more often. In one such study, children, teenagers and ages 40 to 60 all needed it less often than senior citizens. That told hospitals who would need the beds.
 
-Grouping the same patients by sex, a category, as well as by age bin showed a second pattern: women recovered faster than men. The reason given was that women kept to quarantine more strictly while men moved about more. That reason is a guess at the cause, which the groups cannot prove: they show that sex and recovery time are correlated, meaning they go together, and a correlation does not show what causes what ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)).
+With raw ages, the same pattern is spread over many different values and hard to count. With bins, the pattern jumps out.
 
-Some learning algorithms are often given discrete columns, among them decision trees ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)), the random forests built from them ([Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/)), and k-nearest neighbours ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). An outlier ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)) stops pulling on the model: an age mistyped as 150 lands in the seniors bin with everyone over 60. The cost is the detail inside a bin, since 61 and 86 are both "seniors".
+When the patients in such studies were split by sex (a category) as well as by age bin, a second pattern appeared: women recovered faster than men. One reason given was that women kept to quarantine more strictly while men moved about more. That is a guess at the cause, not proof. Sex and recovery time go together (they are correlated), but [correlation does not show what causes what](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/).
 
-Bin names such as "teens" are text, which is slower to compare than numbers, but they can be stored as the codes 1 to 4 with label encoding (below).
+Several methods are often given discrete columns: [decision trees](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), [random forests](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/) built from them, [k-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/), and some forms of [Naive Bayes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) that count values. None of these must have discrete inputs, but all can work with them.
 
-## Equal width
+**Gain.** An [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) stops pulling the analysis. An age mistyped as 150 simply lands in the seniors bin along with everyone else over 60. This holds when the bin edges are fixed beforehand, or at least not stretched by the outlier itself. Equal width bins, described next, do get stretched.
 
-**Equal width binning** cuts the range of the values into $N$ bins of the same width:
+**Cost.** Detail inside a bin is lost. Ages 61 and 86 are both "seniors".
+
+Bin names are text, slower to compare than numbers. They can be stored as codes 1 to 4, in order. That is label encoding, which comes later in this post.
+
+### Equal width binning
+
+**Equal width binning** divides the range of the values into $N$ bins of the same width. If $A$ is the smallest value and $B$ the largest:
 
 $$
 W = \frac{B - A}{N}
 $$
 
-Here $A$ is the smallest value, $B$ the largest, $N$ the number of bins and $W$ the width of each bin. Sort the values first: $A$ and $B$ are then the two ends of the list, and the values of each bin sit next to each other. The 24 values below are to go into 3 bins. Work out $W$ and the first bin's upper edge before reading the figure.
+$W$ is the width of each bin.
+
+Sort the values first. That puts $A$ and $B$ at the two ends of the list and places each bin's values side by side.
+
+Here are 24 sorted values, to be split into 3 bins:
+
+53, 56, 57, 63, 66, 67, 67, 67, 68, 69, 70, 70,
+70, 70, 72, 73, 75, 75, 76, 76, 78, 79, 80, 81.
+
+Before looking at the figure, work out $W$ and the first bin's upper edge.
+
+The range is $81 - 53 = 28$. Divided by 3 bins, $W = 28 / 3 = 9.33$, rounded. The first bin's upper edge is the smallest value plus one width: $53 + 9.33 = 62.33$. The next edge is two widths up: $53 + 2 \times 28/3 = 71.67$. The last edge is 81.
 
 ```figure
 width
-Three bins of the same width, 9.33, hold 3, 11 and 10 values.
+The 24 sorted values split into three equal width bins of 9.33 each, holding 3, 11 and 10 values.
 ```
 
-Each edge is the one before plus $W$: 53, 62.33, 71.67 and 81. Rounded to 62 and 72, the edges put the same values in the same bins. Bin 1 is written $[53, 62.33)$. The square bracket means the edge belongs to the bin (inclusive) and the round one means it does not (exclusive), so a value of exactly 62.33 would go into bin 2. The last bin is $[71.67, 81]$, closed at both ends.
+The three bins hold 53, 56, 57 (3 values); 63 through 70 (11 values); and 72 through 81 (10 values). Same width, very different counts.
 
-The bin of a value $x$ can be computed directly, with $\lfloor \cdot \rfloor$, the floor, meaning "round down":
+If you round the edges to 62 and 72, the same values end up in the same bins, for this particular data.
+
+**Bracket notation.** The first bin is written $[53, 62.33)$. A square bracket means the edge belongs to the bin (inclusive). A round bracket means it does not (exclusive). A value that lands exactly on an edge goes to the bin above. The last bin, $[71.67, 81]$, is closed at both ends, because otherwise 81 would have no bin.
+
+**Finding the bin of a single value.** Given a value $x$, the bin number $j$ (counting from 1) is:
 
 $$
-k = \left\lfloor \frac{x - A}{W} \right\rfloor + 1
+j = \left\lfloor
+  \frac{x - A}{W}
+\right\rfloor + 1
 $$
 
-For 70, $(70 - 53) / 9.33 = 1.82$, which rounds down to 1, so 70 is in bin 2. For 81 the formula gives 4, one past the last bin, which is why the last bin is closed and takes it. In Java this is `(int) ((x - min) / width)`, counting bins from 0, with the largest value moved into the last bin.
+The symbol $\lfloor \cdot \rfloor$ means the floor function: round down.
 
-$N$ comes from the question when it gives one, such as four age groups for a disease study. For data not met before, a common rule of thumb is $\sqrt{n}$ for $n$ values, rounded: $\sqrt{24} \approx 4.9$, so 5 bins. Another, Sturges' rule, $1 + \log_2 n$, gives about 5.6, so 6.
+For $x = 70$: $(70 - 53) / 9.33 = 1.82$, floor gives 1, plus 1 gives bin 2. For $x = 81$: the formula gives 4, one past the last bin, so the largest value is moved into the last bin.
 
-## Equal depth
+In Java that would be `(int) ((x - min) / width)`, with bins counted from 0 and the largest value moved into the last bin. This formula requires that $B$ and $A$ differ, because otherwise $W$ is 0 and the division is undefined.
 
-**Equal depth binning**, also called equal frequency binning, puts the same number of values in each bin; a bin's frequency is how many values it holds. Sort the values first, from smallest to largest, then divide their count $n$ by $N$ to get the depth and deal out that many at a time. Without sorting, each run would mix small and large values, and a bin would no longer be a range.
+**How many bins?** When the question says, use that number: for example, four age groups. When it does not, rules of thumb help, though they are not laws. One is $\sqrt{n}$ for $n$ values, rounded: $\sqrt{24} \approx 4.9$, so 5. Another is Sturges' rule, $1 + \log_2 n$: for 24 values that gives about 5.6, so 6.
+
+### Equal depth binning
+
+**Equal depth binning** (also called equal frequency) puts the same number of values in each bin. The frequency of a bin is how many values it holds.
+
+Sort from smallest to largest. The depth is $n / N$. Deal out that many at a time. Without sorting, each run mixes small and large values and a bin is no longer a range.
+
+For the same 24 values, with 3 bins: $24 / 3 = 8$.
 
 ```figure
 depth
-Three bins of 8 values each. Their spans, marked above the dots, are 14, 5 and 6 long: the bins are narrow where values crowd together.
+The 24 sorted values dealt into three rows of eight, with spans of 14, 5 and 6.
 ```
 
-With 4 equal depth bins, the edges are the quartiles from [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/). When $n$ does not divide by $N$, the bins hold about the same number.
+Bin 1: 53, 56, 57, 63, 66, 67, 67, 67. Bin 2: 68, 69, 70, 70, 70, 70, 72, 73. Bin 3: 75, 75, 76, 76, 78, 79, 80, 81. The spans are 14, 5 and 6: bins are narrow where values crowd together.
 
-Equal values can end up in different bins. With 4 bins of 6, the first six sorted values end with one 67 and the next six start with two more, so the three 67s are split across bins 1 and 2. Tools that cut at edges keep equal values together, and their counts then come out roughly equal.
+With 4 equal depth bins, the edges are the [quartiles](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
 
-Equal width is sensitive to outliers. Suppose one wrong value, 150, is added to the 24.
+When $n$ is not evenly divisible by $N$, the bins have about the same number, not exactly the same. Equal values can also be split across bins. For example, with 4 bins of 6, the first six values end with one 67 and the next six start with two more, so three copies of 67 are split over bins 1 and 2. Tools that cut at edges and keep equal values together will produce counts that are only roughly equal.
+
+### Outliers and skew
+
+Add one wrong value, 150, to the 24.
 
 ```figure
 outlier
-With one wrong value, equal width puts all 24 real values in bin 1, outlined, and leaves bin 2 empty. Equal depth still splits the real values, 8, 8 and 9, with 150 in the top bin.
+One wrong value, 150, stretches the equal width bins until all 24 real values share the first one. Equal depth bins still split the real values.
 ```
 
-The width becomes $(150 - 53) / 3 = 32.33$, so the first bin holds every real value and the bins say nothing about them. Skewed data, with a long tail of large values such as incomes, does the same on a smaller scale. Equal width is easier to read, since every bin covers the same span; equal depth follows where the values are and gives every bin enough rows to learn from.
+With equal width binning, $(150 - 53) / 3 = 32.33$. The first bin, 53 to 85.33, now holds all 24 real values. The second holds 0. The third holds only the wrong value. The bins say nothing about the real data.
 
-The demo below bins the same 24 values. Predict the counts for 4 equal width bins, then tap "more". "fewer" and "more" change the number of bins from 2 to 8, and "width" and "depth" change the method.
+With equal depth binning, the counts are 8, 8 and 9. The real values are still split across meaningful groups, and 150 ends up in the top bin.
+
+A skewed column (a long tail of large values, such as incomes) causes the same effect as an outlier, usually milder.
+
+**In short:** equal width bins are easier to read, because every bin spans the same range. Equal depth bins follow the values, so no bin is left nearly empty and each has a fair share of the rows to learn from.
+
+### Try it yourself
+
+The demo below uses the same 24 values. Choose "fewer" or "more" to try 2 to 8 bins, and "width" or "depth" to switch the method. Before tapping "more" to reach 4 bins in width mode, predict how many values will fall in each of the four bins.
 
 ```js canvas title="Binning the 24 values" size=340x300 hide-code
 // The 24 values of the worked example, sorted, binned two ways. Tap
@@ -324,62 +398,197 @@ function draw() {
 draw();
 ```
 
-With 4 equal width bins of 7, the counts are 3, 2, 11 and 8. With 4 equal depth bins of 6, the demo marks the split 67s and 70s with an orange edge.
+With 4 equal width bins (width 7), the counts are 3, 2, 11, 8. With 4 equal depth bins of 6, the orange edges mark where the repeated 67s and 70s are split.
+
+### New rows
+
+The bin edges come from the data: the smallest value, the largest, the quartiles. Work them out from the [training rows only](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/), then apply the same edges to validation, test and later rows, just as with scaling. If a new value falls outside the training range, put it in the first or last bin.
+
+## Binarization
+
+Sometimes only one thing matters about a number: is it over a limit or not?
+
+**Binarization** turns a number into 1 when it is above a **threshold**, and 0 when it is equal to the threshold or below it:
+
+$$
+b = \begin{cases}
+  1 & \text{if } x > t \\
+  0 & \text{if } x \le t
+\end{cases}
+$$
+
+Here $x$ is the value, $t$ is the threshold and $b$ is the result. This is the same idea as marking active genes with a [cut-off on expression levels](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).
+
+Consider five flowers with petal widths in centimetres: 0.2, 1.3, 1.4, 1.5, 2.3. The threshold is 1.4. Before looking at the figure, decide what 1.4 and 1.5 become.
+
+0.2 is not above 1.4, so 0. 1.3: not above, 0. 1.4 is equal to the threshold, so not above: 0. 1.5 is above: 1. 2.3: above, 1.
+
+```figure
+binarize
+Petal widths of five flowers binarized at 1.4, with 0.2, 1.3 and 1.4 becoming 0 and 1.5 and 2.3 becoming 1.
+```
+
+What is lost: 1.5 and 2.3 are both 1, though they are 0.8 apart. Meanwhile 1.4 and 1.5 are only 0.1 apart, yet one is 0 and the other is 1.
+
+Binarization is like binning into two groups with one edge, stored as 0 and 1. There is a difference at the boundary: in $[a, b)$ bins a value on the edge goes up to the next bin, but in binarization a value equal to the threshold goes down to 0.
+
+Check the wording of the rule carefully. "5 or more passes" means $x \ge 5$. A GPA of exactly 5.0 passes. But "above 5" means $x > 5$, and 5.0 gets a 0. For GPAs 8.2, 5.0 and 4.4: "5 or more" gives 1, 1, 0 while "above 5" gives 1, 0, 0.
+
+The threshold comes from the question or the field (a pass mark, a legal age), or it is tried out and compared on the validation rows. A fixed threshold learns nothing from the data. A threshold taken from the data, such as the median, must be computed from the [training rows only](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
+
+Common uses include turning a probability into a yes or no, or creating a new column such as "over 60".
+
+```python
+from sklearn.preprocessing import Binarizer
+
+widths = [[0.2], [1.3], [1.4], [1.5], [2.3]]
+result = Binarizer(threshold=1.4).fit_transform(widths)
+print(result.ravel())
+```
+
+```text
+[0. 0. 0. 1. 1.]
+```
+
+One note on the word "binarization": it has a second meaning elsewhere, where a category is turned into one or more 0/1 columns. That is one hot encoding or dummy encoding, which is next. In this post, binarization means only the threshold rule above.
 
 ## One hot encoding
 
-Many learning algorithms take only numbers, so a categorical column ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/)) has to be **encoded**: written as numbers. **One hot encoding** gives each category its own column, holding 1 in the rows of that category and 0 in the others.
+Many learning methods take only numbers. A [categorical](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) column must be **encoded**: written as numbers.
+
+**One hot encoding** creates one new column per category. Each row gets a 1 in the column of its category and 0 in the others. The single 1 in each row is the "hot" value.
 
 ```figure
 onehot
-Four cars and their fuel. One hot encoding makes a column per fuel, with a single 1 in each row. Label encoding keeps one column and gives each fuel a number.
+Four cars with fuel type Gas or Diesel, shown as one hot and label encoded columns.
 ```
 
-The single 1 in each row is the "hot" one. The original Fuel column can then be dropped, since the new columns say the same thing. With two fuels even one new column is redundant, as Diesel is always 1 minus Gas, and some tools keep $k - 1$ columns for $k$ categories, often called dummy encoding.
+Cars A, B, C, D have fuels Gas, Diesel, Gas, Gas. One hot encoding creates two columns, Gas and Diesel: rows read 1 0, 0 1, 1 0, 1 0. The original Fuel column can be dropped afterwards, because the new columns carry the same information.
 
-One hot encoding adds columns: $k$ categories become $k$ columns. A Region column naming 500 cities becomes 500 columns of almost all zeros, a sparse table pushed towards small $n$, large $p$, the opposite of what selection and extraction work for. So it is used where it is needed and not by default.
+With two fuels, even one new column is redundant: Diesel is always $1 - \text{Gas}$. So some tools keep $k - 1$ columns for $k$ categories, often called **dummy encoding**. The dropped category's rows are all 0s. In linear regression with an intercept, keeping all $k$ columns causes the [dummy variable trap](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/).
 
-Encoding comes after cleaning. If one row says "gas" in lower case, one hot encoding makes a third column for it, and label encoding a third code ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)).
+When distances between rows are compared, keep all $k$ columns. With one dropped, the dropped category is distance 1 from the others, while the others are distance 1.41 from each other, which is uneven for no good reason.
+
+**Cost.** A column with $k$ categories produces $k$ columns. A Region column with 500 cities gives 500 columns, almost all zeros: a [sparse table](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/), pushing the data towards the [small $n$, large $p$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) regime. That is the opposite of what selection and extraction try to achieve. So one hot encoding is used where needed, not by default. A rough rule of thumb: think again above about 15 categories.
+
+**Encode after cleaning.** If one row says "gas" in lower case while the others say "Gas", one hot encoding creates a third column and label encoding creates a third code. [Clean the column first](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) so that every row uses the same spelling for the same fuel, then encode.
+
+Not every method needs encoding. A [decision tree](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree/) that counts rows per category, such as one grown by the ID3 method, can split on the category names themselves, because it only asks which category a row has and does no arithmetic on it. Scikit-learn's trees do want numbers, though, so there the column still has to be encoded.
 
 ## Label encoding
 
-**Label encoding** keeps one column and replaces each category with a whole number: Gas 1, Diesel 2, as in the last column of the figure above. The numbers, though, bring an order and distances that the categories do not have. Add a third fuel, Electric, coded 3, and find the fuel nearest to Gas by these codes before looking at the figure.
+**Label encoding** keeps a single column and replaces each category with a whole number. Gas becomes 1, Diesel becomes 2.
+
+The problem is that numbers bring an order and distances the categories do not have. Add a third fuel, Electric, coded 3. By the codes, which fuel is nearest to Gas?
 
 ```figure
 distance
-By the codes, Electric is twice as far from Gas as Diesel is. One hot encoded, every pair of fuels is the same distance apart.
+Label codes put Gas to Electric at distance 2, while one hot encoding puts every pair at the same distance.
 ```
 
-A model that does arithmetic on the column, such as k-nearest neighbours or a weighted sum, uses this order, although nothing about the fuels puts Diesel between Gas and Electric. One hot encoded, every pair of fuels differs in exactly two columns, so by Euclidean distance ([Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)) every pair is $\sqrt{1^2 + 1^2} = \sqrt{2} \approx 1.41$ apart and no fuel is nearer to Gas than another. [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) shows the same problem with eye colours.
+By label codes, Gas to Diesel is 1 and Gas to Electric is 2: twice as far. With one hot encoding (1 0 0, 0 1 0, 0 0 1), every pair of different fuels differs in exactly two columns. The [Euclidean distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) is $\sqrt{1^2 + 1^2} = \sqrt{2} \approx 1.41$ for every pair.
 
-Label encoding suits an ordinal column when the codes follow the order: card types coded Silver 1, Gold 2, Platinum 3 keep a real order, though the steps between them are still not measured. For a nominal column, one hot encoding is the safe choice, unless the column has so many categories that the extra columns cost more than the false order.
+Methods that do arithmetic on the column are misled by the false order: [k-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) or a [weighted sum](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) would treat Diesel as between Gas and Electric, though nothing about fuels puts it there. This is the same problem we met with [eye colours coded 1 to 3](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/).
+
+Label encoding suits an [ordinal](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) column, when the codes follow the real order. Card types Silver 1, Gold 2, Platinum 3 keep the real order intact. The steps between levels are still not measured amounts, but the direction is correct.
+
+For a [nominal](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) column, one hot encoding is the safe choice, unless there are so many categories that the extra columns cost more than the false order.
+
+## Encoding in code
+
+One hot encoding with pandas:
+
+```python
+pd.get_dummies(df["Fuel"], dtype=int)
+```
+
+Add `drop_first=True` for $k - 1$ columns.
+
+One hot encoding with scikit-learn: `OneHotEncoder(sparse_output=False)`. It is [fitted on the training rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/). A category first seen later raises an error, unless `handle_unknown="ignore"` is set, which gives a row of all 0s.
+
+Label codes with scikit-learn: `LabelEncoder` numbers the categories from 0 in alphabetical order and is meant for the target column. For fuels: Diesel 0, Electric 1, Gas 2.
+
+For an ordered column: `OrdinalEncoder(categories=[["Silver", "Gold", "Platinum"]])` gives 0, 1, 2 in the order you specify. Without the explicit list, alphabetical order would give Gold 0, Platinum 1, Silver 2, which is wrong.
+
+For more on encoding in Python, including [the dummy variable trap in practice](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/), see the later post on multiple regression.
+
+## Other encodings for many categories
+
+<details class="answers">
+<summary>Deeper: effect, hash and target encoding</summary>
+
+When a column has dozens or hundreds of categories, one hot encoding adds too many columns and label encoding gives a false order. Hash and target encoding keep the number of columns down. Effect encoding is a relative of dummy encoding, and does not.
+
+**Effect encoding** is like dummy encoding with $k - 1$ columns, but the dropped category's row gets $-1$ in every column instead of 0. Five cities: 4 columns, the last city is $-1, -1, -1, -1$. It does not save any columns compared to dummy encoding.
+
+**Hash encoding** sends each category through a fixed rule (a hash function) into one of a fixed number of columns. Nine months into 3 columns: some months must share a column, and what tells them apart is lost. The number of columns is chosen in advance and does not grow with new categories. If you know Java, think of `hashCode()` modulo the number of buckets.
+
+**Target encoding** replaces each category with the mean of the target over its rows. Class A with marks 97, 80, 68: the mean is $245 / 3 = 81.67$. That becomes the code for class A. Only one column. The danger is that the answer leaks into the input. It must be computed from the training rows only, and even there a row's own target is in its group's mean, so it is often computed from the other rows in the group. A category with few rows gives an unreliable mean; libraries usually pull it towards the overall mean.
+
+</details>
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|---|---|
+| $n$ | "n", the number of rows or values |
+| $p$ | "p", the number of columns |
+| $A$, $B$ | smallest and largest value |
+| $N$ | "capital n", number of bins |
+| $W$ | width of each bin |
+| $[a, b)$ | "from a up to but not including b" |
+| $\lfloor \cdot \rfloor$ | "floor", round down |
+| $j$ | "j", the number of the bin a value falls in |
+| $k$ | "k", the number of categories in a column |
+| $t$ | "t", the threshold |
+| $b$ | "b", the 0 or 1 after binarization |
 
 ## What to remember
 
-- Feature engineering has four kinds: extraction (few new columns from many, as PCA does), selection (keep some columns as they are), construction (one column from several, such as BMI) and transformation (a new form for a column).
-- Each transformation keeps less detail. Transform only as far as the question needs.
-- Binning replaces a number with its group, so patterns by group can be counted and outliers stop pulling.
-- Equal width: bins of width $(B - A) / N$, with different counts; one outlier can put almost every value in one bin. Equal depth: the same count in every bin, with different widths.
+- Four kinds of feature engineering: extraction (a few new columns from many, as PCA does), selection (some columns kept as they are), construction (one new column from several, as BMI), transformation (values of a column into another form).
+- Each transformation keeps less. Only go as far as the question needs.
+- Binning replaces a number with its group. Patterns by group can be counted, and an outlier pulls less, as long as it does not stretch the bin edges.
+- Equal width: each bin is $(B - A)/N$ wide, counts differ, and one outlier can put almost every value in one bin. Equal depth: same count, different widths.
 - $[a, b)$ includes $a$ and leaves out $b$. The last bin is closed at both ends.
-- One hot encoding: a 0 or 1 column per category, the original then redundant; it adds columns. Label encoding: one column of codes, which gives a nominal column a false order.
+- Bin edges, and a threshold taken from the data, come from the training rows only.
+- Binarization: above the threshold gives 1, equal or below gives 0.
+- One hot: a 0/1 column per category, the original column then redundant, adds columns. Label: one column of codes, false order for a nominal column, fine for an ordinal one in order.
 
 ## Test yourself
 
-1. Put 4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34 into 3 equal width bins and into 3 equal depth bins. Give each bin's range and values.
-2. Which kind of feature engineering is each: dropping a Name column; making price per square metre from price and area; turning ages into age groups; turning 20,000 gene columns into 50 new columns?
-3. A Fuel column holds Gas, Diesel, Gas and gas. What does label encoding produce, what does one hot encoding produce, and what should be done first?
-4. A table of 1,000 customers has a City column with 300 cities, and a k-nearest neighbours model will use it. Why not label encode it, and what does one hot encoding cost here? (Recall [What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).)
-5. Card type takes the values Silver, Gold and Platinum. Which encoding fits, and why? (Recall [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/).)
-6. Draw from memory the 24 values on a number line, with the equal width edges above and the equal depth edges below, and the count in each bin.
+1. Put these 12 values into 3 equal width bins and 3 equal depth bins. Give the ranges and the values in each: 4, 8, 9, 15, 21, 21, 24, 25, 26, 28, 29, 34.
+
+2. Name the kind of feature engineering: (a) dropping a Name column, (b) price per square metre from price and area, (c) ages into age groups, (d) 20,000 gene columns into 50 new ones.
+
+3. Ages 12, 30, 31, 45, 70. Binarize with threshold 30. What changes if the rule is "30 or older"?
+
+4. A Fuel column holds Gas, Diesel, Gas, gas. What does label encoding give? One hot? What should you do first?
+
+5. You have 1,000 customers and a City column with 300 cities. The model is [k-nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). Why not label encode City? What is the cost of one hot encoding? ([Hint](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/))
+
+6. Card types Silver, Gold, Platinum. Which encoding and why? ([Hint](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/))
+
+7. From memory: draw the 24 values on a number line, equal width edges above and equal depth edges below, with the count in each bin.
+
+8. Why can a decision tree grown with ID3 use a Fuel column without encoding, while k-nearest neighbours cannot? Does this hold for scikit-learn's trees?
 
 > **Answers.**
 >
-> 1. Equal width: $W = (34 - 4) / 3 = 10$, so $[4, 14)$ holds 4, 8, 9; $[14, 24)$ holds 15, 21, 21; and $[24, 34]$ holds 24, 25, 26, 28, 29, 34. Equal depth: $12 / 3 = 4$ values each, so 4, 8, 9, 15; then 21, 21, 24, 25; then 26, 28, 29, 34.
-> 2. Selection; construction; transformation (binning); extraction.
-> 3. Label encoding gives Gas 1, Diesel 2, Gas 1 and gas 3, a third code for the same fuel. One hot encoding makes three columns, Gas, Diesel and gas. Clean first: write every fuel in one form, then encode, which gives two codes or two columns.
-> 4. City is nominal, and codes 1 to 300 would make k-nearest neighbours treat city 2 as close to city 3 and far from city 300, which means nothing. One hot encoding makes every pair of different cities the same distance apart, but it adds 300 columns, each with about three 1s among its 1,000 rows: a sparse table whose columns are almost a third as many as its rows.
-> 5. Label encoding with the codes in order, Silver 1, Gold 2, Platinum 3, because card type is ordinal and the codes keep its order. The gaps between the codes are still not real amounts.
-> 6. Values from 53 to 81. Equal width edges at 62.33 and 71.67, counts 3, 11 and 10. Equal depth edges between 67 and 68 and between 73 and 75, counts 8, 8 and 8.
+> 1. Equal width: $W = (34 - 4)/3 = 10$. $[4, 14)$: 4, 8, 9. $[14, 24)$: 15, 21, 21. $[24, 34]$: 24, 25, 26, 28, 29, 34. Equal depth: $12/3 = 4$ per bin. 4, 8, 9, 15. 21, 21, 24, 25. 26, 28, 29, 34.
+>
+> 2. (a) Selection. (b) Construction. (c) Transformation (binning). (d) Extraction.
+>
+> 3. Threshold 30 ("above 30"): 0, 0, 1, 1, 1. With "30 or older" ($x \ge 30$): the 30 becomes 1, giving 0, 1, 1, 1, 1.
+>
+> 4. Label encoding gives 1, 2, 1, 3: "gas" in lower case gets a third code for the same fuel. One hot creates three columns: Gas, Diesel, gas. Clean first so every row uses one spelling per fuel, then encode to get two codes or two columns.
+>
+> 5. City is nominal. Label codes 1 to 300 would make city 2 close to city 3 and far from city 300, which is meaningless for k-nearest neighbours. One hot encoding gives 300 columns, each with about three 1s in 1,000 rows on average. That is a sparse table, with columns almost a third as many as rows.
+>
+> 6. Label encoding in order: Silver 1, Gold 2, Platinum 3. The column is ordinal, so the codes keep the real order. The gaps between codes are still not real amounts.
+>
+> 7. Values run from 53 to 81. Equal width edges at 62.33 and 71.67, counts 3, 11, 10. Equal depth edges between 67 and 68 and between 73 and 75, counts 8, 8, 8.
+>
+> 8. The tree only counts the rows in each category and asks which category a row has, so names are enough. K-nearest neighbours computes distances, which need numbers. Scikit-learn's trees accept only numbers, so there the column must be encoded.
 
 ## Figures
 
@@ -713,6 +922,41 @@ Label encoding suits an ordinal column when the codes follow the order: card typ
   <text class="fig-note" x="192" y="162" text-anchor="middle">117.67</text>
   <path class="fig-line" d="M276 142 V150"/>
   <text class="fig-note" x="276" y="162" text-anchor="middle">150</text>
+</svg>
+```
+
+```html figure=binarize
+<svg viewBox="0 0 300 146" role="img" aria-label="Petal widths of five flowers, 0.2, 1.3, 1.4, 1.5 and 2.3 cm, as dots on a line from 0 to 2.5 with a threshold at 1.4. Each dot leads to its cell in a table below. The first three, 0.2, 1.3 and 1.4, become 0. The last two, 1.5 and 2.3, become 1.">
+  <style>.binarize-on { fill: var(--accent); } .binarize-off { fill: var(--muted); } .fig-text.binarize-one { fill: var(--accent); }</style>
+  <text class="fig-text" x="188" y="14" text-anchor="middle">threshold 1.4</text>
+  <path class="fig-line" stroke-dasharray="3 3" d="M188 20 V36"/>
+  <path class="fig-line" d="M90 44 H265 M90 40 v8 M265 40 v8"/>
+  <text class="fig-note" x="84" y="48" text-anchor="end">0</text>
+  <text class="fig-note" x="271" y="48">2.5</text>
+  <path class="fig-line" stroke-opacity="0.6" d="M104 49 L110 86"/>
+  <circle class="binarize-off" cx="104" cy="44" r="2.8"/>
+  <path class="fig-line" stroke-opacity="0.6" d="M181 49 L150 86"/>
+  <circle class="binarize-off" cx="181" cy="44" r="2.8"/>
+  <path class="fig-line" stroke-opacity="0.6" d="M188 49 L190 86"/>
+  <circle class="binarize-off" cx="188" cy="44" r="2.8"/>
+  <path class="fig-line" stroke-opacity="0.6" d="M195 49 L230 86"/>
+  <circle class="binarize-on" cx="195" cy="44" r="2.8"/>
+  <path class="fig-line" stroke-opacity="0.6" d="M251 49 L270 86"/>
+  <circle class="binarize-on" cx="251" cy="44" r="2.8"/>
+  <rect class="fig-line" x="90" y="88" width="200" height="48"/>
+  <path class="fig-line" d="M90 112 H290 M130 88 V136 M170 88 V136 M210 88 V136 M250 88 V136"/>
+  <text class="fig-note" x="8" y="104">width, cm</text>
+  <text class="fig-note" x="8" y="128">above 1.4</text>
+  <text class="fig-note" x="110" y="104" text-anchor="middle">0.2</text>
+  <text class="fig-text" x="110" y="128" text-anchor="middle">0</text>
+  <text class="fig-note" x="150" y="104" text-anchor="middle">1.3</text>
+  <text class="fig-text" x="150" y="128" text-anchor="middle">0</text>
+  <text class="fig-note" x="190" y="104" text-anchor="middle">1.4</text>
+  <text class="fig-text" x="190" y="128" text-anchor="middle">0</text>
+  <text class="fig-note" x="230" y="104" text-anchor="middle">1.5</text>
+  <text class="fig-text binarize-one" x="230" y="128" text-anchor="middle">1</text>
+  <text class="fig-note" x="270" y="104" text-anchor="middle">2.3</text>
+  <text class="fig-text binarize-one" x="270" y="128" text-anchor="middle">1</text>
 </svg>
 ```
 
