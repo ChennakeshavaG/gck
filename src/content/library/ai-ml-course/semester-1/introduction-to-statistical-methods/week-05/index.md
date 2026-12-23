@@ -77,7 +77,7 @@ Every demo needs to be tried with a finger on a phone. On page 06 the touch code
 - The first seconds of the recording, before the recap, hold nothing taught. For about a minute and a half later on, only the meeting window was on screen; the talk in that stretch is in pages 01, 02 and 04.
 - Remarks about the exam: the raw table of examples is given, not the frequency table, so count it yourself; use Laplace smoothing when the question asks for it or when a zero would wipe out a product; the question will say whether to smooth; when a question asks only which class wins, the denominator need not be worked out; a probability function will be given to check.
 - With about 20 minutes left, the Session 5 deck was opened. There is a reserve class. The 8th class is the last before the mid-semester exam, and the lecturer will try to finish the material by then. The recording is partly unclear here, so check.
-- Past papers have questions on permutations and combinations. They will be taught and worked in class.
+- Past papers have questions on permutations and combinations. They are worked in [Counting: permutations and combinations](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/09-counting-permutations-and-combinations/).
 - The Session 5 deck is not uploaded yet; the lecturer will upload it.
 - A request to go over the parameter count again: the lecturer will start the next class with it, or explain it by email. [Why Naive Bayes assumes conditional independence: counting the parameters](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) derives it in full.
 - At the close the lecturer had another class to go to.

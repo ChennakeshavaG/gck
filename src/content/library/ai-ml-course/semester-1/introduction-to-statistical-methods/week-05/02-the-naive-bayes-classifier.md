@@ -1,32 +1,38 @@
 ---
-title: "[Draft] The Naive Bayes classifier, worked on a spam filter"
+title: "The Naive Bayes classifier, worked on a spam filter"
 date: 2026-11-28
-description: "How a spam filter is trained by counting 24 labelled emails, how it scores a new email that holds Dear and Friend, and why it names the class with the largest posterior."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Training a spam filter by counting 24 labelled emails, scoring a new email with Dear and Friend, and classifying with the MAP rule. Then the same method on a table with several features."
 ---
 
-A spam filter learned from mail that people have labelled is the best-known use of the Naive Bayes classifier ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). [Why Naive Bayes assumes conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) defined the classifier: Bayes' theorem with the class as the hypothesis and the features as the evidence, with the features taken to be conditionally independent given the class. Here it is run from start to finish on 24 labelled emails: the counting that trains it, the scoring of one new email, and the rule that picks the class.
+A spam filter that learns from labelled mail is one of the [best-known uses of machine learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). The Naive Bayes classifier is a well-known way to build one. We looked at the [definition of this classifier](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) earlier: apply Bayes' theorem with the class as the hypothesis and the features as the evidence, then assume the features are conditionally independent given the class.
 
-## Where the past data comes in
+This post runs the classifier from start to finish. We will count a small training set of emails to learn all the probabilities, score a new email to see which class wins, and then do it again on a table with four features. Training is counting, done once. Classifying a new example uses those counts and nothing else.
 
-Bayes' theorem holds no data of its own. The data comes in through the probabilities in the formula: each one is counted from a table of past examples whose class is known, the training data of [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) did this for one feature, the weather, by reading each probability as a count over a count. A Naive Bayes classifier does the same for many features. Training it is that counting, done once; classifying a new example uses the counts and nothing else.
+We [did this before for one feature](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/), the weather, where each probability was a count over a count. The same idea works with many features, each counted on its own.
+
+One thing to keep in mind: Bayes' theorem holds no data of its own. Every probability in it is counted from past examples whose class is known, the [training data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
 
 ## The classifier in four steps
 
-The classifier takes a new example with features $X_1, \dots, X_n$ and gives it one of the classes $y_1, y_2, \dots$. The class is written $Y$, and one of its values $y_k$. It works in four steps.
+The input is a new example with features $X_1, \dots, X_n$. The output is one of the classes $y_1, y_2, \dots$. Let $Y$ be the class and $y_k$ one of its values. Let $X$ stand for all features together. $P(y_k)$ is short for $P(Y = y_k)$.
 
-The first step is Bayes' theorem with the class as the hypothesis. Write $X$ for all the features together and $P(y_k)$ for $P(Y = y_k)$. The posterior of class $y_k$, its probability once the features are seen, is
+**Step 1.** Write Bayes' theorem with the class as the hypothesis. The posterior of $y_k$ is its probability once the features are seen:
 
 $$
-P(y_k \mid X) = \frac{P(y_k)\,P(X \mid y_k)}{P(X)}
+\begin{aligned}
+P(y_k \mid X) &= \frac{P(y_k)\,P(X \mid y_k)}
+{P(X)}
+\end{aligned}
 $$
 
-$P(y_k)$ is the prior of the class and $P(X \mid y_k)$ the likelihood of the features in that class, in the names of [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/). The denominator $P(X)$ is the evidence: by total probability it is the same product of prior and likelihood, added over every class $y$:
+Here $P(y_k)$ is the [prior](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/), $P(X \mid y_k)$ is the likelihood, and $P(X)$ is the evidence. By [total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), the evidence is the prior times likelihood added over every class $y$:
 
 $$
 P(X) = \sum_{y} P(y)\,P(X \mid y)
 $$
 
-The second step assumes the features conditionally independent given the class, so the likelihood becomes one factor per feature ([Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/)):
+**Step 2.** Assume the features are [conditionally independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) given the class. That lets us replace the joint likelihood with one factor per feature:
 
 $$
 \begin{aligned}
@@ -35,7 +41,7 @@ $$
 \end{aligned}
 $$
 
-The third step picks the class with the largest posterior. This is the **maximum a posteriori (MAP) rule**, a decision rule: "a posteriori" means after the evidence, so the rule picks the class that is most probable after the features are seen. The denominator is the same for every class, so it can be left out of the comparison:
+**Step 3.** Pick the class with the largest posterior. This decision rule is called the **maximum a posteriori (MAP) rule**. "A posteriori" means after the evidence. The denominator $P(X)$ is the same for every class and positive, so it can be left out of the comparison:
 
 $$
 \begin{aligned}
@@ -44,13 +50,17 @@ $$
 \end{aligned}
 $$
 
-$\hat{Y}$, read "Y hat", is the predicted class. $\arg\max_{y_k}$ is the value of $y_k$ that makes the expression after it largest, not that largest value itself: the answer is a class such as spam, not a number such as 0.89. In Java terms the scores form a map from class to number, and $\arg\max$ is the key of its largest entry, found by a loop that keeps the best key seen so far.
+$\hat{Y}$ ("Y hat") is the predicted class. $\arg\max_{y_k}$ gives the value of $y_k$ that makes the expression after it largest, not the largest value itself. It returns a class such as "spam", not a number such as 0.89.
 
-The fourth step gives the new example the class $\hat{Y}$. With two classes the rule is a single comparison: whichever posterior is larger wins.
+In Java terms: the scores are a map from class to number, and $\arg\max$ is the key of the largest entry. You would write a loop that keeps the best key so far.
 
-## The training data: 24 emails of one word each
+**Step 4.** The new example gets the class $\hat{Y}$. With two classes, there is one comparison: the larger posterior wins.
 
-Each training email here is one word with a label: spam, or normal mail (also called ham). In the table, "yes" in the Spam column marks a spam email and "no" a normal one. The list of 24 is printed in two halves side by side, so a line of the table holds two emails.
+This is a [generative model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/04-generative-and-discriminative-models/): it learns $P(X \mid Y)$ and $P(Y)$, then gets $P(Y \mid X)$ from them by Bayes' theorem.
+
+## The training data
+
+Suppose we have 24 labelled emails, each containing one word. The label is "yes" (spam) or "no" (normal, also called ham). The table is printed in two halves side by side, so each line holds two emails, not one email of two words.
 
 | Emails 1 to 12 | Spam | Emails 13 to 24 | Spam |
 | --- | --- | --- | --- |
@@ -67,48 +77,77 @@ Each training email here is one word with a label: spam, or normal mail (also ca
 | Money | yes | Money | no |
 | Money | yes | Money | yes |
 
-The same word can go either way. Money is spam four times and normal once, and Dear is normal eight times and spam twice. Apart from Lunch, never seen in spam, no word settles the class on its own, so the classifier gives each class a probability and compares them.
+The same word can go either way. Money appears as spam 4 times and as normal once. Dear is normal 8 times and spam twice. Friend is normal 5 times and spam once. Only Lunch settles the class on its own here: it has never been seen in a spam email. So the word alone does not tell us the answer. We need a probability for each class and then compare.
 
-## The question: an email with Dear and Friend
+## The question
 
-A new email holds the words "Dear" and "Friend". The classifier compares two posteriors:
+A new email holds the words "Dear" and "Friend". We need to compare two posteriors:
 
 $$
 \begin{aligned}
-&P(\text{Normal} \mid \text{Dear}, \text{Friend}) \\
-&P(\text{Spam} \mid \text{Dear}, \text{Friend})
+&P(\text{Normal} \mid
+  \text{Dear}, \text{Friend}) \\
+&P(\text{Spam} \mid
+  \text{Dear}, \text{Friend})
 \end{aligned}
 $$
 
-The comma means "and": both words are in the email. Before reading on, decide what to conclude if the first is the larger. The email is then normal, and if the second is larger it is spam: the MAP rule with two classes. To keep the working short, write $D$ for Dear, $F$ for Friend, $N$ for Normal and $S$ for Spam. Here $S$ is the class spam and $N$ the class normal, not week 2's sample space or week 4's sunny and did not play.
+If the first is larger, we classify the email as normal. If the second is larger, spam. Which do you expect it to be?
 
-## Bayes' theorem for the email
+To keep the formulas short, let $D$ stand for Dear, $F$ for Friend, $N$ for the class normal, and $S$ for the class spam. (Here $S$ is not the sample space of week 2 or the "sunny" of week 4, and $N$ is not week 4's "did not play".)
 
-The formula is written out before any number is filled in, because it shows which probabilities have to be counted. Each panel after the first makes one change, underlined.
+## Deriving the formula
+
+Before plugging in any numbers, it helps to write the full formula out. That shows us exactly which probabilities we need to count from the training data.
+
+Start with the normal posterior. By Bayes' theorem:
+
+$$
+\begin{aligned}
+&P(N \mid D, F) \\
+&\quad = \frac{P(D, F \mid N)\,P(N)}
+{P(D, F)}
+\end{aligned}
+$$
+
+The numerator contains $P(D, F \mid N)$, the chance of seeing both Dear and Friend together in a normal email. By the [conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) assumption, that splits into two factors:
+
+$$
+P(D \mid N)\,P(F \mid N)\,P(N)
+$$
+
+The denominator $P(D, F)$ is the chance that any email holds both words, whatever its class. Why is there more than one term in it? Every email is normal or spam, and none is both, so there are two cases to add. This is [total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/). Each case uses the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/): $P(D, F \mid N)\,P(N)$ and $P(D, F \mid S)\,P(S)$. Splitting both of those by conditional independence gives:
+
+$$
+\begin{aligned}
+&P(D \mid N)\,P(F \mid N)\,P(N) \\
+&\;+ P(D \mid S)\,P(F \mid S)\,P(S)
+\end{aligned}
+$$
+
+Each term in the denominator is the numerator of one of the two posteriors, so the denominator equals the sum of the two numerators. Dividing by it makes the posteriors add to 1.
 
 ```figure
 derive
-P(N | D, F) in four steps, the changed part underlined in panels 2 to 4. Panel 2 splits the top by conditional independence, panel 3 writes the bottom by total probability, and panel 4 splits both terms of the bottom the same way as the top.
+Building the formula for P(N given D, F) in four panels, with the changed part underlined in panels 2 to 4. Panel 1 is Bayes' theorem, panel 2 splits the top by conditional independence, panel 3 writes the bottom by total probability, and panel 4 splits both of its terms like the top.
 ```
 
-The posterior for spam has the same denominator. Only its numerator changes, to $P(D \mid S)\,P(F \mid S)\,P(S)$. So the whole calculation needs six numbers: $P(D \mid N)$, $P(F \mid N)$, $P(N)$, $P(D \mid S)$, $P(F \mid S)$ and $P(S)$.
-
-## Where the second term below comes from
-
-The denominator $P(D, F)$ is the chance that an email holds both words, whatever its class. Every email is normal or spam, and none is both, so by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) $P(D, F)$ is the sum of two cases: the email is normal and holds both words, or it is spam and holds both words. Each case comes from [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), $P(D, F \mid N)\,P(N)$ and $P(D, F \mid S)\,P(S)$, and that is where the second term comes from. Each term is the numerator of one posterior, so the denominator is the sum of the two numerators. Dividing by it is what makes the two posteriors add to 1.
+The spam posterior has the same denominator. Its numerator is $P(D \mid S)\,P(F \mid S)\,P(S)$. So we need six numbers altogether: $P(D \mid N)$, $P(F \mid N)$, $P(N)$, $P(D \mid S)$, $P(F \mid S)$, and $P(S)$.
 
 ## Counting the table
 
-The probabilities come from the counts. The procedure of [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) applies: look at the raw rows, turn them into a frequency table, add the rows and the columns, then put the numbers into the formula. A problem of this kind usually gives only the raw list of emails, so the counting is part of the work.
+The procedure is the same as for [one feature](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/): start from the raw rows, build a frequency table, add row and column totals, and then read the numbers into the formula. A problem usually gives only the raw list, so counting is part of the work.
 
 ```figure
 tally
-The 24 emails sorted into a grid of word by class, one triangle per normal email and one square per spam email, with the totals of each row and each column boxed.
+The 24 emails sorted into a grid of word by class, with a triangle for each normal email, a square for each spam email, and all totals boxed.
 ```
 
-A row total says how often a word occurs over both classes: Dear 10 times in all. The column totals say how many emails are in each class: 17 normal and 7 spam, 24 in all.
+The counts: Dear 8 normal and 2 spam (total 10). Friend 5 normal and 1 spam (6). Lunch 3 normal and 0 spam (3). Money 1 normal and 4 spam (5). The column totals are 17 normal and 7 spam, 24 in all.
 
-In SQL the frequency table is one query, the `GROUP BY` of [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) grouped by two columns:
+A row total tells us how often a word occurs over both classes. A column total tells us how many emails are in each class.
+
+If you think of this in SQL, training is one query with a [GROUP BY](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) on two columns:
 
 ```sql
 SELECT word, spam, COUNT(*)
@@ -116,65 +155,224 @@ FROM emails
 GROUP BY word, spam;
 ```
 
-The result is a map from a pair (word, class) to a count. Training the classifier is building that map, and classifying an email is a few lookups and a product.
+The result is a map from a pair (word, class) to a count. A pair that never occurs gives no row, so "Lunch in spam" is missing from the result and must be read as 0. Training builds the map. Classifying is a few lookups and a product.
 
 ## The six probabilities
 
-Each likelihood is a cell over its column total. Given that an email is normal, [the sample space shrinks](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) to the 17 normal emails, and Dear is 8 of them, so $P(D \mid N) = \frac{8}{17}$. Before looking at the figure, work out $P(F \mid N)$ in the same way.
+A likelihood is a cell count divided by its column total. To find $P(D \mid N)$, consider that [the sample space shrinks to the condition](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/): given "normal", we look only at the 17 normal emails. Dear is 8 of them, so $P(D \mid N) = \frac{8}{17}$.
+
+Before looking at the next figure, try to work out $P(F \mid N)$ the same way.
 
 ```figure
 shares
-The counts, then the shares: each word count over its column total, and the class totals over 24. The six boxed numbers are the ones the email needs.
+The counts and their shares, with the six numbers needed for this email boxed. Lunch and Money are greyed because they are not in the email.
 ```
 
-$P(F \mid N) = \frac{5}{17}$: Friend is 5 of the 17 normal emails. In the spam column, $P(D \mid S) = \frac{2}{7}$ and $P(F \mid S) = \frac{1}{7}$. The priors are the class totals over all 24 emails, $P(N) = \frac{17}{24}$ and $P(S) = \frac{7}{24}$.
+$P(F \mid N) = \frac{5}{17}$. For spam: $P(D \mid S) = \frac{2}{7}$, $P(F \mid S) = \frac{1}{7}$. The priors are the class totals over all 24 emails: $P(N) = \frac{17}{24}$, $P(S) = \frac{7}{24}$.
 
-Each email here holds one word, so "8 of the 17 normal emails contain Dear" and "8 of the 17 words in normal emails are Dear" are the same count. With longer messages the two differ, and the classifier counts words: each factor is the share of the class's words that are this word. [Naive Bayes for text](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/) meets that case. Here the classifier gives a factor only to each word the email holds, so Lunch and Money get none. With the [yes-or-no features](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/#counting-the-numbers-to-learn) of the parameter count, each absent word would add a factor too, such as $P(\text{no Lunch} \mid N) = \frac{14}{17}$, and the email would come out normal with posterior 0.937.
+Because each email holds one word, "8 of the 17 normal emails contain Dear" and "8 of the 17 words in normal emails are Dear" are the same count. With longer messages the two differ, and the classifier counts words: each factor is the [share of the class's words](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/04-naive-bayes-for-text/) that are this word.
 
-The table the classifier keeps has one number per word and class, plus the two priors. The parameter count of [Why Naive Bayes assumes conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) was for yes or no features; this is the same kind of saving, a number for each word in each class and none for each combination of words.
+Notice that we only need a factor for each word the email holds. Lunch and Money are absent, so they contribute no factor.
+
+With [yes-or-no features](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/#counting-the-numbers-to-learn), each absent word would add a factor too, such as $P(\text{no Lunch} \mid N) = \frac{14}{17}$. Using that model on the same email gives normal with posterior about 0.937.
+
+What we keep from training is one number per word and class, plus the two priors. We do not store a number for each combination of words. That is [the same kind of saving](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) as the count for yes-or-no features.
 
 ## The answer
 
-Before reading the numbers, guess from the table which class wins. Then put the six probabilities into the two numerators:
+Look at the shares table once more. Can you guess which class wins before we multiply?
+
+We call the numerator of the normal posterior the **normal term** and the numerator of the spam posterior the **spam term**.
 
 $$
 \begin{aligned}
-\tfrac{8}{17} \cdot \tfrac{5}{17} \cdot \tfrac{17}{24} &= \tfrac{40}{408} = \tfrac{5}{51} \\
+\tfrac{8}{17} \cdot \tfrac{5}{17}
+  \cdot \tfrac{17}{24}
+  &= \tfrac{40}{408}
+  = \tfrac{5}{51} \\
 &\approx 0.0980 \\[4pt]
-\tfrac{2}{7} \cdot \tfrac{1}{7} \cdot \tfrac{7}{24} &= \tfrac{2}{168} = \tfrac{1}{84} \\
+\tfrac{2}{7} \cdot \tfrac{1}{7}
+  \cdot \tfrac{7}{24}
+  &= \tfrac{2}{168}
+  = \tfrac{1}{84} \\
 &\approx 0.0119
 \end{aligned}
 $$
 
-The first is the normal term and the second the spam term. Their sum, $0.0980 + 0.0119 = 0.1099$, is the denominator, and each posterior is its term's share of it:
+Their sum is about 0.1099, which is the denominator. Each posterior is its term's share of the sum:
 
 $$
 \begin{aligned}
-P(N \mid D, F) &= \frac{0.0980}{0.1099} \\
-&\approx 0.892 \\[4pt]
-P(S \mid D, F) &= \frac{0.0119}{0.1099} \\
-&\approx 0.108
+P(N \mid D, F)
+  &= \frac{0.0980}{0.1099} \\
+  &\approx 0.892 \\[4pt]
+P(S \mid D, F)
+  &= \frac{0.0119}{0.1099} \\
+  &\approx 0.108
 \end{aligned}
 $$
 
-Exactly, they are $\frac{140}{157}$ and $\frac{17}{157}$. Rounding the numerators to 0.098 and 0.012 and their sum to 0.11 before dividing gives 0.891 and 0.109; the class is the same.
+The exact posteriors are $\frac{140}{157}$ and $\frac{17}{157}$. If you round to fewer places first (0.098, 0.012, and 0.11), you get 0.891 and 0.109, the same winning class.
 
 ```figure
 answer
-The two numerators, then each divided by their sum, on one scale from 0 to 1: normal 0.892, spam 0.108.
+The two numerators and the two posteriors on the same scale, showing that normal wins easily.
 ```
 
-The email with Dear and Friend is normal, with posterior 0.892. The two terms alone, 0.0980 against 0.0119, already decide it, as in [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/): the shared denominator changes the size of the posteriors and not their order.
+The email is classified as normal. The two terms alone, 0.0980 against 0.0119, already decide the winner. As we saw [when comparing numerators](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/), the denominator changes the size of the posteriors but not their order.
 
 ## Why the product can score this email
 
-None of the 24 training emails holds both Dear and Friend, since each holds one word. Counted directly, the share of normal emails with both words is 0 of 17, and of spam emails 0 of 7. Both numerators would be 0 and the formula would decide nothing. The assumption of conditional independence replaces that missing count with a product of two counts that the data does have, each taken over all the emails of the class. It is the reason for the assumption given in [Why Naive Bayes assumes conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/), and the same problem as the mostly empty grid of combinations in [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
+No training email holds both Dear and Friend together; each holds just one word. If we tried to count the joint likelihood directly, we would get 0 of 17 normal and 0 of 7 spam. Both numerators would be zero, and there would be no decision.
 
-The product has a weak point. If a word of the email has a count of 0 in one class, its factor is 0 and the whole product for that class is 0, whatever the other words say. [A zero count, and Laplace smoothing](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/) works an email where this happens, and its demo scores any mix of the four words: with Dear and Friend set to 1 and no smoothing, it gives the answer above.
+The conditional independence assumption replaces the missing joint count with a product of two counts the data does have, each drawn from all the emails of the class. That is [the reason for the assumption](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/). It is the same trouble as the [mostly empty grid of 36 weather combinations](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
+
+There is a weak point. If a word in the email has a count of 0 in some class, its factor is 0, making that class's whole product 0, no matter what the other words say. The [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/) covers the fix. Its [demo](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/) scores any mix of the four words: setting Dear to 1, Friend to 1, and no smoothing reproduces the answer above.
+
+## Several features: which species?
+
+In the email example every feature was a word. In most tables each column is a different feature with its own values. The same four steps apply, with one small count table per column.
+
+Here are 8 animals of two species, S1 and S2, described by four features: colour, legs, height, and smelly.
+
+| Colour, legs, height, smelly | Species |
+| --- | --- |
+| white, 3, short, yes | S1 |
+| green, 2, tall, no | S1 |
+| green, 3, short, yes | S1 |
+| white, 3, short, yes | S1 |
+| green, 2, short, no | S2 |
+| white, 2, tall, no | S2 |
+| white, 2, tall, no | S2 |
+| white, 2, short, yes | S2 |
+
+A new animal is green, has 2 legs, is tall, and is not smelly. Which species?
+
+First, write down the assumption: given the species, the four features are conditionally independent. This is assumed, not checked.
+
+Then, for each species $s$, compute:
+
+$$
+\begin{aligned}
+&P(s) \cdot P(\text{green} \mid s) \\
+&\quad \cdot P(\text{2 legs} \mid s)
+  \cdot P(\text{tall} \mid s) \\
+&\quad \cdot P(\text{not smelly} \mid s)
+\end{aligned}
+$$
+
+**Priors.** 4 of the 8 animals belong to each species, so $\frac{4}{8} = \frac{1}{2}$ for both. Because the priors are equal, the likelihoods alone decide.
+
+**Counting.** Take the 4 rows of one species and go down one column at a time. The bottom of each fraction is always the rows of that species, 4, never all 8.
+
+| Value | Given S1 | Given S2 |
+| --- | --- | --- |
+| white | 2/4 | 3/4 |
+| green | 2/4 | 1/4 |
+| 2 legs | 1/4 | 4/4 |
+| 3 legs | 3/4 | 0/4 |
+| tall | 1/4 | 2/4 |
+| short | 3/4 | 2/4 |
+| smelly | 3/4 | 1/4 |
+| not smelly | 1/4 | 3/4 |
+
+As a check on the counting: within one species, the shares of one feature add to 1. For example, white and green in S2: $\frac{3}{4} + \frac{1}{4} = 1$.
+
+Before looking at the figure below, go through the table: which features point towards S1, and which towards S2?
+
+```figure
+factors
+Each factor as a pair of bars for S1 and S2 on the same scale. Only green favours S1; the other three features favour S2.
+```
+
+Only "green" gives a larger share to S1 ($\frac{2}{4}$ vs $\frac{1}{4}$). The features "2 legs", "tall", and "not smelly" all favour S2.
+
+**Scores.**
+
+$$
+\begin{aligned}
+\text{S1: } &\tfrac{1}{2} \cdot \tfrac{2}{4}
+  \cdot \tfrac{1}{4}
+  \cdot \tfrac{1}{4}
+  \cdot \tfrac{1}{4}
+  = \tfrac{1}{256} \\
+&\approx 0.0039 \\[4pt]
+\text{S2: } &\tfrac{1}{2} \cdot \tfrac{1}{4}
+  \cdot \tfrac{4}{4}
+  \cdot \tfrac{2}{4}
+  \cdot \tfrac{3}{4}
+  = \tfrac{3}{64} \\
+&\approx 0.0469
+\end{aligned}
+$$
+
+Since $\frac{3}{64} = \frac{12}{256}$, the S2 score is 12 times the S1 score. S2 wins. For the posteriors, divide each by the sum $\frac{1}{256} + \frac{12}{256} = \frac{13}{256}$: S1 gets $\frac{1}{13} \approx 0.077$, S2 gets $\frac{12}{13} \approx 0.923$.
+
+Worth noticing: the second training row (green, 2 legs, tall, not smelly) is exactly this animal, and it is an S1. If we counted whole combinations, we would get $\frac{1}{4}$ for S1 and $\frac{0}{4}$ for S2, so S1. Naive Bayes says S2, because it never looks at combinations: that one row is unlike the other three S1 rows in legs, height, and smell. Two methods, two answers. One row is thin evidence, and the assumption may be wrong, so 8 rows cannot say which answer is right.
+
+## When one of the counts is 0
+
+No S2 animal has 3 legs, so that share is $\frac{0}{4}$. It was harmless above, because the new animal has 2 legs and that share was never used.
+
+Change one thing: green, 3 legs, tall, not smelly.
+
+$$
+\begin{aligned}
+\text{S1: } &\tfrac{1}{2} \cdot \tfrac{2}{4}
+  \cdot \tfrac{3}{4}
+  \cdot \tfrac{1}{4}
+  \cdot \tfrac{1}{4}
+  = \tfrac{3}{256} \\
+&\approx 0.0117 \\[4pt]
+\text{S2: } &\tfrac{1}{2} \cdot \tfrac{1}{4}
+  \cdot \tfrac{0}{4}
+  \cdot \tfrac{2}{4}
+  \cdot \tfrac{3}{4}
+  = 0
+\end{aligned}
+$$
+
+S1 wins with posterior exactly 1: certainty from only 4 S2 rows. A class is still chosen: one zero does not stop the decision. The scores give no decision only when the largest score is shared, either because every class scores 0 or because of an exact tie.
+
+<details class="answers">
+<summary>Deeper: the same animal with smoothing</summary>
+
+[Laplace smoothing](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/) adds 1 to each count. The bottom of each fraction grows by the number of values that feature can take, here 2 for every feature, so $4 + 2 = 6$. The priors are left as they are.
+
+$$
+\begin{aligned}
+\text{S1: } &\tfrac{1}{2} \cdot \tfrac{3}{6}
+  \cdot \tfrac{4}{6}
+  \cdot \tfrac{2}{6}
+  \cdot \tfrac{2}{6}
+  = \tfrac{1}{54} \\
+&\approx 0.0185 \\[4pt]
+\text{S2: } &\tfrac{1}{2} \cdot \tfrac{2}{6}
+  \cdot \tfrac{1}{6}
+  \cdot \tfrac{3}{6}
+  \cdot \tfrac{4}{6}
+  = \tfrac{1}{108} \\
+&\approx 0.0093
+\end{aligned}
+$$
+
+S1 still wins, but with posterior $\frac{2}{3}$ in place of 1.
+
+</details>
+
+## When to use it
+
+Naive Bayes suits a training set of moderate or large size, so that each share rests on enough rows, and features that are at least roughly conditionally independent given the class.
+
+It is used for spam filters, sorting text, and face recognition.
+
+Bayesian methods need probabilities at the start. When these are not known, they are estimated from background knowledge, earlier data, or an assumed form of distribution.
+
+Finding the most probable hypothesis means scoring every candidate, so the cost grows in proportion to the number of candidates. In a classifier the candidates are the classes, and there are usually few of them, so the cost is low.
 
 ## Practice: will he play tennis?
 
-The same steps classify a day of the fuller weather record that [Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/) mentioned: 14 days, each with four features and whether the player played. The record follows the well-known play-tennis data set with sunny and rainy swapped, and day 13 is taken from that data set.
+This is the well-known play-tennis data set (with sunny and rainy swapped), a [fuller weather record](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
 
 | Day | Outlook, temperature, humidity, wind | Played |
 | --- | --- | --- |
@@ -193,35 +391,145 @@ The same steps classify a day of the fuller weather record that [Bayes' theorem 
 | 13 | overcast, hot, normal, calm | yes |
 | 14 | sunny, mild, high, windy | no |
 
-Today is sunny, hot, with normal humidity and no wind. The question is whether he plays. None of the 14 days had this weather: the sunny days, 4, 5, 6, 10 and 14, were none of them hot. Today falls in an empty cell of [the grid of combinations](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/), as "Dear Friend" did ([the larger gain](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/#filling-the-table-the-larger-gain)), and the product can still score it. The working is the first question below.
+Today is sunny, hot, normal humidity, calm. Does he play?
+
+None of the 14 days had exactly this weather: the sunny days are 4, 5, 6, 10, and 14, and none of them is hot. It is an [empty cell of the grid of 36 combinations](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/), the same situation as Dear with Friend was in [the email problem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/#filling-the-table-the-larger-gain). The product still scores it. Work it out in "Test yourself" below.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $Y$, $y_k$ | "Y", "y k". The class, one of its values |
+| $X_j$ | "X j". Feature number $j$. $X$ is all of them; $n$ is how many |
+| $P(y_k)$ | "P of y k". Prior of the class |
+| $P(X_j \mid y_k)$ | "P of X j given y k". One factor: the share of the class with this value |
+| $\prod_{j=1}^{n}$ | "product over j from 1 to n" |
+| $\arg\max_{y_k}$ | "arg max over y k". The class that makes the expression largest |
+| $\hat{Y}$ | "Y hat". The predicted class |
+| $D, F, N, S$ | Dear, Friend, class normal, class spam |
 
 ## What to remember
 
-- Each probability in this classifier is a count over a count from the training data. Training is counting; classifying is lookups and a product.
-- The four steps: Bayes' theorem with the class as hypothesis; the likelihood split into one factor per feature by conditional independence; the MAP rule, which picks the class with the largest prior times product; the new example gets that class, $\hat{Y}$.
-- $\arg\max$ returns the class that scores highest, not the score.
-- A likelihood such as $P(D \mid N)$ is a cell over its column total; a prior such as $P(N)$ is a column total over the grand total.
-- The denominator, by total probability, is the sum of the class numerators. It makes the posteriors add to 1 and does not change which class wins.
-- For "Dear Friend": $P(N \mid D, F) \approx 0.892$ and $P(S \mid D, F) \approx 0.108$, so the email is normal.
-- The product scores combinations of words that no training email holds, which is why the assumption is made.
+- Each probability is a count over a count from the training data. Training is counting; classifying is lookups and a product.
+- Four steps: Bayes' theorem, one factor per feature by conditional independence, MAP rule, new example gets $\hat{Y}$.
+- $\arg\max$ gives the class, not the score.
+- Likelihood: cell over its column total (rows of the class). Prior: class total over the grand total.
+- Denominator: sum of the class numerators. It makes posteriors add to 1 but does not change the winner.
+- Dear Friend: 0.892 normal, 0.108 spam, classified as normal.
+- Several features: one small count table per feature, one factor from each, times the prior.
+- The product scores combinations no training row holds. That is the reason for the assumption. One zero count makes a class's score 0.
 
 ## Test yourself
 
-1. Classify today's weather in the practice section: find the numerator for "played" and for "did not play", decide, and give the posterior of the winner.
-2. Score a new email that holds Dear and Money. Which class wins, and what is its posterior?
-3. Find the error: "By the MAP rule, the email with Dear and Friend is classified as 0.892."
-4. An email holds only the word Lunch. Work out both numerators. What is odd about the answer?
-5. From week 4: read $P(N \mid D)$, the chance that an email with Dear is normal, straight off the Dear row of the table. Then check it with Bayes' theorem.
-6. Draw the four by two frequency table with its row and column totals from memory, and box the two numbers whose ratio is $P(F \mid S)$.
+1. For the tennis data: compute the numerator for "played" and for "did not play" for today's weather (sunny, hot, normal, calm). What is the decision? What is the posterior of the winner?
+
+2. A new email holds "Dear" and "Money". What class does the classifier assign, and what is the posterior?
+
+3. A new animal is white, 2 legs, short, and smelly. Which species, and what is the posterior?
+
+4. Find the error: "By the MAP rule, the email with Dear and Friend is classified as 0.892."
+
+5. An email holds only the word "Lunch". Compute both numerators. What is odd about the result?
+
+6. From the email frequency table, read $P(N \mid D)$ off the Dear row, then check with Bayes' theorem.
+
+7. Draw the four-by-two frequency table with totals from memory, and box the two numbers whose ratio is $P(F \mid S)$.
 
 > **Answers.**
 >
-> 1. He played on 9 days and not on 5. Of the 9, 3 were sunny, 2 hot, 6 with normal humidity and 6 calm; of the 5, the same counts are 2, 2, 1 and 2. Played: $\frac{9}{14} \cdot \frac{3}{9} \cdot \frac{2}{9} \cdot \frac{6}{9} \cdot \frac{6}{9}$, which is $\frac{4}{189} \approx 0.0212$. Did not play: $\frac{5}{14} \cdot \frac{2}{5} \cdot \frac{2}{5} \cdot \frac{1}{5} \cdot \frac{2}{5}$, which is $\frac{4}{875} \approx 0.0046$. He plays, with posterior $0.0212 / 0.0258 \approx 0.82$.
-> 2. Normal: $\frac{8}{17} \cdot \frac{1}{17} \cdot \frac{17}{24}$, which is $\frac{1}{51} \approx 0.0196$. Spam: $\frac{2}{7} \cdot \frac{4}{7} \cdot \frac{7}{24}$, which is $\frac{1}{21} \approx 0.0476$. Spam wins, with posterior $\frac{51}{72} = \frac{17}{24} \approx 0.708$ (the same fraction as $P(N)$, by coincidence).
-> 3. The MAP rule returns a class, not a probability. The email is classified as normal; 0.892 is the posterior of that class.
-> 4. Normal: $\frac{3}{17} \cdot \frac{17}{24} = \frac{3}{24}$, or 0.125. Spam: $\frac{0}{7} \cdot \frac{7}{24} = 0$. The email is normal with posterior exactly 1, because Lunch never occurs in a spam email of the training data. One zero count decides the class on its own, which is the problem of [A zero count, and Laplace smoothing](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/).
-> 5. The Dear row holds 10 emails, 8 of them normal, so $P(N \mid D) = \frac{8}{10} = 0.8$. By Bayes' theorem the numerator is $\frac{8}{17} \cdot \frac{17}{24} = \frac{8}{24}$ and $P(D) = \frac{10}{24}$, so the answer is again $\frac{8}{10}$.
-> 6. Rows Dear 8 and 2 (total 10), Friend 5 and 1 (6), Lunch 3 and 0 (3), Money 1 and 4 (5); columns 17 and 7; 24 in all. $P(F \mid S)$ is the Friend and spam cell, 1, over the spam column total, 7.
+> **1.** He played on 9 days and did not on 5. The shares:
+>
+> | Value | Played | Did not |
+> | --- | --- | --- |
+> | rainy | 2/9 | 3/5 |
+> | overcast | 4/9 | 0/5 |
+> | sunny | 3/9 | 2/5 |
+> | hot | 2/9 | 2/5 |
+> | mild | 4/9 | 2/5 |
+> | cool | 3/9 | 1/5 |
+> | high | 3/9 | 4/5 |
+> | normal | 6/9 | 1/5 |
+> | windy | 3/9 | 3/5 |
+> | calm | 6/9 | 2/5 |
+>
+> Played:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{9}{14} \cdot \tfrac{3}{9}
+>   \cdot \tfrac{2}{9}
+>   \cdot \tfrac{6}{9}
+>   \cdot \tfrac{6}{9} \\
+> &\quad = \tfrac{4}{189}
+>   \approx 0.0212
+> \end{aligned}
+> $$
+>
+> Did not play:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{5}{14} \cdot \tfrac{2}{5}
+>   \cdot \tfrac{2}{5}
+>   \cdot \tfrac{1}{5}
+>   \cdot \tfrac{2}{5} \\
+> &\quad = \tfrac{4}{875}
+>   \approx 0.0046
+> \end{aligned}
+> $$
+>
+> He plays. Posterior of "played": $\frac{125}{152} \approx 0.822$.
+>
+> **2.** Normal:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{8}{17} \cdot \tfrac{1}{17}
+>   \cdot \tfrac{17}{24} \\
+> &\quad = \tfrac{1}{51}
+>   \approx 0.0196
+> \end{aligned}
+> $$
+>
+> Spam:
+>
+> $$
+> \begin{aligned}
+> &\tfrac{2}{7} \cdot \tfrac{4}{7}
+>   \cdot \tfrac{7}{24} \\
+> &\quad = \tfrac{1}{21}
+>   \approx 0.0476
+> \end{aligned}
+> $$
+>
+> Spam wins. Posterior: $\frac{51}{72} = \frac{17}{24} \approx 0.708$. The same fraction as $P(N)$, a coincidence.
+>
+> **3.** The two scores:
+>
+> $$
+> \begin{aligned}
+> \text{S1: } &\tfrac{1}{2} \cdot \tfrac{2}{4}
+>   \cdot \tfrac{1}{4}
+>   \cdot \tfrac{3}{4}
+>   \cdot \tfrac{3}{4} \\
+> &= \tfrac{9}{256} \approx 0.0352 \\[4pt]
+> \text{S2: } &\tfrac{1}{2} \cdot \tfrac{3}{4}
+>   \cdot \tfrac{4}{4}
+>   \cdot \tfrac{2}{4}
+>   \cdot \tfrac{1}{4} \\
+> &= \tfrac{3}{64} = \tfrac{12}{256} \approx 0.0469
+> \end{aligned}
+> $$
+>
+> S2, with posterior $\frac{12}{21} = \frac{4}{7} \approx 0.571$, a close call.
+>
+> **4.** The MAP rule returns a class, not a number. The email is classified as normal. 0.892 is the posterior of that class.
+>
+> **5.** Normal: $\frac{3}{17} \cdot \frac{17}{24} = \frac{3}{24} = 0.125$. Spam: $\frac{0}{7} \cdot \frac{7}{24} = 0$. Normal with posterior exactly 1, because Lunch never occurs in training spam. One [zero count](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/03-a-zero-count-and-laplace-smoothing/) decides alone.
+>
+> **6.** From the Dear row: 8 of 10 emails containing Dear are normal, so $P(N \mid D) = \frac{8}{10} = 0.8$. By Bayes' theorem: the numerator is $\frac{8}{17} \cdot \frac{17}{24} = \frac{8}{24}$, $P(D) = \frac{10}{24}$, and their ratio is $\frac{8}{10}$.
+>
+> **7.** Dear 8, 2 (10). Friend 5, 1 (6). Lunch 3, 0 (3). Money 1, 4 (5). Column totals 17 and 7, grand total 24. Box the Friend-spam cell (1) and the spam column total (7): their ratio is $P(F \mid S) = \frac{1}{7}$.
 
 ## Figures
 
@@ -356,3 +664,47 @@ Today is sunny, hot, with normal humidity and no wind. The question is whether h
 </svg>
 ```
 
+```html figure=factors
+<svg viewBox="0 0 300 232" role="img" aria-label="For each number that goes into the two scores, a pair of bars on one scale from 0 to 1, S1 above S2. Prior: 4/8 and 4/8. Green: 2/4 and 1/4. 2 legs: 1/4 and 4/4. Tall: 1/4 and 2/4. Not smelly: 1/4 and 3/4. Only green favours S1; the other three features favour S2. Multiplied together the scores are 1/256 for S1 and 12/256 for S2.">
+  <style>.factors-one { fill: var(--muted); } .factors-two { fill: var(--accent); } .factors-rule { stroke: var(--line); fill: none; }</style>
+  <text class="fig-text" x="8" y="27">prior</text>
+  <text class="fig-note" x="86" y="19">S1</text>
+  <rect class="factors-one" x="108" y="10" width="70" height="11" data-value="0.5" data-dim="w"/>
+  <text class="fig-text" x="185" y="19">4/8</text>
+  <text class="fig-note" x="86" y="35">S2</text>
+  <rect class="factors-two" x="108" y="26" width="70" height="11" data-value="0.5" data-dim="w"/>
+  <text class="fig-text" x="185" y="35">4/8</text>
+  <text class="fig-text" x="8" y="65">green</text>
+  <text class="fig-note" x="86" y="57">S1</text>
+  <rect class="factors-one" x="108" y="48" width="70" height="11" data-value="0.5" data-dim="w"/>
+  <text class="fig-text" x="185" y="57">2/4</text>
+  <text class="fig-note" x="86" y="73">S2</text>
+  <rect class="factors-two" x="108" y="64" width="35" height="11" data-value="0.25" data-dim="w"/>
+  <text class="fig-text" x="150" y="73">1/4</text>
+  <text class="fig-text" x="8" y="103">2 legs</text>
+  <text class="fig-note" x="86" y="95">S1</text>
+  <rect class="factors-one" x="108" y="86" width="35" height="11" data-value="0.25" data-dim="w"/>
+  <text class="fig-text" x="150" y="95">1/4</text>
+  <text class="fig-note" x="86" y="111">S2</text>
+  <rect class="factors-two" x="108" y="102" width="140" height="11" data-value="1" data-dim="w"/>
+  <text class="fig-text" x="255" y="111">4/4</text>
+  <text class="fig-text" x="8" y="141">tall</text>
+  <text class="fig-note" x="86" y="133">S1</text>
+  <rect class="factors-one" x="108" y="124" width="35" height="11" data-value="0.25" data-dim="w"/>
+  <text class="fig-text" x="150" y="133">1/4</text>
+  <text class="fig-note" x="86" y="149">S2</text>
+  <rect class="factors-two" x="108" y="140" width="70" height="11" data-value="0.5" data-dim="w"/>
+  <text class="fig-text" x="185" y="149">2/4</text>
+  <text class="fig-text" x="8" y="179">not smelly</text>
+  <text class="fig-note" x="86" y="171">S1</text>
+  <rect class="factors-one" x="108" y="162" width="35" height="11" data-value="0.25" data-dim="w"/>
+  <text class="fig-text" x="150" y="171">1/4</text>
+  <text class="fig-note" x="86" y="187">S2</text>
+  <rect class="factors-two" x="108" y="178" width="105" height="11" data-value="0.75" data-dim="w"/>
+  <text class="fig-text" x="220" y="187">3/4</text>
+  <path class="factors-rule" d="M8 198 H292"/>
+  <text class="fig-text" x="8" y="218">multiplied</text>
+  <text class="fig-note" x="86" y="218">S1</text><text class="fig-text" x="108" y="218">1/256</text>
+  <text class="fig-note" x="178" y="218">S2</text><text class="fig-text" x="200" y="218">12/256</text>
+</svg>
+```
