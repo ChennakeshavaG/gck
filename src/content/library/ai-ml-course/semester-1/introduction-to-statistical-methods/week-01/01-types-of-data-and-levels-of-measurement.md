@@ -1,107 +1,234 @@
 ---
-title: "[Draft] Types of data and the four levels of measurement"
+title: "Types of data and the four levels of measurement"
 date: 2026-10-24
-description: "Which kind of values a column holds, what its zero means, and why 20 kg is twice 10 kg while 20 °C is not twice 10 °C, with eight variables to sort yourself."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Categorical or numerical, nominal through ratio: how to tell what kind of data a column holds, and why it matters before you summarise or model it."
 ---
 
-Before a column of data is summarised, its type has to be known. A mean of phone numbers is a number that describes nothing, and each of the three summaries that come next, the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) and the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/), needs a column of the right kind: the mean is the total divided by the count, the mode is the value that turns up most often, and the median is the middle value once the data are sorted. In machine learning the same question decides how a column is prepared for a model, and [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) sorts the columns of a data set in the same way, with zip codes, shirt sizes, kelvin and rupees.
+Before you compute a single summary of a column, you need to know what kind of data it holds. Take a column of phone numbers. Every value is made of digits. You could compute their mean, and your language would not complain. But the result is a number that describes nothing: it is not anyone's phone number, it is not a count of anything, and it tells you nothing about the data.
 
-## Categorical and numerical
+The type of a column decides what you can do with it. The three summaries that come next in this series each need a column of the right kind: the [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) (the total divided by the count), the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) (the value that turns up most often), and the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) (the middle value of the sorted data). In machine learning the same question decides how a column is prepared before it reaches a model, as covered in the post on [types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/).
 
-Before looking, decide whether a column of phone numbers is numerical.
+This post works through two ways of classifying a column: categorical versus numerical, and the four levels of measurement.
 
-```figure
-tree
-Data splits into categorical values, which are defined categories, and numerical values. Numerical data is either counted (discrete) or measured (continuous).
-```
+## Variables
 
-The first question to ask of a column is whether its values can be added and averaged in a way that means something. Weight can: parcels of 4.5 kg and 5.5 kg weigh 10 kg together, and 5 kg on average. Marital status cannot, because its values are the names of groups, such as single and married.
+A **variable** is a property whose value can change from one entity to another: from person to person, place to place, or time to time. Weight, eye colour and temperature are all variables. In a data table, each variable is one column.
 
-**Categorical** data, also called qualitative, records a quality: each value is one of a set of defined categories, such as a marital status, a political party or an eye colour. **Numerical** data, also called quantitative, is a number of something, such as an age, a height or a weight.
-
-A phone number is written in digits, but it is categorical. Its digits name one line, and the sum or the mean of two phone numbers names nothing. The test is what the digits mean, not what they look like; the zip codes in [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) are the same case. A database stores a phone number as text for this reason, which also keeps its leading zero and its plus sign.
-
-## Discrete or continuous
-
-```figure
-age
-Children are counted, so between 2 and 3 there is no value. Age is measured: a child of 2 years and 7 months is 2.58 years old, and is usually recorded as 2.
-```
-
-Numerical data is split again by how its values arise. **Discrete** data is counted: the number of children in a family, or the defects found in an hour on a production line. Its values can be listed one by one, 0, 1, 2, 3, with nothing between two neighbours. **Continuous** data is measured: weight, voltage, temperature. Between any two values there is another, so a weight can be 4.5 kg or 4.56 kg, and only the instrument limits the digits.
-
-Discrete values must be countable, but there can be any number of them: defects per hour can be 0, 1, 2 and so on with no largest value.
-
-Age is easy to put on the wrong side. It is usually recorded in whole years: an adult is 34, not 34.6. A column of ages in completed years holds whole numbers, so it looks like discrete data. Age itself is the time since birth, a quantity that grows continuously and is measured, so it is continuous. The whole numbers come from rounding down when it is recorded, in the same way as a height stored to the nearest centimetre is still a measured height. So age is continuous. Its level of measurement comes up under the true zero below.
+A **derived variable** is worked out from other, more basic variables. The age of a car, for example, is derived from the year it was made and the present year. A derived variable can have a different type from its sources. The year a car was made is a whole number on a scale that counts from an agreed start (discrete and interval, in the terms defined below), while the age of the car, the amount of time since it was made, is measured and has a true zero (continuous and ratio). Subtracting the two years gives that age only in whole years, which is a rounded record of it. Those terms will make sense by the end of this post, and this example is worth coming back to.
 
 ## What counts as data here
 
-A long text, such as the transcript of a meeting or a printed handout, is data in the everyday sense, and it fits none of the boxes above. The data that statistics and machine learning work on here is a table: one row per case, such as a student or a day, and one column per feature, each a record of something measured or observed about that case ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) introduces the feature). The number of features is the dimension of the data. These are types of column. A handout is better called information: data that someone has already processed into text for people to read.
+A question that may come up: is a long text "data"? A meeting transcript, a printed handout? In the everyday sense it is, but it fits none of the types in this post, because they are types of column.
 
-A text becomes data of the table kind once something about it is measured. The number of words in each document, or how often each word appears, is a table of counts, and every count is discrete.
+Data in this post means a table. Each row is one case, such as a student or a day. Each column is one [feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) (a property measured or observed about that case). The number of features is the dimension of the data.
 
-## Four levels of measurement
+A handout is better called information: data already processed into text for people to read. Text becomes data of the table kind once something about it is measured. Count the number of words in each document, or how often each word appears, and you have a table of counts. Every count in that table is discrete.
+
+## Categorical and numerical
+
+Here is the first question to ask of a column: does arithmetic on its values, such as taking their average, give a result that means something?
+
+Weight passes the test. Two parcels weigh 4.5 kg and 5.5 kg. Together that is 10 kg, and the average is 5 kg. Both numbers describe something real.
+
+Marital status does not pass. Its values are names of groups: single, married, divorced. Adding "single" and "married" gives nothing.
+
+**Categorical** data (also called qualitative) records a quality. Each value is one of a set of defined categories. Examples: marital status, political party, eye colour.
+
+**Numerical** data (also called quantitative) is a number of something, an amount or a count. Examples: age, height, weight.
+
+Numerical data splits further into discrete and continuous, explained further down.
+
+```figure
+tree
+Data splits into categorical and numerical; numerical splits into discrete and continuous.
+```
+
+Is a column of phone numbers numerical? The values are written entirely in digits, but they are categorical. The digits name one telephone line. The sum or mean of two phone numbers does not name any line, and does not describe the data. The test is what the digits mean, not how they look. Zip codes are the same case, as the [types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) post discusses.
+
+A database stores a phone number as text for exactly this reason. Storing it as text also keeps a leading zero and a plus sign that a numeric type would strip away.
+
+## Summarising categorical data: the proportion
+
+Categories cannot be averaged, but the rows in each category can be counted. The summary that follows from this count is a **proportion**: the count in one category divided by the total count of all rows. Because the top is a part of the bottom, a proportion is always between 0 and 1, and you need at least one row.
+
+A factory inspects 70 chips and finds 7 defective: $7 / 70 = 0.1$, or 10 percent defective.
+
+A clinical trial follows 12 patients, and 9 survive: $9 / 12 = 0.75$, or 75 percent.
+
+A proportion is not the same as a ratio of two separate groups. The ratio of defective chips to good chips is $7 / 63$, about 0.111. That is not a proportion, because the 7 defective chips are not among the 63 good ones. In a proportion, the rows counted on top are always among the rows counted below.
+
+The other summary that works for every categorical column is the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/). When the categories have an order, the [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) can be used too.
+
+## Discrete or continuous
+
+Numerical data splits again by how its values arise.
+
+**Discrete** data is counted. The number of children in a family: 0, 1, 2, 3. Defects found in an hour on a production line: 0, 1, 2, and so on. For a count, there is nothing between two neighbours. You cannot have 2.7 children.
+
+The possible values can be listed one by one, but there need not be a largest value. Defects per hour could be 0, 1, 2 and on without end. What matters is that you can list the values in order with gaps between them, not that the list is short.
+
+**Continuous** data is measured. Weight, voltage, temperature. Between any two values there is always another: a parcel can weigh 4.5 kg or 4.56 kg or 4.567 kg. Only the precision of the instrument limits the digits.
+
+### Age: an easy one to put on the wrong side
+
+Age is usually recorded in completed whole years. An adult says they are 34, not 34.6. The column looks discrete: a list of integers.
+
+But age itself is the time since birth, and time flows continuously. A child of 2 years and 7 months is $2 + 7/12$, about 2.58 years old, and is recorded as 2. The whole numbers come from rounding down at recording, the same way a height stored to the nearest centimetre is still a measured height.
+
+Age is continuous.
+
+```figure
+age
+Discrete values sit at separate marks with gaps between them; continuous values fill the whole line.
+```
+
+## The four levels of measurement
+
+The categorical/numerical split asks what a column holds. The **level of measurement** asks a different question: what can be said when two of its values are compared?
+
+There are four levels. Each allows everything the level before allows, plus one more kind of comparison.
 
 ```figure
 ladder
-Each level allows what the level before it allows, and one more comparison: the new block. Ratio data allows all four.
+The four levels of measurement, from nominal, the lowest, in the first row to ratio, the highest, in the last. Each row adds one block: the new comparison.
 ```
 
-A second way to sort a column is by its **level of measurement**: what can be said when two of its values are compared. There are four, from nominal, the lowest, to ratio, the highest.
+### Nominal
 
-A **nominal** column holds categories with no order: gender, marital status, hair colour, religion, the party a person votes for. Two values can only be the same or different. An **ordinal** column holds categories with an order: health (poor, reasonable, good, excellent), product satisfaction (unsatisfied, neutral, satisfied), faculty rank (assistant professor, associate professor, professor), grades A, B, C, D and F, and medals (gold, silver, bronze). One value is above another, but the gaps are not measured: nothing says the step from gold to silver equals the step from silver to bronze. Nominal and ordinal data are the two kinds of categorical data.
+The lowest level. Values are categories with no order. Gender, marital status, hair colour, religion, party voted for.
 
-An **interval** column holds numbers on a scale with equal steps, so the difference between two values is an amount, but its zero is not a true zero: temperature in °C or °F. A **ratio** column has equal steps and a true zero: weight, height, length, age, salary. Interval and ratio data are the two levels of numerical data.
+Two values can only be compared as **same or different**. "Single" is not "married", and that is all you can say. Neither one is higher or lower.
 
-Each level also decides which of the three summaries make sense for a column, such as whether a mean can be taken at all. [The median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) puts this in a table, once all three are defined.
+### Ordinal
+
+Categories with an order, but the gaps between them are not measured. Nothing says that the step from gold to silver equals the step from silver to bronze.
+
+Examples:
+
+- Health: poor, reasonable, good, excellent.
+- Product satisfaction: unsatisfied, neutral, satisfied.
+- Faculty rank: assistant professor, associate professor, professor.
+- Grades: A, B, C, D, F.
+- Medals: gold, silver, bronze.
+- Pain score 0, 1, 2, 3: ordinal even though written in digits. A score of 2 means more pain than 1, but nothing says twice as much, and nothing says the step from 0 to 1 equals the step from 2 to 3.
+
+Together, nominal and ordinal are the two kinds of categorical data.
+
+### Interval
+
+Numbers on a scale with equal steps, so a difference is a meaningful amount. Temperature in degrees Celsius or Fahrenheit is interval data: the step from 10 °C to 20 °C is the same size as the step from 20 °C to 30 °C.
+
+The defining feature: zero is not a true zero. This is explained in its own section below.
+
+### Ratio
+
+Equal steps and a true zero. Weight, height, length, age, salary.
+
+Together, interval and ratio are the two levels that apply to numerical data.
+
+The level of measurement decides which summaries make sense, for example whether a [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) can be taken. The [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) post has a table showing which summary suits which level.
 
 ## Interval or ratio: what zero means
 
-Before looking at the figure, say what 0 kg of sugar in a jar means, and what 0 °C means for the water in a glass.
+What does 0 kg of sugar in a jar mean? And what does 0 °C mean for the water in a glass?
 
 ```figure
 zero
-On the temperature line, 0 °C and 0 °F are two different points partway along, and the same two temperatures give a ratio of 2 in one scale and 1.36 in the other. On the sugar line, zero is where the line starts, and 20 kg is twice 10 kg.
+Temperature: the zeros of Celsius and Fahrenheit fall at two different points, and the ratio 20 to 10 changes with the scale. Sugar: zero means none, and the ratio 20 to 10 is 2 in any unit.
 ```
 
-Interval and ratio data differ only in what zero means. Zero kilograms of sugar means there is no sugar, and a salary of zero means no pay at all: nothing is there. Water at 0 °C still has a temperature: zero on the Celsius scale is the point at which water freezes, chosen for convenience, and ice and winter air can be colder than that.
+Zero kilograms of sugar means no sugar. A salary of 0 means no pay at all. Nothing is there.
 
-A **true zero** is a zero that means none of the thing measured. A ratio scale has one. An interval scale has a zero that is only a point picked on the scale, and another scale for the same quantity can pick another point: 0 °F is about $-17.8$ °C. A zero that each scale puts in its own place cannot mean "no temperature".
+Water at 0 °C still has a temperature. Zero Celsius is the point where water freezes, chosen for convenience. Ice and winter air can be colder.
 
-The true zero decides whether "twice as much" means anything. On a ratio scale it does: 20 kg of sugar is twice 10 kg, and in grams the same amounts are 10,000 g and 20,000 g, still one twice the other. A salary of 60,000 rupees a month is twice one of 30,000, which is the rupee scale of [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) again. On an interval scale "twice" fails. 20 °C looks like twice 10 °C, but a Fahrenheit reading is $F = 1.8\,C + 32$, where $C$ is the Celsius reading, so the same two temperatures are 50 °F and 68 °F:
+A **true zero** is a zero that means none of the thing measured. A ratio scale has one. An interval scale does not: its zero is only a point picked on the scale. Another scale for the same quantity can pick another point. Zero degrees Fahrenheit is about $-17.8$ °C. A zero that each scale puts in its own place cannot mean "no temperature."
+
+### "Twice as much" works only on a ratio scale
+
+On a ratio scale, "twice as much" has a clear meaning. Twenty kilograms is twice ten kilograms. Measured in grams, that is 20,000 g and 10,000 g, still twice. A salary of 60,000 rupees a month is twice 30,000, as also discussed in the [types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) post. The reason: with a true zero, changing the unit only multiplies every value by one constant, and that constant cancels in a ratio.
+
+On an interval scale, the same reasoning fails. The conversion from Celsius to Fahrenheit is $F = 1.8\,C + 32$, where $C$ is the Celsius reading and $F$ is the Fahrenheit reading. Take 10 °C and 20 °C:
 
 $$
 \begin{aligned}
-20 \,/\, 10 &= 2 && \text{in } {}^\circ\text{C} \\
-68 \,/\, 50 &= 1.36 && \text{in } {}^\circ\text{F}
+10\text{ °C} &= 50\text{ °F} \\
+20\text{ °C} &= 68\text{ °F}
 \end{aligned}
 $$
 
-A ratio that changes with the scale is not a fact about the temperatures. Differences do survive the change: from 10 °C to 20 °C is a rise of 10 degrees Celsius, or 18 degrees Fahrenheit, and from 20 °C to 30 °C is the same 10, or the same 18. That is what an interval scale keeps: equal steps, so a difference is a real amount.
+Now compare their ratios on each scale:
 
-The zero also decides where a scale starts. Celsius readings go below zero, because its zero sits partway along: a winter night can be $-10$ °C. Weight, age and salary start at their true zero and never go below it. No jar holds a negative amount of sugar, no one is $-3$ years old, and no salary is less than nothing. Age is ratio for this reason: zero is the moment of birth, no time lived, and a person of 40 has lived twice as long as a person of 20. Temperature has a true zero too, absolute zero, the coldest there can be; measured from it in kelvin, temperature is ratio data, which [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) works through.
+$$
+\begin{aligned}
+20 \,/\, 10 &= 2
+  && \text{in } {}^\circ\text{C} \\
+68 \,/\, 50 &= 1.36
+  && \text{in } {}^\circ\text{F}
+\end{aligned}
+$$
 
-Java's time API draws the same line. An `Instant` is a point on the time line, counted from an agreed start in 1970, so twice an `Instant` means nothing and the class has no way to multiply one. A `Duration` is an amount of time with a true zero, and `multipliedBy(2)` gives a real `Duration`. `Duration.between` of two instants is a duration, in the same way as the difference of two temperatures is a rise in degrees. A `Duration` can also be negative, as a change in temperature can be a fall: the sign gives the direction, and zero still means no time at all.
+The ratio changes from 2 to 1.36 depending on which scale you use. The reason: the $+ 32$ in the conversion moves the zero, and unlike a pure multiplication, it does not cancel in a ratio. A ratio that changes with the scale is not a fact about the temperatures.
 
-## The whole picture
+### Differences survive the change
 
-Before looking, place the number of children in a family as discrete or continuous, and as interval or ratio.
+The $+ 32$ does cancel in a subtraction. From 10 °C to 20 °C is a rise of 10 Celsius degrees, which is 18 Fahrenheit degrees. From 20 °C to 30 °C is again a rise of 10 Celsius degrees, again 18 Fahrenheit degrees. Equal steps stay equal. That is what makes interval data useful: differences are real amounts, even when ratios are not.
+
+### Where the scale starts
+
+Celsius can go below zero. A winter night can be $-10$ °C. Zero is partway along the scale.
+
+Weight, age and salary start at their true zero and never go below it. No negative sugar in a jar. No one is $-3$ years old. No salary less than nothing. That is true of these particular quantities, not of every ratio quantity.
+
+Age is ratio: zero is the moment of birth, meaning no time lived. A person of 40 has lived twice as long as a person of 20.
+
+Temperature does have a true zero: absolute zero, the coldest possible limit. Measured from that point, in kelvin, temperature is ratio data. The [types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) post works this through. So the level of measurement belongs to the scale being used, not only to the quantity itself.
+
+### A parallel from the Java time API
+
+If you have worked with `java.time`, the interval/ratio distinction may already be familiar:
+
+- `Instant` marks a point on the timeline, counted from an agreed start in 1970. "Twice an Instant" means nothing, and the class has no method to multiply one. It behaves like interval data.
+- `Duration` is an amount of time, with a true zero. It has a `multipliedBy(2)` method that returns a real `Duration`. It behaves like ratio data.
+- `Duration.between` takes two instants and returns a duration, in the same way that the difference of two temperatures is a rise in degrees: an interval-scale quantity becomes a ratio-scale difference.
+- A `Duration` can be negative, just as a change in temperature can be a fall. The sign gives direction, but zero still means no time at all.
+
+## Both splits together
+
+How many children are in a family: discrete or continuous? Interval or ratio?
+
+It is counted, so discrete. Zero children means none, and four is twice two, so ratio. Discrete and ratio.
 
 ```figure
 whole
-The types of variable in one picture. Numerical data is sorted two ways at once, and every pairing occurs: the number of children is discrete and ratio.
+Categorical data is nominal or ordinal. Numerical data is sorted by two questions at once: discrete or continuous, and interval or ratio.
 ```
 
-The two splits of numerical data answer separate questions. Discrete or continuous asks how the values arise, by counting or by measuring. Interval or ratio asks what zero means. A tree that hangs interval and ratio below continuous alone leaves counts out, yet a count has a true zero: a family with 0 children has none, and 4 children is twice 2, so the number of children is discrete and ratio. A calendar year is discrete and interval: years are whole numbers counted from an agreed start, and the year 2000 is not twice the year 1000.
+The two splits of numerical data answer separate questions. Discrete or continuous asks how the values arise: by counting or by measuring. Interval or ratio asks what zero means. Every combination of the two occurs:
 
-Categorical data is always discrete ([Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) gives the reason), so that split is drawn only under numerical.
+- **Discrete and ratio.** Number of children. Zero means none, four is twice two.
+- **Discrete and interval.** Calendar year. Whole numbers counted from an agreed start. The year 2000 is not "twice" the year 1000.
+- **Continuous and interval.** Temperature in °C.
+- **Continuous and ratio.** Height, weight.
 
-## Sort eight variables
+A tree diagram that hangs interval and ratio below continuous alone would leave counts out. The grid above shows all four pairings.
 
-Give the type of each variable before opening the answers: categorical (nominal or ordinal), or numerical (discrete or continuous, and interval or ratio).
+Categorical data is always discrete (the [types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) post gives the reason), so the discrete/continuous split is drawn only under numerical data.
+
+## Numbers that are labels
+
+Consider a roll number, 1 through 100, one per student. The column looks discrete: clean integers in order. But the roll number only identifies the student. It is not something measured or counted about them. The digits are labels, so the column is nominal, like a phone number, however orderly the values look.
+
+A roll number should not be given to a model as a [feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). It says nothing about the student. The most a model could learn from it is how the numbers were handed out, such as alphabetical order.
+
+In database terms, the roll number is the primary key of the table. It is needed to find the row, and its values are never averaged.
+
+## Exercise: sort eight variables
+
+For each variable below, decide the type before looking at the answers. Is it categorical (nominal or ordinal), or numerical (discrete or continuous, and interval or ratio)?
 
 | Variable | Values |
-| --- | --- |
+|---|---|
 | 1. Type of vehicle owned | two wheeler, four wheeler |
 | 2. Product satisfaction | unsatisfied, neutral, fairly satisfied, satisfied |
 | 3. Magazines you subscribe to | 0, 1, 2, 3, 4 |
@@ -112,49 +239,54 @@ Give the type of each variable before opening the answers: categorical (nominal 
 | 8. Roll number | 1 to 100 |
 
 > **Answers.**
->
-> 1. Categorical, nominal. Owning a two wheeler does not rank a person below someone who owns a four wheeler. A study that did rank them, for example by price, would treat the column as ordinal: the level depends on whether the order means something for the question being asked.
-> 2. Categorical, ordinal. The answers have an order, but the gap between neutral and fairly satisfied is not measured.
-> 3. Numerical and discrete: the answers are counted, and there are only five of them. It is also ratio, since 0 magazines is none and 4 is twice 2.
-> 4. Numerical, continuous and ratio. A height of 0 inches would mean nobody is there, so zero is a true zero.
-> 5. Numerical, continuous and ratio, for the same reason: a weight of 0 means nothing is there.
-> 6. Numerical, continuous and interval: 0 °C and 0 °F are points chosen on each scale.
-> 7. Categorical, nominal. The digits name a line, and arithmetic on them means nothing.
-> 8. Nominal, used only to identify a row: see the next section.
+> 1. Categorical, nominal. A two wheeler does not rank its owner below the owner of a four wheeler. A study that did rank them, for example by price, would treat it as ordinal: the level depends on whether the order means something for the question asked.
+> 2. Categorical, ordinal. The values are ordered (unsatisfied, neutral, fairly satisfied, satisfied), but the gap from neutral to fairly satisfied is not measured.
+> 3. Numerical, discrete, ratio. Counted, with only five possible answers here. Zero magazines is none, four is twice two.
+> 4. Numerical, continuous, ratio. Zero inches would mean nobody is there: a true zero.
+> 5. Numerical, continuous, ratio. Zero kilograms means nothing is there.
+> 6. Numerical, continuous, interval. Zero degrees Celsius and zero degrees Fahrenheit are points chosen on each scale, not a true zero.
+> 7. Categorical, nominal. The digits name a line; arithmetic on them means nothing.
+> 8. Categorical, nominal. It only identifies a row, as explained above.
 
-## Numbers that are labels
+## Symbols
 
-A roll number looks like discrete data: 1, 2, 3 and so on up to 100, one per student. It appears in a data set as a column, one value per record, but it only identifies the record and is not part of what was measured. Its digits are labels, so like the phone number it is nominal, however orderly it looks.
-
-A roll number is never given to a model as a feature. It says nothing about a student, and the most a model could learn from it is how the numbers were handed out, such as in alphabetical order. In database terms it is the primary key of the table: it is needed to find the row, and its values are never averaged.
+| Symbol | How to say it, and what it means |
+|---|---|
+| $C$ | "C": a temperature reading in degrees Celsius |
+| $F$ | "F": the same temperature in degrees Fahrenheit |
 
 ## What to remember
 
-- Categorical data names a group; numerical data is a number of something. Digits alone do not make a column numerical: phone numbers and roll numbers are labels, so nominal.
-- Discrete data is counted and continuous data is measured. The test for discrete is that the values can be counted out, and there need be no largest value.
-- Age is continuous and ratio, though it is usually recorded in whole years.
-- Nominal allows same or different, ordinal adds an order, interval adds equal steps so differences are amounts, and ratio adds a true zero so ratios mean something.
-- A true zero means none of the thing measured, as 0 kg of sugar does. 0 °C is a point chosen on the scale. Weight, age and salary start at zero and never go below it.
-- "Twice as much" works only on a ratio scale: 20 °C and 10 °C are 68 °F and 50 °F.
-- Discrete or continuous and interval or ratio are separate questions: a count is discrete and ratio.
+- Categorical names a group, numerical is a number of something. Digits alone do not make a column numerical: phone numbers and roll numbers are labels, so nominal.
+- Categorical data can be summarised by a proportion: part divided by whole. Seven of 70 is 0.1.
+- Discrete is counted, continuous is measured. Discrete values can be listed one by one, with no largest value needed.
+- Age is continuous and ratio, though usually recorded in whole years.
+- Nominal: same or different. Ordinal adds order. Interval adds equal steps, so differences are amounts. Ratio adds a true zero, so ratios mean something.
+- True zero means none of the thing measured. Zero kg of sugar is none. Zero °C is a chosen point. Weight, age and salary never go below zero.
+- "Twice as much" works only on a ratio scale: 20 °C and 10 °C are 68 °F and 50 °F, and the ratio changes from 2 to 1.36.
+- Discrete or continuous, interval or ratio: separate questions. A count such as the number of children is discrete and ratio.
 
 ## Test yourself
 
-1. Give the type of each: the number of failed sign-ins in an hour; the time a web request takes, in milliseconds; T-shirt size (S, M, L, XL); the year a car was made.
-2. A city was 5 °C on Monday and 25 °C on Tuesday. Work out both in °F with $F = 1.8\,C + 32$, and the ratio of Tuesday to Monday on each scale. Was Tuesday five times as hot? What can be said correctly?
+1. Give the type of each: failed sign-ins to a server in one hour. Time a web request takes, in milliseconds. T-shirt size (S, M, L, XL). Year a car was made. And then: what about the age of that car?
+
+2. A city records 5 °C on Monday and 25 °C on Tuesday. Convert both to Fahrenheit using $F = 1.8\,C + 32$, and find the ratio of Tuesday to Monday on each scale. Is Tuesday five times as hot? What can be said correctly?
+
 3. Find the error: "Salary is interval data, because salaries can be drawn on a line running from minus infinity to plus infinity, like temperatures."
+
 4. Find the error: "A survey records ages as 21, 34, 22 and 45. They are all whole numbers, so age is discrete."
-5. Build an example from your own work: one column that is discrete and ratio, and one that is continuous and interval.
-6. Draw from memory the temperature line with 10 °C and 20 °C marked, their Fahrenheit values under them and the place of 0 °F, and beside it the sugar line with 10 kg and 20 kg.
+
+5. From your own work, name one column that is discrete and ratio, and one that is continuous and interval.
+
+6. Draw from memory: a temperature line with 10 °C and 20 °C, the Fahrenheit values underneath them, and the place where 0 °F falls. Beside it, a sugar line with 10 kg and 20 kg starting from zero.
 
 > **Answers.**
->
-> 1. Failed sign-ins in an hour: discrete and ratio, since 0 means none and 6 is twice 3. Request time: continuous and ratio, since 0 ms means no time taken. T-shirt size: categorical, ordinal. Year made: discrete and interval, because years are counted from an agreed start; the age of the car, the time since it was made, is ratio.
-> 2. Monday is $1.8 \times 5 + 32 = 41$ °F and Tuesday is $1.8 \times 25 + 32 = 77$ °F. The ratio is $25 / 5 = 5$ in Celsius and $77 / 41 \approx 1.88$ in Fahrenheit, so "five times as hot" depends on the scale and means nothing. What can be said is that Tuesday was 20 degrees Celsius, or 36 degrees Fahrenheit, warmer: differences are real amounts on an interval scale.
-> 3. A salary of 0 is no pay, a true zero, so salary is ratio data, and a salary of 60,000 is twice one of 30,000. Salary starts at zero and does not go below it. Interval data such as Celsius can go below zero, because its zero is only a point on the scale.
-> 4. The values are whole numbers because ages are rounded down to completed years when they are recorded. Age itself is the time since birth, which is measured, so it is continuous, and ratio, since 0 means no time lived.
-> 5. One answer: the number of requests a server handles in a minute is discrete and ratio. The temperature of a CPU in °C is continuous and interval.
-> 6. The temperature line runs from below 0 °C to above 20 °C; 10 °C sits over 50 °F and 20 °C over 68 °F, and 0 °F lies to the left of 0 °C, at about $-17.8$ °C. The sugar line starts at 0 kg, and the bar for 20 kg is twice the bar for 10 kg.
+> 1. Failed sign-ins: numerical, discrete, ratio. Zero means none, and six is twice three. Request time: numerical, continuous, ratio. Zero milliseconds is no time taken. T-shirt size: categorical, ordinal. Year made: numerical, discrete, interval, counted from an agreed start. The age of the car, the time since it was made, is continuous and ratio.
+> 2. Monday: $1.8 \times 5 + 32 = 41$ °F. Tuesday: $1.8 \times 25 + 32 = 77$ °F. Ratios: $25 / 5 = 5$ in Celsius, $77 / 41 \approx 1.88$ in Fahrenheit. The ratio depends on the scale, so "five times as hot" means nothing. What can be said correctly: Tuesday was warmer by 20 Celsius degrees, or equivalently 36 Fahrenheit degrees.
+> 3. A salary of zero means no pay at all, a true zero, so salary is ratio, not interval. 60,000 is twice 30,000, a meaningful statement. Salary starts at zero and does not go below it. Celsius can go below zero because its zero is only a point on the scale.
+> 4. The ages are whole numbers because they were rounded down to completed years at recording. Age itself is time since birth, which is measured, so it is continuous. It is also ratio, since zero means no time lived.
+> 5. For example: requests a server handles in a minute (discrete, ratio). Temperature of a CPU in °C (continuous, interval).
+> 6. The temperature line runs from below 0 °C to above 20 °C. 10 °C sits over 50 °F, 20 °C sits over 68 °F. 0 °F falls to the left of 0 °C, at about $-17.8$ °C. The sugar line starts at 0 kg, and the 20 kg bar is twice the length of the 10 kg bar.
 
 ## Figures
 
