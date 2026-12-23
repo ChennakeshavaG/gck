@@ -272,7 +272,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-statistical-methods/week-07/05-the-normal-approximation-to-the-binomial
 - [ ] introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics
 - [ ] introduction-to-statistical-methods/week-07: week page and link check
-- [ ] introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean
+- [x] introduction-to-statistical-methods/week-08/01-the-sampling-distribution-of-the-mean
 - [ ] introduction-to-statistical-methods/week-08/02-the-central-limit-theorem
 - [ ] introduction-to-statistical-methods/week-08/03-probabilities-for-a-sample-mean
 - [ ] introduction-to-statistical-methods/week-08/04-the-sampling-distribution-of-a-proportion
