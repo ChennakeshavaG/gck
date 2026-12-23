@@ -1,134 +1,172 @@
 ---
-title: "[Draft] Random variables: a number for every outcome"
+title: "Random variables: a number for every outcome"
 date: 2026-11-28
-description: "What a random variable is: a rule that gives each outcome of a random experiment exactly one number. Worked on a die, a coin and two dice, with discrete and continuous random variables, and how a random variable differs from its probability distribution."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "What a random variable is, how it assigns one number to every outcome of an experiment, and how that differs from a distribution. Discrete and continuous variables, with two dice worked through five different ways."
 ---
 
-Probability so far has been given to events, which are sets of outcomes such as "an even face" or "a sum above 8" ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). The statistics of weeks 1 and 2 works with numbers: a mean, a spread and a shape need values on an axis. A **random variable** joins the two. It gives each outcome of a random experiment a number, so the probabilities of the outcomes become probabilities of numbers, which can be drawn as bars, averaged and compared. Machine learning relies on the idea throughout: each column of a data set holds the values of one random variable, and the statement that the rows come from one distribution, in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), is a statement about random variables. Probability distributions, the subject of [the next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/), start here.
+So far, probability has been about events: sets of outcomes like "an even face" or "a sum above 8." We built those from [sample spaces and outcomes](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), and we counted them on [a grid of 36 pairs](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/). That is enough to find the probability of any event, but it is not enough to do much else with the results. A [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) needs numbers. A bar chart needs an axis. A spread needs something to spread along.
+
+The trouble is that outcomes are often not numbers. A coin gives heads or tails. Two dice give a pair of faces, not a single value. To draw bars, compute averages, or compare experiments, we need a way to turn every outcome into a number. That is what a random variable does.
+
+In machine learning, the connection is direct: pick a row at random from a table, and each numeric column is a random variable. The statement that [rows come from one distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) is a statement about random variables. [Probability distributions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/), which we meet in the next post, start from here.
 
 ## A number for every outcome
 
-Outcomes are often not numbers. A coin gives heads or tails, and two dice give a pair of faces. Before an average or a bar chart can be made, each outcome needs a number. The figure shows three ways of giving them, one experiment per row.
+The idea is simple: give every outcome a number.
+
+Consider three experiments. Roll one die: the six faces are already numbers, so the simplest choice is to let face 1 be 1, face 2 be 2, and so on up to face 6 being 6. Flip a coin: heads and tails are not numbers, so we choose some, say heads gets 0 and tails gets 1. Roll two dice: there are 36 outcomes (pairs of faces), and one choice is to number them 1 through 36. Notice that (1,2) and (2,1) are different outcomes, first die 1 with second die 2 versus first die 2 with second die 1, so they get different numbers in this numbering.
 
 ```figure
 maps
-Three random variables. Each box is an outcome, and each arrow takes it to its number. The two filled pairs, (1,2) and (2,1), are different outcomes, so they get different numbers.
+Three random variables as arrows from outcomes to numbers. The two filled pairs, (1,2) and (2,1), are different outcomes and get different numbers
 ```
 
-A die's outcomes are already numbers, so the simplest choice gives each face its own value: face 1 gets 1, and so on up to 6. A coin's outcomes are not numbers, so numbers are chosen for them: here 0 for heads and 1 for tails. Two dice have 36 outcomes, and one choice is to number the pairs from 1 to 36.
-
-Not every rule that hands out numbers will do. Each outcome must get a number, and only one.
+Would every rule that hands out numbers work? No. Two things can go wrong.
 
 ```figure
 notrv
-Two rules that are not random variables. The first leaves face 6 without a number. The second gives heads two numbers, so a throw that lands heads has no single value.
+Two rules that are not random variables. The filled outcome is the one that breaks the rule
 ```
 
-A **random variable** is a variable that takes a number for each outcome of a random experiment, with one, and only one, number assigned to each outcome. An outcome is also called a sample point, an element of the sample space $S$. In mathematical language, a random variable is a function whose domain is the sample space and whose values are real numbers:
+In the first broken rule, face 6 is left without a number. In the second, heads gets both 0 and 1, so a toss that lands heads has no single value. A valid rule must give every outcome a number, and only one number.
+
+A **random variable** is a variable that takes a number for each outcome of a random experiment, one and only one number per outcome. Each outcome is also called a **sample point**: an element of the sample space $S$, the [set of all outcomes](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/).
+
+In mathematical language, a random variable is a function whose domain is the sample space and whose values are real numbers:
 
 $$
 X : S \to \mathbb{R}
 $$
 
-Here $X$ is the random variable, $S$ the sample space, $\mathbb{R}$ the set of real numbers, and the arrow reads "takes each element of $S$ to an element of $\mathbb{R}$". A function gives each input exactly one output, which is the "one, and only one" of the definition. Two outcomes may share a number, as later examples show; one outcome may not have two.
+$X$ is the random variable. $S$ is the sample space. $\mathbb{R}$ is the set of real numbers. The arrow means: takes each element of $S$ to an element of $\mathbb{R}$.
 
-A random variable is written with a capital letter, usually $X$, and a value it takes with the small letter, $x$. So $X = x$ reads "$X$ takes the value $x$". For the die, $X = 3$ when face 3 comes up.
+A function gives each input exactly one output, which is exactly the "one and only one" rule. Two outcomes may share the same number, but one outcome may not receive two. And not every real number has to be used: the die uses only six of them.
 
-In Java terms, a random variable is a method such as `double x(Outcome o)`. The method is fixed and has nothing random in it; what is random is which outcome is passed in. So the number is not known until the experiment has run, and that is the sense in which the variable is random.
+The convention is to write a random variable with a capital letter, usually $X$, and a value it takes with the matching small letter $x$. The expression $X = x$ reads "X takes the value x." For the die, $X = 3$ when face 3 comes up.
+
+If you think in Java terms, a random variable is like a method `double x(Outcome o)`. The method itself is fixed; nothing random happens inside it, and the same outcome always produces the same number. What is random is which outcome gets passed in. The number is unknown until the experiment has run, and that is the sense in which the variable is "random."
 
 ## Two dice: 36 outcomes
 
-Before reading on, count the outcomes when two dice are thrown, and so how many numbers a random variable that numbers them needs.
+When two dice are thrown, how many outcomes are there, and how many numbers does a numbering need?
 
-Each of the 6 faces of the first die can come with each of the 6 faces of the second, so there are $6 \times 6 = 36$ outcomes. Counting with powers of 2 fits coins, which have two outcomes each: $n$ coins give $2^n$ outcomes. A die has six faces, so $n$ dice give $6^n$, and two dice give $6^2 = 36$.
+Each of the 6 faces of the first die can appear with each of the 6 faces of the second: $6 \times 6 = 36$ outcomes. (The formula $2^n$ is for $n$ coins, each with two outcomes. For $n$ dice it is $6^n$. Two dice: $6^2 = 36$.) Order matters: (1,2) means first die 1 and second die 2, while (2,1) means first die 2 and second die 1. These are two different outcomes, as you can see in the [grid of 36 pairs](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/).
 
-The order of the dice matters. In $(1, 2)$ the first die shows 1 and the second shows 2; in $(2, 1)$ it is the other way round. They are two outcomes, as in the grid of [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/), and a random variable that numbers the pairs gives them two numbers.
+One way to number the 36 pairs is to sort them by their sum, and within each sum by the first die: (1,1) is 1, (1,2) is 2, (2,1) is 3, (1,3) is 4, (2,2) is 5, (3,1) is 6, and so on up to (6,6) is 36. Any order works. You need not start at 1: 100 through 135 would also be a valid random variable. When outcomes can be listed, any assignment of one number to each outcome qualifies. Numbers used this way are only names.
 
-The pairs can be numbered in any order. Going through them by their sum, and within one sum by the first die, gives $(1, 1)$ the number 1, then $(1, 2)$ 2, $(2, 1)$ 3, $(1, 3)$ 4, $(2, 2)$ 5, $(3, 1)$ 6, and so on until $(6, 6)$ gets 36. The numbers need not start at 1. They could run from 100 to 135: any assignment of one number to each outcome is a random variable, and these numbers are only names.
+The more useful random variables are ones where the number means something. On the same 36 outcomes, consider:
 
-A numbering of the pairs carries no meaning about the dice. The useful random variables give each outcome a number that means something:
+- The **sum** of the two faces: values 2 through 12.
+- The **larger** of the two faces: values 1 through 6 (when both show the same face, that face is the larger).
+- The **number of sixes**: values 0, 1, or 2.
+- The **face of the first die**: values 1 through 6.
 
-- the sum of the two faces, from 2 to 12;
-- the larger of the two faces, from 1 to 6;
-- the number of sixes, 0, 1 or 2;
-- the face of the first die, from 1 to 6.
+Each of these is a different function on the same 36 outcomes. In each one, several outcomes share a value: for example, six pairs have the sum 7.
 
-Each is a different function on the same 36 outcomes, and in each, several outcomes share a value: six pairs have the sum 7. The three phone calls of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) are another case. Recording how many of the three were voice calls turns the eight outcomes into the values 0 to 3, which is a random variable on that sample space.
+For another experiment, take three phone calls, each either voice or data, giving [8 outcomes](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/). The number of voice calls is a random variable with values 0, 1, 2, or 3.
 
 ## Discrete and continuous
 
+A **discrete random variable** takes a countable number of values. Countable means the values can be listed one after another, even if the list never ends. Examples: steps to the top of a tower; heads in two tosses, which can be 0, 1, or 2.
+
+The values are often whole numbers, but they do not have to be. Marks given in halves, 0, 0.5, 1, 1.5, ..., 5, can be listed, so that variable is discrete. The test is whether you can list the values, not whether they are whole numbers.
+
+All of the variables above (the die, the coin, the two-dice examples, the phone calls) are discrete.
+
+A **continuous random variable** can take any value in an interval of the number line: weight, height, temperature, a length of time. Height, say anywhere from 150 cm to 200 cm, fills the whole stretch with no gaps. The values cannot be listed.
+
 ```figure
 kinds
-The values three random variables can take. The first two are separate points that can be listed. The third is a whole stretch of the number line, where a single value has probability 0 and an interval has a probability above 0.
+Possible values on three number lines. The first two are separate points. The third is a whole stretch, where exactly 160 has probability 0 and the filled part, 170 to 180, has a probability above 0
 ```
 
-A **discrete random variable** takes a countable number of values: values that can be listed one after another, even if the list never ends. The number of steps to the top of a tower and the number of heads when two coins are tossed (0, 1 or 2) are discrete. The values are usually whole numbers, but they need not be: marks given in halves, 0, 0.5, 1 and so on up to 5, can be listed, so they are discrete too. What makes a random variable discrete is that its values can be listed. Every random variable so far, on the die, the coin and two dice, is discrete.
+What changes when a variable is continuous: one exact value, like height exactly 160 cm, has probability 0. Probabilities belong to intervals, like 170 cm to 180 cm. For a discrete variable, single values carry the probability.
 
-A **continuous random variable** can take any value in an interval of the number line: weight, height, temperature, a length of time. A person's height can be any value in a range such as 150 cm to 200 cm, filling the whole stretch with no gaps, so the values cannot be listed. This changes how probability works. The probability of one exact value, such as a height of exactly 160 cm, is 0, and probabilities belong to intervals, such as a height from 170 cm to 180 cm. Continuous random variables need more tools and come later; until then, every random variable is discrete.
+Continuous random variables need more tools, which get [their own post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-06/03-continuous-random-variables-and-density/). Until then, every random variable here is discrete.
 
-The words are those of [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/), where a column of a table is discrete or continuous in the same sense. A column holds the values one random variable took, one value per row.
+The same words, discrete and continuous, with the same meaning, describe the [columns of a data table](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/). A column holds the values one random variable took, one per row.
 
 ## A random variable and its distribution
 
-One die is thrown and $X$ is the face. Before reading on, give $P(X = 1)$.
+One fair die, $X$ = the face shown. What is $P(X = 1)$?
 
-Face 1 is one of six equally likely faces, so $P(X = 1) = \frac{1}{6}$. The same holds for every face, from $P(X = 2) = \frac{1}{6}$ up to $P(X = 6) = \frac{1}{6}$. Two other answers come easily and are wrong. $\frac{1}{36}$ is the probability of one pair of faces when two dice are thrown, and only one die is thrown here. 1 is the value $X$ takes, not its probability.
+One face out of six equally likely faces: $P(X = 1) = \frac{1}{6}$. The same for every face, up to $P(X = 6) = \frac{1}{6}$.
 
-These six probabilities make up the **probability distribution** of $X$: each value $X$ can take, with its probability, written $P(X = x)$ or $p(x)$. A distribution was first met in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), as the values a random quantity can take and how likely each one is. A random variable is that random quantity, defined exactly.
+Two wrong answers are tempting here. The first is $\frac{1}{36}$: that is the probability of one pair when rolling two dice, but here there is only one die. The second is 1: that is the value $X$ takes, not its probability.
+
+The **probability distribution** of a discrete random variable $X$ is each value $X$ can take, together with its probability. It is written $P(X = x)$, also $p(x)$ or $f(x)$; the next posts use $f(x)$.
+
+We have met [distributions before](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/): the values a random quantity can take and how likely each one is. A random variable is that random quantity, defined exactly.
+
+For the coin, the random variable says which number each outcome gets: heads gets 0, tails gets 1. The distribution says how likely each number is: for a fair coin, $P(X = 0) = \frac{1}{2}$ and $P(X = 1) = \frac{1}{2}$.
 
 ```figure
 rvdist
-The coin in two rows. The top row is the random variable, which takes each outcome to a number. The bottom row is its distribution, which gives each number a probability.
+A coin, with the random variable above and its distribution below
 ```
 
-The random variable and its distribution answer different questions. The random variable says which number each outcome gets: heads 0, tails 1. The distribution says how likely each number is: $P(X = 0) = \frac{1}{2}$ and $P(X = 1) = \frac{1}{2}$ for a fair coin. Choosing other numbers changes the random variable. A coin weighted towards heads changes the distribution and leaves the random variable as it was.
+These are two different questions. Change the numbers the sides are given (say, heads gets 5, tails gets 10) and the random variable changes. Weight the coin towards heads (keeping heads as 0, tails as 1) and the distribution changes, but the random variable stays as it was.
+
+Here is a subtler point: two different random variables can have the same distribution. Roll two fair dice. Let $X$ be the face of the first die and $Y$ the face of the second. Each takes the values 1 through 6, each with probability $\frac{1}{6}$. Their distributions are identical. Yet on the outcome (1,2), $X$ gives 1 and $Y$ gives 2. They are different functions that happen to produce the same probability pattern.
 
 ## What X = 1 means
 
-$X = 1$ is an event: the set of outcomes that $X$ takes to 1. Written out,
+The notation $X = x$ is an event: the set of all outcomes that $X$ maps to the value $x$.
 
 $$
 \begin{aligned}
 &P(X = x) \\
-&= P(\{\, s \in S : X(s) = x \,\})
+&= P(\{\, s \in S
+  : X(s) = x \,\})
 \end{aligned}
 $$
 
-where $s$ is an outcome, $X(s)$ is the number $X$ gives it, and the braces collect every outcome whose number is $x$. So "the probability that $X$ is 1" is the probability of the outcomes labelled 1.
+Here $s$ is an outcome, and $X(s)$ is the number $X$ gives it. The braces collect every outcome whose number equals $x$. So "the probability that $X$ is 1" means the probability of the set of outcomes that are labelled 1.
 
-For one die, $X = 1$ is face 1, and it says nothing about a second die. For two dice with the pairs numbered 1 to 36, $X = 1$ is the single pair $(1, 1)$, so asking for $P(X = 1)$ is another way of asking for the probability of $(1, 1)$. When several outcomes share a value, the event holds all of them: for the sum of two dice, $X = 7$ holds six pairs.
+For one die, $X = 1$ is the event containing just face 1. It says nothing about a second die.
 
-Each outcome gets exactly one number, so the events $X = 1$, $X = 2$ and so on have no outcome in common, and between them they hold every outcome. That is why the probabilities of a distribution add up to 1, one of the two conditions in [Discrete probability distributions, and the expected value](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/).
+For two dice with pairs numbered 1 to 36, $X = 1$ is the single pair (1,1). $P(X = 1)$ is another way of asking for the probability of (1,1).
+
+When several outcomes share a value, the event holds all of them. For the sum of two dice, $X = 7$ contains six pairs: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).
+
+Because each outcome has exactly one number, the events $X = 1$, $X = 2$, $X = 3$, ... share no outcome, and between them they hold every outcome. That is why the probabilities of a discrete distribution add to 1, one of the two conditions discussed in the [next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/).
 
 ## Two dice and a coin, worked
 
-With the pairs numbered by their sum, as above, $X = 1$ is the pair $(1, 1)$. Before reading on, decide whether $P(X = 1)$ is $\frac{1}{36}$ or $\frac{6}{36}$.
+Suppose two dice are rolled and the pairs are numbered by their sum (as described earlier). Both dice are fair, so all 36 pairs are equally likely. The event $X = 1$ is the single pair (1,1).
+
+Is $P(X = 1)$ equal to $\frac{1}{36}$ or $\frac{6}{36}$?
 
 ```figure
 onecell
-Two events on the 36 outcomes of two dice. X = 1 is one cell, the pair (1,1). The event that the first die shows 1 is a whole column of six cells.
+One cell against a column of six in the grid of two dice
 ```
 
 $$
-P(X = 1) = P(\{(1, 1)\}) = \tfrac{1}{36}
+P(X = 1)
+  = P(\{(1, 1)\})
+  = \tfrac{1}{36}
 $$
 
-$\frac{6}{36}$ is the probability of a different event, that the first die shows 1: six of the 36 pairs start with 1. $X = 1$ does not count ones. It is the name given to the outcome $(1, 1)$, where the first die shows 1 and the second die shows 1, so its probability is that of one cell.
+The answer $\frac{6}{36}$ belongs to a different event: the first die shows 1. Six of the 36 pairs start with 1, so that event fills a column of six cells. But $X = 1$ does not count ones. It is the name given to the outcome (1,1), first die 1 and second die 1, so it fills one cell.
 
-The coin works the same way. If tails is given 1 and heads 0, $P(X = 1)$ is the probability of tails and $P(X = 0)$ the probability of heads, $\frac{1}{2}$ each for a fair coin.
+For the coin, with tails mapped to 1 and heads to 0: $P(X = 1)$ is the probability of tails, and $P(X = 0)$ is the probability of heads. For a fair coin, $\frac{1}{2}$ each.
 
 ## The sum of two dice
 
-The sum of the two faces was met as a random variable, without the name, in Example 2 of [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/). There $X$ already stood for the sum, and $P(X = 2) = \frac{1}{36}$ was found by counting cells. Its eleven probabilities, drawn there as bars, were the distribution of a random variable. The figure below redraws that post's grid and bars.
+The sum of two dice was already treated as a random variable in [Example 2 of the two-dice post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/): $X$ stood for the sum, $P(X = 2) = \frac{1}{36}$ was found by counting cells in the grid, and the eleven probabilities shown as a table and bar chart there were the distribution of $X$.
 
 ```figure
 sumgrid
-Top: the sum X in each of the 36 cells, with the six cells of the event X = 7 filled. Bottom: the distribution of X, each bar as tall as the number of cells with that sum.
+Grid of sums in 36 cells, with the event X = 7 filled, and bars for each value
 ```
 
-$X = 7$ is the event of six pairs, $(1, 6)$, $(2, 5)$, $(3, 4)$, $(4, 3)$, $(5, 2)$ and $(6, 1)$, so $P(X = 7) = \frac{6}{36} = \frac{1}{6}$. Each bar of the chart is one event $X = x$, and its height is the number of cells in it.
+The event $X = 7$ consists of the pairs (1,6), (2,5), (3,4), (4,3), (5,2), and (6,1). That is 6 cells out of 36, so $P(X = 7) = \frac{6}{36} = \frac{1}{6}$. Each bar in the chart represents one event $X = x$, and its height is the number of cells in that event, out of 36.
 
-Other rules on the same 36 cells give other distributions. The demo shows each rule on the grid, with its bars, all drawn on one fixed scale so that their heights can be compared from rule to rule. Before tapping, predict which rule puts the most probability on a single value.
+Different rules applied to the same 36 cells produce different distributions. The demo below lets you switch between five rules: sum, larger face, number of sixes, first die, and pair number. The grid shows each cell's number, shaded by its value, and the bars underneath show $P(X = x)$ on a fixed scale so you can compare the shapes across rules. It starts on the sum.
+
+Before trying the demo: which of the five rules puts the most probability on a single value?
 
 ```js canvas title="Choose the random variable" size=340x510 hide-code
 // Two dice give 36 outcomes, drawn as a 6 by 6 grid: first die across,
@@ -314,48 +352,76 @@ addListener(canvas, 'touchstart', press);
 draw();
 ```
 
-Counting the cells for each value gives these, each count out of 36:
+Counting the cells for each value gives this table. Each count is out of 36.
 
 | $X$ | Values | Cells per value |
-| --- | --- | --- |
+|---|---|---|
 | pair number | 1 to 36 | 1 each |
 | sum | 2 to 12 | 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1 |
 | larger face | 1 to 6 | 1, 3, 5, 7, 9, 11 |
-| number of sixes | 0, 1, 2 | 25, 10, 1 |
+| sixes | 0, 1, 2 | 25, 10, 1 |
 | first die | 1 to 6 | 6 each |
 
-The 36 outcomes and their probabilities stay the same for every rule; the bars follow from the rule. The number of sixes puts $\frac{25}{36}$ on the value 0, since 25 pairs have no six. The pair number and the first die spread the probability evenly over their values, and the sum and the larger face pile it up towards the middle or towards the top.
+The answer is the number of sixes: $\frac{25}{36}$ on the value 0. Twenty-five of the 36 pairs contain no six at all, because the five non-six faces of each die give $5 \times 5 = 25$ combinations.
+
+The 36 outcomes and their probabilities (each $\frac{1}{36}$) never change. What changes from rule to rule is how those outcomes are grouped. The pair number and first die spread probability evenly across their values. The sum piles it up in the middle. The larger face piles it up towards the top.
 
 ## The features were random variables
 
-The features $X_1, \dots, X_n$ and the class $Y$ of [Why Naive Bayes assumes conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) are random variables, each taking the value 0 or 1. The table counted there for each class, a probability for every combination of the features' values, is the joint distribution of the features in the class, as that post calls it. [Conditional independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) already read $X = x_i$ as "$X$ takes the value $x_i$", in the same notation.
+The features $X_1, \dots, X_n$ and class $Y$ in the [Naive Bayes post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/01-why-naive-bayes-assumes-conditional-independence/) were random variables, each taking the value 0 or 1. The experiment is: pick a row at random. For each class, a full table needs a probability for every combination of feature values. Those probabilities are the joint distribution of the features in that class (defined in that post).
+
+The [conditional independence post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/05-conditional-independence/) already read $X = x_i$ as "$X$ takes the value $x_i$," the same notation we have been using here.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|---|---|
+| $S$ | "S", the sample space, all outcomes |
+| $s$ | "s", one outcome |
+| $\mathbb{R}$ | "R", the real numbers |
+| $X$ | "X", a random variable (capital) |
+| $x$ | "x", a value it takes (small) |
+| $X : S \to \mathbb{R}$ | "X from S to R", a function giving each outcome a real number |
+| $X(s)$ | "X of s", the number given to outcome $s$ |
+| $X = x$ | "X takes the value x", an event |
+| $P(X = x)$ | "probability that X takes the value x" |
 
 ## What to remember
 
-- A random variable gives each outcome of a random experiment one, and only one, number. It is a function from the sample space to the real numbers.
-- Capital $X$ is the random variable and small $x$ a value it takes. $X = x$ is the event made of every outcome that gets the number $x$.
-- Outcomes that are not numbers, such as heads and tails or pairs of faces, are given numbers. Any numbering is a random variable; the useful ones mean something, such as the sum.
-- $n$ dice have $6^n$ outcomes, and $(1, 2)$ and $(2, 1)$ are different outcomes.
-- A discrete random variable has values that can be listed. A continuous one takes any value in an interval, and one exact value has probability 0.
-- The random variable says which number each outcome gets. Its distribution, $P(X = x)$, says how likely each number is.
+- A random variable assigns one and only one number to each outcome. It is a function from the sample space to the real numbers.
+- Capital $X$ is the random variable, small $x$ is a value. $X = x$ is the event containing every outcome that gets $x$.
+- Outcomes that are not numbers are given numbers. Any numbering of listed outcomes will do; useful ones mean something, like the sum.
+- For $n$ dice there are $6^n$ outcomes. (1,2) and (2,1) are different.
+- Discrete means the values can be listed. Continuous means any value in an interval is possible, and one exact value has probability 0.
+- The random variable says which number each outcome gets. The distribution $P(X = x)$ says how likely each number is.
 
 ## Test yourself
 
-1. Three coins are tossed and $X$ is the number of heads. List the 8 outcomes with the value of $X$ for each, then give $P(X = x)$ for every value.
+1. Three fair coins are tossed, and $X$ = number of heads. List all 8 outcomes with their value of $X$, then give $P(X = x)$ for every value.
+
 2. Find the error: "The sum of two dice takes 11 values, so $P(X = 4) = \frac{1}{11}$."
-3. Discrete or continuous: (a) the number of failed sign-ins to an account in an hour; (b) the time a server takes to answer one request; (c) a film's rating in half stars, from 0.5 to 5.
-4. Two dice are thrown and $X$ is the larger face. List the pairs with $X = 3$ and give $P(X = 3)$. Then give $P(X = 6)$.
-5. $Y$ is the number of sixes on two dice. Write "at least one die shows 6" as an event about $Y$ and find its probability. Compare it with question 2 of the Test yourself in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/).
-6. Sketch the coin's random variable and its distribution from memory, as two rows, with every number written in.
+
+3. Discrete or continuous? (a) Failed sign-ins to an account in one hour. (b) Time a server takes to answer one request. (c) A film's rating in half stars, 0.5 to 5.
+
+4. Two fair dice, $X$ = larger face. List every pair with $X = 3$, give $P(X = 3)$, then give $P(X = 6)$.
+
+5. Two fair dice, $Y$ = number of sixes. Write "at least one die shows 6" as an event in terms of $Y$, find its probability, and compare with [question 2 of the two-dice Test yourself](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/).
+
+6. From memory: sketch a fair coin's random variable and its distribution as two rows, with every number written in.
 
 > **Answers.**
 >
-> 1. HHH gives 3; HHT, HTH and THH give 2; HTT, THT and TTH give 1; TTT gives 0. So $P(X = 0) = \frac{1}{8}$, $P(X = 1) = \frac{3}{8}$, $P(X = 2) = \frac{3}{8}$ and $P(X = 3) = \frac{1}{8}$, which add up to 1.
-> 2. The 11 sums are not equally likely; the 36 pairs are. Sum 4 comes from $(1, 3)$, $(2, 2)$ and $(3, 1)$, so $P(X = 4) = \frac{3}{36} = \frac{1}{12}$.
-> 3. (a) Discrete: 0, 1, 2 and so on. (b) Continuous: any time in an interval. (c) Discrete: ten values that can be listed, though not all are whole numbers.
-> 4. $(1, 3)$, $(2, 3)$, $(3, 3)$, $(3, 2)$ and $(3, 1)$, so $P(X = 3) = \frac{5}{36}$. For 6, the column and the row of 6 hold 11 cells between them, since they share $(6, 6)$, so $P(X = 6) = \frac{11}{36}$.
-> 5. The event is $Y \ge 1$, which is $Y = 1$ or $Y = 2$: $\frac{10 + 1}{36} = \frac{11}{36}$. The complement gives the same, $1 - P(Y = 0) = 1 - \frac{25}{36}$. It is the answer of the earlier question, reached through a random variable.
-> 6. Top row: H goes to 0 and T goes to 1 (or any two numbers, one for each side). Bottom row: a bar at each of the two numbers, each of height $\frac{1}{2}$.
+> 1. HHH: 3. HHT, HTH, THH: 2. HTT, THT, TTH: 1. TTT: 0. That gives $P(X = 0) = \frac{1}{8}$, $P(X = 1) = \frac{3}{8}$, $P(X = 2) = \frac{3}{8}$, $P(X = 3) = \frac{1}{8}$. The four probabilities sum to 1.
+>
+> 2. The 11 sums are not equally likely; the 36 pairs are. The sum 4 comes from (1,3), (2,2), and (3,1), three pairs out of 36: $P(X = 4) = \frac{3}{36} = \frac{1}{12}$.
+>
+> 3. (a) Discrete: possible values are 0, 1, 2, ..., a list. (b) Continuous: the time can be any value in an interval. (c) Discrete: ten values (0.5, 1, 1.5, ..., 5) that can be listed, even though not all are whole numbers.
+>
+> 4. The pairs where the larger face is 3: (1,3), (2,3), (3,3), (3,2), (3,1). That is 5 pairs, so $P(X = 3) = \frac{5}{36}$. For $X = 6$: the column where the first die is 6 has 6 pairs, the row where the second die is 6 has 6 pairs, and the pair (6,6) is in both, giving $6 + 6 - 1 = 11$ pairs. $P(X = 6) = \frac{11}{36}$.
+>
+> 5. "At least one die shows 6" is the event $Y \ge 1$, that is $Y = 1$ or $Y = 2$. From the table, $P(Y = 1) = \frac{10}{36}$ and $P(Y = 2) = \frac{1}{36}$, so $P(Y \ge 1) = \frac{11}{36}$. By complement: $1 - P(Y = 0) = 1 - \frac{25}{36} = \frac{11}{36}$. This is the same answer found there, now reached through a random variable.
+>
+> 6. Top row: H goes to 0, T goes to 1 (or any two different numbers). Bottom row: a bar at each of the two numbers, each of height $\frac{1}{2}$.
 
 ## Figures
 
