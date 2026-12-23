@@ -1,46 +1,49 @@
 ---
-title: "[Draft] The receptive field: how much of the image one value sees"
+title: "The receptive field: how much of the image one value sees"
 date: 2026-12-20
-description: "Each layer of a CNN widens the patch of the image that one value depends on. At stride 1 a layer adds its kernel size minus 1; after a pooling layer or a stride, every later layer adds that many times more, and a running number called the jump keeps count."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How large a patch of the input one value of a CNN depends on, counted from kernel sizes and strides, and why most CNNs stack small kernels."
 ---
 
-The receptive field of a value in a CNN is the patch of the original image that the value depends on ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/) defines it and draws it growing in one dimension). A value can only respond to what lies inside its receptive field. A value that finds a short edge needs a few pixels; a value that tells a dog on a beach from a dog on a sofa needs a large part of the image. The size of the receptive field at each layer can be worked out exactly from the kernel size and the stride of every layer below it, with one formula and one running number called the jump.
+A value that finds a short edge needs only a few pixels. A value that tells a dog on a beach from a dog on a sofa needs a large part of the image. The question is: how many pixels of the original image does a single value at a given layer actually depend on?
 
-## What the receptive field is
+The **receptive field** of a value in a CNN is the patch of the original image that the value depends on. Change any pixel inside that patch, and the value can change. Change any pixel outside it, and the value stays the same, no matter what the pixel holds. This holds for [convolution, ReLU, and pooling layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/).
 
-Change a pixel inside a value's receptive field and the value can change; change a pixel outside it and the value stays the same, whatever the pixel holds.
+You can work out the size exactly from the kernel size and stride of every layer up to that point. Pooling counts as a layer with its own kernel size and stride.
 
-Early layers have small receptive fields and find edges; deep layers have large ones and use context, such as whether there is sand or a sofa behind the dog ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)). Three things set the size: the kernel size of each layer, the stride of each layer, and pooling.
+Early layers have small receptive fields: they find edges. Deep layers have large ones: they see context, such as sand or a sofa behind the dog. That creates a trade-off. If the receptive field is smaller than an object, no value of that layer sees the whole object, so none can recognise it as a whole. A larger receptive field brings more context, but costs more layers, more weights, or less resolution (stride and pooling shrink the map).
 
-The size is a trade-off. A value whose receptive field is smaller than an object never sees the whole object, so nothing in its layer can recognise that object as a whole. A larger receptive field gives more context, but every extra pixel of view costs layers, weights or resolution (a stride or a pooling layer shrinks the map).
+## How the receptive field grows
+
+Take two 3 by 3 convolutions, both at stride 1, no padding. A 10 by 10 input produces an 8 by 8 layer 1, then a 6 by 6 layer 2.
 
 ```figure
 grow
-Two 3 by 3 convolutions at stride 1 on a 10 by 10 input. The highlighted value of layer 2 reads a 3 by 3 window of layer 1, and that window covers a 5 by 5 patch of the input. The darker value of the window covers only a 3 by 3 patch.
+Two convolutions at stride 1 on a 10 by 10 input. One value of layer 2 reads a 3 by 3 window of layer 1, which covers 5 by 5 of the input. The darker value of that window covers only 3 by 3.
 ```
 
-Each value of layer 1 multiplies a 3 by 3 patch of the input by the kernel, so it sees 3 by 3 pixels. A value of layer 2 reads a 3 by 3 window of layer 1. The patches of neighbouring layer 1 values start one pixel apart, so the nine patches of the window together cover 5 by 5 pixels.
+A single value of layer 1 multiplies a 3 by 3 patch of the input by the kernel, so it sees 3 by 3 pixels. A value of layer 2 reads nine neighbouring layer 1 values. Because [convolution at stride 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) slides the kernel one pixel at a time, those nine patches start one pixel apart. They overlap heavily. Together they cover a 5 by 5 patch of the input.
 
-Two 3 by 3 layers at stride 1 give 5 by 5, not 7 by 7. A value of layer 2 sees 7 by 7 only when the first layer has a stride of 2 (3, then $3 + 2 \times 2 = 7$), as the jump below shows. For the same reason, the receptive field does not double at every layer. At stride 1 it grows by the same amount at each layer; it grows faster only above a stride or a pooling layer.
+Two common mistakes to avoid. First, two 3 by 3 layers at stride 1 see 5 by 5, not 7 by 7. Reaching 7 by 7 would need, for example, a stride of 2 in the first layer (worked out below). Second, the receptive field does not double per layer. With every stride equal to 1 and equal kernels, it grows by the same amount each layer. It grows faster only above a layer whose stride is larger than 1, pooling included.
 
-## At stride 1, each layer adds the kernel size minus 1
+## Every stride 1: each layer adds the kernel size minus 1
 
-When every stride is 1, the receptive field of layer $l$ is that of the layer below plus the kernel size minus 1:
+When every stride so far is 1, the receptive field follows a simple rule:
 
 $$
 RF_l = RF_{l-1} + (k_l - 1)
 $$
 
-Here $RF_l$ is the receptive field of a value of layer $l$, as a width in input pixels (the patch is $RF_l$ by $RF_l$ for square kernels), $RF_{l-1}$ is that of the layer that feeds layer $l$, and $k_l$ is the kernel size of layer $l$. The count starts at the input: a pixel sees only itself, so $RF_0 = 1$, and the first layer gives $1 + (k_1 - 1) = k_1$.
+$RF_l$ is the receptive field of a value of layer $l$, measured as a width in input pixels, and $RF_{l-1}$ is that of the layer below. When kernels and strides are the same in both directions, the patch is $RF_l$ by $RF_l$. $k_l$ is the kernel size of layer $l$. The starting point is the input itself: a pixel sees only itself, so $RF_0 = 1$. That makes the first layer's receptive field $1 + (k_1 - 1) = k_1$, which is exactly the kernel size.
 
-The minus 1 comes from overlap. A value of layer $l$ reads $k_l$ neighbouring values of the layer below. Each of those sees $RF_{l-1}$ pixels, and their patches start one pixel apart, so the last patch starts $k_l - 1$ pixels after the first. Together they cover $RF_{l-1}$ pixels plus that offset. The figure draws this for 3 by 3 kernels.
+Why $k_l - 1$ and not $k_l$? Because the patches overlap. Layer $l$ reads $k_l$ neighbours in a row. Each of those neighbours covers $RF_{l-1}$ input pixels, and their patches start 1 pixel apart (because every stride below is 1). The last one starts $k_l - 1$ pixels after the first. So the total reach is $RF_{l-1} + (k_l - 1)$.
 
 ```figure
 why
-Why a layer adds the kernel size minus 1. Three values of the layer below, each seeing 3 inputs, start 1 input apart and together cover 5.
+Three neighbouring values at stride 1, each seeing 3 inputs, starting 1 input apart. Together they cover 3 plus 2 times 1, which is 5.
 ```
 
-For four 3 by 3 layers at stride 1:
+Here is what that gives for four 3 by 3 layers, all at stride 1:
 
 $$
 \begin{aligned}
@@ -51,61 +54,21 @@ RF_4 &= 7 + (3 - 1) = 9
 \end{aligned}
 $$
 
-This agrees with the closed form of [How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#fig-field), $1 + L(k - 1)$ for $L$ layers of the same kernel: $1 + 4 \times 2 = 9$. Four 3 by 3 layers give the same 9 by 9 view as one 9 by 9 kernel, with $4 \times 9 = 36$ weights per pair of channels in place of 81. No kernel grows: each layer sees more because it reads values that already cover patches.
+Each layer adds 2. With $L$ layers of the same kernel $k$, all at stride 1, the [closed form](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#fig-field) is $1 + L(k - 1)$. Here that is $1 + 4 \times 2 = 9$. For 3 by 3 kernels in particular: $2L + 1$.
 
-The two 3s in $RF_2 = 3 + (3 - 1)$ are different quantities. The first is $RF_1$, the receptive field of the layer below. The second is $k_2$, the kernel size of layer 2. At the next step the first number has become 5, because it is now $RF_2$, while the kernel term stays $3 - 1$ only because every layer here uses a 3 by 3 kernel.
+A few questions worth pausing on:
 
-The layers need not share one kernel size. Each layer can have its own, and the term $k_l - 1$ then changes from layer to layer. Padding does not appear in the formula: zeros added at the border change how many values a layer has, not how far each value sees.
+Does the receptive field grow because the kernel grows? No. Every kernel stays 3 by 3. Each layer reads values that already cover patches of the input, so the view widens even though the kernel does not.
 
-## Strides and pooling: the jump
+The two 3s in $RF_2 = 3 + (3 - 1)$, are they the same thing? No. The first 3 is $RF_1$, the receptive field of the layer below. The second 3 is $k_2$, the kernel size of layer 2. At the next step, the first number becomes 5 ($RF_2$), but the kernel term is still $3 - 1$ because layer 3 also uses a 3 by 3 kernel.
 
-A 2 by 2 pooling layer with stride 2 keeps one value per 2 by 2 block ([Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/)), so neighbouring values of the pooled map sit 2 input pixels apart. A 3 by 3 convolution on that map reads three neighbours whose patches start 2 pixels apart, so the last patch starts $2 \times 2 = 4$ pixels after the first. The convolution adds 4 to the receptive field where, at stride 1, it would add 2.
+Must every layer have the same kernel size? No. The formula works layer by layer. When kernel sizes differ, $k_l - 1$ changes from one layer to the next.
 
-The **jump** of a layer, $J_l$, is the distance in input pixels between the patches of two neighbouring values of that layer. The input has $J_0 = 1$, and each layer multiplies the jump by its stride, so the jump is the product of all the strides so far. The full rule tracks both numbers, layer by layer:
+Two more details. Padding does not appear in the formula: zeros at the border change how many values a layer produces, not how far each value sees. Near the border, part of the patch falls on the padding zeros, but the size of the patch is the same. And [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) acts on one value at a time, so it adds nothing to the receptive field. The same goes for a [1 by 1 convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/) at stride 1: $k - 1 = 0$.
 
-$$
-\begin{aligned}
-RF_l &= RF_{l-1} + (k_l - 1) \times J_{l-1} \\
-J_l &= J_{l-1} \times s_l
-\end{aligned}
-$$
+### Three 3 by 3 layers, then a 5 by 5
 
-Here $s_l$ is the stride of layer $l$, and the other symbols are as before, starting from $RF_0 = 1$ and $J_0 = 1$. The first line uses the jump of the layer below, $J_{l-1}$, because that is the spacing of the values layer $l$ reads. A layer's own stride sets the spacing of its own outputs, which matters only to the layers above it. When every stride is 1, every jump is 1 and the rule is the one of the last section.
-
-```figure
-jump
-Three neighbouring values after a pooling layer, at jump 2. Each sees 4 inputs, they start 2 inputs apart, and together they cover 4 + 2 × 2 = 8.
-```
-
-The same rule is often written with the product of the earlier strides, $s_1 \times s_2 \times \cdots \times s_{l-1}$, in place of $J_{l-1}$; the two are the same number.
-
-A pooling layer counts as a layer with its own $k$ and $s$: 2 and 2 for 2 by 2 pooling at stride 2. A convolution with stride 2 counts the same way. A 3 by 3 convolution at stride 2 followed by a 3 by 3 convolution gives $3$, then $3 + (3 - 1) \times 2 = 7$, which is how a second layer can see 7 by 7.
-
-### The receptive field of convolution, pooling, convolution, convolution
-
-The stack is a 3 by 3 convolution (stride 1), 2 by 2 max pooling (stride 2), then two more 3 by 3 convolutions (stride 1).
-
-| Layer | $k$, $s$ | Jump below | Receptive field | Jump after |
-| --- | --- | --- | --- | --- |
-| conv 1 | 3, 1 | 1 | $1 + 2 \times 1 = 3$ | 1 |
-| pool | 2, 2 | 1 | $3 + 1 \times 1 = 4$ | 2 |
-| conv 2 | 3, 1 | 2 | $4 + 2 \times 2 = 8$ | 2 |
-| conv 3 | 3, 1 | 2 | $8 + 2 \times 2 = 12$ | 2 |
-
-```figure
-trace
-The stack drawn in one dimension on 16 inputs. After the pool, neighbouring values sit 2 inputs apart. The middle value of conv 3 depends on 3 values of conv 2, 5 of the pool, 10 of conv 1 and 12 inputs.
-```
-
-The figure traces one value of conv 3 down to the input and counts 12 pixels, the number the formula gives. Without the pooling layer the three convolutions give 3, 5 and 7. With it the receptive field ends at 12, because after the pool each 3 by 3 convolution adds 4 instead of 2. The pooling layer itself adds only 1; what it changes is the jump, so every later layer grows the receptive field twice as fast.
-
-This is one more reason a CNN alternates convolution and pooling. Pooling halves the map, which saves work ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)), and it also widens the view of every layer above it. How many pooling layers to use depends on how far each value must see, and on how much the map can shrink before too little is left ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) gives the sizes).
-
-## Two worked problems
-
-### The receptive field after three 3 by 3 layers and a 5 by 5
-
-Four convolution layers, all at stride 1, have kernels 3 by 3, 3 by 3, 3 by 3 and 5 by 5, so each layer adds $k - 1$.
+What does a value of layer 4 see when the kernels are 3, 3, 3, 5, all at stride 1?
 
 $$
 \begin{aligned}
@@ -116,59 +79,96 @@ RF_4 &= 7 + (5 - 1) = 11
 \end{aligned}
 $$
 
-A value at the output of layer 4 sees 11 by 11 pixels. The 5 by 5 layer adds 4, twice what each 3 by 3 layer adds.
+An 11 by 11 patch of the input. The 5 by 5 layer adds 4, twice what a 3 by 3 layer adds.
 
-### The receptive field after two convolutions and two poolings
+## Strides and pooling: the jump
 
-The stack is a 3 by 3 convolution (stride 1), 2 by 2 max pooling (stride 2), a 3 by 3 convolution (stride 1) and 2 by 2 max pooling (stride 2). The question is the receptive field after the second pooling layer.
+When a layer below has a stride larger than 1, the formula above stops working. Consider a [2 by 2 max pooling layer at stride 2](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/): one value is kept per 2 by 2 block, so neighbouring pooled values sit 2 input pixels apart, not 1. A 3 by 3 convolution on that map reads three neighbours whose patches start 2 pixels apart, not 1. The last one starts $2 \times 2 = 4$ pixels after the first, so the layer adds 4, where at stride 1 it would have added 2.
+
+The quantity that tracks this spacing is the **jump**. The jump of layer $l$, written $J_l$, is the distance in input pixels between the patches of two neighbouring values of that layer. The input has $J_0 = 1$. Each layer multiplies the jump by its own stride, so the jump is the product of all strides up to that layer.
+
+```figure
+jump
+Three neighbouring values at jump 2, after a pooling layer. Each sees 4 inputs, starting 2 inputs apart. Together they cover 4 plus 2 times 2, which is 8.
+```
+
+The general rule, for any combination of kernel sizes and strides:
 
 $$
 \begin{aligned}
-RF_1 &= 3, & J_1 &= 1 \\
-RF_2 &= 3 + (2 - 1) \times 1 = 4, & J_2 &= 1 \times 2 = 2 \\
-RF_3 &= 4 + (3 - 1) \times 2 = 8, & J_3 &= 2 \times 1 = 2 \\
-RF_4 &= 8 + (2 - 1) \times 2 = 10, & J_4 &= 2 \times 2 = 4
+RF_l &= RF_{l-1}
+      + (k_l - 1) \times J_{l-1} \\
+J_l &= J_{l-1} \times s_l
 \end{aligned}
 $$
 
-A value after the second pooling layer sees 10 by 10 pixels, against 3 by 3 after the first convolution. The jump has reached 4, so a further 3 by 3 convolution would add $(3 - 1) \times 4 = 8$.
+$s_l$ is the stride of layer $l$. Both start from $RF_0 = 1$, $J_0 = 1$.
+
+The receptive-field line uses the jump of the layer below, $J_{l-1}$. That is the spacing of the values that layer $l$ reads. A layer's own stride spaces its own outputs, so it matters only to layers above. A common mistake is to use a layer's own stride in its own receptive-field calculation.
+
+When every stride is 1, every jump is 1, and the formula reduces to the simpler rule from before. You can also write $J_{l-1}$ as $s_1 \times s_2 \times \cdots \times s_{l-1}$. It gives the same number.
+
+Pooling is treated as a layer with its own $k$ and $s$. For 2 by 2 pooling at stride 2, $k = 2$ and $s = 2$. A convolution with stride 2 is counted the same way.
+
+A small case to build intuition: a 3 by 3 convolution at stride 2, followed by a 3 by 3 convolution at stride 1. The first layer gives $RF_1 = 3$, $J_1 = 2$. Then $RF_2 = 3 + (3 - 1) \times 2 = 7$, $J_2 = 2$. That is how a second layer can already see 7 by 7.
+
+One edge case: when a layer's stride is larger than its kernel, some pixels inside the patch of a later value may never be read. The formula then gives the span from first to last pixel, not the number of pixels that actually contribute.
+
+### Convolution, pooling, convolution, convolution
+
+A common pattern: 3 by 3 conv (stride 1), 2 by 2 max pool (stride 2), 3 by 3 conv (stride 1), 3 by 3 conv (stride 1).
+
+| Layer | k, s | RF | J after |
+|-------|------|----|---------|
+| conv 1 | 3, 1 | 3 | 1 |
+| pool | 2, 2 | 4 | 2 |
+| conv 2 | 3, 1 | 8 | 2 |
+| conv 3 | 3, 1 | 12 | 2 |
+
+For conv 1: $RF = 1 + 2 \times 1 = 3$, jump stays 1. The pool adds $(2 - 1) \times 1 = 1$, reaching 4, and doubles the jump to 2. Conv 2 adds $(3 - 1) \times 2 = 4$, reaching 8. Conv 3 adds another 4, reaching 12.
+
+```figure
+trace
+The same stack drawn in one dimension: 16 inputs, 14 values after conv 1, 7 after pooling, 5 after conv 2, 3 after conv 3. The middle value of conv 3 depends on 3 values of conv 2, 5 of the pool, 10 of conv 1, and 12 inputs.
+```
+
+Without the pool, three convolutions at stride 1 would give 3, 5, 7. With it: 3, 4, 8, 12. The pool itself adds only 1 to the receptive field. What it changes is the jump: from 1 to 2. After that, every 3 by 3 convolution adds $(3 - 1) \times 2 = 4$ instead of 2. Every later layer grows twice as fast as it would without the pool.
+
+That gives one more reason for alternating convolution and pooling: the [halved map saves computation](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), and every layer above the pool gets a wider view of the input. How many poolings to use depends on how far a value must see, and [how far the map can shrink](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) before too little spatial information is left.
+
+### Two convolutions, two poolings
+
+3 by 3 conv (stride 1), 2 by 2 max pool (stride 2), 3 by 3 conv (stride 1), 2 by 2 max pool (stride 2). What is the receptive field after the second pool?
+
+$$
+\begin{aligned}
+RF_1 &= 3 \\
+J_1 &= 1 \\[6pt]
+RF_2 &= 3 + (2 - 1) \times 1 = 4 \\
+J_2 &= 1 \times 2 = 2 \\[6pt]
+RF_3 &= 4 + (3 - 1) \times 2 = 8 \\
+J_3 &= 2 \times 1 = 2 \\[6pt]
+RF_4 &= 8 + (2 - 1) \times 2 = 10 \\
+J_4 &= 2 \times 2 = 4
+\end{aligned}
+$$
+
+A 10 by 10 patch, up from 3 by 3 after the first convolution. The jump is now 4, so a further 3 by 3 convolution would add $(3 - 1) \times 4 = 8$.
+
+Notice something in the lower half of the figure below: the second pool adds 2 to the receptive field, while the first pool added only 1. Both are 2 by 2 at stride 2. The difference is that the second pool sits above a jump of 2, so its $(k - 1) \times J$ term is $(2 - 1) \times 2 = 2$ instead of $(2 - 1) \times 1 = 1$.
 
 ```figure
 bars
-The receptive field after each layer, to scale, with the part each layer adds highlighted. Top: 3, 5, 7, 11 at stride 1. Bottom: 3, 4, 8, 10 with two poolings; the convolution after the first pool adds 4.
+Receptive field after each layer, drawn as bars to scale. Top: kernels 3, 3, 3, 5 at stride 1, giving 3, 5, 7, 11. Each addition depends only on the kernel. Bottom: conv 3, pool 2, conv 3, pool 2, giving 3, 4, 8, 10. After the first pool, each layer adds twice what it would at stride 1.
 ```
 
-In the top stack each layer's addition depends only on its own kernel. In the bottom stack the second pooling layer adds 2 where the first added 1, though both are 2 by 2: the second one sits above a jump of 2.
+In the top half, where every stride is 1, the amount added depends only on the layer's own kernel. In the bottom half, the jump amplifies every addition after the first pool.
 
-## Why stack small kernels
+## Build a stack yourself
 
-A stack of small kernels and one large kernel can reach the same receptive field. One 7 by 7 layer sees 7 by 7 pixels; three 3 by 3 layers at stride 1 see 7 by 7 too (3, 5, 7). The large kernel gets there in one layer, and the small ones need three. Most CNNs still use the stack, for two reasons the figure shows: fewer weights and more ReLUs.
+The demo below lets you stack up to 6 layers and see the result. The convolutions it adds have stride 1, and the 2 by 2 pool has stride 2. It starts with the conv, pool, conv, conv stack from the table above, giving a receptive field of 12. The orange square shows the patch of a 40 by 40 input that one value of the last layer sees. Grey outlines show the patches of the layers below. The table lists the kernel size, stride, jump, and receptive field of each layer, with the last step written out underneath.
 
-```figure
-cost
-Weights for 64 channels in and out, bias left out. Two 3 by 3 layers cost less than one 5 by 5, and three 3 by 3 layers cost a little over half of one 7 by 7. Each stacked layer also brings its own ReLU.
-```
-
-A convolution layer with $C$ input channels and $C$ filters has $k \times k \times C$ weights in each filter, and $C$ filters, so $k^2 C^2$ weights, leaving the biases out ([Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) counts them with biases). For $C = 64$, $C^2 = 4{,}096$:
-
-$$
-\begin{aligned}
-\text{one } 5 \times 5 &= 25 \times 4{,}096 = 102{,}400 \\
-\text{two } 3 \times 3 &= 2 \times 9 \times 4{,}096 = 73{,}728 \\
-\text{one } 7 \times 7 &= 49 \times 4{,}096 = 200{,}704 \\
-\text{three } 3 \times 3 &= 3 \times 9 \times 4{,}096 = 110{,}592
-\end{aligned}
-$$
-
-Two 3 by 3 layers save $1 - 18/25 = 28$ percent against one 5 by 5, and three save $1 - 27/49$, about 45 percent, against one 7 by 7. The $C^2$ cancels in each ratio, so the savings are the same for any number of channels.
-
-The second reason is the activation function. Each stacked layer has its own ReLU, so three layers bend the function three times where one bends it once ([XOR and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)).
-
-A 7 by 7 kernel can learn a small pattern too, by keeping its outer weights near zero, but it pays 49 weights per pair of channels to do so. For these reasons VGG uses 3 by 3 kernels throughout ([Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/)). A dilated convolution is a third way to widen the view, by spreading a kernel's weights apart; in the rule above it uses its effective kernel size as $k$ ([Dilated convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/)).
-
-## Build a stack
-
-The demo below starts from the stack of the table: convolution, pooling, convolution, convolution, with a receptive field of 12. The orange square is the patch of a 40 by 40 input that one value of the last layer sees; grey outlines are the patches of the layers below; the table keeps the kernel, stride, jump and receptive field of each layer. Before tapping, work out the receptive field after one more 3 by 3 convolution, then tap conv 3x3 and check. Then clear it, build three 3 by 3 convolutions, and compare with the same three after a pooling layer.
+Before you tap anything, predict: if you add one more 3 by 3 convolution, what will the receptive field be?
 
 ```js canvas title="Build a stack and watch the receptive field" size=340x600 hide-code
 // Build a stack of layers and watch the receptive field grow. Each button
@@ -320,31 +320,94 @@ function draw() {
 draw();
 ```
 
+The answer: $12 + 2 \times 2 = 16$. The jump is still 2 (no new pooling), and a 3 by 3 kernel adds $(3 - 1) \times 2 = 4$.
+
+Try clearing the stack and building three 3 by 3 convolutions at stride 1: the receptive field is 7. Then clear again, put a pool first, and add the same three convolutions: 2, 6, 10, 14.
+
+## Why stack small kernels
+
+You can reach the same receptive field in different ways, as long as every stride is 1. One 5 by 5 layer sees the same as two 3 by 3 layers (both give a receptive field of 5). One 7 by 7 layer sees the same as three 3 by 3 layers (both give 7). One 9 by 9 layer matches four 3 by 3 layers.
+
+A larger kernel gets there in fewer layers. Yet most CNNs stack 3 by 3 kernels instead. [VGG](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) uses 3 by 3 kernels throughout. There are two reasons: fewer weights, and more nonlinearity.
+
+The [weight count](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) of a convolution layer with $C$ channels in and $C$ filters, leaving out biases, is $k^2 C^2$: each filter has $k \times k \times C$ weights, and there are $C$ filters. With $C = 64$, so $C^2 = 4{,}096$:
+
+$$
+\begin{aligned}
+\text{one } 5 \times 5
+  &= 25 \times 4{,}096 \\
+  &= 102{,}400 \\
+\text{two } 3 \times 3
+  &= 2 \times 9 \times 4{,}096 \\
+  &= 73{,}728 \\
+\text{one } 7 \times 7
+  &= 49 \times 4{,}096 \\
+  &= 200{,}704 \\
+\text{three } 3 \times 3
+  &= 3 \times 9 \times 4{,}096 \\
+  &= 110{,}592
+\end{aligned}
+$$
+
+Two 3 by 3 layers save $1 - 18/25$, which is 28 percent, against one 5 by 5. Three 3 by 3 layers save $1 - 27/49$, about 45 percent, against one 7 by 7. Because $C^2$ appears in every term, it cancels in every ratio: the saving is the same for any $C$, as long as every layer has $C$ channels in and $C$ channels out. Four 3 by 3 layers against one 9 by 9: $4 \times 9 = 36$ weights per pair of channels against 81.
+
+```figure
+cost
+Weight counts for the same receptive field, drawn as bars to scale, with ReLU counts for each stack. Two 3 by 3 layers have fewer weights and more ReLUs than one 5 by 5. Three 3 by 3 layers have fewer weights and more ReLUs than one 7 by 7.
+```
+
+The second reason: each stacked layer is followed by a [ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). Three layers bend the function three times; one layer bends it once. More nonlinearity lets the network fit more complex patterns with the same receptive field.
+
+Could a 7 by 7 kernel just learn a small pattern and leave its outer weights near zero? It could. But it still pays for all 49 weights per pair of channels, whether it uses them or not.
+
+Another way to widen the receptive field is [dilated convolution](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/05-dilated-convolution/), where the weights of a kernel are spread apart. The same general rule applies, using the effective kernel size as $k$.
+
+## Symbols
+
+| Symbol | How to read it |
+|--------|----------------|
+| $RF_l$ | "R F sub l": receptive field of layer l, width in input pixels |
+| $J_l$ | "J sub l": jump of layer l, input pixels between neighbouring values |
+| $k_l$ | "k sub l": kernel size (or pooling window) of layer l |
+| $s_l$ | "s sub l": stride of layer l |
+| $L$ | "L": number of layers |
+| $C$ | "C": number of channels |
+
 ## What to remember
 
-- The receptive field of a value is the patch of the input that affects it. Early layers have small ones (edges); deep layers have large ones (context).
-- At stride 1 each layer adds its kernel size minus 1: three 3 by 3 layers give 3, 5, 7; four give 9. This works only when every stride is 1.
-- In general, $RF_l = RF_{l-1} + (k_l - 1) J_{l-1}$ and $J_l = J_{l-1} \times s_l$, starting from $RF_0 = 1$ and $J_0 = 1$. The jump is the product of the strides so far.
-- A pooling layer counts as a layer ($k = 2$, $s = 2$). It adds little itself, but it doubles the jump, so every later layer grows the receptive field twice as fast: 3, 4, 8, 12 with a pool, against 3, 5, 7 without.
-- Two 3 by 3 layers see what one 5 by 5 sees, and three see what one 7 by 7 sees, with 28 and about 45 percent fewer weights and one ReLU per layer.
+- The receptive field is the patch of the input a value depends on. Early layers: small (edges). Deep layers: large (context).
+- Every stride 1: each layer adds $k - 1$. For $L$ stacked 3 by 3 layers the receptive field is $2L + 1$: 3, 5, 7, 9.
+- General formula: $RF_l = RF_{l-1} + (k_l - 1) J_{l-1}$, with $J_l = J_{l-1} \times s_l$, starting from $RF_0 = 1$, $J_0 = 1$. The jump is the product of all strides so far. Use the jump of the layer below.
+- 2 by 2 pooling at stride 2 is a layer with $k = 2$, $s = 2$. It adds little itself but doubles the jump: receptive fields go 3, 4, 8, 12 with a pool, versus 3, 5, 7 for the same convolutions without it.
+- Two 3 by 3 layers see what one 5 by 5 sees; three see what one 7 by 7 sees (at stride 1). That saves 28 and about 45 percent of the weights, with one ReLU per layer instead of one total.
 
 ## Test yourself
 
-1. A stack has a 5 by 5 convolution (stride 1), a 3 by 3 convolution (stride 1), 2 by 2 max pooling (stride 2) and a 3 by 3 convolution (stride 1). Give the receptive field and the jump after each layer.
-2. After the two convolutions and two poolings of the second worked problem, a 3 by 3 convolution at stride 1 is added. What is its receptive field?
-3. How many 3 by 3 layers at stride 1 give an 11 by 11 receptive field? With 64 channels in and out and no biases, how many weights do they have, against one 11 by 11 layer?
-4. "Deep layers see more of the image because their kernels are larger." Say what is wrong with this sentence.
-5. A layer must decide whether a bird is in water or in a tree, which depends on what surrounds the bird. Should it have a small or a large receptive field, and does it belong early or deep in the network?
-6. Draw from memory three neighbouring values of a layer at jump 1 and at jump 2, and the patch a 3 by 3 kernel above them covers in each case.
+1. Stack: 5 by 5 conv (stride 1), 3 by 3 conv (stride 1), 2 by 2 max pool (stride 2), 3 by 3 conv (stride 1). What are the receptive field and jump after each layer?
+
+2. Take the stack of two convolutions and two poolings from the worked example (receptive field 10, jump 4). Add a 3 by 3 convolution at stride 1. What is the receptive field now?
+
+3. How many 3 by 3 layers at stride 1 does it take to see 11 by 11? How many weights (at 64 channels in and out, no biases) compared to a single 11 by 11 layer?
+
+4. "Deep layers see more of the image because their kernels are larger." What is wrong with that statement?
+
+5. Is a bird in water or in a tree? The answer depends on the surroundings. Does that need a small or large receptive field, from an early or deep layer?
+
+6. Draw from memory: three neighbouring values at jump 1 and at jump 2, and the patch a 3 by 3 kernel above them covers.
 
 > **Answers.**
 >
-> 1. Conv 5 by 5: $RF = 5$, $J = 1$. Conv 3 by 3: $5 + 2 \times 1 = 7$, $J = 1$. Pool: $7 + 1 \times 1 = 8$, $J = 2$. Conv 3 by 3: $8 + 2 \times 2 = 12$, $J = 2$.
-> 2. The receptive field was 10 and the jump 4, so $10 + (3 - 1) \times 4 = 18$, an 18 by 18 patch.
-> 3. Each layer adds 2, starting from 1, so $n$ layers give $1 + 2n$, and $1 + 2n = 11$ gives $n = 5$. Their weights are $5 \times 9 \times 4{,}096 = 184{,}320$. One 11 by 11 layer has $121 \times 4{,}096 = 495{,}616$, so the stack uses $45/121$, about 37 percent, of the weights.
-> 4. The kernels need not grow at all. With every kernel 3 by 3, each layer still sees more than the one below, because it reads values that already cover patches of the input. Strides and pooling make the growth faster still.
-> 5. A large receptive field, so a deep layer: it needs to see the surroundings, which an early layer with a small receptive field cannot.
-> 6. At jump 1, three bars of 3 cells, each starting one cell after the last, cover 5 cells together. At jump 2 (after a pooling layer), three bars of 4 cells, each starting two cells after the last, cover $4 + 2 \times 2 = 8$ cells.
+> 1. $RF = 5$, $J = 1$. Then $5 + 2 \times 1 = 7$, $J = 1$. Then $7 + 1 \times 1 = 8$, $J = 2$. Then $8 + 2 \times 2 = 12$, $J = 2$.
+>
+> 2. The receptive field was 10 with jump 4. Adding a 3 by 3 at stride 1: $10 + (3 - 1) \times 4 = 18$. So 18 by 18.
+>
+> 3. $1 + 2L = 11$, so $L = 5$. Five layers: $5 \times 9 \times 4{,}096 = 184{,}320$ weights. One 11 by 11 layer: $121 \times 4{,}096 = 495{,}616$ weights. The five layers use $45/121$, about 37 percent of the weights.
+>
+> 4. The kernels need not grow. All kernels can be 3 by 3, and each layer still sees more than the one below, because it reads values that already cover patches. Strides and pooling speed the growth further.
+>
+> 5. Large receptive field, so a deep layer. An early layer with a small receptive field cannot see the surroundings.
+>
+> 6. Jump 1: three bars of 3 cells, each starting one cell later, covering 5 cells together. Jump 2 (after a convolution and a pooling): three bars of 4 cells, each starting two cells later, covering $4 + 2 \times 2 = 8$ cells.
 
 ## Figures
 
