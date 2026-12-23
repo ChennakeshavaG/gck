@@ -47,7 +47,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-02/02-vector-spaces
 - [x] mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space
 - [x] mathematical-foundation-to-machine-learning/week-02/04-linear-independence
-- [ ] mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension
+- [x] mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension
 - [ ] mathematical-foundation-to-machine-learning/week-02: week page and link check
 - [ ] mathematical-foundation-to-machine-learning/week-03/01-norms
 - [ ] mathematical-foundation-to-machine-learning/week-03/02-inner-products

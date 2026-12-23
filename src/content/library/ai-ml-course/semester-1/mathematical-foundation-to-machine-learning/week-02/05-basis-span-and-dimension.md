@@ -1,66 +1,16 @@
 ---
 title: "[Draft] Span, basis and dimension"
 date: 2026-11-15
-description: "How a few vectors can stand for every vector of a space, what makes such a set a basis, why a space has many bases but one size of basis, and how to find a basis by row reduction."
+description: "How a few vectors can build every vector in a space, and what that count tells you."
 ---
 
-A vector space holds infinitely many vectors, but a few of them are enough to build all the others. Such a smallest set is a **basis**, and the number of vectors in it is the **dimension** of the space. In machine learning a data set is a matrix whose columns are features, and a column that can be built from other columns adds nothing; finding a basis among the columns shows how many of them carry information, and which can be dropped without loss. Reducing many features to fewer is called dimensionality reduction ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)).
+A vector space like the plane holds infinitely many vectors. But you do not need all of them. A handful is enough to build every other one, if you pick the right handful. That handful, with nothing extra in it, is called a basis. The number of vectors it holds is the dimension of the space.
 
-## Two vectors for every point of the plane
+If you have worked with data sets, you have already met this idea in disguise. A data set is a matrix whose columns are features. When one column is an exact combination of the others, it is a [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) and adds no information. A basis among the columns tells you how many columns actually carry information, and gives you one set to keep.
 
-$\mathbb{R}^2$ is the set of all columns with two real entries:
+## A small example
 
-$$
-\mathbb{R}^2 = \left\{ \begin{bmatrix} a \\ b \end{bmatrix} \;\middle|\; a, b \in \mathbb{R} \right\}
-$$
-
-Take the vector $(1, 2)$. It is one step of $(1, 0)$ followed by two steps of $(0, 1)$.
-
-```figure
-walk
-Each entry of the point is a number of steps.
-```
-
-$$
-\begin{bmatrix} 1 \\ 2 \end{bmatrix} = 1 \begin{bmatrix} 1 \\ 0 \end{bmatrix} + 2 \begin{bmatrix} 0 \\ 1 \end{bmatrix}
-$$
-
-The same holds for any vector $(a, b)$: its entries are the numbers that multiply $(1, 0)$ and $(0, 1)$.
-
-$$
-\begin{bmatrix} a \\ b \end{bmatrix} = a \begin{bmatrix} 1 \\ 0 \end{bmatrix} + b \begin{bmatrix} 0 \\ 1 \end{bmatrix}
-$$
-
-The zero vector is no exception. Its entries are 0 and 0, so it takes zero steps of each:
-
-$$
-\begin{bmatrix} 0 \\ 0 \end{bmatrix} = 0 \begin{bmatrix} 1 \\ 0 \end{bmatrix} + 0 \begin{bmatrix} 0 \\ 1 \end{bmatrix}
-$$
-
-Instead of the whole plane, it is enough to keep the set
-
-$$
-B = \left\{ \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \end{bmatrix} \right\}
-$$
-
-and, for each point, the two numbers that go with it. $B$ has two vectors, and this count, 2, will be the dimension of $\mathbb{R}^2$. $\mathbb{R}^3$ works the same way with three vectors:
-
-$$
-\left\{ \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix}, \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix} \right\}
-$$
-
-$$
-\begin{aligned}
-\begin{bmatrix} a \\ b \\ c \end{bmatrix} &= a \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix} + b \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix} \\
-&\quad + c \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}
-\end{aligned}
-$$
-
-## Bases and data
-
-Put vectors as the columns of a matrix and row reduce it: the pivot columns are linearly independent, and every other column is a combination of the pivot columns to its left ([Linear combinations and linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/)). Such a column is redundant: it can be worked out from the others and dropped without losing anything.
-
-A data set with 10,000 features and 10 lakh (1,000,000) examples is a matrix with 10,000 columns. If some columns are combinations of others, the independent columns alone hold everything the data says, and the rest can be deleted. A small case: area in square metres is area in square feet times 0.0929, so one of the two area columns adds nothing.
+Consider three features recorded for some houses. The factor 0.0929 converts square feet to square metres.
 
 | area (sq ft) | area (sq m) | rooms |
 | --- | --- | --- |
@@ -68,55 +18,135 @@ A data set with 10,000 features and 10 lakh (1,000,000) examples is a matrix wit
 | 1500 | 139.35 | 3 |
 | 2000 | 185.8 | 3 |
 
-Real data is rarely this exact. Principal component analysis (PCA) ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/)) also uses a basis, in a different way: it builds new directions out of all the features and keeps the few along which the data varies most. Dropping exact combinations removes redundant features ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)); PCA finds a better basis.
+Which column can be dropped? Either area column, but not both. The two area columns carry the same information (one is 0.0929 times the other), so keeping both is wasteful. The rooms column stays: it is not a multiple of area, because 2/1000 and 3/1500 are equal but 3/2000 is not.
 
-## Generating sets and span
+In a small table this is obvious. Now imagine a matrix with 10,000 columns and 10 lakh (1,000,000) rows. If some columns are exact combinations of others, you can keep an independent set that builds the rest and delete everything else, losing nothing. A basis among the columns tells you how many to keep. Which ones you keep is a choice; how many is not.
 
-Let $V$ be a vector space and $\mathcal{A} = \{x_1, x_2, \dots, x_k\}$ a set of vectors taken from $V$. ($\mathcal{A}$ is a curly capital A, the usual letter for a set of vectors.)
+Real data is rarely this exact, but the idea still applies. Reducing many features to fewer is called [dimensionality reduction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/). [Principal component analysis (PCA)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/) uses a basis in a different way: it builds new directions out of all the features and keeps the few along which the data varies most. Dropping exact combinations removes redundant columns. PCA makes new ones.
 
-- $\mathcal{A}$ is a **generating set** of $V$ if every vector of $V$ is a linear combination of $x_1, \dots, x_k$.
-- The **span** of $\mathcal{A}$ is the set of all linear combinations of its vectors:
+## Two vectors for every point of the plane
+
+$\mathbb{R}^2$ is the set of all columns with two real entries:
+
+$$
+\mathbb{R}^2 = \left\{
+\begin{bmatrix} a \\ b \end{bmatrix}
+\;\middle|\;
+a, b \in \mathbb{R}
+\right\}
+$$
+
+Take the point $(1, 2)$. You can reach it from the origin by walking one step of $(1, 0)$ to the right, then two steps of $(0, 1)$ upward:
+
+$$
+\begin{bmatrix} 1 \\ 2 \end{bmatrix}
+= 1 \begin{bmatrix} 1 \\ 0 \end{bmatrix}
++ 2 \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+$$
+
+```figure
+walk
+The point (1, 2) reached by one step right and two steps up from the origin.
+```
+
+The first entry tells you how many steps of $(1, 0)$ to take. The second entry tells you how many steps of $(0, 1)$. This works for any point $(a, b)$:
+
+$$
+\begin{bmatrix} a \\ b \end{bmatrix}
+= a \begin{bmatrix} 1 \\ 0 \end{bmatrix}
++ b \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+$$
+
+Can $(0, 0)$ be written this way too? Yes: $0 \cdot (1, 0) + 0 \cdot (0, 1)$. Whatever the entries are, they are the multipliers.
+
+So the entire plane can be recovered from just the set $B$, together with two numbers per point:
+
+$$
+B = \left\{
+\begin{bmatrix} 1 \\ 0 \end{bmatrix},
+\begin{bmatrix} 0 \\ 1 \end{bmatrix}
+\right\}
+$$
+
+$B$ has two vectors. This count, 2, will turn out to be the dimension of $\mathbb{R}^2$.
+
+The same idea works in $\mathbb{R}^3$ with three vectors:
 
 $$
 \begin{aligned}
-\operatorname{span}[\mathcal{A}] = \{\, & \lambda_1 x_1 + \lambda_2 x_2 \\
-& + \dots + \lambda_k x_k \\
-& \mid \lambda_1, \dots, \lambda_k \in \mathbb{R} \,\}
+\begin{bmatrix} a \\ b \\ c \end{bmatrix}
+&= a \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}
++ b \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix} \\
+&\quad + c \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix}
 \end{aligned}
 $$
 
-Here $\lambda_1, \dots, \lambda_k$ (said "lambda one" and so on) are any real numbers, one for each vector. The shorter $[\mathcal{A}]$ means the same set. When $\mathcal{A}$ is a generating set of $V$, its span is all of $V$, written $V = \operatorname{span}[\mathcal{A}]$; "$\mathcal{A}$ spans $V$" says the same.
+## Span and generating sets
 
-Take two vectors, $x_1 = (1, 1)$ and $x_2 = (2, 1)$. A few of their combinations are $1 \cdot x_1 + 1 \cdot x_2$, $1 \cdot x_1 + 2x_2$ and $0 \cdot x_1 - 3x_2$.
+Let $V$ be a vector space and $\mathcal{A} = \{x_1, x_2, \dots, x_k\}$ a set of vectors taken from $V$. Recall that a [linear combination](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/) multiplies each vector by a number and adds the results. The numbers $\lambda_1, \dots, \lambda_k$ (said "lambda one" and so on) can be any real numbers, one per vector. ($\mathcal{A}$ is a curly capital A, the usual letter for a set of vectors.)
+
+The **span** of $\mathcal{A}$ is the set of all linear combinations of its vectors:
+
+$$
+\begin{aligned}
+\operatorname{span}[\mathcal{A}]
+= \{\, & \lambda_1 x_1 + \lambda_2 x_2 \\
+& + \dots + \lambda_k x_k \\
+& \mid \lambda_1, \dots, \lambda_k
+  \in \mathbb{R} \,\}
+\end{aligned}
+$$
+
+A shorter notation for the same set is $[\mathcal{A}]$.
+
+If every vector in $V$ can be written as a linear combination of $x_1, \dots, x_k$, the set $\mathcal{A}$ is called a **generating set** of $V$. In that case the span is all of $V$: $V = \operatorname{span}[\mathcal{A}]$. Saying "$\mathcal{A}$ spans $V$" means exactly the same thing.
+
+The span of any set of vectors from $V$ is always a [subspace](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $V$. The sum of two combinations is again a combination, and so is any multiple of a combination.
+
+### An example in the plane
+
+Take $x_1 = (1, 1)$ and $x_2 = (2, 1)$. A few of their combinations:
+
+- $1 \cdot x_1 + 1 \cdot x_2 = (3, 2)$
+- $1 \cdot x_1 + 2 \cdot x_2 = (5, 3)$
+- $0 \cdot x_1 - 3 \cdot x_2 = (-6, -3)$
 
 ```figure
 combos
-Every other choice of the two numbers gives another point.
+Two arrows from the origin and three of their linear combinations.
 ```
 
-There are infinitely many such combinations, one for each choice of $\lambda_1$ and $\lambda_2$, and together they are the span. For these two vectors the span is the whole plane, because they do not lie on one line. Any point $(p, q)$ is reached by solving for $\lambda_1$ and $\lambda_2$:
+There are infinitely more, one for each choice of $\lambda_1$ and $\lambda_2$. Do these two vectors span the whole plane? To check, pick any target $(p, q)$ and see whether you can always find $\lambda_1$ and $\lambda_2$:
 
 $$
 \begin{aligned}
 \lambda_1 + 2\lambda_2 &= p \\
-\lambda_1 + \lambda_2 &= q \\
-\lambda_2 &= p - q \\
-\lambda_1 &= 2q - p
+\lambda_1 + \lambda_2 &= q
 \end{aligned}
 $$
 
-So $\{x_1, x_2\}$ is a generating set of $\mathbb{R}^2$, and so is $B$.
+Subtract the second equation from the first to eliminate $\lambda_1$: that gives $\lambda_2 = p - q$. Substituting back, $\lambda_1 = q - \lambda_2 = 2q - p$. Because this works for every $(p, q)$, every point is reachable. Try $(5, 3)$: $\lambda_2 = 2$, $\lambda_1 = 1$, matching the combination above.
 
-## A basis: the smallest generating set
+So $\{x_1, x_2\}$ generates $\mathbb{R}^2$, and so does $B$. It works because $x_1$ and $x_2$ do not lie on one line through the origin.
 
-A generating set can hold more vectors than it needs. Add $(2, 1)$ to $B$ and the set still generates the plane, but $(2, 1)$ adds nothing: it is already $2 \cdot (1, 0) + 1 \cdot (0, 1)$.
+A pair that lies on one line, such as $(1, 1)$ and $(2, 2)$, spans only the line through the origin along $(1, 1)$. It is not a generating set of $\mathbb{R}^2$.
+
+## A basis: a generating set with nothing extra
+
+A generating set may hold more vectors than it needs. Add $(2, 1)$ to $B$: the enlarged set still generates the plane, because $(2, 1) = 2(1, 0) + 1(0, 1)$. The third vector adds nothing new.
 
 ```figure
 grow
-A set grown one vector at a time: what it reaches, and whether it is independent.
+Building up one vector at a time, from a line to the plane, showing where the third vector becomes redundant.
 ```
 
-A generating set is **minimal** if no smaller set taken from it still spans $V$: remove any one vector and what is left fails to generate $V$. A minimal generating set is a **basis** of $V$. Sets in $\mathbb{R}^2$, with one non-example for each condition:
+A **minimal generating set** is one where removing any single vector causes it to stop generating $V$. No smaller subset of it spans $V$.
+
+A **basis** of $V$ is a minimal generating set of $V$. Equivalently, it is a set that both spans $V$ and is [linearly independent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/). Both properties are needed.
+
+Why do minimal and independent mean the same thing, for a generating set? If a vector can be built from the others, you can remove it without losing anything, so the set was not minimal. If no vector can be built from the others, removing one loses at least that vector, so the set is minimal.
+
+Here are four sets in $\mathbb{R}^2$. Which one is a basis?
 
 | Set | Spans | Indep. |
 | --- | --- | --- |
@@ -125,46 +155,64 @@ A generating set is **minimal** if no smaller set taken from it still spans $V$:
 | (1,0), (0,1), (2,1) | yes | no |
 | (1,1), (2,2) | no | no |
 
-Only the first set is a basis. A basis needs both: it must span the space, and its vectors must be linearly independent. Independence alone is not enough, as the second row shows; spanning alone is not enough, as the third row shows.
+Only the first. The second row shows that independence alone is not enough. The third row shows that spanning alone is not enough.
 
-These four statements about a set $\mathcal{B}$ of vectors in $V$ all say the same thing; each implies the others:
+One more thing about bases: the zero vector can be written in any basis (set all numbers to 0), but $\mathbf{0}$ is never a member of a basis. A set containing $\mathbf{0}$ is dependent, because $1 \cdot \mathbf{0} = \mathbf{0}$ gives the zero vector with a number that is not 0.
+
+## Four ways to say the same thing
+
+Let $\mathcal{B}$ be a finite set of vectors in $V$. The following four statements all say the same thing; each one implies the other three.
 
 1. $\mathcal{B}$ is a basis of $V$.
 2. $\mathcal{B}$ is a minimal generating set of $V$.
-3. $\mathcal{B}$ is a **maximal linearly independent set** in $V$: it is independent, and adding any other vector of $V$ to it makes it dependent.
-4. Every vector $x$ of $V$ is a linear combination of the vectors of $\mathcal{B}$, and that combination is unique.
+3. $\mathcal{B}$ is a maximal linearly independent set in $V$: it is independent, and adding any other vector of $V$ makes it dependent.
+4. Every vector $x$ in $V$ can be written as a linear combination of the vectors in $\mathcal{B}$ in exactly one way.
 
-Statement 3 can be checked on $B$. Add one more vector with two entries, for example $(2, 1)$, and put the three vectors as the columns of a matrix:
+### Statement 3 on the standard basis
 
-$$
-\begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 1 \end{bmatrix}
-$$
-
-It is already in echelon form, with pivots in columns 1 and 2. Column 3 has no pivot, so the three vectors are dependent, as post 04's test says. Any third vector does the same, since two rows hold at most two pivots. Two is the most an independent set in $\mathbb{R}^2$ can hold, which is what "maximal" means.
-
-Statement 4 says each vector has exactly one set of numbers. Written out with $\mathcal{B} = \{b_1, \dots, b_k\}$: if
+Take $B = \{(1, 0), (0, 1)\}$ and add any third vector with two entries, say $(2, 1)$. Write the three as columns:
 
 $$
-x = \sum_{i=1}^{k} \lambda_i b_i = \sum_{i=1}^{k} \psi_i b_i
+\begin{bmatrix}
+1 & 0 & 2 \\
+0 & 1 & 1
+\end{bmatrix}
+$$
+
+This is already in [echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/). There are pivots in columns 1 and 2, but none in column 3, so the set is [dependent by the pivot-column test](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/).
+
+Any third vector would give the same result. Two rows can hold at most two pivots. Two is the most an independent set in $\mathbb{R}^2$ can hold, which is what "maximal" means.
+
+### Statement 4: uniqueness
+
+Write a basis as $\mathcal{B} = \{b_1, \dots, b_k\}$. Statement 4 says that if
+
+$$
+x = \sum_{i=1}^{k} \lambda_i b_i
+  = \sum_{i=1}^{k} \psi_i b_i
 $$
 
 then $\lambda_i = \psi_i$ for every $i$ from 1 to $k$. Here $\sum_{i=1}^{k}$ means "add the terms for $i = 1$ to $k$", and $\psi_i$ (said "psi i") is a second set of numbers that also gives $x$.
 
-One question on statement 4: why must $\lambda_i$ equal $\psi_i$?
+Why must the two sets of numbers be equal?
 
-> **Answers.**
->
-> Subtract one sum from the other: $\sum_i (\lambda_i - \psi_i) b_i = x - x = 0$. The $b_i$ are independent, so the only combination of them that gives the zero vector has every number 0. So $\lambda_i - \psi_i = 0$ for each $i$.
+> **Answers.** Subtract one sum from the other: $\sum_i (\lambda_i - \psi_i) b_i = x - x = \mathbf{0}$. The $b_i$ are independent, so every coefficient must be 0: $\lambda_i - \psi_i = 0$ for each $i$.
 
-A basis is often written as an **ordered basis**: a list whose order is fixed, here $(1, 0)$ first and $(0, 1)$ second. The order is fixed because the numbers of a vector are read in the same order. In the basis $(1, 0), (0, 1)$ the vector $(1, 2)$ has the numbers 1 and 2; with the order swapped it has 2 and 1.
+Uniqueness fails without independence. In the set $(1, 0), (0, 1), (2, 1)$, the vector $(2, 1)$ can be written two ways: with numbers 2, 1, 0 and also with numbers 0, 0, 1.
 
-One more fact: the zero vector can be written in any basis, but it can never be part of one. A set that holds $0$ is dependent, because $1 \cdot 0 = 0$ is a combination equal to zero whose number is not 0.
+### Ordered basis
+
+A basis as a list, with a fixed order, is called an ordered basis. For example, $(1, 0)$ first, $(0, 1)$ second. This matters because the numbers of a vector are read in that order. The vector $(1, 2)$ has numbers 1 and 2. If you swap the basis order, the numbers become 2 and 1.
 
 ## The standard basis, and others
 
-$\{(1, 0), (0, 1)\}$ is the **standard basis** (also called the canonical basis) of $\mathbb{R}^2$. Its vectors are the unit vectors along the two axes: $(1, 0)$ along $x$ and $(0, 1)$ along $y$, the arrows $\hat{i}$ and $\hat{j}$ of [What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/). There is one standard basis, but it is not the only basis.
+The vectors $(1, 0)$ and $(0, 1)$ form the **standard basis** (also called the canonical basis) of $\mathbb{R}^2$. These are the [unit vectors along the axes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/): $\hat{i}$ along $x$, $\hat{j}$ along $y$. There is one standard basis, but it is not the only basis.
 
-Take $(1, 1)$ and $(1, -1)$. Any $n$ independent vectors in $\mathbb{R}^n$ span it, so here it is enough to check that the two are independent. Put them as columns and row reduce:
+In $\mathbb{R}^n$, any $n$ independent vectors span it and therefore form a basis. The reason: $n$ columns and $n$ rows, with a pivot in every column, means a pivot in every row. That rules out a row of zeros, so every right-hand side can be solved for. So for exactly $n$ vectors in $\mathbb{R}^n$, only independence is left to check.
+
+### A second basis of the plane
+
+Take $(1, 1)$ and $(1, -1)$: two vectors in $\mathbb{R}^2$. Write them as columns and [row reduce](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/):
 
 $$
 \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}
@@ -172,13 +220,9 @@ $$
 \begin{bmatrix} 1 & 1 \\ 0 & -2 \end{bmatrix}
 $$
 
-Both columns have a pivot, so the two vectors are independent, and they form a basis. Before reading on, find the numbers $\lambda_1$ and $\lambda_2$ that give $(3, 4)$:
+There is a pivot in both columns, so the two vectors are independent. Two independent vectors in $\mathbb{R}^2$ form a basis.
 
-$$
-\lambda_1 \begin{bmatrix} 1 \\ 1 \end{bmatrix} + \lambda_2 \begin{bmatrix} 1 \\ -1 \end{bmatrix} = \begin{bmatrix} 3 \\ 4 \end{bmatrix}
-$$
-
-Row by row this is a pair of equations:
+What numbers $\lambda_1$ and $\lambda_2$ give $(3, 4)$ in this basis?
 
 $$
 \begin{aligned}
@@ -187,87 +231,130 @@ $$
 \end{aligned}
 $$
 
-> **Answers.**
->
-> Adding the two equations removes $\lambda_2$: $2\lambda_1 = 7$, so $\lambda_1 = \tfrac{7}{2}$, and then $\lambda_2 = 3 - \tfrac{7}{2} = -\tfrac{1}{2}$.
+> **Answers.** Add the two equations: $2\lambda_1 = 7$, so $\lambda_1 = \tfrac{7}{2}$. Then $\lambda_2 = 3 - \tfrac{7}{2} = -\tfrac{1}{2}$. Check: $\tfrac{7}{2} - \tfrac{1}{2} = 3$ and $\tfrac{7}{2} + \tfrac{1}{2} = 4$.
 
-The two numbers are the **coordinates** of $(3, 4)$ in the basis $(1, 1), (1, -1)$. In the standard basis its coordinates are 3 and 4.
+The **coordinates** of a vector in a basis are the numbers that multiply the basis vectors to produce it. By statement 4, there is exactly one such set. The point $(3, 4)$ has coordinates $\tfrac{7}{2}$ and $-\tfrac{1}{2}$ in the basis $(1, 1), (1, -1)$, and coordinates 3 and 4 in the standard basis.
 
 ```figure
 grid
-The same point on two grids, with its coordinates in each.
+The same point on two grids, with its coordinates in each basis.
 ```
 
-The point did not move; only the grid it is measured on changed, and so its coordinates changed. The same working for any $(a, b)$ gives
+The point did not move. The grid it is measured on changed, so its coordinates changed.
+
+For any $(a, b)$, the same working gives a formula:
 
 $$
-\begin{bmatrix} a \\ b \end{bmatrix} = \frac{a + b}{2} \begin{bmatrix} 1 \\ 1 \end{bmatrix} + \frac{a - b}{2} \begin{bmatrix} 1 \\ -1 \end{bmatrix}
+\begin{bmatrix} a \\ b \end{bmatrix}
+= \frac{a + b}{2}
+  \begin{bmatrix} 1 \\ 1 \end{bmatrix}
++ \frac{a - b}{2}
+  \begin{bmatrix} 1 \\ -1 \end{bmatrix}
 $$
 
-so every vector of the plane has coordinates in this basis, which is another way to see that it spans $\mathbb{R}^2$. Now do one yourself: for $(5, 1)$ the equations are $\lambda_1 + \lambda_2 = 5$ and $\lambda_1 - \lambda_2 = 1$. Finish it, then check with the formula.
+This shows directly that the basis spans $\mathbb{R}^2$, since the formula works for every $a$ and $b$.
 
-> **Answers.**
->
-> Adding gives $2\lambda_1 = 6$, so $\lambda_1 = 3$ and $\lambda_2 = 2$. Check: $3(1, 1) + 2(1, -1) = (5, 1)$. The formula gives $\tfrac{5 + 1}{2} = 3$ and $\tfrac{5 - 1}{2} = 2$.
+What are the coordinates of $(5, 1)$ in this basis?
 
-The row reduction above can be carried on to the identity matrix:
+> **Answers.** $\lambda_1 + \lambda_2 = 5$, $\lambda_1 - \lambda_2 = 1$. Add: $2\lambda_1 = 6$, $\lambda_1 = 3$, $\lambda_2 = 2$. Check: $3(1, 1) + 2(1, -1) = (5, 1)$. Or by the formula: $\tfrac{5 + 1}{2} = 3$, $\tfrac{5 - 1}{2} = 2$.
+
+### A deeper look at the row reduction
+
+The reduction can be carried further, all the way to the identity matrix:
 
 $$
 \begin{aligned}
 & \begin{bmatrix} 1 & 1 \\ 0 & -2 \end{bmatrix} \\
-& \xrightarrow{R_2 \to R_2 / (-2)} \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} \\
-& \xrightarrow{R_1 \to R_1 - R_2} \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
+& \xrightarrow{R_2 \to R_2 / (-2)}
+  \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix} \\
+& \xrightarrow{R_1 \to R_1 - R_2}
+  \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
 \end{aligned}
 $$
 
-This shows that the matrix has a pivot in every row and every column, which is the test that its columns form a basis of $\mathbb{R}^2$. It does not turn $(1, 1), (1, -1)$ into the standard basis: row operations change the columns, so the two sets stay two different bases of the same space.
+A pivot in every row and every column of this $2 \times 2$ matrix means its columns are a basis of $\mathbb{R}^2$. Note that this does not turn $(1, 1)$ and $(1, -1)$ into the standard basis. Row operations change the columns. These are two different bases of the same space.
 
 ## Bases of three and four dimensions
 
-$\mathbb{R}^3$ has many bases too. Besides the standard basis, here are two more:
+$\mathbb{R}^3$ has many bases besides the standard one. Here are two more.
+
+First:
 
 $$
-\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix}, \begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}, \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
+\begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix},
+\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix},
+\begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
 $$
 
-$$
-\begin{bmatrix} 0.5 \\ 0.8 \\ 0.4 \end{bmatrix}, \begin{bmatrix} 1.8 \\ 0.3 \\ 0.3 \end{bmatrix}, \begin{bmatrix} -2.2 \\ -3.3 \\ 1.5 \end{bmatrix}
-$$
-
-As columns, the first set is already in echelon form, with a pivot in each of its three columns:
+Write these as columns. The matrix is already in echelon form, with a pivot in each of the three columns:
 
 $$
-\begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 1 \end{bmatrix}
+\begin{bmatrix}
+1 & 1 & 1 \\
+0 & 1 & 1 \\
+0 & 0 & 1
+\end{bmatrix}
 $$
 
-The second set also gives three pivot columns, with longer arithmetic. Three independent vectors in $\mathbb{R}^3$ span it, so both sets are bases.
+Three independent vectors in $\mathbb{R}^3$, so a basis.
 
-Now a set in $\mathbb{R}^4$, where each vector has four entries:
+Second:
 
 $$
-\begin{bmatrix} 1 \\ 0 \\ 0 \\ 1 \end{bmatrix}, \begin{bmatrix} 0 \\ 1 \\ 0 \\ 1 \end{bmatrix}, \begin{bmatrix} 0 \\ 0 \\ 1 \\ 1 \end{bmatrix}
+\begin{bmatrix} 0.5 \\ 0.8 \\ 0.4 \end{bmatrix},
+\begin{bmatrix} 1.8 \\ 0.3 \\ 0.3 \end{bmatrix},
+\begin{bmatrix} -2.2 \\ -3.3 \\ 1.5 \end{bmatrix}
 $$
 
-These three are independent: the first three entries of $\lambda_1, \lambda_2, \lambda_3$ times them are $\lambda_1, \lambda_2, \lambda_3$, so the combination is zero only when all three numbers are 0. They are still not a basis of $\mathbb{R}^4$, because they do not span it. The vector $(0, 0, 0, 1)$ is not a combination of them: its first three entries force $\lambda_1 = \lambda_2 = \lambda_3 = 0$, and then the fourth entry is 0, not 1. Three vectors give at most three independent directions, and $\mathbb{R}^4$ has four. Add $(0, 0, 0, 1)$ and the four vectors are a basis.
+This set also gives three pivot columns (the arithmetic is longer). Three independent vectors in $\mathbb{R}^3$, so again a basis.
+
+### Three vectors in four dimensions
+
+Consider three vectors in $\mathbb{R}^4$:
+
+$$
+\begin{bmatrix} 1 \\ 0 \\ 0 \\ 1 \end{bmatrix},
+\begin{bmatrix} 0 \\ 1 \\ 0 \\ 1 \end{bmatrix},
+\begin{bmatrix} 0 \\ 0 \\ 1 \\ 1 \end{bmatrix}
+$$
+
+Is this a basis of $\mathbb{R}^4$? No. The vectors are independent: a combination $\lambda_1, \lambda_2, \lambda_3$ produces $(\lambda_1, \lambda_2, \lambda_3, \lambda_1 + \lambda_2 + \lambda_3)$, which is zero only when all three $\lambda$'s are 0. But the set does not span $\mathbb{R}^4$. The vector $(0, 0, 0, 1)$ cannot be reached: the first three entries force $\lambda_1 = \lambda_2 = \lambda_3 = 0$, and then the fourth entry is 0, not 1. Three vectors give at most three independent directions, and $\mathbb{R}^4$ has four.
+
+Add $(0, 0, 0, 1)$ to the set: now there are four independent vectors in $\mathbb{R}^4$, and that is a basis.
 
 ## Dimension
 
-Every basis of a space has the same number of vectors. That number is the **dimension** of the space $V$, written $\dim(V)$ and said "dimension of V". So $\dim(\mathbb{R}^2) = 2$ and $\dim(\mathbb{R}^3) = 3$, and $\dim(\mathbb{R}^n) = n$.
+Every basis of a space has the same number of vectors (for any space with a finite generating set, as all the spaces here are). That number is the **dimension** of $V$, written $\dim(V)$ and said "dimension of V".
 
-The $y$-axis is a subspace of $\mathbb{R}^2$ ([Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/)). Its points are $(0, b)$ for any real $b$, and each of them is $b$ times one vector:
+Why must all bases have the same size? Suppose one basis has $p$ vectors and another has $k$, with $p > k$. Each of the $p$ vectors is a combination of the $k$, so it is described by $k$ numbers. Written as columns, these are $p$ vectors in $\mathbb{R}^k$, and [more than $k$ vectors in $\mathbb{R}^k$ are always dependent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/). The $p$ vectors are then dependent too, contradicting the fact that they form a basis. The same argument works the other way round.
+
+So:
+
+- $\dim(\mathbb{R}^2) = 2$
+- $\dim(\mathbb{R}^3) = 3$
+- $\dim(\mathbb{R}^n) = n$
+
+### The y-axis
+
+The [$y$-axis is a subspace](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $\mathbb{R}^2$. Its points are $(0, b)$ for any real $b$:
 
 $$
-\begin{bmatrix} 0 \\ b \end{bmatrix} = b \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+\begin{bmatrix} 0 \\ b \end{bmatrix}
+= b \begin{bmatrix} 0 \\ 1 \end{bmatrix}
 $$
+
+Points on the $y$-axis have two entries. What is the dimension?
 
 ```figure
 yaxis
-The y-axis, drawn as a thick line, is every multiple of the one arrow (0, 1).
+The y-axis with one basis vector and two points reached as multiples of it.
 ```
 
-So $\{(0, 1)\}$ is a basis of the $y$-axis, and its dimension is 1. Dimension counts the vectors in a basis, not the entries in each vector: the $y$-axis lives inside the plane, but it has only one direction.
+The dimension is 1. The set $\{(0, 1)\}$ is a basis: one vector, and every point on the axis is a multiple of it. Dimension counts vectors in a basis, not entries in each vector. The axis lies inside the plane, but it has only one direction.
 
-A subspace can never need more basis vectors than the space around it. If $U$ is a subspace of $V$ (with finite dimension), then
+### Subspace dimension
+
+If $U$ is a subspace of $V$, and $V$ has finite dimension, then:
 
 $$
 \begin{aligned}
@@ -277,40 +364,52 @@ $$
 \end{aligned}
 $$
 
-The $y$-axis has dimension 1 and the plane 2. A subspace of the plane with dimension 2 would hold two independent vectors, which span the whole plane, so it would be the plane itself.
+The condition "$U$ is a subspace of $V$" matters. Two different lines through the origin both have dimension 1, but they are not equal.
+
+The $y$-axis has dimension 1, the plane has dimension 2. A subspace of the plane with dimension 2 would contain two independent vectors. Those two span the plane, so the subspace would be the entire plane.
+
+At the other extreme, the space $\{\mathbf{0}\}$ has dimension 0. Its basis is the empty set, since $\{\mathbf{0}\}$ itself is dependent.
 
 ## Rank and nullity
 
-The pivot columns of a matrix give a count that post 07 of week 1 called the rank ([Rank and how many solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)). For a matrix $A$ with $n$ columns, row reduction splits the columns into two kinds:
+A matrix $A$ with $n$ columns splits, after row reduction, into two kinds of columns:
 
-- the pivot columns: their number is the **rank** of $A$, written $\rho(A)$ (said "rho of A");
-- the non-pivot columns: each gives one free variable ([Echelon forms, pivots and free variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)) in the solutions of $Ax = 0$, and their number is the **nullity** of $A$.
+- **Pivot columns**: their count is the [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) of $A$, written $\rho(A)$ and said "rho of A".
+- **Non-pivot columns**: each gives one [free variable](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) in the system $Ax = \mathbf{0}$. Their count is the **nullity** of $A$.
 
-The null space of $A$ is the set of solutions of $Ax = 0$ (post 03), and the nullity is its dimension. Every column is one kind or the other, which gives the **rank-nullity theorem**:
+The [null space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $A$ is the set of all solutions of $Ax = \mathbf{0}$, a subspace of $\mathbb{R}^n$. The nullity is its dimension.
+
+Every column is one kind or the other, so their counts add up to $n$. That is the **rank-nullity theorem**:
 
 $$
 \rho(A) + \operatorname{nullity}(A) = n
 $$
 
-where $n$ is the number of columns of $A$, the number of unknowns in $Ax = 0$.
+Here $n$ is the number of columns of $A$, which is the number of unknowns in $Ax = \mathbf{0}$. It is not the number of rows.
 
 ```figure
 rn
-Every column is counted once, in the rank or in the nullity.
+Two matrices with their columns marked pivot or free, showing that rank plus nullity equals the number of columns.
 ```
 
-For the $2 \times 3$ matrix of statement 3, the rank is 2 and the nullity is 1. Write $c_1, c_2, c_3$ for its columns. Column 3 is $c_3 = 2c_1 + c_2$, so $-2c_1 - c_2 + c_3 = 0$, and the null space is every multiple of $(-2, -1, 1)$. That null space is a line through the origin in $\mathbb{R}^3$, of dimension 1. The nullity counts directions of solutions; the non-pivot columns themselves are not the vectors that $A$ sends to zero.
+Take the $2 \times 3$ matrix from statement 3: rank 2, nullity 1. Call its columns $c_1, c_2, c_3$. Since $c_3 = 2c_1 + c_2$, moving everything to one side gives $-2c_1 - c_2 + c_3 = \mathbf{0}$. So the null space is every multiple of $(-2, -1, 1)$: a line through the origin in $\mathbb{R}^3$, dimension 1.
+
+A note on what the nullity counts. The nullity counts directions of solutions. The non-pivot columns themselves are not the vectors that $A$ sends to $\mathbf{0}$. Here column 3 is $(2, 1)$, which has two entries. A solution vector has three.
 
 ## Finding a basis of a span
 
-A basis can be found from a generating set by dropping vectors that are combinations of the others; row reduction does this in one pass:
+Suppose you have a generating set of some span, with at least one nonzero vector. You want a basis. The method is to drop vectors that are combinations of the others, and row reduction does it in one pass.
 
-1. Write the vectors as the columns of a matrix $A$.
-2. Row reduce $A$ to an echelon form.
-3. Find the pivot columns.
-4. Take the columns in the same positions from the original $A$. They form a basis of the span.
+The steps:
 
-Here are four vectors with five entries each. Their span $U$ is a subspace of $\mathbb{R}^5$, and it cannot be all of $\mathbb{R}^5$, since four vectors give at most four directions.
+- Write the vectors as columns of a matrix $A$.
+- Row reduce $A$ to an echelon form.
+- Find the pivot columns.
+- Take the columns at the same positions from the original $A$. Those form a basis of the span.
+
+### Worked example
+
+Four vectors in $\mathbb{R}^5$. Their span $U$ is a subspace of $\mathbb{R}^5$, but not all of it, since four vectors give at most four directions.
 
 $$
 x_1 = \begin{bmatrix} 1 \\ 2 \\ -1 \\ -1 \\ -1 \end{bmatrix},\;
@@ -322,33 +421,49 @@ x_3 = \begin{bmatrix} 3 \\ -4 \\ 3 \\ 5 \\ -3 \end{bmatrix},\;
 x_4 = \begin{bmatrix} -1 \\ 8 \\ -5 \\ -6 \\ 1 \end{bmatrix}
 $$
 
+Write these as columns, then clear column 1 below the leading 1 at the top left. $R_2 \to R_2 - 2R_1$. For $R_3$, $R_4$, and $R_5$: each add $R_1$. Row 1 stays. The new rows 2 through 5 are $(0, -5, -10, 10)$, $(0, 3, 6, -6)$, $(0, 4, 8, -7)$, and a row of zeros.
+
 ```figure
 find1
-Step 1 uses the 1 at the top left as the pivot and clears the rest of column 1. The changed rows are boxed; row 1 stays as it is.
+Clearing the first column of the matrix, with the changed rows boxed.
 ```
 
-Before looking at the next figure, decide which columns will have pivots. Column 3 of the matrix above is twice column 2 in rows 2 to 5, which is a hint.
+Look at the result so far. Which columns will have pivots? Here is a hint: in rows 2 through 5, column 3 is exactly twice column 2.
 
 ```figure
 find2
-Step 2 leaves pivots in columns 1, 2 and 4, boxed, and none in column 3. Step 3 goes back to the original matrix and keeps the columns in those places: x1, x2 and x4.
+Continuing the reduction and reading off the pivot columns, then keeping those columns from the original matrix.
 ```
 
-So $\{x_1, x_2, x_4\}$ is a basis of $U$, and $\dim(U) = 3$. Column 3 has no pivot, so it is a combination of the pivot columns to its left: in the echelon form it is 2 times column 2 minus column 1. The same numbers hold for the original columns, so $x_3 = -x_1 + 2x_2$. Check it entry by entry:
+Divide row 2 by $-5$ to get $(0, 1, 2, -2)$. Then $R_3 \to R_3 - 3R_2$ gives a zero row, and $R_4 \to R_4 - 4R_2$ gives $(0, 0, 0, 1)$. Swap rows 3 and 4. The pivots are in columns 1, 2, and 4. Column 3 has no pivot.
+
+Go back to the original $A$ and keep the columns in those positions: $x_1$, $x_2$, and $x_4$.
+
+So $\{x_1, x_2, x_4\}$ is a basis of $U$, and $\dim(U) = 3$.
+
+### Why column 3 dropped out
+
+Column 3 is a combination of the pivot columns to its left. In the echelon form, column 3 is 2 times column 2 minus column 1: looking at the top two rows, $(3, 2) = 2(2, 1) - (1, 0)$. The same numbers work in the original: $x_3 = -x_1 + 2x_2$. Check:
 
 $$
--\begin{bmatrix} 1 \\ 2 \\ -1 \\ -1 \\ -1 \end{bmatrix} + 2 \begin{bmatrix} 2 \\ -1 \\ 1 \\ 2 \\ -2 \end{bmatrix} = \begin{bmatrix} 3 \\ -4 \\ 3 \\ 5 \\ -3 \end{bmatrix}
+-\begin{bmatrix} 1 \\ 2 \\ -1 \\ -1 \\ -1 \end{bmatrix}
++ 2 \begin{bmatrix} 2 \\ -1 \\ 1 \\ 2 \\ -2 \end{bmatrix}
+= \begin{bmatrix} 3 \\ -4 \\ 3 \\ 5 \\ -3 \end{bmatrix}
 $$
 
-One question on step 3: why take the columns from the original $A$ and not from the echelon form?
+Why keep the columns of the original $A$, not of the echelon form?
 
-> **Answers.**
->
-> Row operations change the columns, so the columns of the echelon form are different vectors and need not lie in $U$ at all. What row operations keep is which columns depend on which: a combination of columns that gives zero before the operations gives zero after. So the pivot positions found in the echelon form pick out independent columns of the original $A$.
+> **Answers.** Row operations change the columns. The new columns are different vectors, and they need not lie in $U$. What stays the same is which columns depend on which, with the same coefficients. So the pivot positions pick out independent columns of the original. For instance, echelon columns 1, 2, and 4 have zeros in the last two entries, so they cannot build $x_1$, whose last entry is $-1$.
 
-The rank-nullity theorem fits this example: 4 columns, rank 3, nullity 1, and the null space is every multiple of $(1, -2, 1, 0)$, which is $x_3 = -x_1 + 2x_2$ moved to one side.
+The pivot method keeps the leftmost vectors that work. Placing the original columns in a different order may give a different basis, but it will always have 3 vectors.
 
-The method has a loop over the columns, so it can be written as a short function. Each line is named after the step it does:
+### Rank-nullity for this example
+
+The matrix has 4 columns, rank 3, and nullity 1. The null space is every multiple of $(1, -2, 1, 0)$. This corresponds to $x_3 = -x_1 + 2x_2$ rewritten with everything on one side: $x_1 - 2x_2 + x_3 = \mathbf{0}$.
+
+## The method in code
+
+Here is the same method as a short function. It returns the positions of the pivot columns. It runs only the forward steps and does not divide the pivot row, since division is not needed to find pivots. Positions start at 0, so the output `[0, 1, 3]` corresponds to columns 1, 2, and 4. The test `> 1e-9` treats a tiny number left by rounding as zero, which suits entries of ordinary size, such as these.
 
 ```js
 // Return the indexes of the pivot columns of A (an array of rows).
@@ -382,49 +497,60 @@ const A = [
 pivotColumns(A); // [0, 1, 3]: x1, x2 and x4
 ```
 
-Indexes start at 0 in code, so `[0, 1, 3]` are columns 1, 2 and 4. The test `> 1e-9` treats a tiny number left by rounding as zero.
+Bases whose vectors are perpendicular and all of length 1 have especially nice properties; that is covered in a [later post on orthonormal bases](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/).
 
 ## Symbols
 
-| Symbol | Means |
+| Symbol | How to say it, and what it means |
 | --- | --- |
 | $\mathcal{A}$, $\mathcal{B}$ | "curly A", "curly B": a set of vectors |
-| $\operatorname{span}[\mathcal{A}]$, $[\mathcal{A}]$ | all linear combinations of the vectors in $\mathcal{A}$ |
+| $\operatorname{span}[\mathcal{A}]$, $[\mathcal{A}]$ | "span of A": all linear combinations of the vectors in $\mathcal{A}$ |
 | $\lambda_i$, $\psi_i$ | "lambda i", "psi i": the number that multiplies the $i$th vector |
-| $\sum_{i=1}^{k}$ | add the terms for $i = 1$ to $k$ |
-| $b_i$ | the $i$th vector of a basis |
-| $\dim(V)$ | the number of vectors in a basis of $V$ |
+| $\sum_{i=1}^{k}$ | "sum from i = 1 to k": add the terms for $i = 1$ to $k$ |
+| $b_i$ | "b i": the $i$th vector of a basis |
+| $\mathbf{0}$ | "the zero vector": every entry 0 |
+| $\dim(V)$ | "dimension of V": the number of vectors in a basis of $V$ |
 | $\rho(A)$ | "rho of A": the rank, the number of pivot columns |
-| $\operatorname{nullity}(A)$ | the dimension of the null space |
+| $\operatorname{nullity}(A)$ | "nullity of A": the dimension of the null space |
 
 ## What to remember
 
-- The span of a set is all its linear combinations. A generating set of $V$ spans all of $V$.
-- A basis is a generating set with nothing extra: it spans $V$ and its vectors are independent. Both conditions are needed.
-- The same idea four ways: a basis, a minimal generating set, a maximal independent set, a set in which every vector has exactly one set of coordinates.
-- A space has many bases. The coordinates of a vector depend on the basis; the vector does not.
-- Every basis of a space has the same size, the dimension. Dimension counts basis vectors, not entries: the $y$-axis has dimension 1.
-- A set holding the zero vector is never a basis.
-- For a matrix with $n$ columns, rank plus nullity is $n$: pivot columns plus free columns.
-- To find a basis of a span: vectors as columns, row reduce, and keep the original columns where the pivots are.
+- The span of a set is all its linear combinations. A generating set of $V$ is one whose span is all of $V$.
+- A basis spans $V$ and is independent. Both are needed. For exactly $n$ vectors in $\mathbb{R}^n$, independence alone is enough.
+- The same idea four ways: basis, minimal generating set, maximal independent set, every vector built in exactly one way.
+- A space has many bases. Coordinates depend on the basis; the vector does not.
+- Every basis of a space has the same size, the dimension. It counts basis vectors, not entries. The $y$-axis has dimension 1.
+- A set holding $\mathbf{0}$ is never a basis.
+- A matrix with $n$ columns: rank plus nullity equals $n$, pivot columns plus free columns.
+- Basis of a span: write the vectors as columns, row reduce, keep the original columns where the pivots are.
 
 ## Test yourself
 
-1. Is each set a basis of $\mathbb{R}^2$? Say why. (a) $(2, 0), (0, 3)$. (b) $(1, 2), (2, 4)$. (c) $(1, 0), (0, 1), (1, 1)$. (d) $(0, 0), (1, 0)$.
+1. Basis of $\mathbb{R}^2$ or not, and why? (a) $(2, 0), (0, 3)$. (b) $(1, 2), (2, 4)$. (c) $(1, 0), (0, 1), (1, 1)$. (d) $(0, 0), (1, 0)$.
+
 2. Find the coordinates of $(2, 6)$ in the basis $(1, 1), (1, -1)$.
-3. One step of this reasoning is wrong: "The three vectors $(1, 1, 0, 0)$, $(0, 1, 1, 0)$, $(0, 0, 1, 1)$ are linearly independent, so they form a basis of $\mathbb{R}^4$." Which step, and what is right?
-4. A $3 \times 5$ matrix has rank 3. What is its nullity? How many free variables does $Ax = 0$ have?
-5. Find a basis of the span of $(1, 2, 3)$, $(2, 4, 6)$ and $(1, 0, 1)$, and give its dimension.
-6. From post 04: are $(1, 1)$ and $(2, 2)$ independent? What does their span look like?
+
+3. Find the wrong step: "$(1, 1, 0, 0)$, $(0, 1, 1, 0)$, $(0, 0, 1, 1)$ are linearly independent, so they form a basis of $\mathbb{R}^4$."
+
+4. A $3 \times 5$ matrix has rank 3. What is the nullity? How many free variables does $Ax = \mathbf{0}$ have?
+
+5. Find a basis of the span of $(1, 2, 3)$, $(2, 4, 6)$, $(1, 0, 1)$, and its dimension.
+
+6. Are $(1, 1)$ and $(2, 2)$ independent? Describe their span.
 
 > **Answers.**
 >
-> 1. (a) Yes: two vectors along the two axes, both columns are pivot columns. (b) No: $(2, 4) = 2(1, 2)$, so they are dependent and span only a line. (c) No: they span the plane, but three vectors in $\mathbb{R}^2$ are dependent; $(1, 1) = (1, 0) + (0, 1)$. (d) No: a set holding the zero vector is dependent, and the set spans only the $x$-axis.
-> 2. $\lambda_1 + \lambda_2 = 2$ and $\lambda_1 - \lambda_2 = 6$ give $\lambda_1 = 4$, $\lambda_2 = -2$. Check: $4(1, 1) - 2(1, -1) = (2, 6)$.
-> 3. The conclusion is wrong. Independent is one condition; the set must also span $\mathbb{R}^4$. With numbers $a, b, c$ they give $(a, a + b, b + c, c)$. For $(1, 0, 0, 0)$ that needs $a = 1$, $b = -1$, $c = 0$, and then the third entry is $-1$, not 0.
-> 4. Nullity $5 - 3 = 2$, so $Ax = 0$ has two free variables.
-> 5. Put the vectors as columns; the rows are $(1, 2, 1)$, $(2, 4, 0)$ and $(3, 6, 1)$. $R_2 - 2R_1$ and $R_3 - 3R_1$ give the rows $(0, 0, -2)$ and $(0, 0, -2)$; then $R_3 - R_2$ gives a zero row. Pivots are in columns 1 and 3, so $(1, 2, 3)$ and $(1, 0, 1)$ are a basis, and the dimension is 2. The second vector is twice the first.
-> 6. Dependent: $2(1, 1) - (2, 2) = 0$. Their span is the line through the origin along $(1, 1)$, of dimension 1.
+> 1. (a) Yes: two pivot columns, two independent vectors in $\mathbb{R}^2$. (b) No: $(2, 4) = 2(1, 2)$, dependent, span only a line. (c) No: spans the plane but dependent, $(1, 1) = (1, 0) + (0, 1)$. (d) No: holds the zero vector so dependent, spans only the $x$-axis.
+>
+> 2. $\lambda_1 + \lambda_2 = 2$, $\lambda_1 - \lambda_2 = 6$. So $\lambda_1 = 4$, $\lambda_2 = -2$. Check: $4(1, 1) - 2(1, -1) = (2, 6)$.
+>
+> 3. Independence is correct, but the conclusion is wrong: the set must also span $\mathbb{R}^4$. With numbers $a, b, c$ these vectors give $(a, a + b, b + c, c)$. The vector $(1, 0, 0, 0)$ needs $a = 1$, $b = -1$, $c = 0$, but then the third entry is $-1$, not 0.
+>
+> 4. $5 - 3 = 2$. Two free variables.
+>
+> 5. As columns, the rows are $(1, 2, 1)$, $(2, 4, 0)$, $(3, 6, 1)$. Apply $R_2 \to R_2 - 2R_1$ and $R_3 \to R_3 - 3R_1$: both new rows become $(0, 0, -2)$. Then $R_3 \to R_3 - R_2$: zero row. Pivots in columns 1 and 3. Basis: $(1, 2, 3)$ and $(1, 0, 1)$. Dimension 2. The second vector $(2, 4, 6)$ is twice the first.
+>
+> 6. Dependent: $2(1, 1) - (2, 2) = \mathbf{0}$. Span: the line through the origin along $(1, 1)$, dimension 1.
 
 ## Figures
 
