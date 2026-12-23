@@ -1,23 +1,32 @@
 ---
-title: "[Draft] Conditional probability: the chance of B once A is known"
+title: "Conditional probability: the chance of B once A is known"
 date: 2026-11-14
-description: "How the news that one event has happened changes the probability of another: the notation P(B | A), the formula as a share of the condition, why the condition becomes the new sample space, the product form, and what independence means in these terms."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How news that one event happened changes the chance of another: the notation P(B | A), the formula, the condition as the new sample space, the product form, and independence in these terms."
 ---
 
-A spam filter looks at the words in a mail and works out how likely the mail is to be spam ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). That number is a conditional probability: the chance of one event once another is known to have happened. It is the first of three ideas of this week, with independent events and the law of total probability, and the three together are the footing for Bayes' theorem.
+A spam filter looks at the words in a mail and works out how likely it is [spam](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). That number is the chance of one event once another is known to have happened. The word for it is **conditional probability**, and it is the subject of this post.
 
-So far most probabilities have been found by counting: the favourable outcomes divided by all the outcomes, the classical probability of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/). [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) already met one conditional probability, the share of $A$ that is also in $B$ (2 of the 4 faces), without its notation or its rules. A plain count assumes nothing is known about the outcome. Often something is: partial information arrives after the probabilities were first assigned, and it should revise them. The words come from [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): the sample space $S$ is the set of all possible outcomes, an event is a subset of $S$, and the intersection $A \cap B$ holds the outcomes in both $A$ and $B$.
+So far, most of our probability has been the [classical count](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): equally likely outcomes, favourable over all. That count assumes nothing is known about the outcome. But often something is known. Partial information arrives after the probabilities were first assigned, and they should be revised.
 
-## When news changes a probability
+We have already met this idea once, without notation or rules. When we looked at [independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/), we took one fair die, $A = \{1, 2, 3, 4\}$, and $B = \{1, 2, 5\}$, and found that 2 of the 4 faces in $A$ are also in $B$. That fraction, 2 out of 4, was a conditional probability waiting for a name.
 
-Twenty people come to a clinic with the same symptoms, and 8 of them have a particular disease. Each is given a blood test, which comes back negative for 11 of them and positive for 9. The numbers are made up, small enough to count. Before looking at the figure, decide: for a person whose test comes back negative, does the chance of having the disease drop to zero, drop part of the way, or stay as it was?
+This post is the first of three ideas this week: conditional probability, independent events revisited, and the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/). Together they are the footing for Bayes' theorem in week 4.
+
+A few reminders from the post on [sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/). $S$ is the sample space, the set of all possible outcomes. An event is a subset of $S$. $A \cap B$ is the set of outcomes in both $A$ and $B$.
+
+## How news changes a probability
+
+Consider a clinic with made-up numbers, small enough to count. Twenty people arrive with the same symptoms. Eight of them have a disease. Each one takes a blood test: 11 come back negative, 9 come back positive.
+
+Before looking at a figure, think about this: a person's test comes back negative. Does the chance that they have the disease drop to zero, drop part of the way, or stay the same?
 
 ```figure
 news
-The same 20 people twice, one square each. The rows sort them by test result: 11 negative on top, 9 positive below. The fill shows the disease: a filled square has it, an empty square does not. Over all 20 people, 8 squares are filled. Once the test is known to be negative, only the 11 people in the box count, and 1 of them is filled.
+Twenty people, each one square. A filled square has the disease; an empty one does not. Top: all 20, with 8 filled. Bottom: only the 11 negatives count, inside a box, with 1 filled.
 ```
 
-The same 20 people as counts. The rows are the test result. The columns say whether the person has the disease: Ill means they have it, Not ill means they do not.
+Here are the counts:
 
 | Test | Ill | Not ill | All |
 | --- | --- | --- | --- |
@@ -25,40 +34,41 @@ The same 20 people as counts. The rows are the test result. The columns say whet
 | Positive | 7 | 2 | 9 |
 | All | 8 | 12 | 20 |
 
-Before the test, the chance that a person has the disease is $\frac{8}{20} = 0.4$. After a negative test, only the 11 negatives count, and 1 of them has the disease, so the chance falls to $\frac{1}{11}$, about 0.09.
+Before the test, the chance of the disease is $\frac{8}{20} = 0.4$. After a negative result, only the 11 people who tested negative count, and 1 of them has the disease: $\frac{1}{11}$, about 0.09.
 
-It falls, and it does not reach zero, because blood tests are not infallible. One of the 8 people with the disease tested negative: a false negative, a case the test should have caught and missed ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). A test is a [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), a model that sorts each case into a class, and a classifier can make that mistake.
+The answer is that the probability drops part of the way. It does not reach zero because blood tests make mistakes. One of the 8 ill people tested negative: a [false negative](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). The test acts as a [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), sorting each case into a class.
 
-The negative test does not change whether the person has the disease; that was settled before the blood was drawn. It changes the *probability* assigned to the disease, because it is new information about which outcome happened. When news that $A$ happened changes the probability of $B$, the two events are dependent. Independent events are the other case, where the news changes nothing ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)).
+The test does not change whether the person is ill. That was settled before the blood was drawn. What it changes is the *probability* given to the disease: new information narrows down which outcome happened.
 
-## The notation P(B | A)
+When news of $A$ changes the probability of $B$, the two events are dependent. When the news changes nothing, they are [independent](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
 
-The conditional probability of $B$ given $A$ is the probability that $B$ happens when $A$ is known to have happened. It is written
+## The notation
 
-$$
-P(B \mid A)
-$$
+The **conditional probability** of $B$ given $A$ is the probability that $B$ happens when $A$ is known to have happened. It is written $P(B \mid A)$ and read "the probability of $B$ given $A$."
 
-and read "the probability of $B$ given $A$". The event after the bar, $A$, is the **conditioning event**: the news. The event before the bar, $B$, is the one asked about. In the clinic, $B$ is "the person has the disease", $A$ is "the test is negative", and $P(B \mid A) = \frac{1}{11}$.
+The event after the bar, $A$, is the **conditioning event**: the news. The event before the bar, $B$, is the event asked about.
 
-The plain $P(B)$, with no condition, is the **unconditional probability** of $B$: 0.4 in the clinic.
+In the clinic: $A$ is "the test is negative," $B$ is "the person has the disease," and $P(B \mid A) = \frac{1}{11}$. These letters stay the same throughout, except where another example names its own.
 
-Some texts write $P(B/A)$. The slash there means "given", not division, and the expression is still read "B given A", not "B by A". Some also write $\mathbb{P}$ for $P$; it is the same thing.
+The **unconditional probability** of $B$ is the plain $P(B)$, with no condition. In the clinic, that is 0.4.
+
+Some books write $P(B/A)$, where the slash means "given," not division. It is still read "B given A," not "B by A." Others use $\mathbb{P}$ in place of $P$; the meaning is the same.
 
 ## The formula
 
-In the clinic the answer was a count, 1 person in both events out of the 11 in the condition. Over all 20 people, that is the chance of both divided by the chance of the condition. The chance that both $A$ and $B$ happen is $P(A \cap B)$; many texts write it $P(A \text{ and } B)$, as the figure does.
+Look back at the clinic. One person is in both events, out of 11 in the condition. If we divide both counts by the total of 20, we get the chance of both over the chance of the condition.
 
-```figure
-formula
-The two ways round. The top of each fraction is the same, the chance that both happen. The bottom is the probability of the event after the bar, A in the first, B in the second.
-```
+Write $P(A \cap B)$ for the chance that both happen. Many books write $P(A \text{ and } B)$, as the figures in this post do.
+
+The definition of conditional probability, for $P(A) > 0$:
 
 $$
 P(B \mid A) = \frac{P(A \cap B)}{P(A)}
 $$
 
-This is the definition of conditional probability: the chance of both over the chance of the condition. In the clinic:
+The top is the probability that both events happen. The bottom is the probability of the event after the bar. The bottom must be above zero: dividing by zero has no meaning, so the conditional probability is not defined by this formula when $P(A) = 0$.
+
+For the clinic, the factors of 20 cancel and the count is left:
 
 $$
 \begin{aligned}
@@ -67,28 +77,47 @@ P(B \mid A) &= \frac{1/20}{11/20} \\
 \end{aligned}
 $$
 
-The 20s cancel and leave the count, 1 over 11, as in the figure above.
-
-The other way round, $P(A \mid B)$ asks how likely $A$ is once $B$ has happened:
+The other way round asks how likely $A$ is once $B$ has happened. For $P(B) > 0$:
 
 $$
 P(A \mid B) = \frac{P(A \cap B)}{P(B)}
 $$
 
-One rule covers both: the top is always the intersection, and the bottom is the probability of the event after the bar. $A \cap B$ and $B \cap A$ are the same set, the outcomes in both events, so the top is one number whichever way round the question is asked. The formula is defined only when the bottom is above 0, since dividing by 0 has no meaning.
+```figure
+formula
+The two formulas, one above the other. Same top in each, the chance that both happen. Each bottom is the probability of the event after its bar, underlined.
+```
+
+How to remember both: the top is always the intersection, and the bottom is always the probability of the event after the bar. Because $A \cap B$ and $B \cap A$ are the same set, the two formulas share one numerator.
+
+## The two directions differ
+
+The one person in the clinic who is ill and tested negative sits in both events. That person is a share of the 11 negatives, $\frac{1}{11}$, and also a share of the 8 ill, $\frac{1}{8}$. Same person on top, different group on the bottom.
 
 ```figure
 twoways
-The ringed person, sick and tested negative, is the top of both fractions. As a share of the 11 negatives, the person is 1/11; as a share of the 8 with the disease, 1/8.
+Two rows of squares. Top: the 11 who tested negative, with the one person who has the disease ringed, giving P(B given A) as 1/11. Bottom: the 8 who have the disease, with the same person ringed, giving P(A given B) as 1/8.
 ```
 
-In the clinic, $P(A \mid B) = \frac{1}{8}$. Here $\frac{1}{11}$ is the chance of disease after a negative test, and $\frac{1}{8}$ is the share of sick people the test misses.
+In the clinic, $P(B \mid A) = \frac{1}{11}$ is the chance of the disease after a negative test. $P(A \mid B) = \frac{1}{8}$ is the share of ill people the test misses. These are different questions with different answers.
 
-When the events overlap, the tops cancel in $P(A \mid B)$ divided by $P(B \mid A)$, which leaves $P(A)$ divided by $P(B)$. So the two are equal only if $P(A) = P(B)$, and far apart when one condition is much larger than the other. Of 100 students, 50 play cricket (call it $A$), 10 play football ($B$), and 8 play both. Each panel of the next figure keeps only the condition, as the box did in the first figure. Before looking at it, decide which is larger: the chance that a footballer plays cricket, or the chance that a cricketer plays football.
+When $P(A \cap B) > 0$, dividing one conditional probability by the other cancels the shared top:
+
+$$
+\frac{P(A \mid B)}{P(B \mid A)} = \frac{P(A)}{P(B)}
+$$
+
+So with an overlap above zero, the two directions are equal only if $P(A) = P(B)$. They are far apart when one condition is much more likely than the other.
+
+### The sports example
+
+One hundred students: 50 play cricket, 10 play football, 8 play both. Call cricket $A$ and football $B$.
+
+Which is larger: the chance that a footballer plays cricket, or the chance that a cricketer plays football?
 
 ```figure
 apart
-The circles are to scale with each other; the box is not. The same 8 students are the top of both shares. Given B, the whole is the 10 footballers; given A, it is the 50 cricketers.
+Two Venn pictures of 100 students. Regions: 42 cricket only, 8 both, 2 football only, 48 neither. Top: given football, the 10 footballers as the whole, 8 of them play cricket. Bottom: given cricket, the 50 cricketers as the whole, 8 of them play football. The circles are to scale with each other; the box is not.
 ```
 
 $$
@@ -98,32 +127,67 @@ P(B \mid A) &= \tfrac{8}{50} = 0.16
 \end{aligned}
 $$
 
-Nearly every footballer plays cricket, and few cricketers play football. The ratio $0.8 / 0.16 = 5$ is $P(A) / P(B) = 0.5 / 0.1$. Reading one for the other is a common mistake, worked on a table of loan defaults in [Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/).
+Nearly every footballer plays cricket, but few cricketers play football. The ratio is $0.8 / 0.16 = 5$, the same as $P(A) / P(B) = 0.5 / 0.1 = 5$, exactly as the formula above predicts.
 
-The direction has come up before. The confidence of a rule in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) is "of the baskets that hold X, the share that also hold Y", a conditional probability. That is why "milk, then eggs" had a confidence of 3 of 4 and "eggs, then milk" 3 of 3: the same 3 baskets, over the 4 with milk and over the 3 with eggs.
+Reading one direction for the other is a [common mistake](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/), worked there on a table of loan defaults.
+
+### The card example
+
+Draw one card from a shuffled deck of 52, all equally likely. What is the chance of an ace, given that the card is a heart? The condition is hearts: 13 cards. Both events hold at once only for the ace of hearts: 1 card.
+
+$$
+\begin{aligned}
+P(\text{ace} \mid \text{heart})
+  &= \frac{1/52}{13/52}
+  = \frac{1}{13} \\
+P(\text{heart} \mid \text{ace})
+  &= \frac{1/52}{4/52}
+  = \frac{1}{4}
+\end{aligned}
+$$
+
+$\frac{1}{4}$ would be the wrong answer to the original question. It divides by the 4 aces, so it answers "a heart, given an ace." A quick check: the bottom should be the probability of the event after "given."
+
+This kind of direction appears in association rules too. The [confidence of a rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) "X, then Y" is the share of baskets holding X that also hold Y, which is a conditional probability. "Milk, then eggs" was 3 of 4; "eggs, then milk" was 3 of 3. The same 3 baskets with both items sit on top, but the bottom changes: 4 baskets with milk, or 3 baskets with eggs.
 
 ## Shrinking the sample space
 
-Conditioning on an event $B$ means assuming that $B$ has happened. The figure redraws the clinic as a Venn diagram, with $A$ the negative tests and $B$ the people with the disease, and conditions on $B$, asking what share of the 8 people with the disease tested negative: $\frac{1}{8}$. Conditioning on $A$ works the same way, with the 11 negatives of the first figure's box as the whole.
+Back to the clinic, where $A$ is the negative test and $B$ is the disease. Conditioning on $B$ means taking it as known that $B$ happened. Outcomes outside $B$ are excluded. What remains is the **reduced sample space**: $B$ is now the whole. It is also called the new effective sample space.
 
 ```figure
 shrink
-Top: the overlap measured against the whole sample space, 1 person of 20. Bottom: once B is known, everything outside B is excluded and B becomes the whole, so the same overlap is 1 of 8.
+Two Venn pictures of the clinic, A the 11 negatives and B the 8 ill. Regions: 10 in A only, 1 in both, 7 in B only, 2 in neither. Top: only the overlap is shaded against the whole S, giving P(A and B) as 1/20. Bottom: everything outside B is excluded, B is the new sample space, and the same overlap measured against B gives P(A given B) as 1/8.
 ```
 
-$B$ is then the new sample space, called the **reduced sample space**, or the new effective sample space. The overlap $A \cap B$ is measured against $B$ instead of against $S$, and dividing by $P(B)$ does exactly that: it rescales $B$ so that it counts as the whole, with probability 1. (Some texts write the sample space as $\Omega$, the Greek capital omega, instead of $S$.)
+In the top picture, the overlap is measured against the whole sample space $S$: $P(A \cap B) = \frac{1}{20}$. That probability is a share of $S$, whose total probability is $P(S) = 1$, so no denominator is written.
 
-The top panel's $P(A \cap B)$ is a share of the whole sample space: its bottom is $P(S)$, which is 1, so it is not written. Conditioning on $B$ keeps that top, the overlap, and changes only the whole, from $S$ to $B$.
+In the bottom picture, everything outside $B$ is excluded. The same overlap is now measured against $B$ alone. Dividing by $P(B)$ rescales so that $B$ counts as the whole, with probability 1. In the clinic: $\frac{1/20}{8/20} = \frac{1}{8}$.
 
-A conditional probability is never more than 1. The overlap $A \cap B$ is a part of $B$, as the bottom panel shows, so $0 \le P(A \cap B) \le P(B)$, and dividing by $P(B)$ gives
+Conditioning on $B$ keeps the same numerator, the overlap $P(A \cap B)$, and changes the whole from $S$ to $B$. The numerator is $P(A \cap B)$, never $P(A)$. Conditioning on $A$ works the same way: the 11 negatives become the whole.
+
+When the outcomes are equally likely and at least one is in $A$, $P(B \mid A)$ is the count in both over the count in $A$. Without equally likely outcomes, use probabilities, not counts.
+
+Some books write $\Omega$ (capital omega) for the sample space.
+
+### Never more than 1
+
+$A \cap B$ is a part of $B$, so $0 \le P(A \cap B) \le P(B)$. Divide every part of that inequality by $P(B) > 0$:
 
 $$
 0 \le P(A \mid B) \le 1
 $$
 
-It is 1 when $B$ lies wholly inside $A$, and 0 when the two share nothing. The same holds for conditions built from several events, however long their formulas: [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
+The conditional probability is 1 when $B$ lies wholly inside $A$. It is 0 when the two events share no outcome. The same bound holds for [conditions built from several events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/), however long the formula.
 
-For a fixed condition $B$ with $P(B) > 0$, the numbers $P(E \mid B)$ meet the three axioms of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), so every rule of probability holds inside a condition. First, $P(S \mid B) = 1$, since $S \cap B$ is $B$. Second, every $P(E \mid B)$ lies between 0 and 1, as shown above. Third, if two events $E$ and $F$ share no outcome, then neither do $E \cap B$ and $F \cap B$, which together make up $(E \cup F) \cap B$, so their probabilities add:
+### Every rule of probability holds inside a condition
+
+Fix a condition $B$ with $P(B) > 0$. The numbers $P(E \mid B)$, one for each event $E$, satisfy the [three axioms of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
+
+Axiom 1: $P(S \mid B) = 1$, because $S \cap B = B$.
+
+Axiom 2: each $P(E \mid B)$ is between 0 and 1, as shown above.
+
+Axiom 3: suppose $E$ and $F$ share no outcome. Then $E \cap B$ and $F \cap B$ share none either, and together they make up $(E \cup F) \cap B$. So the probabilities of those two add:
 
 $$
 \begin{aligned}
@@ -134,7 +198,13 @@ $$
 \end{aligned}
 $$
 
-Every rule is derived from the axioms, so each one holds with the condition written after the bar of every term. The complement rule, with the condition $A$, a negative test:
+Because the other rules of probability are derived from the axioms, each one holds with the same condition after the bar in every term.
+
+### The complement rule inside a condition
+
+Recall that $B^c$, the [complement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) of $B$, is the set of outcomes not in $B$. In the clinic, $B^c$ means the person does not have the disease.
+
+For $P(A) > 0$, with $A$ as the condition (the negative test):
 
 $$
 \begin{aligned}
@@ -143,9 +213,13 @@ P(B^c \mid A) &= 1 - P(B \mid A) \\
 \end{aligned}
 $$
 
-$B^c$ is the complement of $B$, the outcomes not in $B$: here, the person does not have the disease, and 10 of the 11 negatives do not. [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/) uses this rule, writing the complement $B'$ as many texts do.
+Check by counting: 10 of the 11 negatives are not ill. The condition stays the same on both sides of the equation.
 
-In database terms, conditioning is a `WHERE` clause. With the 20 people as rows of a table, the unconditional probability is the share of rows with the disease, and the conditional one is the same share over the rows that pass the filter:
+The post on [Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/) uses this rule and writes $B'$ for the complement, as many books do.
+
+### As a database query
+
+If you think in SQL, conditioning is a `WHERE` clause. Put the 20 people in a table. The unconditional probability is the share of all rows with the disease. The conditional probability is the same share, but only over the rows that pass the filter.
 
 ```sql
 -- P(disease) = 8/20 = 0.4
@@ -160,11 +234,11 @@ FROM people
 WHERE test_result = 'negative';
 ```
 
-The table is the same in both queries. Only the rows being counted have changed.
+The same table appears in both queries. Only the rows being counted change.
 
 ## The product form
 
-Multiplying each formula by its denominator gives the probability of both events:
+Multiply each of the two formulas by its denominator, and both give the chance that both events happen:
 
 $$
 \begin{aligned}
@@ -173,63 +247,101 @@ P(A \cap B) &= P(A)\,P(B \mid A) \\
 \end{aligned}
 $$
 
-Each form carries the condition of the formula it came from: the first came from dividing by $P(A)$, so it needs $P(A) \ne 0$, and the second needs $P(B) \ne 0$. Both give the same number. In the clinic:
+The first form requires $P(A) \ne 0$, since it came from dividing by $P(A)$. The second requires $P(B) \ne 0$.
+
+In the clinic, with $A$ the negative test and $B$ the disease, both give the one person who is in both events:
 
 $$
 \begin{aligned}
-P(A)\,P(B \mid A) &= \tfrac{11}{20} \times \tfrac{1}{11} = \tfrac{1}{20} \\
-P(B)\,P(A \mid B) &= \tfrac{8}{20} \times \tfrac{1}{8} = \tfrac{1}{20}
+P(A)\,P(B \mid A)
+  &= \tfrac{11}{20} \times \tfrac{1}{11}
+  = \tfrac{1}{20} \\
+P(B)\,P(A \mid B)
+  &= \tfrac{8}{20} \times \tfrac{1}{8}
+  = \tfrac{1}{20}
 \end{aligned}
 $$
 
-and $\frac{1}{20}$ is the one person in both events. The product form is useful when a conditional probability is known directly and the chance of both is wanted. For a blood test, the share of people with the disease and the share of them the test misses are often what is known: $0.4 \times \frac{1}{8} = 0.05$ gives the chance that a person both has the disease and tests negative. It is the two-event case of the multiplication rule, which [The multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) extends to three events and to any number.
+The product form is useful when a conditional probability is known directly and you want the chance that both events happen. For the blood test, it is often the case that you know the share of people with the disease, 0.4, and the share of them the test misses, $\frac{1}{8}$. The chance of being ill and testing negative is then $0.4 \times \frac{1}{8} = 0.05$.
+
+This is the two-event case of the **multiplication rule**. The version for [three events and any number](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) is the next post.
 
 ## Independence, seen through conditioning
 
-[Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) gave the test for independence, $P(A \cap B) = P(A)\,P(B)$, and its section "The test" derived it: if $A$ has no effect on the chance of $B$, then $P(B \mid A) = P(B)$, the unconditional probability, and the first product form becomes $P(A)\,P(B)$. Before reading on, try the second form: if $B$ has no effect on the chance of $A$, what does $P(B)\,P(A \mid B)$ become?
+The [product test for independence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) says $P(A \cap B) = P(A)\,P(B)$. It was derived there from the share of $A$ that is also in $B$. In the notation of this post, for $P(A) > 0$: news of $A$ leaves the chance of $B$ as it was, $P(B \mid A) = P(B)$, so the first product form becomes $P(A)\,P(B)$.
 
-It leads to the same place. Knowing $B$ changes nothing, so $P(A \mid B) = P(A)$, and
+Here is a question: if news of $B$ leaves the chance of $A$ as it was, what does the second product form $P(B)\,P(A \mid B)$ become?
 
-$$
-\begin{aligned}
-P(A \cap B) &= P(B)\,P(A \mid B) \\
-&= P(B)\,P(A)
-\end{aligned}
-$$
+> **Answers.** For $P(B) > 0$: $P(A \mid B) = P(A)$, so the second form becomes the same product:
+>
+> $$
+> \begin{aligned}
+> P(A \cap B) &= P(B)\,P(A \mid B) \\
+> &= P(B)\,P(A)
+> \end{aligned}
+> $$
 
-Some texts take $P(A \mid B) = P(A)$ as the definition of independence; when the probabilities involved are above 0, it says the same as the product test. The product form needs no division, so it works even when $P(A) = 0$, which is why week 2 uses it as the test.
+Some books define independence by $P(A \mid B) = P(A)$. For $P(B) > 0$, this says the same thing as the product test. The product test has no division, so it still works when a probability is zero. That is why it is used as the standard test.
 
-For independent events, then, conditioning has no effect. The conditional probability still exists and can be worked out; it equals the unconditional one, $P(B \mid A) = P(B)$.
+For independent events, the conditional probability still exists and can be worked out. It simply equals the unconditional one. Conditioning has no effect on it.
 
-The clinic is the opposite case. $P(B \mid A) = \frac{1}{11}$ and $P(B) = 0.4$ differ, so the disease and a negative test are dependent. The product test agrees: $P(A)\,P(B) = \frac{11}{20} \times \frac{8}{20} = 0.22$, against $P(A \cap B) = \frac{1}{20} = 0.05$. A blood test is useful only because of this dependence. A test whose result was independent of the disease would leave every patient's chance at 0.4.
+The card example shows this. We found $P(\text{ace} \mid \text{heart}) = \frac{1}{13}$, and $P(\text{ace}) = \frac{4}{52} = \frac{1}{13}$. These are equal, so being a heart and being an ace are independent.
+
+The clinic, with $A$ the negative test and $B$ the disease, shows the opposite. $P(B \mid A) = \frac{1}{11}$ while $P(B) = 0.4$: these differ, so the events are dependent. The product test agrees: $\frac{11}{20} \times \frac{8}{20} = 0.22$, but $P(A \cap B) = \frac{1}{20} = 0.05$.
+
+A blood test is useful only because of this dependence. If the result were independent of the disease, every patient's probability would stay at 0.4 no matter what the test said.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $S$ | "the sample space": all possible outcomes. Some books use $\Omega$, "omega" |
+| $P(B)$ | "P of B": unconditional probability of $B$ |
+| $P(B \mid A)$ | "probability of B given A": chance of $B$ once $A$ is known to have happened. Also written $P(B/A)$ |
+| $A \cap B$ | "A intersection B" or "A and B": both happen |
+| $B^c$ | "B complement" or "not B": outcomes not in $B$. Some books use $B'$ |
 
 ## What to remember
 
-- $P(B \mid A)$ is the probability of $B$ once $A$ is known to have happened, read "B given A". $A$ is the conditioning event. $P(B)$ with no condition is the unconditional probability.
-- $P(B \mid A) = \frac{P(A \cap B)}{P(A)}$ when $P(A) > 0$: the intersection on top, the event after the bar below.
-- Conditioning on an event makes it the new sample space: given $A$, the 11 negatives; given $B$, the 8 with the disease. With equally likely outcomes, $P(B \mid A)$ is the count in both over the count in $A$.
-- $P(B \mid A)$ and $P(A \mid B)$ share a top and have different bottoms, so in general they differ: 8 of 10 footballers play cricket, and 8 of 50 cricketers play football.
-- A conditional probability lies between 0 and 1, because the top is a part of the bottom. It meets the three axioms, so every rule of probability holds inside a condition, for example $P(B^c \mid A) = 1 - P(B \mid A)$.
-- $P(A \cap B) = P(A)\,P(B \mid A)$ for $P(A) \ne 0$, and $P(B)\,P(A \mid B)$ for $P(B) \ne 0$.
-- With $P(A) > 0$, $A$ and $B$ are independent when $P(B \mid A) = P(B)$: the news changes nothing, and the product form becomes $P(A)\,P(B)$.
+- $P(B \mid A)$ is the chance of $B$ once $A$ is known to have happened, read "B given A." $A$ is the conditioning event. $P(B)$ is the unconditional probability.
+- The formula is $P(B \mid A) = \frac{P(A \cap B)}{P(A)}$ for $P(A) > 0$: intersection on top, event after the bar on the bottom.
+- The condition is the new sample space. In the clinic: given $A$, a negative test, the 11 negatives; given $B$, the disease, the 8 ill. With equally likely outcomes: count in both over count in the condition.
+- $P(B \mid A)$ and $P(A \mid B)$ share the same top but have different bottoms, so in general they differ. Eight of 10 footballers play cricket; 8 of 50 cricketers play football.
+- A conditional probability is between 0 and 1, because the top is a part of the bottom. Every rule of probability holds inside a condition, such as $P(B^c \mid A) = 1 - P(B \mid A)$.
+- The product form: $P(A \cap B) = P(A)\,P(B \mid A)$ for $P(A) \ne 0$, and $P(B)\,P(A \mid B)$ for $P(B) \ne 0$.
+- For $P(A) > 0$: events are independent exactly when $P(B \mid A) = P(B)$. The product form then gives $P(A)\,P(B)$.
 
 ## Test yourself
 
-1. In the clinic, a person's test comes back positive. What is the chance that they have the disease, and how does it compare with 0.4?
+1. In the clinic, the test comes back positive. What is the chance of the disease? Is it higher or lower than 0.4?
+
 2. Find the error: "Of the 8 people with the disease, 1 tested negative, so the chance of disease given a negative test is $\frac{1}{8}$."
-3. One die is rolled. $A$ is "the roll is even", $\{2, 4, 6\}$, and $B$ is $\{4, 5, 6\}$. Find $P(B \mid A)$ by counting in the reduced sample space, then with the formula. Are $A$ and $B$ independent?
-4. $P(A) = 0.5$, $P(B) = 0.4$ and $P(A \cap B) = 0.2$. Find $P(B \mid A)$ and $P(A \mid B)$, and say whether $A$ and $B$ are independent. Could $P(A \cap B)$ have been 0.45 instead?
-5. 30 percent of the mail a filter sees contains the word "free", and 60 percent of those mails are spam. What share of all mail contains "free" and is spam? Which form of the product did you use?
-6. From memory, draw the two Venn pictures of conditioning on $B$: the overlap against the whole sample space, and $B$ as the new sample space. Write the fraction each one shows.
+
+3. One fair die. $A = \{2, 4, 6\}$ (even), $B = \{4, 5, 6\}$. Find $P(B \mid A)$ by counting in the reduced sample space, then by the formula. Are $A$ and $B$ independent?
+
+4. $P(A) = 0.5$, $P(B) = 0.4$, $P(A \cap B) = 0.2$. Find $P(B \mid A)$ and $P(A \mid B)$. Are the events independent? Could $P(A \cap B)$ have been 0.45?
+
+5. Thirty percent of the mail a filter sees contains the word "free." Sixty percent of those mails are spam. What share of all mail contains "free" and is spam? Which product form did you use?
+
+6. From memory, draw the two Venn pictures of conditioning on $B$: the overlap against the whole sample space, then $B$ as the new sample space. Write the fraction each one shows.
 
 > **Answers.**
 >
-> 1. The 9 positives are the new sample space, and 7 of them have the disease, so the chance is $\frac{7}{9}$, about 0.78. It is up from 0.4: news can raise a probability as well as lower it.
-> 2. The bottom must be the event after the bar, the negative test, with 11 people. The right answer is $\frac{1}{11}$. The $\frac{1}{8}$ is $P(\text{negative} \mid \text{disease})$, the other direction.
-> 3. Given $A$, the sample space is $\{2, 4, 6\}$, and $B$ holds 4 and 6 of it, so $P(B \mid A) = \frac{2}{3}$. With the formula, $P(A \cap B) = P(\{4, 6\}) = \frac{2}{6}$ and $P(A) = \frac{3}{6}$, so $P(B \mid A) = \frac{2/6}{3/6} = \frac{2}{3}$. Since $P(B) = \frac{1}{2}$, the news that the roll is even raises the chance of $B$, so $A$ and $B$ are dependent.
-> 4. $P(B \mid A) = \frac{0.2}{0.5} = 0.4 = P(B)$, and $P(A \mid B) = \frac{0.2}{0.4} = 0.5 = P(A)$. Each is equal to the unconditional probability, so $A$ and $B$ are independent; the product test agrees, $0.5 \times 0.4 = 0.2$. It could not have been 0.45: $A \cap B$ is a part of $B$, so $P(A \cap B)$ is at most $P(B) = 0.4$, and 0.45 would give $P(A \mid B) = 1.125$, more than 1.
-> 5. With $A$ = "contains free" and $B$ = "spam", $P(A \cap B) = P(A)\,P(B \mid A)$, which is $0.3 \times 0.6 = 0.18$. It is the first form, since the 60 percent is a share of the mails that contain "free".
-> 6. Top: a box $S$ holding two overlapping circles, only the overlap shaded: $P(A \cap B)$. Bottom: everything outside $B$ excluded, the overlap shaded inside $B$: $P(A \cap B) / P(B) = P(A \mid B)$.
+> 1. The 9 positives are the new sample space. Seven of them have the disease: $\frac{7}{9}$, about 0.78. This is higher than 0.4. News can raise a probability as well as lower it.
+>
+> 2. The bottom must be the event after the bar, which is the negative test: 11 people. The correct answer is $\frac{1}{11}$. The fraction $\frac{1}{8}$ is $P(\text{negative} \mid \text{disease})$, the other direction.
+>
+> 3. Given $A$: the reduced sample space is $\{2, 4, 6\}$. Of these, 4 and 6 are in $B$, so $P(B \mid A) = \frac{2}{3}$. By the formula: $P(A \cap B) = P(\{4, 6\}) = \frac{2}{6}$ and $P(A) = \frac{3}{6}$, so $\frac{2/6}{3/6} = \frac{2}{3}$. Since $P(B) = \frac{3}{6} = \frac{1}{2}$ and $\frac{2}{3} \ne \frac{1}{2}$, the news raises the probability of $B$, so the events are dependent.
+>
+> 4. $P(B \mid A) = \frac{0.2}{0.5} = 0.4 = P(B)$. $P(A \mid B) = \frac{0.2}{0.4} = 0.5 = P(A)$. Both conditional probabilities equal the unconditional ones, so the events are independent. The product test agrees: $0.5 \times 0.4 = 0.2$. The value 0.45 is impossible: $A \cap B$ is a part of $B$, so $P(A \cap B)$ is at most $P(B) = 0.4$. With 0.45, $P(A \mid B) = \frac{0.45}{0.4} = 1.125$, which is greater than 1.
+>
+> 5. Let $A$ be "contains free" and $B$ be "spam." The 60 percent is a share of the mails with "free," so it is $P(B \mid A)$. The first product form gives $P(A)\,P(B \mid A)$, which is $0.3 \times 0.6 = 0.18$.
+>
+> 6. Top picture: a box for $S$ with two overlapping circles, only the overlap shaded. The fraction is $P(A \cap B)$. Bottom picture: everything outside $B$ is excluded, the overlap is shaded inside $B$ as the new sample space. The fraction is $\frac{P(A \cap B)}{P(B)} = P(A \mid B)$.
+
+## Next
+
+The [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) extends the product form to three events and any number.
 
 ## Figures
 
