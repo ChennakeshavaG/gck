@@ -70,7 +70,7 @@ compare
 A brain cell above and an artificial neuron below, with matching parts at the same position. Connections sit under the dendrites, the node under the cell body, and the output under the axon.
 ```
 
-The inputs are $x_1, x_2, \dots, x_d$, where $d$ is the number of inputs (many books, and later posts in this course, write $n$). In a neuron that reads the data directly, each input is one feature, so $d$ inputs means $d$ features. In a later layer, the inputs are the outputs of the layer before.
+The inputs are $x_1, x_2, \dots, x_d$, where $d$ is the number of inputs (many books write $n$). In a neuron that reads the data directly, each input is one feature, so $d$ inputs means $d$ features. In a later layer, the inputs are the outputs of the layer before.
 
 The connections are the artificial version of the dendrites. The node is the artificial version of the cell body: it combines what arrives into one number. The output edge is the artificial version of the axon: it carries that number, $\hat{y}$, to wherever it is used.
 

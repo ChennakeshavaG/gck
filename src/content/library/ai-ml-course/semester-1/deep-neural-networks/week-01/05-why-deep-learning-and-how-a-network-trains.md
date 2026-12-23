@@ -99,7 +99,7 @@ $$
 
 The second form treats the bias as one more weight, $w_0 = b$, on an extra input that is always $x_0 = 1$. The sum then starts at 0. This is handy in code and in matrix form: one kind of number in place of two.
 
-(Many books, and later posts in this course, write $n$ for the number of inputs. This post uses $d$, as in the posts on data and on learning from error.)
+(Many books write $n$ for the number of inputs. This post uses $d$, as in the posts on data and on learning from error.)
 
 A **linear neuron** is a neuron that computes only this weighted sum plus bias, with nothing applied after it. It is the same calculation as [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/):
 
