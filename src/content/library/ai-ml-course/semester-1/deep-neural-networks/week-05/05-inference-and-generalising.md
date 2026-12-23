@@ -1,100 +1,151 @@
 ---
-title: "[Draft] Using the trained model, and learning that generalises"
+title: "Using the trained model, and learning that generalises"
 date: 2026-11-29
-description: "A trained multi-class model classifies a new input in three steps: logits, softmax, argmax. Training is judged by how well that works on inputs it never saw, and it can fail by learning too little or by fitting its training rows too closely."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Inference with the trained weights, decision regions, underfitting, overfitting, and regularization."
 ---
 
-Training sets the weights of the multi-class model, one mini-batch step at a time ([One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)). Once training stops, the weights are fixed and the model is used on inputs that come with no label. Computing the model's answer for such an input is called **inference**. The point of training is that those answers are right: a model that is right on new inputs as well as on the rows it trained on is said to generalise.
+Training sets the weights, one [mini-batch step](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) at a time. When training stops, the weights are fixed. After that come inputs with no label, and the model must answer. Computing the trained model's answer for a new input is called **inference**.
+
+The whole point of training is to get right answers on inputs the model has never seen, as well as on the training rows themselves. A model that manages this **generalises**. This post covers two questions: how the answer is computed, and whether it can be trusted.
 
 ## Inference in three steps
 
 ```figure
 steps
-Inference is the forward pass and nothing else. A new input goes in, and three steps give the logits, the probabilities and the predicted class.
+Inference as a chain: new input, logits, softmax, argmax.
 ```
 
-The steps are the forward pass of training, run on one new input:
+Given a new input and the trained weights, inference is the forward pass of training and nothing else. There is no label, so there is no error, no [loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/), no gradient, and no update.
 
 $$
 \begin{aligned}
 z &= W^T x_{\text{new}} \\
 \hat{y} &= \operatorname{softmax}(z) \\
-\hat{k} &= \arg\max_{k = 1, \dots, K} \hat{y}_k
+\hat{k} &= \arg\max_{k = 1, \dots, K}
+  \hat{y}_k
 \end{aligned}
 $$
 
-Here $x_{\text{new}}$ is the new input as a column of $d + 1$ numbers, a 1 for the bias and then its $d$ features. $W$ is the trained weight matrix, with $d + 1$ rows and one column per class ([From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). $z$ holds the $K$ logits, one score per class. Softmax turns them into $\hat{y}$, $K$ probabilities that add to 1, and argmax returns the position of the largest one, which is the predicted class $\hat{k}$ ([Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)).
+Here $x_{\text{new}}$ is a new input: a column of $d + 1$ numbers, with a 1 for the bias followed by $d$ features. $W$ is the trained [weight matrix](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/), of size $(d + 1) \times K$, one column per class. Multiplying gives $z$, a vector of $K$ [logits](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/), one score per class. [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) turns those scores into $K$ probabilities $\hat{y}$ that sum to 1. Finally, [argmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) picks the position of the largest probability, giving the predicted class $\hat{k}$.
 
-Nothing else from training takes part. There is no label, so there is no error, no loss, no gradient and no update. In code terms the trained $W$ is a constant, and inference is a pure function of $x_{\text{new}}$: the same input always gives the same class. For many new inputs at once, the same three steps run on a matrix: $Z = X_{\text{new}} W$, softmax on each row, argmax on each row.
+The features must be prepared exactly as they were during training. If training scaled them, the same scaling, with the numbers from the training set, is applied to the new input.
 
-The model can report more than the class. The probability it gives the predicted class, $\hat{y}_{\hat{k}}$, is its **confidence score**, and the whole vector $\hat{y}$ shows how the rest is shared out. A program that uses the model can act on the score, for example passing an input to a person when no class gets more than half.
+In code terms, the trained $W$ is a constant, and inference is a pure function of $x_{\text{new}}$. The same input gives the same class every time, because nothing in this model is random. For many new inputs at once, one per row, the calculation becomes $Z = X_{\text{new}} W$, then softmax on each row, then argmax on each row.
+
+The **confidence score** is the probability the model gives to the predicted class: $\hat{y}_{\hat{k}}$. The whole vector $\hat{y}$ shows how the remaining probability is shared among the other classes. A program can use the score to decide what to do: for example, pass the input to a person when no class gets more than half.
+
+If only the class is wanted, argmax can be applied to $z$ directly, since softmax preserves the order of the logits. Softmax is needed only when the probabilities themselves matter.
 
 ## A new input, worked
 
-The trained model has $K = 3$ classes and two features. The new input is $x = [1, 2.5, 1.8]^T$: the 1 for the bias, then $x_1 = 2.5$ and $x_2 = 1.8$. The trained weights behind this example are not given; its logits are $z = W^T x = [1.2, 2.5, 0.8]^T$, and the other two steps follow.
+Take $K = 3$ classes and 2 features. The new input has $x_1 = 2.5$ and $x_2 = 1.8$, so $x = [1,\; 2.5,\; 1.8]^T$. The weights below are made up for this example, chosen to give simple logits. Rows are the bias, $x_1$ and $x_2$; columns are classes 1, 2 and 3.
 
-```figure
-worked
-The worked inference. Each logit becomes its exponential, each exponential is divided by their sum, and the tallest bar, class 2, is the answer.
-```
+$$
+W = \begin{bmatrix}
+  1.1 & 0.1 & -0.6 \\
+  0.4 & 0.6 & 0.2 \\
+ -0.5 & 0.5 & 0.5
+\end{bmatrix}
+$$
+
+**Step 1.** Each logit uses one column of $W$, multiplied by $x$:
 
 $$
 \begin{aligned}
-e^{1.2} + e^{2.5} + e^{0.8} &\approx 3.32 + 12.18 + 2.23 = 17.73 \\
-\hat{y} &\approx \left( \tfrac{3.32}{17.73},\ \tfrac{12.18}{17.73},\ \tfrac{2.23}{17.73} \right) = (0.187,\ 0.687,\ 0.126)
+z_1 &= 1.1 + 0.4 \times 2.5 \\
+    &\quad - 0.5 \times 1.8 \\
+    &= 1.1 + 1.0 - 0.9
+  = 1.2 \\[4pt]
+z_2 &= 0.1 + 0.6 \times 2.5 \\
+    &\quad + 0.5 \times 1.8 \\
+    &= 0.1 + 1.5 + 0.9
+  = 2.5 \\[4pt]
+z_3 &= {-0.6} + 0.2 \times 2.5 \\
+    &\quad + 0.5 \times 1.8 \\
+    &= {-0.6} + 0.5 + 0.9
+  = 0.8
 \end{aligned}
 $$
 
-The largest probability is the second, so $\hat{k} = 2$: the model calls this input class 2, with a confidence of 0.687, or 68.7%. The other two classes share the remaining 31.3%, so the model leans clearly to class 2 without being sure of it.
+**Step 2.** Softmax exponentiates each logit, sums the results, and divides:
 
-The answer can be misread as saying that the features 2.5 and 1.8 are themselves "part of" class 2. They are not. A feature is a measurement of the input, and the class is one label for the input as a whole. During training the model saw examples with known labels and adjusted its weights until inputs like the class 2 examples scored highest for class 2. Those weights are the rule it learned. Inference applies that rule to an input it has never seen, and for this input class 2 scores highest.
+$$
+\begin{aligned}
+\text{sum} &= e^{1.2} + e^{2.5} + e^{0.8} \\
+  &\approx 3.32 + 12.18 + 2.23 \\
+  &= 17.73 \\[4pt]
+\hat{y} &\approx \left(
+  \tfrac{3.32}{17.73},\;
+  \tfrac{12.18}{17.73},\;
+  \tfrac{2.23}{17.73}
+\right) \\[4pt]
+  &\approx (0.187,\; 0.687,\;
+  0.126)
+\end{aligned}
+$$
 
-## Training is preparing for an exam
+**Step 3.** The largest probability is the second, so $\hat{k} = 2$. The model predicts class 2, with a confidence score of 0.687, or 68.7%. The other two classes share the remaining 31.3%. The model leans clearly towards class 2, but is not sure of it.
 
-A student learns from worked problems and is then marked on questions not seen before, so the marks show what the student understood. A model is trained and tested the same way:
+```figure
+worked
+Logits, exponentials, sum, and probability bars for the three classes, with class 2 highlighted.
+```
+
+A natural question: are the features 2.5 and 1.8 themselves "part of" class 2? No. A feature is a measurement of the input. A class is one label for the input as a whole. During training, examples with known labels were shown and the weights were adjusted until inputs like the class 2 examples scored highest for class 2. Those weights are the learned rule. Inference is that rule applied to an input never seen. Here, class 2 scores highest.
+
+## Learning and being tested
+
+Think of a student who works through problems and is then marked on questions not seen before. The marks show what the student understood, not what was memorised. A model sits alongside this:
 
 | A student | A model |
-| --- | --- |
-| lessons and worked problems | training examples with their labels |
+|---|---|
+| lessons and worked problems | training examples with labels |
 | the principles understood | the learned weights |
 | a new question paper | test examples, kept out of training |
 | the marks | the score on the test examples |
 
-Doing well on data never seen in training is called generalisation, and the score on a held-back test set is the estimate of it ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). The test only works while the test rows stay out of training, as with the single row held back in [How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/).
+**Generalisation** means doing well on data never seen in training. The estimate of it is the [score on a held-back test set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). The condition is strict: the test rows must stay out of training and out of every choice made about the model. The same idea appeared earlier with a [single row held back](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/) from training.
 
 ## Generalising, on the four points
 
-The tiny data set of [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) has four points with two features each:
+The tiny data set from the [one-step post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/):
 
 | $x_1$ | $x_2$ | class |
-| --- | --- | --- |
+|---|---|---|
 | 1 | 2 | 1 |
 | 2 | 1 | 2 |
 | 2 | 3 | 1 |
 | 3 | 2 | 3 |
 
-The model learns a function from $(x_1, x_2)$ to a class, and that function gives an answer for every point of the plane, including all the points that are not among the four. The point $(5, 10)$ is not in the data. A trained model should still say which class it belongs to. The figure shows the answer for every point after 500 epochs of training (an epoch is one pass through all the training rows), starting from $W^{(0)}$ of the worked step, with batches of 2 taken in order (examples 1 and 2, then 3 and 4) and $\eta = 0.1$.
+The trained model is a function from $(x_1, x_2)$ to a class. It has an answer for every point of the plane, not only the four training points. For instance, the point $(5, 10)$ is not in the data, but the trained model still names a class for it.
+
+Training here starts from the $W^{(0)}$ of the [one-step post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/), uses batches of 2 in fixed order (examples 1 and 2, then 3 and 4), and a learning rate $\eta = 0.1$. An epoch is one pass through all the training rows.
+
+The figure below shows the plane after 500 epochs, split into three regions. Every training point sits in the region of its own class. The point $(5, 10)$ falls in class 1's region.
 
 ```figure
 regions
-After 500 epochs the plane splits into three regions. Every training point sits in the region of its own class, and the new point (5, 10) falls in the region of class 1.
+The plane after 500 epochs, three regions separated by straight boundaries, with the four training points and a new point at (5, 10).
 ```
 
-Each shaded area is a **decision region**, the set of points the model calls one class, and its straight borders are the decision boundaries where two logits are equal, as in [From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/#fig-regions).
+A **decision region** is the set of all points the model assigns to one class. The borders between regions are decision boundaries: straight lines where [two logits are equal](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/#fig-regions).
 
-The regions settle as training goes on. All numbers in the table were computed by running the same training:
+The regions settle as training goes on:
 
-| epochs | loss on the four points | points right | $(5, 10)$ called |
-| --- | --- | --- | --- |
+| epochs | loss | right | (5, 10) |
+|---|---|---|---|
 | 1 | 1.138 | 2 of 4 | class 1 |
 | 10 | 0.831 | 3 of 4 | class 1 |
 | 50 | 0.433 | 3 of 4 | class 1 |
 | 100 | 0.301 | 4 of 4 | class 1 |
 | 500 | 0.089 | 4 of 4 | class 1 |
 
-After one epoch the model calls every training point class 1, so the two points of classes 2 and 3 are wrong. The class 3 point comes right by epoch 10 and the class 2 point by epoch 100. After that the loss keeps falling, because the probabilities of the true classes keep growing towards 1, while the predicted classes no longer change.
+After 1 epoch, the model calls every training point class 1, so the class 2 and class 3 points are wrong. The class 3 point is right by epoch 10, and the class 2 point by epoch 100. After that, the loss keeps falling because the probabilities of the true classes keep growing towards 1, but the predicted classes of the four points no longer change.
 
-In the demo the slider moves through the same five epoch counts. Before moving it, guess which region the new point lands in after 1 epoch, when the model has barely started. Then tap anywhere on the plot, or drag the new point, and read the three probabilities the model gives it. The number in each region is the class the model gives it, and a wrongly classified training point is drawn as a red outline.
+The demo below lets you watch the regions shift. The slider steps through 1, 10, 50, 100 and 500 epochs. It starts at 500. The number in each region is its class, and the loss and the count of points right are at the top. Wrongly classified training points have a red outline. You can tap the plot or drag the hollow ring to move a new point and see its predicted class and probabilities.
+
+Before trying it: which region does the new point $(5, 10)$ land in after just 1 epoch, when the model has barely started?
 
 ```js canvas title="Train, then classify a new point" size=340x440 hide-code
 // The tiny data set: four points, three classes (1, 2, 3 stored as 0, 1, 2).
@@ -349,77 +400,143 @@ addListener(canvas, 'touchcancel', cancel);
 draw();
 ```
 
-The new point lands in class 1 at every one of the five stops, though the regions turn a long way between them: after 1 epoch class 1 holds the right side of the plane, and after 500 it holds everything above a rising line. By epoch 500 the model has found a pattern that fits all four points: the two class 1 points have $x_2$ larger than $x_1$, the other two have $x_2$ smaller. The point $(5, 10)$ has $x_2$ far larger than $x_1$, so the model calls it class 1, with a probability above 0.9999.
+You will see that $(5, 10)$ is called class 1 at all five stops, even though the regions turn a long way. After 1 epoch, class 1 holds the right side of the plane. After 500, it holds everything above a line that bends once and rises to the right.
 
-That probability says how far the point lies from a boundary, scaled by the size of the weights, which keep growing as training goes on. It is not evidence that the answer is right. Four points cannot show whether $(5, 10)$ really is class 1: many other sets of lines would also split the four correctly and call $(5, 10)$ something else. The loss on the training points also says nothing here, since it keeps falling the longer training runs. Only labelled points that the model never trained on can measure how well it generalises, and the more training data there is, the less the answer depends on guesses like this one.
+**What the model found.** The class 1 points have $x_2$ larger than $x_1$. The other two have $x_2$ smaller. That is a pattern that fits all four points. The point $(5, 10)$ has $x_2$ far larger than $x_1$, so it falls squarely in class 1, with a probability above 0.9999 at 500 epochs.
+
+### Why that probability is no proof
+
+The probability depends on two things: how far the point lies from the boundaries, and how large the weights are. Here the weights keep growing as training goes on. This happens when straight boundaries can split the training points without a mistake. So the probability climbs with no new information.
+
+The numbers show it clearly: from epoch 10 to epoch 500, the distance from $(5, 10)$ to the nearest boundary (the one with class 3) falls from 4.8 to 2.2, yet the probability of class 1 rises from 0.954 to 0.99999. The point is now closer to the boundary, so the whole rise comes from the larger weights.
+
+Four points cannot settle the question. Another model, also linear, also right on all four training points, could call $(5, 10)$ class 3. For instance, place class 3 to the right of the vertical line $x_1 = 2.5$, class 1 to its left, and class 2 at the bottom. Check with logits $z = (0,\; 15 - 10x_2,\; 10x_1 - 25)$: all four training points are classified correctly, and $(5, 10)$ gives logits $(0, -85, 25)$, so class 3.
+
+The training loss says nothing here either: it keeps falling the longer training runs. Only labelled points that were never trained on can measure generalisation. More training data, of the same kind as the inputs to come, leaves less room for guesses like this one.
 
 ## Underfitting and overfitting
 
+Both failures were [met in regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). They apply to classification in the same way.
+
 ```figure
 fits
-The same training points, three models. The straight line is too simple and gets 6 points wrong. The arch follows the pattern and misses only the stray triangle. The wiggly curve bends around that triangle to get every point right.
+Three models on the same sixteen points: a straight line that underfits, a smooth arch that generalises, and a wiggly curve that overfits.
 ```
 
-Generalising can fail in two opposite ways, both met with regression in [Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). Correct points are filled, and a wrongly classified point is an outline.
+The figure shows the same sixteen training points under three models. Squares sit under an arch and triangles sit above it, except for one stray triangle among the squares. Filled markers are classified correctly; outlined markers are wrong.
 
-- Underfitting is a model too simple to capture the pattern, or one trained too little. In the top panel no straight line can follow an arch, so the model is wrong on many training points and will be wrong on new points in the same way.
-- Overfitting is a model that follows its training rows so closely that it fits their noise as well as their pattern. In the bottom panel the stray triangle is most likely noise, a point mislabelled or measured badly. The curve dips to wrap around it, and every new square that falls inside that dip will be called a triangle.
+The top model is a straight line. It is too simple to follow an arch, and it gets 6 training points wrong. The middle model is a smooth arch. It follows the pattern and misses only the stray triangle: 1 wrong. The bottom model is a wiggly curve that bends round the stray triangle and gets every training point right: 0 wrong.
 
-A child made to memorise every page of one textbook can recite every answer in it, then does badly on a question paper that is worded a little differently: that child has overfitted. A child taught too little cannot answer the paper at all: that child has underfitted. The aim is the child in between, who has learned the principles and can apply them to questions not seen before. Finding that balance is one of the central problems of machine learning.
+**Underfitting** means the model is too simple for the pattern in the data, or has been trained too little. No straight line can follow an arch. The model is wrong on many training points and will be wrong on new points in the same way.
 
-The cause of overfitting is the model, or the training, and not a large amount of data. A model overfits when it is too flexible for the data it has, or when it is trained for too long on the same rows. More training examples usually reduce overfitting, because a flexible model then has many more points to agree with and less room to bend around a few. Too little data makes overfitting easier. Underfitting comes from a model that is too simple, and more data does not cure it; a model that can bend more does.
+**Overfitting** means the model follows its training rows so closely that it fits their noise as well as their pattern. Noise is the part of the data that does not come from the underlying pattern. The stray triangle is most likely noise: mislabelled, or measured badly. The wiggly curve bends to include it, and every new square that falls inside the dip will be called a triangle. This is like a child made to memorise every page of one textbook: the child recites every answer but does badly on a paper worded a little differently.
 
-The usual sign of overfitting is a high accuracy on the training set and a much lower one on the test set, and the remedies are in [Fitting too little and too much: bias, variance and overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/), with a boundary bent round stray samples in [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/#fig-overfit).
+A child taught too little cannot answer the paper at all. That is underfitting. The aim is the child in between, who learned the principles and applies them to new questions. Finding that balance is one of the central problems of machine learning. An earlier post showed how a [classification boundary bent round stray samples](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/#fig-overfit) causes this same problem.
+
+### Causes, and what more data does
+
+Overfitting happens when a model is too flexible for the data it has, or when it is trained too long on the same rows. A large amount of data is not a cause. More training examples usually reduce overfitting: a flexible model has more points to agree with and less room to bend round a few. Too little data makes overfitting easier.
+
+Underfitting happens when the model is too simple, or when training stops too early. More data does not cure underfitting. A more flexible model, better features, or more training does.
+
+The usual sign of overfitting is high accuracy on the training set and much lower accuracy on the test set. The usual sign of underfitting is low accuracy on both, and the two are close. A low accuracy on both can also mean that the classes truly overlap in these features, in which case a more flexible model will not help. The [remedies in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/) were covered earlier.
+
+| Training and test accuracy | What it means, and what helps |
+|---|---|
+| both low, and close | underfitted: more flexible model, more training |
+| both high, and close | generalises |
+| training high, test much lower | overfitted: more data, simpler model, regularization |
 
 ## Regularization, named
 
-Regularization is any change to training that keeps a model from fitting its training rows too closely. The best known kind adds a penalty for large weights to the loss, so that training prefers smaller weights and a smoother model ([Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)). Neural networks use it too, later in this subject. The methods used most often with networks are these:
+**Regularization** is any change to training that keeps a model from fitting its training rows too closely.
+
+The best-known kind adds a penalty for large weights to the loss. Training then prefers smaller weights and a smoother model. This is the same idea as [ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/), and it is used for neural networks too. The usual methods with networks:
 
 | Method | What it does |
-| --- | --- |
-| weight decay | adds the ridge penalty on the weights to the loss |
-| early stopping | stops training when the loss on held-back rows starts to rise ([Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/)) |
+|---|---|
+| weight decay | the ridge penalty on the weights, added to the loss |
+| early stopping | stops training when the loss on held-back [validation](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) rows starts to rise |
 | dropout | switches off a random set of nodes at each training step, so no node can rely on a few others; at inference every node is used |
 
-Batch normalization is often named alongside these. It rescales the values inside a network, for each mini-batch, so that each layer receives inputs with a steady mean and spread. Its main purpose is to make training faster and more stable; it also has a mild regularizing effect.
+Batch normalization is often named beside these. It rescales the values inside a network, for each mini-batch, so that each layer receives inputs with a steady mean and spread. Its main purpose is faster, more stable training, though it has a mild regularizing effect as well. At inference, batch normalization uses averages of the mean and spread saved during training, so one input's answer does not depend on the others beside it.
 
 ## Learning from known points
 
 ```figure
 points
-Two known points fix the line through them. The line then gives y for any new x: at x = 5 it gives 11.
+Two known points, the line through them, and y = 11 read off at x = 5.
 ```
 
-The simplest case of learning from known points is a straight line, $y = wx + b$, with two unknowns, the slope $w$ and the intercept $b$. Two known points are enough to fix both. Through $(1, 3)$ and $(3, 7)$ the slope is $w = (7 - 3) / (3 - 1) = 2$, and then $3 = 2 \cdot 1 + b$ gives $b = 1$. The line $y = 2x + 1$ now answers for any new $x$: at $x = 5$ it gives $y = 11$, a point that was never given.
+The simplest case of learning from known points is a straight line $y = wx + b$. There are two unknowns, the slope $w$ and the intercept $b$, and two known points with different $x$ values fix both.
 
-The same works with two features. If the rule has the form $y = w_1x_1 + w_2x_2$, the known rows $(x_1, x_2, y) = (1, 1, 4)$ and $(2, -1, -1)$ give two equations, $w_1 + w_2 = 4$ and $2w_1 - w_2 = -1$. Adding them gives $3w_1 = 3$, so $w_1 = 1$ and $w_2 = 3$, and the rule is $y = x_1 + 3x_2$. Solving such a system, by drawing the lines or by elimination, is covered in [Systems of linear equations: none, one or infinitely many solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/).
+Take the points $(1, 3)$ and $(3, 7)$. The slope is $w = (7 - 3)/(3 - 1) = 2$. Substituting back gives $3 = 2 \cdot 1 + b$, so $b = 1$. The line is $y = 2x + 1$. For a new $x = 5$, the line gives $y = 11$: a point never given to it.
 
-Training does the same job at a larger scale. What it takes from the training rows is the weights, and the weights are the model. There are many rows and many weights, and real rows carry noise, so usually no set of weights fits every row exactly. Gradient descent therefore looks for the weights with the smallest loss over all the training rows, and the test rows then show how well those weights predict points that were never given.
+With two features, take a rule of the form $y = w_1 x_1 + w_2 x_2$. Suppose the known rows are $(x_1, x_2, y) = (1, 1, 4)$ and $(2, -1, -1)$. That gives two equations:
+
+$$
+\begin{aligned}
+w_1 + w_2 &= 4 \\
+2w_1 - w_2 &= -1
+\end{aligned}
+$$
+
+Add them: $3w_1 = 3$, so $w_1 = 1$ and $w_2 = 3$. The rule is $y = x_1 + 3x_2$. [Solving such systems](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) was covered in an earlier post.
+
+Training a model is the same job at a larger scale. The weights are taken from the training rows. The form plus the weights give the model. Real rows have noise, and when there are far more rows than weights, usually no set of weights fits every row exactly. So gradient descent looks for weights with a small loss over all training rows. Test rows then show how well those weights predict points never given.
+
+## Inference in the binary model
+
+For the [binary model](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), there is one logit $z = w^T x$ (a weighted sum plus bias). The sigmoid gives the probability $\hat{y}$ of class 1. The class is chosen by a threshold at 0.5: class 1 if $\hat{y} \geq 0.5$, class 0 otherwise. Softmax over [two classes whose logits differ by $z$](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), followed by argmax, gives the same answer (apart from an exact tie).
+
+The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/) looks at how to score a multi-class model on test rows.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $x_{\text{new}}$ | "x new": a new input, a 1 and then $d$ features |
+| $d$, $K$ | "d", "capital K": number of features, number of classes |
+| $W$ | "capital W": the trained weights, $(d + 1) \times K$ |
+| $z$ | "z": the $K$ logits |
+| $\hat{y}$ | "y hat": the $K$ probabilities |
+| $\hat{k}$ | "k hat": the predicted class |
+| $\hat{y}_{\hat{k}}$ | "y hat at k hat": the confidence score |
+| $X_{\text{new}}$ | "capital X new": many new inputs, one per row |
+| $\eta$ | "eta": the learning rate |
 
 ## What to remember
 
-- Inference is the forward pass on a new input with the trained weights: $z = W^T x_{\text{new}}$, then softmax, then argmax. There is no label, loss or update.
-- The probability of the predicted class is the confidence score. For $z = (1.2, 2.5, 0.8)$ the model says class 2 with 0.687.
-- A model generalises when it is right on inputs it never trained on. The score on held-back test rows measures that; the training loss does not.
-- The decision regions of a linear multi-class model are bordered by straight lines, where two logits are equal.
-- Underfitting is a model too simple, or trained too little: wrong on training and new rows alike. Overfitting is a model too flexible, or trained too long, that fits the noise in its training rows: high training accuracy, much lower test accuracy. More data usually reduces overfitting.
-- Regularization curbs overfitting: weight decay, early stopping and dropout are the usual kinds for networks.
+- Inference: $z = W^T x_{\text{new}}$, softmax, argmax. No label, no loss, no update.
+- Confidence score = probability of the predicted class. Logits $(1.2, 2.5, 0.8)$ give class 2 with 0.687. A high score is not proof of a right answer.
+- Generalising = right on inputs never trained on. Measured by the score on held-back test rows, not by the training loss.
+- Decision regions of a linear multi-class model have straight borders, where two logits are equal.
+- Underfitting: too simple or trained too little, wrong on training and new rows alike. Overfitting: too flexible or trained too long, fits the noise, high training accuracy and much lower test accuracy. More data usually reduces overfitting.
+- Regularization curbs overfitting. Usual kinds for networks: weight decay, early stopping, dropout.
 
 ## Test yourself
 
-1. A trained three-class model gives the logits $z = (0.5, -1.0, 2.0)$ for a new input. Work out $\hat{y}$, the predicted class and its confidence score.
-2. Three models report their accuracy on the training set and on the test set: A gets 99% and 70%, B gets 62% and 60%, C gets 91% and 89%. Say which is overfitted, which is underfitted and which generalises, and name one change that could help each of the first two.
-3. After 500 epochs the model of the four points calls $(5, 10)$ class 1 with a probability above 0.9999. Explain why that number is not good evidence that $(5, 10)$ is class 1, and what would be.
-4. In the binary model of week 4, what are the steps of inference, and how is the class chosen from the probability ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/))?
-5. A line passes through $(1, 4)$ and $(3, 2)$. Find its slope and intercept, and use it to predict $y$ at $x = 6$.
+1. A trained three-class model gives logits $z = (0.5,\; -1.0,\; 2.0)$. What are $\hat{y}$, the predicted class, and the confidence score?
+
+2. Three models on the same task (another model reaches about 90% on this task, so B's score can be beaten). Training and test accuracy: A is 99% and 70%, B is 62% and 60%, C is 91% and 89%. Which is overfitted, underfitted, generalises? Name one change that would help each of the first two.
+
+3. After 500 epochs, $(5, 10)$ is called class 1 with probability above 0.9999. Why is this not good evidence that the class is right? What would be good evidence?
+
+4. What are the steps of inference in the binary model? How is the class chosen?
+
+5. A line through $(1, 4)$ and $(3, 2)$. What are the slope, the intercept, and $y$ at $x = 6$?
 
 > **Answers.**
 >
-> 1. $e^{0.5} \approx 1.65$, $e^{-1.0} \approx 0.37$ and $e^{2.0} \approx 7.39$, which add to 9.41. So $\hat{y} \approx (0.175, 0.039, 0.786)$. The predicted class is 3, with a confidence score of 0.786.
-> 2. A is overfitted: a high training accuracy and a much lower test accuracy. More training data, a simpler model or regularization could help. B is underfitted: both accuracies are low and close, so it needs a more flexible model, or more training (more data will not fix it). C generalises: both accuracies are high and close.
-> 3. The probability measures how far $(5, 10)$ lies from the nearest boundary, scaled by the size of the weights, and it grows the longer training runs because the weights keep growing. Four points leave many sets of boundaries that fit them all, and some of those would call $(5, 10)$ another class. Good evidence would be labelled points like $(5, 10)$ that the model never trained on, and how often it gets those right.
-> 4. One logit $z = w^T x$ (a weighted sum plus the bias), then the sigmoid turns it into the probability $\hat{y}$ of class 1, then a threshold at 0.5 gives class 1 if $\hat{y} \geq 0.5$ and class 0 otherwise. With two classes, softmax and argmax give the same answer.
-> 5. The slope is $(2 - 4) / (3 - 1) = -1$, and $4 = -1 \cdot 1 + b$ gives $b = 5$, so $y = -x + 5$. At $x = 6$ it predicts $y = -1$.
+> 1. $e^{0.5} \approx 1.65$, $e^{-1.0} \approx 0.37$, $e^{2.0} \approx 7.39$. Sum is 9.41. Dividing each by the sum: $\hat{y} \approx (0.175,\; 0.039,\; 0.786)$. Predicted class is 3. Confidence score is 0.786.
+>
+> 2. A is overfitted: high training accuracy, much lower test accuracy. Help: more training data, a simpler model, or regularization. B is underfitted: both accuracies are low and close. Help: a more flexible model or more training; more data will not fix it. C generalises: both accuracies are high and close.
+>
+> 3. The probability depends on the distance from the boundaries and the size of the weights, and the weights keep growing the longer training runs. Four points leave many sets of boundaries that fit all of them, and some of those call $(5, 10)$ another class. Good evidence: labelled points like $(5, 10)$, never trained on, and how often the model gets them right.
+>
+> 4. One logit $z = w^T x$ (weighted sum plus bias). The sigmoid gives the probability $\hat{y}$ of class 1. A threshold at 0.5: class 1 if $\hat{y} \geq 0.5$, otherwise class 0. Softmax over two classes whose logits differ by $z$, then argmax, gives the same answer (apart from an exact tie).
+>
+> 5. Slope: $(2 - 4)/(3 - 1) = -1$. Then $4 = -1 \cdot 1 + b$, so $b = 5$. The line is $y = -x + 5$. At $x = 6$: $y = -1$.
 
 ## Figures
 
