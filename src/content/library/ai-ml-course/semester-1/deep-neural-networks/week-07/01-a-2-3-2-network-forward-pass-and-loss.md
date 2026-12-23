@@ -1,120 +1,180 @@
 ---
-title: "[Draft] A 2-3-2 network by hand: the forward pass and the loss"
+title: "A 2-3-2 network by hand: the forward pass and the loss"
 date: 2026-12-13
-description: "How a network with a ReLU hidden layer and two sigmoid outputs turns one input into two probabilities and a binary cross-entropy loss, with every number worked, and why one hidden neuron passes nothing on for this input."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Every number in the forward pass and loss of a small network with ReLU, sigmoid, and binary cross-entropy, worked by hand."
 ---
 
-One training step of a network has four parts: the forward pass computes the outputs, the loss measures how far they are from the targets, the backward pass finds how much each weight is to blame, and the update changes the weights. Below, the first two are worked by hand for a small network, with every number shown. [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) takes the same network through the backward pass and the update.
+One training step has four parts. The forward pass computes the outputs. The loss measures how far they are from the targets. The backward pass finds how the loss changes with each weight. The update changes the weights. This post works through the first two, by hand, on one small network, with every number shown. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) does the other two on the same network.
 
-## Where this sits
+## What changed from the earlier network
 
-[A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) worked a 2-3-2-1 network with a sigmoid in every neuron and half the squared error as its loss, because its target, 0.9, was a number to come close to. The network here differs in two main ways, the hidden activation and the loss, and the table sets these beside the smaller changes.
+The [2-3-2-1 network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) put sigmoid activations everywhere, used half the squared error as its loss, and aimed at a single target of 0.9. The network here makes two main changes: a different hidden activation, and a different loss to match a different task.
 
-| | The 2-3-2-1 network | The 2-3-2 network here |
+| | 2-3-2-1 network | 2-3-2 here |
 | --- | --- | --- |
-| Task | one number, target 0.9 | two yes-or-no answers, targets 1 and 0 |
+| Task | one number, target 0.9 | two yes-or-no answers |
 | Hidden activation | sigmoid | ReLU |
 | Output activation | sigmoid | sigmoid |
-| Loss | half the squared error | binary cross-entropy |
-| Vectors written as | rows, $z = hW + \beta$ | columns, $z = Wa + b$ |
+| Loss | half squared error | binary cross-entropy |
 
-The first change is the activation. The hidden layer uses ReLU, the usual choice for hidden layers today ([Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)). The output layer keeps the sigmoid, because each output must be a probability between 0 and 1.
+The hidden layer now uses ReLU, the [usual choice for hidden layers today](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/). The output layer keeps the sigmoid, because each output has to be a probability between 0 and 1. The loss follows from the task:
 
-The second change is the loss, which follows the task. Mean squared error suits regression, where the answer is a number. Binary cross-entropy (BCE) suits binary classification, where each answer is yes or no ([Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)). Categorical cross-entropy suits multi-class classification, where the answer is one of several classes ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). Both outputs here have a target of 1 or 0, so the loss is BCE.
+- The answer is a number (regression): mean squared error.
+- Each answer is yes or no (binary classification): [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), BCE.
+- The answer is exactly one of several classes (multi-class): [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/).
 
-## The network and its matrices
+Both targets here are 1 or 0, and each output is its own yes-or-no question, so BCE is the right choice.
+
+The layout is the same as in the 2-3-2-1 network: all vectors are columns, and a layer computes $z = Wa + b$. Some books and libraries write an example as a row and multiply $xW$ instead. The weight matrix is then the transpose of the one here (rows and columns swapped), so a $3 \times 2$ matrix becomes $2 \times 3$. The same numbers come out.
+
+## The network
+
+The name 2-3-2 gives the layer sizes: 2 inputs, 3 hidden neurons, 2 outputs. That is one hidden layer of three neurons, not three hidden layers. Likewise one output layer of two neurons.
 
 ```figure
 net
-The 2-3-2 network. The two circles labelled bias are bias nodes that always hold 1: one feeds the three hidden neurons, the other the two outputs.
+The 2-3-2 network. Inputs x1 and x2, bias nodes holding 1, hidden layer h1 h2 h3, outputs o1 and o2 with their targets.
 ```
 
-The input is one example with two features, whose values are $x_1 = 1.0$ and $x_2 = 0.5$. There is one hidden layer of three neurons, $h_1$, $h_2$ and $h_3$, and an output layer of two neurons, $o_1$ and $o_2$. This is one hidden layer of three neurons, not three hidden layers. The targets are $y = [1, 0]$: the first output should say yes and the second should say no.
+The input is one example with two features: $x_1 = 1.0$ and $x_2 = 0.5$. We write $d = 2$ for the number of inputs and $K = 2$ for the number of outputs. Each of the $K$ outputs here is a separate yes-or-no question. The targets are $y = [1, 0]$: the first output should say yes, the second no. Only one example is used here. With $N$ examples the loss would also be averaged over them.
 
-The weights and biases are given as matrices:
-
-$$
-W^{[1]} = \begin{bmatrix} 0.5 & 0.2 \\ -0.3 & 0.8 \\ 0.1 & -0.4 \end{bmatrix}, \quad b^{[1]} = \begin{bmatrix} 0.1 \\ -0.2 \\ 0.3 \end{bmatrix}
-$$
+## The weights and biases
 
 $$
-W^{[2]} = \begin{bmatrix} 0.4 & -0.1 & 0.6 \\ 0.2 & 0.7 & -0.3 \end{bmatrix}, \quad b^{[2]} = \begin{bmatrix} 0.2 \\ -0.1 \end{bmatrix}
+W^{[1]} = \begin{bmatrix}
+0.5 & 0.2 \\
+-0.3 & 0.8 \\
+0.1 & -0.4
+\end{bmatrix}
 $$
 
-The number in square brackets is the layer: $[1]$ is the hidden layer, the first layer with weights, and $[2]$ is the output layer. The input counts as layer 0, so $a^{[0]} = x$. Each layer computes
+$$
+b^{[1]} = \begin{bmatrix}
+0.1 \\ -0.2 \\ 0.3
+\end{bmatrix}
+$$
 
 $$
-z^{[l]} = W^{[l]} a^{[l-1]} + b^{[l]}, \qquad a^{[l]} = g^{[l]}\big(z^{[l]}\big)
+W^{[2]} = \begin{bmatrix}
+0.4 & -0.1 & 0.6 \\
+0.2 & 0.7 & -0.3
+\end{bmatrix}
 $$
 
-Here $a^{[l-1]}$ is the column of outputs of the layer before, $W^{[l]}$ the layer's weights, $b^{[l]}$ its biases, $z^{[l]}$ the column of weighted sums (the pre-activation), and $g^{[l]}$ the activation applied to each entry on its own: ReLU for layer 1 and the sigmoid for layer 2. The vectors are columns.
+$$
+b^{[2]} = \begin{bmatrix}
+0.2 \\ -0.1
+\end{bmatrix}
+$$
 
-$W^{[l]}$ has one row for each neuron of layer $l$, the neurons the weights go into, and one column for each neuron of layer $l - 1$, the neurons they come from. So $W^{[1]}$ is $3 \times 2$ and $W^{[2]}$ is $2 \times 3$. The entry in row $j$, column $k$ is the weight on the line from neuron $k$ of the layer before to neuron $j$: $W^{[2]}_{13} = 0.6$ is the weight from $h_3$ to $o_1$.
+The number in square brackets is the layer, not a power. $[1]$ is the hidden layer, the first layer with weights. $[2]$ is the output layer. The input counts as layer 0, so $a^{[0]} = x$.
+
+These weights and biases are starting values, chosen at random before training. Training changes them a little at every step (backward pass and update). The forward pass only reads them.
+
+Each layer does two steps:
+
+$$
+\begin{aligned}
+z^{[l]} &= W^{[l]} \, a^{[l-1]} + b^{[l]} \\
+a^{[l]} &= g^{[l]}\!\big(z^{[l]}\big)
+\end{aligned}
+$$
+
+Here $a^{[l-1]}$ is the column of outputs from the layer before. $W^{[l]}$ is the weight matrix of layer $l$. $b^{[l]}$ is its bias column. $z^{[l]}$ is the column of weighted sums, the [pre-activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/). $g^{[l]}$ is the activation function, applied to each entry on its own: ReLU for layer 1, sigmoid for layer 2.
+
+All vectors are columns. When a column appears in a line of text it is printed flat, like $[0.7, -0.1, 0.2]$, to save space.
+
+## Reading the weight matrix
+
+Each row of $W^{[l]}$ holds the weights that go into one neuron of layer $l$. Each column holds the weights that come from one neuron of the layer before. The entry in row $k$, column $j$, written $W^{[l]}_{kj}$, is the weight on the line from neuron $j$ of the previous layer to neuron $k$. For example, $W^{[2]}_{13} = 0.6$: the line from $h_3$ to $o_1$.
 
 ```figure
 rows
-Row 1 of W[1] holds the two weights on the lines into h1. Each row is one hidden neuron; each column is one input.
+Left: the two lines into h1, carrying weights 0.5 and 0.2. Right: row 1 of W[1] holds the same two numbers.
 ```
 
-The shape follows from the product. A matrix of $n_l$ rows and $n_{l-1}$ columns times a column of $n_{l-1}$ entries gives a column of $n_l$ entries, one weighted sum per neuron of the layer. The general rule is that $W^{[l]}$ is $n_l \times n_{l-1}$, where $n_l$ is the number of neurons in layer $l$. The 2-3-2-1 network wrote each layer's outputs as a row and multiplied from the other side, $z = hW + \beta$. Written as rows, the same layer has the transposed matrix, $2 \times 3$ in place of $3 \times 2$, and gives the same numbers; only the layout changes.
+$W^{[1]}$ is $3 \times 2$ and $W^{[2]}$ is $2 \times 3$. The general rule: $W^{[l]}$ is $n_l \times n_{l-1}$ and $b^{[l]}$ has $n_l$ entries, where $n_l$ is the number of neurons in layer $l$ and $n_0 = d$. This holds for any fully connected layer when vectors are columns.
 
-The weights are clear from the lines in the drawing; the biases need one more idea. A bias is a weight on an extra input whose value is always 1, drawn as a bias node and sometimes written $x_0$ ([The perceptron](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/)). Apart from its fixed value, it behaves like any other input. Each layer has one bias node, not one per input. The bias node above the inputs has a line to each of the three hidden neurons, so it carries three weights, and $b^{[1]} = [0.1, -0.2, 0.3]$ has three entries. The bias node above the hidden layer has a line to each of the two outputs, so $b^{[2]} = [0.2, -0.1]$ has two.
+The reason is dimensional. An $n_l \times n_{l-1}$ matrix times a column of $n_{l-1}$ entries gives a column of $n_l$ entries: one weighted sum per neuron of the layer. Each row of the matrix contributes one [dot product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) with the input column, which becomes one neuron's weighted sum.
 
-These weights and biases are starting values, chosen at random before training. Training changes them a little at every step, through the backward pass and the update, until the network gives good answers. The forward pass only uses them.
+## The bias node
 
-## Layer 1: a matrix times the input
+A bias is a [weight on an extra input whose value is always 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/01-from-brain-cell-to-artificial-neuron/). It is drawn as a bias node, sometimes written $x_0$. Apart from the fixed value, it works like any other input.
+
+There is one bias node per layer, not one per input. The bias node beside the inputs has a line to each of the 3 hidden neurons, so it carries 3 weights: $b^{[1]} = [0.1, -0.2, 0.3]$. The bias node beside the hidden layer has a line to each of the 2 outputs, so it carries 2 weights: $b^{[2]} = [0.2, -0.1]$.
+
+## Layer 1: the weighted sums
+
+Each row of $W^{[1]}$ is [multiplied entry-by-entry with the column $x$ and summed](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/). That dot product gives one hidden neuron's weighted sum before the bias. Then the bias for that neuron is added.
 
 ```figure
 matvec
-z[1] = W[1] x + b[1] as grids. Row 1 of W[1] times the column x, plus the first bias, gives the first entry of z[1].
+W[1] times x plus b[1] shown as grids. Row 1, the input column, the first bias and the first result are highlighted.
 ```
 
-Each row of $W^{[1]}$ times the column $x$ is one hidden neuron's weighted sum: multiply the matching entries and add, which is the dot product ([Writing a system as a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). Adding the bias gives that neuron's $z$.
+| Neuron | Dot product, then the bias |
+| --- | --- |
+| $h_1$ | $0.5(1.0) + 0.2(0.5)$<br>$= 0.6$<br>$0.6 + 0.1 = 0.7$ |
+| $h_2$ | $-0.3(1.0) + 0.8(0.5)$<br>$= 0.1$<br>$0.1 - 0.2 = -0.1$ |
+| $h_3$ | $0.1(1.0) - 0.4(0.5)$<br>$= -0.1$<br>$-0.1 + 0.3 = 0.2$ |
 
-| Neuron | Row of $W^{[1]}$ times $x$ | Sum | Bias | $z$ |
-| --- | --- | --- | --- | --- |
-| $h_1$ | $0.5(1.0) + 0.2(0.5)$ | 0.6 | 0.1 | 0.7 |
-| $h_2$ | $-0.3(1.0) + 0.8(0.5)$ | 0.1 | $-0.2$ | $-0.1$ |
-| $h_3$ | $0.1(1.0) - 0.4(0.5)$ | $-0.1$ | 0.3 | 0.2 |
-
-So $W^{[1]}x = [0.6, 0.1, -0.1]$ and $z^{[1]} = [0.7, -0.1, 0.2]$.
+The matrix product alone gives $W^{[1]}x = [0.6, 0.1, -0.1]$. After the biases, $z^{[1]} = [0.7, -0.1, 0.2]$.
 
 ## ReLU, and a neuron switched off
 
-ReLU keeps a positive number and turns anything else into 0, $\text{ReLU}(z) = \max(0, z)$ ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). Applied to each entry of $z^{[1]}$:
+[ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) keeps a positive number and turns anything else into zero: $\text{ReLU}(z) = \max(0, z)$.
 
 $$
-a^{[1]} = \big[\max(0, 0.7),\ \max(0, -0.1),\ \max(0, 0.2)\big] = [0.7,\ 0,\ 0.2]
+\begin{aligned}
+a^{[1]} &= [\max(0,\; 0.7),\\
+&\quad\ \max(0,\; {-0.1}),\\
+&\quad\ \max(0,\; 0.2)] \\
+&= [0.7,\ 0,\ 0.2]
+\end{aligned}
 $$
 
 ```figure
 relu
-After ReLU, h2 outputs 0. Its lines to the outputs are faded: whatever their weights, they carry 0 for this input.
+The network after ReLU. Neuron h2, with z = -0.1, outputs 0 and is marked off. Its two lines to the outputs are faded.
 ```
 
-Neuron $h_2$ has $z = -0.1$, so ReLU gives it an output of exactly 0. A ReLU neuron whose output is 0 is **switched off** (inactive) for that input. Its two outgoing weights, $-0.1$ to $o_1$ and $0.7$ to $o_2$, are multiplied by 0, so the output layer receives nothing from it. For this input the network behaves as if $h_2$ were not there.
+Neuron $h_2$ has $z = -0.1$, so its output is exactly 0. A ReLU neuron whose output is 0 is **switched off** (inactive) for that input. Its two outgoing weights, $-0.1$ to $o_1$ and $0.7$ to $o_2$, get multiplied by zero. The output layer receives nothing from $h_2$. For this input the outputs are the same as if $h_2$ were not there at all.
 
-The same neuron has a second effect in the backward pass. ReLU's slope is 0 wherever $z$ is negative, so no error flows back through $h_2$ and its weights do not change in this step. [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) shows it in numbers.
+The backward pass will see the same thing: ReLU's slope is 0 where $z$ is negative, so no error flows back through $h_2$, and its own weights and bias do not change in this step. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) shows that in numbers.
 
-Being switched off depends on the input. Neuron $h_2$ computes $z = -0.3x_1 + 0.8x_2 - 0.2$. With $x_1 = 1.0$ that is positive once $x_2$ is above 0.625, so the input $(1.0, 0.7)$ gives $z = 0.06$ and the neuron is on. Some texts call a neuron that is off for one input "dead". Here a neuron is **dead** when it is off for every input. Such a neuron never gets a gradient and never recovers: the dying ReLU problem ([Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)).
+Whether a neuron is switched off depends on the input. Neuron $h_2$ computes $z = -0.3x_1 + 0.8x_2 - 0.2$. With $x_1 = 1.0$, it is positive once $x_2$ rises above 0.625. The input $(1.0, 0.7)$ gives $z = 0.06$, and the neuron is on.
 
-A sigmoid never does this. For $z = -0.1$ it gives $1/(1 + e^{0.1}) = 0.475$, small changes in the input move it a little, and it is never exactly 0. ReLU's exact zeros are what let it switch neurons off.
+A neuron that is off for every input in the data is called **dead**, which is different from switched off on one input. A dead neuron has gradient zero on every example, so gradient descent never changes its weights or bias. In the first hidden layer it then stays off for good, because its inputs are the data and never change. This is the [dying ReLU problem](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/). Some texts say "dead" for off on one input. Here the two words are kept apart: $h_2$ is switched off, not dead.
+
+[Sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) never does this. At $z = -0.1$ it gives $1/(1 + e^{0.1}) = 0.475$, above zero for every finite $z$. Small changes in the input still move it a little.
 
 ## Layer 2 and the sigmoid
 
-The output layer does the same two steps with $W^{[2]}$, $b^{[2]}$ and the sigmoid. Each row of $W^{[2]}$ times $a^{[1]}$, plus the bias:
+The same two steps run again, now with $W^{[2]}$, $b^{[2]}$, and the sigmoid. The input to this layer is $a^{[1]} = [0.7, 0, 0.2]$, the output of the ReLU, not $z^{[1]}$.
 
-| Neuron | Row of $W^{[2]}$ times $a^{[1]}$ | Sum | Bias | $z$ |
-| --- | --- | --- | --- | --- |
-| $o_1$ | $0.4(0.7) - 0.1(0) + 0.6(0.2)$ | $0.28 + 0 + 0.12 = 0.4$ | 0.2 | 0.6 |
-| $o_2$ | $0.2(0.7) + 0.7(0) - 0.3(0.2)$ | $0.14 + 0 - 0.06 = 0.08$ | $-0.1$ | $-0.02$ |
+| Neuron | Dot product, then the bias |
+| --- | --- |
+| $o_1$ | $0.4(0.7) - 0.1(0)$<br>$+\ 0.6(0.2)$<br>$= 0.28 + 0 + 0.12$<br>$= 0.4$<br>$0.4 + 0.2 = 0.6$ |
+| $o_2$ | $0.2(0.7) + 0.7(0)$<br>$-\ 0.3(0.2)$<br>$= 0.14 + 0 - 0.06$<br>$= 0.08$<br>$0.08 - 0.1 = -0.02$ |
 
-The middle term of each sum is 0: the middle column of $W^{[2]}$ holds the weights out of $h_2$, and they meet its output of 0. So $z^{[2]} = [0.6, -0.02]$. The sigmoid, $\sigma(z) = 1/(1 + e^{-z})$, turns each into a probability:
+The middle term is zero both times. The middle column of $W^{[2]}$ holds the weights out of $h_2$, and they all meet its output of 0.
+
+So $z^{[2]} = [0.6, -0.02]$. Now the sigmoid, $\sigma(z) = 1/(1 + e^{-z})$:
 
 $$
 \begin{aligned}
-\sigma(0.6) &= \frac{1}{1 + e^{-0.6}} = \frac{1}{1 + 0.5488} = 0.6457 \\
-\sigma(-0.02) &= \frac{1}{1 + e^{0.02}} = \frac{1}{1 + 1.0202} = 0.4950
+\sigma(0.6) &= \frac{1}{1 + e^{-0.6}} \\
+&= \frac{1}{1 + 0.5488} \\
+&= 0.6457
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\sigma(-0.02) &= \frac{1}{1 + e^{0.02}} \\
+&= \frac{1}{1 + 1.0202} \\
+&= 0.4950
 \end{aligned}
 $$
 
@@ -122,58 +182,92 @@ The prediction is $\hat{y} = a^{[2]} = [0.646, 0.495]$.
 
 ```figure
 sig
-Both outputs sit near the middle of the sigmoid, close to 0.5. The marked gaps show how far each is from its target.
+The sigmoid curve with o1 and o2 placed near the middle. Measured gaps show o1 is 0.354 below its target of 1, and o2 is 0.495 above its target of 0.
 ```
 
-Both outputs are close to 0.5. Random starting weights are small, so the sums $z$ are small, and the sigmoid of a number near 0 is near 0.5. The untrained network is unsure about both answers. The first output is 0.354 short of its target of 1, and the second is 0.495 above its target of 0, so the second is further off.
+Both outputs sit near 0.5. That is expected: small starting weights and inputs of ordinary size produce small $z$ values, and the sigmoid near zero is near 0.5. This is an untrained network, unsure of both answers. Output $o_1$ is 0.354 below its target. Output $o_2$ is 0.495 above its target, so it is further off.
 
-The two outputs add to 1.141, not 1, and nothing is wrong. Each sigmoid output is its own yes-or-no answer with its own probability, and nothing ties the two together. That fits a task in which each output is a separate question, such as whether a photo shows a person and whether it was taken outdoors. When the task is one choice between two classes, the usual design is a single sigmoid output, or a softmax over two outputs, which makes them add to 1 (with two classes softmax is the sigmoid: [Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)).
+## Two outputs that do not add to 1
 
-## The forward pass as a computational graph
+The two outputs add to $0.646 + 0.495 = 1.141$. There is nothing wrong with that. Each sigmoid output is its own yes-or-no question, its own probability. Nothing ties the two together. This fits a task where any number of answers can be yes: does the photo show a person, and was it taken outdoors. That kind of task, with [a separate yes or no per label](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/), is called multi-label classification.
+
+When the task is one choice between two classes, the usual design is a single sigmoid output, or [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) over two outputs, which makes them add to 1. Two-class softmax is the sigmoid of the gap between the two scores.
+
+## The forward pass as a graph
+
+A [computational graph](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) draws a calculation as a chain of values, each computed from the ones before it. An earlier post drew one for linear regression.
 
 ```figure
 graph
-The forward pass as a chain of steps, each value written beside the step that makes it. A box names what the step uses: a layer's weights and biases, an activation, or the target y for the loss.
+The forward pass top to bottom. Each step shows what it uses and the value it produces. The loss at the bottom is highlighted.
 ```
 
-A computational graph draws a calculation as a chain of values, each computed from the ones before it ([All examples at once](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/), which drew one for linear regression). Here each layer is two steps: the weighted sums with that layer's $W$ and $b$, then the activation. The last step compares $a^{[2]}$ with the target and gives the loss.
+Each layer is two steps: weighted sums, then activation. The last step compares $a^{[2]}$ with the target.
 
-The graph also shows what the backward pass will need. It runs the same chain from the bottom up and uses the values stored on the way down: $z^{[1]}$ to know which ReLU slopes are 0, $a^{[1]}$ for the gradients of the output weights, and $a^{[2]}$ for the error at the output. So in training the forward pass stores the values of every layer on the way.
+The backward pass runs the same chain from the bottom up, and uses values that were stored on the way down:
+
+- $z^{[1]}$, to know which ReLU slopes are 0.
+- $a^{[1]}$, for the gradients of the output weights.
+- $a^{[2]}$, for the error at the output.
+- $x$, for the gradients of the first layer's weights.
+
+So in training the [forward pass keeps the values of every layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/).
 
 ## The loss
 
-The binary cross-entropy over the $n$ outputs is
-
-$$
-L = -\frac{1}{n} \sum_{i=1}^{n} \Big[\, y_i \ln a^{[2]}_i + (1 - y_i) \ln\big(1 - a^{[2]}_i\big) \Big]
-$$
-
-Here $n = 2$ is the number of outputs, $y_i$ is the target of output $i$ (0 or 1), $a^{[2]}_i$ is that output's predicted probability, and $\ln$ is the natural log. It is the BCE of one neuron, worked in [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), taken for each output and averaged over the outputs. Because each target is 0 or 1, one of the two terms of each output is multiplied by 0 and drops out ([the figure of the two terms](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#fig-switch)).
-
-```figure
-loss
-Each output keeps one term: o1, whose target is 1, keeps minus the log of its output; o2, whose target is 0, keeps minus the log of one minus its output. The loss is their mean.
-```
-
-With the targets put in:
+The loss is [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) for one example, averaged over the $K$ outputs:
 
 $$
 \begin{aligned}
-L &= -\tfrac{1}{2}\big[\, 1 \cdot \ln 0.646 + 0 \cdot \ln 0.354 + 0 \cdot \ln 0.495 + 1 \cdot \ln 0.505 \,\big] \\
-&= -\tfrac{1}{2}\big[\, \ln 0.646 + \ln 0.505 \,\big] \\
-&= -\tfrac{1}{2}\big[\, (-0.437) + (-0.683) \,\big] = 0.560
+L = -\frac{1}{K} \sum_{k=1}^{K}
+\big[&\, y_k \ln a^{[2]}_k \\
+&\!\! + (1 - y_k) \\
+&\!\! \times \ln(1 - a^{[2]}_k)
+\big]
 \end{aligned}
 $$
 
-The second output costs more, 0.683 against 0.437, because it is further from its target, as the sigmoid figure showed. Training will try to make 0.560 smaller.
+Here $K = 2$. $y_k$ is the target of output $k$, either 0 or 1. $a^{[2]}_k$ is its predicted probability. $\ln$ is the natural log (the same log earlier posts write $\log$). This is the [BCE of a single neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), taken for each output and then averaged.
 
-> **The 1/2 in front.** Taking the mean of the two terms in place of their sum halves every gradient; [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) shows what that changes.
+Because the target is 0 or 1, [one of the two terms in each output is multiplied by zero and drops out](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#fig-switch):
+
+- Target 1 keeps $-\ln a$.
+- Target 0 keeps $-\ln(1 - a)$.
+
+Putting in the targets:
+
+$$
+\begin{aligned}
+L &= -\tfrac{1}{2}\big[
+1 \cdot \ln 0.646 \\
+&\quad + 0 \cdot \ln 0.354 \\
+&\quad + 0 \cdot \ln 0.495 \\
+&\quad + 1 \cdot \ln 0.505
+\big] \\
+&= -\tfrac{1}{2}\big[
+\ln 0.646 + \ln 0.505
+\big] \\
+&= -\tfrac{1}{2}\big[
+(-0.437) + (-0.683)
+\big] \\
+&= 0.560
+\end{aligned}
+$$
+
+```figure
+loss
+Three bars on one scale. Output o1 contributes 0.437. Output o2 contributes 0.683. The loss, the mean of the two, is 0.560.
+```
+
+The second output costs more (0.683 against 0.437) because it is further from its target. Training will try to make 0.560 smaller.
+
+The $\frac{1}{2}$ is the mean of the two terms rather than their sum, and it halves every gradient. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) shows what that changes.
 
 ## Try it: move the inputs
 
-The demo runs the same network with the same weights. Two sliders set $x_1$ and $x_2$, and every value is recomputed as they move: $z^{[1]}$, $a^{[1]}$, the two outputs and the loss. A hidden neuron that is switched off is drawn grey with its lines faded.
+The demo below runs the same network with the same weights and targets $[1, 0]$. Two sliders let you change $x_1$ and $x_2$ from $-1$ to 2, in steps of 0.1. It recomputes $z^{[1]}$, $a^{[1]}$, $z^{[2]}$, both outputs, and the loss. A hidden neuron that is switched off turns grey and its lines fade.
 
-It starts at the worked example, with $h_2$ off. Before touching it, use $z = -0.3x_1 + 0.8x_2 - 0.2$ to predict how far $x_2$ must rise to switch $h_2$ on, then check. Next find an input that switches off $h_1$ instead (try a negative $x_1$). Watch what happens to the outputs while a neuron is off: moving an input changes them only through the neurons that are on.
+It starts at the worked example, with $h_2$ off. Before touching anything: from $z = -0.3x_1 + 0.8x_2 - 0.2$, predict how far $x_2$ must rise to switch $h_2$ on. Then check with the slider.
 
 ```js canvas title="Move the inputs of the 2-3-2 network" size=340x470 hide-code
 // The 2-3-2 network of this post, live. Two sliders set the inputs x1 and x2.
@@ -340,50 +434,92 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-With $x_1 = 1.0$, $h_2$ comes on at $x_2 = 0.7$, the first step above 0.625. The input $(-0.5, 0.5)$ switches off $h_1$, while $h_2$ and $h_3$ are on:
+Next, try to find an input that switches off $h_1$ (a negative $x_1$ is a good start). Watch how, while a neuron is off, a small move of an input changes the outputs only through the neurons that are still on.
 
-$$
-z_1 = 0.5(-0.5) + 0.2(0.5) + 0.1 = -0.05
-$$
-
-Over the demo's range there is no input that switches off $h_2$ and $h_3$ together.
-
-## What to remember
-
-- Each layer computes $z^{[l]} = W^{[l]} a^{[l-1]} + b^{[l]}$ and then $a^{[l]} = g(z^{[l]})$, with $a^{[0]} = x$. $W^{[l]}$ is $n_l \times n_{l-1}$: one row per neuron the weights go into, one column per neuron they come from.
-- A bias is the weight on a node that always holds 1. Each layer has one bias node, with one weight to each neuron it feeds, so $b^{[l]}$ has $n_l$ entries.
-- For the input $(1.0, 0.5)$: $z^{[1]} = [0.7, -0.1, 0.2]$, $a^{[1]} = [0.7, 0, 0.2]$, $z^{[2]} = [0.6, -0.02]$, $a^{[2]} = [0.646, 0.495]$, $L = 0.560$.
-- A ReLU neuron with $z \le 0$ outputs 0 and is switched off for that input: it passes nothing forward and, in the backward pass, gets no gradient. A neuron off for every input is dead (the dying ReLU).
-- Each sigmoid output is a separate yes-or-no probability; two of them need not add to 1.
-- The BCE loss keeps one term per output, $-\ln a$ when the target is 1 and $-\ln(1 - a)$ when it is 0, and averages them.
-
-## Test yourself
-
-1. Run the forward pass of this network for the input $x = (0.5, 1.0)$ with the same weights and targets $[1, 0]$. Which hidden neuron is switched off, and what is the loss?
-2. A network has 4 inputs, a hidden layer of 5 neurons and 3 outputs, with vectors written as columns. Give the shapes of $W^{[1]}$, $b^{[1]}$, $W^{[2]}$ and $b^{[2]}$, and say which entry holds the weight from the fifth hidden neuron to the second output.
-3. For each task, choose the output layer and the loss: (a) the price of a flat; (b) whether an email is spam; (c) which of the digits 0 to 9 a picture shows; (d) which of three tags, beach, people and night, apply to a photo, where any number can apply.
-4. Someone sees the outputs $[0.646, 0.495]$ and says the network is broken because probabilities must add to 1. Say what is wrong with the claim.
-5. Draw the 2-3-2 network from memory with its two bias nodes. Mark the line that carries $W^{[2]}_{21}$, and write the shape of each weight matrix beside its lines.
-6. (From week 4.) A single sigmoid neuron outputs 0.9 for an example whose label is 1, and 0.9 for an example whose label is 0. Work out the BCE of each.
-
-> **Answers.**
->
-> 1. $W^{[1]}x = [0.45, 0.65, -0.35]$, so $z^{[1]} = [0.55, 0.45, -0.05]$ and $a^{[1]} = [0.55, 0.45, 0]$: $h_3$ is switched off this time. Then:
+> **Answers.** With $x_1 = 1.0$, neuron $h_2$ comes on at $x_2 = 0.7$, the first slider step above $0.625$. The input $(-0.5, 0.5)$ switches off $h_1$, with $h_2$ and $h_3$ on:
 >
 > $$
 > \begin{aligned}
-> z^{[2]} &= [0.22 - 0.045 + 0.2,\ 0.11 + 0.315 - 0.1] = [0.375,\ 0.325] \\
-> a^{[2]} &= [0.593,\ 0.581] \\
-> L &= \tfrac{1}{2}(-\ln 0.593 - \ln 0.419) = \tfrac{1}{2}(0.523 + 0.869) = 0.696
+> z_1 &= 0.5(-0.5) + 0.2(0.5) \\
+> &\quad + 0.1 = -0.05
 > \end{aligned}
 > $$
 >
-> The loss is higher than 0.560, mostly because the second output has moved further from its target of 0.
-> 2. $W^{[1]}$ is $5 \times 4$, $b^{[1]}$ has 5 entries, $W^{[2]}$ is $3 \times 5$ and $b^{[2]}$ has 3. The weight from hidden neuron 5 to output 2 is $W^{[2]}_{25}$: row 2 for the neuron it goes into, column 5 for the one it comes from.
-> 3. (a) One output with no activation and mean squared error. (b) One sigmoid output and binary cross-entropy. (c) Ten outputs with softmax and categorical cross-entropy. (d) Three sigmoid outputs and binary cross-entropy on each, like the network here, since the tags are separate yes-or-no questions.
-> 4. Each output has its own sigmoid and answers its own question, so each is a probability between 0 and 1, but nothing makes the two add to 1. Only a softmax over the outputs forces that, and it suits a task where exactly one class is right.
-> 5. Inputs $x_1$, $x_2$ and a bias node holding 1, each joined to $h_1$, $h_2$, $h_3$; the hidden neurons and a second bias node joined to $o_1$ and $o_2$. $W^{[2]}_{21}$ is on the line from $h_1$ to $o_2$ (row 2 is $o_2$, column 1 is $h_1$), and its value is 0.2. The first set of lines is $W^{[1]}$, $3 \times 2$; the second is $W^{[2]}$, $2 \times 3$.
-> 6. Label 1: $-\ln 0.9 = 0.105$. Label 0: $-\ln(1 - 0.9) = -\ln 0.1 = 2.303$. The confident wrong answer costs about 22 times as much ([Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)).
+> No input in the demo's range switches off $h_2$ and $h_3$ together (it would need $x_1$ of 4 or more).
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $[l]$ | "layer l": the layer number as a superscript; 0 is the input |
+| $x$, $a^{[0]}$ | "x", "a zero": the input column |
+| $W^{[l]}$ | "W of layer l": the weights into layer $l$, one row per neuron |
+| $W^{[l]}_{kj}$ | "W k j": weight into neuron $k$ from neuron $j$ of the layer before |
+| $b^{[l]}$ | "b of layer l": the biases of layer $l$ |
+| $z^{[l]}$ | "z of layer l": weighted sums, before the activation |
+| $a^{[l]}$ | "a of layer l": outputs, after the activation |
+| $g^{[l]}$ | "g of layer l": activation function of layer $l$ |
+| $n_l$ | "n l": number of neurons in layer $l$ |
+| $d$, $K$ | "d", "capital K": number of inputs, number of outputs |
+| $h_1$, $o_1$ | "h one", "o one": first hidden neuron, first output neuron |
+| $\sigma$ | "sigma": the sigmoid |
+| $y$, $\hat{y}$ | "y", "y hat": the targets, the predictions; here $\hat{y} = a^{[2]}$ |
+| $\ln$ | "natural log": log base $e$ |
+| $L$ | "capital L": the loss |
+
+## What to remember
+
+- Each layer: $z^{[l]} = W^{[l]} a^{[l-1]} + b^{[l]}$, then $a^{[l]} = g^{[l]}(z^{[l]})$, with $a^{[0]} = x$.
+- $W^{[l]}$ is $n_l \times n_{l-1}$: row = neuron the weights go into, column = neuron they come from. This holds when vectors are columns.
+- Bias = weight on a node that always holds 1. One bias node per layer, one weight to each neuron it feeds, so $b^{[l]}$ has $n_l$ entries.
+- Input $(1.0, 0.5)$: $z^{[1]} = [0.7, -0.1, 0.2]$, $a^{[1]} = [0.7, 0, 0.2]$, $z^{[2]} = [0.6, -0.02]$, $a^{[2]} = [0.646, 0.495]$, $L = 0.560$.
+- A ReLU neuron with $z \le 0$ outputs 0: switched off for that input. It passes nothing forward and gets no gradient (slope at exactly 0 is taken as 0 by convention). Off for every input = dead.
+- Each sigmoid output is a separate yes-or-no probability. Two of them need not add to 1.
+- BCE: one term per output, $-\ln a$ for target 1, $-\ln(1 - a)$ for target 0, then the mean.
+
+## Test yourself
+
+1. Run the forward pass for $x = (0.5, 1.0)$ with the same weights and targets $[1, 0]$. Which hidden neuron is switched off? What is the loss?
+
+2. A network has 4 inputs, one hidden layer of 5 neurons, and 3 outputs, with vectors as columns. What are the shapes of $W^{[1]}$, $b^{[1]}$, $W^{[2]}$, $b^{[2]}$? Which entry is the weight from the fifth hidden neuron to the second output?
+
+3. Choose the output layer and loss for each task: (a) price of a flat, (b) is an email spam, (c) which digit 0 to 9 a picture shows, (d) which of three tags (beach, people, night) apply to a photo, where any number can apply.
+
+4. Someone sees $[0.646, 0.495]$ and says the network is broken because probabilities must add to 1. What is wrong with the claim?
+
+5. Draw the 2-3-2 network from memory with its two bias nodes. Mark the line of $W^{[2]}_{21}$. Write each weight matrix's shape beside its lines.
+
+6. A single sigmoid neuron outputs 0.9 for an example with label 1, and 0.9 for another example with label 0. What is the BCE of each?
+
+> **Answers.**
+>
+> 1. $W^{[1]}x = [0.45, 0.65, -0.35]$. After biases, $z^{[1]} = [0.55, 0.45, -0.05]$. After ReLU, $a^{[1]} = [0.55, 0.45, 0]$: $h_3$ is switched off this time. Then:
+>
+> $$
+> \begin{aligned}
+> z^{[2]}_1 &= 0.22 - 0.045 \\
+> &\quad + 0.2 = 0.375 \\
+> z^{[2]}_2 &= 0.11 + 0.315 \\
+> &\quad - 0.1 = 0.325 \\
+> a^{[2]} &= [0.593,\ 0.581] \\
+> L &= \tfrac{1}{2}(-\ln 0.593 \\
+> &\quad - \ln 0.419) \\
+> &= \tfrac{1}{2}(0.523 + 0.869) \\
+> &= 0.696
+> \end{aligned}
+> $$
+>
+> Higher than 0.560, mostly because the second output moved further from its target 0.
+>
+> 2. $W^{[1]}$: $5 \times 4$. $b^{[1]}$: 5 entries. $W^{[2]}$: $3 \times 5$. $b^{[2]}$: 3 entries. The weight is $W^{[2]}_{25}$: row 2 is the neuron it goes into, column 5 is the neuron it comes from.
+>
+> 3. (a) One output, no activation, mean squared error. (b) One sigmoid output, BCE. (c) Ten outputs with softmax, categorical cross-entropy. (d) Three sigmoid outputs, BCE on each, like the network here: separate yes-or-no questions.
+>
+> 4. Each output has its own sigmoid and answers its own question. Each is between 0 and 1, but nothing makes the two add to 1. A softmax over the outputs would force it, and suits a task where exactly one class is right.
+>
+> 5. $x_1$, $x_2$, and a bias node holding 1, each joined to $h_1$, $h_2$, $h_3$. The hidden neurons and a second bias node are joined to $o_1$, $o_2$. $W^{[2]}_{21}$ is the line from $h_1$ to $o_2$ (row 2 = $o_2$, column 1 = $h_1$), value 0.2. The first set of lines is $W^{[1]}$, $3 \times 2$. The second is $W^{[2]}$, $2 \times 3$. The bias lines belong to $b^{[1]}$ and $b^{[2]}$.
+>
+> 6. Label 1: $-\ln 0.9 = 0.105$. Label 0: $-\ln(1 - 0.9) = -\ln 0.1$, which is 2.303. The confident wrong answer costs about 22 times as much. See [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
 
 ## Figures
 
