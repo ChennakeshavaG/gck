@@ -40,7 +40,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions
 - [x] mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions
 - [x] mathematical-foundation-to-machine-learning/week-01/09-systems-with-unknown-constants
-- [ ] mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems
+- [x] mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems
 - [ ] mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan
 - [ ] mathematical-foundation-to-machine-learning/week-01: week page and link check
 - [ ] mathematical-foundation-to-machine-learning/week-02/01-from-operations-to-groups

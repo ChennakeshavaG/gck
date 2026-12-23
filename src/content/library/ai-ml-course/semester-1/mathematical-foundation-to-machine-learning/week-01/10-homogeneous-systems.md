@@ -1,83 +1,128 @@
 ---
 title: "[Draft] Homogeneous systems: Ax = 0"
 date: 2026-10-25
-description: "What changes when every right-hand side of a system is zero: why such a system always has a solution, when zero is its only solution, how to write all of them, and how they make up part of the solutions of every system with the same matrix."
+description: "When every right-hand side is zero the system is always solvable, and the only question is whether the zero solution is the only one."
 ---
 
-A homogeneous system is a system of linear equations whose right-hand sides are all zero, written $Ax = 0$. A solution $h$ of it is a change that can be added to the unknowns of any system with the same matrix $A$ without changing a single left side, since $A(x + h) = Ax + Ah = Ax$. Machine learning meets this in linear regression: if a non-zero vector $v$ gives $Xv = 0$ for the data matrix $X$, then adding $v$ to the weights changes no prediction, so the best weights are not unique. That is why the closed form needs data with no redundant columns ([The closed form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)). The same equation comes back in week 2, where the set of all its solutions is called the null space, and in week 4, for eigenvectors: the vectors a matrix only scales.
+## What problem does this solve?
 
-## Homogeneous and non-homogeneous
-
-A system $Ax = b$ is **non-homogeneous** (also called inhomogeneous) when at least one entry of $b$ is not zero, and **homogeneous** when every entry of $b$ is zero. Here $A$ is the coefficient matrix, $x$ the column of unknowns and $b$ the column of right-hand sides, as in post 05 ([Writing a system as a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)). The zero on the right of $Ax = 0$ is a column of zeros, one for each equation:
+A [system of linear equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) has a [coefficient matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $A$, a [column of unknowns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $x$, and a column of [right-hand sides](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $b$. When every entry of $b$ is zero, the system is called **homogeneous**. We write it $Ax = 0$, where the $\mathbf{0}$ on the right is a column of zeros, one per equation:
 
 $$
-Ax = \mathbf{0} = \begin{bmatrix} 0 \\ 0 \\ \vdots \\ 0 \end{bmatrix}
+Ax = \mathbf{0}
+= \begin{bmatrix}
+0 \\ 0 \\ \vdots \\ 0
+\end{bmatrix}
 $$
 
-One way to read $b$ is as an outside force acting on the system: the left sides describe the system, and $b$ is what is pushed onto it from outside. A homogeneous system is the same system with no outside force.
+When at least one entry of $b$ is not zero, the system is called **non-homogeneous** (or inhomogeneous). A single non-zero entry is enough to stop it from being homogeneous.
 
-The three pairs of lines from post 04 ([Systems of linear equations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/)) show what removing $b$ does. Keep each left side and set each right side to 0. Before looking at the figure, predict how many solutions each pair has then.
+A solution $h$ of $Ax = 0$ is a change to the unknowns that leaves every left-hand side as it was. For any system with the same $A$ and any right-hand side:
+
+$$
+A(x + h) = Ax + Ah = Ax
+$$
+
+The questions are: is there a non-zero $h$, and how do we write all of them?
+
+One way to read $b$: an outside force on the system. The left-hand sides describe the system itself, and $b$ is what is pushed onto it. A homogeneous system is the same system with no outside force.
+
+### Why it matters in machine learning
+
+In [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/), you have a data matrix $X$ and a weight vector $w$, and the predictions are $Xw$. If a non-zero vector $v$ satisfies $Xv = 0$, then adding $v$ to the weights changes no prediction. That means the best weights are not unique, and the closed-form solution breaks down. This happens exactly when one column of $X$ is redundant: it can be written as a sum of multiples of the others. So the closed form needs data with no redundant columns, and testing for that is testing whether $Xv = 0$ has a non-zero solution.
+
+The same equation $Ax = 0$ comes back later: its solution set is the [null space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $A$, and it also appears when finding [eigenvalues and eigenvectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/).
+
+## Homogeneous vs. non-homogeneous
+
+Recall the [three pairs of lines](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) that showed systems with [no solution, one solution, or infinitely many](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/):
 
 $$
 \begin{aligned}
-\text{1:}\quad x - 2y &= 4, & x + 2y &= 2 \\
-\text{2:}\quad x + 2y &= 4, & x + 2y &= 6 \\
-\text{3:}\quad x + 2y &= 4, & 2x + 4y &= 8
+\text{1:}\quad x - 2y &= 4,
+& x + 2y &= 2 \\
+\text{2:}\quad x + 2y &= 4,
+& x + 2y &= 6 \\
+\text{3:}\quad x + 2y &= 4,
+& 2x + 4y &= 8
 \end{aligned}
 $$
 
+With these right-hand sides: pair 1 has one solution, $(3, -\tfrac{1}{2})$. Pair 2 has none (parallel lines). Pair 3 has infinitely many (the same line drawn twice).
+
+Now keep every left-hand side, but set every right-hand side to zero. Before looking at the figure, try to predict: how many solutions does each pair have with zeros on the right?
+
 ```figure
 kinds
-The same left sides, with their own right sides (left) and with every right side 0 (right). Solid is the first equation, dashed the second. With zeros, every line passes through the origin. Pair 2 had no solution; with zeros its two lines become one.
+Three pairs of lines, each with its own right sides on the left and with all zeros on the right. The solid line is the first equation, the dashed line the second.
 ```
 
-The point $(0, 0)$ makes every left side 0, so every line of a homogeneous system passes through the origin. Two lines through the same point can never be parallel: either they cross there, or they are one line. So the case "no solution" disappears, and pair 2, which had none, now has a whole line of solutions.
+Pair 1 with zeros: $x - 2y = 0$ and $x + 2y = 0$. The only solution is $(0, 0)$. Pair 2 with zeros: both equations become $x + 2y = 0$, one line, infinitely many solutions. Pair 3 with zeros: $x + 2y = 0$ and $2x + 4y = 0$, again one line, infinitely many.
 
-## Why $Ax = 0$ needs no augmented matrix
+Notice what happened to pair 2. With its own right-hand sides, the two lines were parallel and had no common point. With zeros, they collapsed into the same line through the origin.
 
-For $Ax = b$ the method so far is to build the augmented matrix $[A \mid b]$, reduce it with row operations, and compare the ranks $\rho(A)$ and $\rho(A \mid b)$ ([Rank, and telling how many solutions a system has](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)). For $Ax = 0$ the last column of $[A \mid 0]$ is all zeros. Before reading the panels, predict what that column looks like after three row operations.
+The point $(0, 0)$ makes every left-hand side zero, so every line of a homogeneous system in $x$ and $y$ passes through the origin (as long as each equation has at least one non-zero coefficient, so that it actually is a line). Two lines through one common point either cross there or are the same line. They can never be parallel and separate. So "no solution" cannot happen for two such lines. The section "Always consistent" below shows the same for every homogeneous system.
+
+## Why no augmented matrix is needed
+
+To solve $Ax = b$, the method so far has been to build the [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $[A \mid b]$, apply [row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), and compare $\rho(A)$ with $\rho(A \mid b)$, where $\rho(A)$ is the [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/): the number of non-zero rows in an echelon form of $A$.
+
+For $Ax = 0$, the last column of $[A \mid \mathbf{0}]$ is all zeros at the start. What does that column look like after three row operations? Make a guess before looking at the figure.
 
 ```figure
 zerocol
-Pair 1 reduced with b (left) and with 0 (right), by the same three operations. The last column of [A | b] changes at every step; the last column of [A | 0] stays zero.
+Pair 1 reduced with b on the left and with zeros on the right, showing the same three row operations. The last column changes at every step on the left and stays zero on the right.
 ```
 
-Every row operation makes each new entry from entries of the same column. Swapping two rows moves the zeros, multiplying a row by $\lambda$ gives $\lambda \cdot 0 = 0$, and adding $\lambda$ times one row to another gives $0 + \lambda \cdot 0 = 0$. So no sequence of row operations can put a non-zero number in a zero column.
+A row operation makes each new entry from entries in the same column. So no row operation can put a non-zero number in a column that starts as all zeros:
 
-That has two results. The zero column never makes a row non-zero that would otherwise be zero, so
+- Swap two rows: the zeros change places.
+- Multiply a row by a non-zero number $k$: $k \cdot 0 = 0$.
+- Add $k$ times one row to another: $0 + k \cdot 0 = 0$.
+
+This gives two results. First, the zero column never turns a zero row into a non-zero row, so for every matrix $A$:
 
 $$
 \rho(A) = \rho(A \mid \mathbf{0})
 $$
 
-every time. And since the column never changes, there is no point in writing it: reduce $A$ alone and read the equations from it with 0 on every right side.
+Second, there is no use writing the zero column at all. You can reduce $A$ alone and read each row as an equation with $0$ on the right.
 
 ## Always consistent
 
-A system is **consistent** when it has at least one solution, and **inconsistent** when it has none (post 07). A homogeneous system is always consistent, for a reason that needs no ranks: $x = \mathbf{0}$ solves it. Each row of $A\mathbf{0}$ is a sum of coefficients, each multiplied by 0, and that sum is 0. The rank test says the same: no solution needs $\rho(A) \neq \rho(A \mid b)$, and for a homogeneous system the two ranks are always equal. In symbols, there exists ($\exists$) at least one solution.
+A system is [consistent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) if it has at least one solution, and [inconsistent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) if it has none. A homogeneous system is always consistent, and you can see why without ranks: $x = \mathbf{0}$ solves it, because each row of $A\mathbf{0}$ is a sum of coefficients each multiplied by $0$, which is $0$.
 
-| Ranks | $Ax = b$ | $Ax = 0$ |
+A small note on notation: the $\mathbf{0}$ in $x = \mathbf{0}$ has one entry per unknown, while the $\mathbf{0}$ on the right of $Ax = \mathbf{0}$ has one entry per equation. Same symbol, but the lengths may differ.
+
+The [rank test](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) agrees: the only way to get no solution is $\rho(A) \neq \rho(A \mid b)$, and here the two ranks are always equal. In symbols, using [$\exists$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) ("there exists"): a solution always exists. Let $n$ be the number of unknowns (the number of columns of $A$):
+
+| ranks | $Ax = b$ | $Ax = 0$ |
 | --- | --- | --- |
-| $\rho(A) \neq \rho(A \mid b)$ | no solution | cannot happen |
-| equal, and $= n$ | one solution | only $x = 0$ |
-| equal, and $< n$ | infinitely many | infinitely many |
+| differ | none | impossible |
+| equal, $= n$ | one | only $\mathbf{0}$ |
+| equal, $< n$ | infinitely many | infinitely many |
 
 ## Only the zero solution, or infinitely many
 
-What is left to decide is whether $x = \mathbf{0}$ is the only solution. The test compares $\rho(A)$ with $n$, the number of unknowns:
+The only question left is whether $x = \mathbf{0}$ is the only solution. The answer depends on the rank compared to $n$.
 
-- If $\rho(A) = n$, every column of the reduced matrix is a pivot column, there are no free variables, and the one solution is $x = \mathbf{0}$. It is called the **trivial solution**.
-- If $\rho(A) < n$, there are $n - \rho(A)$ free variables (post 06), and the system has infinitely many solutions. Every one of them except $x = \mathbf{0}$ is a **non-trivial solution**.
+When $\rho(A) = n$, every column is a [pivot column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) and there is no [free variable](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/). The only solution is $x = \mathbf{0}$.
 
-In the first figure, of the three pairs, pair 1 has $\rho(A) = 2 = n$, and only the origin is on both lines. Pairs 2 and 3 have $\rho(A) = 1 < 2$, and a whole line through the origin solves them.
+When $\rho(A) < n$, there are $n - \rho(A)$ free variables and infinitely many solutions.
 
-The rank can never be more than the number of rows. So a homogeneous system with $m$ equations, fewer than its $n$ unknowns, has $\rho(A) \le m < n$, and always has non-trivial solutions. Counting equations does not settle the other cases: three equations in three unknowns can have only the trivial solution or infinitely many.
+The name **trivial solution** is used for $x = \mathbf{0}$ in both cases. A **non-trivial solution** is any solution of $Ax = 0$ other than $\mathbf{0}$, so at least one of its entries is not zero.
 
-This test is used again for eigenvalues in week 4 ([Trace, eigenvalues and eigenvectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/)). An eigenvector is a non-zero solution of the homogeneous system $(A - \lambda I)x = \mathbf{0}$, so for a given $\lambda$ it exists only when that system's rank is less than $n$.
+Look back at the three pairs with zeros on the right, where $n = 2$. Pair 1 has $\rho(A) = 2 = n$: only the origin. Pairs 2 and 3 have $\rho(A) = 1 < 2$: a whole line through the origin.
 
-## A worked example
+There is a useful shortcut when you have $m$ equations and $n$ unknowns with $m < n$. The rank can never be more than the number of rows, so $\rho(A) \le m < n$. That guarantees non-trivial solutions. This holds for homogeneous systems only: with a non-zero right-hand side, fewer equations than unknowns can still have no solution.
 
-This homogeneous system in five unknowns has a coefficient matrix that is already in reduced row echelon form (post 06, [Echelon form, reduced echelon form, pivots and free variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)), so no row operations are needed.
+When $m \ge n$, the count of equations alone settles nothing. Pairs 1 and 3 both have two equations and two unknowns, yet pair 1 has only the trivial solution and pair 3 has infinitely many.
+
+This idea comes back when you study [eigenvalues and eigenvectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/03-trace-eigenvalues-and-eigenvectors/). An eigenvector of a square matrix $A$ is a non-zero vector that $A$ only scales: $Ax = \lambda x$, where $\lambda$ (said "lambda") is the eigenvalue. This is the same as a non-trivial solution of the homogeneous system $(A - \lambda I)x = \mathbf{0}$, where $I$ is the identity matrix. For a given $\lambda$, such a solution exists only when $\rho(A - \lambda I) < n$.
+
+## The main example: five unknowns
+
+The system is $Ax = 0$, with five unknowns. Its matrix is already in [reduced echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/), so no row operations are needed:
 
 $$
 A = \begin{bmatrix}
@@ -87,71 +132,162 @@ A = \begin{bmatrix}
 \end{bmatrix}
 $$
 
-Before reading on, find the pivot columns, the rank, and how many free variables there are.
+Before looking at the figure, try to find: which columns are [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) columns, what is the rank, and how many free variables are there?
 
 ```figure
 pivots
-The pivots (boxed) sit in columns 1, 3 and 4. Columns 2 and 5 have no pivot, so x2 and x5 are free. Three non-zero rows give rank 3, against five unknowns.
+The matrix A with pivots boxed in columns 1, 3, and 4, and columns 2 and 5 marked as free.
 ```
 
-$\rho(A) = 3$ and $n = 5$, so $\rho(A) < n$: there are infinitely many solutions, with $5 - 3 = 2$ free variables. Each free variable gets a name for any real number: $x_2 = a$ and $x_5 = b$. Any letters will do (post 08 uses $\lambda$ and $\mu$); here $b$ is a number, and the right-hand side of the system is still $\mathbf{0}$. Each row of $A$, with 0 on the right, is one equation:
+The [pivots](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) are in columns 1, 3, and 4. Columns 2 and 5 have no pivot, so $x_2$ and $x_5$ are free. There are three non-zero rows, giving $\rho(A) = 3$. With $n = 5$ unknowns, $3 < 5$, so there are infinitely many solutions and $5 - 3 = 2$ free variables.
+
+## Solving it
+
+Give a [name to each free variable](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/): let $x_2 = a$ and $x_5 = b$, where $a$ and $b$ can be any real numbers. Any letters would do. (In this example $b$ is a number, not the column of right-hand sides. The right-hand side is still $\mathbf{0}$.) Writing the rows as equations:
 
 $$
 \begin{alignedat}{6}
-x_1 &{}+{}& 3x_2 & & & & &{}+{}& 3x_5 &{}={}& 0 \\
-& & & & x_3 & & &{}+{}& 9x_5 &{}={}& 0 \\
-& & & & & & x_4 &{}-{}& 4x_5 &{}={}& 0
+x_1 &{}+{}& 3x_2 &&&
+&&{}+{}& 3x_5 &{}={}& 0 \\
+&&&& x_3 &
+&&{}+{}& 9x_5 &{}={}& 0 \\
+&&&&&& x_4
+&{}-{}& 4x_5 &{}={}& 0
 \end{alignedat}
 $$
 
-Working from the bottom row up gives each pivot variable in terms of $a$ and $b$.
+Each row has one [basic (pivot) variable](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) because the form is reduced. That variable stays alone on the left; the free ones go to the right. Work from the bottom row up, as in [back substitution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/):
+
+Row 3 gives $x_4 - 4x_5 = 0$, so $x_4 = 4b$.
+
+Row 2 gives $x_3 + 9x_5 = 0$, so $x_3 = -9b$.
+
+Row 1 gives $x_1 + 3x_2 + 3x_5 = 0$, so $x_1 = -3a - 3b$.
 
 ```figure
 back
-Back substitution, one row per step. Each row has one pivot variable, which moves to the left alone; the free variables, already named, go to the right.
+Naming the free variables, then solving one row at a time from the bottom up.
 ```
 
-Putting the five values in one column, and then sorting each entry into the part with $a$ and the part with $b$:
+## Splitting into two vectors
+
+The five values are $-3a - 3b$, $a$, $-9b$, $4b$, $b$. Each entry can be [split](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/) into an $a$ part and a $b$ part (a missing part is $0$), and then $a$ and $b$ come out as factors:
+
+$$
+x = a \begin{bmatrix}
+-3 \\ 1 \\ 0 \\ 0 \\ 0
+\end{bmatrix}
++ b \begin{bmatrix}
+-3 \\ 0 \\ -9 \\ 4 \\ 1
+\end{bmatrix}
+$$
+
+Every choice of $a$ and $b$ gives a solution. Every solution comes from exactly one choice, since $a$ is its $x_2$ and $b$ is its $x_5$.
 
 ```figure
 split
-Each entry splits into an a part and a b part. Taking a and b out as factors leaves two fixed vectors.
+Each unknown split into its a part and its b part, then factored into two vectors.
 ```
 
-$$
-x = a \begin{bmatrix} -3 \\ 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}
-+ b \begin{bmatrix} -3 \\ 0 \\ -9 \\ 4 \\ 1 \end{bmatrix}
-$$
+## The solution set
 
-Every choice of the two numbers $a$ and $b$ gives one solution, and every solution comes from one choice. The same set can be written with the signs taken out: $x$ is $-a\,(3, -1, 0, 0, 0)$ plus $-b\,(3, 0, 9, -4, -1)$. Renaming $\lambda_1 = -a$ and $\lambda_2 = -b$ gives the solution set in the form
+You can take the signs out:
 
 $$
-\left\{ x \in \mathbb{R}^5 : x =
-\lambda_1 \begin{bmatrix} 3 \\ -1 \\ 0 \\ 0 \\ 0 \end{bmatrix}
-+ \lambda_2 \begin{bmatrix} 3 \\ 0 \\ 9 \\ -4 \\ -1 \end{bmatrix},
-\ \lambda_1, \lambda_2 \in \mathbb{R} \right\}
+\begin{aligned}
+x &= -a(3, -1, 0, 0, 0) \\
+&\quad - b(3, 0, 9, -4, -1)
+\end{aligned}
 $$
 
-Read it as: the set of all vectors $x$ with five real entries ($x \in \mathbb{R}^5$, said "x in R five") that can be written this way, for any real numbers $\lambda_1$ and $\lambda_2$. The answer to a system with infinitely many solutions is written as a set like this, since no single vector is the answer.
+Rename $\lambda_1 = -a$ and $\lambda_2 = -b$:
 
-One question on the renaming: why may $-a$ be replaced by $\lambda_1$ without losing or adding any solution?
+$$
+\begin{aligned}
+x &= \lambda_1
+\begin{bmatrix}
+3 \\ -1 \\ 0 \\ 0 \\ 0
+\end{bmatrix}
++ \lambda_2
+\begin{bmatrix}
+3 \\ 0 \\ 9 \\ -4 \\ -1
+\end{bmatrix} \\
+&\lambda_1, \lambda_2 \in \mathbb{R}
+\end{aligned}
+$$
 
-> **Answers.**
->
-> $a$ takes every real value, so $-a$ also takes every real value, each exactly once. Writing $\lambda_1$ for $-a$ describes the same set of vectors; only the name of the number has changed.
+As a [set](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/):
 
-### Checking the two vectors
+$$
+\begin{aligned}
+\{x \in \mathbb{R}^5 \mid {} &x = \lambda_1 v_1 + \lambda_2 v_2, \\
+&\lambda_1, \lambda_2 \in \mathbb{R}\}
+\end{aligned}
+$$
 
-Each of the two fixed vectors is itself a solution: it is the choice $\lambda_1 = 1, \lambda_2 = 0$ or $\lambda_1 = 0, \lambda_2 = 1$. To check one, multiply $A$ by it. $Ax$ is also $x_1$ times column 1 of $A$, plus $x_2$ times column 2, and so on, so the check asks whether those multiples of the columns add up to zero.
+where $v_1$ and $v_2$ are the two vectors above. Here $x \in \mathbb{R}^5$ is said "x in R five", and the bar means "such that". This is the set of all $x$ with five real entries that can be written this way. The answer is the whole set: no single vector is the answer when there are infinitely many solutions.
+
+Why is it safe to call $-a$ by the name $\lambda_1$? Doesn't that lose or add solutions?
+
+> **Answers.** $a$ takes every real value, so $-a$ does too, each value exactly once. The set of vectors is the same; only the name of the number changed.
+
+## Checking the two vectors
+
+Each vector is itself a solution: $\lambda_1 = 1, \lambda_2 = 0$ gives $(3, -1, 0, 0, 0)$, and $\lambda_1 = 0, \lambda_2 = 1$ gives $(3, 0, 9, -4, -1)$.
+
+To check, $A$ times a vector must be $\mathbf{0}$. Recall that $Ax$ is $x_1$ times column 1 of $A$, plus $x_2$ times column 2, [and so on](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/). So the question is: do those multiples of the columns add up to zero?
+
+For the first vector, with weights $(3, -1, 0, 0, 0)$:
+
+$$
+\begin{aligned}
+&3(1,0,0) - 1(3,0,0) \\
+&= (0,0,0)
+\end{aligned}
+$$
+
+The other three columns have weight $0$ and contribute nothing.
+
+For the second vector, with weights $(3, 0, 9, -4, -1)$:
+
+$$
+\begin{aligned}
+&3(1,0,0) + 9(0,1,0) \\
+&\quad - 4(0,0,1) \\
+&= (3, 9, -4)
+\end{aligned}
+$$
+
+That equals column 5 of $A$. Subtract $1$ times column 5 (weight $-1$) and you get $(0, 0, 0)$.
 
 ```figure
 cols
-Each vector's entries are weights on the columns of A. Three times column 1 cancels column 2. Three times column 1, nine times column 3 and minus four times column 4 add up to column 5, which the weight −1 cancels.
+Both checks drawn out, with the entries of each solution vector as weights on the columns of A.
 ```
 
-This also shows where the vectors come from. Each free column is a combination of the pivot columns to its left; that combination minus the free column is zero, and its weights are a solution.
+Where do these vectors come from? In a reduced echelon form, each free column is a sum of multiples of the pivot columns to its left. That sum minus the free column is zero, and its weights are a solution. Here, column 2 is $3$ times column 1, and column 5 is $3$ times column 1, $9$ times column 3, and $-4$ times column 4.
 
-Since $A$ times each vector is $\mathbf{0}$, $A$ times any combination is too: $A(\lambda_1 u + \lambda_2 w) = \lambda_1 Au + \lambda_2 Aw = \mathbf{0}$, where $u$ and $w$ are the two vectors. So any combination of two solutions of $Ax = 0$ is a solution. The same steps, written as a loop, build one vector for each free column of a reduced matrix:
+### Any combination of solutions is a solution
+
+Let $u$ and $w$ be any two solutions of $Ax = 0$, and let $\lambda_1$ and $\lambda_2$ be any real numbers:
+
+$$
+\begin{aligned}
+A(\lambda_1 u + \lambda_2 w)
+&= \lambda_1 Au \\
+&\quad + \lambda_2 Aw \\
+&= \mathbf{0} + \mathbf{0}
+= \mathbf{0}
+\end{aligned}
+$$
+
+This works because the right-hand side is $\mathbf{0}$. For a non-homogeneous system $Ax = b$ with $b \neq \mathbf{0}$ (here $b$ is the column of right-hand sides again, not the value of $x_5$), the sum of two solutions would give $2b$ on the right, not $b$, so it would not be a solution.
+
+## The same steps in code
+
+The function below takes a matrix already in reduced row echelon form and returns the solution vectors. For each free column, it sets that free variable to $1$, sets the other free variables to $0$, and reads each pivot variable off its row. Those are the vectors that go with $a = x_2$ and $b = x_5$ (before the sign change). If there is no free column, it returns an empty list: only the zero solution.
+
+The logic for each non-zero row is: one free variable is $1$ and the rest are $0$, so the equation reads "pivot variable $+$ entry in the free column $= 0$."
 
 ```js
 // A is in reduced row echelon form: an array of rows.
@@ -183,9 +319,9 @@ homogeneousSolutions([
 ]); // [[-3, 1, 0, 0, 0], [-3, 0, -9, 4, 1]]
 ```
 
-### One for you to finish
+## One for you to finish
 
-This matrix is also in reduced row echelon form, and its system is $Ax = 0$. The first steps are done; finish the last one and write the solution set.
+Here is another system $Ax = 0$, already in reduced echelon form, with four unknowns:
 
 $$
 A = \begin{bmatrix}
@@ -195,88 +331,119 @@ A = \begin{bmatrix}
 \end{bmatrix}
 $$
 
+Pivots are in columns 1 and 3. The free variables are $x_2 = s$ and $x_4 = t$. Row 2 gives $x_3 + 3x_4 = 0$, so $x_3 = -3t$. Now it is your turn: use row 1 to find $x_1$, then split the solution into an $s$ part and a $t$ part.
+
 ```figure
 yours
-Pivots in columns 1 and 3, so x2 and x4 are free. Row 2 is done. Row 1 and the solution set are left to you.
+The first two steps done, the last two left for the reader.
 ```
 
-> **Answers.**
->
-> Row 1 is $x_1 + 2x_2 - x_4 = 0$, so $x_1 = -2s + t$. The solution set is all $x = s(-2, 1, 0, 0) + t(1, 0, -3, 1)$ for real $s$ and $t$. Check the second vector: row 1 gives $1 + 0 - 1 = 0$ and row 2 gives $-3 + 3 = 0$. The zero row adds no equation, and $\rho(A) = 2 < 4$.
+> **Answers.** Row 1: $x_1 + 2x_2 - x_4 = 0$, so $x_1 = -2s + t$. The full solution is $x = s(-2, 1, 0, 0) + t(1, 0, -3, 1)$, with real $s$ and $t$. Check the second vector: row 1 gives $1 + 0 - 1 = 0$, row 2 gives $-3 + 3 = 0$. Check the first: row 1 gives $-2 + 2 = 0$, row 2 gives $0 = 0$. The zero row reads $0 = 0$ and adds nothing. Here $\rho(A) = 2 < 4 = n$.
 
-## The direction part of every general solution
+## How $Ax = 0$ sits inside every $Ax = b$
 
-The solutions of $Ax = 0$ are part of the solutions of $Ax = b$ for every $b$ with the same $A$. Suppose $p$ is one solution of $Ax = b$ and $h$ is any solution of $Ax = 0$. Then
+The post on [particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/) showed that the general solution of $Ax = b$ splits into a particular solution plus a homogeneous part. Here is why that works.
+
+In this section $b$ is the column of right-hand sides. Suppose $Ax = b$ has at least one solution, $p$. (If there is no solution, there is nothing to shift.) Let $h$ be any solution of $Ax = 0$. Then $p + h$ solves $Ax = b$:
 
 $$
-A(p + h) = Ap + Ah = b + \mathbf{0} = b,
+\begin{aligned}
+A(p + h) &= Ap + Ah \\
+&= b + \mathbf{0} = b
+\end{aligned}
 $$
 
-so $p + h$ also solves $Ax = b$. The other way round, if $q$ is any solution of $Ax = b$, then
+The other direction: let $q$ be any solution of $Ax = b$. Then $q - p$ solves $Ax = 0$:
 
 $$
 \begin{aligned}
 A(q - p) &= Aq - Ap \\
-&= b - b = \mathbf{0},
+&= b - b = \mathbf{0}
 \end{aligned}
 $$
 
-so $q$ is $p$ plus a solution of $Ax = 0$. The solutions of $Ax = b$ are therefore exactly the solutions of $Ax = 0$, each moved by the same vector $p$.
+So $q$ is $p$ plus a solution of $Ax = 0$. Together, the solutions of $Ax = b$ are exactly the solutions of $Ax = 0$, each moved by the same vector $p$.
 
 ```figure
 shift
-x + 2y = 0 is a line through the origin. Adding the one solution p = (2, 1) of x + 2y = 4 to each of its points gives the parallel line x + 2y = 4. The direction h = (−2, 1) is the same on both.
+The line x + 2y = 0 through the origin and the parallel line x + 2y = 4, with arrows showing how adding p moves each solution of the first to a solution of the second.
 ```
 
-This is the general solution of post 08 ([Particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/)). There, the system reduced to $x_1 = 42 - 8\lambda + 4\mu$ and $x_2 = 8 - 2\lambda - 12\mu$, and with $-\lambda$ renamed $\lambda_1$ the general solution is
+Take the lines $x + 2y = 0$ (through the origin) and $x + 2y = 4$ (parallel to it). The vector $p = (2, 1)$ solves the second equation. The vector $h = (-2, 1)$ solves the first: $-2 + 2 = 0$. Their sum $p + h = (0, 2)$ solves the second: $0 + 4 = 4$. Likewise $(2, -1)$ on the first line moves to $(4, 0)$ on the second. Every point moves by the same $p$, and both lines have the same direction, $(-2, 1)$.
+
+Recall the main example from the [general solutions post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/): two equations, four unknowns:
 
 $$
-x = \begin{bmatrix} 42 \\ 8 \\ 0 \\ 0 \end{bmatrix}
-+ \lambda_1 \begin{bmatrix} 8 \\ 2 \\ -1 \\ 0 \end{bmatrix}
-+ \mu \begin{bmatrix} 4 \\ -12 \\ 0 \\ 1 \end{bmatrix}
+\begin{aligned}
+x &= \begin{bmatrix}
+42 \\ 8 \\ 0 \\ 0
+\end{bmatrix}
++ \lambda_1
+\begin{bmatrix}
+8 \\ 2 \\ -1 \\ 0
+\end{bmatrix} \\
+&\quad + \mu
+\begin{bmatrix}
+4 \\ -12 \\ 0 \\ 1
+\end{bmatrix}
+\end{aligned}
 $$
 
-The first vector is the particular solution $p$. The two terms with $\lambda_1$ and $\mu$ are the general solution of the same equations with every right side 0. For a homogeneous system no particular vector is needed, because $\mathbf{0}$ is a particular solution and adding it changes nothing. That is why the worked example above has only the two terms with $\lambda_1$ and $\lambda_2$.
+The first vector is the [particular solution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/) $p$. The terms with $\lambda_1$ and $\mu$ (said "mu") are all solutions of the same left-hand sides with every right-hand side set to zero. (The $\lambda_1$ here is the letter from that post, not the one from the five-unknown example.)
 
-The set of all solutions of $Ax = 0$ has its own name, the **null space** of $A$, and week 2 studies it as a space of its own ([Subspaces, and the null space of a matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/)).
+For a homogeneous system, no separate particular vector is needed. $\mathbf{0}$ is a particular solution, and adding it changes nothing. That is why the five-unknown example has only its two terms.
+
+The set of all solutions of $Ax = 0$ is called the [null space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/03-subspaces-and-the-null-space/) of $A$.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\mathbf{0}$ | "zero vector" | a column of zeros |
-| $\rho(A)$ | "rho of A", "rank of A" | the number of non-zero rows after reduction |
-| $n$, $m$ | "n", "m" | the number of unknowns; of equations |
-| $a$, $b$ | "a", "b" | in the worked example, the values named for $x_2$ and $x_5$ |
-| $\lambda_1$, $\lambda_2$ | "lambda one", "lambda two" | any real numbers, one for each free variable |
-| $\mathbb{R}^5$ | "R five" | all columns of five real numbers |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\mathbf{0}$ | "zero vector": a column of zeros |
+| $\rho(A)$ | "rho of A": rank, non-zero rows in an echelon form of $A$ |
+| $n$, $m$ | "n", "m": number of unknowns, number of equations |
+| $\exists$ | "there exists" |
+| $a$, $b$ | "a", "b": in the five-unknown example, the values of $x_2$ and $x_5$; elsewhere $b$ is the column of right-hand sides |
+| $\lambda_1$, $\lambda_2$ | "lambda one", "lambda two": any real numbers, one per free variable |
+| $\mathbb{R}^5$ | "R five": all columns of five real numbers |
+| $p$, $h$ | "p", "h": one solution of $Ax = b$; a solution of $Ax = 0$ |
 
 ## What to remember
 
-- $Ax = 0$ is homogeneous; $Ax = b$ with some non-zero entry in $b$ is non-homogeneous.
-- A zero column stays zero under every row operation, so $\rho(A) = \rho(A \mid \mathbf{0})$ and the augmented matrix is not needed.
-- A homogeneous system always has the solution $x = \mathbf{0}$, so it is always consistent.
-- If $\rho(A) = n$, the zero (trivial) solution is the only one. If $\rho(A) < n$, there are $n - \rho(A)$ free variables and infinitely many solutions. Fewer equations than unknowns always gives infinitely many.
-- Name the free variables, solve each row for its pivot variable, and split the result into one vector for each free variable. The solution set is every combination of those vectors.
-- The solutions of $Ax = b$ are one particular solution plus every solution of $Ax = 0$.
+- **Homogeneous** means every right-hand side is $0$. **Non-homogeneous** means at least one is not.
+- A zero column stays zero under every row operation. $\rho(A) = \rho(A \mid \mathbf{0})$, so no augmented matrix is needed.
+- $x = \mathbf{0}$ always solves $Ax = 0$: the system is always consistent.
+- $\rho(A) = n$: only the trivial solution. $\rho(A) < n$: $n - \rho(A)$ free variables, infinitely many. Fewer equations than unknowns with all right-hand sides zero: always infinitely many.
+- **Method**, from the reduced echelon form: name the free variables, solve each non-zero row for its pivot variable, split into one vector per free variable. The solution set is every combination of those vectors.
+- $Ax = b$ with at least one solution: its solutions are one particular solution plus every solution of $Ax = 0$.
 
 ## Test yourself
 
-1. Say how many solutions each homogeneous system has, and why, without solving. (a) $A$ is $3 \times 3$ and its reduced form has three pivots. (b) Two equations in three unknowns. (c) $A$ is $4 \times 6$ with $\rho(A) = 4$: how many free variables?
-2. Solve $x_1 + x_2 - x_3 = 0$, $x_2 + 2x_3 = 0$ and write the solution set.
-3. Sketch two homogeneous equations in $x$ and $y$ whose solutions form a line, and on the same axes the solutions of the same left sides with right sides $(3, 6)$.
+1. How many solutions, and why, without solving: (a) $Ax = 0$ where $A$ is $3 \times 3$ and its reduced form has three pivots. (b) Two homogeneous equations in three unknowns. (c) $Ax = 0$ where $A$ is $4 \times 6$ and $\rho(A) = 4$: how many free variables?
+
+2. Solve $x_1 + x_2 - x_3 = 0$, $x_2 + 2x_3 = 0$, and write the solution set.
+
+3. Sketch two homogeneous equations in $x$ and $y$ whose solutions form a line. On the same axes, sketch the same left-hand sides with right-hand sides $3$ and $6$. Choose the left-hand sides so that this second pair still has solutions.
+
 4. Find the error: "$Ax = 0$ has the solution $x = 0$, so it has a unique solution."
-5. Build a homogeneous system of two equations in three unknowns whose solutions are exactly the multiples of $(1, 1, 1)$.
-6. From post 04: the pair $x + 2y = 4$, $x + 2y = 6$ has no solution. How many does $x + 2y = 0$, $x + 2y = 0$ have, and why can the answer never be "none"?
+
+5. Build two homogeneous equations in three unknowns whose solutions are exactly the multiples of $(1, 1, 1)$.
+
+6. The system $x + 2y = 4$, $x + 2y = 6$ [has no solution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/). How many solutions has $x + 2y = 0$, $x + 2y = 0$? Why can the answer for a homogeneous system never be "none"?
 
 > **Answers.**
 >
-> 1. (a) Only the trivial solution: $\rho(A) = 3 = n$. (b) Infinitely many: $\rho(A) \le 2 < 3$. (c) $6 - 4 = 2$ free variables, so infinitely many solutions.
-> 2. $x_3$ is free; call it $t$. Row 2 gives $x_2 = -2t$, row 1 gives $x_1 = -x_2 + x_3 = 3t$. The set is all $x = t(3, -2, 1)$ for real $t$. Check: $3 - 2 - 1 = 0$ and $-2 + 2 = 0$.
-> 3. For example $x + y = 0$ and $2x + 2y = 0$: one line through the origin. With right sides 3 and 6 the equations are $x + y = 3$ and $2x + 2y = 6$, the same line moved to pass through $(3, 0)$, parallel to the first.
-> 4. Having the zero solution says the system is consistent, not that zero is the only solution. That depends on the rank: only when $\rho(A) = n$ is zero the only one.
-> 5. One way: $x_1 - x_2 = 0$ and $x_2 - x_3 = 0$. Pivots in columns 1 and 2, $x_3 = t$ free, so $x_2 = t$ and $x_1 = t$: all multiples of $(1, 1, 1)$.
-> 6. Infinitely many: both equations are the line $x + 2y = 0$. The answer is never "none" because $(0, 0)$ solves every homogeneous system.
+> 1. (a) Only the trivial solution: $\rho(A) = 3 = n$. (b) Infinitely many: $\rho(A) \le 2 < 3$. (c) $6 - 4 = 2$ free variables, infinitely many solutions.
+>
+> 2. $x_3 = t$ is free. Row 2: $x_2 = -2t$. Row 1: $x_1 = -x_2 + x_3 = 3t$. The solution set is $x = t(3, -2, 1)$, real $t$. Check: $3 - 2 - 1 = 0$, $-2 + 2 = 0$.
+>
+> 3. For example, $x + y = 0$ and $2x + 2y = 0$: one line through the origin. With right-hand sides $3$ and $6$: $x + y = 3$ and $2x + 2y = 6$, one line through $(3, 0)$, parallel to the first.
+>
+> 4. The zero solution shows the system is consistent, not that it is the only solution. Only when $\rho(A) = n$ is it the only one.
+>
+> 5. One way: $x_1 - x_2 = 0$ and $x_2 - x_3 = 0$. Pivots in columns 1 and 2, $x_3 = t$ free, $x_2 = t$, $x_1 = t$, so the solutions are all $t(1, 1, 1)$.
+>
+> 6. Infinitely many: both equations are $x + 2y = 0$, one line. The answer can never be "none" because $(0, 0)$ solves every homogeneous system in $x$ and $y$.
 
 ## Figures
 
