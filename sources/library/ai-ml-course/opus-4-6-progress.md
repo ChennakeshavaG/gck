@@ -219,7 +219,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach
 - [ ] introduction-to-machine-learning/week-04-webinar: week page and link check
 - [x] introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression
-- [ ] introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing
+- [x] introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing
 - [ ] introduction-to-machine-learning/week-05: week page and link check
 
 ### New ML posts, written first
