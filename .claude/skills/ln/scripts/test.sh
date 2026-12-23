@@ -10,6 +10,8 @@ SLOTS=$HOME/Library/Caches/gck-test-slots   # outside the repo, so the local sit
 RUNS=$SLOTS/runs                            # START.PID.out and, once finished, START.PID.code
 mkdir -p $RUNS; touch $SLOTS/.metadata_never_index
 zmodload zsh/datetime
+# Node keeps a compiled copy of every page a build makes and never clears it: 65 GB in one night.
+export NODE_DISABLE_COMPILE_CACHE=1
 
 if [[ $1 == --slot ]]; then
   S=$2; shift 2
