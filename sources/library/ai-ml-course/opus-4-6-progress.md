@@ -116,7 +116,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-07/06-how-a-cnn-is-built
 - [ ] deep-neural-networks/week-07: week page and link check
 - [x] deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step
-- [ ] deep-neural-networks/week-08/02-convolution-across-channels
+- [x] deep-neural-networks/week-08/02-convolution-across-channels
 - [ ] deep-neural-networks/week-08/03-stride-padding-and-output-size
 - [x] deep-neural-networks/week-08/04-the-receptive-field
 - [ ] deep-neural-networks/week-08/05-dilated-convolution

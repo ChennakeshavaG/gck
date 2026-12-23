@@ -1,75 +1,152 @@
 ---
-title: "[Draft] Convolution across colour channels, and stacks of feature maps"
+title: "Convolution across colour channels, and stacks of feature maps"
 date: 2026-12-20
-description: "A filter on a colour image reaches through all three channels: each channel is multiplied by its own slice of the filter, the results are added, and one feature map comes out. Many filters give a stack of maps, and through a network the maps get smaller while the stack gets deeper, which decides how much memory a layer needs."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "A filter on a colour image reaches through all three channels, giving one feature map. Many filters give a stack of maps. Through a network, maps shrink and channels grow, and that decides the memory of each layer."
 ---
 
-A colour image is three grids of the same size, one each for red, green and blue ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)). A 3 by 3 filter on such an image is 3 by 3 by 3, gives one feature map, and a layer of 64 of them has 1,792 parameters ([Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#colour-images-and-many-kernels)). What happens inside that filter, number by number, is the arithmetic every convolution layer after the first one does too, because inside a CNN almost every input has many channels. Working it by hand shows where each channel goes, where the single bias comes in, and how the stack of maps grows from layer to layer.
+In an [earlier post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) we saw that a 3 by 3 filter on a colour image is really $3 \times 3 \times 3$: three slices deep, one for each colour channel. With 64 such filters and a bias each, the layer has 1,792 parameters. We counted positions and parameters, but we did not open a filter up and trace every number. That is what this post does.
 
-## A filter has the depth of its input
+It matters beyond the first layer. Inside a CNN, almost every layer's input has many channels. The first layer reads a colour image with three channels, but the second layer reads the output of the first, which may have 64 channels or more. Every convolution layer after the first does the same multi-channel arithmetic we are about to work through.
+
+There are three things to watch for: where each channel goes, where the single bias comes in, and how the stack of maps grows from layer to layer.
+
+## One filter through every channel
+
+A [colour image is three grids of the same size](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), one for red, one for green, one for blue. The three channels sit one behind another in a block that is $H$ pixels high, $W$ pixels wide, and 3 deep.
+
+A filter on that input is a block too. It has one **slice** per channel, lined up with them. Each slice is an ordinary kernel (a small grid of weights, such as 3 by 3) that slides over its own channel just as a [one-channel kernel does](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/). Each slice produces a **partial map**: the result of convolving that one channel with that one slice.
+
+At each position the filter is placed, the partial results from every channel are added together, and then one bias is added to the total. Only the final sum comes out. The partial maps stay inside the filter.
+
+The number of slices in a filter is called the **filter depth**. In an ordinary convolution layer it is always equal to the number of channels in the input. A colour image has 3 channels, so the filter has 3 slices. A stack of 64 feature maps from an earlier layer has 64 channels, so the next filter has 64 slices. A grayscale image has 1 channel, and the layers deep in a CNN typically read 64 to 512.
 
 ```figure
 depth
-One filter on a colour image. Each of its three slices sits on its own channel and gives a partial map. The partial maps are added, one bias is added, and the result is one feature map.
+One filter on a colour image, with three slices, three partial maps, their sum with a bias, and one output feature map.
 ```
 
-The three channels of a colour image lie one behind another as a block of height $H$ by width $W$ by 3, and a filter on it is a block too: one slice for each channel, lined up with them. The same holds for any input with several channels. A photo has three channels, a grayscale image one, and layers deep in a CNN read 64 to 512. The number of slices is the **filter depth**, and it always equals the number of channels of the input: a filter on a red, green and blue image has three slices, and a filter on a stack of 64 maps has 64. Each slice is an ordinary kernel, such as a 3 by 3 grid of weights. It slides over its own channel exactly as the one-channel kernel of [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) slides over a grayscale image, and gives a partial map.
+This is easy to misread. The three slices look like three separate filters, one per colour, each giving its own map. That is not what happens. The three slices are parts of one filter. Each slice reads only its own channel, so the multiply-and-add steps are separate for red, green, and blue. But the three results are added at every position, so the output map mixes all three colours. This is the gain: a filter can learn a pattern that involves colour, such as "red here but not blue". No single-channel convolution could detect that.
 
-At each position the partial results are added, and one bias is added to the total. The three partial maps never leave the filter: what comes out is their sum, one map. This is **multi-channel convolution**: each input channel is convolved with its own slice of the filter, the results are summed, and one bias is added, so one filter gives one output map whatever the number of input channels.
-
-It is tempting to read the three slices as three filters, one per colour, each giving a map of its own colour. They are three parts of one filter. Each slice does read only its own channel, so the multiply-and-add happens separately for red, green and blue, but the three results are added at once, and the map that comes out mixes all three. A filter can therefore learn a pattern that needs colour, such as a patch that is red but not blue, which no single channel shows.
+To summarize: **multi-channel convolution** means each input channel is convolved with its own slice, the results are summed, and one bias is added. One filter always gives one output map, no matter how many input channels there are.
 
 ## The formula
 
-Adding the channels to the one-channel formula of [Convolution, ReLU and pooling, one step at a time](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) gives one more sum:
-
-$$
-Y(i, j) = \sum_{c=1}^{C_{in}} \sum_{m} \sum_{n} I(i+m,\, j+n,\, c)\; K(m, n, c) \;+\; b
-$$
-
-Here $Y(i, j)$ is the output value at row $i$ and column $j$ of the map. $I(i+m, j+n, c)$ is the input value at row $i + m$, column $j + n$ of channel $c$, and $K(m, n, c)$ is the weight at row $m$, column $n$ of the filter's slice for channel $c$. The indices $m$ and $n$ run over the rows and columns of a slice, $c$ runs over the $C_{in}$ input channels, and $b$ is the filter's one bias. The same thing in two steps, one sum at a time:
+The [one-channel formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/) gains one more summation, over the channels:
 
 $$
 \begin{aligned}
-O_c(i, j) &= \sum_{m} \sum_{n} I(i+m,\, j+n,\, c)\; K(m, n, c) \\
-Y(i, j) &= \sum_{c=1}^{C_{in}} O_c(i, j) + b
+&Y(i, j) = \sum_{c=1}^{C_{in}} \sum_{m} \sum_{n} \\
+&\quad I(i{+}m,\, j{+}n,\, c)\; K(m, n, c) \\
+&\quad + b
 \end{aligned}
 $$
 
-$O_c$ is the partial map of channel $c$, in the column of partial maps in the figure above.
+Here $Y(i, j)$ is the output value at row $i$, column $j$ of the map. $I(i+m, j+n, c)$ is the input value at row $i + m$, column $j + n$ of channel $c$. $K(m, n, c)$ is the weight at row $m$, column $n$ of the slice for channel $c$. The indices $m$ and $n$ run over the rows and columns of a slice, and $c$ runs over the $C_{in}$ input channels. $b$ is the filter's one bias. Rows and columns are counted from 0, with $(0, 0)$ at the top left. Channels are counted from 1.
 
-The parameters of one filter follow from its shape. A slice of $k$ by $k$ has $k \times k$ weights, there are $C_{in}$ slices, and there is one bias:
+It helps to break this into two steps. First, compute the partial map for each channel:
 
 $$
-\text{parameters per filter} = k \times k \times C_{in} + 1
+\begin{aligned}
+&O_c(i, j) = \sum_{m} \sum_{n} \\
+&\quad I(i{+}m,\, j{+}n,\, c)\; K(m, n, c)
+\end{aligned}
 $$
 
-So the count is made by adding the weights of every slice and then one bias, not one bias per channel. A 3 by 3 filter on two channels has $3 \times 3 \times 2 + 1 = 19$ parameters, and one on 64 channels has $3 \times 3 \times 64 + 1 = 577$.
+Then add the partial maps and the bias:
+
+$$
+\begin{aligned}
+Y(i, j) &= \sum_{c=1}^{C_{in}}
+  O_c(i, j) + b
+\end{aligned}
+$$
+
+$O_c$ is the partial map for channel $c$.
+
+The number of parameters in one filter with $k \times k$ slices is straightforward: $k \times k$ weights per slice, $C_{in}$ slices, and one bias (one for the whole filter, not one per channel):
+
+$$
+\begin{aligned}
+&\text{parameters per filter} \\
+&= k \times k \times C_{in} + 1
+\end{aligned}
+$$
+
+A 3 by 3 filter on 2 channels has $3 \times 3 \times 2 + 1 = 19$ parameters. On 64 channels: $3 \times 3 \times 64 + 1 = 577$.
 
 ## Two channels by hand
 
-The input has two channels of 4 by 4, and the filter has two slices of 3 by 3, moved one pixel at a time (stride 1) with no padding. A slice 3 wide fits $4 - 3 + 1 = 2$ times across a row of 4, and the same down, so the output is one map of 2 by 2. The bias is 0. Before looking at the figure, work out what the first slice gives on the top left 3 by 3 window of channel 1.
+Take a small example: a 4 by 4 input with 2 channels, a 3 by 3 filter with 2 slices, stride 1 (one pixel at a time), no padding, and bias 0.
+
+Channel 1:
+
+```text
+1  2  3  0
+4  5  6  1
+7  8  9  2
+0  1  2  3
+```
+
+Channel 2 (a checkerboard):
+
+```text
+0  1  0  1
+1  0  1  0
+0  1  0  1
+1  0  1  0
+```
+
+Slice 1 (every row is $1, 0, -1$):
+
+```text
+1  0  -1
+1  0  -1
+1  0  -1
+```
+
+Slice 2 (a plus shape):
+
+```text
+0  1  0
+1  0  1
+0  1  0
+```
+
+The output size: a slice 3 wide fits across 4 pixels $4 - 3 + 1 = 2$ times, and the same vertically. So the output is one map of 2 by 2.
+
+Before looking at the figure below, try this: what does slice 1 give on the top-left 3 by 3 window of channel 1?
 
 ```figure
 worked
-The filter at position (0, 0). Channel 1 and slice 1 give −6, channel 2 and slice 2 give 4, and with the bias of 0 the output is −2. Done at all four positions, the two partial maps add to the output map.
+The filter at position (0, 0), split into three steps: channel 1, channel 2, and the sum. Then both partial maps and the full output for all four positions.
 ```
 
-Slice 1 has 1, 0 and $-1$ in every row, so it adds the left column of its window and subtracts the right column. On the top left window of channel 1 the left column is 1, 4, 7 and the right column 3, 6, 9:
+**Channel 1 at $(0, 0)$.** Slice 1 adds the left column of the window and subtracts the right column. The left column holds 1, 4, 7 and the right column holds 3, 6, 9:
 
 $$
-(1 + 4 + 7) - (3 + 6 + 9) = 12 - 18 = -6
+\begin{aligned}
+&(1 + 4 + 7) - (3 + 6 + 9) \\
+&= 12 - 18 = -6
+\end{aligned}
 $$
 
-Slice 2 is a plus shape: 1 above, below, left and right of the centre, and 0 elsewhere. It adds the four neighbours of the window's centre. Channel 2 is a checkerboard of 0s and 1s, and the four neighbours of the centre of the top left window are all 1, so it gives $1 + 1 + 1 + 1 = 4$. The output at $(0, 0)$ is
+**Channel 2 at $(0, 0)$.** Slice 2 picks out the four neighbours of the window's centre (above, below, left, right). On the checkerboard, all four are 1: $1 + 1 + 1 + 1 = 4$.
+
+**Output at $(0, 0)$.** Add the two partial results and the bias:
 
 $$
 Y(0, 0) = -6 + 4 + 0 = -2
 $$
 
-The other three positions work the same way, with the window moved one column right, one row down, or both. Channel 1 gives the partial map with rows $-6, 12$ and $-6, 8$. Channel 2 gives rows $4, 0$ and $0, 4$: on two of the windows the centre is a 1 and its four neighbours are 0s. The two maps add to the output, with rows $-2, 12$ and $-6, 12$.
+The other three positions follow the same steps, with the window shifted one column right, one row down, or both.
 
-The demo runs the same steps. Press step to move the window and watch the three small maps fill: what channel 1 gives, what channel 2 gives, and their sum plus the bias. In the output map a negative value is tinted orange, a positive one blue, and a 0 is left plain. The second example is another input, with a 1 in the centre of slice 2 and a bias of 1, and the third is the 2 by 2 filter worked next. Before pressing step on the third, predict the size of its output.
+The partial map of channel 1 (rows): $-6, 12$ then $-6, 8$.
+The partial map of channel 2 (rows): $4, 0$ then $0, 4$. The two zeros appear at windows where the centre is 1 and its four neighbours are all 0.
+
+The output (rows): $-2, 12$ then $-6, 12$.
+
+The demo below shows each position step by step. Use "step" to advance the window and watch the three small maps fill in: the channel 1 partial map, the channel 2 partial map, and the output (sum plus bias). In the output map, negative values appear in orange, positive in blue, and zeros are plain. Press "example" to switch inputs. The second example is a different input, with a 3 by 3 filter that has a 1 in the centre of slice 2 and bias 1 (output rows: $7, 8$ then $4, 6$). The third uses the 2 by 2 filter worked out in the next section. Before stepping through that one, predict the size of its output.
 
 ```js canvas title="One filter across two channels" size=340x520 hide-code
 // One filter on a two-channel input. Each channel is drawn with the
@@ -231,217 +308,320 @@ addListener(canvas, 'touchstart', press);
 draw();
 ```
 
-## A 2 by 2 filter across two channels, with a bias
+## A smaller filter, with a bias
 
-The same two channels now meet a filter whose slices are 2 by 2. Slice 1 has rows $1, 0$ and $0, -1$; slice 2 is all 1s; the bias is $b = 2$. Find the output at position $(0, 0)$, at stride 1 with no padding.
+Now try a 2 by 2 filter on the same two channels. Slice 1: rows $1, 0$ then $0, -1$. Slice 2: all four values are 1. Bias $b = 2$. Stride 1, no padding.
 
-```figure
-bias
-The 2 by 2 filter at position (0, 0). Channel 1 gives −4 and channel 2 gives 2. With the bias of 2 the output is 0, the top left value of a 3 by 3 map.
-```
-
-Slice 1 takes the top left value of its window and subtracts the bottom right one. On the window with rows 1, 2 and 4, 5 that is
+**Channel 1 at $(0, 0)$.** The window is the top-left 2 by 2 block: 1, 2, 4, 5. Slice 1 takes the top-left value and subtracts the bottom-right:
 
 $$
 \begin{aligned}
-&1 \times 1 + 2 \times 0 + 4 \times 0 + 5 \times (-1) \\
+&1 \times 1 + 2 \times 0 \\
+&+ 4 \times 0 + 5 \times (-1) \\
 &= 1 - 5 = -4
 \end{aligned}
 $$
 
-Slice 2 adds the four values of its window. On the window with rows 0, 1 and 1, 0 of channel 2 that is $0 + 1 + 1 + 0 = 2$. The output adds the two and the bias:
+**Channel 2 at $(0, 0)$.** Slice 2 adds the four values. The window is 0, 1, 1, 0: $0 + 1 + 1 + 0 = 2$.
+
+**Output at $(0, 0)$:**
 
 $$
 Y(0, 0) = -4 + 2 + 2 = 0
 $$
 
-A slice 2 wide fits $4 - 2 + 1 = 3$ times along each side, so the whole output is 3 by 3, with rows $0, 0, 6$, then $0, 0, 8$, then $10, 10, 10$. Every 2 by 2 window of the checkerboard holds two 1s and two 0s, so channel 2 gives 2 at every position, and the bias adds 2 more; only channel 1 makes the values differ. The filter has $2 \times 2 \times 2 + 1 = 9$ parameters.
+Output size: $4 - 2 + 1 = 3$ each way, so the output is 3 by 3. Its rows are $0, 0, 6$ then $0, 0, 8$ then $10, 10, 10$.
+
+```figure
+bias
+A 2 by 2 filter with bias 2 on the same two channels. Both channels at position (0, 0), the sum with bias, and the full 3 by 3 output.
+```
+
+A useful check: every 2 by 2 window of the checkerboard holds exactly two 1s and two 0s, so channel 2's partial map is 2 everywhere. The bias adds 2 more everywhere. So the only thing that varies across the output is the contribution from channel 1.
+
+This filter has $2 \times 2 \times 2 + 1 = 9$ parameters.
 
 ## Many filters, many output channels
 
+One filter gives one map. To get many maps you need many filters. Each filter has its own weights and its own bias, and each one slides over the entire input. The resulting maps are stacked one behind another in a fixed order: filter 1 gives map 1, filter 2 gives map 2, and so on.
+
+The number of maps in the stack is called the **output channels**, and it equals the number of filters.
+
 ```figure
 many
-A layer of 64 filters on a 32 by 32 colour image, with no padding. Each filter is 3 deep because the input has 3 channels, and filter 1 gives map 1, filter 2 gives map 2, and so on. Stacked in filter order, the 64 maps are the output, 30 by 30 by 64.
+64 filters on a 32 by 32 colour image, each filter 3 by 3 by 3. Each filter gives one map. The 64 maps stack into an output of 30 by 30 by 64.
 ```
 
-One filter gives one map, so a layer that should give many maps has many filters. Each filter has its own weights, slides over the whole input, and gives its own map, and the maps are stacked one behind another in a fixed order. The number of maps in the stack is the number of **output channels** of the layer, and it equals the number of filters. On a 32 by 32 by 3 image, 64 filters of 3 by 3 at stride 1 with no padding give an output of $30 \times 30 \times 64$: the 3 is the colour channels of the input, the 64 comes from the 64 filters, and the 30 is the number of positions a 3 wide kernel has across 32 pixels, $32 - 3 + 1$ ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) gives the general rule).
+Consider a $32 \times 32 \times 3$ image with 64 filters of $3 \times 3$, stride 1, no padding. The output is $30 \times 30 \times 64$.
 
-Two numbers of channels are at work in a layer, and they are set by different things:
+- The 3 comes from the colour channels of the input: each filter must be 3 deep.
+- The 64 comes from having 64 filters: each one produces one map.
+- The 30 comes from the number of positions a 3-wide kernel can take across 32 pixels: $32 - 3 + 1 = 30$. (The [general rule for output size](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) uses stride and padding too.)
 
-| | Set by | In the example |
+A layer has two different channel counts, set by different things:
+
+| | Set by | Example |
 | --- | --- | --- |
-| Filter depth | the number of channels of the input | 3 |
-| Output channels | the number of filters, chosen by the designer | 64 |
+| Filter depth | input channels | 3 |
+| Output channels | number of filters | 64 |
 
-In general, an input of $H \times W \times C_{in}$ through $C_{out}$ filters, each $k \times k \times C_{in}$, gives an output of $H' \times W' \times C_{out}$, and the layer has
+The general rule: an input $H \times W \times C_{in}$ with $C_{out}$ filters, each $k \times k \times C_{in}$, gives an output $H' \times W' \times C_{out}$. The output height $H'$ and width $W'$ depend on the input size, kernel size, stride, and padding.
+
+The total parameters of the layer are:
 
 $$
-(k \times k \times C_{in} + 1) \times C_{out}
+(k \times k \times C_{in} + 1)
+  \times C_{out}
 $$
 
-parameters. Here $H'$ and $W'$ are the output's height and width, which depend on the kernel size, the stride and the padding. [Counting the parameters of a CNN, layer by layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/) uses this rule on whole networks. The next layer reads the $C_{out}$ maps as its input channels, so its filters have depth $C_{out}$.
+For [whole networks](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/06-counting-parameters-in-a-cnn/), the counts add up across layers.
 
-After a multi-channel convolution, ReLU and pooling follow as they do after a one-channel one. ReLU acts on every value of every map on its own. Pooling acts on each map separately, so a stack of 64 maps comes out of pooling as a smaller stack of 64 maps. Neither changes the number of channels; only a convolution does.
+The next convolution layer reads the $C_{out}$ output maps as its input channels, so its filters have depth $C_{out}$. The stack of maps from one layer becomes the multi-channel input to the next.
 
-### 64 output channels on a colour image
+A question worth asking: do [ReLU and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/) still work the same way with many channels? Yes. ReLU is applied to every value of every map on its own. Pooling operates on each map separately: 64 maps in, 64 smaller maps out. Neither changes the number of channels. In these CNNs, the convolution layer is what sets the channel count.
 
-The input is $32 \times 32 \times 3$, the layer must give 64 output channels, and the kernel is 3 by 3 at stride 1 with padding 1, a border of one zero on every side ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) explains padding). Find the number of filters, the shape of each, the parameters of the layer and the shape of its output.
+## Worked example: 64 output channels with padding
 
-1. Filters needed: 64, because one filter gives one output channel.
-2. Shape of each filter: $3 \times 3 \times 3$, kernel height by kernel width by input channels, because the filter depth must match the input's 3 channels.
-3. Parameters: each filter has $27$ weights and $1$ bias, so each filter has $3 \times 3 \times 3 + 1 = 28$ parameters and the layer has $28 \times 64 = 1{,}792$. Padding adds zeros to the input, not weights to the filter, so the count is the same as with no padding.
-4. Output shape: the padding of 1 makes the input 34 wide, and a 3 wide kernel fits $34 - 3 + 1 = 32$ times, so each map stays 32 by 32 and the output is $32 \times 32 \times 64$. Without the padding it would be $30 \times 30 \times 64$, as above.
+Given: input $32 \times 32 \times 3$, 64 output channels wanted, 3 by 3 kernel, stride 1, [padding](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) 1 (a border of one zero on every side). Find the number of filters, the shape of each, the parameters, and the output shape.
+
+1. **Filters:** 64. One filter gives one output channel.
+2. **Shape of each filter:** $3 \times 3 \times 3$ (kernel height by kernel width by input channels). The depth must match the input's 3 channels.
+3. **Parameters:** each filter has 27 weights + 1 bias = 28. The whole layer has $28 \times 64 = 1{,}792$ parameters. Padding adds zeros to the input but no weights to the filter, so the parameter count is the same as without padding.
+4. **Output:** with one pixel of padding on each side, the input's effective width is 34. That gives $34 - 3 + 1 = 32$ positions each way. The output is $32 \times 32 \times 64$. Without padding it would be $30 \times 30 \times 64$.
 
 ## How many filters a layer needs
 
-The number of filters in each layer is a choice the designer makes when the network is built, a hyperparameter like the kernel size ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). More filters give more maps, and each map can hold a different pattern, so a layer with more filters can pick up more kinds of detail from its input.
+The number of filters is a choice the designer makes when building the network. It is a [hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), like the kernel size.
 
-How much detail is needed depends on the task. A network that looks for cancer in a medical image, such as a photo of a skin lesion or a breast scan, must find small signs, and nobody knows in advance which part of the image will decide whether a growth is malignant. Such a network needs many filters, so that its maps are rich enough to catch whatever turns out to matter. A network that only tells a cat from a dog works from large, plain differences and manages with fewer.
+More filters means more maps, and each map can hold a different pattern. That means more kinds of detail. How many is enough depends on the task:
 
-Each filter costs its own parameters, an input channel for every filter of the next layer, and one map of memory. The count is a trade between the detail the task needs and the cost of finding it.
+- **Cancer in a medical image** (a photo of a skin lesion, a breast scan): the signs are small, and it is not known in advance which part of the image decides whether a growth is malignant. Many filters and rich maps help.
+- **Cat or dog:** the differences are large and plain. Fewer filters are enough.
+
+Each filter costs: its own parameters, one more input channel for every filter of the next convolution layer, and one more map held in memory. The designer trades the detail the task needs against this cost.
 
 ## Through the network: smaller maps, more channels
 
+In a typical CNN, maps shrink and channels grow with depth. This pattern is called the **channel evolution**.
+
+Early layers have high resolution and few channels. They detect small local patterns such as edges, and there are only a few kinds of those. Deep layers have low resolution and many channels. Each value in a deep map stands for a larger part of the original image, and the network needs many channels to tell apart the many kinds of parts and objects.
+
 ```figure
 evolution
-A typical stack of convolution layers. After conv1, each step halves the side and doubles the channels, so their product, height times width times channels, falls by half.
+Five stages of a CNN. The side length shrinks (224, 112, 56, 28, 14), the channel count grows (3, 64, 128, 256, 512), and the product halves at each step after conv1.
 ```
 
-A typical CNN shrinks its maps and adds channels as it goes deeper; this pattern is called **channel evolution**. The early layers work at high resolution with few channels, because they look for small local patterns such as edges, of which there are few kinds. The deep layers work at low resolution with many channels, because each of their values stands for a larger part of the image and there are many kinds of parts and objects to tell apart. In the example the shapes run from $224 \times 224 \times 3$ to $14 \times 14 \times 512$, and after conv1 each step halves the height and the width and doubles the channels.
+| Stage | Shape | Values |
+| --- | --- | --- |
+| input | 224×224×3 | 150,528 |
+| conv1 | 112×112×64 | 802,816 |
+| conv2 | 56×56×128 | 401,408 |
+| conv3 | 28×28×256 | 200,704 |
+| conv4 | 14×14×512 | 100,352 |
 
-The number of values a layer gives is $H \times W \times C$. Halving the height and the width divides it by 4, and doubling the channels multiplies it by 2, so with these shapes it halves at each step after conv1: 802,816, then 401,408, 200,704 and 100,352. Only the first step goes the other way, from 150,528 to 802,816, about 5.3 times as many, because 3 channels become 64. A common way of putting it says the total stays about constant; for these shapes it does not. What stays about the same is the work each layer does. A layer makes
+The last column is the number of values, $H \times W \times C$. After conv1, each step halves the side length and doubles the channels. Halving height and width divides the spatial count by 4. Doubling the channels multiplies by 2. The product $H \times W \times C$ halves at each step.
+
+The first step goes the other way: 150,528 to 802,816, about 5.3 times as many values, because 3 channels become 64 while the side only halves from 224 to 112.
+
+So the number of values is not constant with depth. What stays the same from conv2 onwards is the computational work per layer. The number of multiplications in a layer is one for every weight of every filter at every output position:
 
 $$
-H' \times W' \times C_{out} \times k \times k \times C_{in}
+\begin{aligned}
+&\text{multiplications} = \\
+&\quad H' \times W' \times C_{out} \\
+&\quad \times k \times k \times C_{in}
+\end{aligned}
 $$
 
-multiplications, one for every weight of every filter at every output position. From conv2 on, if the layers use the same kernel size, halving $H'$ and $W'$ divides that by 4, while doubling both $C_{in}$ and $C_{out}$ multiplies it by 4.
+From conv2 on, with the same kernel size: halving $H'$ and $W'$ divides by 4, while doubling both $C_{in}$ and $C_{out}$ multiplies by 4. The two cancel out. With 3 by 3 kernels, conv2, conv3, and conv4 each take 231,211,008 multiplications.
 
-The values a layer gives are its activations ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) counts them for one layer), and they must be kept in memory. The **activation memory** of a layer, the memory its output needs, is proportional to the number of values:
+## Memory of a layer
+
+The values a layer produces are its activations. (The post on [stride, padding and output size](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/) counts them for one layer.) They must be held in memory.
+
+**Activation memory** is the memory a layer's output needs. It is proportional to the number of values:
 
 $$
 \text{memory} \propto H \times W \times C
 $$
 
-High resolution and many channels both cost memory, so the early layers, with their large maps, usually need the most. Training runs on a GPU, whose memory is fixed, and the activations of every image in a batch must fit in it at once; when they do not, the batch has to be made smaller ([Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) introduces batches).
+This is multiplied again by the number of images in the [batch](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
 
-## The memory of one layer for a batch of 32
+Both high resolution and many channels cost memory. Early layers, with their large maps, usually need the most. Training typically runs on a GPU with fixed memory, and the activations for every image in the batch must fit at once. If they do not, the batch must be made smaller.
 
-The first layer of a network takes colour images of $224 \times 224 \times 3$ and has 64 filters of 7 by 7, at stride 2 with padding 3. Every number is stored as a 32-bit float, which takes 4 bytes, and the images come in batches of 32. Find the memory of the input batch, of the output maps and of the layer's parameters, and their total for the forward pass. A megabyte (MB) here is $2^{20} = 1{,}048{,}576$ bytes.
+### A batch of 32 through one layer
 
-```figure
-memory
-The memory of one convolution layer for a batch of 32 images, drawn to scale. The output maps take most of it; the parameters take almost none.
-```
+Take images of $224 \times 224 \times 3$, 64 filters of 7 by 7, stride 2, padding 3. Each number is a 32-bit float (4 bytes). Batch size is 32. Here MB means $2^{20} = 1{,}048{,}576$ bytes.
 
-The input batch holds $224 \times 224 \times 3$ values per image:
+**Input batch:**
 
 $$
 \begin{aligned}
-&224 \times 224 \times 3 \times 32 \times 4 \\
+&224 \times 224 \times 3
+  \times 32 \times 4 \\
 &= 19{,}267{,}584 \text{ bytes} \\
 &\approx 18.4 \text{ MB}
 \end{aligned}
 $$
 
-The output size along each side comes from the output-size formula of [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/#the-output-size-formula):
+**Output side.** Using the [output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/):
 
 $$
 \begin{aligned}
-&\left\lfloor \frac{224 + 2 \times 3 - 7}{2} \right\rfloor + 1 \\
+&\left\lfloor
+  \frac{224 + 2 \times 3 - 7}{2}
+\right\rfloor + 1 \\
 &= \lfloor 111.5 \rfloor + 1 = 112
 \end{aligned}
 $$
 
-The brackets $\lfloor \cdot \rfloor$, the floor, round down to a whole number; that post explains why.
+$\lfloor \cdot \rfloor$ is the floor function: round down to a whole number. The same post explains why.
 
-So each image gives $112 \times 112 \times 64$ values:
+**Output maps** ($112 \times 112 \times 64$ per image):
 
 $$
 \begin{aligned}
-&112 \times 112 \times 64 \times 32 \times 4 \\
+&112 \times 112 \times 64
+  \times 32 \times 4 \\
 &= 102{,}760{,}448 \text{ bytes} \\
 &= 98.0 \text{ MB}
 \end{aligned}
 $$
 
-The parameters do not depend on the batch:
+**Parameters.** These are not multiplied by the batch size, because all images share the same weights:
 
 $$
 \begin{aligned}
 &(7 \times 7 \times 3 + 1) \times 64 \\
-&= 148 \times 64 = 9{,}472 \text{ parameters} \\
-&9{,}472 \times 4 = 37{,}888 \text{ bytes} \\
-&\approx 0.036 \text{ MB}
+&= 148 \times 64 = 9{,}472
 \end{aligned}
 $$
 
-The total for the forward pass is $18.4 + 98.0 + 0.036 \approx 116.4$ MB. With a megabyte of a million bytes the same totals read 19.3, 102.8, 0.038 and 122.1. The output maps take more than five times the memory of the input, because 64 channels of 112 by 112 hold 802,816 values against the input's 150,528, and the weights are tiny beside both. Parameter sharing keeps the weights small, but it does nothing for the activations, which grow with the image, the channels and the batch.
+That is $9{,}472 \times 4 = 37{,}888$ bytes, about 0.036 MB.
 
-Training needs more, roughly 2 to 3 times the total. Backpropagation computes each weight's gradient from the value that came into that weight in the forward pass ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/#the-error-term-d-and-three-rules), rule 3), so every layer's activations must be kept until the backward pass reaches it, and the gradients need memory of their own.
+**Total for the forward pass:** $18.4 + 98.0 + 0.036 \approx 116.4$ MB.
+
+(With $1\text{ MB} = 1{,}000{,}000$ bytes, the numbers are 19.3, 102.8, 0.038, total 122.1 MB. Both conventions are in use, so it matters which one you state.)
+
+```figure
+memory
+Memory breakdown for one convolution layer on a batch of 32. Output maps dominate; parameters are almost invisible.
+```
+
+The output maps take more than five times the memory of the input: 802,816 values per image against 150,528. Parameter sharing keeps the weight count low, but that has no effect on activations, which grow with image size, channels, and batch.
+
+Training needs more memory than this: as a rule of thumb, roughly 2 to 3 times the forward-pass total. During [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), a weight's gradient uses the value that came into that weight in the forward pass, so activations must be kept in memory until the backward pass reaches the layer. The gradients themselves also need memory of their own.
+
+## Symbols
+
+| Symbol | How to read it |
+| --- | --- |
+| $H$, $W$ | "H", "W": height and width of the input |
+| $H'$, $W'$ | "H prime", "W prime": height and width of the output |
+| $C$ | "C": number of channels |
+| $C_{in}$ | "C in": input channels |
+| $C_{out}$ | "C out": output channels (the number of filters) |
+| $k$ | "k": side of the kernel |
+| $I(i{+}m, j{+}n, c)$ | input value at row $i + m$, column $j + n$ of channel $c$ |
+| $K(m, n, c)$ | weight at row $m$, column $n$ of slice $c$ |
+| $O_c$ | "O sub c": partial map of channel $c$ |
+| $Y(i, j)$ | output value at row $i$, column $j$ |
+| $b$ | the filter's bias |
+| $\sum$ | "sum over": add up over all values of the index |
+| $\propto$ | "is proportional to" |
+| $\lfloor x \rfloor$ | "floor of x": round down |
 
 ## What to remember
 
-- A filter has one slice per input channel, so its depth equals the input's number of channels. Each slice multiplies its own channel, the results are added, one bias is added, and one map comes out.
-- One filter has $k \times k \times C_{in} + 1$ parameters. A layer of $C_{out}$ filters has $C_{out}$ times as many and gives $C_{out}$ output channels.
-- The input's channels set the filter depth; the number of filters sets the output channels. ReLU and pooling keep the number of channels.
-- Through a network the maps shrink and the channels grow. With the side halved and the channels doubled, $H \times W \times C$ halves at each step; the work per layer stays about the same.
-- Memory is proportional to $H \times W \times C$, times the batch. In an early layer the activations take far more memory than the weights, and training needs about 2 to 3 times the forward pass.
+- One slice per input channel, so filter depth equals input channels. Each slice times its own channel, add them, add one bias, and you get one map.
+- One filter has $k \times k \times C_{in} + 1$ parameters. A layer has $C_{out}$ filters, so it has $C_{out}$ times as many parameters and gives $C_{out}$ output channels.
+- The input's channels set the filter depth. The number of filters sets the output channels. ReLU and pooling keep the channel count unchanged.
+- With depth: maps shrink, channels grow. When the side is halved and channels are doubled, $H \times W \times C$ halves, and multiplications per layer stay the same (same kernel size, both channel counts doubled).
+- Activation memory goes as $H \times W \times C$ times the batch size. In an early layer it is far more than the weight memory. As a rule of thumb, training needs about 2 to 3 times the memory of the forward pass.
 
 ## Test yourself
 
-1. A 2-channel input has channel 1 with rows 1 0 2, 3 1 0, 0 2 1 and channel 2 with rows 2 1 0, 0 1 1, 1 0 2. The filter's slices are 2 by 2: slice 1 has rows $1, -1$ and $0, 1$; slice 2 has rows $0, 1$ and $1, 0$. The bias is 1. Work out the whole output at stride 1 with no padding.
-2. A convolution layer reads an input of $28 \times 28 \times 16$ with 32 filters of 3 by 3, at stride 1 with no padding. Give the shape of each filter, the number of parameters of the layer, and the shape of its output.
-3. "A 3 by 3 convolution on an RGB image uses one filter per colour, so it gives three feature maps: a red one, a green one and a blue one." Say what is wrong with this sentence.
-4. Work out the memory of the layer in "The memory of one layer for a batch of 32" for a batch of 8: the input, the output maps, the parameters and the total.
-5. Which needs more memory for its activations, a layer whose output is $112 \times 112 \times 64$ or one whose output is $14 \times 14 \times 512$, and by what factor? If both use 3 by 3 kernels, and the first reads 3 channels and the second 256, which layer has more parameters?
-6. From an earlier week: why does a CNN put an activation such as ReLU after each convolution, instead of stacking two convolutions with nothing between them?
-7. Draw from memory one filter on a three-channel input: the channels, the slices, the partial maps, the sum and the bias, and the one map that comes out. Mark which number in a layer sets the filter depth and which sets the number of output channels.
+1. Two-channel input. Channel 1 rows: $1, 0, 2$ / $3, 1, 0$ / $0, 2, 1$. Channel 2 rows: $2, 1, 0$ / $0, 1, 1$ / $1, 0, 2$. Filter: 2 by 2, slice 1 rows $1, -1$ / $0, 1$, slice 2 rows $0, 1$ / $1, 0$. Bias 1. Stride 1, no padding. Find the whole output.
+
+2. A layer reads $28 \times 28 \times 16$, with 32 filters of 3 by 3, stride 1, no padding. What is the shape of each filter, how many parameters does the layer have, and what is the output shape?
+
+3. What is wrong with this statement? "A 3 by 3 convolution on an RGB image uses one filter per colour, so it gives three feature maps: a red one, a green one and a blue one."
+
+4. Memory of the layer in the batch-of-32 example, but for a batch of 8: input, output maps, parameters, total?
+
+5. Which needs more activation memory, an output of $112 \times 112 \times 64$ or $14 \times 14 \times 512$, and by what factor? Both use 3 by 3 kernels: the first reads 3 input channels, the second reads 256. Which has more parameters?
+
+6. From an earlier week: why must an activation such as ReLU follow each convolution, rather than putting two convolutions back to back with nothing between?
+
+7. Draw from memory: one filter on a three-channel input. Show the channels, slices, partial maps, the sum with bias, and the output map. Mark what sets the filter depth and what sets the output channels.
 
 > **Answers.**
 >
-> 1. Each slice 2 wide fits $3 - 2 + 1 = 2$ times each way, so the output is 2 by 2. At $(0, 0)$:
+> 1. Output size: $3 - 2 + 1 = 2$, so 2 by 2. At $(0, 0)$, channel 1, then channel 2, then the output:
 >
 >    $$
 >    \begin{aligned}
->    \text{channel 1} &= 1 - 0 + 0 + 1 = 2 \\
->    \text{channel 2} &= 0 + 1 + 0 + 0 = 1 \\
->    Y(0, 0) &= 2 + 1 + 1 = 4
+>    &1 \times 1 + 0 \times (-1) \\
+>    &\quad + 3 \times 0 + 1 \times 1 = 2 \\
+>    &2 \times 0 + 1 \times 1 \\
+>    &\quad + 0 \times 1 + 1 \times 0 = 1 \\
+>    &Y(0, 0) = 2 + 1 + 1 = 4
 >    \end{aligned}
 >    $$
 >
->    The partial maps are rows $2, -2$ and $4, 2$ for channel 1 and rows $1, 1$ and $2, 1$ for channel 2. Adding them and the bias gives the output, with rows $4, 0$ and $7, 4$.
-> 2. Each filter is $3 \times 3 \times 16$, since its depth must match the 16 input channels. The output is $26 \times 26 \times 32$, since $28 - 3 + 1 = 26$ and there is one map per filter. The layer has
+>    Partial map of channel 1 (rows): $2, -2$ / $4, 2$. Partial map of channel 2 (rows): $1, 1$ / $2, 1$. Output (rows): $4, 0$ / $7, 4$.
 >
->    $$
->    (3 \times 3 \times 16 + 1) \times 32 = 4{,}640
->    $$
->
->    parameters, $145 \times 32$.
-> 3. The three per-colour grids are slices of one filter, not three filters. Each slice multiplies its own channel, but the three results are added at every position, with one bias, so one filter gives one map that mixes all three colours. The number of maps a layer gives is its number of filters, not the number of colour channels.
-> 4. Every activation figure is a quarter of the batch of 32, and the parameters do not change:
+> 2. Each filter is $3 \times 3 \times 16$ (depth matches the 16 input channels). Parameters:
 >
 >    $$
 >    \begin{aligned}
->    \text{input} &\approx 4.6 \text{ MB} \\
->    \text{output} &= 24.5 \text{ MB} \\
->    \text{parameters} &\approx 0.036 \text{ MB}
+>    &(3 \times 3 \times 16 + 1) \times 32 \\
+>    &= 145 \times 32 = 4{,}640
 >    \end{aligned}
 >    $$
 >
->    The input is $224 \times 224 \times 3 \times 8 \times 4$ bytes, which is 4,816,896; the output is $112 \times 112 \times 64 \times 8 \times 4$ bytes, which is 25,690,112; the parameters stay at 37,888 bytes. The total is about 29.1 MB, a quarter of the 116.4 MB, since the activations scale with the batch and the parameters do not.
-> 5. The first: $112 \times 112 \times 64 = 802{,}816$ values against $14 \times 14 \times 512 = 100{,}352$, eight times as many. The second has far more parameters. Each of its filters has $3 \times 3 \times 256 + 1 = 2{,}305$, and each filter of the first has $3 \times 3 \times 3 + 1 = 28$:
+>    Output: $28 - 3 + 1 = 26$ each way, one map per filter: $26 \times 26 \times 32$.
+>
+> 3. The three grids are slices of one filter, not three separate filters. The results are added at every position, with one bias, giving one map that mixes all three colours. The number of maps equals the number of filters, not the number of colour channels.
+>
+> 4. Input, then output maps, in bytes:
 >
 >    $$
 >    \begin{aligned}
->    2{,}305 \times 512 &= 1{,}180{,}160 \\
->    28 \times 64 &= 1{,}792
+>    &224 \times 224 \times 3 \times 8 \times 4 \\
+>    &= 4{,}816{,}896 \\
+>    &112 \times 112 \times 64 \times 8 \times 4 \\
+>    &= 25{,}690{,}112
 >    \end{aligned}
 >    $$
 >
->    So the early layers take most of the activation memory and the deep layers most of the weights.
-> 6. A convolution is a weighted sum, so two of them in a row with nothing between would be one weighted sum, and the stack would collapse into a single linear step ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#the-whole-pipeline)). The activation between them lets the network build features that no single weighted sum can.
-> 7. As in the figure under "A filter has the depth of its input": three channels, a slice beside each, an arrow from each slice to its partial map, the three partial maps joined at a sum with $+\,b$, and one map out. The number of input channels sets the filter depth; the number of filters, chosen by the designer, sets the output channels.
+>    That is about 4.6 MB and 24.5 MB. Parameters unchanged: 37,888 bytes, about 0.036 MB. Total: about 29.1 MB. Activations scale with the batch (a quarter of those for 32), but parameters do not. Since the parameters are so small, the total is also about a quarter of 116.4 MB.
+>
+> 5. Activation memory, in values:
+>
+>    $$
+>    \begin{aligned}
+>    112 \times 112 \times 64 &= 802{,}816 \\
+>    14 \times 14 \times 512 &= 100{,}352
+>    \end{aligned}
+>    $$
+>
+>    The first is 8 times as large. But the second has far more parameters. Per filter and then per layer, the second layer first:
+>
+>    $$
+>    \begin{aligned}
+>    &3 \times 3 \times 256 + 1 = 2{,}305 \\
+>    &2{,}305 \times 512 = 1{,}180{,}160 \\
+>    &3 \times 3 \times 3 + 1 = 28 \\
+>    &28 \times 64 = 1{,}792
+>    \end{aligned}
+>    $$
+>
+>    This is typical: early convolution layers take most of the activation memory, while deep ones hold most of the weights.
+>
+> 6. A convolution is a weighted sum plus a bias. Two convolutions in a row, with nothing between, are again one weighted sum plus a bias: a single linear step. The [activation between them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/) lets the network build features that no single weighted sum can represent.
+>
+> 7. The drawing should look like the first figure: three channels, a slice beside each one, an arrow from each slice to its partial map, three partial maps joined at a sum node with $+ b$, and one map out. The input channels set the filter depth. The number of filters (the designer's choice) sets the output channels.
 
 ## Figures
 
