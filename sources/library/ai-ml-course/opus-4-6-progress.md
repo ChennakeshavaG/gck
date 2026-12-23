@@ -231,7 +231,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-05/07-the-boundary-and-the-cost-of-logistic-regression
 - [x] introduction-to-machine-learning/week-06/01-gradient-descent-for-logistic-regression
 - [x] introduction-to-machine-learning/week-06/02-reading-and-regularizing-logistic-regression
-- [ ] introduction-to-machine-learning/week-06/03-sentiment-analysis-with-logistic-regression
+- [x] introduction-to-machine-learning/week-06/03-sentiment-analysis-with-logistic-regression
 - [x] introduction-to-machine-learning/week-06/04-validation-and-cross-validation
 - [x] introduction-to-machine-learning/week-06/05-the-measures-of-a-classifier
 - [x] introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance
