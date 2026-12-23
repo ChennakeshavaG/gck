@@ -1,103 +1,156 @@
 ---
-title: "[Draft] Cleaning data, and missing values"
+title: "Cleaning data, and missing values"
 date: 2026-11-14
-description: "Collected data holds values typed in several formats, values that may be mistakes, false values entered on purpose, records stored twice and blanks. Each needs its own fix, and a blank can be dropped or filled in several ways, each of which fails on some columns."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Wrong values, inconsistent formats, duplicates and gaps: what to do with each before training a model."
 ---
 
-**Data cleansing** is the part of [data engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) that finds the values in a table that are wrong, written inconsistently, missing or stored twice, and fixes or removes them before any model sees the data. A model learns from whatever the table holds, so a wrong value becomes part of what it learns ([garbage in, garbage out](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)). [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) met wrong and missing values briefly.
+A model learns from whatever the table holds. If a value is wrong, the model treats it as a fact and builds on it. [Garbage in, garbage out](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/). So the data has to be cleaned before any model sees it.
+
+**Data cleansing** (also called data cleaning) means finding values that are wrong, written inconsistently, missing or stored twice, then fixing or removing them. It is part of [data engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), the work that turns raw records into something a model can use.
+
+Here is a small table from a bank: ten records of taxpayers, with a record number (Tid), marital status, taxable income and whether the customer cheated the bank.
 
 ```figure
 taxpayers
-Ten records from a bank. Record 5's income may be a mistake or a millionaire, records 6 and 7 each have a missing value, and record 9 is stored twice with a different marital status.
+Ten taxpayer records. Record 5 has income 10000K, record 6 has no marital status, record 7 has no cheat value, and Tid 9 appears twice with different statuses.
 ```
 
-Here "cheat" means cheating the bank. Deleting rows on sight solves none of the three problems: the large income may be true, records 6 and 7 are each missing only one value, and at most one of the two record 9s is wrong. A fourth problem, one value written in several ways, comes first.
+Three problems are visible at once. Record 5 has an income of 10,000K while the others run from 60K to 220K: a data entry mistake, or a genuine millionaire? Record 6 has no marital status, and record 7 has no value for cheat. And Tid 9 appears twice, identical in every column except marital status, which says Married in one row and Single in the other.
 
-## Inconsistent data: one format per column
+Deleting these rows on sight would be wrong for all three. The income might be true. Records 6 and 7 each miss only one value. Person 9 is a real customer; only the status is in doubt. Each problem needs its own treatment. A fourth problem, one value written several ways, does not appear in this table but comes up constantly in practice. That one comes first.
 
-**Inconsistent data** records the same fact in different ways. A date column holds 03/07/2010, 2010-07-03 and 3 July 2010 ([the date written five ways](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)), a gender column holds M, Male, m and F, and a yes or no column holds 1 and 0, Y and N, and yes and no. Income and other money columns are another common case: one row in dollars and the next in rupees, or one in rupees and the next in lakhs (a lakh is 100,000), with no note of the unit.
+## Inconsistent data
+
+**Inconsistent data** means the same kind of fact recorded in different ways. A date column might hold `03/07/2010`, `2010-07-03` and `3 July 2010`, all meant as 3 July 2010. The first could also be read as 7 March. (More on the many ways a date can be written: [the date written five ways](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/).)
+
+A gender column might hold M, Male, m and F. A program treats those as four different values, not two. ([What a program makes of a gender column typed seven ways](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/); the same idea applies here.) A yes-or-no column might mix 1 and 0, Y and N, yes and no, and to a program Y, yes and 1 are three different values. A money column might have one row in dollars and the next in rupees, or rupees beside lakhs (1 lakh = 100,000), with no note of the unit.
 
 ```figure
 codes
-One yes or no answer typed six ways. Each arrow maps a spelling to the one value that cleaning keeps for it.
+One yes-or-no answer typed six ways, mapped to a single format.
 ```
 
-A model treats Y, yes and 1 as three different values, as the gender column in [garbage in, garbage out](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) shows. Cleaning chooses one format for each column and maps every spelling to it before any model is trained. It is the same job as parsing a free-text request field into a Java enum: Y, yes and 1 all become `YES`, and anything that does not parse is set aside for a person to look at.
+If you have worked with Java services, this is the same problem as parsing a free-text request field into an enum. Y, yes and 1 all map to `YES`. Anything that does not parse gets set aside for a person to look at. Cleaning works the same way: one format is chosen per column, every spelling is mapped to it, and this is done before any model is trained.
 
-Inconsistency can also lie between columns, or between old and new rows. An age of 42 beside a birthday in 2010 means at least one of the two is wrong. A rating column that held 1, 2, 3 and now holds A, B, C needs one scale before its rows can be compared. Bringing values to one format is sometimes called normalising; in [feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) normalization means rescaling numbers into a range, which is a different job.
+Inconsistency can also appear between columns: an age of 42 beside a birthday in 2010 means at least one is wrong. And it can appear between old and new rows: a rating that was recorded as 1, 2, 3 and is now A, B, C. One scale is needed before the rows can be compared.
+
+One word of caution: bringing values to a single format is sometimes called normalising. [Normalization in feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) is a different job, where numbers are rescaled into a range. Same word, different meaning.
 
 ## A mistake or a millionaire
 
-A value far from the rest of its column is an [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/): it may be an error or a true case, and only checking tells which. Take five monthly salaries in dollars: 2,000, 1,000, 10,000, 200,000 and 5,000. The fourth is 20 times the next largest. Someone may have typed one or two zeros too many, or it may be the true pay of a professional footballer. The income of 10000K in record 5 is the same case.
+An [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) is a value far from the rest. It might be a data entry error, or it might be true. Only checking tells.
+
+Take five monthly salaries in dollars: 2,000, 1,000, 10,000, 200,000 and 5,000. The fourth is 20 times the next largest (200,000 / 10,000). Someone may have typed one or two zeros too many, or it may be the true pay of a professional footballer. The 10,000K of record 5 above is the same kind of case.
 
 ```figure
 decide
-The first question is whether the value could be true at all. A salary of -10 cannot, so it is an error. A salary of 200,000 can, so the source is checked before anything is changed.
+Flow for handling an odd value: check whether it can be true, then check the source.
 ```
 
-An impossible value, such as a negative salary or an age of 250, is an error: it is corrected if the true value can be found, and otherwise removed or treated as missing. A possible but unlikely value is checked at its source, such as the original form or another system that holds the same fact. A slip is [noise](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) and is corrected. A true value is kept, since removing it would hide a real case from the model.
+An impossible value is an error for certain. A salary of negative 10, an age of 250: these cannot be true. If the correct value can be found, it is corrected. Otherwise the record is removed, or the value is treated as missing.
 
-So a record is never removed because a value looks too large; only a check can show that it is wrong. [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) gives rules for which values count as far from the rest.
+A possible but unlikely value needs to be checked at the source, such as the original form or another system holding the same fact. If it turns out to be a slip, that is [noise](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/), and the value is corrected. If it is true, it is kept. Removing a true outlier hides a real case from the model.
+
+The rule: a large value alone is never a reason to remove a record. Investigate first. For rules on [which values count as far from the rest](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/), see the post on finding outliers.
 
 ## Values that are wrong on purpose
 
-Some wrong values are entered deliberately. Birthdays are the best-known case. A form that insists on a date of birth gets 1 January from people who do not know the date or will not give it, and from staff who fill in a default to get past the field. In India, a birthday first written down when a child joined school was often given as a date in June, when the school year starts. A value like this is called **disguised missing data**: it looks like a real value, and it stands for "unknown".
+Some false values are entered deliberately. The best-known example is birthdays. A form insists on a date of birth. People who do not know theirs, or who will not give it, type 1 January. Staff filling in a default to get past the field do the same. In India, a birthday first written down on joining school is often given as a date in June, when the school year starts in many states.
+
+This is **disguised missing data**: a value that looks real but stands for "unknown."
 
 ```figure
 birthdays
-Made-up birthdays of 1,200 bank customers. January and June hold far more than the even share of 100; the extra is mostly false dates, which is why the other months sit below 100, near 85.
+Made-up birthdays of 1,200 bank customers, by month. January has 190 and June has 160; every other month has 80 to 88.
 ```
 
-The excess shows in the counts, but the data alone cannot mark any single record as false: a customer born in June has a true June birthday. So the check works on the pattern: find values that occur far more often than they should, such as 1 January, a default date like 1900-01-01, or 99999 in a phone number field, treat them as possibly missing, and see whether results change without them. For one record that matters, a second source such as an identity document settles it.
+The chart shows made-up data for 1,200 bank customers. An even share would be 1,200 / 12 = 100 per month. The other ten months average about 85, since the excess in January and June was taken from them. The counts reveal the pattern, but no single record can be called false from the data alone: a customer born in June might have a true June birthday.
 
-A pile of values on some dates can also be true. In the United States, fewer babies are born on Christmas Day and New Year's Day and more in the days just before and after, because many births are induced or done by caesarean section (surgery) on a planned date, and doctors and families plan those dates round the holidays. Counted by day, true dates bunched by planning and false dates bunched by a default look alike. Only knowing how the data was produced, how births are scheduled or how a form was filled in, tells the two apart.
+So the approach is to check the pattern, not any one record:
+
+- Look for values far more common than they should be: 1 January, a default date such as 1900-01-01, or 99999 in a phone number field.
+- Treat those values as possibly missing. Run the analysis with and without them and see whether results change.
+- When one record matters, go to a second source, such as an identity document.
+
+A pile-up in the counts can also be real. In the United States, fewer births happen on Christmas Day and New Year's Day, and more in the days just before and after. The reason is that many births are induced or by caesarean section (surgery), on a planned date, and dates are planned around the holidays. True dates bunched by planning and false dates bunched by a default look alike in the counts. Only knowing how the data was produced tells them apart: how births are scheduled, or how a form was filled in.
 
 ## Duplicates that disagree
 
-A **duplicate** is a record stored more than once. The two record 9s are duplicates, and they are not identical.
+A **duplicate** is a record stored more than once. It can come from a form sent twice, or from two files merged.
 
 ```figure
 duplicates
-Exact copies carry no new information, so one is kept. Copies that differ in one column mean that one of them is wrong, and the data alone cannot say which.
+Two pairs of Tid 9. Top: exact copies, keep one. Bottom: Married and Single disagree, check the source.
 ```
 
-Exact copies come from a form sent twice or two files merged, and keeping both gives that customer double weight in training. Copies that disagree need a check: perhaps the status was typed as married, then typed again as single in a new entry. The analyst checks the source and keeps the right one. If both were true at different times, each needs a date, and both can be kept as history.
+Exact copies are straightforward: keeping both means that customer counts double in training. Keep one. The condition is that copies are recognised by an ID such as Tid. Without an ID column, two identical rows may be two different people.
 
-A database with Tid as its primary key would have refused the second record 9 on insert. A data set put together from files and exports has no such check, so cleaning does it afterwards.
+Copies that disagree are harder. Both cannot be right for the same moment. At least one is wrong or out of date. Perhaps the customer was typed as married, then again as single in a new entry. The data alone cannot say which is correct. Check the source and keep the right one. If both are true at different times, each needs a date, and both are kept as history.
+
+In a database with Tid as a primary key, a second record 9 would be refused on insert. But a data set put together from files and exports has no such check, so cleaning does it afterwards.
 
 ## Missing values: to fill or not
 
-A **missing value** is a cell with nothing in it: NULL in a database, NaN ("not a number") in Python's pandas library, or an empty field in a file. A missing value blocks conclusions about its record. If married customers never cheated the bank, record 6 could not count for or against that finding, because its status is unknown. Record 7 is missing its cheat value, the label a model of cheating would learn to predict, so it cannot be a training row for that model at all.
+A **missing value** is a cell with nothing in it. In a database it is NULL. In pandas, Python's library for tables, it is NaN ("not a number"). In a plain file it is an empty field. We [met missing values briefly](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) in an earlier post.
 
-A missing marital status in record 6 does not make its cheat value missing too. Since this is bank data, the label records whether the customer cheated the bank, and a single customer can cheat the bank as easily as a married one. The label is known whatever the marital status is, so only the one cell is missing.
+A missing value blocks conclusions about its record. Suppose married customers never cheated the bank: record 6 counts neither for nor against that claim, because its status is unknown.
 
-There are two choices: leave the record out, or fill the gap. Filling a missing value with an estimate is called **imputation**. The figure fills each gap with its column's **median**, the middle value once the column is sorted; with an even count it is the mean of the two middle ones, so the median of 70, 55, 90 and 120 is 80.
+Record 7 is missing the cheat column. Cheat is the label, the value a model is trained to predict. With no label, there is nothing to compare a prediction against, so record 7 cannot be a training row for that model.
+
+One point that is easy to confuse: record 6 has no marital status, so is its cheat value unknown too? No. The label records whether the customer cheated the bank. A single customer can do that as easily as a married one. Cheat is recorded (No). Only the one cell is missing.
+
+Two choices remain: leave the record out, or fill the gap.
 
 ```figure
 dropfill
-Dropping the two rows with gaps loses two real values with them, 41 and 90. Filling keeps every row and adds two values nobody measured, ringed.
+Five rows with two gaps. Dropping rows loses the real values beside the gaps. Filling with the median keeps all five rows.
 ```
 
-People who work with data disagree about which is better, and no rule fits every case. One view is that an imputed value is not data, so it should never be used as if it had been measured. The other is that data is costly to collect, and a few gaps should not throw away the good values beside them. In practice, a record missing most of its columns is dropped, since any fill would be mostly guesswork, and a few gaps in otherwise complete records are filled. Many teams also add a column marking which values were filled, so a model can learn whether "was missing" tells it something.
+**Imputation** means filling a missing value with an estimate. In the figure, the income gap is filled with the column's [median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/) (the middle value of the sorted column; with an even count, the mean of the two middle ones). The four known incomes are 55, 70, 90, 120. The two middle values are 70 and 90, so the median is $(70 + 90) / 2 = 80$. The age gap is filled with the median of the four known ages: 29, 34, 41, 52. The two middle values are 34 and 41, so the median is $(34 + 41) / 2 = 37.5$. All five rows are kept, but two values are estimates that nobody actually measured.
+
+Dropping would leave three rows and lose the real values 41 and 90 that sat beside the gaps.
+
+There is no agreement among practitioners, and no rule for every case. One view: an imputed value is not data and should never be used as if measured. The other view: data is costly to collect, and a few gaps should not throw away the good values beside them. Common practice is a compromise: a record missing most of its columns is dropped, since any fill would be mostly guesswork. A record that is complete except for a few gaps is filled.
+
+Many teams add a column marking which values were filled. The model can then learn whether "was missing" tells it something.
+
+One important constraint: when the fill value is worked out from the data (such as the mean or median), it must come from the [training rows only](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), then be used unchanged on the test rows.
 
 ## Four ways to fill a gap
 
-The four ways below are shown on a [time series](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/): a count taken every month for three years, with three months of the first year missing. If the data has no row at all for a missing month, an empty row is inserted first, so the gap can be seen and filled.
+To compare the methods, consider a [time series](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/): a count every month for three years, rising from about 110 to about 320. Three months of year 1 are missing: May, July and November. When a month has no row at all, an empty row is inserted first so the gap is visible and can be filled.
 
 ```figure
 fills
-One made-up series with gaps in May, July and November of year 1, filled four ways. Each lower panel shows year 1 on the same axes, with the filled values ringed.
+The whole series with its mean, then year 1 filled four ways: zero, last known value, mean and spline. Filled values are ringed.
 ```
 
-**Zero** puts 0 in each gap. The reason given for it is that on a [ratio scale](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/), such as a count or an amount of money, 0 is a true zero meaning none of the thing, so a filled 0 says "nothing here". That holds where nothing recorded really means none, such as sales on a day the shop was shut. It misleads where a value was simply not recorded: the model cannot know the 0 stands for "no data", so it reads it as a real measurement of none. In the series it draws a dip that never happened, and a filled 0 cannot be told from a real one.
+The known values for year 1 are: Jan 112, Feb 116, Mar 128, Apr 122, Jun 148, Aug 162, Sep 146, Oct 130, Dec 114.
 
-**Last known value**, also called **forward fill**, copies the value before the gap. It needs the rows in a meaningful order, usually time, and it assumes nothing changed since the last reading. That suits values that change in steps, such as a price or the plan a customer is on. In a rising or falling series it lags behind.
+### Zero
 
-**Mean** puts the column's average in every gap. It ignores order and neighbours. Here every gap gets 205, which is above every value of year 1, because the higher values of the later years pull the mean up.
+Put 0 in each gap. The argument: on a [ratio scale](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) (a scale with a true zero, such as a count or money), zero means none of the thing. So a filled 0 says "nothing here."
 
-**Spline interpolation** reads the gap off a curve. **Interpolation** estimates a missing value from the known values on either side of it. The simplest kind draws a straight line between the two neighbours, which gives May (122 + 148) / 2 = 135. A **spline** is a smooth curve made of short pieces, usually cubic, joined so that the curve has no corners, that passes through every known value. One common kind is the B-spline, which builds the curve as a weighted sum of simple bump-shaped pieces. It follows the rises and falls, but it can swing past the neighbours where the series turns sharply: in November it dips to 105, below both the 130 before and the 114 after.
+This is right only where nothing recorded really does mean none, such as sales on a day the shop was shut. It is wrong where the value simply was not recorded: the model reads 0 as a real measurement of none and cannot know it means "no data." In the series, it creates a dip that never happened, and a filled 0 cannot be told apart from a real 0.
 
-Because the series is made up, its true values are known, so each fill can be compared with them:
+### Last known value (forward fill)
+
+Copy the value before the gap. This needs rows in a meaningful order, usually time, and assumes nothing changed since the last reading. It suits values that change in steps: a price, the plan a customer is on. In a rising or falling series it lags behind. Here the fills are 122 (from April), 148 (from June) and 130 (from October).
+
+### Mean
+
+Put the column's average in every gap. This ignores order and neighbours. The mean of the 33 known months is 205. In every gap that becomes 205, which is above every known value of year 1 (the largest is 162). The higher values of later years pull the mean up.
+
+### Spline interpolation
+
+**Interpolation** means estimating a missing value from known values on both sides of it. It cannot be used when the gap is at the start or the end of the series, because one side has no known value. The simplest form is a straight line between the two neighbours. For May that gives $(122 + 148) / 2 = 135$.
+
+A **spline** is a smooth curve made of short pieces, usually cubic, joined without corners, here passing through every known value. A B-spline is a common way to build such a curve: a weighted sum of simple bump-shaped pieces. It follows rises and falls well, but it can swing past the neighbours where the series turns sharply. Here the spline gives November as 105, below both 130 (October) and 114 (December).
+
+### Comparing the fills
+
+The series is made up, so the true values are known. Here is how each method did:
 
 | Fill | May | Jul | Nov |
 | --- | --- | --- | --- |
@@ -107,26 +160,35 @@ Because the series is made up, its true values are known, so each fill can be co
 | Mean | 205 | 205 | 205 |
 | Spline | 130 | 162 | 105 |
 
-The fills that use the neighbours come closest; zero and the mean miss by 45 or more. Real data has no column of true values, so the method is chosen from what is known about the column: whether 0 is a possible value, whether the rows have an order, and whether the value moves smoothly or in steps. Other ways exist too, such as the column's median, or a value predicted from the record's other columns.
+The fills that use the neighbours (last known and spline) miss by 2 to 14. Zero and mean miss by 45 or more.
+
+In real data there is no column of true values. The method is chosen from what is known about the column: is 0 a possible value, do the rows have an order, does the value move smoothly or in steps? Other methods exist too, such as the column's median or a value predicted from the record's other columns.
 
 ## Why the mean misleads
 
-The **mean** of $n$ values is their sum divided by $n$:
+The **mean** of $n$ values $x_1$ to $x_n$ is the sum divided by $n$:
 
 $$
-\mu = \frac{1}{n} \sum_{i=1}^{n} x_i
+\mu = \frac{1}{n}
+  \sum_{i=1}^{n} x_i
 $$
 
-Here $x_1$ to $x_n$ are the values, and $\mu$ (the Greek letter mu) is the mean.
+Take the five salaries from earlier: 2,000, 1,000, 10,000, 200,000 and 5,000.
 
 ```figure
 salaries
-Four of the five salaries are 10,000 or less, and the mean of all five, 43,600, is far from every one of them. The median, 5,000, sits among the four.
+Five salaries on a line. Four cluster near the left; one sits at 200,000. The mean, 43,600, is far from all five. The median, 5,000, sits among the four.
 ```
 
-Each value adds $x_i / n$ to the mean, so one large value moves it a long way: the salary of 200,000 contributes 40,000 of the 43,600 on its own. A missing salary filled with the mean would get a value far from what any of the five earns. The median depends only on the order of the values, so the largest salary could be 200,000 or 2 million and the median would stay at 5,000. That is why the median is the usual fill for a column with a few very large values, such as salaries or house prices. Latency dashboards show the median response time, p50, for the same reason: a few very slow requests pull the mean up.
+The sum is 218,000. The mean is $218{,}000 / 5 = 43{,}600$. That is far from every one of the five: four of them are 10,000 or less. Each value adds $x_i / n$ to the mean, so the single salary of 200,000 contributes $200{,}000 / 5 = 40{,}000$ of the total 43,600. One large value pulls the mean a long way from the rest.
 
-The demo below holds the five salaries. Drag the fourth along the line, or tap the line to move it there. First guess where it has to go for the median to change.
+The median is the middle value of the sorted list: 5,000, which sits among the four smaller salaries. If the largest salary were 2 million instead of 200,000, the median would still be 5,000, but the mean would jump to 403,600.
+
+Filling a missing salary with the mean of 43,600 gives a value far from what any of the five earns. The median of 5,000 is a much better estimate of a typical salary in this group. So the median is the usual fill for a numeric column with a few very large values: salaries, house prices. If you have worked with latency dashboards, the median response time (p50) is shown for the same reason: a few very slow requests pull the mean up.
+
+The demo below puts the five salaries on a line. You can drag the fourth salary (originally 200,000) or tap anywhere on the line to move it. The mean and median update as it moves, and the reset button puts it back.
+
+Before trying it, predict: where must the fourth salary go for the median to change?
 
 ```js canvas title="Mean and median of five salaries" size=340x270 hide-code
 // Five monthly salaries in dollars. The fourth can be moved along the
@@ -214,6 +276,7 @@ addListener(window, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', up);
 addListener(canvas, 'touchend', up);
+addListener(canvas, 'touchcancel', up);
 
 function draw() {
   var all = fixed.concat([moving]);
@@ -320,38 +383,67 @@ function draw() {
 draw();
 ```
 
-The mean follows the salary wherever it goes. The median stays at 5,000 while the moved salary is above 5,000. Between 2,000 and 5,000 the moved salary is itself the middle value, so the median follows it: at 3,000 the median is 3,000 and the mean 4,200. Below 2,000 the median is 2,000.
+The mean follows the fourth salary everywhere. But the median barely moves. When the fourth salary is 5,000 or more, the median stays at 5,000: the middle of the sorted list does not change. When it falls between 2,000 and 5,000, the moved salary is itself the middle value, so the median follows it. At 3,000, for example, the median is 3,000 and the mean is $21{,}000 / 5 = 4{,}200$. At 2,000 or less, the median settles at 2,000.
 
-The mean is still sound for a column whose values spread evenly on both sides of the middle, with no extreme values, since there the mean and median nearly agree. So compare the two before filling: if they are far apart, a few extreme values are pulling the mean, and the median or a fill from the neighbours is safer.
+### When the mean is sound
+
+If values are spread evenly on both sides of the middle with no extreme values, and the rows have no trend or useful order, the mean and median nearly agree, and either works as a fill.
+
+Before filling, compare the two. If they are far apart, extreme values or a long tail on one side are pulling the mean, and the median is safer.
+
+But near agreement is not enough for ordered data. The monthly series above has a mean of 205 and a median of 205, yet 205 is still a bad fill for year 1 because of the upward trend. For ordered data, fill from the neighbours.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $n$ | "n", how many values |
+| $x_i$ | "x i", the i-th value |
+| $\sum$ | "sum", add up, here over all $n$ values |
+| $\mu$ | "mu", Greek letter, the mean |
 
 ## What to remember
 
-- Data cleansing finds wrong, inconsistent, duplicate and missing values and fixes or removes them before training.
-- Each column gets one format, and every spelling of a value is mapped to it.
-- An odd value is first tested for whether it could be true. An impossible one is an error; a possible one is checked at its source, and kept if true.
-- Some false values are entered on purpose, such as 1 January birthdays. They show as values far more common than they should be.
+- Data cleansing finds wrong, inconsistent, duplicate and missing values, and fixes or removes them before training.
+- One format per column, every spelling mapped to it.
+- Odd value: could it be true? Impossible means error. Possible means check the source and keep it if true.
+- False values entered on purpose, such as 1 January birthdays, show up as values far more common than they should be.
 - Exact duplicates: keep one. Duplicates that disagree: check the source.
-- A missing value is dropped with its record or imputed. A record missing most of its columns is dropped.
-- Zero, last known value (forward fill), mean and spline each suit some columns and fail on others. Fills from the neighbours suit ordered data.
-- The mean is pulled by a few large values and by a trend; the median depends only on order.
+- Missing value: drop the record or impute. A record missing most of its columns should be dropped.
+- Zero, forward fill, mean and spline each suit some columns and fail on others. Fills from the neighbours suit ordered data.
+- The mean is pulled by a few large values and by a trend. The median is barely moved by a few large values.
 
 ## Test yourself
 
-1. Work out the mean and the median of five incomes, in thousands of rupees: 30, 35, 40, 45 and 600. Which would you use to fill a missing income in this column, and why?
-2. Pick a way to fill a gap in each column, from the four ways or the median: (a) a thermometer read every hour, with one hour missing; (b) the number of items a shop sold on a day it was closed; (c) a customer's monthly income; (d) the plan a subscriber is on, recorded each month.
-3. A smoker column holds Y, n, Yes, 0, NO and 1. What is the problem called, and what does the column look like once cleaned?
-4. Record 7 has no cheat value. Can it be a training row for a model that predicts cheat? Name one use it still has.
-5. A column of zip codes has gaps. Using [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/), say why filling them with the column's mean makes no sense, and what could be used instead.
-6. Draw from memory year 1 of a series with gaps, filled four times: with zero, the last known value, the mean and a spline.
+1. Five incomes in thousands of rupees: 30, 35, 40, 45, 600. What are the mean and the median? Which would you use to fill a missing income, and why?
+
+2. Which of the four filling methods (zero, forward fill, mean, spline) or the median suits each gap?
+   (a) A thermometer read every hour, one hour missing.
+   (b) Items a shop sold on a day it was closed.
+   (c) A customer's monthly income.
+   (d) The plan a subscriber is on, recorded monthly.
+
+3. A smoker column contains: Y, n, Yes, 0, NO, 1. What is the name of this problem, and what does the column look like once cleaned?
+
+4. Record 7 has no cheat value. Can it be a training row for a model that predicts cheat? Does it have any other use?
+
+5. A column of zip codes has gaps. Using what you know about [types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/): why does the mean make no sense as a fill, and what would you use instead?
+
+6. Draw from memory year 1 of the series with gaps, filled four ways: zero, last known value, mean and spline.
 
 > **Answers.**
 >
-> 1. The sum is 750, so the mean is 150. Sorted, the incomes are 30, 35, 40, 45 and 600, so the median is 40. Use the median: the single 600 pulls the mean far above the other four incomes.
-> 2. (a) A spline or a straight line between the neighbours, since temperature moves smoothly from hour to hour. (b) Zero, since nothing was sold. (c) The median, since a few large incomes pull the mean up. (d) The last known value, since a plan stays the same until it is changed.
-> 3. Inconsistent data. Cleaned, it holds yes, no, yes, no, no and yes: Y, Yes and 1 map to yes, and n, 0 and NO map to no.
-> 4. No: its label is missing, so there is nothing for the model to learn from it. Its other values still count in summaries, such as the share of divorced customers, and in methods that need no label, such as clustering.
-> 5. A zip code is nominal: its digits name a place, and the mean of two zip codes is not a place between them. Use the most common zip code in the column, or leave the value missing.
-> 6. Zero drops the line to the axis at each gap. The last known value makes a flat step from the month before. The mean makes a spike up to the same level, 205, in every gap. The spline draws a smooth curve through each gap, and can dip below both neighbours where the series turns.
+> 1. Sum is 750, mean is 150. Median is 40 (the middle value when sorted). Use the median: the single 600 pulls the mean far above the other four.
+>
+> 2. (a) Spline or a straight line between the neighbours. Temperature usually moves smoothly from hour to hour. (b) Zero. Nothing was sold. (c) Median. A few large incomes pull the mean up. (d) Last known value (forward fill). A plan stays the same until changed.
+>
+> 3. Inconsistent data. Once cleaned: yes, no, yes, no, no, yes. The mapping is Y, Yes, 1 to yes and n, 0, NO to no.
+>
+> 4. No. The label is missing, so there is nothing to compare a prediction against. It still counts in summaries that do not need the label, such as the share of divorced customers, and in methods like [clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) that use no label at all.
+>
+> 5. A zip code is [nominal](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/): the digits name a place, and the mean of two zip codes is not a place between them. Use the most common zip code in the column, or leave the value missing.
+>
+> 6. Zero: the line drops to the axis at each gap. Last known value: a flat step from the month before. Mean: a jump to 205 in every gap. Spline: a smooth curve through each gap that can dip below both neighbours where the series turns.
 
 ## Figures
 
