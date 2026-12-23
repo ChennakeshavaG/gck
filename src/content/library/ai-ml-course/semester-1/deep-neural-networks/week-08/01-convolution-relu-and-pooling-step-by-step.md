@@ -1,173 +1,314 @@
 ---
-title: "[Draft] Convolution, ReLU and pooling, one step at a time"
+title: "Convolution, ReLU and pooling, one step at a time"
 date: 2026-12-20
-description: "One 3 by 3 filter turns a 6 by 6 image into a 4 by 4 feature map, ReLU sets its negative values to 0, and pooling keeps one number from each 2 by 2 block. Working every value by hand shows what each step computes and what it keeps."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "One 3 by 3 filter on a 6 by 6 image, every value by hand, then ReLU and pooling."
 ---
 
-In [Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) a kernel of three weights slid along a 5 by 5 image, and [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/) set out the block a CNN repeats: convolution, then an activation, then pooling. Here that block is worked with every number written out, on a 6 by 6 image and two 3 by 3 filters, so that each value can be checked by hand.
+In an [earlier post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) we slid a kernel of three weights along a 5 by 5 image and computed each output by hand. We also saw [the block a CNN repeats](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/): convolution, then an activation function, then pooling. This post works through that whole block on a 6 by 6 image with two 3 by 3 filters, writing out every value so you can check each one with a calculator.
 
-## The path one filter takes
+The figure below shows the pipeline for one of the two filters. A 6 by 6 image becomes a 4 by 4 feature map after convolution, stays 4 by 4 after ReLU (which only changes values, not shape), and shrinks to 2 by 2 after pooling in 2 by 2 blocks.
 
 ```figure
 path
-One filter's path through the block. The 6 by 6 image becomes a 4 by 4 feature map, ReLU turns every negative value into 0, and max pooling keeps one number from each 2 by 2 block. In the image the 1s are filled in the text colour; in the maps positive cells are in the accent colour, negative ones grey, and 0s empty.
+Filter 2 through the full block: image, feature map, ReLU, max pooling. Positive cells in accent, negative cells grey, zeros empty. In the image, cells filled in the text colour hold 1.
 ```
 
-The image has one channel and holds only 0s and 1s, so the arithmetic stays small. The filter is 3 by 3 and moves one pixel at a time (stride 1), so it fits in $6 - 3 + 1 = 4$ positions across and 4 down, and the feature map is 4 by 4 ([Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#how-big-the-feature-map-is) has the rule). ReLU works on each value separately and keeps the 4 by 4 shape. Pooling in 2 by 2 blocks halves each side, to 2 by 2. A colour image, with a filter that reaches through three channels, is in [Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/); the steps here are the same for each filter.
+A **filter** (the same thing as a **kernel**) is a small grid of weights that slides over the image. In our [first sketch of kernels and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) the idea was introduced without arithmetic. Now we do the arithmetic.
 
 ## The operation, written out
 
-The value of the feature map at row $i$ and column $j$ is
-
-$$
-(I \star K)(i, j) = \sum_{m} \sum_{n} I(i+m,\, j+n)\, K(m, n)
-$$
-
-Here $I$ is the input, an image or the feature map of the layer before, and $I(r, c)$ is its value at row $r$ and column $c$. $K$ is the kernel, and $K(m, n)$ is its weight at row $m$ and column $n$. The sums run over every cell of the kernel: for a 3 by 3 kernel, $m$ and $n$ each go from 0 to 2, so there are nine products. Positions are counted from 0, so $(0, 0)$ is the top left. When the kernel's top left corner sits at $(i, j)$ of the input, its cell $(m, n)$ lies over the input cell $(i + m, j + n)$, and the formula multiplies each weight by the value under it and adds the nine products. The star $\star$ is the usual sign for this operation.
-
-The grid of all these values is the **feature map**, also called the **activation map**: the output of one filter over the whole input. A high value means the filter's pattern is strongly present at that place, and a low or negative value means it is weak or absent. In a real layer each filter also adds its own bias $b$ to every value, so filter $k$ gives
-
-$$
-\text{map}_k(i, j) = \sum_{m} \sum_{n} I(i+m,\, j+n)\, K_k(m, n) + b_k
-$$
-
-where $K_k$ is the filter's kernel and $b_k$ its bias. In the examples below the bias is 0.
-
-Strictly, this operation is **cross-correlation**: convolution in mathematics flips the kernel before sliding it. Deep learning libraries slide it unflipped and call it convolution all the same, which changes nothing because the network learns its kernels ([Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) has a note on this).
-
-## Filter 2 on the 6 by 6 image, worked
-
-Filter 2 has $+1$ down its middle column and $-1$ in both outer columns. Its best match is a vertical line of three 1s with 0s on either side, which scores $1 + 1 + 1 = 3$; every 1 that falls in an outer column takes 1 away. Before looking at the panels, work out the value at $(0, 0)$, where the window holds the diagonal 1, 0, 0 / 0, 1, 0 / 0, 0, 1.
-
-```figure
-steps
-Filter 2 slides along the top of the image one pixel at a time. Each window gives three row sums and one value; the first three positions all give −1.
-```
-
-At $(0, 0)$ the rows give $-1$, $1$ and $-1$: the 1 in the middle of row 1 is added and the 1s at the ends of rows 0 and 2 are subtracted. The window then moves one pixel right, and again, until its right edge reaches the last column, which happens at $(0, 3)$. It then goes back to the left and one row down, to $(1, 0)$. The window always lies wholly on the image and never hangs over the edge; letting it hang over, onto a border of zeros, is padding ([Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)).
-
-Here is the third value, at $(0, 2)$, with all nine products written out:
-
-```figure
-onevalue
-The value at (0, 2). Each pixel of the window is multiplied by the filter weight on top of it, and the nine products add up to −1.
-```
-
-Row 0 of the window is all 0s, so it gives 0 whatever the weights. In row 1 only the 1 under the right weight counts. In row 2 the 1 under the middle weight gives $+1$ and the 1 under the left weight gives $-1$, and the two cancel:
+The value of the feature map at row $i$, column $j$ is:
 
 $$
 \begin{aligned}
-\text{row 1:}\quad & 0 \times (-1) + 0 \times 1 + 1 \times (-1) = -1 \\
-\text{row 2:}\quad & 1 \times (-1) + 1 \times 1 + 0 \times (-1) = 0
+&(I \star K)(i, j) = \\
+&\quad \sum_{m} \sum_{n}
+  I(i{+}m,\, j{+}n)\,
+  K(m, n)
 \end{aligned}
 $$
 
-So the value is $0 - 1 + 0 = -1$, the formula above with $i = 0$ and $j = 2$.
+$I$ is the input (an image, or the map from the layer before). $I(r, c)$ is the value at row $r$, column $c$. $K$ is the kernel, with weight $K(m, n)$ at row $m$, column $n$. The sign $\star$ stands for this operation.
 
-All sixteen positions worked the same way give the full map:
+The sums run over every cell of the kernel. For a 3 by 3 kernel, $m$ and $n$ each run from 0 to 2, giving nine products. At each position $(i, j)$ the kernel's top-left corner sits over input cell $(i, j)$, so its cell $(m, n)$ lies over input cell $(i + m, j + n)$. You multiply each weight by the value under it and add. All positions in this post are counted from 0, with $(0, 0)$ at the top left.
+
+The output of one filter over the whole input is a **feature map** (also called an **activation map**). A high value in the map means the filter's pattern is strongly present at that position. A low or negative value means the pattern is weak or absent there. On a grey image a brighter patch gives larger values too, so a high value alone does not prove a better match.
+
+In a real layer each filter also adds its own bias $b_k$ to every output value. For filter $k$ with kernel $K_k$:
+
+$$
+\begin{aligned}
+&\text{map}_k(i, j) = \\
+&\; \sum_{m} \sum_{n}
+  I(i{+}m,\, j{+}n)\,
+  K_k(m, n) \\
+&\; + b_k
+\end{aligned}
+$$
+
+In every example here the bias is 0, so we can ignore it.
+
+One naming detail: the formula above is strictly **cross-correlation**. Mathematical convolution flips the kernel before sliding it. Deep-learning libraries slide the kernel unflipped but still call the operation convolution. There is no loss, because the network [learns its kernels](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/): a learned kernel simply comes out flipped, compared with the one that true convolution would learn.
+
+## The image and the two filters
+
+The image has one channel and holds only 0s and 1s, so the multiplications stay small. Its six rows are:
+
+```text
+1  0  0  0  0  1
+0  1  0  0  1  0
+0  0  1  1  0  0
+1  0  0  0  1  0
+0  1  0  0  1  0
+0  0  1  0  1  0
+```
+
+Two filters will slide over it:
+
+- **Filter 1** (diagonal): rows `1 −1 −1`, `−1 1 −1`, `−1 −1 1`. It has $+1$ on the top-left-to-bottom-right diagonal and $-1$ everywhere else.
+- **Filter 2** (vertical line): every row is `−1 1 −1`. It has $+1$ down the middle column and $-1$ in both outer columns.
+
+The filter moves one pixel at a time (stride 1). A 3 by 3 filter fits in $6 - 3 + 1 = 4$ positions across and 4 down, following the [positions rule from convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/). So each feature map is 4 by 4.
+
+## Filter 2, step by step
+
+Filter 2 puts $+1$ down the middle column and $-1$ on both sides. On an image of 0s and 1s, the best possible match is a vertical line of three 1s with 0s on both sides: $1 + 1 + 1 = 3$. Every 1 that falls under an outer column subtracts 1.
+
+Before looking at the figure, try this yourself: the window at $(0, 0)$ covers rows 0 to 2, columns 0 to 2, which holds `1 0 0 / 0 1 0 / 0 0 1`. What value does filter 2 give?
+
+```figure
+steps
+Filter 2 at the first three positions of the top row. Each panel shows the row sums and the value that enters the map.
+```
+
+At $(0, 0)$ the row sums are $-1$, $1$, and $-1$, giving a total of $-1$. The 1 in the middle of row 1 is added (it sits under the $+1$ weight), while the 1s at the ends of rows 0 and 2 are subtracted (they sit under $-1$ weights).
+
+The filter slides one pixel right each time until its right edge reaches the last column, which happens at $(0, 3)$. Then it moves back to the left edge and one row down, to $(1, 0)$. Throughout, the window stays wholly on the image. Letting the window hang over the edge, onto a border of zeros, is called [padding](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/).
+
+### One value in full detail
+
+The figure below expands position $(0, 2)$, where the window covers `0 0 0 / 0 0 1 / 1 1 0`.
+
+```figure
+onevalue
+Position (0, 2) with all nine products shown. The window, the filter, and the element-wise products, with row sums and total.
+```
+
+Row 0 of the window is all 0s, so whatever the weights are, the products are 0. In row 1, only the rightmost cell holds a 1, and it sits under the $-1$ weight: $0 \times (-1) + 0 \times 1 + 1 \times (-1) = -1$. In row 2, the 1 under the left weight gives $-1$ and the 1 under the middle weight gives $+1$, and they cancel: $1 \times (-1) + 1 \times 1 + 0 \times (-1) = 0$. The total is $0 + (-1) + 0 = -1$.
+
+### The full map for filter 2
 
 ```figure
 map2
-Filter 2's feature map. The largest value, 3, comes from the window whose middle column is the vertical line of three 1s; most other windows give negative values.
+The 6 by 6 image with the vertical line in column 4 highlighted, and filter 2's complete 4 by 4 feature map beside it. The 3 at the bottom right comes from the outlined window.
 ```
 
-The 3 at $(3, 3)$ is where the pattern is: that window covers rows 3 to 5 and columns 3 to 5, its middle column holds the three 1s of the vertical line, and both outer columns are 0. Most other values are negative, because those windows hold 1s in their outer columns. The two 1s at $(1, 3)$ and $(2, 3)$ are partial matches. The value at $(1, 3)$ is easy to get wrong, so check it: its window is 0, 1, 0 / 1, 0, 0 / 0, 1, 0, and the row sums are $1$, $-1$ and $1$, so the value is $1$, not $-1$. It matters below, because ReLU keeps a 1 and removes a $-1$.
+The full map, row by row:
 
-## Two filters, two feature maps
+```text
+-1  -1  -1  -1
+-1  -1  -2   1
+-1  -1  -2   1
+-1   0  -4   3
+```
 
-Filter 1 has $+1$ on its diagonal from top left to bottom right and $-1$ everywhere else, so it scores 3 on a window that holds exactly that diagonal.
+The value 3 sits at $(3, 3)$. Its window covers rows 3 to 5, columns 3 to 5, where the middle column holds a vertical line of three 1s and all six outer cells are 0. That is an exact match.
+
+Twelve of the 16 values are negative: those windows have more 1s in the outer columns than in the middle one. The two 1s, at $(1, 3)$ and $(2, 3)$, are partial matches.
+
+It is easy to get one wrong. Take $(1, 3)$: the window is `0 1 0 / 1 0 0 / 0 1 0`. The row sums are $1$, $-1$, and $1$, so the value is $1$. This matters later, because ReLU keeps a $1$ but removes a $-1$.
+
+## Two filters, two maps
+
+Filter 1 has $+1$ on its diagonal and $-1$ everywhere else. On an image of 0s and 1s it gives 3 only when the window holds exactly that diagonal.
 
 ```figure
 diagonal
-Filter 1 on the same image. The diagonal of three 1s appears twice, at the top left and at the bottom left, and both windows give 3, the largest value in the map.
+The image with two top-left-to-bottom-right diagonals outlined, filter 1, and filter 1's feature map. Both diagonals produce a 3.
 ```
 
-Two facts about filters show here. First, each filter looks for a small pattern, 3 by 3, much smaller than the image: a whole object is not needed to get a response. Second, the same filter finds its pattern wherever it is. The diagonal at rows 0 to 2 and the one at rows 3 to 5 are found by the same nine weights, and both give 3. That is parameter sharing at work ([Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from)): one filter, learned once, used at every position.
+Filter 1's map:
 
-Two values of this map are also easy to get wrong. At $(1, 1)$ the window is 1, 0, 0 / 0, 1, 1 / 0, 0, 0, which gives $1 + 1 - 1 = 1$. At $(2, 1)$ it is 0, 1, 1 / 0, 0, 0 / 1, 0, 0, which gives $-1 - 1 - 1 = -3$.
+```text
+ 3  -1  -3  -1
+-3   1   0  -3
+-3  -3   0   1
+ 3  -2  -2  -1
+```
 
-Each filter gives its own feature map, so two filters on this image give two 4 by 4 maps, stacked into a block of 4 by 4 by 2, and 64 filters give 64 maps ([Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/)). This raises the question of whether the filters of a layer are applied one after another. They are not: every filter of the layer slides over the same input on its own, and no filter reads another's output. Their maps sit side by side as the channels of the layer's output. Filters do work one after another across layers: each filter of the next layer reads the whole stack ([How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#features-built-in-layers)).
+The 3 at $(0, 0)$ comes from the diagonal in rows 0 to 2. The 3 at $(3, 0)$ comes from the diagonal in rows 3 to 5. The filter is 3 by 3, smaller than the 6 by 6 image, so it looks for a small pattern, not a whole object. And the same nine weights find that pattern wherever it appears. This is **parameter sharing**: one filter, [learned once, used at every position](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
 
-Which filter to use depends on what it must find, and edge filters show this well. The kernel with rows $-1, -1, -1$, then $0, 0, 0$, then $1, 1, 1$ computes the bottom row of its window minus the top row.
+A couple of values to check:
+
+- $(1, 1)$: window `1 0 0 / 0 1 1 / 0 0 0`. The diagonal gives $1 + 1 = 2$, the off-diagonal 1 is subtracted: $1 + 1 - 1 = 1$.
+- $(2, 1)$: window `0 1 1 / 0 0 0 / 1 0 0`. Every 1 sits under a $-1$ weight: $-1 - 1 - 1 = -3$.
+
+### One map per filter
+
+Each filter produces one 4 by 4 map. Two filters give two maps, stacked as a 4 by 4 by 2 volume. With 64 filters you would get 64 maps. The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/) covers how filters reach through several channels and how the stacks grow.
+
+A question worth asking: are a layer's filters applied one after another? No. Each filter slides over the same input independently; none reads another filter's output. The maps sit side by side as channels of that layer's output. "One after another" happens across layers: each filter of the [next layer reads the whole stack](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/).
+
+## Edge detectors
+
+Which filter values a layer needs depends on what it must find. Edge filters show this clearly.
+
+Consider a kernel with rows `−1 −1 −1 / 0 0 0 / 1 1 1`. At each position it computes the bottom row of the window minus the top row. Which kind of edge does it find: vertical or horizontal?
 
 ```figure
 edges
-The same kernel on two images. On a vertical edge every window's bottom row equals its top row, so the map is all 0. On a horizontal edge the windows that cross it give −9.
+The kernel on two 5 by 5 images. A vertical edge (left three columns bright) gives all zeros. A horizontal edge (top three rows bright) gives a row of zeros then two rows of minus 9.
 ```
 
-This kernel responds to a change from top to bottom, so it finds horizontal edges, and on a vertical edge it gives 0 everywhere. It is sometimes called a vertical edge detector, which is the wrong way round. The vertical edge detector is the same kernel turned on its side, with columns of $-1$, $0$ and $1$ (or $1$, $0$ and $-1$), which subtracts the left column from the right. The sign of the output says which side is bright: the $-9$s here mean bright above and dark below, and an edge with dark above would give $+9$. A layer that should find both kinds of edge uses one filter for each.
+The kernel responds to a change from top to bottom, so it finds **horizontal** edges. It is sometimes called a vertical edge detector, which is the wrong way round. It gives 0 on a purely vertical edge, where every column is uniform from top to bottom. The sign tells you which side is bright: $-9$ means bright above, dark below. If it were dark above and bright below, the values would be $+9$.
+
+A **vertical** edge detector uses the same idea turned on its side: columns $-1$, $0$, $1$ (right column minus left) or $1$, $0$, $-1$ (left minus right). A layer that needs to find both kinds of edge uses one filter for each.
 
 ## ReLU on the map
 
-ReLU, the rectified linear unit, is the activation function
+**ReLU** (rectified linear unit) was [first introduced with the XOR problem](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/):
 
 $$
 \text{ReLU}(z) = \max(0, z)
 $$
 
-which passes a positive $z$ through unchanged and turns every negative $z$ into 0 ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). After a convolution it is applied to every value of the feature map on its own. Filter 2's map, row by row:
+Here $z$ is one value of the feature map. A positive value passes through unchanged; a negative value becomes 0. ReLU is applied to every value of the map independently, so the shape is kept and there are no weights.
 
-- Row 0: $-1, -1, -1, -1$, all negative, so all become 0.
-- Row 1: $-1, -1, -2$ become 0, and the last value, 1, passes as it is.
-- Row 2: the same, $0, 0, 0, 1$.
-- Row 3: $-1$, $0$ and $-4$ become 0, and 3 passes.
+For filter 2's map:
 
-Only the three positive values survive, the places where the filter's pattern was at least partly present. ReLU has no weights and keeps the map's shape. It goes after every convolution because a convolution is a weighted sum, and two weighted sums in a row with nothing between them are one weighted sum, so without it a stack of layers would collapse into one linear step ([How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#the-whole-pipeline)).
+- Row 0: $-1, -1, -1, -1$ all become 0.
+- Row 1: $-1, -1, -2$ become 0; the 1 passes.
+- Row 2: same pattern, giving 0, 0, 0, 1.
+- Row 3: $-1$ and $-4$ become 0; the 0 stays 0; the 3 passes.
 
-ReLU is the default in CNNs for the reasons in [Choosing activation functions: slopes, the vanishing gradient and ReLU](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/): it costs one comparison, many of its outputs are exactly 0, and its slope of 1 for positive $z$ does not shrink the gradient, while its drawbacks are the dying ReLU (a neuron whose input is negative for every example, so it outputs 0, its slope is 0 and it never learns again) and outputs that are never negative, so not centred on 0. It also scales: for any $a > 0$, $\text{ReLU}(a z) = a\, \text{ReLU}(z)$.
+Three positive values survive: the positions where the filter's pattern is at least partly present.
+
+Why does an activation follow every convolution? A convolution is a weighted sum plus a bias. Two convolutions in a row with nothing between them are equivalent to a single weighted sum plus a bias. Without an activation between them, [a stack of convolutions collapses into one linear step](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/).
+
+ReLU is the [default activation in CNNs](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) for several reasons:
+
+- It is cheap: one comparison per value.
+- Many outputs are exactly 0, which makes the representation sparse.
+- Its slope is 1 for positive $z$, so it does not shrink the gradient there.
+
+Its drawbacks:
+
+- **Dying ReLU**: if the input is negative for every training example, the output is always 0, the slope is 0, and the weights get no update from their own gradient. The neuron normally stays dead.
+- Outputs are never negative, so they are not centred on 0.
+- There is no slope at exactly $z = 0$. In practice, [code uses 0 there](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/).
+
+One deeper property: ReLU scales. For any $a > 0$, $\text{ReLU}(az) = a\,\text{ReLU}(z)$.
 
 ## Pooling the map
 
-Pooling shrinks a map by replacing each block with one number: the largest in **max pooling**, the mean in **average pooling** ([A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/#fig-pool) and [How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#pooling)). With 2 by 2 blocks at stride 2 the blocks do not overlap, and the 4 by 4 map becomes 2 by 2.
+**Pooling** replaces each block of a map with a single number ([first sketched here](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/), [and here](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)). **Max pooling** takes the largest value in each block. **Average pooling** takes the mean.
+
+With 2 by 2 blocks at stride 2 (no overlap), a 4 by 4 map becomes 2 by 2.
 
 ```figure
 relupool
-Filter 2's map through ReLU and then pooling. Max pooling keeps the largest value of each 2 by 2 block; average pooling keeps the mean.
+Filter 2's map before and after ReLU, then max pooling and average pooling of the ReLU output, in 2 by 2 blocks at stride 2.
 ```
 
-The top left and bottom left blocks hold only 0s, so both kinds of pooling give 0. The top right block holds 0, 0, 0, 1: max pooling gives 1 and average pooling $1/4 = 0.25$. The bottom right block holds 0, 1, 0, 3: max pooling gives 3 and average pooling $4/4 = 1$. So max pooling gives the rows 0, 1 and 0, 3, and average pooling gives 0, 0.25 and 0, 1.
+The four 2 by 2 blocks of the ReLU output:
 
-Pooling does four jobs. It reduces the height and width of each map and leaves the number of maps unchanged. It makes the result less sensitive to small shifts, since a largest value that moves inside its block gives the same output ([How a CNN is built: layers of features, pooling, and the fully connected end](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/#pooling) shows this). It cuts the computation in every later layer, which receives a quarter of the numbers. And it acts as a mild form of regularisation, since fewer numbers reach the layers that follow and the fully connected end needs fewer weights ([Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)). It does all this with no parameters at all: the rule is fixed, and training cannot change it. A variant that averages each whole map down to one number, global average pooling, replaces large fully connected layers in some networks ([The 1 x 1 convolution, bottlenecks and the Inception module](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/)).
+- Top left: 0, 0, 0, 0. Max is 0, average is 0.
+- Top right: 0, 0, 0, 1. Max is 1, average is $1/4 = 0.25$.
+- Bottom left: 0, 0, 0, 0. Max is 0, average is 0.
+- Bottom right: 0, 1, 0, 3. Max is 3, average is $4/4 = 1$.
 
-### Max against average
+Max-pooled result: rows `0 1 / 0 3`. Average-pooled result: rows `0 0.25 / 0 1`.
 
-The two kinds differ more on a map with larger values. Take the map with rows 2, 4, 7, 4 / 6, 6, 9, 8 / 3, 4, 8, 3 / 7, 5, 3, 6. Its top left block holds 2, 4, 6 and 6, so max pooling gives 6 and average pooling gives
+What pooling does:
 
-$$
-\frac{2 + 4 + 6 + 6}{4} = \frac{18}{4} = 4.5
-$$
+- **Reduces size.** Height and width shrink, but the number of maps stays the same.
+- **Tolerates small shifts.** If the largest value in a block moves a pixel but stays inside the same block and stays the largest, [the output does not change](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/).
+- **Cuts computation.** With 2 by 2 at stride 2, only a quarter of the values continue to the next layer.
+- **Mild [regularization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/).** Fewer values reach the fully connected layers at the end, so those layers need fewer weights.
 
-The other three blocks give, for max and average: 7, 4, 9, 8 gives 9 and 7; 3, 4, 7, 5 gives 7 and 4.75; 8, 3, 3, 6 gives 8 and 5. So max pooling gives the rows 6, 9 and 7, 8, and average pooling 4.5, 7 and 4.75, 5.
+Pooling has no learnable parameters. The rule is fixed; training cannot change it.
 
-Max pooling answers the question "did the pattern appear anywhere in this block?": one strong value is enough, and the weak ones beside it are ignored. Average pooling gives a smoother summary, in which one strong value is diluted by its weak neighbours. Max pooling is the usual choice after convolutions in the early and middle layers; average pooling is used more in the final layers. In training, max pooling passes the gradient back only to the cell that held the largest value, and average pooling shares it equally among the four ([How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/)).
+A deeper variant is **global average pooling**, which averages each entire map down to a single number. It replaces large fully connected layers in some architectures, such as those described in the [1 by 1 convolution and Inception post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/08-one-by-one-convolution-and-inception/).
 
-### Overlapping windows
+## Max against average
 
-The pooling window need not move by its own width. When the stride is smaller than the window, neighbouring windows share cells, and this is called **overlapping pooling**. The example is a 4 by 4 map pooled three ways: max and average with 2 by 2 windows at stride 2, and max with 2 by 2 windows at stride 1.
+To compare the two pooling methods on larger values, take this 4 by 4 map:
+
+```text
+2  4  7  4
+6  6  9  8
+3  4  8  3
+7  5  3  6
+```
+
+With 2 by 2 blocks at stride 2:
+
+| block | max | average |
+| --- | --- | --- |
+| 2, 4, 6, 6 | 6 | 4.5 |
+| 7, 4, 9, 8 | 9 | 7 |
+| 3, 4, 7, 5 | 7 | 4.75 |
+| 8, 3, 3, 6 | 8 | 5 |
+
+Max-pooled: rows `6 9 / 7 8`. Average-pooled: rows `4.5 7 / 4.75 5`.
+
+Max pooling asks: did the pattern appear anywhere in this block? One strong value is enough; the weak ones are ignored. Average pooling gives a smoother summary, but one strong value gets diluted by weak neighbours.
+
+The usual choice: max pooling after convolutions in early and middle layers, average pooling more often in the final layers.
+
+During training, max pooling passes the gradient back only to the cell that held the largest value; the other three receive 0. Average pooling shares the gradient equally among the four cells. These details matter when [learning the kernels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/).
+
+## Overlapping pooling
+
+**Overlapping pooling** uses a stride smaller than the window, so neighbouring windows share cells.
+
+Take this 4 by 4 map:
+
+```text
+1  3  2  4
+5  6  8  7
+9  2  1  3
+4  7  5  6
+```
+
+With 2 by 2 windows at stride 2 (no overlap), the four blocks give:
+
+| block | max | average |
+| --- | --- | --- |
+| 1, 3, 5, 6 | 6 | 3.75 |
+| 2, 4, 8, 7 | 8 | 5.25 |
+| 9, 2, 4, 7 | 9 | 5.5 |
+| 1, 3, 5, 6 | 6 | 3.75 |
+
+Max-pooled: rows `6 8 / 9 6`. Average-pooled: rows `3.75 5.25 / 5.5 3.75`.
+
+Now try to predict: with 2 by 2 windows at stride 1, how many windows fit, and what does max pooling give?
 
 ```figure
 overlap
-Max pooling at stride 2 and at stride 1. At stride 1 each window moves one cell, so neighbouring windows share a column or a row, and the output is 3 by 3 instead of 2 by 2.
+The two max poolings side by side. Stride 2 gives a 2 by 2 output; stride 1 gives a 3 by 3 output. The dashed and solid outlines on the input show how the windows share a column.
 ```
 
-At stride 2 the four blocks are 1, 3, 5, 6; 2, 4, 8, 7; 9, 2, 4, 7; and 1, 3, 5, 6. Max pooling gives the rows 6, 8 and 9, 6. Average pooling gives
+At stride 1, the number of positions across is $(4 - 2)/1 + 1 = 3$, and the same down (the [output-size rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)). So the output is 3 by 3.
 
-$$
-\begin{aligned}
-(1 + 3 + 5 + 6)/4 &= 3.75 \\
-(2 + 4 + 8 + 7)/4 &= 5.25 \\
-(9 + 2 + 4 + 7)/4 &= 5.5 \\
-(1 + 3 + 5 + 6)/4 &= 3.75
-\end{aligned}
-$$
+The largest values, row by row: `6 8 8 / 9 8 8 / 9 7 6`. The 8 at row 1, column 2 of the input lies in four different windows, so it contributes to four output cells.
 
-so the rows 3.75, 5.25 and 5.5, 3.75.
-
-At stride 1 the window fits in $(4 - 2)/1 + 1 = 3$ positions across and 3 down (the size rule is in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/)), so the output is 3 by 3. Its nine windows, row by row, have largest values 6, 8, 8; then 9, 8, 8; then 9, 7, 6. The 8 at row 1, column 2 of the input lies in four windows, and so it appears four times in the output. Overlapping windows shrink the map less and let a strong value count in several places. AlexNet, one of the networks in [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/), pooled 3 by 3 windows at stride 2 in this way.
+The effect: the map shrinks less, and a strong value can count in several output positions. [AlexNet](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) used 3 by 3 windows at stride 2 for overlapping pooling.
 
 ## The whole block, live
 
-The demo runs everything above on the 6 by 6 image. Step through filter 2 first and check each value against the panels, then tap the map cell at $(1, 3)$ to see its multiply-and-add. Turn ReLU on, then set pooling to max and to average and compare with the figure. Then switch to filter 1, work out its max-pooled result by hand with ReLU on, and press "all" to check. Last, switch back to filter 2, turn ReLU off with max pooling on, and see which block changes.
+The demo below shows the full pipeline on the 6 by 6 image. You can choose filter 1 or filter 2, step through the map one position at a time and see the multiply-and-add, toggle ReLU, and switch between no pooling, max, and average.
+
+It starts with filter 2. The buttons are "filter", "back", "step", "all", "ReLU", and "pool". You can tap a pixel or a map cell to jump there, or drag the window across the image.
+
+Try these, in order:
+
+1. Step through filter 2 and compare each value with the maps above.
+2. Tap map cell $(1, 3)$ to see its multiply-and-add.
+3. Turn ReLU on, then set pooling to max, then average. Compare the results with the figure above.
+4. Switch to filter 1 with ReLU on and max pooling. Before tapping "all", work out the pooled result by hand.
+5. Go back to filter 2, turn ReLU off, set max pooling, and tap "all". Which block changes compared to ReLU on?
 
 ```js canvas title="Convolution, ReLU and pooling" size=340x556 hide-code
 // Convolution, ReLU and pooling on the 6 x 6 image. The image and the
@@ -413,40 +554,70 @@ addListener(canvas, 'touchcancel', cancel);
 draw();
 ```
 
-With ReLU off, max pooling of filter 2's map gives $-1$ in its top left block, because all four values there are negative. With ReLU on, that block gives 0. Filter 1, with ReLU and max pooling, gives the rows 3, 0 and 3, 1: the two diagonals survive as the two 3s.
+For filter 1 with ReLU and max pooling, the result is rows `3 0 / 3 1`. The two diagonals survive as the two 3s.
+
+For filter 2 without ReLU, max pooling gives $-1$ in the top-left block, because all four values there are negative. With ReLU on, those negatives become 0, so that block gives 0 instead. The other three blocks are the same either way.
 
 ## Where the filter values come from
 
-The filters here were given, which raises the question of whether their values can be chosen freely, and how. In a worked example the filter is part of the problem. The values depend on the job: rows of $-1$, $0$ and $1$ find horizontal edges, columns find vertical ones, and a diagonal of $+1$ finds diagonals. In a trained CNN nobody chooses them: they are weights, learned like any other, as [Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#who-chooses-the-kernel) and [How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/) explain.
+In an exercise, the kernel values are given as part of the problem. In practice they depend on the job: rows $-1$, $0$, $1$ for horizontal edges; columns $-1$, $0$, $1$ for vertical edges; $+1$ on a diagonal among $-1$s for diagonals.
+
+In a trained CNN, nobody hand-picks them. The kernel weights are [learned like any other weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/) in the network, by backpropagation and gradient descent. An earlier post says [who chooses the rest of the kernel](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#who-chooses-the-kernel), such as its size. A colour image with multiple channels, and filters that reach through all of them, is the subject of the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/).
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $I$, $I(r, c)$ | "I", "I of r, c": the input, its value at row $r$, column $c$ |
+| $K$, $K(m, n)$ | "K", "K of m, n": the kernel, its weight at row $m$, column $n$ |
+| $I \star K$ | "I star K": the kernel slid over the input, unflipped |
+| $(i, j)$ | row and column of the map, and where the kernel's top-left corner sits |
+| $m$, $n$ | row and column inside the kernel |
+| $K_k$, $b_k$ | "K sub k", "b sub k": kernel and bias of filter $k$ |
+| $\sum$ | "sum over": add up over all values of the index under it |
+| $z$ | the value given to ReLU |
+| $\max(0, z)$ | the larger of 0 and $z$ |
 
 ## What to remember
 
-- Convolution in deep learning is cross-correlation, the formula above, plus a bias per filter. At each position, multiply each weight by the value under it and add.
-- The feature map (activation map) is one filter's output over the whole input. High values mark where its pattern is. A 3 by 3 filter at stride 1 turns 6 by 6 into 4 by 4.
-- One filter finds its small pattern anywhere in the image. Each filter gives its own map; the filters of a layer work side by side, not one after another.
-- Rows of $-1$, $0$, $1$ find horizontal edges; columns find vertical edges.
-- ReLU, $\max(0, z)$, sets every negative value to 0 and keeps the shape. It has no weights.
-- Max pooling keeps the largest value of each block, average pooling the mean. A 2 by 2 window at stride 2 halves each side; a stride smaller than the window makes overlapping pooling. Pooling has no weights and keeps the number of maps.
+- Convolution in deep learning is cross-correlation plus one bias per filter. At each position: multiply each weight by the value under it, then add.
+- A **feature map** (activation map) is one filter's output over the whole input. High values mark its pattern. A 3 by 3 filter at stride 1 with no padding turns a 6 by 6 input into a 4 by 4 map.
+- One filter finds its small pattern anywhere in the image. One map per filter. A layer's filters work side by side, not one after another.
+- Rows $-1$, $0$, $1$: horizontal edge detector. Columns $-1$, $0$, $1$: vertical edge detector.
+- ReLU, $\max(0, z)$: negatives become 0, shape kept, no weights.
+- Max pooling: largest of each block. Average pooling: mean. 2 by 2 at stride 2 halves each side (when sides are even). Stride smaller than the window: overlapping pooling. No weights, number of maps unchanged.
 
 ## Test yourself
 
-1. A 5 by 5 image has every row 3, 3, 3, 0, 0. A 3 by 3 kernel has every row 1, 0, $-1$. At stride 1 with no padding, give the size of the feature map, the values at $(0, 0)$ and $(0, 1)$, and the full map. What does this kernel detect?
-2. Pool this map with 2 by 2 windows at stride 2, first max and then average. Its rows are 1, 3, 2, 1 / 4, 6, 5, 0 / 7, 2, 1, 8 / 3, 1, 0, 4.
-3. Take filter 2's feature map. Does max pooling then ReLU give the same result as ReLU then max pooling? Answer the same question for average pooling, and say why the two differ.
-4. Which pooling fits each case? (a) You want to know whether an edge appears anywhere in each block. (b) You want each output to reflect every value of its block. In training, which cells of a max pooling window receive a gradient?
-5. "Pooling learns weights in training, and a pooling layer doubles the number of feature maps." Say what is wrong with this sentence.
-6. From [Convolution by hand: a kernel, its feature map, and why it needs so few weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/): how many parameters does one 3 by 3 filter on a one-channel image have, counting its bias? Would the count change for a 600 by 600 image?
-7. Draw from memory the path of one filter for a 6 by 6 image and a 3 by 3 filter: the stages, the size after each, and which stages have weights.
+1. A 5 by 5 image where every row is `3, 3, 3, 0, 0`. A 3 by 3 kernel where every row is `1, 0, −1`. Stride 1, no padding. What is the size of the map? What are the values at $(0, 0)$ and $(0, 1)$? What is the full map? What does this kernel detect?
+
+2. Pool this map with 2 by 2 at stride 2, max then average. Rows: `1 3 2 1 / 4 6 5 0 / 7 2 1 8 / 3 1 0 4`.
+
+3. Take filter 2's feature map. Is max pooling then ReLU the same as ReLU then max pooling? What about average pooling then ReLU compared to ReLU then average pooling? Why the difference?
+
+4. Which pooling would you choose? (a) You want to know whether an edge appears anywhere in each block. (b) Each output should reflect every value of its block. In training, which cells of a max-pooling window receive a gradient?
+
+5. What is wrong with this statement: "Pooling learns weights in training, and a pooling layer doubles the number of feature maps."
+
+6. From [convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/): how many parameters does one 3 by 3 filter have on a one-channel image, bias included? Does the number change for a 600 by 600 image?
+
+7. Draw from memory the path of one filter on a 6 by 6 image with a 3 by 3 filter: stages, size after each, and which stages have weights.
 
 > **Answers.**
 >
-> 1. $(5 - 3)/1 + 1 = 3$, so 3 by 3. At $(0, 0)$ each row gives $3 \times 1 + 3 \times (-1) = 0$, the middle weight being 0, so the value is 0. At $(0, 1)$ each row gives $3 - 0 = 3$, so the value is 9. The full map has every row 0, 9, 9. The large values sit where brightness drops from left to right, so the kernel is a vertical edge detector.
-> 2. The blocks are 1, 3, 4, 6; 2, 1, 5, 0; 7, 2, 3, 1; 1, 8, 0, 4. Max pooling gives the rows 6, 5 and 7, 8. Average pooling gives $14/4 = 3.5$, $8/4 = 2$, $13/4 = 3.25$ and $13/4 = 3.25$, so the rows 3.5, 2 and 3.25, 3.25.
-> 3. For max pooling the order does not matter. Pooling first gives the rows $-1, 1$ and $0, 3$, and ReLU then gives 0, 1 and 0, 3, the same as ReLU first. For average pooling it does: pooling first gives $-1$, $-0.75$, $-0.75$, $-0.5$, all of which ReLU turns into 0, while ReLU first gives 0, 0.25, 0, 1. ReLU never changes which value is largest, so it can go before or after a maximum. A mean mixes positive and negative values, and ReLU first removes the negative ones before they can pull the mean down.
-> 4. (a) Max pooling: one strong value in the block is enough. (b) Average pooling. In training only the cell that held the maximum receives a gradient; the other three get 0.
-> 5. Pooling has no weights: it applies a fixed rule, the maximum or the mean, and training cannot change it. It shrinks the height and width of each map and keeps the number of maps. A convolution layer is what sets the number of maps, one per filter.
-> 6. Nine weights and one bias, 10 parameters. The count does not depend on the image size, because the same filter is used at every position.
-> 7. Image, 6 by 6; convolution with the filter, 4 by 4; ReLU, 4 by 4; 2 by 2 max pooling at stride 2, 2 by 2. Only the convolution has weights (nine, plus a bias); ReLU and pooling have none.
+> 1. $(5 - 3)/1 + 1 = 3$, so the map is 3 by 3. At $(0, 0)$: each row gives $3 \times 1 + 3 \times 0 + 3 \times (-1) = 0$, so the value is 0. At $(0, 1)$: each row gives $3 + 0 - 0 = 3$, so the value is 9. Every row of the map is `0, 9, 9`. Large values appear where brightness drops from left to right: this is a vertical edge detector.
+>
+> 2. The four blocks are (1, 3, 4, 6), (2, 1, 5, 0), (7, 2, 3, 1), and (1, 8, 0, 4). Max-pooled: rows `6 5 / 7 8`. Averages: $14/4 = 3.5$, $8/4 = 2$, $13/4 = 3.25$, $13/4 = 3.25$. Average-pooled: rows `3.5 2 / 3.25 3.25`.
+>
+> 3. Max: same result either way. Pooling first gives rows `−1, 1 / 0, 3`; ReLU then gives `0 1 / 0 3`. Average: not the same. Pooling first gives rows `−1, −0.75 / −0.75, −0.5`; ReLU turns every value to 0. ReLU first gives `0, 0.25 / 0, 1`. The reason: ReLU never puts a smaller value above a larger one, so the maximum of a block is the same before or after ReLU. But a mean mixes positive and negative values. If you apply ReLU first, you remove the negatives before they pull the mean down.
+>
+> 4. (a) Max pooling: one strong value is enough. (b) Average pooling. During training, only the cell that held the maximum receives a gradient; the other three get 0.
+>
+> 5. Two things. Pooling has no weights: it uses a fixed rule (maximum or mean). And it shrinks height and width while keeping the number of maps. It is the convolution layer that sets the number of maps, one per filter.
+>
+> 6. 9 weights + 1 bias = 10 parameters. The count does not change for a 600 by 600 image: the same filter is used at every position.
+>
+> 7. Image 6 by 6. Convolution produces a 4 by 4 map. ReLU keeps it 4 by 4. Max pooling (2 by 2 at stride 2) produces a 2 by 2 output. Only the convolution has weights: nine kernel values plus one bias.
 
 ## Figures
 
