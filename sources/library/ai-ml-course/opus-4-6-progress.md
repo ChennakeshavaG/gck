@@ -221,6 +221,25 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing
 - [ ] introduction-to-machine-learning/week-05: week page and link check
 
+### New ML posts, written first
+
+- [ ] introduction-to-machine-learning/week-07/01-what-a-decision-tree-is
+- [ ] introduction-to-machine-learning/week-07/02-entropy
+- [ ] introduction-to-machine-learning/week-07/03-choosing-the-root-by-weighted-entropy
+- [ ] introduction-to-machine-learning/week-07/04-information-gain
+- [ ] introduction-to-machine-learning/week-07/05-growing-the-whole-tree-with-id3
+- [ ] introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree
+- [ ] introduction-to-machine-learning/week-07: week page and link check
+- [ ] introduction-to-machine-learning/week-08/01-splitting-on-categories-and-numbers
+- [ ] introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees
+- [ ] introduction-to-machine-learning/week-08/03-pre-pruning-and-post-pruning
+- [ ] introduction-to-machine-learning/week-08/04-the-gini-index-and-cart
+- [ ] introduction-to-machine-learning/week-08/05-gain-ratio
+- [ ] introduction-to-machine-learning/week-08/06-minimum-description-length
+- [ ] introduction-to-machine-learning/week-08/07-missing-values-in-a-decision-tree
+- [ ] introduction-to-machine-learning/week-08/08-nearest-neighbours-and-locally-weighted-regression
+- [ ] introduction-to-machine-learning/week-08: week page and link check
+
 ## 6. MFML week pages again (settled, final, written by Opus 4.6)
 
 - [ ] mathematical-foundation-to-machine-learning/week-01: week page, final
