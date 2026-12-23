@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Trace, eigenvalues and eigenvectors"
+title: "Trace, eigenvalues and eigenvectors"
 date: 2026-11-22
 description: "The trace of a matrix, the eigenvalue equation, the characteristic polynomial, and a four-step procedure for finding eigenvalues and eigenvectors of a square matrix."
 ---
@@ -302,6 +302,10 @@ $$
 **Check 2.** The $3 \times 3$ matrix with rows $(5, 4, 2)$, $(4, 5, 2)$, $(2, 2, 2)$ has eigenvalues 10, 1, 1 (the 1 counted twice). Trace: $5 + 5 + 2 = 12 = 10 + 1 + 1$. Determinant: $10 = 10 \times 1 \times 1$. (This matrix is [worked through in full](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/04-a-3x3-eigen-example-and-multiplicity/) in the post on repeated eigenvalues and multiplicity.)
 
 **A consequence:** 0 is an eigenvalue of $A$ exactly when $\det A = 0$, because the product of the eigenvalues equals the determinant.
+
+**Triangular matrices.** The eigenvalues of a triangular matrix are its diagonal entries. $A - \lambda I$ is triangular too, so its determinant is the [product of its diagonal](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/), which is 0 exactly when $\lambda$ equals some $a_{ii}$. For example, the matrix with rows $(2, 1)$ and $(0, 3)$ has eigenvalues 2 and 3.
+
+**Powers and the inverse.** If $Ax = \lambda x$, then $A^2x = A(\lambda x) = \lambda^2 x$, and in the same way $A^k x = \lambda^k x$ for every whole number $k \geq 1$. When $A$ has an inverse, multiplying $Ax = \lambda x$ by $A^{-1}$ gives $A^{-1}x = \tfrac{1}{\lambda}x$ ($\lambda$ is not 0, because $\det A \neq 0$). In each case $x$ is still an eigenvector, with a new eigenvalue.
 
 ## The procedure
 
@@ -678,6 +682,7 @@ Returning to the broader picture: for a small matrix you can find eigenvectors b
 - **Eigenvalues** are roots of $|A - \lambda I| = 0$. The reason: $(A - \lambda I)x = 0$ has a non-zero solution only when $A - \lambda I$ is singular, determinant 0.
 - **2 by 2:** $\lambda^2 - \operatorname{tr}(A)\lambda + \det A = 0$.
 - **Every square matrix:** eigenvalues add up to the trace, multiply to the determinant (repeats counted, complex ones included).
+- **Triangular matrix:** the eigenvalues are the diagonal entries. If $Ax = \lambda x$, then $x$ is also an eigenvector of $A^k$, with eigenvalue $\lambda^k$, and of $A^{-1}$ when it exists, with $1/\lambda$.
 - **Procedure:** form $A - \lambda I$, set determinant to 0, solve for $\lambda$ largest first, solve $(A - \lambda I)x = 0$ for each. Any non-zero multiple of an eigenvector is one too.
 - **Eigenspace** $E_\lambda$: the null space of $A - \lambda I$ (the eigenvectors and 0).
 - A real matrix can have complex eigenvalues. The 90-degree rotation has no real one.

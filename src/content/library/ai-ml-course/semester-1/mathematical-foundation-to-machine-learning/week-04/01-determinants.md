@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The determinant: minors, cofactors and expansion"
+title: "The determinant: minors, cofactors and expansion"
 date: 2026-11-22
 description: "What the determinant measures, how minors and cofactors break it into smaller pieces, and the cofactor expansion that computes it."
 ---

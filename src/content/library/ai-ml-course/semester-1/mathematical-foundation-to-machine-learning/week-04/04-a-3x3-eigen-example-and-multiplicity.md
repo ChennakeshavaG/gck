@@ -1,5 +1,5 @@
 ---
-title: "[Draft] A 3 by 3 example, and algebraic and geometric multiplicity"
+title: "A 3 by 3 example, and algebraic and geometric multiplicity"
 date: 2026-11-22
 description: "Finding the eigenvalues and eigenvectors of a 3 by 3 symmetric matrix, and understanding why a repeated eigenvalue can have fewer independent eigenvectors than expected."
 ---

@@ -263,7 +263,7 @@ link back to those posts.
 | LU decomposition (LU factorization) | Writing a square matrix as a lower triangular matrix times an upper triangular one; it needs elimination without row swaps, and with swaps gathered in P it becomes PA = LU | A = LU | mfml/week-03/07-elementary-matrices-and-lu |
 | forward substitution | Solving a lower triangular system from the top row down |  | mfml/week-03/07-elementary-matrices-and-lu |
 | matrix decomposition (factorization) | Writing a matrix as a product of simpler matrices |  | mfml/week-04/01-determinants |
-| Cholesky decomposition | A symmetric positive definite matrix written as a lower triangular matrix times its transpose | A = L L^T | mfml/week-04/06-the-cholesky-decomposition |
+| Cholesky decomposition, Cholesky factor | A symmetric positive definite matrix written as a lower triangular matrix times its transpose; that lower triangular matrix L, with a positive diagonal | A = L L^T | mfml/week-04/06-the-cholesky-decomposition |
 | determinant | One number from a square matrix; not 0 exactly when the matrix has an inverse; in 2 by 2, the signed area its columns span (the 2 by 2 case, ad - bc, first in mfml/week-01/11-the-inverse-by-gauss-jordan) | det(A), \|A\| | mfml/week-04/01-determinants |
 | minor, cofactor | The determinant left after deleting row i and column j; the minor with the sign (-1)^(i+j) | M_ij, C_ij | mfml/week-04/01-determinants |
 | cofactor expansion | A determinant as the sum of each entry of one row times its cofactor |  | mfml/week-04/01-determinants |
@@ -291,6 +291,7 @@ link back to those posts.
 | Eckart-Young theorem | No matrix of rank at most k is closer to A in the spectral norm than its rank-k approximation; the gap is sigma_(k+1) |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
 | power iteration | Multiplying a vector by A^T A and rescaling, again and again, until it points along the first right singular vector |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
 | Frobenius norm | The square root of the sum of the squares of all entries of a matrix |  | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
+| spectral decomposition | A real symmetric matrix written as a sum of rank-one layers, one for each orthonormal eigenvector, scaled by its eigenvalue | A = lambda_1 p_1 p_1^T + ... + lambda_n p_n p_n^T | mfml/week-05/05-low-rank-approximation-and-the-spectral-norm |
 | derivative | The slope of the tangent to a curve at a point: the value the chord slope approaches as the gap h shrinks to 0 | f'(x), df/dx | mfml/week-06/01-the-derivative-and-its-rules |
 | limit | The value an expression gets as close to as wanted when h is close enough to 0 | lim h -> 0 | mfml/week-06/01-the-derivative-and-its-rules |
 | chord, tangent | The straight line through two points of a curve; the line that touches the curve at one point and runs in its direction there |  | mfml/week-06/01-the-derivative-and-its-rules |

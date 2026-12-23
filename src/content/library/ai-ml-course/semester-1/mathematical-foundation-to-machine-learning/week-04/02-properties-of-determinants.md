@@ -1,7 +1,7 @@
 ---
-title: "[Draft] What row operations do to a determinant, and full rank"
+title: "What row operations do to a determinant, and full rank"
 date: 2026-11-22
-description: "How each row operation changes (or preserves) a determinant, and why a square matrix has full rank exactly when its determinant is not zero."
+description: "How each row operation changes (or preserves) a determinant, why a square matrix has full rank exactly when its determinant is not zero, and the determinant of a product, an inverse and a multiple."
 ---
 
 Computing a [determinant](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) by [expansion along a row](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) works, but it gets slow fast. Each entry spawns a smaller determinant, each of those spawns more, and the number of products grows like $n!$. For a 10 by 10 matrix that is over three million multiplications.
@@ -350,6 +350,55 @@ Since a square matrix [has an inverse exactly when its rank is $n$](/library/ai-
 
 Back to [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/): the closed form requires $\det(X^\top X) \neq 0$. If one column of the data (a feature) is a multiple of another, or a sum of multiples of others, then $\det(X^\top X) = 0$ and there is no inverse. It is the same kind of repetition as row 3 being row 1 plus row 2 above, except here it shows up in the columns of the data matrix.
 
+## The determinant of a product
+
+So far each rule has been about one matrix. There is also a rule for multiplying two of them. Take these two matrices and their product:
+
+$$
+\begin{aligned}
+A &= \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \quad
+B = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix} \\
+AB &= \begin{bmatrix} 4 & 5 \\ 10 & 11 \end{bmatrix}
+\end{aligned}
+$$
+
+The determinants are $\det A = 4 - 6 = -2$ and $\det B = 4 - 1 = 3$. For the product, $\det(AB) = 44 - 50 = -6$, which is $-2$ times $3$.
+
+**Rule.** For any two square matrices $A$ and $B$ of the same size:
+
+$$
+\det(AB) = \det A \cdot \det B
+$$
+
+The 2 by 2 picture shows why this is reasonable. Multiplying by $B$ scales every signed area by $\det B$, and multiplying by $A$ then scales the result by $\det A$. Doing both scales it by the product. The rule holds for every size, which is stated here without a full proof.
+
+**The inverse.** If $A$ has an inverse, then $A A^{-1} = I$. The identity $I$ is triangular with ones on its diagonal, so $\det I = 1$. The product rule gives $\det A \cdot \det(A^{-1}) = 1$, and therefore:
+
+$$
+\det(A^{-1}) = \frac{1}{\det A}
+$$
+
+Check it on the same $A$, using the [2 by 2 inverse formula](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/):
+
+$$
+\begin{aligned}
+A^{-1} &= \begin{bmatrix} -2 & 1 \\ \tfrac{3}{2} & -\tfrac{1}{2} \end{bmatrix} \\
+\det(A^{-1}) &= 1 - \tfrac{3}{2} = -\tfrac{1}{2}
+\end{aligned}
+$$
+
+This is $1/(-2)$, as the rule says.
+
+**A number times a matrix.** Multiplying an $n \times n$ matrix by $k$ multiplies every one of its $n$ rows by $k$. By the scaling rule, each row contributes one factor of $k$:
+
+$$
+\det(kA) = k^n \det A
+$$
+
+For example, $3A$ has rows $(3, 6)$ and $(9, 12)$, so its determinant is $36 - 54 = -18$. That is $3^2 \cdot (-2)$, not $3 \cdot (-2)$.
+
+There is no such rule for a sum. Here $A + B$ has rows $(3, 3)$ and $(4, 6)$, so $\det(A + B) = 18 - 12 = 6$, while $\det A + \det B = -2 + 3 = 1$.
+
 ## Symbols
 
 | Symbol | How to say it and what it means |
@@ -372,6 +421,7 @@ Back to [linear regression](/library/ai-ml-course/semester-1/introduction-to-mac
 - $\det A^\top = \det A$. The row rules hold for columns too, and expansion works down any column.
 - Triangular matrix: determinant is the product of the diagonal. Elimination to a triangle, counting swaps, is far faster than expansion for large matrices.
 - For an $n \times n$ matrix: rank $n$ if and only if $\det A \neq 0$. Then, and only then, the matrix has an inverse.
+- $\det(AB) = \det A \cdot \det B$, $\det(A^{-1}) = 1/\det A$, and $\det(kA) = k^n \det A$ for an $n \times n$ matrix. A sum has no such rule.
 
 ## Test yourself
 

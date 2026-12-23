@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The Cholesky decomposition"
+title: "The Cholesky decomposition"
 date: 2026-12-06
 description: "Factoring a symmetric positive definite matrix into a lower triangular matrix times its transpose."
 ---
