@@ -19,6 +19,8 @@ rebuilt from nothing. Push to GitHub regularly (allowed 2026-12-23). Deploy only
 
 **Order.** Each subject is its own line of work, one post at a time: MFML week pages, DNN, ISM, ML.
 While a post is being written and checked, the facts of the next are prepared.
+From 2026-12-23, several lines run in one subject at once: DNN at weeks 2 to 4 and 5 to 8; ML at
+weeks 1 to 4, 5 to 6 and 7 to 8; ISM at weeks 1 to 5 and 6 to 8. Never two agents on one post.
 
 **Decisions**
 
