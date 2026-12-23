@@ -26,3 +26,7 @@ first). Compare with the old version (`git show HEAD:src/content/B/POST.md`): no
 lost (facts, figures, demos, code, examples, questions). Fix `#anchor` links from other pages. The
 title has no `[Draft] ` and the post gets no `ai` line from you. In your report list every other file
 you changed, by path.
+
+A side result that should start closed ("Deeper"): `<details class="answers">`, then
+`<summary>Deeper: what it is about</summary>`, an empty line, the text, an empty line,
+`</details>`. Only `> **Answers.**` closes by itself; `> **Deeper.**` stays open.
