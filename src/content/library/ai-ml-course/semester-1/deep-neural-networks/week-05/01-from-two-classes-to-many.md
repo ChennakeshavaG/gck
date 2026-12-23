@@ -1,232 +1,356 @@
 ---
-title: "[Draft] From two classes to many: the multi-class model"
+title: "From two classes to many: the multi-class model"
 date: 2026-11-29
-description: "A classifier for K classes gives each class its own output neuron and its own column of weights, so one matrix product scores every class for every example at once. The labels become one-hot rows, and the model stays linear because each score is a weighted sum of the features."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Widening the binary classifier to K classes: one output neuron per class, the weight matrix, logits from a single matrix product, and why the boundaries stay straight."
 ---
 
-Binary classification picks one of two classes. Many tasks pick one of many: which digit a handwritten mark is, or which of 1000 kinds of object a photo shows. The multi-class model for these tasks is built from the binary one. It keeps the same training loop of data, model, loss and update, and widens the model from one output neuron to one neuron per class. The rest of this week finishes it: softmax turns the scores into probabilities, categorical cross-entropy measures how wrong they are, and one step of mini-batch stochastic gradient descent (SGD) is worked by hand on the matrices set up below.
+In an [earlier post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/) we built a classifier that picks one of two classes. Many real tasks need more than two. A handwritten mark could be any of the digits 0 through 9. A photo might show any of a thousand kinds of object. This post builds the model that handles all of them, starting from the binary classifier and widening it.
 
-## The binary model in one picture
+The idea is short: put one output neuron per class where the binary model has a single neuron, and train it with the same loop. The rest of this post fills in what that means for the matrices, the scores, and the decision boundaries. Later posts in this week cover [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) (turning scores into probabilities), [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) (measuring how wrong the predictions are), and [one mini-batch step worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) on the same matrices built here.
+
+## The binary model, quickly
+
+Every learning problem has [four parts](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/): data, model, objective, and learning algorithm. For two classes the pieces are:
+
+- **Data.** Labels are 0 or 1.
+- **Model.** One neuron. It computes a weighted sum $z = w^T x$, where the first input is a constant 1 so that $w_0$ acts as the bias. Then it applies the [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/): $\hat{y} = \sigma(z)$, which gives the probability of class 1.
+- **Objective.** [Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/):
+
+$$
+\begin{aligned}
+\ell = -[\, & y \log \hat{y} \\
+  &+ (1 - y) \log(1 - \hat{y})\,]
+\end{aligned}
+$$
+
+Here $y$ is the true label (0 or 1) and $\hat{y}$ is the predicted probability of class 1.
+
+- **Learning algorithm.** The gradient of the loss tells how to change each weight. An update applies the change, and the loop starts again: sample, predict, compute the gradient, update. The aim is to push $\hat{y}$ closer to $y$.
 
 ```figure
 cycle
-The binary model as a loop: sample examples, predict, measure the loss, update the weights, and go round again. The multi-class model is trained by the same loop. The model box, highlighted, is the part that changes most.
+The binary model as a loop: data, model, loss, update, then back to data.
 ```
 
-Week 4 built a classifier for two classes, labelled 0 and 1. Its model is one neuron. The neuron computes a weighted sum of the features, $z = w^T x$, with the constant 1 as the first input so that $w_0$ is the bias, and squeezes the sum with the sigmoid into $\hat{y} = \sigma(z)$, the probability of class 1 ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Its loss is binary cross-entropy ([Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)):
+There are [three ways to batch the updates](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/). Batch gradient descent averages the loss over all $N$ examples and makes one update. Stochastic gradient descent (SGD) makes one update per example, following a noisier path. Mini-batch gradient descent splits the data into batches of $B$ examples and averages the loss within each batch, using $\frac{1}{B}$ where full-batch uses $\frac{1}{N}$. With $N = 1{,}000$ and $B = 4$, there are $1{,}000 / 4 = 250$ mini-batches, so one pass over the data makes 250 updates.
 
-$$
-\ell = -\left[\, y \log \hat{y} + (1 - y) \log (1 - \hat{y}) \,\right]
-$$
+When features live on very different scales, gradient descent needs more steps to settle. [Scaling the features first](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) helps.
 
-Here $y$ is the true label and $\hat{y}$ the predicted probability of class 1. The gradient of the loss says how to change each weight, the update makes the change, and the loop runs again, each pass bringing $\hat{y}$ closer to $y$.
+A trained classifier is [judged](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) with accuracy, precision, recall, F1, and the confusion matrix. A [later post this week](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/) extends each of those measures to many classes.
 
-The loop can use three amounts of data per update ([Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/)). Batch gradient descent averages the loss over all $N$ training examples before each update. Stochastic gradient descent updates after every single example, so its path is noisier. Mini-batch gradient descent splits the data into batches of $B$ examples and updates after each batch, with the loss averaged over that batch: $1/B$ in front where batch gradient descent has $1/N$. With $N = 1000$ examples and $B = 4$ there are $1000 / 4 = 250$ mini-batches of 4 examples each, so one pass over the data makes 250 updates.
-
-Two more pieces carry over unchanged. Features on very different scales make the loss slow to settle, so they are scaled first ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). A trained classifier is judged with accuracy, precision, recall, F1 and the confusion matrix ([Judging a classifier](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/)), and [Scoring a multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/) extends each of them to many classes.
+The multi-class model uses the same loop. The model box changes most.
 
 ## What changes with K classes
 
-A multi-class classifier puts each example in exactly one of $K$ classes, with $K > 2$; when an example can carry several labels at once, the task is multi-label classification instead ([Three kinds of classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/#fig-kinds)). The classes are labelled $1, 2, \dots, K$, or $0, 1, \dots, K - 1$ when counting starts at 0; both are common.
+**Multi-class classification** means each example belongs to exactly one of $K$ classes, with $K > 2$. (An example that can carry several labels at once is multi-label classification, a [different task](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/#fig-kinds).) The labels are $1, 2, \dots, K$, or $0, 1, \dots, K - 1$ when counting starts at zero. Both conventions are common. This post numbers from 1, except for digit recognition, where the classes are named 0 to 9.
 
-The model answers with a probability for every class. With two classes one number was enough: if class 1 gets $\hat{y} = 0.6$, class 0 gets $1 - \hat{y} = 0.4$, because the two must add to 1. With $K$ classes the same rule covers all of them:
+With two classes, one number is enough. If class 1 gets $\hat{y} = 0.6$, class 0 gets $1 - 0.6 = 0.4$, because the two must add to 1. With $K$ classes, the model must output one probability per class, and the same rule applies across all of them:
 
 $$
 \sum_{k=1}^{K} P(y = k \mid x) = 1
 $$
 
-Here $P(y = k \mid x)$ is the probability that the label $y$ is class $k$, given the features $x$ of the example, and the sum runs over all $K$ classes. Each probability is also at least 0. These are the two conditions for a valid probability function ([Discrete probability distributions, and the expected value](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/)).
+$P(y = k \mid x)$ is the probability that the label $y$ is class $k$, given the features $x$. The sum runs over all $K$ classes. Each probability is also at least 0. These are the [two conditions for a valid probability function](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/): every value at least zero, and all values summing to one.
+
+For a handwritten digit, $K = 10$. The model produces ten probabilities. The prediction is the class with the largest probability. The rule that picks the largest is called argmax, and it comes with [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) in the next post.
 
 ```figure
 digit
-The probability a model gives each of the ten classes for one handwritten digit. The bars add to 100 percent. Class 7 has the tallest bar, so the model calls the mark a 7.
+Probabilities for one handwritten digit, one bar per class 0 to 9. Class 7 gets 50 percent and is the prediction.
 ```
 
-A handwritten digit is one of 0 to 9, so recognising digits has $K = 10$ classes. The model gives ten probabilities, and the prediction is the class with the largest one. The model in the figure is far from sure: it gives the 7 half of the total, and the 2 and the 9 get 15 percent each. The rule that picks the largest, argmax, comes with softmax in [Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/).
+This model is far from sure: class 7 gets half the probability, while classes 2 and 9 each get 15 percent.
+
+Here are a few tasks to give a sense of how multi-class problems look in practice:
 
 | Task | Input | Output: one of |
 | --- | --- | --- |
-| Handwritten digits (MNIST) | an image of $28 \times 28$ pixels | 10 digits, 0 to 9 |
-| Image classification (ImageNet) | a colour photo | 1000 object categories: cat, dog, car, plane and so on |
-| Text classification | a news article | topics: politics, sports, technology, entertainment, business |
-| Speech recognition | audio features | the phonemes of a language |
+| Digits | 28 by 28 pixel image | 10 digits |
+| Photos | colour photo | 1000 objects |
+| News articles | article text | 5 topics |
+| Speech | audio features | a few dozen phonemes |
 
-MNIST and ImageNet are public collections of labelled images, used to train and compare classifiers. A phoneme is one unit of sound; speech recognition labels each short stretch of audio with one of a language's few dozen phonemes. Telling which language a clip is spoken in is also a multi-class task, with one class per language.
+MNIST (handwritten digits) and ImageNet (photos) are public collections of labelled images, used to train and compare classifiers. The 1000-class version of ImageNet is the widely used one, with classes such as cat, dog, car and plane. The five news topics could be politics, sports, technology, entertainment and business. A phoneme is one unit of sound: speech recognition labels each short stretch of audio with one of a language's few dozen phonemes. Identifying which language a clip is spoken in is also multi-class, with one class per language.
 
 ## More classes, more boundaries
 
+A [decision boundary](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is the border between the region a classifier assigns to one class and the region it assigns to another. With two classes there is [one boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/). With more classes, there is one boundary for every pair of regions that touch.
+
 ```figure
 regions
-Three classes in the plane of two features. The highlighted boundaries split the plane into three regions, one per class. A linear model draws them as straight lines, which usually meet at one point, where all three scores are equal.
+Three classes in the plane of two features. Three straight boundaries meet at one point where all three scores are equal.
 ```
 
-A decision boundary is the border between the region a classifier calls one class and the region it calls another ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/); [From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/#binary-classification-class-1-class-0-and-a-cut-at-05)). Binary classification needs one boundary, between class 0 and class 1. Three classes need a boundary between every pair of regions that touch: here 1 and 2, 1 and 3, 2 and 3. A new point is given the class of the region it falls in.
+The figure shows three classes and three boundaries: between classes 1 and 2, between 1 and 3, and between 2 and 3. A new point is classified by the region it falls in. The boundary labelled $z_1 = z_2$ is the set of points where the scores of classes 1 and 2 are equal. Where those scores come from, and why the borders are straight, are explained later in this post.
 
-The more classes there are, the more borders the model has to place: ImageNet's 1000 classes need a great many, in a space with one axis for every pixel value. Why this model's borders are straight lines is explained under "Why it is still a linear model" below.
+More classes means more borders to place. ImageNet's 1000 classes create very many, in a space with one axis per pixel value.
 
 ## One output neuron per class
 
-A single output neuron gives one number. That was enough for two classes, because the probability of class 0 follows from the probability of class 1. With $K$ classes the model must give $K$ numbers, and it cannot pick a class until it has a number for every class: to say that class 7 is the most likely, it has to have scored the other nine as well. So the multi-class model has one output neuron per class, $K$ in all.
+One neuron gives one number. That is enough for two classes, because the other probability follows from the first. With $K$ classes, the model needs a score for every class before it can pick one: to call class 7 the most likely, the other nine must have been scored too. So there is one output neuron per class, $K$ in all.
 
 ```figure
 arch
-The multi-class model. Every input feeds every one of the K output neurons, highlighted, and each neuron gives one score, a logit. Softmax turns the K logits into K probabilities that add to 1.
+The multi-class model: inputs connected to K output neurons, their logits feeding into a softmax box, producing K probabilities.
 ```
 
-Each output neuron is the binary neuron without its sigmoid. It multiplies the inputs by its own weights and adds them, giving one score $z_k$ for class $k$. These scores are logits, the name week 4 gave the value a neuron computes before its activation ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). A logit can be any real number, negative or larger than 1, so the $K$ logits are not yet probabilities.
+Each output neuron works like the binary neuron without its sigmoid: it takes its own weights, multiplies them by the inputs, and adds up. The result is one score $z_k$ for class $k$. This score is called a **logit**, the [same name used in the binary model](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) for the value before the activation function.
 
-A function called softmax takes all $K$ logits at once and returns $K$ probabilities, each between 0 and 1, that add to 1. It takes the place of the sigmoid. It has to see all the logits together, because the probability of one class depends on how its score compares with the others. [Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) works it through. As in the binary model there is no hidden layer: the inputs feed the output neurons directly.
+A logit can be any real number, negative or above 1, so the $K$ logits are not yet probabilities. **Softmax** takes all $K$ logits together and returns $K$ probabilities, each between 0 and 1, adding to 1. It takes the place of the sigmoid. It needs all the logits at once because the probability of one class depends on how its score compares with every other score. Softmax is [worked out in the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/).
 
-## The data as matrices
+There is no hidden layer here: the inputs feed the output neurons directly, just as in the binary model.
 
-The examples are stacked as the rows of the design matrix $X$, the matrix week 3 built for regression ([All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/)): one row per example, one column per feature, and in front a column of ones that the bias multiplies.
+## The data as a matrix
+
+The [design matrix](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) $X$ holds one row per example and one column per feature, with a column of ones in front so the bias has something to multiply:
 
 $$
-X = \begin{bmatrix} 1 & x^{(1)}_1 & \cdots & x^{(1)}_d \\ \vdots & \vdots & \ddots & \vdots \\ 1 & x^{(N)}_1 & \cdots & x^{(N)}_d \end{bmatrix} \in \mathbb{R}^{N \times (d+1)}
+X = \begin{bmatrix}
+1 & x^{(1)}_1 & \cdots & x^{(1)}_d \\
+\vdots & \vdots & \ddots & \vdots \\
+1 & x^{(N)}_1 & \cdots & x^{(N)}_d
+\end{bmatrix}
 $$
 
-As in week 3, $N$ is the number of examples, $d$ the number of features, and $x^{(i)}_j$ feature $j$ of example $i$; $X$ has $N$ rows and $d + 1$ columns. Nothing about $X$ changes when there are more classes.
+Its size is $X \in \mathbb{R}^{N \times (d+1)}$: $N$ rows and $d + 1$ columns, all real numbers. $N$ is the number of examples, $d$ the number of features, and $x^{(i)}_j$ is feature $j$ of example $i$. Moving from two classes to many changes nothing in $X$.
 
-A small data set with three features and four examples, written straight into $X$ and $y$:
+Here is a small made-up data set with three features and four examples:
+
+| Example | $x_1, x_2, x_3$ | Class |
+| --- | --- | --- |
+| 1 | 1, 2, 3 | 1 |
+| 2 | 7, 8, 9 | 2 |
+| 3 | 10, 11, $-1$ | 3 |
+| 4 | 1, $-1$, 5 | 1 |
 
 ```figure
 data
-The four examples as the matrix X and the label vector y. X has the column of ones in front, so with three features it has four columns.
+The four examples as the matrix X, with the ones column highlighted, and the label vector y.
 ```
 
-With $N = 4$ and $d = 3$, $X$ is $4 \times (3 + 1) = 4 \times 4$. The labels form the vector $y = [1, 2, 3, 1]^T$, one class number per example; the $T$ (transpose) turns the printed row into a column.
+Here $N = 4$ and $d = 3$, so $X$ is $4 \times (3 + 1) = 4 \times 4$. The labels are $y = [1, 2, 3, 1]^T$, one class number per example. The $T$ stands for [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/): the row printed on the page actually represents a column.
 
 ## Labels as one-hot rows
 
-A class number per example, as in $y$ above, is called **integer encoding**, or label encoding. The model needs the labels in a second form. **One-hot encoding** writes the label of one example as a row of $K$ entries, with a 1 in the position of its class and 0 everywhere else ([Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/) used the same idea for input columns). The labels of all $N$ examples then form a matrix $Y \in \{0, 1\}^{N \times K}$: $N$ rows and $K$ columns, every entry 0 or 1.
+Writing labels as class numbers (1, 2, 3) is called **integer encoding**, also known as **label encoding**. It is compact, but it has a problem. **One-hot encoding** represents the label of one example as a row of $K$ entries: a 1 in the position of its class and a 0 everywhere else. This is the same idea used for [encoding input columns](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/).
+
+With $K = 4$: class 1 is $(1, 0, 0, 0)$, class 2 is $(0, 1, 0, 0)$, class 3 is $(0, 0, 1, 0)$, and class 4 is $(0, 0, 0, 1)$.
+
+Stacking all $N$ labels gives a matrix $Y \in \{0, 1\}^{N \times K}$, with $N$ rows and $K$ columns. Every entry is 0 or 1, and each row has exactly one 1.
+
+Suppose the labels are 3, 1, 2, 1, 3 and $K = 4$. What does column 4 look like?
 
 ```figure
 onehot
-The labels 3, 1, 2, 1, 3 with K = 4 classes. Each one-hot row has a single 1, in the column of its class. Column 4 is all zeros because none of these examples is in class 4.
+Five labels in integer form and as a one-hot matrix. Each row has a single 1 in the column of its class. Column 4 is all zeros.
 ```
 
-The number of columns is $K$, set by the problem, whichever classes the examples at hand happen to contain. For the four-example data set above, with $K = 3$:
+Column 4 is all zeros: none of these five examples belongs to class 4. The number of columns is $K$, set by the problem, regardless of which classes the examples at hand happen to contain.
+
+For the four-example data set, $K = 3$:
 
 $$
-Y = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \\ 1 & 0 & 0 \end{bmatrix}
+Y = \begin{bmatrix}
+1 & 0 & 0 \\
+0 & 1 & 0 \\
+0 & 0 & 1 \\
+1 & 0 & 0
+\end{bmatrix}
 $$
 
-There are three reasons for this form.
+Three reasons to prefer one-hot encoding:
 
-1. It puts no order on the classes. As numbers, class 3 looks larger than class 1, and class 2 looks like the average of the two. Classes such as cat, dog and tiger have no such order. In one-hot form every class is the same distance from every other.
-2. It has the same shape as the model's output. Softmax gives each example a row of $K$ probabilities that add to 1. A one-hot row is also $K$ numbers that add to 1: the probability distribution that puts everything on the true class. So the predictions $\hat{Y}$ and the labels $Y$ are both $N \times K$ matrices.
-3. Because the shapes match, comparing them is matrix arithmetic. The loss compares $\hat{Y}$ and $Y$ entry by entry ([Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)), and the training step uses the difference $\hat{Y} - Y$ directly ([One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)). A class number such as 3 cannot be subtracted from a row of probabilities in any useful way.
+1. **No false order.** As numbers, class 3 is larger than class 1 and class 2 is their average. But cat, dog, and tiger have no such order. One-hot encoding places every class at the same distance from every other.
 
-In Java terms, integer encoding is an enum constant's `ordinal()`, which brings an order the constants may not have, and a one-hot row is an `EnumSet` holding exactly one constant, stored as one bit per constant. Deep learning libraries convert labels to this form with one call, such as `tf.one_hot` in TensorFlow ([Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/)).
+2. **Same shape as the output.** Softmax produces a row of $K$ probabilities adding to 1 for each example. A one-hot row is also $K$ numbers adding to 1: it is the probability distribution that puts everything on the true class. The prediction matrix $\hat{Y}$ and the label matrix $Y$ are both $N \times K$.
+
+3. **Matrix arithmetic works directly.** The loss function compares $\hat{Y}$ and $Y$ entry by entry ([categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)). The training step uses $\hat{Y} - Y$ directly ([one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/)). A class number such as 3 minus a row of probabilities has no useful meaning.
+
+If you work in Java: integer encoding is like calling `ordinal()` on an enum constant, which brings an order the constants may not have. A one-hot row is like an `EnumSet` holding exactly one constant, stored internally as one bit per constant.
+
+Deep learning libraries turn class numbers into one-hot rows with one call, such as `tf.one_hot` in TensorFlow ([shown later this week](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/)).
 
 ## The weight matrix: one column per class
 
-Each output neuron has its own weights, one per input, the bias included. The weights of all $K$ neurons go into one matrix, one column per class:
+Each output neuron has its own weights, one per input (bias included). All $K$ neurons are stored in one matrix, one column per class:
 
 $$
-W = \begin{bmatrix} w_{0,1} & w_{0,2} & \cdots & w_{0,K} \\ w_{1,1} & w_{1,2} & \cdots & w_{1,K} \\ \vdots & \vdots & \ddots & \vdots \\ w_{d,1} & w_{d,2} & \cdots & w_{d,K} \end{bmatrix} \in \mathbb{R}^{(d+1) \times K}
+W = \begin{bmatrix}
+w_{0,1} & w_{0,2} & \cdots & w_{0,K} \\
+w_{1,1} & w_{1,2} & \cdots & w_{1,K} \\
+\vdots & \vdots & \ddots & \vdots \\
+w_{d,1} & w_{d,2} & \cdots & w_{d,K}
+\end{bmatrix}
 $$
 
-The weight $w_{j,k}$ multiplies input $j$ in the neuron of class $k$: the first index is the row (the input), the second the column (the class). Row 0 holds the biases of all $K$ classes, because input 0 is the constant 1. Column $k$, written $w_k$, holds every weight of the neuron of class $k$, which is that class's own linear model.
+Its size is $W \in \mathbb{R}^{(d+1) \times K}$. Each entry $w_{j,k}$ multiplies input $j$ in the neuron of class $k$: the first index is the row (input) and the second is the column (class). Row 0 holds the biases of all $K$ classes, because input 0 is the constant 1. Column $k$, written $w_k$, holds every weight of class $k$'s neuron, which amounts to that class's own [linear model](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/).
 
 ```figure
 columns
-A model with two features and three classes. Column 2 of W holds the three weights on the connections into z2, the neuron of class 2. Each connection is one weight, so the network has 9.
+Two features, three classes. Column 2 of the weight matrix is highlighted, along with the three connections into the second output neuron. Nine connections, nine weights.
 ```
 
-The binary model had one column of weights, the vector $w$. The multi-class model has $K$ such columns side by side. Every entry is learned, so the number of parameters is the size of $W$:
+The binary model has one column, the vector $w$. The multi-class model has $K$ columns side by side. Every entry is learned during training. The total number of parameters is:
 
 $$
 \text{parameters} = (d + 1) \times K
 $$
 
-The count multiplies because each of the $K$ neurons has $d + 1$ weights of its own. With $d = 2$ features and $K = 3$ classes, as in the figure, that is $3 \times 3 = 9$, one per connection. The four-example data set, with $d = 3$ and $K = 3$, needs $4 \times 3 = 12$. For handwritten digits, an image of $28 \times 28$ pixels gives $d = 784$ features, and with $K = 10$ classes $W$ holds $785 \times 10 = 7850$ weights.
+The product makes sense because each of the $K$ neurons has $d + 1$ weights of its own. For two features and three classes, that is $3 \times 3 = 9$, one per connection in the figure. For the four-example data set with $d = 3$ and $K = 3$, it is $4 \times 3 = 12$. For handwritten digits with $28 \times 28 = 784$ pixel features and $K = 10$ classes, it is $785 \times 10 = 7{,}850$.
 
 ## Logits: one product scores every class
 
-For one example, with its inputs in a column $x = [1, x_1, \dots, x_d]^T$, the logit of class $k$ is a weighted sum:
+For one example with inputs in a column $x = [1, x_1, \dots, x_d]^T$, the logit of class $k$ is:
 
 $$
-z_k = w_k^T x = w_{0,k} + w_{1,k} x_1 + w_{2,k} x_2 + \cdots + w_{d,k} x_d
+\begin{aligned}
+z_k &= w_k^T x \\
+    &= w_{0,k} + w_{1,k} x_1 \\
+    &\quad + \cdots + w_{d,k} x_d
+\end{aligned}
 $$
 
-All $K$ of them at once are one product, $z = W^T x$, a column of $K$ logits. Transposing $W$ turns its columns into rows, so row $k$ of $W^T$ meets $x$ and gives $z_k$. A small case with $d = 2$, $K = 3$, made-up weights, and one example with $x_1 = 2$ and $x_2 = 1$:
+All $K$ logits at once: $z = W^T x$, a column of $K$ values. The [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) is needed because the columns of $W$ become rows, so row $k$ of $W^T$ meets $x$ and produces $z_k$.
+
+**Worked example.** Take $d = 2$ features, $K = 3$ classes, and an input $x_1 = 2$, $x_2 = 1$, so $x = [1, 2, 1]^T$. With made-up weights:
 
 $$
-W = \begin{bmatrix} 0.5 & 0 & 0 \\ 1 & 0.5 & -1 \\ -1 & 1 & 0.5 \end{bmatrix}, \qquad \begin{aligned} z_1 &= 0.5 + 1 \cdot 2 - 1 \cdot 1 = 1.5 \\ z_2 &= 0 + 0.5 \cdot 2 + 1 \cdot 1 = 2 \\ z_3 &= 0 - 1 \cdot 2 + 0.5 \cdot 1 = -1.5 \end{aligned}
+W = \begin{bmatrix}
+0.5 & 0 & 0 \\
+1 & 0.5 & -1 \\
+-1 & 1 & 0.5
+\end{bmatrix}
 $$
 
-Each logit reads one column of $W$. The scores are $1.5$, $2$ and $-1.5$: one is negative and they add to 2, so they are not probabilities. Class 2 has the largest score, and softmax will keep it the largest.
+Each logit reads one column of $W$: the bias from row 0, then the two feature weights.
 
-For many examples, stacked as the rows of $X$, one product gives every logit of every example:
+$$
+\begin{aligned}
+z_1 &= 0.5 + 1 \cdot 2 \\
+    &\quad - 1 \cdot 1 = 1.5 \\
+z_2 &= 0 + 0.5 \cdot 2 \\
+    &\quad + 1 \cdot 1 = 2 \\
+z_3 &= 0 - 1 \cdot 2 \\
+    &\quad + 0.5 \cdot 1 = -1.5
+\end{aligned}
+$$
+
+The scores are 1.5, 2, and $-1.5$. One is negative, they sum to 2: these are not probabilities. Class 2 has the largest logit. Softmax will turn them into probabilities, and class 2 will stay the largest.
+
+When there are many examples, their rows sit in $X$ and the logits for all of them come from one matrix product:
 
 $$
 Z = XW \in \mathbb{R}^{N \times K}
 $$
 
+Row $i$ of $Z$ holds the $K$ logits of example $i$, the same as the single-example $z = W^T x$ but laid on its side. Entry $(i, k)$ is the dot product of row $i$ of $X$ with column $k$ of $W$: the score of class $k$ for example $i$.
+
 ```figure
 shapes
-The sizes in Z = XW for the four-example data set. Row 2 of X times column 3 of W gives one cell of Z: the logit of class 3 for example 2. The two inner sizes must match.
+Sizes for the four-example data set: a 4 by 4 matrix times a 4 by 3 matrix gives a 4 by 3 matrix. Row 2 of X and column 3 of W are highlighted, producing one cell of Z.
 ```
 
-Row $i$ of $Z$ holds the $K$ logits of example $i$: it is the $z = W^T x$ of that example, laid on its side. Entry $(i, k)$ is row $i$ of $X$ times column $k$ of $W$, the score of class $k$ for example $i$. The product only works because the inner sizes match: $X$ has $d + 1$ columns and $W$ has $d + 1$ rows. [One step of mini-batch SGD, by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/) fills these same matrices with numbers.
+The inner sizes must match: $X$ has $d + 1$ columns and $W$ has $d + 1$ rows. The same matrices filled with numbers appear in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand/).
 
 ## Why it is still a linear model
 
-The model is called linear because each logit is a weighted sum of the inputs, the same form as linear regression ([One neuron for regression: the model and its symbols](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/)). Softmax comes after the sums, and softmax is not a straight-line function, but its only job is to turn the scores into probabilities. It never changes which score is the largest, so the predicted class is the class with the largest logit.
+Each logit is a weighted sum of the inputs, the same form as [linear regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/). Softmax comes after the sums. Softmax itself is not linear, but its only job here is to turn scores into probabilities. It never changes which score is largest, so the predicted class is always the class with the largest logit.
 
-That is why the boundaries in the figure of three classes are straight. A point lies on the boundary between classes $i$ and $j$ where their two scores are equal, $z_i = z_j$:
+The boundary between classes $i$ and $j$ is the set of points where the two scores are equal and no other class scores higher:
 
 $$
-w_i^T x = w_j^T x \quad \Longleftrightarrow \quad (w_i - w_j)^T x = 0
+\begin{aligned}
+w_i^T x &= w_j^T x \\
+(w_i - w_j)^T x &= 0
+\end{aligned}
 $$
 
-The equation on the right is one linear equation in the features: a line when there are two features, a plane for three, and a hyperplane in general ([Linear equations: lines, planes and hyperplanes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/)). Each region is where one class's score beats all the others, so its edges are pieces of such lines. With three classes the three boundaries usually meet at one point, the point where all three scores are equal, as in the figure. When the classes lie in a row, the boundaries are two parallel lines instead, and nothing meets.
+This is one linear equation in the features, provided the two classes differ in at least one feature weight (otherwise there is no boundary between them). With two features, the boundary is a line. With three, it is a plane. In general, it is a [hyperplane](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/02-linear-equations-lines-planes-hyperplanes/). A region is the set of points where one class's score beats all others. Its edges are pieces of these lines, so they are straight.
 
-A picture with one boundary straight across the plane and a second boundary standing on it, a T, cannot come from this model. In a T, two boundaries lie on one line, say $z_1 = z_3$ and $z_2 = z_3$. Wherever both hold, $z_1 = z_2$ holds too, so by the equation above the third boundary is that same line, and it cannot stand across it. A shape close to a T is possible; an exact T is not.
+With three classes and two features, the three boundary lines usually meet at one point, where all three scores are equal, as in the figure above. If the classes happen to line up, the boundaries can be two parallel lines, and then nothing meets. An exact T shape, where one boundary runs straight across the plane and a second stands on it, is impossible: in a T, two boundaries lie on one line, say $z_1 = z_3$ and $z_2 = z_3$. Where both hold, $z_1 = z_2$ holds too, so the third boundary falls on the same line and cannot stand across it. A shape close to a T is possible.
 
-Straight boundaries are also the limit of this model. Classes that wrap around one another, or that sit in several separate patches, cannot be split by straight lines. For those, hidden layers with a nonlinear activation go between the inputs and the output neurons, so that the boundary can bend ([How hidden layers bend the boundary](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/)). Later weeks of this subject add them to the multi-class model.
+This is also the model's main limitation: when classes wrap around one another, or sit in several separate patches, straight boundaries cannot split them. The fix is [hidden layers with a nonlinear activation](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/05-hidden-layers-bend-the-boundary/) between the inputs and the output neurons, which let the boundary bend. Later weeks add them to the multi-class model.
 
-Week 1 described every learning problem by four components ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). Here they are for both kinds of classifier, with the activation, which is part of the model, given a row of its own:
+## Binary and multi-class side by side
 
-| Component | Binary | Multi-class |
+Every learning problem has [four parts](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/). The activation is part of the model, but it gets its own row here.
+
+| Part | Binary | Multi-class |
 | --- | --- | --- |
-| Data | labels 0 or 1 | labels 1 to $K$, as one-hot rows of $Y$ |
-| Model | one neuron, weight vector $w$ | $K$ neurons, no hidden layer, weight matrix $W$ |
+| Data | labels 0 or 1 | labels 1 to $K$, one-hot $Y$ |
+| Model | one neuron, vector $w$ | $K$ neurons, matrix $W$ |
 | Activation | sigmoid | softmax |
-| Objective | binary cross-entropy | categorical cross-entropy |
+| Objective | binary cross-entropy | cross-entropy over $K$ classes |
 | Learning algorithm | SGD, one example per update | mini-batch SGD |
+
+Neither model has a hidden layer. Cross-entropy over $K$ classes is what is called categorical cross-entropy. The last row is the choice made in these posts: either classifier can be trained with any of the three update rules, but mini-batch is steadier than one example at a time and cheaper per update than using all $N$.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $K$ | "capital K": the number of classes |
+| $k$ | "k": one class |
+| $N$, $B$ | "capital N", "capital B": examples in the data set, examples in one mini-batch |
+| $d$ | "d": the number of features |
+| $P(y = k \mid x)$ | "the probability that y is k, given x" |
+| $\sum_{k=1}^{K}$ | "the sum over k from 1 to K": add over all classes |
+| $X$ | "capital X": inputs of all examples, $N \times (d+1)$, ones in front |
+| $x^{(i)}_j$ | "x j of example i": feature $j$ of example $i$ |
+| $y$ | "y": the true label; for a whole data set, the column of class numbers |
+| $Y$, $\hat{Y}$ | "capital Y", "capital Y hat": one-hot labels, predicted probabilities, both $N \times K$ |
+| $W$ | "capital W": all weights, $(d+1) \times K$ |
+| $w_k$ | "w k": column $k$ of $W$, the weights of class $k$ |
+| $w_{j,k}$ | "w j k": weight of input $j$ for class $k$ |
+| $z_k$ | "z k": the logit, or score, of class $k$ |
+| $Z$ | "capital Z": all logits, $N \times K$ |
+| $\hat{y}_k$ | "y hat k": predicted probability of class $k$ |
 
 ## What to remember
 
-- A multi-class classifier puts each example in exactly one of $K > 2$ classes and gives a probability for every class. The $K$ probabilities add to 1, and the prediction is the class with the largest.
-- It has one output neuron per class. Each neuron computes a logit $z_k$, a weighted sum of the inputs, and softmax turns the $K$ logits into probabilities.
-- The data is the design matrix $X$, $N \times (d+1)$, with a column of ones for the bias. The labels are a vector of class numbers $y$ or, for computation, a one-hot matrix $Y$, $N \times K$, which has no false order and the same shape as the output.
-- The weight matrix $W$ is $(d+1) \times K$: row 0 holds the biases and column $k$ the weights of class $k$. The model has $(d+1) \times K$ parameters.
-- One example gives $z = W^T x$; many examples give $Z = XW$, one row of $K$ logits per example.
-- The model is linear: the boundary between two classes is where their logits are equal, a straight line, plane or hyperplane.
+- Multi-class means exactly one of $K > 2$ classes. The model outputs one probability per class, they add to 1, and the prediction is the largest.
+- One output neuron per class. Each gives a logit $z_k$, a weighted sum of the inputs. Softmax turns the $K$ logits into probabilities.
+- $X$ is $N \times (d+1)$, with ones for the bias. Labels can be class numbers $y$ or one-hot $Y$, which is $N \times K$. One-hot avoids a false order and matches the shape of the output.
+- $W$ is $(d+1) \times K$. Row 0 holds biases, column $k$ holds the weights of class $k$. There are $(d+1) \times K$ parameters in all.
+- One example: $z = W^T x$. Many examples: $Z = XW$, one row of $K$ logits per example.
+- This is a linear model. The boundary between two classes lies where their logits are equal: a line, plane, or hyperplane.
 
 ## Test yourself
 
 1. The Iris data set has 4 features and 3 kinds of flower. How many parameters does the multi-class linear model have? How many would a binary model on the same features have?
-2. Write the one-hot matrix for the labels 2, 5, 1 when $K = 5$.
-3. A model gives the logits $(2.0, -1.0, 0.5)$ for one example. Which class does it predict? Are these numbers probabilities?
-4. A mini-batch holds 32 images of 784 pixels each, and there are 10 classes. Give the sizes of $X_B$ (with its column of ones), $W$ and $Z_B = X_B W$.
-5. Which fits each case, binary, multi-class or multi-label classification? (a) Which of 12 kinds of fruit a photo shows. (b) Every topic a news article touches. (c) Whether a sign-in attempt is suspicious.
-6. Someone keeps the labels as the numbers 1, 2 and 3 and trains a model with one output to predict them, as in regression. Give two things that go wrong.
-7. Draw the model for $d = 2$ and $K = 3$ from memory. Count the connections, and mark the weights that make up column 1 of $W$.
-8. From week 4: a binary model gives $\hat{y} = 0.7$. What probability does class 0 get, and why is one output neuron enough for two classes?
+
+2. Write the one-hot matrix for the labels 2, 5, 1 with $K = 5$.
+
+3. The logits for one example are $(2.0, -1.0, 0.5)$. Which class is predicted? Are these probabilities?
+
+4. A mini-batch has 32 images, each with 784 pixels, and there are 10 classes. What are the sizes of $X_B$ (the batch's rows of the design matrix, with the ones column), $W$, and $Z_B = X_B W$?
+
+5. Binary, multi-class, or multi-label? (a) Which of 12 kinds of fruit a photo shows. (b) Every topic a news article touches. (c) Whether a sign-in attempt is suspicious.
+
+6. Suppose labels are kept as the numbers 1, 2, 3 and a model with one output is trained to predict them directly, as in regression. Name two things that go wrong.
+
+7. Draw from memory the model for $d = 2$ and $K = 3$. Count the connections. Mark the weights of column 1 of $W$.
+
+8. From the binary model: if $\hat{y} = 0.7$, what is the probability of class 0? Why is one output neuron enough for two classes?
 
 > **Answers.**
 >
-> 1. $(4 + 1) \times 3 = 15$. A binary model has one neuron with $4 + 1 = 5$ weights.
-> 2. Three rows of five entries: $(0, 1, 0, 0, 0)$, $(0, 0, 0, 0, 1)$ and $(1, 0, 0, 0, 0)$.
-> 3. Class 1, which has the largest logit. They are not probabilities: one is negative, and they add to 1.5, not 1. Softmax turns them into probabilities and keeps class 1 the largest.
-> 4. $X_B$ is $32 \times 785$, $W$ is $785 \times 10$, and $Z_B$ is $32 \times 10$: one row of 10 logits per image.
-> 5. (a) Multi-class: exactly one of 12. (b) Multi-label: an article can be about sports and business at once. (c) Binary.
-> 6. The numbers put an order on the classes that is not there: an output of 2 sits between 1 and 3, so the model is pushed to treat class 2 as a middle ground, and an error that mixes up classes 1 and 3 costs more than one that mixes up 1 and 2. A single output also gives no probability for each class, so the model cannot say how sure it is.
-> 7. Three input nodes (1, $x_1$, $x_2$), three output neurons, and $3 \times 3 = 9$ connections. Column 1 holds the weights on the three connections into $z_1$: $w_{0,1}$ from the 1, $w_{1,1}$ from $x_1$ and $w_{2,1}$ from $x_2$.
-> 8. $1 - 0.7 = 0.3$. The two probabilities must add to 1, so one number fixes both, and one neuron can give it.
+> 1. $(4 + 1) \times 3 = 15$ parameters. A binary model on the same features has one neuron: $4 + 1 = 5$ parameters.
+>
+> 2. Three rows of five entries: $(0, 1, 0, 0, 0)$, $(0, 0, 0, 0, 1)$, $(1, 0, 0, 0, 0)$.
+>
+> 3. Class 1, because it has the largest logit. They are not probabilities: one is negative, and the sum is 1.5, not 1. Softmax turns them into probabilities, and class 1 stays the largest.
+>
+> 4. $X_B$ is $32 \times 785$, $W$ is $785 \times 10$, $Z_B$ is $32 \times 10$: one row of 10 logits per image.
+>
+> 5. (a) Multi-class: exactly one of 12. (b) Multi-label: an article can be about sports and business at once. (c) Binary: suspicious or not.
+>
+> 6. First, a false order: the output 2 sits between 1 and 3, so class 2 becomes a middle ground, and confusing classes 1 and 3 costs more than confusing 1 and 2 (squared error 4 versus 1). Second, there is no probability per class, so the model cannot say how sure it is.
+>
+> 7. Three input nodes (1, $x_1$, $x_2$), three output neurons ($z_1$, $z_2$, $z_3$), $3 \times 3 = 9$ connections. Column 1 of $W$ sits on the three connections into $z_1$: $w_{0,1}$ from the 1, $w_{1,1}$ from $x_1$, $w_{2,1}$ from $x_2$.
+>
+> 8. $1 - 0.7 = 0.3$. The two probabilities must add to 1, so one number fixes both, and one neuron is enough to give it.
 
 ## Figures
 
