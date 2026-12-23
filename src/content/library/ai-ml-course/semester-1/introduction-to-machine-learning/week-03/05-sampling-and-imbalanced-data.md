@@ -1,35 +1,38 @@
 ---
-title: "[Draft] Sampling, and imbalanced data"
+title: "Sampling, and imbalanced data"
 date: 2026-11-14
-description: "How to pick a part of a large data set that still shows what the whole shows, four ways to pick it, and how to change the mix of the training rows when one class is rare."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Choosing which rows to work with, and what to do when one class is far rarer than another."
 ---
 
-Data pre-processing works on the columns of a table and on its rows ([Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/)). Two jobs concern the rows. **Instance selection** is choosing which rows to work with; a row is also called an instance. When one class is rare, the mix of classes among the training rows is also changed on purpose, so that a model can learn the rare class.
+[Data pre-processing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/) works on columns and on rows. Two of the jobs on rows come up together often enough to share a post: choosing a part of the data to work with when the full set is too large, and changing the mix of training rows on purpose when one class is rare.
 
-In statistics a **sample** is a set of rows picked from a larger data set, as in [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). Weeks 1 and 2 also called one row a sample; below, one row is always called a row.
+The first job is called **instance selection**: choosing which rows to work with. An instance is another word for a row. A **sample** is a set of rows picked from a larger data set, the same idea as the [population and sample](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) from week 1. Some earlier posts also call a single row "a sample"; in this post, one row is always "a row."
 
 ## Why work on a sample
 
-A bank's card payments add millions of rows a day. Loading them all to look at the data, clean it or try a model can take hours where a sample takes minutes, so the work is done on a sample, and the whole data is used only where it is needed.
+A bank processes millions of card payments a day. Loading every one of them to look at, clean, or try a model on can take hours. A sample of those rows can take minutes.
 
-When the data is small, nothing is left out. A study of a rare disease may have a few hundred patients, and every one of them is used.
+The rule of thumb is simple: work on a sample, and use the whole data only where you need to. Small data is the exception. A study of a rare disease with a few hundred patients has no rows to spare, so every one is used.
 
-Splitting a data set into training, validation and test sets ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)) is also a way of choosing rows, so the methods below apply there too.
+Splitting data into [training, validation, and test sets](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) is also a way of choosing rows. The picking methods described below apply there too.
 
-## A sample must keep the shape of the data
+## What makes a sample representative
 
-A sample is **representative** when it has about the same properties as the full data, the properties that matter for the question being asked. A representative sample gives almost the same results as the full data, at a fraction of the cost.
+A sample is **representative** when it has about the same properties as the full data, for the properties that matter to the question being asked. When it is, results from the sample come out about the same as results from the full data, at a fraction of the cost.
 
-The figure below draws one data set, 8,000 points, and two random samples of it. Before looking at the top panel, try to count the shapes in the bottom one.
+Before looking at the top panel of the figure below, try counting how many distinct shapes you can find in the bottom panel alone, the one drawn from 500 points.
 
 ```figure
 shape
-The same pattern on the same scale. At 2000 points the six shapes are still clear; at 500 they break up into scattered dots.
+One data set drawn at three sizes on the same scale, with 8000, 2000, and 500 points.
 ```
 
-A quarter of the data is enough here, and a sixteenth is not. No fixed number of rows is always enough: a sample needs enough rows to show the smallest detail that matters for the question. Here the detail is the outline of each shape. A thinner shape, or a rarer group of rows, would need more.
+With all 8,000 points six shapes are clear. At 2,000 (a quarter of the data) they are still clear. At 500 (a sixteenth) the shapes break apart into scattered dots and are hard to count.
 
-The demo holds 8,000 points made the same way. Move the slider to choose how many of them are picked at random, and find the smallest sample in which you can still count all six shapes. "new sample" picks a different set of the same size.
+There is no fixed number of rows, and no fixed share, that is always enough. What you need is enough rows to show the smallest detail that matters for the question. Here the detail is the outline of each shape. A thinner shape, or a rarer group of rows, needs more rows to show up.
+
+The demo below draws 8,000 points in the same way as the figure, though they are not the identical points. Use the slider to change how many are picked at random, and press "new sample" to draw a different random set of the same size. Try finding the smallest sample in which all six shapes can still be counted, then press "new sample" several times at a small size and again at a large one.
 
 ```js canvas title="How many points keep the shapes" size=340x250 hide-code
 // The full data: 8,000 points. Half of them lie along six shapes (a U, an
@@ -175,6 +178,7 @@ addListener(window, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 function draw() {
   var n = sizes[step];
@@ -225,113 +229,205 @@ function draw() {
 draw();
 ```
 
-At 500 and below the pattern is lost, and each new sample of that size looks different. That change from one sample to the next is called **sampling noise**: a small sample shows the data with a random error, and a larger sample makes the error smaller.
+At 500 and below the pattern is usually lost, and each new sample looks noticeably different from the last.
 
-A sample can also be wrong in a way that more rows do not fix. If the process that picks the rows is flawed, the sample has **sampling bias**: it leans the same way every time, however large it is. A biased sample ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)) is the result.
+## Noise and bias in a sample
+
+That variation from one random sample to the next is called **sampling noise**. It is a random error: a small sample usually has a large one, and a larger random sample usually has a smaller one. The noise is reduced as the sample grows, but it never quite vanishes until every row is taken.
+
+**Sampling bias** is a different problem. It means the process that picks the rows is flawed, so samples lean the same way every time, however large they are. The result is a [biased sample](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/).
+
+More rows reduce noise. More rows picked the same flawed way do not remove bias. Only a better way of picking does.
 
 ```figure
 spread
-Each ring is the share of customers over 60 in one sample of a bank's customers. Small random samples scatter around the true share of 30 percent. Large random samples sit close to it. Large samples taken only from app sign-ups sit close together, far from it.
+Share of customers over 60 in 36 samples from a bank whose true share is 30 percent. Each ring is one sample.
 ```
 
-The flawed samples agree with one another, so they look trustworthy, and each is wrong by the same amount. More rows reduce sampling noise, and only a better way of picking the rows removes bias.
+Each ring in the figure is the share of customers over 60 in one sample, measured against a true share of 30 percent. Twelve random samples of 20 rows scatter widely, from about 15 to 50 percent. Twelve random samples of 500 rows sit close to the truth, roughly 27 to 32 percent. Twelve samples of 500 rows taken only from app sign-ups cluster tightly between about 13 and 17 percent, far from 30.
 
-## Four common ways to pick
+That third row is the trap. The flawed samples agree with one another, so they look trustworthy. They are all wrong by about the same amount, in the same direction.
 
-The figure shows the same 40 rows sampled four ways. Each way picks 8 rows, a fifth of the data.
+## Four common ways to pick rows
+
+There are other approaches, but four are especially common. The figure shows the same 40 rows sampled four ways, with 8 picked each time (a fifth of the rows). Filled circles are the rows that were picked.
 
 ```figure
 ways
-Filled rows are the ones picked. A box is a group of rows. Stratified sampling takes some rows from every group, and cluster sampling takes every row of a few groups.
+The same 40 rows sampled four ways, each picking 8 rows. Filled circles are picked rows. A box is a group of rows.
 ```
 
-**Random sampling** gives every row the same chance of being picked, and picks each row without regard to the others. It is the default, and it needs nothing known about the data. A small group can still come out too small or be missed by chance, which matters most when the group is the one being studied.
+### Random sampling
 
-**Systematic sampling** picks rows a fixed step apart. The step $k$ is the number of rows divided by the size of the sample: 40 rows and a sample of 8 give $k = 5$. The first row is picked at random among the first $k$, and then every row $k$ places further on. It needs only one pass over the rows in their stored order, which suits a large file or a stream. Tracing every hundredth request in a busy service is systematic sampling. It goes wrong when the data repeats with the same step: in daily sales records, one row per day, every 7th row falls on the same day of the week, and a sample of Mondays says little about Saturdays.
+In **random sampling** (also called simple random sampling), every row has the same chance of being picked, and every possible set of that size is equally likely. That second condition is what sets it apart: systematic sampling and proportional stratified sampling also give each row about the same chance, but they rule out most possible sets.
 
-**Stratified sampling** splits the rows into groups by a property known for every row, often the class, and then picks rows at random inside each group. The groups are called **strata** (one is a stratum). Taking the same share from every group is **proportional** stratified sampling, and it keeps each group's share of the data exactly. Taking the same number from every group does not. With 500 bananas and 20 apples, 3 of each puts apples at half the sample against 4 percent of the data. A fifth of each gives 100 bananas and 4 apples, the mix of the data. The stratified split of week 1 ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)) is this method used to split rows into training and test sets.
+Random sampling is the default. Nothing needs to be known about the data beforehand. What can go wrong is that a small group comes out too small, or is missed entirely, by chance. That matters most when the small group is the one being studied.
 
-Equal numbers from each group, or any shares unlike the data's, are used on purpose when a small group needs more rows than its share would give. Over sampling a rare class works this way.
+### Systematic sampling
 
-**Cluster sampling** uses groups that the rows already come in, such as days of records, bank branches or hospitals. It picks a few groups at random and keeps every row in them. It is cheap when rows are stored or collected by group: reading 30 whole days of logs is faster than reading scattered rows from a year. It works when each group is a mix like the whole data. It goes wrong when the groups differ from one another: if the days picked are all in December, the sample shows holiday shopping.
+In **systematic sampling**, rows are taken a fixed step apart. The step $k$ is the number of rows divided by the size of the sample. With 40 rows and a sample of 8, $k = 40 / 8 = 5$. The first row is picked at random among the first $k$ rows, and then every $k$-th row after it. With a random start of 3, the picks are rows 3, 8, 13, 18, and so on.
+
+One pass over the rows in stored order is all it takes, which suits a large file or a stream. If you have traced every hundredth request in a busy service, you have used systematic sampling.
+
+It goes wrong when the data repeats in a cycle, and the step equals the length of that cycle or a multiple of it. Daily sales with one row per day and no day missing: every 7th row gives the same day of the week. All Mondays says little about Saturdays.
+
+### Stratified sampling
+
+In **stratified sampling**, the rows are split into groups by a property known for every row, often the class. Then rows are picked at random inside every group. The groups are called **strata** (one is a stratum).
+
+When the same share is taken from every group, the method is **proportional**: each group's share of the data is kept, up to rounding to whole rows. Taking the same number from every group does not keep the shares, unless the groups happen to be the same size.
+
+A worked example shows the difference. Suppose a data set has 500 bananas and 20 apples.
+
+- Take 3 of each: apples are 3 of 6, half the sample. In the data they are 20 of 520, about 4 percent. The mix has changed.
+- Take a fifth of each: 100 bananas, 4 apples. Apples are 4 of 104, about 4 percent, the same mix as the data.
+
+A [stratified split](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) is this method used to split rows into training and test sets. Taking equal numbers, or other shares unlike the data's, is done on purpose when a small group needs more rows than its proportional share would give. Over sampling a rare class (described below) is one such case.
+
+### Cluster sampling
+
+In **cluster sampling**, the groups are ones the rows already come in: days of records, bank branches, hospitals. A few groups are picked at random, and every row in them is kept.
+
+It is cheap when rows are stored or collected by group: 30 whole days of logs are faster to read than the same number of rows scattered over a year. It works when each group is a mix much like the whole data. It goes wrong when groups differ from one another. If the picked days all fall in December, the sample shows holiday shopping.
+
+The key distinction: stratified sampling takes some rows from every group, while cluster sampling takes every row from some groups.
 
 ## When one class is rare
 
-**Class imbalance** means one class is far more common than another ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). Take 500 patient records in which 10 patients have a rare disease, the "yes" class, and 490 do not, the "no" class.
+**[Class imbalance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)** means one class is far more common than another. Take 500 patient records: 10 with a rare disease (class "yes"), 490 without (class "no"), a ratio of 49 to 1.
 
-A good sampling method does not change this. A proportional stratified sample of 200 rows holds 196 "no" and 4 "yes", the same 49 to 1 mix, because a representative sample copies the mix of the data. To train a model that can find the rare class, the mix of the training rows has to be changed on purpose.
+A good sampling method does not change this ratio. A proportional stratified sample of 200 would contain 196 "no" and 4 "yes", still 49 to 1. That is exactly the point: a representative sample copies the mix of the data.
 
-Suppose a training set has 200 rows: 198 "no" and 2 "yes". Before reading on, decide what a model trained on it is likely to learn.
+So, to train a model that can find the rare class, the mix of the training rows is often changed on purpose. But first, consider what happens if it is not changed.
+
+Suppose you have a training set of 200 rows: 198 "no" and 2 "yes." What is a model trained on these rows likely to learn?
 
 ```figure
 always
-Triangles are "no", squares are "yes". A model that always says "no" is right on 99 percent of these rows and finds neither of the two "yes" cases.
+198 no rows and 2 yes rows, with a model that always says no. Triangles are "no", squares are "yes".
 ```
 
-Answering "no" every time scores the majority-class baseline ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). Two "yes" rows are too few to learn what a "yes" case looks like, and a rule that picks them out lowers the error by only two rows, so a model trained on these rows tends to settle on "no".
+A model that always says "no" is right on 198 of 200 rows, an accuracy of 99 percent. It finds 0 of the 2 "yes" cases. This is the [majority-class baseline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): always predict the most common class. Training tends to settle there because two rows are too few to show what a "yes" case looks like, and finding both of them would remove only two mistakes in 200 rows, giving the training process little to gain. This is a tendency, not a certainty.
 
-So the classes are counted before any model is trained, and that stays easy on very large data. The class is a single column, and counting its values is a univariate look at one column, as a box plot is for a number column ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). In SQL it is one `GROUP BY`, which reads each row once. On terabytes spread over many machines, each machine counts its own rows and the counts are added.
+The practical lesson: count the classes before training any model. Even with very large data, terabytes worth, this is easy. The class is one column, and counting its values is a [univariate](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) look at one column alone, the same kind of single-column check a [box plot](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) is for a number column. A class column is counted, not box-plotted. In SQL it is one `GROUP BY` on the class column, reading each row once. Across many machines, each counts its own rows and the counts are added up.
 
 ## Under sampling and over sampling
 
-There are two ways to change the mix, and they are often used together.
+There are two common ways to change the class mix. They are often used together. The names are also written undersampling and oversampling.
 
 ```figure
 resample
-Each mark is 10 rows. Triangles are "no", squares are "yes". Under sampling leaves out most of the common class. Over sampling repeats the rare class until the classes are the same size: 48 of its 49 marks are copies.
+Under sampling and over sampling of 490 no rows and 10 yes rows, where each mark stands for 10 rows. Triangles are "no", squares are "yes". After over sampling, 48 of the 49 squares are copies.
 ```
 
-**Under sampling** keeps only some of the rows of the common class, picked at random, and all the rows of the rare class. In the figure, 50 of the 490 "no" rows are kept, so the training set has 50 "no" and 10 "yes", 5 to 1 in place of 49 to 1. The cost is 440 real rows not used, and what they show about the "no" class. It suits large data, where the common class has rows to spare.
+### Under sampling
 
-**Over sampling** gives the rare class more rows than its share. When a training set is drawn from a larger pool, the simplest way is to take a larger share of the rare class, as the under sampling above does by keeping all 10 "yes" rows. When every rare row is already in, rare rows are repeated, as in the figure. Copies add no new information: a model can learn the same 10 cases exactly and fail on the next real one, which is overfitting ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)).
+Some rows of the common class are kept, picked at random. All rows of the rare class are kept. In the figure, 50 of the 490 "no" rows are kept alongside all 10 "yes" rows, bringing the ratio from 49-to-1 down to 5-to-1.
 
-Both change only the training rows. The test rows keep the real mix, because the test score is meant to say how the model will do on real cases. [Week 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) lists other remedies too, among them giving mistakes on the rare class more weight in training, and judging the model by its recall on the rare class (the share of rare cases it finds), not by accuracy alone.
+The cost: 440 real rows go unused, and whatever they showed about "no" cases is lost. Under sampling suits large data, where the common class has rows to spare.
+
+### Over sampling
+
+The rare class is given more rows than its share of the data. The simplest approach, when the training set is drawn from a larger pool, is to take a larger share of the rare class than of the common one. The under sampling example above does this too, by keeping all 10 "yes" rows.
+
+When every rare row is already in the training set, rare rows are repeated. In the figure the 10 "yes" rows become 490: each appears 49 times, and 480 of them are copies. The two classes need not end up the same size.
+
+Copies add no new information. The risk is that the model learns those same 10 cases exactly and fails on the next real one. That is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/).
+
+### Only the training rows
+
+Both techniques change the training rows only. The test rows keep the real mix, because the test score is meant to say how the model does on real cases. The order matters: split first, then resample the training part. If you resample before splitting, copies of one row can land in both training and test sets, and inflate the score.
+
+There are [other remedies](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) for a rare class, among them:
+
+- Giving mistakes on the rare class more weight during training.
+- Judging the model by [recall](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) on the rare class, the share of real rare cases it finds, rather than by accuracy alone.
 
 ## Synthetic data
 
-**Synthetic data** is rows made by a program, not recorded from real cases, usually modelled on real rows. For over sampling, synthetic rows replace exact copies with new rows that resemble the rare class. One common method, called SMOTE (synthetic minority over-sampling technique), picks a rare row and one of its nearest rare neighbours, and makes a new row at a random point on the line between them.
+**Synthetic data** consists of rows made by a program, not recorded from real cases. The rows are usually modelled on real ones. For over sampling, synthetic rows that resemble the rare class take the place of exact copies.
+
+**SMOTE** (synthetic minority over-sampling technique) is a common method. Its basic form works with features that are numbers. The steps are:
+
+1. Pick a rare-class row.
+2. Pick one of its nearest rare-class [neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/).
+3. Place a new row at a random point on the straight line between the two.
+
+A small worked case makes this concrete. Suppose two rare rows are at $(2, 10)$ and $(4, 14)$. If the random fraction happens to be 0.25, each feature of the new row is computed the same way, as the first row's value plus 0.25 of the gap to the second row's:
+
+$$
+\begin{aligned}
+\text{first} &= 2 + 0.25 \times 2 = 2.5 \\
+\text{second} &= 10 + 0.25 \times 4 = 11
+\end{aligned}
+$$
+
+The new row is $(2.5, 11)$. Because the same fraction is used for every feature, the new point stays on the line between the two originals. Each feature of the new row falls between the two real values, so it is usually plausible without being a copy.
+
+SMOTE can still produce a case that never actually occurs: the line between two rare rows can cross a region where only the common class is found.
 
 ```figure
 synth
-Squares are the rare class. A copy adds a second row on the same spot. A synthetic row is new, and lies between two real rows of the rare class.
+Copying versus generating a synthetic row between two real rare-class rows. Squares are the rare class, triangles the common class.
 ```
 
-Each feature of the new row lies between the values of the two real rows, so a new row is plausible without being a copy. It can still be a case that never happens: the line between two rare rows can cross a region where only the common class is found.
+In the left panel, a copy sits on the same spot as an existing rare row. In the right panel, a new synthetic row sits on the line between two real rare rows.
 
-Synthetic data lacks much of the detail of real data: odd values, errors, and the links between features that no one wrote into the program that made it. So it is used with care:
+### Can synthetic data be trusted?
 
-- Do the baseline study, the first model and its scores, on real data only.
-- Compare the synthetic rows with real ones before trusting them: their ranges, their averages, and how the features vary together.
-- Score models only on real rows, never on synthetic ones, and keep the two kinds of row apart.
+Synthetic data usually lacks much of the detail of real data: odd values, errors, relationships between features that nobody wrote into the generating program. It should be used with care:
 
-Synthetic data is not safe to depend on in general. Its usual place is narrower: a workflow has been proved on real data, and a new idea needs data that does not exist yet, such as a new pattern in the features or a different class mix. How much imbalance to build in is chosen from the idea being tested, and given to the program that makes the data as a setting. Made-up test data in software is a close match: it can exercise a code path no real request has reached, and it proves nothing about real traffic.
+- The baseline study, meaning the first model and its scores, uses real data only.
+- Synthetic rows are compared with real ones before they are trusted: ranges, averages, how features vary together.
+- Models are scored on real rows only, never on synthetic ones.
+- Generated rows are marked as generated, and kept out of the validation and test data. SMOTE adds its rows to the training part on purpose.
+
+Synthetic data is not safe to depend on in general. Its usual narrow place is a workflow that has already been proved on real data, where a new idea needs data that does not exist yet: a new pattern in the features, or a different class mix. How much imbalance to build in is chosen from the idea being tested and given to the generating program as a setting.
+
+If you write software, synthetic data is like made-up test data. It can exercise a code path no real request has reached. It proves nothing about real traffic.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|---|---|
+| $k$ | "k", the step in systematic sampling: number of rows divided by size of the sample (not the $k$ of nearest neighbours) |
 
 ## What to remember
 
-- A sample is a set of rows picked from a larger data set. It is representative when it has about the same properties as the whole, and then it gives about the same results.
-- A sample needs enough rows to show the smallest detail that matters. Too few rows give sampling noise; a flawed way of picking gives sampling bias, which more rows do not fix.
-- Random: every row the same chance. Systematic: rows a fixed step apart, from a random start. Stratified: some rows from every group, proportional when the share is the same. Cluster: every row of a few whole groups.
-- A representative sample keeps class imbalance. Count the class column first; a model trained on 198 "no" and 2 "yes" is likely to say "no" every time.
-- Under sampling keeps fewer rows of the common class and loses information. Over sampling gives the rare class more rows; copies can lead to overfitting. Only the training rows are resampled.
-- Synthetic rows can over sample without copies. Score on real rows only, and keep a baseline on real data.
+- A sample is a set of rows from a larger data set. It is representative when it has about the same properties as the full data, for the properties that matter, so it gives about the same results.
+- You need enough rows for the smallest detail that matters. Too few rows: sampling noise. A flawed picking process: sampling bias, which is not fixed by more rows.
+- Random: every set of that size equally likely. Systematic: fixed step, random start. Stratified: some rows from every group, proportional when each group's share is the same. Cluster: every row of a few whole groups.
+- A representative sample keeps class imbalance. Count the class column first. With 198 "no" and 2 "yes", a model is likely to say "no" every time.
+- Under sampling: fewer common rows, information lost. Over sampling: more rare rows, copies can lead to overfitting. Both apply to training rows only, after the split.
+- Synthetic rows let you over sample without copies. Score on real rows only, and baseline on real data.
 
 ## Test yourself
 
-1. Name the method. (a) A survey picks 6 of a bank's 60 branches at random and asks every customer in them. (b) A log keeps every 100th request. (c) An analyst takes 10 percent of the customers in each age band.
-2. A table has 3,000 rows: 2,400 of class A and 600 of class B. How many of each are in a proportional stratified sample of 300 rows? What share of the sample is class B if 150 of each are taken?
-3. Two years of daily sales are sampled by taking every 7th row. What goes wrong, and what would you do instead?
-4. A data set has 1,000 rows, 20 of them "yes". The "no" rows are under sampled to 100. What is the new mix, and what does it cost? Are the test rows resampled too?
-5. From [week 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/): a model scores 99 percent accuracy on test rows in which 1 in 100 is "yes". What two numbers would you look at before trusting it?
-6. Draw from memory a grid of 20 rows in four groups of 5. Mark a stratified sample of 4 rows, and a cluster sample of 5.
+1. Name the method. (a) A survey picks 6 of a bank's 60 branches at random, then asks every customer in them. (b) A log keeps every 100th request. (c) An analyst takes 10 percent of the customers in each age band, at random.
+
+2. A table has 3,000 rows: 2,400 class A and 600 class B. How many of each class are in a proportional stratified sample of 300? What is the share of class B if 150 of each are taken instead?
+
+3. Two years of daily sales, one row per day. Every 7th row is taken. What goes wrong, and what should be done instead?
+
+4. A data set has 1,000 rows, 20 of them "yes." The "no" rows are under sampled to 100. What is the new mix, and what is the cost? Should the test rows be resampled too?
+
+5. A model scores 99 percent accuracy on test rows where 1 in 100 is "yes." Which two numbers should you [look at](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) before trusting that score?
+
+6. Draw from memory: 20 rows in four groups of 5. Mark a stratified sample of 4 rows, and a cluster sample of 5 rows.
 
 > **Answers.**
 >
-> 1. (a) Cluster sampling: whole branches, every customer in them. (b) Systematic sampling. (c) Proportional stratified sampling, with age bands as the strata.
-> 2. 240 of A and 60 of B, the 4 to 1 mix of the table. With 150 of each, class B is half the sample against a fifth of the data.
-> 3. Every 7th day falls on the same day of the week, so the sample holds only one weekday and misses the weekly pattern. Sample at random, or stratify by day of the week.
-> 4. 100 "no" and 20 "yes", 5 to 1 in place of 49 to 1. It costs the 880 "no" rows that are left out and what they show. The test rows are not resampled: they keep the real mix.
-> 5. The share of the most common class, here 99 percent, which "always no" scores; and the recall for "yes", the share of real "yes" cases the model finds.
-> 6. Stratified: one row, picked at random, from each of the four groups. Cluster: all 5 rows of one group, and none from the other three.
+> 1. (a) Cluster: whole branches are chosen, and every customer in them is included. (b) Systematic. (c) Proportional stratified, with strata defined by age band.
+>
+> 2. Proportional: 240 A and 60 B, keeping the 4-to-1 mix of the table. With 150 of each: class B is half the sample, against a fifth of the data.
+>
+> 3. The same day of the week is chosen every time, so only one weekday appears and the weekly pattern is missed. Sample at random instead, or stratify by day of the week.
+>
+> 4. 100 "no" and 20 "yes", a ratio of 5-to-1 in place of 49-to-1 (980 "no" to 20 "yes"). The cost is that 880 "no" rows are left out, along with what they show. Test rows are not resampled; they keep the real mix.
+>
+> 5. The share of the most common class, here 99 percent, which a model that always says "no" also scores. And recall for "yes": the share of real "yes" cases found.
+>
+> 6. Stratified: one row picked at random from each of the four groups, four rows total. Cluster: all 5 rows of one group, with none from the other three.
 
 ## Figures
 
