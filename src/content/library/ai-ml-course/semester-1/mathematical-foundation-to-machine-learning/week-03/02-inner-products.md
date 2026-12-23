@@ -1,35 +1,40 @@
 ---
 title: "[Draft] The dot product and inner products"
 date: 2026-11-21
-description: "How the dot product turns two vectors into one number, the three conditions that make any such product an inner product, how a symmetric positive definite matrix gives a new one, and how length comes from it."
+description: "Two vectors in, one number out: the dot product, the general idea of an inner product, and the matrix that connects them."
 ---
 
-An inner product takes two vectors and gives one number. The dot product is the one met at school, and machine learning uses it constantly: a linear model's prediction $\theta^\top x$ is the dot product of its weights with a row's features ([Linear regression: the line, the hypothesis and its parameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). An inner product gives a norm, the length of a vector from the [previous post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/), and from it come angles and projections.
+Two vectors go in, one number comes out. That operation, the dot product, is probably familiar from school maths. It is also the core arithmetic of machine learning: the prediction of a [linear model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) is the dot product $\theta^\top x$ of the model's weights $\theta$ (said "theta") and the features of one data row.
 
-## The dot product, worked
+This post works through the dot product in detail, then asks a broader question: what other ways of turning two vectors into a number give sensible lengths and angles? The answer is the inner product, a general idea of which the dot product is one example. An inner product gives a [norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/), so a length. It also gives [angles](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/) and projections.
 
-Before reading on, work out the dot product of $x = \hat i + \hat j$ and $y = \hat i - 2\hat j$. Here $\hat i$ and $\hat j$, said "i hat" and "j hat", are the unit vectors along the two axes ([What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)).
+## The dot product
 
-> **Answers.**
+Take two vectors, $x = \hat{i} + \hat{j}$ and $y = \hat{i} - 2\hat{j}$. Here $\hat{i}$ and $\hat{j}$ (said "i hat" and "j hat") are the [arrows of length 1 along the two axes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/). Before reading on, try this: what is $x \cdot y$?
+
+> **Answers.** Multiply out using the rules for the basis vectors. $\hat{i} \cdot \hat{i} = 1$ and $\hat{j} \cdot \hat{j} = 1$, because each has length 1. $\hat{i} \cdot \hat{j} = \hat{j} \cdot \hat{i} = 0$, because the axes are perpendicular. What survives is the $\hat{i}$ parts multiplied plus the $\hat{j}$ parts multiplied: $1 \cdot 1 + 1 \cdot (-2) = -1$.
 >
 > $$
 > \begin{aligned}
 > &x \cdot y \\
-> &= \hat i \cdot \hat i - 2\,\hat i \cdot \hat j + \hat j \cdot \hat i - 2\,\hat j \cdot \hat j \\
+> &= \hat i \cdot \hat i
+>   - 2\,\hat i \cdot \hat j \\
+> &\quad + \hat j \cdot \hat i
+>   - 2\,\hat j \cdot \hat j \\
 > &= 1 - 0 + 0 - 2 = -1
 > \end{aligned}
 > $$
->
-> The mixed products are 0 because the axes are perpendicular, and $\hat i \cdot \hat i = \hat j \cdot \hat j = 1$. What is left is the $\hat i$ parts multiplied, plus the $\hat j$ parts multiplied.
 
-The same vectors written as columns give the same number by matrix multiplication. $x^\top$, said "x transpose", is $x$ turned into a row ([the transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)), and a row times a column is one number.
+There is a neater way to reach the same number. Write the vectors as [columns](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) and use [matrix multiplication](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/). The notation $x^\top$ (said "x [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)") turns the column $x$ into a row. Then the [row times column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) rule gives one number: first entry with first entry, second with second, then add.
 
 ```figure
 xty
-The row x transpose times the column y: first entry with first entry, second with second, then add. The total, −1, is the dot product found above.
+The row x transpose times the column y: first with first, second with second, then add.
 ```
 
-The first form is the vector notation, $x \cdot y$; the second is the matrix notation, $x^\top y$. For any two vectors with the same number $n$ of entries:
+The row $x^\top = [1 \;\; 1]$ times the column $y = (1, -2)$ gives $1 \times 1 + 1 \times (-2) = -1$, the same answer. The two notations, $x \cdot y$ (vector notation) and $x^\top y$ (matrix notation), always give the same number.
+
+In general, for vectors $x$ and $y$ with the same number $n$ of entries:
 
 $$
 \begin{aligned}
@@ -39,11 +44,11 @@ x^\top y &= x_1 y_1 + x_2 y_2 \\
 \end{aligned}
 $$
 
-$x_i$ is entry $i$ of $x$, and $\sum_{i=1}^{n}$, said "the sum for i from 1 to n", adds the term after it for $i = 1, 2, \dots, n$. Vectors with different numbers of entries have no dot product.
+Here $x_i$ means entry $i$ of $x$, and $\sum_{i=1}^{n}$ (said "the sum for $i$ from 1 to $n$") means: take the term that follows it, evaluate it for $i = 1, 2, \dots, n$, and add the results. If $x$ and $y$ have different numbers of entries, the dot product is not defined.
 
 ## Why code uses the matrix form
 
-Algorithms write the dot product as $x^\top y$. In either notation it is one loop over the entries: $n$ multiplications and $n - 1$ additions.
+In algorithms the dot product is nearly always written $x^\top y$. Either notation leads to the same computation: one loop over the entries, $n$ multiplications and $n - 1$ additions. The notation itself saves no work.
 
 ```js
 // The dot product: one loop, one running sum.
@@ -56,61 +61,43 @@ function dot(x, y) {
 dot([1, 1], [1, -2]); // -1
 ```
 
-The gain of the matrix form is that many dot products become one matrix product: with the rows of a data set stacked in a matrix $X$, $X\theta$ is every row's prediction at once. Libraries run such products in compiled code that handles many entries per step, far faster than a hand-written loop; such code is called **vectorised**. $x^\top y$ comes back in nearly every later topic.
+The gain comes when you need many dot products at once. Stack the rows of a data set into a matrix $X$, and the single matrix product $X\theta$ gives the predictions for every row, one dot product per row. Libraries run such products in compiled code, processing many entries per step, far faster than a hand-written loop. Code written this way is called vectorised.
 
-## What makes an inner product
-
-The dot product is one way to multiply two vectors into a number; three conditions decide which other ways also give sensible lengths and angles. An operation that takes two vectors $x, y$ of a vector space $V$ and gives a real number, written $\langle x, y \rangle$ and said "the inner product of x and y", is an **inner product** when it is bilinear (the first two lines), symmetric (the third) and positive definite (the fourth):
-
-$$
-\begin{aligned}
-\langle \lambda x + \psi z, y \rangle &= \lambda \langle x, y \rangle \\
-&\quad + \psi \langle z, y \rangle \\
-\langle x, y \rangle &= \langle y, x \rangle \\
-\langle x, x \rangle &> 0 \ \text{ if } x \neq 0
-\end{aligned}
-$$
-
-$\lambda$ and $\psi$ (said "lambda" and "psi") are any real numbers, and $x, y, z$ any vectors of $V$.
-
-- **Bilinear** means linear in each slot while the other is held fixed: scaling a vector scales the result, and a sum splits into a sum. The line above shows the first slot; with symmetry the second follows. With the dot product, $(2,2) \cdot (1,-2) = -2$, which is $2 \times (-1)$.
-- **Symmetric** means the order does not matter. A symmetric matrix is one equal to its own transpose, $A^\top = A$; the two meet below.
-- **Positive definite** means a vector times itself is positive unless the vector is zero. The zero vector always gives 0, because bilinearity gives $\langle 0, 0 \rangle = 0 \cdot \langle 0, 0 \rangle$.
-
-A vector space together with an inner product, written $(V, \langle \cdot, \cdot \rangle)$, is an **inner product space**.
-
-With $e_1 = (1, 0)$ and $e_2 = (0, 1)$, the standard basis vectors of $\mathbb{R}^2$, each of these products breaks one condition and only that one:
-
-- $(x_1y_1)^2 + (x_2y_2)^2$ is not bilinear: doubling $x$ multiplies it by 4.
-- $x_1y_1 + x_1y_2 + x_2y_2$ is not symmetric: $\langle e_1, e_2 \rangle = 1$ but $\langle e_2, e_1 \rangle = 0$.
-- $x_1y_1 - x_2y_2$ is not positive definite: $\langle e_2, e_2 \rangle = -1$.
-
-A related word, **positive semi-definite**, allows $\langle x, x \rangle = 0$ for a non-zero $x$ ($\ge 0$ in place of $> 0$); that is not enough for an inner product, since a non-zero vector would then have length 0.
-
-Sort these products on $\mathbb{R}^2$: which are inner products? (a) $2x_1y_1 + 5x_2y_2$. (b) $x_1y_1 + x_2y_2 + 1$. (c) $x_1y_1$.
-
-> **Answers.**
->
-> (a) Yes: bilinear, symmetric, and $2x_1^2 + 5x_2^2 > 0$ unless $x = 0$. (b) No: doubling $x$ does not double it, so it is not bilinear. (c) No: it is not positive definite, since $\langle e_2, e_2 \rangle = 0$ with $e_2 \neq 0$.
+The notation $x^\top y$ returns in nearly every later topic.
 
 ## The dot product as a shadow
 
-Shine a light straight down onto the line through $x$: $y$ casts a shadow on that line, and $x^\top y$ is the length of $x$ times the length of that shadow.
+There is a geometric way to read $x^\top y$, for $x$ not the zero vector. Imagine light shining at right angles onto the line through $x$. The vector $y$ casts a shadow on that line, and $x^\top y$ equals the [L2](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) length of $x$ times the signed length of that shadow.
+
+The sign of the shadow is positive in the direction of $x$, negative behind the start of $x$, and zero when $y$ is [perpendicular](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/) to $x$.
 
 ```figure
 shadow
-Two pairs on the same scale. Left: the dot product, 4, is the length of x, √5 or about 2.24, times the shadow, 1.79. Right: the shadow falls behind the start of x, so the dot product is negative, −1.
+Two pairs on the same scale. Left: x is (2, 1) and y is (1, 2), shadow positive. Right: x is (1, 1) and y is (1, −2), shadow negative, behind the start of x.
 ```
 
-The shadow's length carries a sign: positive when it falls along $x$, negative when it falls behind, and zero when $y$ is perpendicular to $x$ (angles are the subject of [post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/)). The point where the shadow ends is the **projection** of $y$ on $x$:
+In the left pair, $x = (2, 1)$ and $y = (1, 2)$. The dot product is $x^\top y = 4$. The length of $x$ is $\sqrt{5}$ (about 2.24), and the shadow has length $4 / \sqrt{5}$ (about 1.79). In the right pair, $x = (1, 1)$ and $y = (1, -2)$. The dot product is $x^\top y = -1$. The length of $x$ is $\sqrt{2}$ (about 1.41), and the shadow has signed length $-1/\sqrt{2}$ (about $-0.71$), falling behind the start of $x$.
+
+### Projection
+
+The point where the shadow ends, expressed as a vector along the line of $x$, is the projection of $y$ on $x$. For $x \neq 0$:
 
 $$
-\operatorname{proj}_x y = \frac{x^\top y}{x^\top x}\, x
+\operatorname{proj}_x y
+  = \frac{x^\top y}{x^\top x}\, x
 $$
 
-$\operatorname{proj}_x y$, said "the projection of y on x", is a vector along $x$. For the left pair it is $\tfrac45(2, 1) = (1.6, 0.8)$. The picture holds because $y$ splits into its projection $p$ plus a drop $r$ that is perpendicular to $x$, so $x^\top r = 0$ and $x^\top y = x^\top p$. The proof of the Cauchy-Schwarz inequality ([post 03](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/)) and the Gram-Schmidt process ([post 06](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/)) both use this projection.
+The left side is said "the projection of $y$ on $x$". The fraction is a single number that scales $x$. For the left pair above, $x^\top y = 4$ and $x^\top x = 5$, so the projection is $\frac{4}{5}(2, 1) = (1.6, 0.8)$.
 
-In the demo, $x = (2, 1)$ stays fixed and $y$ moves: drag its orange tip, or tap a point to put it there. Find a place for $y$ where $x^\top y$ is 0, and one where it is negative.
+Why does this work? Split $y$ into two pieces: $y = p + r$, where $p$ is the projection (along the line of $x$) and $r$ is the leftover, which drops perpendicular to $x$, so $x^\top r = 0$. Then $x^\top y = x^\top p + x^\top r = x^\top p$. All the information the dot product carries about $y$ is in the shadow.
+
+For the left pair, $r = (1, 2) - (1.6, 0.8) = (-0.6, 1.2)$. Check: $x^\top r = 2(-0.6) + 1(1.2) = 0$.
+
+The projection appears again in the proof of the [Cauchy-Schwarz inequality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/) and in the [Gram-Schmidt process](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/).
+
+The demo below shows the shadow in action. The vector $x = (2, 1)$ is fixed (white). The orange vector $y$ starts at $(1, 2)$. Drag its tip, or tap a point to move it there (it moves in halves). The thick blue segment is the shadow, and below the plot you can read $x \cdot y$, the shadow length, and the projection.
+
+Try to find a position for $y$ where $x^\top y = 0$, and one where $x^\top y$ is negative.
 
 ```js canvas title="Move y and watch its shadow" size=340x380 hide-code
 // x = (2, 1) is fixed. The reader moves y by dragging its tip or by
@@ -237,99 +224,210 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
+> **Answers.** $x^\top y = 0$ at $(-1, 2)$ or $(1, -2)$, or any point where $2y_1 + y_2 = 0$. The shadow vanishes because $y$ is perpendicular to $x$. A negative value, for example $x^\top y = -1$, happens at $(-1, 1)$, or any point where $2y_1 + y_2 < 0$. The shadow falls behind the start of $x$.
+
+## What makes an inner product
+
+The dot product turns two vectors into a number with useful properties. The question behind the inner product is: which other operations do the same, giving sensible lengths and angles?
+
+An inner product is an operation that takes any two vectors $x$, $y$ from a [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) $V$ and returns a real number, written $\langle x, y \rangle$ (said "the inner product of $x$ and $y$"). It must satisfy three conditions:
+
+$$
+\begin{aligned}
+\langle \lambda x + \psi z, y \rangle
+  &= \lambda \langle x, y \rangle \\
+  &\quad + \psi \langle z, y \rangle \\
+\langle x, y \rangle
+  &= \langle y, x \rangle \\
+\langle x, x \rangle
+  &> 0 \ \text{ if } x \neq 0
+\end{aligned}
+$$
+
+Here $\lambda$ and $\psi$ (said "lambda" and "psi") are any real numbers, and $x$, $y$, $z$ are any vectors of $V$.
+
+**Bilinear** (the first two lines of the formula). The operation is linear in each of its two places while the other is held fixed. Scale a vector and the result scales by the same factor. A sum of vectors splits into a sum of inner products. The formula shows the first place only; the second place follows by symmetry.
+
+A concrete check with the dot product: $(1, 1) \cdot (1, -2) = -1$. Double the first vector: $(2, 2) \cdot (1, -2) = 2 - 4 = -2$, which is $2 \times (-1)$.
+
+**Symmetric** (the third line). Order does not matter. The word "symmetric" is also used for matrices: a symmetric matrix is a square matrix equal to its own [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), $A^\top = A$. The two uses meet later, in the matrix form of an inner product.
+
+**Positive definite** (the fourth line). Any vector except the zero vector, paired with itself, gives a number greater than 0. The zero vector with itself always gives 0, because bilinearity forces $\langle 0, 0 \rangle = 0 \cdot \langle 0, 0 \rangle = 0$. So $\langle x, x \rangle = 0$ only when $x = 0$.
+
+The dot product passes all three. It is positive definite because $x \cdot x$ is the sum of the squares of the entries, which is positive unless every entry is zero.
+
+An inner product space is a vector space together with a chosen inner product, written $(V, \langle \cdot, \cdot \rangle)$. The dots stand for the places where the two vectors go.
+
+### Products that fail one condition each
+
+Let $e_1 = (1, 0)$ and $e_2 = (0, 1)$ be the standard [basis](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) vectors of $\mathbb{R}^2$. Each of the three operations below breaks exactly one of the conditions while keeping the other two.
+
+**Not bilinear:** $(x_1 y_1)^2 + (x_2 y_2)^2$. Doubling $x$ multiplies the result by 4, not 2. It is symmetric and positive definite, but fails linearity.
+
+**Not symmetric:** $x_1 y_1 + x_1 y_2 + x_2 y_2$. Trying the basis vectors, $\langle e_1, e_2 \rangle = 1$ but $\langle e_2, e_1 \rangle = 0$. The order matters, so it is not symmetric.
+
+**Not positive definite:** $x_1 y_1 - x_2 y_2$. It gives $\langle e_2, e_2 \rangle = -1$, a negative value for a non-zero vector.
+
+A related term is positive semi-definite. It is the weaker condition $\langle x, x \rangle \ge 0$ for every $x$, which allows 0 for a non-zero vector. That is not enough for an inner product, because a non-zero vector could have length 0.
+
+Which of these are inner products on $\mathbb{R}^2$? (a) $2x_1 y_1 + 5x_2 y_2$. (b) $x_1 y_1 + x_2 y_2 + 1$. (c) $x_1 y_1$.
+
+> **Answers.** (a) Yes. It is bilinear, symmetric, and $2x_1^2 + 5x_2^2 > 0$ unless $x = 0$. (b) No. Doubling $x$ does not double the result, because of the $+ 1$. It is not bilinear. (c) No. $\langle e_2, e_2 \rangle = 0$ with $e_2 \neq 0$. It is not positive definite, only semi-definite.
+
 ## Coordinates in another basis
 
-An inner product can also be computed from coordinates in a basis other than the standard one. A refresher on coordinates ([Span, basis and dimension](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/)): in the standard basis, also called the canonical or ordered basis, the point $(2, 1)$ is
+The next section needs an inner product computed from coordinates in a basis other than the standard one, so a short reminder is in order.
+
+The [coordinates](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) of a vector are the multipliers of the basis vectors. In the standard basis (also called the canonical basis):
 
 $$
-\begin{bmatrix} 2 \\ 1 \end{bmatrix} = 2 \begin{bmatrix} 1 \\ 0 \end{bmatrix} + 1 \begin{bmatrix} 0 \\ 1 \end{bmatrix}
+\begin{bmatrix} 2 \\ 1 \end{bmatrix}
+  = 2 \begin{bmatrix} 1 \\ 0 \end{bmatrix}
+  + 1 \begin{bmatrix} 0 \\ 1 \end{bmatrix}
 $$
 
-and its coordinates are the multipliers: 2, the x coordinate, and 1, the y coordinate. Now take the basis $b_1 = (1, 1)$, $b_2 = (1, -1)$. It is a basis: neither vector is a multiple of the other, and two independent vectors span $\mathbb{R}^2$. Before looking, find the multipliers $c_1$ and $c_2$ with $(2, 1) = c_1 b_1 + c_2 b_2$.
+Here 2 is the $x$ coordinate and 1 is the $y$ coordinate. An ordered basis is a basis with its vectors taken in a fixed order, so the first coordinate always goes with the first vector.
+
+Now take a new basis: $b_1 = (1, 1)$ and $b_2 = (1, -1)$. This is a basis of $\mathbb{R}^2$ because neither is a multiple of the other (they are independent), and two independent vectors [span](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) $\mathbb{R}^2$.
+
+What are the numbers $c_1$, $c_2$ such that $(2, 1) = c_1 b_1 + c_2 b_2$?
 
 ```figure
 coordsa
-Matching the entries of c1 b1 + c2 b2 with (2, 1) gives two equations; adding them removes c2. On the plot, 3/2 of b1 and then 1/2 of b2 reach the point (2, 1).
+Finding coordinates of (2, 1) in the basis b1 = (1, 1), b2 = (1, −1). Match entries, add to cancel c2, then put back.
 ```
 
-In this basis the coordinates of $(2, 1)$ form the **coordinate vector** $\hat x = (\tfrac32, \tfrac12)$. This hat has nothing to do with the hat on $\hat i$.
+Matching entries gives two equations: $c_1 + c_2 = 2$ (first entries) and $c_1 - c_2 = 1$ (second entries). Add the two equations and $c_2$ cancels: $2c_1 = 3$, so $c_1 = \frac{3}{2}$. Put that back: $c_2 = 2 - \frac{3}{2} = \frac{1}{2}$. The figure shows the path: $\frac{3}{2}$ of $b_1$, then $\frac{1}{2}$ of $b_2$, arriving at $(2, 1)$.
+
+The coordinate vector is $\hat{x} = (\frac{3}{2}, \frac{1}{2})$ (said "x hat"). The hat here does not mean a unit vector; it means the coordinates of $x$ in the chosen basis.
 
 ## An inner product through a matrix
 
-With coordinates, an inner product can be written with a matrix in the middle:
+Every inner product can be written as a matrix product:
 
 $$
-\langle x, y \rangle = \hat x^\top A \hat y
+\langle x, y \rangle
+  = \hat x^\top A \hat y
 $$
 
-$\hat x$ and $\hat y$ are the coordinate vectors of $x$ and $y$ in a basis $b_1, \dots, b_n$, taken in that order (an ordered basis), and $A$ is a symmetric, positive definite matrix. Its entries are the inner products of the basis vectors, $a_{ij} = \langle b_i, b_j \rangle$, and bilinearity is what makes this work. For two vectors:
+Here $\hat{x}$ and $\hat{y}$ are the coordinate vectors of $x$ and $y$ in an ordered basis $b_1, \dots, b_n$ of $V$. The matrix $A$ is $n \times n$, symmetric, and positive definite. Its entries are the inner products of the basis vectors: $a_{ij} = \langle b_i, b_j \rangle$, the entry in row $i$, column $j$.
 
-$$
-\begin{aligned}
-\langle x, y \rangle &= \langle \hat x_1 b_1 + \hat x_2 b_2, \\
-&\qquad \hat y_1 b_1 + \hat y_2 b_2 \rangle \\
-&= \textstyle\sum_{i} \sum_{j} \hat x_i \hat y_j \langle b_i, b_j \rangle \\
-&= \hat x^\top A \hat y
-\end{aligned}
-$$
-
-For the dot product in the basis $(1, 1), (1, -1)$: $b_1 \cdot b_1 = 2$, $b_1 \cdot b_2 = 0$ and $b_2 \cdot b_2 = 2$, so $A = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}$. A check with $x = (2, 1)$ and $\hat x = (\tfrac32, \tfrac12)$:
+This is true for every inner product, in any basis with finitely many vectors. The reason is bilinearity. With two basis vectors, expand $x$ and $y$:
 
 $$
 \begin{aligned}
-\hat x^\top A \hat x &= 2 \cdot \tfrac94 + 2 \cdot \tfrac14 \\
-&= 5 = 2^2 + 1^2
+\langle x, y \rangle
+  &= \langle \hat x_1 b_1 + \hat x_2 b_2, \\
+  &\qquad \hat y_1 b_1 + \hat y_2 b_2 \rangle \\
+  &= \textstyle\sum_{i} \sum_{j}
+     \hat x_i \hat y_j \langle b_i, b_j \rangle \\
+  &= \hat x^\top A \hat y
 \end{aligned}
 $$
 
-In the standard basis $\hat x = x$ and $e_i \cdot e_j$ is 1 when $i = j$ and 0 otherwise, so $A = I$ and $\hat x^\top A \hat y = x^\top y$: the dot product is the case $A = I$. $I$ qualifies: it is symmetric, and $a^\top I a = a_1^2 + a_2^2 > 0$ for $a \neq 0$.
+The two sums take every $i$ with every $j$, giving four terms.
 
-The other way round, any symmetric positive definite matrix $A$ makes $\hat x^\top A \hat y$ an inner product: it is bilinear because matrix products are, symmetric because $A^\top = A$, and positive definite by the definition in the next section.
+### The dot product in the basis (1, 1), (1, -1)
 
-A matrix that is easy to reach for here is the basis vectors written as columns, $\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$. It is symmetric; the next section tests whether it is positive definite.
+For the dot product with $b_1 = (1, 1)$ and $b_2 = (1, -1)$, the basis vector inner products are $b_1 \cdot b_1 = 2$, $b_1 \cdot b_2 = 0$, and $b_2 \cdot b_2 = 2$. So:
+
+$$
+A = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}
+  = 2I
+$$
+
+A quick check with $x = (2, 1)$, whose coordinates are $\hat{x} = (\frac{3}{2}, \frac{1}{2})$:
+
+$$
+\begin{aligned}
+\hat x^\top A \hat x
+  &= 2 \cdot \tfrac{9}{4}
+   + 2 \cdot \tfrac{1}{4} \\
+  &= 5 = 2^2 + 1^2
+\end{aligned}
+$$
+
+This matches $x \cdot x = 5$, as it should.
+
+### The standard basis and the identity matrix
+
+In the standard basis, the coordinate vector is the vector itself: $\hat{x} = x$. The basis vector inner products are $e_i \cdot e_j = 1$ when $i = j$ and 0 otherwise, so the matrix for the dot product is $A = I$, the identity matrix, and $\hat{x}^\top A \hat{y}$ reduces to $x^\top y$.
+
+The identity matrix qualifies as symmetric and positive definite: $a^\top I a = a_1^2 + a_2^2 > 0$ for any non-zero $a$.
+
+### Going the other way
+
+With a basis fixed, the relationship works in reverse: any symmetric positive definite matrix $A$ makes $\hat{x}^\top A \hat{y}$ an inner product. It is bilinear because matrix products are. It is symmetric because $A^\top = A$. And it is positive definite by the matrix definition of that term, which comes next.
+
+There is a natural matrix to reach for when you have a basis: write the basis vectors as columns. For $b_1 = (1, 1)$ and $b_2 = (1, -1)$, that gives $\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, which is symmetric. But is it positive definite? That requires a test.
 
 ## Testing a matrix for positive definite
 
-A symmetric matrix $A$ is **positive definite** when $a^\top A a > 0$ for every non-zero vector $a$. To test it, write $a = (a_1, a_2)$, multiply out $a^\top A a$, and try to write the result as a sum of squares. Before the figure, guess whether the matrix of basis vectors passes. Step 1 is two row-into-column products; for the left matrix:
+A symmetric matrix $A$ is called positive definite when $a^\top A a > 0$ for every vector $a$ except the zero vector. (For $a = 0$ the value is always 0.)
+
+To test a $2 \times 2$ matrix, write $a = (a_1, a_2)$, multiply out $a^\top A a$, and try to express the result as a sum of squares.
+
+Does the matrix of basis vectors, $\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, pass?
+
+Here is the first step in full, two row-times-column products:
 
 $$
 \begin{aligned}
 &a^\top A a \\
-&= \begin{bmatrix} a_1 & a_2 \end{bmatrix} \begin{bmatrix} a_1 + a_2 \\ a_1 - a_2 \end{bmatrix} \\
-&= a_1(a_1 + a_2) + a_2(a_1 - a_2)
+&= \begin{bmatrix} a_1 & a_2 \end{bmatrix}
+   \begin{bmatrix} a_1 + a_2 \\
+                    a_1 - a_2 \end{bmatrix} \\
+&= a_1(a_1 + a_2) \\
+&\quad + a_2(a_1 - a_2)
 \end{aligned}
 $$
 
+The figure below works through all three steps for two matrices side by side.
+
 ```figure
 pdtest
-The same three steps on two symmetric matrices. The difference first shows in step 2: the left result has a square taken away, the right one only adds squares. At a = (0, 1) the left gives −1, so it fails.
+Testing two symmetric matrices for positive definiteness. Multiply out, rewrite as squares, and check.
 ```
 
-So the basis vectors written as columns give no inner product; in that basis the dot product's matrix is $2I$, found above. One vector with $a^\top A a \le 0$ is enough to show that a matrix is not positive definite. One vector with a positive result shows nothing: the test is about every non-zero $a$, which is why the squares are needed. For a $2 \times 2$ symmetric matrix there is a shortcut: it is positive definite exactly when its top left entry and its determinant are both positive. The left matrix has determinant $-2$, the right one $5$.
+For the left matrix $\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, multiplying out gives $a_1^2 + 2a_1 a_2 - a_2^2$. Recognising that $a_1^2 + 2a_1 a_2 + a_2^2 = (a_1 + a_2)^2$, the expression becomes $(a_1 + a_2)^2 - 2a_2^2$. At $a = (0, 1)$ this is $1 - 2 = -1$, which is negative. One non-zero vector with $a^\top A a \le 0$ is enough to show the matrix is not positive definite.
 
-Why does step 2 of the right column prove that the value is positive for every non-zero $a$?
+For the right matrix $\begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$, multiplying out gives $2a_1^2 + 2a_1 a_2 + 3a_2^2$. One $a_1^2$, the $2a_1 a_2$, and one $a_2^2$ form the whole square $(a_1 + a_2)^2$. What remains is $a_1^2 + 2a_2^2$, giving the expression $(a_1 + a_2)^2 + a_1^2 + 2a_2^2$. At $a = (0, 1)$ this is $1 + 0 + 2 = 3$, and because only squares are added, it passes for every non-zero $a$ (the question at the end of this section asks why).
 
-> **Answers.**
->
-> A square is never negative, so the sum is at least 0. It is 0 only if every square is 0, which needs $a_1 = 0$ and $a_2 = 0$. So any non-zero $a$ gives a positive value.
+One vector giving a positive value proves nothing: the claim is about every non-zero $a$. That is why a proof has to cover every vector, as the sum of squares does, while a single failing vector is enough to disprove it.
+
+The result: writing the basis vectors as columns does not give a positive definite matrix here, so it does not define an inner product. The correct matrix for the dot product in this basis is $2I$, found above.
+
+There is a shortcut for symmetric $2 \times 2$ matrices: positive definite exactly when the top-left entry and the determinant are both positive. For the left matrix the determinant is $-2$ (fails). For the right the determinant is $5$ and the top-left entry is $2$ (passes).
+
+Why does the sum of squares in the right column prove the value is positive for every non-zero $a$?
+
+> **Answers.** A square is never negative, so the sum is at least 0. It is 0 only when every square is 0: $a_1^2 = 0$ and $2a_2^2 = 0$ require $a_1 = 0$ and $a_2 = 0$. So any non-zero $a$ gives a sum greater than 0.
 
 ## A second basis, and a new inner product
 
-Take the basis $b_1 = (1, 1)$, $b_2 = (0, 1)$, and two vectors, $x = (2, 1)$ and $y = (1, 2)$.
+Take the basis $b_1 = (1, 1)$, $b_2 = (0, 1)$, and the vectors $x = (2, 1)$, $y = (1, 2)$.
 
 ```figure
 coordsb
-Two of b1 and then minus one b2 reach x = (2, 1); one b1 and one b2 reach y = (1, 2).
+The coordinates of x and y in the basis b1 = (1, 1), b2 = (0, 1). The vector x is 2b1 minus b2, and y is b1 plus b2.
 ```
 
-So $\hat x = (2, -1)$ and $\hat y = (1, 1)$. With $A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$, which passed the test above, $\hat x^\top A \hat y$ is an inner product. Before the figure, work out its value, and the matrix of the dot product in this basis, whose entries are $b_i \cdot b_j$.
+The coordinates are $x = 2b_1 - b_2$, so $\hat{x} = (2, -1)$, and $y = b_1 + b_2$, so $\hat{y} = (1, 1)$.
+
+The matrix $A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$ passed the positive-definiteness test above, so $\hat{x}^\top A \hat{y}$ is an inner product. What is its value for this pair of vectors? And what is the matrix of the dot product in this basis, with entries $b_i \cdot b_j$?
 
 ```figure
 through
-The same coordinates through two matrices: A gives 2, a value of a new inner product; the dot product's matrix gives 4, which is (2, 1)·(1, 2).
+The same coordinates through two matrices: the new inner product on the left, the dot product matrix on the right.
 ```
 
-The second matrix, $\begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$, only rewrites the dot product in the new basis; $A$ defines another inner product on $\mathbb{R}^2$, so the same pair gets a different number. A space can carry any number of inner products, one for each symmetric positive definite matrix. In code:
+For the new inner product: $A\hat{y} = (3, 4)$, then $\hat{x}^\top (3, 4) = 2 \cdot 3 - 1 \cdot 4 = 2$.
+
+For the dot product: $b_1 \cdot b_1 = 2$, $b_1 \cdot b_2 = 1$, $b_2 \cdot b_2 = 1$, giving the matrix $\begin{bmatrix} 2 & 1 \\ 1 & 1 \end{bmatrix}$. Multiply: times $\hat{y}$ gives $(3, 2)$, then $\hat{x}^\top (3, 2) = 2 \cdot 3 - 1 \cdot 2 = 4$. This matches $(2, 1) \cdot (1, 2) = 2 + 2 = 4$.
+
+The second matrix is just the dot product rewritten in the new basis. The matrix $A$ defines a different inner product on $\mathbb{R}^2$. Same pair of vectors, different number.
+
+How many inner products are there on $\mathbb{R}^2$? Infinitely many. With the basis fixed, there is one for each symmetric positive definite $2 \times 2$ matrix.
 
 ```js
 // An inner product through a matrix: xHat^T A yHat, using dot() above.
@@ -344,73 +442,94 @@ inner([2, -1], [[2, 1], [1, 1]], [1, 1]); // 4: the dot product
 
 ## Length from an inner product
 
-An inner product gives a length, the norm it induces:
+Every inner product gives a length, the norm it induces:
 
 $$
 \|x\| = \sqrt{\langle x, x \rangle}
 $$
 
-With the dot product this is the $L_2$ norm: $\|x\|^2 = x^\top x$, so $\|(2, 1)\| = \sqrt5$. With $A$ from the previous section and $\hat x = (2, -1)$, the sum of squares from the test is $1 + 4 + 2 = 7$, so the same vector has length $\sqrt7$. Now find the length of $y$, with $\hat y = (1, 1)$, under $A$.
+The square root is safe because $\langle x, x \rangle$ is never negative (positive definiteness guarantees this).
 
-> **Answers.**
->
-> $(1 + 1)^2 + 1^2 + 2 \cdot 1^2 = 7$, so $\|y\| = \sqrt7$ under $A$, while $y \cdot y = 5$ gives $\sqrt5$ under the dot product.
+For the dot product, this is the [L2 norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/): $\|x\|^2 = x^\top x$. For $x = (2, 1)$, the length is $\sqrt{4 + 1} = \sqrt{5}$.
 
-A different inner product measures length differently, so the vectors of length 1 form a different shape. The picture uses $A$ with the standard basis, so there $\hat x = x$.
+With $A = \begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}$ and the basis $(1, 1), (0, 1)$, the coordinates of $x = (2, 1)$ are $\hat{x} = (2, -1)$. The sum of squares from the positive-definiteness test with $a = \hat{x}$ gives $(2 - 1)^2 + 2^2 + 2 \cdot (-1)^2$, which is $1 + 4 + 2 = 7$. The same geometric vector $(2, 1)$, but under the new inner product its length is $\sqrt{7}$.
+
+What is the length of $y = (1, 2)$, with $\hat{y} = (1, 1)$, under $A$?
+
+> **Answers.** $(1 + 1)^2 + 1^2 + 2 \cdot 1^2$, which is $4 + 1 + 2 = 7$, so the length is $\sqrt{7}$. Under the dot product, $y \cdot y = 1 + 4 = 5$, so the length is $\sqrt{5}$.
+
+A different inner product gives different lengths, and so the set of vectors of length 1 forms a different shape. In the figure below, $A$ is used with the standard basis (so $\hat{x} = x$, which differs from the example just before where the basis was $(1, 1), (0, 1)$).
 
 ```figure
 ellipse
-The vectors of length 1 under two inner products, on the same axes, with A used in the standard basis. Under the dot product they form the unit circle. Under A they form an ellipse, drawn over the dashed unit circle: along the first axis length 1 is reached at 0.71, along the second at 0.58.
+Left: the dot product, unit circle. Right: the inner product defined by A in the standard basis, a tilted ellipse inside the dashed unit circle.
 ```
 
-This norm has the three properties of a norm from [post 01](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/). Positive definiteness gives the third, bilinearity gives $\|\lambda x\| = |\lambda|\,\|x\|$, and the triangle inequality follows from the Cauchy-Schwarz inequality in the [next post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/).
+Under the dot product, vectors of length 1 form the familiar unit circle. Under $A$, they form a tilted ellipse satisfying $2x_1^2 + 2x_1 x_2 + 3x_2^2 = 1$, sitting inside the dashed circle. Along the first axis, length 1 is reached at $1/\sqrt{2}$ (about 0.71), because $(t, 0)$ has squared length $2t^2$. Along the second axis, at $1/\sqrt{3}$ (about 0.58), because $(0, t)$ has squared length $3t^2$.
+
+This induced length has all [three properties of a norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/):
+
+- **Positive definite:** directly from positive definiteness of the inner product.
+- **Scales correctly:** $\|\lambda x\| = |\lambda| \, \|x\|$. This follows from bilinearity: $\langle \lambda x, \lambda x \rangle = \lambda^2 \langle x, x \rangle$, and taking the square root gives $|\lambda| \, \|x\|$.
+- **Triangle inequality:** from the [Cauchy-Schwarz inequality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/03-cauchy-schwarz-and-distance/).
 
 ## Symbols
 
-| Symbol | Said, and means |
+| Symbol | How to say it, and what it means |
 | --- | --- |
-| $\hat i$, $\hat j$ | "i hat", "j hat": unit vectors along the axes |
+| $\hat i$, $\hat j$ | "i hat", "j hat": arrows of length 1 along the axes |
 | $x \cdot y$ | "x dot y": the dot product |
-| $x^\top y$ | "x transpose y": the dot product, row times column |
+| $x^\top y$ | "x transpose y": the dot product as row times column |
 | $\sum_{i=1}^{n}$ | "sum for i from 1 to n": add the terms for each $i$ |
 | $\langle x, y \rangle$ | "inner product of x and y": any inner product |
-| $V$ | a vector space |
+| $V$ | "V": a vector space |
 | $\lambda$, $\psi$ | "lambda", "psi": any real numbers |
-| $(V, \langle \cdot, \cdot \rangle)$ | an inner product space |
-| $e_1$, $e_2$ | the standard basis vectors $(1, 0)$ and $(0, 1)$ |
+| $(V, \langle \cdot, \cdot \rangle)$ | "V with its inner product": an inner product space |
+| $e_1$, $e_2$ | "e one", "e two": standard basis vectors $(1, 0)$ and $(0, 1)$ |
 | $\operatorname{proj}_x y$ | "projection of y on x": where the shadow of $y$ on $x$ ends |
-| $b_1$, $b_2$ | the vectors of a chosen basis |
-| $\hat x$ | "x hat": coordinates of $x$ in a chosen basis |
-| $A$ | the matrix of an inner product |
-| $a_{ij}$ | "a i j": entry $\langle b_i, b_j \rangle$ of $A$ |
-| $\lVert x \rVert$ | "norm of x": $\sqrt{\langle x, x \rangle}$ |
+| $b_1$, $b_2$ | "b one", "b two": the vectors of a chosen basis |
+| $\hat x$ | "x hat": the coordinates of $x$ in a chosen basis |
+| $A$ | "A": the matrix of an inner product |
+| $a_{ij}$ | "a i j": the entry $\langle b_i, b_j \rangle$ of $A$ |
+| $I$ | "I": the identity matrix, 1 on the diagonal and 0 elsewhere |
+| $\lVert x \rVert$ | "norm of x": the length $\sqrt{\langle x, x \rangle}$ |
 
 ## What to remember
 
-- The dot product multiplies matching entries and adds: $x^\top y = \sum x_i y_i$. Code writes it $x^\top y$ so that many dot products become one fast matrix product.
-- An inner product is bilinear, symmetric and positive definite. The dot product is one of infinitely many.
-- $x^\top y$ is the length of $x$ times the signed length of the shadow of $y$ on $x$; the end of the shadow is the projection.
-- In any basis, $\langle x, y \rangle = \hat x^\top A \hat y$ with $a_{ij} = \langle b_i, b_j \rangle$. In the standard basis the dot product has $A = I$.
-- A symmetric $A$ is positive definite when $a^\top A a > 0$ for every non-zero $a$. One failing vector disproves it; proving it needs every vector, for example through squares.
-- Every inner product gives a norm, $\|x\| = \sqrt{\langle x, x \rangle}$, and each draws its own unit circle.
+- **Dot product:** matching entries multiplied, then added, $x^\top y = \sum x_i y_i$. Both vectors must have the same number of entries. Written $x^\top y$ in code so that many dot products become one fast matrix product.
+- **Inner product:** bilinear, symmetric, positive definite. The dot product is one of infinitely many.
+- **Shadow:** $x^\top y$ equals the length of $x$ times the signed length of the shadow of $y$ on $x$, for $x \neq 0$. The end of the shadow is the projection.
+- **Matrix form:** in any basis with finitely many vectors, $\langle x, y \rangle = \hat{x}^\top A \hat{y}$ with $a_{ij} = \langle b_i, b_j \rangle$. For the dot product in the standard basis, $A = I$.
+- **Positive definite test:** a symmetric $A$ is positive definite when $a^\top A a > 0$ for every non-zero $a$. One failing vector disproves it. A proof needs every vector, for example through a sum of squares.
+- **Induced norm:** every inner product gives a norm, $\sqrt{\langle x, x \rangle}$, with its own unit circle.
 
 ## Test yourself
 
-1. Work out $(3, -1, 2) \cdot (1, 4, 0)$, and write it as a row times a column.
+1. Compute $(3, -1, 2) \cdot (1, 4, 0)$, and write the same as a row times a column.
+
 2. Is $\begin{bmatrix} 3 & 1 \\ 1 & 1 \end{bmatrix}$ positive definite? Show it with squares.
-3. Find the error: "$\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ is symmetric, and $a = (1, 0)$ gives $a^\top A a = 1 > 0$, so it is positive definite."
+
+3. Find the error: "The matrix $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ is symmetric, and $a = (1, 0)$ gives $a^\top A a = 1 > 0$, so it is positive definite."
+
 4. Sketch $x = (1, 1)$ and $y = (0, 2)$, draw the shadow of $y$ on $x$, and find the projection and $x^\top y$ from the picture.
-5. Write a matrix that gives an inner product on $\mathbb{R}^2$ other than the dot product, and a pair of vectors for which it gives a different value.
-6. From week 2, on coordinates: find the coordinates of $(3, 1)$ in the basis $(1, 1), (1, -1)$, then check that $\hat x^\top (2I) \hat x$ equals $3^2 + 1^2$.
+
+5. Give a matrix that defines an inner product on $\mathbb{R}^2$ other than the dot product (standard basis), and find a pair of vectors where its value differs from the dot product.
+
+6. Find the [coordinates](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/) of $(3, 1)$ in the basis $(1, 1), (1, -1)$, then check that $\hat{x}^\top (2I) \hat{x} = 3^2 + 1^2$.
 
 > **Answers.**
 >
-> 1. $3 - 4 + 0 = -1$. As a row times a column: $\begin{bmatrix} 3 & -1 & 2 \end{bmatrix}$ times the column $(1, 4, 0)$.
-> 2. Yes. $a^\top A a = 3a_1^2 + 2a_1a_2 + a_2^2$, which is $(a_1 + a_2)^2 + 2a_1^2$, positive unless $a_1 = a_2 = 0$.
-> 3. One vector that passes proves nothing. $a = (1, -1)$ gives $1 - 4 + 1 = -2$, so the matrix is not positive definite (its determinant is $-3$).
-> 4. $x^\top y = 2$ and $x^\top x = 2$, so the projection is $\tfrac22(1, 1) = (1, 1)$. The shadow has length $\sqrt2$, and $\sqrt2 \times \sqrt2 = 2$.
-> 5. For example $\begin{bmatrix} 1 & 0 \\ 0 & 4 \end{bmatrix}$, which gives $x_1y_1 + 4x_2y_2$. For $x = y = (0, 1)$ it gives 4, while the dot product gives 1.
-> 6. $c_1 + c_2 = 3$ and $c_1 - c_2 = 1$, so $\hat x = (2, 1)$. Then $2 \cdot 4 + 2 \cdot 1 = 10 = 9 + 1$.
+> 1. $3(1) + (-1)(4) + 2(0)$, which is $3 - 4 + 0 = -1$. As a row times a column: $\begin{bmatrix} 3 & -1 & 2 \end{bmatrix}$ times the column with entries $1, 4, 0$.
+>
+> 2. Yes. $3a_1^2 + 2a_1 a_2 + a_2^2$ is equal to $(a_1 + a_2)^2 + 2a_1^2$. This is 0 only when $a_1 = 0$ and $a_1 + a_2 = 0$, forcing $a_1 = a_2 = 0$. Otherwise it is positive.
+>
+> 3. One passing vector proves nothing. The claim needs every non-zero $a$. Try $a = (1, -1)$: $1 - 4 + 1 = -2$, which is negative. The matrix is not positive definite. (Its determinant is $-3$.)
+>
+> 4. $x^\top y = 0 + 2 = 2$. $x^\top x = 2$. The projection is $\frac{2}{2}(1, 1) = (1, 1)$. The shadow has length $\sqrt{2}$, and the length of $x$ is $\sqrt{2}$, so $\sqrt{2} \times \sqrt{2} = 2 = x^\top y$.
+>
+> 5. For example $A = \begin{bmatrix} 1 & 0 \\ 0 & 4 \end{bmatrix}$, which gives $x_1 y_1 + 4 x_2 y_2$. With $x = y = (0, 1)$: the value is 4, while the dot product is 1.
+>
+> 6. $c_1 + c_2 = 3$, $c_1 - c_2 = 1$, so $\hat{x} = (2, 1)$. Then $\hat{x}^\top (2I) \hat{x} = 2 \cdot 4 + 2 \cdot 1 = 10$, and $3^2 + 1^2 = 9 + 1 = 10$ too.
 
 ## Figures
 
@@ -418,11 +537,11 @@ This norm has the three properties of a norm from [post 01](/library/ai-ml-cours
 <svg viewBox="0 0 300 150" role="img" aria-label="The row x transpose, 1 and 1, times the column y, 1 and minus 2. First entries: 1 times 1 is 1. Second entries: 1 times minus 2 is minus 2. Added: minus 1.">
 <style>.xty-hi { fill: var(--surface); stroke: var(--accent); } .xty-sum { fill: var(--surface); stroke: var(--accent); }</style>
 <text class="fig-note" x="8" y="16">x<tspan dy="-4">T</tspan><tspan dy="4">, a row</tspan></text>
+<rect class="xty-hi" x="27" y="31" width="18" height="18" rx="4" pointer-events="none"/>
 <text class="fig-text" x="36.0" y="44" text-anchor="middle">1</text>
 <text class="fig-text" x="60.0" y="44" text-anchor="middle">1</text>
 <path class="fig-line" d="M25 32 H20 V49 H25 M71 32 H76 V49 H71"/>
 <text class="fig-note" x="150" y="16">y, a column</text>
-<rect class="xty-hi" x="27" y="31" width="18" height="18" rx="4" pointer-events="none"/>
 <rect class="xty-hi" x="164" y="31" width="22" height="18" rx="4" pointer-events="none"/>
 <text class="fig-text" x="175.0" y="44" text-anchor="middle">1</text>
 <text class="fig-text" x="175.0" y="60" text-anchor="middle">−2</text>
@@ -433,7 +552,7 @@ This norm has the three properties of a norm from [post 01](/library/ai-ml-cours
 <text class="fig-text" x="150" y="100">1 × 1 = 1</text>
 <text class="fig-note" x="8" y="118">second with second</text>
 <text class="fig-text" x="150" y="118">1 × (−2) = −2</text>
-<rect class="xty-sum" x="144" y="126" width="104" height="20" rx="4" pointer-events="none"/>
+<rect class="xty-sum" x="144" y="123" width="122" height="25" rx="4" pointer-events="none"/>
 <text class="fig-note" x="8" y="140">add</text>
 <text class="fig-text" x="150" y="140">x<tspan dy="-4">T</tspan><tspan dy="4">y = 1 − 2 = −1</tspan></text>
 </svg>
@@ -487,9 +606,9 @@ This norm has the three properties of a norm from [post 01](/library/ai-ml-cours
 <circle class="coordsa-pt" cx="118" cy="36" r="3.5"/>
 <text class="fig-note" x="60" y="64">b<tspan dy="3">1</tspan></text>
 <text class="fig-note" x="80" y="128">b<tspan dy="3">2</tspan></text>
-<text class="fig-note" x="52" y="28" text-anchor="end">3/2 b<tspan dy="3">1</tspan></text>
+<text class="fig-note" x="74" y="20" text-anchor="end">3/2 b<tspan dy="3">1</tspan></text>
 <text class="fig-note" x="104.0" y="18.0">1/2 b<tspan dy="3">2</tspan></text>
-<text class="fig-text" x="114" y="54" text-anchor="end">(2, 1)</text>
+<text class="fig-text" x="118" y="54" text-anchor="middle">(2, 1)</text>
 <path class="fig-line" d="M160 8 V136"/>
 <text class="fig-note" x="168" y="18">1  match entries</text>
 <text class="fig-note" x="168" y="34">c<tspan dy="3">1</tspan><tspan dy="-3"> + c</tspan><tspan dy="3">2</tspan><tspan dy="-3"> = 2</tspan></text>
@@ -523,7 +642,7 @@ This norm has the three properties of a norm from [post 01](/library/ai-ml-cours
 <text class="fig-note" x="8" y="106">2  a<tspan dy="3">1</tspan><tspan dy="-3">²+2a</tspan><tspan dy="3">1</tspan><tspan dy="-3">a</tspan><tspan dy="3">2</tspan><tspan dy="-3">+a</tspan><tspan dy="3">2</tspan><tspan dy="-3">² = (a</tspan><tspan dy="3">1</tspan><tspan dy="-3"> + a</tspan><tspan dy="3">2</tspan><tspan dy="-3">)²</tspan></text>
 <text class="fig-text" x="78" y="124" text-anchor="middle">(a<tspan dy="3">1</tspan><tspan dy="-3"> + a</tspan><tspan dy="3">2</tspan><tspan dy="-3">)²</tspan></text>
 <text class="fig-text" x="222" y="124" text-anchor="middle">(a<tspan dy="3">1</tspan><tspan dy="-3"> + a</tspan><tspan dy="3">2</tspan><tspan dy="-3">)²</tspan></text>
-<rect class="pdtest-diff" x="48" y="129" width="60" height="18" rx="4" pointer-events="none"/>
+<rect class="pdtest-diff" x="46" y="128" width="64" height="21" rx="4" pointer-events="none"/>
 <text class="fig-text" x="78" y="142" text-anchor="middle">− 2a<tspan dy="3">2</tspan><tspan dy="-3">²</tspan></text>
 <text class="fig-text" x="222" y="142" text-anchor="middle">+ a<tspan dy="3">1</tspan><tspan dy="-3">² + 2a</tspan><tspan dy="3">2</tspan><tspan dy="-3">²</tspan></text>
 <text class="fig-note" x="8" y="164">3  try a = (0, 1)</text>

@@ -19,7 +19,7 @@ $$
 z = w^T x + w_0
 $$
 
-Here $x$ is the list of feature values of one example, $w$ holds one weight per feature, the T means transpose, the column $w$ laid on its side as a row ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#transpose-of-a-product)), so $w^T x$ is their dot product: multiply matching entries and add ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/#the-dot-product-worked); [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) uses it the same way), and $w_0$ is the bias. Second, it squeezes $z$:
+Here $x$ is the list of feature values of one example, $w$ holds one weight per feature, the T means transpose, the column $w$ laid on its side as a row ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/#transpose-of-a-product)), so $w^T x$ is their dot product: multiply matching entries and add ([The dot product and inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/#the-dot-product); [One neuron for regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/01-one-neuron-for-regression/) uses it the same way), and $w_0$ is the bias. Second, it squeezes $z$:
 
 $$
 \hat{y} = \sigma(z) = \frac{1}{1 + e^{-z}}
