@@ -35,6 +35,8 @@ One example runs through most of the week: 14 days of tennis, from a raw table t
 
 ## For the exam
 
+[Machine Learning: mid-sem revision](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/) has all topics of the subject in study order, with practice questions. A full paper to try: [Machine Learning: practice paper for the mid-sem](/library/ai-ml-course/semester-1/mid-sem-revision/08-machine-learning-practice-paper/).
+
 Decision trees appeared in all 8 past mid-semester papers looked at, for 4 to 8 marks. The exam is closed book with a calculator allowed. No coding. Know the formulas for entropy and information gain by heart.
 
 When a question says ID3, it means information gain. When no measure is named, use information gain. CART means the Gini index with two-way splits, which is [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/). For a lower node, use only the rows that reach it.
