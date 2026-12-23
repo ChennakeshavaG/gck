@@ -1,42 +1,58 @@
 ---
 title: "[Draft] Orthonormal vectors and orthogonal matrices"
 date: 2026-11-21
-description: "What orthonormal vectors are, why a square matrix with orthonormal columns has its transpose as its inverse and orthonormal rows as well, and why multiplying by it keeps every length and angle, with the rotation matrix as the main example."
+description: "Orthonormal vectors, orthogonal matrices, why they keep lengths and angles, and the rotation matrix."
 ---
 
-The posts before this one measured vectors: a norm gives a length ([post 01](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/)) and an inner product gives an angle ([post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/)). Orthogonal matrices move vectors without changing either: in two dimensions they turn the plane about the origin or flip it in a line, and every length and every angle between two vectors stays as it was. Machine learning uses them to put data on new axes without distorting it: principal component analysis (PCA), named in [Feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/), does exactly that, and week 4 writes every symmetric matrix with an orthogonal one ([Symmetric matrices and the spectral theorem](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/)). Their most useful property for computing is that the inverse costs nothing: it is the transpose.
+Most matrices, when they multiply a vector, change its length, its angle with other vectors, or both. Orthogonal matrices do neither. In two dimensions, each one either turns the plane about the origin or flips it in a line through the origin. That makes them useful in machine learning and in later theory.
 
-Throughout the post the inner product is the dot product, $\langle x, y \rangle = x^\top y$, and the length is $\|x\| = \sqrt{x^\top x}$.
+In [principal component analysis (PCA)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/), for instance, data is put on new axes that are perpendicular and each of length 1. As long as all the new axes are kept, there is no distortion. Dropping some loses information, but the axes themselves introduce none. Later, [every real symmetric matrix can be written with an orthogonal matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/). And in day-to-day computing, the inverse of an orthogonal matrix costs nothing: it is just the transpose.
+
+Throughout this post, inner product means the dot product: $\langle x, y \rangle = x^\top y$. Length means the [L2 norm](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/): $\|x\| = \sqrt{x^\top x}$.
 
 ## Orthonormal vectors
 
-The standard axes $(1, 0)$ and $(0, 1)$ are easy to work with for two reasons: they are perpendicular, and each has length 1. Vectors with both properties are called **orthonormal**: "ortho" for perpendicular (orthogonal, an inner product of 0, as in post 04) and "normal" for length 1 (a unit vector, as in post 01). Before looking at the figure, decide which of these four pairs are orthonormal.
+The standard axes $(1, 0)$ and $(0, 1)$ are easy to work with for two reasons: they are perpendicular, and each has length 1. Vectors with both properties are called **orthonormal**. The name combines "orthogonal", meaning [perpendicular, with inner product 0](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/), and "normal", meaning [length 1, a unit vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/).
+
+Let $k = \tfrac{1}{\sqrt2}$, about 0.71, so $k^2 = \tfrac{1}{2}$. This constant appears throughout the examples.
+
+Before the figure below, see if you can tell: which of these four pairs are orthonormal?
+
+1. $(1, 0)$ and $(0, 1)$.
+2. $(k, k)$ and $(k, -k)$.
+3. $(1, 1)$ and $(1, -1)$.
+4. $(1, 0)$ and $(k, k)$.
 
 ```figure
 onvec
-Two pairs pass and two fail, each failing one condition; k stands for 1/√2. (1, 1) and (1, −1) are perpendicular, but each has length √2 ≈ 1.41. (1, 0) and (k, k) each have length 1, but they meet at 45 degrees.
+Four pairs of vectors. The first two pairs are orthonormal. The third pair has the right angle but wrong lengths. The fourth pair has unit lengths but the wrong angle.
 ```
 
-The formal statement has one clause for each condition. Vectors $q_1, \dots, q_n$ are orthonormal when
+The first two pairs pass. For pair 2, the dot product is $\tfrac{1}{2} - \tfrac{1}{2} = 0$, and each squared length is $\tfrac{1}{2} + \tfrac{1}{2} = 1$. The last two each fail exactly one condition. Pair 3 has dot product $1 - 1 = 0$, so the vectors are perpendicular, but each has length $\sqrt{2}$, about 1.41. Pair 4 has each vector of length 1, but their dot product is $k$, so the angle between them is 45 degrees.
+
+In general, vectors $q_1, \dots, q_n$ are orthonormal when, for all $i$ and $j$ from 1 to $n$:
 
 $$
 \begin{aligned}
-\langle q_i, q_j \rangle &= 0 \quad \text{for } i \neq j \\
+\langle q_i, q_j \rangle &= 0
+  \quad \text{for } i \neq j \\
 \langle q_i, q_i \rangle &= 1
 \end{aligned}
 $$
 
-$q_i$, said "q i", is the $i$-th vector of the set, and $i$ and $j$ run from 1 to $n$. The first clause is the perpendicular condition and the second the length condition. The second clause says $\|q_i\|^2 = 1$, which is the same as $\|q_i\| = 1$, since a length is never negative.
+Here $q_i$ is the $i$-th vector of the set. The first line says every two distinct vectors are perpendicular. The second says $\|q_i\|^2 = 1$, which is the same as $\|q_i\| = 1$ because a length is never negative.
 
-A pair that fails only the length condition is easy to repair: divide each vector by its length. Dividing $(1, 1)$ and $(1, -1)$ by $\sqrt2$ gives the second pair of the figure. A wrong angle cannot be repaired by scaling; one of the vectors has to be replaced, which is what the Gram-Schmidt process does ([post 06](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/)).
+When only the lengths are wrong and no vector is the zero vector, dividing each vector by its length repairs the set. Pair 3 divided by $\sqrt{2}$ gives $(k, k)$ and $(k, -k)$, pair 2. When the angle is wrong, scaling cannot repair it: at least one vector has to be replaced. The method for that is [Gram-Schmidt](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/06-orthonormal-basis-and-gram-schmidt/).
 
 ## The orthogonal matrix
 
-A square matrix is **orthogonal** when its columns are orthonormal: each column is perpendicular to every other column, and each column has length 1. The name says "orthogonal" while the condition says "orthonormal". That is the standard name, and it has to be remembered as it is.
+An **orthogonal matrix** is a **square** matrix whose columns are orthonormal: each column is perpendicular to every other column, and each column has length exactly 1. Equal lengths alone are not enough: the columns $(1, 1)$ and $(1, -1)$ are perpendicular and both of length $\sqrt{2}$, but the matrix they form is not orthogonal.
 
-Each column must have length exactly 1, and equal lengths are not enough: the columns $(1, 1)$ and $(1, -1)$ are perpendicular and both have length $\sqrt2$, and the matrix they make is not orthogonal.
+The name says "orthogonal", but the condition says "orthonormal". This is the standard name, and it has to be remembered as it is.
 
-All the conditions fit in one matrix product. Entry $(i, j)$ of $Q^\top Q$ is row $i$ of $Q^\top$ times column $j$ of $Q$, and row $i$ of $Q^\top$ is column $i$ of $Q$. So every entry of $Q^\top Q$ is the dot product of two columns. For a $2 \times 2$ matrix with columns $c_1$ and $c_2$:
+All the conditions can be tested with one matrix product. Let $Q$ be the matrix and $Q^\top$ be its [transpose, with rows and columns swapped](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/). Entry $(i, j)$ of $Q^\top Q$ is row $i$ of $Q^\top$ times column $j$ of $Q$. But row $i$ of $Q^\top$ is column $i$ of $Q$. So entry $(i, j)$ of $Q^\top Q$ is the dot product of columns $i$ and $j$ of $Q$.
+
+For a 2 by 2 matrix with columns $c_1$ and $c_2$:
 
 $$
 Q^\top Q =
@@ -46,19 +62,25 @@ c_2 \cdot c_1 & c_2 \cdot c_2
 \end{bmatrix}
 $$
 
-The diagonal holds the squared lengths, which must be 1, and the other entries hold the dot products of different columns, which must be 0. So the columns are orthonormal exactly when
+The diagonal entries are squared lengths, which must be 1. The off-diagonal entries are dot products of different columns, which must be 0. So the columns are orthonormal exactly when:
 
 $$
 Q^\top Q = I
 $$
 
-$Q$ is the matrix, $Q^\top$ (said "Q transpose") is $Q$ with its rows and columns swapped, and $I$ is the identity matrix of the same size. One equation holds all $n^2$ conditions of an $n \times n$ matrix.
+Here $I$ is the [identity matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/), the same size as $Q^\top Q$. This one equation holds every condition at once: $n^2$ entries for an $n \times n$ matrix, though those below the diagonal repeat those above.
 
 ## Two examples
 
-The first example is the identity, $I = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$. Its columns are the standard axes: their dot product is $1 \cdot 0 + 0 \cdot 1 = 0$, and each has length $\sqrt{1^2 + 0^2} = 1$. So $I$ is orthogonal.
+The first example is the identity itself:
 
-The second example has every entry equal to $\pm\frac{1}{\sqrt2}$. The figure writes $k$ for $\frac{1}{\sqrt2}$, so that $k^2 = \frac12$:
+$$
+I = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}
+$$
+
+Its columns are the standard axes. Their dot product is $1 \cdot 0 + 0 \cdot 1 = 0$. Their lengths are $\sqrt{1^2 + 0^2} = 1$ and $\sqrt{0^2 + 1^2} = 1$. Orthogonal.
+
+The second example has every entry equal to $k$ or $-k$:
 
 $$
 Q = \frac{1}{\sqrt2}
@@ -68,20 +90,18 @@ Q = \frac{1}{\sqrt2}
 \end{bmatrix}
 $$
 
+The figure below checks this matrix in four steps: it names the columns, works out the dot product, checks the squared lengths, and assembles $Q^\top Q$.
+
 ```figure
 ex2
-The second example checked, one step per panel, with k standing for 1/√2. The two columns have dot product 0 and squared length 1 each, so QᵀQ, the grid of those dot products, is the identity.
+The matrix Q checked in four panels. The columns are (k, k) and (k, minus k). Their dot product is zero. Each squared length is one. Q transpose Q is the identity.
 ```
 
-One question on panel 4: $Q^\top Q$ has four entries, and panels 2 and 3 work out only three dot products. Why is that enough?
+After seeing the figure, notice that $Q^\top Q$ has four entries, but only three dot products were computed. Why is that enough?
 
-> **Answers.**
->
-> The missing entry, in row 2, column 1, is $c_2 \cdot c_1$, and a dot product does not depend on the order of its two vectors, so it equals $c_1 \cdot c_2 = 0$, the entry in row 1, column 2. $Q^\top Q$ is always symmetric.
+> **Answers.** The missing entry is row 2, column 1: $c_2 \cdot c_1$. The order does not matter in a dot product, so it equals $c_1 \cdot c_2 = 0$. In fact, $Q^\top Q$ is symmetric for every matrix $Q$.
 
-The rows of this $Q$ are $(1, 1)/\sqrt2$ and $(1, -1)/\sqrt2$, which are orthonormal too. Here that shows nothing new: $Q$ is symmetric ($Q^\top = Q$), so its rows are its columns. The rows of every orthogonal matrix are orthonormal, for the reason given in the next section, and the rotation matrix further down is an example whose rows and columns differ.
-
-The same check in code is two loops over pairs of columns. The comments name the panels of the figure.
+Here is the same test in code, using two loops over pairs of columns:
 
 ```js
 // A matrix is an array of rows: column j is Q[0][j], Q[1][j], ...
@@ -92,8 +112,8 @@ function isOrthogonal(Q, tolerance = 1e-9) {
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < n; j++) {
       let dot = 0;
-      for (let k = 0; k < n; k++) dot += Q[k][i] * Q[k][j];
-      const wanted = i === j ? 1 : 0; // panel 3: length 1; panel 2: perpendicular
+      for (let r = 0; r < n; r++) dot += Q[r][i] * Q[r][j];
+      const wanted = i === j ? 1 : 0; // same column: length 1; two columns: perpendicular
       // 1/√2 is not exact in floating point, so allow a tiny error.
       if (Math.abs(dot - wanted) > tolerance) return false;
     }
@@ -107,37 +127,64 @@ isOrthogonal([[1, 1], [1, -1]]); // false: each column has length √2
 isOrthogonal([[2, 0], [0, 1]]);  // false: column 1 has length 2
 ```
 
-## The rows come out orthonormal too
+## The rows are orthonormal too
 
-When the columns of a square matrix are orthonormal, its rows are orthonormal as well. The reason takes three steps: $Q^\top Q = I$ says that $Q^\top$ undoes $Q$ from the left; for a square matrix, whatever undoes it from the left also undoes it from the right, so $QQ^\top = I$; and the entries of $QQ^\top$ are the dot products of the rows.
+In the second example, the rows are $(k, k)$ and $(k, -k)$. Their dot products give the same four numbers, so $QQ^\top = I$ as well. But that proves nothing about rows in general, because this $Q$ is symmetric ($Q^\top = Q$), which means its rows are its columns.
 
-The middle step needs two names. A matrix $B$ is a **left inverse** of $A$ when $BA = I$, and a matrix $C$ is a **right inverse** of $A$ when $AC = I$. Left and right refer to the side of $A$ the matrix is written on. The two could differ in general, because $BA$ and $AB$ are usually different products.
+The result is true for every orthogonal matrix: when the columns are orthonormal, the rows are orthonormal too. The condition is that the matrix must be square. The rotation matrix, further down, gives an example where the rows are different from the columns and are still orthonormal.
+
+The definition speaks only of columns. Why should the rows be orthonormal as well? The chain of reasoning has three steps:
+
+1. $Q^\top Q = I$: the transpose undoes $Q$ from the left.
+2. For a square matrix, whatever undoes it from the left also undoes it from the right, so $QQ^\top = I$.
+3. The entries of $QQ^\top$ are dot products of the rows of $Q$, so the rows are orthonormal.
+
+The middle step takes some work. For a matrix $A$, define:
+
+- **Left inverse** of $A$: a matrix $B$ with $BA = I$.
+- **Right inverse** of $A$: a matrix $C$ with $AC = I$.
+
+"Left" and "right" refer to which side of $A$ the inverse is written on. On the face of it, $B$ and $C$ could differ, since $BA$ and $AB$ are usually different products.
+
+But if $A$ has both a left inverse $B$ and a right inverse $C$, they must be equal. The figure below shows why, one substitution per line.
 
 ```figure
 leftright
-If A has a left inverse B and a right inverse C, they are the same matrix. Each panel changes one thing, and the reason is written beside it.
+A chain of equalities. B equals BI, then B times AC, then BA times C, then IC, then C. So the left inverse equals the right inverse.
 ```
 
-The proof assumes that a right inverse $C$ exists. For a square matrix that follows from $BA = I$ alone. If $Ax = 0$, then $x = Ix = BAx = B0 = 0$, so the only solution of $Ax = 0$ is $x = 0$. The columns of $A$ are then independent ([week 2, post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/)), and a square matrix with independent columns has an inverse ([week 1, post 11](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)), and that inverse is a right inverse $C$.
+The reasons, step by step: multiplying by $I$ changes nothing; replace $I$ with $AC$; brackets can move in a matrix product as long as the order is kept; replace $BA$ with $I$; multiplying by $I$ changes nothing.
 
-Applied to an orthogonal matrix: $Q^\top Q = I$ makes $Q^\top$ a left inverse of $Q$, so $Q^\top$ is also a right inverse, and $QQ^\top = I$.
+That proof takes for granted that the right inverse $C$ exists. For a square matrix $A$, it follows from $BA = I$ alone. If $Ax = 0$, then $x = Ix = BAx = B \cdot 0 = 0$: the only solution of $Ax = 0$ is $x = 0$. That means the [columns of $A$ are independent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/). A square matrix with independent columns [has an inverse](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/), and that inverse serves as the right inverse $C$.
+
+Applied to our situation: $A = Q$ and $B = Q^\top$. The transpose is a left inverse of $Q$, and $Q$ is square, so it is also a right inverse:
+
+$$
+QQ^\top = I
+$$
 
 ```figure
 products
-The same idea read two ways. In QᵀQ each entry is the dot product of two columns; in QQᵀ each entry is the dot product of two rows. Both equal I, so both the columns and the rows are orthonormal.
+Two grids side by side. Q transpose Q holds the dot products of the columns c1, c2. Q Q transpose holds the dot products of the rows r1, r2. Both equal the identity.
 ```
 
-The word "square" matters. A matrix with three rows and two orthonormal columns still has $Q^\top Q = I$, but its rows are not orthonormal:
+### Why "square" matters
+
+Consider a matrix that is not square, with three rows and two orthonormal columns:
 
 $$
-Q =
+P =
 \begin{bmatrix}
 1 & 0 \\
 0 & 1 \\
 0 & 0
-\end{bmatrix},
-\qquad
-QQ^\top =
+\end{bmatrix}
+$$
+
+Here $P^\top P = I$, the 2 by 2 identity. But:
+
+$$
+PP^\top =
 \begin{bmatrix}
 1 & 0 & 0 \\
 0 & 1 & 0 \\
@@ -145,90 +192,148 @@ QQ^\top =
 \end{bmatrix}
 $$
 
-Its third row, $(0, 0)$, has length 0. Such a matrix has a left inverse and no right inverse, so the argument above does not apply to it.
+The third row of $P$ is $(0, 0)$, which has length 0. The rows are not orthonormal. $P$ has a left inverse but no right inverse, so the argument above does not apply. $P$ is not called orthogonal.
 
 ## The inverse is the transpose
 
-$Q^\top Q = I$ and $QQ^\top = I$ together say that $Q^\top$ is the inverse of $Q$:
+The two equations $Q^\top Q = I$ and $QQ^\top = I$ together say, for an orthogonal matrix $Q$:
 
 $$
 Q^{-1} = Q^\top
 $$
 
-Finding an inverse by Gauss-Jordan takes a full row reduction ([week 1, post 11](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/)). For an orthogonal matrix there is nothing to compute: swap the rows and the columns. In code the transpose is the same array read with its two indices swapped, `Q[j][i]` in place of `Q[i][j]`, so it takes no arithmetic at all.
+Here $Q^{-1}$ is the matrix that undoes $Q$. Finding the inverse of a general matrix by [Gauss-Jordan](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/) takes a full row reduction. For an orthogonal matrix, you just swap rows and columns, with no arithmetic. In code: read `Q[j][i]` in place of `Q[i][j]`.
 
-A system $Qx = b$ with an orthogonal $Q$ is then solved by one multiplication, $x = Q^\top b$. With the second example and $b = (\sqrt2, 0)$:
+This makes systems of equations easy. If $Qx = b$ and $Q$ is orthogonal, one multiplication gives the answer: $x = Q^\top b$.
+
+Worked with the second example, where $b = (\sqrt{2}, 0)$:
 
 $$
 \begin{aligned}
-x = Q^\top b
+x &= Q^\top b \\
 &= \frac{1}{\sqrt2}
-\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}
-\begin{bmatrix} \sqrt2 \\ 0 \end{bmatrix} \\
+\begin{bmatrix}
+1 & 1 \\ 1 & -1
+\end{bmatrix}
+\begin{bmatrix}
+\sqrt2 \\ 0
+\end{bmatrix} \\
 &= \frac{1}{\sqrt2}
-\begin{bmatrix} \sqrt2 \\ \sqrt2 \end{bmatrix}
+\begin{bmatrix}
+\sqrt2 \\ \sqrt2
+\end{bmatrix}
 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}
 \end{aligned}
 $$
 
-The check: $Q(1, 1) = \frac{1}{\sqrt2}(1 + 1, 1 - 1)$, which is $(\sqrt2, 0)$, which is $b$. Since this $Q$ is symmetric, $Q^\top = Q$, so $Q$ is its own inverse: applying it twice gives back the vector it started with.
+Check: $Q$ times $(1, 1)$ is $\tfrac{1}{\sqrt2}(1 + 1,\ 1 - 1) = (\sqrt{2}, 0) = b$.
 
-## Why diag(2, 1) changed the angle
+This particular $Q$ is symmetric as well as orthogonal, so $Q^{-1} = Q^\top = Q$: it is its own inverse. Applied twice, it gives back the starting vector. That is not so for orthogonal matrices in general.
 
-Post 04 measured $x = (1, 1)$ and $y = (-1, 1)$ with two inner products. Under the dot product they are perpendicular. Under $x^\top A y$ with $A = \operatorname{diag}(2, 1)$, the matrix with 2 and 1 on its diagonal and 0 elsewhere, $\cos\theta = -\frac13$ and the angle is about 109.47 degrees. $A$ is not an orthogonal matrix: its columns $(2, 0)$ and $(0, 1)$ are perpendicular, but the first has length 2.
+## It keeps lengths and angles
 
-A stretch explains the change exactly. Let $S = \operatorname{diag}(\sqrt2, 1)$. Then $S^\top S = \operatorname{diag}(2, 1) = A$, so
-
-$$
-x^\top A y = x^\top S^\top S y = (Sx)^\top (Sy)
-$$
-
-The second inner product is the ordinary dot product, measured after $S$ has multiplied the first coordinate of every vector by $\sqrt2$. The first column of $S$ has length $\sqrt2$, not 1, so $S$ is not orthogonal, and the stretch opens the angle.
-
-```figure
-stretch
-S stretches the horizontal direction by √2. The two arrows were perpendicular; after the stretch their dot product is −1, their lengths are √3, and the angle has opened to about 109.47 degrees.
-```
-
-If $S$ had been orthogonal, $S^\top S$ would have been $I$, and $x^\top I y$ is the dot product itself. So the matrices $A$ for which $x^\top A y$ gives the same angles as the dot product are $A = I$ and its positive multiples $A = cI$, which scale every length by the same factor $\sqrt{c}$.
-
-What an orthogonal matrix keeps is the angle between $Qx$ and $Qy$: both vectors are multiplied by $Q$, and the dot product is taken afterwards. Putting $Q$ in the middle, as in $x^\top Q y$, is a different thing, and it is usually not an inner product at all. With the rotation through 90 degrees, $Q = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, $Qx = (-x_2, x_1)$, and
-
-$$
-x^\top Q x = -x_1 x_2 + x_2 x_1 = 0
-$$
-
-for every $x$. An inner product must give a positive number for every non-zero $x$ ([post 02](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/)), so this one fails.
-
-## An orthogonal matrix keeps lengths and angles
-
-The figure shows the claim on one example before the proof. Two arrows and the unit square are turned through 45 degrees by $R(45^\circ)$, the rotation matrix of the next section.
+The figure below shows two vectors $x = (2, 1)$ and $y = (1, 2)$ before and after a 45-degree anticlockwise turn. The matrix used is the rotation $R(45^\circ)$, which we will build explicitly further down.
 
 ```figure
 turn
-Before and after a turn through 45 degrees. Each arrow keeps its length, √5, and the angle between the arrows stays 36.87 degrees. The unit square stays a square of side 1.
+Before and after turning by 45 degrees. Two arrows x and y, each of length 2.24, with 36.87 degrees between them. After the turn, the arrows move but their lengths and angle are unchanged. The unit square becomes a tilted square of the same size.
 ```
 
-The proof works for any orthogonal $Q$ and any vectors $x$ and $y$. The length comes first, through its square, since $\|x\|^2 = x^\top x$ avoids the square root.
+Each arrow has length $\sqrt{5}$, about 2.24, before and after. The angle between them has $\cos\theta = \tfrac{4}{5}$, so it is about 36.87 degrees, before and after. The turned vectors are $Qx \approx (0.71, 2.12)$ and $Qy \approx (-0.71, 2.12)$. The unit square stays a square of side 1.
+
+This holds for any orthogonal $Q$: $\|Qx\| = \|x\|$ for every $x$, and the angle between $Qx$ and $Qy$ equals the angle between $x$ and $y$ for any non-zero $x$ and $y$.
+
+The proof rests on replacing $Q^\top Q$ with $I$. The length, squared to avoid the square root:
+
+$$
+\begin{aligned}
+\|Qx\|^2 &= (Qx)^\top (Qx) \\
+&= x^\top Q^\top Q\, x \\
+&= x^\top x = \|x\|^2
+\end{aligned}
+$$
+
+The first step uses $\|v\|^2 = v^\top v$. The second uses the rule that the [transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) of a product reverses the order: $(Qx)^\top = x^\top Q^\top$. The third replaces $Q^\top Q$ with $I$. Since lengths are never negative, $\|Qx\| = \|x\|$.
+
+Then the dot product:
+
+$$
+\begin{aligned}
+(Qx)^\top (Qy) &= x^\top Q^\top Q\, y \\
+&= x^\top y
+\end{aligned}
+$$
 
 ```figure
 keep
-The proof in five panels: three for the length and two for the angle. Both turn on the same step, replacing QᵀQ with I.
+The proof in five lines. Three lines show the squared length of Qx equals that of x. Two lines show the dot product of Qx and Qy equals x dot y. Both use Q transpose Q equals I.
 ```
 
-Lengths are never negative, so $\|Qx\|^2 = \|x\|^2$ gives $\|Qx\| = \|x\|$. For the angle, the numerator of
+Let $\theta$ be the angle between $x$ and $y$, and $\theta'$ the angle between $Qx$ and $Qy$. Then:
 
 $$
-\cos\theta' = \frac{\langle Qx, Qy \rangle}{\|Qx\| \, \|Qy\|}
+\cos\theta' =
+\frac{
+  \langle Qx, Qy \rangle
+}{
+  \|Qx\| \, \|Qy\|
+}
 $$
 
-equals $\langle x, y \rangle$ by the last panels, and the denominator equals $\|x\| \, \|y\|$ by the length result, so $\cos\theta' = \cos\theta$. Here $\theta$ is the angle between $x$ and $y$ and $\theta'$, said "theta prime", the angle between $Qx$ and $Qy$. Both lie between 0 and 180 degrees, where equal cosines mean equal angles.
+The numerator equals $\langle x, y \rangle$ by the dot-product result. The denominator equals $\|x\|\,\|y\|$ by the length result. So $\cos\theta' = \cos\theta$. Both [angles](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/) are between 0 and 180 degrees, where equal cosines mean equal angles, so $\theta' = \theta$.
 
-Quantum computing relies on this property. The state of a quantum computer is a vector of length 1 with complex entries, and every operation on it is a matrix that keeps lengths, so the state keeps length 1. Those matrices are the complex version of orthogonal matrices, called unitary matrices.
+A note for later reading: in quantum computing, a state is a vector of length 1 with complex entries. Every gate, a step of the computation before the state is measured, is a matrix that keeps lengths, so the state keeps length 1. Measurement itself is not such a matrix. The matrices that keep these lengths are called **unitary**, the complex version of orthogonal, with the [conjugate transpose](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/05-symmetric-matrices-and-the-spectral-theorem/) in place of the ordinary transpose.
+
+## Why diag(2, 1) changed the angle
+
+In the [post on angles](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/), $x = (1, 1)$ and $y = (-1, 1)$ had a dot-product angle of 90 degrees. But the inner product $x^\top A y$ with $A = \operatorname{diag}(2, 1)$ gave $\cos\theta = -\tfrac{1}{3}$, about 109.47 degrees. Why the change?
+
+$\operatorname{diag}(2, 1)$ has 2 and 1 on the diagonal, 0 elsewhere. Its columns, $(2, 0)$ and $(0, 1)$, are perpendicular, but the first has length 2. So it is not orthogonal.
+
+The stretch behind it: let $S = \operatorname{diag}(\sqrt{2}, 1)$. Then $S^\top S = \operatorname{diag}(2, 1) = A$:
+
+$$
+\begin{aligned}
+x^\top A\, y &= x^\top S^\top S\, y \\
+&= (Sx)^\top (Sy)
+\end{aligned}
+$$
+
+The second inner product is the dot product taken after $S$ has multiplied each first coordinate by $\sqrt{2}$. The first column of $S$ has length $\sqrt{2}$, not 1, so $S$ is not orthogonal. It is free to change angles, and here it opens the angle from 90 to about 109.47 degrees.
+
+```figure
+stretch
+Before: x and y at 90 degrees, lengths 1.41, dot product 0. After S stretches the horizontal axis: Sx and Sy at 109.47 degrees, lengths 1.73, dot product minus 1.
+```
+
+Before: $x = (1, 1)$, $y = (-1, 1)$, 90 degrees, lengths $\sqrt{2}$ (about 1.41), dot product 0. After: $Sx = (\sqrt{2}, 1)$, $Sy = (-\sqrt{2}, 1)$, dot product $-2 + 1 = -1$, lengths $\sqrt{3}$ (about 1.73), angle about 109.47 degrees.
+
+If $S$ were orthogonal, $S^\top S$ would be $I$, and $x^\top I\, y$ is the dot product again: no change.
+
+Which [inner products](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/) $x^\top A\, y$ give the same angles as the dot product for every pair of vectors? Only $A = cI$ with $c > 0$. Every length gets multiplied by the same $\sqrt{c}$, so the cosine of every angle stays the same.
+
+### Two things easily mixed
+
+There are two operations involving $Q$ and a pair of vectors, and they do different things:
+
+- **Moving both vectors**, taking the dot product of $Qx$ and $Qy$: the angle is kept, as proved above.
+- **Putting $Q$ in the middle**, computing $x^\top Q\, y$: in general this is not an [inner product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/02-inner-products/), and there is no angle to speak of.
+
+The only real orthogonal matrix that makes $x^\top Q\, y$ an inner product is $Q = I$.
+
+For example, the 90-degree rotation, [already worked in the post on angles](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/):
+
+$$
+Q = \begin{bmatrix}
+0 & -1 \\ 1 & 0
+\end{bmatrix}
+$$
+
+Here $Qx = (-x_2, x_1)$, and $x^\top Q\, x = -x_1 x_2 + x_2 x_1 = 0$ for every $x$. An inner product must be positive for every non-zero $x$, so this is not one.
 
 ## The rotation matrix
 
-The matrix that turns the plane about the origin through an angle $\theta$ is
+The rotation matrix turns the plane about the origin through an angle $\theta$, anticlockwise for positive $\theta$:
 
 $$
 R(\theta) =
@@ -238,36 +343,47 @@ R(\theta) =
 \end{bmatrix}
 $$
 
-$R(\theta)$, said "R of theta", is the rotation through $\theta$, counted anticlockwise. Its first column is $R(\theta)$ times $(1, 0)$, so it is where $(1, 0)$ lands: the point at angle $\theta$ on the unit circle, $(\cos\theta, \sin\theta)$. Its second column is where $(0, 1)$ lands, a quarter turn further on, $(-\sin\theta, \cos\theta)$.
+Why these entries? A matrix times $(1, 0)$ gives its first column, and a matrix times $(0, 1)$ gives its second column. So the columns are where the standard axes land. The point $(1, 0)$ lands at angle $\theta$ on the unit circle: $(\cos\theta, \sin\theta)$. The point $(0, 1)$ starts a quarter turn ahead, so it lands a quarter turn further on: $(-\sin\theta, \cos\theta)$.
 
 ```figure
 rot
-R(θ) at three angles. The grey arrows are (1, 0) and (0, 1); the accent arrows are where they land, which are the two columns of R(θ). At 0 nothing moves, at 45 degrees both arrows turn by 45 degrees, and at 90 degrees (1, 0) lands on (0, 1).
+Three panels at 0, 45, and 90 degrees. Grey dashed arrows show the original axes. Coloured arrows show where each axis lands after the rotation.
 ```
 
-The three matrices of the figure, with $\cos 45^\circ = \sin 45^\circ = \frac{\sqrt2}{2} = \frac{1}{\sqrt2}$:
+Since $\cos 45^\circ = \sin 45^\circ = \tfrac{\sqrt2}{2} = \tfrac{1}{\sqrt2}$:
 
 $$
 \begin{aligned}
-R(0) &= \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \\[4pt]
-R(45^\circ) &= \frac{1}{\sqrt2} \begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix} \\[4pt]
-R(90^\circ) &= \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+R(0^\circ) &= \begin{bmatrix}
+  1 & 0 \\ 0 & 1
+\end{bmatrix} \\[4pt]
+R(45^\circ) &= \frac{1}{\sqrt2}
+\begin{bmatrix}
+  1 & -1 \\ 1 & 1
+\end{bmatrix} \\[4pt]
+R(90^\circ) &= \begin{bmatrix}
+  0 & -1 \\ 1 & 0
+\end{bmatrix}
 \end{aligned}
 $$
 
-$R(45^\circ)$ turns the plane through 45 degrees. The angle between its two columns is 90 degrees, as it is for every orthogonal matrix, whatever the rotation.
+At 0 degrees, nothing moves. At 45 degrees, $(1, 0)$ lands on $(k, k)$ and $(0, 1)$ on $(-k, k)$. The turn is 45 degrees; the angle between the two columns is 90 degrees, as it is for every orthogonal matrix. At 90 degrees, $(1, 0)$ lands on $(0, 1)$ and $(0, 1)$ on $(-1, 0)$.
 
-$R(\theta)$ is orthogonal for every $\theta$. Each column has squared length $\cos^2\theta + \sin^2\theta = 1$, and the dot product of the columns is $-\cos\theta \sin\theta + \sin\theta \cos\theta = 0$. Its rows, $(\cos\theta, -\sin\theta)$ and $(\sin\theta, \cos\theta)$, are different vectors from its columns, and they are orthonormal too, as the previous sections promised. Its transpose is $R(-\theta)$, the turn back the other way, which is its inverse.
+$R(\theta)$ is orthogonal for every $\theta$. The squared length of each column is $\cos^2\theta + \sin^2\theta = 1$. The dot product of the columns is $-\cos\theta\sin\theta + \sin\theta\cos\theta = 0$.
 
-Not every orthogonal matrix is a rotation. The second example, $\frac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, flips the plane in the line at 22.5 degrees: it sends $(1, 0)$ to $(1, 1)/\sqrt2$ and $(0, 1)$ to $(1, -1)/\sqrt2$, so the second axis ends up clockwise from the first instead of anticlockwise. A flip keeps lengths and angles as well, and flipping twice gives back the start, which is why that $Q$ is its own inverse.
+The rows of $R(\theta)$ are $(\cos\theta, -\sin\theta)$ and $(\sin\theta, \cos\theta)$. They differ from the columns unless $\sin\theta = 0$, and they are orthonormal too. This is the promised example of an orthogonal matrix whose rows and columns differ but are both orthonormal.
 
-Now the rotation through 30 degrees, with $\cos 30^\circ = \frac{\sqrt3}{2} \approx 0.866$ and $\sin 30^\circ = \frac12$. Write $R(30^\circ)$, say where $(0, 1)$ lands, and check that the second column has length 1.
+The transpose is $R(-\theta)$: the same turn backwards. That is the inverse, as expected.
 
-> **Answers.**
->
-> $R(30^\circ) = \begin{bmatrix} \sqrt3/2 & -1/2 \\ 1/2 & \sqrt3/2 \end{bmatrix}$. The point $(0, 1)$ lands on the second column, $(-\frac12, \frac{\sqrt3}{2}) \approx (-0.5, 0.866)$. Its squared length is $\frac14 + \frac34 = 1$.
+### Not every orthogonal matrix is a rotation
 
-Before moving the slider in the demo, write down $R(180^\circ)$. The demo turns the unit square and the arrow $(2, 1)$ through the angle on the slider, with the matrix written above. Watch which numbers change and which stay fixed.
+The second example from earlier, $\tfrac{1}{\sqrt2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$, is a flip in the line through the origin at 22.5 degrees. The point $(1, 0)$ lands on $(k, k)$, and $(0, 1)$ lands on $(k, -k)$: the second axis ends up a quarter turn clockwise from the first, while it was anticlockwise before. A flip keeps lengths and angles. Flipping twice gives back the start, which is why this $Q$ is its own inverse.
+
+### A rotation to try
+
+Before trying the demo below, write down $R(30^\circ)$, say where $(0, 1)$ lands, and check that the second column has length 1. Use $\cos 30^\circ = \tfrac{\sqrt{3}}{2}$ (about 0.866) and $\sin 30^\circ = \tfrac{1}{2}$.
+
+Also write down $R(180^\circ)$, then use the slider to check your answer. The demo shows the axes and the unit square before the turn in dashed grey and after it in orange, and the arrow $(2, 1)$ after the turn in blue. As you move the slider through a full turn, watch which numbers change and which stay fixed.
 
 ```js canvas title="Turn the plane" size=340x440 hide-code
 // A rotation through theta degrees. The slider sets theta; the canvas
@@ -425,55 +541,91 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 draw();
 ```
 
-At 180 degrees the matrix is $\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}$: every vector points the opposite way. Through the whole turn the entries change, and the column lengths, their dot product of 0 and the length of the turned arrow, $\sqrt5 \approx 2.24$, stay the same.
+> **Answers.** $R(30^\circ)$:
+>
+> $$
+> R(30^\circ) =
+> \begin{bmatrix}
+> \tfrac{\sqrt3}{2} & -\tfrac12 \\
+> \tfrac12 & \tfrac{\sqrt3}{2}
+> \end{bmatrix}
+> $$
+>
+> $(0, 1)$ lands on the second column, $(-\tfrac{1}{2},\, \tfrac{\sqrt{3}}{2})$, about $(-0.5, 0.866)$. The squared length is $\tfrac{1}{4} + \tfrac{3}{4} = 1$.
+>
+> $R(180^\circ)$:
+>
+> $$
+> R(180^\circ) = \begin{bmatrix}
+> -1 & 0 \\ 0 & -1
+> \end{bmatrix}
+> $$
+>
+> Every vector points the opposite way. Through the whole turn: the matrix entries change, but the column lengths stay at 1, their dot product stays at 0, and the length of the turned arrow stays at $\sqrt{5}$, about 2.24.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $q_i$ | "q i" | the $i$-th vector of a set |
-| $k$ | "k" | $\frac{1}{\sqrt2} \approx 0.71$, in the figures |
-| $Q$ | "Q" | an orthogonal matrix |
-| $c_1$, $c_2$ | "c one", "c two" | the columns of $Q$ |
-| $r_1$, $r_2$ | "r one", "r two" | the rows of $Q$ |
-| $Q^\top$ | "Q transpose" | $Q$ with rows and columns swapped |
-| $Q^{-1}$ | "Q inverse" | the matrix that undoes $Q$ |
-| $B$, $C$ | "B", "C" | a left inverse and a right inverse of $A$ |
-| $S$ | "S" | $\operatorname{diag}(\sqrt2, 1)$, a stretch |
-| $R(\theta)$ | "R of theta" | the rotation through $\theta$ |
-| $\theta'$ | "theta prime" | the angle after multiplying by $Q$ |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $q_i$ | "q i": the $i$-th vector of a set |
+| $k$ | "k": $\tfrac{1}{\sqrt2}$, about 0.71 |
+| $Q$ | "Q": an orthogonal matrix |
+| $Q^\top$ | "Q transpose": $Q$ with rows and columns swapped |
+| $Q^{-1}$ | "Q inverse": the matrix that undoes $Q$, here $Q^\top$ |
+| $I$ | "I": the identity matrix, 1 on the diagonal, 0 elsewhere |
+| $c_1$, $c_2$ | "c one", "c two": the columns of $Q$ |
+| $r_1$, $r_2$ | "r one", "r two": the rows of $Q$ |
+| $B$, $C$ | "B", "C": a left inverse and a right inverse of $A$ |
+| $S$ | "S": $\operatorname{diag}(\sqrt2, 1)$, a stretch |
+| $R(\theta)$ | "R of theta": the anticlockwise turn through $\theta$ |
+| $\theta'$ | "theta prime": the angle between $Qx$ and $Qy$ |
 
 ## What to remember
 
-- Orthonormal vectors are perpendicular to each other and each has length 1.
-- A square matrix is orthogonal when its columns are orthonormal; the name says "orthogonal" though the columns must be orthonormal. In one equation: $Q^\top Q = I$.
-- For a square matrix a left inverse is also a right inverse, so $QQ^\top = I$ as well, and the rows of an orthogonal matrix are orthonormal too. This needs the matrix to be square.
-- $Q^{-1} = Q^\top$: the inverse needs no computing, and $Qx = b$ is solved by $x = Q^\top b$.
-- Multiplying by an orthogonal matrix keeps lengths, $\|Qx\| = \|x\|$, and the angle between $Qx$ and $Qy$ equals the angle between $x$ and $y$.
-- $\operatorname{diag}(2, 1)$ is not orthogonal: its first column has length 2. An inner product $x^\top A y$ keeps every angle of the dot product only when $A = cI$ with $c > 0$.
-- $R(\theta)$ turns the plane through $\theta$; its columns are where $(1, 0)$ and $(0, 1)$ land. Flips are orthogonal too.
+- Orthonormal vectors: perpendicular to each other, each of length 1.
+- Orthogonal matrix: square, columns orthonormal. One equation: $Q^\top Q = I$. Named "orthogonal" though its columns are orthonormal.
+- For a square matrix, a left inverse is also the right inverse. So $QQ^\top = I$ and the rows are orthonormal too. This fails for a non-square matrix.
+- For an orthogonal $Q$, $Q^{-1} = Q^\top$. The system $Qx = b$ is solved by $x = Q^\top b$.
+- An orthogonal $Q$ keeps lengths, $\|Qx\| = \|x\|$. The angle between $Qx$ and $Qy$ equals the angle between $x$ and $y$, for non-zero $x$ and $y$.
+- $\operatorname{diag}(2, 1)$ is not orthogonal: its first column has length 2. The inner product $x^\top A\, y$ gives every angle of the dot product only when $A = cI$ with $c > 0$.
+- $R(\theta)$ turns the plane through $\theta$. Its columns are where $(1, 0)$ and $(0, 1)$ land. Flips are orthogonal too.
 
 ## Test yourself
 
-1. Which of these are orthogonal, and how do you know? (a) $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ (b) $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ (c) $\frac15\begin{bmatrix} 3 & -4 \\ 4 & 3 \end{bmatrix}$ (d) $\begin{bmatrix} 2 & 0 \\ 0 & \frac12 \end{bmatrix}$
-2. With $Q = \frac15\begin{bmatrix} 3 & -4 \\ 4 & 3 \end{bmatrix}$, solve $Qx = (1, 2)$ without row reduction, and check that $x$ has the same length as $(1, 2)$.
-3. One step of this reasoning is wrong: "The columns of $\operatorname{diag}(2, 1)$ are perpendicular, so it is an orthogonal matrix, and multiplying by it keeps angles." Which step, and what is right?
-4. Sketch the unit square and its image under $R(90^\circ)$, and label where each corner lands.
-5. Write a $3 \times 3$ orthogonal matrix that is not the identity, and say why it is orthogonal.
-6. From post 01: $R(45^\circ)$ sends $(1, 0)$ to $(1, 1)/\sqrt2$. What are the $L_2$ and $L_1$ lengths before and after? Which norm does an orthogonal matrix keep?
+1. Which are orthogonal, and how do you know?
+   (a) $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+   (b) $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$
+   (c) $\tfrac{1}{5}\begin{bmatrix} 3 & -4 \\ 4 & 3 \end{bmatrix}$
+   (d) $\begin{bmatrix} 2 & 0 \\ 0 & \tfrac{1}{2} \end{bmatrix}$
+
+2. Let $Q = \tfrac{1}{5}\begin{bmatrix} 3 & -4 \\ 4 & 3 \end{bmatrix}$. Solve $Qx = (1, 2)$ without row reduction. Check that $x$ has the same length as $(1, 2)$.
+
+3. Find the wrong step: "The columns of $\operatorname{diag}(2, 1)$ are perpendicular, so it is an orthogonal matrix, and multiplying by it keeps angles."
+
+4. Sketch the unit square and its image under $R(90^\circ)$. Label where each corner lands.
+
+5. Write a $3 \times 3$ orthogonal matrix that is not the identity. Say why it is orthogonal.
+
+6. $R(45^\circ)$ sends $(1, 0)$ to $(1, 1)/\sqrt{2}$. What are the [L2 and L1 lengths](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/01-norms/) before and after? Which length does an orthogonal matrix always keep?
 
 > **Answers.**
 >
-> 1. (a) Orthogonal: the columns $(0, 1)$ and $(1, 0)$ are perpendicular with length 1 (it swaps the axes, a flip in the line $y = x$). (b) Not orthogonal: the columns $(1, 0)$ and $(1, 1)$ have dot product 1. (c) Orthogonal: each column has squared length $\frac{9}{25} + \frac{16}{25} = 1$ and the dot product is $-\frac{12}{25} + \frac{12}{25} = 0$; it is a rotation through about 53.13 degrees. (d) Not orthogonal: the columns are perpendicular, but their lengths are 2 and $\frac12$.
-> 2. $x = Q^\top b$, which is $\frac15\begin{bmatrix} 3 & 4 \\ -4 & 3 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix}$, so $x = \frac15(11, 2)$ $= (2.2, 0.4)$. Both lengths are $\sqrt5$: $2.2^2 + 0.4^2 = 4.84 + 0.16 = 5$, and $1^2 + 2^2 = 5$.
-> 3. The first conclusion is wrong. An orthogonal matrix needs orthonormal columns, and the first column has length 2. Multiplying by it stretches the horizontal direction, so lengths and angles change.
-> 4. $(0, 0)$ stays, $(1, 0)$ lands on $(0, 1)$, $(1, 1)$ on $(-1, 1)$, and $(0, 1)$ on $(-1, 0)$. The square has turned a quarter turn anticlockwise and now sits to the left of the vertical axis.
-> 5. One example: $\begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$. Its columns are the three standard axes in another order, so they are perpendicular and each has length 1.
-> 6. Before: $L_2 = 1$ and $L_1 = 1$. After: $L_2 = \sqrt{\frac12 + \frac12} = 1$ and $L_1 = \frac{2}{\sqrt2} = \sqrt2 \approx 1.41$. An orthogonal matrix keeps the $L_2$ length, the one that comes from the dot product; the $L_1$ length can change.
+> 1. (a) Yes. Columns $(0, 1)$ and $(1, 0)$: perpendicular, each of length 1. It swaps the axes, a flip in the line $y = x$. (b) No. Columns $(1, 0)$ and $(1, 1)$ have dot product 1. (c) Yes. Squared lengths: $\tfrac{9}{25} + \tfrac{16}{25} = 1$. Dot product: $-\tfrac{12}{25} + \tfrac{12}{25} = 0$. A rotation through about 53.13 degrees. (d) No. Columns are perpendicular, but their lengths are 2 and $\tfrac{1}{2}$.
+>
+> 2. $x = Q^\top b$, which is $\tfrac{1}{5}\begin{bmatrix} 3 & 4 \\ -4 & 3 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix}$. So $x = \tfrac{1}{5}(11, 2)$, which is $(2.2, 0.4)$. Squared lengths: $4.84 + 0.16 = 5$ and $1 + 4 = 5$. Both lengths are $\sqrt{5}$.
+>
+> 3. The wrong step is "so it is an orthogonal matrix". The columns must also have length 1, and the first column has length 2. It stretches the horizontal direction, so lengths and angles change in general.
+>
+> 4. $(0, 0)$ stays. $(1, 0)$ goes to $(0, 1)$. $(1, 1)$ goes to $(-1, 1)$. $(0, 1)$ goes to $(-1, 0)$. A quarter turn anticlockwise; the square now sits to the left of the vertical axis.
+>
+> 5. For example, $\begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}$. Its columns are the three standard axes in another order: perpendicular, each of length 1.
+>
+> 6. Before: L2 $= 1$, L1 $= 1$. After: L2 $= \sqrt{\tfrac{1}{2} + \tfrac{1}{2}} = 1$, L1 $= \tfrac{2}{\sqrt{2}} = \sqrt{2}$, about 1.41. An orthogonal matrix always keeps the L2 length, the one that comes from the dot product. The L1 length can change.
 
 ## Figures
 
@@ -556,17 +708,17 @@ At 180 degrees the matrix is $\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}$: e
   <text class="fig-note" x="140" y="32">I changes nothing</text>
   <path class="fig-line" d="M8 44 H292"/>
   <text class="fig-note" x="8" y="62">2</text>
-  <rect class="leftright-box" x="60" y="48" width="32.4" height="20" rx="4"/>
+  <rect class="leftright-box" x="62.6" y="48" width="29.8" height="20" rx="4"/>
   <text class="fig-text" x="30" y="62" xml:space="preserve">  = B(AC)</text>
   <text class="fig-note" x="140" y="62">I = AC</text>
   <path class="fig-line" d="M8 74 H292"/>
   <text class="fig-note" x="8" y="92">3</text>
-  <rect class="leftright-box" x="53.4" y="78" width="32.4" height="20" rx="4"/>
+  <rect class="leftright-box" x="53.4" y="78" width="29.8" height="20" rx="4"/>
   <text class="fig-text" x="30" y="92" xml:space="preserve">  = (BA)C</text>
   <text class="fig-note" x="140" y="92">brackets move</text>
   <path class="fig-line" d="M8 104 H292"/>
   <text class="fig-note" x="8" y="122">4</text>
-  <rect class="leftright-box" x="53.4" y="108" width="12.6" height="20" rx="4"/>
+  <rect class="leftright-box" x="53.4" y="108" width="10" height="20" rx="4"/>
   <text class="fig-text" x="30" y="122" xml:space="preserve">  = IC</text>
   <text class="fig-note" x="140" y="122">BA = I</text>
   <path class="fig-line" d="M8 134 H292"/>
@@ -580,36 +732,36 @@ At 180 degrees the matrix is $\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}$: e
 ```
 
 ```html figure=products
-<svg viewBox="0 0 300 124" role="img" aria-label="Two 2 by 2 grids. Q transpose Q: each entry is a dot product of columns c1, c2; diagonal entries 1, the others 0. Q Q transpose: each entry is a dot product of rows r1, r2; diagonal 1, others 0. Both are the identity.">
+<svg viewBox="0 0 300 146" role="img" aria-label="Two 2 by 2 grids. Q transpose Q: each entry is a dot product of columns c1, c2; diagonal entries 1, the others 0. Q Q transpose: each entry is a dot product of rows r1, r2; diagonal 1, others 0. Both are the identity.">
   <style>.products-vec { fill: none; stroke: var(--accent); stroke-width: 1.5; } .products-head { fill: var(--accent); } .products-box { fill: var(--surface); stroke: var(--accent); }</style>
   <text class="fig-text" x="8" y="16">QᵀQ: columns</text>
-  <rect class="products-box" x="8" y="26" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="39" y="41" text-anchor="middle">c<tspan dy="3">1</tspan><tspan dy="-3">·c</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="39" y="55" text-anchor="middle">1</text>
-  <rect class="fig-box" x="74" y="26" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="105" y="41" text-anchor="middle">c<tspan dy="3">1</tspan><tspan dy="-3">·c</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="105" y="55" text-anchor="middle">0</text>
-  <rect class="fig-box" x="8" y="66" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="39" y="81" text-anchor="middle">c<tspan dy="3">2</tspan><tspan dy="-3">·c</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="39" y="95" text-anchor="middle">0</text>
-  <rect class="products-box" x="74" y="66" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="105" y="81" text-anchor="middle">c<tspan dy="3">2</tspan><tspan dy="-3">·c</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="105" y="95" text-anchor="middle">1</text>
-  <text class="fig-note" x="8" y="120">= I</text>
+  <rect class="products-box" x="8" y="26" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="39" y="42" text-anchor="middle">c<tspan dy="3">1</tspan><tspan dy="-3">·c</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="39" y="65" text-anchor="middle">1</text>
+  <rect class="fig-box" x="74" y="26" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="105" y="42" text-anchor="middle">c<tspan dy="3">1</tspan><tspan dy="-3">·c</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="105" y="65" text-anchor="middle">0</text>
+  <rect class="fig-box" x="8" y="76" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="39" y="92" text-anchor="middle">c<tspan dy="3">2</tspan><tspan dy="-3">·c</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="39" y="115" text-anchor="middle">0</text>
+  <rect class="products-box" x="74" y="76" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="105" y="92" text-anchor="middle">c<tspan dy="3">2</tspan><tspan dy="-3">·c</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="105" y="115" text-anchor="middle">1</text>
+  <text class="fig-note" x="8" y="138">= I</text>
   <text class="fig-text" x="160" y="16">QQᵀ: rows</text>
-  <rect class="products-box" x="160" y="26" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="191" y="41" text-anchor="middle">r<tspan dy="3">1</tspan><tspan dy="-3">·r</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="191" y="55" text-anchor="middle">1</text>
-  <rect class="fig-box" x="226" y="26" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="257" y="41" text-anchor="middle">r<tspan dy="3">1</tspan><tspan dy="-3">·r</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="257" y="55" text-anchor="middle">0</text>
-  <rect class="fig-box" x="160" y="66" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="191" y="81" text-anchor="middle">r<tspan dy="3">2</tspan><tspan dy="-3">·r</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="191" y="95" text-anchor="middle">0</text>
-  <rect class="products-box" x="226" y="66" width="62" height="36" rx="4"/>
-  <text class="fig-text" x="257" y="81" text-anchor="middle">r<tspan dy="3">2</tspan><tspan dy="-3">·r</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="257" y="95" text-anchor="middle">1</text>
-  <text class="fig-note" x="160" y="120">= I</text>
+  <rect class="products-box" x="160" y="26" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="191" y="42" text-anchor="middle">r<tspan dy="3">1</tspan><tspan dy="-3">·r</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="191" y="65" text-anchor="middle">1</text>
+  <rect class="fig-box" x="226" y="26" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="257" y="42" text-anchor="middle">r<tspan dy="3">1</tspan><tspan dy="-3">·r</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="257" y="65" text-anchor="middle">0</text>
+  <rect class="fig-box" x="160" y="76" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="191" y="92" text-anchor="middle">r<tspan dy="3">2</tspan><tspan dy="-3">·r</tspan><tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="191" y="115" text-anchor="middle">0</text>
+  <rect class="products-box" x="226" y="76" width="62" height="46" rx="4"/>
+  <text class="fig-text" x="257" y="92" text-anchor="middle">r<tspan dy="3">2</tspan><tspan dy="-3">·r</tspan><tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="257" y="115" text-anchor="middle">1</text>
+  <text class="fig-note" x="160" y="138">= I</text>
 </svg>
 ```
 
@@ -650,7 +802,7 @@ At 180 degrees the matrix is $\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}$: e
   <path class="turn-vec" d="M44 112 L124 72" marker-end="url(#turn-acc)"/>
   <text class="fig-text" x="129" y="76" text-anchor="start">x</text>
   <path class="turn-vec" d="M44 112 L84 32" marker-end="url(#turn-acc)"/>
-  <text class="fig-text" x="79" y="36" text-anchor="end">y</text>
+  <text class="fig-text" x="73" y="36" text-anchor="end">y</text>
   <path class="fig-line" d="M63.7 102.2 A22 22 0 0 0 53.8 92.3"/>
   <text class="fig-note" x="80" y="130" text-anchor="middle">lengths 2.24</text>
   <text class="fig-text" x="80" y="146" text-anchor="middle">angle 36.87°</text>
@@ -676,7 +828,7 @@ At 180 degrees the matrix is $\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}$: e
   <text class="fig-text" x="26" y="44" xml:space="preserve">‖Qx‖² = (Qx)ᵀ(Qx)</text>
   <text class="fig-note" x="186" y="44">‖v‖² = vᵀv</text>
   <text class="fig-note" x="8" y="72">2</text>
-  <rect class="keep-box" x="75.8" y="58" width="32.4" height="20" rx="4"/>
+  <rect class="keep-box" x="75.8" y="58" width="29.8" height="20" rx="4"/>
   <text class="fig-text" x="26" y="72" xml:space="preserve">      = xᵀQᵀQx</text>
   <text class="fig-note" x="186" y="72">(Qx)ᵀ = xᵀQᵀ</text>
   <text class="fig-note" x="8" y="100">3</text>
