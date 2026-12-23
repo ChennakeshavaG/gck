@@ -1,52 +1,122 @@
 ---
-title: "[Draft] Bayes' theorem: turning a conditional probability round"
+title: "Bayes' theorem: turning a conditional probability round"
 date: 2026-11-21
-description: "How to find the chance of each possible cause once its effect has been seen, from the chance of the effect under each cause: the statement of Bayes' theorem, why each condition is there, how it differs from the law of total probability, and the proof one step at a time."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How to get from the chance of what was seen under each possible cause to the chance of each cause once it has been seen: the statement of Bayes' theorem, what each condition is for, how it differs from the law of total probability, and the proof step by step."
 ---
 
-A conditional probability has a direction, and past data usually give it the wrong way round for the question being asked. Records say how often a sign-in from each source gets flagged, or how often a spam email contains a given word. The question is the reverse: this sign-in was flagged, so where did it come from; this email contains the word, so how likely is it to be spam. Bayes' theorem turns a conditional probability round, from the chance of what was seen under each possible cause to the chance of each cause once it has been seen. That is why it is used for prediction and forecasting from past data. The Naive Bayes classifiers listed in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) work this way: they count how often each feature value appears with each class in the training data, and Bayes' theorem turns those counts into the chance of each class given the features. The theorem rests on three ideas of week 3: [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/), [the multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/) and [the law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
+A [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) has a direction. The data you have often point in the opposite direction from the question you need to answer.
+
+Your records might tell you how often a sign-in from each source is flagged, or how often a spam email contains a given word. But the question at hand goes the other way: this sign-in was flagged, so where did it come from? This email contains the word, so how likely is it spam?
+
+Bayes' theorem turns the conditional probability round. Given the chance of what was observed under each possible cause, it gives you the chance of each cause once the observation has been made. It is used for prediction and forecasting from past data, and it is built on three ideas you have already seen: [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/), the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), and the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
+
+In machine learning, [Naive Bayes classifiers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) count how often each feature value appears with each class in the training data. Bayes' theorem then turns those counts into the chance of each class given the features of a new example.
 
 ## A question already turned round once
 
-Week 3's channel, in [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/), asked this kind of question. Its error rates give the chance of what is received once the sent signal is known: a sent 1 arrives as a 1 with probability 0.95, a sent 0 arrives as a 1 with probability 0.1, and 40 percent of the signals sent are 1s. Part (b) asked the reverse, the chance that a 1 was sent once a 1 is received. The answer came from the definition of conditional probability, with the top of the fraction found by the multiplication rule and the bottom by total probability:
+Consider a [noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/): a link that carries only 0s and 1s, where noise can flip a signal. The known facts describe what happens to each signal that is sent:
+
+- A sent 1 arrives as 1 with probability 0.95.
+- A sent 0 arrives as 1 with probability 0.1.
+- 40% of the signals sent are 1s, so 60% are 0s.
+
+These are the chances of what is received given what was sent. But the receiver sees only what arrived. The question they care about is the reverse: a 1 was received, so what is the chance that a 1 was sent?
+
+By the definition of conditional probability, the answer is the chance that a 1 was sent and a 1 was received, divided by the chance that a 1 was received. The numerator comes from the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), and the denominator is $P(\text{1 received})$ found by [total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), one term for each possible cause:
 
 $$
 \begin{aligned}
 &P(\text{1 sent} \mid \text{1 received}) \\
-&\quad = \frac{0.95 \times 0.4}{0.95 \times 0.4 + 0.1 \times 0.6} \\
-&\quad = \frac{0.38}{0.44} \approx 0.864
+&\quad = \frac{
+  0.95 \times 0.4
+}{
+  0.95 \times 0.4 + 0.1 \times 0.6
+} \\
+&\quad = \frac{0.38}{0.44}
+  \approx 0.864
 \end{aligned}
 $$
 
-That recipe, written for any number of possible causes, is Bayes' theorem.
+The same recipe works for any number of possible causes. That recipe is Bayes' theorem.
 
-## The statement
+## The running example: 100 sign-ins
 
-A system records 100 sign-ins in a day, and each came in one of four ways.
+A system records 100 sign-ins in a day. Each came in one of four ways, and some were flagged as risky.
+
+| Way in | Count | Flagged |
+| --- | --- | --- |
+| web, $E_1$ | 50 | 5 |
+| app, $E_2$ | 30 | 6 |
+| API, $E_3$ | 10 | 9 |
+| console | 10 | 0 |
+
+$E_1$, $E_2$ and $E_3$ are the events that a sign-in came through the web, the app and the API. The console has no event of its own.
+
+Let $A$ be the event "flagged." There are 20 flagged sign-ins in all.
 
 ```figure
 signins
-Each square is one sign-in, and each band is the way it came in. The 20 filled squares are the sign-ins flagged as risky, the event A. No console sign-in was flagged.
+One square per sign-in, one band per way in. The 20 flagged squares are filled. None are in the console band.
 ```
 
-Take each sign-in as equally likely to be picked, so a probability is a count out of 100, the classical probability of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/). The bands are events: $E_1$ is "came in through the web", $E_2$ through the app and $E_3$ through the API. They are mutually exclusive, which means no two of them share an outcome ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)), because a sign-in comes in one way only. The same post gives two words the proof below rests on: the union $E_1 \cup E_2$ is the outcomes in either event, and the intersection $E_1 \cap E_2$ is the outcomes in both. The 10 console sign-ins belong to none of the three events. The event $A$ is "flagged".
+Pick one sign-in at random, with each equally likely. Because there are exactly 100 sign-ins, the probability of an event is a count out of 100: this is [classical probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
 
-The records give each way in its flag rate, such as $P(A \mid E_3) = 9/10$. The question goes the other way: given that a sign-in was flagged, find the chance that it came through the API. Work it out from the picture before reading on.
+The events $E_1$, $E_2$, $E_3$ are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): no two share an outcome, because every sign-in comes in exactly one way. The 10 console sign-ins belong to none of the three events, and that is deliberate.
 
-Bayes' theorem answers it with a formula. Let $E_1, E_2, \dots, E_n$ be mutually exclusive events of a sample space $S$, each with $P(E_i) > 0$. Let $A$ be an event of $S$ with $P(A) > 0$ that lies inside their union, $A \subseteq E_1 \cup \dots \cup E_n$. Then for each $i$ from 1 to $n$:
+A quick reminder of two set operations that the proof will use. The [union](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $E_1 \cup E_2$ is the outcomes in either event or both. The [intersection](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $E_1 \cap E_2$ is the outcomes in both.
+
+The data give the flag rate of each way in: for example, $P(A \mid E_3) = \frac{9}{10}$. That is the chance of being flagged given the sign-in came through the API.
+
+Before reading further, look at the figure and try to answer this: a sign-in was flagged. What is the chance it came through the API?
+
+## The statement
+
+**Conditions.** Let $E_1, E_2, \dots, E_n$ be mutually exclusive events of a [sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $S$, with each $P(E_i) > 0$. Let $A$ be an event of $S$ with $P(A) > 0$, and suppose $A$ lies inside the union of the $E_i$:
+
+$$
+A \subseteq E_1 \cup \dots \cup E_n
+$$
+
+Then for each $i$ from 1 to $n$:
 
 $$
 \begin{aligned}
 &P(E_i \mid A) \\
-&\quad = \frac{P(A \mid E_i)\,P(E_i)}{\sum_{j=1}^{n} P(A \mid E_j)\,P(E_j)}
+&\quad = \frac{
+  P(A \mid E_i)\,P(E_i)
+}{
+  \sum_{j=1}^{n}
+    P(A \mid E_j)\,P(E_j)
+}
 \end{aligned}
 $$
 
-Here $E_i$ is the one event asked about and $A$ is the event that was observed. $P(E_i)$ is the chance of $E_i$ before anything is observed, and $P(A \mid E_i)$ is the chance of observing $A$ when $E_i$ holds. The sum in the denominator runs over all the events $E_1$ to $E_n$, so it has its own index letter, $j$; written with $i$, it would clash with the one event on top. Week 3 called the same events $A_1, \dots, A_k$ and the observed event $B$.
+Here $E_i$ is the one cause asked about, and $A$ is the event that was observed. $P(E_i)$ is the chance of $E_i$ before anything is observed. $P(A \mid E_i)$ is the chance of observing $A$ when $E_i$ holds.
 
-Each condition has a job. $P(E_i) > 0$ is needed because $P(A \mid E_i)$ is defined as $P(A \cap E_i) / P(E_i)$, and a division by zero has no value. $P(A) > 0$ is needed for the same reason on the left: $P(E_i \mid A)$ divides by $P(A)$. The last two conditions, mutually exclusive events and $A$ inside their union, are what the proof uses to find $P(A)$.
+The sum in the denominator runs over all of $E_1$ through $E_n$. It uses its own index letter $j$ because $i$ is already taken by the single event in the numerator.
 
-On the sign-ins, $P(E_1) = 0.5$, $P(E_2) = 0.3$ and $P(E_3) = 0.1$, and the flag rates are 0.1, 0.2 and 0.9. The three products $P(A \mid E_j)\,P(E_j)$ are $0.1 \times 0.5 = 0.05$, $0.2 \times 0.3 = 0.06$ and $0.9 \times 0.1 = 0.09$, and the one for $E_3$ goes on top:
+If the letters look different from the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), it is only a change of names. What was written $A_1, \dots, A_k$ there is $E_1, \dots, E_n$ here, and $B$ there is $A$ here.
+
+### What each condition is for
+
+Each condition prevents the formula from breaking:
+
+- $P(E_i) > 0$: the [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) $P(A \mid E_i)$ is defined as $P(A \cap E_i) / P(E_i)$, so dividing by zero must be ruled out.
+- $P(A) > 0$: the left side, $P(E_i \mid A)$, divides by $P(A)$, so the same protection is needed.
+- Mutually exclusive, and $A$ inside the union: both are used in the proof to find $P(A)$. Without them the sum could miss part of $A$ or count part of it twice.
+
+### On the sign-ins
+
+For the 100 sign-ins: $P(E_1) = 0.5$, $P(E_2) = 0.3$, $P(E_3) = 0.1$. The flag rates are 0.1, 0.2, and 0.9.
+
+Compute each product $P(A \mid E_j)\,P(E_j)$:
+
+- $0.1 \times 0.5 = 0.05$
+- $0.2 \times 0.3 = 0.06$
+- $0.9 \times 0.1 = 0.09$
+
+The product for $E_3$ goes in the numerator, and all three go in the denominator:
 
 $$
 \begin{aligned}
@@ -56,146 +126,240 @@ $$
 \end{aligned}
 $$
 
-That is 9 of the 20 filled squares, the count the picture gives.
+As a sanity check, count the squares directly: 9 of the 20 flagged sign-ins came through the API.
 
 ## Reading the formula
 
-The left side is the definition of conditional probability. The event after the bar is the one known to have happened, so its probability is the bottom of the fraction:
+### The left side
+
+Start from the definition of [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/). The event after the bar is the one known to have happened, and its probability goes in the denominator:
 
 $$
 P(E_i \mid A) = \frac{P(A \cap E_i)}{P(A)}
 $$
 
-A quick reading of this fraction gives $P(A \mid E_i)$, which is the wrong way round: dividing by $P(A)$ makes $A$ the condition. The right side of Bayes' theorem writes out the top and the bottom of this same fraction in terms that are known.
+An easy slip is to read this fraction as $P(A \mid E_i)$. Dividing by $P(A)$ makes $A$ the condition, so the result is $P(E_i \mid A)$.
 
-The numerator is the multiplication rule. From $P(A \mid E_i) = P(A \cap E_i) / P(E_i)$, multiplying both sides by $P(E_i)$ gives $P(A \cap E_i) = P(A \mid E_i)\,P(E_i)$. To remember it, reverse the condition: $E_i$ given $A$ on the left becomes $A$ given $E_i$ on top, times $P(E_i)$.
+### The right side
 
-The denominator is $P(A)$, written by the law of total probability as a sum with one term for each $E_j$. It is the total probability of this one event $A$. For another observed event the bottom is another number; on the sign-ins it is 0.20, the share of all sign-ins that were flagged. Each part, on the sign-ins, with the numerator and the denominator in the last two rows:
+The right side of Bayes' theorem is the same numerator and the same denominator, rewritten in terms that are known from the data.
+
+The numerator uses the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/). Starting from $P(A \mid E_i) = P(A \cap E_i) / P(E_i)$ and multiplying both sides by $P(E_i)$:
+
+$$
+P(A \cap E_i) = P(A \mid E_i)\,P(E_i)
+$$
+
+The denominator is $P(A)$, found by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) with one term for each $E_j$.
+
+Is the denominator really the total probability? Yes, of this one event $A$. A different observed event would give a different number. Here the denominator is 0.20, the share of all 100 sign-ins that were flagged.
+
+The table below shows each part of the formula on the sign-ins. The fourth row is the numerator of the fraction, and the fifth row is the denominator.
 
 | Part | Share of | Share |
 | --- | --- | --- |
-| $P(E_3 \mid A)$ | the 20 flagged | $\dfrac{9}{20}$ |
-| $P(A \mid E_3)$ | the 10 API | $\dfrac{9}{10}$ |
+| $P(E_3 \mid A)$ | 20 flagged | $\dfrac{9}{20}$ |
+| $P(A \mid E_3)$ | 10 API | $\dfrac{9}{10}$ |
 | $P(E_3)$ | all 100 | $\dfrac{10}{100}$ |
 | $P(A \cap E_3)$ | all 100 | $\dfrac{9}{100}$ |
 | $P(A)$ | all 100 | $\dfrac{20}{100}$ |
 
 ## What changes from total probability
 
-Both results start from the same picture: mutually exclusive events $E_1$ to $E_n$ and an event $A$ lying across them. Both need the $E_i$ to be mutually exclusive, so that is not where they differ. The law of total probability also needs the $E_i$ to be exhaustive, which means their union is the whole sample space, $E_1 \cup \dots \cup E_n = S$. Bayes' theorem asks only that their union contains $A$.
+Both formulas share the same picture: mutually exclusive events, with $A$ lying across them. Because both need the events to be mutually exclusive, that is not the difference.
 
 ```figure
 conditions
-The same strips and the same oval A twice. On top the strips fill S, as the law of total probability needs. Below, S is bigger than the strips, and only A has to lie inside them.
+Two sample spaces. Top: the strips fill all of S, used for total probability. Bottom: S is larger than the strips, with a margin in no Ei, and A lies wholly inside the strips, used for Bayes' theorem.
 ```
 
-A rectangle cut into strips, as in the upper panel, can look as if the strips must fill the sample space. They do not have to. The statement's words "mutually exclusive events of a sample space $S$" say that each $E_i$ is a subset of $S$ and that the $E_i$ do not overlap; their union can still leave part of $S$ out. A second, larger box drawn round the strips is then the sample space, and the margin between the two boxes holds the outcomes in no $E_i$. In the sign-ins, the console band is that margin.
+The [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), as it is usually stated, requires the events to be [exhaustive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/): their union must be the whole sample space, $E_1 \cup \dots \cup E_n = S$. Bayes' theorem asks only that $A$ lie inside the union. The events do not need to fill $S$.
 
 | | Total prob. | Bayes |
 | --- | --- | --- |
-| $E_i$ mutually exclusive | yes | yes |
-| union of the $E_i$ | all of $S$ | contains $A$ |
+| $E_i$ exclusive | yes | yes |
+| union of $E_i$ | all of $S$ | contains $A$ |
 | gives | $P(A)$ | $P(E_i \mid A)$ |
 
-In this week's letters, the two formulas are:
+Written in the same letters, the two formulas are:
 
 $$
 \begin{gathered}
-P(A) = \textstyle\sum_{j=1}^{n} P(A \mid E_j)\,P(E_j) \\
-P(E_i \mid A) = \frac{P(A \mid E_i)\,P(E_i)}{P(A)}
+P(A) = \textstyle\sum_{j=1}^{n}
+  P(A \mid E_j)\,P(E_j) \\
+P(E_i \mid A) = \frac{
+  P(A \mid E_i)\,P(E_i)
+}{P(A)}
 \end{gathered}
 $$
 
-The weaker condition costs nothing in practice. If the $E_i$ only cover $A$, add one more event made of everything outside them, $E_{n+1} = S \setminus (E_1 \cup \dots \cup E_n)$, the outcomes of $S$ in no $E_i$. The events $E_1, \dots, E_{n+1}$ are then mutually exclusive and exhaustive, a partition in week 3's word. When $P(E_{n+1}) > 0$, as the theorem asks of each event in the list, the new event can join the others in the formula. $A$ shares nothing with $E_{n+1}$, so the new term $P(A \cap E_{n+1})$ is 0 and the sum does not change. In the sign-ins the console band would be $E_4$, with $P(A \mid E_4) = 0$. So Bayes' theorem for events that only cover $A$ is the same formula as for a partition. In this week's word problems the events are exhaustive anyway: the three candidates for manager, with $\frac49 + \frac29 + \frac13 = 1$, flu or measles, spam or not spam ([Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/)), and play or not play ([Bayes' theorem from a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/)).
+Do the strips have to fill the sample space? No. Each $E_i$ is a subset of $S$, and the mutually exclusive condition says they do not overlap. But the union may leave part of $S$ out. The larger box in the lower picture is $S$, and the margin between the strips and the box is outcomes in no $E_i$. In the sign-ins, that margin is the console band.
+
+### Why the weaker condition costs nothing
+
+Take all the outcomes of $S$ that are in no $E_i$ and call them $E_{n+1}$:
+
+$$
+E_{n+1} = S \setminus (E_1 \cup \dots \cup E_n)
+$$
+
+Now $E_1, \dots, E_{n+1}$ are mutually exclusive and exhaustive, together forming a [partition](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/) of $S$. If $P(E_{n+1}) > 0$, it can join the list in the theorem. If its probability is 0, leave it out.
+
+But $A$ shares nothing with $E_{n+1}$, because every outcome of $A$ is already inside the union of $E_1$ through $E_n$. So $P(A \cap E_{n+1}) = 0$, and the extra term adds zero to the sum. The denominator does not change.
+
+In the sign-ins, the console band plays the role of $E_4$. It has $P(A \mid E_4) = 0$: no console sign-in was flagged.
+
+So the formula gives the same answer whether the events merely cover $A$ or fill the whole sample space. In the [later problems](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) the events are exhaustive anyway: three candidates for manager with chances $\frac{4}{9} + \frac{2}{9} + \frac{1}{3} = 1$, flu or measles, spam or not spam. The same is true of [play or not play](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
 
 ## The proof, step by step
 
-The proof is the proof of the law of total probability with its first line changed. That proof started from $B = B \cap S$ and then replaced $S$ by the union of the events, which needs the events to fill $S$. Here $A$ lies inside the union, so $A$ already equals $A$ intersected with the union, and the proof starts there. The figure runs the steps on the 20 flagged sign-ins.
+The proof follows the same plan as the [proof of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), with a different starting point. That proof began by writing the event as itself intersected with $S$, then replacing $S$ by the union, which needs exhaustive events. Here, $A$ already lies inside the union, so $A$ equals $A$ intersected with the union at once.
 
 ```figure
 proof
-The steps of the proof on the 20 flagged sign-ins. In step 1 each group of squares lies in one band, and no flagged sign-in came through the console. In step 4 each piece is its band's flag rate times the band's share of all sign-ins: for the web, 0.1 times 0.5.
+Five steps on the 20 flagged sign-ins, shown as a row of 20 squares. The bands cut A into pieces of 5, 6, and 9 that do not overlap. Each piece is a flag rate times a band share. One piece over the sum gives 0.45.
 ```
 
-In symbols, for any number $n$ of events, steps 1 to 4 find the denominator. Here $\bigcup_{i=1}^{n} E_i$ is short for $E_1 \cup \dots \cup E_n$, and $\sum_{i=1}^{n}$ for a sum of $n$ terms.
+A note on notation: $\bigcup_{i=1}^{n} E_i$ is shorthand for $E_1 \cup \dots \cup E_n$, and $\sum_{i=1}^{n}$ is a sum of $n$ terms.
+
+**Steps 1 through 4** build the denominator, one line each:
 
 $$
 \begin{aligned}
-A &= A \cap \textstyle\left[ \bigcup_{i=1}^{n} E_i \right] \\
-&= \textstyle\bigcup_{i=1}^{n} (A \cap E_i) \\
-P(A) &= \textstyle\sum_{i=1}^{n} P(A \cap E_i) \\
-&= \textstyle\sum_{i=1}^{n} P(A \mid E_i)\,P(E_i)
+A &= A \cap \textstyle\left[
+  \bigcup_{i=1}^{n} E_i \right] \\
+&= \textstyle\bigcup_{i=1}^{n}
+  (A \cap E_i) \\
+P(A) &= \textstyle\sum_{i=1}^{n}
+  P(A \cap E_i) \\
+&= \textstyle\sum_{i=1}^{n}
+  P(A \mid E_i)\,P(E_i)
 \end{aligned}
 $$
 
-Each line has its own reason.
+**Step 1.** Because $A \subseteq \bigcup E_i$, every outcome of $A$ is in the union. A set intersected with a set that contains it gives the original set back, so the intersection is just $A$.
 
-1. $A \subseteq \bigcup E_i$, and a set intersected with a larger set that contains it is the set itself.
-2. Intersection distributes over union: $A \cap (E_1 \cup E_2)$ is the same set as $(A \cap E_1) \cup (A \cap E_2)$, and the same holds for any number of sets. This cuts $A$ into one piece for each $E_i$.
-3. The pieces do not overlap, because the $E_i$ do not: for $i \ne j$, $(A \cap E_i) \cap (A \cap E_j)$ is $A \cap (E_i \cap E_j)$, which is $\varnothing$, the empty set. The probability of a union of mutually exclusive events is the sum of their probabilities, axiom 3 of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), here for $n$ events.
-4. The multiplication rule, once for each piece.
+**Step 2.** Intersection distributes over union: $A \cap (E_1 \cup E_2)$ is the same set as $(A \cap E_1) \cup (A \cap E_2)$, and likewise for any number of sets. This cuts $A$ into one piece per $E_i$.
 
-Step 5 puts one piece over the sum. That piece is the numerator, $P(A \cap E_i)$, and the same rule gives it. Putting the numerator and the denominator into the definition gives the theorem:
+**Step 3.** The pieces do not overlap, because the $E_i$ do not. For $i \ne j$:
 
 $$
 \begin{aligned}
-&P(E_i \mid A) = \frac{P(A \cap E_i)}{P(A)} \\
-&\quad = \frac{P(A \mid E_i)\,P(E_i)}{\sum_{j=1}^{n} P(A \mid E_j)\,P(E_j)}
+&(A \cap E_i) \cap (A \cap E_j) \\
+&\quad = A \cap (E_i \cap E_j) = \varnothing
 \end{aligned}
 $$
 
-Step 1 is where the proof uses that the $E_i$ cover $A$, and step 3 is where it uses that they are mutually exclusive. A part of $A$ outside every $E_i$ would be missing from the sum, and an outcome in two of the $E_i$ would be counted twice.
+Since $E_i \cap E_j$ is the empty set, so is the intersection of the two pieces. The probability of the union is therefore the sum of the probabilities, by [axiom 3](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) applied to $n$ mutually exclusive events.
+
+**Step 4.** Each term $P(A \cap E_i)$ is rewritten using the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/). This is allowed because each $P(E_i) > 0$.
+
+**Step 5** puts one piece over the sum. The piece $P(A \cap E_i)$ in the numerator is the same multiplication rule applied once, and $P(A) > 0$ allows the division:
+
+$$
+\begin{aligned}
+&P(E_i \mid A)
+  = \frac{P(A \cap E_i)}{P(A)} \\
+&\quad = \frac{
+  P(A \mid E_i)\,P(E_i)
+}{
+  \sum_{j=1}^{n}
+    P(A \mid E_j)\,P(E_j)
+}
+\end{aligned}
+$$
+
+To summarize where each condition is used: the covering condition ($A$ inside the union) enters at step 1, and the mutually exclusive condition enters at step 3. Without the first, any part of $A$ outside every $E_i$ would be missing from the sum. Without the second, an outcome of $A$ in two of the $E_i$ would be counted twice.
 
 ## How to remember it
 
-Reverse the condition for the numerator, and add up the same product for every $E_j$ for the denominator. A tree diagram ([Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/)) shows the formula as a picture. The first branches are the $E_i$ with their probabilities, the second branches are $A$ or not $A$ given each one, and multiplying along a path gives the probability of its leaf.
+The numerator reverses the condition: $E_i$ given $A$ on the left becomes $A$ given $E_i$, times $P(E_i)$, on the right. The denominator is the same product summed over every $E_j$.
+
+A [tree diagram](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) makes this concrete. The first branches are the $E_i$ with their probabilities. The second branches are $A$ or not $A$, given each one. Multiply along a path to get the value at its leaf.
 
 ```figure
 tree
-The sign-ins as a tree. The four A leaves are the numerators of Bayes' theorem, one for each way in, and their sum, 0.20, is the denominator. E3 given A is one A leaf's share of all the A leaves.
+A tree for the 100 sign-ins. The console is drawn as E4 so every sign-in has a branch. The A leaves are 0.05, 0.06, 0.09, and 0. The not-A leaves are 0.45, 0.24, 0.01, and 0.10. All eight add to 1. The A leaves add to 0.20.
 ```
 
-Read forwards, the tree gives the chance of each path. Read backwards from the $A$ leaves, it gives Bayes' theorem: once $A$ is known, only the paths that end in $A$ are possible, and each $E_i$ gets its leaf's share of them. The shares of the four ways in add to 1, because a flagged sign-in came in through one of them. Week 3's channel tree, read the same way, gives its 0.864: the 0.38 leaf's share of the two leaves that end in a received 1, $0.38 + 0.06 = 0.44$. The names that machine learning gives these parts, prior for $P(E_i)$, likelihood for $P(A \mid E_i)$ and posterior for $P(E_i \mid A)$, are in [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/).
+The $A$ leaves are the possible numerators of the fraction, and their sum is the denominator.
+
+Reading the tree forwards gives the chance of each path. Reading it backwards from the $A$ leaves answers a different question: if $A$ is known to have happened, only paths ending in $A$ are still possible. $P(E_i \mid A)$ is one $A$ leaf's share of all the $A$ leaves. For $E_3$: $0.09 / 0.20 = 0.45$. The shares of the four ways in add to 1, because every flagged sign-in came in one of the four ways.
+
+The binary channel works the same way. Reading its tree backwards, the 0.38 leaf's share of the two leaves ending in "received 1", $0.38 + 0.06 = 0.44$, is $0.38 / 0.44 \approx 0.864$.
+
+In machine learning, these quantities have [standard names](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/): $P(E_i)$ is the **prior** (the chance of the cause before seeing the data), $P(A \mid E_i)$ is the **likelihood** (how likely the data are under that cause), and $P(E_i \mid A)$ is the **posterior** (the chance of the cause after seeing the data).
 
 ## The mistake to avoid
 
-$P(A \mid E_i)$ and $P(E_i \mid A)$ are different numbers. On the sign-ins $P(A \mid E_3) = 0.9$ and $P(E_3 \mid A) = 0.45$.
+$P(A \mid E_i)$ and $P(E_i \mid A)$ are different questions and, in general, different numbers. In the sign-ins, $P(A \mid E_3) = 0.9$ while $P(E_3 \mid A) = 0.45$.
 
 ```figure
 reversed
-The same 100 sign-ins and the same 9 squares, counted as shares of two different wholes. The whole is the event after the bar: the API band on top, the flagged sign-ins below.
+The same 100 sign-ins drawn twice, with the same 9 squares filled. Top: the whole is the 10 API sign-ins. Bottom: the whole is the 20 flagged sign-ins.
 ```
 
-Both shares have the same top, the 9 sign-ins that are flagged and came through the API. They differ in the whole they are a share of, and the whole is the event after the bar, the reduced sample space of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/). A word problem makes the mix-up easy, since the sentence that gives $P(A \mid E_1)$ can sound like the question about $P(E_1 \mid A)$; the managers example of [Bayes' theorem worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) gives $P(A \mid E_1) = \frac{3}{10}$ and asks for $P(E_1 \mid A)$.
+Both fractions have the same numerator: the 9 sign-ins that are both flagged and through the API. What differs is the whole. The event after the bar is the [reduced sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/), the set of outcomes still in play. For $P(A \mid E_3)$ that whole is the 10 API sign-ins. For $P(E_3 \mid A)$ it is the 20 flagged ones.
 
-The same turn comes up on call. Testing tells how often a compromised account trips an alert, $P(\text{alert} \mid \text{compromised})$. The person on call wants the other number, the chance that an account which tripped the alert is compromised. When compromised accounts are rare, most alerts can come from healthy accounts even if the alert catches nearly every compromised one. Bayes' theorem is how to get from the first number, with how rare compromise is and how often healthy accounts trip the alert, to the second.
+In [word problems](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/), the sentence giving $P(A \mid E_1)$ can sound a lot like the question asking for $P(E_1 \mid A)$. The managers example gives $P(A \mid E_1) = \frac{3}{10}$ and asks for $P(E_1 \mid A)$.
+
+### The same turn on call
+
+Security testing gives you $P(\text{alert} \mid \text{compromised})$: how often a compromised account trips an alert. But the person on call needs $P(\text{compromised} \mid \text{alert})$: given that an alert fired, how likely is the account compromised?
+
+When compromised accounts are rare, most alerts can come from healthy accounts, even if the alert catches nearly every compromised one. Bayes' theorem needs three numbers to find the answer: the alert rate on compromised accounts, how rare compromise is, and the alert rate on healthy accounts.
+
+## Symbols
+
+| Symbol | How to read it |
+| --- | --- |
+| $E_i$ | "E i": one of the $n$ possible causes |
+| $A$ | the event observed |
+| $P(E_i \mid A)$ | "probability of E i given A": chance of that cause once $A$ is seen |
+| $P(A \mid E_i)$ | "probability of A given E i": chance of $A$ when that cause holds |
+| $A \cap E_i$ | "A and E i": outcomes in both |
+| $\bigcup_{i=1}^{n} E_i$ | "union of E i, i from 1 to n": outcomes in at least one |
+| $A \subseteq \bigcup E_i$ | "A is inside the union": every outcome of $A$ is in some $E_i$ |
+| $\sum_{j=1}^{n}$ | "sum over j from 1 to n" |
+| $S \setminus D$ | "S without D": outcomes of $S$ not in $D$ |
+| $\varnothing$ | "the empty set": no outcomes |
 
 ## What to remember
 
-- Bayes' theorem gives $P(E_i \mid A)$ from $P(A \mid E_i)$ and $P(E_i)$: the chance of each cause once the effect is seen, from the chance of the effect under each cause.
-- On top, reverse the condition: $P(A \mid E_i)\,P(E_i)$, which is $P(A \cap E_i)$ by the multiplication rule. Below, $P(A)$: the same product summed over every $E_j$, by total probability.
-- The conditions: the $E_i$ mutually exclusive, each with $P(E_i) > 0$; $P(A) > 0$; and $A$ inside the union of the $E_i$. The $E_i$ need not fill $S$, which the law of total probability asks for.
-- The proof: $A = A \cap \bigcup E_i = \bigcup (A \cap E_i)$; the pieces do not overlap, so their probabilities add; each piece comes from the multiplication rule.
-- On a tree, $P(E_i \mid A)$ is one $A$ leaf's share of all the $A$ leaves.
-- $P(A \mid E_i)$ and $P(E_i \mid A)$ share a numerator and differ in the whole: the event after the bar.
+- Bayes' theorem gives $P(E_i \mid A)$ from the $P(A \mid E_j)$ and the $P(E_j)$: the chance of each cause once the effect is seen.
+- Numerator: reverse the condition, $P(A \mid E_i)\,P(E_i)$, which equals $P(A \cap E_i)$. Denominator: $P(A)$, the same product summed over every $E_j$.
+- Conditions: $E_i$ mutually exclusive, each $P(E_i) > 0$, $P(A) > 0$, $A$ inside the union. The $E_i$ need not fill $S$.
+- Proof: $A = A \cap \bigcup E_i = \bigcup (A \cap E_i)$. The pieces do not overlap, so their probabilities add. Each piece is rewritten by the multiplication rule.
+- On a tree: one $A$ leaf's share of all the $A$ leaves.
+- $P(A \mid E_i)$ and $P(E_i \mid A)$: same numerator, different whole. The event after the bar determines which.
 
 ## Test yourself
 
-1. On the sign-ins, find $P(E_1 \mid A)$ and $P(E_2 \mid A)$ with the formula, and check each by counting squares. Do the shares of the four ways in add to 1?
+1. Use the formula to find $P(E_1 \mid A)$ and $P(E_2 \mid A)$ for the sign-ins. Check each by counting squares. Do the shares of the four ways in add to 1?
+
 2. Find the error: "90 percent of API sign-ins are flagged, so 90 percent of flagged sign-ins came through the API."
-3. In the binary channel of week 3, a sent 0 arrives as a 0 with probability 0.9, and a sent 1 arrives as a 0 with probability 0.05. Suppose now that 70 percent of the signals sent are 1s, in place of 40 percent. A 0 is received. What is the chance a 0 was sent?
-4. Roll one die, with $E_1 = \{1, 2\}$ and $E_2 = \{3, 4\}$. (a) With $A = \{1, 3\}$, do the conditions of Bayes' theorem hold? Find $P(E_1 \mid A)$ with the formula and check it by counting. (b) With $A = \{1, 5\}$, which condition fails, and what goes wrong if the formula is used anyway?
-5. Sketch a sample space $S$, three strips $E_1$, $E_2$, $E_3$ that do not fill it, and an event $A$ the theorem allows. Shade the part of $A$ whose share of $A$ is $P(E_2 \mid A)$.
-6. Without looking, write the four lines that prove $P(A) = \sum_{i} P(A \mid E_i)\,P(E_i)$, with the reason for each.
+
+3. The binary channel: a sent 0 arrives as 0 with probability 0.9, and a sent 1 arrives as 0 with probability 0.05. Now 70 percent of signals sent are 1s (not 40 percent as before). A 0 is received. What is the chance a 0 was sent?
+
+4. One fair die. $E_1 = \{1, 2\}$, $E_2 = \{3, 4\}$. (a) $A = \{1, 3\}$: do the conditions hold? Find $P(E_1 \mid A)$ with the formula and check by counting. (b) $A = \{1, 5\}$: which condition fails, and what goes wrong if the formula is used anyway?
+
+5. Sketch $S$ with three strips $E_1$, $E_2$, $E_3$ that do not fill it, and an $A$ that the theorem allows. Shade the part of $A$ whose share of $A$ is $P(E_2 \mid A)$.
+
+6. From memory: write the four lines that prove $P(A) = \sum_i P(A \mid E_i)\,P(E_i)$, with the reason for each.
 
 > **Answers.**
 >
-> 1. $P(E_1 \mid A) = 0.05 / 0.20 = 0.25$, from $0.1 \times 0.5 = 0.05$ on top; that is 5 of the 20 filled squares. $P(E_2 \mid A) = 0.06 / 0.20 = 0.30$, from $0.2 \times 0.3 = 0.06$; 6 of 20. With $P(E_3 \mid A) = 0.45$ and 0 for the console, the four add to $0.25 + 0.30 + 0.45 + 0 = 1$.
-> 2. 90 percent is $P(A \mid E_3)$, a share of the 10 API sign-ins. The share of flagged sign-ins that came through the API is $P(E_3 \mid A) = 9/20 = 0.45$, a share of the 20 flagged ones. The two have the same top, 9, and different wholes.
-> 3. Now 30 percent of the signals sent are 0s, so the numerator is $0.9 \times 0.3 = 0.27$. The denominator adds the other way to receive a 0, a sent 1 flipped: $0.27 + 0.05 \times 0.7$, which is $0.27 + 0.035 = 0.305$. So the chance a 0 was sent is $0.27 / 0.305 \approx 0.885$. With 40 percent 1s it was $0.54 / 0.56 \approx 0.964$; with fewer 0s sent, a received 0 is less likely to have been sent as a 0.
-> 4. (a) Yes. $E_1$ and $E_2$ share nothing, each has probability $\frac13$, $P(A) = \frac26 > 0$, and $A$ lies inside $\{1, 2, 3, 4\}$. They are not exhaustive, since 5 and 6 are in neither, and the theorem does not need that. $P(A \mid E_1) = P(A \mid E_2) = \frac12$, so each product is $\frac12 \times \frac13 = \frac16$, and $P(E_1 \mid A) = \frac{1/6}{1/6 + 1/6} = \frac12$. By counting, $A$ has two faces and one of them, the 1, is in $E_1$: $\frac12$. (b) The 5 is in no $E_i$, so $A$ is not inside their union. The formula gives $\frac{1/6}{1/6 + 0} = 1$, but the true value is $\frac{1/6}{2/6} = \frac12$. The sum in the denominator misses the 5, so it is $\frac16$ and not $P(A) = \frac26$.
-> 5. A box $S$ with a smaller rectangle inside cut into three strips, a margin of $S$ outside the strips, and $A$ drawn wholly inside the rectangle, crossing the strips. The shaded part is the piece of $A$ in the $E_2$ strip.
-> 6. $A = A \cap \bigcup E_i$, because $A$ lies inside the union. $= \bigcup (A \cap E_i)$, because intersection distributes over union. $P(A) = \sum P(A \cap E_i)$, because the pieces do not overlap (the $E_i$ do not), so axiom 3 adds them. $= \sum P(A \mid E_i)\,P(E_i)$, by the multiplication rule for each piece.
+> 1. $P(E_1 \mid A) = 0.05 / 0.20 = 0.25$, and 5 of the 20 flagged squares are in the web band. $P(E_2 \mid A) = 0.06 / 0.20 = 0.30$, and 6 of the 20 flagged squares are in the app band. With 0.45 for the API and 0 for the console: $0.25 + 0.30 + 0.45 + 0 = 1$.
+>
+> 2. 90 percent is $P(A \mid E_3)$, a share of the 10 API sign-ins. The claim is about $P(E_3 \mid A) = 9/20 = 0.45$, a share of the 20 flagged sign-ins. Same numerator (9), different wholes (10 versus 20).
+>
+> 3. 30 percent of signals are 0s. The numerator is $0.9 \times 0.3 = 0.27$. The denominator adds the flipped 1s, $0.05 \times 0.7 = 0.035$, so it is $0.27 + 0.035 = 0.305$. The answer is $0.27 / 0.305 \approx 0.885$. With 40 percent 1s instead: $0.54 / 0.56 \approx 0.964$. The same error rates but fewer 0s sent, so a received 0 is less likely to have been sent as a 0.
+>
+> 4. (a) The conditions hold. $E_1$ and $E_2$ share nothing, each has probability $\frac{1}{3}$, $P(A) = \frac{2}{6} > 0$, and $A = \{1, 3\}$ lies inside $\{1, 2, 3, 4\}$. The events are not exhaustive (5 and 6 are left out), but that is not needed. $P(A \mid E_1) = P(A \mid E_2) = \frac{1}{2}$, each product is $\frac{1}{2} \times \frac{1}{3} = \frac{1}{6}$, so $P(E_1 \mid A) = \frac{1/6}{1/6 + 1/6} = \frac{1}{2}$. By counting: one of the two faces in $A$, the 1, is in $E_1$. (b) The face 5 is in no $E_i$, so $A$ is not inside the union. The formula gives $\frac{1/6}{1/6 + 0} = 1$. The true value is $\frac{1/6}{2/6} = \frac{1}{2}$. The sum misses the 5, producing $\frac{1}{6}$ instead of $P(A) = \frac{2}{6}$.
+>
+> 5. Draw a box $S$. Inside it, draw a smaller rectangle divided into three strips $E_1$, $E_2$, $E_3$, leaving a margin between the strips and the box. Draw $A$ as an oval wholly inside the rectangle, crossing the three strips. Shade the piece of $A$ that lies in the $E_2$ strip.
+>
+> 6. $A = A \cap \bigcup E_i$ because $A$ is inside the union. $= \bigcup (A \cap E_i)$ because intersection distributes over union. $P(A) = \sum P(A \cap E_i)$ because the pieces do not overlap (axiom 3). $= \sum P(A \mid E_i)\,P(E_i)$ by the multiplication rule applied to each piece.
 
 ## Figures
 

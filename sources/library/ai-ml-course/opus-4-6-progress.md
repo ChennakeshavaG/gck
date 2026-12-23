@@ -155,7 +155,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-statistical-methods/week-03/07-the-law-of-total-probability
 - [x] introduction-to-statistical-methods/week-03/08-the-binary-channel
 - [ ] introduction-to-statistical-methods/week-03: week page and link check
-- [ ] introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof
+- [x] introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof
 - [ ] introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples
 - [ ] introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior
 - [ ] introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts
