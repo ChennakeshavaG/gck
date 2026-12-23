@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The Taylor series in two variables"
+title: "The Taylor series in two variables"
 date: 2026-12-20
 description: "Extending the Taylor polynomial to functions of two variables, with worked examples and the matrix form."
 ---

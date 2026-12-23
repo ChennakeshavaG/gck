@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Maxima, minima and saddle points with the Hessian"
+title: "Maxima, minima and saddle points with the Hessian"
 date: 2026-12-20
 description: "Using second partial derivatives to tell whether a stationary point is a minimum, maximum or saddle point, for any number of variables."
 ---
@@ -21,7 +21,7 @@ The figure marks only two directions. Other directions matter too, and we will c
 
 ## Stationary points and what they mean
 
-A point $(a, b)$ is a **stationary point** of $f$ when $f_x = 0$ and $f_y = 0$ there: the gradient is all zeros.
+A point $(a, b)$ is a **stationary point** of $f$ when $f_x = 0$ and $f_y = 0$ there: the gradient is all zeros. Exam questions often call it a **critical point**.
 
 A point $(a, b)$ is a **local minimum** when $f(a+h, b+k) - f(a,b) \ge 0$ for every small step $(h, k)$. "Small" means within some distance of $(a, b)$; this is about nearby points only, nothing is said about points far away. A **strict minimum** tightens the condition to $> 0$ for every small $(h,k)$ other than $(0,0)$. That is the kind the test below finds. A **local maximum** reverses the inequality: $\le 0$, or $< 0$ for a strict one.
 
@@ -47,6 +47,13 @@ Since $h^2 > 0$ for $h \ne 0$, the sign of the difference is the sign of $f''(a)
 - $f''(a) > 0$: minimum.
 - $f''(a) < 0$: maximum.
 - $f''(a) = 0$: no decision. The functions $x^3$, $x^4$ and $-x^4$ at 0 all have $f''(0) = 0$, yet they are, respectively, [neither a maximum nor a minimum](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem/), a minimum, and a maximum.
+
+When $f''(a) = 0$, keep differentiating. Find the first derivative that is not zero at $a$, and call its order $n$. The change in $f$ near $a$ is then about $\frac{h^n}{n!}f^{(n)}(a)$, so $n$ decides:
+
+- $n$ even: $h^n > 0$ on both sides of $a$. A minimum if $f^{(n)}(a) > 0$, a maximum if $f^{(n)}(a) < 0$.
+- $n$ odd: $h^n$ changes sign from one side to the other, so it is neither.
+
+For $x^4$ at 0 the first non-zero derivative is the fourth, $24 > 0$: a minimum. For $x^3$ it is the third, $6$, and 3 is odd: neither.
 
 The plan for two variables: the same idea, but with three second derivatives and many directions in place of one number.
 
@@ -203,7 +210,14 @@ A quick shortcut: if $f_{xx}$ and $f_{yy}$ have opposite signs, then $D < 0$ at 
 
 ## D = 0: no decision
 
-When $D = 0$, some direction makes $Q = 0$, and the dropped higher-order terms decide. The test is silent. Consider $x^4 + y^4$, $-x^4 - y^4$, and $x^4 - y^4$ at the origin: all second derivatives are zero, so $D = 0$ for all three. Yet they are a minimum, a maximum, and a saddle. When $D = 0$, another method is needed, such as looking at the values of $f$ near the point directly.
+When $D = 0$, some direction makes $Q = 0$, and the dropped higher-order terms decide. The test is silent. Consider $x^4 + y^4$, $-x^4 - y^4$, and $x^4 - y^4$ at the origin: all second derivatives are zero, so $D = 0$ for all three. Yet they are a minimum, a maximum, and a saddle. When $D = 0$, another method is needed: look at the values of $f$ near the point directly. Study the sign of $f(a+h, b+k) - f(a,b)$.
+
+- If it is positive for some steps and negative for others, however close you stay to the point, the point is a saddle. Two well-chosen paths are enough to show this.
+- If it is never negative near the point, the point is a minimum; if never positive, a maximum. This has to be shown for every small step at once, for example by writing the difference as a sum of squares or even powers.
+
+Trying straight lines alone cannot prove a minimum. Take $(y - x^2)(y - 3x^2)$ at the origin, where $D = 0$. Along every straight line through the origin it rises at first. But on the curve $y = 2x^2$ it equals $(x^2)(-x^2) = -x^4$, which is below 0. It is a saddle.
+
+The [next post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/04-finding-extreme-values-worked/) works through a function where $D = 0$ at every stationary point.
 
 ## The four cases at a glance
 
@@ -321,7 +335,7 @@ With $n$ variables, $H$ is $n \times n$. Because of symmetry, only 3 different e
 
 ## Leading principal minors
 
-The **leading principal minor** $A_k$ is the [determinant](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) of the top-left $k \times k$ block of $H$. Always from the top-left corner; no other block is used.
+The **leading principal minor** $A_k$ is the [determinant](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/01-determinants/) of the top-left $k \times k$ block of $H$. Always from the top-left corner; no other block is used. These are the same determinants that [tested a matrix for positive definiteness](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/06-the-cholesky-decomposition/) in week 4.
 
 $$
 \begin{aligned}
@@ -446,7 +460,8 @@ In a large network the Hessian is enormous. With 1000 weights it is $1000 \times
 ## What to remember
 
 - Slopes zero first: that gives candidates. Second derivatives next: they give the type.
-- $D > 0$: minimum if $f_{xx} > 0$, maximum if $f_{xx} < 0$. $D < 0$: saddle. $D = 0$: not decided.
+- $D > 0$: minimum if $f_{xx} > 0$, maximum if $f_{xx} < 0$. $D < 0$: saddle. $D = 0$: not decided, so look at the sign of the change in $f$ near the point.
+- One variable with $f''(a) = 0$: the first non-zero derivative decides. Even order: minimum or maximum by its sign. Odd order: neither.
 - $D = \det H$, and $H$ is the matrix of all second partial derivatives, symmetric when they are continuous.
 - More variables: compute $A_1, A_2, \ldots$ from the top-left corner. All positive: minimum. Alternating starting negative: maximum. $\det H \ne 0$ and neither pattern: saddle. $\det H = 0$: a saddle if $H$ has a positive and a negative eigenvalue, otherwise not decided.
 - $f_{xx}$ and $f_{yy}$ both positive is not enough for a minimum.

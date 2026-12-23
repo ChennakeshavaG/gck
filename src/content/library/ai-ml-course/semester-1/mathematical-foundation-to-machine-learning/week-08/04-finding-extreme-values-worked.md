@@ -1,10 +1,10 @@
 ---
-title: "[Draft] Finding maxima, minima and saddle points: two worked examples"
+title: "Finding maxima, minima and saddle points: worked examples"
 date: 2026-12-20
-description: "Two functions taken from start to finish: stationary points, Hessian matrices, and the signs that decide maximum, minimum or saddle."
+description: "Three functions taken from start to finish: stationary points, Hessian matrices, the signs that decide the type, and what to do when they decide nothing."
 ---
 
-The [previous post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/) set up the test: build the [Hessian matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/) at a point, check the signs of the [leading principal minors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/), and read off the type. This post uses that test from start to end on two functions, so you can see every step and where mistakes are easy to make.
+The [previous post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/) set up the test: build the [Hessian matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/) at a point, check the signs of the [leading principal minors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/), and read off the type. This post uses that test from start to end on two functions, so you can see every step and where mistakes are easy to make. A third function shows what to do when the test cannot decide.
 
 ## What we are looking for
 
@@ -59,7 +59,7 @@ procedure
 The four steps and the branches by sign of the leading principal minors. Shaded boxes are the three types; the sign of A1 is needed only when A2 is positive.
 ```
 
-**Conditions.** The test requires that the second partial derivatives are continuous near the point. Both functions in this post are polynomials, so that holds everywhere. The procedure also assumes that $x$ and $y$ may be any real numbers, with no boundary. On a region with an edge, an extreme value can sit on the edge without the slopes being zero; the edge needs its own separate check.
+**Conditions.** The test requires that the second partial derivatives are continuous near the point. All the functions in this post are polynomials, so that holds everywhere. The procedure also assumes that $x$ and $y$ may be any real numbers, with no boundary. This is called **unconstrained optimization**: looking for the lowest or highest values with no restriction on the inputs. On a region with an edge, an extreme value can sit on the edge without the slopes being zero; the edge needs its own separate check.
 
 ## Example 1: one stationary point
 
@@ -298,6 +298,43 @@ landscape
 Contour map of f with the four points marked. Closed rings surround the minimum at (1, 2) and the maximum at (-1, -2). The thick level line through each saddle crosses itself there: height 6 at (-1, 2) and height 34 at (1, -2). The number after each type is the height.
 ```
 
+## Example 3: when the test cannot decide
+
+> Find the stationary points of $f(x, y) = xy^2$. Can the Hessian test classify them?
+
+**Stationary points.**
+
+$$
+\begin{aligned}
+f_x &= y^2 = 0 \\
+f_y &= 2xy = 0
+\end{aligned}
+$$
+
+The first equation gives $y = 0$. The second is then true for every $x$. So every point $(x, 0)$ is stationary: the whole $x$-axis.
+
+**The Hessian.** $f_{xx} = 0$, $f_{xy} = 2y$, $f_{yy} = 2x$. At $(x, 0)$:
+
+$$
+H = \begin{bmatrix}
+0 & 0 \\ 0 & 2x
+\end{bmatrix}
+$$
+
+$A_2 = 0 \cdot 2x - 0^2 = 0$ at every one of these points. The test decides nothing. That sentence, with the reason $\det H = 0$, is the full answer to the question asked.
+
+**What the points really are.** Look at the values. On the $x$-axis $f = 0$, so ask where $xy^2$ is above or below 0 nearby. Since $y^2$ is never negative, the sign comes from $x$ alone.
+
+| Point | Nearby values | Type |
+|---|---|---|
+| $(x, 0)$, $x > 0$ | 0 or above | minimum |
+| $(x, 0)$, $x < 0$ | 0 or below | maximum |
+| $(0, 0)$ | both signs | saddle |
+
+The minima and maxima are not strict: moving along the $x$-axis keeps the value at 0. At the origin, $f(0.1, 0.1) = 0.001$ and $f(-0.1, 0.1) = -0.001$, and the same happens as close as you like.
+
+So "the test does not decide" describes the test. The points still have a type, and all three types appear here with $A_2 = 0$.
+
 ## A fast method when the mixed partial is zero
 
 In Example 2, every Hessian is a [diagonal matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/01-diagonal-matrices-and-diagonalization/) because $f_{xy} = 0$. When that happens, $A_2 = f_{xx}\,f_{yy}$, and you can read the type from the signs of the two diagonal entries alone:
@@ -323,6 +360,8 @@ Heights along the line y = 2, the curve x cubed minus 3x plus 4. A dashed line m
 No. For instance, $f(-3, 2) = -14$, well below 2. And 38 is not the highest: $f(4, -2) = 88$.
 
 Along the line $y = 2$ the function becomes $f(x, 2) = x^3 - 3x + 4$. Far from 0 on either side, the $x^3$ term outgrows $3x$: $f(10, 2) = 974$ and $f(-10, 2) = -966$. There is no limit either way. So $f$ has **no global minimum and no global maximum**.
+
+A question can also ask for the maximum and minimum along a line only. Do what we did here: put the line into $f$, then use the one-variable test. On $y = 2$ the slope $3x^2 - 3$ is zero at $x = \pm 1$, and the second derivative $6x$ makes $x = 1$ a minimum and $x = -1$ a maximum of the slice. In the whole plane $(-1, 2)$ is a saddle, so the two answers can differ.
 
 Exactly where the slice dips below 2: $f(x, 2) - 2 = (x-1)^2(x+2)$, which is negative precisely when $x < -2$.
 

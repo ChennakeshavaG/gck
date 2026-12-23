@@ -1,57 +1,42 @@
 ---
 title: "Week 8"
-description: "The mean value theorem and Rolle's theorem, the error in a Taylor polynomial, Taylor series in two variables, and maxima, minima and saddle points with the Hessian matrix."
+description: "Stationary points and the Hessian: from the mean value theorem through Taylor series in two variables to classifying maxima, minima and saddle points."
 ---
 
-These notes continue [week 7](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/). Read the pages in order. The week holds lecture 8, taught on 20 December. It is the last lecture before the mid-semester exam.
+[Week 7](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/) found the gradient of a function. This week asks what to do once you arrive at a point where that gradient is zero. A zero gradient gives you a candidate, nothing more: the point could be a minimum, a maximum or a saddle point, and you need a systematic test to tell them apart.
 
-By the end of the week you should be able to:
+The path runs through the mean value theorem and Rolle's theorem, which link the slope at one point to the change over a whole interval. From them comes a formula for the error of a Taylor polynomial. The Taylor series is then extended to two variables, and its second-order terms produce the Hessian matrix, the matrix of all second partial derivatives. The Hessian gives the classification test. Along the way the week draws on Taylor polynomials, partial derivatives and the gradient from [Week 6](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/), and on determinants, eigenvalues and positive definite matrices from [Week 4](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/). Pages build on each other, so read them in order. This is the last week before the mid-semester exam. Later in the course, the ideas here feed into gradient descent and its improved forms, optimization with constraints through Lagrange multipliers and duality, and support vector machines.
 
-- state the mean value theorem and Rolle's theorem with their conditions, and find the point $c$ for a given function
-- say why a slope of zero gives only a candidate for a maximum or a minimum
-- put limits on the error of a Taylor polynomial with the remainder
-- write the Taylor series of $f(x, y)$ about a point $(a, b)$, in powers of $(x - a)$ and $(y - b)$ or with $h$ and $k$
-- find the second partial derivatives of a function and arrange them in the Hessian matrix
-- find the stationary points of a function of two variables, and tell which are minima, maxima or saddle points
-- use the leading principal minors when there are three or more variables
-- say what the Hessian test cannot decide, and why a local minimum may not be the lowest value of all
+## By the end of this week
 
-**Next:** the course goes on to gradient descent and its improved forms, and later to duality, Lagrange multipliers and support vector machines.
+- State the mean value theorem and Rolle's theorem with their conditions, and find the point $c$ for a given function.
+- Explain why a zero slope gives only a candidate for a maximum or minimum.
+- Put limits on the error of a Taylor polynomial using the remainder.
+- Write the Taylor series of $f(x, y)$ about $(a, b)$, in powers of $(x - a)$ and $(y - b)$, or with $h$ and $k$.
+- Find the second partial derivatives and arrange them in the Hessian matrix.
+- Find the stationary points of a function of two variables and classify each as minimum, maximum or saddle point.
+- Use the leading principal minors for three or more variables.
+- Recognise when the Hessian test cannot decide (determinant 0), and settle the type from the values of $f$ nearby.
+- Explain why a local minimum may not be the lowest value of all.
 
-## To check
+## If your class notes say something else
 
-Every page of this week is a draft until it is approved.
+- The mean value theorem and Rolle's theorem each require two conditions: $f$ continuous on the closed interval $[a, b]$, differentiable on the open interval $(a, b)$. The intervals matter. See [The mean value theorem, Rolle's theorem and the Taylor remainder](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem/).
+- Getting the mean value theorem from the tangent line formula is a way to remember it, not a proof. The proof uses Rolle's theorem. See [The mean value theorem, Rolle's theorem and the Taylor remainder](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem/).
+- A horizontal tangent does not always mean a maximum or minimum: $x^3$ at 0 has a zero derivative but neither. See [The mean value theorem, Rolle's theorem and the Taylor remainder](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem/).
+- $A_2$ (the determinant of the 2 by 2 Hessian) need not be positive. It must be positive for a minimum or maximum; $A_2 < 0$ means a saddle point; $A_2 = 0$ decides nothing. See [Finding maxima, minima and saddle points: worked examples](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/04-finding-extreme-values-worked/).
+- In the completed square, the squared term can be zero. It is not always positive. See [Maxima, minima and saddle points with the Hessian](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/).
 
-Where the pages differ from what was said in class, on purpose:
+## For the exam
 
-- [The mean value theorem, Rolle's theorem and the Taylor remainder](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/01-mean-value-theorem-and-rolles-theorem/): the function must be continuous on the closed interval $[a, b]$ and differentiable on the open interval $(a, b)$. Class named the two conditions without this difference. Class reached the mean value theorem from the tangent line formula. The page keeps that as a way to remember the theorem, and proves the theorem from Rolle's theorem. A horizontal tangent can also occur where there is no maximum or minimum, as for $x^3$ at 0. The sharp top of the tent is called a corner, where class said cusp.
-- [The Taylor series in two variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/02-taylor-series-in-two-variables/): the method is the same as in class. In the worked example, the page names the three third derivatives that are zero, where the board had only zeros.
-- [Maxima, minima and saddle points with the Hessian](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/03-maxima-minima-and-the-hessian/): class started from a minimum and arrived at the conditions. The page starts from the conditions and shows that they give a minimum or a maximum, which is the direction the test needs. The squared term is never negative, but it can be 0. Class called it always positive.
-- [Finding maxima, minima and saddle points: two worked examples](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/04-finding-extreme-values-worked/): class said that $A_2$ should be positive every time. This holds for a maximum or a minimum. The page gives the full rule, with the saddle point for $A_2 < 0$ and no decision for $A_2 = 0$.
+The class said that questions on Taylor series and on the Hessian will certainly come: one problem on the Taylor series in two variables, and most often a function whose maximum and minimum you find with the Hessian.
 
-Added beyond the class:
+**Hessian and critical points** (another name for stationary points) appeared in 8 of the 10 past mid-semester papers looked at, and in all 4 of the newest, worth about 3 marks of 30 (ranging from 2 to 5). Forms: find the critical points and classify each; write down the Hessian of a simple function such as $xy$; say whether the test can decide at all ($xy^2$, where the determinant is 0 at every critical point); find a maximum and minimum along a line only.
 
-- worked examples for both theorems, a function with a jump, and the reason Rolle's theorem holds (page 01)
-- the steps from Rolle's theorem to the remainder, and the error in $e^{0.5}$ worked with numbers (page 01)
-- the floor example, when $f_{xy} = f_{yx}$, where the numbers 1, 2, 1 and 1, 3, 3, 1 come from, and the second-order part as a matrix product (page 02)
-- a second worked example, $e^x\cos y$, whose series does not end, and quick ways to check an answer (page 02)
-- why looking along $x$ and along $y$ is not enough, what the mixed derivative does, and examples where the test does not decide (page 03)
-- a worked example with three variables, saddle points with three or more variables, the link to eigenvalues, and why this matters when a network is trained (page 03)
-- the two points of the second example that class left as practice, the extreme values, and a contour map of each example (page 04)
-- a faster method when $f_{xy} = 0$, local against global extremes, common mistakes, and a practice problem with three variables (page 04)
+**Taylor polynomials and linear approximation** appeared in 7 of the 10, worth about 4 marks (ranging from 1 to 5). Forms: degree 2 or 3 in one variable about a point (method in [The Taylor polynomial](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/02-the-taylor-polynomial/)); a function of two variables held on a line, $g(x) = f(x, 1)$; degree 2 in two variables. The class said the derivation of the Taylor series is not needed; its definition and use are.
 
-The lecture 8 slides and the notebook pages are not in the sources. The pages were written from the recording and what it showed on screen.
+**The mean value theorem** was in none of the 10 papers, but it is on the course's list for lectures 1 to 8. Remember its two conditions.
 
-Open questions:
+**Order of work for a classification problem:** set both partial derivatives to zero and keep every root; write the second derivatives as formulas; build the Hessian at each point; check $A_2$ first, then $A_1$; state the value from $f$ itself.
 
-- Two interactive demos were proposed. In the first, on page 01, you drag $a$ and $b$ along a curve and watch the chord and the parallel tangent at $c$, with a switch to the tent, where no such tangent exists. In the second, on page 03, sliders for $f_{xx}$, $f_{xy}$ and $f_{yy}$ change a surface and show its type. The pages use still figures for now. Should either be built?
-
-## Course notes
-
-- Class was told that questions on Taylor series and on Hessian matrices will certainly come in the exam.
-- One exam problem will be on the Taylor series in two variables.
-- Most of the time, the exam asks for the maximum and minimum of a given function using the Hessian matrix.
-- The derivation of the Taylor series is not needed. Its definition and its use are.
-- Remember the two conditions of the mean value theorem: the function must be continuous, and it must be differentiable.
-- Lectures 1 to 8 are the groundwork for support vector machines, which sort data into classes.
-- The date and the scope of the mid-semester exam are in the course notes of [week 7](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/).
+**Practise before the exam:** one function with four critical points; one where the determinant is 0; one with three variables; one Taylor series in two variables about a point other than $(0, 0)$, checked at a second point; find $c$ for one function.

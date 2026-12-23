@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The mean value theorem, Rolle's theorem and the Taylor remainder"
+title: "The mean value theorem, Rolle's theorem and the Taylor remainder"
 date: 2026-12-20
 description: "Two theorems about slopes give a formula for the error in a Taylor polynomial."
 ---
