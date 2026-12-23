@@ -1,14 +1,16 @@
 ---
 title: "[Draft] Systems with unknown constants: when is there one, none or many?"
 date: 2026-10-25
-description: "How to find which values of an unknown constant in a system give one solution, none or infinitely many: reduce the augmented matrix with the constant carried along, then read the case off the last rows with the rank test."
+description: "Carry a constant through row reduction as a letter, then read off which values give one solution, none, or infinitely many."
 ---
 
-Some systems contain a constant whose value is not fixed yet, and the question is which values give one solution, which give none and which give infinitely many. Machine learning meets the same question when a system's numbers come from data or from a setting chosen later: the closed form of linear regression has one best answer only when its system has one solution ([The closed form solution: the best line from one formula](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)). The method is the one of [post 07 on rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/): reduce the augmented matrix to echelon form, with the constant carried along as a letter, then compare the ranks.
+Sometimes a system of equations contains a constant whose value is not fixed yet. In machine learning this happens when the numbers of a system come from data, or from a setting chosen later: the [closed form of linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) gives one best answer only when its system has exactly one solution. So the question matters: for which values of a constant does the system have one solution, which give none, and which give infinitely many?
+
+The method is nothing new. Write the [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), reduce to echelon form, and apply the [rank test](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/). The only difference is that the constant travels through the row operations as a letter instead of a number, and the final rows contain expressions in that letter, so you ask when those expressions are 0.
 
 ## A system with two constants
 
-In this system $x$, $y$ and $z$ are the unknowns. $\lambda$, said "lambda", and $\mu$, said "mu", are constants: fixed numbers whose values are not given.
+Here is a system of three equations in three unknowns $x$, $y$, $z$, with two constants $\lambda$ ("lambda") and $\mu$ ("mu"). Their values are fixed but not given.
 
 $$
 \begin{alignedat}{4}
@@ -18,83 +20,121 @@ x &{}+{}& y &{}+{}& z &{}={}& 3 \\
 \end{alignedat}
 $$
 
-The task is to find the values of $\lambda$ and $\mu$ for which the system has (a) a unique solution, (b) infinitely many solutions, (c) no solution. These $\lambda$ and $\mu$ belong to this problem only; they are unrelated to the values chosen for free variables in [post 08](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/).
+The task: find the values of $\lambda$ and $\mu$ that give (a) exactly one solution, (b) infinitely many, (c) none.
 
-The rank test of post 07 decides the case. $\rho(A)$, said "rho of A", is the rank of the coefficient matrix $A$: the number of non-zero rows once it is in echelon form. $\rho(A \mid b)$ is the rank of the augmented matrix, with the right-hand sides as a last column. Here the number of unknowns is 3.
+These $\lambda$ and $\mu$ are not the same as the letters used for free unknowns in the post on [particular and general solutions](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/). There the letters stood for values the unknowns could take. Here the letters are fixed numbers whose value we have not chosen yet.
 
-| Ranks | Case |
+### A reminder of the rank test
+
+The [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) $\rho(A)$ ("rho of A") is the number of non-zero rows once the coefficient matrix is in echelon form. $\rho(A \mid b)$ is the rank of the augmented matrix, which includes the right-hand sides as a last column. With 3 unknowns:
+
+| ranks | case |
 | --- | --- |
 | $\rho(A) = \rho(A \mid b) = 3$ | one solution |
 | $\rho(A) = \rho(A \mid b) < 3$ | infinitely many |
 | $\rho(A) \neq \rho(A \mid b)$ | no solution |
 
-Before reading on, look at the system and guess which value of $\lambda$ will cause trouble.
+Before reading on, look at the system and guess: which value of $\lambda$ do you expect to cause trouble?
 
-## Reducing with the constants carried along
+### Putting the letters last
 
-The first step writes the system as an augmented matrix. The equation with $\lambda$ and $\mu$ goes in the last row, so the letters stay out of the arithmetic until the final step.
+The first move is to reorder the equations so that equation 2, the one carrying $\lambda$ and $\mu$, sits in the last row of the augmented matrix. Reordering equations changes nothing about the solutions. The rows become $1, 1, 1 \mid 3$; then $3, 4, 5 \mid 9$; then $2, \lambda, 3 \mid \mu$.
 
 ```figure
 order
-The equation with λ and µ, equation 2, becomes the last row of [A | b]. Writing the equations in another order changes nothing about their solutions.
+The system with equation 2 highlighted, then the augmented matrix with that row moved to the bottom.
 ```
 
-Elimination then makes zeros below each pivot: the leading entry of a row, its first non-zero entry ([post 06](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)). The letters are carried along like numbers.
+Why put it last? Because the letters stay out of the arithmetic until the very end. If equation 2 were left in row 2, the first elimination step would produce $0, \lambda - 2, 1 \mid \mu - 6$ in that row, with $\lambda - 2$ as the [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) (the leading entry, in [echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)). A pivot of 0 is not allowed, and $\lambda - 2 = 0$ when $\lambda = 2$, so that value would need its own separate working. Moving the row to the bottom avoids all of this.
+
+### Row reduction
+
+The goal of each step is to create zeros below each pivot, working left to right. Letters are handled exactly like numbers in every [row operation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/).
+
+**Step 1: clear column 1.** Apply $R_2 \to R_2 - 3R_1$ and $R_3 \to R_3 - 2R_1$.
+
+Row 2 becomes $0, 1, 2 \mid 0$. The right-hand side: $9 - 3 \cdot 3 = 0$.
+
+Row 3 becomes $0, \lambda - 2, 1 \mid \mu - 6$. Each entry: $2 - 2 = 0$, then $\lambda - 2 \cdot 1 = \lambda - 2$, then $3 - 2 \cdot 1 = 1$, and the right-hand side $\mu - 2 \cdot 3 = \mu - 6$.
+
+**Step 2: clear column 2.** The pivot in row 2 is 1, and $\lambda - 2$ sits below it, so the operation is $R_3 \to R_3 - (\lambda - 2)R_2$, subtracting $\lambda - 2$ copies of row 2.
+
+Row 3 becomes $0, 0, 5 - 2\lambda \mid \mu - 6$.
 
 ```figure
 reduce
-Each step clears the entries below one pivot. The highlighted rows changed, and the label beside each says what replaced it: R2 − 3R1 is row 2 minus three times row 1. The second step needs λ − 2 times row 2, to cancel the λ − 2 below the pivot.
+Both elimination steps, with the changed rows highlighted and the operation beside each.
 ```
 
-In step 1 the end of row 2 is $9 - 3 \cdot 3 = 0$, and row 3 becomes $(0, \lambda - 2, 1 \mid \mu - 6)$, since $2 - 2 = 0$ and $3 - 2 = 1$.
+Here is a question worth pausing on. When $\lambda = 2$, step 2 subtracts $0$ times row 2. Is that a valid row operation?
 
-One question on step 2: when $\lambda = 2$, the row operation subtracts $0$ times row 2. Is the step still allowed?
+> **Answers.** Yes. Adding any multiple of another row, including zero, keeps the solutions. The rule that requires a non-zero number applies only when you multiply a row by a scalar (scaling a row by zero would destroy information). No step here multiplies row 3 by, or divides by, an expression in $\lambda$ that could be zero.
 
-> **Answers.**
->
-> Yes. Adding any multiple of another row, zero included, keeps the solutions the same. Only multiplying a row by a number needs that number to be non-zero, and no step here divides by an expression in $\lambda$, which could be zero.
+### Why the right-hand side stayed the same
 
-## Reading the three cases off the last row
+It looks as though step 2 was applied only to the coefficient columns, leaving $\mu - 6$ untouched. It was applied to the whole row, right-hand side included. Before reading on, ask yourself: why did $\mu - 6$ not change?
 
-The reduced matrix has rows $(1, 1, 1 \mid 3)$, $(0, 1, 2 \mid 0)$ and $(0, 0, 5 - 2\lambda \mid \mu - 6)$. The first two rows are non-zero whatever $\lambda$ and $\mu$ are, so everything depends on the last row. Read as an equation it says
+```figure
+entry
+The operation on each column separately, one column to a line, with the right-hand side, b, highlighted.
+```
+
+The answer is that row 2 ends in 0:
+
+$$
+\mu - 6 - (\lambda - 2) \cdot 0
+= \mu - 6
+$$
+
+By contrast, the third entry did change: $1 - 2(\lambda - 2) = 5 - 2\lambda$, because row 2 has a 2 in that column, not a 0.
+
+Every row operation acts on both sides of the equation. If you applied it to the left side only, you would in general get a different system with different solutions. Echelon form asks for zeros below each pivot of the coefficient part. Entries to the right of a pivot, and in the last column, can be anything.
+
+### Reading the three cases
+
+The reduced rows are $1, 1, 1 \mid 3$; then $0, 1, 2 \mid 0$; then $0, 0, 5 - 2\lambda \mid \mu - 6$. The first two rows are non-zero for every $\lambda$ and $\mu$, so the last row decides everything. As an equation, it reads:
 
 $$
 (5 - 2\lambda)\, z = \mu - 6
 $$
 
-Try these first. If $5 - 2\lambda = 0$, the coefficient part of the last row is $(0, 0, 0)$: what is $\rho(A)$, and what must $\mu - 6$ be for the two ranks to be equal? If $5 - 2\lambda \neq 0$ and $\mu = 6$, is $\rho(A)$ 2 or 3, and does $\mu$ change $\rho(A \mid b)$?
+Try these before looking at the answers:
 
-> **Answers.**
->
-> $\rho(A) = 2$, and $\mu - 6$ must be 0, so that both ranks are 2. With $5 - 2\lambda \neq 0$, $\rho(A) = 3$, and $\rho(A \mid b) = 3$ whatever $\mu$ is.
+- If $5 - 2\lambda = 0$, what is $\rho(A)$? What must $\mu - 6$ be for the two ranks to match?
+- If $5 - 2\lambda \neq 0$ and $\mu = 6$, is $\rho(A)$ equal to 2 or 3? Does $\mu$ affect $\rho(A \mid b)$?
 
-**One solution.** If $5 - 2\lambda = 0$, the third row of $A$ has no leading entry and $\rho(A)$ is only 2. So a unique solution needs $5 - 2\lambda \neq 0$, that is $\lambda \neq \tfrac52$. Then the last row is non-zero in $A$ and in $[A \mid b]$, whether $\mu - 6$ is zero or not, so both ranks are 3 and $\mu$ can be any real number.
+> **Answers.** When $5 - 2\lambda = 0$, the coefficient part of row 3 is all zeros, so $\rho(A) = 2$. For the ranks to match, $\mu - 6$ must also be 0, giving both ranks equal to 2. For the second question: $5 - 2\lambda \neq 0$ means row 3 of $A$ is non-zero, so $\rho(A) = 3$. The augmented row is non-zero whether $\mu - 6$ is 0 or not (the coefficient entry alone makes it non-zero), so $\rho(A \mid b) = 3$ for every $\mu$.
 
-**Infinitely many.** The ranks must be equal and less than 3, so both are 2. $\rho(A) = 2$ needs $5 - 2\lambda = 0$, so $\lambda = \tfrac52$. Then $\mu - 6$ must be 0 as well: if it were not, the last row of $[A \mid b]$ would be $(0, 0, 0 \mid \mu - 6)$, a non-zero row, and $\rho(A \mid b)$ would be 3. So $\lambda = \tfrac52$ and $\mu = 6$.
+**One solution.** The coefficient part of row 3 needs a leading entry, so $5 - 2\lambda \neq 0$, which means $\lambda \neq \tfrac52$. Row 3 is then non-zero in both $A$ and $[A \mid b]$ regardless of $\mu$. Both ranks are 3. Any real $\mu$ works.
 
-**No solution.** The ranks must differ. With $\lambda = \tfrac52$ and $\mu \neq 6$, $\rho(A) = 2$ and $\rho(A \mid b) = 3$, and the last row reads $0 = \mu - 6$, which is false.
+**Infinitely many.** Both ranks must be equal and below 3, so both must be 2. $\rho(A) = 2$ requires $\lambda = \tfrac52$. But $\mu - 6$ must also be 0, because otherwise the last row of $[A \mid b]$ reads $0, 0, 0 \mid \mu - 6$, which is non-zero, pushing $\rho(A \mid b)$ to 3. So the conditions are $\lambda = \tfrac52$ and $\mu = 6$.
+
+**No solution.** The ranks differ. This needs $\lambda = \tfrac52$ (so $\rho(A) = 2$) and $\mu \neq 6$ (so $\rho(A \mid b) = 3$). The last row reads $0 = \mu - 6$, a [false equation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/).
 
 ```figure
 cases
-Three settings, one row each. The two highlighted entries of the last row decide the case. The ranks are written as rank of A, then rank of [A | b].
+Three settings and the resulting last row: λ = 3 and µ = 7 gives one solution, λ = 5/2 and µ = 6 gives many, λ = 5/2 and µ = 8 gives none.
 ```
 
-| Case | $\lambda$ | $\mu$ | Ranks |
-| --- | --- | --- | --- |
-| one | not $\tfrac52$ | any | 3 and 3 |
-| many | $\tfrac52$ | $6$ | 2 and 2 |
-| none | $\tfrac52$ | not $6$ | 2 and 3 |
+| case | $\lambda$ | $\mu$ |
+| --- | --- | --- |
+| one | not $\tfrac52$ | any |
+| many | $\tfrac52$ | $6$ |
+| none | $\tfrac52$ | not $6$ |
 
-Two mistakes are easy to make here. $\lambda = \tfrac52$ alone does not mean infinitely many solutions: $\mu$ then decides between many and none. And for one solution $\mu$ need not be 6: any $\mu$ will do.
+Two easy mistakes to watch for. First, $\lambda = \tfrac52$ alone does not guarantee infinitely many solutions: $\mu$ then decides between many and none. Second, one solution does not require $\mu = 6$: any $\mu$ will do, as long as $\lambda \neq \tfrac52$.
 
-The pictures of [post 04](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) explain why. Equations 1 and 3 do not involve $\lambda$ or $\mu$, and their planes meet along a line $L$: every point $(3 + t, -2t, t)$, for any number $t$. Equation 2 is the third plane, and only it moves as $\lambda$ and $\mu$ change.
+### Finding the one solution
 
-```figure
-planes
-The line L, where planes 1 and 3 meet, against plane 2. For λ other than 5/2, L passes through plane 2 at one point. For λ = 5/2, plane 2 runs alongside L: with µ = 6 it contains L, with µ = 8 it misses L.
-```
+Try this yourself: set $\lambda = 3$ and $\mu = 7$. The last row becomes $0, 0, -1 \mid 1$, so $z = -1$. Use [back substitution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) to find $y$ from row 2 and $x$ from row 1, then check in the original equation 2.
 
-Putting the points of $L$ into the left side of equation 2 gives
+> **Answers.** Row 2: $y + 2z = 0$, so $y = 2$. Row 1: $x + y + z = 3$, so $x = 2$. The solution is $(2, 2, -1)$. Check in equation 2: $2 \cdot 2 + 3 \cdot 2 + 3(-1)$ is $4 + 6 - 3 = 7$, which is $\mu$.
+
+### The picture: three planes
+
+Each equation in $x$, $y$, $z$ describes a plane. Equations 1 and 3 contain no $\lambda$ or $\mu$, so [their planes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) are fixed. They meet along a line $L$ made up of the points $(3 + t,\, -2t,\, t)$ for any number $t$. You can check: $3 + t - 2t + t = 3$ satisfies equation 1, and $3(3 + t) + 4(-2t) + 5t = 9$ satisfies equation 3.
+
+Equation 2 gives a third plane, the only one that moves as $\lambda$ and $\mu$ change. Substituting the points of $L$ into the left side of equation 2:
 
 $$
 \begin{aligned}
@@ -103,16 +143,29 @@ $$
 \end{aligned}
 $$
 
-When $\lambda = \tfrac52$ the $t$ cancels, so the left side is 6 at every point of $L$: the equation holds along the whole line if $\mu = 6$ and nowhere on it otherwise. With $\lambda = \tfrac52$ the left side of equation 2, $(2, \tfrac52, 3)$, is the average of the other two, $(1, 1, 1)$ and $(3, 4, 5)$. With $\mu = 6$, the average of 3 and 9, the three planes share one line like the pages of a book; with any other $\mu$ they form the tent of post 04, three planes meeting in pairs along parallel lines.
+This must equal $\mu$, so $(5 - 2\lambda)t = \mu - 6$. That is exactly the equation from the last row of the reduced matrix, since $z = t$ along $L$.
 
-The answer can be drawn as a map of every pair $(\lambda, \mu)$.
+When $\lambda \neq \tfrac52$, there is exactly one value of $t$ that solves it, so $L$ crosses plane 2 at one point. When $\lambda = \tfrac52$, the $t$ cancels and the left side equals 6 at every point of $L$. If $\mu = 6$, every point of $L$ satisfies all three equations: the whole line is the solution. If $\mu \neq 6$, no point of $L$ works.
+
+Why $\tfrac52$ specifically? Because when $\lambda = \tfrac52$, the coefficient vector of equation 2, $(2, \tfrac52, 3)$, is the average of $(1, 1, 1)$ from equation 1 and $(3, 4, 5)$ from equation 3. And $\mu = 6$ is the average of $3$ and $9$. So when both $\lambda = \tfrac52$ and $\mu = 6$, equation 2 is the average of the other two, and it adds no new information.
+
+When $\lambda = \tfrac52$ and $\mu = 6$, [three planes share a line, like pages of a book](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/). When $\lambda = \tfrac52$ and $\mu \neq 6$, we get [the tent: no two planes parallel, meeting in pairs along three parallel lines](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/), with no point on all three.
+
+```figure
+planes
+The line L against plane 2 in three settings: crossing at one point, lying in the plane, and running beside it.
+```
+
+### A map of all pairs
+
+Plot $\lambda$ across and $\mu$ up. Every pair $(\lambda, \mu)$ gives one solution, except on the vertical line $\lambda = \tfrac52$. On that line, there is no solution, except at the single point $(\tfrac52, 6)$, where there are infinitely many.
 
 ```figure
 map
-Every pair (λ, µ) gives one solution, except on the dashed line λ = 5/2. On that line there is no solution, apart from the ringed point (5/2, 6), where there are infinitely many.
+The plane of all pairs, with the dashed vertical line for no solution and the ringed point for infinitely many.
 ```
 
-The demo sets $\lambda$ and $\mu$ with sliders and shows the last row, the ranks and the case. It starts at $\lambda = 3$, $\mu = 7$. Move $\lambda$ to $\tfrac52$, then find the one value of $\mu$ that turns no solution into infinitely many.
+The demo below has a slider for each constant and starts at $\lambda = 3$, $\mu = 7$. It shows the last row, the equation it represents, both ranks, the case, and (when it exists) the solution, along with the dot on the map. Try moving $\lambda$ to 2.5, then find the one value of $\mu$ that turns "no solution" into "infinitely many."
 
 ```js canvas title="Choose λ and µ" size=340x450 hide-code
 // The system x + y + z = 3, 2x + λy + 3z = µ, 3x + 4y + 5z = 9, reduced
@@ -286,7 +339,9 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
-The same test in code reads the case from the last row:
+### The same test in code
+
+The function below reads the case from the last row of the reduced matrix. Exact comparison with 0 is safe here because 2.5 is stored exactly in floating point. If the numbers came from a longer calculation, you would compare with a small cut-off, as in the code from the [rank post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/).
 
 ```js
 // The last row of the reduced matrix is (0, 0, c | r),
@@ -304,26 +359,9 @@ caseOf(2.5, 6);  // 'many'
 caseOf(2.5, 8);  // 'none'
 ```
 
-Finish this one: with $\lambda = 3$ and $\mu = 7$ the last row is $(0, 0, -1 \mid 1)$, so $z = -1$. Find $y$ from row 2 and $x$ from row 1, and check the answer in equation 2.
+## A larger system: four equations, five unknowns, one constant
 
-> **Answers.**
->
-> Row 2 says $y + 2z = 0$, so $y = 2$. Row 1 says $x + y + z = 3$, so $x = 2$. The solution is $(2, 2, -1)$. Check: $2 \cdot 2 + 3 \cdot 2 + 3 \cdot (-1) = 7 = \mu$.
-
-## Why the last entry is left alone
-
-In step 2 the last entry of row 3 stayed $\mu - 6$, and it can look as if the row operation was applied only to the coefficients. It was applied to the whole row, right-hand side included.
-
-```figure
-entry
-The operation R3 − (λ − 2)R2, one column at a time. Row 2 ends in 0, so the right-hand entry loses (λ − 2) · 0 = 0 and stays µ − 6.
-```
-
-Every row operation acts on the whole row, both sides of the equation, or it would change the system. The right-hand entry stays $\mu - 6$ only because the entry of row 2 above it is 0. Echelon form asks for zeros below each pivot in the coefficient part only; the entries to the right of a pivot and in the last column can be anything.
-
-## A larger system with one constant
-
-The same method works on a bigger system. This one has four equations in five unknowns and one constant $a$, and the task is to find all solutions for each real value of $a$.
+This system has a single constant $a$. The task is to find all solutions, for each real value of $a$.
 
 $$
 \begin{aligned}
@@ -338,41 +376,51 @@ x_1 - 2x_2 & \\
 \end{aligned}
 $$
 
-Each equation takes two lines. The fourth has no $x_3$ term, so its row of the matrix has 0 in that column.
+Each equation is written on two lines. Notice that equation 4 has no $x_3$ term: its column in the matrix has a 0 in that row. The constant $a$ is already in the last row, which is where we want it.
+
+### Swapping for a better pivot
+
+The first entry in row 1 is $-2$. It would work as a pivot, but clearing the entries below it would introduce fractions. Row 3 starts with 1, so swapping $R_1 \leftrightarrow R_3$ makes the first pivot 1 and keeps the numbers whole. A swap moves whole rows, right-hand side included. It is the same set of equations in a different order.
 
 ```figure
 swap
-Step 2 swaps rows 1 and 3, so the first pivot is 1. Each whole row moves, its right-hand side included.
+The augmented matrix as given, then after swapping rows 1 and 3.
 ```
 
-A pivot of $-2$ would work, but every step would then need halves or multiples of $-2$; a 1 keeps the arithmetic whole. The swap moves both sides of each equation, so the system is the same set of equations in another order.
+### Clearing column 1
+
+Three operations: $R_2 \to R_2 - 4R_1$ gives $0, 0, -1, 1, -3 \mid 2$. $R_3 \to R_3 + 2R_1$ gives $0, 0, 0, -3, 6 \mid -3$. $R_4 \to R_4 - R_1$ gives $0, 0, -1, -2, 3 \mid a$.
 
 ```figure
 clear
-Step 3 clears column 1 below the pivot. The label beside each highlighted row says what replaced it.
+The matrix after clearing column 1, with the three changed rows highlighted and the operation beside each.
 ```
 
-After step 3, column 2 is all zeros below row 1, so the next pivot is in column 3. Pivots must step to the right as the rows go down, like a staircase (post 06). Row 4 breaks the pattern.
+### A row out of step
+
+Column 2 is all zeros below row 1, so there is no pivot to place there. The next pivot goes in column 3. Pivots must step to the right going down, forming a [staircase](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/).
+
+Row 4 has its leading entry in column 3, which is to the left of row 3's leading entry in column 4. That breaks the staircase pattern and is not echelon form. When a leading entry is too far left, the fix is either a swap or an elimination. Here a swap would not help: rows 2 and 4 both start in column 3, so one of them would still need to be cleared.
+
+The operation $R_4 \to R_4 - R_2 - R_3$ handles it in one go. First, subtracting $R_2$: $0, 0, 0, -3, 6 \mid a - 2$. This now matches row 3 in the coefficient part, so subtracting $R_3$ clears that part entirely: $0, 0, 0, 0, 0 \mid a + 1$. The right-hand side: $a - 2 - (-3) = a + 1$.
+
+The coefficient part now has three non-zero rows, with pivots in columns 1, 3, and 4, and one zero row. So $\rho(A) = 3$ for every value of $a$.
 
 ```figure
 stair
-The dashed staircase runs under the leading entries of rows 1 to 3. Everything below it must be 0, and row 4 starts in column 3, left of row 3's step. Subtracting rows 2 and 3 from row 4 clears it.
+A dashed staircase under the leading entries, row 4 out of step in the first panel, then cleared in the second.
 ```
 
-A row whose leading entry sits too far left can be fixed by a swap or by clearing that entry. A swap does not help here, since rows 2 and 4 both start in column 3, so the entry is cleared. $R_4 - R_2 - R_3$ is two operations in one: subtract row 2, then subtract row 3. On the right, $a - 2 - (-3) = a + 1$.
+### Scaling to leading 1s
 
-The coefficient part now has three non-zero rows, with pivots in columns 1, 3 and 4, and a fourth row of zeros. So $\rho(A) = 3$ whatever $a$ is.
-
-## Making the leading entries 1
-
-Two more operations make each leading entry 1: multiply row 2 by $-1$ and row 3 by $-\tfrac13$. Multiplying a row by a non-zero number multiplies both sides of its equation, so the solutions stay the same.
+Two rows can be made cleaner. $R_2 \to -R_2$ gives $0, 0, 1, -1, 3 \mid -2$. $R_3 \to -\tfrac13 R_3$ gives $0, 0, 0, 1, -2 \mid 1$. Multiplying a row by a non-zero number keeps the solutions. This step is optional for reading the ranks, but it makes back substitution easier.
 
 ```figure
 scale
-The row echelon form of the system, with a leading 1 in each non-zero row. Rows 2 and 3 were scaled.
+The row echelon form with leading 1s, the two scaled rows highlighted.
 ```
 
-Read back as equations, the first three rows of the row echelon form say
+As equations, the first three rows and the last read:
 
 $$
 \begin{aligned}
@@ -382,37 +430,35 @@ x_4 - 2x_5 &= 1
 \end{aligned}
 $$
 
-The fourth row says $0 = a + 1$.
+and row 4: $0 = a + 1$.
 
-## Which values of a give which case
+### Which values of $a$ allow a solution?
 
-Before reading on, decide what $a + 1$ must be for the system to have any solution.
+What must $a + 1$ be for any solution to exist?
 
-> **Answers.**
->
-> It must be 0, so $a = -1$.
+> **Answers.** It must be 0, so $a = -1$. Any other value makes row 4 read $0 = a + 1$, a false statement.
 
-For any $a$ other than $-1$, the last row of $[A \mid b]$ is $(0, 0, 0, 0, 0 \mid a + 1)$ with $a + 1$ not zero. It is a non-zero row, so $\rho(A \mid b) = 4$ while $\rho(A) = 3$, and there is no solution. A matrix with four rows and six columns can have rank 4; the zero row of $A$ is what keeps $\rho(A)$ at 3.
+When $a \neq -1$, the last row of $[A \mid b]$ is non-zero, so $\rho(A \mid b) = 4$. (This is possible because $[A \mid b]$ has 4 rows and 6 columns.) With $\rho(A) = 3$, the ranks differ: no solution.
+
+When $a = -1$, the last row is all zeros. Both ranks are 3, which is less than the 5 unknowns, so there are infinitely many solutions. The number of [free](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) unknowns is $5 - 3 = 2$.
+
+No value of $a$ gives exactly one solution. That would require rank 5, but $A$ only has three pivots. Indeed, 4 equations can never produce rank 5.
 
 ```figure
 acases
-Only a = −1 makes the last equation true. Every other value leaves 0 equal to a non-zero number.
+A number line for a, dashed everywhere for no solution, with a ringed point at a = −1 for infinitely many.
 ```
 
-For $a = -1$ the last row is all zeros, so $\rho(A) = \rho(A \mid b) = 3$. There are five unknowns, $x_1$ to $x_5$, so the ranks are equal and less than the number of unknowns: infinitely many solutions.
+### A particular solution for $a = -1$
 
-No value of $a$ gives exactly one solution. One solution needs the rank to equal the number of unknowns, 5, and $A$ has only three pivots. Two unknowns are always left free.
-
-## A particular solution, then the general solution
-
-For $a = -1$, the columns of $x_1$, $x_3$ and $x_4$ hold the pivots. The other two unknowns, $x_2$ and $x_5$, are free variables: they can take any value, and the pivot unknowns follow from them.
+Which unknowns are free? The pivots sit in the columns of $x_1$, $x_3$, and $x_4$, so those are the [basic variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/). That makes $x_2$ and $x_5$ free: they can take any value, and the pivot unknowns adjust to match.
 
 ```figure
 pivotcols
-The pivot columns, boxed, belong to x1, x3 and x4. The columns of x2 and x5 have no pivot, so x2 and x5 are free.
+The echelon form with pivot columns boxed and the free columns marked, last row all zeros.
 ```
 
-A **particular solution** is one solution, any one (post 08). The simplest sets the free variables to 0. What is left says that the pivot columns, taken in the right amounts, add up to the right-hand side:
+A [particular solution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/) is any single solution. The simplest one comes from setting the free unknowns to 0. What remains is the question of how much of each pivot column adds up to the right-hand side:
 
 $$
 \begin{aligned}
@@ -423,7 +469,7 @@ x_1 \begin{bmatrix} 1 \\ 0 \\ 0 \\ 0 \end{bmatrix}
 \end{aligned}
 $$
 
-The staircase makes this easy to solve from the bottom up, one unknown per row:
+Because of the staircase shape, back substitution solves this from the bottom row up, one unknown per row:
 
 $$
 \begin{alignedat}{2}
@@ -435,7 +481,9 @@ $$
 \end{alignedat}
 $$
 
-The particular solution is $x = (2, 0, -1, 1, 0)$, the values of $x_1$ to $x_5$ in order. It checks in all four original equations with $a = -1$, here with the terms that are 0 left out:
+The particular solution is $x = (2, 0, -1, 1, 0)$. Here $x$ stands for the column of all five unknowns $x_1$ through $x_5$, not the $x$ of the first system.
+
+Check in all four original equations with $a = -1$, dropping zero terms:
 
 $$
 \begin{aligned}
@@ -446,7 +494,13 @@ $$
 \end{aligned}
 $$
 
-For every solution, the free variables get names. Call them $x_2 = \lambda_1$ and $x_5 = \lambda_2$, where $\lambda_1$ and $\lambda_2$ are any real numbers; the subscripts keep them apart from the $\lambda$ of the first problem. Back substitution ([post 07](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)), again from the bottom row up:
+All four check out.
+
+### The general solution for $a = -1$
+
+Assign letters to the free unknowns: $x_2 = \lambda_1$ and $x_5 = \lambda_2$, where $\lambda_1$ and $\lambda_2$ can be any real numbers. The subscripts keep them apart from the $\lambda$ of the first system. (The names do not matter: $x_2 = s$, $x_5 = t$ would give the same set of solutions.)
+
+[Back substitution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) from the bottom row up, now with the free unknowns included:
 
 $$
 \begin{aligned}
@@ -460,7 +514,7 @@ x_1 &= 2\lambda_1 - x_3 + x_4 - \lambda_2 \\
 \end{aligned}
 $$
 
-Splitting each component into a constant part, a $\lambda_1$ part and a $\lambda_2$ part gives the general solution, the set of all solutions:
+Split each entry into its plain-number part, its $\lambda_1$ part, and its $\lambda_2$ part. The [general solution](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/08-particular-and-general-solutions/), the set of all solutions, is:
 
 $$
 \begin{aligned}
@@ -471,46 +525,55 @@ $$
 \end{aligned}
 $$
 
-for all real $\lambda_1$ and $\lambda_2$. As a set it is written $\{x \in \mathbb{R}^5 : x = \dots,\ \lambda_1, \lambda_2 \in \mathbb{R}\}$, with the right side above in place of the dots. $\mathbb{R}^5$ is the set of lists of five real numbers, one for each unknown. The first vector is the particular solution. Each of the other two gives 0 in every equation of the system with all right-hand sides 0, so adding any multiple of them to a solution gives another solution. The names of the free variables do not matter: $x_2 = s$ and $x_5 = t$ give the same set.
+for all real $\lambda_1$, $\lambda_2$. As a set: $\{x \in \mathbb{R}^5 \mid x = \dots\}$, where the right side above fills in the dots and $\lambda_1, \lambda_2 \in \mathbb{R}$. Here $\mathbb{R}^5$ means lists of five real numbers, one per unknown.
+
+The first vector is the particular solution. The other two each give 0 in all four equations, so each solves the [homogeneous system](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/) (same left sides, every right-hand side 0). Adding any multiple of them to a solution produces another solution.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\lambda$, $\mu$ | "lambda", "mu" | the two constants of the first system |
-| $\rho(A)$ | "rho of A" | the rank of $A$: non-zero rows in echelon form |
-| $[A \mid b]$ | "A augmented with b" | $A$ with the right-hand sides as a last column |
-| $a$ | "a" | the constant of the second system |
-| $\lambda_1$, $\lambda_2$ | "lambda one", "lambda two" | the values given to the free variables $x_2$, $x_5$ |
-| $\mathbb{R}^5$ | "R five" | lists of five real numbers |
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $\lambda$, $\mu$ | "lambda", "mu": the two constants of the first system |
+| $\rho(A)$ | "rho of A": rank of $A$, non-zero rows in echelon form |
+| $[A \mid b]$ | "A augmented with b": $A$ with the right-hand sides as last column |
+| $L$ | "L": line where planes 1 and 3 meet |
+| $t$ | "t": any number, picks a point of $L$ |
+| $a$ | "a": the constant of the second system |
+| $\lambda_1$, $\lambda_2$ | "lambda one", "lambda two": values of the free $x_2$, $x_5$ |
+| $\mathbb{R}^5$ | "R five": lists of five real numbers |
 
 ## What to remember
 
-- A constant in a system is carried through elimination as a letter. Put the row that holds it last when you can.
-- Adding a multiple of another row is allowed for any multiplier, even one that may be 0. Never divide by an expression that may be 0.
-- Each row operation acts on the whole row, the right-hand side included. An entry stays the same when the entry it is combined with is 0.
-- The case comes from the last rows: a non-zero coefficient there gives a pivot; a zero coefficient with a non-zero right side gives $0 = c$ and no solution; an all-zero row gives nothing.
-- For the first system: one solution for $\lambda \neq \tfrac52$ and any $\mu$; infinitely many for $\lambda = \tfrac52$, $\mu = 6$; none for $\lambda = \tfrac52$, $\mu \neq 6$.
-- Fewer pivots than unknowns rules out one solution for every value of the constant: the second system has no solution for $a \neq -1$ and infinitely many for $a = -1$.
-- A general solution is a particular solution plus any combination of one vector for each free variable.
+- Carry a constant through elimination as a letter. Put its row last when possible.
+- Adding a multiple of another row: any multiplier is allowed, even one that may be 0. Never multiply a row by, or divide by, an expression that may be 0, unless you work that value separately.
+- Row operations act on the whole row, right-hand side included. An entry stays the same when the entry it is combined with is 0.
+- In echelon form, a row that holds the constant: a non-zero coefficient gives a pivot. All coefficients 0 and right side non-zero: $0 = c$, no solution. All zeros: no condition.
+- First system: one for $\lambda \neq \tfrac52$, any $\mu$. Many for $\lambda = \tfrac52$, $\mu = 6$. None for $\lambda = \tfrac52$, $\mu \neq 6$.
+- Fewer pivots in $A$ than unknowns, for every value of the constant: never exactly one solution. Second system: none for $a \neq -1$, many for $a = -1$.
+- General solution of a consistent system: one particular solution plus every sum of multiples of one vector per free unknown.
 
 ## Test yourself
 
-1. A system reduces to a last row $(0, 0, k - 4 \mid m + 1)$, with the rows above it non-zero and in echelon form, and three unknowns. For which values of $k$ and $m$ is there one solution, none, infinitely many?
-2. In the first system take $\lambda = 1$ and $\mu = 6$. Find the solution and check it in all three equations.
+1. Three unknowns, echelon form, pivots in columns 1 and 2 in the first two rows, last row $0, 0, k - 4 \mid m + 1$. Which values of $k$ and $m$ give one solution, none, many?
+
+2. First system, $\lambda = 1$, $\mu = 6$. Find the solution and check in all three equations.
+
 3. Find the error: "When $\lambda = \tfrac52$ the last row of $A$ is zero, so the first system has infinitely many solutions for $\lambda = \tfrac52$."
-4. Write two equations in $x$ and $y$ with a constant $k$ that have no solution for exactly one value of $k$ and one solution for every other value.
-5. Sketch the map of pairs $(\lambda, \mu)$ for the first system from memory, and mark where each case lies.
-6. From post 04: for $\lambda = \tfrac52$ and $\mu = 8$, no two of the three planes are parallel. Which picture of no solution do they make?
+
+4. Write two equations in $x$, $y$ with a constant $k$: no solution for exactly one value of $k$, one solution for every other value.
+
+5. Sketch from memory the map of pairs $(\lambda, \mu)$ for the first system and mark each case.
+
+6. $\lambda = \tfrac52$, $\mu = 8$: no two of the three planes are parallel. Which [picture of "no solution"](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) is this?
 
 > **Answers.**
 >
-> 1. One solution when $k \neq 4$, for any $m$. Infinitely many when $k = 4$ and $m = -1$. None when $k = 4$ and $m \neq -1$.
-> 2. The last row is $(0, 0, 3 \mid 0)$, so $z = 0$; then $y + 2z = 0$ gives $y = 0$ and $x + y + z = 3$ gives $x = 3$. Check: $3 = 3$, $2 \cdot 3 = 6$, $3 \cdot 3 = 9$.
-> 3. The conclusion leaves out $\mu$. With $\lambda = \tfrac52$, $\rho(A) = 2$, and the case depends on $\mu$: infinitely many only for $\mu = 6$, none for every other $\mu$.
-> 4. One way: $x + y = 1$ and $x + ky = 2$. Subtracting gives $(k - 1)y = 1$. For $k = 1$ it reads $0 = 1$, no solution; for any other $k$, $y = 1/(k - 1)$ and one solution.
-> 5. The whole plane is one solution, except the vertical line $\lambda = \tfrac52$, which is no solution, with the one point $(\tfrac52, 6)$ on it where there are infinitely many.
-> 6. The tent: the three planes meet in pairs along three parallel lines, with no point on all three.
+> 1. One: $k \neq 4$, any $m$. Many: $k = 4$, $m = -1$. None: $k = 4$, $m \neq -1$.
+> 2. Last row $0, 0, 3 \mid 0$, so $z = 0$. Row 2: $y + 2z = 0$, so $y = 0$. Row 1: $x + y + z = 3$, so $x = 3$. Check: $3 = 3$, $2 \cdot 3 = 6$, $3 \cdot 3 = 9$.
+> 3. It leaves out $\mu$. When $\lambda = \tfrac52$, $\rho(A) = 2$, and then $\mu$ decides: infinitely many only for $\mu = 6$, no solution for every other $\mu$.
+> 4. One way: $x + y = 1$, $x + ky = 2$. Subtract: $(k - 1)y = 1$. When $k = 1$: $0 = 1$, no solution. Any other $k$: $y = 1/(k - 1)$, one solution.
+> 5. The whole plane gives one solution, except the vertical line $\lambda = \tfrac52$, which gives none, with one point $(\tfrac52, 6)$ on it giving infinitely many.
+> 6. The tent: planes meet in pairs along three parallel lines, with no point on all three.
 
 ## Figures
 
@@ -576,7 +639,7 @@ for all real $\lambda_1$ and $\lambda_2$. As a set it is written $\{x \in \mathb
   <text class="fig-text" x="151.4" y="16">R<tspan dy="3">2</tspan></text>
   <text class="fig-text" x="202.2" y="16">new R<tspan dy="3">3</tspan></text>
   <path class="fig-line" d="M8 24 H292"/>
-  <rect class="entry-new" x="32.0" y="81.0" width="224.0" height="16.0" rx="3" pointer-events="none"/>
+  <rect class="entry-new" x="32.0" y="76.0" width="224.0" height="16.0" rx="3" pointer-events="none"/>
   <path class="entry-lamq" d="M103.0 32 L107.4 40 M105.1 35.8 L102.8 40"/>
   <text class="fig-note"><tspan x="8.0" y="40">x</tspan><tspan x="52.7" y="40">0</tspan><tspan x="82.0" y="40">− (  − 2) ·</tspan><tspan x="154.7" y="40">0</tspan><tspan x="172.7" y="40">=</tspan><tspan x="218.7" y="40">0</tspan></text>
   <path class="entry-lamq" d="M40.7 48 L45.1 56 M42.8 51.8 L40.5 56"/>
