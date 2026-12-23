@@ -1,56 +1,76 @@
 ---
 title: "[Draft] Binary operations and groups"
 date: 2026-11-15
-description: "What a binary operation is and when a set is closed under it, the four rules that make a set with one operation a group, the fifth rule that makes it abelian, and how to check all five on the integers and the counting numbers."
+description: "What a binary operation is, what makes a group, and four structures that show each rule at work."
 ---
 
-A group is a set with one operation that obeys four rules: combining two elements gives an element of the set, brackets can be moved, one element changes nothing, and every element can be undone. Machine learning needs these rules because a data set is a matrix whose columns are vectors, and models add columns and scale them. The rules that make adding and scaling vectors safe are called a vector space ([Vector spaces: the eight rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/)), and five of them make an abelian group.
+## Why this matters for machine learning
+
+A data set is a matrix. Its columns are vectors. When a model adds columns together and scales them by numbers, it relies on those operations being safe: the results must stay in the same collection, and no step must break anything.
+
+The rules that make adding and scaling safe form a [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/). A vector space has [eight rules](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/), and five of them say: with adding alone, the vectors form an **abelian group**. So groups come first, and vector spaces build on top of them.
+
+A group, in short, is a set with one operation and four rules. Combining two elements stays in the set. Brackets can be moved. One element changes nothing. Every element can be undone. Groups also appear in several areas of computer science, most of all cryptography, and in computer graphics.
 
 ## An image is a matrix of vectors
 
-An image is a grid of pixels, the smallest dots a picture is made of. In a black and white picture each pixel is one number for its shade. On a scale from 0 to 9, 0 is pure black, 9 is pure white, and the numbers between are greys. Stored pictures use 0 to 1 or 0 to 255, in black and white as in colour; the short scale keeps the numbers small here.
+A picture on a screen is a grid of pixels. A pixel is the smallest dot of a picture. In a black-and-white image, each pixel is a single number: its shade. Here the scale runs from 0 (pure black) to 9 (pure white), with greys in between. This short scale keeps the numbers small. Stored pictures use 0 to 1, or 0 to 255, for black-and-white and colour alike.
 
 ```figure
 pixels
-A white T on a black background, written as numbers. Each column of the grid is a list of numbers, a vector. In a data set each column is a feature, and the column is its feature vector.
+A white T on black, stored as a 5 by 5 grid of numbers. Column 2 is outlined and written as a vector. Below, a data set with an age column outlined as a feature vector.
 ```
 
-Any data set kept in rows and columns is a matrix in the same way. Each column is a [feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), one thing recorded about every row, and the column of numbers is called a **feature vector**. A redundant feature can be worked out from other columns, so it adds nothing ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). Finding such columns is done with the ideas of the coming posts: linear independence (post 04 of this week) and basis (post 05).
+The 5-by-5 grid in the figure stores a white T on black. Column 2 holds $(9, 4, 0, 0, 1)$, and you can read it off as a vector. The same idea works for any data set arranged in rows and columns: it is a matrix. Each column records one [feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), one thing measured about every row. The column of numbers is a feature vector. (Caution: many texts, and some other posts here, use "feature vector" for one row, all the features of one example.)
 
-A vector space is a set where vectors live, with rules for adding two of them and for scaling one by a number. The rules guarantee that a sum of two columns is again a column of the same kind, that the order of adding makes no difference, and that each step can be undone. The rules for adding alone are the rules of an abelian group.
+A [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) is one that can be worked out from other columns and adds nothing. Columns that are sums of multiples of other columns are found with [linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/) and [basis](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/05-basis-span-and-dimension/), two later posts.
 
-## A binary operation, and closure
+A vector space, roughly, is a set where vectors live, with rules for adding two of them and for scaling one by a number. What the rules give: the sum of two columns is a column of the same kind, the order of adding makes no difference, and each addition can be undone.
 
-An operation takes two elements and gives one: $a + b$, $a \cdot b$, $a - b$. The two inputs are its **operands**. To speak about every operation at once, write it as $\otimes$, said "circle cross". It stands for an operation the way $x$ stands for a number: addition, subtraction, multiplication, division, raising to a power, or any other.
+## Binary operations and closure
 
-An operation is a **binary operation on a set** $S$ when combining any two elements of $S$ gives an element of $S$ again. The set is then **closed** under the operation, and the rule is called **closure**:
+An **operation** takes two elements and gives one. Addition $a + b$, multiplication $a \cdot b$, and subtraction $a - b$ are all operations. The two inputs are called **operands**.
+
+The symbol $\otimes$, said "circle cross", stands for any operation, the way $x$ stands for any number. It could be addition, subtraction, multiplication, division, raising to a power, or anything else.
+
+A **binary operation on a set** $S$ means: combining any two elements of $S$ gives an element of $S$, for every pair, in either order, the same element twice included. When this holds, $S$ is **closed** under the operation. The rule is called **closure**:
 
 $$
 a, b \in S \;\Rightarrow\; a \otimes b \in S
 $$
 
-$\in$ is said "is in" and means "is an element of". $\Rightarrow$ is said "implies": if the left side is true, so is the right.
+Here $\in$ is said "is in" and means "is an element of". The arrow $\Rightarrow$ is said "implies": if the left side is true, so is the right.
 
-The examples use the counting numbers, $\mathbb{N} = \{1, 2, 3, \dots\}$, the natural numbers. In these notes 0 is not a natural number. Addition is a binary operation on $\mathbb{N}$. Before looking at the figure, decide whether subtraction is one too.
+Take the natural numbers $\mathbb{N} = \{1, 2, 3, \dots\}$, the counting numbers. (In these notes 0 is not in $\mathbb{N}$. Some books put it in.) Addition on $\mathbb{N}$ is a binary operation, because the sum of two counting numbers is always a counting number. For instance, $11 + 5 = 16$.
+
+Is subtraction a binary operation on $\mathbb{N}$?
+
+No. $11 - 5 = 6$ is in $\mathbb{N}$, but $5 - 11 = -6 \notin \mathbb{N}$ ($\notin$ is said "is not in"). Closure demands every pair, and one failing pair is enough. Likewise $2 + 2 = 4$ is in, but $2 - 2 = 0$ is not.
 
 ```figure
 closure
-Each panel combines two counting numbers and marks where the result lands. 11 + 5 = 16 stays in N. 11 − 5 = 6 stays in, but 5 − 11 = −6 lands outside. 2 + 2 = 4 stays in, but 2 − 2 = 0 lands outside.
+Three number lines with the counting numbers marked. 16 lands inside. 6 lands inside but negative 6 lands outside. 0 lands outside.
 ```
 
-Subtraction is not a binary operation on $\mathbb{N}$. That $11 - 5$ lands inside does not save it, because closure asks for every pair, and $5 - 11 = -6 \notin \mathbb{N}$ is one pair that fails ($\notin$ is said "is not in"). Every rule below is checked the same way: to show that a rule holds, the reason must cover every element; to show that it fails, one counterexample is enough.
+The same method applies to every rule that follows: a rule holds only with a reason that covers every element, and it fails with a single counterexample.
 
-Week 1 described a vector as an object whose sums and multiples stay of the same kind ([What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)). That was closure, said informally. Post 02 makes it exact for vectors.
+An [earlier post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) described a vector as something whose sums and multiples stay in its collection. That is closure, said informally. The [vector spaces post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) makes it exact.
 
-## A structure: a set with an operation
+## Structures
 
-A set together with one or more operations on it is a **structure**, written as a pair: $(\mathbb{N}, +)$ is the counting numbers with addition. The same set with another operation is another structure, and can give another answer, as exercises 1 and 3 show for the integers $\mathbb{Z}$ with addition, $(\mathbb{Z}, +)$, and with multiplication, $(\mathbb{Z}, \cdot)$. That is why a question about a structure always names its operation. The dot in $(\mathbb{Z}, \cdot)$ means multiplication. A vector space is a structure with two operations, adding vectors and scaling them.
+A **structure** is a set together with one or more operations on it. It is written as a pair: $(\mathbb{N}, +)$ means the counting numbers with addition.
+
+The same set with another operation is a different structure, and may give a different answer. So a set alone is not enough for the question "is it a group?". The operation must be named. We will look at $(\mathbb{Z}, +)$ and $(\mathbb{Z}, \cdot)$, the integers with addition and with multiplication (the dot means multiplication), and ask the question of each.
+
+A vector space is a structure with two operations: adding vectors and scaling them.
 
 ## A group: four rules
 
-A set with an operation is called a **group** only when it satisfies four rules. Groups come before vector spaces because a vector space is defined through them. They are also used in several areas of computer science, most of all cryptography, and in computer graphics.
+Let $G$ be a set with at least one element ($G \neq \{\}$), and let $\otimes$ be an operation on it. The pair $(G, \otimes)$ is a **group** when all four of the following rules hold.
 
-Let $G$ be a set with at least one element ($G \neq \{\}$) and $\otimes$ an operation on it. The first rule is closure, as above:
+### Rule 1: closure
+
+As above. For every pair of elements in $G$, the result of the operation is also in $G$:
 
 $$
 a, b \in G \;\Rightarrow\; a \otimes b \in G
@@ -58,133 +78,213 @@ $$
 
 ### Rule 2: associativity
 
-The second rule says that when three elements are combined, it does not matter which neighbouring pair is combined first:
+When three elements are combined, it does not matter which neighbouring pair goes first. The brackets can move, but the left-to-right order of $a$, $b$, $c$ stays the same:
 
 $$
-(a \otimes b) \otimes c = a \otimes (b \otimes c) \quad \text{for all } a, b, c \in G
+\begin{aligned}
+&(a \otimes b) \otimes c \\
+&\quad= a \otimes (b \otimes c) \\
+&\text{for all } a, b, c \in G
+\end{aligned}
 $$
 
-Associativity moves the brackets and keeps the order: $a$, then $b$, then $c$, on both sides.
+Addition of numbers is associative:
+
+$(2 + 3) + 4 = 5 + 4 = 9$
+
+$2 + (3 + 4) = 2 + 7 = 9$
+
+Subtraction is not:
+
+$(8 - 3) - 2 = 5 - 2 = 3$
+
+$8 - (3 - 2) = 8 - 1 = 7$
 
 ```figure
 assoc
-The same three numbers, combined with the brackets in two places. With addition both groupings give 9. With subtraction they give 3 and 7, so subtraction is not associative.
+Two panels. Addition gives 9 both ways. Subtraction gives 3 one way and 7 the other.
 ```
 
-Because addition is associative, a long sum needs no brackets: $2 + 3 + 4$ means the same whichever neighbouring pair is added first.
+Associativity is what lets you write a long sum without brackets. $2 + 3 + 4$ means the same whichever neighbouring pair is added first.
 
-### Rule 3: the identity element
+### Rule 3: identity element
 
-Before reading on, find the number that can be added to any $a$ without changing it, and the number that can multiply any $a$ without changing it.
+Which number, added to any $a$, leaves it unchanged? Which number, multiplied with any $a$, leaves it unchanged?
 
-> **Answers.**
->
-> 0 for addition, since $a + 0 = a$, and 1 for multiplication, since $a \cdot 1 = a$.
+> **Answers.** 0, since $a + 0 = a$. And 1, since $a \cdot 1 = a$.
 
-Such an element is the **identity element**, also called the **neutral element**, and is written $e$:
+The **identity element**, also called the neutral element, is written $e$:
 
 $$
-\exists\, e \in G : \quad a \otimes e = e \otimes a = a \quad \forall a \in G
+\begin{aligned}
+&\exists\, e \in G \text{ such that} \\
+&a \otimes e = e \otimes a = a \\
+&\forall\, a \in G
+\end{aligned}
 $$
 
-$\exists$ is said "there exists" (week 1, post 04) and $\forall$ is said "for all". Each part of the rule has a job:
+The symbol [$\exists$](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/) is said "there exists", and $\forall$ is said "for all".
 
-- $e \in G$: the identity must be an element of the set itself.
-- $\forall a$: one and the same $e$ works for every element. A set and its operation fix $e$; it is not chosen: 0 for addition and 1 for multiplication.
-- $a \otimes e = e \otimes a$: it works on both sides. For addition and multiplication of numbers one side is enough, since order makes no difference; for other operations both sides must be checked.
+Three conditions are packed into that definition. First, $e$ must be an element of the set itself. Second, one and the same $e$ works for every $a$. Third, it works on both sides.
 
-$(\mathbb{N}, +)$ fails this rule. The only number that leaves every $a$ unchanged under addition is 0, and $0 \notin \mathbb{N}$.
+Which element $e$ is depends on the set and its operation; you do not choose it. For addition it is 0, for multiplication it is 1.
 
-### Rule 4: the inverse element
+Why check both sides? For addition and multiplication of numbers, one side is enough, because the order makes no difference. But for other operations you must check both. Subtraction, for example: $5 - 0 = 5$, but $0 - 5 = -5$, so 0 works on the right only.
 
-The fourth rule says that every element can be undone: for each element there is a partner that combines with it to give the identity.
+Consider $(\mathbb{N}, +)$. The only number that leaves every $a$ unchanged under addition is 0, and $0 \notin \mathbb{N}$. So the identity rule fails.
 
-$$
-\forall a \in G \;\; \exists\, b \in G : \quad a \otimes b = b \otimes a = e
-$$
+### Rule 4: inverse element
 
-$b$ is called the **inverse** of $a$. Under addition the identity is 0, so the inverse of 2 is $-2$, since $2 + (-2) = 0$, and the inverse of 3 is $-3$. Each element has its own inverse, while one identity serves all of them. Like the identity, the inverse must be an element of $G$, and it works on both sides.
-
-A structure $(G, \otimes)$ that satisfies rules 1 to 4 is a **group**.
-
-## The abelian rule
-
-A fifth rule says that the order of the two operands does not matter:
+Every element can be undone: there is a partner that combines with it to give the identity.
 
 $$
-a \otimes b = b \otimes a \quad \forall a, b \in G
+\begin{aligned}
+&\forall\, a \in G \;\;
+  \exists\, b \in G \\
+&\text{such that} \\
+&a \otimes b = b \otimes a = e
+\end{aligned}
 $$
 
-This is the **commutative** property, and a group that also satisfies it is an **abelian group**.
+Here $b$ is the **inverse** of $a$. It must be an element of $G$, and it must work on both sides.
+
+For addition, where $e = 0$: the inverse of 2 is $-2$, since $2 + (-2) = 0$. The inverse of 3 is $-3$.
+
+Each element has its own inverse, but one identity serves them all. You can see this in the order of the symbols: $\exists\, e$ appears before $\forall\, a$ (one $e$ for every $a$), while $\exists\, b$ appears after $\forall\, a$ (each $a$ gets its own $b$).
+
+If the set has no identity, it has no inverse either: there is nothing to aim for.
+
+A pair $(G, \otimes)$ that satisfies all four rules is a **group**.
+
+## The fifth rule: commutativity
+
+When the order of the two operands does not matter, the operation is **commutative**:
+
+$$
+\begin{aligned}
+&a \otimes b = b \otimes a \\
+&\text{for all } a, b \in G
+\end{aligned}
+$$
+
+A group that is also commutative is called an **abelian group**.
+
+Addition is commutative: $-10 + 2 = -8$, and $2 + (-10) = -8$. Subtraction is not: $5 - 3 = 2$, but $3 - 5 = -2$.
 
 ```figure
 swap
-Swapping the two operands. With addition both orders give −8. With subtraction 5 − 3 = 2 and 3 − 5 = −2, so subtraction is not commutative.
+Two panels. Addition gives the same result in both orders. Subtraction does not.
 ```
 
-Commutativity and associativity are separate rules. Associativity moves brackets with the order kept; commutativity swaps the order. An operation can have one without the other: joining strings is associative, since `("a" + "b") + "c"` and `"a" + ("b" + "c")` are both `"abc"`, but `"a" + "b"` is `"ab"` while `"b" + "a"` is `"ba"`. Multiplying matrices also changes with the order (post 02 of this week).
+Commutativity is not the same rule as associativity. Associativity moves brackets but keeps the order. Commutativity swaps the order. An operation can have one property without the other.
 
-To show that a structure is an abelian group, check all five rules, each with its reason. To show that it is not a group, give one counterexample to the first rule that fails.
+Joining strings is associative: `("a" + "b") + "c"` and `"a" + ("b" + "c")` both give `"abc"`. But it is not commutative: `"a" + "b"` is `"ab"`, while `"b" + "a"` is `"ba"`. Multiplying matrices is another example where the [result changes with the order](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) in general.
 
-## Exercise 1: the integers under addition
+To show an abelian group: check all five rules, each with its reason. To show something is not a group: find one counterexample to any one of the four rules.
 
-The integers are $\mathbb{Z} = \{\dots, -3, -2, -1, 0, 1, 2, 3, \dots\}$: the negative whole numbers, zero and the positive ones. The task is to show that $(\mathbb{Z}, +)$ is an abelian group, which means checking all five rules.
+## First example: the integers under addition
+
+The integers are all the negative whole numbers, zero, and the positive ones:
+
+$$
+\begin{aligned}
+\mathbb{Z} = \{&\dots, -3, -2, -1, \\
+&0, 1, 2, 3, \dots\}
+\end{aligned}
+$$
+
+The task is to show that $(\mathbb{Z}, +)$ is an abelian group. That means checking all five rules.
+
+1. **Closure.** The sum of two integers is an integer. For example, $-3 + 5 = 2$.
+
+2. **Associativity.** $(a + b) + c = a + (b + c)$ for all integers.
+
+3. **Identity.** $e = 0$, and $0 \in \mathbb{Z}$. For example, $-7 + 0 = -7$.
+
+4. **Inverse.** For any integer $a$, its inverse is $-a$, and $-a \in \mathbb{Z}$. For example, $2 + (-2) = 0$. For $-3$, the inverse is 3, and $-3 + 3 = 0$.
+
+5. **Commutativity.** $a + b = b + a$ for all integers.
+
+Result: $(\mathbb{Z}, +)$ is an abelian group.
 
 ```figure
 zplus
-The five rules checked for the integers under addition. Each row gives the general reason, and some an example; rules 2 and 5 were worked with numbers above. All five hold.
+The five rules for the integers under addition, each with its reason, three with an example, all ticked.
 ```
 
-The examples only illustrate; the reasons are general. The sum of two integers is an integer, adding is associative and commutative for every integer, 0 is an integer, and for every integer $a$ its negative $-a$ is an integer too: $-2$ for 2, and 3 for $-3$, since $-3 + 3 = 0$. So $(\mathbb{Z}, +)$ is an abelian group.
+The numbers only illustrate. The general reasons are what do the proving.
 
-One question on step 4: $a + (-a) = 0$ is true for any number $a$. Why does the step also check that $-a$ is in $\mathbb{Z}$?
+Here is a question worth pausing on. The statement $a + (-a) = 0$ is true for any number $a$. Why do we also need to check that $-a$ is in $\mathbb{Z}$?
 
-> **Answers.**
->
-> The rule asks for an inverse inside the set: the sum must be 0 and the partner must be an element of $G$.
+> **Answers.** The rule requires the inverse to be inside the set. There are two things to check: that the sum is 0, and that the partner is an element of $G$.
 
-## Exercise 2: zero and the counting numbers under addition
+## Second example: the counting numbers with zero
 
-The next structure adds 0 to the counting numbers: $\mathbb{N}_0 = \{0, 1, 2, \dots\}$, said "N nought", with addition. Before reading on, find the first of the four rules that $(\mathbb{N}_0, +)$ fails.
+Write $\mathbb{N}_0 = \{0, 1, 2, \dots\}$, said "N nought": that is $\mathbb{N}$ with 0 added.
 
-> **Answers.**
->
-> Closure and associativity hold for the same reasons as for $\mathbb{Z}$: the sum of two numbers from $\mathbb{N}_0$ is in $\mathbb{N}_0$, and adding is associative. The identity is 0, and now $0 \in \mathbb{N}_0$, so rule 3 holds. Rule 4 fails.
+What is the first of the four group rules that $(\mathbb{N}_0, +)$ fails?
+
+> **Answers.** The inverse rule. Closure holds: the sum of two elements of $\mathbb{N}_0$ is in $\mathbb{N}_0$. Associativity holds, as it does for all numbers. The identity holds: 0 is now in the set.
+
+The inverse of 2 would be $-2$, and $-2 \notin \mathbb{N}_0$. The same is true for every element except 0. Zero is its own inverse, since $0 + 0 = 0$.
 
 ```figure
 inverse
-Each number paired with its inverse under addition, on the same number line. In Z every partner is in the set. In N0 only 0 is: it is its own inverse, since 0 + 0 = 0, while the partners of 2 and 3 lie outside.
+Two number lines. In the integers, every element has its inverse partner in the set. In N nought, only 0 has its partner.
 ```
 
-The inverse of 2 would be $-2$, and $-2 \notin \mathbb{N}_0$. The same holds for every element except 0, and one element without an inverse is already enough: $(\mathbb{N}_0, +)$ is not a group. Rule 5 needs no check, since a structure that is not a group cannot be an abelian group.
+One element without an inverse is enough: $(\mathbb{N}_0, +)$ is not a group. And since it is not a group, commutativity needs no check; not being a group already means it is not an abelian group.
 
-## Exercise 3: the integers under multiplication
+## Third example: the integers under multiplication
 
-The last structure is $(\mathbb{Z}, \cdot)$, the integers with multiplication. The first three rules are done in the figure. Finish rule 4 before opening the answer: which integer $b$ gives $2 \cdot b = 1$?
+Now consider $(\mathbb{Z}, \cdot)$, the integers with multiplication.
+
+1. **Closure.** The product of two integers is an integer. For example, $(-6) \cdot 3 = -18$.
+
+2. **Associativity.** $(a \cdot b) \cdot c = a \cdot (b \cdot c)$ for all integers.
+
+3. **Identity.** Now $e = 1$, and $1 \in \mathbb{Z}$. For example, $-7 \cdot 1 = -7$.
+
+The first three rules pass. For the fourth, here is the question: which integer $b$ gives $2 \cdot b = 1$?
 
 ```figure
 zmul
-Rules 1 to 3 hold for the integers under multiplication; the identity is now 1. Rule 4 is left to you: find the partner of 2.
+Four rows for the integers under multiplication. The first three rules are ticked. The inverse row is left open for the reader.
 ```
 
-> **Answers.**
->
-> In general the partner of $a$ would be $\tfrac1a$, since $a \cdot \tfrac1a = 1$; for 2 that is $\tfrac12$, and $\tfrac12 \notin \mathbb{Z}$. So 2 has no inverse in $\mathbb{Z}$, rule 4 fails, and $(\mathbb{Z}, \cdot)$ is not a group. Some integers do have one: 1 and $-1$ are each their own inverse, since $1 \cdot 1 = 1$ and $(-1) \cdot (-1) = 1$. 0 has none at all, since $0 \cdot b = 0$ for every $b$. One element without an inverse is enough.
+> **Answers.** None. For any $a \neq 0$, the partner would be $\tfrac{1}{a}$, since $a \cdot \tfrac{1}{a} = 1$. For 2, that partner is $\tfrac{1}{2}$, and $\tfrac{1}{2} \notin \mathbb{Z}$. So $(\mathbb{Z}, \cdot)$ is not a group.
+
+The only exceptions are 1 and $-1$: each is its own inverse, since $1 \cdot 1 = 1$ and $(-1) \cdot (-1) = 1$. No other integer has an inverse in $\mathbb{Z}$.
+
+Zero has no inverse under multiplication in any set of numbers where the identity is 1: $0 \cdot b = 0$ for every $b$, so the product can never be 1.
+
+One element without an inverse is enough.
 
 ## Four structures side by side
 
-The four structures met so far differ in one thing at a time: $\mathbb{N}$ gains 0, then the negative numbers, then the operation changes. Before looking, say for each one which rule fails first.
+Before looking at the figure, try to answer: for each of the four structures $(\mathbb{N}, +)$, $(\mathbb{N}_0, +)$, $(\mathbb{Z}, +)$ and $(\mathbb{Z}, \cdot)$, which rule is the first to fail?
 
 ```figure
 grid
-The five rules for four structures. A failing cell shows the element missing from the set, or "no e" where there is no identity to aim for. Only (Z, +) passes all five.
+Four structures as rows, five rules as columns. Each cell has a tick or the missing element. Only the integers under addition pass every rule.
 ```
 
-Adding 0 to $\mathbb{N}$ supplies the identity, and adding the negative numbers supplies the inverses. Changing the operation to multiplication moves the identity to 1, and the inverses would then be fractions, which $\mathbb{Z}$ does not hold. All four structures are commutative, so rule 5 never decides here; it decides only between a group and an abelian group.
+| Structure | First failure |
+|---|---|
+| $(\mathbb{N}, +)$ | identity: 0 missing |
+| $(\mathbb{N}_0, +)$ | inverse: $-2$ missing |
+| $(\mathbb{Z}, +)$ | none |
+| $(\mathbb{Z}, \cdot)$ | inverse: $\tfrac{1}{2}$ missing |
 
-## The same rules in code
+One thing changes at a time. Adding 0 to $\mathbb{N}$ brings the identity. Adding the negative numbers brings the inverses. Changing the operation to multiplication moves the identity from 0 to 1, and the inverses would then be fractions, which are not in $\mathbb{Z}$.
 
-In Java a group is an interface with three methods, and its rules are laws the methods must keep.
+The inverse cell for $(\mathbb{N}, +)$ shows "no e": without an identity in the set, there is nothing for an inverse to aim for. The last column, "abelian", only says whether the operation is commutative. A tick there does not make the structure a group.
+
+All four structures are commutative, so that rule never decides here. It only decides between a group and an abelian group.
+
+## The same rules in Java
+
+A group can be written as a Java interface with three methods. The four rules are laws that the methods must keep.
 
 ```java
 // A set of values of type T with one operation, and the laws it must keep.
@@ -204,7 +304,9 @@ class IntegersUnderAddition implements Group<Long> {
 }
 ```
 
-The return type `T` states closure, but a `long` cannot say "counting numbers only", so $(\mathbb{N}, -)$ would need a check that the result stays in the set. The laws become tests on sample elements:
+The return type `T` states closure: the operation always gives back a `T`. But `long` on its own cannot say "counting numbers only". For a structure like $(\mathbb{N}, -)$ you would need a check that the result stays in the set.
+
+The laws can be written as tests over sample elements. The comments in the code use the rule numbers of this post: rule 2 is associativity, rule 3 identity, rule 4 inverse. Rule 1, closure, is stated by the return type. Rule 5, commutativity, is not tested, because a group does not need it.
 
 ```java
 // Each law as an assertion over sample values. Run with java -ea.
@@ -224,48 +326,60 @@ static <T> void checkGroupLaws(Group<T> g, List<T> samples) {
 }
 ```
 
-A failed assertion is a counterexample and settles the question, as one missing inverse did in exercise 2. Passing assertions are only evidence: samples cannot cover every integer, so a proof needs a reason that holds for all elements, as in exercise 1.
+The flag `-ea` turns assertions on; they are off by default.
+
+A failed assertion is a counterexample, and that settles it, the same way one missing inverse settled it for $(\mathbb{N}_0, +)$ (when `inverse` returns the only possible partner). But passed assertions are only evidence. The samples cannot cover every integer. A proof needs a reason that holds for all elements, as we gave for $(\mathbb{Z}, +)$.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\otimes$ | "circle cross" | any operation |
-| $\in$, $\notin$ | "is in", "is not in" | an element of a set, or not |
-| $\Rightarrow$ | "implies" | if the left holds, so does the right |
-| $\forall$, $\exists$ | "for all", "there exists" | every element; at least one element |
-| $(G, \otimes)$ | "G with circle cross" | a set with its operation |
-| $e$ | "e" | the identity element |
-| $\mathbb{N}$, $\mathbb{N}_0$ | "N", "N nought" | $1, 2, 3, \dots$; and the same with 0 |
-| $\mathbb{Z}$ | "Z" | the integers, negative, zero and positive |
+| Symbol | How to say it, and what it means |
+|---|---|
+| $\otimes$ | "circle cross": any operation |
+| $\in$, $\notin$ | "is in", "is not in": element of a set, or not |
+| $\Rightarrow$ | "implies": if the left holds, so does the right |
+| $\forall$, $\exists$ | "for all", "there exists": every element; at least one |
+| $(G, \otimes)$ | "G with circle cross": a set with its operation |
+| $e$ | "e": the identity element |
+| $\mathbb{N}$, $\mathbb{N}_0$ | "N", "N nought": $1, 2, 3, \dots$ and the same with 0 |
+| $\mathbb{Z}$ | "Z": the integers, negative, zero and positive |
 
 ## What to remember
 
-- A binary operation on a set gives an element of the same set for every pair of elements: the set is closed under it. Subtraction on $\mathbb{N}$ is not one.
-- A structure is a set with its operation; the same set with another operation can give a different answer.
-- A group satisfies four rules: closure, associativity (brackets move, order kept), an identity element in the set, and an inverse in the set for every element.
-- One identity serves every element; each element has its own inverse. Both work on either side.
-- An abelian group also satisfies $a \otimes b = b \otimes a$.
-- A rule holds only with a reason that covers every element; it fails with one counterexample.
-- $(\mathbb{Z}, +)$ is an abelian group. $(\mathbb{N}, +)$ has no identity, $(\mathbb{N}_0, +)$ lacks inverses, and in $(\mathbb{Z}, \cdot)$ the number 2 has no inverse.
+- A **binary operation** on a set gives an element of the same set for every pair. The set is closed under it. Subtraction on $\mathbb{N}$ is not one.
+- A **structure** is a set with its operation. Same set, different operation, possibly a different answer.
+- A **group** has four rules: closure; associativity (brackets move, order kept); an identity in the set; an inverse in the set for every element.
+- One identity serves all elements. Each element has its own inverse. Both work on either side.
+- An **abelian group** is a group where $a \otimes b = b \otimes a$ for all $a$, $b$.
+- A rule holds only with a reason covering every element. It fails with one counterexample.
+- $(\mathbb{Z}, +)$: abelian group. $(\mathbb{N}, +)$: no identity. $(\mathbb{N}_0, +)$: lacks inverses. $(\mathbb{Z}, \cdot)$: 2 has no inverse.
 
 ## Test yourself
 
-1. Is $(\mathbb{Z}, -)$, the integers with subtraction, a group? Name the first rule that fails, with a counterexample.
-2. The real numbers without 0, with multiplication: give the identity, the inverse of 4, and say whether the structure is an abelian group.
+1. Is $(\mathbb{Z}, -)$, the integers with subtraction, a group? Name the first rule that fails and give a counterexample.
+
+2. The real numbers without 0, with multiplication. What is the identity? The inverse of 4? Is it an abelian group?
+
 3. Find the error: "$(\mathbb{N}_0, +)$ is not a group, because 0 has no inverse."
-4. Is the set $\{1, -1\}$ with multiplication a group? Check all four rules.
-5. Draw the checklist grid for $(\mathbb{N}_0, +)$ and $(\mathbb{Z}, \cdot)$ from memory, with the missing element in each failing cell.
-6. From week 1: a vector was described as an object whose sums and multiples stay of the same kind. Which group rule is that, and what is the set?
+
+4. Is $\{1, -1\}$ with multiplication a group? Check all four rules.
+
+5. Draw from memory the grid rows for $(\mathbb{N}_0, +)$ and $(\mathbb{Z}, \cdot)$, with the missing element in each failing cell.
+
+6. A vector was described as an object whose [sums and multiples stay in its collection](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/). Which group rule is that, and what is the set?
 
 > **Answers.**
 >
-> 1. No. Closure holds, since the difference of two integers is an integer. Associativity fails: $(8 - 3) - 2 = 3$ but $8 - (3 - 2) = 7$.
-> 2. The identity is 1. The inverse of 4 is $\tfrac14$, since $4 \cdot \tfrac14 = 1$. Every non-zero real number $a$ has the inverse $\tfrac1a$, which is non-zero; the product of two non-zero numbers is non-zero; multiplication is associative and commutative. So it is an abelian group. Taking 0 out is what makes it work, since 0 has no inverse.
-> 3. 0 does have an inverse: itself, since $0 + 0 = 0$. The elements without an inverse are all the others, such as 2, whose partner $-2$ is not in $\mathbb{N}_0$. The conclusion is right; the reason is wrong.
-> 4. Yes. Closure: $1 \cdot 1 = 1$, $1 \cdot (-1) = -1$, $(-1) \cdot (-1) = 1$, all in the set. Associativity holds for multiplication of numbers. The identity is 1, which is in the set. Each element is its own inverse. It is also abelian.
-> 5. $(\mathbb{N}_0, +)$: closure, associativity, identity and commutativity pass; the inverse fails, with $-2$ missing. $(\mathbb{Z}, \cdot)$: the same pattern, with $\tfrac12$ missing.
-> 6. Closure, for adding two vectors: the set is the collection of vectors. Staying in the set under scaling is a second closure rule, for the outer operation of post 02.
+> 1. Not a group. Closure holds: the difference of two integers is an integer. Associativity fails: $(8 - 3) - 2 = 3$, but $8 - (3 - 2) = 7$.
+>
+> 2. The identity is 1. The inverse of 4 is $\tfrac{1}{4}$, since $4 \cdot \tfrac{1}{4} = 1$. Closure: the product of two non-zero real numbers is non-zero. The operation is associative and commutative, as multiplication of numbers is. Every non-zero $a$ has the inverse $\tfrac{1}{a}$, itself real and non-zero. So it is an abelian group. Taking 0 out is what makes it work: 0 has no inverse.
+>
+> 3. Zero does have an inverse: itself, since $0 + 0 = 0$. The elements without inverses are all the others, such as 2, whose partner $-2$ is not in $\mathbb{N}_0$. The conclusion is right, but the reason is wrong.
+>
+> 4. Yes. Closure: $1 \cdot 1 = 1$, $1 \cdot (-1) = -1$, $(-1) \cdot 1 = -1$, $(-1) \cdot (-1) = 1$, all in the set. Associative, as multiplication of numbers is. Identity: 1, in the set. Each element is its own inverse. It is also abelian.
+>
+> 5. Both rows: closure, associativity, identity and commutativity pass; the inverse rule fails. The missing element is $-2$ for $(\mathbb{N}_0, +)$ and $\tfrac{1}{2}$ for $(\mathbb{Z}, \cdot)$.
+>
+> 6. Closure, for adding two vectors. The set is the collection of vectors. Multiples staying in the collection is a second closure rule, but it is not a group rule, because scaling combines a number from outside with a vector. That second rule belongs to the [vector space](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/02-vector-spaces/) structure.
 
 ## Figures
 
