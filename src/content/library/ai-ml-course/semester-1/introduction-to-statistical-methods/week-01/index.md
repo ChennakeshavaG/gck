@@ -1,87 +1,58 @@
 ---
 title: "Week 1"
-description: "What statistics is for, the kinds of data a column can hold, the three ways to name the centre of a data set, and what the shape of the data does to them."
+description: "Types of data, levels of measurement, mean, median, mode, skew, and why the centre alone is not enough."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
 ---
 
-These notes assume you can program and met basic statistics at school or in an engineering degree some years ago. Each idea is explained again from the start, and tied to where the Machine Learning notes already used it. Read the pages in order. The week holds lecture 1, taught on 24 October.
+This is the first week of the course, and it explains basic statistics from school again from the start. Statistics is the science of collecting, organising and analysing data, drawing conclusions from it, and deciding with it. Machine learning models are judged, and often built, with it. The Machine Learning notes already used some of this week: filling a missing value with the mean, median or mode, and scaling a column.
 
-By the end of the week you should be able to:
+The week works through one column of data. First, what kind of data it holds, because that decides what may be computed from it. Then three ways to name its centre: mean, median, mode. Then what the shape of the data does to those three. Last, two data sets whose mean, median and mode are equal but that are still different, so a measure of spread is needed. The pages build on each other, so read them in order.
 
-- say whether a column is categorical or numerical, discrete or continuous, and which of the four levels of measurement it sits on, and explain why 20 kg is twice 10 kg while 20 °C is not twice 10 °C
-- find the mean of a plain list and of a table of values with their frequencies, and say why the two formulas are one formula
-- explain why the deviations from the mean always add to zero, and what centering a column does
-- find the mode, tell it apart from the largest value and from a frequency, and read a data set with two modes
-- find the median of an odd and an even number of values from the position $\frac{n+1}{2}$, and say why moving an extreme value further out does not change it
-- choose between the mean, the median and the mode for a given column and a given question
-- tell from the mean, the median and the mode whether data is symmetric, skewed to the right or skewed to the left, and name a data set where that reading fails
-- show two data sets with the same mean, median and mode that are still different, and say what is missing
+[Week 2](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/) picks up with spread (range, variance, standard deviation), coefficient of variation and coefficient of skewness, quartiles, box plots, and outliers, then takes the first steps in probability. Later in the course: conditional probability and Bayes' theorem, probability distributions, hypothesis testing, regression and forecasting.
 
-Three pages have demos:
+## By the end of this week
 
-- [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/): move one mark and watch the mean follow it.
-- [The median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/): move the largest of ten times and watch the mean move while the median stays.
-- [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/): drag the long tail from one side to the other and watch the three measures change order.
+- Say if a column is categorical or numerical, discrete or continuous, and which of the four levels of measurement it has: nominal, ordinal, interval, ratio.
+- Explain why 20 kg is twice 10 kg but 20 °C is not twice 10 °C.
+- Summarise a categorical column by a proportion, and tell a proportion from a ratio of two separate groups.
+- Find the mean of a list and of a frequency table; say why both formulas are one formula.
+- Explain why deviations from the mean add to zero, and what centering a column does.
+- Find the mode; tell it apart from the largest value and from its own frequency; recognise two modes or none.
+- Find the median of an odd and of an even number of values, from position $(n + 1)/2$ in the sorted list.
+- Say why moving an extreme value further out moves the mean and leaves the median (three or more values).
+- Choose between mean, median, mode for a given column and a given question.
+- Read symmetric, right-skewed or left-skewed from mean, median and mode; name a case where that reading fails.
+- Show two data sets with equal mean, median and mode that are still different, and say what is missing.
 
-**Next:** week 2 starts from the two groups of [the last page](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/) and measures their spread: range, variance and standard deviation, then quartiles, box plots and outliers. Its second half begins probability.
+## If your class notes say something else
 
-## The course ahead
+- A phone number is a label, so it is nominal, though it is written in digits. Class took it as numerical. See [Types of data and the four levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/).
+- Age is continuous and ratio, though it is recorded in whole years. Class called it discrete. See [Types of data and the four levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/).
+- A count, such as the number of children, is discrete and ratio, and it need not have a largest value. The slide puts interval and ratio under continuous data only, and says discrete data has a finite number of possible values. See [Types of data and the four levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/).
+- 924 females per 1,000 males is a ratio of two separate groups. The slide calls it a proportion. The proportion of females would be 924/1924, about 0.48. For the difference between the two, see [Types of data and the four levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/).
+- "Normalising" in class (subtract the mean, divide by the standard deviation) is z-score standardization. Min-max normalization is a different rescaling. See [The mean, and what a measure of central tendency is](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/).
+- When no value repeats, say there is no mode. Class said any value can be picked; the slide calls the mode ill-defined. See [The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/).
+- The day with 26 server failures is an outlier. It is noise only if the record is wrong. Class called it noise. See [The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/).
+- The median needs an order, so nominal data has none. The slide says it applies to all scales. See [The median, and which of the three to use](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/).
+- Moving an extreme value further out leaves the median alone, but adding one can shift it a little. The slide says the median is never affected. See [The median, and which of the three to use](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/).
+- For bus waiting times with one very long wait, the median is the usual choice for a typical wait. Class settled on the mode. See [The median, and which of the three to use](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/).
+- Left-skewed (negative) marks mean at least half the students scored above the mean, so the paper went well for most. Right-skewed marks mean at least half scored below it. Class gave it the other way round. See [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+- The median does not always lie between the mean and the mode, though class said it does. The values 0, 0, 0, 85, 87, 88, 89 have mode 0, mean 49.86 and median 85. Class gave the mean as 49.57 and called the set positively skewed. The mean is below the median and the tail is the low values, so it leans left. See [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+- Equal mean, median and mode do not prove symmetry. Class called both groups of nine values symmetric; the second, with the 15, is skewed right. See [Same mean, median and mode, different data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/).
+- The range is the largest value minus the smallest, so 6 and 14 for the two groups. The handwritten page has them the other way round. See [Same mean, median and mode, different data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/).
 
-**Statistics** is the science of collecting data, organising it, analysing it, drawing conclusions from it and making decisions with it. It is a branch of applied mathematics, and machine learning stands on it: a model is judged, and often built, with statistical ideas.
+## For the exam
 
-The subject has six modules. A module is not a class: a large one takes two or three classes, and the last takes one.
+In 9 of the 13 past mid-semester papers looked at, a question worth 3 to 5 marks of 30 asks you to describe a small data set. It joins this week with week 2 (quartiles, outliers, standard deviation). From this week: commenting on skew or reading a summary table appears in 7 of the 13; computing the mean (with standard deviation) from raw values appears in 5 of the 13. None of these papers asks for levels of measurement by themselves, but they decide which measure is allowed.
 
-1. **Basic probability and statistics.** The centre of a data set (this week) and its spread (next week), then the first definition of probability: the number of outcomes that count, divided by the number of outcomes there are, when every outcome is equally likely. For a fair die the probability of a 3 is $\frac{1}{6}$.
-2. **Conditional probability and Bayes theorem.** The probability of one event given that another has happened, written $P(B \mid A)$. Bayes theorem turns such a probability round, and is used widely in machine learning; the handout links it to Naive Bayes, a classifier.
-3. **Probability distributions.** Discrete and continuous ones: Bernoulli, binomial, Poisson, normal, and a first look at t, F and chi-square. Real data often follows one of these, and their probabilities are already worked out in tables. A column with two outcomes, pass or fail, follows a Bernoulli distribution.
-4. **Hypothesis testing.** A whole population is often too large to measure: counting the graduates of a country is a census. So a sample is taken, and a test says whether what the sample shows can be trusted for the population. A test starts from a null hypothesis and either rejects it or fails to reject it; it does not prove it true.
-5. **Prediction and forecasting.** Correlation and regression first, then time series: from the temperatures of the last ten years, forecast a day of next year.
-6. **Gaussian mixture model and expectation maximization.** One class. The [unsupervised learning notes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) met the Gaussian mixture model as a clustering method.
+Forms seen:
 
-Population and sample were first met in [When the data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) and [Sampling and imbalanced data](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/05-sampling-and-imbalanced-data/).
+- 10 to 15 raw values: sort them, find the mean and median, and say which way the data is skewed and why.
+- A summary table of several columns (count, mean, standard deviation, quartiles, minimum, maximum): write three or four observations.
+- Name three statistical measures that help you understand data before modelling.
 
-## To check
+The two most recent papers also ask what the numbers suggest about the situation, in words.
 
-Every page of this week is a draft until it is approved. The voice was approved on [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+For skew: compare the mean with the median, then say which side the long tail is on. For data with one peak, a mean above the median points to right (positive) skew, and a mean below it to left (negative). One past answer key calls a left-skewed set positively skewed, so check the side of the tail yourself.
 
-The lecturer shared no slides, so the slides were read off the recording.
-
-Where the pages differ from what was said in class, on purpose:
-
-- [Types of data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/): a phone number is a label, so it is nominal, though it was offered in class as numerical. Age is continuous and on the ratio scale, though it is recorded in whole years; class called it discrete. A count, such as the number of children, is on the ratio scale too; the slide puts interval and ratio only under continuous data.
-- [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/): "normalising" as said in class is z-score standardization. Min-max normalization is a different rescaling. An outlier is checked before it is removed.
-- [The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/): when no value repeats, the page says the data has no mode. Class said any value can be picked. The day with 26 failures is an outlier; class called it noise. The slide says two weeks but lists 13 values, so the page says 13 days.
-- [The median](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/04-the-median/): for the bus waiting times the page gives the median as the usual choice, as the slides themselves do. Class settled on the mode. The page also says the median cannot be found for nominal data, where the slide says it applies to every scale.
-- [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/): left-skewed marks mean most students scored above the mean, and right-skewed marks the reverse. Class gave it the other way round. The set 0, 0, 0, 85, 87, 88, 89 has mean 49.86 and is skewed to the left; class gave 49.57 and called it positive. The order of mean, median and mode is a tendency, and can fail.
-- [Same mean, median and mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/06-why-the-centre-is-not-enough/): the second group is not symmetric, though its three measures agree. Class called both groups symmetric.
-
-Added beyond the class, to confirm you want them:
-
-- the check in Fahrenheit that 20 °C is not twice 10 °C (page 01)
-- the proof that deviations from the mean add to zero, and a line of SQL for the mean of a frequency table (page 02)
-- the mean of the server failures with and without the 26, and a line of SQL for the mode (page 03)
-- a short Java method for the median, and the table of which measure suits which level of measurement (page 04)
-- the server failures read as right-skewed, and the empirical relation tried on a data set where it fails (page 05)
-- the range of each group, as the first measure of spread (page 06)
-
-Not built: the topic map planned a small road-map picture of the six modules for this page. The modules are a list instead. Say if you want the picture.
-
-One question at 1:38:09 of the recording cannot be made out, and is in no page.
-
-Handout points to confirm against the copy on the portal: items 3.1.1 and 3.1.2 are both printed as "discrete random variable", and one is surely continuous. The guidelines say "either two assignments or three quizzes", while the table has two of each. Class placed time series in lectures 11 to 14; the handout gives lecture 11 to correlation and regression.
-
-Every demo needs to be tried with a finger on a phone.
-
-## Course notes
-
-- The course is Introduction to Statistical Methods, AIML ZC418, 4 credit units. It has 16 lectures of two hours. Lecture 8 reviews lectures 1 to 7 and lecture 16 reviews 9 to 15; each is also a buffer if a section falls behind.
-- Course objectives: basic concepts of probability and statistics; applying statistical techniques to understand data; statistical analysis of a model or algorithm.
-- Text books: T1, *Statistics for Data Scientists: An Introduction to Probability, Statistics, and Data Analysis*, Kaptein and others, Springer 2022. T2, *Probability and Statistics for Engineering and the Sciences*, 8th edition, Devore. T3, *Introduction to Time Series and Forecasting*, 2nd edition, Brockwell and Davis. Reference books: *Miller and Freund's Probability and Statistics for Engineers*, and *Statistics for Business and Economics* by Anderson, Sweeney and Williams.
-- The books are for reference: the slides are enough for the exams. Where books differ, the course follows T1. The quartile is one such case: T1 and the reference book define it slightly differently, and the slides use T1's definition. The books probably have to be bought.
-- Four webinars work more problems, on weekdays. The time was not fixed.
-- Marks: two quizzes of 5 percent each and two assignments of 10 percent each, all online and take home. A quiz is open for 7 days and is written in one sitting; it draws 10 questions at random from a pool of about 150, the same pool for every section, and covers what was taught up to the week before. An assignment is given 10 days before it is due, and may be written by hand, scanned and uploaded. Quiz 1 and assignment 1 come before the mid-semester test.
-- The mid-semester test is 30 percent, closed book, 2 hours, on 26 December 2026 in the forenoon. It covers lectures 1 to 8 in every section, whatever else a section has reached. It usually has 6 to 8 written questions, with no fixed share per topic. The part of hypothesis testing taught before it uses the normal distribution.
-- The comprehensive exam is 40 percent, open book, 2.5 hours, on 6 March 2027 in the forenoon. It covers all 16 lectures. Only the text books and the watermarked slides may be brought; handwritten notes, and printed slides with notes written on them, are not allowed. The slides are uploaded in Teams at least 10 days before.
-- Both exams are written answers, taken at an examination centre chosen from a list. Answers are typed, or written on paper, scanned and uploaded. After marking, a recheck window opens for a few days: name the question and the step.
-- For a doubt about the subject, ask the section's learning facilitator, then an instructor. For a problem during an exam or an upload, ask the support team directly.
-- Every class is recorded. A student may attend any section; all sections cover the same material.
-- The advice given: do not study only for the exam. Know why a method is applied, because the Machine Learning subjects apply these ideas directly.
+Practise: mean, median, mode and skew of 10 to 15 unsorted values by hand, with a sentence on what they say; mean of one frequency table.
