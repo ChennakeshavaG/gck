@@ -1,74 +1,115 @@
 ---
-title: "[Draft] Images as numbers, and why a fully connected network fails on them"
+title: "Images as numbers, and why a fully connected network fails on them"
 date: 2026-12-13
-description: "To a network, an image is a grid of numbers: one per pixel in grayscale, three per pixel in colour. A fully connected layer needs a weight for every one of those numbers in every neuron, and it cannot tell which pixels are next to each other. Looking at small patches, with the same few weights everywhere, solves both problems."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "What a network actually receives when you give it an image, and the two reasons a fully connected layer is the wrong tool for the job."
 ---
 
-The networks so far read a short list of numbers, such as two features or a few columns of a table, and every node of one layer is joined to every node of the next: the layers are **fully connected** ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). Given an image, this design fails in two ways: it needs far too many weights, and it ignores which pixels are next to each other. A **convolutional neural network (CNN)**, sketched in [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/), is built to avoid both. Its mechanism is in [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) and its whole architecture in [How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/); the two failures come first, because each part of a CNN answers one of them.
+The networks we have built so far take a short list of inputs: two features, a few columns from a table. Every node in one layer is joined to every node of the next, a design called [fully connected](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/). That works well when the input is small. Give such a network an image, and two things go wrong: it needs far too many weights, and it makes no use of which pixels sit next to each other.
+
+The **convolutional neural network (CNN)**, [sketched earlier](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/), is built to avoid both failures. Each part of a CNN answers one of them. The failures come first, in this post. The mechanism that fixes them is [worked through in the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/), and the [full architecture comes after that](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/).
 
 ## An image is a grid of numbers
 
-```figure
-image-shape
-The shape of an image is height by width by channels. A grayscale image is one grid; a colour image of the same size is three, red (R) in front, then green (G), then blue (B). The outlined pixel is red: a high number in the red grid and low ones in the other two.
-```
+A quick reminder: each [pixel](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/#fig-pixels) holds a number from 0 (black) to 255 (white), and a colour pixel holds three, one per colour channel. Why 255? Pixel values are usually stored in 8 bits, and $2^8 = 256$ gives 256 possible values, 0 through 255.
 
-Each pixel of an image holds a number from 0 for black to 255 for white, and a colour pixel holds three, one per colour channel, as [Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/#fig-pixels) shows. The range comes from how the numbers are stored: usually in 8 bits, which give $2^8 = 256$ possible values. In a **grayscale** image, one made only of shades of grey, the number is the pixel's **intensity**, how bright it is. The intensity at row $r$ and column $c$ is written $I(r, c)$, with $I$ for the image. Before training, the values are often divided by 255, so that they run from 0 to 1 and every input is on the same small scale.
+A **grayscale** image has only shades of grey. The single number in each pixel is the pixel's **intensity**, how bright it is. We write $I(r, c)$ for the intensity at row $r$, column $c$, with $I$ standing for the whole image. Row comes first.
+
+Before training, values are often divided by 255 so that every input lies between 0 and 1. That puts all inputs on the same small scale.
+
+Here is a made-up handwritten digit 8, seven rows tall and five columns wide. Each cell holds one intensity, and the tint matches: the stronger the tint, the higher the number.
 
 ```figure
 digit
-A made-up handwritten 8 as a grayscale grid of 7 rows by 5 columns. Each cell holds the pixel's intensity, and the cells are shaded by it: the high numbers are the pen stroke, the numbers near 0 the background.
+A grayscale image of a handwritten 8, shown as a 7 by 5 grid of intensities.
 ```
 
-The shape of the digit can be read from the numbers alone: the high values form two loops, one above the other, and the background is close to 0. This raw grid of intensities is the image itself, what the network receives. It is sometimes loosely called the image's feature map, but here that name is kept for the output of a kernel, which [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) defines.
+The high values (170 to 250) trace the pen strokes, and the low values (0 to 60) are background. You can read the shape from the numbers alone: two loops of high numbers, one above the other, forming an 8. Since 255 is white, this is a white stroke on a black background.
 
-A grayscale image has one channel, so it is a single grid. A colour image is three grids stacked, one behind another, and a program stores it as an array with three indices. Which grid holds the high numbers shows the colour: a red area has high numbers in the red channel and low ones in the green and blue channels, like the outlined pixel in the figure.
+This raw grid is the image itself, the thing the network receives. You will sometimes see it loosely called a feature map, but in this series "feature map" is kept for the [output of a kernel](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/).
 
-The size of an image is written as its **shape**, height by width by channels:
+### Colour and shape
 
-| Image | Shape | Numbers |
-| --- | --- | --- |
-| a small colour image | $32 \times 32 \times 3$ | 3,072 |
-| the grayscale grid in the figure | $7 \times 5 \times 1$ | 35 |
-| a colour photo, 800 by 600 | $600 \times 800 \times 3$ | 1,440,000 |
+A grayscale image has one channel and one grid. A colour image has three grids of the same height and width, stacked: red, green, and blue. In a program that means an array with three indices.
 
-The number of values is the product of the three. A resolution such as 800 by 600 is usually quoted width first, while a shape lists height first; the count is the same.
+Which grid is high tells you the colour. A red area has a high value in the red channel and low values in the green and blue channels.
+
+```figure
+image-shape
+Left, a grayscale image with one channel. Right, a colour image with three channels, R, G and B, with one pixel outlined in all three grids.
+```
+
+In the colour image, the outlined pixel holds red 230, green 30, blue 20. That is a red pixel: the red channel dominates.
+
+The **shape** of an image is height by width by channels. The total number of values is the product of the three.
+
+| Image and shape | Values |
+|---|---|
+| The grayscale 8: $7 \times 5 \times 1$ | 35 |
+| A small colour image: $32 \times 32 \times 3$ | 3,072 |
+| A colour photo, 800 by 600: $600 \times 800 \times 3$ | 1,440,000 |
+
+One thing to watch: a resolution like "800 by 600" is usually quoted width first, but the shape puts height first. The count is the same either way.
 
 ## What a network is asked to do with an image
 
+**Image classification** is the commonest task. One image goes in, one label for the whole image comes out.
+
+"Is this a cat?" has two classes. A single output neuron with a [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) gives the probability of "cat." "A bird, a flower, or an elephant?" has three classes, exactly one of which is true. Three output neurons with a [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) give a probability for each. Only the input is new here: the features are pixel values.
+
+**Object recognition** (also called object detection) finds several objects in one image. For each object the network produces three things: a **bounding box** (the rectangle that encloses it), a label, and a [confidence score](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/). In the simplest form, each box gets a softmax over the classes, and the score is the probability assigned to the chosen class. A score of 0.91 beside "person" means 91% of that box's probability is on "person." Some detectors use a sigmoid per class in place of the softmax.
+
 ```figure
 tasks
-Classification gives one answer for the whole image. Object recognition finds each object, draws a box around it, and gives the box a label and a score. The scores are made up.
+Top, classification: one image in, one label out. Bottom, object recognition: three objects found, each with its own box and score.
 ```
 
-The commonest task is **image classification**: the input is one image, the output is one label for all of it. "Is this a cat?" is binary classification, answered by one output neuron with a sigmoid that gives the chance of "cat" ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). "Is this a bird, a flower or an elephant?" is classification with three classes, answered by three outputs and a softmax ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). Only the input is new: the features are pixel values.
+The three scores in the lower part of the figure are made up, and they do not add to 1. Each score belongs to its own box and its own distribution over classes.
 
-**Object recognition**, also called object detection, asks for more. One image can hold several objects, such as a person, a dog and an umbrella, and the network has to find each one. For each object it gives a **bounding box**, the rectangle that encloses it, a label, and a confidence score. Each box gets its own softmax over the classes, and the score printed beside the box is the probability of its chosen class, the confidence score of [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/). A score of 0.91 beside "person" means the network puts 91% of the probability for that box on "person".
+**Face detection** is the same task with a single class: find every face in a photo and put a box around it. An early approach used [hand-designed patterns instead of learned ones](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face).
 
-**Face detection** is the same task for one class: it finds every face in a photo and draws a box around each. An early face detector built from hand-designed patterns is worked in [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face). **Image captioning** writes a short description of the image, such as "straw hat" for a photo of a man in one: a CNN reads the image, and a second network, met later in the course, writes the words.
+**Image captioning** produces a short description, like "straw hat" for a photo of a person wearing one. A CNN reads the image, and a second network writes the words. That second network comes later in the course.
 
 ## Limit 1: far too many weights
 
-To feed an image to a fully connected layer, its grid is **flattened**: the rows are laid end to end into one long list, and each value becomes one input. A neuron joined to every input needs one weight for each.
+A [fully connected](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) layer needs the image's rows laid end to end into one long list. This is called **flattening**. Each value in that list becomes one input, and each neuron in the layer has one weight for every input.
 
-Count them for a small colour image of $32 \times 32 \times 3$ before reading on. There are 3,072 input values, so one neuron in the first layer needs 3,072 weights. That is for one neuron, while the whole 2-3-2-1 network of [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) learns 20 numbers.
+Before reading on, try to answer: a colour image is $32 \times 32 \times 3$. How many weights does a single neuron in the first fully connected layer need?
+
+The image has 3,072 values, so one neuron needs 3,072 weights. For comparison, the entire [2-3-2-1 network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) learns just 20 numbers.
+
+Now scale up. A $224 \times 224 \times 3$ image is a common size for image classifiers, and it is still a small, low-resolution photograph. It has [150,528 values](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/). A single neuron joined to all of them needs 150,528 weights.
+
+A first layer of 1,000 neurons needs, by the rule [neurons times (inputs + 1)](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/):
+
+$$
+\begin{aligned}
+&150{,}528 \times 1{,}000 \\
+&\quad + 1{,}000 \\
+&= 150{,}529{,}000
+\end{aligned}
+$$
+
+The first term is the weights: each of the 1,000 neurons joined to all 150,528 inputs by its own set of weights. The second term is the biases: one per neuron. That is about 150 million parameters, in a single layer, before any other layer is added.
+
+Some other image sizes, for perspective. A $50 \times 50$ grayscale image has 2,500 values; in colour, 7,500. A high-definition frame at 1920 by 1080 has about two million pixels per channel and 6,220,800 values in colour.
 
 ```figure
 count
-The weights of one neuron grow with the number of input values. One layer of 1,000 neurons on a 224 by 224 colour image, the highlighted bar, needs about 150 million parameters. Log scale: each step from one tick to the next is a factor of 1,000.
+Weight counts for one neuron at several image sizes, and for one layer of 1,000 neurons, on a log scale: each tick is 1,000 times the one before. The highlighted bar is the whole layer.
 ```
 
-A common size for networks that classify images is $224 \times 224 \times 3$, a small, low-resolution image with 150,528 values ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/) counts them), so one neuron needs 150,528 weights. A first layer of 1,000 neurons needs a weight for every pair of input and neuron, and one bias per neuron:
+### Why so many weights hurt
 
-$$
-150{,}528 \times 1{,}000 + 1{,}000 = 150{,}529{,}000
-$$
+**Slow.** Backpropagation computes a gradient for every weight, every update changes every weight, and this happens for every image or batch of images.
 
-The first term is the weights: each of the 1,000 neurons is joined to all 150,528 inputs by its own weight. The second is one bias per neuron, as in the rule "neurons times (inputs + 1)" of [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/). That is about 150 million parameters in one layer, before any other layer is added. A high-definition image of $1920 \times 1080$ has 2,073,600 pixels, about two million, in each channel.
+**Large.** At 4 bytes per number (the usual), one layer of 150,529,000 parameters takes about 600 MB of memory (602 million bytes).
 
-So many weights make training slow. Backpropagation computes a gradient for every weight, and every update changes every weight, for every image or batch of images. They also take memory: stored as 4-byte floating-point numbers, as is usual, 150,529,000 parameters take about 600 MB, for one layer. And a model with this many parameters overfits easily: it can fit the training images closely, noise and all, and then do badly on new ones ([Fitting too little and too much](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/), [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/)).
+**Overfits easily.** With enough parameters to fit the training images closely, noise and all, the network can then perform badly on new images. That is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/), and [choosing a network's size to avoid it](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) is a central design problem.
 
-In the demo below, the slider sets the side of a square image and the bars show the parameters of one layer. The second bar is a convolution layer. It slides a small grid of weights, a kernel, also called a filter, over the image ([A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/)), and [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/) works it out. On a colour image a layer of 64 kernels of $3 \times 3$ has 1,792 parameters, a count that [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#colour-images-and-many-kernels) works out. Drag the slider from 28 to 1,024 and watch which bar moves, then turn colour off.
+### How convolution compares
+
+A convolution layer slides a small grid of weights, called a **kernel** (or filter), over the image ([first sketch](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/); [worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/)). Using 64 kernels of size 3 by 3 on a colour image gives [1,792 parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#colour-images-and-many-kernels). The demo below puts the two side by side.
 
 ```js canvas title="Parameters of one layer, as the image grows" size=340x366 hide-code
 // Parameters of one layer, as the image grows.
@@ -222,82 +263,168 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-The fully connected count grows with the square of the side and triples with colour. The convolution bar does not move with the side at all: its weights belong to a $3 \times 3$ kernel, and the kernel is the same size whatever the image. Only the number of channels changes it, from 640 in grayscale to 1,792 in colour. At $224 \times 224 \times 3$ the fully connected layer has about 84,000 times as many parameters.
+Drag the slider from 28 to 1,024 and watch which bar moves. Then turn colour off.
+
+The fully connected count grows with the square of the image side, and roughly triples when colour is on. The log scale compresses the bar's length, but the number underneath shows the true growth. The convolution bar does not move with the image side at all: its weights belong to a 3 by 3 kernel, which stays the same size regardless of the image. Only the number of channels changes it: 640 in grayscale, 1,792 in colour. At $224 \times 224 \times 3$, the fully connected layer has about 84,000 times as many parameters.
 
 ## Limit 2: neighbouring pixels are treated as unrelated
 
+Neighbouring pixels in an image are nearly always alike. The pixel at position (10, 10), meaning row 10, column 10, usually belongs to the same object as the pixel at (10, 11). Their intensities differ only a little. The exception is at an edge between two things.
+
+Many neighbouring pixels together form a part of an object. In a photo of a dog, a cluster of nearby pixels makes an ear.
+
+The connection between pixels that are close together in the image is called **locality**, or the **spatial relationship**. A pixel tells you a lot about the pixels around it.
+
+> **Aside.** Locality of reference is a similar term in computer systems: a program that reads one memory address usually reads the ones next to it soon after, which is why a cache loads a whole line at once. In an image the closeness is in space rather than in memory addresses, but the word "locality" carries the same intuition.
+
+A fully connected layer makes no use of locality. To see why, look at what flattening does to a grayscale image 224 pixels wide. It is like taking a 2D Java array `pixels[r][c]` and storing it in a flat array, `flat[r * 224 + c]`, with `r` and `c` counting from 0. If we count rows, columns, and inputs from 1 (as in this post), pixel $(r, c)$ becomes input $(r - 1) \times 224 + c$.
+
+| Pixel | Input |
+|---|---|
+| (10, 10) | 2,026 |
+| (10, 11) | 2,027 |
+| (11, 10) | 2,250 |
+
+The working: $9 \times 224 + 10 = 2{,}026$. One row down: $10 \times 224 + 10 = 2{,}250$. Moving one row down in the image means jumping 224 places in the flat list.
+
 ```figure
 neighbours
-Pixels (10, 10) and (10, 11) are side by side and almost equal. Flattened, the pixel below, (11, 10), lands 224 places away. A fully connected layer gives each its own weight and has no record of which are neighbours.
+Top, a small corner of the image grid with three neighbouring pixels highlighted. Bottom, the same pixels in the flattened list: (10, 11) is still next to (10, 10), but (11, 10) is 224 places away.
 ```
 
-Neighbouring pixels are nearly always alike. Pixel (10, 10), at row 10 and column 10, and pixel (10, 11) usually belong to the same thing, the same patch of sky or the same ear, and their intensities differ only a little. Many neighbouring pixels together make up a part of an object: in a photo of a dog, many pixels close together make an ear. This link between pixels that are close in the image is called **locality**, or the **spatial relationship**: a pixel tells you a lot about the pixels around it.
+Pixel (10, 11) sits right next to (10, 10) in the image, but pixel (11, 10), directly below it, lands 224 places away in the flattened list. To the fully connected layer they are three separate inputs, each with its own independent weight, and nothing in the layer records which inputs were neighbours. Any relationship between them must be learned from the training images, if it is learned at all, and it must be learned again at every position. Weights that recognise an ear at the top left are no use for an ear at the bottom right.
 
-> **A similar term from computing.** In computer systems, locality of reference means that a program that reads one memory address soon reads the addresses next to it, which is why a cache loads a whole line at once. In an image the closeness is in space, and the term used is locality.
+This gap between what the numbers are and what the image means is called the **semantic gap**. A person sees a dog; the network receives 150,528 numbers with nothing in them that says which belong together. Making use of the closeness between pixels is the first step in closing that gap.
 
-A fully connected layer makes no use of this. Flattening a grayscale image 224 pixels wide works like storing a two-dimensional Java array `pixels[r][c]` in a flat array, `flat[r * 224 + c]` with r and c counted from 0. Counting rows, columns and inputs from 1, as here, pixel (r, c) becomes input $(r - 1) \times 224 + c$. Pixel (10, 10) becomes input 2,026 and its right-hand neighbour becomes input 2,027, but the pixel directly below it becomes input 2,250. To the layer these are three separate inputs, each with its own weight. It learns how they relate from the training images, if it learns it at all, and it has to learn it again at every place in the image: weights that recognise an ear in the top left corner are no use for an ear in the bottom right.
+### A thought experiment: shuffle the pixels
 
-The gap between what the numbers are and what the image means is called the **semantic gap**. A person sees a dog; the network receives 150,528 numbers, and nothing in them says which belong together. Using the closeness of pixels is the first step in closing it.
+Suppose you shuffle every image, training and test, by one fixed rule. The same pixel positions are rearranged in the same way in every image. What happens?
+
+A person looking at the shuffled images recognises nothing. But a fully connected network learns just as well as before.
 
 ```figure
 shuffle
-The same 36 pixels before and after one fixed shuffle. A person reads the left grid at once and cannot read the right one.
+Left, a 6 by 6 image of the letter T. Right, the same 36 pixels after one fixed shuffle. A person sees noise.
 ```
 
-A thought experiment shows how completely a fully connected layer ignores position. Take every image, training and test alike, and move its pixels to new places by one fixed rule, the same rule for every image. A person can no longer recognise anything. A fully connected network learns exactly as well as before. Each of its neurons computes a weighted sum of its inputs, and shuffling the inputs and the weights by the same rule leaves the sum unchanged:
+The reason is that each neuron computes a weighted sum. If you shuffle the inputs and the weights by the same rule, every product $w_i x_i$ still appears in the sum, only in a different order. The sum does not change:
 
 $$
-\sum_{i=1}^{n} w_i x_i = \sum_{i=1}^{n} w_{\pi(i)} \, x_{\pi(i)}
+\begin{aligned}
+\sum_{i=1}^{n} w_i \, x_i
+&= \sum_{i=1}^{n}
+  w_{\pi(i)} \, x_{\pi(i)}
+\end{aligned}
 $$
 
-Here $x_i$ is input $i$, $w_i$ its weight, $n$ the number of inputs, and $\pi$ the shuffle, which sends place $i$ to place $\pi(i)$. Both sides add the same $n$ products, in a different order. So for every network trained on the plain images there is one, with its weights shuffled, that does equally well on the shuffled images, and training can find it just as easily. To a fully connected layer the two problems are the same problem. That is what "ignores the spatial relationship" means: nothing in the layer's design depends on where a pixel is.
+Here $x_i$ is input $i$, $w_i$ is its weight, $n$ is the number of inputs, and $\pi$ is the shuffle: it sends position $i$ to position $\pi(i)$ (a permutation, not the number 3.14...). Both sides contain the same $n$ products, just added in a different order.
+
+So for every network trained on the plain images, there is another network, with its first-layer weights shuffled by the same rule, that is equally good on the shuffled images. Training finds it just as easily, provided the starting weights are drawn at random in the same way for every input, as is usual. Individual runs still differ by chance.
+
+This breaks if a different shuffle is used for each image, or if the training images are shuffled but the test images are not.
+
+The conclusion: "ignores the spatial relationship" means that nothing in the layer's design depends on where a pixel sits in the image.
 
 ## The fix: small patches, the same weights everywhere
 
+One idea fixes both limits. It has two parts.
+
+**Local connectivity** (also called **sparse connections**): each output is joined to only a small patch of the image, such as 3 by 3 pixels, instead of the whole image. This exploits locality, because nearby pixels are the ones most strongly related.
+
+**Parameter sharing**: the same few weights are used at every position in the image.
+
+Both are [worked through with numbers in the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from).
+
 ```figure
 patch
-On a 6 by 6 image, 16 fully connected neurons need 576 weights. Sixteen outputs that each look at a 3 by 3 patch can all use the same 9 weights. The dashed square is the next position of the same window, with the same 9 weights.
+Left, fully connected: each neuron sees all 36 pixels, 576 weights for 16 neurons. Right, 3 by 3 patches: each output sees 9 pixels, all 16 outputs share the same 9 weights.
 ```
 
-Both limits have one fix, which rests on two ideas. The first is **local connectivity**, also called **sparse connections**: each output is joined only to a small patch of the image, such as 3 by 3 pixels, instead of to all of it. It uses locality, since nearby pixels are the ones that are strongly related. The second is **parameter sharing**: the same few weights are used at every position, as in the figure. [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#where-the-saving-in-weights-comes-from) works both through with numbers.
+On a 6 by 6 image, 16 fully connected neurons each see all 36 pixels, giving $16 \times 36 = 576$ weights. With 3 by 3 patches, a window fits in 4 positions across and 4 positions down, so there are still 16 outputs, but each sees only 9 pixels, and all 16 share the same 9 weights.
 
-Neither idea cuts the image into a fixed set of large tiles, such as a $224 \times 224$ image split into $32 \times 32$ blocks that are each visited once. The kernel is small, a few pixels across, and it moves to every position, usually one pixel at a time, so neighbouring positions overlap ([A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/) makes the same point). The outputs still grow with the image, since there is one per position, but the weights do not.
+An important detail: the kernel is not a tile. It is not a $224 \times 224$ image cut into $32 \times 32$ blocks, each visited once. The kernel is small, a few pixels across, and it moves to every position, usually one pixel at a time, so [neighbouring positions overlap](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/). The dashed square in the figure is the next position of the same window, shifted one pixel to the right.
+
+The number of outputs still grows with the image, one per position. But the number of weights in the convolution layer does not.
+
+### Who designs the features
+
+Before CNNs, an image classifier was usually built in two parts. First, features designed by hand: a histogram of the colours, or patterns like [light and dark rectangles](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face). Second, a classifier trained on those features, such as a support vector machine (SVM) or a shallow network. Training could improve only the classifier.
 
 ```figure
 handmade
-Two ways to build an image classifier. The highlighted boxes are the parts that training changes: only the classifier in the first, the whole network in the second.
+Top, the hand-made pipeline: image, hand-designed features, then a trained classifier. Bottom, a CNN: image into one network that learns features and classifier together. The highlighted boxes are the parts that training changes.
 ```
 
-The fix also changes who designs the features. Before CNNs, an image classifier was usually built in two parts: features designed by hand, such as a histogram of the colours or the light and dark rectangles of [Convolution by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/05-convolution-by-hand/#kernels-as-patterns-finding-a-face), and a classifier, such as a support vector machine (SVM) or a shallow network, trained on those features. Training could only improve the classifier. In a CNN the kernel values are weights, trained with the rest of the network, so one network learns both the features and the decision.
+In a CNN, the kernel values are weights, trained along with the rest of the network. One network learns both the features and the decision.
+
+## Symbols
+
+| Symbol | How to say it |
+|---|---|
+| $I(r, c)$ | "I of r, c": intensity at row $r$, column $c$ |
+| $x_i$, $w_i$ | "x i", "w i": input $i$ and its weight |
+| $n$ | "n": the number of inputs |
+| $\sum$ | "sum of": add the terms for every $i$ from 1 to $n$ |
+| $\pi(i)$ | "pi of i": the place that the shuffle sends position $i$ to |
 
 ## What to remember
 
-- An image is a grid of numbers with shape height by width by channels. A grayscale image has one channel, a colour image three (red, green, blue). With 8 bits, each value runs from 0 (black) to 255 (white), and it is often scaled to 0 to 1 before training. $I(r, c)$ is the value at row $r$, column $c$. The shape in a grayscale image, such as a handwritten 8, can be read from the numbers alone; that raw grid is the image, not a feature map.
-- Image classification gives one label per image. Object recognition gives a bounding box, a label and a confidence score for each object, with a softmax over the classes for each box.
-- A fully connected layer needs one weight per input value per neuron: 150,528 for one neuron on a $224 \times 224 \times 3$ image, and 150,529,000 parameters for a layer of 1,000 neurons. That makes it slow, large and prone to overfitting.
-- A fully connected layer ignores locality, the spatial relationship: neighbouring pixels are separate inputs to it, and shuffling every image's pixels by one fixed rule would not change how well it learns.
-- The semantic gap is the distance between the raw numbers and what the image shows.
-- The fix is local connectivity, or sparse connections (each output looks at a small patch, which uses locality), and parameter sharing (the same weights at every position). The weight count then no longer depends on the image size. A CNN also learns its features, where older classifiers used features designed by hand.
+- An image is a grid of numbers. Its shape is height by width by channels. Grayscale has 1 channel, colour has 3 (red, green, blue). With 8 bits per value: 0 is black, 255 is white, and values are often scaled to 0 to 1. $I(r, c)$ is the intensity at row $r$, column $c$. The shape of a simple grayscale image, like a handwritten 8, can be read straight from the numbers. The raw grid is the image itself, not a feature map.
+- Classification gives one label per image. Object recognition gives a bounding box, a label, and a confidence score per object.
+- A fully connected layer needs one weight per input value per neuron. For a $224 \times 224 \times 3$ image, that is 150,528 weights for one neuron and 150,529,000 parameters for a layer of 1,000. It is slow, memory-heavy, and overfits easily.
+- A fully connected layer ignores locality. Neighbouring pixels become separate, unrelated inputs. If you shuffle every image's pixels by one fixed rule, the network learns just as well as before.
+- The semantic gap is the distance between the raw numbers and what the image means to a person.
+- The fix is local connectivity (sparse connections) and parameter sharing. With these, the weights of a convolution layer do not depend on the image's height and width. A CNN also learns its own features, while older classifiers relied on hand-designed ones.
 
 ## Test yourself
 
-1. A grayscale image is 28 by 28 pixels. How many input values does it give? How many parameters does a fully connected layer of 100 neurons on it have?
-2. Write the shape of a colour image 64 pixels tall and 64 wide, and how many numbers it holds. What range of values does each number take if it is stored in 8 bits?
-3. Which task is each of these, image classification or object recognition, and what does the output layer give? (a) Does this chest X-ray show a fracture? (b) Mark every car in a street photo. (c) Is this photo of a bird, a flower or an elephant?
-4. A grayscale image 100 pixels wide is flattened row by row, counting rows and columns from 1. Which input number does pixel (5, 7) become, and which does the pixel directly below it become? What does this say about how a fully connected layer sees the two?
-5. Every image of a data set, training and test alike, has its pixels shuffled by the same fixed rule. How does this change the accuracy a fully connected network can reach? How would it change the accuracy of a person?
-6. From [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/): a network for $32 \times 32 \times 3$ images has the layer sizes $3{,}072 \to 500 \to 10$. Count its parameters.
-7. Draw from memory the figure of a 6 by 6 image read by fully connected neurons and by 3 by 3 patches, and write the two weight counts under it.
+1. A grayscale image is 28 by 28. How many input values? How many parameters in a fully connected layer of 100 neurons on it? Answer both for a 50 by 50 grayscale image too.
+
+2. A colour image is 64 pixels tall and 64 pixels wide. What is its shape? How many numbers does it contain? What is the range of each value in 8 bits?
+
+3. Which task is each of these, and what does the output give? (a) Does this chest X-ray show a fracture? (b) Mark every car in a street photo. (c) A bird, a flower, or an elephant?
+
+4. A grayscale image is 100 pixels wide. It is flattened row by row, counting from 1. What is the input number of pixel (5, 7)? Of the pixel directly below it? What does this tell you about how the layer sees them?
+
+5. Every image, training and test, is shuffled by the same fixed rule. What accuracy can a fully connected network reach? What about a person?
+
+6. A network for $32 \times 32 \times 3$ images has layer sizes $3{,}072 \to 500 \to 10$. How many parameters in total? (The rule is in [the 2-3-2-1 network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/).)
+
+7. From memory, sketch a 6 by 6 image read by fully connected neurons and by 3 by 3 patches. Write the two weight counts underneath.
 
 > **Answers.**
 >
-> 1. $28 \times 28 = 784$ values. The layer has $784 \times 100 + 100 = 78{,}500$ parameters: 78,400 weights and 100 biases.
-> 2. $64 \times 64 \times 3$, which is 12,288 numbers. Each runs from 0 to 255, the $2^8 = 256$ values that 8 bits can hold.
-> 3. (a) Classification with two classes: one output with a sigmoid, the chance of a fracture. (b) Object recognition: a bounding box for each car, each with the label "car" and a confidence score. (c) Classification with three classes: three outputs and a softmax.
-> 4. Pixel (5, 7) becomes input $(5 - 1) \times 100 + 7 = 407$. The pixel below, (6, 7), becomes input 507, 100 places later. The layer sees two unrelated inputs with two separate weights; nothing tells it that they touch in the image.
-> 5. The network's accuracy does not change. Shuffling the inputs and its weights by the same rule leaves every weighted sum the same, so the network that works on the plain images, with its weights shuffled, works equally well on the shuffled ones. A person would do far worse, because the shapes are gone.
-> 6. First layer: $3{,}072 \times 500$ weights and 500 biases, 1,536,500 in all. Output layer: $500 \times 10 + 10 = 5{,}010$. Total: 1,541,510, almost all of it in the first layer.
-> 7. Two 6 by 6 grids. Fully connected: each neuron joined to all 36 pixels, so 16 neurons need $16 \times 36 = 576$ weights. Patches: a 3 by 3 window at each of the 16 positions, all with the same 9 weights.
+> 1. $28 \times 28 = 784$ values. Parameters: $784 \times 100 + 100 = 78{,}500$ (78,400 weights, 100 biases). For 50 by 50: 2,500 values, $2{,}500 \times 100 + 100 = 250{,}100$.
+>
+> 2. $64 \times 64 \times 3$. That is 12,288 numbers. Each ranges from 0 to 255, because $2^8 = 256$ possible values.
+>
+> 3. (a) Classification, two classes. One output neuron with a sigmoid gives the probability of a fracture. (b) Object recognition. A bounding box per car, the label "car", and a confidence score. (c) Classification, three classes. Three output neurons with a softmax.
+>
+> 4. $(5 - 1) \times 100 + 7 = 407$. The pixel below is (6, 7): $(6 - 1) \times 100 + 7 = 507$, which is 100 places away. To the layer, they are two unrelated inputs with two independent weights. Nothing in the layer says they touch.
+>
+> 5. The network can reach the same accuracy as without the shuffle: inputs and weights shuffled by the same rule produce the same weighted sums. A person does far worse, because the visible shapes are gone.
+>
+> 6. First layer:
+>
+> $$
+> \begin{aligned}
+> &3{,}072 \times 500 + 500 \\
+> &= 1{,}536{,}500
+> \end{aligned}
+> $$
+>
+> Output layer:
+>
+> $$
+> \begin{aligned}
+> &500 \times 10 + 10 \\
+> &= 5{,}010
+> \end{aligned}
+> $$
+>
+> Total: $1{,}536{,}500 + 5{,}010 = 1{,}541{,}510$. Over 99% of the parameters are in the first layer.
+>
+> 7. Fully connected: 16 neurons, each joined to all 36 pixels, $16 \times 36 = 576$ weights. Patches: a 3 by 3 window at each of 16 positions, the same 9 weights.
 
 ## Figures
 
