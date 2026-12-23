@@ -1,105 +1,176 @@
 ---
-title: "[Draft] Supervised learning"
+title: "Supervised learning"
 date: 2026-10-24
-description: "Supervised learning finds a function from a row's features to its known answer. Classification predicts a category and regression predicts a number, and the features chosen decide how well either can do."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Classification and regression from labelled data, with a threshold classifier in Java."
 ---
 
-A college wants to know whether a student will be offered a job, and a car dealer what a used car will sell for. The answers are known for past students and past sales, and wanted for new ones. **Supervised learning** is machine learning from rows like these, whose answer is known. Each training row holds the features of one case and, in the label column, its right answer, and training builds from these rows a model that gives the answer for new rows. It is one of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), and much of this subject is about it. The label decides which of two kinds a problem is: a category makes it classification, and a number makes it regression.
+A college wants to know whether a new student will be offered a job after graduating. A car dealer wants to know what a used car will sell for. In both cases, the answers are known for past students and past sales. The question is about a new one.
+
+This is **supervised learning**: machine learning from rows whose answer is known. Each training row holds the features of one case together with its right answer in the label column. Training builds a model from these rows, and the model gives the answer for a new row. Supervised learning is one of the [three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/), and much of this subject is about it.
+
+A reminder of terms from [the first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a row is a **sample**, a column is a **feature**, the answer column is the **label** (also called the **target**), and the **model** is what training produces. The **learning algorithm** is the procedure training runs.
+
+The label decides the kind of problem. When the label is a category, one value from a small, fixed set, the problem is **classification**. When the label is a number on a scale, the problem is **regression**.
 
 ```figure
 kinds
-Job offered? takes one of two values, a category. A price can be any amount on a scale, a number.
+Two kinds of answer: a category for classification, a number on a scale for regression.
 ```
 
-Both kinds learn a function from the features of a row to its answer, and how well it does depends on the features it is given, so much of the work is choosing them. The terms are those of [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/): a row is a sample, a column is a feature, and the answer column is the label, also called the target. The model is what training produces, and the learning algorithm is the procedure that training runs.
+"Job offered?" takes one of two values, Yes or No, so predicting it is classification. Price is a point on a scale, so predicting it is regression. Both kinds learn a function from a row's features to its answer, and how well the model does depends on the features it is given, so much of the work is choosing them.
 
 ## A table with an answer column
 
-This table is for predicting whether a student will be offered a job. CGPA, the cumulative grade point average, is a student's average grade over the whole degree, on a scale of 10.
+Here is a small data set of students and job offers. CGPA (cumulative grade point average) is a student's average grade over the whole degree, on a scale of 10.
 
-| S.No. | CGPA | Communication skills | Aptitude | Programming skills | Job offered? |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 9.1 | Average | Good | Excellent | Yes |
-| 2 | 8.4 | Good | Good | Good | Yes |
-| 3 | 8.3 | Poor | Average | Average | No |
-| 4 | 7.1 | Average | Good | Average | No |
-| 5 | 8.2 | Good | Excellent | Excellent | No |
+The first two tables hold the facts about each student, and the third holds the answer. Together they are one table with one row per student, split here to fit a phone.
 
-Job offered? is the label, because it is the answer wanted for a new student, and its values are categories, so it is a class label. The other four columns are the features, also called attributes or predictors. S.No. only numbers the rows, like the Student column in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), so it is not a feature, and the table has four features and five samples. Five rows are far too few to learn from; a real data set would hold hundreds or thousands of past students. Before looking at the figure, find one column that alone gives the right answer for all five rows.
+| No. | CGPA | Communication skills |
+| --- | --- | --- |
+| 1 | 9.1 | Average |
+| 2 | 8.4 | Good |
+| 3 | 8.3 | Poor |
+| 4 | 7.1 | Average |
+| 5 | 8.2 | Good |
+
+| No. | Aptitude | Programming skills |
+| --- | --- | --- |
+| 1 | Good | Excellent |
+| 2 | Good | Good |
+| 3 | Average | Average |
+| 4 | Good | Average |
+| 5 | Excellent | Excellent |
+
+| No. | Job offered? |
+| --- | --- |
+| 1 | Yes |
+| 2 | Yes |
+| 3 | No |
+| 4 | No |
+| 5 | No |
+
+The label is "Job offered?", the answer wanted for a new student. Its values are categories, so it is also a [class label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). The features are the other four: CGPA, Communication skills, Aptitude, and Programming skills (also called attributes or predictors). The No. column only numbers the rows; it is not a feature. That gives four features and five samples.
+
+Five rows is far too few to learn from. A real data set would have hundreds or thousands of past students.
+
+Before looking at the figure below, try this: which one column, by itself, gives the right answer for all five rows?
 
 ```figure
 cgpa
-The five students sorted by CGPA, triangles for an offer and squares for none. Every offer is at 8.4 or above, so a cut-off anywhere in the shaded band fits all five. A new student at 8.35 falls inside it.
+Five students sorted by CGPA, triangles for an offer and squares for none. A cut-off in the shaded band separates the two, and a new student at 8.35 falls inside it.
 ```
 
-The rule "offer when CGPA is at least 8.4" fits all five rows, and once CGPA is known the other features change nothing: student 5 has excellent aptitude and programming skills, and no offer. The rule still cannot be trusted. The rows do not say where between 8.3 and 8.4 the cut-off lies, or what happens at 8.35, and other rules fit all five rows too, some without CGPA. A few rows fit many rules ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)), so a rule read off them describes only those rows.
+The answer is CGPA. Offers go to students at 8.4 and 9.1; rejections to those at 7.1, 8.2, and 8.3. Any cut-off above 8.3 and up to 8.4 fits all five rows. The rule "offer when CGPA is at least 8.4" is right on every row.
+
+In these five rows, once CGPA is known, the other features change nothing. Student 5 has excellent aptitude and excellent programming skills but no offer.
+
+Still, this rule should not be trusted. The rows do not say where between 8.3 and 8.4 the cut-off lies, so they say nothing about a new student at 8.35. Other rules fit all five rows too, some without CGPA at all. As noted in [the first post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a few rows fit many rules: a rule read off them describes only those rows.
 
 ## Classification and regression
 
-**Classification** is supervised learning in which the label is a category: one value from a small, fixed set, such as yes or no, spam or not spam, or benign or malignant. Each value is a **class**, and a model that does classification is a **classifier**. Saying what an image shows, recognising a face, filtering spam, tagging a document with its topic and flagging a payment as fraud are all classification.
+**Classification** is supervised learning where the label is a category: one value from a small, fixed set. Yes or no, spam or not spam, benign or malignant. Each of those values is a **class**, and a model that does classification is a **classifier**.
 
-**Regression** is supervised learning in which the label is a number on a scale, such as a price, a temperature or a distance, and a model that does it is a **regressor**. A price is a label but not a class label, because the word "class" is kept for categories; label and target cover both kinds. Regression is sometimes called a "prediction problem", though both kinds predict; regression is the usual name. In access control terms, a classifier is like a permission check that returns allow or deny, and a regressor is like an estimate of how long a request will take, judged by how close it comes.
+Examples include identifying what an image shows, recognising a face, filtering spam, tagging a document with its topic, and flagging a payment as fraud.
 
-Which column is the label depends on the question, so one table can serve more than one.
+**Regression** is supervised learning where the label is a number on a scale: a price, a temperature, a distance. A model that does regression is a **regressor**.
+
+A price is a label, not a class label. The word "class" is kept for categories. The words "label" and "target" cover both kinds.
+
+Regression is sometimes called a "prediction problem", but both kinds predict. The usual name is regression.
+
+If you are looking for a software comparison: a classifier is like a permission check that returns allow or deny. A regressor is like an estimate of how long a request will take, judged by how close it comes to the actual time.
+
+Which column is the label depends on the question being asked. One table can serve more than one question.
 
 ```figure
 question
-One row of the car table and two questions. Asked for the price, Price is the label y and the problem is regression. Asked for the brand and model, Brand is the label, Price becomes a feature x, and the problem is classification.
+One row of a used car table, used for two different questions.
 ```
 
-Brand holds the maker and the model, here Honda's City ZX. Year is when the car was made, Engine its engine capacity in cubic centimetres, Mileage its fuel economy in kilometres per litre, Distance how far it has been driven in kilometres, and Cab? whether it was a taxi. A real table has such a row for every car sold. For the brand question, each brand and model, such as Honda City or Volkswagen Polo, is a class. The rows stay the same; the question picks the answer column, and with it the kind of problem.
+The row is: Brand Honda City ZX, Year 2008, Engine 1100 cc, Mileage 10.5, Distance 45000 km, Cab? N, Price 3,50,000 rupees. The columns are: Brand (maker and model, such as Honda City or Volkswagen Polo), Year (when made), Engine (engine capacity in cubic centimetres), Mileage (fuel economy in kilometres per litre), Distance (how far driven, in kilometres), Cab? (whether it was a taxi), and Price (selling price in rupees). A real table would have one such row for every car sold.
+
+Asked "what is the price?", Price is the label $y$ and the other columns are features $x$. That is regression. Asked "what is the brand?", Brand is the label $y$ and Price is now a feature $x$. Each brand and model is a class, so that is classification.
+
+The rows stay the same. The question picks the answer column, and with it the kind of problem.
 
 ## Improving a classifier
 
-A classifier usually gets better with more samples, more features that carry information about the answer, and fewer redundant features. More samples rule out more wrong rules, as the CGPA rule showed. A new feature helps only if it tells something about the answer that the others do not; an unrelated one does not help, and with few rows it can mislead, because by chance it may seem to separate the classes.
+Three things usually help a classifier: more samples, more features that carry information about the answer, and fewer redundant features.
 
-A **redundant feature** is one that can be worked out from other features, so it adds no information. Body mass index (BMI), for example, is computed from height and weight:
+**More samples** rule out more wrong rules, as the CGPA example showed. The condition is that the labels are correct and the samples are like the cases [the model will meet](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/).
+
+**A new feature** is worth adding when it tells something about the answer that the other features do not. A feature unrelated to the answer does not help, and with few rows it can mislead: by chance it may seem to separate the classes.
+
+A **redundant feature** can be worked out from the other features, so it adds no information. Take body mass index (BMI), computed from weight and height:
 
 $$
-\text{BMI} = \frac{\text{weight in kg}}{(\text{height in m})^2}
+\text{BMI} = \frac{
+  \text{weight in kg}
+}{
+  (\text{height in m})^2
+}
 $$
 
 ```figure
 bmi
-BMI is worked out from height and weight, and any one of the three columns can be worked out from the other two, so beside them it says nothing new. Keep only BMI, and A, B and C can no longer be told apart.
+Three people with the same BMI but different heights and weights.
 ```
 
-With height and weight in the table, BMI adds nothing. The reverse holds too: height follows from BMI and weight, and weight from BMI and height, so any one of the three can be dropped without loss. Keeping only BMI does lose information, as A, B and C show, and is fine only when the question depends on BMI alone, which someone who knows the field has to decide.
+Person A is 1.75 m tall and weighs 70 kg. The calculation: $70 / 1.75^2 \approx 22.9$. Persons B (1.90 m, 82.5 kg) and C (1.55 m, 55 kg) also have a BMI of 22.9. If height and weight are already in the table, BMI adds nothing.
 
-A redundant feature still costs something: a larger table, slower training, and, in learning algorithms that treat each feature as a separate piece of evidence, the same evidence counted twice. Real features are seldom exactly redundant. More often two features rise and fall together, and one of them can be dropped with little loss ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). The job table's three skill features add nothing once CGPA is known, yet they are not redundant, because none of them can be worked out from CGPA; what five rows show says little.
+The reverse is true as well: height follows from BMI and weight, and weight follows from BMI and height. Any one of the three can be dropped without losing information. Keeping only BMI does lose information, though: A, B, and C can no longer be told apart. That is fine only when the question depends on BMI alone, which is a decision [someone who knows the field makes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/).
+
+The cost of a redundant feature is a larger table and slower training. In learning algorithms that treat each feature as a separate piece of evidence, the same evidence gets counted twice.
+
+There is a subtlety here. "Adds no information" is about the table. A method of a simple form, such as one that only adds up weighted features, may still do better when handed BMI, because it cannot work out weight divided by height squared by itself.
+
+In practice, features are seldom exactly redundant. More often [two rise and fall together](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), and one can be dropped with little loss.
+
+Back to the job table: the three skill features add nothing once CGPA is known, in these five rows. They are not redundant all the same, because none of them can be worked out from CGPA. Five rows show little.
 
 ## One feature and a threshold
 
-A tumour is either **benign**, meaning it is not cancer, or **malignant**, meaning it is. Here, with made-up sizes, a tumour's only feature is its size, so each sample is one number with one of two classes as its label. Small tumours are mostly benign and large ones mostly malignant, which suggests a cut-off just under the smallest malignant tumour, 16 mm: call every tumour larger than 15.5 mm malignant, so that every malignant one is called malignant.
+Consider tumour diagnosis with a single feature: size in millimetres. A **benign** tumour is not cancer. A **malignant** tumour is cancer. Each sample is one number and one of two classes.
+
+Here are eleven made-up tumours. Benign: 4, 7, 9, 12, 18, 23 mm. Malignant: 16, 21, 27, 31, 34 mm. The small ones are mostly benign and the large ones mostly malignant, which suggests a cut-off. The smallest malignant tumour is 16 mm, so a cut at 15.5 mm would call every tumour larger than 15.5 mm malignant. Every malignant one is then called malignant.
 
 ```figure
 cutoff
-Eleven tumours: triangles malignant, squares benign. The filled squares, benign tumours of 18 and 23 mm, are larger than the 15.5 mm cut-off, so the rule calls them malignant.
+Eleven tumours on a size scale, with a cut-off at 15.5 mm. Triangles are malignant, squares benign. The two filled squares are benign tumours past the cut-off, so the rule calls them malignant.
 ```
 
-The cut-off gets every malignant tumour right and calls two benign tumours malignant, in patients who do not have cancer. A tumour can be large and still be benign, so size alone cannot decide the class.
+The result: all five malignant tumours are classified correctly, but two benign tumours, at 18 and 23 mm, are called malignant. Those patients do not have cancer. A tumour can be large and benign; size alone cannot decide the class.
 
 In general, the training data is a list of $n$ pairs:
 
 $$
-(x_1, y_1), (x_2, y_2), \ldots, (x_n, y_n)
+(x_1, y_1), (x_2, y_2),
+\ldots, (x_n, y_n)
 $$
 
-Here $x_i$ is the features of the $i$-th sample (for a tumour, its size), $y_i$ its label, and $n$ the number of samples, eleven here. Supervised learning assumes that $y$ depends on $x$ in some regular way, and looks for that dependence as a function, the **function to learn**:
+Here $x_i$ is the features of the $i$-th sample (here a size in mm), $y_i$ is its label, and $n$ is the number of samples (here 11).
+
+Supervised learning assumes that $y$ depends on $x$ in some regular way. It looks for that dependence as a function, the **function to learn**: $y = f(x)$. Given the features $x$ of any sample, $f$ returns its predicted label. Nobody writes $f$ by hand. The learning algorithm works it out from the pairs, and the $f$ it finds is the [model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).
+
+The aim is to give the right $y$ as often as possible (for a category) or as close as possible (for a number), on samples outside the training pairs. Classification and regression differ only in whether $y$ is a category or a number.
+
+With one feature, the simplest function is a cut-off. Its value is the **threshold**, $T$:
 
 $$
-y = f(x)
+f(x) = \begin{cases}
+  \text{malignant}
+    & \text{if } x > T \\
+  \text{benign}
+    & \text{otherwise}
+\end{cases}
 $$
 
-Given the features $x$ of any sample, $f$ returns its predicted label. Nobody writes $f$ by hand: the learning algorithm works it out from the pairs, and the $f$ it finds is the model. It should give the right $y$ as often as possible, or for a number as close as possible, on samples outside the pairs. Classification and regression differ only in whether $y$ is a category or a number.
+Both $x$ and $T$ are measured in mm. (This $T$ has nothing to do with the T that stands for [task](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/).)
 
-With one feature, the simplest function is a cut-off. Its value is called the **threshold**, written $T$:
+A person chose the form of the function: one comparison. Training finds the value of $T$. That value is a [**parameter**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/): a number in the model that training chooses.
 
-$$
-f(x) = \begin{cases} \text{malignant} & \text{if } x > T \\ \text{benign} & \text{otherwise} \end{cases}
-$$
-
-Both $x$ and $T$ are in millimetres; this $T$ is unrelated to the T for task in [What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). A person chose the form of the function, one comparison, and training finds the value of $T$. A number that training chooses is a **parameter** of the model ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) says more). This learning algorithm tries thresholds from 0 to 40 mm in steps of half a millimetre and keeps the one with the fewest mistakes on the known tumours:
+The learning algorithm here is straightforward: try every threshold from 0 to 40 mm in steps of 0.5, and keep the one with the fewest mistakes on the known tumours.
 
 ```java
 // The learning algorithm: try each threshold, keep the one with the fewest mistakes.
@@ -128,18 +199,22 @@ static String classify(double size, double t) {
 }
 ```
 
-Before looking at the next figure, guess the fewest mistakes that any threshold can make.
+Before looking at the next figure, think about this: what is the fewest mistakes any threshold can make on these eleven tumours?
 
 ```figure
 mistakes
-The mistakes made by every threshold from 0 to 40 mm. The count never falls below 2, and it is 2 in three ranges, drawn in colour. The loop in train keeps 12 mm, the first threshold it reaches with 2.
+Number of mistakes at every threshold from 0 to 40 mm. The count never drops below 2. The ring marks 12 mm, the threshold that the training loop keeps.
 ```
 
-At the far left every tumour is called malignant, so the six benign ones are wrong; at the far right the five malignant ones are. The count is 2 from 12 to just under 16 mm, from 18 to just under 21 mm and from 23 to just under 27 mm. Every threshold in the first range makes the same two mistakes, 15.5 mm among them, and the loop keeps 12 because only a strictly better threshold replaces the best so far. Real learning algorithms search far more cleverly, with the same idea: a model of a fixed form, with numbers chosen to fit the known examples.
+The answer is 2. The figure shows the number of mistakes for every threshold. At the far left, with $T$ below 4 mm, every tumour is called malignant and the 6 benign ones are wrong. At the far right, with $T$ at 34 mm or above, every tumour is called benign and the 5 malignant ones are wrong. The count reaches 2 in three ranges, drawn in colour: from 12 to just under 16 mm, from 18 to just under 21 mm, and from 23 to just under 27 mm.
 
-### Try it: move the threshold
+Every threshold in the first range makes the same two mistakes: the benign tumours at 18 and 23 mm. The value 15.5 is among them. The `train` method returns 12, the first threshold it reaches with 2 mistakes, because only a strictly better threshold replaces the best so far. At $T = 12$ the 12 mm tumour is not larger than $T$, so it is called benign, which is correct.
 
-Drag the vertical line to move $T$, tap under the axis to put it there, or move to the canvas with the Tab key and use the arrow keys. A tumour on the wrong side gets a red ring. The line starts at 10 mm, where three benign tumours are called malignant. Find the three ranges where the count is 2, and which tumours are wrong in each.
+Real learning algorithms search far more cleverly, but the idea is the same: a model of a fixed form, with numbers chosen to fit the known examples.
+
+The demo below shows the same eleven tumours with a movable threshold. The counts of wrong predictions, benign tumours flagged as malignant, and malignant tumours missed are written above. A red ring marks a tumour on the wrong side.
+
+Drag the line, tap under the axis to place it, or reach the canvas with the Tab key and use the arrow keys. The threshold starts at 10 mm, where three benign tumours (12, 18, 23) are called malignant. Try to find the three ranges where the total count is 2, and notice which tumours are wrong in each.
 
 ```js canvas title="Drag the threshold T" size=340x270 hide-code
 // Eleven made-up tumours: size in mm, grouped by their true class.
@@ -332,131 +407,199 @@ addListener(canvas, 'keydown', function (e) {
 draw();
 ```
 
-### Why two mistakes is the least
+Why can no threshold do better than 2, when the rule is that larger than $T$ means malignant? Look at two pairs of tumours that are close together but belong to different classes: malignant 16 mm with benign 18 mm, and malignant 21 mm with benign 23 mm.
 
 ```figure
 whytwo
-One threshold from each of the three ranges that make two mistakes. Each dashed line joins a malignant tumour to a slightly larger benign one, and wherever T goes, at least one tumour of each pair is wrong (filled). The count is 2 each time; the kind of mistake is not.
+Three thresholds, one from each best range, with dashed lines joining the two troublesome pairs. In every case, exactly one tumour of each pair is wrong (filled). The count is 2 each time, but the kind of mistake changes.
 ```
 
-In the first pair, calling the 16 mm tumour benign is a mistake. Calling it malignant means $T$ is below 16 mm, so the 18 mm tumour is called malignant too, which is also a mistake. The 21 and 23 mm pair works the same way, so no threshold makes fewer than two mistakes. The cause is in the data: tumours of nearly the same size can belong to different classes, and moving the threshold cannot add information that size does not hold. The usual remedy is to give the model more information: a second feature.
+In the first pair, calling 16 malignant means $T$ must be below 16, which forces 18 to be called malignant too, a mistake. The only way to get 18 right is to set $T$ at 18 or above, but then 16 is called benign, also a mistake. The pair (21, 23) works the same way. Two separate pairs, at least one mistake in each, so at least 2 mistakes overall.
 
-For a patient, a missed cancer and a false alarm are very different things. A benign tumour called malignant is a false positive, and a missed cancer is a false negative. [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) explains why the two kinds are counted separately, and how a system is set to flag more cases or fewer, which is what moving $T$ does.
+The cause is in the data: tumours of nearly the same size can belong to different classes. Moving the threshold cannot add information that size does not hold. The usual remedy is more information, a second feature.
+
+For a patient, a missed cancer and a false alarm are very different. A benign tumour called malignant is a [false positive](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). A missed cancer is a false negative. The two are counted separately for this reason. Moving $T$ is [how a system is set to flag more cases or fewer](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). A lower threshold flags more tumours as malignant.
 
 ## A second feature: the decision boundary
 
-$x$ does not have to be one number. With the patient's age recorded as well, $x$ is the pair (size, age), each tumour is a point on a plane, and $x$ has two dimensions, one for each feature.
+The features $x$ need not be a single number. If the patient's age is recorded as well, then $x$ is the pair (size, age). Each tumour becomes a point on a plane, with one dimension for each feature.
 
 ```figure
 twofeatures
-The same eleven tumours, each with the patient's age, made up so that a straight line separates them; real data may not allow that. The line, placed by the learning algorithm, puts every benign tumour (square) on one side and every malignant one (triangle) on the other. The 16 mm and 18 mm tumours, which no threshold on size could tell apart, are in patients of 70 and 28.
+The same eleven tumours plotted by size and age, squares benign and triangles malignant, separated by a straight line.
 ```
 
-The line is the classifier: a new tumour is placed at its size and age, and the side of the line it falls on gives its class. The border between the region a classifier calls one class and the region it calls the other is the **decision boundary**. The learning algorithm places it, as it chose $T$: a straight line here is an equation with three numbers, and training looks for numbers that put the classes on opposite sides ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) returns to these equations).
+A straight line puts all the benign tumours on one side and all the malignant ones on the other. The ages were chosen so that a straight line works; real data may not allow it. Notice that the 16 mm malignant tumour belongs to a patient of 70, while the 18 mm benign tumour belongs to a patient of 28. No single threshold on size alone got both right.
+
+The line is the classifier: place a new tumour at its size and age, and the side of the line gives its class.
+
+A **decision boundary** is the border between the region a classifier calls one class and the region it calls the other. The learning algorithm places it, just as it chose $T$. A straight line in two dimensions has an equation with [three numbers to find](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/): training looks for numbers that put the classes on opposite sides.
+
+For the line drawn in the figure, the rule is: malignant when age + 2 times size is above 95. The three numbers are 1 (for age), 2 (for size), and 95. For the 16 mm tumour (age 70): $70 + 32 = 102$, above 95, so malignant. For the 18 mm tumour (age 28): $28 + 36 = 64$, below 95, so benign.
 
 ```figure
 boundaries
-A straight boundary with one, two and three features. The threshold was the first kind: a single point on the line of sizes.
+A straight decision boundary for one, two, and three features.
 ```
 
-With more than three features a straight boundary cannot be drawn, but the idea is the same. Real tumour data has many features, such as the thickness of the clumps the cells form and how even the cells are in size and in shape, each adding a dimension to $x$, so nobody can see where the boundary goes and the learning algorithm has to find it. A straight boundary is not always enough: the classes may be divided by a curve, which some learning algorithms can learn. Where the classes overlap, as the tumour sizes did, a boundary can get every training sample right only by bending round single points, and then it does badly on new data, which [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) calls overfitting.
+With one feature, a straight boundary is a point on a line (the threshold from before). With two features, it is a line. With three features, it is a flat sheet. More than three features cannot be drawn, but the same idea applies.
+
+Real tumour data uses many features, such as the thickness of the clumps the cells form, how even the cells are in size, and how even in shape. Each adds a dimension to $x$. Nobody can see where the boundary goes, so the learning algorithm has to find it.
+
+A straight boundary is not always enough: the classes may be divided by a curve. Some learning algorithms can learn curves.
+
+Where the classes overlap in feature space, as the tumour sizes did, a boundary may get every training sample right only by bending around single points. It then usually does badly on new data: [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/).
 
 ## The supervised methods in this subject
 
-Each of these gets its own weeks later; the line here only places the name.
+Each of the methods below, except neural networks, gets its own weeks later in this subject. This table is here only to place the names.
 
-| Method | Predicts | In one line |
+| Method | Gives | In one line |
 | --- | --- | --- |
 | Linear regression | a number | A straight line through the points, or the same idea with many features |
-| Logistic regression | a class | Combines the features into one score and turns the score into a class |
+| Logistic regression | a class | Combines the features into one score, turns the score into a class |
 | Naive Bayes classifiers | a class | Uses how often each feature value appears with each class |
 | Support vector machines (SVMs) | mostly a class | Looks for the boundary with the widest gap between the classes |
-| Decision trees and random forests | either | A tree is a learned chain of yes or no questions; a forest is many trees that vote, or average for a number |
+| Decision trees and random forests | either | A tree: a learned chain of yes or no questions. A forest: many trees that vote, or average for a number |
 | Neural networks | either | Many simple, connected units in layers |
 
-All except neural networks are taught in this subject; neural networks, and the deep learning built on them, belong to later subjects. Logistic regression is a classifier despite its name, which comes from the score it shares with linear regression. To tell a classifier from a regressor, look at what the method predicts, not at its name.
+All except neural networks are taught in this subject. Neural networks, and the deep learning built on them, come in later subjects.
+
+Logistic regression is a classifier despite its name. The name comes from the score it computes, which is the same kind [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) computes. Classifier or regressor? Look at what the method predicts, not at its name.
 
 ## Training, then predicting
 
-Every supervised model is built and then used, and the step that turns raw data into features is the same both times.
+Every supervised model is built, then used. The step that turns raw data into features is the same both times.
 
 ```figure
 workflow
-Training, top: images become features, and the features and labels together train the model. Predicting, bottom: a new image goes through the same feature step, and the same model gives its answer. Arrows show what goes into what; dashed lines join the parts that are the same.
+Training and predicting. Arrows show what goes into what. Dashed lines join the parts that must be the same in both phases: the feature extraction step and the model.
 ```
 
-The example is images of apples, pears, tomatoes, cows, dogs and horses. An image is not a row of a table, so someone decides what to measure in each image and then measures it. Turning raw data, such as images, recordings or documents, into feature values is **feature extraction**, and the question being asked guides the person who picks the features. To tell fruit from animals, colour, shape (round, oval or neither), height, weight, the number of legs and the shape of the tail serve well: an apple weighs about 200 g or less and each of these animals far more, and a fruit has no legs and no tail.
+Consider images of apples, pears, tomatoes, cows, dogs, and horses. An image is not a row of a table. Someone decides what to measure in each, then measures it. This is **feature extraction**: turning raw data, such as images, recordings, or documents, into feature values. A person picks the features, guided by the question.
 
-| Image | Colour | Shape | Weight (kg) | Legs | Label, 2 classes | Label, 6 classes |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | red | round | 0.2 | 0 | fruit | apple |
-| 2 | red | round | 0.1 | 0 | fruit | tomato |
-| 3 | brown | neither | 20 | 4 | animal | dog |
+For telling fruit from animals, useful features include colour, shape (round, oval, or neither), height, weight, number of legs, and shape of the tail. An apple usually weighs about 200 g or less, while each of these animals weighs far more. A fruit has no legs and no tail.
 
-The label is chosen too. With two classes, fruit and animal, the model tells fruit from animals; with six, it names each image. Classification with two classes is **binary classification**, and with more than two, **multi-class classification**. The label decides which features are enough: images 1 and 2, an apple and a tomato, are both red, round, light and without legs, so a six-class model needs more features, such as a stalk or the look of the skin. The category is the label, so it cannot also be a feature: for a new image it is exactly what is not known.
+Here are some of the features and three of the images:
 
-The features $x$ and categories $y$ go to the learning algorithm, which produces the model. Here a subscript on $x$ counts samples, as in the pairs earlier; in [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/), $x_1$ and $x_2$ are instead the first and second features of one sample. Before use, the model is checked on labelled images kept out of training, comparing its predictions with the known answers ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
+| Image | Colour | Shape |
+| --- | --- | --- |
+| 1 | red | round |
+| 2 | red | round |
+| 3 | brown | neither |
 
-A new image has no label. It goes through the same feature extraction, the same features measured in the same way and units, and the model returns its prediction: apple, or fruit with two classes.
+| Image | Weight (kg) | Legs |
+| --- | --- | --- |
+| 1 | 0.2 | 0 |
+| 2 | 0.1 | 0 |
+| 3 | 20 | 4 |
+
+And their labels, chosen in two ways:
+
+| Image | Label, 2 classes | Label, 6 classes |
+| --- | --- | --- |
+| 1 | fruit | apple |
+| 2 | fruit | tomato |
+| 3 | animal | dog |
+
+The label is chosen too. With two classes, fruit and animal, the model tells fruit from animals: **binary classification**. With six classes (apple, pear, tomato, cow, dog, horse), the model names each image: **multi-class classification**, which means more than two classes.
+
+The label decides which features are enough. Images 1 and 2, an apple and a tomato, are both red, round, light, and have no legs. A six-class model needs more features, such as a stalk or the look of the skin.
+
+The category is the label, so it cannot also be a feature: for a new image it is exactly what is not known.
+
+The features $x$ and the categories $y$ go to the learning algorithm, which produces the model. (A note on subscripts: in this post, $x_i$ counts samples, as in the pairs above. In the [post on instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/), $x_1$ and $x_2$ are the first and second features of one sample.)
+
+Before use, the model is [checked on labelled images kept out of training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), and its predictions are compared with the known answers.
+
+When a new image arrives with no label, the same feature extraction is applied: the same features are measured in the same way and in the same units. The model returns "apple", or "fruit" with two classes.
 
 ```figure
 units
-The weights the model learned from, on a scale where each tick is ten times the last, and one new apple sent two ways. Sent in kilograms it lands among the fruit. Sent in grams, the same apple is read as 150 kg and lands among the animals.
+Training data in kilograms, on a scale where each tick is ten times the last, and a new apple sent two ways: in kilograms it lands among the fruit, in grams it is read as 150 kg and lands among the animals.
 ```
 
-The model has learned only what its training features look like, so the feature step must not change. Given grams instead of kilograms, it still returns answers, and they are wrong. It is like a producer that starts sending a field in grams while its readers still assume kilograms: nothing fails, and the numbers are wrong.
+The model knows only what its training features look like. If the feature step changes, the model still returns answers, and they can be badly wrong. In the figure, training rows have fruit at 0.1 and 0.2 kg and animals at 20, 350, and 700 kg. A new apple weighing 0.15 kg (150 g) placed in kilograms lands among the fruit. The same apple sent in grams arrives as 150, which the model reads as 150 kg, putting it among the animals.
+
+A software comparison: a producer starts sending a field in grams while its readers still assume kilograms. Nothing fails; the numbers are wrong.
 
 ## Regression: fitting a line
 
-Regression has the same set-up as classification, pairs $(x_i, y_i)$ and a function $f$ to learn, but $y$ is a number, so an answer can be any value on a scale, including values that no example had.
+Regression has the same set-up: pairs $(x_i, y_i)$ and a function $f$ to learn. The difference is that $y$ is a number, so an answer can be any value on a scale, including one that no example had.
 
 ```figure
 through
-A decision boundary runs between the points, to keep the classes apart. A regression line runs through the points, to follow them.
+Classification runs a boundary between two groups. Regression runs a line through the points.
 ```
 
-A well-known example has one feature, the year, and as its label the extent of Arctic sea ice each September, after the summer melt: by the usual measure, the area of sea where ice covers at least 15 percent of the surface. From 1979 to 2012 it fell unevenly from about 7 or 8 million square kilometres to under 4 million. The question is what it will be in a later year.
+For an example, take one feature, the year, and a label: the extent of Arctic sea ice each September, after the summer melt. Extent, by the usual measure, is the area of sea where ice covers at least 15 percent of the surface. From 1979 to 2012 it fell unevenly, from about 7 or 8 million square kilometres to under 4 million. The question: what will the extent be in a later year?
 
 ```figure
 fit
-Made-up points of the same shape as the sea ice record, nearly level at first and then falling faster, with a straight fit and a curved fit. Both pass close to the points. At a later year they are far apart; the coloured line marks the gap.
+Thirteen made-up points of the same shape as the ice record, nearly level at first and then falling faster, with a dashed straight fit and a curved fit. Both pass close to the points, but at a later year they are far apart. The coloured line marks the gap.
 ```
 
-**Fitting** is choosing the numbers in a function so that it passes as close to the points as possible. A straight line has two, its slope and its intercept (where it crosses the vertical axis), and a straight line fitted this way is a **regression line**. Each fit is a candidate for $f$ and gives an extent for any year. The straight line says the ice shrinks by the same amount every year, and the curve says the shrinking speeds up, so they disagree about a later year such as 2025. A prediction outside the range of the training data is less safe, because nothing in the data shows how the quantity behaves there, and the closer fit is not always the better model, because of overfitting.
+**Fitting** means choosing the numbers in a function so that it passes as close to the points as possible. A straight line has two numbers: the slope, and the intercept (where it crosses the vertical axis, with years counted from the start). A straight line fitted this way is a [**regression line**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/).
+
+Each fit is a candidate for $f$ and gives an extent for any year. The straight line says the ice shrinks by the same amount every year. The curve says the shrinking speeds up. So they disagree about a year after the record, such as 2025.
+
+A prediction outside the range of the training data is less safe. Nothing in the data shows how the quantity behaves there. And a closer fit is not always the better model, because of [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/).
 
 ```figure
 error
-Two predictions, the rings, for a car that sold for 3,50,000 rupees, the dashed line. Each is judged by its distance from the true price.
+Two predictions, the rings, for a car that sold for 3,50,000 rupees, the dashed line: one off by 10,000 and one off by 1,50,000.
 ```
 
-A regressor is judged by how far its predictions are from the true values, because right or wrong does not fit a number. Predicting a house price from area and location, or a car's price from the car table, is regression of the same kind with more features.
+A regressor is judged by how far its predictions are from the true values. Right or wrong does not apply to a number; closeness does. A house price from area and location, or a car price from the used car table, is the same kind of problem, with more features.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $x$ | "x": the features of one sample |
+| $y$ | "y": its label, the answer |
+| $x_i$, $y_i$ | "x i", "y i": the features and the label of the i-th sample |
+| $n$ | "n": the number of samples |
+| $f$ | "f": the function to learn, from features to label |
+| $f(x)$ | "f of x": the predicted label for features x |
+| $T$ | "T": the threshold, a size in mm |
 
 ## What to remember
 
-- Supervised learning learns a function $y = f(x)$ from pairs: the features $x$ of a sample and its label $y$, the known answer. The function is judged on samples it has not seen.
-- Classification predicts a class from a fixed set; regression predicts a number. The question decides which column is the label, and so which kind it is.
-- More samples and more informative features improve a classifier; a redundant feature can be worked out from others and adds nothing. A rule read off a few rows describes only those rows.
-- A decision boundary separates the classes: a point, a line or a flat sheet for one, two or three features, or a curve. When the features do not separate the classes, no boundary gets every example right.
+- Supervised learning learns a function $y = f(x)$ from pairs of features and known answers. It is judged on samples it has not seen.
+- Classification predicts a class from a fixed set. Regression predicts a number. The question decides which column is the label, and so which kind of problem it is.
+- Usually better: more samples, more informative features. A redundant feature can be worked out from the others and adds no information. A rule read off a few rows describes only those rows.
+- The decision boundary separates the classes. A straight boundary is a point, a line, or a flat sheet for one, two, or three features. A boundary can also be a curve. When samples of different classes overlap in the features, a simple boundary leaves some of them wrong.
 - A new item must go through exactly the same feature extraction as the training data.
-- A fit can agree with the data and still be wrong outside its range.
+- A fit can agree with the data and still be wrong outside the range of the training points.
 
 ## Test yourself
 
-1. Is each of these classification or regression? (a) whether a sign-in attempt comes from the account's owner or from an attacker; (b) how many minutes a food delivery will take; (c) which of the ten digits, 0 to 9, is written in an image; (d) what rent a flat will fetch.
-2. A table of patients has these columns: patient ID, height in cm, height in inches, weight, smoker (yes or no), and whether the patient later had heart disease. A model is to predict heart disease. Which column is the label, which column is not a feature at all, and which feature is redundant?
-3. In the tumour example, the threshold is set at 17 mm. How many mistakes does it make, and of which kind?
-4. A spam classifier was trained with the feature "number of links in the mail", counted by code that also counted links inside images. The code that prepares mail for the deployed model counts only links in the text. What goes wrong?
-5. Draw from memory the two phases of a supervised model, training and predicting, and mark what must be the same in both.
-6. If the job table lost its Job offered? column, which kind of learning from [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) could still use it, and what could it find?
+1. Classification or regression? (a) Whether a sign-in attempt comes from the account's owner or an attacker. (b) How many minutes a food delivery will take. (c) Which of the ten digits, 0 to 9, is written in an image. (d) What rent a flat will fetch.
+
+2. A table of patients has: patient ID, height in cm, height in inches, weight, smoker (yes or no), and whether the patient later had heart disease. A model predicts heart disease. Which column is the label? Which column is not a feature at all? Which feature is redundant?
+
+3. In the tumour example, suppose the threshold is 17 mm. How many mistakes does the model make, and of which kind?
+
+4. A spam classifier is trained with the feature "number of links in the mail", counted by code that also counts links inside images. The code for the deployed model counts only links in the text. What goes wrong?
+
+5. Draw from memory the two phases, training and predicting. Mark what must be the same in both.
+
+6. The job table loses its "Job offered?" column. Which [kind of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) can still use it, and what could it find?
 
 > **Answers.**
 >
-> 1. (a) Classification, binary. (b) Regression: the answer is a duration. (c) Classification, multi-class with ten classes. The digits are names of classes here: a guess of 7 for a written 1 is no closer than a guess of 5. (d) Regression: the answer is an amount of money.
-> 2. The label is heart disease. The patient ID only names the row, so it is not a feature. One of the two heights is redundant, because inches are centimetres divided by 2.54; keep one of them.
-> 3. Three. The benign tumours of 18 and 23 mm are called malignant, two false positives, and the malignant tumour of 16 mm is called benign, a false negative.
-> 4. The deployed model sees lower link counts than the ones it learned from, so spam with many links in its images looks like ordinary mail. The model does not fail; it lets more spam through. Feature extraction must be the same in training and in use.
-> 5. Training: images, feature extraction, then the features with their labels into training, which gives the model. Predicting: a new image, the same feature extraction, the same model, an answer. The feature step and the model are the same in both.
-> 6. Unsupervised learning: the table is now unlabelled, and clustering could find groups of similar students, whose meaning a person then decides.
+> 1. (a) Classification, binary: owner or attacker. (b) Regression: a duration. (c) Classification, multi-class, ten classes. The digits are names here: guessing 7 for a written 1 is no closer than guessing 5. (d) Regression: an amount of money.
+>
+> 2. Label: heart disease. Not a feature: patient ID, which only names the row. Redundant: one of the two heights, since inches = centimetres divided by 2.54. Keep one.
+>
+> 3. Three mistakes. Benign 18 and 23 are called malignant: two false positives. Malignant 16 is called benign: one false negative.
+>
+> 4. The deployed model sees lower link counts than it learned from. Spam with many links in its images looks like ordinary mail. Nothing fails, but more spam gets through. Feature extraction must be the same in training and in use.
+>
+> 5. Training: images go to feature extraction, then features with their labels go into training, which produces a model. Predicting: a new image goes through the same feature extraction, then into the same model, which gives the answer. The feature extraction step and the model must be the same in both phases.
+>
+> 6. Unsupervised learning. The table is now unlabelled. [Clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) could find groups of similar students. A person then decides what those groups mean.
 
 ## Figures
 
