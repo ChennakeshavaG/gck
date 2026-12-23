@@ -1,118 +1,198 @@
 ---
-title: "[Draft] Judging a classifier: the confusion matrix, precision, recall and F1"
+title: "Judging a classifier: the confusion matrix, precision, recall and F1"
 date: 2026-11-22
-description: "A classifier is right or wrong on each example, and there are two ways to be wrong. Counting the four outcomes gives accuracy, precision, recall and F1, shows why raising precision usually lowers recall, and says which score fits which problem."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Four counts, four scores, and a threshold: how to tell whether a classifier is doing its job."
 ---
 
-A regression model is scored by how far its numbers are from the true ones: mean squared error, mean absolute error and $R^2$ ([Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/), [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). A classifier gives a class, so each answer is either right or wrong, and "how far off" has no meaning. It can also be wrong in two ways that usually cost different amounts: it can call a healthy patient sick, or send a sick patient home. So a classifier is judged by counting its answers of each kind. The counts say how often the model is right, which mistakes it makes, and how well it finds the cases it is looking for. They are counted on test rows that the model never saw in training ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
+A regression model predicts a number, and you score it by how far that number lands from the true one: mean squared error, mean absolute error, $R^2$ ([scoring a regression network](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/), and the [same scores in the ML course](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)). A classifier gives a class. Each answer is right or wrong, and "how far off" has no meaning for a class.
 
-## Ten points and a boundary
+There are two ways to be wrong, and they usually cost different amounts. A healthy patient called sick gets unnecessary tests and worry. A sick patient sent home may not be found until the disease is harder to treat. So two questions matter: how many answers are right, and which mistakes does the model make, and how often?
+
+The answer starts by counting. You count each kind of answer the model gives on [test rows it has never seen in training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). The counts tell you how often the model is right, which mistakes it makes, and how well it finds the cases it looks for. Any settings of the model, including the threshold, are chosen on a separate validation set, not on the test rows.
+
+## Counting the four kinds of answer
+
+Take ten labelled points and a straight boundary of the kind a [single sigmoid neuron draws](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/). The triangles are [class 1, the positive class: the class the model looks for. The squares are class 0, the negative class](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/). Everything on the tinted side the model calls 1; everything on the other side it calls 0.
 
 ```figure
 tenpoints
-Triangles are class 1, squares class 0. A boundary splits the ten points, and the model calls everything on the tinted side class 1. The three outlines are on the wrong side.
+Ten points split by a straight boundary. Triangles are class 1, squares class 0. The tinted side is where the model says 1. Outlined shapes are wrong answers.
 ```
 
-The model here is a straight boundary between two classes, the kind a single sigmoid neuron draws ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Class 1 is the positive class, the class the model is looking for, and class 0 is the negative class ([From regression to classification](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/02-from-regression-to-classification/)). The triangles are the class 1 examples and the squares the class 0 examples. Before reading on, count two things in the figure: how many triangles the model rightly calls 1, and how many squares it wrongly calls 1.
+Before you read on: how many triangles are rightly called 1? How many squares are wrongly called 1?
 
-Four triangles lie on the tinted side. They are class 1 and the model says 1, so they are **true positives** (TP). One triangle lies on the other side: it is class 1 and the model says 0, a **false negative** (FN). Two squares lie on the tinted side: class 0 called 1, **false positives** (FP). The other three squares are class 0 called 0, **true negatives** (TN).
+Four triangles sit on the tinted side, so the model correctly calls them 1. Two squares also sit on the tinted side, so they are wrongly called 1. That gives four names for the four kinds of answer:
 
-The names follow one rule. The second word is what the model said, "positive" for 1 and "negative" for 0, and the first word says whether that answer was right. A false negative is a "no" that should have been a "yes".
+- **True positive (TP):** the example is 1, and the model says 1. Here 4.
+- **False negative (FN):** the example is 1, but the model says 0. Here 1.
+- **False positive (FP):** the example is 0, but the model says 1. Here 2.
+- **True negative (TN):** the example is 0, and the model says 0. Here 3.
+
+The naming rule: the second word is what the model said (positive for 1, negative for 0). The first word is whether that call was right. A false negative is a "no" that should have been a "yes."
 
 ## The confusion matrix
 
+A **confusion matrix** is a table of actual class against predicted class, with the number of examples in each cell. You [met one before with 2,500 reviews](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). Here the layout has actual class in the rows and predicted class in the columns, with class 1 first.
+
 ```figure
 matrix
-The four counts of the ten points. Correct answers lie on the diagonal from top left to bottom right; the two highlighted cells are the two kinds of mistake.
+The confusion matrix of the ten points. Diagonal cells are correct answers. The two off-diagonal cells, highlighted, are the two kinds of mistake.
 ```
 
-A **confusion matrix** is a table of the actual class against the predicted class, with the number of examples in each cell ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) met one with 2,500 reviews). Here the rows are the actual class and the columns the predicted class. Every example lands in exactly one cell, so the four counts add up to the number of examples: $4 + 1 + 2 + 3 = 10$.
+Every example falls into exactly one cell, so the four counts add to the total number of examples: $4 + 1 + 2 + 3 = 10$.
 
-The two mistakes also have names from statistics. A **Type I error** is a false positive: an alarm with nothing behind it. A **Type II error** is a false negative: a real case that was missed. [Where machine learning is used, and when to use it](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) showed both in fraud checks and spam filters.
+The diagonal from top left to bottom right holds the right answers (TP and TN). The other two cells are the mistakes. In statistics they have older names: a **Type I error** is a false positive, an alarm with nothing behind it, and a **Type II error** is a false negative, a real case missed. You saw [both in fraud checks and spam filters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/).
 
-Books and libraries do not all lay the matrix out the same way. Some put the predicted class in the rows. scikit-learn, the Python library that week 5's notebook uses, puts the actual class in the rows but lists class 0 first, so its top left cell is TN, not TP. Read the labels before reading the numbers.
+One warning: layouts differ across books and tools. Some books put predicted in the rows. scikit-learn, the Python library for machine learning, puts actual in the rows but lists class 0 first, so its top-left cell is TN, not TP. Always read the labels before the numbers.
 
 ## Four scores from four counts
 
+Each score reads certain cells of the matrix. The figure below shows which cells each one uses: filled cells are on top of the fraction, and the filled and outlined cells together form the bottom.
+
 ```figure
 cells
-Each score uses some cells of the matrix. The filled cells are on top of the fraction; the filled and outlined cells together are its bottom. Precision reads a column, recall reads a row.
+Which cells each score reads. Accuracy uses all four. Precision reads the predicted-1 column. Recall reads the actual-1 row. F1 counts TP twice. TN plays no part in precision, recall or F1.
 ```
 
-The four scores are fractions of the counts:
+**Accuracy** is the share of all answers that are right:
 
 $$
 \begin{aligned}
-\text{Accuracy} &= \frac{TP + TN}{TP + TN + FP + FN} = \frac{4 + 3}{10} = 0.70 \\[4pt]
-\text{Precision} &= \frac{TP}{TP + FP} = \frac{4}{4 + 2} = 0.667 \\[4pt]
-\text{Recall} &= \frac{TP}{TP + FN} = \frac{4}{4 + 1} = 0.8 \\[4pt]
-F_1 &= \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2 \times 0.667 \times 0.8}{0.667 + 0.8} = 0.727
+&\text{Accuracy} \\
+&\quad = \frac{TP + TN}{TP + TN + FP + FN}
 \end{aligned}
 $$
 
-**Accuracy** is the share of all answers that are right: 7 of the 10 points. It counts both kinds of mistake together, so it cannot say which kind the model makes.
+For the ten points, $7/10 = 0.70$. Seven answers right out of ten. Both kinds of mistake are rolled into one number, so accuracy alone does not tell you which kind the model makes.
 
-**Precision** is the share of the examples called positive that really are positive. The model called six points class 1, and four of them are, so when this model says "class 1" it is right two times in three. It reads the "predicted 1" column, and false positives pull it down. [Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) met precision first, for dogs among cats.
+**Precision** answers: of the examples the model called positive, how many really are?
 
-**Recall** is the share of the real positives that the model found. There are five triangles, and the model found four. It reads the "actual 1" row, and false negatives pull it down. Recall is also called **sensitivity**, mostly in medicine, and the spam filter of [Bayes' theorem worked: managers, a rash and a spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/) called it the detection rate.
+$$
+\text{Precision} = \frac{TP}{TP + FP}
+$$
 
-Precision and recall have the same top, TP, and differ in one term of the bottom: FP for precision, FN for recall. Each one watches one kind of mistake. A database query is a good comparison. Precision is the share of the returned rows that are rows you wanted; recall is the share of the rows you wanted that the query returned. A query that returns the whole table has perfect recall and poor precision.
+Six points were called 1, and four of them really are: $4/6 = 0.667$. The model is right two times in three when it says 1. Precision reads the "predicted 1" column of the matrix. False positives pull it down. You saw this earlier with [dogs picked out among cats](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
 
-In the language of probability, recall is $P(\text{says 1} \mid \text{is 1})$ and precision is $P(\text{is 1} \mid \text{says 1})$: the same cell, TP, over two different totals, which is why one reads a row and the other a column ([A noisy binary channel: total probability, and turning a condition round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/)).
+**Recall** answers: of the real positives, how many did the model find?
 
-None of precision, recall and F1 uses TN. This matters when negatives are very common. With 990 healthy patients and 10 sick ones, TN is a huge number that lifts accuracy whatever happens to the sick ten, while precision and recall look only at the cells that involve the positive class.
+$$
+\text{Recall} = \frac{TP}{TP + FN}
+$$
+
+Five triangles exist, and four were found: $4/5 = 0.8$. Recall reads the "actual 1" row of the matrix. False negatives pull it down. Recall is also called **sensitivity**, mostly in medicine; it is the same as the detection rate of a [spam filter](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/02-bayes-theorem-worked-examples/).
+
+Notice that precision and recall have the same numerator, TP. One term of the denominator differs: FP for precision, FN for recall. Each score watches one kind of mistake.
+
+A comparison that may help if you have written database queries: precision is the share of returned rows that you actually wanted. Recall is the share of the rows you wanted that came back. A query that returns the whole table has recall 1, but poor precision when most rows are unwanted.
+
+Written as conditional probabilities: recall is $P(\text{says 1} \mid \text{is 1})$ and precision is $P(\text{is 1} \mid \text{says 1})$. The bar means "given." The same cell TP sits on top, divided by [two different totals, the condition turned round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/).
+
+Neither score always has a value. Precision is undefined when nothing is called positive (the denominator $TP + FP$ is zero). Recall is undefined when the test rows hold no positive example ($TP + FN$ is zero).
+
+One thing to notice in the figure: TN appears in none of precision, recall, or F1. That matters when negatives are very common. Suppose 990 patients are healthy and 10 are sick. TN is large, and it lifts accuracy no matter what happens to the ten sick patients. Precision and recall use only the cells that involve the positive class, so they are not inflated by a large number of correctly labelled negatives.
+
+**F1 score:**
+
+$$
+F_1 = \frac{
+  2 \cdot \text{Precision} \cdot \text{Recall}
+}{
+  \text{Precision} + \text{Recall}
+}
+$$
+
+For the ten points: $F_1 = 0.727$. The next section explains where this formula comes from and why it behaves the way it does.
 
 ## F1: one number for two
 
-A model has to be compared with other models, and two numbers are awkward to compare: one model may have the higher precision and the other the higher recall. The **F1 score** combines them into one number between 0 and 1. It is the **harmonic mean** of precision and recall.
+Comparing models with two numbers is awkward. One model may have the better precision, the other the better recall. The **F1 score** combines them into a single number between 0 and 1. It is the **harmonic mean** of precision and recall.
 
-The harmonic mean of two numbers $a$ and $b$ is the reciprocal of the average of their reciprocals:
-
-$$
-H = \frac{2}{\frac{1}{a} + \frac{1}{b}} = \frac{2ab}{a + b}
-$$
-
-The familiar case is an average speed. Drive a distance at 60 km/h and come back at 40 km/h, and the average speed for the trip is the harmonic mean, 48 km/h, not 50, because more of the time is spent at the slower speed.
-
-Putting precision and recall into the first form gives F1 straight from the counts. The reciprocal of precision is $(TP + FP)/TP$ and the reciprocal of recall is $(TP + FN)/TP$, so
+The harmonic mean of two positive numbers $a$ and $b$ is the reciprocal of the average of their reciprocals:
 
 $$
-F_1 = \frac{2}{\frac{TP + FP}{TP} + \frac{TP + FN}{TP}} = \frac{2\,TP}{2\,TP + FP + FN} = \frac{8}{11} = 0.727
+H = \frac{2}{\dfrac{1}{a} + \dfrac{1}{b}}
+  = \frac{2ab}{a + b}
 $$
 
-That is the "4 x 2" in the F1 panel of the figure above.
+A familiar case: you drive the same distance out at 60 km/h and back at 40 km/h. The average speed is 48 km/h, not 50, because you spend more time at the slower speed. That is the harmonic mean at work.
+
+You can also write F1 directly from the four counts. The reciprocal of precision is $(TP + FP)/TP$, and the reciprocal of recall is $(TP + FN)/TP$ (assuming TP is above 0). Substituting:
+
+$$
+\begin{aligned}
+F_1 &= \frac{2}
+  {\dfrac{TP + FP}{TP}
+   + \dfrac{TP + FN}{TP}} \\[6pt]
+    &= \frac{2\,TP}
+  {2\,TP + FP + FN}
+\end{aligned}
+$$
+
+For the ten points: $\frac{8}{8 + 2 + 1} = \frac{8}{11} = 0.727$.
+
+The key property of the harmonic mean is that a small number has a large reciprocal, and that large reciprocal dominates the sum. So the harmonic mean stays near the smaller of the two numbers. It can never be as much as twice the smaller one.
 
 ```figure
 means
-Two pairs of scores. When precision and recall are close, F1 and the plain mean agree. When one is poor, F1 stays near it while the plain mean sits halfway.
+F1 compared with the plain mean for two pairs of scores. When the scores are close, F1 and the plain mean nearly coincide. When one score is much smaller, F1 drops close to it while the plain mean sits in the middle.
 ```
 
-A small number has a large reciprocal, and that large reciprocal dominates the sum, so the harmonic mean stays near the smaller of the two numbers. A model with precision 1.0 and recall 0.1 is right every time it says "positive", and it finds only one positive in ten. Its plain mean, 0.55, looks middling. Its F1 is $2 \times 1.0 \times 0.1 / 1.1 = 0.18$, which shows the problem. F1 is high only when both scores are high, and it reaches 1 only when there are no false positives and no false negatives. So one poor score cannot hide behind a good one, and that is why F1 is the usual single score when both kinds of mistake matter.
+For the ten points, precision is 0.667 and recall is 0.8. F1 is 0.727 and the plain mean is 0.733; they almost coincide because the two scores are not far apart.
+
+Now consider a model with precision 1.0 and recall 0.1: it is right every time it says positive, but it finds only one positive in ten. The plain mean is 0.55, sitting in the middle. F1 is $\frac{2 \times 1.0 \times 0.1}{1.1} = 0.18$, pulled close to the smaller score.
+
+F1 is high only when both precision and recall are high. F1 equals 1 only when there are no false positives and no false negatives (and at least one positive is found). When precision equals recall, F1 equals both; that happens when FP equals FN (with TP above 0). So F1 is the usual single score to report when both kinds of mistake matter.
 
 ## Why precision and recall pull against each other
 
-A logistic regression model does not give a class directly. It gives a score $\hat{y} = \sigma(z)$ between 0 and 1, the chance that the example is class 1, and a **threshold** turns the score into a class: 1 if $\hat{y}$ is at or above the threshold, 0 otherwise. So far the threshold has been 0.5 ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)), but it is a choice made after training, and it can be moved.
+A logistic regression neuron does not give a class directly. It gives a probability $\hat{y} = \sigma(z)$ between 0 and 1 ([the sigmoid and logistic regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). A **threshold** turns that probability into a class: predict 1 if $\hat{y}$ is at or above the threshold, otherwise predict 0.
 
-Give the ten points scores that match the figure at 0.5. A sigmoid neuron's score grows with how far a point lies from the boundary on the tinted side, so the scores keep the figure's order: the triangle just inside the boundary scores 0.54, the far triangles 0.76 to 0.92, the two wrong squares 0.60 and 0.66, and on the other side the square nearest the boundary 0.44, the wrong triangle 0.34, and the far squares 0.24 and 0.12. Then raise the threshold from 0.5 to 0.7. Before looking: which of the four counts can only fall, and which can only rise?
+So far we have used 0.5. But the threshold is a choice, made after training. It can be moved without training again.
+
+One patient, two thresholds: suppose $z = 0.4$, so $\hat{y} = 0.599$. At threshold 0.5, the model says class 1. At threshold 0.7, it says class 0. If the patient really is class 1, the first threshold gives a true positive and the second a false negative. One example does not settle which threshold is better; for that, you need the counts over many examples, taken on the validation set.
+
+Here are scores for the ten points, made up to fit the figure at threshold 0.5. For a single trained neuron, the score grows with distance from the boundary into the tinted side and falls on the other side.
+
+- Triangles (class 1): 0.92, 0.84, 0.76, 0.54, 0.34
+- Squares (class 0): 0.66, 0.60, 0.44, 0.24, 0.12
+
+The triangle at 0.54 is just inside the boundary; 0.34 is the one on the wrong side. The squares at 0.66 and 0.60 are the two on the wrong side; 0.44 is the nearest square on the correct side.
+
+Before looking at the figure: if you raise the threshold from 0.5 to 0.7, which counts can only fall (or stay the same), and which can only rise?
+
+Raising the threshold moves points from "says 1" to "says 0", never the other way. When a square moves out, a false positive becomes a true negative: precision goes up. When a triangle moves out, a true positive becomes a false negative: recall goes down. So TP and FP can only fall (or stay), and FN and TN can only rise (or stay).
 
 ```figure
 thresholds
-The same ten scored points at three thresholds. Raising the threshold clears the false positives and adds false negatives.
+The ten scored points at thresholds 0.3, 0.5 and 0.7. Points at or above the threshold are on the tinted side. Outlines are wrong answers. Precision and recall are shown for each.
 ```
 
-Raising the threshold moves points from "says 1" to "says 0", and nothing moves the other way. A square that moves stops being a false positive and becomes a true negative, which lifts precision. A triangle that moves stops being a true positive and becomes a false negative, which lowers recall. Lowering the threshold does the reverse.
+| Threshold | TP | FP | FN | TN |
+| --- | --- | --- | --- | --- |
+| 0.3 | 5 | 3 | 0 | 2 |
+| 0.5 | 4 | 2 | 1 | 3 |
+| 0.7 | 3 | 0 | 2 | 5 |
 
-| Threshold | TP | FP | FN | TN | Precision | Recall |
-| --- | --- | --- | --- | --- | --- | --- |
-| 0.3 | 5 | 3 | 0 | 2 | 0.625 | 1.0 |
-| 0.5 | 4 | 2 | 1 | 3 | 0.667 | 0.8 |
-| 0.7 | 3 | 0 | 2 | 5 | 1.0 | 0.6 |
+The scores at each threshold, with P for precision and R for recall, as in the figure:
 
-Recall can only fall or stay the same as the threshold rises, because TP can only shrink while TP + FN, the number of real positives, stays at 5. Precision usually rises, but not at every step: when a triangle leaves the "says 1" side before the next square does, precision dips (one of the questions at the end finds such a threshold). F1 is 0.769, 0.727 and 0.75 at the three thresholds, and accuracy 0.7, 0.7 and 0.8.
+| At | P | R | F1 |
+| --- | --- | --- | --- |
+| 0.3 | 0.625 | 1.0 | 0.769 |
+| 0.5 | 0.667 | 0.8 | 0.727 |
+| 0.7 | 1.0 | 0.6 | 0.75 |
 
-This is the **precision-recall trade-off**: for one trained model, moving the threshold usually trades one score for the other. Recall can rise only when the threshold falls, and here no threshold gives both their best values. Turning false positives into true negatives usually turns some true positives into false negatives as well, because the two classes' scores overlap. Raising both across the board needs a better model, one whose scores keep the classes further apart.
+Accuracy is 0.7 at thresholds 0.3 and 0.5, and 0.8 at 0.7.
 
-The demo holds the same ten points. Before dragging, guess the lowest threshold at which precision reaches 1.0, and the highest at which recall is still 1.0.
+As the threshold rises, recall falls or stays the same, but never rises. The reason: TP can only shrink, and $TP + FN$ is the number of real positives, which is fixed at 5. Precision usually rises, but not necessarily at every step: if a triangle leaves the "says 1" side before the next square does, precision can dip. (One of the exercises at the end finds such a threshold.)
+
+This is the **precision-recall trade-off**: for one trained model, moving the threshold usually trades one score for the other. Recall can only rise when the threshold falls.
+
+The root cause is that the scores of the two classes overlap. Here the triangles at 0.34 and 0.54 lie below the squares at 0.60 and 0.66. No single threshold can separate them perfectly, so no threshold gives precision 1.0 and recall 1.0 together. If the scores did not overlap, a threshold between the two groups would make no mistake at all. Getting both scores better across the board requires a better model, one whose scores keep the two classes further apart.
+
+The demo below places the same ten points on a score line with a slider for the threshold. As you drag, the confusion matrix and all four scores update. It starts at 0.50 and moves in steps of 0.02.
+
+Before trying it, guess: what is the lowest threshold that gives precision 1.0? What is the highest threshold where recall is still 1.0?
 
 ```js canvas title="Move the threshold" size=340x320 hide-code
 // Ten scored points and a threshold. Each point has a score from 0 to 1,
@@ -283,56 +363,132 @@ addListener(canvas, 'touchcancel', release); // the system took the touch away
 draw();
 ```
 
-Recall stays at 1.0 until the threshold passes the lowest triangle, at 0.34. Precision reaches 1.0 once the threshold passes the highest square, at 0.66, so it needs a threshold of 0.68 or more. No threshold gives both: the triangles at 0.34 and 0.54 lie below the squares at 0.60 and 0.66.
+Recall stays at 1.0 up to threshold 0.34, because a score equal to the threshold still counts as class 1. Precision reaches 1.0 from 0.68 onward, the first step above the highest square score of 0.66. No threshold gives both. Above 0.92, nothing is called 1, and precision has no value (the demo shows "no 1s").
 
 ## Which mistake costs more
 
-Which score to watch depends on the problem, and on which mistake costs more there.
+The score you watch depends on the problem: which mistake costs more there. Not every score is needed for every model.
 
-| Problem | The worse mistake | Watch |
+| Problem | Worse mistake | Watch |
 | --- | --- | --- |
-| Diagnosing cancer | FN: a sick patient told they are well | recall |
-| Flagging cheating in an exam | FP: an honest student accused | precision |
-| Spam filter | FP: a real email sent to spam | precision |
+| Cancer diagnosis | FN: sick patient missed | recall |
+| Flagging exam cheating | FP: honest student accused | precision |
+| Spam filter | FP: real email in spam | precision |
 
-In medical diagnosis false negatives are the ones to keep down. A healthy person wrongly told they may have cancer faces further tests, cost and worry, but those tests clear them. A sick person sent home may not be found until the disease is harder to treat. So recall counts more, and the threshold is set low, as for the X-rays in [Where machine learning is used, and when to use it](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/).
+For diagnosis: a healthy person told they may have cancer gets more tests, cost, and worry, but the tests clear them. A sick person sent home may not be found until the disease is harder to treat. So recall counts more, and the threshold is [set low](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/).
 
-A system that flags cheating must keep false positives down, because nobody should be punished unless it is certain that they cheated. Precision counts more. A spam filter is the same: a spam mail that reaches the inbox costs one click, while a real mail lost in the spam folder may never be read.
+For flagging cheating: nobody should be punished unless it is certain. False positives must be kept down. Precision counts more, and the threshold is set high.
 
-Accuracy is a fair score when the classes are about equally common. When one class is rare, it says little on its own. If 95 percent of the examples are negative, a model that always says "negative" is 95 percent accurate and finds no positive at all ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). F1 suits the cases where both kinds of mistake matter, and with the rare class as the positive class it is the usual choice when the classes are imbalanced, because it leaves the large TN count out. Scores for more than two classes come in [Scoring a multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/).
+For a spam filter: a spam message in the inbox costs one click to delete. A real email in the spam folder may never be read. Precision matters more here too.
+
+When both mistakes matter roughly equally, F1 is the score to use.
+
+## When accuracy misleads: a screening test
+
+Accuracy is a fair score when the classes are about equally common and the two mistakes cost about the same. When one class is rare, accuracy says little on its own. A model that always says "negative" on a dataset where [95 percent of the examples are negative has accuracy 0.95, yet it finds no positive at all](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/).
+
+Here is a worked example with made-up counts. Suppose 2,000 people are screened for a disease. 100 have it; 1,900 are healthy. Sick is the positive class. At threshold 0.5, the model gives: TP = 85, FN = 15, FP = 190, TN = 1,710.
+
+A quick check: $85 + 15 = 100$ sick, and $190 + 1710 = 1900$ healthy. The counts add up.
+
+Before computing: what is the accuracy of this model? And what is the accuracy of a model that calls everyone healthy? Which model is better?
+
+The accuracy of the screening test:
+
+$$
+\frac{85 + 1710}{2000}
+  = \frac{1795}{2000} = 0.8975
+$$
+
+The model that calls everyone healthy is right on the 1,900 healthy people and wrong on the 100 sick ones: accuracy $1900/2000 = 0.95$. That is higher. But its recall is $0/100 = 0$: it finds nobody. Its precision has no value, because nobody is called sick.
+
+The reason accuracy is misleading here: 95 percent of the people are healthy, so accuracy mostly reflects how well the healthy majority was labelled. The 190 false alarms cost more accuracy than the 85 found cases bring in.
+
+The screening test: recall is $85/100 = 0.85$, finding 85 of the 100 sick people. Precision is $85/275 = 0.309$, so about 3 in 10 alarms are real. F1 is $170/375 = 0.453$. The test with the lower accuracy is the useful one. The alarms lead to a second, more precise test.
+
+Now lower the threshold of the same test from 0.5 to 0.3. More people are called sick. The counts, again made up, become: TP = 94, FN = 6, FP = 380, TN = 1,520.
+
+| Threshold | 0.5 | 0.3 |
+| --- | --- | --- |
+| FN, sick missed | 15 | 6 |
+| FP, false alarms | 190 | 380 |
+| Recall | 0.85 | 0.94 |
+| Precision | 0.309 | 0.198 |
+| Accuracy | 0.8975 | 0.807 |
+
+Nine fewer sick people are missed, but 190 more false alarms are raised. Accuracy fell. Yet for a serious disease with a cheap, safe second test, the lower threshold can be the better choice.
+
+A set of steps that works for any two-class table: decide which class is positive. Read the four counts and check they add to the total. Compute the scores. Find the accuracy of always giving the common class. Then ask which mistake costs more in this problem, and watch the score that tracks it.
+
+When classes are imbalanced, F1 computed with the rare class as the positive class is a usual choice, because it leaves the large TN out. If you accidentally make the common class the positive one, F1 is usually high and can hide the same failure that accuracy hides.
+
+False positive rate, putting explicit costs on the mistakes, choosing between two models, and extending all of this to more than two classes come in [week 5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/06-scoring-a-multi-class-model/).
 
 ## Data leakage
 
-**Data leakage** is information reaching training that the model will not have when it is used ([A score that is too good: data leakage](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/#a-score-that-is-too-good-data-leakage)). It matters for a classifier exactly as for a regression model. A common case is fitting a scaler on all the rows before splitting them into training and test rows: the mean and spread used to scale the training rows then carry information from the test rows. The scores above can then come out better on those test rows than they will on new data. The fix is to split first, fit the scaler on the training rows only, and apply it unchanged to the test rows, as week 5's breast cancer notebook does ([Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/)).
+**Data leakage** means that information reaches training that the model will not have when it is used. You saw an example with [a column that leaked the answer](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/06-what-the-session-did-not-reach/). It matters for a classifier as much as for a regression model.
+
+A common case: a scaler (which centres and scales the features) is fitted on all the rows before the split into training and test. The mean and spread used on the training rows then carry information from the test rows. The effect is that scores can come out better on those test rows than on truly new data (often a small effect for a scaler, but the principle matters).
+
+The fix: split first. Fit the scaler on the training rows only. Apply it unchanged to the test rows, as the [breast cancer notebook of week 5](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) does.
+
+Choosing the threshold on the test rows has the same effect: the score then flatters the chosen threshold. Choose the threshold on validation rows, and score once on test rows.
+
+## Symbols
+
+| Symbol | Meaning |
+| --- | --- |
+| $TP$, $FN$ | "true positives", "false negatives": of the examples that are 1, those called 1 and those called 0 |
+| $FP$, $TN$ | "false positives", "true negatives": of the examples that are 0, those called 1 and those called 0 |
+| $F_1$ | "F one": harmonic mean of precision and recall |
+| $H$ | "H": harmonic mean of two numbers $a$ and $b$ |
+| $z$ | "z": the neuron's weighted sum |
+| $\hat{y}$ | "y hat": the neuron's output $\sigma(z)$, probability of class 1 |
+| $\sigma$ | "sigma": the sigmoid |
+| $P(A \mid B)$ | "P of A given B": probability of $A$ when $B$ is known |
 
 ## What to remember
 
-- A classifier's answers fall into four cells: TP, FN, FP and TN. In each name the second word is what the model said, and the first says whether it was right.
-- In a confusion matrix laid out with actual rows and predicted columns, the diagonal holds the right answers. A false positive is a Type I error, a false negative a Type II error.
-- Accuracy is $(TP + TN)/\text{all}$. Precision is $TP/(TP + FP)$: of the examples called positive, the share that are. Recall (sensitivity) is $TP/(TP + FN)$: of the real positives, the share found.
-- F1 is the harmonic mean of precision and recall, $2\,TP/(2\,TP + FP + FN)$. It stays near the smaller of the two.
-- Raising the threshold turns false positives into true negatives and true positives into false negatives: precision usually rises and recall falls. For one model, that is the precision-recall trade-off.
-- Watch recall when a missed case is costly (diagnosis), precision when a false alarm is costly (accusations, spam). Accuracy is fair only when the classes are balanced.
-- Fit every preprocessing step on the training rows only, or the test scores look better than they are.
+- Four cells: TP, FN, FP, TN. The second word is what the model said, the first is whether it was right.
+- Rows actual, columns predicted: the diagonal is right. FP = Type I error, FN = Type II error.
+- Accuracy is $(TP + TN)/\text{all}$. Precision is $TP/(TP + FP)$. Recall (sensitivity) is $TP/(TP + FN)$.
+- F1 is $2\,TP/(2\,TP + FP + FN)$, a harmonic mean that stays near the smaller score.
+- Threshold up: some FP can become TN and some TP can become FN. Precision usually rises, recall falls or stays. Threshold down: the reverse.
+- Watch recall when a missed case is costly. Watch precision when a false alarm is.
+- Rare positive class: compare accuracy with always giving the common class.
+- Fit preprocessing on training rows only.
 
 ## Test yourself
 
-1. Eight test examples give these pairs of (true class, predicted class): (1, 1), (1, 1), (1, 0), (1, 1), (0, 0), (0, 0), (0, 1), (0, 0). Count TP, TN, FP and FN, and work out accuracy, precision, recall and F1.
-2. In the ten scored points above, set the threshold to 0.4. Give the four counts, precision, recall, F1 and accuracy. Did precision rise or fall compared with a threshold of 0.3, and why?
-3. Of 1,000 patients, 50 are sick. A model calls 80 patients sick, and 40 of them are. Work out precision, recall and F1 with "sick" as the positive class, then again with "healthy" as the positive class. Which F1 shows how well the model finds the sick?
-4. For each case, say whether precision or recall should count more, and why: (a) a test that screens donated blood for a virus before it is used; (b) a filter that deletes, without review, comments it judges abusive.
-5. A logistic regression model gives $z = -0.1$ for a patient. Work out $\hat{y}$ ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)). Which class does a threshold of 0.5 give, and which does a threshold of 0.4 give?
-6. Draw a confusion matrix from memory, with actual rows and predicted columns. Name the four cells, mark the Type I and Type II errors, and shade the row that recall reads and the column that precision reads.
+1. Eight test examples, as (true, predicted): (1, 1), (1, 1), (1, 0), (1, 1), (0, 0), (0, 0), (0, 1), (0, 0). Find TP, TN, FP, FN, then accuracy, precision, recall and F1.
+
+2. Using the ten scored points from this post, set the threshold to 0.4. Find the counts, precision, recall, F1 and accuracy. Did precision go up or down compared with threshold 0.3? Why?
+
+3. 1,000 patients, 50 sick. The model calls 80 of them sick; 40 of those 80 are really sick. Compute precision, recall and F1 with sick as the positive class, then again with healthy as the positive class. Which F1 shows how well the sick are found?
+
+4. Which matters more, precision or recall, and why: (a) donated blood screened for a virus before use, (b) a filter that deletes, without review, comments it judges abusive.
+
+5. A patient is really class 1, and the neuron computes $z = -0.1$. What is [$\hat{y}$](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/)? What class does the model give at threshold 0.5, and at 0.4? Name each outcome. Which count can grow over all patients when the threshold is lowered?
+
+6. Draw the confusion matrix from memory: rows actual, columns predicted, class 1 first. Name the four cells. Mark which is a Type I error and which is Type II. Which row does recall read? Which column does precision read?
+
+7. 800 light bulbs checked, 40 faulty. Faulty is the positive class. TP = 30, FN = 10, FP = 50, TN = 710. (a) What is the accuracy, and what is the accuracy of a checker that calls every bulb fine? (b) Precision, recall, F1? (c) If the threshold is lowered from 0.5 to 0.3, what can happen to FP, FN, and recall? (d) A faulty bulb can start a fire; a good bulb thrown away costs little. Which score matters more, and which way should the threshold move?
 
 > **Answers.**
 >
-> 1. TP = 3, TN = 3, FP = 1, FN = 1. Accuracy $6/8 = 0.75$, precision $3/4 = 0.75$, recall $3/4 = 0.75$, and F1 $= 2 \times 3 / (6 + 1 + 1) = 0.75$. When precision equals recall, F1 equals both.
-> 2. At 0.4 the "says 1" side holds the four triangles from 0.54 up and the three squares at 0.44, 0.60 and 0.66. TP = 4, FP = 3, FN = 1, TN = 2. Precision $4/7 = 0.571$, recall $4/5 = 0.8$, F1 $= 8/(8 + 3 + 1) = 0.667$, accuracy $6/10 = 0.6$. Precision fell from 0.625: raising the threshold from 0.3 to 0.4 moved the triangle at 0.34 out of "says 1" (a true positive lost) and no square, since the lowest square still called 1 is at 0.44.
-> 3. Sick as positive: TP = 40, FP = 40, FN = 10, TN = 910. Precision $40/80 = 0.5$, recall $40/50 = 0.8$, F1 $= 80/(80 + 40 + 10) = 0.615$. Healthy as positive: TP = 910, FP = 10, FN = 40, TN = 40. Precision $910/920 = 0.989$, recall $910/950 = 0.958$, F1 $= 1820/(1820 + 10 + 40) = 0.973$. The first F1 shows it: half the patients it calls sick are well, and it misses one sick patient in five. With the common class as the positive class, F1 is high and hides that, as accuracy (0.95 either way) does.
-> 4. (a) Recall. Infected blood that passes the test reaches a patient, while a clean sample wrongly flagged is only thrown away or tested again. (b) Precision. A false positive deletes a harmless comment with nobody to put it back; an abusive comment that gets through can still be reported.
-> 5. $\hat{y} = \sigma(-0.1) = 1/(1 + e^{0.1}) = 0.475$. At 0.5 the class is 0; at 0.4 it is 1. Lowering the threshold turns this "no" into a "yes", which is how a lower threshold raises recall.
-> 6. Top row, actual 1: TP then FN. Bottom row, actual 0: FP then TN. FP is the Type I error and FN the Type II error. Recall reads the top row (TP and FN); precision reads the left column (TP and FP).
-
+> 1. TP = 3, TN = 3, FP = 1, FN = 1. Accuracy $6/8 = 0.75$. Precision $3/4 = 0.75$. Recall $3/4 = 0.75$. F1 $6/8 = 0.75$. Precision equals recall, so F1 equals both.
+>
+> 2. At threshold 0.4, everything with a score of 0.40 or above is called 1. Triangles called 1: 0.92, 0.84, 0.76, 0.54 (four). Squares called 1: 0.44, 0.60, 0.66 (three). TP = 4, FP = 3, FN = 1, TN = 2. Precision $4/7 = 0.571$. Recall $4/5 = 0.8$. F1 $8/12 = 0.667$. Accuracy $6/10 = 0.6$. Precision fell from 0.625: going from threshold 0.3 to 0.4, the triangle at 0.34 left the "says 1" side, but no square did.
+>
+> 3. Sick as positive: TP = 40, FP = 40, FN = 10, TN = 910. Precision $40/80 = 0.5$. Recall $40/50 = 0.8$. F1 $80/130 = 0.615$. Healthy as positive: TP = 910, FP = 10, FN = 40, TN = 40. Precision $910/920 = 0.989$. Recall $910/950 = 0.958$. F1 $1820/1870 = 0.973$. The first F1 shows how well the sick are found: half of those called sick are well, and one sick patient in five is missed. With the common class as positive, F1 hides that, just as accuracy does (0.95 either way).
+>
+> 4. (a) Recall. Missed infected blood reaches a patient; a clean sample wrongly flagged is thrown away or tested again. (b) Precision. A false positive deletes a harmless comment with nobody to put it back; a missed abusive comment can still be reported.
+>
+> 5. $\hat{y} = 1/(1 + e^{0.1}) = 0.475$. At threshold 0.5: class 0, a false negative. At threshold 0.4: class 1, a true positive. Lowering the threshold: recall can rise (more true positives), and false positives can grow.
+>
+> 6. Top row (actual 1): TP, FN. Bottom row (actual 0): FP, TN. FP is the Type I error. FN is the Type II error. Recall reads the top row (TP and FN). Precision reads the left column (TP and FP).
+>
+> 7. (a) Accuracy $740/800 = 0.925$. A checker that calls every bulb fine: $760/800 = 0.95$, finding no faulty bulb. (b) Precision $30/80 = 0.375$. Recall $30/40 = 0.75$. F1 $60/120 = 0.5$. (c) FP can rise or stay the same. FN can fall or stay the same. Recall can rise or stay the same. (d) Recall, because a missed faulty bulb can cause a fire. Move the threshold down.
 
 ## Figures
 
