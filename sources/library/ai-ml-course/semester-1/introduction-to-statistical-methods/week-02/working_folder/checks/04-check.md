@@ -1,6 +1,6 @@
-# Check of 04-experiments-sample-spaces-and-events.md
+# Check of 05-experiments-sample-spaces-and-events.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events.md`.
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events.md`.
 Plan: topic-map.md, section 04. Sources read: transcript 01:02:37 to 01:12:31 and 01:17:17 to
 01:19:42, slides 22 to 30, the writer brief, the voice sample (week 1 post 05), and the
 headings and opening lines of posts 05, 06 and 07.

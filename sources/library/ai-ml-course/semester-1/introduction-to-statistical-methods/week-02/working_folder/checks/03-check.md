@@ -1,7 +1,7 @@
-# Check of 03-box-plots-and-outliers.md
+# Check of 04-box-plots-and-outliers.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-box-plots-and-outliers.md`
-Checked against: topic map section "03-box-plots-and-outliers.md", transcript 00:31:02 to
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers.md`
+Checked against: topic map section "04-box-plots-and-outliers.md", transcript 00:31:02 to
 01:02:49, slides 13 to 21, post 02 of the week, `ml/week-03/04-finding-outliers`, and the
 week 1 sample post 05. Every number was recomputed in Python (script in the checker's
 scratchpad, `w2-check03/calc.py`).

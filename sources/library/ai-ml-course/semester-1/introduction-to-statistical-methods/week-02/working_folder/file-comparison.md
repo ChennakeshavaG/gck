@@ -13,7 +13,7 @@ gaps are in week 1's `file-comparison.md`.
 
 - **P39 to P41, counting. `must`.** In no post. Week 5's page says past papers ask it and that
   class will teach it, week 3's deck lists it under its formulas (P60), and week 6's lecture
-  uses nCx for the binomial. New post `week-02/08-counting-permutations-and-combinations.md`.
+  uses nCx for the binomial. New post `week-02/09-counting-permutations-and-combinations.md`.
   - n! = n(n - 1)...1 = n x (n - 1)!, and 0! = 1.
   - Order matters: nPr = n! / (n - r)!. Order does not: nCr = n! / (r! (n - r)!), so
     nPr = r! x nCr.

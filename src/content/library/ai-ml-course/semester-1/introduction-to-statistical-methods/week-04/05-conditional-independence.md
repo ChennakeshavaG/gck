@@ -71,7 +71,7 @@ How strongly rain and thunder go together depends on the weather; the conditiona
 
 ## Independent and conditionally independent are different
 
-Neither implies the other. Rain and thunder are dependent, yet conditionally independent given lightning. The reverse also happens. Toss two fair coins, and let $A$ be "the first is heads", $B$ "the second is heads" and $C$ "the two landed the same way". $A$ and $B$ are independent, $P(B \mid A) = \frac{1}{2} = P(B)$ ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/)). Given $C$, the first coin fixes the second:
+Neither implies the other. Rain and thunder are dependent, yet conditionally independent given lightning. The reverse also happens. Toss two fair coins, and let $A$ be "the first is heads", $B$ "the second is heads" and $C$ "the two landed the same way". $A$ and $B$ are independent, $P(B \mid A) = \frac{1}{2} = P(B)$ ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)). Given $C$, the first coin fixes the second:
 
 $$
 \begin{aligned}

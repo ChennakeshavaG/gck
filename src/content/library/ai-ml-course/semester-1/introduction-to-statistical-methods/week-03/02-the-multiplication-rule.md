@@ -6,7 +6,7 @@ description: "The chance that several events all happen is a chain of shares: th
 
 In [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), the chance of a whole table of IID rows (independent and identically distributed) is the product of the rows' chances, and rows that depend on one another would need factors such as the chance of row 2 given row 1. The multiplication rule says what those factors are, for any events: it gives the chance that several events all happen as a product of conditional probabilities, and it holds whether the events depend on one another or not.
 
-The words come from earlier posts. The sample space $S$ is the set of all possible outcomes, an event is a set of outcomes, and the intersection $A \cap B$ holds the outcomes in both $A$ and $B$ ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/)). The conditional probability $P(B \mid A)$, read "B given A", is the chance of $B$ once $A$ is known to have happened: the share of $A$ that is also in $B$, $P(A \cap B) / P(A)$ ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)).
+The words come from earlier posts. The sample space $S$ is the set of all possible outcomes, an event is a set of outcomes, and the intersection $A \cap B$ holds the outcomes in both $A$ and $B$ ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). The conditional probability $P(B \mid A)$, read "B given A", is the chance of $B$ once $A$ is known to have happened: the share of $A$ that is also in $B$, $P(A \cap B) / P(A)$ ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)).
 
 ## From two events to three
 
@@ -119,7 +119,7 @@ The rule is also called the **chain rule of probability**, after the chain of fa
 
 ## When the events are independent
 
-Two events are independent when one happening leaves the chance of the other as it was, which the test $P(A \cap B) = P(A)\,P(B)$ decides ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/)). For mutually independent events (defined below) every condition in the rule drops out: $P(B \mid A)$ is $P(B)$, $P(C \mid A \cap B)$ is $P(C)$, and the rule becomes a plain product,
+Two events are independent when one happening leaves the chance of the other as it was, which the test $P(A \cap B) = P(A)\,P(B)$ decides ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)). For mutually independent events (defined below) every condition in the rule drops out: $P(B \mid A)$ is $P(B)$, $P(C \mid A \cap B)$ is $P(C)$, and the rule becomes a plain product,
 
 $$
 \begin{aligned}
@@ -236,7 +236,7 @@ which is the two-event rule with $E$ added to every condition, needing $P(A \cap
 1. $P(A) = 0.5$, $P(B \mid A) = 0.6$ and $P(C \mid A \cap B) = 0.3$. Find $P(A \cap B \cap C)$.
 2. Three cards are drawn from a deck of 52 without putting any back. Find the chance that all three are hearts, as a fraction and to four decimal places.
 3. Find the error: "$A$, $B$ and $C$ are independent in pairs, so $P(C \mid A \cap B)$ is $P(C)$, and the chance of all three is the product $P(A)\,P(B)\,P(C)$."
-4. Two cards are drawn as in the worked example, but the first is put back and the deck shuffled before the second draw. Find the chance of two aces, and use the product test of [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) to say whether the two draws are independent.
+4. Two cards are drawn as in the worked example, but the first is put back and the deck shuffled before the second draw. Find the chance of two aces, and use the product test of [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) to say whether the two draws are independent.
 5. Draw three overlapping circles in a frame from memory. In three copies, fill the region that each factor of the rule keeps, and write the two fractions whose cancellation proves the rule.
 
 > **Answers.**

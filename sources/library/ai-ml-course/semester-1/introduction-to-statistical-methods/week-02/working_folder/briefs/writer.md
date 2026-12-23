@@ -91,12 +91,12 @@ may fail on links to posts not finished yet: that is expected, say so in your re
 do not remove the links.
 
 - `01-range-variance-and-standard-deviation`: range, deviation, sum of squares, variance, standard deviation, population against sample
-- `02-quartiles-and-the-five-point-summary`: quartiles by position, interpolation, the five point summary, interquartile range, quartile deviation
-- `03-box-plots-and-outliers`: the box and whisker plot, fences, outliers and major outliers, a worked problem
-- `04-experiments-sample-spaces-and-events`: random experiment, sample space, event, complement, union, intersection, mutually exclusive events
-- `05-three-definitions-of-probability`: classical, empirical and axiomatic probability, the law of large numbers, the addition rule, the complement rule
-- `06-probability-worked-examples`: five worked problems using the axioms and the addition rule
-- `07-independent-and-dependent-events`: independent and dependent events, and how they differ from mutually exclusive ones
+- `03-quartiles-and-the-five-point-summary`: quartiles by position, interpolation, the five point summary, interquartile range, quartile deviation
+- `04-box-plots-and-outliers`: the box and whisker plot, fences, outliers and major outliers, a worked problem
+- `05-experiments-sample-spaces-and-events`: random experiment, sample space, event, complement, union, intersection, mutually exclusive events
+- `06-three-definitions-of-probability`: classical, empirical and axiomatic probability, the law of large numbers, the addition rule, the complement rule
+- `07-probability-worked-examples`: five worked problems using the axioms and the addition rule
+- `08-independent-and-dependent-events`: independent and dependent events, and how they differ from mutually exclusive ones
 
 Week 1 posts of this subject are at `/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/<file>/`:
 `01-types-of-data-and-levels-of-measurement`, `02-the-mean`, `03-the-mode`, `04-the-median`,

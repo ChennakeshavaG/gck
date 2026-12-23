@@ -3,7 +3,7 @@
 Checked 2026-12-20 against the working tree (diff against the last commit). Read only.
 Browser: in-app pane, 375 and 320 wide, light and dark. `npm test` not run, as asked.
 
-## Revision 1: week 2, 07-independent-and-dependent-events.md, "Try it on one die"
+## Revision 1: week 2, 08-independent-and-dependent-events.md, "Try it on one die"
 
 What holds:
 

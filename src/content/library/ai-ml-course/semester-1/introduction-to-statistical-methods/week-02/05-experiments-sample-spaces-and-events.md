@@ -4,7 +4,7 @@ date: 2026-10-31
 description: "The words probability is built on: an action whose result is not known in advance, the set of every result it can give, the events a question picks out of that set, and how to combine events with not, or and and, all drawn on one die."
 ---
 
-Machine learning describes uncertainty with probability: the IID assumption of [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) that rows are drawn independently from one distribution, talks of events and their chances, and a classifier often gives a probability for each class. Before a probability can be given, three things must be fixed: the action whose result is uncertain, the list of every result it can give, and the group of results a question asks about. The axioms of probability, mutually exclusive and independent events, and the problems later this week all use these words. [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/) then gives each group of results a number.
+Machine learning describes uncertainty with probability: the IID assumption of [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) that rows are drawn independently from one distribution, talks of events and their chances, and a classifier often gives a probability for each class. Before a probability can be given, three things must be fixed: the action whose result is uncertain, the list of every result it can give, and the group of results a question asks about. The axioms of probability, mutually exclusive and independent events, and the problems later this week all use these words. [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) then gives each group of results a number.
 
 ## A random experiment
 
@@ -63,7 +63,7 @@ An **event** is a subset of the sample space: a set of outcomes, usually the out
 
 Before reading on: the die is thrown and shows 2. Say which of the four events in the figure occurred.
 
-An event **occurs** on a run when the outcome is one of its elements, and does not occur when it is not. With a 2, "less than 4" occurred and so did the whole of $S$; "getting 4" and the null event did not. The whole of $S$ occurs on every run and the null event on none, which is why [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/) gives them probabilities 1 and 0. One throw has one outcome, yet many events occur at once: the same 2 makes "less than 4", "even" and "at most 2" occur together.
+An event **occurs** on a run when the outcome is one of its elements, and does not occur when it is not. With a 2, "less than 4" occurred and so did the whole of $S$; "getting 4" and the null event did not. The whole of $S$ occurs on every run and the null event on none, which is why [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) gives them probabilities 1 and 0. One throw has one outcome, yet many events occur at once: the same 2 makes "less than 4", "even" and "at most 2" occur together.
 
 ## The complement of an event
 
@@ -100,7 +100,7 @@ A \cap B &= \{2\}
 \end{aligned}
 $$
 
-The "or" of a union includes both: 2 is in $A \cup B$ even though it is in $A$ and in $B$. $A$ has three outcomes and $B$ has three, but $A \cup B$ has five, because the 2 would otherwise be counted twice. The addition rule of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/) , which gives the chance of $A$ or $B$, subtracts this overlap once for the same reason. The 5 is in neither event, so it lies outside both circles, in the complement of $A \cup B$.
+The "or" of a union includes both: 2 is in $A \cup B$ even though it is in $A$ and in $B$. $A$ has three outcomes and $B$ has three, but $A \cup B$ has five, because the 2 would otherwise be counted twice. The addition rule of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) , which gives the chance of $A$ or $B$, subtracts this overlap once for the same reason. The 5 is in neither event, so it lies outside both circles, in the complement of $A \cup B$.
 
 Events are sets, so these are the set operations of code. In Java, with sets `a`, `b` and `s` for $A$, $B$ and $S$, the methods `addAll`, `retainAll` and `removeAll` change the set they are called on, so each starts from a copy such as `new HashSet<>(a)`. The union is a copy of `a` with `addAll(b)`, the intersection a copy of `a` with `retainAll(b)`, and the complement a copy of `s` with `removeAll(a)`, a set difference. Tested one outcome `x` at a time, with `inA` for `a.contains(x)` and `inB` for `b.contains(x)`, they are `inA || inB`, `inA && inB` and `!inA`.
 
@@ -123,7 +123,7 @@ Then when one of them occurs, the other cannot. Heads and tails on one toss of a
 
 The second and third pairs each cover the whole die between them, and neither pair is mutually exclusive. Covering $S$ and sharing nothing are separate properties, and only the second decides the question. An event and its complement have both: $A \cap A^c = \varnothing$ and $A \cup A^c = S$. More than two events are mutually exclusive when every pair of them is, so that at most one of them can occur on a run.
 
-Being mutually exclusive depends only on which outcomes the events contain; no probability is needed to decide it. [Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) is about a different property, which depends on probabilities and is often confused with this one.
+Being mutually exclusive depends only on which outcomes the events contain; no probability is needed to decide it. [Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) is about a different property, which depends on probabilities and is often confused with this one.
 
 ## Build two events
 

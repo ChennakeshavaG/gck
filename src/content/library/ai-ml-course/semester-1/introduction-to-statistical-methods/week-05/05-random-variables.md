@@ -4,7 +4,7 @@ date: 2026-11-28
 description: "What a random variable is: a rule that gives each outcome of a random experiment exactly one number. Worked on a die, a coin and two dice, with discrete and continuous random variables, and how a random variable differs from its probability distribution."
 ---
 
-Probability so far has been given to events, which are sets of outcomes such as "an even face" or "a sum above 8" ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/)). The statistics of weeks 1 and 2 works with numbers: a mean, a spread and a shape need values on an axis. A **random variable** joins the two. It gives each outcome of a random experiment a number, so the probabilities of the outcomes become probabilities of numbers, which can be drawn as bars, averaged and compared. Machine learning relies on the idea throughout: each column of a data set holds the values of one random variable, and the statement that the rows come from one distribution, in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), is a statement about random variables. Probability distributions, the subject of [the next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/), start here.
+Probability so far has been given to events, which are sets of outcomes such as "an even face" or "a sum above 8" ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). The statistics of weeks 1 and 2 works with numbers: a mean, a spread and a shape need values on an axis. A **random variable** joins the two. It gives each outcome of a random experiment a number, so the probabilities of the outcomes become probabilities of numbers, which can be drawn as bars, averaged and compared. Machine learning relies on the idea throughout: each column of a data set holds the values of one random variable, and the statement that the rows come from one distribution, in [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), is a statement about random variables. Probability distributions, the subject of [the next post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/06-probability-distributions-and-expected-value/), start here.
 
 ## A number for every outcome
 
@@ -42,7 +42,7 @@ Before reading on, count the outcomes when two dice are thrown, and so how many 
 
 Each of the 6 faces of the first die can come with each of the 6 faces of the second, so there are $6 \times 6 = 36$ outcomes. Counting with powers of 2 fits coins, which have two outcomes each: $n$ coins give $2^n$ outcomes. A die has six faces, so $n$ dice give $6^n$, and two dice give $6^2 = 36$.
 
-The order of the dice matters. In $(1, 2)$ the first die shows 1 and the second shows 2; in $(2, 1)$ it is the other way round. They are two outcomes, as in the grid of [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples/), and a random variable that numbers the pairs gives them two numbers.
+The order of the dice matters. In $(1, 2)$ the first die shows 1 and the second shows 2; in $(2, 1)$ it is the other way round. They are two outcomes, as in the grid of [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/), and a random variable that numbers the pairs gives them two numbers.
 
 The pairs can be numbered in any order. Going through them by their sum, and within one sum by the first die, gives $(1, 1)$ the number 1, then $(1, 2)$ 2, $(2, 1)$ 3, $(1, 3)$ 4, $(2, 2)$ 5, $(3, 1)$ 6, and so on until $(6, 6)$ gets 36. The numbers need not start at 1. They could run from 100 to 135: any assignment of one number to each outcome is a random variable, and these numbers are only names.
 
@@ -53,7 +53,7 @@ A numbering of the pairs carries no meaning about the dice. The useful random va
 - the number of sixes, 0, 1 or 2;
 - the face of the first die, from 1 to 6.
 
-Each is a different function on the same 36 outcomes, and in each, several outcomes share a value: six pairs have the sum 7. The three phone calls of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/) are another case. Recording how many of the three were voice calls turns the eight outcomes into the values 0 to 3, which is a random variable on that sample space.
+Each is a different function on the same 36 outcomes, and in each, several outcomes share a value: six pairs have the sum 7. The three phone calls of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) are another case. Recording how many of the three were voice calls turns the eight outcomes into the values 0 to 3, which is a random variable on that sample space.
 
 ## Discrete and continuous
 
@@ -119,7 +119,7 @@ The coin works the same way. If tails is given 1 and heads 0, $P(X = 1)$ is the 
 
 ## The sum of two dice
 
-The sum of the two faces was met as a random variable, without the name, in Example 2 of [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples/). There $X$ already stood for the sum, and $P(X = 2) = \frac{1}{36}$ was found by counting cells. Its eleven probabilities, drawn there as bars, were the distribution of a random variable. The figure below redraws that post's grid and bars.
+The sum of the two faces was met as a random variable, without the name, in Example 2 of [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/). There $X$ already stood for the sum, and $P(X = 2) = \frac{1}{36}$ was found by counting cells. Its eleven probabilities, drawn there as bars, were the distribution of a random variable. The figure below redraws that post's grid and bars.
 
 ```figure
 sumgrid
@@ -345,7 +345,7 @@ The features $X_1, \dots, X_n$ and the class $Y$ of [Why Naive Bayes assumes con
 2. Find the error: "The sum of two dice takes 11 values, so $P(X = 4) = \frac{1}{11}$."
 3. Discrete or continuous: (a) the number of failed sign-ins to an account in an hour; (b) the time a server takes to answer one request; (c) a film's rating in half stars, from 0.5 to 5.
 4. Two dice are thrown and $X$ is the larger face. List the pairs with $X = 3$ and give $P(X = 3)$. Then give $P(X = 6)$.
-5. $Y$ is the number of sixes on two dice. Write "at least one die shows 6" as an event about $Y$ and find its probability. Compare it with question 2 of the Test yourself in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples/).
+5. $Y$ is the number of sixes on two dice. Write "at least one die shows 6" as an event about $Y$ and find its probability. Compare it with question 2 of the Test yourself in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/).
 6. Sketch the coin's random variable and its distribution from memory, as two rows, with every number written in.
 
 > **Answers.**

@@ -58,7 +58,7 @@ Before scripts run, the site shows the demo's code (the playground script hides 
 9. **Demo: the mode button stays filled after a drag.** After a bar is dragged, "driving test" (or "die") stays highlighted though the bars are no longer that distribution. Fix: set `mode = ''` inside `move`/`press` when a bar is dragged.
 10. **Demo: the E(X) line strikes through a label.** When a bar holds all the weight, the line (drawn from y = 56) runs through that bar's "1.00" label. Seen at 375. Fix: start the line at about y = 50 and draw the label on a small `OFF`-filled box, or stop the line at the bar's top minus 18.
 11. **Length.** Prose and formulas outside code come to about 3,000 words, Test yourself included. The brief aims for 2,000 to 2,500. Points 1, 2 and 5 above remove about 200 words without losing content.
-12. **Line 36, adding P(X = 1) and P(X = 2).** "These two events share no outcome, so their probabilities add" uses axiom 3 (mutually exclusive events add) one section before the axioms are named on line 62. Add "([the addition rule](…/week-02/05-three-definitions-of-probability/))" or move the sentence after "The two conditions".
+12. **Line 36, adding P(X = 1) and P(X = 2).** "These two events share no outcome, so their probabilities add" uses axiom 3 (mutually exclusive events add) one section before the axioms are named on line 62. Add "([the addition rule](…/week-02/06-three-definitions-of-probability/))" or move the sentence after "The two conditions".
 
 ## By area
 

@@ -26,7 +26,7 @@ A received 1 may be a 1 that came through or a 0 that flipped, so question (b) a
 
 ## Naming the events
 
-Each use of the channel has two parts, the signal sent and the signal received, so the sample space $S$, the set of all possible outcomes ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/)), holds four outcomes.
+Each use of the channel has two parts, the signal sent and the signal received, so the sample space $S$, the set of all possible outcomes ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)), holds four outcomes.
 
 ```figure
 outcomes
@@ -57,7 +57,7 @@ The statement is easy to misread, so write each sentence as a probability of a n
 
 In "a sent 1 is correctly received", "sent" names the condition and "received" the event whose chance is given, so the sent signal goes after the bar: $P(B \mid A) = 0.95$, the share of the sent 1s that arrive as 1s. It does not answer (b).
 
-The rows in brackets are not stated. Each follows from the row above it by the complement rule of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), $P(\bar{A}) = 1 - P(A)$, used inside a condition. Once $A$ has happened, $A$ becomes the whole sample space (the reduced sample space), and the chances given $A$ follow every rule of probability. So
+The rows in brackets are not stated. Each follows from the row above it by the complement rule of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), $P(\bar{A}) = 1 - P(A)$, used inside a condition. Once $A$ has happened, $A$ becomes the whole sample space (the reduced sample space), and the chances given $A$ follow every rule of probability. So
 
 $$
 \begin{aligned}
@@ -165,7 +165,7 @@ An alerting rule on a sign-in service is the same pair. Tests on known attacks a
 1. A 0 is received. Find the chance that a 0 was sent.
 2. A 1 is received. Find the chance that a 0 was sent, in two ways: from the table, and from the answer to part (b).
 3. Find the error: "A sent 1 arrives as 1 with probability 0.95 and a sent 0 arrives as 1 with probability 0.1. These add to 1.05, so the channel is described wrongly."
-4. Are the events $A$ (1 sent) and $B$ (1 received) independent? Use the test of [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/), and say what the answer means for the channel.
+4. Are the events $A$ (1 sent) and $B$ (1 received) independent? Use the test of [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/), and say what the answer means for the channel.
 5. A spam filter flags 90 percent of the spam it sees, and 97 percent of the emails it flags are spam. Write each number as a conditional probability, and say which is the recall and which the precision.
 6. Draw the channel's tree from memory, with a number on every branch and every leaf. Mark the leaves where a 0 is received and add them.
 

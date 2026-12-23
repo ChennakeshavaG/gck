@@ -3,7 +3,7 @@
 Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-05/05-random-variables.md`.
 Checked against the writer brief, the topic map section `## 05-random-variables.md`,
 `transcript.md` 01:33:26 to 01:48:00, `slides.md` slides 28, 29 and 31, and the linked posts
-(ism week-02/04, week-02/06, week-04/05, week-05/01, week-05/06; ml week-02/07, week-02/08).
+(ism week-02/04, week-02/06, week-04/05, week-05/01, week-05/06; ml week-02/07, week-02/09).
 Browser: own tab at 375 by 812 and 320 by 700, light and dark; `figure-geometry.js` reports
 no problems at 320 in either theme; no sideways scroll; the three `$$` formulas and the table
 fit at 320 (252 and 280 px).

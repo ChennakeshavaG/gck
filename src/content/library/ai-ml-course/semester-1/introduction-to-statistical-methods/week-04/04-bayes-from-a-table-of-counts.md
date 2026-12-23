@@ -58,7 +58,7 @@ A frequency table counts how often each value occurs ([The mean](/library/ai-ml-
 
 ## The pieces, read from the table
 
-Each probability here is an empirical one, the share of the 14 days on which something happened ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/)). The column totals give the two classes, and the row total of sunny gives $P(S)$:
+Each probability here is an empirical one, the share of the 14 days on which something happened ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)). The column totals give the two classes, and the row total of sunny gives $P(S)$:
 
 $$
 \begin{aligned}
@@ -185,7 +185,7 @@ $$
 
 Week 3 called the same events $A_i$ and $B$. The $E_i$ are the events summed over in the denominator, the ones whose probabilities are wanted, and $A$ is the event that was seen. In the formula used here the sum runs over play, so $E_1 = Y$, $E_2 = N$ and $A = S$. The three weathers are also mutually exclusive, but they would be the $E_i$ only of the reverse question, how likely each weather was given that he played.
 
-Yes and no are mutually exclusive, since on any one day he either played or did not, and between them they cover every day. That is what the law of total probability needs in the denominator. Sunny and yes are a different pair: they happened together on 3 days, so they are not mutually exclusive. They are also dependent, since $P(Y \mid S) = 0.6$ differs from $P(Y) = \frac{9}{14} \approx 0.64$, and on overcast days the link is stronger still. Being linked and being mutually exclusive are separate ideas ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/)).
+Yes and no are mutually exclusive, since on any one day he either played or did not, and between them they cover every day. That is what the law of total probability needs in the denominator. Sunny and yes are a different pair: they happened together on 3 days, so they are not mutually exclusive. They are also dependent, since $P(Y \mid S) = 0.6$ differs from $P(Y) = \frac{9}{14} \approx 0.64$, and on overcast days the link is stronger still. Being linked and being mutually exclusive are separate ideas ([Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)).
 
 The word "prior" is sometimes used loosely for all of the past data. The 14 days are the training data. As a named part of Bayes' theorem, the prior is only $P(Y)$ and $P(N)$, the chance of each class before the weather is known; the rest of the table supplies the likelihoods and the evidence.
 

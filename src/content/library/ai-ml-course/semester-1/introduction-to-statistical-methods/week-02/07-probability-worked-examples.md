@@ -6,7 +6,7 @@ description: "Five short problems solved with the three axioms, the addition rul
 
 A model that gives a probability for each class must give numbers from 0 to 1 that add up to 1 over the classes (the section [Three kinds of target](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/08-the-words-of-the-textbook/#three-kinds-of-target-a-class-a-number-a-probability) of The workflow on one example, and the words of the textbook). Those two conditions come from the axioms of probability. The five problems below use the axioms, two rules that follow from them and, for the dice, the fact that the 36 outcomes are equally likely.
 
-The rules are those of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/). The three axioms say: (1) $P(S) = 1$ for the sample space $S$; (2) $0 \le P(E) \le 1$ for every event $E$; (3) the probabilities of events with no outcome in common add. Two rules follow, and they do most of the work here:
+The rules are those of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/). The three axioms say: (1) $P(S) = 1$ for the sample space $S$; (2) $0 \le P(E) \le 1$ for every event $E$; (3) the probabilities of events with no outcome in common add. Two rules follow, and they do most of the work here:
 
 $$
 \begin{aligned}
@@ -16,7 +16,7 @@ P(A^c) &= 1 - P(A)
 \end{aligned}
 $$
 
-The first is the addition rule, for any two events $A$ and $B$. The second is the complement rule, where $A^c$ holds every outcome that is not in $A$. The words sample space, event, union ($\cup$: one or the other or both), intersection ($\cap$: both) and mutually exclusive (no outcome in common) are those of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/).
+The first is the addition rule, for any two events $A$ and $B$. The second is the complement rule, where $A^c$ holds every outcome that is not in $A$. The words sample space, event, union ($\cup$: one or the other or both), intersection ($\cap$: both) and mutually exclusive (no outcome in common) are those of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/).
 
 Each problem names its events with letters of its own, and a letter keeps its meaning only inside its problem. $S$ is the sample space in the rules above, the event of passing statistics in example 3, and the event of a cable that is too small in example 5. Each section says what its letters stand for.
 

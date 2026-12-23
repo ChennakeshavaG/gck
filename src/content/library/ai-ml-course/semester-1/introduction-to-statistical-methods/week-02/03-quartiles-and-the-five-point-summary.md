@@ -15,7 +15,7 @@ summary
 Nine values and their five point summary: minimum 11, Q1 12.5, median 16, Q3 17.5, maximum 21.
 ```
 
-A **quartile** is one of the three values that cut the sorted data into four parts with about equal counts ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). $Q_1$ is the 25 percent mark, with about a quarter of the values below it. $Q_2$ is the median, the 50 percent mark. $Q_3$ is the 75 percent mark. The quartiles are values on the scale of the data, not places in the list, so the gaps between them can differ ([The box and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-box-plots-and-outliers/) shows what that means for the box).
+A **quartile** is one of the three values that cut the sorted data into four parts with about equal counts ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). $Q_1$ is the 25 percent mark, with about a quarter of the values below it. $Q_2$ is the median, the 50 percent mark. $Q_3$ is the 75 percent mark. The quartiles are values on the scale of the data, not places in the list, so the gaps between them can differ ([The box and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/) shows what that means for the box).
 
 ## The median by its position
 
@@ -264,7 +264,7 @@ The IQR is read from the 2nd, 3rd, 7th and 8th values, so the values further out
 
 No fixed rule says which measure of spread to use; the choice follows from what each uses. The standard deviation uses every value and goes with the mean, so it suits data that is roughly symmetric with no extreme values. The IQR uses only the middle half and goes with the median, so it suits skewed data ([Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/)) and data with outliers. Response times of a web service are such data: a few slow requests pull the mean and the standard deviation up, while the median and the IQR stay with the typical requests.
 
-The quartile deviation carries the same information as the IQR, since it is the IQR halved. The IQR is the one usually reported, and it is the length of the box in a [box plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-box-plots-and-outliers/).
+The quartile deviation carries the same information as the IQR, since it is the IQR halved. The IQR is the one usually reported, and it is the length of the box in a [box plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/).
 
 ## Other rules for quartiles
 

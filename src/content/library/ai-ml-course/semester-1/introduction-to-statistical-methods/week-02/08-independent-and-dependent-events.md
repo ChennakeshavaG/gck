@@ -6,7 +6,7 @@ description: "Two events are independent when learning that one happened leaves 
 
 Many machine learning methods assume that the rows of a data set are independent: knowing the values in one row does not change the chances for any other. [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) used the idea informally, with the product rule on two dice (the chance that both happen is the product of their chances), to explain IID, short for independent and identically distributed. Here independence is defined properly, with the test that decides it, worked on one die and on two dice, and set beside mutually exclusive events, the idea it is most often mixed up with.
 
-The words come from [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/): the sample space $S$ is the set of all possible outcomes, an event is a subset of $S$, the union $A \cup B$ holds the outcomes in at least one of them, the intersection $A \cap B$ holds the outcomes that are in both $A$ and $B$, and two events are mutually exclusive when they have no outcome in common. The probabilities follow [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/): when every outcome is equally likely, $P(A)$ is the number of outcomes in $A$ divided by the number in $S$, so on one die $P(\{4, 5, 6\}) = \frac{3}{6}$.
+The words come from [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): the sample space $S$ is the set of all possible outcomes, an event is a subset of $S$, the union $A \cup B$ holds the outcomes in at least one of them, the intersection $A \cap B$ holds the outcomes that are in both $A$ and $B$, and two events are mutually exclusive when they have no outcome in common. The probabilities follow [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): when every outcome is equally likely, $P(A)$ is the number of outcomes in $A$ divided by the number in $S$, so on one die $P(\{4, 5, 6\}) = \frac{3}{6}$.
 
 ## What independent means
 
@@ -80,7 +80,7 @@ Since $\frac{1}{6} \ne \frac{1}{3}$, this pair is dependent too. It has the same
 
 ## Two dice
 
-When a pair of dice is thrown, $S$ holds 36 equally likely pairs (first die, second die), drawn as a grid in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples/). Take
+When a pair of dice is thrown, $S$ holds 36 equally likely pairs (first die, second die), drawn as a grid in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/). Take
 
 $$
 \begin{aligned}
@@ -321,7 +321,7 @@ Then try to make $A$ and $B$ independent and mutually exclusive at once, with at
 2. Two dice are thrown. $A$ is "the first die shows 6" and $B$ is "the sum is 7". Are they independent? Then answer again with $B$ as "the sum is 12".
 3. Find the error: "$A$ and $B$ have no outcome in common, so they have nothing to do with each other, so they are independent."
 4. On one die, take $A = S$, the whole sample space, and then $A = \varnothing$, the null event. Is each of them independent of every $B$? Which of the two is also mutually exclusive with a $B$ that holds at least one face?
-5. $A$ and $B$ are independent, with $P(A) = 0.5$ and $P(B) = 0.4$. Find $P(A \cup B)$ with the addition rule of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/).
+5. $A$ and $B$ are independent, with $P(A) = 0.5$ and $P(B) = 0.4$. Find $P(A \cup B)$ with the addition rule of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
 6. Draw the six faces of a die and put a loop round $A = \{1, 2, 3\}$. Fill a $B$ of two faces that makes $A$ and $B$ independent, and write the test beside it.
 
 > **Answers.**

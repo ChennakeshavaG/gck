@@ -134,7 +134,7 @@ scroll, no display formula overflows, both tables fit (280 of 280).
 
 13. **Two terms without a link.** "the multiplication rule" (line 94) and "the sample space
     shrinks" (line 119). Fix: link `week-03/02-the-multiplication-rule` and
-    `week-02/04-experiments-sample-spaces-and-events` (or `week-03/01-conditional-probability`).
+    `week-02/05-experiments-sample-spaces-and-events` (or `week-03/01-conditional-probability`).
 
 14. **`derive` caption (line 87).** "the changed part underlined in each", but panel 1 has nothing
     underlined. Fix: "in panels 2 to 4".

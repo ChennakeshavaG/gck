@@ -57,12 +57,12 @@ ism under `introduction-to-statistical-methods/`):
   remind of conditional independence. This map does exactly that.
 - ism week 3 (map approved 2026-12-13): `ism/week-03/01-conditional-probability`,
   `ism/week-03/02-the-multiplication-rule`, `ism/week-03/07-the-law-of-total-probability`.
-- ism week 2: `ism/week-02/04-experiments-sample-spaces-and-events` (sample space, outcome,
-  event, two dice as 36 outcomes); `ism/week-02/05-three-definitions-of-probability` (the
-  axioms, the law of large numbers); `ism/week-02/06-probability-worked-examples` (Example 1,
+- ism week 2: `ism/week-02/05-experiments-sample-spaces-and-events` (sample space, outcome,
+  event, two dice as 36 outcomes); `ism/week-02/06-three-definitions-of-probability` (the
+  axioms, the law of large numbers); `ism/week-02/07-probability-worked-examples` (Example 1,
   which lists of numbers can be probabilities: the same two conditions as a probability
   function; Example 2, the 6 by 6 grid of two dice and the probability of each sum, which is
-  the distribution of the random variable "sum"); `ism/week-02/07-independent-and-dependent-events`.
+  the distribution of the random variable "sum"); `ism/week-02/08-independent-and-dependent-events`.
 - ism week 1: `ism/week-01/02-the-mean` (the mean of a frequency table, $\sum fx / N$, which
   is the expected value with relative frequencies in place of probabilities); the week 1 page
   (the subject's modules: distributions, binomial, Poisson, normal, come next).
@@ -564,7 +564,7 @@ ism under `introduction-to-statistical-methods/`):
   6. Discrete and continuous (slide 29, 01:38:30 to 01:39:30): discrete takes a countable set
      of values (steps of a staircase, heads in two tosses); continuous takes any value in an
      interval (weight, height, temperature). Same words as the attribute types of
-     `ml/week-02/08`. Only discrete ones this week.
+     `ml/week-02/09`. Only discrete ones this week.
   7. A random variable and its distribution are different things (01:39:30 to 01:41:59): the
      random variable is the assignment of numbers; its probability distribution gives the
      probability of each value. One die: $P(X = 1) = \frac{1}{6}$, and so for every face (the
@@ -578,7 +578,7 @@ ism under `introduction-to-statistical-methods/`):
      $\frac{6}{36}$ is the chance that the first die shows 1, a different event); the coin
      with tail 1 and head 0: $P(X = 1) = P(X = 0) = \frac{1}{2}$.
   10. The sum of two dice as a random variable (added, short): its values 2 to 12 and their
-      probabilities are the ones already worked in `ism/week-02/06-probability-worked-examples`,
+      probabilities are the ones already worked in `ism/week-02/07-probability-worked-examples`,
       Example 2. That table was a distribution all along: it already wrote $X$ for the sum and
       $P(X = 2) = \frac{1}{36}$, so the reader has used the notation, and this post names what
       it was.
@@ -618,8 +618,8 @@ ism under `introduction-to-statistical-methods/`):
 - Added beyond the lecture: headings 10 and 11; the larger face and the number of sixes in
   heading 5 and the demo; "function" said in Java terms once: a method that
   takes an outcome and returns a number, where the randomness is in which outcome comes in.
-- Links: `ism/week-02/04-experiments-sample-spaces-and-events` (sample space, outcome),
-  `ism/week-02/06-probability-worked-examples` (two dice), `ml/week-02/07-data-and-iid`
+- Links: `ism/week-02/05-experiments-sample-spaces-and-events` (sample space, outcome),
+  `ism/week-02/07-probability-worked-examples` (two dice), `ml/week-02/07-data-and-iid`
   (distribution), `ml/week-02/08-types-of-attribute` (discrete, continuous),
   `ism/week-04/05-conditional-independence` (where $X = x_i$ was first read), post 01 (the
   features as random variables), post 06.
@@ -720,8 +720,8 @@ ism under `introduction-to-statistical-methods/`):
   first line (the mean as a measure of location); slide 34's other lines ($E(aX + b) = ?$,
   $E(X / Y) \ne E(X)/E(Y)$, $E(XY) \ne E(X)E(Y)$ unless independent) were not taught and are
   left for lecture 6, named in heading 9 only.
-- Links: post 05, `ism/week-02/05-three-definitions-of-probability` (axioms, law of large
-  numbers), `ism/week-02/06-probability-worked-examples` (Example 1), `ism/week-01/02-the-mean`
+- Links: post 05, `ism/week-02/06-three-definitions-of-probability` (axioms, law of large
+  numbers), `ism/week-02/07-probability-worked-examples` (Example 1), `ism/week-01/02-the-mean`
   (mean of a frequency table, the ruler of weights, $\mu$), the week 1 page (the distributions
   ahead, Bernoulli), `ml/week-02/07-data-and-iid` (a fair die's distribution drawn),
   `ml/week-01/04-kinds-of-learning` and `ml/week-02/05-instance-based-and-model-based-learning`

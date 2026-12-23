@@ -34,10 +34,10 @@ What the Library already holds, to build on and link to (ml paths are under
 ism under `introduction-to-statistical-methods/`):
 
 - ism week 2: sample space, event, mutually exclusive events, Venn diagram
-  (`ism/week-02/04-experiments-sample-spaces-and-events`); the addition rule and axiom 3 for
-  any number of mutually exclusive events (`ism/week-02/05-three-definitions-of-probability`);
+  (`ism/week-02/05-experiments-sample-spaces-and-events`); the addition rule and axiom 3 for
+  any number of mutually exclusive events (`ism/week-02/06-three-definitions-of-probability`);
   independent events, with conditional probability met in passing as "the share of $A$ that is
-  also in $B$" (`ism/week-02/07-independent-and-dependent-events`).
+  also in $B$" (`ism/week-02/08-independent-and-dependent-events`).
 - ism week 3 (map approved 2026-12-13; file names below). This week builds directly on all of it:
   - `week-03/01-conditional-probability`: $P(B \mid A) = P(A \cap B)/P(A)$, the reduced
     sample space;
@@ -166,8 +166,8 @@ ism under `introduction-to-statistical-methods/`):
   00:06:19 ("the events are exclusive": true for both theorems, so not the difference).
 - Links: `week-03/01-conditional-probability`, `week-03/02-the-multiplication-rule`,
   `week-03/07-the-law-of-total-probability`, `week-03/08-the-binary-channel`;
-  `ism/week-02/04-experiments-sample-spaces-and-events` (mutually exclusive, union,
-  intersection); `ism/week-02/05-three-definitions-of-probability` (axiom 3 for $n$ events);
+  `ism/week-02/05-experiments-sample-spaces-and-events` (mutually exclusive, union,
+  intersection); `ism/week-02/06-three-definitions-of-probability` (axiom 3 for $n$ events);
   post 02 (the examples), post 03 (the names prior, likelihood, posterior).
 
 ## 02-bayes-theorem-worked-examples.md: "[Draft] Bayes' theorem worked: managers, a rash and a spam filter"
@@ -600,7 +600,7 @@ ism under `introduction-to-statistical-methods/`):
   Naive Bayes classifier's four steps) is shown at 01:54:52 and left for week 5.
 - Links: post 03 (hypothesis, evidence), post 04 (one feature, the question about more, and
   the grid), `week-03/01-conditional-probability`, `week-03/02-the-multiplication-rule`,
-  `ism/week-02/07-independent-and-dependent-events`, `mfml/week-02/04-linear-independence`,
+  `ism/week-02/08-independent-and-dependent-events`, `mfml/week-02/04-linear-independence`,
   `ml/week-01/05-supervised-learning` (redundant feature, Naive Bayes in its table),
   `ml/week-01/02-where-machine-learning-is-used` (confounder), `ml/week-02/05` (parameter),
   `ml/week-02/09-what-real-data-looks-like` (text as terms),

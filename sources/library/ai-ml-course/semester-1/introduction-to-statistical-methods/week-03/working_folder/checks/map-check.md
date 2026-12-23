@@ -104,7 +104,7 @@ into six posts can stand; post 03 is the one I would split now rather than later
    05 already; post 05's Links add post 04 for the tree.
 
 6. **Post 01's heading 7 says lecture 2 did not explain where the product test comes from,
-   but the week 2 post did.** `ism/week-02/07-independent-and-dependent-events`, section
+   but the week 2 post did.** `ism/week-02/08-independent-and-dependent-events`, section
    "The test: the chance of both against the product", already derives
    $P(A \cap B) = P(A)\,P(B)$ from the share $\frac{P(A \cap B)}{P(A)} = P(B)$, names that
    share the conditional probability in bold, and says why the product form is the test.

@@ -1,7 +1,7 @@
-# Check of 07-independent-and-dependent-events.md
+# Check of 08-independent-and-dependent-events.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events.md`
-Plan: topic-map.md, section "07-independent-and-dependent-events.md" (lines 340 to 380).
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events.md`
+Plan: topic-map.md, section "08-independent-and-dependent-events.md" (lines 340 to 380).
 Sources read: transcript 01:26:14 to 01:26:49 and 01:51:53 to 02:00:17 (transcript.md lines 689 to 1004), slides 37, 49, 50 (slides.md lines 739 to 1060), the voice sample (week-01/05), posts 04 to 06 of this week for links and overlap.
 
 Line numbers are the post's.

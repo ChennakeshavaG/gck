@@ -24,7 +24,7 @@ Already in the Library, so link and do not teach again:
   the discrete uniform distribution, the driving test, $E(X)$ as a balance point.
 - `ism/week-02/01-range-variance-and-standard-deviation`: variance and standard deviation of data.
 - `ism/week-02/07` and `ism/week-03/06`: independent events, draws with and without replacement.
-- `ism/week-02/08-counting-permutations-and-combinations`: $n!$, $0! = 1$, $^nP_r$, $^nC_r$. The
+- `ism/week-02/09-counting-permutations-and-combinations`: $n!$, $0! = 1$, $^nP_r$, $^nC_r$. The
   counting said in this class (01:50:35 to 01:56:50) is taught there. Post 07 only uses it.
 - `ism/week-03/01` and `ism/week-04/03`: conditional probability, joint and marginal probability of events.
 - `mfml/week-06/01-the-derivative-and-its-rules`: the derivative, for going from a CDF to a density.
@@ -231,7 +231,7 @@ Figures: (1) the flu table, the fever column lifted out and rescaled; (2) a join
 
 ## 07-the-bernoulli-and-binomial-distributions.md: "[Draft] The Bernoulli and binomial distributions"
 
-Transcript 01:42:37 to 02:04:27, without 01:50:35 to 01:56:50 (counting, taught in `ism/week-02/08`). Also the recap in week 7's
+Transcript 01:42:37 to 02:04:27, without 01:50:35 to 01:56:50 (counting, taught in `ism/week-02/09`). Also the recap in week 7's
 transcript, 00:02:37 to 00:07:59, and its question at 00:20:51. S6 slides 2 to 29, 83 to 85. S6 slides 3 to 17 hold the derivations.
 
 1. **One trial, two outcomes.** A named distribution saves building a table each time. Bernoulli: $X$ is 1 with probability $p$, 0 with $q = 1 - p$;

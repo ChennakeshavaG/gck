@@ -29,9 +29,9 @@ all correct; the problems are in how the pictures and the opening are read.
 
 2. **Line 9 says something false about what the reader has already met (A. / B.).** "So far
    every probability has been found one way: count the favourable outcomes and divide by
-   all the outcomes". Week 2's `05-three-definitions-of-probability` teaches three
+   all the outcomes". Week 2's `06-three-definitions-of-probability` teaches three
    definitions (relative frequency and axiomatic as well as classical), and week 2's
-   `07-independent-and-dependent-events` (its line 36 and the `share` figure) already names
+   `08-independent-and-dependent-events` (its line 36 and the `share` figure) already names
    the **conditional probability** in bold and works one, "2 of 4" faces. The map asks the
    post to build on that `share` figure; it is not mentioned. Fix: "So far most
    probabilities have been found by counting... [Independent and dependent events] already

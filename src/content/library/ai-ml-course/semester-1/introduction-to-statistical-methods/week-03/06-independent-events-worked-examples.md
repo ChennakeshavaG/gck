@@ -8,7 +8,7 @@ A spam filter judges an email by features such as the word "offer" or a suspicio
 
 ## Independence, recalled
 
-Two events $A$ and $B$ are **independent** when the occurrence of one does not change the probability of the other ([Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/)). Written with conditional probability, the chance of an event once another is known to have happened ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)), independence says
+Two events $A$ and $B$ are **independent** when the occurrence of one does not change the probability of the other ([Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)). Written with conditional probability, the chance of an event once another is known to have happened ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)), independence says
 
 $$
 \begin{aligned}
@@ -57,7 +57,7 @@ P(\text{both vowels}) &= \tfrac{3}{5} \times \tfrac{2}{6} \\
 \end{aligned}
 $$
 
-The grid shows why counting and multiplying agree. An event about bag 1 alone is a set of columns, an event about bag 2 alone is a set of rows, and $a$ columns cross $b$ rows in $a \times b$ cells, so the chance of both is $\frac{a}{5} \times \frac{b}{6}$. The two-dice grid of [Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) works the same way.
+The grid shows why counting and multiplying agree. An event about bag 1 alone is a set of columns, an event about bag 2 alone is a set of rows, and $a$ columns cross $b$ rows in $a \times b$ cells, so the chance of both is $\frac{a}{5} \times \frac{b}{6}$. The two-dice grid of [Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) works the same way.
 
 ## A second L card in bag 1
 
@@ -91,7 +91,7 @@ With replacement the total stays at 300 and the right-handed at 272, so every pi
 
 A group has 300 adults, of whom 272 are right-handed. Three adults are picked at random, with replacement. Find the chance that (a) all three are right-handed, (b) all three are left-handed, (c) at least one is right-handed. The words "with replacement" are what make the three picks independent.
 
-One pick is right-handed with chance $\frac{272}{300} \approx 0.9067$. There are $300 - 272 = 28$ left-handed adults, so one pick is left-handed with chance $\frac{28}{300} \approx 0.0933$, which is also $1 - \frac{272}{300}$ by the complement rule ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/)). Let $A$, $B$ and $C$ be the events that the first, second and third adult picked is right-handed. The picks are independent, so (a) and (b) are products:
+One pick is right-handed with chance $\frac{272}{300} \approx 0.9067$. There are $300 - 272 = 28$ left-handed adults, so one pick is left-handed with chance $\frac{28}{300} \approx 0.0933$, which is also $1 - \frac{272}{300}$ by the complement rule ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)). Let $A$, $B$ and $C$ be the events that the first, second and third adult picked is right-handed. The picks are independent, so (a) and (b) are products:
 
 $$
 \begin{aligned}
@@ -306,7 +306,7 @@ square
 All email as a square of area 1, cut at 0.6 across for "offer" and at 0.4 down for a link. The features are independent, so each piece is its width times its height, and the four pieces add to 1.
 ```
 
-Part (a) is the top left piece, $P(A \cap B) = 0.6 \times 0.4 = 0.24$. Part (b), either or both, is $A \cup B$, found with the addition rule ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/)):
+Part (a) is the top left piece, $P(A \cap B) = 0.6 \times 0.4 = 0.24$. Part (b), either or both, is $A \cup B$, found with the addition rule ([Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)):
 
 $$
 \begin{aligned}
@@ -383,7 +383,7 @@ The Naive Bayes classifier, named in [Supervised learning](/library/ai-ml-course
 > 2. (a) Independent: the row is put back, so every draw is made from the same 10 rows. (b) Clearly dependent: after the first card, four are left, so the chances for the second card change. (c) Nearly independent: taking one customer out of 50,000 barely changes the shares.
 > 3. $\frac{271}{299}$ is the chance given that the first adult was right-handed, $P(B \mid A)$. With the first pick left open, both paths count, and the answer is $\frac{272}{300} \cdot \frac{271}{299} + \frac{28}{300} \cdot \frac{272}{299} = \frac{272}{300}$.
 > 4. By the complements: $0.7 \times 0.5 = 0.35$. By the union: $P(A \cap B) = 0.15$, so $P(A \cup B)$ is $0.3 + 0.5 - 0.15 = 0.65$, and neither is $1 - 0.65 = 0.35$.
-> 5. $P(A \cap B) = 0$, since mutually exclusive events cannot happen together ([Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/)). The product is $0.5 \times 0.4 = 0.2$, not 0, so they are dependent.
+> 5. $P(A \cap B) = 0$, since mutually exclusive events cannot happen together ([Independent and dependent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/)). The product is $0.5 \times 0.4 = 0.2$, not 0, so they are dependent.
 > 6. First pick: red $\frac{5}{13}$, other $\frac{8}{13}$. After a red: red $\frac{4}{12}$, other $\frac{8}{12}$. After an other: red $\frac{5}{12}$, other $\frac{7}{12}$. The paths are red, red $\frac{20}{156}$; red, other $\frac{40}{156}$; other, red $\frac{40}{156}$; other, other $\frac{56}{156}$, and $20 + 40 + 40 + 56 = 156$. Exactly one red is $\frac{80}{156} = \frac{20}{39} \approx 0.513$.
 
 ## Figures

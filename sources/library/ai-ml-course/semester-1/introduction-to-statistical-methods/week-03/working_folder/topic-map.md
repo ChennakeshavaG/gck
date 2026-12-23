@@ -33,17 +33,17 @@ points forward. It does not teach Bayes' theorem.
 What the Library already holds, to build on and link to (ml paths are under
 `introduction-to-machine-learning/`, ism paths under `introduction-to-statistical-methods/`):
 
-- `ism/week-02/04-experiments-sample-spaces-and-events`: sample space $S$, event,
+- `ism/week-02/05-experiments-sample-spaces-and-events`: sample space $S$, event,
   complement $A^c$, union, intersection, mutually exclusive events, Venn diagram. Reminded
   in every post here, not taught again.
-- `ism/week-02/05-three-definitions-of-probability`: the classical definition, the three
+- `ism/week-02/06-three-definitions-of-probability`: the classical definition, the three
   axioms, axiom 3 applied again for any finite number of mutually exclusive events, the
   addition rule, the complement rule. Its proof of the addition rule already splits $B$
   into $A \cap B$ and $B \cap A^c$, which is the step behind $P(A \cap B') = P(A) - P(A \cap B)$
   in post 04.
-- `ism/week-02/06-probability-worked-examples`: "at least one" is the union (example 3
+- `ism/week-02/07-probability-worked-examples`: "at least one" is the union (example 3
   there); the two-dice grid.
-- `ism/week-02/07-independent-and-dependent-events`: independent and dependent events, the
+- `ism/week-02/08-independent-and-dependent-events`: independent and dependent events, the
   test $P(A \cap B) = P(A)\,P(B)$, why mutually exclusive events are dependent, and the
   columns-times-rows argument on the two-dice grid. **It already names conditional
   probability**, in bold, as the ratio $P(A \cap B) / P(A)$ (its figure `share`: "B in A:
@@ -174,9 +174,9 @@ again, and say once that the letters changed.
 - Smaller items to carry: the formula needs a denominator above 0, and the product form,
   which needs no division, is why `ism/week-02/07` uses it as the test (one line and a
   link, not repeated).
-- Links: `ism/week-02/07-independent-and-dependent-events` (the `share` figure: "B in A, 2
-  of 4" is a conditional probability; build on it), `ism/week-02/04-experiments-sample-spaces-and-events`,
-  `ism/week-02/05-three-definitions-of-probability` (classical probability, axioms),
+- Links: `ism/week-02/08-independent-and-dependent-events` (the `share` figure: "B in A, 2
+  of 4" is a conditional probability; build on it), `ism/week-02/05-experiments-sample-spaces-and-events`,
+  `ism/week-02/06-three-definitions-of-probability` (classical probability, axioms),
   `ml/week-01/02-where-machine-learning-is-used` (false negative),
   `ml/week-01/06-unsupervised-learning` (confidence of a rule), post 02, post 03, post 04.
 - Needs the owner: the made-up numbers of the blood test figure.
@@ -241,7 +241,7 @@ again, and say once that the letters changed.
   conditioned on one more event; one line
   that the probability of a whole table of IID rows is the product of the rows' probabilities,
   this rule with every condition dropped (`ml/week-02/07-data-and-iid`).
-- Links: post 01 (the two-event form), `ism/week-02/07-independent-and-dependent-events`
+- Links: post 01 (the two-event form), `ism/week-02/08-independent-and-dependent-events`
   (the product test), `ml/week-02/07-data-and-iid`,
   `ml/week-04/04-the-gradient-and-the-full-algorithm` (the other chain rule), post 05 (the
   300 adults without replacement, and the first tree diagram: a path along it is this
@@ -534,10 +534,10 @@ again, and say once that the letters changed.
   name out. "With replacement" was boxed on the slide as the reason the problem was chosen
   (01:08:15). The instructor's picture of the group (a circle of 300, one person drawn out
   and put back) is redrawn as the two panels above.
-- Links: `ism/week-02/07-independent-and-dependent-events`, post 01 (independence as
+- Links: `ism/week-02/08-independent-and-dependent-events`, post 01 (independence as
   $P(B \mid A) = P(B)$), post 02 (the chain, mutual independence), post 06 (which reuses
   the tree), post 07 (the bar),
-  `ism/week-02/05-three-definitions-of-probability` (complement rule, "at least one"),
+  `ism/week-02/06-three-definitions-of-probability` (complement rule, "at least one"),
   `ml/week-02/07-data-and-iid`, `ml/week-04/06-batch-stochastic-and-mini-batch`
   (sampling with replacement), and if a second link is wanted the bootstrap in
   `ml/assignment-1/03-one-change-at-a-time`,

@@ -4,7 +4,7 @@ date: 2026-10-31
 description: "What a probability is: a count of equally likely outcomes, a fraction of trials that settles as the trials grow, and three rules any probability obeys; then the addition rule for 'A or B', and the complement rule."
 ---
 
-A probability is a number from 0 to 1 that says how likely an event is. Machine learning uses it from the start: a test score of 92 percent is a probability measured from data, and IID (independent and identically distributed) data is defined with probabilities ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). Three definitions give the number: count equally likely outcomes, count how often the event happened, or set down three rules that any probability must obey. The words come from [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/): the sample space $S$ is the set of all outcomes of a random experiment, and an event is a subset of $S$. The complement $A^c$ holds the outcomes not in $A$, the union $A \cup B$ holds the outcomes in $A$ or $B$ or both, the intersection $A \cap B$ holds those in both, and two events are mutually exclusive when they share no outcome.
+A probability is a number from 0 to 1 that says how likely an event is. Machine learning uses it from the start: a test score of 92 percent is a probability measured from data, and IID (independent and identically distributed) data is defined with probabilities ([Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)). Three definitions give the number: count equally likely outcomes, count how often the event happened, or set down three rules that any probability must obey. The words come from [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): the sample space $S$ is the set of all outcomes of a random experiment, and an event is a subset of $S$. The complement $A^c$ holds the outcomes not in $A$, the union $A \cup B$ holds the outcomes in $A$ or $B$ or both, the intersection $A \cap B$ holds those in both, and two events are mutually exclusive when they share no outcome.
 
 ## The classical definition: count the outcomes
 
@@ -235,7 +235,7 @@ $$
 \end{aligned}
 $$
 
-The single outcomes of $S$ are mutually exclusive and together make up $S$, so their probabilities add to 1. For the fair die that is six times $\frac{1}{6}$. For the loaded die, with 0.15 for each of the other faces, it is $5 \times 0.15 + 0.25 = 1$: a valid probability by the axioms, which the classical count could not give. [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples/) checks assignments like this one.
+The single outcomes of $S$ are mutually exclusive and together make up $S$, so their probabilities add to 1. For the fair die that is six times $\frac{1}{6}$. For the loaded die, with 0.15 for each of the other faces, it is $5 \times 0.15 + 0.25 = 1$: a valid probability by the axioms, which the classical count could not give. [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/) checks assignments like this one.
 
 Both earlier definitions obey the three rules: a count of $S$ over itself is 1, a count lies between none and all, and counts of sets with nothing in common add. The axioms work like the contract of a Java interface: any assignment of numbers to events that meets them is a probability, and the classical count and the empirical fraction are two implementations. The contract does not say which number a given event gets.
 
@@ -325,7 +325,7 @@ It helps when the complement is easier to count. Three tosses of a coin have 8 e
 - **Empirical** needs trials or records, and gives an estimate that varies from one set of trials to the next. It is poor when the trials are few.
 - **Axiomatic** needs only the three rules, and says what every probability obeys. It gives no number for a particular event.
 
-True probability is none of the three: it is the value the empirical fraction tends to, and the value the classical count gives when its condition holds. The worked problems that follow rest on the axioms and the addition rule. Independent events, a different idea from mutually exclusive ones, are in [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/).
+True probability is none of the three: it is the value the empirical fraction tends to, and the value the classical count gives when its condition holds. The worked problems that follow rest on the axioms and the addition rule. Independent events, a different idea from mutually exclusive ones, are in [Independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
 
 ## What to remember
 

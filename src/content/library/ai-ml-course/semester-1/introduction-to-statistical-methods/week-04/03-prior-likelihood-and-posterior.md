@@ -55,7 +55,7 @@ A likelihood is not a probability of the hypothesis. The likelihoods of the two 
 
 ## The posteriors add to 1
 
-For hypotheses $H_1, \dots, H_n$ that are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/), so that no two can be true together, and cover the evidence, so that every outcome in $E$ lies in exactly one of them, the posteriors add to 1:
+For hypotheses $H_1, \dots, H_n$ that are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), so that no two can be true together, and cover the evidence, so that every outcome in $E$ lies in exactly one of them, the posteriors add to 1:
 
 $$
 \sum_{i=1}^{n} P(H_i \mid E) = 1

@@ -6,7 +6,7 @@ description: "How to find a conditional probability when a problem gives the pro
 
 A conditional probability is the chance of one event once another is known to have happened ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)). On a table of counts it is a count over a row or column total ([Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/)). Many problems give no counts, only the probabilities of a few events, and then the work is done on a Venn diagram. The confidence of an association rule in [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), the share of the baskets holding X that also hold Y, is a conditional probability of this kind, and example 2 below has the same shape as one of its rules. The examples are numbered as they are across the week: example 1, the table of loan defaults, is in the post on the table of counts.
 
-A Venn diagram draws the sample space $S$, the set of all outcomes, as a rectangle and each event as a region in it ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/)). The union $A \cup B$ is everything inside either circle, and the complement of an event is everything in $S$ outside it. Each example below names its own events, and a letter keeps its meaning only inside its example.
+A Venn diagram draws the sample space $S$, the set of all outcomes, as a rectangle and each event as a region in it ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). The union $A \cup B$ is everything inside either circle, and the complement of an event is everything in $S$ outside it. Each example below names its own events, and a letter keeps its meaning only inside its example.
 
 ## The method, with regions in place of counts
 
@@ -68,7 +68,7 @@ P(A \cap B) &= 0.25
 \end{aligned}
 $$
 
-The task is to calculate and interpret four probabilities: (a) $P(B \mid A)$, (b) $P(B' \mid A)$, (c) $P(A' \mid B)$, and (d), given that the student has at least one card, the probability that he or she has a Visa card. To interpret a probability is to say in a sentence what it is the chance of. The dash is a way of writing the complement: $B'$, read "B dash", is the event that the student has no MasterCard. It is the $B^c$ of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/), written differently.
+The task is to calculate and interpret four probabilities: (a) $P(B \mid A)$, (b) $P(B' \mid A)$, (c) $P(A' \mid B)$, and (d), given that the student has at least one card, the probability that he or she has a Visa card. To interpret a probability is to say in a sentence what it is the chance of. The dash is a way of writing the complement: $B'$, read "B dash", is the event that the student has no MasterCard. It is the $B^c$ of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), written differently.
 
 ### (a) A MasterCard, given a Visa card
 
@@ -109,9 +109,9 @@ $$
 A \cap B' = A - (A \cap B)
 $$
 
-A minus sign between sets means "take these outcomes away". In the Java terms of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/), it is a copy of the set `a` with `removeAll(b)` called on it; removing all of `b` takes away only its overlap with `a`, so the same set is left.
+A minus sign between sets means "take these outcomes away". In the Java terms of [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), it is a copy of the set `a` with `removeAll(b)` called on it; removing all of `b` takes away only its overlap with `a`, so the same set is left.
 
-For its probability, split $A$ in two: the students with both cards, $A \cap B$, and those with a Visa card only, $A \cap B'$. The two parts share no student and together make up $A$, so by axiom 3 their probabilities add up to $P(A)$. It is the split behind the addition rule in [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), which cuts $B$ into $A \cap B$ and $B \cap A^c$ in the same way. Turned round, it gives the top:
+For its probability, split $A$ in two: the students with both cards, $A \cap B$, and those with a Visa card only, $A \cap B'$. The two parts share no student and together make up $A$, so by axiom 3 their probabilities add up to $P(A)$. It is the split behind the addition rule in [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), which cuts $B$ into $A \cap B$ and $B \cap A^c$ in the same way. Turned round, it gives the top:
 
 $$
 \begin{aligned}
@@ -153,7 +153,7 @@ Half of the students with a MasterCard have no Visa card. The order of the subtr
 
 ### (d) A Visa card, given at least one card
 
-Part (d) is asked in words, so the first step is the notation. "At least one card" means a Visa card only, a MasterCard only, or both: everything inside either circle, which is the union $A \cup B$, as in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples/). It is the event known to have happened, so it goes after the bar. The event asked about is a Visa card, $A$. So the question is
+Part (d) is asked in words, so the first step is the notation. "At least one card" means a Visa card only, a MasterCard only, or both: everything inside either circle, which is the union $A \cup B$, as in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/). It is the event known to have happened, so it goes after the bar. The event asked about is a Visa card, $A$. So the question is
 
 $$
 \begin{aligned}
@@ -224,7 +224,7 @@ P(A \cap B) &= 0.25 = 0.5 \times 0.5 \\
 \end{aligned}
 $$
 
-which is the test for independent events in [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/). Having a Visa card tells nothing about having a MasterCard, so a condition on one card leaves the chance of the other unchanged. When $A$ and $B$ are independent, so are $A$ and $B'$, and $A'$ and $B$, which is why parts (b) and (c) also equal their unconditional chances. [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) works more problems of this kind.
+which is the test for independent events in [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/). Having a Visa card tells nothing about having a MasterCard, so a condition on one card leaves the chance of the other unchanged. When $A$ and $B$ are independent, so are $A$ and $B'$, and $A'$ and $B$, which is why parts (b) and (c) also equal their unconditional chances. [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/) works more problems of this kind.
 
 Part (d) is not 0.5, because "at least one card" is a different condition. It removes the quarter of students with neither card, and none of them has a Visa card, so the share with a Visa card rises from 2 quarters of 4 to 2 of 3. The events $A$ and $A \cup B$ are dependent: knowing that a student has some card raises the chance that the student has a Visa card.
 

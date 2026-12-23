@@ -22,7 +22,7 @@ anything was called missing.
   good. With b for B: 0.98 x 0.3 + 0.95b + 0.97(0.7 - b) = 0.96, so 0.973 - 0.02b = 0.96, and
   b = 0.65, C = 0.05. The file's answer, 0.164, is wrong: it gives 0.970. Week-03/07.
 - **P60, combinations and permutations. `must`.** Listed under "Important Formulae". In no
-  post; the content is in week 2's comparison (new post week-02/08).
+  post; the content is in week 2's comparison (new post week-02/09).
 
 ## Differs
 

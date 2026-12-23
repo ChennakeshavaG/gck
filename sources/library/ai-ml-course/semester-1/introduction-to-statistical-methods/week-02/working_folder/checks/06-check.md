@@ -1,6 +1,6 @@
-# Check: 06-probability-worked-examples.md
+# Check: 07-probability-worked-examples.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples.md`.
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples.md`.
 Plan: topic-map.md, section 06. Sources read: transcript 01:26:49 to 01:51:53, slides 38 to 48,
 the writer brief, posts 04, 05 and 07 of the week (headings and the axiom section of 05), the
 voice sample (week 1 post 05), and the two Machine Learning posts the post links to.

@@ -4,7 +4,7 @@ date: 2026-10-31
 description: "How a box plot is drawn by hand from the quartiles, why its median line is seldom in the middle, how two pairs of fences 1.5 and 3 IQR outside the box mark outliers and major outliers, and the whole check worked on the noise levels of 77 office workers."
 ---
 
-A box plot draws the five point summary of a column as one small picture, and fences built from its quartiles mark the values far enough from the rest to be checked as outliers. Machine learning uses the same rule to clean a column before a model sees it ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) finds each quartile as the median of one half of the sorted values). Here everything is worked by hand with the position rule of [Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary/): in the sorted values, $Q_k$ sits at position $k(n+1)/4$, and a position between two values takes the value that far along the gap.
+A box plot draws the five point summary of a column as one small picture, and fences built from its quartiles mark the values far enough from the rest to be checked as outliers. Machine learning uses the same rule to clean a column before a model sees it ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) finds each quartile as the median of one half of the sorted values). Here everything is worked by hand with the position rule of [Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/): in the sorted values, $Q_k$ sits at position $k(n+1)/4$, and a position between two values takes the value that far along the gap.
 
 ## The box plot, built from five numbers
 
@@ -240,7 +240,7 @@ The box and the fences stay where they are. The largest value sits at position 9
 
 The fences are limits, and a data set need not have any value beyond them. The fences of the nine values, 5 and 25, lie outside all of the data, so the nine values have no outliers. The set of outliers can be empty.
 
-The eight values 11, 12, 13, 16, 16, 17, 17, 18 are the nine without the 21. With $n = 8$ the positions change: $Q_1$ is 12.25 at position 2.25 and $Q_3$ is 17 at position 6.75 ([Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary/) works both). The fences move with them:
+The eight values 11, 12, 13, 16, 16, 17, 17, 18 are the nine without the 21. With $n = 8$ the positions change: $Q_1$ is 12.25 at position 2.25 and $Q_3$ is 17 at position 6.75 ([Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/) works both). The fences move with them:
 
 $$
 \begin{aligned}
@@ -289,7 +289,7 @@ Here $\bar{x}$ is the sample mean, in dBA; $s^2$ is the sample variance, in squa
 
 For the quartiles, $n + 1 = 78$. $Q_1$ sits at position $78/4 = 19.5$, the median at position 39, and $Q_3$ at position $3 \times 78/4 = 58.5$. Position 19.5 lies halfway between the 19th and 20th values, and the figure shows that both are 57.8. When both neighbours of a position are equal, the quartile is that value, whatever the fraction, so $Q_1 = 57.8$. In the same way the 58th and 59th values are both 70.4, so $Q_3 = 70.4$. The median, the 39th value, is 64.7.
 
-Position 19.5 is exactly halfway, so the quartile is the plain average of its two neighbours; at position 2.25 of the eight values it was a quarter of the way along the gap ([Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary/)).
+Position 19.5 is exactly halfway, so the quartile is the plain average of its two neighbours; at position 2.25 of the eight values it was a quarter of the way along the gap ([Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/)).
 
 $$
 \begin{aligned}

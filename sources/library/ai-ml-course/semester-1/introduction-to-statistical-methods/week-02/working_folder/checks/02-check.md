@@ -1,7 +1,7 @@
-# Check: 02-quartiles-and-the-five-point-summary.md
+# Check: 03-quartiles-and-the-five-point-summary.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary.md`
-Plan: topic-map.md, section "02-quartiles-and-the-five-point-summary.md".
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary.md`
+Plan: topic-map.md, section "03-quartiles-and-the-five-point-summary.md".
 Checked 2026-12-10. Line numbers are the post's.
 
 Summary: A 9, B 1, C 1, D 2, E 0, F 2. Nothing is badly wrong. Every number in the post
@@ -225,7 +225,7 @@ of the course, and the topic map asks for it (see "Unsure").
       the summary figure (lines 367 to 370), and the gap sentence from its aria-label.
     - Line 18, replace the last two sentences with: "The quartiles are values on the scale
       of the data, not places in the list, so the gaps between them can differ ([The box
-      and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-box-plots-and-outliers/)
+      and whisker plot](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/)
       shows what that means for the box)."
     - Line 55: keep it. It states the quartile values, which the post needs here.
 

@@ -100,7 +100,7 @@ What the Library already holds, to build on and link to (ml paths are under
   `ml/week-03/04-finding-outliers` (standard deviation), `ml/week-03/10-the-cost-function`
   (variance), `ml/week-03/06-feature-scaling` (z-score).
 
-## 02-quartiles-and-the-five-point-summary.md: "[Draft] Quartiles, the five point summary and the interquartile range"
+## 03-quartiles-and-the-five-point-summary.md: "[Draft] Quartiles, the five point summary and the interquartile range"
 
 - Transcript 00:20:32 to 00:32:12 (five point summary, median position, quartile
   positions, IQR and QD), 00:35:18 to 00:45:18 (slide 16: eight values, quartiles by
@@ -146,7 +146,7 @@ What the Library already holds, to build on and link to (ml paths are under
 - Links: week 1 post 04 (median, $\frac{n+1}{2}$), `ml/week-03/04-finding-outliers`
   (quartile, IQR), post 01 (standard deviation).
 
-## 03-box-plots-and-outliers.md: "[Draft] The box and whisker plot, fences and outliers"
+## 04-box-plots-and-outliers.md: "[Draft] The box and whisker plot, fences and outliers"
 
 - Transcript 00:32:12 to 00:35:18 (the plot, the fences, the question on 1.5), 00:45:18
   to 00:48:15 (why 1.5, major outliers, whether every data set has outliers), and 00:50:25
@@ -212,7 +212,7 @@ What the Library already holds, to build on and link to (ml paths are under
   `ml/week-03/01-data-quality-noise-and-outliers`, post 02 (quartiles), week 1 post 05
   (skew: an off-centre median line is skew seen in a box).
 
-## 04-experiments-sample-spaces-and-events.md: "[Draft] Random experiments, sample spaces and events"
+## 05-experiments-sample-spaces-and-events.md: "[Draft] Random experiments, sample spaces and events"
 
 - Transcript 01:02:38 to 01:02:49 (the Session 2 deck opens) and 01:04:35 to 01:12:50, and
   the questions at 01:17:17 to 01:19:42 (a sample space with one element; the King Lear
@@ -244,7 +244,7 @@ What the Library already holds, to build on and link to (ml paths are under
   $\{4, 5, 6\}$, and with $\{3, 4, 5, 6\}$ (01:12:08).
 - Links: `ml/week-02/07-data-and-iid` (where "distribution" was first used loosely).
 
-## 05-three-definitions-of-probability.md: "[Draft] Three definitions of probability, and the addition rule"
+## 06-three-definitions-of-probability.md: "[Draft] Three definitions of probability, and the addition rule"
 
 - Transcript 01:12:50 to 01:17:17, 01:19:42 to 01:26:14, and 01:26:49 to 01:28:38. Slides
   31 to 36, with 26 and 29 looked back at.
@@ -288,7 +288,7 @@ What the Library already holds, to build on and link to (ml paths are under
   (the law of large numbers, first met there), week 1's week page (the dice
   example given in the course overview).
 
-## 06-probability-worked-examples.md: "[Draft] Five probability problems, worked"
+## 07-probability-worked-examples.md: "[Draft] Five probability problems, worked"
 
 - Transcript 01:28:38 to 01:51:53, including the line at 01:51:53 that example 5's three
   events are mutually exclusive; post 07 starts where independent events begin. Slides 38
@@ -337,7 +337,7 @@ What the Library already holds, to build on and link to (ml paths are under
   also sit at the end of post 05, or example 2 (two dice) could be a post of its own with
   the grid demo.
 
-## 07-independent-and-dependent-events.md: "[Draft] Independent events, and how they differ from mutually exclusive ones"
+## 08-independent-and-dependent-events.md: "[Draft] Independent events, and how they differ from mutually exclusive ones"
 
 - Transcript 01:26:14 to 01:26:49 (independence put off, and a student's remark), and
   01:51:53 to 02:00:17. Slides 37, 49, 50.

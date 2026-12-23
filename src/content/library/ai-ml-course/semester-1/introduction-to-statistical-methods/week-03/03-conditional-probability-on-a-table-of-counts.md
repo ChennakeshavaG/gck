@@ -10,7 +10,7 @@ $$
 P(B \mid A) = \frac{P(A \cap B)}{P(A)}
 $$
 
-defined when $P(A) > 0$. The numerator is the probability of the intersection $A \cap B$, the outcomes in both events ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/)). The denominator is the probability of the event after the bar, the condition. Knowing the condition shrinks the sample space $S$ to the outcomes inside it. On a table of counts, most of the work is choosing which total to divide by.
+defined when $P(A) > 0$. The numerator is the probability of the intersection $A \cap B$, the outcomes in both events ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)). The denominator is the probability of the event after the bar, the condition. Knowing the condition shrinks the sample space $S$ to the outcomes inside it. On a table of counts, most of the work is choosing which total to divide by.
 
 ## Four steps for a question with "given"
 
@@ -55,7 +55,7 @@ $$
 
 In database terms the table is the result of `SELECT age_group, defaulted, COUNT(*) FROM loans GROUP BY age_group, defaulted`, with the totals added at the edges. A condition then keeps the records of one group only, one row or one column of the table, the `WHERE` clause of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/).
 
-The questions need conditional probability because age and default are linked: the share of people who defaulted differs from one age group to another, so learning a person's age changes the chance that they defaulted. The two are dependent, in the sense of [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/).
+The questions need conditional probability because age and default are linked: the share of people who defaulted differs from one age group to another, so learning a person's age changes the chance that they defaulted. The two are dependent, in the sense of [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/).
 
 ## Naming the events
 
@@ -79,7 +79,7 @@ totals
 The same count, 27,368, in three boxed groups. Each box is the group the share is taken of, and its total is the denominator: everyone, the middle-aged row, the no column.
 ```
 
-The chance of both is a share of everyone, because neither event is known to have happened: the person is picked from the whole table. With all 46,687 people equally likely to be picked, the share is a classical probability ([Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/)), favourable outcomes over all outcomes. Read as a rate from past data, the same fraction is an empirical probability, an estimate of the chance for the next borrower. The arithmetic is the same either way:
+The chance of both is a share of everyone, because neither event is known to have happened: the person is picked from the whole table. With all 46,687 people equally likely to be picked, the share is a classical probability ([Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/)), favourable outcomes over all outcomes. Read as a rate from past data, the same fraction is an empirical probability, an estimate of the chance for the next borrower. The arithmetic is the same either way:
 
 $$
 \begin{aligned}
@@ -156,7 +156,7 @@ Any number of questions can be set on a table like this, and each goes through t
 > 1. The condition is "middle-aged", so the middle-aged row is the sample space. Of its 32,219 people, 4,851 defaulted: $\frac{4851}{32219} = 0.1506$.
 > 2. The condition is "senior citizen", so the senior citizens' row is the sample space. Of its 379 people, 259 did not default: $\frac{259}{379} = 0.6834$.
 
-The first answer and part (a) add to 1: $0.1506 = 1 - 0.8494$. Inside the middle-aged row every person either defaulted or did not, so the complement rule of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/) holds inside the condition, with $A^c$, "defaults", the complement of $A$:
+The first answer and part (a) add to 1: $0.1506 = 1 - 0.8494$. Inside the middle-aged row every person either defaulted or did not, so the complement rule of [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) holds inside the condition, with $A^c$, "defaults", the complement of $A$:
 
 $$
 P(A^c \mid B) = 1 - P(A \mid B)

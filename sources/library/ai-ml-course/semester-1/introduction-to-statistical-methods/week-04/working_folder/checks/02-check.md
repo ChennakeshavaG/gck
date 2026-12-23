@@ -56,7 +56,7 @@ fields, no mention of the lecture or people, no character drawing, tokens only.
 7. **Line 19 and line 9: two week 2 and week 3 terms with no link.** "the multiplication rule"
    (line 19, again at line 58) has no link to `week-03/02-the-multiplication-rule`, and
    "mutually exclusive" (line 9) has no reminder or link to
-   `week-02/04-experiments-sample-spaces-and-events`. Line 47 explains mutual exclusivity in
+   `week-02/05-experiments-sample-spaces-and-events`. Line 47 explains mutual exclusivity in
    context, so this is minor. Fix: link the first use of each.
 
 8. **Line 159: "a false positive is a case flagged that is really fine".** Line 151 already

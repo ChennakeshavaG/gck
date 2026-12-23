@@ -1,6 +1,6 @@
-# Check of 05-three-definitions-of-probability.md
+# Check of 06-three-definitions-of-probability.md
 
-Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability.md`.
+Post: `src/content/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability.md`.
 Line numbers are the post's. Every number was recomputed in Python (scripts in the
 scratchpad, `w2-check05/nums.py` and `w2-check05/lln.py`).
 

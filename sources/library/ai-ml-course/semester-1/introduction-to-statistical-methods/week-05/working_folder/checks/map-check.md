@@ -6,8 +6,8 @@ asked in the lecture", "Step 2: the topic map" and the week 3 rule in "What we h
 as the standard. Also read: `terms.md`; the week 4 map in full (the boundary); the week 3 map's
 header, post list, shared terms and Left out; the week 2 map check (the model for this
 report). Every published post the map links to exists under `src/content/`; the claims made
-about `ism/week-01/02-the-mean`, `ism/week-01/index`, `ism/week-02/06-probability-worked-examples`,
-`ml/week-01/05`, `ml/week-02/07`, `ml/week-02/08`, `ml/week-02/09` and `ml/week-03/02` were
+about `ism/week-01/02-the-mean`, `ism/week-01/index`, `ism/week-02/07-probability-worked-examples`,
+`ml/week-01/05`, `ml/week-02/07`, `ml/week-02/09`, `ml/week-02/09` and `ml/week-03/02` were
 checked in the posts themselves. Slide pictures were not opened: `slides.md` reads the ink in
 detail and nothing in the map depends on a reading it leaves in doubt. No existing file was
 changed.

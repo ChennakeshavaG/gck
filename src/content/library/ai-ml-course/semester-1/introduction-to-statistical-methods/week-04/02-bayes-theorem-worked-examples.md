@@ -6,7 +6,7 @@ description: "Three problems where the given numbers run from a cause to what it
 
 A spam filter learns from past mail how often a word turns up in spam and how often in genuine mail, the ham of [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). For a new email it needs the reverse: given the words, how likely is spam. Bayes' theorem turns one conditional probability into the other. Below it is used on three problems from start to finish, and each problem has its own trap in the wording.
 
-The theorem is the one of [Bayes' theorem: turning a conditional probability round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/). The events $E_1, \dots, E_n$ are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/), so no two of them can happen together; each has $P(E_i) > 0$, and between them they cover an event $A$ with $P(A) > 0$. Then
+The theorem is the one of [Bayes' theorem: turning a conditional probability round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/). The events $E_1, \dots, E_n$ are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), so no two of them can happen together; each has $P(E_i) > 0$, and between them they cover an event $A$ with $P(A) > 0$. Then
 
 $$
 P(E_i \mid A) = \frac{P(A \mid E_i)\,P(E_i)}{P(A)}
@@ -154,7 +154,7 @@ The events are:
 
 - $A$: the email is flagged as spam;
 - $B$: the email is spam;
-- $B^c$: the email is not spam, the complement of $B$, which holds every outcome not in $B$ ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/)).
+- $B^c$: the email is not spam, the complement of $B$, which holds every outcome not in $B$ ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)).
 
 $A$ and $B$ are different events. $A$ is what the filter says, and $B$ is what the email is: a flagged email may be genuine, and a spam email may get through. An email that is not spam is ham, and a false positive is a genuine email flagged as spam ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)).
 

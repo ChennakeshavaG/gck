@@ -207,7 +207,7 @@ The **five-number summary** is the minimum, the first quartile $Q_1$, the median
 
 Quartile methods differ, and on one recent paper the method decided whether a value was an outlier. Write down which method you use. The course follows its textbook's position rule, $\frac{k(n+1)}{4}$.
 
-Where to learn it: [Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary/), [The box and whisker plot, fences and outliers](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-box-plots-and-outliers/), [Range, variance and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) and [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
+Where to learn it: [Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/), [The box and whisker plot, fences and outliers](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-box-plots-and-outliers/), [Range, variance and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) and [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
 
 Practice: eleven support tickets stayed open for these numbers of minutes: 21, 15, 27, 12, 52, 18, 24, 17, 25, 20, 22. (a) Give the five-number summary and the IQR. (b) Find the fences and name any outlier. (c) Find the mean and the sample standard deviation. (d) Describe the shape, and say what the data suggest about the support desk.
 
@@ -238,7 +238,7 @@ The usual questions:
 - Fill in a table of set probabilities and check that it is consistent.
 - Joint and "neither" probabilities for two events taken as independent.
 
-Where to learn it: [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/04-experiments-sample-spaces-and-events/), [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-three-definitions-of-probability/), [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-probability-worked-examples/) and [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
+Where to learn it: [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), [Three definitions of probability, and the addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/) and [Conditional probability with Venn regions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/04-conditional-probability-with-venn-regions/).
 
 Practice: of 2,000 laptops tested, 120 have a battery fault (B), 80 a screen fault (S) and 60 a keyboard fault (K). 20 have B and S, 15 have B and K, 10 have S and K, and 5 have all three. For a laptop picked at random, find the probability that it has (a) at least one fault, (b) exactly one fault, (c) exactly two faults, (d) $B^c \cup S^c \cup K^c$, that is, not all three.
 
@@ -352,7 +352,7 @@ Two events are **mutually exclusive** if they cannot happen together, $P(A \cap 
 - Show that two events with non-zero probabilities cannot be both mutually exclusive and independent.
 - $P(A^c \cap B^c)$ for independent events.
 
-Where to learn it: [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/) and [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/).
+Where to learn it: [Independent events, and how they differ from mutually exclusive ones](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/) and [Independent events, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/).
 
 Practice: say whether each statement is true or false, and give the reason. $P(A) = 0.4$ and $P(B) = 0.35$ throughout (a) to (c). (a) If $A$ and $B$ are independent, then $P(A \cap B) = 0$. (b) If $A$ and $B$ are independent, then $P(A^c \cap B^c) = 0.39$. (c) If $P(A \cup B) = 0.61$, then $A$ and $B$ are independent. (d) Events $E$ and $F$ with $P(E) = 0.55$ and $P(F) = 0.2$ can be both mutually exclusive and independent.
 

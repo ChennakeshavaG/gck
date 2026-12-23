@@ -29,7 +29,7 @@ and the map's reminder for union and intersection is missing.
    (helped by "their union") and $\cap$ on line 47 with no word at all, and both carry the
    whole proof. Fix: one clause at line 32 or 36, for example "$\cup$ (union) is the
    outcomes in either event, $\cap$ (intersection) those in both", with the same link to
-   `week-02/04-experiments-sample-spaces-and-events`.
+   `week-02/05-experiments-sample-spaces-and-events`.
 
 ## Suggestions
 

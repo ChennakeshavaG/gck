@@ -57,7 +57,7 @@ Result: 3 must-fix, 8 suggestions. Every number in the post is right.
 
 4. **The addition rule has no reminder or link (C).** Line 308 says "found with the addition
    rule" and gives no link. The map lists the addition rule as reminded in 05.
-   Fix: link "the addition rule" to `ism/week-02/05-three-definitions-of-probability`.
+   Fix: link "the addition rule" to `ism/week-02/06-three-definitions-of-probability`.
 
 5. **The post is longer than the target.** The prose comes to about 2,950 words with the
    lists and answers, against 2,000 to 2,500. Two places to trim:
@@ -195,7 +195,7 @@ Applied 2026-12-13. Each finding was checked against `topic-map.md`, `slides.md`
 1. Done in this post only (post 06 is the reference and was not changed). The `tree` figure was redrawn with a script to post 06's convention: the start is a dot labelled S; each branch slants then runs flat, with its probability centred above the flat part, in muted text; the results are plain text, not round nodes; headings "multiply along a path" and "leaf"; leaf values right-aligned under "leaf"; the R then R leaf in the accent colour and boxed, as 06 boxes its B leaves; the sum of the four leaves on the bottom line. Numbers unchanged (0.822, 0.085, 0.085, 0.008, adding to 1). Caption, aria-label and the tree paragraph now name S as the whole sample space.
 2. Done: "stochastic gradient descent, in the form described there, puts each row back".
 3. Done: IID is now spelled out where it first appears, in the opening paragraph.
-4. Done: "the addition rule" now links to `ism/week-02/05-three-definitions-of-probability`.
+4. Done: "the addition rule" now links to `ism/week-02/06-three-definitions-of-probability`.
 5. Done in part. Line 343 keeps only its first sentence. The opening paragraph was rewritten (see 7) into four short sentences of about the same length. Prose without the answers is about 2,600 words; the body up to "Three more problems" about 2,200.
 6. Done in the demo, not in words: the demo now draws "with" in grey and "without" in the dark theme's accent blue, as the `gap` figure does. Before, the demo's "with" colour was the same blue that the figure uses for "without" in dark.
 7. Done: the opening now says that when the rows are IID the chance of the whole table is the product of the rows' chances, with the link to `ml/week-02/07-data-and-iid`.

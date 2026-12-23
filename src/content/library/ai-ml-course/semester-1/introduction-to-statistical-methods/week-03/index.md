@@ -91,7 +91,7 @@ Every question asked in class is answered in a page or under Course notes.
 Changed on 20 December:
 
 - [Conditional probability explorer: three events, 49 cases](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/05-conditional-probability-explorer/) was rebuilt from your own explorer, with all 49 of its cases, each drawn, counted and worked out. Two things did not carry over: its Shuffle button, which drew new counts, and its fixed colours; the page uses the site's colours and follows the light or dark theme. The table names each region in place of the A, B and C tick columns and the probability column. It is the first page on the site whose figure carries its own script. It needs a finger test on a phone.
-- Week 2's [Try it on one die](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-independent-and-dependent-events/#try-it-on-one-die) section and the clinic figure in [page 01](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) were reworked after you read them, with a table of the clinic's counts added under the figure.
+- Week 2's [Try it on one die](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/#try-it-on-one-die) section and the clinic figure in [page 01](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) were reworked after you read them, with a table of the clinic's counts added under the figure.
 
 All four demos need to be tried with a finger on a phone. Pick a case on page 04 and the explorer on page 05 are new and have been tapped only in a desktop browser at phone widths.
 

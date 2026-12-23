@@ -13,7 +13,7 @@ A **measure of variability** (of dispersion, or of spread) says how far the valu
 - the **range**, the largest value minus the smallest;
 - the **variance**, the average squared distance of the values from their mean;
 - the **standard deviation**, the square root of the variance;
-- the **quartile deviation**, half the distance between the first and the third quartile ([Quartiles, the five point summary and the interquartile range](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-quartiles-and-the-five-point-summary/)).
+- the **quartile deviation**, half the distance between the first and the third quartile ([Quartiles, the five point summary and the interquartile range](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/)).
 
 The first three follow.
 
