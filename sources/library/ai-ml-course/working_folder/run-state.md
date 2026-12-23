@@ -49,3 +49,6 @@ professor's files are in `temp/pages/`.
   ISM week 5 `index.md` says counting "will be taught and worked in class": link week-02/09 there.
 - DNN weeks 6 and 7 now share one layout: columns, `z = Wh + b`, `W_kj` into k from j, layers in
   square brackets, batches one row per example. Batch size is `m` in week 6, `B` in week 5: settled.
+
+- ISM exam date in doubt (asked the owner on 23 December): the lecture 1 handout says 26 December 2026, forenoon, and the class called it fixed; an older note says 2 January 2027. Until answered, no date on the ISM pages, and ISM goes before ML. The ISM revision page (03, practice paper 07) is being written before weeks 6 to 8 are complete: links to add later are in `introduction-to-statistical-methods/past-papers/working_folder/revision/job/links-to-add.md`.
+- ML count is done; the ML revision page waits for the posts of weeks 6 and 8.
