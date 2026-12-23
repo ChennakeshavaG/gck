@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The eigendecomposition: A = PDP⁻¹ worked by hand"
+title: "The eigendecomposition: A = PDP⁻¹ worked by hand"
 date: 2026-12-06
 description: "Finding P, D and P⁻¹ from a matrix, then using them for determinants, powers and geometry."
 ---

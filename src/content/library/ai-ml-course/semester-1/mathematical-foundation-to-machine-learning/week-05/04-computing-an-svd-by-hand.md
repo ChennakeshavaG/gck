@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Computing an SVD by hand: a 2 by 3 example"
+title: "Computing an SVD by hand: a 2 by 3 example"
 date: 2026-12-06
 description: "A full five-step SVD of a 2 by 3 matrix, worked entry by entry, with checks at every stage."
 ---

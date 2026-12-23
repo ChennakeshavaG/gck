@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Diagonal matrices, and when a matrix can be made diagonal"
+title: "Diagonal matrices, and when a matrix can be made diagonal"
 date: 2026-12-06
 description: "What diagonal matrices are, why they are cheap to work with, and which square matrices can be turned into one."
 ---
@@ -381,7 +381,7 @@ Two $n \times n$ matrices $A$ and $B$ are **similar** if $B = P^{-1}AP$ for some
 
 Similar matrices share three important quantities:
 
-**Determinant.** The determinant of a product is the product of the determinants:
+**Determinant.** The [determinant of a product is the product of the determinants](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-04/02-properties-of-determinants/):
 
 $$
 \begin{aligned}

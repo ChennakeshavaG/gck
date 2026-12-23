@@ -1,5 +1,5 @@
 ---
-title: "[Draft] The singular value decomposition: a factorisation for any matrix"
+title: "The singular value decomposition: a factorisation for any matrix"
 date: 2026-12-06
 description: "Every real matrix, any shape, any rank, splits into a turn, a stretch and another turn (a turn may include a flip). Here is why, and how to compute it."
 ---

@@ -285,7 +285,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] mathematical-foundation-to-machine-learning/week-01: week page, final
 - [x] mathematical-foundation-to-machine-learning/week-02: week page, final
 - [ ] mathematical-foundation-to-machine-learning/week-03: week page, final
-- [ ] mathematical-foundation-to-machine-learning/week-05: week page, final
+- [x] mathematical-foundation-to-machine-learning/week-05: week page, final
 - [ ] mathematical-foundation-to-machine-learning/week-06: week page, final
 - [ ] mathematical-foundation-to-machine-learning/week-07: week page, final
 - [ ] mathematical-foundation-to-machine-learning/week-08: week page, final

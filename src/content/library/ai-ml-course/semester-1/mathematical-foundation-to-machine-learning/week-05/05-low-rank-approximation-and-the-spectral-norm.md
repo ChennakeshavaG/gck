@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Low-rank approximation and the spectral norm"
+title: "Low-rank approximation and the spectral norm"
 date: 2026-12-06
 description: "Breaking a matrix into ranked layers, measuring how close the approximation is, and connecting the spectral norm to the largest singular value."
 ---
@@ -24,6 +24,8 @@ A &= \sigma_1 u_1 v_1^\top \\
 $$
 
 Each term $\sigma_i u_i v_i^\top$ is a column times a row, an [outer product](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/): $u_i$ has $m$ entries, $v_i^\top$ has $n$ entries, and entry $(p, q)$ of the result is $\sigma_i$ times the $p$-th entry of $u_i$ times the $q$-th entry of $v_i$. The result is an $m \times n$ grid, but every row is a multiple of $v_i^\top$. That means each term has rank 1 (as long as neither the column nor the row is all zeros). We call each term a **layer**.
+
+Books name the layers in two ways. Some write $A_i = \sigma_i u_i v_i^\top$, so that $A = A_1 + \cdots + A_r$. Others leave the singular value outside, $A_i = u_i v_i^\top$, so that $A = \sigma_1 A_1 + \cdots + \sigma_r A_r$. The sum is the same.
 
 Since the left and right singular vectors all have length 1, the singular value $\sigma_i$ alone sets the size of layer $i$. The layers are ordered largest first, so the first layers carry the most weight.
 
@@ -356,6 +358,28 @@ Both decompositions read as three maps in a row, with the middle map only scalin
 Example: the matrix with rows $(2.5,\;-1)$ and $(-1,\;2.5)$ has eigenvalues 3.5 and 1.5 ([computed earlier](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-05/02-the-eigendecomposition/)). These are also its singular values, and its spectral norm is 3.5.
 
 If a symmetric matrix has a negative eigenvalue, the two decompositions differ: the singular values are the absolute values of the eigenvalues, and the minus sign is absorbed into $U$ or $V$.
+
+**A symmetric matrix in layers.** The eigendecomposition of a real symmetric matrix splits into layers too. With orthonormal eigenvectors $p_1, \dots, p_n$, the form $A = PDP^\top$ becomes:
+
+$$
+\begin{aligned}
+A &= \lambda_1 p_1 p_1^\top \\
+  &\;+ \cdots \\
+  &\;+ \lambda_n p_n p_n^\top
+\end{aligned}
+$$
+
+This sum is called the **spectral decomposition** of $A$. Here the $\lambda_i$ are the eigenvalues of $A$ itself, and they may be negative. For the matrix above, $p_1 = (-1,\;1)/\sqrt{2}$ and $p_2 = (1,\;1)/\sqrt{2}$, so:
+
+$$
+\begin{aligned}
+&3.5 \cdot \tfrac{1}{2}
+  \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix} \\
+&\quad + 1.5 \cdot \tfrac{1}{2}
+  \begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} \\
+&\quad = \begin{bmatrix} 2.5 & -1 \\ -1 & 2.5 \end{bmatrix}
+\end{aligned}
+$$
 
 ## Symbols
 

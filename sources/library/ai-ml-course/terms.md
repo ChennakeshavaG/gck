@@ -194,6 +194,7 @@ link back to those posts.
 | elementary row operations | Swap two rows, multiply a row by a number that is not 0, add a multiple of one row to another; none changes the solutions | R_i <-> R_j, R_i -> lambda R_i, R_i -> R_i + lambda R_j | mfml/week-01/05-matrices-and-row-operations |
 | Gaussian elimination, key element | Using row operations to make zeros below the diagonal; the entry used to clear the entries under it |  | mfml/week-01/05-matrices-and-row-operations |
 | square, rectangular matrix; diagonal, upper and lower triangular entries | As many rows as columns, or not; the entries a_11, a_22, ...; the entries above the diagonal, and those below it. An upper triangular matrix has only zeros below the diagonal, a lower triangular one only zeros above it | U, L | mfml/week-01/05-matrices-and-row-operations |
+| R^(m x n) | All matrices of real numbers with m rows and n columns | R^(m x n) | mfml/week-01/05-matrices-and-row-operations |
 | transpose | The matrix with its rows written as columns | A^T | mfml/week-01/05-matrices-and-row-operations |
 | row echelon form, reduced row echelon form | A staircase shape with zeros under each step; the same with each leading entry 1 and the only non-zero in its column | REF, RREF | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
 | leading entry, pivot, pivot column | The first non-zero entry of a row in echelon form; that entry; its column |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
@@ -202,6 +203,7 @@ link back to those posts.
 | back substitution | Solving an echelon form from the bottom row up |  | mfml/week-01/06-echelon-forms-pivots-and-free-variables |
 | rank | The number of non-zero rows left in an echelon form: the largest number of independent rows (first met in mfml/week-01/01-why-linear-algebra) | rho(A), rk(A) | mfml/week-01/07-rank-and-how-many-solutions |
 | consistent, inconsistent | A system with at least one solution; one with none |  | mfml/week-01/07-rank-and-how-many-solutions |
+| solution set | All the solutions of a system, written as one set; it is empty when there is none | {x in R^n \| ...} | mfml/week-01/07-rank-and-how-many-solutions |
 | particular solution, general solution | One solution of AX = b; the whole set: a particular solution plus every combination of solutions of Ax = 0 |  | mfml/week-01/08-particular-and-general-solutions |
 | homogeneous, non-homogeneous system | A system whose right-hand sides are all 0; one where some are not | Ax = 0 | mfml/week-01/10-homogeneous-systems |
 | trivial, non-trivial solution | The solution x = 0 of Ax = 0; any other |  | mfml/week-01/10-homogeneous-systems |
@@ -252,6 +254,7 @@ link back to those posts.
 | angle between two vectors | The angle whose cosine is the inner product divided by the two lengths | cos theta = <x, y> / (\|\|x\|\| \|\|y\|\|) | mfml/week-03/04-angles-and-orthogonality |
 | cosine similarity | That cosine used to compare two rows or two features: 1 same direction, 0 at right angles, -1 opposite |  | mfml/week-03/04-angles-and-orthogonality |
 | orthogonal (perpendicular) vectors | Two vectors whose inner product is 0 | x^T y = 0 | mfml/week-03/04-angles-and-orthogonality |
+| orthogonal complement | Every vector orthogonal to all of a subspace W; the null space of A is the one of its row space | W^perp | mfml/week-03/04-angles-and-orthogonality |
 | orthonormal vectors | Vectors at right angles to each other, each of length 1 |  | mfml/week-03/05-orthogonal-matrices |
 | orthogonal matrix | A square matrix with orthonormal columns; its inverse is its transpose, and it keeps lengths and angles | Q, Q^T Q = I | mfml/week-03/05-orthogonal-matrices |
 | left inverse, right inverse | B with BA = I; C with AC = I |  | mfml/week-03/05-orthogonal-matrices |
@@ -310,10 +313,12 @@ link back to those posts.
 | partial derivative | The derivative when one input changes and the others are held fixed | f_x, df/dx with curly d | mfml/week-06/05-partial-derivatives-and-the-gradient |
 | gradient (as a row) | All the partial derivatives of a function with one output, in order, in a 1 by n row; it points in the direction of steepest ascent | nabla f | mfml/week-06/05-partial-derivatives-and-the-gradient |
 | tangent plane | The flat sheet that touches a surface at a point, with the two partial derivatives as its slopes |  | mfml/week-06/05-partial-derivatives-and-the-gradient |
+| directional derivative | The slope of a function in a chosen direction: the gradient dotted with a vector of length 1 in that direction | D_u f = nabla f . u | mfml/week-06/05-partial-derivatives-and-the-gradient |
 | multivariable chain rule, path diagram | Multiply the slopes along each path and add over the paths, which is the gradient row times a column or matrix; the drawing of which variable depends on which | df/dt = sum of f_xi dx_i/dt | mfml/week-06/06-the-chain-rule-with-several-variables |
 | real-valued, vector-valued function | A function that gives one number; one that gives a column of m numbers | f: R^n -> R^m | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
 | domain, codomain | The set the inputs come from; the set the outputs lie in | R^n, R^m | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
 | Jacobian | The m by n matrix of all first partial derivatives of a vector-valued function, one row per output and one column per input; this course also calls it the gradient | df/dx, J | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
+| tensor | A block of numbers with more than two indices, such as the partial derivatives of a vector or matrix by every entry of a matrix |  | mfml/week-06/07-the-gradient-of-a-vector-valued-function |
 | gradient identity, layout | A ready answer for a gradient that comes up often; the choice of writing a gradient by a column vector as a row (as here) or as a column | d/dx (x^T a) = a^T | mfml/week-07/01-useful-gradient-identities |
 | gradient by a matrix | The partial derivatives of one number by every entry of a matrix, laid out in the shape of that matrix | d/dX (a^T X b) = a b^T | mfml/week-07/01-useful-gradient-identities |
 | quadratic form | x^T B x, a number in which every term has two entries of x multiplied; its gradient is x^T (B + B^T), or 2 x^T B when B is symmetric | x^T B x | mfml/week-07/01-useful-gradient-identities |
