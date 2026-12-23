@@ -1,64 +1,168 @@
 ---
-title: "[Draft] The box and whisker plot, fences and outliers"
+title: "The box and whisker plot, fences and outliers"
 date: 2026-10-31
-description: "How a box plot is drawn by hand from the quartiles, why its median line is seldom in the middle, how two pairs of fences 1.5 and 3 IQR outside the box mark outliers and major outliers, and the whole check worked on the noise levels of 77 office workers."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Drawing a box plot by hand from the quartiles, setting fences at 1.5 and 3 IQR outside the box, and checking 77 office noise levels for outliers."
 ---
 
-A box plot draws the five point summary of a column as one small picture, and fences built from its quartiles mark the values far enough from the rest to be checked as outliers. Machine learning uses the same rule to clean a column before a model sees it ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) finds each quartile as the median of one half of the sorted values). Here everything is worked by hand with the position rule of [Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/): in the sorted values, $Q_k$ sits at position $k(n+1)/4$, and a position between two values takes the value that far along the gap.
+A [five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/) gives you the minimum, $Q_1$, the median, $Q_3$ and the maximum of a data set. Five numbers in a row, though, are hard to compare by eye. A **box plot** (also called a **box and whisker plot**) turns those five numbers into one picture drawn on a number line. And once the picture exists, it opens the door to a precise rule for a problem that has been vague until now: which values are "far from the rest" and deserve a second look before you train a model on them.
 
-## The box plot, built from five numbers
+## Building the box plot
 
-The five point summary (minimum, $Q_1$, median, $Q_3$, maximum) is easier to read as a picture than as five numbers in a row. A **box plot**, also called a box and whisker plot, draws it on a number line. The nine sorted values 11, 12, 13, 16, 16, 17, 17, 18, 21 have $Q_1 = 12.5$ at position 2.5, the median 16 at position 5 and $Q_3 = 17.5$ at position 7.5. The figure builds their plot in four steps, over the dots it comes from.
+Take nine sorted values as a running example: 11, 12, 13, 16, 16, 17, 17, 18, 21. Using the [position rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/) with $n = 9$, the quartile positions are $k(n + 1)/4$. That gives $Q_1$ at position 2.5, the median at position 5 and $Q_3$ at position 7.5. Reading the values: $Q_1 = 12.5$, the median is 16 and $Q_3 = 17.5$.
+
+The plot is built in four steps over the dots.
+
+1. **Mark the five numbers** on the number line: the minimum (11), $Q_1$ (12.5), the median (16), $Q_3$ (17.5) and the maximum (21).
+
+2. **Draw the box** from $Q_1$ to $Q_3$. The box holds roughly the middle half of the values. Its length is the interquartile range: $\text{IQR} = Q_3 - Q_1$, here $17.5 - 12.5 = 5$.
+
+3. **Draw the median line** inside the box, at $Q_2 = 16$.
+
+4. **Draw the whiskers.** Each whisker is a line from one end of the box out to the furthest data value that is still inside the **fences** (limits defined further down). When no value lies beyond the fences, as here, the whiskers simply reach the minimum and the maximum, and the plot shows all five numbers directly.
 
 ```figure
 build
-The box plot of nine values, built over their dots. Each step adds one part, in the accent; the parts from earlier steps are grey.
+Building a box plot in four steps: mark the five numbers, draw the box, add the median line, extend the whiskers.
 ```
 
-The **box** runs from $Q_1$ to $Q_3$, so it holds the middle half of the values, and its length is the interquartile range, $\text{IQR} = Q_3 - Q_1$, here $17.5 - 12.5 = 5$. The line inside the box marks the median, $Q_2$. A **whisker** runs out from each end of the box to the furthest value that is still inside the fences, which the next sections define. For these nine values no value lies beyond the fences, so the whiskers reach the minimum and the maximum, and the plot shows all five numbers. When a value does lie beyond a fence, its whisker stops at the last value inside, and the value beyond is drawn on its own as a dot.
+Some drawings run the whiskers all the way to the minimum and maximum regardless of fences. That hides outliers inside the whisker. In this post, and in most statistical software, a whisker always stops at the last data value inside the fence, and any value beyond the fence is drawn on its own as a dot.
 
 ## Why the median line is seldom in the middle
 
-The median is the middle value, so it seems that the median line ought to sit in the middle of the box. In the nine values it sits near the right end. The quartiles and the median are found at evenly spaced positions, but the values at those positions need not be evenly spaced.
+The median is the middle value by count. So why does its line sit off-centre in the box?
 
 ```figure
 offcentre
-The three cuts are evenly spaced as positions, 2.5 places apart. As values they are 3.5 and 1.5 apart, so the median line sits near the right end of the box.
+Positions are evenly spaced, 2.5 apart. The values at those positions are 12.5, 16 and 17.5, with gaps of 3.5 and 1.5, so the median line sits near the right end of the box.
 ```
 
-The values 16, 16, 17, 17 bunch up just below $Q_3$, so the median, 16, is 3.5 above $Q_1$ and only 1.5 below $Q_3$. The median line sits in the middle of the box when $Q_1$ and $Q_3$ lie the same distance from the median, as they do when the middle half is spread evenly about it.
+Positions 2.5, 5 and 7.5 are evenly spaced, 2.5 places apart. But the values at those positions are 12.5, 16 and 17.5, and those are 3.5 and 1.5 apart. The median is the middle in count, not in distance. In this example the values 16, 16, 17, 17 bunch up just below $Q_3$, so the median line sits close to the right end of the box.
 
-An off-centre median line shows that the middle half of the data leans to one side, a lean of the same kind as the one that pulls the mean and the median apart in a skewed set ([Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/)). It is one clue, and the whiskers are another. Here the longer whisker is on the other side: 21 lies 3.5 above $Q_3$, and 11 lies only 1.5 below $Q_1$. Taken as a whole, the nine values are close to symmetric, with a mean of 15.67 against a median of 16.
+The line lands in the middle of the box only when $Q_1$ and $Q_3$ are equally far from the median. Otherwise, the longer part of the box is the side where the values in the middle half are more spread out. That is the same kind of lean described in the post on [skewed and symmetric distributions](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/).
 
-## Fences: where an outlier begins
+The box gives one clue about shape, and the whiskers give another. For the nine values they disagree: the box is longer on the left (gap 3.5 against 1.5), but the whisker is longer on the right ($21 - 17.5 = 3.5$ against $12.5 - 11 = 1.5$). The whole set is close to symmetric: the mean is 15.67, the median 16.
 
-A box plot also answers which values lie so far from the rest that they need a second look. An **outlier** is a value far from the rest, which may be an error or a true case ([Data quality, noise and outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)). The box plot turns "far" into a rule with two **fences**, one 1.5 IQR below the box and one 1.5 IQR above it:
+## Fences
+
+An **outlier** is a value far from the rest. It may be an error, or it may be a true case that simply sits apart from the others (the distinction is discussed in the [data quality post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/)). "Far from the rest" needs a rule, and **fences** provide one.
+
+One fence sits 1.5 IQR below the box and one 1.5 IQR above it:
 
 $$
 \begin{aligned}
-\text{lower fence} &= Q_1 - 1.5\,\text{IQR} \\
-\text{upper fence} &= Q_3 + 1.5\,\text{IQR}
+\text{lower fence}
+  &= Q_1 - 1.5\,\text{IQR} \\
+\text{upper fence}
+  &= Q_3 + 1.5\,\text{IQR}
 \end{aligned}
 $$
 
-Here $Q_1$ and $Q_3$ are the first and third quartiles, and IQR is the distance between them. A value below the lower fence or above the upper fence is an outlier; a value exactly on a fence is not. For the nine values, $1.5 \times 5 = 7.5$, so the fences are $12.5 - 7.5 = 5$ and $17.5 + 7.5 = 25$. The largest value, 21, lies inside them and is not an outlier. If it were 27 in place of 21, the quartiles would stay where they are, 27 would lie beyond the upper fence, and it would be an outlier.
+A value below the lower fence or above the upper fence is flagged as an outlier. A value exactly on a fence is not an outlier.
 
-A second, wider pair of fences sits 3 IQR outside the box, at $Q_1 - 3\,\text{IQR}$ and $Q_3 + 3\,\text{IQR}$. A value beyond one of those is a **major outlier**: so far out that it is very likely an error, or a case unlike the rest. For the nine values, $3 \times 5 = 15$, so the wider fences are $12.5 - 15 = -2.5$ and $17.5 + 15 = 32.5$.
+For the nine values, $1.5 \times 5 = 7.5$. The fences are $12.5 - 7.5 = 5$ and $17.5 + 7.5 = 25$. The largest value, 21, is inside 25, so nothing is flagged. If 27 appeared in place of 21, the quartiles would stay the same, but 27 would lie beyond 25 and be flagged.
+
+A wider pair of fences sits 3 IQR outside the box:
+
+$$
+\begin{aligned}
+\text{lower outer fence}
+  &= Q_1 - 3\,\text{IQR} \\
+\text{upper outer fence}
+  &= Q_3 + 3\,\text{IQR}
+\end{aligned}
+$$
+
+A value beyond an outer fence is a **major outlier**, so far out that it is probably an error or a case unlike the rest. Every major outlier is also an outlier. For the nine values, $3 \times 5 = 15$, so the outer fences are $12.5 - 15 = -2.5$ and $17.5 + 15 = 32.5$.
 
 ```figure
 zones
-Both pairs of fences for the nine values, to scale: each inner fence lies one and a half box lengths from the box, each outer fence three. All nine values are inside.
+Both pairs of fences drawn to scale. The inner fences sit one and a half box lengths from the box; the outer fences sit three box lengths away. All nine values fall inside.
 ```
 
-Many textbooks call the 1.5 IQR fences the **inner fences** and the 3 IQR fences the **outer fences**. They call a value between an inner and an outer fence a **mild outlier**, and one beyond an outer fence an **extreme outlier**, which is the same as a major outlier. "Lower fence" and "upper fence" on their own mean the inner ones, $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$.
+Many textbooks call the 1.5 IQR fences the **inner fences** and the 3 IQR fences the **outer fences**. A value between an inner and an outer fence is a **mild outlier**; a value beyond an outer fence is an **extreme outlier** (the same thing as a major outlier). When you see "lower fence" or "upper fence" on their own, they mean the inner ones.
+
+One thing the formulas guarantee: a lower fence is never above $Q_1$, and an upper fence is never below $Q_3$, because IQR cannot be negative. So each fence can flag at most about a quarter of the values.
+
+## Worked example: response times with an outlier
+
+Twelve response times of a service, in milliseconds, sorted (the same set used in the [quartiles post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/)): 12, 15, 18, 19, 21, 22, 24, 25, 27, 29, 31, 65.
+
+Before working through the numbers: is 65 an outlier? A major one? Where do the whiskers end?
+
+The median is 23 under both quartile rules. The rest depends on which rule is used.
+
+| | halves | position |
+|---|---|---|
+| $Q_1$ | 18.5 | 18.25 |
+| $Q_3$ | 28 | 28.5 |
+| IQR | 9.5 | 10.25 |
+
+By the median of each half, $1.5 \times 9.5 = 14.25$:
+
+$$
+\begin{aligned}
+\text{lower fence}
+  &= 18.5 - 14.25 \\
+  &= 4.25 \\
+\text{upper fence}
+  &= 28 + 14.25 \\
+  &= 42.25 \\
+\text{upper outer}
+  &= 28 + 28.5 \\
+  &= 56.5
+\end{aligned}
+$$
+
+By the position rule, $1.5 \times 10.25 = 15.375$:
+
+$$
+\begin{aligned}
+\text{lower fence}
+  &= 18.25 - 15.375 \\
+  &= 2.875 \\
+\text{upper fence}
+  &= 28.5 + 15.375 \\
+  &= 43.875 \\
+\text{upper outer}
+  &= 28.5 + 30.75 \\
+  &= 59.25
+\end{aligned}
+$$
+
+Under both rules, 65 is beyond the upper outer fence: it is a major outlier. No other value is flagged. The whiskers end at 12 and 31 under both rules, because 31 is the largest value inside the inner fence and 12 is the smallest. The value 65 is drawn on its own.
+
+```figure
+latency
+Both box plots of the twelve response times, with their inner fences and the upper outer fence. The lower outer fences, at -10 and -12.5, are not drawn, since a response time cannot be negative. Under both quartile rules the whiskers end at 12 and 31, and 65 sits beyond the outer fence.
+```
+
+The choice of quartile rule can matter when a value sits near a fence. If 43 appeared in place of 65, the quartiles would stay the same. The value 43 is above 42.25, so it would be an outlier by the halves rule. But 43 is below 43.875, so it would not be one by the position rule. Whenever the answer depends on the rule, name the rule you used.
 
 ## Why 1.5, and what 3 is for
 
-The multiplier 1.5 is a convention, not a number worked out from the data. The statistician John Tukey, who introduced the box plot in the 1970s, chose it as a middle ground: a smaller multiplier flags many ordinary values, and a larger one lets stray values through. Most statistics books and plotting tools use it by default. On bell-shaped data (the normal distribution) the 1.5 IQR fences sit about 2.7 standard deviations ([Range, variance and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/)) from the mean, so about 7 values in 1,000 fall outside them by chance; [Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) compares this with the 3 sigma rule, which flags values more than three standard deviations from the mean.
+Why multiply by 1.5 and not 1 or 2?
 
-The multiplier decides how much of the data counts as ordinary. A larger multiplier moves the fences further out, so fewer values are flagged and more of the data is kept. A smaller one moves them in and flags more. A multiplier of 3 is the second standard choice, and gives the outer fences and the major outliers. A larger number, such as 4, would flag only the most extreme values, but it is not a standard choice.
+The number 1.5 is a convention, not something derived from the data. It was chosen by the statistician John Tukey, who introduced the box plot in the 1970s. It is a middle ground: a smaller multiplier would flag many ordinary values, and a larger one would let stray values pass through. It became the default in most statistics books and plotting tools. A larger multiplier pushes the fences further out, flagging fewer values and keeping more of the data. A smaller one brings them closer in and flags more.
 
-In the demo the largest of the nine values moves from 18 out to 40. Before dragging, predict at which value it first becomes an outlier, and whether the box and the fences move as it goes.
+The multiplier 3 is the second standard choice, giving the outer fences. A multiplier of 4 would flag only the most extreme values and is not a standard choice.
+
+On bell-shaped data following the [normal distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/), 1.5 has a concrete meaning. The four facts below hold exactly for a perfect normal shape; for a real column they hold only roughly, and least of all for a small one.
+
+- The quartiles sit 0.6745 standard deviations either side of the mean.
+- So the IQR is about 1.349 standard deviations.
+- The inner fences land at about $0.6745 + 1.5 \times 1.349 \approx 2.698$ standard deviations from the mean.
+- About 99.3 percent of values fall inside. Roughly 7 in 1,000 lie outside by chance alone. So a flag in a large column is no proof of an error.
+
+The outer fences sit at about 4.72 standard deviations from the mean. On such data, about 2 values in a million fall beyond them, so there a major outlier is hardly ever chance.
+
+For comparison, the [3 sigma rule](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) flags values more than three standard deviations from the mean. The two approaches are compared in that post.
+
+## Watching a value become an outlier
+
+The demo below shows the nine values with their box plot and both pairs of fences. A slider moves the largest value from 18 to 40 in whole steps, starting at 21.
+
+Before trying it: at which value does the largest point first become an outlier? Do the box and the fences move as it grows?
 
 ```js canvas title="Push the largest value out" size=340x300 hide-code
 // The nine values 11, 12, 13, 16, 16, 17, 17, 18 and one more, with their
@@ -230,132 +334,187 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 //
 draw();
 ```
 
-The box and the fences stay where they are. The largest value sits at position 9, and the quartiles come from positions 2.5 and 7.5, so they do not depend on it. The upper whisker follows the value up to 25, which is on the fence and still inside. At 26 the value is past the upper fence: the whisker drops back to 18, the last value inside, and 26 is drawn on its own. From 33 on it is beyond the outer fence, a major outlier.
+The box and fences do not move. The largest value sits at position 9, but the quartiles are read from positions 2.5 and 7.5, so changing position 9 has no effect on them. The upper whisker follows the value upward until it reaches 25, which is exactly on the fence and still inside. At 26 the value crosses the fence: it becomes an outlier, the whisker drops back to 18 (the last value inside), and 26 is drawn as a ring. From 33 onward the value passes the outer fence at 32.5, becoming a major outlier, and the ring fills in.
+
+## How many bad values each measure survives
+
+How much of the data can be wrong, however wildly, before the measure itself can be dragged without limit?
+
+- [Standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) (and the mean): none. A single bad value is enough to pull them arbitrarily far.
+- IQR: up to about 25 percent of the values can be wrong.
+- Median: up to about 50 percent.
+
+These shares are for a large set. A small one can tolerate slightly fewer. This is why fences are built from quartiles rather than from the mean and standard deviation: a few bad values cannot push the fences out far enough to hide themselves.
 
 ## A data set may have no outliers
 
-The fences are limits, and a data set need not have any value beyond them. The fences of the nine values, 5 and 25, lie outside all of the data, so the nine values have no outliers. The set of outliers can be empty.
+Does every data set have outliers? No. The fences are limits, and nothing need lie beyond them. For the nine values the fences are 5 and 25, both well outside the data.
 
-The eight values 11, 12, 13, 16, 16, 17, 17, 18 are the nine without the 21. With $n = 8$ the positions change: $Q_1$ is 12.25 at position 2.25 and $Q_3$ is 17 at position 6.75 ([Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/) works both). The fences move with them:
+To see the fences change, drop the value 21 to get eight values: 11, 12, 13, 16, 16, 17, 17, 18. With $n = 8$, the positions change. $Q_1$ is at position 2.25, so it is a quarter of the way from the 2nd to the 3rd value: $Q_1 = 12.25$ ([position rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/)). The median is 16 and $Q_3 = 17$ (position 6.75).
 
 $$
 \begin{aligned}
 \text{IQR} &= 17 - 12.25 = 4.75 \\
 1.5 \times 4.75 &= 7.125 \\
-\text{lower fence} &= 12.25 - 7.125 \\
-&= 5.125 \\
-\text{upper fence} &= 17 + 7.125 \\
-&= 24.125
+\text{lower fence}
+  &= 12.25 - 7.125 \\
+  &= 5.125 \\
+\text{upper fence}
+  &= 17 + 7.125 \\
+  &= 24.125
 \end{aligned}
 $$
 
-The fences 5 and 25 belong to the nine values; the eight values have their own, 5.125 and 24.125. Both of these lie outside the data too, so the eight values have no outliers either.
+No outliers. The whiskers reach 11 and 18.
 
 ```figure
 eight
-The eight values and their box plot. Both fences lie well outside the dots, so no value is an outlier and the whiskers reach 11 and 18.
+The eight values with their box plot. The fences at 5.125 and 24.125 lie well outside the data, so no value is flagged and the whiskers reach 11 and 18.
 ```
 
-## Where the fences are used
+Fences belong to one data set. The fences 5 and 25 are for the nine values, not for these eight: you work them out again whenever a value is added or removed. The shift from 25 to 24.125 for the upper fence shows that even a single value can move them noticeably in a small set.
 
-The fences are one of the most common ways to find outliers, which is one of the steps of data pre-processing, the work done on raw data before a model sees it. In the order of [Data pre-processing: the whole picture](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), outliers are dealt with after the formats, duplicates and gaps are fixed, and before the values are scaled. Other steps normalise the values and reduce noise; in the Machine Learning posts "normalization" means min-max scaling, which rescales a column to run from 0 to 1 ([Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/)). A flagged value is checked before it is removed, since it may be a mistake or a true case that matters ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) shows what to check).
+## Where the fences are used, and cautions
 
-## A worked problem: noise in an office
+Fence-based outlier detection is one of the most common ways to check a column before a model sees it. It is a step of data pre-processing, the work done on raw data before training. In the [pre-processing pipeline](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/), it comes after formats, duplicates and gaps are fixed, and before scaling. Other steps include reducing noise and normalizing values. In the Machine Learning posts, "normalization" means [min-max scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/): each column is rescaled to run from 0 to 1.
 
-The noise level was measured for a sample of 77 people who work in one office. It is given in dBA: decibels, A-weighted, a sound level adjusted to how loud it seems to the human ear. The problem has three parts: (a) find the mean, the standard deviation, the variance and the IQR; (b) draw the box and whisker plot; (c) say whether there are any outliers. The 77 values are already sorted. Many of them repeat, and the figure lists each different value with the positions it fills, so it holds all 77. Before reading on, find the positions of $Q_1$, the median and $Q_3$, read their values off the figure, and decide whether the fences will flag anything.
+A flagged value is [checked before it is removed](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/). It may be a mistake, or it may be a true case that matters.
+
+Some cautions:
+
+- **Few values.** With fewer than about 20 values, as a rule of thumb, the quartiles are unstable. One value more or less can move the fences noticeably, as the nine-to-eight example showed: the upper fence dropped from 25 to 24.125.
+
+- **Strong skew.** In a [strongly skewed](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) column, ordinary values in the long tail can get flagged. For values that are all above zero, taking logarithms first can help. Consider eleven values: 2, 4, 8, 8, 16, 16, 16, 32, 32, 64, 128. Here $Q_1 = 8$, $Q_3 = 32$, IQR is 24, and the upper fence is 68, so 128 is flagged. Take logarithms to base 2: 1, 2, 3, 3, 4, 4, 4, 5, 5, 6, 7. Now $Q_1 = 3$, $Q_3 = 5$, and the fences are 0 and 8. Nothing is flagged.
+
+- **Two peaks.** A box plot can hide a bimodal shape. The [20 quiz marks](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/) with peaks at 3 and 8 produce a box from 3 to 8, a median line in the middle at 5.5, and whiskers to 1 and 10. It looks evenly spread, yet nobody scored 5 or 6. Draw a dot plot, [histogram or violin plot](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) as well.
+
+- **One column at a time.** The fences check each column on its own. A row that is odd only in combination passes every fence: someone aged 25 with [30 years of work experience](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/) would not be caught this way.
+
+## Worked problem: noise levels in an office
+
+The noise level was measured for a sample of 77 people in one office, in dBA (decibels, A-weighted: a sound level adjusted to how loud it seems to the human ear). The tasks: (a) find the mean, [standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/), [variance](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) and IQR; (b) draw the box and whisker plot; (c) are there any outliers?
+
+The 77 values are already sorted. There are 25 different levels, each appearing at a range of positions.
 
 ```figure
 noisepos
-The 25 different noise levels, with the first and last position each one fills in the sorted list. The three boxed rows hold the positions of Q1, the median and Q3.
+The 25 different noise levels among the 77 sorted values, with the first and last position each one fills. The three boxed rows hold the positions of Q1, the median and Q3.
 ```
 
-### (a) The mean, the spread and the IQR
+Before working through the calculation: find the three quartile positions from $n = 77$, read the values off the figure, and guess whether anything will be flagged.
 
-The mean is the total divided by the count. The 77 values add up to 4,996.3 dBA. The variance and the standard deviation follow the steps of [Range, variance and standard deviation](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/): subtract the mean from each value, square the differences and add them, which gives the sum of squares, 4,627.0. The 77 people are a sample of everyone who works in the office, so the sum is divided by $n - 1 = 76$:
+### (a) Mean, standard deviation, variance, IQR
 
-$$
-\begin{aligned}
-\bar{x} &= \frac{4996.3}{77} = 64.89 \\
-s^2 &= \frac{4627.0}{76} = 60.88 \\
-s &= \sqrt{60.88} = 7.80
-\end{aligned}
-$$
-
-Here $\bar{x}$ is the sample mean, in dBA; $s^2$ is the sample variance, in squared units, (dBA)$^2$; and $s$ is the sample standard deviation, back in dBA. Dividing by $n = 77$, as for a whole population, would give a variance of 60.09 and a standard deviation of 7.75.
-
-For the quartiles, $n + 1 = 78$. $Q_1$ sits at position $78/4 = 19.5$, the median at position 39, and $Q_3$ at position $3 \times 78/4 = 58.5$. Position 19.5 lies halfway between the 19th and 20th values, and the figure shows that both are 57.8. When both neighbours of a position are equal, the quartile is that value, whatever the fraction, so $Q_1 = 57.8$. In the same way the 58th and 59th values are both 70.4, so $Q_3 = 70.4$. The median, the 39th value, is 64.7.
-
-Position 19.5 is exactly halfway, so the quartile is the plain average of its two neighbours; at position 2.25 of the eight values it was a quarter of the way along the gap ([Quartiles and the five point summary](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/)).
+The sum of all 77 values is 4,996.3 dBA. The [squared differences from the mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/01-range-variance-and-standard-deviation/) add to about 4,627.0. This is a sample, so the variance divides by $n - 1 = 76$ rather than by $n$ ([why $n - 1$](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/02-dividing-by-n-minus-1-and-two-coefficients/)).
 
 $$
 \begin{aligned}
-\text{IQR} &= Q_3 - Q_1 \\
-&= 70.4 - 57.8 = 12.6
+\bar{x} &= \frac{4996.3}{77}
+  \approx 64.89 \\
+s^2 &\approx \frac{4627.0}{76}
+  \approx 60.88 \\
+s &\approx \sqrt{60.88}
+  \approx 7.80
 \end{aligned}
 $$
 
-The IQR is not the range. The range is the largest value less the smallest, $83.0 - 55.3 = 27.7$ dBA, and spans all 77 values. The IQR, 12.6 dBA, spans only the middle half.
+The mean and $s$ are in dBA. The variance $s^2$ is in (dBA)$^2$.
 
-### (b) and (c) The box plot and the outliers
+Dividing by 77 instead, as for a whole population, would give a variance of 60.09 and a standard deviation of 7.75.
+
+For the quartiles, $n + 1 = 78$. $Q_1$ is at position $78/4 = 19.5$. The median is at position 39. $Q_3$ is at position $3 \times 78/4 = 58.5$.
+
+Look up positions 19 and 20 in the figure: both are 57.8. So $Q_1 = 57.8$. The 39th value is 64.7, so that is the median. Positions 58 and 59 are both 70.4, so $Q_3 = 70.4$. When both neighbours of a position are equal, the quartile is that value regardless of the fraction.
+
+A note on fractions. For the eight values earlier, $Q_1$ was at position 2.25, and you took a quarter of the gap between the 2nd and 3rd values. Here $Q_1$ is at position 19.5, and you take the average of the 19th and 20th values. The fraction of the position decides how far along the gap you go: 0.5 means halfway, 0.25 means a quarter of the way.
+
+$$
+\text{IQR} = 70.4 - 57.8 = 12.6 \text{ dBA}
+$$
+
+The IQR is not the range. The range is $83.0 - 55.3 = 27.7$ dBA and spans all 77 values. The IQR spans only the middle half.
+
+### (b) and (c) Box plot and outliers
 
 $$
 \begin{aligned}
 1.5 \times 12.6 &= 18.9 \\
-\text{lower fence} &= 57.8 - 18.9 \\
-&= 38.9 \\
-\text{upper fence} &= 70.4 + 18.9 \\
-&= 89.3
+\text{lower fence}
+  &= 57.8 - 18.9 = 38.9 \\
+\text{upper fence}
+  &= 70.4 + 18.9 = 89.3
 \end{aligned}
 $$
 
-The smallest value, 55.3, and the largest, 83.0, both lie inside the fences, so every value $x$ in the data satisfies
+The smallest value is 55.3 and the largest is 83.0. Both are inside the fences. A quick shortcut: to see whether there are any outliers at all, only the minimum and maximum need to be tested against the fences. Here $38.9 < 55.3$ and $83.0 < 89.3$, so no value is flagged.
 
-$$
-38.9 < 55.3 \le x \le 83.0 < 89.3
-$$
-
-There are no outliers, and so no major outliers either (the outer fences are at 20.0 and 108.2). The whiskers reach the minimum and the maximum.
+No outliers means no major outliers either. For the record, the outer fences are $57.8 - 37.8 = 20.0$ and $70.4 + 37.8 = 108.2$. The whiskers reach 55.3 and 83.0.
 
 ```figure
 noise
-Top: the box plot of the 77 noise levels, with both fences far outside the dots. Bottom: the same dots with a lower fence of 56 in its place, which would put the seven quietest values below it. Each dot is one worker, stacked with the others in the same whole dBA (55 to 56, 56 to 57, and so on), so a dot can sit up to half a dBA from its value.
+Top: the box plot of the 77 noise levels over their dots, one dot per worker, stacked by whole dBA, so a dot can sit up to half a dBA from its value. The fences at 38.9 and 89.3 lie beyond all the data. Bottom: an imagined lower fence at 56, showing what it would look like if seven values were flagged.
 ```
 
-The box plot shows the shape of the data as well. The lower whisker is short, from 55.3 to 57.8, because a quarter of the workers sit in a narrow band of quiet levels. The upper whisker is long, from 70.4 to 83.0: the loud end trails off further than the quiet end.
+The shape tells a story. The lower whisker is short, from 55.3 to 57.8: about a quarter of the workers sit in a narrow quiet band. The upper whisker is long, from 70.4 to 83.0: the loud end trails off further.
 
-When a fence falls between the minimum and the maximum, the values beyond it are outliers. With a lower fence of 56, as in the lower panel, the seven values 55.3 and 55.9 would be outliers. A lower fence of 56 would need an IQR of 1.2, a far narrower middle half than these data have. A lower fence is $Q_1$ less a distance that cannot be negative, so it never sits above $Q_1$, and it can flag at most about the lowest quarter of the values. The upper fence works the same way at the top.
+What if a fence falls between the minimum and the maximum? Then the values beyond it are outliers. The bottom of the figure imagines a lower fence at 56. Seven values fall below it: three at 55.3 and four at 55.9. Such a fence would need $\text{IQR} = (57.8 - 56)/1.5 = 1.2$, far narrower than 12.6. It is imagined, not what this data produces.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|---|---|
+| $Q_1$, $Q_2$, $Q_3$ | "Q one", "Q two", "Q three": first quartile, median, third quartile |
+| IQR | interquartile range, $Q_3 - Q_1$, the length of the box |
+| $n$ | number of values |
+| $\bar{x}$ | "x bar": sample mean |
+| $s^2$, $s$ | sample variance, sample standard deviation |
 
 ## What to remember
 
-- A box plot draws the five point summary. The box runs from $Q_1$ to $Q_3$ and its length is the IQR; a line marks the median; each whisker reaches the furthest value inside the fences, and a value beyond is drawn on its own.
-- The quartiles are found by position. The positions are evenly spaced and the values at them are not, so the median line is seldom in the middle of the box.
-- Fences: $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$. A value beyond them is an outlier. Beyond $Q_1 - 3\,\text{IQR}$ or $Q_3 + 3\,\text{IQR}$ it is a major outlier.
-- 1.5 is a convention. A larger multiplier moves the fences out and flags fewer values.
-- A data set can have no outliers: fences outside the data flag nothing.
-- The IQR, $Q_3 - Q_1$, is not the range, maximum minus minimum.
-- A flagged value is checked before it is removed.
+- The box runs from $Q_1$ to $Q_3$, the median line sits inside it, whiskers reach the furthest values inside the fences, and values beyond the fences are drawn on their own.
+- Positions are evenly spaced, values are not. So the median line is seldom in the middle of the box.
+- Fences are $Q_1 - 1.5\,\text{IQR}$ and $Q_3 + 1.5\,\text{IQR}$. Beyond them: outlier. Beyond 3 IQR: major (extreme) outlier.
+- 1.5 is a convention. A larger multiplier flags fewer values. On bell-shaped data, about 7 in 1,000 are flagged by chance.
+- Fences outside all the data means no outliers. That is a valid answer.
+- IQR is not the range.
+- Check a flagged value before removing it. Be careful with few values, strong skew and two peaks.
 
 ## Test yourself
 
-1. The total fat, in grams per serving, of 20 chicken sandwiches from fast-food chains: 7, 8, 4, 5, 16, 20, 20, 24, 19, 30, 23, 30, 25, 19, 29, 29, 30, 30, 40, 56. (a) Find the mean, the median, $Q_1$ and $Q_3$, with the position rule. (b) Find the sample variance, the standard deviation, the range and the IQR, and say whether there are any outliers. Where do the whiskers end? (c) Do the data lean to one side? (d) What can be said about the fat in a chicken sandwich?
+1. Total fat in grams per serving for 20 chicken sandwiches from fast-food chains: 7, 8, 4, 5, 16, 20, 20, 24, 19, 30, 23, 30, 25, 19, 29, 29, 30, 30, 40, 56. Use the position rule. (a) Find the mean, median, $Q_1$ and $Q_3$. (b) Find the sample variance, standard deviation, range, IQR, any outliers, and the whisker ends. (c) Do the data lean to one side? (d) What can be said about the fat in a chicken sandwich?
+
 2. Find the error: "For the eight values the fences are 5.125 and 24.125, so the lower whisker runs from $Q_1$ down to 5.125."
-3. In a box plot the median line sits close to the $Q_1$ end of the box. Which part of the middle half is spread out, and which way does the middle half lean?
-4. From the earlier posts: change the 11 in the nine values to 1. Which of the mean, the standard deviation, the median and the IQR change, and is 1 an outlier?
-5. Waiting times, in minutes, of 15 customers over the lunch hour at two branches of a bank. Commercial area: 4.21, 5.55, 3.02, 5.13, 4.77, 2.34, 3.54, 3.20, 4.50, 6.10, 0.38, 5.12, 6.46, 6.19, 3.79. Residential area: 9.66, 5.90, 8.02, 5.79, 8.73, 3.82, 8.01, 8.35, 10.49, 6.68, 5.64, 4.08, 6.17, 9.91, 5.47. Give the five point summary of each, draw both box plots on one number line, and say how the two branches are alike and how they differ.
-6. A column has $Q_1 = 20$ and $Q_3 = 30$. Draw a number line with both pairs of fences and name the zones between them. Is 50 an outlier? Is it a major outlier? And $-12$?
+
+3. The median line sits close to the $Q_1$ end of the box. Which part of the middle half is spread out, and which way does the middle half lean?
+
+4. The 11 in the nine values becomes 1. Which of the mean, standard deviation, median and IQR change? Is 1 an outlier?
+
+5. Waiting times in minutes for 15 lunch-hour customers at each of two bank branches. Commercial area: 4.21, 5.55, 3.02, 5.13, 4.77, 2.34, 3.54, 3.20, 4.50, 6.10, 0.38, 5.12, 6.46, 6.19, 3.79. Residential area: 9.66, 5.90, 8.02, 5.79, 8.73, 3.82, 8.01, 8.35, 10.49, 6.68, 5.64, 4.08, 6.17, 9.91, 5.47. Find the five point summaries, draw both box plots on one number line, and describe how the branches are alike and how they differ.
+
+6. $Q_1 = 20$, $Q_3 = 30$. Draw a number line with both pairs of fences and name the zones. Is 50 an outlier? A major one? And $-12$?
+
+7. Twenty test scores, sorted: 45, 48, 64, 70, 73, 73, 74, 78, 78, 79, 79, 80, 80, 80, 80, 80, 80, 81, 82, 82. Use the position rule. Find the five point summary, any outliers, the whisker ends, and describe the lean.
 
 > **Answers.**
 >
-> 1. (a) Sorted: 4, 5, 7, 8, 16, 19, 19, 20, 20, 23, 24, 25, 29, 29, 30, 30, 30, 30, 40, 56. The sum is 464, so the mean is $464/20 = 23.2$ g. With $n + 1 = 21$, the median is at position 10.5, halfway between 23 and 24, so 23.5. $Q_1$ is at position 5.25, a quarter of the way from 16 to 19: $16 + 0.25 \times 3 = 16.75$. $Q_3$ is at position 15.75, between 30 and 30, so 30. (b) The sample variance is 153.43 g$^2$ and the standard deviation 12.39 g. The range is $56 - 4 = 52$ g and the IQR $30 - 16.75 = 13.25$ g. $1.5 \times 13.25 = 19.875$, so the fences are $-3.125$ and $49.875$, and 56 is an outlier. It is not a major outlier: the outer fences are $-23$ and $69.75$. The lower whisker ends at 4 and the upper at 40, the largest value inside the fences, and 56 is drawn on its own. (c) Slightly to the right, though the two signs disagree. The mean, 23.2, is just below the median, 23.5, which on its own would suggest a slight left lean, but the one sandwich at 56 g makes a thin tail to the right, and its large cubed deviation makes the sample skewness positive, about 0.6. (d) A typical sandwich has about 23 g of fat, the middle half have about 17 to 30 g, and one has more than twice the typical amount, which is worth checking.
-> 2. A whisker ends at a data value, the furthest one inside the fences, not at the fence itself; the two meet only when a value sits exactly on a fence, which counts as inside. No value is below 5.125, so the lower whisker runs from $Q_1 = 12.25$ down to the minimum, 11.
-> 3. The values between the median and $Q_3$ are spread over a long stretch, and those between $Q_1$ and the median are bunched together. The middle half leans to the right, with its longer side towards the large values. The whiskers can still tell a different story about the whole set.
-> 4. The mean and the standard deviation change, since both use the size of every value: the mean falls from 15.67 to 14.56 and the standard deviation rises from 3.16 to 5.73. The median and the IQR stay at 16 and 5, since positions 2.5, 5 and 7.5 use the 2nd, 3rd, 5th, 7th and 8th values, and the 1 sits at position 1. The 1 is below the lower fence, 5, so it is an outlier, but above the outer fence, $-2.5$, so not a major one; the lower whisker now ends at 12.
-> 5. Commercial: 0.38, 3.20, 4.50, 5.55, 6.46. Residential: 3.82, 5.64, 6.68, 8.73, 10.49. With $n + 1 = 16$ the positions are 4, 8 and 12, so each quartile is a value of the data. Neither branch has outliers (fences $-0.325$ and 9.075, and 1.005 and 13.365), and the spreads are similar (IQR 2.35 and 3.09 minutes, range 6.08 and 6.67). Each of the five numbers is about 2 to 4 minutes higher at the residential branch. The commercial times lean to the left, with a long lower whisker down to the one wait of 0.38 minutes; at the residential branch the median line sits near $Q_1$, so the middle half leans to the right.
-> 6. IQR = 10. The inner fences are $20 - 15 = 5$ and $30 + 15 = 45$, the outer fences $20 - 30 = -10$ and $30 + 30 = 60$. From the inside out: inside from 5 to 45, outlier from 45 to 60 (and from $-10$ to 5), major outlier beyond 60 (and below $-10$). 50 is an outlier and not a major one; $-12$ is below the outer fence, a major outlier.
+> 1. Sorted: 4, 5, 7, 8, 16, 19, 19, 20, 20, 23, 24, 25, 29, 29, 30, 30, 30, 30, 40, 56. (a) Sum 464, mean $464/20 = 23.2$. $n + 1 = 21$. Median at position 10.5, between 23 and 24: 23.5. $Q_1$ at position 5.25: $16 + 0.25 \times 3 = 16.75$. $Q_3$ at position 15.75, between 30 and 30: 30. (b) Sample variance 153.43 g$^2$, standard deviation 12.39 g, range $56 - 4 = 52$ g, IQR 13.25 g. $1.5 \times 13.25 = 19.875$, fences $-3.125$ and 49.875. The value 56 is an outlier, but not major: outer fences are $-23$ and 69.75. Whiskers end at 4 and 40. (c) Slightly to the right, though the signs disagree: the mean 23.2 sits just below the median 23.5, suggesting a slight left lean, but the value 56 makes a thin right tail and its large cubed deviation makes the sample skewness positive, about 0.6. (d) A typical sandwich has about 23 g of fat, the middle half runs from about 17 to 30 g, and one sandwich has more than twice the typical amount, worth checking.
+>
+> 2. The whisker ends at a data value, the furthest one inside the fence. The whisker and the fence meet only when a value sits exactly on the fence. Here the lower whisker runs from $Q_1 = 12.25$ down to 11, the smallest value.
+>
+> 3. The median-to-$Q_3$ half is spread out; the $Q_1$-to-median half is bunched. The middle half leans right, towards the large values. The whiskers can still tell a different story about the whole set.
+>
+> 4. Mean changes from 15.67 to 14.56. Sample standard deviation changes from 3.16 to 5.73. Both use every value. Median stays at 16 and IQR stays at 5: they are read from positions 2.5, 5 and 7.5, and the value 1 sits at position 1. The value 1 is below the lower fence at 5, so it is an outlier. It is above $-2.5$, so it is not a major outlier. The lower whisker now ends at 12.
+>
+> 5. $n + 1 = 16$, so the quartile positions are 4, 8 and 12, and each quartile is a value of the data. Commercial, sorted: 0.38, 2.34, 3.02, 3.20, 3.54, 3.79, 4.21, 4.50, 4.77, 5.12, 5.13, 5.55, 6.10, 6.19, 6.46. Five point summary: 0.38, 3.20, 4.50, 5.55, 6.46. Residential, sorted: 3.82, 4.08, 5.47, 5.64, 5.79, 5.90, 6.17, 6.68, 8.01, 8.02, 8.35, 8.73, 9.66, 9.91, 10.49. Five point summary: 3.82, 5.64, 6.68, 8.73, 10.49. No outliers in either: commercial fences $-0.325$ and 9.075, residential fences 1.005 and 13.365. Similar spreads: IQR 2.35 and 3.09, range 6.08 and 6.67. Each of the five numbers is about 2 to 4 minutes higher at the residential branch. The commercial branch leans left with a long lower whisker down to 0.38. At the residential branch the median line sits nearer $Q_1$, and the middle half leans right.
+>
+> 6. IQR is 10. Inner fences: 5 and 45. Outer fences: $-10$ and 60. Inside: 5 to 45. Outlier zones: $-10$ to 5 and 45 to 60. Major outlier zones: below $-10$ and above 60. The value 50 is an outlier but not a major one (between 45 and 60). The value $-12$ is a major outlier (below $-10$).
+>
+> 7. $Q_1$ at position 5.25, between 73 and 73: 73. Median at position 10.5, between 79 and 79: 79. $Q_3$ at position 15.75, between 80 and 80: 80. Five point summary: 45, 73, 79, 80, 82. IQR is 7. Inner fences: 62.5 and 90.5. Lower outer fence: 52. The values 45 and 48 are both below 52, so both are major outliers. Whiskers end at 64 and 82. The distribution leans left: the median line sits near $Q_3$, the lower whisker is long, the low values are far out, and the mean (74.3) is below the median.
 
 ## Figures
 
@@ -644,6 +803,60 @@ When a fence falls between the minimum and the maximum, the values beyond it are
 </svg>
 ```
 
+```html figure=latency
+<svg viewBox="0 0 300 226" role="img" aria-label="Twelve response times in ms as dots on a number line from 0 to 70: 12, 15, 18, 19, 21, 22, 24, 25, 27, 29, 31, 65. Below them, two box plots of the same values. By the median of each half the box runs from 18.5 to 28 and the fences are 4.25 and 42.25, with the upper outer fence at 56.5. By the position rule the box runs from 18.25 to 28.5 and the fences are 2.875 and 43.875, with the upper outer fence at 59.25. In both, the median is 23, the whiskers end at 12 and 31, and 65 is drawn on its own beyond the outer fence.">
+  <style>.latency-dot { fill: var(--muted); } .latency-far { fill: var(--accent); } .latency-box { fill: var(--surface); stroke: var(--muted); } .latency-med { stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 5 3; fill: none; } .latency-cut { stroke-dasharray: 3 3; }</style>
+  <text class="fig-note" x="8" y="14">response time, ms</text>
+  <g data-count="12"><circle class="latency-dot" cx="61.94" cy="32" r="3" data-item/><circle class="latency-dot" cx="73.43" cy="32" r="3" data-item/><circle class="latency-dot" cx="84.91" cy="32" r="3" data-item/><circle class="latency-dot" cx="88.74" cy="32" r="3" data-item/><circle class="latency-dot" cx="96.4" cy="32" r="3" data-item/><circle class="latency-dot" cx="100.23" cy="32" r="3" data-item/><circle class="latency-dot" cx="107.89" cy="32" r="3" data-item/><circle class="latency-dot" cx="111.71" cy="32" r="3" data-item/><circle class="latency-dot" cx="119.37" cy="32" r="3" data-item/><circle class="latency-dot" cx="127.03" cy="32" r="3" data-item/><circle class="latency-dot" cx="134.69" cy="32" r="3" data-item/><circle class="latency-far" cx="264.86" cy="32" r="3" data-item/></g>
+  <text class="fig-text" x="264.86" y="22" text-anchor="middle">65</text>
+  <path class="fig-line" d="M12 40 H288"/>
+  <path class="fig-line" d="M16.0 40 V43"/>
+  <text class="fig-note" x="16.0" y="55" text-anchor="middle">0</text>
+  <path class="fig-line" d="M54.29 40 V43"/>
+  <text class="fig-note" x="54.29" y="55" text-anchor="middle">10</text>
+  <path class="fig-line" d="M92.57 40 V43"/>
+  <text class="fig-note" x="92.57" y="55" text-anchor="middle">20</text>
+  <path class="fig-line" d="M130.86 40 V43"/>
+  <text class="fig-note" x="130.86" y="55" text-anchor="middle">30</text>
+  <path class="fig-line" d="M169.14 40 V43"/>
+  <text class="fig-note" x="169.14" y="55" text-anchor="middle">40</text>
+  <path class="fig-line" d="M207.43 40 V43"/>
+  <text class="fig-note" x="207.43" y="55" text-anchor="middle">50</text>
+  <path class="fig-line" d="M245.71 40 V43"/>
+  <text class="fig-note" x="245.71" y="55" text-anchor="middle">60</text>
+  <path class="fig-line" d="M284.0 40 V43"/>
+  <text class="fig-note" x="284.0" y="55" text-anchor="middle">70</text>
+  <text class="fig-text" x="8" y="78">median of each half</text>
+  <text class="fig-note" x="32.27" y="93" text-anchor="middle">fence</text>
+  <text class="fig-text" x="32.27" y="108" text-anchor="middle">4.25</text>
+  <path class="fig-line latency-cut" d="M32.27 113 V139"/>
+  <text class="fig-note" x="177.76" y="93" text-anchor="middle">fence</text>
+  <text class="fig-text" x="177.76" y="108" text-anchor="middle">42.25</text>
+  <path class="fig-line latency-cut" d="M177.76 113 V139"/>
+  <text class="fig-note" x="232.31" y="93" text-anchor="middle">outer</text>
+  <text class="fig-text" x="232.31" y="108" text-anchor="middle">56.5</text>
+  <path class="fig-line latency-cut" d="M232.31 113 V139"/>
+  <rect class="latency-box" x="86.83" y="119" width="36.37" height="14" data-value="9.5" data-dim="w"/>
+  <path class="latency-med" d="M104.06 119 V133"/>
+  <path class="fig-line" d="M61.94 126 H86.83 M123.2 126 H134.69 M61.94 122 V130 M134.69 122 V130"/>
+  <circle class="latency-far" cx="264.86" cy="126" r="3"/>
+  <text class="fig-text" x="8" y="158">position rule</text>
+  <text class="fig-note" x="28" y="173" text-anchor="middle">fence</text>
+  <text class="fig-text" x="28" y="188" text-anchor="middle">2.875</text>
+  <path class="fig-line latency-cut" d="M27.01 193 V219"/>
+  <text class="fig-note" x="183.98" y="173" text-anchor="middle">fence</text>
+  <text class="fig-text" x="183.98" y="188" text-anchor="middle">43.875</text>
+  <path class="fig-line latency-cut" d="M183.98 193 V219"/>
+  <text class="fig-note" x="242.84" y="173" text-anchor="middle">outer</text>
+  <text class="fig-text" x="242.84" y="188" text-anchor="middle">59.25</text>
+  <path class="fig-line latency-cut" d="M242.84 193 V219"/>
+  <rect class="latency-box" x="85.87" y="199" width="39.24" height="14" data-value="10.25" data-dim="w"/>
+  <path class="latency-med" d="M104.06 199 V213"/>
+  <path class="fig-line" d="M61.94 206 H85.87 M125.11 206 H134.69 M61.94 202 V210 M134.69 202 V210"/>
+  <circle class="latency-far" cx="264.86" cy="206" r="3"/>
+</svg>
+```
+
 ```html figure=noisepos
 <svg viewBox="0 0 300 172" role="img" aria-label="The 25 different noise levels among the 77 sorted values, each with the first and last position it fills. 57.8 fills positions 19 to 21, so the 19th and 20th values are both 57.8 and Q1 = 57.8. 64.7 fills positions 39 to 41, so the median, at position 39, is 64.7. 70.4 fills positions 58 and 59, so Q3 = 70.4.">
   <style>.noisepos-pick { fill: none; stroke: var(--accent); stroke-width: 1.5; } .noisepos-acc { fill: var(--accent); }</style>
@@ -793,4 +1006,3 @@ When a fence falls between the minimum and the maximum, the values beyond it are
   <text class="fig-note" x="274.43" y="228" text-anchor="middle">90</text>
 </svg>
 ```
-
