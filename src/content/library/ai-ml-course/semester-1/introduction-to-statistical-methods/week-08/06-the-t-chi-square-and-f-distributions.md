@@ -132,7 +132,7 @@ Degrees of freedom: 8. In row 8 of the t table, 1.860 has area 0.05 to its right
 
 The z table would give 0.0228 for a value of 2.0, which is too small. It makes the result look rarer than it is, because it ignores the extra uncertainty in $s$.
 
-How to use such a probability to judge a claim about the machine is the subject of hypothesis tests, the next post.
+How to use such a probability to judge a claim about the machine is the subject of [hypothesis tests](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/07-hypothesis-testing-with-the-z-test/), the next post.
 
 ## When to use z and when to use t
 

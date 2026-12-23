@@ -278,7 +278,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-08/04-the-sampling-distribution-of-a-proportion
 - [x] introduction-to-statistical-methods/week-08/05-confidence-intervals-and-sample-size
 - [x] introduction-to-statistical-methods/week-08/06-the-t-chi-square-and-f-distributions
-- [ ] introduction-to-statistical-methods/week-08/07-hypothesis-testing-with-the-z-test
+- [x] introduction-to-statistical-methods/week-08/07-hypothesis-testing-with-the-z-test
 - [ ] introduction-to-statistical-methods/week-08: week page and link check
 
 ## 6. MFML week pages again (settled, final, written by Opus 4.6)

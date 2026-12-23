@@ -8,8 +8,6 @@ This page covers every topic of the Statistical Methods mid-semester exam. Each 
 
 A full practice paper is on its own page: [Statistical Methods: practice paper for the mid-sem](/library/ai-ml-course/semester-1/mid-sem-revision/07-statistical-methods-practice-paper/).
 
-A subject named under "Read again" without a link has no post on the site yet. Its section here is meant to be enough by itself.
-
 ## The exam
 
 The counts below come from 13 past mid-semester papers, January 2023 to January 2026, each worth 30 marks. Three of them are from a sister programme (Data Science and Engineering); leaving them out changes the order very little.
@@ -1284,7 +1282,7 @@ The p value is the chance, if $H_0$ is true, of a result at least this extreme. 
 
 **The mistake that costs marks.** Writing $H_0$ about the sample mean and not about $\mu$. Writing "the claim is proved".
 
-**Read again.** Hypothesis testing with the z test.
+**Read again.** [Hypothesis testing with the z test](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/07-hypothesis-testing-with-the-z-test/).
 
 ### t, chi-square and F
 
