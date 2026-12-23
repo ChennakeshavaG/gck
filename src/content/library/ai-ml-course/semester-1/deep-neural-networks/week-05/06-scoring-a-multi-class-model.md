@@ -1,241 +1,416 @@
 ---
-title: "[Draft] Scoring a multi-class model: per-class metrics, averages and top-K"
+title: "Scoring a multi-class model: per-class metrics, averages and top-K"
 date: 2026-11-29
-description: "With more than two classes, each class is scored on its own against all the others, and the per-class scores are averaged, either equally or by class size. Top-K accuracy asks whether the true class is among the model's few best guesses."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How to read a K-by-K confusion matrix, extract precision, recall and F1 for each class, combine them with macro and weighted averages, and measure top-K accuracy."
 ---
 
-A multi-class model gives each example one of $K$ classes ([From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)). It is judged with the same counts as a two-class model: true and false positives and negatives, and from them accuracy, precision, recall and F1 ([Judging a classifier: the confusion matrix, precision, recall and F1](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/)). With $K$ classes there is no single positive class, so each class in turn is scored as the positive class against all the others, and the $K$ scores are averaged into one number. A last score, top-K accuracy, suits problems with many classes.
+With two classes there is one positive class, four counts (TP, FN, FP, TN) and four scores built from them: [accuracy, precision, recall and F1](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/). With $K$ classes there is no single positive class. Instead, each class takes a turn as the positive class while all the others together serve as the negative class. That gives $K$ precisions, $K$ recalls and $K$ F1 scores. An average joins each set into one number. One more score, top-K accuracy, is most useful when there are many classes.
 
-## From one table to one number
+All counts in this post are on [test rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), rows the model was not trained on.
+
+The road from the raw counts to a single number has four steps.
 
 ```figure
 overview
-The steps from a model's answers to one score. The table counts every class; folding it gives one two-class table per class; each of those gives its own precision, recall and F1; an average joins them.
+Four steps: a K-by-K confusion matrix, fold per class into K two-class tables, per-class precision, recall and F1, then an average.
 ```
 
-The sections below take these steps in order on one example: a model with three classes, tested on 150 examples, 50 from each class. The counts are on test rows, examples the model did not train on, as for any score ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)).
+A [multi-class model with K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) outputs $K$ probabilities for every example. The confusion matrix counts all classes at once. We fold that matrix into $K$ small two-class tables, read precision, recall and F1 from each one, then take the macro or weighted average to get a single number. The running example through most of this post uses 3 classes and 150 test examples, 50 of each class. The numbers in this post's examples are made up.
 
-## The K by K confusion matrix
+## The K-by-K confusion matrix
+
+A confusion matrix for $K$ classes has $K$ rows and $K$ columns. The entry in row $i$, column $j$ is the number of examples whose true class is $i$ and whose predicted class is $j$. Here the rows are the actual class and the columns the predicted class, the same layout as [the two-class post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/). Some books and libraries swap them, so read the labels first.
 
 ```figure
 matrix
-Rows are the actual class, columns the predicted class. The shaded diagonal holds the 127 correct answers. Each row adds up to 50, the examples of that class; each column adds up to how often the model gave that class.
+The three-by-three confusion matrix with row and column sums, and the diagonal shaded.
 ```
 
-A confusion matrix for $K$ classes has $K$ rows and $K$ columns. The entry in row $i$ and column $j$ counts the examples of class $i$ that the model called class $j$. Row 1 says that of the 50 examples of class 1, the model called 45 class 1, 3 class 2 and 2 class 3. The layout is the one week 4 used, actual class in the rows; some books and libraries swap it, so read the labels first.
-
-The diagonal holds the correct answers, and every cell off it is one kind of mistake. Two classes had two kinds of mistake, the false positive and the false negative. Three classes have six, one for each ordered pair of different classes, and the matrix says which pair the model mixes up. The largest mistake here is 7 examples of class 2 called class 3.
-
-Accuracy is the share of correct answers, as before:
-
 $$
-\text{Accuracy} = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}\left[\hat{k}^{(i)} = y^{(i)}\right] = \frac{45 + 38 + 44}{150} = \frac{127}{150} = 0.847
+\begin{bmatrix}
+45 & 3 & 2 \\
+5 & 38 & 7 \\
+2 & 4 & 44
+\end{bmatrix}
 $$
 
-Here $N$ is the number of examples, $y^{(i)}$ is the true class of example $i$, and $\hat{k}^{(i)}$ is the class the model predicts for it, the class with the highest probability, which argmax picks ([Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). The **indicator** $\mathbf{1}[\cdot]$ is 1 when the statement inside the brackets is true and 0 when it is false, so the sum counts the correct answers, which are the diagonal.
+Row 1 says: of the 50 examples of class 1, 45 were called class 1, 3 were called class 2 and 2 were called class 3. Each row sums to its class size (50, 50, 50). Each column sums to how often the model gave that label (52, 45, 53). The diagonal holds the correct answers: 45, 38, 44. Every cell off the diagonal is one kind of mistake.
 
-Accuracy has the weakness it had with two classes: it adds every mistake into one number, and it cannot say which class pays for them. Class 2 has only 38 of its 50 examples right, and 0.847 does not show that.
+With 2 classes there are 2 kinds of mistake (FP and FN). With 3 classes there are 6, one for each ordered pair of different classes. In general there are $K(K-1)$. The largest mistake cell here is 7: seven examples of class 2 were called class 3.
+
+Accuracy is the share of correct answers:
+
+$$
+\frac{45 + 38 + 44}{150}
+= \frac{127}{150} = 0.847
+$$
+
+As a formula:
+
+$$
+\text{Accuracy} = \frac{1}{N}
+\sum_{i=1}^{N}
+\mathbf{1}\!\left[
+\hat{k}^{(i)} = y^{(i)}
+\right]
+$$
+
+$N$ is the number of examples. $y^{(i)}$ is the true class of example $i$. $\hat{k}^{(i)}$ is the predicted class, the one with the highest probability, picked by [argmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/). The **indicator** $\mathbf{1}[\cdot]$ is 1 when the statement in the brackets is true and 0 when it is false, so the sum counts correct answers, the diagonal.
+
+The weakness is the same as with two classes: all mistakes are compressed into one number, with no sign of which class pays. Class 2 has only 38 of its 50 right, and 0.847 does not show it. A high accuracy does not promise that every class does well.
 
 ## One class against the rest
 
-**One-vs-all**, also called one-vs-rest, scores one class at a time as if the problem had two classes: that class is the positive class, and every other class together is the negative class. Folding the $3 \times 3$ matrix this way gives the $2 \times 2$ matrix of week 4 once for each class.
+**One-vs-all** (also called **one-vs-rest**) means scoring one class at a time as if there were only two classes. That class is treated as positive and all others together as negative. We fold the $3 \times 3$ matrix into one $2 \times 2$ table per class.
+
+For class $k$ the four counts are:
+
+1. $TP_k$: the diagonal cell $(k, k)$. Class $k$ and called class $k$.
+2. $FN_k$: the rest of row $k$. Class $k$ but called something else.
+3. $FP_k$: the rest of column $k$. Some other class but called class $k$.
+4. $TN_k$: everything else, $N - TP_k - FN_k - FP_k$. Not class $k$ and not called class $k$.
+
+This may feel odd at first. An example of class 2 that the model called class 3 is a mistake, but it is a true negative for class 1: it is not class 1 and was not called class 1. All four counts add to $N$ for every class, because each example lands in exactly one cell.
 
 ```figure
 fold
-The same matrix folded three ways. For each class its row and its column are tinted and cross at its true positives; the two-class table on the right is read from them.
+The confusion matrix folded three ways, once per class, each giving a two-by-two table.
 ```
 
-For class $k$ the four counts are read from the matrix like this:
+The three two-class tables are:
 
-1. $TP_k$, the true positives, is the diagonal cell $(k, k)$: examples of class $k$ called class $k$.
-2. $FN_k$, the false negatives, is the rest of row $k$: examples of class $k$ called something else.
-3. $FP_k$, the false positives, is the rest of column $k$: examples of other classes called class $k$.
-4. $TN_k$, the true negatives, is everything else, $N - TP_k - FN_k - FP_k$: examples that are not class $k$ and were not called class $k$.
+- **Class 1:** TP 45, FN 5, FP 7, TN 93.
+- **Class 2:** TP 38, FN 12, FP 7, TN 93.
+- **Class 3:** TP 44, FN 6, FP 9, TN 91.
 
-The last rule has one case that looks odd at first. An example of class 2 called class 3 is a mistake, yet for class 1 it is a true negative: it is not class 1, and the model did not call it class 1. In each folded table the four counts add up to 150, because every example lands in exactly one cell.
+A useful check: the FPs of all classes add to $7 + 7 + 9 = 23$, and the FNs add to $5 + 12 + 6 = 23$. Both equal the $150 - 127 = 23$ mistakes, because each mistake is one class's FN and another class's FP.
 
 ## Precision, recall and F1 for each class
 
-Before looking at the next figure, find two numbers in the matrix above: the true positives of class 1, and its false positives, the examples the model wrongly called class 1.
+Before looking at the figure below, try this: in the matrix, find the TP of class 1 and its FP (the examples wrongly called class 1).
 
 ```figure
 readings
-For class 1, precision reads down column 1 and recall reads along row 1. Both have the 45 true positives on top; they differ in the total underneath.
+Column 1 outlined for precision, row 1 outlined for recall, meeting at the 45.
 ```
 
-The formulas are the two-class ones with a subscript $k$ for the class:
+The formulas are the same as the [two-class versions](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) with a subscript $k$:
 
 $$
-\text{Precision}_k = \frac{TP_k}{TP_k + FP_k}
-\qquad
-\text{Recall}_k = \frac{TP_k}{TP_k + FN_k}
-\qquad
-F1_k = \frac{2 \cdot \text{Precision}_k \cdot \text{Recall}_k}{\text{Precision}_k + \text{Recall}_k}
+\text{Precision}_k =
+\frac{TP_k}{TP_k + FP_k}
 $$
 
-**Per-class precision**, for class $k$, is the share of the examples the model called class $k$ that really are class $k$, so its bottom is a column sum. **Per-class recall**, for class $k$, is the share of the examples of class $k$ that the model found, so its bottom is a row sum. F1, the harmonic mean of the two, stays near the smaller one ([F1: one number for two](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#f1-one-number-for-two) shows why).
-
-For class 1 the true positives are 45. The false positives are the rest of column 1, $5 + 2 = 7$: five examples of class 2 and two of class 3 that the model called class 1. So precision is $45/52 = 0.865$. The false negatives are the rest of row 1, $3 + 2 = 5$, so recall is $45/50 = 0.90$. Week 4's form of F1 works straight from the counts:
-
 $$
-F1_1 = \frac{2 \cdot 45}{2 \cdot 45 + 7 + 5} = \frac{90}{102} = 0.882
+\text{Recall}_k =
+\frac{TP_k}{TP_k + FN_k}
 $$
 
-An easy slip is to take the rest of row 1 as the false positives, which gives the recall and calls it precision. The check is to ask what the bottom of the fraction counts: for precision it must be every time the model said "class 1", which is column 1. A memory aid: precision goes with predicted, the column, and recall goes with real, the row.
+$$
+F1_k =
+\frac{2\,TP_k}
+{2\,TP_k + FP_k + FN_k}
+$$
 
-The same steps for all three classes give this table:
+**Per-class precision**: of the examples the model called class $k$, the share that really are class $k$. The bottom of the fraction is the column sum. **Per-class recall**: of the examples that truly are class $k$, the share the model found. The bottom is the row sum. F1 is the harmonic mean of the two, $2PR/(P+R)$; the count form above is the same thing, and it [stays near the smaller](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#f1-one-number-for-two) of precision and recall.
 
-| Class | TP | FP | FN | Precision | Recall | F1 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 45 | 7 | 5 | 0.865 | 0.900 | 0.882 |
-| 2 | 38 | 7 | 12 | 0.844 | 0.760 | 0.800 |
-| 3 | 44 | 9 | 6 | 0.830 | 0.880 | 0.854 |
+Working out class 1: TP is 45. FP is the rest of column 1, $5 + 2 = 7$ (five of class 2, two of class 3). Precision is $45/52 = 0.865$. FN is the rest of row 1, $3 + 2 = 5$. Recall is $45/50 = 0.90$. F1:
 
-The table shows what accuracy hid. Class 2 has the lowest recall: the model missed 12 of its 50 examples, 7 of them called class 3. Class 3 has the lowest precision: of the 53 examples called class 3, 9 belong elsewhere, and 7 of those are class 2. Both weak numbers come from the same cell: the model's main fault is mixing up class 2 with class 3.
+$$
+\begin{aligned}
+F1_1 &= \frac{90}{90 + 7 + 5} \\
+&= \frac{90}{102} = 0.882
+\end{aligned}
+$$
+
+An easy slip: taking the rest of row 1 as FP instead of FN. That gives the recall and calls it precision. Check by asking what the bottom counts. For precision, it counts every time the model said "class 1", which is column 1.
+
+A memory aid: **p**recision, **p**redicted, column. **R**ecall, **r**eal, row. (This holds when actual classes are in the rows; a swapped layout swaps them.)
+
+The same steps for classes 1, 2 and 3, one column each, with P for precision and R for recall:
+
+| | 1 | 2 | 3 |
+| --- | --- | --- | --- |
+| TP | 45 | 38 | 44 |
+| FP | 7 | 7 | 9 |
+| FN | 5 | 12 | 6 |
+| P | 0.865 | 0.844 | 0.830 |
+| R | 0.900 | 0.760 | 0.880 |
+| F1 | 0.882 | 0.800 | 0.854 |
+
+Now we see what accuracy hid. Class 2 has the lowest recall: 12 of its 50 examples were missed, and 7 of those were called class 3. Class 3 has the lowest precision: 9 of the 53 examples called class 3 belong elsewhere, and 7 of those are really class 2. Both weak numbers come mostly from the same cell in the matrix.
+
+## What a confusion between two classes means
+
+Looking at the pair of cells $(i, j)$ and $(j, i)$ together tells you something about how the model handles those two classes. In the running example, classes 2 and 3 account for $7 + 4 = 11$ of the 23 mistakes.
+
+When both cells are large, the model cannot separate the two classes well. Usual reasons: the classes look alike in the features the model sees, the features do not capture what tells them apart, or the labels between them are unclear or wrong. When only one of the two is large, the model leans one way. A common reason is that the favoured class is far more common in training.
+
+A second example makes this concrete. Suppose 450 film reviews (made-up numbers) are classified into four classes in this order: 1 poor, 2 fair, 3 good, 4 excellent. Rows are actual, columns predicted:
+
+$$
+\begin{bmatrix}
+60 & 8 & 2 & 0 \\
+10 & 90 & 30 & 5 \\
+2 & 25 & 110 & 13 \\
+0 & 3 & 12 & 80
+\end{bmatrix}
+$$
+
+Row sums are 70, 135, 150, 95. The diagonal is $60 + 90 + 110 + 80 = 340$, so accuracy is $340/450 = 0.756$.
+
+For class 2 (fair): TP is 90. FP is the rest of column 2, $8 + 25 + 3 = 36$. FN is the rest of row 2, $10 + 30 + 5 = 45$. Precision is $90/126 = 0.714$. Recall is $90/135 = 0.667$.
+
+The pair fair and good accounts for $30 + 25 = 55$ of the 110 mistakes, exactly half. The class sizes differ, so compare shares of the row rather than raw counts: $30/135 = 0.22$ of fair reviews were called good, while $25/150 = 0.17$ of good reviews were called fair. The reading is straightforward: neighbouring ratings use similar words. And poor called excellent, or excellent called poor? Both are 0. Most mistakes are one step off.
+
+How serious this is depends on what the classes are used for. For an average star rating, being one step off changes little. But suppose a shop contacts every buyer whose review the model puts below "good". Then the 30 unhappy buyers whose "fair" reviews were called good are never contacted.
+
+What may help: features or examples that tell the two confused classes apart, more labelled examples of those two, checking their labels for errors, or merging the two classes if the use case allows it.
 
 ## The macro average
 
-Three precisions are hard to compare with another model's three, so they are joined into one number. The **macro average** is the plain mean of the per-class scores:
+Three precisions are hard to compare with another model's three. We need one number. The **macro average** is a plain mean of the per-class scores. Every class counts the same, whatever its size.
 
 $$
-\text{Precision}_{\text{macro}} = \frac{1}{K} \sum_{k=1}^{K} \text{Precision}_k
+\begin{aligned}
+&\text{Precision}_{\text{macro}} \\
+&\quad = \frac{1}{K} \sum_{k=1}^{K} \text{Precision}_k
+\end{aligned}
 $$
 
-Here $K$ is the number of classes and $\text{Precision}_k$ the precision of class $k$. Every class counts the same, however many examples it has. Recall and F1 are averaged the same way:
+Recall and F1 work the same way. For the running example: macro precision 0.847, macro recall 0.847, macro F1 0.846.
 
-| | Precision | Recall | F1 |
-| --- | --- | --- | --- |
-| Macro average | 0.847 | 0.847 | 0.846 |
+In scikit-learn, the usual Python library for these scores, this is `average="macro"`. Its macro F1 is the mean of the per-class F1 values, not the F1 of macro precision and macro recall.
 
-These are the numbers scikit-learn, the usual Python library for these scores, reports as `average="macro"`: macro F1 is the mean of the per-class F1 values.
-
-Macro recall equals the accuracy, 0.847, and that follows from the equal class sizes. When every class has $n$ examples, $\text{Recall}_k = TP_k / n$, so the mean of the recalls is $\sum_k TP_k / (Kn)$, the correct answers over all examples. Macro precision matches only by chance, since its bottoms are the column sums 52, 45 and 53: unrounded it is 0.846673 against an accuracy of 0.846667.
+You might notice that macro recall equals accuracy here. That is not a coincidence: it happens whenever the classes have equal sizes. Each class has $n$ examples, so $\text{Recall}_k = TP_k / n$, and the mean of the recalls is the sum of the $TP_k$ divided by $Kn$, which is correct answers over all examples. Macro precision agrees to three decimal places only by chance: the column sums are 52, 45 and 53 (not all 50), and the unrounded macro precision is 0.846673 against accuracy 0.846667.
 
 ## A model that cannot tell the classes apart
 
-Take a model that gives every class the probability $1/3$ for every example, as happens when all its logits, the class scores before softmax, are equal, for example when every weight is still zero. The scores only count what the model did, so if they look wrong the fix is in the model and its training (the weights, the learning rate, the number of epochs), never in the formulas.
+What happens when every class gets probability $1/3$ for every example? This occurs when all logits (the class scores before [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)) are equal, for instance when all weights and biases are zero.
 
-With three equal probabilities there is no largest one, and NumPy's `argmax` returns the first of them, so the model calls every example class 1.
+There is no largest probability. NumPy's `argmax` returns the first of equal values, so every example is called class 1.
 
 ```figure
 tie
-Every example is called class 1, so column 1 holds all 150.
+The confusion matrix when every example is called class 1.
 ```
 
-Class 1 gets a recall of $50/50 = 1$, a perfect score that means nothing. Its precision, $50/150 = 0.333$, shows the problem. Classes 2 and 3 get a recall of 0, and their precision is $0/0$: the model never called them, so there is no share to compute. A library has to pick a value, and scikit-learn uses 0 and prints a warning. Then macro precision is $(0.333 + 0 + 0)/3 = 0.111$, macro recall is $0.333$ and accuracy is $0.333$, no better than a guess.
+Class 1 has recall $50/50 = 1$, perfect and meaningless. Its precision is $50/150 = 0.333$, which reveals the problem. Classes 2 and 3 have recall 0. Their precision is $0/0$, undefined: the model never called them. Scikit-learn by default uses 0 for undefined precision and prints a warning.
 
-The loss gives the same verdict. Every example gives its true class the probability 1/3, so its loss is $-\log(1/3) = \log 3 = 1.099$, with $\log$ the natural log, the loss of a blind guess ([Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/#a-landmark-the-loss-of-a-blind-guess)).
+With 0 for those: macro precision is $(0.333 + 0 + 0)/3 = 0.111$. Macro recall is 0.333. Accuracy is 0.333, what guessing gives with three equal classes.
+
+The loss per example confirms the picture. The true class has probability $1/3$, so the loss is $-\log(1/3) = \log 3 = 1.099$ (natural log), exactly [the loss of a blind guess](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/#a-landmark-the-loss-of-a-blind-guess).
+
+Scores only count what the model did. When scores look this bad, and the counting is right, the fix is in the model and its training: weights, learning rate, epochs. Not in the formulas.
 
 ## The weighted average and class imbalance
 
-The **weighted average** multiplies each class's score by that class's share of the examples, then adds:
+The **weighted average** multiplies each class's score by that class's share of the examples, then adds the results:
 
 $$
-\text{Precision}_{\text{weighted}} = \sum_{k=1}^{K} w_k \, \text{Precision}_k,
-\qquad
+\begin{aligned}
+&\text{Precision}_{\text{weighted}} \\
+&\quad = \sum_{k=1}^{K} w_k \, \text{Precision}_k
+\end{aligned}
+$$
+
+$$
 w_k = \frac{N_k}{N}
 $$
 
-Here $N_k$ is the number of examples of class $k$, its row sum, and $N$ is the number of all examples, so the weights add up to 1. When every class has the same size, each $w_k = 1/K$ and the weighted average is the macro average: in the example above both are 0.847. The two differ under **class imbalance**, when some classes have many more examples than others ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)).
+$N_k$ is the number of examples of class $k$ (its row sum). The weights add to 1. When all classes are the same size, $w_k = 1/K$ and the weighted average equals the macro average. In the running example both give 0.847.
 
-Take 80 test photos of animals: 10 cats, 40 dogs and 30 tigers. The weights are $10/80 = 0.125$, $40/80 = 0.5$ and $30/80 = 0.375$. A made-up confusion matrix for a model on these photos:
+They can differ under [class imbalance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), where some classes are far more common than others. Consider 80 test photos: 10 cats, 40 dogs, 30 tigers. The weights are $10/80 = 0.125$, $40/80 = 0.5$ and $30/80 = 0.375$. The confusion matrix, rows actual, columns predicted, in the order cat, dog, tiger:
 
-| Actual \ predicted | cat | dog | tiger | sum |
-| --- | --- | --- | --- | --- |
-| cat | 6 | 3 | 1 | 10 |
-| dog | 2 | 36 | 2 | 40 |
-| tiger | 2 | 4 | 24 | 30 |
-| sum | 10 | 43 | 27 | 80 |
+$$
+\begin{bmatrix}
+6 & 3 & 1 \\
+2 & 36 & 2 \\
+2 & 4 & 24
+\end{bmatrix}
+$$
 
-Reading down the columns, the precisions are $6/10 = 0.600$ for cats, $36/43 = 0.837$ for dogs and $24/27 = 0.889$ for tigers. Accuracy is $(6 + 36 + 24)/80 = 0.825$. Before looking at the figure, guess which average comes out higher, the macro or the weighted, and why.
+Column sums are 10, 43, 27. Precisions: cat $6/10 = 0.600$, dog $36/43 = 0.837$, tiger $24/27 = 0.889$. Accuracy is $(6 + 36 + 24)/80 = 0.825$.
+
+Before looking at the figure, consider: which average will be higher, macro or weighted, and why?
 
 ```figure
 averages
-Each bar stands at one class's precision, and its height is the weight that class gets. Each average, the ring, is the balance point of its bars.
+Macro and weighted averages as balance points on a precision axis, with bars sized by class weight.
 ```
 
 $$
 \begin{aligned}
-\text{Precision}_{\text{macro}} &= \tfrac{1}{3}(0.600 + 0.837 + 0.889) = 0.775 \\
-\text{Precision}_{\text{weighted}} &= 0.125 \times 0.600 + 0.5 \times 0.837 + 0.375 \times 0.889 \\
-&= 0.075 + 0.419 + 0.333 = 0.827
+\text{macro} &= \tfrac{1}{3}(0.600 \\
+&\quad + 0.837 + 0.889) \\
+&= 0.775
 \end{aligned}
 $$
 
-The cats are the rarest class and the worst. The macro average gives them a third of the say, which pulls it down to 0.775; the weighted average gives them an eighth, so it stays near the dogs and tigers at 0.827 and the weak class almost disappears.
-
-Which average to use depends on what the number is for:
-
-- **Macro** when every class matters equally, whatever its size. The rare class is often the one that matters most, such as fraud among payments or a disease among scans, and the macro average shows when the model does badly on it.
-- **Weighted** when the number should follow the mix of examples the model will meet. Each example then counts once, so the score says how the model does on a typical example.
-
-Either way, a single average leaves out detail, and the per-class table is worth keeping beside it.
-
-Weighted recall always equals accuracy, because each of its terms is one class's correct answers over all examples:
-
 $$
-w_k \cdot \text{Recall}_k = \frac{N_k}{N} \cdot \frac{TP_k}{N_k} = \frac{TP_k}{N}
+\begin{aligned}
+\text{weighted} &= 0.125 \times 0.600 \\
+&\quad + 0.5 \times 0.837 \\
+&\quad + 0.375 \times 0.889 \\
+&= 0.075 + 0.419 \\
+&\quad + 0.333 \\
+&= 0.827
+\end{aligned}
 $$
 
-For the animals it is 0.825, the accuracy, so weighted recall tells nothing that accuracy does not. Weighted precision (0.827 here) differs from it.
+Cats are the rarest class and the worst. Macro gives them a third of the say, pulling the average down to 0.775. Weighted gives them only an eighth, so the average sits at 0.827, and the weak class is nearly invisible.
+
+Which to use depends on what matters:
+
+- **Macro:** every class matters equally whatever its size. The rare class is often the important one (fraud among payments, a disease among scans).
+- **Weighted:** classes should count as often as they turn up, and the test set has the same mix as real use.
+
+Keep the per-class table beside either one. An average hides detail.
+
+One identity is worth knowing. Weighted recall always equals accuracy:
+
+$$
+w_k \cdot \text{Recall}_k
+= \frac{N_k}{N} \cdot \frac{TP_k}{N_k}
+= \frac{TP_k}{N}
+$$
+
+Summing over the classes gives the diagonal over all examples. For the animals: 0.825. So weighted recall adds nothing that accuracy did not already say. Weighted precision (0.827 here) is a different number.
+
+## Choosing between two models
+
+The model with the higher accuracy is not always the one to use. The steps are: decide which mistake costs more, pick the score that watches it, count both kinds of mistake for each model, choose, and name the drawback.
+
+Consider 1,000 chest scans, with made-up numbers: 800 healthy, 150 pneumonia, 50 tuberculosis (TB). Two models are tested on the same scans. Rows are actual, columns predicted, in the order healthy, pneumonia, TB:
+
+$$
+A = \begin{bmatrix}
+780 & 15 & 5 \\
+28 & 120 & 2 \\
+22 & 8 & 20
+\end{bmatrix}
+$$
+
+$$
+B = \begin{bmatrix}
+690 & 60 & 50 \\
+12 & 130 & 8 \\
+4 & 6 & 40
+\end{bmatrix}
+$$
+
+| | Model A | Model B |
+| --- | --- | --- |
+| accuracy | 0.920 | 0.860 |
+| TB recall | 0.40 | 0.80 |
+| TB precision | 0.741 | 0.408 |
+| macro recall | 0.725 | 0.843 |
+
+For TB, recall is $20/50$ for A and $40/50$ for B, and precision is $20/27$ for A and $40/98$ for B.
+
+Calling every scan healthy would give accuracy 0.80 but TB recall 0. Accuracy mostly measures the 800 healthy scans.
+
+Model A misses 30 of the 50 TB cases. Model B misses 10. A missed TB case means an untreated patient who can infect others. A false alarm means a further test. So B is the better choice, even though its accuracy is lower by 0.06.
+
+The drawback of B: 58 false TB alarms (50 healthy, 8 pneumonia) against 7 for A. That means more follow-up tests and more worried patients. Each TB alarm should be confirmed by a doctor or a second test, not acted on alone.
+
+The **false positive rate** of a class is $FP/(FP + TN)$: of the examples that are not the class, the share wrongly called it. For TB, 950 scans are not TB. Model A: $7/950$, about 0.7%. Model B: $58/950$, about 6.1%. This has a different bottom from precision: precision divides by the number of alarms. A low false positive rate and a low precision can go together when the class is rare: B's 6.1% of 950 is 58 false alarms, more than its 40 true ones.
+
+Putting invented costs on it: missed TB costs 100 units, a false alarm costs 5 units.
+
+- A: $30 \times 100 + 7 \times 5 = 3035$.
+- B: $10 \times 100 + 58 \times 5 = 1290$.
+
+B costs less. B has 20 fewer misses and 51 more false alarms, so B stays cheaper as long as one miss costs more than $51/20 = 2.55$ false alarms. If every alarm is checked (true ones too), the 5 is paid on all 27 or all 98: 3135 against 1490. Same choice. Be clear about which count the cost applies to.
+
+When a [false alarm is the costlier mistake](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#which-mistake-costs-more) (accusations, spam filtering), the same steps lead to precision instead of recall. And one model at [two thresholds](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/#why-precision-and-recall-pull-against-each-other) is also a choice between two models: a lower threshold pushes FP up and FN down, raising recall; a higher threshold does the reverse. (A count can also stay the same.)
+
+A shortcut for two classes: if only accuracy, recall and class sizes are given, the counts can still be found. Suppose 4,000 payments, 200 fraud, accuracy 0.95, fraud recall 0.70. Mistakes: $0.05 \times 4000 = 200$. Missed fraud: $0.30 \times 200 = 60$. The rest are false alarms: $200 - 60 = 140$. This works for two classes only. With more classes, some mistakes are between the other classes.
+
+Other things that can decide: if a decision must be explained to a customer, doctor or regulator, a simpler model that can show its reasons may be worth a small loss in score. Time and memory on the device the model runs on also matter.
 
 ## Top-K accuracy
 
-**Top-K accuracy** counts a prediction as correct when the true class is among the $K$ classes the model gave the highest probabilities. The $K$ in its name is a small number chosen for the score, such as 2 or 5, not the number of classes.
+Recall that a [multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/) outputs $K$ probabilities through [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/). **Top-K accuracy** counts an example as correct when the true class is among the $K$ classes with the highest probabilities. Here $K$ is a small number chosen for the score (2 or 5, for example), not the number of classes.
 
 $$
-\text{Top-}K\text{ accuracy} = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}\left[ y^{(i)} \in \text{Top-}K\big(\hat{y}^{(i)}\big) \right]
+\frac{1}{N} \sum_{i=1}^{N}
+\mathbf{1}\!\left[
+y^{(i)} \in
+T_K\!\big(\hat{y}^{(i)}\big)
+\right]
 $$
 
-Here $\hat{y}^{(i)}$ is the vector of probabilities that softmax gives for example $i$, $\text{Top-}K(\hat{y}^{(i)})$ is the set of the $K$ classes with the largest of them, and $\in$ means "is one of". Top-1 accuracy is ordinary accuracy. When $K$ equals the number of classes, every true class is in the set, and top-K accuracy is always 1.
+$\hat{y}^{(i)}$ is the vector of softmax probabilities for example $i$. $T_K(\hat{y}^{(i)})$ is the set of the $K$ classes with the largest probabilities. The symbol $\in$ means "is one of." Top-1 accuracy is ordinary accuracy. When $K$ equals the number of classes, top-K accuracy is always 1. Top-K accuracy never falls as $K$ grows.
 
-The worked inference in [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) gave a new example the probabilities 0.187 for class 1, 0.687 for class 2 and 0.126 for class 3. Suppose its true class is class 1.
+Take [the worked new input](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) with probabilities 0.187, 0.687 and 0.126 for classes 1, 2 and 3. Suppose the true class is 1.
 
 ```figure
 topk
-The same three probabilities, ranked, with the top 1, 2 and 3 classes filled. The true class is class 1, so this example is a miss for top-1 and a hit for top-2 and top-3.
+The three probabilities ranked, with top-1, top-2 and top-3 regions filled in.
 ```
 
-Over a whole test set, top-2 accuracy is the share of examples whose true class is one of their two highest bars.
+Top-1 picks only class 2 (the highest probability): a miss, because the true class is 1. Top-2 picks classes 2 and 1: a hit, the true class is in the set. Top-3 picks all three: also a hit. Over a test set, top-2 accuracy is the share of examples whose true class is one of their two highest probabilities.
 
-Listing more than one class also shows how sure the model is. Take a second example whose logits are 0.50, 0.58 and 0.52. Their exponentials $e^z$ are about 1.649, 1.786 and 1.682, which add up to 5.117, so the probabilities are 0.322, 0.349 and 0.329.
+The probabilities also show how sure the model is. Consider a second example with logits 0.50, 0.58 and 0.52. The exponentials are about 1.649, 1.786 and 1.682, summing to 5.117, giving probabilities 0.322, 0.349 and 0.329.
 
 ```figure
 close
-Two examples, both with class 2 on top. In the first the model leans clearly to class 2. In the second class 2 leads by about 0.02, and the top-1 answer alone hides that the model can barely choose.
+A clear prediction and a close prediction side by side.
 ```
 
-Top-1 gives class 2 for both, yet the second example is close to a three-way tie, which is worth knowing before acting on the answer. This is why the probabilities, the model's confidence, are reported along with the predicted class.
+The top-1 answer is class 2 for both examples. But the first leans clearly toward class 2, while the second leads by about 0.02, nearly a three-way tie. That is worth knowing before acting on the prediction. Report the probabilities alongside the class.
 
-Top-K accuracy matters most when there are many classes. ImageNet, a collection of photos labelled with 1,000 classes, has many classes that look alike, such as more than a hundred breeds of dog, and many photos that show more than one object. A model whose second guess is right and a model that ranks the right class 500th are both wrong under top-1. Top-5 accuracy tells them apart, and it is the score the ImageNet challenge reported.
+Top-K accuracy matters most with many classes. In the ImageNet challenge, photos were classified into 1,000 classes, many of them alike (more than a hundred breeds of dog), and many photos contained more than one object. Having the right class ranked second and having it ranked 500th are both wrong under top-1, but top-5 tells them apart. Top-5 was the challenge's usual headline score.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $K$ | "capital K": number of classes; in "top-K", the number of guesses allowed |
+| $N$, $N_k$ | "capital N", "N k": all examples, examples of class $k$ |
+| $y^{(i)}$ | "y i": true class of example $i$ |
+| $\hat{y}^{(i)}$ | "y hat i": its $K$ probabilities |
+| $\hat{k}^{(i)}$ | "k hat i": its predicted class |
+| $\mathbf{1}[\cdot]$ | "indicator": 1 if true, 0 if false |
+| $TP_k$, $FP_k$, $FN_k$, $TN_k$ | "T P k" and so on: the four counts with class $k$ as positive |
+| $w_k$ | "w k": share of the examples in class $k$ |
+| $T_K$ | "T K": set of the $K$ most probable classes |
+| $\in$ | "is in": is one of |
 
 ## What to remember
 
-- A $K \times K$ confusion matrix counts, in row $i$ and column $j$, the examples of class $i$ called class $j$. The diagonal is the correct answers; accuracy is the diagonal over all examples.
-- One-vs-all scores each class as the positive class against all the others. For class $k$: TP is the diagonal cell, FN the rest of row $k$, FP the rest of column $k$, and TN everything else.
-- Precision reads down a column (predicted), recall along a row (real).
-- The macro average is the plain mean of the per-class scores: every class counts the same. The weighted average weights each class by $N_k/N$, its share of the examples.
-- Use macro when every class matters, including rare ones; use weighted to follow the mix of examples. Weighted recall always equals accuracy.
-- A model that gives every class the same probability calls every example the first class, scores no better than a guess, and has loss $\log K$.
-- Top-K accuracy counts a hit when the true class is among the K most probable classes. It suits problems with many classes, such as top-5 on ImageNet.
+- $K \times K$ matrix: row $i$, column $j$ = class $i$ called class $j$. Diagonal = correct. Accuracy = diagonal over all.
+- One-vs-all for class $k$: TP is the diagonal cell, FN the rest of the row, FP the rest of the column, TN everything else (when actual classes are in the rows).
+- Precision reads down a column, recall along a row.
+- Two large cells $(i, j)$ and $(j, i)$: the model cannot tell classes $i$ and $j$ apart well.
+- Macro: plain mean, classes count the same. Weighted: by $N_k/N$. Weighted recall always equals accuracy.
+- Choosing a model: which mistake costs more, then count it. Name the drawback.
+- Same probability for every class: scores of a guess, loss $\log K$.
+- Top-K accuracy: a hit when the true class is among the $K$ most probable. Suits many classes.
+
+Next: [the three models of the module side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/).
 
 ## Test yourself
 
-1. A three-class model is tested on 40 examples. Rows are actual, columns predicted: class A (8, 1, 1), class B (2, 15, 3), class C (0, 2, 8). Fold the matrix around class B and give its TP, FN, FP and TN. Then work out precision and recall for all three classes, the accuracy, macro precision and weighted precision.
-2. A model with three classes gives these probabilities, with the true class after each: (0.6, 0.3, 0.1), true class 1; (0.2, 0.5, 0.3), true class 3; (0.1, 0.2, 0.7), true class 1; (0.45, 0.40, 0.15), true class 2. Work out top-1, top-2 and top-3 accuracy.
-3. Say whether the macro or the weighted average fits, and why: (a) a model that sorts hospital scans into healthy, common disease and rare disease, where missing the rare disease is the worst outcome; (b) a model that tags support tickets by topic, judged by how many tickets a day it tags correctly.
-4. On one test set a model has macro recall 0.90 and weighted recall 0.80. What is its accuracy? Do its large classes or its small classes have the better recall?
-5. Treat the ten points of week 4 as a two-class matrix: actual class 1 (4 called 1, 1 called 0), actual class 0 (2 called 1, 3 called 0). Work out precision and recall for class 1 and for class 0, then macro precision.
-6. An untrained model with ten classes gives every class the probability 0.1. The test set has 100 examples of each class. Which class does it predict, and what are its accuracy, the recall and precision of class 1, its macro precision (taking 0/0 as 0) and its loss per example?
+1. Three classes, 40 examples. Rows actual, columns predicted: A (8, 1, 1), B (2, 15, 3), C (0, 2, 8). Fold around class B: give TP, FN, FP and TN. Then find precision and recall for all three classes, accuracy, macro precision and weighted precision.
+2. Four examples with their probability vectors and true classes: (0.6, 0.3, 0.1), true class 1; (0.2, 0.5, 0.3), true class 3; (0.1, 0.2, 0.7), true class 1; (0.45, 0.40, 0.15), true class 2. What are the top-1, top-2 and top-3 accuracies?
+3. Macro or weighted, and why? (a) Medical scans classified as healthy, common disease, or rare disease; missing the rare disease is the worst outcome. (b) Support tickets tagged by topic, judged by how many tickets per day are tagged correctly.
+4. On one test set, macro recall is 0.90 and weighted recall is 0.80. What is the accuracy? Do the large classes or the small classes have the better recall on the whole?
+5. The [ten data points from the two-class post](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) as a two-class confusion matrix: actual 1: 4 called 1, 1 called 0. Actual 0: 2 called 1, 3 called 0. Find precision and recall for each class and the macro precision.
+6. Ten classes, every class has probability 0.1 for every example, and the test set has 100 examples of each class. What is the predicted class (NumPy argmax)? Give accuracy, recall and precision of class 1, macro precision (treating 0/0 as 0), and the loss per example.
+7. 5,000 payments, 250 fraud. Model P: accuracy 0.96, fraud recall 0.60. Model Q: accuracy 0.95, fraud recall 0.80. Missed fraud costs 200, a false alarm costs 20. Find the number of mistakes of each kind for each model, the total cost, the better choice, and one drawback of that choice.
 
 > **Answers.**
 >
-> 1. For class B: TP = 15, FN = 2 + 3 = 5 (the rest of row B), FP = 1 + 2 = 3 (the rest of column B), TN = $40 - 15 - 5 - 3 = 17$. Precision: A $8/10 = 0.800$, B $15/18 = 0.833$, C $8/12 = 0.667$. Recall: A $8/10 = 0.800$, B $15/20 = 0.750$, C $8/10 = 0.800$. Accuracy $31/40 = 0.775$. Macro precision is the mean of 0.800, 0.833 and 0.667, which is 0.767. The weights are 0.25, 0.5 and 0.25, so weighted precision is $0.25 \times 0.800$ plus $0.5 \times 0.833$ plus $0.25 \times 0.667$, which is 0.783.
-> 2. The ranked classes are (1, 2, 3), (2, 3, 1), (3, 2, 1) and (1, 2, 3). Top-1: only the first example is a hit, so $1/4 = 0.25$. Top-2: the first, second and fourth are hits, $3/4 = 0.75$. Top-3: all four, $1.0$, as always when K equals the number of classes.
-> 3. (a) Macro. The rare disease has few scans, so in a weighted average its poor scores would barely count; the macro average gives it a third of the say. (b) Weighted. Every ticket counts once, and the score should follow the mix of tickets that arrive.
-> 4. Accuracy is 0.80, because weighted recall always equals accuracy. The macro average gives the small classes more say than the weighted average does, and it comes out higher, so the small classes have the better recall.
-> 5. Class 1: precision $4/(4 + 2) = 0.667$, recall $4/5 = 0.8$, as in week 4. Class 0: TP = 3, FP = 1 (class 1 called 0) and FN = 2, so precision is $3/4 = 0.75$ and recall $3/5 = 0.6$. Macro precision $(0.667 + 0.75)/2 = 0.708$. Two-class scoring is one-vs-all with $K = 2$; week 4 reported only the positive class.
-> 6. All ten probabilities are equal, so argmax takes the first and the model calls all 1,000 examples class 1. Accuracy is $100/1000 = 0.1$. Class 1 has recall $100/100 = 1$ and precision $100/1000 = 0.1$. The other nine classes have precision 0, so macro precision is $0.1/10 = 0.01$. The loss of each example is $-\log 0.1 = \log 10 = 2.303$, the loss of a blind guess with ten classes.
+> 1. Class B: TP 15, FN $2 + 3 = 5$, FP $1 + 2 = 3$, TN $40 - 15 - 5 - 3 = 17$. Precision: A $8/10 = 0.800$, B $15/18 = 0.833$, C $8/12 = 0.667$. Recall: A $8/10 = 0.800$, B $15/20 = 0.750$, C $8/10 = 0.800$. Accuracy $31/40 = 0.775$. Macro precision is the mean of 0.800, 0.833 and 0.667, which is 0.767. Weights: $10/40 = 0.25$, $20/40 = 0.5$, $10/40 = 0.25$. Weighted precision $0.200 + 0.417 + 0.167 = 0.783$ (from unrounded values).
+> 2. Rankings by probability: (1, 2, 3), (2, 3, 1), (3, 2, 1), (1, 2, 3). Top-1 hits: only the first example, $1/4 = 0.25$. Top-2 hits: first, second and fourth, $3/4 = 0.75$. Top-3 hits: all four, $4/4 = 1.0$ ($K$ equals the number of classes).
+> 3. (a) Macro: the rare disease has few scans and barely counts in a weighted average, but macro gives it a third of the say. (b) Weighted: topics should count as often as they arrive, so a topic that generates many tickets counts more.
+> 4. Accuracy is 0.80. Weighted recall always equals accuracy. Macro gives small classes more say and is higher (0.90), so on the whole the small classes have the better recall.
+> 5. Class 1: precision $4/6 = 0.667$, recall $4/5 = 0.8$. Class 0: TP 3, FP 1 (one of class 1 called 0), FN 2. Precision $3/4 = 0.75$, recall $3/5 = 0.6$. Macro precision $(0.667 + 0.75)/2 = 0.708$. Two-class scoring is one-vs-all with $K = 2$; that post reported only the positive class.
+> 6. Argmax returns the first of equal values, so every example is called class 1. Accuracy $100/1000 = 0.1$. Class 1: recall $100/100 = 1$, precision $100/1000 = 0.1$. All other classes: precision 0/0, treated as 0. Macro precision $0.1/10 = 0.01$. Loss per example: $\log 10 = 2.303$.
+> 7. Model P: mistakes $0.04 \times 5000 = 200$. Missed fraud $0.40 \times 250 = 100$. False alarms $200 - 100 = 100$. Cost $100 \times 200 + 100 \times 20 = 22{,}000$. Model Q: mistakes $0.05 \times 5000 = 250$. Missed fraud $0.20 \times 250 = 50$. False alarms $250 - 50 = 200$. Cost $50 \times 200 + 200 \times 20 = 14{,}000$. Q costs less, even though its accuracy is lower. Drawback: twice the false alarms (100 more honest customers stopped).
 
 ## Figures
 

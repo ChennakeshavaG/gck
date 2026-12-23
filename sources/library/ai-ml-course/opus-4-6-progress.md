@@ -98,7 +98,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-05/03-categorical-cross-entropy
 - [x] deep-neural-networks/week-05/04-one-step-of-mini-batch-sgd-by-hand
 - [x] deep-neural-networks/week-05/05-inference-and-generalising
-- [ ] deep-neural-networks/week-05/06-scoring-a-multi-class-model
+- [x] deep-neural-networks/week-05/06-scoring-a-multi-class-model
 - [x] deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code
 - [ ] deep-neural-networks/week-05: week page and link check
 - [ ] deep-neural-networks/week-06/01-what-a-hidden-layer-adds
