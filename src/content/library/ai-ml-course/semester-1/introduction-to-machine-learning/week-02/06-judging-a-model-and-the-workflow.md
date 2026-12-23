@@ -1,203 +1,377 @@
 ---
-title: "[Draft] Judging a model, and the machine learning workflow"
+title: "Judging a model, and the machine learning workflow"
 date: 2026-10-31
-description: "A model is judged by how often it is right and by whether a person can see why, and accuracy alone can make a model that learned nothing look good. Building a model is a loop of steps, with the data split three ways so that the final score can be trusted."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Accuracy, interpretability, the majority-class baseline, and the seven steps from raw data to a score you can trust."
 ---
 
-Before anyone relies on a trained model, two things are asked of it: how often its answers are right, and whether a person can see why it gave them. The two tend to work against each other, and the first, accuracy, can make a model that has learned nothing look good. Judging is also step 7 of the machine learning workflow, which runs from deciding whether to use machine learning at all to a final score on data the model has never seen. Splitting the data three ways before training is what makes that score trustworthy.
+Before anyone relies on a trained model, two questions come up. How often are its answers right? And can a person see why it gave them? The two often pull against each other, and accuracy alone can make a model that learned nothing look good.
 
-## Accuracy against interpretability
+This post covers step 7 of the machine learning workflow: judging the model. It also covers the whole workflow, from deciding whether to use machine learning at all, through splitting the data three ways before training, to a final score on data the model has never seen.
 
-No one kind of model is best for every problem. Most of the effort in choosing one goes into deciding what you want to learn from the data, because that question decides which models are worth trying. Two qualities are then weighed against each other.
+## Accuracy and interpretability
 
-**Accuracy** is the share of a model's predictions that are correct: 80 right out of 100 is 80 percent. It was the performance measure P of week 1's handwriting and spam examples, and the word is also used loosely for how well a model performs. **Interpretability** is how easily a person can see why a model gave a particular answer.
+No one kind of model is best for every problem. Most of the effort in choosing comes down to deciding what to learn from the data, and that question decides which models are worth trying.
+
+Two properties matter when comparing models:
+
+**Accuracy** is the share of predictions that are correct. If 80 of 100 predictions are right, the accuracy is 80 percent. This is the [performance measure P](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) from the handwriting and spam examples. The word is also used loosely to mean how well a model performs.
+
+**Interpretability** is how easily a person can see why a model gave a particular answer.
+
+Some models are easy to read. Others are not. The figure below lines up four kinds, from the easiest to the hardest.
 
 ```figure
 readable
-Four kinds of model, from easiest to read to hardest. The parts a person can read are in the accent: one slope, and one path of questions from the top box to an answer. In the forest, the arrow carries the trees' answers to the vote.
+Four kinds of model, from easiest to read at the top to hardest at the bottom. The accent marks the part a person can read. In the forest, the arrow carries the trees' answers to the vote.
 ```
 
-In linear regression the predicted price of a car changes by the same amount, the slope $w$, for each extra unit of mileage. A random forest builds each of its hundreds of trees from a different random sample of the data and combines their answers by a vote; with so many trees, the forest as a whole cannot be followed by hand. A deep neural network, a model built from many layers of simple connected units, gives no reason that a person can follow.
+- **Linear regression, one feature.** Predict the price of a car from its mileage. Each extra unit of mileage changes the predicted price by the same amount, the slope $w$. One number to read.
+- **[Decision tree](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/).** Follow its questions from the top to the answer. One path to read.
+- **Random forest.** Often hundreds of trees, each built from a different random sample of the data. The answers are combined by a vote (or by an average, when the answer is a number). One tree can be read, but the whole forest cannot be followed by hand: too many trees.
+- **Deep neural network.** Many layers of simple connected units, often millions of numbers. No reason a person can follow.
 
-Before reading the chart below, guess where a method that is both accurate and easy to read would sit.
+Where would a method that is both accurate and easy to read sit on a chart of these two properties?
 
 ```figure
 tradeoff
-Methods placed by accuracy and interpretability, as on the lecture's chart, which is marked unscientific and opinionated: no experiment measured the positions. They run from the top left to the bottom right, and the random forest comes closest to the corner that is high on both. The chart puts nearest neighbours below the forest, although its vote can be shown to a person.
+Accuracy to the right, interpretability upward. The dashed box at top right marks the region that is high on both, rarely reached. The random forest comes closest to it.
 ```
 
-On hard problems the methods easiest to interpret tend to be the least accurate, and the most accurate the hardest to interpret. Where a method high on both exists for a problem, it is the one to choose; otherwise one quality is traded for the other. Neither axis has units, and on any one data set the order can change: on a small, simple table, a straight line can do as well as a deep network.
+The chart is an opinion: no experiment measured the positions, and there are no units on either axis. [Nearest neighbours](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) is placed below the random forest, although its vote can be shown to a person.
 
-Nearest neighbours, which answers by a vote of the stored rows closest to a new one, is in [Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/); the other methods come in later weeks, and neural networks in a later subject.
+On hard problems, the easiest methods to interpret tend to be the least accurate, and the most accurate tend to be the hardest to interpret. That is a tendency, not a law. On one data set the order can change: on a small, simple table, a straight line can do as well as a deep network.
 
-### Black boxes
+Where a method high on both exists for the problem, choose it. Otherwise, give up some of one for the other. Recall, precision or the F1 score, all three later in this post, could replace accuracy on the horizontal axis.
 
-A model whose reasons cannot be seen is called a **black box**: you see what goes in and what comes out, and nothing of how one leads to the other. Deep neural networks are the usual example. A high score from a black box is harder to trust, for two reasons.
+## Black boxes
 
-The first is that a model can be right for the wrong reason. In a 2016 experiment, an image classifier was trained to tell wolves from husky dogs. Guess what it learned before reading the last row.
+A **black box** is a model whose reasons cannot be seen. What goes in and what comes out are visible, but nothing of how one leads to the other. The usual example is a deep neural network.
+
+A high score from a black box is harder to trust, for two reasons.
+
+### Right for the wrong reason
+
+In a 2016 experiment, an image classifier was trained to tell wolves from husky dogs. The researchers chose the training photos on purpose, to see whether people would spot a flaw once shown the model's reasons. Every training wolf stood on snow. No training husky did.
+
+What did the model learn?
 
 ```figure
 wolves
-In the training photos every wolf stands on snow, so the snow alone tells the two apart. Test photos of the same kind are all answered right, and a husky on snow is called a wolf.
+Training photos, test photos of the same kind, and a husky on snow, which the model calls a wolf.
 ```
 
-An explanation method, which shows the part of a photo that a model relied on, found the snow; the researchers had chosen the photos that way on purpose, to see whether people would spot the flaw once the model's reasons were shown. A test set (rows held back from training, used only to score the model) of the same kind of photos scores such a model well, so with a black box nothing shows the flaw until it meets a husky in the snow.
+It learned the snow. An explanation method, which shows the part of a photo the model relied on, pointed at the snow, not at the animal. A test set built from the same kind of photos scores such a model well. With a black box, nothing shows the flaw until a husky in the snow comes along.
 
-The second reason is that in many jobs the reason is part of the answer. A system that refuses a loan, or blocks a sign-in as suspicious, will be asked why, by the customer or by an auditor, and there a slightly less accurate model whose answers can be explained is often the better choice. Where nobody will ask why, as in suggesting the next song to play, the more accurate model usually wins.
+### The reason is part of the answer
+
+In many jobs the reason matters. A refused loan, a sign-in [blocked as suspicious](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/): a customer or auditor will ask why. A slightly less accurate model whose answers can be explained is often the better choice there.
+
+When nobody will ask why, such as when picking the next song to play, the more accurate model usually wins.
 
 ## When accuracy misleads
 
-Class imbalance, one class of the label far more common than another, sets a trap that [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) shows with 9,900 positive and 100 negative reviews. Here it is with 45 cats and 5 dogs. Work out the accuracy of a model that calls every animal a cat before reading the figure.
+[Class imbalance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) means one class is far more common than another. We saw it with 9,900 positive and 100 negative reviews.
+
+Here is a smaller example. Fifty animals: 45 cats, 5 dogs. What is the accuracy of a model that calls every animal a cat?
 
 ```figure
 catsdogs
-The same 50 animals twice: triangles are cats and squares are dogs, and a filled square is a dog the model missed. "Always cat" scores 90 percent and finds no dog. Finding one dog adds two points.
+Fifty animals scored two ways: always calling cat, and finding one dog. Triangles are cats, squares are dogs, filled squares are dogs the model missed.
 ```
 
-A rule that always gives the most common class is called a **majority-class baseline**. It never looks at an animal's features, and it scores exactly that class's share of the rows, here 90 percent, so a real model has to do well above 90 percent before its accuracy alone shows that it learned anything. The rarer the rare class, the higher the baseline:
+The "always cat" model is right on all 45 cats. That gives $45/50 = 0.90$, or 90 percent. Dogs found: 0 of 5. A second model calls one animal a dog, rightly: $46/50 = 0.92$, 92 percent. Dogs found: 1 of 5. Finding a dog adds only two points of accuracy.
+
+The **majority-class baseline** is a rule that always gives the most common class. It never looks at the features. Its accuracy equals that class's share of the rows scored. Here the baseline is 90 percent, so a real model has to do well above 90 before accuracy alone shows it learned anything. With two classes, the rarer the rare class, the higher the baseline.
 
 | Data | Baseline | Rare cases found |
-| --- | --- | --- |
-| 45 cats, 5 dogs | 90% | none of the 5 dogs |
-| 9,900 positive, 100 negative reviews | 99% | none of the 100 negative |
-| 1 card payment in 50,000 is fraud | 99.998% | no fraud |
+|---|---|---|
+| 45 cats, 5 dogs | 90% | none of the 5 |
+| 9,900 pos., 100 neg. | 99% | none of the 100 |
+| 1 fraud in 50,000 | 99.998% | no fraud |
 
-Counting the answers for each class shows what accuracy hides, as the confusion matrix did in week 1. The share of the dogs found, 0 of 5 and then 1 of 5, is the recall for dogs. **Precision** for dogs is the share of the animals called dogs that really are dogs: 1 of 1 for the second model. It falls when cats are wrongly called dogs, which are false positives. Later weeks teach precision properly, with the **F1 score**, which combines precision and recall into one number. Any of the three could replace accuracy on the horizontal axis of the chart above.
+Counts for each class show what accuracy hides, as the [confusion matrix](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) did. [Recall](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) for dogs is the share of dogs found: 0 of 5 for the first model, then 1 of 5 for the second.
 
-## The workflow
+**Precision** for dogs is the share of the animals called dogs that really are dogs. The second model called one animal a dog and was right: 1 of 1. Precision falls when cats are wrongly called dogs ([false positives](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). The "always cat" model calls nothing a dog, so precision for dogs has no value: 0 of 0.
 
-Building a model follows a series of steps called the machine learning workflow. In outline it has four stages: data, training, a model, and predictions. In practice it has seven steps, and the last one sends you back to an earlier one.
+The **F1 score** combines precision and recall into one number. It is covered [in full elsewhere](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/).
+
+## The machine learning workflow
+
+The **machine learning workflow** is the series of steps in building a model. In outline it has four stages: data, training, a model, predictions. In practice there are seven steps, and the last can send you back.
 
 ```figure
 workflow
-The seven steps; each arrow leads to what comes next. The workflow ends with step 7's score. If the results are good enough, the model then goes on to be used; if not, you usually go back to step 5 to train again, and sometimes to step 3 to fix the data.
+Seven steps in a column. From step 7, arrows lead back to step 5 or step 3, or forward to using the model.
 ```
 
-Step 1 decides whether to use machine learning at all, with three checks: there is a pattern to find; the problem cannot be solved analytically, meaning with a known formula or with rules that can be written down; and there is data that shows the pattern. Whether an access token has expired is a comparison of two timestamps, so nobody should train a model for it. [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) has more on when machine learning is the right choice.
+**Step 1. Should machine learning be used at all?** Three checks:
 
-Step 2 gathers the data. Step 3 cleans it, fixing the gaps, typing errors and odd values that real data has and putting it in the form the model expects, and looks at it before trusting it, which is exploratory data analysis. These two steps usually take most of the time.
+- There is a pattern to find.
+- The problem cannot be solved analytically: no known formula, no rules that can be written down.
+- There is data that shows the pattern.
 
-Step 4 chooses three things: the kind of model, weighing the interpretability needed against the performance seen; how its mistakes are counted; and what keeps it simple. The **loss** counts the mistakes: one number for how wrong the model is on a set of rows, where smaller is better. **Regularization** is an extra penalty that keeps the model simple. Later weeks teach both.
+A counterexample: has an access token expired? That is a comparison of two timestamps, nothing to train. [More on when machine learning is the right choice.](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)
 
-Step 5, optimization, is the training itself: the search for the parameter values that make the loss as small as possible on the training rows. A parameter is a number the model learns, such as the slope of a line. Step 6 searches the **hyperparameters**, settings chosen before training that training does not change, such as the number of neighbours in k-nearest neighbours: it trains the model with several settings and keeps the best. Step 7 scores the model, and looks at which rows it gets wrong and why.
+**Step 2. Gather the data.**
 
-When the results are good enough, the model leaves the loop and is put to use. Otherwise you go back to step 5 when the training or the settings need more work, and to step 3 when the mistakes point at the data, such as wrongly typed labels or a kind of example that is missing. It works like debugging: run, look at what went wrong, change one thing, and run again. For a whole project, understanding the domain (what the data means, what is already known, what the goal is) comes before step 1, and deployment comes after step 7: putting the model to use, and retraining it as new data arrives ([Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/)). When the goal or the data changes, the loop starts again from the top.
+**Step 3. Clean, visualize.** Fix gaps, typing errors, odd values. Put the data in the form the model expects ([preprocessing in full](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/)). Look at it before trusting it: [exploratory data analysis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). Drop a column that is different on nearly every row, such as a name or an ID: it cannot help on a new row.
 
-## Data, training and testing
+Steps 2 and 3 usually take most of the time.
+
+**Step 4. Choose a model.** Three choices:
+
+- The kind of model: [interpretability](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) needed, weighed against performance seen.
+- How its mistakes are counted: the **loss**, one number for how wrong the model is on a set of rows, smaller is better.
+- What keeps it simple: **[regularization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)**, an extra penalty added to the loss that keeps the model from growing too complex.
+
+**Step 5. Optimization.** This is the training itself. Search for the [parameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) values that make the loss on the training rows as small as possible. A parameter is a number the model learns, such as the slope of a line.
+
+**Step 6. Hyperparameter search.** A **[hyperparameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)** is a setting chosen before training, which training does not change, such as the number of neighbours in k-nearest neighbours. Train the model with several settings, keep the best.
+
+**Step 7. Analyse.** Score the model. Look at which rows it gets wrong, and why.
+
+If the model is good enough, it leaves the loop and is used. If not:
+
+- Back to step 5: training or settings need more work.
+- Back to step 3: mistakes point at the data, such as wrongly typed labels, or a kind of example that is missing.
+
+This is like debugging: run, see what went wrong, change one thing, run again.
+
+A whole project is wider. Before step 1, understand the domain: what the data means, what is already known, what the goal is. After step 7 comes deployment: put the model to use, [retrain it as new data arrives](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/). If the goal or the data changes, start again from the top.
+
+## Data, training, testing
 
 Every machine learning problem has three parts:
 
-1. Data representation: the data in a form a learning method can take, usually a table of features with a label.
-2. Parameter optimization, which is training: finding the parameter values that fit the training data.
-3. Model evaluation and selection, which is testing: scoring models on data they were not trained on, and choosing between them.
+1. **Data representation.** Data in a form a learning method can take, usually a table of features with a label (the label applies to [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) only).
+2. **Parameter optimization (training).** Finding the parameter values that fit the training data.
+3. **Model evaluation and selection (testing).** Scoring models on data they were not trained on, and choosing between them.
 
-Training finds the parameters, and the hyperparameters are fixed before it starts. Three examples: the number of neighbours $k$ in k-nearest neighbours; the number of clusters $K$, which many clustering methods are given before they start ([Choosing a clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/)); and the depth of a decision tree, the greatest number of questions it may ask in a row.
+Training finds the parameters. Hyperparameters are fixed before it starts. Three examples of hyperparameters: the number of neighbours $k$ in k-nearest neighbours, the number of clusters $K$ that [many clustering methods are given before they start](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/01-choosing-a-clustering/), and the depth of a decision tree (the greatest number of questions it may ask in a row).
 
-Training runs once for one setting of the hyperparameters. Hyperparameter search runs training once per setting and compares the results, so it is an outer loop with a whole training run inside each turn. It is like choosing the size of a thread pool by running the same load test with 8, 16 and 32 threads and keeping the fastest: each load test is one training run.
+Training and hyperparameter search are different steps. Training runs once for one setting. The search runs training once per setting and compares the results: an outer loop, with a whole training run inside each turn. Think of choosing a thread pool size: run the same load test with 8, 16, 32 threads, and keep the fastest. Each load test is one training run.
 
-The scores that compare settings must come from rows the model was not trained on, so before any training the labelled rows are shuffled and split into three sets.
+Scores that compare settings must come from rows the model was not trained on. So before any training, the labelled rows are shuffled and split into three sets.
+
+The **training set** is what the model learns from: its parameters, or for k-nearest neighbours the stored rows. The **validation set** compares settings, or different kinds of model, each trained on the training set. The best is kept. The **[test set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)** is held back until every choice is made. It scores the chosen model once, and that score is the one reported.
 
 ```figure
 split
-One common split, and when each set is used. Other splits are used too, such as 70, 15 and 15. Inside the loop, each setting gets a whole training run on the training set and a score on the validation set. The test set waits until every choice has been made, and scores the chosen model once.
+Labelled rows split into training, validation and test sets. The dashed loop trains and scores for each setting. The test set is used once at the end.
 ```
 
-- The **training set** is what the model learns from: its parameters, or for k-nearest neighbours the stored rows.
-- The **validation set** compares settings, or different kinds of model, each trained on the training set; the best is kept.
-- The **test set** is held back until every choice has been made, then scores the chosen model once. That score is the one reported.
+One common split is 60/20/20. Others are used too, such as 70/15/15.
 
-Doing well on data never seen in training is called **generalization**, and the test score estimates it.
+**Generalization** means doing well on data never seen in training. The test score estimates it, as long as the test rows are like the rows the model will meet.
 
-### A worked search for k
+## A search for k, in numbers
 
-Here is the search for $k$, with 1,000 labelled rows split 600, 200 and 200; the numbers are made up, but the pattern is typical. Before looking, decide which scores you would trust to pick $k$: those on the training rows, or those on the validation rows.
+Take 1,000 labelled rows, split 600/200/200. The numbers below are made up, but they follow a typical pattern.
+
+To pick $k$, should you trust the scores on the training rows or on the validation rows?
+
+| $k$ | Training | Validation |
+|---|---|---|
+| 1 | 100% | 84% |
+| 3 | 95% | 88% |
+| 5 | 93% | 91% |
+| 7 | 92% | 89% |
 
 ```figure
 search
-Each line runs from one setting's validation accuracy, at its left end, to its training accuracy, at its right end. The best validation score picks k = 5, and the model with k = 5 is then scored once on the 200 test rows.
+Training and validation accuracy for four values of k. Each line runs from validation at its left end to training at its right end. The best validation score, 91, picks k = 5.
 ```
 
-The training scores would have picked $k = 1$, the worst of the four on new rows. With $k = 1$ every training row is its own nearest neighbour, so the model gets each one right by looking it up. A model that scores far better on its training rows than on rows it has not seen has **overfitted**: it has learned details of its own training data that do not carry over to new rows. The previous post shows overfitting as a boundary that bends round stray training samples.
+The training scores would have picked k = 1, the worst of the four on the validation rows. Why does k = 1 get 100? Every training row is its own nearest neighbour, so it is looked up (as long as no two identical rows carry different labels).
 
-The test score, 89 percent, is the one to report. It is a little below the best validation score of 91, and that is normal: the best of four scores on the same 200 validation rows is partly luck, and the test rows played no part in the choice. For the same reason the test set is used only once. If settings are changed until the test score looks good, the test set has become part of the choosing, and its score overstates how the model will do on new data. A test suite works the same way: once code has been changed over and over until it passes one suite, that suite no longer shows how the code behaves on other inputs.
+That is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/): far better on training rows than on rows not seen. The model has learned details of its training data that do not carry over. The widest gap here is at k = 1, 16 points.
+
+The best validation score, 91, picks k = 5. Then k = 5 is scored once on the 200 test rows: 89 percent. That is the score to report. It is a little below the best validation score. That is normal: the best of four scores on the same 200 rows is partly luck, and the test rows played no part in the choice.
+
+The test set is used once. If you change settings until the test score looks good, the test set has become part of the choosing, and its score tends to overstate how the model will do on new data. The software analogy: code changed over and over until one test suite passes. That suite no longer shows how the code behaves on other inputs.
+
+## The same loop in code
+
+The code below splits, fits, and scores on real data. It runs as written once scikit-learn is installed; the data comes with the library, no download needed.
+
+The iris data has 150 flowers from three species (setosa, versicolor, virginica), 50 of each. Four features measure the length and width of two parts of the flower (sepal and petal, in cm). The label is the species. This is classification with three classes.
+
+`X` holds the features, `y` the labels. `train_test_split` shuffles the rows and cuts them in two. It is called twice: 30 test rows first, then 30 validation rows from the remaining 120, leaving 90 to train on (60/20/20 percent). `stratify=y` keeps each class's share the same in both parts, as nearly as whole rows allow ([stratified split](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)): here 10 flowers of each species in the test rows. That matters most when a class has few rows. `random_state=4` fixes the shuffle, so that a second run gives the same split; without it the scores can change from run to run.
+
+`fit` is training. `score` is accuracy. Every scikit-learn classifier has both, so another method can be swapped in by changing the lines that import and create the model. Its settings would then be other ones: `n_neighbors` belongs to k-nearest neighbours.
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.metrics import confusion_matrix
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = load_iris(return_X_y=True)
+
+# hold back 30 test rows, then 30 validation rows
+X_rest, X_test, y_rest, y_test = train_test_split(
+    X, y, test_size=30, stratify=y, random_state=4)
+X_train, X_val, y_train, y_val = train_test_split(
+    X_rest, y_rest, test_size=30, stratify=y_rest,
+    random_state=4)
+
+best_score, best_model = 0, None
+for k in [1, 3, 5, 7, 9]:
+    model = KNeighborsClassifier(n_neighbors=k)
+    model.fit(X_train, y_train)
+    train = model.score(X_train, y_train)
+    val = model.score(X_val, y_val)
+    print(f"k={k} train {train:.3f} val {val:.3f}")
+    if val > best_score:
+        best_score, best_model = val, model
+
+# every choice is made: use the test rows, once
+print("kept k =", best_model.n_neighbors)
+print(f"test {best_model.score(X_test, y_test):.3f}")
+pred = best_model.predict(X_test)
+print(confusion_matrix(y_test, pred))
+```
+
+What it prints (scikit-learn 1.9.1):
+
+```text
+k=1 train 1.000 val 0.933
+k=3 train 0.989 val 0.933
+k=5 train 0.989 val 0.933
+k=7 train 0.989 val 0.967
+k=9 train 0.989 val 0.933
+kept k = 7
+test 0.933
+[[10  0  0]
+ [ 0  8  2]
+ [ 0  0 10]]
+```
+
+A few things to notice:
+
+- The baseline for three classes of equal size is always giving one class, which scores $1/3$, about 33 percent. All the scores are far above it.
+- k = 1 scores 1.000 on the training rows, for the same reason as before: each row is its own nearest neighbour.
+- k = 7 has the best validation score: $29/30 \approx 0.967$. The other four score $28/30 \approx 0.933$. The difference is one flower, so this is thin evidence for 7. One row out of 30 is worth about 3.3 points; larger validation sets separate settings better.
+- The test score is $28/30 \approx 0.933$, a little below the best validation score. That is the one to report.
+- Another `random_state` gives another split, other scores, and can pick another k.
+
+The confusion matrix has three classes. Rows are the true species, columns the predicted species, both in the order setosa, versicolor, virginica. The diagonal holds the right answers: $10 + 8 + 10 = 28$. Off the diagonal: two versicolor called virginica.
+
+- Recall for versicolor (along its row): $8/10 = 0.8$.
+- Precision for virginica (down its column): $10/12 \approx 0.83$.
+
+Both mistakes fall on the same pair of classes. The 93 percent does not show that.
 
 ## A worked case: car price from mileage
 
-The steps can be followed through a very small job: predicting the price of a car from its mileage. Mileage here is fuel economy in kilometres per litre, as in [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), so a higher mileage can mean a higher price. The price is a number, so this is regression, a kind of supervised learning.
+A very small job through the steps: predict the price of a car from its mileage. Mileage here means fuel economy in kilometres per litre ([as in the used-car table](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), so a higher mileage can mean a higher price. Price is a number, so this is [regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), a kind of supervised learning.
 
 | Step | For the car prices |
-| --- | --- |
+|---|---|
 | Objective | Predict price from mileage |
 | Data | A survey, or past purchases |
-| Preprocess | Mileage as the feature $x$, price as the label $y$; split into training and test sets |
+| Preprocess | Mileage as $x$, price as $y$; split into training and test sets |
 | Explore | Plot price against mileage |
-| Form of the model | A straight line: linear regression |
-| Scoring | How far predictions are from true prices: the loss |
+| Model | A straight line: [linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) |
+| Scoring | How far predictions are from true prices: the [loss](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) |
 | Optimize | Find the line with the smallest loss |
-| Evaluate | Score it on unseen cars: generalization |
+| Evaluate | Score on unseen cars: generalization |
 
-Plain linear regression has no hyperparameters to tune, so this job needs no validation set. The data has four cars, with no units given.
+Plain linear regression has no hyperparameters to tune. With one kind of model and nothing to choose, no validation set is needed.
 
-| Car | Mileage ($x$) | Price ($y$) |
-| --- | --- | --- |
+Four cars, no units given:
+
+| Car | Mileage $x$ | Price $y$ |
+|---|---|---|
 | A | 9.8 | 10.48 |
 | B | 9.12 | 1.75 |
 | C | 9.5 | 6.95 |
 | D | 10 | 2.51 |
 
-Four rows are far too few to learn from, or to split; a real data set would hold hundreds of cars, and more features, such as age, make and condition. The table shows only the shape of the data: one feature and one label.
+Four rows is far too few to learn from, or to split. A real data set would have hundreds of cars and more features, such as age, make, and condition. The table shows only the shape of the data: one feature, one label.
 
-The model that comes out of this job is an equation, the simplest case of training that ends in one:
+The model that comes out is an equation:
 
 $$
 \hat{y} = w x + b
 $$
 
+Here $x$ is the mileage, $\hat{y}$ is the predicted price (the hat tells a prediction from the true price $y$), $w$ is the slope (the change in predicted price for one more unit of mileage), and $b$ is the intercept (the predicted price at $x = 0$).
+
 ```figure
 line
-The parts of the equation, on a made-up line through made-up cars, not the four in the table. Each extra unit of mileage changes the predicted price by w, and b is the predicted price at x = 0. For one car, the dot is its true price y and the ring is the price the line predicts, ŷ; the gap between them is that car's error.
+The parts of the equation on a made-up line through made-up cars, not the four in the table. For one car, the dot is the true price, the ring on the line is the predicted price, and the gap between them is that car's error.
 ```
 
-Here $x$ is the mileage and $\hat{y}$ the predicted price; the hat tells a prediction apart from the true price $y$. $w$ is the slope, and $b$ is called the intercept. Training chooses them to bring the line as close as possible to the training points, and the loss turns all the training cars' errors into one number. These two parameters are the whole model: a prediction is one multiplication and one addition. Later weeks teach linear regression in full, including how "as close as possible" is measured and how $w$ and $b$ are found.
+Training chooses $w$ and $b$ to bring the line as close as possible to the training points. The loss turns all the training cars' errors into one number. Two parameters hold the whole model; a prediction is one multiplication and one addition. How "close" is measured and how $w$ and $b$ are found are covered in [the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) and [the cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/).
 
 ## Tools
 
-These methods are rarely written from scratch, because open source libraries provide them.
+Methods are rarely written from scratch. Open-source libraries have them.
 
-| Library | Language | What it has |
-| --- | --- | --- |
-| scikit-learn | Python | The classic methods: classification, regression, clustering, preprocessing, dimensionality reduction (turning many features into fewer), and tools for choosing between models |
-| PyTorch | Python | Neural networks; started at Meta (then Facebook) |
-| TensorFlow | Python | Neural networks; from Google |
-| Weka | Java | The classic methods, run from menus, or called from Java code |
+| Library | What it has |
+|---|---|
+| scikit-learn (Python) | Classification, regression, clustering, preprocessing, dimensionality reduction (many features turned into fewer), tools for choosing between models |
+| PyTorch (Python) | Neural networks (started at Meta, then Facebook) |
+| TensorFlow (Python) | Neural networks (from Google) |
+| Weka (Java) | Classic methods, run from menus or called from Java code |
 
-Weka is quick for trying a method, but its menus do the steps for you; in the Python libraries each step of the workflow is code you write and can read, so they are the better place to practise.
+Weka is quick for trying a method, but its menus do the steps for you. In the Python libraries each step of the workflow is code you write and can read, which is better for practice.
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+|---|---|
+| $x$ | "x": the feature, mileage |
+| $y$ | "y": the true price, the label |
+| $\hat{y}$ | "y hat": the predicted price |
+| $w$ | "w": the slope |
+| $b$ | "b": the intercept |
+| $k$ | "k": how many nearest neighbours vote |
+| $K$ | "capital K": the number of clusters |
+
+In the code, `X` is the table of features and `y` is the column of labels.
 
 ## What to remember
 
-- Accuracy is the share of predictions that are correct; interpretability is how easily a person can see why a model answered as it did. On hard problems they tend to trade against each other, and the chart is an opinion.
+- Accuracy is the share of predictions that are correct. Interpretability is how easily a person can see why. On hard problems they tend to trade against each other. The chart is an opinion.
 - A black box can be right for the wrong reason, and cannot say why it answered.
-- Compare any accuracy with the majority-class baseline, and count the answers for each class.
+- Compare any accuracy with the majority-class baseline. Count the answers for each class.
 - The workflow loops from step 7 back to step 5 or step 3 until the results are good enough.
-- Parameters are learned in training; hyperparameters are set before it. The validation set picks the settings, and the test set scores the final model once.
+- Parameters are learned in training. Hyperparameters are set before it. The validation set picks the settings; the test set scores the final model once.
 
 ## Test yourself
 
-1. A test set has 200 emails, of which 20 are spam. A filter marks every email as not spam. What is its accuracy, and how many spam emails does it catch?
-2. A model scores 95 percent accuracy on a test set in which 95 percent of the rows belong to class A. What should you look at before calling it good?
-3. Which of these are parameters and which are hyperparameters: the slope $w$ of a regression line, the number of neighbours $k$, the number of clusters $K$ given to a clustering method, and the intercept $b$?
-4. You try ten values of $k$, keep the one with the best test score, and report that score. What is wrong, and what should you do instead?
-5. Draw the seven steps of the workflow from memory, with the arrows that lead back. Then: in step 7, most of the model's mistakes are on rows whose labels were typed wrongly. Which step do you go back to?
-6. A bank must be able to tell customers why a loan was refused. A small decision tree scores 88 percent and a deep neural network 91 percent. Which would you choose, and why?
+1. A test set has 200 emails, 20 of which are spam. A filter marks every email as not spam. What is its accuracy? How much spam does it catch?
+
+2. A model scores 95 percent on a test set where 95 percent of the rows are class A. What should you look at before calling it good?
+
+3. Parameter or hyperparameter? The slope $w$ of a regression line; the number of neighbours $k$; the number of clusters $K$ given to a clustering method; the intercept $b$.
+
+4. Ten values of $k$ are tried, the one with the best test score is kept, and that score is reported. What is wrong, and what should be done instead?
+
+5. Draw the seven steps from memory, with the arrows that lead back. Then: in step 7 most mistakes are on rows whose labels were typed wrongly. Back to which step?
+
+6. A bank must tell customers why a loan was refused. A small decision tree scores 88 percent, a deep neural network 91 percent. Which would you choose, and why?
+
+7. In the code's confusion matrix, what is the recall for virginica, and the precision for versicolor?
 
 > **Answers.**
 >
-> 1. It is right about the 180 genuine emails, so its accuracy is $180 / 200 = 0.9$, or 90 percent. It catches none of the 20 spam emails.
-> 2. The answers on the other class: the confusion matrix, or the recall for class B. Always answering A would also score 95 percent, so the score alone says nothing.
-> 3. $w$ and $b$ are parameters: training learns them. $k$ and $K$ are hyperparameters: they are chosen before training.
-> 4. The test set has been used to choose, so the reported score is the best of ten tries on those rows and overstates how the model will do on new data. Choose $k$ on a validation set, then score the chosen model once on the test set.
-> 5. Seven steps in order, with arrows from step 7 back to step 5 (train again) and to step 3 (fix the data), and on to using the model when the results are good enough. Go back to step 3: training again on wrong labels would learn the same mistakes.
-> 6. Usually the decision tree. The bank has to give a reason for each refusal, and a tree's reason can be read off its questions. Three points of accuracy do not make up for answers that cannot be explained.
+> 1. Right on the 180 genuine emails: $180/200 = 0.9$, 90 percent. None of the 20 spam caught.
+>
+> 2. The answers on the other class: the confusion matrix, or recall for class B. Always answering A also scores 95 percent, so the score alone does not show that the model learned anything.
+>
+> 3. $w$ and $b$ are parameters: training learns them. $k$ and $K$ are hyperparameters: chosen before training.
+>
+> 4. The test set was used to choose. The score is the best of ten tries on those rows and tends to overstate how the model will do on new data. Choose $k$ on a validation set, then score the chosen model once on the test set.
+>
+> 5. Seven steps in order. Arrows from step 7 back to step 5 (train again) and step 3 (fix the data), and on to using the model when good enough. Here, go back to step 3: training again on wrong labels would learn the same mistakes.
+>
+> 6. Usually the tree. A reason is needed for each refusal, and it can be read off the tree's questions. Three points of accuracy do not make up for answers that cannot be explained.
+>
+> 7. Recall for virginica: $10/10 = 1$, all ten found. Precision for versicolor: $8/8 = 1$, all eight called versicolor really are versicolor.
 
 ## Figures
 
