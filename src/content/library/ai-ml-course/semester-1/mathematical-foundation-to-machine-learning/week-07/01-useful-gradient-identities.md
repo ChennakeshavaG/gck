@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Five useful gradient identities, and why each is true"
+title: "Five useful gradient identities, and why each is true"
 date: 2026-12-13
 description: "Five matrix-calculus gradients that come up again and again in machine learning, each worked out step by step so you can see why it holds."
 ---
@@ -184,6 +184,8 @@ $$
 $$
 
 Be careful: this is $\mathbf{a}\mathbf{b}^\top$, not $\mathbf{a}^\top\mathbf{b}$. The dot product $\mathbf{a}^\top\mathbf{b}$ is a single number and only exists when $m = n$.
+
+The two constant vectors may also be the same one. When $X$ is square, setting $\mathbf{b} = \mathbf{a}$ shows that the gradient of $\mathbf{a}^\top X\mathbf{a}$ by $X$ is $\mathbf{a}\mathbf{a}^\top$.
 
 This identity appears directly in neural networks. The gradient of a network's loss by a weight matrix has this form: a column of errors times a row of [input activations](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/).
 

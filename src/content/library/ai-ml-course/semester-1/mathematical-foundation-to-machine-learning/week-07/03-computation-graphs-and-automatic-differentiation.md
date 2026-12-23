@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Computation graphs and automatic differentiation"
+title: "Computation graphs and automatic differentiation"
 date: 2026-12-13
 description: "Breaking a formula into small steps so that a program can differentiate it, one chain rule at a time."
 ---

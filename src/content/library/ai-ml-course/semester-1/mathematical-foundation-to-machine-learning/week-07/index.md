@@ -1,57 +1,39 @@
 ---
 title: "Week 7"
-description: "Five gradient identities, backpropagation as the chain rule run backwards, computation graphs, automatic differentiation, and every gradient of one sigmoid layer."
+description: "Five gradient identities, backpropagation, computation graphs, automatic differentiation, and every gradient of one sigmoid layer."
 ---
 
-These notes continue [week 6](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/). Read the pages in order. The week holds lecture 7, which began on 13 December and was finished on 20 December.
+[Week 6](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-06/) built the tools: derivatives, Taylor series, partial derivatives, the gradient, the chain rule, the Jacobian. This week puts them to work on a neural network. Training needs the slope of the loss with respect to every weight and bias, and finding those slopes is the central problem.
 
-By the end of the week you should be able to:
+The week opens with five gradient identities for expressions written with vectors and matrices, each worked out once so the answer can be reused. From there it moves to backpropagation: the chain rule run from the loss back through the layers, each slope found once and passed on. Then comes the same idea for any formula: a computation graph (a calculation drawn as small steps) and automatic differentiation (a program that applies the chain rule to it). The week closes by writing every gradient of one sigmoid layer in matrix form. The pages build on each other, so read them in order. [Week 8](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/) picks up $x^\top B x$ again in the second-order part of the Taylor series, alongside the mean value theorem and maxima and minima with the Hessian.
 
-- find the gradient of $\mathbf{x}^\top\mathbf{a}$, $\mathbf{a}^\top X\mathbf{b}$, $\mathbf{x}^\top B\mathbf{x}$ and a weighted squared error, and check the shape of each answer
-- say why the gradient of $\mathbf{x}^\top B\mathbf{x}$ is $2\mathbf{x}^\top B$ only when $B$ is symmetric
-- write a neural network as a chain of layers, and its loss as a function of all the weights and biases
-- write the chain rule from the loss back to any layer, and point to the factors that are reused
-- explain why backpropagation starts at the loss and not at the input
-- draw a formula as a computation graph, and find its derivative with a forward pass and a backward pass
-- say what automatic differentiation is, and what makes it cheap
-- find the slope of the sigmoid, and say why the Jacobian of a sigmoid layer is diagonal
-- find the gradients of the loss by the weights, the bias and the input of one sigmoid layer, in matrix form
+## By the end of this week
 
-**Next:** [week 8](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-08/) covers the mean value theorem, Taylor series in two variables, and maxima, minima and the Hessian.
+- Find the gradients of $x^\top a$, $a^\top X b$, $x^\top B x$ and the weighted squared error $(x - As)^\top W (x - As)$; check each answer by its shape.
+- Say why the gradient of $x^\top B x$ is $2 x^\top B$ only when $B$ is symmetric, and $x^\top (B + B^\top)$ in general.
+- Write a network as a chain of layers, and its loss as a function of all weights and biases.
+- Write the chain rule from the loss back to any layer, and point to the factors that are reused.
+- Explain why backpropagation starts at the loss and not at the input.
+- Say what backpropagation does and what gradient descent does: the first finds the gradients, the second uses them to update.
+- Draw a formula as a computation graph; find its derivative with a forward pass and a backward pass.
+- Say what automatic differentiation is, and what makes it cheap.
+- Prove that the sigmoid's slope is $\sigma(1 - \sigma)$; say why the Jacobian of a sigmoid layer is diagonal.
+- Find the gradients of the loss by the weights, bias and input of one sigmoid layer, in matrix form.
 
-## To check
+## If your class notes say something else
 
-Every page of this week is a draft until it is approved.
+- The gradient of the weighted squared error by $s$ is $-2(x - As)^\top W A$, for symmetric $W$. The notebook's last line leaves out $W$. See [Five useful gradient identities, and why each is true](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/01-useful-gradient-identities/).
+- The gradient of $a^\top X b$ is taken by the matrix $X$, and the answer $a b^\top$ is a matrix. The notebook heading has a small $x$. See [Five useful gradient identities, and why each is true](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/01-useful-gradient-identities/).
+- Layer parameters run from $A_0, b_0$ to $A_{K-1}, b_{K-1}$; layer $i$ uses $A_{i-1}$ and $b_{i-1}$. The slides use two other ranges in places. See [Backpropagation: the chain rule run backwards through the layers](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/02-why-backpropagation/).
+- "Automatic" means that a program applies the chain rule, with nobody deriving the result by hand. Class gave the reuse of earlier results as the reason for the name; reuse is what makes it cheap. See [Computation graphs and automatic differentiation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation/).
+- "Computation graph" is the usual name for what class called a computational table. Its steps can be any simple functions with a known derivative; class spoke of the same activation function in every hidden layer. See [Computation graphs and automatic differentiation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation/).
+- The sigmoid's slope is by its own input $z$. The board has $x$ in that place. See [Backpropagation through one sigmoid layer, in full](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/04-backpropagation-through-a-sigmoid-layer/).
+- The gradient by a vector is a row in the gradient identities post, and a column in the sigmoid layer post. Same numbers, transposed. The [sigmoid layer post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/04-backpropagation-through-a-sigmoid-layer/) explains it.
 
-Where the pages differ from what was said in class, on purpose:
+## For the exam
 
-- [Five useful gradient identities, and why each is true](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/01-useful-gradient-identities/): the gradient of the weighted squared error is $-2(\mathbf{x} - A\mathbf{s})^\top WA$. The last line in the notebook left out $W$. The gradient of $\mathbf{a}^\top X\mathbf{b}$ is taken by the matrix $X$. The notebook heading had a small $x$.
-- [Backpropagation: the chain rule run backwards through the layers](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/02-why-backpropagation/): the layers' parameters are numbered from 0 to $K - 1$ throughout. The slides use two other ranges in places. $b$ is called a bias vector, where class said bias matrix. In the first example, $f$ is the name of the whole function only. The board also used it for the square root part.
-- [Computation graphs and automatic differentiation](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/03-computation-graphs-and-automatic-differentiation/): "automatic" means that a program applies the chain rule, with nobody working out the derivative by hand. Class gave the reuse of earlier results as the reason for the name. The page gives reuse as the reason the method is cheap. The steps of a graph can be any simple functions, while class spoke of the same activation function in every hidden layer. The page says computation graph, where class said computational table. It writes $\exp(a)$ for the exponential, because $e$ is one of the variables.
-- [Backpropagation through one sigmoid layer, in full](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-07/04-backpropagation-through-a-sigmoid-layer/): the sigmoid is differentiated by its own input $z$. The board had $x$ in that place. The gradients by $b$ and $x$ are written as columns here and as rows on page 01, and the page explains the difference.
+The course's list of expectations for the mid-semester exam names three things from this week: backpropagation and automatic differentiation; neural network computation; backpropagation through a sigmoid layer. None of the 10 past mid-semester papers looked at asks about backpropagation. One of the 10 asks two of the gradient identities: the gradient of $a^\top X a$ by $X$, which is $a a^\top$ (1 mark); the gradient of $x^\top M x$ for a 4 by 4 matrix $M$ that is not symmetric (1 mark), then every $x$ where it is zero (2 marks).
 
-Added beyond the class:
+One past end-semester paper has a 10-mark question on this week: a network with a sigmoid branch and a tanh branch whose outputs are added, with a squared loss. Draw its computation graph (2); show that the sigmoid's slope is $q(1 - q)$ for output $q$ (2); show that tanh's slope is $1 - s^2$ for output $s$ (2); write four gradients by the chain rule (4). A second end-semester paper also asks for the proof of the sigmoid's slope. The tanh slope is worked in [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
 
-- examples with numbers for the identities, a second proof of the fourth one by components, matrices that are not symmetric, and the link to weighted least squares (page 01)
-- a network of three layers worked with numbers, one update, a learning rate that is too large, and the count of multiplications with and without reuse (page 02)
-- why going backwards is cheaper than going forwards, and the factors for wide layers (page 02)
-- the worked graph at $x = 1$, forward and backward, the order in which slopes must be found, and the conditions for the rule (page 03)
-- a short Python program that does the differentiation, a comparison with formulas and nudging, and forward mode (page 03)
-- the working for the sigmoid's slope, a layer worked with numbers, other activations, rows against columns, and the cross-entropy loss (page 04)
-
-The lecture 7 slides and the notebook pages are not in the sources. The pages were written from the recordings and what they showed on screen.
-
-Open questions:
-
-- One interactive demo was proposed: the worked graph on page 03 with a slider for $x$, showing the values, the slopes and the curve of $f$ as $x$ changes. The page uses still figures for now. Should it be built?
-- The posts are dated 13 December, the day the lecture began, but most of it was taught on 20 December. Should the dates stay?
-
-## Course notes
-
-- The mid-semester exam starts on 26 December and covers lectures 1 to 8.
-- The gradient identities are used most of the time when results in machine learning are derived.
-- Backpropagation will be implemented in the machine learning course.
-- Gradient descent comes later in this course. Backpropagation and automatic differentiation come first, because they show where partial derivatives are used.
-- The class of 13 December proved the first three identities. The other two, and the rest of the lecture, were taught on 20 December.
-- An extra class was proposed for 1:30 pm on 13 December, but it was not held.
-- The notebook pages of 13 December were to be sent to the class afterwards.
+Practise: the gradient of $x^\top B x$ with a $B$ that is not symmetric; the sigmoid slope proof from memory; one small computation graph, forward and backward with numbers; the four gradients of one sigmoid layer, with their shapes.

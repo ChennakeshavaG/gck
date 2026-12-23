@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Backpropagation: the chain rule run backwards through the layers"
+title: "Backpropagation: the chain rule run backwards through the layers"
 date: 2026-12-13
 description: "How the chain rule, applied from the loss back through every layer, gives every gradient a training step needs, without computing any slope twice."
 ---

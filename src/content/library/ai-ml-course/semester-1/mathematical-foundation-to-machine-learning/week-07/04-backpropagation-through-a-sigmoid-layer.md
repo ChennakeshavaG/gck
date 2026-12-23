@@ -1,5 +1,5 @@
 ---
-title: "[Draft] Backpropagation through one sigmoid layer, in full"
+title: "Backpropagation through one sigmoid layer, in full"
 date: 2026-12-13
 description: "Every gradient in one sigmoid layer, worked out once with matrices and checked with numbers."
 ---
