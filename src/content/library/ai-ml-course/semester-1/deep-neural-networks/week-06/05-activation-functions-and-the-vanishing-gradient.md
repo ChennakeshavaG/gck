@@ -1,102 +1,192 @@
 ---
-title: "[Draft] Choosing activation functions: slopes, the vanishing gradient and ReLU"
+title: "Choosing activation functions: slopes, the vanishing gradient and ReLU"
 date: 2026-12-06
-description: "Why deep sigmoid networks stop learning in their first layers, and why ReLU's slope of 1 fixes it."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Why sigmoid shrinks the gradient at every layer, how ReLU avoids it, and what can go wrong with each choice."
 ---
 
-Backpropagation carries the error from the output back to every weight, one layer at a time ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/)). At each hidden neuron it multiplies the error coming back by a weight and by the slope of that neuron's activation function. So the activation function decides two things: the bend that lets the network fit curves ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)), and how much of the error survives each layer on the way back. The second decides whether a deep network can learn at all. With sigmoids in every layer, the first layers of a deep network barely learn; with ReLU, the usual choice for hidden layers today, they do.
+[Backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) carries the error from the output back to every weight, one layer at a time. At each hidden neuron, the error coming back is multiplied by a weight and by the slope of that neuron's activation function. So the activation function decides two things: the bend that lets a network [fit curves instead of straight lines](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/), and how much of the error survives each layer on the way back. The second one can decide whether a deep network learns at all.
 
-## Four functions, one table
+A plain deep network with the sigmoid in every hidden layer: the first layers barely learn. Replace the sigmoid with ReLU: they usually do. That difference, and the reasoning behind it, is what this post is about.
 
-```figure
-slopes
-Each function, with its slope underneath on one shared scale. The sigmoid's slope never rises above 0.25. Tanh reaches 1 only at z = 0. ReLU and leaky ReLU have a slope of 1 for every positive z.
-```
+## Four functions and their slopes
 
-The sigmoid squeezes $z$ into 0 to 1, tanh into $-1$ to 1, and ReLU, $\max(0, z)$, passes positive values and turns negative ones into 0. Their formulas and values are in [XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/). The fourth is new. **Leaky ReLU** is ReLU with a small slope on the negative side:
+Recall $z$, the value that goes into the activation function: a neuron's weighted sum plus bias. Three activations are [already familiar](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/): the sigmoid squeezes $z$ into the range 0 to 1, tanh squeezes it into $-1$ to 1, and ReLU ($\max(0, z)$) keeps positive values and turns negative ones into 0.
 
-$$
-\text{LeakyReLU}(z) = \begin{cases} z & \text{if } z > 0 \\ \alpha z & \text{if } z \le 0 \end{cases}
-$$
-
-Here $\alpha$ is a small fixed number, usually 0.01. At $z = -2$ it gives $-0.02$ where ReLU gives 0. The figure draws it with $\alpha = 0.1$ so the negative side can be seen.
-
-The four are compared on six properties:
-
-| Property | Sigmoid | Tanh | ReLU | Leaky ReLU |
-| --- | --- | --- | --- | --- |
-| Range | 0 to 1 | $-1$ to 1 | 0 and up | any value |
-| Zero-centred | no | yes | no | closer than ReLU |
-| Differentiable | everywhere | everywhere | not at 0 | not at 0 |
-| Vanishing gradient | high | moderate | no (for $z > 0$) | no |
-| Cost to compute | high | high | low | low |
-| Typical use | output layer | hidden layers | hidden layers | hidden layers |
-
-A function is **zero-centred** when its outputs spread on both sides of 0, as tanh's do, instead of being all positive, as the sigmoid's are. This affects the next layer's weights. Recall from [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) that every neuron has an error term $d$, how much the loss changes when that neuron's $z$ changes, and that by Rule 3 the gradient of a weight is the input it multiplies times the $d$ of the neuron it feeds. If every input is positive, every weight into that neuron gets a gradient with the same sign as $d$, so in one step those weights all rise together or all fall together. When some should rise and others fall, training gets there only in a zig-zag of steps. Tanh's outputs have both signs, so its weights can move in different directions in the same step. Leaky ReLU's outputs are mostly positive, with a small negative side, so it sits between ReLU and tanh here. It is sometimes marked zero-centred because its range runs below 0.
-
-ReLU and leaky ReLU have a corner at $z = 0$, so they have no slope at that one point. Code sets the slope there by convention, usually to 0, and a $z$ of exactly 0 is rare in practice. The cost row comes from the formulas: the sigmoid and tanh need an exponential, which takes many machine operations, while ReLU needs one comparison. The vanishing gradient row comes from the slopes of the four functions.
-
-## The slopes backpropagation multiplies
-
-Each function's slope, written $f'(z)$, has a short formula:
+The fourth is **leaky ReLU**: a ReLU with a small slope on the negative side.
 
 $$
 \begin{aligned}
-\sigma'(z) &= \sigma(z)\,\bigl(1 - \sigma(z)\bigr) \\
-\tanh'(z) &= 1 - \tanh^2(z) \\
-\text{ReLU}'(z) &= \begin{cases} 1 & \text{if } z > 0 \\ 0 & \text{if } z \le 0 \end{cases} \\
-\text{LeakyReLU}'(z) &= \begin{cases} 1 & \text{if } z > 0 \\ \alpha & \text{if } z \le 0 \end{cases}
+&\text{LeakyReLU}(z) \\
+&= \begin{cases}
+z & \text{if } z > 0 \\
+\alpha z & \text{if } z \le 0
+\end{cases}
 \end{aligned}
 $$
 
-Here $\sigma(z)$ is the sigmoid's output and $\tanh^2(z)$ means $\tanh(z)$ squared. The sigmoid's formula is derived in [The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), and the tanh one in [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/).
+Here $\alpha$ is a small positive fixed number, usually 0.01. At $z = -2$, leaky ReLU gives $-0.02$, where ReLU gives 0.
 
-The first two are written in terms of the function's own output, which the forward pass has already computed, as [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/#the-error-term-d-and-three-rules) showed for the sigmoid. A tanh neuron uses $1 - \text{out}^2$, and a ReLU neuron needs only the sign of its $z$. Each layer uses the slope of its own activation function: in a network with tanh hidden layers and a sigmoid output, the hidden neurons take $1 - \text{out}^2$ and the output neuron takes $o(1 - o)$.
+The figure below shows all four: each function on top, its slope underneath, with all four slopes drawn on the same scale from 0 to 1. Notice the sigmoid's slope never rises above 0.25. The tanh's slope reaches 1 only at $z = 0$ and drops quickly. ReLU and leaky ReLU both have a slope of exactly 1 for every positive $z$.
 
-A few values show how different the slopes are:
+```figure
+slopes
+Four activation functions and their slopes, all on the same scale from 0 to 1.
+```
 
-| $z$ | $\sigma'(z)$ | $\tanh'(z)$ | $\text{ReLU}'(z)$ |
-| --- | --- | --- | --- |
-| $-2$ | 0.105 | 0.071 | 0 |
-| 0 | 0.25 | 1 | 0 (by convention) |
-| 1 | 0.197 | 0.420 | 1 |
-| 2 | 0.105 | 0.071 | 1 |
+The leaky ReLU's negative side is drawn with a slope of 0.1 so it can be seen; the real value used in practice is 0.01.
 
-The sigmoid's slope is at most 0.25, at $z = 0$. Tanh's is at most 1, also at $z = 0$, and it falls fast: by $z = 2$ it is smaller than the sigmoid's. ReLU's is exactly 1 for every positive $z$, however large.
+Here are the properties side by side. Sigmoid and tanh never quite reach the ends of their ranges.
 
-## The vanishing gradient, seen in the worked network
+| Property | Sigmoid | Tanh |
+| --- | --- | --- |
+| Range | 0 to 1 | $-1$ to 1 |
+| Zero-centred | no | yes |
+| Has a slope | yes | yes |
+| Vanishing gradient | strong | moderate |
+| Cost | high | high |
+| Typical use | output layer | hidden layers |
+
+| Property | ReLU | Leaky ReLU |
+| --- | --- | --- |
+| Range | 0 and up | any value |
+| Zero-centred | no | nearer than ReLU |
+| Has a slope | not at 0 | not at 0 |
+| Vanishing gradient | no, for $z > 0$ | no, for $z > 0$ |
+| Cost | low | low |
+| Typical use | hidden layers | hidden layers |
+
+The "no" in the vanishing-gradient row is about the slope only: it is 1 on the positive side. Weights can still shrink the error. For leaky ReLU on its negative side, the slope is $\alpha$, which is small but never zero.
+
+### Zero-centred, and why it matters
+
+A **zero-centred** activation spreads its outputs on both sides of 0. Tanh does this; the sigmoid does not, since its outputs are always positive.
+
+Why it matters involves a fact from [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/). Each neuron has an error term $d$, which measures how much the loss changes when that neuron's $z$ changes. Rule 3 says: the gradient of a weight equals the output it multiplies, times the $d$ of the neuron it feeds into.
+
+Suppose every output from the previous layer is positive (as it always is with the sigmoid). Then every weight into one neuron gets a gradient with the same sign as that neuron's $d$. In one update step they all rise together or all fall together. (Weights fed by an output of exactly 0, which is possible with ReLU, stay put.) When some weights should rise and others should fall, the optimiser can only get there in a zig-zag of steps, which is slower.
+
+This is exactly true for a single training example. Averaged over a mini-batch, $d$ can differ in sign between examples, so the gradients can differ in sign too. The effect is weaker but not gone.
+
+Tanh outputs values of both signs, so weights into one neuron can move in different directions in one step. Leaky ReLU's positive side can be large and its negative side is tiny, so it falls between ReLU and tanh. It is sometimes marked as zero-centred, because its range runs below 0.
+
+### The other rows
+
+ReLU and leaky ReLU have a corner at $z = 0$, so the slope is not defined at that one point: they are not **differentiable** there. The sigmoid and tanh have a slope everywhere. Code picks a value by convention: 0 for ReLU, $\alpha$ for leaky ReLU. In practice, an exact zero is rare.
+
+The cost row: the sigmoid and tanh each require an exponential, which takes many machine operations. ReLU needs one comparison. Leaky ReLU needs a comparison and at most one multiplication.
+
+The vanishing-gradient row comes from the slopes, which we look at next.
+
+## The slopes backpropagation multiplies
+
+The slope of a function $f$ at $z$ is written $f'(z)$, read "f prime of z". The slope of the sigmoid, [derived earlier](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), and of tanh ([derived in a later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/)):
+
+$$
+\begin{aligned}
+\sigma'(z) &= \sigma(z)\,
+\bigl(1 - \sigma(z)\bigr) \\
+\tanh'(z) &= 1 - \tanh^2(z)
+\end{aligned}
+$$
+
+$$
+\text{ReLU}'(z) = \begin{cases}
+1 & \text{if } z > 0 \\
+0 & \text{if } z \le 0
+\end{cases}
+$$
+
+Here $\sigma(z)$ is the sigmoid's output, and $\tanh^2(z)$ means $\tanh(z)$ squared. Leaky ReLU: the same as ReLU, with $\alpha$ in place of 0. The values at $z = 0$ for ReLU and leaky ReLU are the conventions mentioned above.
+
+Both the sigmoid and tanh slopes use the function's own output, which is already computed during the forward pass. If a sigmoid neuron's output is $h$, its slope is $h(1 - h)$. If a tanh neuron's output is $h$, its slope is $1 - h^2$. No new exponential is needed. ReLU's slope depends only on the sign of $z$.
+
+Each layer uses the slope of its own activation function. If the hidden layers use tanh and the output layer uses the sigmoid with output $o$, the hidden neurons use $1 - h^2$ and the output neuron uses $o(1 - o)$.
+
+Here are the slopes at a few values of $z$:
+
+| $z$ | $\sigma'(z)$ | $\tanh'(z)$ |
+| --- | --- | --- |
+| $-2$ | 0.105 | 0.071 |
+| 0 | 0.25 | 1 |
+| 1 | 0.197 | 0.420 |
+| 2 | 0.105 | 0.071 |
+
+ReLU at the same four values of $z$: 0, 0 (by convention), 1, 1.
+
+The sigmoid's slope is at most 0.25, reached at $z = 0$. The tanh's slope is at most 1, also at $z = 0$, but it falls fast: by $z = 2$ it is already smaller than the sigmoid's. The two slopes cross at about $z = 1.7$ (and again at $-1.7$). ReLU's slope is exactly 1 for every positive $z$, however large.
+
+## The vanishing gradient in a worked network
+
+Consider the [2-3-2-1 network from the previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), with the sigmoid everywhere. Layer A (layer $[1]$) has three neurons $a_1, a_2, a_3$. Layer B (layer $[2]$) has two neurons $b_1, b_2$. The output $o$ is layer $[3]$.
 
 ```figure
 shrink
-The error term d at every neuron of the 2-3-2-1 network, on a log scale. It falls about ten times with each layer back, from 0.0836 at the output to about 0.001 in layer A.
+Size of the error term d at every neuron, on a log scale. Each layer back is roughly ten times smaller.
 ```
 
-The 2-3-2-1 sigmoid network of [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) shows the effect with only two hidden layers. The error term $d$ was $-0.0836$ at the output, about 0.01 in layer B and about 0.001 in layer A.
+These are sizes, without their signs. The output neuron's $d$ is 0.0836. In layer B the values are 0.0125 and 0.0062. In layer A they are 0.0011, 0.0003 and 0.0019. Roughly a factor of ten smaller at each layer back, and this is a network with only two hidden layers.
 
-Rule 2 says where the shrinking comes from. A hidden neuron's $d$ is the error carried back to it (each next-layer $d$ times the connecting weight, added up) times its own slope. For $b_1$, the carried error is $-0.0836 \times 0.6 = -0.0501$, and its slope is $0.504 \times 0.496 = 0.250$, so $d_{b_1} = -0.0125$. One layer cost a factor of $0.6 \times 0.25 = 0.15$. The weights here are all 0.6 or smaller, and a sigmoid slope is never above 0.25, so every layer back multiplies $d$ by something well below 1. Layer A lost about another factor of 10.
+Where does this shrinking come from? Rule 2 of backpropagation: a hidden neuron's $d$ equals the carried error (each next-layer $d$ times the weight that joins it to this neuron, added up) times the neuron's own slope.
 
-Rule 3 then gives each weight a gradient of its input times the $d$ it feeds, so small $d$ values make small gradients and small updates. In this network the gradients of layer A's weights were all below 0.0015, against 0.04 for the output weights.
+Walk through $b_1$. It has one outgoing connection to $o$, with weight $W^{[3]}_{11} = 0.6$, and its output is 0.504.
 
-This is the **vanishing gradient** problem, sketched in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/): the gradient becomes so small in the early layers that their weights barely change. The gradient is still computed on every step, but it is too small to move the weights, so after many epochs the first layers are still close to their random starting values. The loss stops falling, because the layers that should turn the raw input into useful features are not learning.
+$$
+\begin{aligned}
+\text{carried} &= -0.0836 \times 0.6 \\
+&= -0.0501 \\
+\text{slope} &= 0.504 \times 0.496 \\
+&= 0.250 \\
+d_{b_1} &= -0.0501 \times 0.250 \\
+&= -0.0125
+\end{aligned}
+$$
+
+(The carried error is computed from the unrounded $d$, $-0.083571$.) One step back cost a factor of $0.6 \times 0.25 = 0.15$. In this network every weight is at most 0.6 in absolute value, every sigmoid slope is at most 0.25, and each layer has only a few neurons. So every step back shrinks $d$ well below its previous size. Layer A shrinks again by roughly another factor of ten.
+
+The condition matters: large weights, or sums over many neurons, can offset the small slope. A sigmoid slope of 0.25 needs a factor of 4 from the weights just to break even.
+
+By Rule 3, the gradient of a weight equals $d$ times the value the weight multiplies. A small $d$ means a small gradient, which means a small update. Layer A's weight gradients are all below 0.0015 in absolute value. The two output weights have gradients of 0.042 and 0.044.
+
+This is the **vanishing gradient** ([sketched earlier](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)): the gradient becomes so small in the early layers that their weights barely change. The gradient is still computed at every step, and it is correct. It is simply too small to matter. After many epochs the first layers are still near their random starting values.
+
+The effect on the loss: it falls very slowly or stops falling, because the layers that should turn the raw input into useful features are not learning.
 
 ## Many layers: a product of slopes
 
-With $n$ hidden layers between a neuron and the output, its $d$ holds $n$ such factors, one weight and one slope per layer. Leave the weights at 1 to see the slopes alone. If every sigmoid neuron sat at its steepest point, the signal after $n$ layers would be $0.25^n$:
+To see why the problem gets worse with depth, consider the simplest deep case: a chain with one neuron per layer. Each step back multiplies the signal by one weight times one slope. After $n$ steps back, the signal is a product of $n$ such factors. (A wide layer adds up many paths, each a product like this. A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/) handles the full case with whole weight matrices.)
 
-| Layers back | 5 | 10 | 20 | 40 |
-| --- | --- | --- | --- | --- |
-| $0.25^n$ | 0.001 | $9.5 \times 10^{-7}$ | $9.1 \times 10^{-13}$ | $8.3 \times 10^{-25}$ |
+Set every weight to 1, so only the slopes matter.
 
-That is the best case for the sigmoid. Neurons away from $z = 0$ have smaller slopes, and the signal falls faster still.
+The sigmoid at its steepest, every neuron at $z = 0$: the fraction left after $n$ steps back is $0.25^n$.
+
+| Steps back | $0.25^n$ |
+| --- | --- |
+| 5 | 0.001 |
+| 10 | $9.5 \times 10^{-7}$ |
+| 20 | $9.1 \times 10^{-13}$ |
+| 40 | $8.3 \times 10^{-25}$ |
+
+This is the sigmoid's best case for these weights. Away from $z = 0$ the slopes are smaller, so the signal shrinks faster still.
+
+Now set every neuron to $z = 1$ and pass back through ten layers.
 
 ```figure
 ten
-Ten layers back, with every neuron at z = 1 and every weight 1, bar heights on a log scale. The highlighted bar is what the first layer receives: 8.6e-8 of the signal with sigmoid, 1.7e-4 with tanh, and all of it with ReLU.
+Signal remaining at each of ten layers, on a log scale. Every neuron at z = 1, every weight 1. The highlighted bar is what the first layer receives.
 ```
 
-Near $z = 0$ tanh shrinks the signal more slowly than the sigmoid, because its slope there is up to four times larger. It still shrinks whenever its neurons are away from $z = 0$, and beyond about $z = 1.7$ its slope is even smaller than the sigmoid's. That is the table's "moderate". ReLU on its active side multiplies by exactly 1, so the slopes take nothing away. In the figure, 1.7e-4 means $1.7 \times 10^{-4}$ and 8.6e-8 means $8.6 \times 10^{-8}$, so after ten layers tanh keeps about 2,000 times as much of the signal as the sigmoid.
+The first layer receives: sigmoid $0.197^{10} = 8.6 \times 10^{-8}$. Tanh $0.420^{10} = 1.7 \times 10^{-4}$. ReLU $1^{10} = 1$, all of it. In the figure and the demo, 8.6e-8 means $8.6 \times 10^{-8}$.
 
-The demo runs the same calculation for any depth and any $z$. The $z$ slider moves the sigmoid and tanh; ReLU is taken on its active side, $z > 0$, where its slope is always 1. Before moving anything, guess how many sigmoid layers it takes, at $z = 0$, before the first layer gets less than a millionth of the signal. Then set $z$ to 0 and compare tanh with ReLU, and move $z$ up to 2 to see how quickly tanh falls behind.
+Tanh keeps about 2,000 times as much as the sigmoid here. Near $z = 0$, tanh shrinks less because its slope is up to four times larger. But tanh still shrinks at any $z$ other than exactly 0. Beyond about $z = 1.7$ in either direction, its slope drops below the sigmoid's. That is why the table above calls tanh's vanishing gradient "moderate."
+
+ReLU, on its active side: times exactly 1. The slopes take nothing away.
+
+### Try it yourself
+
+Before using the demo below, try to answer this: how many sigmoid layers (every neuron at $z = 0$, every weight 1) does it take until the first layer gets less than a millionth of the original signal?
+
+The demo below runs the same calculation for any depth and any $z$. Every weight is 1 and every neuron is at the same $z$. Three rows of bars show the signal at each layer on a log scale, with the first layer on the left (orange) and the output side on the right. The number on each row is the value that reaches the first layer. Use the sliders to change the number of layers (1 to 20, starting at 10) and the value of $z$ (0 to 3, starting at 1). The $z$ slider moves the sigmoid and tanh only; ReLU is taken on its active side ($z > 0$), where the slope is always 1.
 
 ```js canvas title="How much of the signal reaches each layer going back" size=340x418 hide-code
 // How much of the error signal reaches each layer going back, for three
@@ -253,98 +343,188 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-At $z = 0$ tanh's slope is 1, so it matches ReLU on its active side; at $z = 2$ its slope is 0.071, and after ten layers almost nothing is left. Ten sigmoid layers at $z = 0$ leave $9.5 \times 10^{-7}$, the first value under a millionth. The real weights matter as well: weights smaller than 1 shrink the signal further, and larger ones can make it grow (the exploding gradient, below). [How gradients shrink with depth, and the derivatives to remember](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/) works the same product through four sigmoid layers with a weight factor of 0.8.
+The answer: 10 layers. At $z = 0$ the sigmoid's slope is 0.25, and $0.25^{10} = 9.5 \times 10^{-7}$ (nine layers leave $3.8 \times 10^{-6}$, still above a millionth). Try setting $z = 0$: tanh's slope is 1 there, so it matches the active ReLU. Then slide $z$ up to 2 and watch tanh's row collapse: its slope at $z = 2$ is 0.071, and after ten layers that leaves $3.1 \times 10^{-12}$.
 
-Three fixes for the vanishing gradient are standard: ReLU, the subject of the next section; careful starting weights, which come up again with the exploding gradient below; and normalization, which rescales the values passed between layers during training and is named among the fixes in [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#diagnosing-training).
+Real weights matter too. Weights below 1 in absolute value shrink the signal further, and weights above 1 can make it grow (more on this below). A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/03-gradient-flow-and-the-derivatives-to-remember/) does the same kind of product with the sizes of whole weight matrices: 0.8 from the weights, 0.25 from the sigmoid, 0.2 per layer, through a network of four layers with weights. Its demo fixes the slopes and varies the weights; this one does the other way round.
+
+### Three standard remedies
+
+There are three standard ways to reduce the vanishing gradient: use ReLU (next), choose starting weights carefully (discussed with the exploding gradient below), and normalization, which rescales the values passed between layers during training. Normalization is only named here; it appears again in the [next post's table of training problems](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#diagnosing-training).
+
+Each reduces the problem. None is a guarantee at every depth.
 
 ## Why ReLU helps
 
-ReLU solves the problem by its slope. On the active side, $z > 0$, the slope is exactly 1, so the error passes back through the neuron unchanged and no layer shrinks it. That is the reason it avoids the vanishing gradient. ReLU is also cheap, because both the function and its slope are a single comparison with no exponential, but the cheapness makes it fast and has nothing to do with the vanishing gradient.
+On the active side ($z > 0$), ReLU's slope is exactly 1. The neuron passes its carried error on unchanged. So the activation shrinks nothing. That is the reason it avoids the vanishing gradient. The weights still multiply, but the activation itself contributes a factor of 1.
+
+ReLU is also cheap: both the function and its slope need only one comparison, no exponential. That makes training faster, but the cheapness has nothing to do with the vanishing gradient.
+
+### Sparse activation
+
+For a given input, many ReLU neurons output exactly 0. This is called **sparse activation**. Why: weights and biases can be negative, so $z$ is often negative, and ReLU turns every negative $z$ into 0. The zeros are in the activations (a layer's outputs for a particular input), not in the weights. Which neurons are zero changes with the input. Sparse activation is thought to give a more efficient representation. A loose comparison: in the brain, only some neurons fire for a given stimulus.
 
 ```figure
 sparse
-One ReLU layer for one input. The three neurons with negative z output exactly 0 and have slope 0; the three highlighted ones pass their z on and have slope 1.
+A layer of six ReLU neurons. Three are active for this input; three output exactly zero.
 ```
 
-The third property is **sparse activation**: for a given input, many ReLU neurons output exactly 0. A neuron's weights and bias can be negative, so its $z$ is often negative, and ReLU turns every negative $z$ into 0. The zeros are in the activations, the outputs of a layer, and which neurons are 0 changes from one input to the next. The weights themselves are not made 0. Sparse outputs are thought to give a more efficient representation, much as only some neurons in the brain fire for a given stimulus.
-
-The figure also shows ReLU's limit. A neuron with negative $z$ has slope 0, so for that input no error passes back through it at all. For a single input that is harmless, since other inputs switch the neuron on and its weights learn from those.
+The figure also shows ReLU's limit: where $z$ is negative, the slope is 0, so for that input no error passes back through the neuron. For a single input this is harmless, as long as other inputs switch the neuron on, so that its weights learn from those.
 
 ## The dying ReLU, and leaky ReLU
 
+The trouble starts when a neuron is off for every input.
+
+Consider a ReLU neuron with weights 0.5 and 0.5, bias $-3$, and both inputs between 0 and 1. The largest possible $z$ is $0.5 + 0.5 - 3 = -2$. The smallest is $-3$. It is negative for every input.
+
+So the output is 0, the slope is 0, $d = 0$ by Rule 2, and the gradient of every weight and of the bias is 0 by Rule 3, on every example. Gradient descent never changes them.
+
 ```figure
 dead
-The shaded band is every z this neuron gets, over the whole data set. On ReLU the band falls where the slope is 0; on leaky ReLU the curve still slopes there (drawn as 0.1 so it can be seen).
+ReLU and leaky ReLU over the band of z values this neuron gets. The shaded band is every z from -3 to -2. ReLU has slope 0 there; leaky ReLU still slopes (drawn as 0.1 so it can be seen, really 0.01).
 ```
 
-A neuron can get stuck. Take a ReLU neuron with weights 0.5 and 0.5, a bias of $-3$, and inputs that lie between 0 and 1. Its largest possible $z$ is $0.5 + 0.5 - 3 = -2$, so $z$ is negative for every input. It outputs 0 for every input, its slope is 0 for every input, so its $d$ is 0 and Rule 3 gives each of its weights a gradient of 0. No update ever changes those weights, and the neuron never comes back. This is the **dying ReLU** problem, and such a neuron is called dead. It can happen when one large update, often from a learning rate that is too high, pushes a bias far negative.
+This is the **dying ReLU** problem. Such a neuron is called dead: it outputs 0, so it also adds nothing to the network.
 
-Leaky ReLU fixes it with its small negative slope. With $\alpha = 0.01$ the same neuron has slope 0.01 for every input, so its $d$ is one hundredth of the carried error. That is small, but it is not 0, so its weights still move and $z$ can climb back above 0. Two related functions are named on the same grounds: **PReLU** (parametric ReLU) is leaky ReLU with $\alpha$ learned in training like a weight, and **ELU** (exponential linear unit) uses $\alpha(e^z - 1)$ for negative $z$, a smooth curve that levels off at $-\alpha$. [Backpropagation by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) shows a ReLU neuron switched off for one input, in numbers.
+A dead neuron never recovers if its inputs do not change. This is the case in the first hidden layer, whose inputs are the data. In a later layer the inputs are outputs of a layer that is still learning, so $z$ can become positive again, though there is no guarantee.
+
+How it can happen: one large update, often from a learning rate that is too high, pushes the bias far negative.
+
+Leaky ReLU fixes this. With $\alpha = 0.01$, the same stuck neuron has a slope of 0.01 on every input. Its $d$ is one hundredth of the carried error. That is small, but not zero. The weights still move, and $z$ can climb back above 0.
+
+Two relatives of leaky ReLU exist for the same reason:
+
+- **PReLU** (parametric ReLU): leaky ReLU where $\alpha$ is learned during training, like a weight.
+- **ELU** (exponential linear unit): outputs $z$ for $z > 0$ and $\alpha(e^z - 1)$ for $z \le 0$, levelling off at $-\alpha$. The usual $\alpha = 1$ removes the corner at 0.
+
+A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) works through a ReLU neuron switched off for one input, in numbers. Being off for one input is not the same as being dead.
 
 ## Different layers, different functions
 
+Activation functions are chosen per layer. The hidden layers and the output layer serve different purposes, and [sigmoid](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) or [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) at the output does not mean the hidden layers must use it.
+
 ```figure
 mix
-Both hidden layers use ReLU and the output layer, highlighted, uses softmax. Each layer has its own activation function.
+A network with ReLU in both hidden layers and softmax at the output.
 ```
 
-The activation function is chosen per layer, and the hidden layers and the output layer are chosen for different reasons. A sigmoid or softmax at the output does not mean the hidden layers must use it too.
+The output activation is chosen by the task, because the output must have the right form:
 
-The output layer is chosen by the task, because its output must have the right form: the identity for a number (regression), the sigmoid for a probability of one class, and softmax for probabilities over several classes ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)). [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) pairs each with its loss.
+- Identity (no activation, output = $z$): a plain number, for regression.
+- Sigmoid: a probability of one class, for a two-class problem.
+- Softmax: probabilities over several classes, adding to 1.
+- Each is paired with its loss function, covered in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
 
-The hidden layers are chosen for how well the gradient passes through them:
+The hidden layers are chosen by how well the gradient passes through:
 
-| Activation | When to use | Avoid when |
-| --- | --- | --- |
-| ReLU | the default: fast, no vanishing gradient | very deep networks (dying ReLU) |
-| Leaky ReLU | deep networks; fixes dying ReLU | rarely; a safe default |
-| Tanh | small networks; zero-centred | very deep networks (vanishing gradient) |
-| Sigmoid | binary output only | hidden layers (strong saturation) |
+| Hidden layers | When to use |
+| --- | --- |
+| ReLU | the default: fast, slope 1 when active |
+| Leaky ReLU | deep networks; no dead neurons |
+| Tanh | small networks; zero-centred |
+| Sigmoid | seldom; keep it for a two-class output |
 
-ReLU's "avoid" entry is about dying, not vanishing: in a very deep network more neurons can die, and leaky ReLU or ELU removes that risk. Tanh is fine with one or two hidden layers, because a product of two slopes is not small, and in a deep network its slopes multiply as in the demo. The sigmoid saturates, as [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#tips-and-a-checklist-for-classifiers) put it: for $z$ far from 0 its curve is flat at 0 or 1, so its slope is close to 0. Its slope is at most 0.25 even where it is steepest, and its outputs are all positive. So the usual advice is ReLU for hidden layers, leaky ReLU or ELU for very deep networks, and sigmoid or tanh in hidden layers only for a specific reason.
+| Hidden layers | Be careful when |
+| --- | --- |
+| ReLU | very deep: neurons can die |
+| Leaky ReLU | rarely a problem; a safe choice |
+| Tanh | very deep: gradient vanishes |
+| Sigmoid | any deep network: it saturates |
+
+ReLU's caution is about dying, not vanishing. In a very deep network, more neurons can die. Leaky ReLU or ELU lowers that risk.
+
+Tanh works fine with one or two hidden layers: a product of two slopes is seldom tiny. In a deep network, those slopes multiply as in the demo above.
+
+**Saturates** ([met before for a classifier](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#settings-and-a-checklist-for-classifiers)): $z$ far from 0, the curve is flat at 0 or 1 (for tanh, at $-1$ or 1), and the slope is close to 0. The sigmoid at $z = 4$ has a slope of just 0.018.
+
+The sigmoid in hidden layers has three faults: it saturates, its slope is at most 0.25 even at its steepest, and its outputs are all positive (not zero-centred).
+
+The usual advice: ReLU in hidden layers. Leaky ReLU or ELU in very deep ones. Sigmoid or tanh in hidden layers only when there is a specific reason.
 
 ## When gradients grow instead
 
+The product of many factors can also grow. If the factor is above 1 in absolute value at each step back, the error grows exponentially. This happens with large weights. An active ReLU neuron with weight 1.5: the factor per layer is $1 \times 1.5$. After 20 steps: $1.5^{20} \approx 3{,}325$.
+
+For the sigmoid in a one-neuron chain, the weights need to be above 4 in absolute value to make the product grow, since $4 \times 0.25 = 1$.
+
 ```figure
 grow
-The signal over 20 layers, on a log scale, for three different factors per layer. A factor of 0.5 leaves a millionth, 1 leaves the signal as it was, and 1.5, highlighted, multiplies it by 3,325.
+Signal over 20 layers at three per-layer factors: 0.5 shrinks to about a millionth, 1 stays flat, 1.5 grows to 3325.
 ```
 
-The product of many factors can also grow. If each layer multiplies the error by more than 1, which happens when the weights are large (a ReLU neuron with a weight of 1.5 contributes $1 \times 1.5$), the error grows exponentially going back: $1.5^{20} \approx 3{,}325$. This is the **exploding gradient** problem. The early layers get enormous gradients, one update throws their weights far from where they were, the loss jumps instead of falling, and soon the numbers overflow to infinity or become NaN ("not a number"). A calculation that breaks down like this is numerically unstable, as [Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#diagnosing-training) explains.
+The **exploding gradient**: early layers get enormous gradients. One update throws their weights far off. The loss jumps instead of falling. Soon numbers overflow to infinity or become NaN ("not a number"). A calculation that breaks down like this is numerically unstable, a topic covered in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/#diagnosing-training).
 
-Two fixes are standard. **Gradient clipping** caps the size of the gradient before each update: if its length is over a set limit, it is scaled down to that limit, keeping its direction. Careful starting weights, of a size chosen so that each layer's factor stays close to 1, prevent both vanishing and exploding at the start ([Depth, width and designing a network that trains well](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/) names the usual schemes).
+**Gradient clipping** caps the length of the gradient before each update. Let $g$ be the gradient (all its numbers as one vector), $\lvert g \rvert$ its length, and $c$ the chosen limit:
 
-Very deep networks have a third problem, **degradation**: past some depth, adding layers can make the training error higher, not lower. This is not overfitting, because overfitting lowers the training error and raises only the error on new data. Very deep plain networks are harder to optimise. Degradation is sometimes put down to vanishing gradients, but it happens even when their gradients are kept at a healthy size. Residual connections, also called skip connections, fix it: shortcuts that add a layer's input to its output, so a block can pass its input through unchanged ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) mentions them). [Residual connections, and the CNNs everyone builds on](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/) teaches them with ResNet.
+$$
+g \leftarrow \frac{c}{\lvert g \rvert}\, g
+\quad \text{if } \lvert g \rvert > c
+$$
+
+The direction is kept; the length becomes $c$. At or under the limit, $g$ is unchanged. Example: $g = (3, 4)$, length 5, limit 1: becomes $(0.6, 0.8)$, length 1.
+
+The second fix is careful starting weights: their size is chosen so that each layer's factor stays close to 1. This helps against both vanishing and exploding, at the start of training. The usual ways are in the [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/).
+
+### Degradation: a third problem of very deep networks
+
+**Degradation**: past some depth, adding layers to a plain network can make the training error higher. This is not overfitting (overfitting means low training error but high error on new data). Very deep plain networks are simply harder to optimise. The cause is sometimes attributed to vanishing gradients, but degradation has been seen even when gradients remain a healthy size.
+
+The fix: **residual connections**, also called skip connections ([mentioned before](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). These are shortcuts that add a block's input to its output, so the block can pass its input through unchanged. They are covered in full, with ResNet, in a [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/09-residual-connections-and-famous-cnns/).
+
+## Symbols
+
+| Symbol | How to say it and what it means |
+| --- | --- |
+| $z$ | "z": a neuron's weighted sum plus bias, the input of its activation |
+| $f'(z)$ | "f prime of z": slope of the activation function at $z$ |
+| $\sigma(z)$, $\sigma'(z)$ | "sigma of z", "sigma prime of z": the sigmoid, its slope |
+| $h$, $o$ | "h", "o": output of a hidden neuron, of the output neuron |
+| $\alpha$ | "alpha": the small slope of leaky ReLU for negative $z$ |
+| $d$, $d_{b_1}$ | "d", "d of b 1": error term of a neuron, slope of the loss by its $z$ |
+| $W^{[3]}_{11}$ | "W 1 1 of layer 3": the weight into neuron 1 of layer 3, from neuron 1 of the layer before |
+| $n$ | "n": the number of steps back |
+| $g$, $c$ | "g", "c": the whole gradient as one vector, the limit used in clipping |
 
 ## What to remember
 
-- Backpropagation multiplies the error by a weight and an activation slope at every layer it passes back through.
-- Slopes: $\sigma' = \sigma(1 - \sigma)$, at most 0.25; $\tanh' = 1 - \tanh^2$, at most 1 and only at $z = 0$; ReLU's is 1 for $z > 0$ and 0 otherwise; leaky ReLU's is 1 or a small $\alpha$.
-- Vanishing gradient: many factors below 1 make the early layers' gradients tiny, so those layers stop learning. In the worked network $d$ fell about ten times per layer.
-- ReLU avoids it because its slope is exactly 1 on the active side. Being cheap makes it fast and does not affect the gradient.
-- A dying ReLU has negative $z$ for every input, so its output, slope and gradients are always 0. Leaky ReLU keeps a small slope so the neuron can recover.
-- Hidden layers: ReLU by default, leaky ReLU in deep networks, tanh in small ones, not the sigmoid. Output layer: identity, sigmoid or softmax by the task.
-- Factors above 1 make gradients explode (fix: clipping, careful starting weights). Very deep plain networks also degrade (fix: residual connections).
+- Backpropagation multiplies the error by weights and an activation slope at every layer it passes back through.
+- Slopes: sigmoid $\sigma(1 - \sigma)$, at most 0.25. Tanh $1 - \tanh^2$, at most 1, only at $z = 0$. ReLU: 1 for $z > 0$, else 0. Leaky ReLU: 1 or a small $\alpha$.
+- Vanishing gradient: many factors below 1 in absolute value, early layers' gradients become tiny, those layers barely learn. In the worked network: roughly ten times smaller per layer.
+- ReLU avoids it because its slope is exactly 1 on the active side. Cheapness is about speed only.
+- Dead ReLU: $z$ negative for every input, so output, slope, and gradients are all 0. Leaky ReLU keeps a small slope, so it can recover.
+- Hidden layers: ReLU by default, leaky ReLU in deep networks, tanh in small ones, not the sigmoid. Output: identity, sigmoid or softmax, chosen by the task.
+- Factors above 1: gradients can explode. Fixes: clipping, careful starting weights. Very deep plain networks also degrade. Fix: residual connections.
 
 ## Test yourself
 
-1. At $z = -1$ and at $z = 2$, work out $\sigma(z)$, $\sigma'(z)$, $\tanh'(z)$, $\text{ReLU}(z)$ and $\text{ReLU}'(z)$.
-2. A signal passes back through 5 sigmoid layers, each neuron at its steepest point and each weight 1. What fraction is left? What fraction is left with ReLU neurons on their active side?
-3. Pick an activation function for each: (a) the hidden layers of a 30-layer network; (b) the output of a classifier with 3 classes; (c) the output of a network that predicts a house price; (d) the hidden layer of a network with one hidden layer.
-4. "ReLU avoids the vanishing gradient because its derivative is cheap to compute." Say what is wrong with this sentence.
-5. A ReLU neuron has weights 1 and $-2$, a bias of $-0.5$, and both inputs lie between 0 and 1. Is it dead? What gradient do its weights get? What changes with leaky ReLU and $\alpha = 0.01$?
-6. A sigmoid neuron output 0.9 in the forward pass, and the error carried back to it is 0.02. Without computing an exponential, give its slope and its $d$.
-7. Sketch from memory the sigmoid's slope and ReLU's slope on the same scale from 0 to 1, and mark the highest value of each.
+1. At $z = -1$ and $z = 2$: what are $\sigma$, $\sigma'$, $\tanh'$, ReLU, and ReLU's slope?
+
+2. Signal back through 5 sigmoid layers, one neuron each, every neuron at its steepest, every weight 1. What fraction is left? What if ReLU (active side) replaces the sigmoid?
+
+3. What activation would you choose for each case? (a) Hidden layers of a 30-layer network. (b) Output layer, 3 classes, one correct per example. (c) Output layer, house price. (d) Hidden layer of a network with one hidden layer.
+
+4. "ReLU avoids the vanishing gradient because its derivative is cheap to compute." What is wrong with this sentence?
+
+5. ReLU neuron, weights 1 and $-2$, bias $-0.5$, inputs can be anything from 0 to 1. Is it dead? What gradient do its weights get? What changes with leaky ReLU ($\alpha = 0.01$)?
+
+6. Sigmoid neuron, output 0.9, carried error 0.02. Find the slope and $d$, without computing an exponential.
+
+7. Sketch from memory the slopes of the sigmoid and of ReLU, on one scale from 0 to 1. What is the highest value of each?
 
 > **Answers.**
 >
-> 1. At $z = -1$: $\sigma = 0.269$, $\sigma' = 0.269 \times 0.731 = 0.197$, $\tanh(-1) = -0.762$ so $\tanh' = 1 - 0.580 = 0.420$, $\text{ReLU} = 0$ and $\text{ReLU}' = 0$. At $z = 2$: $\sigma = 0.881$, $\sigma' = 0.881 \times 0.119 = 0.105$, $\tanh 2 = 0.964$ so $\tanh' = 1 - 0.929 = 0.071$, $\text{ReLU} = 2$ and $\text{ReLU}' = 1$.
-> 2. $0.25^5 = 0.00098$, about a thousandth. With ReLU on the active side, $1^5 = 1$: all of it.
-> 3. (a) ReLU, or leaky ReLU if many neurons die; not the sigmoid or tanh, whose slopes would multiply over 30 layers. (b) Softmax, which gives three probabilities that add up to 1. (c) The identity, so the output can be any number. (d) Tanh or ReLU both work; with one hidden layer the vanishing gradient is not a concern.
-> 4. ReLU avoids the vanishing gradient because its slope is exactly 1 for $z > 0$, so it passes the error back unchanged. Its slope is also cheap to compute, which makes training faster, but a cheap slope of 0.25 would still shrink the gradient.
-> 5. Its $z = x_1 - 2x_2 - 0.5$ is at most $1 - 0 - 0.5 = 0.5$, at $x_1 = 1, x_2 = 0$. So $z$ is positive for some inputs, and the neuron is alive: for those inputs its slope is 1 and its weights get gradients. It is inactive, with zero gradient, only for inputs that make $z \le 0$. If its largest $z$ were negative it would be dead, and leaky ReLU would give it a slope of 0.01 on every input, so its weights would still get a small gradient.
-> 6. Slope $= 0.9 \times (1 - 0.9) = 0.09$. $d = 0.02 \times 0.09 = 0.0018$ ([The sigmoid, and logistic regression as one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/) shows why the slope can be read off the output).
-> 7. The sigmoid's slope is a low bell centred on $z = 0$, peaking at 0.25 and near 0 by $z = \pm 4$. ReLU's slope is 0 for every negative $z$ and jumps to 1 for every positive $z$, a step of height 1.
+> 1. $z = -1$: $\sigma = 0.269$. $\sigma' = 0.269 \times 0.731 = 0.197$. $\tanh(-1) = -0.762$, $\tanh' = 1 - 0.580 = 0.420$. ReLU: 0, slope 0. $z = 2$: $\sigma = 0.881$. $\sigma' = 0.881 \times 0.119 = 0.105$. $\tanh(2) = 0.964$, $\tanh' = 1 - 0.929 = 0.071$. ReLU: 2, slope 1.
+>
+> 2. $0.25^5 = 0.00098$, about a thousandth. With ReLU: $1^5 = 1$, all of it.
+>
+> 3. (a) ReLU, or leaky ReLU if many neurons die. Not sigmoid or tanh: slopes multiply over 30 layers. (b) Softmax: three probabilities adding to 1. (c) Identity: any number. (d) Tanh or ReLU, both work. One hidden layer: vanishing is little concern.
+>
+> 4. The reason ReLU avoids the vanishing gradient is that its slope is exactly 1 for $z > 0$, so the error is passed back unchanged. Cheap is true too, and makes training faster. But a cheap slope of 0.25 would still shrink the gradient.
+>
+> 5. $z = x_1 - 2x_2 - 0.5$. Largest at $x_1 = 1, x_2 = 0$: $z = 0.5$. So $z > 0$ for some inputs: not dead. There the slope is 1 and the weights learn. Where $z \le 0$: gradient 0 for that input. (Dead only if the data holds no input with $x_1 - 2x_2 > 0.5$.) With leaky ReLU: slope 0.01 in place of 0 on those inputs, so a small gradient from them too.
+>
+> 6. Slope: $0.9 \times (1 - 0.9) = 0.09$. $d = 0.02 \times 0.09 = 0.0018$. The slope is [read off the output](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/03-the-sigmoid-and-logistic-regression/), no exponential needed.
+>
+> 7. Sigmoid: a low bell centred on $z = 0$, peak 0.25, near 0 by $z = \pm 4$ (0.018). ReLU: 0 for every negative $z$, jumps to 1 for every positive $z$.
 
 ## Figures
 
@@ -416,7 +596,7 @@ Very deep networks have a third problem, **degradation**: past some depth, addin
 ```
 
 ```html figure=shrink
-<svg viewBox="0 0 300 196" role="img" aria-label="The size of the error term d at each neuron of the 2-3-2-1 network, as bars on a log scale from 0.0001 to 0.1. Output o: 0.0836. Layer B: 0.0125 and 0.0062. Layer A, highlighted: 0.0011, 0.0003 and 0.0019. Each layer back is about ten times smaller.">
+<svg viewBox="0 0 300 196" role="img" aria-label="The size of the error term d at each neuron of the 2-3-2-1 network, as bars on a log scale from 0.0001 to 0.1. Output o: 0.0836. Layer B: 0.0125 and 0.0062. Layer A, highlighted: 0.0011, 0.0003 and 0.0019. Each layer back is roughly ten times smaller.">
   <style>.shrink-bar { fill: var(--muted); fill-opacity: 0.45; } .shrink-a { fill: var(--accent); fill-opacity: 0.7; } .shrink-grid { fill: none; stroke: var(--muted); stroke-opacity: 0.5; stroke-dasharray: 2 3; }</style>
   <text class="fig-text" x="8" y="28">output</text>
   <text class="fig-note" x="86" y="28" text-anchor="end">o</text>
