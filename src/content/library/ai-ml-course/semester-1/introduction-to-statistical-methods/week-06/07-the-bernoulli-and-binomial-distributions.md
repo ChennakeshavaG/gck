@@ -426,7 +426,7 @@ Expected count: $1000 \times 0.3231 \approx 323$ samples.
 
 The [Poisson distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/01-the-poisson-distribution/) stands in for the binomial when $n$ is large and $p$ is small. It is not for a single trial: $n = 1$ is Bernoulli, and a Poisson variable assigns positive probabilities to 2, 3, and beyond.
 
-When $n$ is large, summing binomial terms is tedious. The [normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/) can approximate some of these sums, and that is also the subject of a later post.
+When $n$ is large, summing binomial terms is tedious. The [normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/) can approximate some of these sums, and [a later post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/05-the-normal-approximation-to-the-binomial/) shows how.
 
 ## Symbols
 
