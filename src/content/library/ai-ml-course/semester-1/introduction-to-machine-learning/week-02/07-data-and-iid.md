@@ -1,248 +1,380 @@
 ---
-title: "[Draft] Data, and what IID means"
+title: "Data, and what IID means"
 date: 2026-10-31
-description: "Models assume the data is IID: the rows do not depend on one another, and every row, old or new, comes from the same distribution. A test score says how a model will do on new data when that holds, or when the split is chosen so that test rows relate to training rows the way new rows will."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "What IID means, why it matters for testing a model, and what to do when real data breaks it."
 ---
 
-A model that gets 184 of 200 kept-apart students right scores 92 percent ([What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/)). The 92 percent says how it will do on next year's students when the data is **IID**, short for independent and identically distributed: the rows do not depend on one another, and every row, including the new ones met after training, comes from the same distribution, the same chances for each possible value. It also holds when the split is chosen so that test rows relate to training rows the way new rows will.
+## The question behind every test score
+
+A student model got [184 of 200 kept-apart students right, 92 percent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/). Does that say how the model will do on next year's students?
+
+It does, when the data is **IID**: independent and identically distributed. That means two things at once: the rows do not depend on one another, and every row, including new ones met after training, comes from the same distribution (the same chances for each possible value).
+
+The score can also carry over without full IID, as long as the split is chosen so that the test rows relate to the training rows the way new rows will. The rest of this post is about what that means in practice.
 
 ```figure
 iid-draws
-IID data: every row is drawn on its own from one distribution, whether it trains the model, tests it, or arrives later in use. The arrows mean "drawn from".
+One distribution D, with arrows to training rows, test rows, and new rows met later. Each row is drawn separately. The number of dots in each box means nothing.
 ```
 
-A model can be no better than its data. A learning algorithm finds only the rule its data shows, expects a certain form, and assumes things about how the data was produced. So when a well-tested library algorithm gives poor results, the cause is usually the data: not cleaned, not in the expected form, or breaking an assumption, and trying one algorithm after another seldom helps, since each meets the same problem. Before choosing one, learn what the data records, what form it takes and whether it meets the algorithm's assumptions; preparing it is pre-processing, or data wrangling. Every method in this subject, and the usual way of testing, assumes IID, so it is one of the first things to check: when it fails, a model can score well in testing and badly in use.
+## Why the data comes first
 
-## What IID means
+A model can be no better than its data. A learning algorithm finds only what its data shows, expects the data in a certain form, and assumes things about how it was produced.
 
-IID describes the rows of a table: how they were produced, and how they relate to one another and to the rows the model will meet later. It rests on two ideas from probability.
+When a well-tested library algorithm gives poor results, the cause is usually in the data. Three usual causes: the data was not cleaned, it is not in the form the algorithm expects, or it breaks an assumption the algorithm relies on. Trying one algorithm after another seldom helps then, because each one meets the same problem.
+
+Before choosing an algorithm, find out what the data records, what form it takes, and whether it meets the algorithm's assumptions. Preparing data for an algorithm is called **pre-processing**, also called data wrangling ([covered in full later](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/)).
+
+Nearly every method in this subject, and the usual way of testing, assumes IID. That makes IID among the first things to check. When it fails, a model can score well in testing and badly in use.
+
+## What a distribution is
+
+IID describes the rows of a table: how they were produced, how they relate to one another, and how they relate to rows met later. It is built on two ideas from probability: distribution and independence.
+
+A **distribution** tells you which values a random quantity can take and how likely each one is.
 
 ```figure
 iid-dist
-Two distributions, drawn to one scale. A fair die gives each face the same chance. Adults' weights, in a rough shape, spread out with most near the average, fewer far from it, and a longer tail on the heavy side.
+Two distributions on one scale. A fair die: six equal bars at one sixth each. Adults' weights in a city, in a rough made-up shape: most near the average, fewer far from it, with a longer tail on the heavy side.
 ```
 
-A **distribution** says which values a random quantity can take and how likely each one is. For a table the random quantity is a whole row, and its distribution says how likely each combination of feature values and label is among all the cases the rows could come from, such as all the patients a clinic sees: the **population** ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). Nobody knows its distribution exactly; the rows in hand are draws from it, and learning works from those.
+A die can land on six faces, each equally likely. Adults' weights spread from light to heavy, with most near the middle. Both are distributions, just with different shapes.
 
-Before the next figure, work out the chance of a second 6 after a die's first roll was a 6.
+For a table, the random quantity is a whole row. Its distribution is how likely each combination of feature values and label is, among all the cases the rows could come from, such as all patients a clinic sees. That set of all cases is the [population](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/). Nobody knows the population's distribution exactly. The rows in hand are draws from it, and learning works from those draws.
+
+## Independence
+
+A die's first roll was a 6. What is the chance that the second roll is also a 6?
 
 ```figure
 iid-dice
-The 36 equally likely pairs of two rolls. The first roll is 6 in the outlined column, and in 1 of its 6 cells the second roll is a 6 too: 1 in 6, as if there had been no first roll. Both rolls are 6 in 1 pair of 36.
+The 36 equally likely pairs of two rolls. The column where the first roll is 6 has 6 cells. One of those 6 is both-6. So after a first 6, the chance of a 6 is still 1 in 6.
 ```
 
-Two random quantities are **independent** when knowing the value of one does not change the chances for the other. For independent events, the chance that both happen is the product of their chances, where $P(A)$ is the chance that event $A$ happens:
+The grid shows all 36 pairs. Once the first roll is a 6, only the 6 cells in that column are possible, and exactly one of them is a second 6. The chance is still 1 in 6, the same as without knowing the first roll.
+
+Two random quantities are **independent** when knowing the value of one does not change the chances for the other. For independent events, the chance that both happen is the product of their separate chances, where $P(A)$ is the chance that event $A$ happens:
 
 $$
 P(A \text{ and } B) = P(A) \times P(B)
 $$
 
-For two sixes that is $1/6 \times 1/6 = 1/36$, the one filled cell. Data is IID when its rows behave like rolls of one die:
+Two sixes: $1/6 \times 1/6 = 1/36$, which matches the one filled cell out of 36. For much more on [independent events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/08-independent-and-dependent-events/), see the probability notes.
 
-- The rows are **independent**: each row was produced separately, and knowing the values in one row does not change the chances for the values in any other row.
-- The rows are **identically distributed**: every row comes from the same distribution, whether it is used for training, for testing, or met in use.
+## IID, exactly
 
-In symbols, row $i$ is the pair $(x_i, y_i)$, its features and its label, and $n$ rows are IID when
+Data is IID when its rows behave like rolls of one die:
 
-$$
-(x_1, y_1),\ (x_2, y_2),\ \ldots,\ (x_n, y_n) \overset{\text{iid}}{\sim} D
-$$
+- **Independent.** Each row was produced separately. Knowing the values in one row does not change the chances for the values in any other row.
+- **Identically distributed.** Every row comes from the same distribution, whether used for training, for testing, or met in use.
 
-$D$ is the distribution of whole rows, $\sim$ is read "is drawn from", and the letters above it say the draws are independent and all from that one $D$. So the chance of the table is the product of its rows' chances (independence), each from the same $P$, given by $D$ (identically distributed):
+In symbols, row $i$ is the pair $(x_i, y_i)$, its features and its label. $n$ rows are IID when they are all independent draws from one distribution $D$:
 
 $$
-P\big((x_1, y_1), \ldots, (x_n, y_n)\big) = P(x_1, y_1) \times \cdots \times P(x_n, y_n)
+\begin{aligned}
+&(x_1, y_1),\ \ldots,\ (x_n, y_n) \\
+&\quad \overset{\text{iid}}{\sim} D
+\end{aligned}
 $$
 
-Rows that depended on one another would need factors such as $P(x_2, y_2 \mid x_1, y_1)$, the chance of row 2 given row 1 (the bar is read "given"), and the simple product would be wrong.
+Here $D$ is the distribution of whole rows, $\sim$ is read "is drawn from", and the letters above it say the draws are independent and all from that one $D$.
 
-Decide which of these two tables can be shuffled without losing anything.
+Because each row is an independent draw from the same distribution, the chance of the whole table is the product of each row's chance. The product comes from independence. The same $P$ in every factor, given by $D$, comes from the rows being identically distributed:
+
+$$
+\begin{aligned}
+&P\big((x_1, y_1), \ldots, (x_n, y_n)\big) \\
+&\quad = P(x_1, y_1) \times \cdots \\
+&\qquad \times P(x_n, y_n)
+\end{aligned}
+$$
+
+If the rows depended on one another, the product would need factors such as $P(x_2, y_2 \mid x_1, y_1)$, the chance of row 2 given row 1, where the bar is read "given". The simple product would then be wrong.
+
+One thing to note for later: for measured values such as weight, any single exact value has chance 0. The same product is then written with densities, the height of the distribution's curve, in place of chances. The structure stays the same.
+
+## The shuffle test
+
+Which of these two tables can you shuffle without losing anything?
 
 ```figure
 iid-rows
-Left: patients chosen one at a time from a clinic, the usual picture of IID rows. Right: a share's price, each day the day before's price plus a change, so one row says a great deal about the next.
+Left, one row per patient, with age and weight. Right, a share price on days 1 to 4, with arrows showing each day's change from the one before.
 ```
 
-The patients' order means nothing; the prices' order holds information that shuffling destroys. IID also asks less than it may seem to:
+The patient table: order means nothing, and shuffling loses nothing. Each patient was drawn from the clinic independently of the others.
 
-- Rows need not look alike. Two patients from one clinic can differ greatly in age and weight; they share the process that produced them, with the same chances for every value.
-- The distribution can have any shape, the bell curve of the normal distribution (week 1), a lopsided curve or one with no name, as long as it is the same for every row.
-- Columns need not share a scale: income in lakhs of rupees beside age below 100 can be IID. Bringing columns to similar ranges is a separate step, feature scaling.
-- Features within a row may be related. A tall patient tends to weigh more, and the table is still IID: independence is between rows, and $D$ describes how a row's features vary together.
+The price table: each price equals the previous day's price plus a change (+3, then -2, then +5). One row says a great deal about the next. Shuffling the rows destroys the changes and the information they carry.
+
+## What IID does not ask
+
+The rows need not look alike. Two patients of one clinic can differ greatly in age and weight. What they share is the process that produced them: the same chances for every value.
+
+The distribution can have any shape: the bell curve of the [normal distribution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/), a lopsided curve, one with no name. It only has to be the same for every row.
+
+The columns need not share a scale. Income in lakhs of rupees beside age below 100 can be IID. Bringing columns to similar ranges is called [**feature scaling**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/), and it is a separate step, not part of what IID requires.
+
+Features within a row may be related to each other. A tall patient tends to weigh more, and the table is still IID. Independence is between rows. $D$ describes how a row's features vary together.
 
 ## Why a test score needs IID data
 
-A test set is rows kept apart from training and used at the end to measure the model ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)); its score estimates how the model will do on new rows. The 92 percent carries over to next year when three conditions hold, each part of IID:
+The [test set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) is a set of rows kept apart from training, used at the end to measure the model. Its score is an estimate of how the model will do on new rows. The 92 percent carries over to next year when three conditions hold, each one part of IID:
 
-1. The test rows come from the same distribution as the new rows. Otherwise the test measures the model on a different problem from the one it will face.
-2. The test rows are independent of the training rows. A test row that copies, or nearly copies, a training row checks whether the model remembers that row, which says nothing about new rows.
-3. The test rows are independent of one another, so each one is a separate piece of evidence.
+1. **Test rows from the same distribution as new rows.** Otherwise the score measures the model on a different problem from the one it will face.
+2. **Test rows independent of training rows.** A copy or near-copy of a training row only checks whether the model remembers that row. It says nothing about new rows.
+3. **Test rows independent of one another.** Each test row is then a separate piece of evidence.
 
-The third comes from how averages behave. The share of rows a model gets right is an average of a 1 for each row right and a 0 for each row wrong. By the **law of large numbers**, an average over independent draws from one distribution tends to come closer to the true average as more draws are taken. Guess how far a score on 20 test rows can stray from a model's true 90 percent.
+The reason for the third condition is how averages behave. Accuracy is an average: 1 for each row the model gets right, 0 for each row it gets wrong. The [**law of large numbers**](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/) says that an average over independent draws from one distribution tends to come closer to the true average as more draws are taken.
+
+Suppose a model truly gets 90 percent of all new rows right. How far can its score on 20 test rows stray from 90 percent?
 
 ```figure
 iid-evidence
-Where the test score lands, in at least 95 of 100 random test sets, for a model that gets 90 percent of all new rows right. The more independent test rows, the closer the score stays to 90.
+Ranges that hold the test score in at least 95 of 100 random test sets, for a model whose true score is 90 percent and whose test rows are independent. With 5 rows the range is 60 to 100 percent; with 2,000 rows it narrows to 88.7 to 91.3 percent.
 ```
 
-So 200 rows from five patients carry far less evidence than 200 rows from 200 patients: one patient's rows repeat much of the same information, and if they were exact copies, the 200 rows would count for no more than five.
+In at least 95 of 100 random test sets, 20 test rows put the score between 75 and 100 percent. With only 5 rows it can land anywhere from 60 to 100. With 200 rows the range tightens to about 85.5 to 94. And with 2,000 rows it closes in to 88.7 to 91.3. More independent rows, more precision.
+
+But 200 rows from five patients give far less evidence than 200 rows from 200 patients. One patient's rows repeat much of the same information. If they were exact copies, they would be worth no more than five rows.
 
 ## Data that is not IID
 
-Real data breaks IID in a few common ways. Each makes the test score look better than the model will do in use, or measure a different problem.
+Real data breaks IID in a few common ways. Each one makes the test score look better than the model will do in use, or measures a different problem from the one the model will face.
 
 ### Rows in time order
 
 ```figure
 iid-time
-One share price over 16 days, split two ways. A random split scatters the test days among the training days. A split by time puts every test day after every training day, as in use.
+One share price over 16 days, split two ways. Top, random split: test days are scattered, each sitting between training days of close price. Bottom, split by time: days 1 to 12 are training, days 13 to 16 are test.
 ```
 
-In a random split, most test days have training rows the day before and the day after, with close values, so the test score comes out too high. In use the model predicts days after all the days it has seen, so the usual practice is to train on an earlier period and test on the period after it. Data in time order is a time series, and later subjects teach methods made for it.
+In a random split, most test days have training rows the day before and after, with close values. The model can nearly copy a neighbour, so the test score usually comes out too high.
+
+In use, the model predicts days after all the days it has seen. The usual practice is to train on an earlier period and test on the period after it. Data in time order is a **time series**, and later subjects teach methods made for it.
 
 ### Many rows from one case
 
-A study records ten visits for each of 100 patients. A patient's ten rows are much alike, with the same age, nearly the same weight and the same history, so they are not independent. Each row goes to the test set with chance 0.2. Guess how many of ten patients end up with rows on both sides.
+A study records ten visits for each of 100 patients. A patient's ten rows are much alike: same age, nearly the same weight, same history. They are not independent.
+
+If you split rows at random, sending each to the test set with chance 0.2 separately, how many of ten patients end up with rows on both sides of the split?
 
 ```figure
 iid-split
-Ten of the patients, one square per visit; a filled square is a test row. In this random split 9 of the 10 have rows on both sides. Split by patient, the test patients are new to the model.
+Ten of the patients, one square per visit; a filled square is a test row. Left, random split: 9 of 10 patients have rows on both sides. Right, split by patient: all rows of two patients go to test, and those patients are entirely new to the model.
 ```
 
-A patient's ten rows all stay in training with chance $0.8^{10} \approx 0.11$ and all go to the test set with chance $0.2^{10} \approx 0.0000001$, so $1 - 0.11 - 0.0000001$, about 0.89: on average 89 percent of the patients have rows on both sides. A model can then score well by recognising the patient from values that stay the same between visits and repeating the label it saw for that patient in training. That fails on a new patient, so the model does worse than its test score says.
+The chance that all ten of a patient's rows stay in training is $0.8^{10} \approx 0.11$. The chance that all ten go to test is $0.2^{10} \approx 0.0000001$. So the chance of rows on both sides is $1 - 0.11 - 0.0000001$, about 0.89. On average, 89 percent of patients will have rows on both sides.
 
-The fix is to split by patient, with all of a patient's rows on one side, so that the test rows stand to the training rows as a new patient's rows will. The same holds for any group of alike rows, such as one customer's payments or one machine's readings.
+The effect: the model can score well by recognising a patient from values that stay the same between visits, then repeating the label it saw for that patient in training. It fails on a new patient, so it performs worse in use than its test score suggested.
+
+The fix, when the model will meet new patients: split by patient, putting all of a patient's rows on one side. Test rows then stand to training rows as a new patient's rows will. Even so, the same patient's rows inside the test set are still alike, so the evidence is closer to the number of test patients than to the number of test rows.
+
+The same applies to any group of alike rows: one customer's payments, one machine's readings.
 
 ### Rows from another place or time
 
-At hospital A, tumours under 15 mm were nearly always benign, and the model learned a threshold, a cut-off value on one feature ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)): above 15 mm it says malignant. Hospital B's scanner measures every tumour 2 mm larger than A's would. Decide which of B's three patients the model gets wrong before reading the figure.
+Hospital A found that tumours under 15 mm were nearly always benign. The model learned a [threshold](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), a cut-off on one feature: above 15 mm, say malignant. It scored well at hospital A.
+
+Hospital B's scanner measures every tumour 2 mm larger than A's scanner would. Three of B's patients had these sizes on A's scanner: patient 1 at 12 mm (benign), patient 2 at 14 mm (benign), patient 3 at 18 mm (malignant). Which does the model get wrong when it sees B's measurements?
 
 ```figure
 iid-shift
-Three patients at hospital B, each measured on both scanners, with a dotted line joining a patient's two sizes: triangles are malignant, squares benign. The filled square is a wrong call: scanner B adds 2 mm, which takes patient 2's benign tumour past the cut-off, along with every benign tumour it puts between 15 and 17 mm.
+Three patients measured on both scanners: triangles are malignant, squares benign, and the filled square is the wrong call. Patient 2, benign at 14 mm on scanner A, reads 16 mm on scanner B and crosses the 15 mm cut-off. The model wrongly calls it malignant. Every benign tumour between 15 and 17 mm on scanner B is flagged.
 ```
 
-Patient 2 is wrongly flagged, and so is every benign tumour between 13 and 15 mm on A's scanner. The model is the one that scored well at A; the rows changed. B's sizes come from a different distribution, so the rows are not identically distributed, and A's test score says nothing about B, because no row from B was in the test set. A query plan timed on a staging database fails the same way when production's data is spread differently, because the optimizer picks its plan from how the values are distributed.
+Patient 2 reads 14 mm on A's scanner but 16 mm on B's, crossing the 15 mm cut-off. The model calls it malignant, which is wrong. Every benign tumour that B puts between 15 and 17 mm (13 to 15 mm on A's scale) will be flagged.
 
-A training set drawn from only part of the population the model will serve, a biased sample ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)), breaks the same part of IID. So does time: when the patterns change after training, new rows come from a different distribution, which is concept drift, and retraining keeps up with it ([Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/)).
+The model did not change. The rows changed. B's sizes come from a different distribution, so the rows are not identically distributed. A's test score cannot be relied on for B: no row from B was in the test set.
 
-Few real data sets are exactly IID: one hospital's patients are not a random draw from all people, and the world changes. IID is a working assumption. The work is to know where a data set breaks it, and to split so that test rows relate to training rows the way new rows will: new patients in the test set if the model will meet new patients, a later period if it will be used in the future, and another hospital's data if it will be used there. Splits can be combined: for a model used in the future on new customers, split by customer and test on a later period. Where there is no data at all from the place the model will be used, such as another country, no split of the existing data can speak for it, so some data from there is collected before the model is trusted, and the model is watched once in use.
+If you work with databases, compare this to a query plan timed on a staging database: it can be the wrong plan in production, when the data there is spread differently. The optimizer picks its plan from how the values are distributed.
+
+A [biased sample](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), where the training set is drawn from only part of the population the model will serve, breaks the same part of IID. Time can too: when patterns change after training, new rows come from a different distribution. That is [concept drift, and retraining keeps up with it](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/).
+
+### Choosing the split
+
+Few real data sets are exactly IID. One hospital's patients are not a random draw from all people. The world changes. IID is a working assumption.
+
+The work is to know where a data set breaks it, then split so that test rows relate to training rows the way new rows will:
+
+- The model will meet new patients: put new patients in the test set.
+- It will be used in the future: test on a later period.
+- It will be used at another hospital: test on that hospital's data.
+
+Splits can be combined. If the model will be used in the future on new customers, split by customer and test on a later period.
+
+When there is no data at all from the place of use, such as another country, no split of existing data can speak for it. Collect some data from there before trusting the model, and watch the model once it is in use.
 
 ## Two genes that move together
 
-A gene's expression level says how active the gene is in a sample of tissue: roughly, how much of its product the cells are making. Sequencing gives one for each of thousands of genes, so a lung cancer study can have one row per patient and one column per gene ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). Find the two genes below that rise and fall together, and the number that links them.
+A gene's expression level measures how active the gene is in a tissue sample: roughly, how much of its product the cells are making. Sequencing gives one expression level for each of [thousands of genes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/). In a lung cancer study, one row per patient, one column per gene, the table looks like this:
 
-| Patient | Gene 1 | Gene 2 | Gene 3 | Gene 4 |
+| | G1 | G2 | G3 | G4 |
 | --- | --- | --- | --- | --- |
 | P1 | 8.2 | 2.1 | 7.5 | 16.1 |
 | P2 | 2.0 | 6.4 | 6.8 | 4.2 |
 | P3 | 1.5 | 2.9 | 2.2 | 3.0 |
 | P4 | 9.0 | 5.5 | 1.9 | 18.3 |
 
+Which two genes rise and fall together, and what number links them?
+
 ```figure
 iid-genes
-Each dot is one patient. In every row Gene 4 is close to twice Gene 1, so the dots lie near the dashed line, where it is exactly twice. Gene 2 follows no pattern with Gene 1, and neither does Gene 3.
+Left, Gene 4 against Gene 1: dots lie close to a dashed line where Gene 4 is twice Gene 1. Right, Gene 2 against Gene 1: no pattern.
 ```
 
-Gene 1 and Gene 4 are strongly **correlated**: they tend to rise and fall together ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). Once Gene 1 is known, Gene 4 adds almost nothing, since it can be worked out from Gene 1 to within a small error: it is a **redundant feature**, like body mass index beside height and weight ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) explains why fewer redundant features make a better model).
+Gene 4 is close to twice Gene 1 in every row. Gene 1 and Gene 4 are strongly [**correlated**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/): they tend to rise and fall together. Gene 2 and Gene 3 show no pattern with Gene 1.
 
-For a model that predicts lung cancer from a gene signature, the pattern of expression levels across a set of genes, one of the two is enough. A study of co-expression, which asks which genes are switched on together, keeps both, because the pair moving together is what it looks for. Dropping one also makes a wide table smaller and faster to train on, and avoids multicollinearity, a problem near copies cause in models that weight each feature, taught with those models.
+Four patients show the idea only. With so few rows, two columns can line up by chance. A real study checks the relationship over many patients.
+
+When Gene 1 is known, Gene 4 can be worked out to within a small error. Gene 4 adds almost nothing: it is a [**redundant feature**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), like body mass index beside height and weight (that link also explains why fewer redundant features make a better model). Which to keep depends on the question:
+
+- Predicting lung cancer from a gene signature (the pattern of expression levels across a set of genes): one of the two is usually enough.
+- Studying co-expression (which genes are switched on together): keep both, because the pair moving together is exactly what the study looks for.
+
+Dropping one makes the wide table smaller and faster to train on. It also avoids [**multicollinearity**](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/03-multiple-regression-and-encoding-in-python/): near copies among the features make the weights unreliable in a model that gives each feature a weight, such as linear regression.
 
 ```figure
 iid-two-questions
-IID is about the rows: whether each patient was drawn separately from one population. Correlation is about the columns: Gene 4 rises and falls with Gene 1.
+Left, patients drawn separately from one clinic's population: IID is about the rows. Right, Gene 1 and Gene 4 columns outlined and joined by an arc marked correlated: correlation is about the columns.
 ```
 
-The gene table can be IID, if P1 to P4 are unrelated patients from one clinic, while Gene 1 and Gene 4 are almost perfectly correlated. A table with unrelated columns still fails IID if one patient appears in it ten times. Dropping Gene 4 removes redundancy and leaves the rows no more and no less IID.
+The gene table can be IID, when P1 to P4 are unrelated patients of one clinic, and Gene 1 and Gene 4 are almost perfectly correlated at the same time. A table with unrelated columns still fails IID when one patient appears in it ten times. And dropping Gene 4 removes redundancy but makes the rows no more and no less IID than before.
 
 ## Kinds of data
 
-Data comes in many kinds, and each needs its own way of being turned into something a model can learn from.
+Machine learning works with many kinds of data, each with its own way of being turned into something a model can learn from.
 
-| Kind: what it is | Examples |
+| Kind | What it is |
 | --- | --- |
-| Text: words in order | Research articles, clinical notes, social media posts, handwritten notes |
-| Images: a grid of pixels | X-rays, MRI and PET scans, satellite images, photographs |
-| Audio: sound, measured many times a second | Speech, heartbeats, music, environmental noise |
-| Video: images in sequence, usually with sound | Films, endoscopies (a camera passed inside the body), sports replays |
-| Time series, or temporal data: one quantity measured again and again, in time order | Share prices, sensor readings, a heart rate read every second |
-| Sequence data, such as genomic data: items in order, without times | DNA and RNA as strings of letters |
-| Graphs, or networks: things (nodes) and their links (edges) | Friends, for recommendations; papers citing papers; genes acting on each other |
-| Spatial data: positions in space | 3D scans, point clouds from LiDAR (a laser scanner that measures distances), molecules |
-| Structured data: a table with fixed columns | Sales records, patient records, students' marks |
+| Text | Words in order: articles, clinical notes, social media posts, handwritten notes |
+| Images | A grid of pixels: X-rays, MRI and PET scans, satellite images, photographs |
+| Audio | Sound measured many times a second: speech, heartbeats, music, environmental noise |
 
-This subject works with structured data. Many other kinds can be turned into a table first: shop baskets into 0s and 1s, documents into word counts, a DNA sequence into one value per gene ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)). Raw text, images, audio and video, and their methods, are left to later subjects such as natural language processing and computer vision.
+| Kind | What it is |
+| --- | --- |
+| Video | Images in sequence, usually with sound: films, endoscopies (a camera passed inside the body), sports replays |
+| Time series, or temporal data | One quantity measured again and again in time order: share prices, sensor readings, a heart rate read every second |
+| Sequences, such as genomic data | Items in order without times: DNA and RNA as strings of letters |
 
-Some kinds break IID by their nature. In a time series each reading depends on the ones before it (a table of independent patient records that carries a date is not a time series); in DNA or a sentence the order of the letters or words carries the meaning; in a graph the links are the information. None has independent parts, so they need methods that use the order or the links.
+| Kind | What it is |
+| --- | --- |
+| Graphs, or networks | Things (nodes) and their links (edges): friends for recommendations, papers citing papers, genes acting on each other |
+| Spatial data | Positions in space: 3D scans, point clouds from LiDAR (a laser scanner that measures distances), molecules |
+| Structured | A table with fixed columns: sales records, patient records, students' marks |
+
+This subject works with structured data. Many other kinds can be [turned into a table first](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/): shop baskets into 0s and 1s, documents into word counts, a DNA sequence into one value per gene. Raw text, images, audio, and video need their own methods, covered in later subjects such as natural language processing and computer vision.
+
+Some kinds break independence by their nature. In a time series, each reading usually depends on the ones before it. In DNA or a sentence, the order of the letters or words carries the meaning. In a graph, the links are the information. Because the parts are not independent, methods that use the order or the links are needed.
+
+One thing to watch: independent patient records that happen to carry a date are not a time series. What matters is whether the rows depend on one another, not whether a date column exists.
 
 ## More names for rows and columns
 
-[What machine learning is](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) gives the main names: a row is a sample, record or observation, and a column is a feature or attribute. Other names mean the same two things, and which one appears depends mostly on the writer's field. In data mining, data is a collection of objects and their attributes, and an **attribute** is a property or characteristic of an object, such as a person's eye colour.
+The [main names](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/) are row (sample, record, observation) and column (feature, attribute). Other names mean the same two things. The choice depends mostly on the writer's field.
 
-| Tid | Refund | Marital | Income | Cheat |
-| --- | --- | --- | --- | --- |
-| 1 | Yes | Single | 125K | No |
-| 2 | No | Married | 100K | No |
-| 3 | No | Single | 70K | No |
-| 4 | Yes | Married | 120K | No |
-| 5 | No | Divorced | 95K | Yes |
+In data mining, a data set is a collection of objects and their attributes. An **attribute** is a property or characteristic of an object, such as a person's eye colour. Here is part of a classic data-mining table, with taxable income in thousands:
 
-In this classic textbook table each row is one person's record, the object. Refund, marital status and taxable income, in thousands, are the features; Cheat is the label; and Tid is an identifier that only names the row.
+| Tid | Income | Cheat |
+| --- | --- | --- |
+| 1 | 125K | No |
+| 2 | 100K | No |
+| 3 | 70K | No |
+| 4 | 120K | No |
+| 5 | 95K | Yes |
 
-| A column is also called | Where |
+Two more features were left out to fit a phone: Refund (yes or no) and Marital Status (single, married, divorced). Row 1 in full: refund yes, single, 125K, cheat no. Each row is one person's record (the object). Refund, marital status, and taxable income are features. Cheat is the label. Tid is an identifier that only names the row.
+
+Other names for a column:
+
+| Also called | Where |
 | --- | --- |
-| Attribute, characteristic | Data mining and databases |
-| Variable | Statistics: it varies from row to row, as in $X$ and $Y$ |
-| Field | Databases and programming: a field of a record |
+| Attribute, characteristic | Data mining, databases |
+| Variable | Statistics: varies from row to row, as in $X$ and $Y$ |
+| Field | Databases, programming: a field of a record |
+
+| Also called | Where |
+| --- | --- |
 | Dimension | Geometry: one axis of a space |
 | Measurement | Sciences: one quantity measured |
 
-| A row is also called | Where |
+Other names for a row:
+
+| Also called | Where |
 | --- | --- |
 | Sample | Machine learning; medical data, where a row is often one patient |
-| Record | Databases and transaction data |
-| Observation | Statistics, and measuring sciences such as climate data |
-| Tuple | Relational databases, a table being a set of tuples; also Python code |
+| Record | Databases, transactions |
+| Observation | Statistics, measuring sciences such as climate data |
+
+| Also called | Where |
+| --- | --- |
+| Tuple | Relational databases, where a table is a set of tuples; Python |
 | Entity, object | Data modelling: the thing a row describes |
-| Instance, case | Machine learning and statistics: one example |
-| Data point, point | Plots and geometry: the row drawn as a point |
+| Instance, case | Machine learning, statistics: one example |
+| Data point, point | Plots, geometry: the row drawn as a point |
+
+The last name, data point, comes from a picture. Each numeric column becomes an axis, and each row becomes a point placed at its values on those axes.
 
 ```figure
 iid-point
-The column cm becomes an axis, and row B the point at its two values. So a column is a dimension, and a row a data point.
+A table of three rows with columns cm and kg. Beside it, cm is the horizontal axis and kg the vertical axis, and row B becomes a dot at 175 cm and 80 kg.
 ```
 
-Three numeric features make a space of three axes, and 20,000 gene columns a space of 20,000 dimensions. [Unsupervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) measures distances between rows in this picture. The row name "instance" gives [instance-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) its name: it keeps the training rows and compares new rows with them.
+Three numeric features give a space of three axes. A gene table with 20,000 columns gives a space of 20,000 dimensions. [Clustering measures distances between rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) as points in this picture.
 
-Two words have other meanings too. Some texts call a column a parameter; here a parameter is always a number the model learns, such as a weight, and never a column. In statistics "a sample" is the whole set of rows drawn from a population, as in "biased sample", where machine learning calls each row a sample.
+The name "instance" gives [instance-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/) its name: it keeps the training rows and compares new rows with them.
 
-A column is also described by the kind of value it holds, a category, a count or a measurement, which decides what can be done with it, such as whether an average makes sense; [Types of attribute](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) sorts columns this way.
+Two words have other meanings that can cause confusion:
+
+- **Parameter.** Some texts use it for a column. In this course it always means a number the model learns, such as a [weight](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/), never a column.
+- **Sample.** In statistics, the whole set of rows drawn from a population, as in "[biased sample](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)". In machine learning, each row.
+
+A column is also described by the kind of value it holds: a category, a count, a measurement. That decides what can be done with it, such as whether an average makes sense. The [next post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/08-types-of-attribute/) covers this in detail.
+
+## Symbols
+
+| Symbol | How to say it |
+| --- | --- |
+| $P(A)$ | "P of A": the chance that event $A$ happens |
+| $P(A \mid B)$ | "P of A given B": the chance of $A$ once $B$ is known |
+| $(x_i, y_i)$ | "x i, y i": row $i$, its features and its label |
+| $n$ | "n": the number of rows |
+| $D$ | "D": the distribution whole rows are drawn from |
+| $\sim$ | "is drawn from"; with iid above it, independent draws all from one distribution |
 
 ## What to remember
 
-- IID: rows independent of one another, and all from one distribution, training, test and new rows alike.
-- A test score holds for new rows when the test rows share their distribution and are independent of the training rows and of each other, or when the split makes test rows relate to training rows as new rows will.
-- Time order, many rows from one case, and another place or time break IID: split by time, by group or by place.
-- The distribution can have any shape; rows need not look alike, nor columns share a scale.
-- Correlation is about the columns, and one of two correlated columns can usually go. IID is about the rows.
-- Data comes as text, images, audio, video, time series, sequences, graphs, spatial data and tables; this subject uses tables.
-- A column is also an attribute, variable, field, dimension or measurement; a row a record, observation, tuple, entity, object, instance or data point.
+- **IID:** rows independent of one another, all from one distribution, training, test, and new rows alike.
+- A test score holds for new rows when test rows share their distribution, are independent of the training rows and of each other, or when the split makes test rows relate to training rows as new rows will.
+- Time order, many rows from one case, and another place or time each break IID. Split by time, by group, or by place.
+- The distribution can have any shape. Rows need not look alike. Columns need not share a scale.
+- Correlation is about columns: one of two strongly correlated columns can usually go. IID is about rows.
+- Data comes as text, images, audio, video, time series, sequences, graphs, spatial data, and tables. This subject uses tables.
+- Column = attribute, variable, field, dimension, measurement. Row = record, observation, tuple, entity, object, instance, data point.
 
 ## Test yourself
 
-1. A model to spot faults in a factory machine is trained on last year's sensor readings, one row per minute, and tested on a random fifth of the same year's minutes. It will be used on the machine next year. Which parts of IID are at risk, and how should it be tested instead?
-2. A study records 20 heart-rate readings from each of 50 patients and splits the 1,000 rows at random, each row going to the test set with chance 0.2. About what share of the patients have readings on both sides, and what split should be used?
-3. A table has two columns for the same day's temperature, one in Celsius and one in Fahrenheit. Is the data IID? Is anything wrong with the columns?
+1. A model to spot faults in a factory machine is trained on last year's sensor readings (one row per minute), tested on a random fifth of the same year's minutes, and used on the machine next year. Which parts of IID are at risk, and how should you test instead?
+
+2. A study collects 20 heart-rate readings from each of 50 patients: 1,000 rows, split at random, each to test with chance 0.2. About what share of patients have readings on both sides? What split would you use instead?
+
+3. A table has two columns for the same day's temperature: Celsius and Fahrenheit. Is the data IID? Is anything wrong with the columns?
+
 4. Why can a column be called a dimension and a row a data point?
-5. Sketch three patients with three visits each, split at random and by patient, and mark which split's score holds for new patients.
+
+5. Sketch three patients with three visits each, split at random and by patient. Which split's score holds for new patients?
 
 > **Answers.**
 >
-> 1. Both. Neighbouring minutes are nearly the same, so a random split puts near copies of test rows in the training set, and the test score comes out too high; the rows are not independent. The machine also wears and conditions change, so next year's readings may come from a different distribution; the rows may not be identically distributed. Train on the earlier months, test on the latest months, and keep checking the model once it is in use.
-> 2. A patient's 20 readings all stay in training with chance $0.8^{20} \approx 0.012$, and all go to the test set with a chance too small to matter. So about 99 percent of the patients have readings on both sides. Split by patient, for example 40 patients for training and 10 for testing.
-> 3. The columns cannot tell you, because IID depends on how the rows were collected. If the rows are consecutive days, they are not independent: one day's temperature is close to the next day's. The two columns are perfectly correlated, since $F = 1.8\,C + 32$, so one of them is redundant and can be dropped.
-> 4. Each column can be treated as an axis of a space. A row then has one value on each axis, which places it at one point in that space.
-> 5. Split at random, with one row in five going to test, about half the patients ($1 - 0.8^3 - 0.2^3 \approx 0.48$) have rows on both sides and can be recognised. Split by patient, the test patients are new, as new patients will be, so that split's score holds.
+> 1. Both parts are at risk. Neighbouring minutes are nearly the same, so a random split puts near-copies of test rows in training, making the score too high: the rows are not independent. The machine wears and conditions change, so next year's readings may come from a different distribution: they may not be identically distributed. Train on earlier months, test on the latest months, and keep checking once in use.
+>
+> 2. The chance all 20 of a patient's rows stay in training is $0.8^{20} \approx 0.012$. The chance all 20 go to test is too small to matter. So about $1 - 0.012 = 0.988$: roughly 99 percent of patients have readings on both sides. Split by patient instead, for example 40 patients for training and 10 for testing.
+>
+> 3. The columns alone cannot tell you. IID depends on how the rows were collected. If the rows are consecutive days, the data is not independent, because one day's temperature is close to the next day's. The two columns are perfectly correlated ($F = 1.8\,C + 32$), so one is redundant and can be dropped.
+>
+> 4. Each column can be an axis of a space. A row has one value on each axis, which places it at one point in that space.
+>
+> 5. With a random split (each row to test with chance 0.2), about half the patients have rows on both sides: $1 - 0.8^3 - 0.2^3 = 0.48$, so they can be recognised from training. With a split by patient, test patients are entirely new, as new patients will be. The by-patient split's score holds for new patients.
 
 ## Figures
 
@@ -888,4 +1020,3 @@ A column is also described by the kind of value it holds, a category, a count or
   <text class="fig-note" x="277.5" y="91.2">C</text>
 </svg>
 ```
-

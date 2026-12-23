@@ -184,7 +184,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning
 - [x] introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning
 - [x] introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow
-- [ ] introduction-to-machine-learning/week-02/07-data-and-iid
+- [x] introduction-to-machine-learning/week-02/07-data-and-iid
 - [x] introduction-to-machine-learning/week-02/08-types-of-attribute
 - [ ] introduction-to-machine-learning/week-02/09-what-real-data-looks-like
 - [ ] introduction-to-machine-learning/week-02: week page and link check
