@@ -92,7 +92,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-04/04-binary-cross-entropy
 - [x] deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand
 - [x] deep-neural-networks/week-04/06-judging-a-classifier
-- [ ] deep-neural-networks/week-04: week page and link check
+- [x] deep-neural-networks/week-04: week page and link check
 - [x] deep-neural-networks/week-05/01-from-two-classes-to-many
 - [x] deep-neural-networks/week-05/02-softmax
 - [x] deep-neural-networks/week-05/03-categorical-cross-entropy
