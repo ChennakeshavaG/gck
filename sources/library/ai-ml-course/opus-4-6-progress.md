@@ -234,7 +234,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-machine-learning/week-06/03-sentiment-analysis-with-logistic-regression
 - [ ] introduction-to-machine-learning/week-06/04-validation-and-cross-validation
 - [x] introduction-to-machine-learning/week-06/05-the-measures-of-a-classifier
-- [ ] introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance
+- [x] introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance
 - [ ] introduction-to-machine-learning/week-06/07-the-roc-curve-and-auc
 - [ ] introduction-to-machine-learning/week-06/08-more-than-two-classes
 - [ ] introduction-to-machine-learning/week-06: week page and link check

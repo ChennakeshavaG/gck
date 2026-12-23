@@ -263,7 +263,7 @@ The model is 96.5% accurate. Is that better than telling every patient they are 
 
 A good sentence always names the group: "of the patients who really are ill, 30% were found." Saying "recall is 0.3" does not mean that 30% of the model's calls are right.
 
-How much each kind of mistake should count is the subject of the later post on choosing a measure.
+How much each kind of mistake should count is the subject of [the later post on choosing a measure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance/).
 
 ## The other class as the positive one
 
@@ -344,7 +344,7 @@ cut
 Ten rows placed by their probability, with a cut line at 0.5. Triangles are positive, squares are negative. The tinted side is called positive. Outlined shapes are mistakes.
 ```
 
-A different threshold can give a different matrix and different measures. Two other thresholds for model A are worked near the end. More on this is in [the precision-recall tradeoff](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) and in the later posts on choosing a measure and on the ROC curve.
+A different threshold can give a different matrix and different measures. Two other thresholds for model A are worked near the end. More on this is in [the precision-recall tradeoff](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/) and in the later posts on [choosing a measure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance/) and on the ROC curve.
 
 ## From a story to a matrix
 
@@ -481,7 +481,7 @@ When rates are given rounded, the counts may not come out as whole numbers. Take
 
 For model X, the working: 80/140, 80/100, 160/240, 840/900.
 
-Y is best on precision, F1, and specificity. Z is best on recall. X wins on none, though it is close to Y on F1. There is no single winner across every measure. Which model to prefer depends on what each kind of mistake costs, a topic for the later post on choosing a measure.
+Y is best on precision, F1, and specificity. Z is best on recall. X wins on none, though it is close to Y on F1. There is no single winner across every measure. Which model to prefer depends on what each kind of mistake costs, a topic for [the later post on choosing a measure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/06-choosing-a-measure-and-handling-imbalance/).
 
 ### Three or more classes
 
