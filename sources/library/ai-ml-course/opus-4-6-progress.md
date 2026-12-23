@@ -268,7 +268,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-statistical-methods/week-07/01-the-poisson-distribution
 - [x] introduction-to-statistical-methods/week-07/02-the-normal-distribution
 - [x] introduction-to-statistical-methods/week-07/03-the-standard-normal-and-the-z-table
-- [ ] introduction-to-statistical-methods/week-07/04-normal-probabilities-worked
+- [x] introduction-to-statistical-methods/week-07/04-normal-probabilities-worked
 - [ ] introduction-to-statistical-methods/week-07/05-the-normal-approximation-to-the-binomial
 - [ ] introduction-to-statistical-methods/week-07/06-populations-samples-and-statistics
 - [ ] introduction-to-statistical-methods/week-07: week page and link check

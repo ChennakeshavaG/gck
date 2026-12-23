@@ -409,7 +409,7 @@ The entry for 0.995: the table shows 0.9949 at $z = 2.57$ and 0.9951 at $z = 2.5
 
 To convert back to the original unit, use $x = \mu + z\sigma$. For example, 90% of the heights lie below $164 + 1.28 \times 6 \approx 171.7$ cm.
 
-Longer problems with any mean and standard deviation come in the next post, working with any normal distribution.
+Longer problems with any mean and standard deviation come in the next post, [working with any normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/04-normal-probabilities-worked/).
 
 ## Checking with Python
 
