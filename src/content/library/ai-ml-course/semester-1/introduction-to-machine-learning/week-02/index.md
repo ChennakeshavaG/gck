@@ -38,7 +38,7 @@ Nearly every method taught from here on assumes a table of numbers with independ
 
 ## For the exam
 
-The full revision page is [Machine Learning: mid-sem revision](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/). Counts below are out of 8 past mid-sem papers of about 30 marks.
+The full revision page is [Machine Learning: mid-sem revision](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/). A full paper to try: [Machine Learning: practice paper for the mid-sem](/library/ai-ml-course/semester-1/mid-sem-revision/08-machine-learning-practice-paper/). Counts below are out of 8 past mid-sem papers of about 30 marks.
 
 **Kinds of learning** (4 papers, 2 to 5 marks, but not the two newest). Name the kind for each case with a reason. A Go system that first learned from human games, then from rewards while playing itself: supervised, then reinforcement (asked in 2 papers). Practise question 1 of [Reinforcement learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/02-reinforcement-learning/).
 

@@ -1,4 +1,4 @@
 ---
 title: "Mid-sem revision"
-ai: "Generated with AI. Knowledge sourced from past exam papers and lectures."
+ai: "Generated with Opus 4.6. Knowledge sourced from past exam papers and lectures."
 ---

@@ -72,4 +72,4 @@ Practise with pen and paper, one of each:
 - Trees (a) and (b), in [Minimum description length](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/06-minimum-description-length/).
 - The votes for $k$ = 3, 5 and 7, in [Nearest neighbours and locally weighted regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/08-nearest-neighbours-and-locally-weighted-regression/).
 
-[Machine Learning: mid-sem revision](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/) has all topics of the subject in study order, with practice questions.
+[Machine Learning: mid-sem revision](/library/ai-ml-course/semester-1/mid-sem-revision/04-machine-learning/) has all topics of the subject in study order, with practice questions. A full paper to try: [Machine Learning: practice paper for the mid-sem](/library/ai-ml-course/semester-1/mid-sem-revision/08-machine-learning-practice-paper/).
