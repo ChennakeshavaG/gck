@@ -1,99 +1,148 @@
 ---
-title: "[Draft] From a brain cell to an artificial neuron: weights and the bias"
+title: "From a brain cell to an artificial neuron: weights and the bias"
 date: 2026-11-01
-description: "An artificial neuron is a small copy of a brain cell: it takes in many inputs, multiplies each by its own weight, adds a bias and passes one number on. The weights and the bias are the only numbers training can change, and the bias lets the neuron's line sit anywhere instead of being pinned to the origin."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "What one neuron computes, which of its numbers training can change, and why it needs a bias."
 ---
 
-A neural network is built from nodes, also called neurons, arranged in layers ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)). One neuron is a small copy of a brain cell, so the brain cell is the place to start. The setting is supervised learning, as in week 1: the data gives the features $x$ and the right answer $y$, called the ground truth; the model computes a guess $\hat{y}$; a loss measures how far the guess is from $y$; and training changes the model's numbers to make the loss small ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). In ordinary programming a person writes the rules, and the computer applies them to the input to produce the output. In machine learning the computer is given inputs together with their outputs, and it learns the mapping from one to the other ([Writing the rules, or learning them](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/#writing-the-rules-or-learning-them)). Deep learning uses the same ideas as the rest of machine learning and differs in its architecture: a network of many layers that finds the useful patterns in the features by itself, used when there are very many features and the data is complex ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)).
+A neural network is built from [nodes, also called neurons, arranged in layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/). So far we have mostly looked at the network as a whole. This post looks at one neuron up close: what it computes, which of its numbers training can change, and why it needs a bias.
 
-People learn by association: they link things that occur together, such as a flame and the feeling of heat. That learning happens in the brain, in its cells and the connections between them.
+The artificial neuron is a simplified copy of a brain cell. That is where the name comes from, and that is where we start.
+
+## How people learn
+
+[Ordinary programming](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/01-what-machine-learning-is/#writing-the-rules-or-learning-them) works one way: a person writes the rules, the computer applies them to the input, and an output comes out. Machine learning works the other way around: the computer is given inputs together with their outputs, and it learns the mapping from one to the other.
+
+[Deep learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) uses the same ideas as the rest of machine learning, but with a different architecture: many layers, finding useful patterns in the features by itself. It is used when there are very many features and the data is complex.
+
+A quick reminder of the setting. In [supervised learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/), the data gives features $x$ and the right answer $y$, the ground truth. The model computes a guess $\hat{y}$. The loss measures how far $\hat{y}$ is from $y$. Training changes the model's numbers to make the loss small.
+
+But where do those numbers live? People learn by association: linking things that occur together. A flame and the feeling of heat become connected. That happens in the brain, in its cells and the connections between them.
 
 ## The biological neuron
 
+The brain receives and processes signals with cells called neurons. A brain cell has four main parts:
+
+- **Dendrites**: short branches that receive signals from other neurons.
+- **Cell body**, or **soma**: combines the incoming signals.
+- **Axon**: a long fibre that carries the neuron's output signal away.
+- **Synapse**: the point where the end of one neuron's axon meets another neuron. The signal passes from one cell to the next there. The strength of a synapse determines how much effect the signal has on the next neuron.
+
+The signal goes one way: in at the dendrites, through the cell body, out along the axon.
+
 ```figure
 cell
-A brain cell. Signals come in through the dendrites, are combined in the cell body and leave along the axon, whose ends meet the next neuron at synapses.
+A brain cell, left to right. Dendrites receive signals, the cell body combines them, and the axon carries the output to the synapses, where it meets the next neuron.
 ```
 
-The brain receives and processes signals with cells called neurons. Each neuron has four main parts:
-
-- **Dendrites** are short branches that receive signals from other neurons.
-- The **cell body**, or **soma**, combines the incoming signals.
-- The **axon** is a long fibre that carries the neuron's output signal away.
-- A **synapse** is the point where the end of one neuron's axon meets another neuron, so that the signal passes from one to the next. How strong a synapse is decides how much of the signal gets through.
-
-A signal moves one way through a neuron: in at the dendrites, through the cell body, out along the axon.
-
-Touching something hot shows neurons working together:
+Consider what happens when you touch something hot. Neurons in the palm send a signal towards the brain. The brain works out that the surface is hot. A signal goes back, and the hand pulls away. Many neurons are crossed on the way.
 
 ```figure
 reflex
-Touching something hot. Each arrow is a signal passed along a chain of neurons, the output of each one being the input of the next.
+Three stages of a hot-surface response. The palm feels heat, the brain decides, and the hand pulls away. Each arrow is a signal passed along a chain of neurons.
 ```
 
-Neurons in the palm send a signal to the brain, the brain works out that the object is hot, and it sends a signal back that makes the hand pull away. The signal crosses many neurons on the way. Seen as blocks, each neuron takes an input, processes it and passes its output on, and the next block takes that output as its own input. Moving out of the way of a vehicle, and shutting your eyes when dust blows at you, are other quick responses of the same kind.
+As blocks, each neuron takes an input, processes it, and passes its output on. The output of one neuron becomes the input of the next.
 
-The brain is a very large network of such cells. A human brain has about 86 billion neurons, close to $10^{11}$ (some older sources give $10^{10}$), and each neuron is joined to ten thousand to a hundred thousand others, $10^4$ to $10^5$. Many neurons connect in to each neuron, and each neuron connects out to many.
+The picture is simplified. The fastest pull-away is a reflex: it is handled in the spinal cord, and the brain is told a moment later. But the chain idea is the same: output of one neuron, input of the next. Other quick responses work the same way, signals passed from neuron to neuron: moving out of the way of a vehicle, shutting your eyes when dust blows at them.
+
+The brain has about 86 billion neurons, close to $10^{11}$ (some older sources give $10^{10}$). Each neuron connects to roughly $10^4$ to $10^5$ others, ten thousand to a hundred thousand, though the number varies by kind of cell. Many neurons connect in to each neuron, and each neuron connects out to many.
 
 ## What a computing copy has to do
 
-To copy this structure in a computer, the copy needs the four things a neuron does:
+To build an artificial version, we need to copy four abilities: receiving input, processing it, storing what was learned, and passing the result on.
 
-| Ability | In the brain | In a neural network |
-| --- | --- | --- |
-| Receive input | dendrites take in signals | inputs arrive along connections |
-| Process it | the cell body combines the signals | the node computes one number from its inputs |
-| Store what it learned | the strength of each synapse | a weight on each connection |
-| Pass it on | the axon carries the output to other neurons | the output becomes an input of the next layer |
+| In the brain | In a network |
+|---|---|
+| dendrites receive the input | connections bring the inputs |
+| the cell body processes it | the node computes one number |
+| the strength of each synapse stores what was learned | a weight on each connection stores it |
+| the axon passes the output on | the output goes to the next layer |
 
-A model built from units that do these four things is called a **neural network**, because its structure is taken from the network of neurons in the brain. Its nodes work together: the network finds the useful patterns in a complex input and passes them from layer to layer, until the output is something the task can use, such as a price or a class.
+A **neural network** is a model built from units that do these four things. It is named after the network of neurons in the brain. The nodes work together: they find useful patterns in a complex input, pass them from layer to layer, and at the end produce an output the task can use, such as a price or a class.
 
 ## The artificial neuron
 
+An **artificial neuron** is a processing element modelled on the brain cell.
+
 ```figure
 compare
-The two drawn one above the other. The connections take the place of the dendrites, the node of the cell body and the output of the axon.
+A brain cell above and an artificial neuron below, with matching parts at the same position. Connections sit under the dendrites, the node under the cell body, and the output under the axon.
 ```
 
-An **artificial neuron** is a processing element modelled on the brain cell. Each input $x_1, x_2, \dots, x_n$ is one feature of the data, so a neuron with $n$ inputs reads $n$ features. The inputs arrive along connections, which play the part of the dendrites. The node takes the place of the cell body: it combines what arrives into one number. The output edge plays the part of the axon and carries that number, written $\hat{y}$, on to wherever it is used. The simplest neuron of this kind is called the perceptron, and it is the subject of [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/).
+The inputs are $x_1, x_2, \dots, x_d$, where $d$ is the number of inputs (many books, and later posts in this course, write $n$). In a neuron that reads the data directly, each input is one feature, so $d$ inputs means $d$ features. In a later layer, the inputs are the outputs of the layer before.
 
-Each connection holds a number called its weight, and the weights play the part of the synapse strengths. This is where the neuron keeps what it has learned: the knowledge of a network is stored in its connections, as numbers called parameters. A full neuron also has an activation function, a fixed function applied to the combined number before it is passed on, roughly as a brain cell fires only when the combined signal is strong enough ([XOR, the limit of one line, and the activation function](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/)). Until then, the neuron passes its combined number on unchanged.
+The connections are the artificial version of the dendrites. The node is the artificial version of the cell body: it combines what arrives into one number. The output edge is the artificial version of the axon: it carries that number, $\hat{y}$, to wherever it is used.
 
-A network has one input per feature, which can mean a very large number of inputs, and as many hidden layers as the task needs. Hidden layers are the layers of neurons between the input and the output ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)).
+Each connection holds a number, its **weight**. The weights are the artificial version of the synapse strengths. This is where a neuron keeps what it has learned. The knowledge of a network is the numbers stored on its connections, called **parameters**.
+
+A full neuron also has an **activation function**: a fixed function applied to the combined number before it is passed on. The rough parallel in the brain is that a cell fires only when the combined signal is strong enough. The [activation function in full](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/04-xor-and-the-activation-function/) comes in a later post. In this post, there is no activation function yet: the combined number is passed on unchanged. The simplest neuron that does have one is the perceptron, the subject of [the next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/).
+
+A network has one input per feature, and that can be a very large number. It can have as many [hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) (the layers between input and output) as the task needs.
 
 ## Weights
 
-Each input has its own weight: $x_1$ has the weight $w_1$, $x_2$ has $w_2$, and so on up to $x_n$ with $w_n$. The node multiplies each input by its weight and adds the results:
+Each input has a weight of its own: $x_1$ has $w_1$, $x_2$ has $w_2$, and so on up to $x_d$ with $w_d$. The node multiplies each input by its weight and adds the results:
 
 $$
-z = w_1 x_1 + w_2 x_2 + \dots + w_n x_n
+\begin{aligned}
+z = {} & w_1 x_1 + w_2 x_2 \\
+& + \dots + w_d x_d
+\end{aligned}
 $$
 
-Here $z$ is the **weighted sum**, the number the node computes; each $x_i$ is the value of feature $i$ for one row of data; and each $w_i$ is the weight of that feature. With no activation function yet, the neuron's output is this sum, $\hat{y} = z$. The same weighted sum is what a linear model computes in the Machine Learning subject ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)).
+Here $z$ is the **weighted sum**. Each $x_i$ is the value of input $i$ for one row of data. Each $w_i$ is the weight on that input. An earlier post used $s$ for a neuron's sum; from here on we use $z$, the usual letter. This is the same [weighted sum as in a linear model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). With no activation function and no bias yet, $\hat{y} = z$.
 
-Before reading the last line of the figure, work out $z$ for the inputs 2, 1 and 3 with the weights 0.5, $-1$ and 2.
+### A worked example
+
+Suppose the inputs are 2, 1, 3 and the weights are 0.5, $-1$, 2. Before reading on, try to work out $z$ yourself.
+
+$$
+\begin{aligned}
+z &= 0.5 \times 2 \\
+  &\quad + (-1) \times 1 \\
+  &\quad + 2 \times 3 \\
+  &= 1 - 1 + 6 = 6
+\end{aligned}
+$$
 
 ```figure
 weights
-Three inputs, each multiplied by the weight on its connection. The node adds the products to give z; the last line shows the sum.
+One neuron with three inputs. Each connection carries its weight, and the node holds the weighted sum z. The calculation is shown along the bottom.
 ```
 
-A weight says how much its feature counts. A large weight makes its feature move $z$ a lot, a weight near 0 makes the feature count for little, and a negative weight, like $w_2 = -1$ here, pulls $z$ down when its feature goes up.
+### What a weight tells you
 
-The inputs are known: they come from the data, and for a given row each $x_i$ has a fixed value. The weights are not known, and finding good values for them is what training is for.
+A weight says how strongly $z$ responds to that input. When $x_i$ goes up by 1 and the other inputs stay the same, $z$ changes by $w_i$.
 
-## The bias: a line that need not pass through the origin
+- A weight that is large in size, whether positive or negative, means its input moves $z$ a lot.
+- A weight near 0 means the input counts for little.
+- A negative weight, like $w_2 = -1$ in the example, means $z$ goes down when the input goes up.
 
-The weighted sum has a weakness that two straight lines show. Before looking at the figure, decide which of $y = mx$ and $y = mx + c$ must pass through the origin, the point $(0, 0)$.
+One caution: comparing two weights to see which feature matters more is fair only when the features are on [similar scales](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/). A house's area in square feet and its number of rooms are not.
+
+The inputs are known: they come from the data and are fixed for a given row. The weights are not known. Finding good values for them is what training is for.
+
+## The bias
+
+Here is a question to think about before the next figure. Consider the equations $y = mx$ and $y = mx + c$. Which one must pass through the origin, the point $(0, 0)$?
 
 ```figure
 fans
-Left: five lines of the form y = mx, with different slopes. Right: five lines of the form y = mx + c, with different slopes and different values of c. A ring marks the origin on the left, and c on the right.
+Left: five lines of the form y = mx, with different slopes. Right: five lines of the form y = mx + c, with different slopes and different values of c. A ring marks the origin on the left, and c for the highlighted line on the right.
 ```
 
-For $y = mx$, putting $x = 0$ gives $y = 0$ whatever the slope $m$ is, so every such line passes through the origin. Changing $m$ only turns the line about that point. For $y = mx + c$, putting $x = 0$ gives $y = c$, so the line crosses the $y$ axis at height $c$. That number is the **intercept** ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). The slope sets which way the line points, and the intercept moves the whole line up or down without turning it.
+The line $y = mx$: at $x = 0$, $y = 0$ for every slope $m$. Every such line goes through the origin. Changing $m$ only turns the line about that point.
 
-The demo below has three points that lie on one straight line. Drag the sliders for $m$ and $c$ until the error at the top reaches 0. It is the mean squared error, the average of the squared gaps between the points and the line ([How a model learns from its error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/)). Then tap "bias: on" to switch the intercept off, which pins $c$ at 0, and try again.
+The line $y = mx + c$: at $x = 0$, $y = c$. The line crosses the $y$ axis at height $c$. The value $c$ is the [intercept](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
+
+The slope says which way the line points. The intercept moves the whole line up or down without turning it.
+
+### Fitting a line, with and without an intercept
+
+The demo below shows three points, $(1, 3)$, $(2, 3.5)$ and $(3, 4)$, and one line $y = mx + c$. Two sliders control $m$ and $c$. The error is the [mean squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/04-how-a-model-learns-from-its-error/): the average of the squared gaps between the points and the line. The thin vertical lines show those gaps, and the ring marks where the line crosses the $y$ axis.
+
+Try this first: move $m$ and $c$ until the error is 0. Then tap "bias: on" to switch the intercept off, which pins $c$ at 0. Now only $m$ can move. Get the error as low as you can.
 
 ```js canvas title="A line with and without an intercept" size=340x452 hide-code
 // A line y = m*x + c and three points that lie on y = 0.5x + 2.5.
@@ -258,108 +307,177 @@ addListener(canvas, 'touchcancel', release);
 draw();
 ```
 
-With the intercept on, $m = 0.5$ and $c = 2.5$ put the line through all three points and the error reaches 0. With it off, the best slope is about 1.6, the line still misses, and the error cannot go below about 0.90. The points do not lie on any line through the origin, so no slope can fix that: the slope can only turn the line, and the line needs to move up.
+With the intercept on, the answer is $m = 0.5$, $c = 2.5$. The line passes through all three points and the error is 0.
 
-A neuron's weighted sum has the same problem as $y = mx$. If every input is 0, every product $w_i x_i$ is 0, so $z$ is 0 whatever the weights are. Changing the weights turns the neuron's line, or with more inputs its flat surface, about the origin, but never moves it off the origin. The fix is the same as for the line: add a number of its own. That number is the **bias**, written $b$:
+With the intercept off, the best slope is about 1.6 (exactly $22/14 = 1.571\dots$), but the line still misses the points and the error never drops below about 0.89. The slider moves in steps of 0.1, so the lowest it shows is 0.90, at $m = 1.6$.
+
+Where does $22/14$ come from? The best slope for a line forced through the origin equals the sum of $x \times y$ divided by the sum of $x^2$. The numerator is $1 \times 3 + 2 \times 3.5 + 3 \times 4 = 22$. The denominator is $1 + 4 + 9 = 14$.
+
+The reason the line misses is simple: these three points lie on one straight line, but not one that passes through the origin. The slope can only turn the line. It needs to move up, and it cannot.
+
+### The same problem in a neuron
+
+The weighted sum behaves like $y = mx$. When every input is 0, every product $w_i x_i$ is 0, so $z = 0$ whatever the weights are. Changing the weights turns the neuron's line (with two inputs it is a flat plane, with more its higher-dimensional equivalent), but it always still passes through the origin.
+
+The fix is the same as for the line: add a number of the neuron's own, the **bias**, $b$:
 
 $$
-\hat{y} = w_1 x_1 + w_2 x_2 + \dots + w_n x_n + 1 \cdot b
+\begin{aligned}
+\hat{y} = {} & w_1 x_1 + w_2 x_2 + \dots \\
+& + w_d x_d + 1 \cdot b
+\end{aligned}
 $$
 
-The bias is the intercept of the neuron's equation. It is drawn as a weight on one extra input whose value is always 1, which is why the formula writes $1 \cdot b$. The constant input is always 1 and never another value, so that the weight on it adds exactly $b$. With the bias, the line can sit at any height, and the output is not forced to 0 when the inputs are 0.
+The bias is the intercept of the neuron's equation. When all inputs are 0, the output is $b$, no longer forced to 0. The factor $1 \cdot b$ is written that way because the bias is drawn as a weight on one extra input that is always 1, never another value, so that exactly $b$ is added.
 
-One suggested reason for the bias is that data may lean towards one direction, or count for more along one feature, and the bias evens that out. Each half of that has its own answer. How much each feature counts is the weights' job: a feature that matters more gets a larger weight, and training sets it. Data that sits away from the origin, shifted as a whole in one direction, is the bias's job: the bias moves the line by that shift, as $c = 2.5$ did in the demo.
+From here on, $z$ includes the bias:
 
-A line through the origin is fine when the data really lies on one; the problem is being forced through the origin when it does not. If the best line does pass through the origin, training can set $b = 0$, just as $c = 0$ turns $y = mx + c$ back into $y = mx$. Without $b$, no choice of weights can move the line off the origin. So the form with a bias covers both cases, and training decides whether the bias is needed.
+$$
+\begin{aligned}
+z = {} & w_1 x_1 + \dots \\
+& + w_d x_d + b
+\end{aligned}
+$$
 
-The bias affects every prediction, including those far from $x = 0$: it moves the whole line, so it changes $\hat{y}$ by the same amount for every input. In the demo, switching it off spoiled the fit at $x = 1$, 2 and 3.
+The sum in the earlier worked example had no bias, which is the case $b = 0$.
+
+### Questions about the bias
+
+**Does the bias balance data that leans in one direction, or that counts for more along one feature?** That question has two halves with two different answers. How much each feature counts is the job of the weights: training sets them. Data that is shifted as a whole away from the origin is the job of the bias: it moves the line by the amount needed, just as $c = 2.5$ did in the demo.
+
+**What is wrong with a line through the origin?** Nothing, when the data lies along one. The problem is being forced through the origin when the data does not.
+
+**Can the bias end up at zero?** Yes. When the best line does pass through the origin, training can end at, or very near, $b = 0$. Setting $c = 0$ likewise turns $y = mx + c$ back into $y = mx$. Without $b$, though, no choice of weights moves the line off the origin. The form with a bias contains the form without. It covers both cases, and training decides.
+
+**Does the bias matter only where the inputs are zero?** No. It moves the whole line, changing $\hat{y}$ by the same amount for every input. In the demo, switching it off spoiled the fit at $x = 1$, 2 and 3.
 
 ## The general form
 
 ```figure
 general
-A neuron with its bias drawn as an input that is always 1. The inputs come from the data, apart from the constant 1; the weights and the bias, on the connections, are the parameters training sets.
+One neuron with its full set of inputs. The constant 1, together with x1, x2 through xd, feeds in along connections that carry the bias b and the weights. The output is y-hat. The inputs come from the data, apart from the constant 1. The parameters are learned.
 ```
 
-With $n$ features, the neuron's output is
-
 $$
-\hat{y} = \sum_{i=1}^{n} w_i x_i + b
+\hat{y} = \sum_{i=1}^{d} w_i x_i + b
 $$
 
-where $n$ is the number of features, $x_i$ is the value of feature $i$, $w_i$ is its weight, and $b$ is the bias. The sum sign $\sum_{i=1}^{n}$ means "add up the term after it for $i = 1, 2, \dots, n$", so the formula is the long sum of the last section written short. The weights and the bias together are the neuron's **parameters**: $n + 1$ numbers for $n$ features. Since the inputs are fixed by the data, the parameters are the only numbers learning can change, and every method of training a network, from the simplest to the largest, is a way of choosing them.
+The symbol $\sum_{i=1}^{d}$ means: add up the term after it for $i = 1, 2, \dots, d$. The bias $b$ is added once, outside the sum. This is the same formula as the long sum, written short.
 
-Week 1 wrote the bias as one more weight, $w_0 = b$, on an input $x_0$ that is always 1 ([Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)). The input marked 1 in the figure is that $x_0$. Both ways of writing it give the same number.
+The **parameters** of the neuron are all its weights and its bias: $d + 1$ numbers for $d$ inputs. The inputs are fixed by the data, so the parameters are the only numbers that learning can change. Every way of training a network is, at bottom, a way of choosing them.
 
-The next step is to say how the weights and the bias should be changed so that $\hat{y}$ comes close to $y$. [The perceptron: a neuron that draws a line](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) starts there, by treating each setting of the parameters as one line drawn through the data.
+The bias can also be written as one more weight, $w_0 = b$, on an input $x_0 = 1$, as [described in an earlier post](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/). The input marked 1 in the figure is that $x_0$. Both notations give the same number.
+
+An open question: how should the weights and the bias change so that $\hat{y}$ comes close to $y$? The [next post](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/02-the-perceptron-a-neuron-that-draws-a-line/) starts there: each setting of the parameters draws one line through the data.
 
 ## Many neurons at once
 
-A brain cannot be working one step at a time. A neuron takes about a thousandth of a second (1 ms) to switch, and recognising a familiar face takes about a tenth of a second (0.1 s). So a chain of steps done one after another could hold only about a hundred steps, which is far too few for a task that size. The brain manages it because very many neurons work at the same time, which is called **parallel computation**.
+The brain computes in parallel, and there is a good argument that it must. One neuron takes about a thousandth of a second (1 ms) to switch. Recognising a familiar face takes about a tenth of a second (0.1 s). Divide: $0.1 / 0.001 = 100$. If the steps were done strictly one after another, only about a hundred would fit. That is far too few for a task that complex. (Some texts allow a full second for recognising a scene, but that still gives only about 1,000 steps.) Very many neurons must be working at the same time. This is **parallel computation**.
 
-An artificial network computes in parallel too:
+An artificial network uses the same idea at two levels:
+
+- **Inside one neuron.** The products $w_1 x_1, \dots, w_d x_d$ do not depend on each other. They can be computed at the same time and then added.
+- **Across one layer.** The neurons of one layer do not depend on each other. Each reads the same inputs through its own weights. The whole layer can be computed at once.
+
+What has to wait: the next layer needs the outputs of this one. When the layers are fully connected, it needs all of them, so it cannot start until every neuron in this layer is done. Inside a neuron, the activation function needs the whole sum, bias included, so it waits too.
 
 ```figure
 parallel
-The neurons of a layer do not depend on each other, so they all compute at once. The next layer starts only when every neuron of the layer before has finished.
+A timeline showing the three neurons of layer 1 computing at the same time, then a wait, then the two neurons of layer 2 computing at the same time.
 ```
 
-Inside one neuron, the products $w_1 x_1, w_2 x_2, \dots, w_n x_n$ do not depend on each other, so they can all be computed at the same time and then added. The neurons of one layer do not depend on each other either: each reads the same inputs through its own weights. So a whole layer can be computed at once. What has to wait is the next layer, which needs every output of this layer before it can start. The same holds at the end of each neuron: the activation function can only be applied once the whole sum, bias included, is ready.
+In a computer, the weighted sums of a whole layer can be written as [one matrix product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), one row of weights per neuron, with the biases added afterwards. A graphics card (GPU) has thousands of small cores and can do very many of these products at the same time.
 
-In a computer, the weighted sums of a whole layer are written as one matrix product, one row of weights per neuron ([Writing a system as a matrix, and the three row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/)), and a graphics card (GPU), which has thousands of small cores, computes the products all at once. In Java terms, a layer is a fork-join: each neuron is an independent task submitted to a thread pool, and the next layer starts only after `CompletableFuture.allOf(...)` completes for the whole layer.
+If you are a Java developer, a helpful comparison: a layer is like a fork-join. Each neuron is an independent task given to a thread pool. The next layer starts only after `CompletableFuture.allOf(...)` completes for the whole layer.
 
-An artificial neuron is a much simpler thing than a brain cell. The two compare like this:
+### How far the copy goes
 
-| | Biological neuron | Artificial neuron |
-| --- | --- | --- |
-| How it works | complex chemical processes | a simple formula |
-| Its signals | analogue: they vary continuously | digital: numbers in a computer |
-| What learning changes | the strength of its synapses | its weights |
-| Parallel work | many cells process in parallel | a layer can be computed in parallel |
-| How it learns | from experience | by a learning algorithm |
+The artificial neuron is much simpler than a brain cell:
 
-Two more properties each belong to one side. A brain keeps working when some of its cells die, which is called being fault tolerant. An artificial network is deterministic: with the same weights, the same input always gives the same output.
+| Brain cell | Artificial neuron |
+|---|---|
+| works by complex chemistry | works by a simple formula |
+| analogue signals, which vary continuously | digital signals, numbers in a computer |
+| learning changes the synapse strengths | learning changes the weights |
+| many cells work at once | a layer is computed at once |
+| learns from experience | learns by an algorithm |
+
+Two more properties, one on each side. The brain is **fault tolerant**: it keeps working when some of its cells die. An artificial network is **deterministic**: the same weights and the same input give the same output every time, as long as no random step is switched on while it computes the answer. Some networks add one on purpose.
 
 ## Knowledge lives in the connections
 
-The idea behind all of this is called **connectionism**: intelligence comes from very many simple units joined together, the knowledge is stored in the weights of the connections, learning changes those weights, and the units work in parallel. A system built on this idea is a **connectionist machine**, and a neural network is one. No single neuron holds a fact; what the network knows is spread across all its weights.
+The idea behind everything in this post has a name: **connectionism**.
 
-Connections between neurons can run in three ways. In this figure an arrow shows the direction a value moves:
+- Intelligence comes from very many simple units joined together.
+- Knowledge is stored in the weights of the connections.
+- Learning changes those weights.
+- The units work in parallel.
+
+A **connectionist machine** is a system built on this idea. A neural network is one. Usually no single neuron holds a fact. What a network knows is spread across many weights.
+
+Connections between neurons can run three ways: forward to a later neuron, back to an earlier one, or in a loop from a neuron to itself.
 
 ```figure
 links
-Three kinds of connection: forward to a later neuron, back to an earlier one, and a loop from a neuron to itself.
+Three kinds of connection. Forward: an arrow from one neuron to the next. Back: a return arrow from the second neuron to the first. Self loop: an arrow that leaves a neuron and returns to it.
 ```
 
-A feedforward network, where values move only from the input towards the output ([What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/)), uses only the first kind. Networks with backward connections or loops can remember what they saw a moment before, and they are the recurrent networks of [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/).
+A [feedforward network](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/) uses only the first kind: values move only from input towards output. Networks with backward connections or loops can keep something of what they saw a moment before. These are [recurrent networks](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/).
+
+This should not be confused with backpropagation, where slopes are sent backward during training, even in a feedforward network. The connections themselves still run forward.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $x_i$ | "x i": the value of input number $i$ |
+| $w_i$ | "w i": the weight on input $i$ |
+| $d$ | "d": the number of inputs |
+| $z$ | "z": the weighted sum, with the bias once there is one |
+| $b$ | "b": the bias |
+| $\hat{y}$ | "y hat": the neuron's output, the prediction |
+| $y$ | "y": the right answer. In the line $y = mx + c$, the height of the line |
+| $m$, $c$ | "m", "c": slope and intercept of a straight line |
+| $w_0$, $x_0$ | "w zero", "x zero": the bias written as a weight, and its input, always 1 |
+| $\sum_{i=1}^{d}$ | "sum over i from 1 to d": add up the term for each $i$ |
 
 ## What to remember
 
-- A brain cell receives signals through its dendrites, combines them in the cell body (soma) and sends its output along the axon; synapses join it to the next cells.
-- An artificial neuron copies that shape: inputs arrive along connections, each with a weight, the node adds them up, and one number goes out.
-- The weighted sum is $z = w_1 x_1 + \dots + w_n x_n$. A weight says how much its feature counts, and a negative weight pulls the sum down.
-- Without a bias, the neuron's line must pass through the origin. The bias $b$ is the intercept: it moves the line without turning it. Training can still set $b = 0$, so the form with a bias covers both cases.
-- The general form is $\hat{y} = \sum_{i=1}^{n} w_i x_i + b$. The inputs are fixed by the data; the $n$ weights and the bias are the parameters, the only numbers training changes.
-- The products of a neuron, and the neurons of a layer, are computed in parallel. The next layer waits until the whole layer is done.
-- Connectionism: knowledge is stored in the connection weights, and learning changes them.
+- A brain cell receives signals through its dendrites, combines them in the cell body (soma), and sends its output along the axon. Synapses join it to the next cells.
+- An artificial neuron has the same shape. Inputs arrive along connections, each with a weight. The node adds up the weighted inputs, and one number goes out.
+- The weighted sum is $w_1 x_1 + \dots + w_d x_d$. A weight says how strongly the output responds to its input. A negative weight pulls the sum down as its input goes up.
+- Without a bias, the neuron's line must pass through the origin. The bias $b$ is the intercept: it moves the line without turning it. Training can still choose $b = 0$.
+- General form: the weighted sum plus $b$. The inputs are fixed by the data. The $d$ weights and one bias are the parameters, the only numbers training changes.
+- The products inside a neuron, and the neurons of a layer, can be computed at the same time. The next layer waits for the whole layer to finish.
+- Connectionism: knowledge lives in the connection weights, and learning changes them.
 
 ## Test yourself
 
-1. A neuron has the inputs $x = (1, 0, 4)$, the weights $w = (3, 5, -0.5)$ and the bias $b = 2$. Work out its output. Then say which weight has no effect on this row, and why.
-2. A neuron with one input should give $\hat{y} = 1$ when $x = 1$, and $\hat{y} = 3$ when $x = 2$. Find its weight $w$ and bias $b$. Then show that without a bias no weight gives both outputs.
-3. A model predicts a house price from its size, number of rooms and age with one neuron. Name every number in its formula, say which are fixed by the data and which are learned, and count the parameters. How many would it have with 10 features?
-4. For each part of an artificial neuron, name the part of a brain cell it takes the place of: the connections the inputs arrive on, the weights, the node, the output edge.
-5. A layer has 4 neurons, and each reads the same 3 inputs. How many multiplications does the layer do for one row of data, which of them can run at the same time, and what has to wait for them?
-6. Draw from memory a neuron with two inputs and a bias, with the bias written as $w_0$ on an input $x_0$, as in week 1. Write its output as a sum, and mark which numbers are fixed and which are learned.
+1. A neuron has inputs $x = (1, 0, 4)$, weights $w = (3, 5, -0.5)$, and bias $b = 2$. What is the output? Which weight has no effect on this row, and why?
+
+2. A neuron with one input should give $\hat{y} = 1$ at $x = 1$ and $\hat{y} = 3$ at $x = 2$. Find $w$ and $b$. Then show that without a bias, no single weight gives both.
+
+3. One neuron predicts a house price from size, number of rooms and age. Name every number in its formula, say which are fixed by the data and which are learned, and count the parameters. How many parameters with 10 features?
+
+4. For each part of an artificial neuron, name the part of a brain cell it takes the place of: connections the inputs arrive on, weights, node, output edge.
+
+5. A layer of 4 neurons, each reading the same 3 inputs. How many multiplications for one row of data? Which can run at the same time? What has to wait?
+
+6. Draw from memory a neuron with two inputs and a bias, the bias written as $w_0$ on an input $x_0$. Write its output as a sum. Mark which numbers are fixed and which are learned.
 
 > **Answers.**
 >
-> 1. $z = 3 \times 1 + 5 \times 0 + (-0.5) \times 4 + 2 = 3 + 0 - 2 + 2 = 3$. The weight $w_2 = 5$ has no effect here, because its input is 0 and $5 \times 0 = 0$. For another row with a non-zero $x_2$ it would count.
-> 2. The two conditions are $w + b = 1$ and $2w + b = 3$. Subtracting the first from the second gives $w = 2$, and then $b = -1$, so $\hat{y} = 2x - 1$. Without a bias, $\hat{y} = wx$: the first condition needs $w = 1$ and the second needs $w = 1.5$, and one weight cannot be both. The two points are not on a line through the origin.
-> 3. $\hat{y} = w_1 x_1 + w_2 x_2 + w_3 x_3 + b$, with $x_1$ the size, $x_2$ the rooms and $x_3$ the age. The three $x_i$ are fixed by the data; $w_1$, $w_2$, $w_3$ and $b$ are learned, so it has 4 parameters. With 10 features it has 11: ten weights and one bias.
-> 4. The connections take the place of the dendrites, the weights of the synapse strengths, the node of the cell body and the output edge of the axon.
-> 5. $4 \times 3 = 12$ multiplications, and all 12 can run at the same time, because none needs the result of another. Each neuron's sum, plus its bias, waits for its own three products, its activation function waits for the sum, and the next layer waits for all four outputs.
-> 6. Three input circles, $x_0 = 1$, $x_1$ and $x_2$, each joined to one node by a connection with its weight $w_0$, $w_1$, $w_2$, and one output edge to $\hat{y}$. The output is $\hat{y} = w_0 x_0 + w_1 x_1 + w_2 x_2 = \sum_{i=0}^{2} w_i x_i$. The inputs $x_1$ and $x_2$ come from the data and $x_0$ is always 1, so all three are fixed; $w_0$, $w_1$ and $w_2$ are learned.
+> 1. The products are $3 \times 1 = 3$, $5 \times 0 = 0$ and $(-0.5) \times 4 = -2$. Add them and the bias: $3 + 0 - 2 + 2 = 3$. The weight $w_2 = 5$ has no effect: its input is 0, so $5 \times 0 = 0$. For another row where $x_2$ is not 0, it would count.
+>
+> 2. The two conditions are $w + b = 1$ and $2w + b = 3$. Subtract the first from the second: $w = 2$. Then $b = 1 - 2 = -1$. So $\hat{y} = 2x - 1$. Check: $2 \times 1 - 1 = 1$, $2 \times 2 - 1 = 3$. Without a bias, $\hat{y} = wx$: the first point needs $w = 1$, the second needs $w = 1.5$. One weight cannot be both. The two points are not on one line through the origin.
+>
+> 3. $\hat{y} = w_1 x_1 + w_2 x_2 + w_3 x_3 + b$. Here $x_1$ is size, $x_2$ is rooms, $x_3$ is age: fixed by the data. $w_1, w_2, w_3, b$: learned. That is 4 parameters. With 10 features: 10 weights + 1 bias = 11.
+>
+> 4. Connections: dendrites. Weights: synapse strengths. Node: cell body. Output edge: axon.
+>
+> 5. $4 \times 3 = 12$ multiplications. All 12 can run at the same time, since none needs the result of another. Each neuron's sum (plus its bias) waits for its own three products. Its activation function waits for the sum. The next layer waits for all four outputs. (Multiplying the bias by 1 is not counted.)
+>
+> 6. Three input circles: $x_0 = 1$, $x_1$, $x_2$, each joined to one node by a connection carrying $w_0$, $w_1$, $w_2$. One output edge leads to $\hat{y}$. The output is $\hat{y} = w_0 x_0 + w_1 x_1 + w_2 x_2$, the same as $\sum_{i=0}^{2} w_i x_i$. The values $x_1$ and $x_2$ come from the data, and $x_0$ is always 1: all three are fixed. The weights $w_0$, $w_1$, $w_2$ are learned.
 
 ## Figures
 
@@ -406,7 +524,7 @@ A feedforward network, where values move only from the input towards the output 
 ```
 
 ```html figure=compare
-<svg viewBox="0 0 300 256" role="img" aria-label="Two drawings, one above the other, with matching parts at the same left-to-right position. Top, a brain cell: dendrites on the left, the cell body in the middle, the axon to the right ending in small knobs. Bottom, an artificial neuron: inputs x1, x2 and xn on the left, joined by connections to one node in the middle, and an output edge to the right ending at y-hat. The connections sit under the dendrites, the node under the cell body, and the output under the axon.">
+<svg viewBox="0 0 300 256" role="img" aria-label="Two drawings, one above the other, with matching parts at the same left-to-right position. Top, a brain cell: dendrites on the left, the cell body in the middle, the axon to the right ending in small knobs. Bottom, an artificial neuron: inputs x1, x2 and xd on the left, joined by connections to one node in the middle, and an output edge to the right ending at y-hat. The connections sit under the dendrites, the node under the cell body, and the output under the axon.">
   <style>.compare-ink { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .compare-soma { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .compare-dot { fill: var(--muted); } .compare-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .compare-n { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; } .compare-wire { fill: none; stroke: var(--muted); stroke-opacity: 0.7; stroke-width: 1.5; }</style>
   <text class="fig-note" x="8" y="12">brain cell</text>
   <path class="compare-ink" d="M116 50 L84 34 L52 26 L24 22 M84 34 L66 42 M114 58 L70 58 L24 56 M70 58 L46 70 M116 66 L84 82 L52 92 L24 96 M84 82 L62 76"/>
@@ -416,7 +534,7 @@ A feedforward network, where values move only from the input towards the output 
   <circle class="compare-dot" cx="254" cy="72" r="2.5"/>
   <circle class="compare-soma" cx="130" cy="58" r="16"/>
   <circle class="compare-dot" cx="130" cy="58" r="4"/>
-  <text class="fig-note" x="64" y="116" text-anchor="middle">dendrites</text>
+  <text class="fig-note" x="60" y="116" text-anchor="middle">dendrites</text>
   <text class="fig-note" x="130" y="116" text-anchor="middle">cell body</text>
   <text class="fig-note" x="191" y="116" text-anchor="middle">axon</text>
   <text class="fig-note" x="8" y="140">artificial neuron</text>
@@ -431,7 +549,7 @@ A feedforward network, where values move only from the input towards the output 
   <circle class="compare-n" cx="130" cy="186" r="16"/>
   <text class="fig-note" x="24" y="160" text-anchor="middle">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-note" x="24" y="184" text-anchor="middle">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="24" y="224" text-anchor="middle">x<tspan dy="3">n</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="24" y="224" text-anchor="middle">x<tspan dy="3">d</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-text" x="244" y="190">ŷ</text>
   <text class="fig-text" x="70" y="248" text-anchor="middle">connections</text>
   <text class="fig-text" x="130" y="248" text-anchor="middle">node</text>
@@ -487,7 +605,7 @@ A feedforward network, where values move only from the input towards the output 
 ```
 
 ```html figure=general
-<svg viewBox="0 0 300 212" role="img" aria-label="One neuron, highlighted, with four inputs drawn as circles: the constant 1, x1, x2 and, after dots, xn. Their connections, highlighted, carry the bias b and the weights w1, w2 and wn. An output edge leads to y-hat. Above the inputs: inputs, from the data. Above the connections: parameters, learned.">
+<svg viewBox="0 0 300 212" role="img" aria-label="One neuron, highlighted, with four inputs drawn as circles: the constant 1, x1, x2 and, after dots, xd. Their connections, highlighted, carry the bias b and the weights w1, w2 and wd. An output edge leads to y-hat. Above the inputs: inputs, from the data. Above the connections: parameters, learned.">
   <style>.general-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; } .general-n { fill: var(--accent); fill-opacity: 0.22; stroke: var(--accent); stroke-width: 1.5; } .general-wire { fill: none; stroke: var(--accent); stroke-width: 1.5; } .general-out { fill: none; stroke: var(--muted); stroke-opacity: 0.7; stroke-width: 1.5; } .general-dot { fill: var(--muted); }</style>
   <text class="fig-text" x="44" y="16" text-anchor="middle">inputs</text>
   <text class="fig-note" x="44" y="30" text-anchor="middle">from data</text>
@@ -506,11 +624,11 @@ A feedforward network, where values move only from the input towards the output 
   <text class="fig-note" x="44" y="56" text-anchor="middle">1</text>
   <text class="fig-note" x="44" y="92" text-anchor="middle">x<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-note" x="44" y="128" text-anchor="middle">x<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-note" x="44" y="188" text-anchor="middle">x<tspan dy="3">n</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-note" x="44" y="188" text-anchor="middle">x<tspan dy="3">d</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-text" x="70" y="58">b</text>
   <text class="fig-text" x="70" y="87">w<tspan dy="3">1</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-text" x="70" y="116">w<tspan dy="3">2</tspan><tspan dy="-3"></tspan></text>
-  <text class="fig-text" x="70" y="188">w<tspan dy="3">n</tspan><tspan dy="-3"></tspan></text>
+  <text class="fig-text" x="70" y="188">w<tspan dy="3">d</tspan><tspan dy="-3"></tspan></text>
   <text class="fig-text" x="248" y="122">ŷ</text>
 </svg>
 ```
