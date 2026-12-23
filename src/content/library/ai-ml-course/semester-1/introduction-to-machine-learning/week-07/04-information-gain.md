@@ -50,7 +50,7 @@ It is often described as the expected reduction in entropy. "Expected" here mean
 
 The unit is bits (because we use log base 2).
 
-This formula applies to a column of categories, with one group per value. A column of numbers needs a cut-off first, which is a topic for week 8.
+This formula applies to a column of categories, with one group per value. A column of numbers needs a cut-off first, which is a topic for [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/01-splitting-on-categories-and-numbers/).
 
 ### High or low?
 
@@ -382,7 +382,7 @@ There is no fixed line between "good" and "poor." Compare a gain with the entrop
 
 Consider using the day's name (D1 to D14) as a column. It has 14 values, so it creates 14 groups of one row each. Every group is [pure](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/): its weighted entropy is 0, and the gain is 0.940, the highest possible. But a rule based on day names is useless for a new day you have never seen.
 
-Gain favours columns with many different values. So leave out row numbers and names before you start. A corrected measure called the **gain ratio**, covered in week 8, weakens this pull towards columns with many values, but does not always remove it.
+Gain favours columns with many different values. So leave out row numbers and names before you start. A corrected measure called the **gain ratio**, covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/05-gain-ratio/), weakens this pull towards columns with many values, but does not always remove it.
 
 ## The names behind the algorithm
 
@@ -405,7 +405,7 @@ Some references use "Hunt's algorithm" for the version that picks the lowest wei
 | C4.5 | gain ratio | one per value |
 | CART | Gini index | always two |
 
-For number columns in C4.5, splits produce two branches. The gain ratio and Gini index are topics for week 8.
+For number columns in C4.5, splits produce two branches. The [gain ratio](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/05-gain-ratio/) and the [Gini index](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/04-the-gini-index-and-cart/) are topics for week 8.
 
 ## Symbols
 

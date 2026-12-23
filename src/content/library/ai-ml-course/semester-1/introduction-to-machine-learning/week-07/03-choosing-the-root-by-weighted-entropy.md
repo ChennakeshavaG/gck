@@ -107,7 +107,7 @@ The steps, in order:
 4. Multiply each entropy by the group's share.
 5. Add.
 
-This applies to a column of categories, where each value defines one group. A number column such as income needs a cut-off first; that is covered in week 8.
+This applies to a column of categories, where each value defines one group. A number column such as income needs a cut-off first; that is covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/01-splitting-on-categories-and-numbers/).
 
 One shortcut: a pure group always adds 0 to the sum, whatever its size. Its entropy is 0, so the product is 0. No calculation is needed for that group.
 
@@ -177,7 +177,7 @@ For two classes, it lies between 0 and 1.
 
 One single group can be more mixed than the whole: the High group has entropy 0.918, while the four rows together had 0.811. Only the weighted average cannot rise.
 
-One caution: a row number would also score 0 here, since each value appears in exactly one row, so each group holds one row and is trivially pure. That says nothing about a new day. A low score built on tiny groups is weak evidence. How this is handled is covered in week 8.
+One caution: a row number would also score 0 here, since each value appears in exactly one row, so each group holds one row and is trivially pure. That says nothing about a new day. A low score built on tiny groups is weak evidence. How this is handled is covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/05-gain-ratio/).
 
 ## When two columns say the same thing
 

@@ -194,7 +194,7 @@ Four trees for the same ten loans, from simplest to most detailed.
 
 **(c)** Among the non-owners, ask "married?" Married: rows 2 and 9, both No. Single or divorced: rows 3, 5, 6, 8, 10, which are 3 Yes and 2 No, so the majority is Yes. That gives 8 of 10, wrong on rows 3 and 6. Here single and divorced share one branch; they could also get a branch each.
 
-**(d)** Among the single-or-divorced non-owners, ask "income below 80K?" Yes: rows 3 (70K) and 6 (60K), both No. No: rows 5, 8, and 10, all Yes. That gives 10 of 10. The 80K cut-off works because in that group the No rows have at most 70K and the Yes rows have at least 85K, so any cut-off between them divides the two classes. How a cut-off is chosen in practice is covered in week 8.
+**(d)** Among the single-or-divorced non-owners, ask "income below 80K?" Yes: rows 3 (70K) and 6 (60K), both No. No: rows 5, 8, and 10, all Yes. That gives 10 of 10. The 80K cut-off works because in that group the No rows have at most 70K and the Yes rows have at least 85K, so any cut-off between them divides the two classes. How a cut-off is chosen in practice is covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/01-splitting-on-categories-and-numbers/).
 
 Tree (d) has four leaves holding 3, 2, 2, and 3 rows, all pure. But we could also have started with income or marital status and built other trees entirely. There is no single right tree for a table.
 
@@ -208,7 +208,7 @@ Consider an extreme case: 8 students, four yes-or-no features, all 8 rows differ
 
 This is [overfitting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/): following the training rows so closely, noise included, that new rows go wrong. A deeper tree is a more complex model. As it grows, [training error falls, but error on new rows usually falls at first and then rises](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
 
-What you want is a smaller tree where each leaf covers several rows, that is nearly right on the training rows and good on new ones. Is (c) or (d) better? Ten rows cannot tell. Tree (d) has two leaves of only two rows each, which is thin evidence. You need labelled rows kept out of training to compare them. How trees are kept small is covered in week 8.
+What you want is a smaller tree where each leaf covers several rows, that is nearly right on the training rows and good on new ones. Is (c) or (d) better? Ten rows cannot tell. Tree (d) has two leaves of only two rows each, which is thin evidence. You need labelled rows kept out of training to compare them. How trees are kept small is covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/03-pre-pruning-and-post-pruning/).
 
 ## How many trees there are
 
@@ -246,7 +246,7 @@ No. The walk stops at the root, because neither branch of "warm-blooded?" can be
 
 Now suppose some other column is missing, such as skin cover. That is fine: the tree asks only two of the eight columns. Skin cover is never needed. The same thing happens in the tennis tree: Temperature is never used, and Wind is only needed when Outlook is Rain. Calling `play("Sunny", "High", null)` still returns `"No"`, because Wind is never examined on the Sunny branch.
 
-The cure for a missing value that the tree does need is to [fill the gap before predicting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/), using the same procedure and the same fill values as for the training rows, not values computed from the new data. Some tree algorithms handle missing values on their own; that is covered in week 8.
+The cure for a missing value that the tree does need is to [fill the gap before predicting](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/), using the same procedure and the same fill values as for the training rows, not values computed from the new data. Some tree algorithms handle missing values on their own; that is covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/07-missing-values-in-a-decision-tree/).
 
 ## Symbols
 

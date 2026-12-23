@@ -143,7 +143,7 @@ The training accuracy was 9 of 9, which is 1.0. On new rows it is 0.5. That wide
 
 One aside on the Oval branch. ID3's rule sent Black to Reject. The other way to draw that branch would be "Brown or any other colour: Allow", which sends Black to Allow instead. Row 10, an Oval Black object that truly is Reject, would then be wrong too (a false positive), and the held-out score would drop to 1 of 4 (accuracy 0.25, precision 0.5, recall 0.333, $F_1$ 0.4). This post keeps ID3's rule.
 
-The cure for a tree that has grown too large is to keep it small or to cut it back after growing. That is the subject of week 8.
+The cure for a tree that has grown too large is to keep it small or to cut it back after growing. That is the subject of [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/03-pre-pruning-and-post-pruning/).
 
 ## Comparing models
 
@@ -211,7 +211,7 @@ A tree on its own needs no scaling. A split asks only which rows fall below a th
 
 **Nonlinear boundaries without adding features.** A tree draws [axis-parallel cuts](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/), and by combining enough of them it can separate classes that no single straight line could.
 
-**Extreme values do little harm.** For number columns (week 8), only the order of the values counts for a cut, so one very large value changes little. Wrong class labels still do harm.
+**Extreme values do little harm.** For number columns ([week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/01-splitting-on-categories-and-numbers/)), only the order of the values counts for a cut, so one very large value changes little. Wrong class labels still do harm.
 
 ### Categories need no number coding
 
@@ -252,7 +252,7 @@ Consider a cut at an income of 80K, as in the [loan tree](/library/ai-ml-course/
 
 ### Large trees overfit
 
-Without limits on growth, a tree keeps splitting until every leaf is pure or there is no column left to ask. That can go as far as leaves that hold a single row, which is overfitting. How to prevent that is the subject of week 8.
+Without limits on growth, a tree keeps splitting until every leaf is pure or there is no column left to ask. That can go as far as leaves that hold a single row, which is overfitting. How to prevent that is the subject of [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees/).
 
 ### Two columns that only work together
 

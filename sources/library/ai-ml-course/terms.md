@@ -214,6 +214,27 @@ of the course explains them.
 | recursive | Said of a procedure that calls itself on a smaller part of the job |  | ml/week-07/05-growing-the-whole-tree-with-id3 |
 | interaction (between columns) | What one column says about the class depends on the value of another, as in XOR |  | ml/week-07/06-using-and-judging-a-decision-tree |
 | baseline (model) | A simple model that any more elaborate one must beat |  | ml/week-07/06-using-and-judging-a-decision-tree |
+| multi-way split, binary split | One branch for each category; two branches only, with the categories put into two groups | 2^(k-1) - 1 groupings of k categories | ml/week-08/01-splitting-on-categories-and-numbers |
+| threshold (of a number column), cut | The value that turns a number column into a yes-or-no question; the best one lies where the class changes | A < c | ml/week-08/01-splitting-on-categories-and-numbers |
+| maximum depth, minimum rows per leaf | Limits on a growing tree: the most questions on a path; the fewest training rows a leaf may hold | d | ml/week-08/02-overfitting-in-decision-trees |
+| pruning, pre-pruning, post-pruning | Putting a leaf in place of a question; done while the tree grows, by a limit; done after it is grown |  | ml/week-08/03-pre-pruning-and-post-pruning |
+| reduced error pruning, prune set | Post-pruning from the bottom up that keeps a cut when the error on rows held out of growing does not rise; those rows |  | ml/week-08/03-pre-pruning-and-post-pruning |
+| error rate | The share of rows predicted wrong, 1 minus accuracy |  | ml/week-08/03-pre-pruning-and-post-pruning |
+| cost complexity pruning | Choosing the subtree with the lowest training error plus a price for each leaf | alpha | ml/week-08/03-pre-pruning-and-post-pruning |
+| Gini index | The chance that two rows drawn from a group with replacement differ in class: 0 when pure, 0.5 for an even mix of two classes. Class also says Gini ratio | 1 - sum of p_i^2 | ml/week-08/04-the-gini-index-and-cart |
+| CART | Classification and Regression Trees: grows a tree with the Gini index and two-way splits only (named in ml/week-07/04-information-gain) |  | ml/week-08/04-the-gini-index-and-cart |
+| split information | The entropy of the sizes of the groups a column makes, whatever the classes | SplitInfo(S, A) | ml/week-08/05-gain-ratio |
+| gain ratio, C4.5 | Information gain divided by split information; the successor of ID3 that uses it | Gain / SplitInfo | ml/week-08/05-gain-ratio |
+| minimum description length (MDL) | Choosing the tree for which the bits of the tree plus the bits of its mistakes are fewest | L(h) + L(D given h) | ml/week-08/06-minimum-description-length |
+| Occam's razor | Among explanations that fit about equally well, prefer the simplest |  | ml/week-08/06-minimum-description-length |
+| fractional rows, known share | A row with a gap sent down every branch in parts that add to 1; the share of rows whose value is known, which multiplies the gain |  | ml/week-08/07-missing-values-in-a-decision-tree |
+| surrogate split | A backup question on another column, used by CART when a value is missing |  | ml/week-08/07-missing-values-in-a-decision-tree |
+| distance-weighted vote | A vote in which nearer neighbours count more | 1/d^2 | ml/week-08/08-nearest-neighbours-and-locally-weighted-regression |
+| k-nearest neighbours regression | Predicting a number by the mean of the k nearest rows, plain or weighted |  | ml/week-08/08-nearest-neighbours-and-locally-weighted-regression |
+| Gower distance | A distance for mixed columns: the mean of one distance per column, each between 0 and 1 |  | ml/week-08/08-nearest-neighbours-and-locally-weighted-regression |
+| locally weighted regression | A line fitted afresh for each new point, with near rows counting more |  | ml/week-08/08-nearest-neighbours-and-locally-weighted-regression |
+| kernel (weighting), bandwidth | A function that turns a distance into a weight; how far its reach goes | K(d) = e^(-d^2 / (2 tau^2)), tau | ml/week-08/08-nearest-neighbours-and-locally-weighted-regression |
+| radial basis function | A function whose value depends only on the distance from a fixed centre. Gaussian basis function: ml/week-04/08-polynomial-regression-and-basis-functions | phi_j(x) | ml/week-08/08-nearest-neighbours-and-locally-weighted-regression |
 
 ## Mathematical Foundation to ML
 

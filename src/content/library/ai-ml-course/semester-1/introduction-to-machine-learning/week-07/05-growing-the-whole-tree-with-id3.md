@@ -195,7 +195,7 @@ The days in each leaf: D1, D2, D8 (No); D9, D11 (Yes); D3, D7, D12, D13 (Yes); D
 
 Temperature is never asked. It never had the highest gain at any node.
 
-A column of categories produces one branch per value. On any single path from root to leaf, a column can appear at most once: below that column, every remaining row has the same value for it, so its gain would be 0. Two different branches, though, may ask the same column, or different ones. (Number columns, and trees that always split in two, may ask the same column again further down; that is covered in week 8.)
+A column of categories produces one branch per value. On any single path from root to leaf, a column can appear at most once: below that column, every remaining row has the same value for it, so its gain would be 0. Two different branches, though, may ask the same column, or different ones. (Number columns, and trees that always split in two, may ask the same column again further down; that is covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/01-splitting-on-categories-and-numbers/).)
 
 Choosing by gain is [greedy](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/01-what-a-decision-tree-is/): each node picks the column that looks best right now. There is no promise that this produces the smallest possible tree.
 
@@ -291,7 +291,7 @@ A leaf that is still mixed must still name a class. It uses majority voting. Lib
 
 The smallest-gain limit is the same idea as stopping [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) when a step improves by less than a [chosen threshold](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/). But be cautious: a column can gain almost nothing now and matter a lot after one more question ([next post of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree/)).
 
-How to choose these limits, and cutting a tree back after growing it, are covered in week 8.
+How to choose these limits, and cutting a tree back after growing it, are covered in [week 8](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/03-pre-pruning-and-post-pruning/).
 
 ## Three classes
 

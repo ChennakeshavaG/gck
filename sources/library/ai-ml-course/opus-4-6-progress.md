@@ -253,7 +253,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-08/06-minimum-description-length
 - [x] introduction-to-machine-learning/week-08/07-missing-values-in-a-decision-tree
 - [x] introduction-to-machine-learning/week-08/08-nearest-neighbours-and-locally-weighted-regression
-- [ ] introduction-to-machine-learning/week-08: week page and link check
+- [x] introduction-to-machine-learning/week-08: week page and link check
 
 ### New ISM posts, written alongside weeks 1 to 5
 
