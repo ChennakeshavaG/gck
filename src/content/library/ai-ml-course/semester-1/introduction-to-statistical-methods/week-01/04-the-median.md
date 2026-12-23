@@ -1,38 +1,55 @@
 ---
-title: "[Draft] The median, and which of the three to use"
+title: "The median, and which of the three to use"
 date: 2026-10-24
-description: "How to find the middle value of a data set for an odd or an even count, why moving an extreme value cannot shift it, and how the mean, the median and the mode compare: what each uses, what an outlier does to it, and which kinds of data each fits."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The median finds the middle of sorted data, stays put when an extreme value moves further out, and works for ordered categories, where the mean cannot."
 ---
 
-The median is the centre that machine learning uses when a column has a few very large values. It fills the gaps in such a column ([Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/)), and it is the line inside a box plot ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)). It is the third measure of central tendency, a single number that stands for the centre of a data set ([The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/)). The other two are the mean, the total divided by the count, and the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/), the value that turns up most often.
+The [mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) is the total divided by the count. The [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) is the value that turns up most often. Both are measures of central tendency: single numbers standing for the centre of a data set. This post covers the third one, the median, and then compares all three so you know which to reach for.
 
-## The middle of sorted data
+The problem the median solves is straightforward. When a column has a few very large values, the mean gets pulled towards them, away from most of the data. You want a centre that ignores how large those extreme values are. In machine learning the median [fills gaps](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) in exactly that kind of column, and it is the line inside a [box plot](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/).
 
-The median answers one question: which value sits in the middle of the data, with as many values below it as above it. To find it, the values are first sorted in ascending order, smallest first. Sorting from largest to smallest gives the same middle value, since the list is only reversed.
+## Middle of the sorted data
 
-Seven small-cap growth funds with low risk had these three-year annualised returns, already ranked from smallest to largest: 19.0, 20.8, 22.3, 22.4, 24.9, 26.0 and 29.9.
+The question the median answers: which value sits in the middle, with as many values below it as above?
+
+The first step is always to sort, in ascending order. Descending gives the same middle value, since the list is only reversed, but ascending is the convention. Take seven small-cap growth funds (funds that buy shares of small companies) with low risk, and their three-year annualised returns in percent, already sorted:
+
+19.0, 20.8, 22.3, **22.4**, 24.9, 26.0, 29.9
+
+There are 7 values. The middle one is the 4th: 22.4, with 3 values below it and 3 above.
 
 ```figure
 funds
-Rule 1, for an odd count: sort, find the middle position, and read the value there. The 4th of the 7 values, 22.4, has 3 values below it and 3 above.
+Seven fund returns sorted, with the 4th value highlighted as the median.
 ```
 
-The mean is not such a middle value. The server failures of [The mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/), 13 daily counts, have a mean of $63 / 13 \approx 4.85$, and 10 of the 13 counts lie below it, only 3 above. The value in the middle of an unsorted list is not one either, as the next example shows.
+The **median** is the value that divides the sorted data into two equal parts, half the values below and half above. What "half" means exactly comes later in the post.
 
-The **median** is the value that divides the sorted data into two equal parts, so that half the values lie below it and half above it. With an odd number of values it is found by **rule 1**: the median is the middle-ranked value, the one in the middle position once the data are sorted. For the funds that is 22.4, the 4th of seven, and it is the return of one of the funds.
+**Rule 1 (odd count).** When the number of values is odd, the median is the middle-ranked value, the one in the middle position after sorting. Here that is 22.4, the 4th of 7, the actual return of one of the funds.
 
-## An even count: the average of the two middle values
+The mean is not this kind of middle. The [13 daily counts of server failures](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) have a mean of $63/13 \approx 4.85$. Ten of the 13 counts fall below it, and only 3 sit above. The mean was pulled up by one large count.
 
-The second example has ten values: the times, in minutes, to get from home to the office. They are the same ten numbers as the getting-ready times in [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/), which lists them in the order of the days, and the first panel below keeps that order. In that order the two values in the middle are 39 and 44. Before reading the panels, decide whether their average, 41.5, is the median.
+Taking the value in the middle of an unsorted list is not a way to find the median either. The next example shows why.
+
+## Even count
+
+Here are ten times, in minutes, from home to the office, in the order of the days. These are the same ten numbers as the [getting-ready times](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/):
+
+39, 29, 43, 52, 39, 44, 40, 31, 44, 35
+
+In that order the two values in the middle are 39 and 44, whose average is 41.5. Is 41.5 the median?
 
 ```figure
 times
-Rule 2, for an even count: after sorting, no single value is in the middle, so the median is the average of the 5th and 6th values, 39 and 40.
+Ten commute times, unsorted then sorted, with the middle pair and median shown.
 ```
 
-The average of 39 and 44 is not the median. Of the ten times, 6 lie below 41.5 and 4 above it, because the list was not sorted when its middle was taken. Sorted, the middle falls between 39 and 40.
+No. Of the ten times, 6 fall below 41.5 and only 4 above. The middle was taken before sorting.
 
-With an even number of values, **rule 2** applies: there is no single middle value, so the median is the average of the two middle-ranked values. For the ten times that is
+Sorted: 29, 31, 35, 39, 39, 40, 43, 44, 44, 52. The middle falls between the 5th value, 39, and the 6th, 40.
+
+**Rule 2 (even count).** When the count is even there is no single middle value, so the median is the average of the two middle-ranked values:
 
 $$
 \begin{aligned}
@@ -41,19 +58,29 @@ $$
 \end{aligned}
 $$
 
-and 5 times lie below 39.5 and 5 above. No trip took exactly 39.5 minutes: with an even count the median need not be a value of the data, just as the mean need not be. The mean of the same ten numbers is $396 / 10 = 39.6$, almost the same as the median. That is what to expect when the values are roughly balanced about the middle, with no value far out on one side.
+Five times fall below 39.5, five above. No trip actually took 39.5 minutes. With an even count the median need not be a value that appears in the data. The same is true of the mean, with any count.
+
+The mean of these same ten times is $396/10 = 39.6$, almost equal to the median. That is expected when the values are roughly balanced about the middle, with none far out on one side.
 
 ## One formula for both rules
 
-The two rules are one rule. For $n$ values sorted in ascending order, the median is at
+For $n$ values (at least one), sorted ascending, with positions counted from 1 at the smallest:
 
 $$
 \text{position} = \frac{n + 1}{2}
 $$
 
-where $n$ is the number of values and positions are counted from 1 at the smallest value. For the seven funds the position is $(7 + 1) / 2 = 4$, a whole number, so the median is the 4th value. For the ten times it is $(10 + 1) / 2 = 5.5$. A position of 5.5 means halfway between the 5th and the 6th values, which is their average: rule 2. For the 13 server failures it is $(13 + 1) / 2 = 7$, the 7th value. An odd $n$ always gives a whole position and an even $n$ always gives a half.
+This gives a place in the sorted list, not the median itself. You still have to look up the value at that place.
 
-With indices counted from 0, position $(n + 1) / 2$ is index $(n - 1) / 2$. For an odd $n$, integer division makes that `n / 2`; for an even $n$ the two middle indices are `n / 2 - 1` and `n / 2`:
+- 7 funds: $(7 + 1)/2 = 4$, the 4th value.
+- 10 times: $(10 + 1)/2 = 5.5$, halfway between the 5th and 6th values, so their average, which is rule 2.
+- 13 server failures: $(13 + 1)/2 = 7$, the 7th value.
+
+When $n$ is odd the position is always a whole number. When $n$ is even it always ends in a half.
+
+If you work with zero-based indices, position $(n + 1)/2$ is index $(n - 1)/2$. For odd $n$, integer division makes that `n / 2`. For even $n$, the two middle indices are `n / 2 - 1` and `n / 2`.
+
+In Java, given a sorted, non-empty array:
 
 ```java
 // sorted: values, ascending
@@ -68,20 +95,40 @@ if (n % 2 == 1) {
 }
 ```
 
-For $n = 7$, `mid` is 3, the 4th value. For $n = 10$ the two indices are 4 and 5, the 5th and 6th values.
+Check: $n = 7$, `mid` is 3, so `sorted[3]` is the 4th value. $n = 10$, indices 4 and 5, the 5th and 6th values.
 
-## Why moving an extreme value further out does not move it
+## Moving an extreme value further out
 
-The median ignores how far out an extreme value lies, and sorting is the reason. Once the data are sorted, the extreme value sits at one end of the list. The median depends only on the value, or the two values, in the middle position, so making the end value larger or smaller changes nothing as long as it stays at the end.
+An [outlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/01-data-quality-noise-and-outliers/) is a value far from the rest. The 13 daily counts of server failures, sorted:
+
+0, 1, 2, 2, 3, 3, **3**, 3, 3, 4, 6, 7, 26
+
+The median is 3, the 7th of 13. Now suppose the 26 were actually 8. What happens to the median, and to the mean?
 
 ```figure
 failures
-The 13 server failures, sorted, with the last value 26 and then 8. The 7th value is 3 both times, so the median stays at 3; the mean falls from 4.85 to 3.46.
+The 13 failure counts sorted twice, with the last value changed from 26 to 8.
 ```
 
-The mean uses the size of every value, so the 26, an outlier, pulls it up to 4.85, above all but three of the counts. The median uses only the order, and the 26 could be 8 or 2,600 without changing it, the same point the salaries of [Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) make.
+The median is 3 in both cases. Even with 2,600 in place of 26 it would still be 3.
 
-The demo holds the ten times with the largest, 52, as the blue dot. Drag it, or tap the line to move it there. First guess how far left it has to go before the median changes, and how far the median can move at most.
+The reason is sorting. After sorting, the extreme value sits at one end of the list. The median reads only the value, or two values, in the middle position. Making the end value larger or smaller changes nothing, as long as it stays at that end. This requires at least three values; with one or two, the end values are the middle values.
+
+The mean uses the size of every value, so the 26 pulls it above all but three of the 13 counts. The median uses only the order. The same point shows up in the [five salaries](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) whose largest can grow without moving the median.
+
+The condition "stays at that end" matters. A value moved across the middle can change the median. Take eight heights in centimetres: 165, 170, 162, 158, 155, 130, 170, 180.
+
+Sorted: 130, 155, 158, 162, 165, 170, 170, 180. Position is 4.5, so the median is $(162 + 165)/2 = 163.5$. Notice that the unsorted middle pair, 158 and 155, would give the wrong answer: sorting first matters.
+
+Change 130 to 120, moving it further out on the low end. The median is still 163.5. The mean drops from 161.25 to 160.
+
+Now correct 130 to 180, moving it from the low end to the high end. The sorted list becomes 155, 158, 162, 165, 170, 170, 180, 180, and the median is $(165 + 170)/2 = 167.5$. The mean rises from 161.25 to 167.5. The totals in the three cases are 1290, 1280 and 1340.
+
+## Try it: drag the largest value
+
+Before trying the demo below, think about these questions. The largest of the ten commute times is 52. How far left would you need to drag it before the median changes? And how far can the median move, at most?
+
+The demo shows the ten times with the largest one, 52, as a blue dot on a number line. Drag the dot, or tap anywhere on the line, to move it. The sorted row updates, with the middle pair outlined, a dashed line for the median and a solid line for the mean, both with their values. Reset puts the time back at 52.
 
 ```js canvas title="Move the largest time" size=340x300 hide-code
 // The ten times of the worked example, in minutes. The largest, 52, can be
@@ -265,102 +312,181 @@ addListener(window, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', up);
 addListener(canvas, 'touchend', up);
+addListener(canvas, 'touchcancel', up);
 //
 draw();
 ```
 
-The median stays at 39.5 for every value from 40 upwards, while the mean climbs by a tenth of a minute for each minute the dot moves right. Below 40 the moved time passes the 40 into the lower half, the middle pair becomes 39 and 39, and the median is 39 however far left the dot goes. The largest time, wherever it goes, moves the median only between 39 and 39.5.
+As long as the moved time is 40 or more, the median stays at 39.5. The mean climbs 0.1 minute for each minute you drag to the right, since there are ten values: each minute of the move adds one to the total, and the total is divided by ten.
 
-## Adding a value moves it by half a position
+Once you drag below 40, the moved time passes the 40 into the lower half. The middle pair becomes 39 and 39, and the median is 39, however far left you go.
 
-Moving a value further out leaves the median alone, but adding a new value changes the count, and with it the middle position.
+So this one time, wherever it goes, puts the median at only 39 or 39.5. That is true of the 52 in this particular list; it is not a universal rule about every value in every list.
+
+## Adding a value
+
+A move leaves the count alone. A new value changes the count, and that shifts the middle position too. Suppose a new fund returns 40.0. What is the median of the eight?
 
 ```figure
 added
-A new fund returning 40.0 makes eight values. The middle position moves from 4 to 4.5, and the median from 22.4 to 23.65.
+Seven funds with median 22.4, then eight after adding a fund returning 40.0.
 ```
 
-The new value, however large, shifts the middle by half a position, and the median moves to the next value or halfway towards it. With 400 in place of 40.0 the median is still 23.65, while the mean would jump from about 23.6 to about 70.7. So the median ignores how far out a new value lies and uses only which side of the middle it falls on: any new value of 24.9 or more, 40.0 or 400 alike, gives 23.65. It counts as one value on one side, like any other. Only when half of the values or more are extreme can the median be moved far.
+The eight values sorted are 19.0, 20.8, 22.3, 22.4, 24.9, 26.0, 29.9, 40.0. Position $(8 + 1)/2 = 4.5$, so the median is $(22.4 + 24.9)/2 = 23.65$.
 
-## Half below, half above: the 50th percentile
+Replace 40.0 with 400 and the median is still 23.65. But the mean of the eight jumps from about 25.7 with 40.0 to about 70.7 with 400. The mean of the original seven was about 23.6.
 
-The median is also called the middle score, the 50th percentile or the second quartile. The $p$th **percentile** is the value with $p$ percent of the data below it, so the 50th percentile is the value with half the data below it. A latency dashboard shows the same number as p50. The quartiles are the three values that cut sorted data into four parts with equal counts ([Finding outliers](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/04-finding-outliers/)), and the second of them, $Q_2$, is the median. The other two quartiles are found with the same idea of a position in the sorted list.
+One added value shifts the middle position by half. The median moves at most to the next value in the sorted list, or halfway towards it. If the count was even before the addition, the most the median can move is to the next value; if it was odd, the most is halfway to the next value.
 
-"Half below and half above" is exact only for an even count whose two middle values differ. With an odd count the median itself is left over, and repeats of the middle value make the split uneven: in the server failures figure above, 4 counts lie below the median of 3, 5 are equal to it and 4 lie above. The precise statement is that at least half the values are at or below the median, and at least half are at or above it.
+So an outlier that is added can move the median a little. Saying the median is "never affected by outliers" is too strong. What the median ignores is how far out the value lies: any new return of 24.9 or more gives 23.65. The new value counts as one value on one side of the middle, like any other.
 
-## Ordinal data: a middle without arithmetic
+As long as fewer than half the values are extreme, the median stays within the range of the other values. From half the values upwards, it can be moved far.
 
-The median needs an order and nothing more, so it works for ordinal data, where the categories have an order but no distances ([Types of data and the four levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/)). Nine customers answered a product satisfaction question with one of unsatisfied, neutral, fairly satisfied and satisfied.
+## Half below, half above, exactly
+
+The median goes by other names: the middle score, the 50th percentile, and the second quartile.
+
+A **percentile** is a threshold by count: the $p$th percentile is the value with $p$ percent of the data below it. The 50th means half the data below, which is the median. On a latency dashboard, p50 is the median response time.
+
+The **quartiles** are three values that cut the sorted data into four parts with roughly equal counts. The second quartile, $Q_2$, is the median. The first and third are found the [same way, by position in the sorted list](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/03-quartiles-and-the-five-point-summary/).
+
+"Half below and half above" is exact only when the count is even and the two middle values differ. When the count is odd, the median itself is left over: the seven funds have 3 below, 3 above, and 1 at the median. When the middle value repeats, the parts can be uneven or smaller. The server failures have 4 values below 3, 5 equal to 3, and 4 above 3.
+
+What is always true: at least half the values are at or below the median, and at least half are at or above it. For the server failures that is 9 of 13 each way.
+
+## Ordinal data
+
+Finding a middle needs an order. Averaging needs numbers. So the median works for ordinal data: categories with an order but no measured gaps between them. (Ordinal is one of the four [levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/).)
+
+Nine customers answered one question on satisfaction. The answers, in order: unsatisfied 2, neutral 1, fairly satisfied 2, satisfied 4. Which answer is in the middle?
 
 ```figure
 survey
-Nine answers in order, numbered 1 to 9. The 5th answer, fairly satisfied, is the median; the most frequent answer, satisfied, is the mode.
+Nine satisfaction answers stacked by category, with the median and mode marked.
 ```
 
-The median answer is fairly satisfied: at least half the customers are at least fairly satisfied, and at least half are at most fairly satisfied. A mean cannot be found, because "satisfied minus neutral" is not a number. With an even count whose two middle answers differ, say neutral and fairly satisfied, there is no average of the two words, and the median is reported as lying between them. So the median is the best centre for ordinal data: the mean cannot be found, and the mode ignores the order.
+Position $(9 + 1)/2 = 5$. The 5th answer is "fairly satisfied", so that is the median. At least fairly satisfied: 6 of 9. At most fairly satisfied: 5 of 9. Both are at least half.
 
-Nominal data, categories with no order, has no median at all: blood groups or vehicle types cannot be sorted into a meaningful row, so there is no middle position.
+The mean cannot be found here. "Satisfied minus neutral" is not a number, so the answers cannot be added up and divided.
+
+With an even count and two different middle answers, such as "neutral" and "fairly satisfied", there is no way to average two words. Report the median as lying between them.
+
+The median is usually the best centre for ordinal data. The mean does not exist, and the [mode](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/) ignores the order.
+
+For nominal data, categories with no order, such as blood groups or vehicle types, there is no median at all. No meaningful sorted row means no middle position.
 
 ## Which measure, in real cases
 
-The mode suits counts and categories where the most common case is the question: the server failures, where a manager wants the usual number of failures in a day, or the most common type of vehicle among customers, where it is the only measure there is. The mean suits values without extreme ones, and any question about a total. The 332 children of [The mean](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) watched 658 hours of television, and only the mean, 1.98 hours each, multiplies back to that total.
+Each of the three measures of central tendency fits a different question.
 
-The median suits data with a few extreme values. Waiting times for a bus, recorded on 30 days, are a typical case: most days the wait is a few minutes, and on the day the bus breaks down it may be three hours.
+**Mode:** when the most common case is the question. The 13 server failures: a manager wanting the usual number of failures in a day would look at the mode. The most common type of vehicle among customers is nominal data, so the mode is the only one of the three that exists.
+
+**Mean:** values without extreme ones, and any question about a total. The [332 children](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/02-the-mean/) watched 658 hours of TV, a mean of about 1.98 hours each. Of the three measures, only the mean times the count gives back the total: $658/332 \times 332 = 658$.
+
+**Median:** a typical value when a few values are extreme.
+
+Consider waiting times for a bus on each of 30 days, in whole minutes. Most days you wait a few minutes. One day the bus breaks down: 180 minutes. Which measure gives a typical wait?
 
 ```figure
 bus
-Thirty waits for a bus. One breakdown of 180 minutes pulls the mean up to 14.9, longer than 26 of the 30 waits; the median, 9, and the mode, 8, stay among the usual days.
+Thirty bus waits as dots, with mode, median and mean marked.
 ```
 
-The mean, $447 / 30 = 14.9$ minutes, describes almost no day. The median, 9 minutes, is a typical wait, and it would be 9 with or without the breakdown. The mode, 8, also looks reasonable, but only because the times were rounded to whole minutes: measured values rarely repeat exactly, so the mode of measured data is read from ranges and depends on how they are drawn ([When no value repeats](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/#when-no-value-repeats)). Rounding to whole minutes moves the median by at most half a minute, so the median is the usual choice for a typical value when a few values are extreme.
+The mean is $447/30 = 14.9$ minutes. That is longer than 26 of the 30 waits. It describes almost no day.
 
-The question still matters. Planning the total time spent waiting in the month needs the mean, $30 \times 14.9 = 447$ minutes, breakdown included. When rare large values sit on one side, as here, the mean and the median separate in a way that shows the shape of the data: the subject of [Symmetric and skewed data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/), with a rule of thumb for which measure to report.
+The median is 9 minutes, a typical wait. It is 9 with the breakdown included, and 9 with that day left out. The mean without the breakdown is $267/29 \approx 9.2$.
 
-## Mean, median and mode side by side
+The mode is 8 minutes, which looks reasonable too, but only because the times were rounded to whole minutes. Finely measured values rarely repeat exactly, so the [mode of measured data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/03-the-mode/#when-no-value-repeats) is read from ranges, and depends on how the ranges are drawn. Rounding to the nearest whole minute moves the median by at most half a minute.
 
-The three measures differ in what they use from the data, and that decides what an extreme value does to each.
+So the usual choice for a typical value when a few values are extreme: the median.
 
-| | uses | an extreme value moved further out |
+The question still decides. If you need the total time spent waiting in the month, that needs the mean: $30 \times 14.9 = 447$ minutes, breakdown included. Rare large values on one side push the mean and median apart, and the size of that gap [says something about the shape of the data](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/). That post also gives a rule of thumb for which measure to report.
+
+## The three side by side
+
+What each measure uses decides what an extreme value does to it. The last column is for an extreme value that moves further out on its own side.
+
+| | Uses | Extreme value |
 | --- | --- | --- |
-| mean | the size of every value | pulls it along |
-| median | the middle position | no change |
-| mode | the most frequent value | no change |
+| mean | size of every value | pulled along |
+| median | middle position | no change |
+| mode | most frequent value | no change |
 
-What each measure uses also decides which levels of measurement it fits. The mode needs only "equal or different", the median needs an order, and the mean needs equal steps between values, which interval and ratio data have, so that adding and dividing mean something.
+The conditions: for the median, the data must have at least three values. For the mode, the extreme value must occur once and the mode more than once.
 
-| | levels it fits | how many per data set |
+What each measure needs decides the [levels of measurement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/) it fits. The mode needs only "same or different". The median needs an order. The mean needs equal steps between values, so that adding and dividing mean something. Interval and ratio data have equal steps.
+
+| | Levels it fits | How many |
 | --- | --- | --- |
 | mean | interval, ratio | always one |
 | median | ordinal, interval, ratio | one, or between two answers |
-| mode | all four, nominal included | one, several or none |
+| mode | all four | one, several or none |
 
-So nominal data allows only the mode, ordinal data the mode and the median, and interval and ratio data all three. For measured interval or ratio data the mode needs repeated values, which usually means grouping first. Two smaller differences: adding one value moves the median by half a position and the mean by an amount that grows with the new value; and the mode is always a value of the data, the median is one for an odd count, and the mean need not be.
+Read the other way, by level:
+
+| Level | Measures that work |
+| --- | --- |
+| nominal | mode |
+| ordinal | mode, median |
+| interval, ratio | mode, median, mean |
+
+"Between two answers" refers to ordinal data with an even count, where the two middle answers differ and cannot be averaged. Categories can also be summarised by a [proportion](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/01-types-of-data-and-levels-of-measurement/), the share of rows in one category. For measured interval or ratio data, the mode usually means grouping into ranges first.
+
+As an example with all three, take the eight heights: mean $1290/8 = 161.25$, median 163.5, mode 170 (it appears twice).
+
+Two smaller differences between the measures:
+
+- **Adding one value.** The median position shifts by half, and the median moves at most to the next value in the sorted list. The mean moves by an amount that grows with the distance of the new value from the old mean.
+- **Is it a value of the data?** The mode is always a value of the data (or a range, when values are grouped). The median always is for an odd count, but need not be for an even one. The mean need not be for any count.
+
+## Symbols
+
+| Symbol | How to say it |
+| --- | --- |
+| $n$ | "n": how many values the data has |
+| $\frac{n + 1}{2}$ | "n plus one, over two": position of the median in the sorted list, counted from 1 |
+| $p$ | "p": a percentage, as in the p-th percentile |
+| $Q_2$ | "Q two": the second quartile, the same number as the median |
 
 ## What to remember
 
-- Sort first. With an odd count the median is the middle value; with an even count it is the average of the two middle values. Both rules are position $(n + 1) / 2$.
-- The median depends on the order of the values, not their sizes, so moving an extreme value further out leaves it unchanged. Adding a value moves it by half a position.
-- At least half the values are at or below the median and at least half at or above it. It is the 50th percentile and the second quartile, $Q_2$.
-- The median works for ordinal data and above. The mode works at every level, and the mean needs interval or ratio data.
-- For a typical value of data with a few extreme values, report the median. For a total, use the mean. For the most common category or count, use the mode.
+- Sort first. Odd count: the middle value. Even count: average of the two middle values. Both come from position $(n + 1)/2$.
+- The median depends on order, not sizes. With three or more values, moving an extreme value further out leaves it unchanged. Adding a value shifts the position by half.
+- At least half the values at or below it, at least half at or above it. 50th percentile, second quartile $Q_2$.
+- Median: ordinal data and above. Mode: every level. Mean: interval or ratio.
+- Typical value with a few extreme ones: median. A total: mean. Most common category or count: mode.
 
 ## Test yourself
 
-1. Six readings, in the order taken, are 12, 7, 3, 9, 15 and 4. Find the median and the mean.
+1. Six readings in the order taken: 12, 7, 3, 9, 15, 4. What are the median and the mean?
+
 2. Find the error: "The median of 5, 1, 9, 3, 7 is 9, the value in the middle position."
+
 3. Which positions give the median of 25 values, and of 40 values?
-4. For each, say which of the three measures can be used, and which you would report: the blood groups of 50 donors; answers on a five-point scale from strongly disagree to strongly agree; the monthly salaries of a team of 12 that includes its director; daily rainfall in millimetres, used to plan a reservoir's total intake for a month.
-5. Build a set of five values whose median is 10 and whose mean is 20.
+
+4. For each, which of the three measures can be used, and which would you report?
+   - Blood groups of 50 donors.
+   - Answers on a five-point scale, strongly disagree to strongly agree.
+   - Monthly salaries of a team of 12 that includes its director.
+   - Daily rainfall in millimetres, used to plan a reservoir's total intake for a month of 30 days.
+
+5. Build five values with median 10 and mean 20.
+
 6. Draw the seven fund returns as a sorted row of boxes, add a box for a new fund returning 15.0, and mark the middle position. What is the new median?
 
 > **Answers.**
 >
-> 1. Sorted: 3, 4, 7, 9, 12, 15. With $n = 6$ the position is 3.5, so the median is $(7 + 9) / 2 = 8$. The mean is $50 / 6 \approx 8.33$.
-> 2. The list was not sorted. Sorted it is 1, 3, 5, 7, 9, and the median is the 3rd value, 5. The 9 is only the 3rd value of the unsorted list.
-> 3. For 25 values, $(25 + 1) / 2 = 13$: the 13th value. For 40 values, $(40 + 1) / 2 = 20.5$: the average of the 20th and 21st values.
-> 4. Blood groups are nominal, so only the mode can be used. The five-point answers are ordinal: the median and the mode can be used, and the median gives the middle answer. Salaries are ratio data and all three can be found, but the director's salary pulls the mean up, so the median describes a typical salary. Rainfall is ratio data, so all three can be found, the mode from ranges since rainfall is measured. A total for the month needs the mean: 30 times the mean daily rainfall.
-> 5. One answer: 8, 9, 10, 11, 62. The median is the 3rd value, 10, and the mean is $100 / 5 = 20$. Any set works whose middle value is 10 and whose values add to 100; one large value does the pulling.
-> 6. Eight values, sorted: 15.0, 19.0, 20.8, 22.3, 22.4, 24.9, 26.0, 29.9. The position is $(8 + 1) / 2 = 4.5$, between the 4th and 5th boxes, so the median is $(22.3 + 22.4) / 2 = 22.35$. It moved down by half a position from 22.4.
+> 1. Sorted: 3, 4, 7, 9, 12, 15. Position 3.5, median $(7 + 9)/2 = 8$. Mean $50/6 \approx 8.33$.
+>
+> 2. The list is not sorted. Sorted: 1, 3, 5, 7, 9. The median is the 3rd value, which is 5. The number 9 is the 3rd value of the unsorted list only.
+>
+> 3. $(25 + 1)/2 = 13$, the 13th value. $(40 + 1)/2 = 20.5$, the average of the 20th and 21st values.
+>
+> 4. Blood groups are nominal: only the mode. Five-point answers are ordinal: mode and median both work, report the median, the middle answer. Salaries are ratio: all three work, but the director's salary pulls the mean up, so report the median for a typical salary. Rainfall is ratio: all three work, and the mode would come from ranges since rainfall is measured. A total needs the mean: 30 times the mean daily rainfall.
+>
+> 5. One answer: 8, 9, 10, 11, 62. The 3rd value is 10, and $100/5 = 20$. Any five values whose middle value is 10 and whose total is 100 will do. One large value does the pulling.
+>
+> 6. Sorted: 15.0, 19.0, 20.8, 22.3, 22.4, 24.9, 26.0, 29.9. Position 4.5, between the 4th and 5th boxes. $(22.3 + 22.4)/2 = 22.35$. The median dropped from 22.4, because the new value shifted the middle position by half.
 
 ## Figures
 
