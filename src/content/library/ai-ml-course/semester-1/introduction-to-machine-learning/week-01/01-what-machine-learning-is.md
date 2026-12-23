@@ -1,21 +1,26 @@
 ---
-title: "[Draft] What machine learning is"
+title: "What machine learning is"
 date: 2026-10-24
-description: "Machine learning builds a program from examples with known answers instead of rules written by hand. A learning problem is stated by what the system must do, how its results are scored, and the data it learns from."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "What problem machine learning solves, what goes in and what comes out, and the words used for a learning problem and its data."
 ---
 
-Nobody can write down the rules for telling a handwritten 2 from a 7, but there are many examples with the right answer attached. Machine learning is a way of building a program from examples like these instead of writing its rules by hand. It is one part of artificial intelligence, and data science uses it as one of its tools.
+Think about telling a handwritten 2 from a 7. You can do it at a glance, but try writing down every rule that covers every way a person can draw those two digits. You cannot. The strokes vary too much, the exceptions multiply, and nobody has managed to write a set of `if` statements that covers them all. Yet thousands of labelled examples exist: images of digits, each with the right answer attached. Machine learning starts from that gap. When examples are plentiful but the rules are impossible to write by hand, a computer can build a program from the examples instead.
+
+Machine learning is one part of artificial intelligence, and it is used by data science as one of its tools. This post sets out what it does, what vocabulary it uses, and what a person still has to do when the computer is doing the learning.
 
 ## Writing the rules, or learning them
 
-In ordinary programming, a person works out the rules and writes them as code, and the computer runs that code on the data. A school's pass or fail rule shows how this works.
+Suppose a school needs to decide which students pass and which fail, using three exam marks. The results for three students are known; two more need an answer.
 
 ```figure
 marks
-Five students' marks. The results of S1 to S3 are known; S4 and S5 are waiting for theirs.
+Five students with their marks. S1, S2 and S3 have known results. S4 and S5 are the ones to answer.
 ```
 
-The school's rule is this: a student who scores below 35 in any subject fails, and otherwise passes if the average mark is at least 50. A person who knows the rule writes it down:
+The school's rule: a student fails if any single mark is below 35. Otherwise the student passes when the average of the three marks is at least 50.
+
+In ordinary programming, a person who knows the rule writes it as code. Here it is in Java:
 
 ```java
 // Written by a person: the rule is typed in.
@@ -32,170 +37,272 @@ static boolean passes(int[] marks) {
 }
 ```
 
-Every number and every comparison in that method was chosen by a person. It fails S4 for the Physics mark of 33, and S5 for an average of $(41 + 52 + 47) / 3 \approx 46.7$.
+Every number and every comparison in that method was chosen by a person. Running it on S4 gives fail: Physics is 33, which is below 35. Running it on S5 also gives fail: no mark is below 35, but the average is $(41 + 52 + 47) / 3 \approx 46.7$, which is below 50.
 
-In machine learning, nobody types the rule. The computer has to find a rule that produces the known results of S1 to S3, and then apply it to S4 and S5.
+Machine learning takes a different path. Nobody types the rule. The computer receives the marks and known results of S1, S2 and S3, and has to find a rule that produces those results. It then applies that rule to S4 and S5.
 
-Three rows are far too few for this. Before looking at the figure, try two rules on S1 to S3, "pass when the Maths mark is above 50" and "pass when the average is at least 50", and work out what each one says about S4. The figure then compares the average rule with the school's rule.
+### A few rows fit many rules
+
+Three known rows are not much to go on. Consider two simple rules:
+
+- "Pass when the Maths mark is above 50."
+- "Pass when the average of the three marks is at least 50."
+
+Do both fit S1, S2 and S3? S1 has Maths 72 and average 72.3: both rules say pass, matching the known result. S2 has Maths 30 and average 37.7: both say fail, correct again. S3 has Maths 55 and average 54.3: both say pass, also correct. So both rules agree with every known result.
+
+Now look at S4. Maths is 68 (above 50) and the average is 57 (at least 50). Both simple rules pass S4. The school's actual rule fails S4, because Physics 33 is below 35. With only three known examples, there is no way to tell which rule is right.
 
 ```figure
 rules
-Each student placed by average and lowest mark, on axes that start at 30 and 25: triangles passed, squares failed, and the dot, S4, has no result yet. The average rule passes everyone right of the line at 50; the school's rule also needs a lowest mark of 35 or more, above the other line. Below, S6 failed but passes the average rule.
+The average rule compared with the school's rule, on two plots. Each student is placed by its average mark and its lowest mark. Where the two rules disagree is a shaded strip. In the upper plot S4 sits in that strip. In the lower plot a new student S6, who failed, also sits there, ruling out the average rule.
 ```
 
-Both simple rules fit S1 to S3, and both pass S4, which the school's rule fails for its Physics mark. A rule that gets a known row wrong is ruled out, and S6, who scored 85, 30 and 80 and failed, rules out both simple rules. With the records of hundreds of past students, some of them like S6, most wrong rules stop fitting, and the simple rules that still fit are close to the school's. Machine learning needs many examples because the examples are the only place the rule can come from.
+Both plots place each student by average mark (across, starting at 30) and lowest mark (up, starting at 25). A triangle passed, a square failed, and the dot, S4, has no result yet. The average rule passes everyone on or to the right of the line at 50. The school's rule also needs a lowest mark of 35 or more. The shaded strip, right of 50 and below 35, is the only region where these two rules disagree. S4 sits in that strip. The Maths rule is not drawn.
 
-When the rule is known, as it is here, writing it by hand is simpler and exact. Machine learning is for rules that nobody can write down, or that would grow too long or change too fast to keep up by hand, such as reading handwriting or catching spam, and for which examples are plentiful. [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) goes through when it is the right choice.
+The lower plot adds a made-up student, S6, with marks 85, 30 and 80. The average is 65, the lowest mark is 30, and S6 failed. S6 rules out both simple rules: Maths 85 is above 50, and the average 65 is at least 50, so both say pass, but the known result is fail.
+
+A rule that gets a known row wrong is ruled out. This holds when the known results are correct and the answer follows exactly from the marks, as it does here. Real data has mistakes and chance in it; there the aim is few mistakes, not none.
+
+If the school had hundreds of past students, some of them like S6, most wrong rules would stop fitting. The simple rules that still fit would be close to the school's actual rule. That is why many examples are needed: the examples are the only place the rule can come from, and they must be varied. A hundred more students exactly like S1 would rule out nothing new.
+
+### When to write, when to learn
+
+When the rule is known, as it is here, writing it by hand is simpler and exact. The school example only shows the idea. Machine learning fits when two things hold at once:
+
+- Nobody can write the rule down (reading handwriting), or the rule would grow too long or change too fast to maintain by hand (catching spam). [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) covers more examples.
+- Examples with known answers are plentiful.
 
 ## What goes in and what comes out
 
-Ordinary programming and machine learning arrange the same three things (data, a program and output) in two ways. An arrow in the figure means "goes into" or "comes out of".
+The same three things, data, a program and output, appear in both ordinary programming and machine learning. The difference is which ones go in and which one comes out.
 
 ```figure
 inout
-In machine learning the program is what comes out, and that program is the model.
+Two diagrams. In ordinary programming, data and a program go in and output comes out. In machine learning, data and known output go in and a program, the model, comes out.
 ```
 
-The **model** is the program that machine learning produces: the learned rule that turns a new case, such as a student's marks, into an answer, such as pass or fail. It is then run on new data, such as S4 and S5. **Training** is producing the model from the data, and the **learning algorithm** is the procedure that training runs: it searches for a model that gives the known answers for the known examples.
+In ordinary programming, a person writes the program (the rules), feeds it data, and output comes out. In machine learning, the data and the known output (the answers) go in, and a program comes out. That program is the **model**: the learned rule that turns a new case, such as a student's marks, into an answer, such as pass or fail. After training, the model is run on new data like S4 and S5.
 
-"Output" in the lower diagram means the known answers that go with the training data: the Result column. They can be categories, such as pass or fail, which are called class labels, or numbers, such as the price of a used car. "Output" covers both, and [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) calls the two kinds of problem classification and regression.
+**Training** is the process of producing the model from the data. The procedure that training runs is called the **learning algorithm**. It searches for a model whose answers agree with the known answers as closely as it can. The model and the learning algorithm are two different things: the algorithm runs during training, and the model is its result.
 
-The picture is supervised learning, in which every example comes with its answer. In unsupervised learning the data has no answers, and the system finds structure such as groups of similar rows. In reinforcement learning the system acts and receives rewards or penalties, sometimes only at the end, as with a game won or lost. [Three kinds of learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/) compares the three.
+The "output" in the lower diagram is the known answers that come with the training data: here, the Result column. Why call it "output" instead of "class label"? Because output covers both kinds of answer. Categories like pass and fail are called class labels. Numbers like the price of a used car are not. Those are the two kinds of supervised learning problem, [classification and regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/).
+
+The lower diagram is **supervised learning**: every training example comes with its answer. There are [two other kinds](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/04-kinds-of-learning/):
+
+- **Unsupervised learning.** The data has no answers. The system finds structure on its own, such as groups of similar rows.
+- **Reinforcement learning.** The system acts, receives rewards or penalties, and learns from the outcomes. Sometimes the reward comes only at the end, like a game won or lost.
 
 ## What a person still does
 
-If nobody writes the rule, the work moves elsewhere.
+If nobody writes the rule, what is left for a person to do?
 
 ```figure
 work
-A machine learning project, step by step. The computer does step 5, finding the rule; people do the other six, and steps 3 and 6 still mean writing code.
+Seven steps of a machine learning project. The computer does step 5, finding the rule. People do the other six, including preparing the data and checking the results.
 ```
 
-That code loads and cleans the data and measures how well the model does. Step 5 starts from one more line, a call to a library that runs the learning algorithm. The logic of the decision itself is not written by hand. Where a wrong answer is costly, people review the cases the model flags, as a bank checks a flagged card payment with the customer before blocking the card ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)).
+Quite a lot. Of seven steps in a typical project, the computer handles one: finding the rule (step 5). People decide the task, collect and label the data, prepare it, choose the kind of model, check the results, and review flagged cases.
 
-Choosing a model, step 4, means choosing which learning algorithm, and so which kind of model, to use, such as a decision tree: a learned set of nested yes or no questions. Engineers rarely write new learning algorithms. Libraries provide well-tested ones, and the usual work is to pick one, adjust it a little and tune its hyperparameters. A **hyperparameter** is a setting that a person chooses before training, which the learning algorithm does not learn from the data, such as the depth of a decision tree (how many questions it may ask in a row); week 2 returns to them. Inventing a new learning algorithm is research, and this subject teaches the known ones: what each does, what it assumes about the data, and when to choose it.
+Code is still written for steps 3 and 6: loading and cleaning the data, and measuring how well the model does. Step 5 starts from one more line of code, a call to a library that runs the learning algorithm. What is removed is the logic of the decision itself. It is not written by hand.
 
-Machine learning removes the need to write the decision rule by hand. The people who design the system, check it and answer for it are still needed.
+Step 7 matters where a wrong answer is costly. A bank that flags a suspicious card payment checks with the customer before blocking the card, keeping [a person in the loop](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/).
 
-## The textbook definition: task, performance and experience
+Step 4, "choose a model," means choosing the learning algorithm and so the kind of model it will produce. One example is a **decision tree**: a learned set of nested yes-or-no questions, like nested `if` / `else` blocks.
 
-Machine learning is usually defined in one of three ways:
+Engineers rarely write new learning algorithms. Libraries have well-tested ones. The usual work is to pick one, adjust it, and tune its **hyperparameters**: settings a person chooses before training, not learned from the data by the learning algorithm. An example is the greatest depth of a decision tree, how many questions it may ask in a row. [Hyperparameters and how they are tuned](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/) are covered in a later post.
+
+Inventing a new learning algorithm is research. This subject teaches known ones: what each does, what it assumes about the data, and when to choose it.
+
+What was removed is writing the decision rule by hand. What was not removed is the people who design the system, check it, and answer for it.
+
+## The definition: task, performance, experience
+
+Three usual definitions of machine learning:
 
 1. The science (and art) of programming computers so that they can learn from data.
 2. The field of study that gives computers the ability to learn without being explicitly programmed.
 3. Algorithms that improve their performance P at some task T with experience E.
 
-The first two restate the picture of what goes in and what comes out. The third, the engineering definition, is the most useful, because it names three things that every learning problem must have: the **task** T, what the system must do; the **performance measure** P, how its results are scored, as a number that can be computed; and the **experience** E, the data it learns from.
+The first two say the same thing as the in-and-out picture. The third, the engineering definition, is the most useful because it names three things every learning problem must have:
+
+- **Task** (T): what the system must do.
+- **Performance measure** (P): how the results are scored, a number that can be computed.
+- **Experience** (E): the data the system learns from.
 
 ```figure
 tpe
-The student problem stated by its three parts. Arrows show what goes in and what comes out: the model is learned from past students (E), then given a new student (T). P is measured on 200 past students kept apart from the ones it learned from.
+The student problem broken into T, P and E. T: a new student goes in, pass or fail comes out. P: 184 out of 200 kept-apart students answered correctly, 92 percent. E: the model is learned from a table of past students.
 ```
 
-A learning problem is well defined when all three are stated; if one cannot be stated, the problem is not ready to work on. P has to be fixed early, because "the system has improved" means "this number has got better". A share right can mislead when one answer is rare, as [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) shows. Four more problems, stated the same way:
+For the student problem: T is predicting pass or fail for a new student. P is the share of correct answers on 200 past students kept apart from those the model learned from, here $184 / 200 = 0.92$, or 92 percent. (Those are made-up numbers.) E is the table of past students with their marks and results.
+
+Why "kept apart"? P should say how the model does on students it has never seen. If you test on the same rows you trained on, a model that memorised the answers would score perfectly and could still do badly on anyone new.
+
+A well-defined learning problem has all three stated. If any one of them cannot be stated, the problem is not ready to work on. P is fixed early: "the system has improved" means "this number has got better."
+
+The share right can mislead when one answer is rare. If 3 customers in 100 cancel a subscription, a model that always predicts "nobody cancels" is right 97 times in 100 yet finds none of the cancellations. [What goes wrong with a misleading score](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) is worth reading before choosing P.
+
+Here are four more learning problems, each with T, P and E:
 
 | Task (T) | Score (P) | Data (E) |
 | --- | --- | --- |
-| Read words written by hand | Share of words right | Word images labelled by people |
+| Read handwritten words | Share of words right | Word images labelled by people |
 | Sort spam from other email | Share of emails right | Emails, some labelled by people |
 | Play checkers | Share of games won | Games against itself |
 | Drive a four-lane highway by camera | Average distance before an error, judged by a person | Camera images and a person's steering |
 
-Even a person cannot read some handwriting with certainty (a badly written 2 can look like a 7), so P does not reach 100 percent; the aim is to make it as high as possible on words the system has never seen. Data labelled by people, like these images, is called **annotated data**. Labelling takes people's time, so data is often only partly labelled, like the spam emails.
+Handwriting recognition: some words are not readable with certainty even by a person, because a badly written 2 looks like a 7. P is not expected to reach 100 percent. The aim is to make P as high as possible on words never seen in training.
 
-Nobody labels the checkers moves: the wins and losses tell the program which play was good. So experience can be a record of what the system did and how it turned out, which is reinforcement learning. The driving system is scored on the distance it drives before an error but learns from a person's steering. That is allowed: P describes what is wanted, safe driving, and E is the data that could be recorded.
+**Annotated data** is data labelled by people, like the word images. Labelling takes people's time, so data is often only partly labelled, like the spam emails.
 
-Data is called experience because it is a record of past cases, which the system uses to answer new ones. More data, or better data, should give a better score. If the score never rises as data is added, the system is not learning.
+Checkers: nobody labels the moves. Wins and losses tell which play was good. The experience is a record of what the system did and how it turned out. That is reinforcement learning.
+
+Driving: the score is about safe driving (distance before an error), and the experience is a person's steering on camera images. P and E can be about different things. P says what is wanted; E is the data that could be recorded.
+
+The word "experience" comes from this idea: a record of past cases, used to answer new ones. More data, or better data, should give a better P. If P stays no better than guessing however much data is added, the system is not learning. If P rose at first and then levelled off, that is a different case: the system did learn, and has got most of what this data and this kind of model can give.
 
 ## Machine learning, AI and data science
 
 ```figure
 fields
-Machine learning lies inside artificial intelligence. Data science overlaps both, and part of it lies outside them.
+Machine learning inside the larger box of artificial intelligence, with data science as a dashed box that overlaps both and extends outside. Examples in each region: route search in AI only, spam filter in machine learning, who cancels in the overlap of machine learning and data science, sales report in data science only.
 ```
 
-**Artificial intelligence** (AI) is the wider field of making computers do things that need intelligence when people do them, such as reasoning, planning, understanding speech and recognising faces. Some AI learns nothing from data: finding the shortest route on a road map is a search problem, a classic part of AI. **Machine learning** is the part of AI in which the behaviour is learned from data instead of written by hand, as in a spam filter, a "customers who bought this also bought" list, or the check that flags a suspicious card payment. **Data science** is getting useful knowledge from data: collecting it, cleaning it, analysing it with statistics, showing it in charts, and using what is found to make decisions. A model that predicts which customers will cancel a subscription is data science using machine learning; a weekly report of sales by region is data science without it.
+**Artificial intelligence** (AI) is the wider field: computers doing things that need intelligence when people do them, such as reasoning, planning, understanding speech and recognising faces. Some AI learns nothing from data. Finding the shortest route on a road map is a search problem, a classic part of AI.
 
-Voice assistants and chatbots are AI systems with machine learning inside them: the parts that recognise speech and produce replies are learned from data.
+**Machine learning** is the part of AI where behaviour is learned from data, not written by hand. A spam filter, "customers who bought this also bought," and the check that flags a suspicious card payment are all machine learning.
+
+**Data science** is getting useful knowledge from data: collecting, cleaning, analysing with statistics and charts, and using the findings to decide. A model predicting which customers will cancel a subscription is data science using machine learning. A weekly report of sales by region is data science without it.
+
+Voice assistants and chatbots are AI systems with machine learning inside. The parts that recognise speech and produce replies are learned from data.
 
 ## Rows, columns and the answer column
 
-The data for a learning problem in this subject is a table, and different books use different names for its parts.
+Data for a learning problem in this subject comes as a table. Books use different names for the same parts.
 
 ```figure
 dataset
-The student table with its parts named. Each row is a sample, S4 and S5 too, though their results are not known yet; the mark columns are features, and the Result column is the label.
+The student table with its parts named. The three mark columns are the features, X. The Result column is the label, Y. One row is outlined as a sample. The Student column only names the row.
 ```
 
-- A row, one recorded case, is a **sample**, a **record** or an **observation**. The student table has five samples.
-- A column, one thing recorded about every case, is a **feature** or an **attribute**. The features together are often called the $X$ variables.
-- The column the model is trained to give is the **label** or the **target**, the $Y$ variable. It is the answer the model must give for a new row, and it depends on the features.
+A row is one recorded case: a **sample** (also called a record, an observation, or an example). The student table has five samples.
 
-A label whose values are categories, such as pass and fail, is a **class label**. Labels trusted to be correct, usually because experts produced them, are the **gold standard**, and labels that people added to raw data, as with the handwriting images, are **annotations**. In formulas, $x$ usually stands for the features of one row and $y$ for its label. In database terms, a sample is a record and a feature is a field. The Student column is none of these: it only names the row, and a model can learn nothing from it about who passes.
+A column is one thing recorded about every case: a **feature** (also called an attribute). The features together are the $X$ variables. If you have worked with databases, a sample is a record and a feature is a field.
 
-Real data seldom arrives with an answer column marked. The person working on the problem picks it to suit the question: [Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) shows a table of used cars in which the price is the label for one question and the brand for another. If no column can serve as the answer, the problem calls for unsupervised learning. Week 2 adds more names for rows and columns.
+The column the model is trained to give is the **label** (also called the target): the $Y$ variable. It is the answer for a new row, and it is expected to depend on the features. If it does not, there is nothing to learn from them.
+
+A **class label** is a label whose values are categories, like pass and fail. A **gold standard** is a set of labels trusted to be correct, usually because experts produced them. **Annotations** are labels people added to raw data, as with the word images.
+
+In formulas, $x$ usually stands for the features of one row and $y$ for its label.
+
+The Student column is none of these. It only names the row, like a primary key in a database. A model learns nothing from it about who passes.
+
+Real data seldom has its answer column marked. The person working on the problem picks it, to suit the question being asked. A table of used cars: price is the label for one question, brand for another. [Classification and regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) discusses how the choice of label determines the kind of problem.
+
+If no column can serve as the answer, either add labels or use unsupervised learning. [More names for rows and columns](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) appear in a later post.
 
 ## What this subject covers
 
-This subject works with **structured data**: data that fits a table with a fixed set of columns, in which every row is the same kind of record. A shop's sales can be put in this form, one row per transaction (one customer's basket).
+**Structured data** fits a table with a fixed set of columns, where every row is the same kind of record. This subject works with structured data.
 
 ```figure
 basket
-A till records each basket as a list of any length. Written with one column per item, holding 1 if the item was bought and 0 if not, every basket has the same columns.
+How shop sales become structured data. Three baskets of different lengths become a table with one row per basket and one column per item, using 1 for bought and 0 for not bought. Every row has the same columns.
 ```
 
-Text, images, sound and video are **unstructured data**, with no fixed set of columns: an email can have any number of words, and what a photo shows depends on how its pixels are arranged. Week 2 turns some of them into tables.
+Here T1, T2 and T3 are transactions, one customer's basket each. They have nothing to do with the task T.
 
-The data is also assumed to be **IID**, short for independent and identically distributed. The rows do not depend on one another, and every row, including the new ones the model meets after training, comes from the same distribution (the same random process, with the same chances for each possible value). A score measured on rows kept apart from training says how the model will do on new rows only if the new rows come from the same distribution, so the score can be trusted only when this holds. Week 2 explains it properly.
+**Unstructured data** has no fixed set of columns. Text, images, sound and video are unstructured: an email can have any number of words, and what a photo shows depends on how its pixels are arranged. Some unstructured data can be [turned into tables](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).
 
-Later subjects cover unstructured data; time series and other sequence data, where the order of the rows carries meaning, as in a share price recorded day by day; and deep learning, which is learning with neural networks (models built from many layers of simple, connected units) and is behind most current image and language systems. Language translation is machine learning, by neural networks trained on sentences paired with their translations, but it works on text, so it belongs there.
+The data is assumed to be **IID**: independent and identically distributed ([the full meaning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)).
+
+- **Independent** means the rows do not depend on one another.
+- **Identically distributed** means every row, including the new ones met after training, comes from the same distribution: the same random process, the same chances for each possible value.
+
+Why IID matters: the score measured on rows kept apart from training says how the model will do on new rows only if the new rows come from the same distribution.
+
+Left to other subjects: unstructured data; time series and other sequence data, where the order of the rows carries meaning (a share price day by day); and [deep learning](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/), which is learning with neural networks, models of many layers of simple connected units, behind most current image and language systems.
+
+Is language translation machine learning? Yes. Neural networks are trained on sentences paired with their translations. It works on text, so it falls outside this subject.
 
 ## Why know what happens inside a model
 
-A few lines of library code are enough to train and test a model without knowing what the learning algorithm does. That is where poor decisions come from: a learning algorithm that does not suit the data, settings left at their defaults, and then the data blamed for the poor results.
+A few lines of library code can train and test a model with no understanding of what the learning algorithm does. Poor decisions come from there: an algorithm that does not suit the data, settings left at their defaults, then the data blamed.
 
-Often the data is fine but has not been prepared. Preparing it means cleaning it (fixing or removing missing and wrong values), putting it into the form the learning algorithm expects, and picking out the features that carry the information. Some learning algorithms also assume that the data has a particular shape.
+Often the data is fine, only not prepared. Preparing it means:
+
+- **Cleaning**: fixing or removing missing and wrong values.
+- Putting it into the form the learning algorithm expects.
+- Picking out the features that carry the information.
+
+Some learning algorithms also assume a particular shape of data.
 
 ```figure
 shape
-A normal distribution is the bell-shaped curve: most values sit near the average and fewer lie far from it. Data such as incomes has a lopsided shape instead.
+Two curves showing how often each value comes up. The upper curve is a normal distribution, bell-shaped and symmetric. The lower curve is lopsided like incomes, with a peak at the low end and a long tail to the right.
 ```
 
-If an algorithm assumes that each feature follows a normal distribution and the data does not, the data has to be transformed first, or another algorithm chosen. [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) shows what goes wrong when nobody looks at the data before training.
+The upper curve is a **normal distribution**: bell-shaped, symmetric, most values near the average, few far from it. The lower curve is lopsided, [skewed](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-01/05-skewed-and-symmetric-distributions/), with a peak at the low end and a long tail of large values. If an algorithm assumes each feature is normal and the data is not, the choices are to transform the data first or to choose another algorithm.
+
+[What goes wrong when nobody looks at the data before training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) is a topic of its own.
 
 ```figure
 order
-Preparing the data takes most of the time on a machine learning project, far more than training. The lecturer put it at 60 to 70 percent, so the end of that part is drawn fainter.
+One bar for the whole time of a project. Preparing the data fills 60 to 70 percent of it, drawn fainter near the edge because the boundary is not exact.
 ```
 
-The order of work is to understand and prepare the data, choose the features, and then choose the learning algorithm that suits them. Knowing what each algorithm does inside, what it assumes and where it fails is what makes that last choice possible. It is like choosing between a hash map and a sorted tree: both store keys, and knowing how each works inside tells you which one suits a workload full of range queries.
+Preparing the data fills most of a project's time: a rough 60 to 70 percent, varying from one project to the next. That is far more than training takes. The order of work is: understand and prepare the data, choose the features, then choose the learning algorithm that suits them.
+
+Knowing what each algorithm does inside, what it assumes and where it fails, makes that last choice possible. The comparison is familiar: a hash map and a sorted tree both store keys. Knowing how each one works tells you which suits many range queries: the sorted tree, because its keys are in order.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| T | "T": the task, what the system must do |
+| P | "P": the performance measure, how results are scored |
+| E | "E": the experience, the data it learns from |
+| $X$ | "capital X": the features, all of them together |
+| $Y$ | "capital Y": the label column |
+| $x$ | "x": the features of one row |
+| $y$ | "y": the label of one row |
 
 ## What to remember
 
-- In ordinary programming, data and a program go in and output comes out. In machine learning, data and the known output go in, and a program, the model, comes out.
-- A few rows fit many rules; many rows narrow them down. When the rule is known, write it by hand.
-- A learning problem is stated by its task T, its performance measure P and its experience E.
-- A row is a sample, a column is a feature ($X$), and the answer column is the label ($Y$).
-- Machine learning is part of AI, and data science overlaps both. This subject works on structured data in tables, assumed to be IID.
-- People still prepare the data, choose the algorithm, check the results and answer for the system.
+- Ordinary programming: data and a program in, output out. Machine learning: data and known output in, a program out. That program is the model.
+- A few rows fit many rules. Many varied rows narrow them down. If the rule is known, write it by hand.
+- A learning problem is stated by its task T, performance measure P, and experience E.
+- Row = sample. Column = feature ($X$). Answer column = label ($Y$).
+- Machine learning is part of AI. Data science overlaps both. This subject covers structured data in tables, assumed IID.
+- People still prepare the data, choose the algorithm, check the results, and answer for the system.
 
 ## Test yourself
 
-1. A program converts temperatures from Celsius to Fahrenheit. Should it be built with machine learning?
-2. Another known student, S7, scored 45, 70 and 80 and passed. Which of the three rules (the Maths rule, the average rule and the school's rule) does S7 rule out?
-3. State the task, the performance measure and the experience for a system that predicts tomorrow's rainfall in a city.
-4. A bank's table of past loans has these columns: application number, monthly income, age, number of existing loans, and whether the loan was repaid. A model is to predict repayment for new applications. Which parts are the samples, the features and the label, and which column is none of them?
-5. Place each of these in the figure of AI, machine learning and data science: a weekly report of sales by region, a model that predicts which customers will cancel, and a program that finds the shortest route on a map.
-6. Draw from memory what goes in and what comes out, for ordinary programming and for machine learning, and mark the model.
+1. You need a program that converts Celsius to Fahrenheit. Would you build it with machine learning?
+
+2. Another known student, S7, has marks 45, 70, 80 and passed. Which of the three rules (the Maths rule, the average rule, the school's rule) does S7 rule out?
+
+3. State T, P and E for predicting tomorrow's rainfall in a city.
+
+4. A bank has a table of past loans with these columns: application number, monthly income, age, number of existing loans, and whether the loan was repaid. You want a model to predict repayment for new applications. What are the samples, the features and the label? Which column is none of those?
+
+5. Place each of these in the right region of the three-fields figure: a weekly report of sales by region; a model predicting which customers will cancel; a program finding the shortest route on a map.
+
+6. Draw from memory what goes in and what comes out, for ordinary programming and for machine learning. Mark the model.
 
 > **Answers.**
 >
-> 1. No. The rule is known exactly, $F = 1.8\,C + 32$, so it should be written by hand. Learning it from examples would cost more and could only add errors.
-> 2. Only the Maths rule: it fails S7 for a Maths mark of 45, but S7 passed. The average rule (average 65) and the school's rule (lowest mark 45) both pass S7.
-> 3. T: predict tomorrow's rainfall in millimetres. P: how far the prediction is from the actual rainfall, on average over many days, ignoring whether it was too high or too low; a percentage correct does not fit, because a number is rarely exactly right. E: weather records from past years, each day with the rainfall that followed.
-> 4. Each row, one past loan, is a sample. Monthly income, age and number of existing loans are features. Whether the loan was repaid is the label, a class label since its values are yes and no. The application number only names the row.
-> 5. The sales report is data science outside the other two. The cancellation model is where data science overlaps machine learning. The route finder is AI outside machine learning: it learns nothing from data.
-> 6. Ordinary programming: data and a program go into the computer, and output comes out. Machine learning: data and the known output go in, and a program, the model, comes out.
+> 1. No. The rule is known exactly: $F = 1.8\,C + 32$ ($C$: degrees Celsius, $F$: degrees Fahrenheit). Write it by hand. Learning it from examples costs more and can only add errors.
+>
+> 2. Only the Maths rule. S7 has Maths 45, which is not above 50, so the Maths rule says fail, but S7 passed. The average rule gives $(45 + 70 + 80) / 3 = 65$, which is at least 50: pass. The school's rule: lowest mark is 45 (not below 35), average is 65 (at least 50): pass. Both match, so neither is ruled out.
+>
+> 3. T: predict tomorrow's rainfall in millimetres. P: how far predictions are from the actual rainfall, averaged over many days, ignoring whether predictions are too high or too low. (Percentage correct does not fit: a predicted number is rarely exactly right.) E: weather records of past years, each day paired with the rainfall of the day after.
+>
+> 4. Each row is one past loan: a sample. Features: monthly income, age, number of existing loans. Label: whether repaid, a class label with values yes and no. Application number only names the row; it is none of those.
+>
+> 5. The sales report is data science, outside the other two. The cancellation model is in the overlap of data science and machine learning. The route finder is AI, outside machine learning: it learns nothing from data.
+>
+> 6. Ordinary programming: data and a program go in, output comes out. Machine learning: data and known output go in, a program comes out. That program is the model.
 
 ## Figures
 
