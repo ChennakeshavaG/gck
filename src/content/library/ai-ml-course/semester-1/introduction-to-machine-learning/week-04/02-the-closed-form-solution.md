@@ -1,85 +1,140 @@
 ---
-title: "[Draft] The closed form solution: the best line from one formula"
+title: "The closed form solution: the best line from one formula"
 date: 2026-11-21
-description: "With the data written as a matrix X and a vector y, one formula gives the parameters of the best line, with no search. It needs a matrix that can be inverted, and it becomes slow when the data has many features."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The normal equation solves linear regression exactly, in one calculation, using matrix products and an inverse."
 ---
 
-Training a linear regression means estimating the parameters $\theta$ that make the cost $J(\theta)$ as small as possible, and at the lowest point of the cost its slope is zero ([Finding the lowest point](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/)). For linear regression the equation "the slope of $J$ is zero" can be solved exactly. The result is a **closed form solution**: a formula that gives the parameters in a fixed number of operations, with no starting guess and no search.
+Training a linear regression means finding the parameters $\theta$ that give the lowest [cost $J(\theta)$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/): half the mean squared gap between prediction and true value. One way to find them is to [step downhill repeatedly](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/), adjusting the parameters a little at a time. This post is about the other way: a formula that gives the answer directly.
 
-The example is the five deliveries of that post: the distance in kilometres, $x$, and the time taken in minutes, $y$.
+The idea is straightforward. At the [lowest point of the cost curve, the slope is zero](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/). For linear regression with squared errors, "slope of $J$ is zero" can be solved exactly, by algebra. The result is called the **closed form solution**: a formula giving the parameters in a fixed number of operations, with no starting guess and no search. It uses matrix products and one inverse.
 
-## The idea: set the slope of the cost to zero and solve
+The running example throughout is [the same five deliveries](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) from the earlier post: $x$ is distance in km, $y$ is time in minutes.
+
+| km | min |
+| --- | --- |
+| 1 | 4 |
+| 2 | 3 |
+| 3 | 7 |
+| 4 | 11 |
+| 5 | 10 |
+
+## Setting the slope to zero
+
+Start with one parameter. Every line through the point (3, 7), the mean distance and mean time, can be written in terms of the slope $\theta_1$ alone. The cost, [worked out in the earlier post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/), is the curve $J(\theta_1) = (\theta_1 - 2)^2 + 1$. Its slope is $2(\theta_1 - 2)$. Set that to zero:
+
+$$
+2(\theta_1 - 2) = 0, \quad \theta_1 = 2
+$$
+
+One equation, one unknown, no search.
 
 ```figure
 flat
-The cost of the lines through (3, 7), against the line's slope. At the lowest point the tangent is flat.
+Cost plotted against the line's slope, with the flat tangent at slope 2 and cost 1.
 ```
 
-For the lines through $(3, 7)$, the mean distance and the mean time, that post works out the cost as $J(\theta_1) = (\theta_1 - 2)^2 + 1$, and the slope of that curve is $2(\theta_1 - 2)$. Setting the slope to zero gives one equation with one unknown, $2(\theta_1 - 2) = 0$, so $\theta_1 = 2$.
+A full line has two parameters: an intercept $\theta_0$ and a slope $\theta_1$. The cost has a [slope in each parameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/). Both must be zero at the same time, giving two equations in two unknowns. With $d$ features there are $d + 1$ parameters, hence $d + 1$ equations. Matrices let us write and solve them all together.
 
-A line has two parameters, the intercept $\theta_0$ and the slope $\theta_1$. The cost has a slope in each, and both must be zero: two equations, two unknowns. With $d$ features there are $d + 1$ of each, and matrices write and solve them all together. A point of zero slope is the minimum here, never a maximum, because the cost of linear regression is convex ([The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)).
+Could a zero slope also be a maximum? Not here. The cost $J$ is [convex](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) for any data, so any point where the slope is zero is guaranteed to be the minimum. (The [full derivation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/11-the-closed-form-derived-in-full/) includes the proof.)
 
 ## The data as a matrix and a vector
 
+A [matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) is a grid of numbers. Its size is written rows times columns: 5 rows and 2 columns is $5 \times 2$. A **vector** is a matrix with one column.
+
+To set up the formula, split the data into two pieces.
+
+The times go into the vector $y$, one entry per delivery: size $5 \times 1$. For $n$ rows in general, $y$ is $n \times 1$.
+
+The features go into $X$, the **design matrix**: one row per delivery, one column per feature. Distance alone would make $X$ five rows by one column, but it gets a second column of ones (explained in the next section).
+
+Any table splits this way. Consider $n$ students with hours studied (5, 8, 20, ...) and CGPA, a grade average (5, 7.5, 8, ...). Which is the [independent variable](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)? Hours studied: it goes into $X$. CGPA depends on the hours: it is the [dependent variable](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), and goes into $y$.
+
 ```figure
 data
-Each delivery is one dot, one row of X and one entry of y. The fourth delivery, 4 km in 11 minutes, is marked in all three.
+The five deliveries as dots, alongside the matrix X and the vector y, with the fourth delivery marked in all three.
 ```
 
-A **matrix** is a grid of numbers. Its size is written rows × columns, so a matrix with 5 rows and 2 columns is 5 × 2. A matrix with one column is a **vector**.
+The figure already shows a column labelled x0, filled with ones. That column is the subject of the next section.
 
-The times go into the vector $y$, one entry per delivery: 5 × 1, or $n \times 1$ for $n$ rows. The features go into the matrix $X$, called the **design matrix**, with one row per delivery and one column per feature. With the distance alone, $X$ would be $n \times 1$; the second column, $x_0$, is explained next. Any table splits this way: for $n$ students, the hours studied (5, 8, 20 and so on) are the independent variable and fill $X$, and the CGPA (5, 7.5, 8 and so on) is the dependent variable, which depends on the hours, and fills $y$.
+## The column of ones
 
-## The column of ones for $x_0$
+The [hypothesis](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) for one feature is $\hat{y} = \theta_0 + \theta_1 x$. This is a weighted sum of the inputs, but $\theta_0$ multiplies nothing. The fix is a feature [$x_0$ equal to 1](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) in every row. Then $\theta_0 \times 1 = \theta_0$, and the prediction is unchanged.
 
-```figure
-product
-X times θ. Each row of X meets the column θ and gives one prediction. Row 4, which holds 1 and 4, gives θ0 + 4θ1.
-```
+With this column in place, $X$ is $n \times 2$ and the parameter vector $\theta$ is $2 \times 1$, with entries $\theta_0$ and $\theta_1$.
 
-The hypothesis for one feature is $\hat{y} = \theta_0 + \theta_1 x$, a weighted sum of the inputs in which $\theta_0$ has nothing to multiply. Giving it a feature $x_0$ that is 1 in every row fixes that ([Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). So $X$ is $n \times 2$, and the parameters form the vector $\theta$ of size 2 × 1.
+### The matrix product
 
-A matrix product works row by column. Each entry of $AB$ is the dot product of a row of $A$ with a column of $B$: multiply pair by pair, then add. So $A$ must have as many columns as $B$ has rows, and an $n \times m$ matrix times an $m \times p$ matrix is $n \times p$:
+Quick reminder: the entry of a [matrix product](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $AB$ is a row of $A$ paired with a column of $B$, multiplied element by element and added (a [dot product](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/)). For $AB$ to work, $A$ needs as many columns as $B$ has rows. An $n \times m$ matrix times an $m \times p$ matrix gives an $n \times p$ result: the inner sizes match, the outer sizes stay.
 
 $$
 \begin{aligned}
-\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} \begin{bmatrix} 5 \\ 6 \end{bmatrix} &= \begin{bmatrix} 1 \times 5 + 2 \times 6 \\ 3 \times 5 + 4 \times 6 \end{bmatrix} \\
+&\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}
+\begin{bmatrix} 5 \\ 6 \end{bmatrix} \\
+&= \begin{bmatrix}
+1 \times 5 + 2 \times 6 \\
+3 \times 5 + 4 \times 6
+\end{bmatrix} \\
 &= \begin{bmatrix} 17 \\ 39 \end{bmatrix}
 \end{aligned}
 $$
 
-$X$ is 5 × 2 and $\theta$ is 2 × 1, so $X\theta$ is 5 × 1, the size of $y$, with one prediction per delivery:
+Now apply this to the deliveries. $X$ is $5 \times 2$ and $\theta$ is $2 \times 1$, so the product is $5 \times 1$, the same size as $y$. It gives one prediction per delivery:
 
 $$
 \hat{y} = X\theta
 $$
 
-Row $i$ alone gives the single prediction $\theta^T x^{(i)}$. Writing all the rows as one product is called vectorization. The equations are shorter and the code is faster: a matrix library runs the product in native code instead of a loop over rows and features.
+Row 4 of $X$ is (1, 4). Its product with $\theta$ gives $\theta_0 + 4\theta_1$, the prediction for 4 km. For a single row $i$ written as a column $x^{(i)}$, the prediction is [$\theta^T x^{(i)}$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), a single number.
 
-## From one feature to $d$ features
+```figure
+product
+X times theta giving one prediction per row, with row 4 marked and the matching inner sizes shown.
+```
+
+Writing all predictions as one matrix product, instead of looping over rows and features, is called **vectorization**. It makes equations shorter and code faster: a matrix library runs the product in optimised native code, with no Java or Python loop over rows and features.
+
+## From one feature to many
+
+Real data has many features, so $X$ grows wide. It has the column $x_0$ of ones, then $d$ feature columns, each with its own $\theta$. The sizes are:
+
+- $X$: $n \times (d + 1)$
+- $\theta$: $(d + 1) \times 1$
+- $X\theta$: $n \times 1$
+
+(You will often see these written loosely as $n \times d$ and $d \times 1$, with the ones column left unsaid.)
+
+Written entry by entry, the prediction for row $i$ is:
+
+$$
+h_\theta(x^{(i)})
+= \sum_{j=0}^{d} \theta_j x_j^{(i)}
+$$
+
+Here $h_\theta(x^{(i)})$ is the prediction for row $i$, the same as entry $i$ of $\hat{y}$. The index $j$ runs over the columns, the independent variables: for the students example, that might be hours studied in the library, classes attended, assignments solved. The raised $(i)$ runs over rows, the observations: one student each. It is an index, not a power.
 
 ```figure
 sizes
-The shapes for n rows and d features. X is n by (d + 1), θ is (d + 1) by 1, and their product has one entry per row.
+The wide block X, the short column theta, and the tall column y-hat, with row i and column j marked.
 ```
-
-Real data has many features, so $X$ grows wide: the column $x_0$ and then $d$ feature columns, each with its own $\theta$. So $\theta$ is $(d + 1) \times 1$ and $X$ is $n \times (d + 1)$. (The sizes are often written loosely as $n \times d$ and $d \times 1$.) Entry by entry, the model is
-
-$$
-h_\theta(x^{(i)}) = \sum_{j=0}^{d} \theta_j x_j^{(i)}
-$$
-
-Here $j$ runs over the columns, the independent variables: for students, the hours studied in the library, the classes attended, the assignments solved. The raised $(i)$ runs over the rows, the observations: one student each.
 
 ## A tiny example: three rows, two unknowns
 
-Three rows have $x_1$ of 5, 3 and 2 and $y$ of 6, 8 and 9. $X$ and $y$ are known and $\theta$ is not:
+Before bringing in the cost function, it helps to see what happens when you try to solve $X\theta = y$ directly. Take three rows with $x_1$ of 5, 3, 2 and $y$ of 6, 8, 9. The matrix $X$ and the vector $y$ are known; $\theta$ is not. There are two parameters, because one feature plus the intercept gives two columns.
 
 $$
-\begin{bmatrix} 1 & 5 \\ 1 & 3 \\ 1 & 2 \end{bmatrix} \begin{bmatrix} \theta_0 \\ \theta_1 \end{bmatrix} = \begin{bmatrix} 6 \\ 8 \\ 9 \end{bmatrix}
+\begin{bmatrix}
+1 & 5 \\ 1 & 3 \\ 1 & 2
+\end{bmatrix}
+\begin{bmatrix}
+\theta_0 \\ \theta_1
+\end{bmatrix}
+= \begin{bmatrix}
+6 \\ 8 \\ 9
+\end{bmatrix}
 $$
 
-Multiplying out gives one equation per row:
+Multiplied out, this is one equation per row:
 
 $$
 \begin{aligned}
@@ -89,110 +144,179 @@ $$
 \end{aligned}
 $$
 
-The first minus the second is $2\theta_1 = -2$, so $\theta_1 = -1$ and $\theta_0 = 11$. The third equation agrees, $11 - 2 = 9$, because these three points lie on one line.
+Subtract the second from the first to remove $\theta_0$: $2\theta_1 = -2$, so $\theta_1 = -1$. Then $\theta_0 = 6 + 5 = 11$. The third equation, not used yet, agrees: $11 - 2 = 9$. That only works because these three points happen to lie on one line.
 
-More equations than unknowns usually contradict each other. The five deliveries do not lie on one line, so no $\theta$ satisfies all five of their equations. The best $\theta$ is then the one with the lowest cost.
+Usually, when there are more equations than unknowns, the equations contradict each other. The five deliveries do not lie on one line, so no $\theta$ satisfies all five equations at once. The aim, then, is the $\theta$ with the lowest cost, in place of an exact solution.
 
 ## The cost in matrix form
 
+The cost function is:
+
+$$
+J(\theta) = \frac{1}{2n}
+\sum_{i=1}^{n}
+\bigl( h_\theta(x^{(i)}) - y^{(i)} \bigr)^2
+$$
+
+The vector $X\theta - y$ holds the gap of every row: prediction minus actual. This is the residual (actual minus prediction, [as defined earlier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/)) with its sign turned. Since squaring removes the difference, the cost comes out the same either way. The post on [the lowest point](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/) takes the gap as actual minus prediction; this one takes prediction minus actual, to match the order in $X\theta - y$.
+
+The sum of squared gaps equals the gap vector's dot product with itself. A dot product can be written as a matrix product: a row times a column. To turn one copy of the gap vector into a row, take its **transpose**. The transpose $A^T$ swaps rows and columns:
+
+$$
+\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}^T
+= \begin{bmatrix} 1 & 3 \\ 2 & 4 \end{bmatrix}
+$$
+
+The transpose of a column is a row, so:
+
+$$
+J(\theta) = \frac{1}{2n}
+(X\theta - y)^T (X\theta - y)
+$$
+
+The sizes confirm this works: $1 \times n$ times $n \times 1$ gives $1 \times 1$, a single number.
+
+To see it concretely, take the flat line that predicts 7 minutes for every delivery. Its gaps are 3, 4, 0, $-4$, $-3$, and their squares 9, 16, 0, 16, 9 add up to 50. So $J = 50 / (2 \times 5) = 5$.
+
 ```figure
 cost
-The flat line at 7 minutes. Its gaps, each multiplied by itself and added, come to 50, so its cost is 5.
+The flat line's gaps, their squares, and the cost J equal to 5.
 ```
 
-The cost is $J(\theta) = \frac{1}{2n} \sum_{i=1}^{n} (h_\theta(x^{(i)}) - y^{(i)})^2$. The vector $X\theta - y$ holds the gap of every row, the prediction minus the actual value: the residual with its sign turned, which squaring removes.
+## The formula, step by step
 
-The sum of the squared gaps is the dot product of the gap vector with itself, and a dot product is a row times a column. The **transpose** $A^T$ of a matrix turns its rows into columns:
+The [full derivation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/11-the-closed-form-derived-in-full/), with every line of algebra and its reason, is in a separate post. What follows here are the main steps.
 
-$$
-\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}^T = \begin{bmatrix} 1 & 3 \\ 2 & 4 \end{bmatrix}
-$$
+### Step 1: multiply out the brackets
 
-The transpose of a column vector is a row. So
+Move $2n$ to the left to keep it out of the way:
 
 $$
-J(\theta) = \frac{1}{2n} (X\theta - y)^T (X\theta - y)
+\begin{aligned}
+2n\, J(\theta)
+&= (X\theta - y)^T (X\theta - y) \\
+&= \theta^T X^T X \theta - y^T X \theta \\
+&\quad - \theta^T X^T y + y^T y \\
+&= \theta^T X^T X \theta \\
+&\quad - 2\theta^T X^T y \\
+&\quad + y^T y
+\end{aligned}
 $$
 
-The row is $1 \times n$ and the column $n \times 1$, so their product is 1 × 1, a single number.
+The rule used is $(AB)^T = B^T A^T$: the order reverses. So $(X\theta)^T = \theta^T X^T$. After that, the expansion works like $(a - b)(a - b)$. The two middle terms, $y^T X\theta$ and $\theta^T X^T y$, are each $1 \times 1$, and each is the transpose of the other. A single number is its own transpose, so the two terms are equal and merge into $2\theta^T X^T y$.
 
-## The formula $\theta = (X^T X)^{-1} X^T y$, step by step
+### Step 2: the slope
+
+The vector $\partial J / \partial \theta$ holds the [slope of $J$ in each parameter](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/04-the-gradient-and-the-full-algorithm/), with the other parameters held still. Each term in $2n\,J$ behaves like its one-variable counterpart:
+
+| Term | Slope |
+| --- | --- |
+| $\theta^T X^T X \theta$, like $a\theta^2$ | $2X^T X\theta$, like $2a\theta$ |
+| $\theta^T X^T y$, like $b\theta$ | $X^T y$, like $b$ |
+| $y^T y$, a constant | 0 |
+
+The first row's rule requires that the matrix in the middle equals its own transpose. $X^T X$ always does. Putting the terms together and dividing by $2n$, the 2 cancels:
+
+$$
+\begin{aligned}
+\frac{\partial J}{\partial \theta}
+&= \frac{1}{n}
+\bigl( X^T X \theta - X^T y \bigr) \\
+&= \frac{1}{n}
+X^T (X\theta - y)
+\end{aligned}
+$$
+
+### What those sums mean
+
+The expression $X^T(X\theta - y)$ has a concrete reading. For the five deliveries, $X^T$ has two rows: a row of ones and a row of distances. So the product computes two sums: the gaps added plainly, and the gaps each multiplied by its distance then added.
+
+Consider the flat line ($\hat{y} = 7$, that is, $\theta_0 = 7$ and $\theta_1 = 0$). The gaps are 3, 4, 0, $-4$, $-3$. Their plain sum is 0 and the distance-weighted sum is $-20$. Divided by $n = 5$, the two slopes of $J$ are 0 and $-4$. The slope in $\theta_1$ is negative, which means raising $\theta_1$ lowers the cost.
+
+Now take the best line, $\hat{y} = 1 + 2x$. The gaps are $-1$, 2, 0, $-2$, 1. Both sums are 0, and both slopes of $J$ are 0.
 
 ```figure
 zero
-The gaps of two lines, added plainly and added after multiplying each by its distance. For the best line both sums are 0.
+The two sums for the flat line and the best line, showing that both sums reach zero at the best line.
 ```
 
-The two sums in the figure are the slope of the cost in $\theta_0$ and in $\theta_1$, apart from a factor of $1/n$. First the brackets are multiplied out, with the $2n$ moved to the left:
+### Step 3: set the slope to zero
 
-$$
-\begin{aligned}
-2n J(\theta) &= (X\theta - y)^T (X\theta - y) \\
-&= \theta^T X^T X \theta - y^T X \theta \\
-&\quad - \theta^T X^T y + y^T y \\
-&= \theta^T X^T X \theta - 2\theta^T X^T y + y^T y
-\end{aligned}
-$$
-
-The first step uses the rule $(AB)^T = B^T A^T$, so $(X\theta)^T = \theta^T X^T$, and multiplies out like $(a - b)(a - b)$. The two middle terms are each 1 × 1, and each is the transpose of the other. A single number is its own transpose, so they are equal and merge.
-
-$\partial J / \partial \theta$ is the vector that holds the slope of $J$ in each parameter, with the others held still (the post The gradient, worked out, and the full algorithm). Each term behaves like a term in one variable. The derivative of $a\theta^2$ is $2a\theta$, and that of $\theta^T X^T X \theta$ is $2 X^T X \theta$, because $X^T X$ is its own transpose. The derivative of $b\theta$ is $b$, and that of $\theta^T X^T y$ is $X^T y$. $y^T y$ has no $\theta$, so its derivative is 0. Dividing by $2n$ again, the 2 cancels:
-
-$$
-\begin{aligned}
-\frac{\partial J}{\partial \theta} &= \frac{1}{n} \left( X^T X \theta - X^T y \right) \\
-&= \frac{1}{n} X^T (X\theta - y)
-\end{aligned}
-$$
-
-$X^T$ has a row of ones and a row of distances, so $X^T (X\theta - y)$ is the two sums of the figure. For the flat line it is $(0, -20)$: the slope in $\theta_1$ is $-20 / 5 = -4$, negative, so raising $\theta_1$ lowers the cost. For the best line it is $(0, 0)$.
-
-Setting the slope to zero gives the **normal equation**:
+The factor $1/n$ drops out when the left side is zero. The result is called the **normal equation**:
 
 $$
 X^T X \theta = X^T y
 $$
 
-Solving it needs an inverse. The **inverse** of a square matrix $A$ is the matrix $A^{-1}$ for which $A^{-1} A = I$. $I$ is the identity matrix, with ones on its diagonal and zeros elsewhere; multiplying by it changes nothing, as multiplying by 1 does. For a 2 × 2 matrix:
+### Step 4: solve for theta
+
+To get $\theta$ alone, undo the multiplication by $X^T X$. That requires an inverse.
+
+The **inverse** of a square matrix $A$ is the matrix $A^{-1}$ satisfying $A^{-1} A = I$, where $I$ is the identity matrix: ones on the diagonal, zeros elsewhere. Multiplying by $I$ changes nothing, like multiplying a number by 1.
+
+Only square matrices can have an inverse, and [not all of them do](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/). The matrix $X$ itself is usually not square. But $X^T X$ always is: its size is $(d + 1) \times (d + 1)$.
+
+For a $2 \times 2$ matrix (this size only; for [other sizes](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/11-the-inverse-by-gauss-jordan/), a different method is needed):
 
 $$
-\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad - bc} \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}
+\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1}
+= \frac{1}{ad - bc}
+\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}
 $$
 
-The number $ad - bc$ is the **determinant**. The rule divides by it, so a matrix whose determinant is 0 has no inverse. Multiplying both sides of the normal equation by $(X^T X)^{-1}$ leaves $\theta$ alone on the left:
+Swap the diagonal pair, change the sign of the other two, and divide by $ad - bc$. (This $d$ is a matrix entry, not the number of features.) The quantity $ad - bc$ is the **determinant**. If it is 0, division is impossible and no inverse exists.
+
+Multiply both sides of the normal equation on the left by $(X^T X)^{-1}$. The left side becomes $I\theta = \theta$:
 
 $$
 \theta = (X^T X)^{-1} X^T y
 $$
 
-This one product gives the whole vector, $\theta_0$ to $\theta_d$: plug in $X$ and $y$.
+This is the closed form solution. It requires that $X^T X$ has an inverse (more on when it does not, later). One product gives the whole parameter vector, $\theta_0$ through $\theta_d$. Put in $X$ and $y$, and nothing else is needed.
 
-## Worked example: five deliveries, then experience and salary
+## Worked example: the five deliveries
+
+**Step 1.** Form $X^T X$. However many rows there are, the result is $2 \times 2$. Its entries are: the number of rows (5), the sum of distances (15, appearing twice), and the sum of squared distances (55).
+
+$$
+X^T X = \begin{bmatrix}
+5 & 15 \\ 15 & 55
+\end{bmatrix}
+$$
+
+**Step 2.** Form $X^T y$. The first entry is the sum of times, $4 + 3 + 7 + 11 + 10 = 35$. The second is the sum of distance times time: $4 + 6 + 21 + 44 + 50 = 125$.
+
+**Step 3.** Invert. The determinant is $5 \times 55 - 15 \times 15 = 275 - 225 = 50$. Swap 5 and 55, change the sign of both 15s, and divide every entry by 50:
+
+$$
+(X^T X)^{-1} = \begin{bmatrix}
+1.1 & -0.3 \\ -0.3 & 0.1
+\end{bmatrix}
+$$
+
+**Step 4.** Multiply by $X^T y$:
+
+$$
+\begin{aligned}
+\theta_0 &= 1.1 \times 35 \\
+&\quad - 0.3 \times 125 = 1 \\
+\theta_1 &= -0.3 \times 35 \\
+&\quad + 0.1 \times 125 = 2
+\end{aligned}
+$$
+
+The best line is $\hat{y} = 1 + 2x$, with cost $J = 1$. The same answer as in the earlier posts on [the lowest point](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/01-finding-the-lowest-point/).
 
 ```figure
 steps
-The formula applied to the five deliveries, one product at a time.
+The four steps drawn, one product at a time, ending with theta 0 equal to 1 and theta 1 equal to 2.
 ```
 
-1. $X^T X$ is 2 × 2 however many rows there are: the number of rows, 5, the sum of the distances, 15, and the sum of their squares, 55.
-2. $X^T y$ holds the sum of the times, 35, and the sum of each distance times its time, 125.
-3. The determinant is $5 \times 55 - 15 \times 15 = 50$. Swap 5 and 55, change the sign of both 15s, divide by 50.
-4. $1.1 \times 35 - 0.3 \times 125 = 1$ and $-0.3 \times 35 + 0.1 \times 125 = 2$.
+## Try it: drag the dots
 
-The line is $\hat{y} = 1 + 2x$, the best line of the earlier posts, with $J = 1$.
+The demo below shows the five deliveries with the fitted line and the gaps. Drag a dot up or down (or tap it and use "down" and "up") to change its time in whole minutes, from 0 to 14. The formula runs again on every change, and the display updates the intercept, slope, cost $J$, the sum of $y$, and the sum of $x$ times $y$.
 
-A second data set has the years of experience of five employees, 1 to 5, as the independent variable, and their salaries, 2, 3, 4, 5 and 6 lakh rupees, as the value to estimate. Its $X$ is the $X$ of the deliveries, so steps 1 and 3 are already done. Work out $X^T y$ and $\theta$ before looking at the figure.
-
-```figure
-salary
-The salary example. The 2 by 5 matrix comes from X alone, and each of its rows is a set of weights on the five salaries.
-```
-
-$X^T y$ is $(20, 70)$, so $\theta_0 = 1.1 \times 20 - 0.3 \times 70 = 1$ and $\theta_1 = -0.3 \times 20 + 0.1 \times 70 = 1$. This data is exactly linear: the salary starts from 1 and each year adds 1, so every row fits and $J = 0$. The figure multiplies in another order, $(X^T X)^{-1} X^T$ first, which gives the same $\theta$.
-
-Every training row is inside $X$ and $y$, so the formula takes all of the data together. It is one calculation with nothing repeated: no starting value and no setting to tune. The result is exact, because it comes from the condition that the slope is zero.
-
-In the demo, drag a dot up or down, or tap it and use "down" and "up". The line is computed again with the formula on every change. Put the five dots at 2, 3, 4, 5 and 6 to get the salary line.
+It starts at intercept 1, slope 2, $J = 1$, with sums 35 and 125.
 
 ```js canvas title="The line follows the data at once" size=340x372 hide-code
 // Five deliveries at 1 to 5 km. The reader moves a dot up or down, and the
@@ -296,6 +420,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 // Two decimals, without a minus sign on a rounded zero.
 function f2(v) { var s = v.toFixed(2); return s === '-0.00' ? '0.00' : s; }
@@ -393,21 +518,74 @@ function draw() {
 draw();
 ```
 
-Moving a dot changes only $X^T y$: $X^T X$ and its inverse depend on the distances alone.
+Moving a dot changes only $X^T y$, because $X^T X$ and its inverse depend on the distances alone. Try setting the times to 2, 3, 4, 5, 6: those are the numbers of the salary example worked out next, and the demo draws its line.
 
-## When the formula cannot be used, or costs too much
+## Worked example: experience and salary
+
+Five employees have 1, 2, 3, 4, 5 years of experience and salaries of 2, 3, 4, 5, 6 lakh rupees a year (1 lakh = 100,000). Experience is the independent variable; salary is what we want to estimate.
+
+The years are the same numbers as the distances of the deliveries (1 through 5), so $X^T X$ and its inverse are already computed. Before looking at the answer, work out $X^T y$ and $\theta$ yourself.
+
+$X^T y$ has entries $2 + 3 + 4 + 5 + 6 = 20$ and $2 + 6 + 12 + 20 + 30 = 70$. Then:
+
+$$
+\begin{aligned}
+\theta_0 &= 1.1 \times 20 \\
+&\quad - 0.3 \times 70 = 1 \\
+\theta_1 &= -0.3 \times 20 \\
+&\quad + 0.1 \times 70 = 1
+\end{aligned}
+$$
+
+The line is salary $= 1 +$ years. The data is exactly linear: it starts from 1, and each year adds 1. Every row fits perfectly, so $J = 0$.
+
+```figure
+salary
+The product computed in a different order: the 2 by 5 matrix from X alone, times the salary vector, giving the same theta.
+```
+
+The figure multiplies in a different order: it forms $(X^T X)^{-1} X^T$ first, a $2 \times 5$ matrix built from $X$ alone, and then multiplies by $y$. The result is the same $\theta$, because the grouping of a matrix product may change but the order of the factors may not. The two rows of that $2 \times 5$ matrix are weights on the five salaries. Row 1: $0.8, 0.5, 0.2, -0.1, -0.4$, giving $1.6 + 1.5 + 0.8 - 0.5 - 2.4 = 1$. Row 2: $-0.2, -0.1, 0, 0.1, 0.2$, giving $-0.4 - 0.3 + 0 + 0.5 + 1.2 = 1$.
+
+### Two common questions
+
+*Is all the training data used together in one equation?* Yes. Every training row is inside $X$ and $y$.
+
+*So nothing is repeated, just one calculation?* Yes. No starting value, no setting to tune. The result is exact (up to the computer's floating-point rounding), because it comes from the condition "slope is zero" itself. Exact here means the lowest cost possible for a line, not that the line passes through every point.
+
+## When the formula cannot be used
+
+The formula requires $(X^T X)^{-1}$ to exist. A square matrix whose determinant is 0 is called **singular**: it has no inverse. For example, the matrix with rows (1, 2) and (2, 4) has determinant $1 \times 4 - 2 \times 2 = 0$, because the second row is twice the first.
+
+The matrix to check is $X^T X$, not $X$. There are two causes.
+
+### A redundant feature
+
+A column is [redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) when it can be worked out as a weighted sum of the other columns, the ones column included. Suppose $x_1$ is the distance in km and $x_2$ is twice the distance. Then the line $1 + 2x_1 + 0x_2$ and the line $1 + 0x_1 + 1x_2$ give the same five predictions. Weight can be moved from $x_1$ to $x_2$, half as much, with no prediction changing. Endlessly many $\theta$ share the lowest cost, so no formula can name "the" best one.
 
 ```figure
 singular
-Top: a matrix with no inverse. Bottom: a feature that repeats another, which leaves the formula with such a matrix.
+A singular 2 by 2 matrix, and the table with the redundant column x2 equal to twice x1.
 ```
 
-A matrix whose determinant is 0 is **singular**. The formula inverts $X^T X$, so it fails when $X^T X$ is singular, which happens in two cases.
+The cure is to remove the redundant column. Only weighted sums count: $x^2$ is computed from $x$ too, but it is allowed when $x$ takes at least three different values.
 
-- **A redundant feature.** A column that can be worked out from the others adds nothing ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)). In the figure, a weight on $x_1$ can be traded for half as much on $x_2$ without changing any prediction, so endlessly many $\theta$ share the lowest cost. The cure is to remove the column. This is independence between columns; the independence in IID ([Data and IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/)) is between rows.
-- **Too few rows.** With one delivery and two parameters, every line through that one dot has a cost of 0. The formula needs at least as many rows as parameters. In practice $n$ should be far larger than $d$, and keeping the features in check is part of [feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/). More columns than rows is the "small n, large p" case, where the curse of dimensionality applies ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)).
+This is about independence between columns. [IID](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) is about independence between rows, a different thing.
 
-When $X^T X$ is singular and the columns have to stay, the **pseudo inverse** of $X$ takes the place of $(X^T X)^{-1} X^T$. It exists for every matrix, equals $(X^T X)^{-1} X^T$ whenever that inverse exists, and otherwise picks, among the equally good $\theta$, the one whose entries have the smallest sum of squares. The data itself is not changed. In Python, with numpy:
+There is also a subtler version: columns that nearly repeat each other. An inverse exists, but the determinant is close to 0, and small changes in the data or in rounding move $\theta$ a lot.
+
+### Too few rows
+
+When there are fewer rows than parameters ($n < d + 1$), $X^T X$ is always singular. With one delivery and two parameters, every line through that dot has cost 0. For the row (1, 4), $X^T X$ has rows (1, 4) and (4, 16), with determinant $1 \times 16 - 4 \times 4 = 0$.
+
+Having at least as many rows as parameters is necessary, but not enough by itself: a redundant column still breaks it. In practice, $n$ is far larger than $d$. Keeping the number of features in check is part of [feature engineering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/02-data-pre-processing-the-whole-picture/). When columns outnumber rows, the problem is called ["small n, large p"](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/), where the curse of dimensionality is felt most.
+
+### The pseudo inverse
+
+When $X^T X$ is singular and the columns have to stay, there is a fallback. The **pseudo inverse** of $X$ takes the place of the whole expression $(X^T X)^{-1} X^T$, not only of the inverse part. It exists for every matrix. When $(X^T X)^{-1}$ does exist, the pseudo inverse equals $(X^T X)^{-1} X^T$. Otherwise, among all $\theta$ with the lowest cost, it gives the one whose entries have the smallest sum of squares. The data is not changed.
+
+On the redundant-column example above, the pseudo inverse gives $\theta = (1, 0.4, 0.8)$: $0.4x_1 + 0.8 \times 2x_1 = 2x_1$, the same predictions of 3, 5, 7, 9, 11.
+
+In Python, `@` is the matrix product and `.T` the transpose:
 
 ```python
 import numpy as np
@@ -415,41 +593,78 @@ theta = np.linalg.inv(X.T @ X) @ X.T @ y   # the formula as written
 theta = np.linalg.pinv(X) @ y              # the pseudo inverse
 ```
 
-In practice the formula is not typed out: scikit-learn's `LinearRegression` finds the same lowest-cost $\theta$ directly, by a route that avoids the inverse, and the work is choosing that method ([Simple linear regression in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/)).
+In practice, nobody types the formula by hand. [scikit-learn's `LinearRegression`](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/01-simple-linear-regression-in-python/) finds the same lowest-cost $\theta$ directly, by a route that never forms the inverse. The work is in choosing the right method.
 
-The other limit is cost. With 500 rows and 20 features, forming $X^T X$ takes about $n \times d^2$ multiplications, 200,000. That grows in step with the rows: 5 million rows, a common size for real data, take about 2 billion. The inverse grows fastest:
+## When it costs too much
 
-| Features $d$ | Numbers in $X^T X$ | Steps to invert |
+The formula has two expensive parts.
+
+**Forming $X^T X$** takes about $n \times d^2$ multiplications. With 500 rows and 20 features, that is about 200,000. It grows in step with the number of rows: 5 million rows, a common size for real data, still with 20 features, means about 2 billion multiplications.
+
+**Inverting** takes about $d^3$ steps, regardless of how many rows there are. The usual method clears $d$ columns; clearing one changes up to $d$ rows, each with $d$ numbers. (Exactly $d + 1$ in place of $d$, which makes no difference at these sizes.)
+
+| Features $d$ | $X^T X$ entries | Inversion steps |
 | --- | --- | --- |
 | 20 | 400 | 8,000 |
 | 1,000 | 1 million | 1 billion |
 | 100,000 | 10 billion | $10^{15}$ |
 
-Inverting a $d \times d$ matrix takes about $d^3$ steps: the usual method clears $d$ columns, clearing one changes up to $d$ rows, and each row has $d$ numbers. With 100,000 features, $X^T X$ alone is 80 GB at 8 bytes a number, and inverting it takes a powerful computer a long time.
+At 100,000 features, $X^T X$ alone is 80 GB at 8 bytes per number. Inverting it would take a long time even on a powerful computer.
 
-So the closed form suits data with a modest number of features. With very many, the parameters are found step by step (the post Gradient descent).
+Some texts say the inverse takes about $n^3$ steps. There, $n$ means the size of the matrix being inverted. In our notation, that size is set by the features, not the rows: many features make the inverse slow, while many rows only make $X^T X$ slower to form.
+
+The closed form suits a modest number of features. With very many, the parameters are found [step by step](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/) instead. The [comparison post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/) discusses how to choose.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $n$, $d$ | "n", "d": number of rows, number of features |
+| $X$ | "capital X": the design matrix, $n \times (d+1)$, first column ones |
+| $\theta$ | "theta": the vector of parameters, $(d+1) \times 1$ |
+| $y$, $\hat{y}$ | "y", "y hat": the true values, the predictions, both $n \times 1$ |
+| $x_j^{(i)}$ | "x j of row i": feature $j$ of row $i$ |
+| $J(\theta)$ | "J of theta": the cost, half the mean squared gap |
+| $A^T$ | "A transpose": rows turned into columns |
+| $A^{-1}$ | "A inverse": undoes multiplying by $A$ |
+| $I$ | "the identity": ones on the diagonal, zeros elsewhere |
+| $\partial J / \partial \theta$ | "partial J by theta": the slope of the cost in each parameter |
 
 ## What to remember
 
-- The closed form solution sets the slope of $J$ to zero and solves for $\theta$. It is exact, takes all the data together and repeats nothing.
-- $X$ is $n \times (d + 1)$ with a first column of ones, and $X\theta$ is the vector of predictions.
-- The normal equation is $X^T X \theta = X^T y$, and its solution is $\theta = (X^T X)^{-1} X^T y$.
-- $X^T X$ must be invertible: no redundant columns, and at least as many rows as parameters (in practice many more). Otherwise remove features or use the pseudo inverse.
-- Inverting costs about $d^3$ steps, so the formula suits data with few features.
+- The slope of $J$ is set to zero and solved for $\theta$. The result is exact, uses all the data together, and nothing is repeated.
+- $X$ is $n \times (d + 1)$, with the first column all ones. $X\theta$ gives the vector of predictions.
+- The normal equation is $X^T X \theta = X^T y$. Its solution is $\theta = (X^T X)^{-1} X^T y$.
+- $X^T X$ must have an inverse: no redundant columns, and at least as many rows as parameters (in practice, many more). Otherwise, remove features or use the pseudo inverse.
+- The inverse costs about $d^3$ steps, so the formula suits a modest number of features.
 
 ## Test yourself
 
-1. Three rows have $x$ of 1, 2, 3 and $y$ of 2, 4, 6. Work out $X^T X$, its inverse, $X^T y$ and $\theta$.
-2. The fifth delivery took 15 minutes, not 10. Using the inverse from step 3, find the new best line.
-3. Which fits each case, the closed form or another choice: (a) 2,000 rows and 10 features; (b) a million rows and 200,000 features; (c) a table with one column for a price in rupees and another for the same price in paise.
-4. Draw from memory the blocks $X$, $\theta$ and $y$ for $n$ rows and $d$ features, with their sizes, and mark the column of ones.
+1. Three rows, $x$ of 1, 2, 3 and $y$ of 2, 4, 6. Find $X^T X$, its inverse, $X^T y$, and $\theta$.
+
+2. The fifth delivery took 15 minutes instead of 10. Using the inverse already found for the deliveries, what is the new best line?
+
+3. The line $\hat{y} = 2 + x$ on the five deliveries. What are the gaps, the two sums in $X^T(X\theta - y)$, the two slopes of $J$, and which way should each parameter move?
+
+4. Closed form or another method? (a) 2,000 rows, 10 features. (b) A million rows, 200,000 features. (c) One column with a price in rupees and another with the same price in paise (100 paise = 1 rupee).
+
+5. A table with 8 rows and 12 features. Why does the formula fail, and what helps?
+
+6. Draw from memory the blocks $X$, $\theta$ and $y$ for $n$ rows and $d$ features, with sizes, and mark the column of ones.
 
 > **Answers.**
 >
-> 1. $X^T X$ has the rows $(3, 6)$ and $(6, 14)$, with determinant 6. Its inverse has the rows $(14, -6)$ and $(-6, 3)$, each divided by 6. $X^T y = (12, 28)$, so $\theta_0 = 0$ and $\theta_1 = 12 / 6 = 2$: the line $\hat{y} = 2x$.
-> 2. $X^T y$ becomes $(40, 150)$. $\theta_0 = 1.1 \times 40 - 0.3 \times 150 = -1$ and $\theta_1 = -0.3 \times 40 + 0.1 \times 150 = 3$, so $\hat{y} = 3x - 1$.
-> 3. (a) The closed form: $X^T X$ is 11 × 11. (b) Gradient descent: the inverse would cost about $200{,}000^3$ steps. (c) The columns are redundant, so $X^T X$ is singular: drop one, or use the pseudo inverse.
-> 4. A wide block $X$, $n \times (d + 1)$, first column all ones; a short $\theta$, $(d + 1) \times 1$; a tall $y$, $n \times 1$.
+> 1. $X^T X$ has rows (3, 6) and (6, 14). Determinant: $42 - 36 = 6$. Inverse: rows $(14, -6)$ and $(-6, 3)$, each divided by 6. $X^T y = (12, 28)$. $\theta_0 = (168 - 168)/6 = 0$. $\theta_1 = (-72 + 84)/6 = 2$. The line is $\hat{y} = 2x$.
+>
+> 2. $X^T y$ becomes $(40, 150)$. $\theta_0 = 1.1 \times 40 - 0.3 \times 150 = -1$. $\theta_1 = -0.3 \times 40 + 0.1 \times 150 = 3$. The line is $\hat{y} = 3x - 1$.
+>
+> 3. Gaps: $-1, 1, -2, -5, -3$. Plain sum: $-10$. Distance-weighted sum: $-40$. Divided by 5: slopes $-2$ and $-8$. Both negative, so raise both $\theta_0$ and $\theta_1$.
+>
+> 4. (a) Closed form: $X^T X$ is $11 \times 11$. (b) Gradient descent: the inverse would take about $200{,}000^3 = 8 \times 10^{15}$ steps. (c) Redundant columns ($X^T X$ is singular): drop one column, or use the pseudo inverse.
+>
+> 5. There are 13 parameters but only 8 rows, so $X^T X$ is $13 \times 13$ and singular. Use fewer features, get more rows, or use the pseudo inverse.
+>
+> 6. A wide block $X$, size $n \times (d + 1)$, first column ones. A short column $\theta$, size $(d + 1) \times 1$. A tall column $y$, size $n \times 1$.
 
 ## Figures
 
