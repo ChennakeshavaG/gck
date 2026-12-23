@@ -1,120 +1,152 @@
 ---
-title: "[Draft] Bayes' theorem worked: managers, a rash and a spam filter"
+title: "Bayes' theorem worked: managers, a rash and a spam filter"
 date: 2026-11-21
-description: "Three problems where the given numbers run from a cause to what it produces and the question runs back: which manager was appointed given a bonus, flu or measles given a rash, and how many flagged emails are not spam. Each is solved as a tree, as counts of imagined cases, and with the formula."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Five word problems solved with Bayes' theorem: which manager given a bonus, flu or measles given a rash, a flagged email that is not spam, which machine made a defective bolt, and a positive test for a rare disease. Each goes from the wording to notation, then to the answer."
 ---
 
-A spam filter learns from past mail how often a word turns up in spam and how often in genuine mail, the ham of [Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/). For a new email it needs the reverse: given the words, how likely is spam. Bayes' theorem turns one conditional probability into the other. Below it is used on three problems from start to finish, and each problem has its own trap in the wording.
+A spam filter learns from past mail how often each word turns up in spam, and how often in ham (genuine mail; see [where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)). But when a new email arrives, the question runs the other way: given the words in this email, what is the chance that it is spam? The filter knows a conditional probability in one direction and needs it in the other.
 
-The theorem is the one of [Bayes' theorem: turning a conditional probability round](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/). The events $E_1, \dots, E_n$ are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), so no two of them can happen together; each has $P(E_i) > 0$, and between them they cover an event $A$ with $P(A) > 0$. Then
+[Bayes' theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/01-bayes-theorem-and-its-proof/) is the tool that turns one conditional probability into the other. This post works five problems from start to finish, each with its own trap in the wording. The goal is to get comfortable reading a word problem into notation, drawing a tree, counting imagined cases, and filling in the formula.
+
+## The theorem, briefly
+
+Suppose events $E_1, \dots, E_n$ are [mutually exclusive](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) (no two happen together), each with $P(E_i) > 0$, and together they cover the observed event $A$, with $P(A) > 0$. Then
 
 $$
-P(E_i \mid A) = \frac{P(A \mid E_i)\,P(E_i)}{P(A)}
+P(E_i \mid A) =
+  \frac{P(A \mid E_i)\,P(E_i)}
+       {P(A)}
 $$
 
+where $P(A)$ comes from the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/):
+
 $$
-P(A) = \sum_{j=1}^{n} P(A \mid E_j)\,P(E_j)
+P(A) = \sum_{j=1}^{n}
+  P(A \mid E_j)\,P(E_j)
 $$
 
-$E_i$ is the one event asked about, and $A$ is the event that was observed. $P(A \mid E_i)$ is the chance of $A$ once $E_i$ is known to have happened ([Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/)). The numerator is $P(A \cap E_i)$ by the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/). The denominator is $P(A)$, written out in the second formula by the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/); its index $j$ runs over all $n$ events, while $i$ stays fixed on the event asked about. The posts of week 3 call the same events $A_1, \dots, A_k$ and $B$.
+Here $E_i$ is the one event asked about and $A$ is the event observed. $P(A \mid E_i)$ is the chance of $A$ once $E_i$ is known to have happened, a [conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/). The top of the fraction is $P(A \cap E_i)$, by the [multiplication rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/). The bottom is $P(A)$, by the law of total probability. The index $j$ runs over all $n$ events in the sum; $i$ stays on the event asked about.
+
+(The week 3 posts on conditional probability use other letters for the same events, $A_1, \dots, A_k$ and $B$. The shape of the formula is the same.)
 
 ## Reading a word problem
 
-The method is the one of [Conditional probability on a table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/), with one step added for Bayes' theorem:
+The [steps for a question with "given"](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/03-conditional-probability-on-a-table-of-counts/) apply here, plus one extra check that Bayes' theorem needs:
 
-1. Find the condition. The words "if" and "given" mark it, and the event that comes after "if" goes after the bar.
-2. Name each event in words and give it a letter.
-3. Write every given number in notation. The words of a problem do not usually say $P(A \mid B)$ outright: "the probability of a rash for measles" has to be read as $P(R \mid M)$, the chance of a rash among children with measles.
-4. Check that the events $E_i$ are mutually exclusive and that between them they cover $A$. This is the step Bayes' theorem adds.
-5. Fill in the formula: the denominator once, and the numerator for the event asked about.
+1. **Find the condition.** The words "if" and "given" mark it. The event after "if" goes after the bar.
+2. **Name each event** in words, then give it a letter.
+3. **Write every given number in notation.** Problems seldom say $P(A \mid B)$ outright. "The probability of a rash for measles" is $P(R \mid M)$, the chance of a rash among children with measles.
+4. **Check:** are the $E_i$ mutually exclusive, and do they together cover $A$? This is the added step.
+5. **Fill in** the bottom once, then the top for each event asked about.
 
-In each problem below, a given number $P(A \mid E_i)$ and the asked $P(E_i \mid A)$ sit side by side, and they are different numbers.
+One test for any percentage: the group it is a share of goes after the bar. "5 percent of machine J's bolts are defective" is a share of J's bolts, so $P(\text{defective} \mid J)$.
+
+In every problem below, a given $P(A \mid E_i)$ stands beside the asked $P(E_i \mid A)$, with different numbers each time. Besides percentages, the data can also come as a [table of counts](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/04-bayes-from-a-table-of-counts/).
 
 ## Example 1: which manager, given a bonus
 
-X, Y and Z are the candidates for manager, with chances $\frac49$, $\frac29$ and $\frac13$ of being appointed. If X becomes manager, a bonus scheme is introduced with probability $\frac{3}{10}$; if Y, with probability $\frac12$; if Z, with probability $\frac45$. (i) What is the probability that the bonus scheme is introduced? (ii) If it has been introduced, what is the probability that X was appointed? Before reading on, guess which of the three is the most likely manager once a bonus is known.
+Three candidates, X, Y and Z, compete for the position of manager. Their chances of being appointed are $\frac{4}{9}$, $\frac{2}{9}$ and $\frac{1}{3}$. If X becomes manager a bonus scheme is introduced with probability $\frac{3}{10}$; if Y, $\frac{1}{2}$; if Z, $\frac{4}{5}$.
+
+(i) What is the chance that the bonus scheme is introduced?
+
+(ii) The bonus scheme has been introduced. What is the chance that X was appointed?
+
+Before working it out: if you learn that a bonus has been introduced, who do you think is the most likely manager?
 
 | Words | Notation |
 | --- | --- |
-| X, Y, Z becomes manager | $E_1$, $E_2$, $E_3$ |
-| the bonus scheme is introduced | $A$ |
-| X is appointed with chance $\frac49$ | $P(E_1) = \frac49$ |
-| a bonus "if X becomes manager" | $P(A \mid E_1) = \frac{3}{10}$ |
-| (ii) "if the bonus has been introduced", X | $P(E_1 \mid A)$ |
+| X becomes manager | $E_1$ |
+| Y becomes manager | $E_2$ |
+| Z becomes manager | $E_3$ |
+| bonus introduced | $A$ |
+| X appointed, chance 4/9 | $P(E_1) = \frac49$ |
+| bonus "if X becomes manager" | $P(A \mid E_1) = \frac{3}{10}$ |
+| bonus introduced, X? | $P(E_1 \mid A)$ |
 
-In the same way $P(E_2) = \frac29$, $P(E_3) = \frac13$, $P(A \mid E_2) = \frac12$ and $P(A \mid E_3) = \frac45$.
+The remaining numbers: $P(E_2) = \frac{2}{9}$, $P(E_3) = \frac{1}{3}$, $P(A \mid E_2) = \frac{1}{2}$, $P(A \mid E_3) = \frac{4}{5}$.
 
-The three events are mutually exclusive because only one person is appointed manager: if X is, Y and Z are not. The bonus sentence plays no part in this. It says what happens in each case, so a bonus "when any of them is appointed" would change the numbers $P(A \mid E_i)$ and leave $E_1$, $E_2$, $E_3$ as mutually exclusive as before. The three also cover $A$, and in fact the whole sample space, since $\frac49 + \frac29 + \frac13 = 1$: one of them is always appointed.
+**Mutually exclusive?** Only one person is appointed, so no two of $E_1, E_2, E_3$ happen together. The bonus sentence plays no part in that check; a rule such as "a bonus whoever is appointed" would change only the numbers $P(A \mid E_i)$.
+
+**Cover $A$?** The probabilities add up: $\frac{4}{9} + \frac{2}{9} + \frac{1}{3} = 1$, so one of the three is always appointed, and every case is covered.
 
 ```figure
 managers
-Each path from the left multiplies the numbers on its two branches: X and a bonus is 4/9 times 3/10, which is 6/45. The three bonus paths, with filled squares, come to 23/45, and X's path is 6 of those 23 parts.
+Probability tree for the three managers. Multiply along a path to get its probability. The three bonus paths are set end to end in a bar of 23/45.
 ```
 
-The branches from each point add to 1, such as $\frac{3}{10} + \frac{7}{10}$, and the six paths add to $\frac{45}{45} = 1$.
+The tree shows that you multiply along each path. For example, X and a bonus gives $\frac{4}{9} \times \frac{3}{10} = \frac{6}{45}$. The three bonus paths (the filled squares) are set end to end in a bar whose total length is $\frac{23}{45}$. X's path takes 6 of those 23 parts. As a check: the branches from any one point add to 1 (for instance $\frac{3}{10} + \frac{7}{10}$), and all six paths add to $\frac{45}{45}$.
 
-### (i) The chance of a bonus
+### Part (i)
 
-A bonus comes along three paths, one for each manager. The paths are mutually exclusive, so their probabilities add, and each path is a product by the multiplication rule. Together this is the [law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), used here as that post uses it on the three kinds of fuel at a gas station:
+A bonus can come along three paths, one per manager. The paths are mutually exclusive, so their probabilities add. Each path is a product, by the multiplication rule. Together they give $P(A)$ by the law of total probability, in the same way as the [three kinds of fuel at the gas station](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/).
 
 $$
 \begin{aligned}
 P(A) &= P(E_1 \cap A) \\
 &\quad + P(E_2 \cap A) \\
 &\quad + P(E_3 \cap A) \\
-&= \tfrac49 \cdot \tfrac{3}{10} + \tfrac29 \cdot \tfrac12 \\
+&= \tfrac49 \cdot \tfrac{3}{10}
+  + \tfrac29 \cdot \tfrac12 \\
 &\quad + \tfrac13 \cdot \tfrac45 \\
-&= \tfrac{6}{45} + \tfrac{5}{45} + \tfrac{12}{45} \\
+&= \tfrac{6}{45} + \tfrac{5}{45}
+  + \tfrac{12}{45} \\
 &= \tfrac{23}{45} \approx 0.511
 \end{aligned}
 $$
 
-Part (i) asks for the denominator of Bayes' theorem on its own.
+Part (i) asks for the bottom of Bayes' theorem on its own.
 
-### (ii) The question turned round
+### Part (ii)
 
-The given numbers run from manager to bonus, and question (ii) runs from bonus back to manager. It is easy to read it the wrong way round, as "the chance of a bonus if X becomes manager". That is $P(A \mid E_1) = \frac{3}{10}$, one of the given numbers. In (ii) the bonus is the condition, so $A$ goes after the bar, and the question is $P(E_1 \mid A)$:
+The given numbers run from manager to bonus. The question runs from bonus back to manager.
+
+An easy misreading: "the chance of a bonus if X becomes manager." That would be $P(A \mid E_1) = \frac{3}{10}$, which is already given. What is asked is $P(E_1 \mid A)$, where the bonus is the condition.
 
 $$
 \begin{aligned}
-P(E_1 \mid A) &= \frac{P(A \mid E_1)\,P(E_1)}{P(A)} \\
+P(E_1 \mid A)
+  &= \frac{P(A \mid E_1)\,P(E_1)}
+          {P(A)} \\
 &= \frac{6/45}{23/45} \\
 &= \frac{6}{23} \approx 0.261
 \end{aligned}
 $$
 
-The denominator can be written as $P(A)$ or as the sum of the three products of part (i). The two are the same number: $P(A)$ says what it is, and the sum says how to compute it from the given numbers.
+The bottom can be written as $P(A)$ or expanded as the sum of three products: they give the same number. Writing $P(A)$ says what it is; the sum says how to compute it.
 
-The denominator is the same for every manager, and only the numerator changes. For Z it is $P(A \mid E_3)\,P(E_3) = \frac{12}{45}$, so $P(E_3 \mid A) = \frac{12}{23} \approx 0.522$; for Y it is $\frac{5}{45}$, so $P(E_2 \mid A) = \frac{5}{23} \approx 0.217$. The three add to $\frac{6 + 5 + 12}{23} = 1$, as they must, since one of the three was appointed. Z is the most likely manager once a bonus is known, although X was the most likely to be appointed: Z brings in a bonus four times in five. Bayes' theorem is what turns the data, a chance of a bonus for each manager, into the answer, the chance of each manager given a bonus.
+The same bottom serves for every manager; only the top changes. For Y the top is $\frac{5}{45}$, giving $P(E_2 \mid A) = \frac{5}{23} \approx 0.217$. For Z the top is $\frac{12}{45}$, giving $P(E_3 \mid A) = \frac{12}{23} \approx 0.522$.
 
-### The same answer, counted
+Check: $\frac{6 + 5 + 12}{23} = 1$, because one of the three was appointed.
 
-The arithmetic becomes whole numbers when the chances are turned into counts of imagined cases. Picture 90 appointments made with the same chances. Then 40 go to X, and $\frac{3}{10}$ of those, 12, bring a bonus; 20 go to Y, with 10 bonuses; 30 go to Z, with 24.
+The most likely manager after a bonus is Z, even though X was the most likely to be appointed. Z brings a bonus four times in five. To pick the most probable cause, compare only the tops (6, 5, 12), because the bottom is the same for all three.
+
+### The same problem by counting
+
+Imagine 90 appointments at the same chances. X is appointed 40 times; of those, $\frac{3}{10}$ bring a bonus, so 12. Y is appointed 20 times, bonus in 10 of them. Z is appointed 30 times, bonus in 24. In all, $12 + 10 + 24 = 46$ appointments come with a bonus.
 
 ```figure
 appoint
-Ninety imagined appointments, ten squares to a row. A filled square is an appointment that brought a bonus: 46 in all, and 12 of them under X.
+Ninety imagined appointments as squares, ten to a row. Filled squares brought a bonus: 12 under X, 10 under Y, 24 under Z, 46 in all. X accounts for 12 of the 46.
 ```
 
-Inside the 46 filled squares, the share under X is $\frac{12}{46} = \frac{6}{23}$, the answer of (ii). Counting only the filled squares is what the condition does: the cases with a bonus become the whole sample space, the reduced sample space of [Conditional probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/).
+$\frac{12}{46} = \frac{6}{23}$. Counting only the filled squares is exactly what a condition does: it shrinks the [sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/) to the cases where the bonus was introduced, the reduced sample space.
 
 ## Example 2: flu or measles, given a rash
 
-In a neighbourhood, 90 percent of the children who fall sick have flu and 10 percent have measles, and no other disease occurs. A rash appears with probability 0.95 with measles and 0.08 with flu. A child develops a rash. What is the probability that the child has flu? Before working it out, guess whether the answer is near 0.9, near 0.5 or near 0.1.
+Among children who fall sick in a neighbourhood, 90 percent have flu and 10 percent have measles; no other disease occurs. A rash appears with probability 0.95 for measles, but only 0.08 for flu. A child develops a rash. What is the chance this child has flu?
 
-The events are:
+Before computing: is the answer near 0.9, near 0.5, or near 0.1?
 
-- $F$: the child has flu;
-- $M$: the child has measles;
-- $R$: the child shows a rash.
+Let $F$ be flu, $M$ measles, and $R$ a rash. Then $P(F) = 0.9$, $P(M) = 0.1$, $P(R \mid F) = 0.08$, and $P(R \mid M) = 0.95$. The question asks for $P(F \mid R)$.
 
-So $P(F) = 0.9$ and $P(M) = 0.1$. "The probability of a rash for flu" is the chance of a rash among children with flu, so the illness is the condition: $P(R \mid F) = 0.08$ and $P(R \mid M) = 0.95$. The question says "if a child develops a rash", so $R$ goes after the bar, and the question is $P(F \mid R)$.
+Watch the wording. "Probability of a rash for flu" means the chance of a rash among children with flu: the illness is the condition, so $P(R \mid F)$. "If a child develops a rash" puts $R$ after the bar.
 
-$F$ and $M$ are mutually exclusive, since each sick child is counted under one illness. Because there is no other disease, they cover every sick child, and so they cover $R$. The sample space is the sick children.
+The sample space is the sick children. $F$ and $M$ are mutually exclusive because each child is counted under one illness. No other disease means $F$ and $M$ cover every sick child, and therefore cover $R$.
 
 ```figure
 rash
-The two rash paths, 0.072 through flu and 0.095 through measles, are close in size, although flu, at 0.9, is nine times as common as measles. Flu's share of the rash paths is about 0.431.
+Probability tree for a sick child. The two rash paths, 0.072 through flu and 0.095 through measles, are close in size even though flu is nine times as common. Flu's share of the bar is about 0.431.
 ```
 
 $$
@@ -130,48 +162,53 @@ $$
 
 $$
 \begin{aligned}
-P(F \mid R) &= \frac{P(R \mid F)\,P(F)}{P(R)} \\
-&= \frac{0.072}{0.167} \approx 0.431
+P(F \mid R)
+  &= \frac{P(R \mid F)\,P(F)}
+          {P(R)} \\
+&= \frac{0.072}{0.167}
+  \approx 0.431
 \end{aligned}
 $$
 
-The denominator is $P(R)$, the chance that a sick child shows a rash. A question that asked for that chance would have 0.167 as its answer; here it is what the numerator is divided by.
+The number 0.167 is the chance that a sick child shows a rash. If that were the question, it would be the answer; here it is the denominator the top is divided by.
 
-Ninety percent of the sick children have flu, yet a child with a rash has flu with probability only 0.431. A rash is about twelve times as likely with measles as with flu, 0.95 against 0.08, and that pulls the answer down. It does not pull it close to 0, because the flu children are so many that even their small rash rate gives 0.072, near measles' 0.095.
+Why so far below 0.9? A rash is about twelve times as likely with measles as with flu (0.95 against 0.08). Why not near 0? Because there are so many flu children that their small rash rate still produces 0.072, close to the 0.095 from measles.
+
+Imagine 1,000 sick children. Of the 900 with flu, 8 percent (72) have a rash. Of the 100 with measles, 95 have a rash. That is 167 children with a rash in all.
 
 ```figure
 children
-One thousand imagined sick children. The filled squares are the 167 with a rash: two thin rows of the large flu block, 72 children, and nearly all of the small measles block, 95.
+One thousand imagined sick children. The bottom two rows of the flu block and nearly all of the measles block are filled: 167 children with a rash. Of those, 72 have flu.
 ```
 
-Of the 1,000 children, 900 have flu and 8 percent of them, 72, have a rash; 100 have measles and 95 of them have a rash. Among the 167 with a rash, 72 have flu: $\frac{72}{167} \approx 0.431$.
+$\frac{72}{167} \approx 0.431$, the same answer.
 
 ## Example 3: a spam filter
 
-Half of all emails are spam. A filter claims to detect 99 percent of spam emails correctly. Its false positive rate, the chance that an email which is not spam is wrongly flagged as spam, is 5 percent. An email is flagged. What is the probability that it is not spam? Make a guess first.
+Half of all emails are spam. A filter claims to detect 99 percent of spam emails. Its false positive rate (the chance that an email that is not spam is flagged as spam; see [false positive](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)) is 5 percent. An email is flagged. What is the chance it is not spam?
 
-The events are:
+Take a guess before reading on.
 
-- $A$: the email is flagged as spam;
-- $B$: the email is spam;
-- $B^c$: the email is not spam, the complement of $B$, which holds every outcome not in $B$ ([Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/)).
+Let $A$ be "flagged as spam," $B$ be "is spam," and $B^c$ be "is not spam," the [complement](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) of $B$ (every outcome not in $B$). Note that $A$ and $B$ are different things: $A$ is what the filter says, $B$ is what the email is. A flagged email may be genuine, and a spam email may get through.
 
-$A$ and $B$ are different events. $A$ is what the filter says, and $B$ is what the email is: a flagged email may be genuine, and a spam email may get through. An email that is not spam is ham, and a false positive is a genuine email flagged as spam ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)).
+Not spam is called ham. A false positive is a genuine email flagged as spam.
 
 | Words | Notation |
 | --- | --- |
-| half of all emails are spam | $P(B) = P(B^c) = 0.5$ |
-| detects 99 percent of spam emails | $P(A \mid B) = 0.99$ |
-| an email that is not spam is flagged, 5 percent | $P(A \mid B^c) = 0.05$ |
-| flagged; the chance it is not spam | $P(B^c \mid A)$ |
+| half are spam | $P(B) = P(B^c) = 0.5$ |
+| detects 99% of spam | $P(A \mid B) = 0.99$ |
+| not spam but flagged | $P(A \mid B^c) = 0.05$ |
+| flagged, not spam? | $P(B^c \mid A)$ |
 
-$P(B)$ and $P(B^c)$ add to 1 because an email is either spam or not; there is no third kind.
+An email is spam or not, with no third kind, so $P(B) + P(B^c) = 1$.
 
-The two given numbers can look the wrong way round, as if 99 percent were the chance that a flagged email is spam. The sentence says that 99 percent of spam emails are caught: the 99 percent is a share of the spam emails, so spam is the condition, and the number is $P(A \mid B)$. The same check works on any such sentence: the group a percentage is a share of goes after the bar. $P(A \mid B)$, the share of spam emails that the filter catches, is its **detection rate**, the recall of [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/).
+A worry: are the two given numbers the wrong way round? Is 99 percent the chance that a flagged email is spam? No. "99 percent of spam emails are caught" is a share of the spam emails, so spam is the condition: $P(A \mid B)$.
+
+$P(A \mid B)$, the share of spam emails the filter catches, is its **detection rate**, called [recall](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/) in machine learning.
 
 ```figure
 spam
-The flagged paths: 0.495 through spam and a thin 0.025 through not spam. The thin part's share of the two is the chance that a flagged email is not spam.
+Probability tree for an email. The flagged path through spam is 0.495, and through not spam a thin 0.025.
 ```
 
 $$
@@ -187,70 +224,257 @@ $$
 
 $$
 \begin{aligned}
-P(B^c \mid A) &= \frac{P(A \mid B^c)\,P(B^c)}{P(A)} \\
-&= \frac{0.025}{0.52} = \frac{5}{104} \\
+P(B^c \mid A)
+  &= \frac{P(A \mid B^c)\,P(B^c)}
+          {P(A)} \\
+&= \frac{0.025}{0.52}
+  = \frac{5}{104} \\
 &\approx 0.048
 \end{aligned}
 $$
 
-Since $P(B) = P(B^c)$, the 0.5 cancels, and the answer is also $\frac{0.05}{0.05 + 0.99} = \frac{5}{104}$. About 1 flagged email in 21 is genuine.
+Only because $P(B) = P(B^c)$ does the 0.5 cancel, giving $\frac{0.05}{0.05 + 0.99} = \frac{5}{104}$. About 1 flagged email in 21 is genuine.
+
+Imagine 1,000 emails. Of the 500 spam, the filter flags 495. Of the 500 not spam, it flags 25, a thin strip.
 
 ```figure
 emails
-One thousand imagined emails. The filter flags 495 of the 500 spam and 25 of the 500 that are not spam, a thin strip at the bottom of the right block.
+One thousand imagined emails. Of the 520 flagged, 25 are not spam: a share of 25 over 520, which is 5/104.
 ```
 
-Of the 520 flagged emails, 25 are not spam: $\frac{25}{520} = \frac{5}{104}$. The other share of the flagged emails, the spam among them, is the filter's precision ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)); working it out is a question in Test yourself. The detection rate and the precision are the same kind of pair, one conditional probability and its reverse, that [A noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/) shows.
+$\frac{25}{520} = \frac{5}{104}$.
 
-## The three side by side
+The rest of the flagged emails, the spam among them, give the filter's [precision](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). That question is left for "Test yourself" below.
 
-Each problem had the same parts: mutually exclusive events $E_i$ with their chances $P(E_i)$, an observed event $A$ with its chance $P(A \mid E_i)$ under each, the denominator $P(A)$, and one $P(E_i \mid A)$ asked for. The table sets the asked event's chance before the evidence beside its chance after.
+Detection rate and precision are one conditional probability and its reverse, the same kind of pair that appeared in the [noisy binary channel](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/08-the-binary-channel/).
+
+## Example 4: which machine made the defective bolt
+
+A factory's bolts come from three machines. Machine J makes 25 percent, K makes 35 percent, and L makes 40 percent. Of J's bolts 5 percent are defective, of K's 4 percent, of L's 2 percent. A bolt is picked at random.
+
+(i) What percentage of all bolts is defective?
+
+(ii) The bolt is defective. What is the chance that J made it?
+
+(iii) What is the chance that J did not make this defective bolt?
+
+(iv) Which machine most likely made it?
+
+The traps: "not made by" in part (iii), and percentages of two kinds. 25 percent is a share of all bolts, so $P(J)$. 5 percent is a share of J's bolts, so $P(D \mid J)$.
+
+Let $J$, $K$, $L$ stand for "made by that machine" and $D$ for "defective." Each bolt comes from one machine, so the events are mutually exclusive. The shares add to 100 percent, so all bolts are covered.
+
+| Machine | Share times rate | Given $D$ |
+| --- | --- | --- |
+| J | 0.0125 | $\frac{25}{69}$, 0.362 |
+| K | 0.0140 | $\frac{28}{69}$, 0.406 |
+| L | 0.0080 | $\frac{16}{69}$, 0.232 |
+
+$$
+\begin{aligned}
+P(D) &= 0.25 \times 0.05 \\
+&\quad + 0.35 \times 0.04 \\
+&\quad + 0.40 \times 0.02 \\
+&= 0.0125 + 0.0140 \\
+&\quad + 0.0080 \\
+&= 0.0345
+\end{aligned}
+$$
+
+**(i)** 3.45 percent. This lies between the smallest rate (2) and the largest (5), as a weighted average must.
+
+**(ii)** $P(J \mid D) = \frac{0.0125}{0.0345} = \frac{25}{69} \approx 0.362$.
+
+**(iii)** "Not J" given $D$: $1 - P(J \mid D) = \frac{44}{69} \approx 0.638$. The condition $D$ stays the same on both sides: $P(J^c \mid D) = 1 - P(J \mid D)$. The same number comes from adding K and L, $\frac{28 + 16}{69}$, which is allowed because the machines are mutually exclusive.
+
+A common slip: writing $1 - P(D \mid J) = 0.95$. That is the share of J's bolts that are good, a different question.
+
+**(iv)** K, because it has the largest product (0.0140). It is neither the machine with the worst defect rate (J) nor the one with the largest share of output (L).
+
+By counting: imagine 2,000 bolts. J makes 500, of which 25 are defective. K makes 700, with 28 defective. L makes 800, with 16 defective. That is 69 defective bolts in all, and 25 of them are J's: $\frac{25}{69}$ again.
+
+**What if one share changes?** Suppose J makes 45 percent, K still 35, and L now 20, with the same defect rates. The products become 0.0225, 0.0140, 0.0040, with a new total of 0.0405. Then $P(J \mid D) = \frac{0.0225}{0.0405} = \frac{5}{9} \approx 0.556$. The bottom must be worked out again: every term is in it.
+
+## Example 5: a positive test for a rare disease
+
+A disease affects 0.5 percent of people (1 in 200). A test has **sensitivity** 90 percent and **specificity** 96 percent. One person picked at random from everyone tests positive. What is the chance this person is ill?
+
+Before computing: is it near 0.9, near 0.5, or near 0.1?
+
+Sensitivity is the chance of a positive test for someone who is ill: $P(+ \mid D)$. It is the same idea as the detection rate, and [another name for recall](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/06-judging-a-classifier/). Specificity is the chance of a negative test for someone who is well: $P(- \mid D^c)$.
+
+Let $D$ be ill, $D^c$ well, $+$ positive, and $-$ negative. Then $P(D) = 0.005$, $P(D^c) = 0.995$, $P(+ \mid D) = 0.90$, and $P(- \mid D^c) = 0.96$. The question asks for $P(D \mid +)$.
+
+The number that is not given directly is the false positive rate, $P(+ \mid D^c)$. A well person tests positive or negative, so these two add to 1: $P(+ \mid D^c) = 1 - 0.96 = 0.04$.
+
+A trap: $1 - 0.90 = 0.10$ is $P(- \mid D)$, the fraction of ill people the test misses. That does not belong in this sum. The "one minus" applies inside one group: the event after the bar stays the same. Using it by mistake gives about 0.043 instead of the correct answer.
+
+```figure
+test
+Ten thousand people. The 50 who are ill are a thin sliver. Below: one square per positive, 45 ill and 398 well. Of the 443 positives, 45 are ill.
+```
+
+Imagine 10,000 people. Of the 50 who are ill, 90 percent test positive, so 45. Of the 9,950 who are well, 4 percent test positive, so 398. That is 443 positives, and $\frac{45}{443} \approx 0.102$. The formula gives the same:
+
+$$
+\begin{aligned}
+P(+) &= 0.90 \times 0.005 \\
+&\quad + 0.04 \times 0.995 \\
+&= 0.0045 + 0.0398 \\
+&= 0.0443
+\end{aligned}
+$$
+
+$$
+P(D \mid +) =
+  \frac{0.0045}{0.0443}
+  \approx 0.102
+$$
+
+About 1 positive result in 10 belongs to someone who is ill, even though the test catches 90 percent of ill people. There are so many well people that their 4 percent false positive rate produces nearly nine times the 45 true positives.
+
+It is still a large move: from 0.005 before the test to 0.102 after, about twenty times as large.
+
+What about a negative result? Of the 10,000 people, 5 ill ones are missed and 9,552 well ones correctly test negative. So $P(D \mid -) = \frac{5}{9557} \approx 0.0005$.
+
+Now run the same test on a group where 10 percent are ill, such as people with symptoms (assuming the same sensitivity and specificity there): $\frac{0.09}{0.09 + 0.036} = \frac{5}{7} \approx 0.714$. Same test, another starting share, another answer.
+
+### The same shape with a tiny starting share: a fingerprint
+
+A partial print is found at a crime scene. The chance that a random innocent person matches the print is 1 in 100,000. The culprit surely matches. The culprit is one of 400,000 residents; before the match, each is equally likely. One resident is found to match. On the match alone, what is the chance this resident is the culprit?
+
+Let $G$ be "culprit" and $M$ be "match." From "one of 400,000," $P(G) = \frac{1}{400{,}000}$. The culprit surely matches: $P(M \mid G) = 1$. A random innocent person matches with probability $P(M \mid G^c) = \frac{1}{100{,}000}$.
+
+By counting: 1 culprit who matches. Of the 399,999 others, about 4 match by chance. So about 1 in 5: $P(G \mid M) \approx \frac{1}{1 + 4} = 0.2$.
+
+The trap: "1 in 100,000" is $P(M \mid G^c)$, the chance of a match given innocence. It is not the chance of innocence given a match, which is about 0.8.
+
+## The five problems side by side
+
+Every problem has the same parts: mutually exclusive events with chances $P(E_i)$, an observed event with a chance under each, the total $P(A)$, and one $P(E_i \mid A)$ asked.
+
+The table below shows how the chance of the asked event changes once the evidence arrives.
 
 | Asked | Before | After |
 | --- | --- | --- |
-| X, given a bonus | $\frac49$, 0.444 | $\frac{6}{23}$, 0.261 |
-| flu, given a rash | 0.9 | 0.431 |
-| not spam, given flagged | 0.5 | $\frac{5}{104}$, 0.048 |
-
-The conditional numbers $P(A \mid E_i)$ behind each answer were $\frac{3}{10}$, $\frac12$ and $\frac45$ for X, Y and Z; 0.08 for flu and 0.95 for measles; 0.05 for not spam and 0.99 for spam.
+| X, given bonus | 0.444 | 0.261 |
+| flu, given rash | 0.9 | 0.431 |
+| not spam, flagged | 0.5 | 0.048 |
+| J, given defective | 0.25 | 0.362 |
+| ill, given positive | 0.005 | 0.102 |
 
 ```figure
 shift
-Three pairs of bars: managers, illness, email. In each pair the top bar gives the shares before the evidence and the bottom bar the shares after it. The highlighted part is the one each question asked about, and in all three it shrinks.
+Three pairs of bars for the first three problems: before the evidence on top, after on the bottom. The asked part shrinks in all three. In the bolt and test problems the asked part grows instead.
 ```
 
-Each answer moved a long way from where it started. X was the most likely to be appointed, and given a bonus Z is. Flu covers 90 percent of the sick children, and given a rash it covers less than half. A flagged email is genuine with a chance of about 5 percent, down from one half: the filter flags 99 percent of spam and only 5 percent of genuine email, and here the two are equally common.
+When the asked part grows, the observed event is more likely under $E_i$ than overall: $P(A \mid E_i) > P(A)$. When it shrinks, the observed event is less likely: $P(A \mid E_i) < P(A)$. This follows from dividing both sides of the theorem by $P(E_i)$:
 
-In each problem the answer depends on two things: how common each $E_i$ is to begin with, $P(E_i)$, and how strongly the evidence points to it, $P(A \mid E_i)$. The first can matter as much as the second. In the rash problem the evidence points hard at measles, but flu is so common that it keeps 43 percent. If spam were 1 percent of all email, the same filter on 10,000 emails would flag 99 of the 100 spam and 495 of the 9,900 genuine emails, so five of every six flagged emails would be genuine. [Prior, likelihood, posterior and evidence](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/) gives this starting share its name, the prior, and has a demo that moves it. A small starting share for one class is the class imbalance of [When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), seen from the side of the data.
+$$
+\frac{P(E_i \mid A)}{P(E_i)} = \frac{P(A \mid E_i)}{P(A)}
+$$
+
+For X, $0.3 < 0.511$, so the share falls. For machine J, $0.05 > 0.0345$, so it rises.
+
+Two things decide each answer: how common each $E_i$ is to begin with ($P(E_i)$), and how likely the observed event is under each ($P(A \mid E_i)$). The first can matter as much as the second. A rash points hard at measles, but flu is so common that it still keeps 43 percent.
+
+What if spam were only 1 percent of email, with the same filter? In 10,000 emails, 99 of the 100 spam are flagged, but 495 of the 9,900 genuine emails are also flagged. Five of every six flagged emails are genuine.
+
+The starting share is called the [prior](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-04/03-prior-likelihood-and-posterior/); its post has a demo that lets you move it. A small starting share for one class is [class imbalance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), seen from the side of the data.
+
+<details class="answers">
+<summary>Deeper: why only the ratios matter</summary>
+
+Only the ratios of the products matter. Multiply every $P(E_i)$ by the same positive number and it cancels out: the values of $P(E_i \mid A)$ stay the same. This is why the 0.5 cancelled in the spam filter. So counts, percentages, or shares can go in the place of $P(E_i)$ as long as all are on the same scale. Computing $P(A)$ itself does need true probabilities.
+
+</details>
+
+## Symbols
+
+| Symbol | How to say it, what it means |
+| --- | --- |
+| $E_i$ | "E i," one of the possible causes, the one asked about |
+| $A$ | "A," the event observed (in the spam filter, "flagged") |
+| $P(E_i)$ | "probability of E i," its chance before anything is observed |
+| $P(A \mid E_i)$ | "probability of A given E i," chance of what was observed when that cause holds |
+| $P(E_i \mid A)$ | "probability of E i given A," chance of that cause once $A$ is seen |
+| $B^c$ | "B complement," $B$ does not happen |
+| $A \cap E_i$ | "A and E i," both happen |
+| $\sum_{j=1}^{n}$ | "sum over j from 1 to n" |
+| $+$, $-$ | "positive," "negative," the two test results |
 
 ## What to remember
 
-- Name the events, then write every given number in notation. The event after "if" or "given" goes after the bar, and so does the group a percentage is a share of.
-- Check that the $E_i$ are mutually exclusive and that they cover $A$.
-- The denominator is $P(A)$, found by the law of total probability: in a tree, the sum of the paths that end in $A$. It is the same for every $E_i$.
-- The numerator reverses the condition of the question: for $P(E_i \mid A)$ it is $P(A \mid E_i)\,P(E_i)$.
-- A given $P(A \mid E_1)$, such as $\frac{3}{10}$, is not the answer to $P(E_1 \mid A)$.
-- The answers $P(E_i \mid A)$ over all the $E_i$ add to 1.
-- Counts of imagined cases turn the calculation into whole numbers: the answer is a share of the cases in which $A$ happened.
-- How common each $E_i$ is to begin with can matter as much as how strongly the evidence points to it.
+- Name the events. Write every given number in notation. After the bar: the event after "if" or "given," and the group a percentage is a share of.
+- Check: the $E_i$ must be mutually exclusive and together cover $A$.
+- Bottom: $P(A)$, in a tree the sum of the paths ending in $A$. Same for every $E_i$.
+- Top: for $P(E_i \mid A)$ it is $P(A \mid E_i)\,P(E_i)$.
+- A given $P(A \mid E_1)$ such as $\frac{3}{10}$ is not the answer to $P(E_1 \mid A)$.
+- Answers over all the $E_i$ add to 1, so "not from $E_i$" is $1 - P(E_i \mid A)$.
+- Most probable cause: the largest top.
+- For a test, the false positive rate is $1 -$ specificity, not $1 -$ sensitivity.
+- Counts of imagined cases give whole numbers you can check.
+- How common each $E_i$ is to begin with can matter as much as the evidence.
 
 ## Test yourself
 
-1. In example 1, suppose the bonus scheme was not introduced. What is the probability that X was appointed?
-2. In example 2, find (a) the probability that a child with a rash has measles, and (b) the probability that a child with no rash has flu.
-3. In example 3, find the probability that a flagged email really is spam. What is this number called for a classifier, and what is the 0.99 called?
-4. Find the error: "The filter catches 99 percent of spam, so a flagged email is spam with probability 0.99." Then work out the chance that a flagged email is spam if only 10 percent of all emails were spam, with the same filter.
-5. At the gas station of [The law of total probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/), 40 percent of customers buy regular, 35 percent plus and 25 percent premium, and of these 30, 60 and 50 percent fill their tanks. A customer filled the tank. What is the probability that they bought regular?
-6. Draw the tree of example 2 from memory, with a number on every branch and at the end of every path. Mark the rash paths, and check that the four paths add to 1.
+1. Example 1, but the bonus scheme was not introduced. What is the chance that X was appointed?
+
+2. Example 2: (a) What is the chance that a child with a rash has measles? (b) What is the chance that a child with no rash has flu?
+
+3. Example 3: What is the chance that a flagged email really is spam? What is the name of this number for a classifier, and what is the name of the 0.99?
+
+4. Find the error: "The filter catches 99 percent of spam, so a flagged email is spam with probability 0.99." Then compute the chance a flagged email is spam if 10 percent of email were spam, with the same filter.
+
+5. The [gas station](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/07-the-law-of-total-probability/): 40 percent of customers buy regular, 35 percent plus, 25 percent premium. Of these, 30, 60, and 50 percent fill the tank. A customer filled the tank. What is the chance they bought regular? The chance they did not?
+
+6. Draw the tree for example 2 from memory, with a number on every branch and at the end of every path. Mark the rash paths. Check that the four paths add to 1.
 
 > **Answers.**
 >
-> 1. $P(A^c \mid E_1) = 1 - \frac{3}{10} = \frac{7}{10}$ and $P(A^c) = 1 - \frac{23}{45} = \frac{22}{45}$. The numerator is $\frac49 \times \frac{7}{10} = \frac{14}{45}$, so $P(E_1 \mid A^c)$ is $\frac{14}{22} = \frac{7}{11}$, about 0.636. In the 90 appointments, 44 brought no bonus, and 28 of those are X's.
-> 2. (a) $P(M \mid R) = \frac{0.095}{0.167} \approx 0.569$, which is $1 - 0.431$, since a child with a rash has flu or measles. (b) The two no-rash paths, 0.828 and 0.005, give $P(R^c) = 0.833$, so $P(F \mid R^c) = \frac{0.828}{0.833} \approx 0.994$.
-> 3. $P(B \mid A) = \frac{0.495}{0.52}$, which is $\frac{99}{104} \approx 0.952$, or $1 - \frac{5}{104}$. It is the filter's precision. The 0.99, $P(A \mid B)$, is the detection rate, or recall.
-> 4. The 0.99 is $P(A \mid B)$, the share of spam that is flagged; the sentence uses it as $P(B \mid A)$, the share of flagged emails that are spam. With 10 percent spam the two flagged paths are $0.99 \times 0.1 = 0.099$ and $0.05 \times 0.9 = 0.045$, so $P(A) = 0.144$ and $P(B \mid A) = \frac{0.099}{0.144}$, which is 0.6875, about 0.688. In 1,000 emails, 99 spam and 45 genuine ones are flagged.
-> 5. The paths that end in a full tank are $0.4 \times 0.3 = 0.12$, $0.35 \times 0.6 = 0.21$ and $0.25 \times 0.5 = 0.125$, which add to 0.455. So the chance of regular, given a full tank, is $\frac{0.12}{0.455} \approx 0.264$.
-> 6. Flu 0.9 and measles 0.1; under flu, rash 0.08 and no rash 0.92; under measles, rash 0.95 and no rash 0.05. The paths are 0.072 and 0.828 under flu, which add to 0.9, and 0.095 and 0.005 under measles, which add to 0.1; together they make 1. The rash paths are 0.072 and 0.095.
+> 1. If X is manager, the bonus is not introduced with probability $P(A^c \mid E_1) = \frac{7}{10}$. $P(A^c) = 1 - \frac{23}{45} = \frac{22}{45}$. Top: $\frac{4}{9} \times \frac{7}{10} = \frac{14}{45}$. Answer: $\frac{14}{22} = \frac{7}{11} \approx 0.636$. In the 90 appointments: 44 without a bonus, 28 of them under X.
+>
+> 2. (a) $\frac{0.095}{0.167} \approx 0.569$, also $1 - 0.431$. (b) No-rash paths: 0.828 and 0.005. $P(R^c) = 0.833$. $\frac{0.828}{0.833} \approx 0.994$.
+>
+> 3. $\frac{0.495}{0.52} = \frac{99}{104} \approx 0.952$, also $1 - \frac{5}{104}$. This is the [precision](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/). The 0.99, $P(A \mid B)$, is the detection rate, or [recall](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/).
+>
+> 4. 0.99 is $P(A \mid B)$, a share of spam. The sentence uses it as $P(B \mid A)$, a share of flagged emails. With 10 percent spam: flagged paths $0.99 \times 0.1 = 0.099$ and $0.05 \times 0.9 = 0.045$. $P(A) = 0.144$. $\frac{0.099}{0.144} = 0.6875$. In 1,000 emails: 99 spam and 45 genuine flagged.
+>
+> 5. Products: $0.12 + 0.21 + 0.125 = 0.455$. Regular: $\frac{0.12}{0.455} \approx 0.264$. Not regular: $1 - 0.264 = 0.736$.
+>
+> 6. First branches: flu 0.9, measles 0.1. Under flu: rash 0.08, no rash 0.92. Under measles: rash 0.95, no rash 0.05. Paths: 0.072, 0.828 (adding to 0.9), 0.095, 0.005 (adding to 0.1). Rash paths: 0.072 and 0.095.
+
+## More problems
+
+1. Two groups compete for the seats on a company's board. The first wins with probability 0.6, the second with probability 0.4. A new product is introduced with probability 0.8 if the first wins, 0.3 if the second. What is the chance that the product is introduced?
+
+2. A fire in a tall building has one of two causes: a short circuit (probability 0.8) or a gas cylinder explosion (probability 0.2). The chance of a fire is 0.30 given a short circuit and 0.95 given an explosion. What is the most probable cause of the fire, and why? (Take the two as mutually exclusive, with no other cause.)
+
+3. An academician, a businessman, or a politician becomes vice chancellor with chances 0.5, 0.3, and 0.2. Research is promoted with probability 0.8, 0.6, and 0.4 under each. Research has been promoted. What is the chance that the academician was appointed?
+
+4. Four technicians handle 20, 60, 15, and 5 percent of breakdowns. Their repairs are incomplete 1 time in 20, 1 in 10, 1 in 10, and 1 in 20. A repair was incomplete. What is the chance that the first technician did it?
+
+5. 70 percent of light aircraft that disappear in flight are later discovered. Of the discovered, 60 percent have an emergency locator. Of those not discovered, 90 percent do not have one. An aircraft has disappeared. (a) It has a locator: what is the chance it will not be discovered? (b) It has no locator: what is the chance it will be discovered?
+
+6. Firms V and W may bid for a road job. V has bid. W bids with probability $\frac{3}{4}$. V gets the job with probability $\frac{3}{4}$ if W does not bid, and $\frac{1}{3}$ if W does. (a) What is the chance V gets the job? (b) V got it: what is the chance W did not bid?
+
+7. Run the test from example 5 on a group where 2 percent are ill. What is the chance that a person with a positive test is ill?
+
+> **Answers.**
+>
+> 1. Total probability only: $0.6 \times 0.8 = 0.48$ and $0.4 \times 0.3 = 0.12$, which add to 0.60.
+>
+> 2. Products: $0.8 \times 0.30 = 0.24$ and $0.2 \times 0.95 = 0.19$. Total: 0.43. Short circuit: $\frac{24}{43} \approx 0.558$. Explosion: $\frac{19}{43} \approx 0.442$. Most probable cause: short circuit, although an explosion is much more likely to start a fire, because a short circuit is four times as common.
+>
+> 3. Products: $0.40 + 0.18 + 0.08 = 0.66$. Academician: $\frac{0.40}{0.66} = \frac{20}{33} \approx 0.606$.
+>
+> 4. Products: 0.01, 0.06, 0.015 and 0.0025, which add to 0.0875. First technician: $\frac{0.01}{0.0875} = \frac{4}{35} \approx 0.114$. Above the 5 percent error rate, below the 20 percent share.
+>
+> 5. Not discovered and with a locator: $0.3 \times 0.1 = 0.03$ (because 90 percent of the not-discovered have no locator). The chance of a locator is $0.42 + 0.03 = 0.45$. (a) $\frac{0.03}{0.45} = \frac{1}{15} \approx 0.067$. (b) The chance of no locator is $0.28 + 0.27 = 0.55$, so $\frac{0.28}{0.55} = \frac{28}{55} \approx 0.509$.
+>
+> 6. $P(\text{W does not bid}) = \frac{1}{4}$. (a) $\frac{1}{4} \cdot \frac{3}{4} = \frac{3}{16}$ and $\frac{3}{4} \cdot \frac{1}{3} = \frac{4}{16}$, which add to $\frac{7}{16}$. (b) $\frac{3/16}{7/16} = \frac{3}{7} \approx 0.429$.
+>
+> 7. $0.9 \times 0.02 = 0.018$, $0.04 \times 0.98 = 0.0392$, total $0.0572$. $\frac{0.018}{0.0572} \approx 0.315$.
 
 ## Figures
 
@@ -585,5 +809,466 @@ In each problem the answer depends on two things: how common each $E_i$ is to be
   <rect class="shift-seg" x="56" y="156" width="224.7" height="18"/>
   <rect class="shift-hi" x="280.7" y="156" width="11.3" height="18"/>
   <text class="fig-text" x="292" y="188" text-anchor="end">not spam 0.048</text>
+</svg>
+```
+
+```html figure=test
+<svg viewBox="0 0 300 261" role="img" aria-label="Top: a bar for 10,000 people. The 50 who are ill are a thin sliver at its left end, the other 9,950 are well. Bottom: the 443 people who test positive, one square each: 45 ill and 398 well. Of the 443 positives, 45 are ill, a share of 45/443, about 0.102.">
+  <style>.test-acc { fill: var(--accent); } .test-off { fill: none; stroke: var(--muted); } .test-on { fill: var(--muted); }</style>
+  <text class="fig-text" x="8" y="14">ill: 50</text>
+  <text class="fig-note" x="292" y="14" text-anchor="end">well: 9,950</text>
+  <rect class="test-off" x="8" y="20" width="284" height="18"/>
+  <rect class="test-acc" data-value="50" data-dim="w" x="8" y="20" width="1.4" height="18"/>
+  <text class="fig-note" x="8" y="62">positives, one square each</text>
+  <text class="fig-text" x="8" y="79">45 ill</text>
+  <text class="fig-note" x="57" y="79">398 well</text>
+  <g data-count="45">
+  <rect data-item class="test-acc" x="8" y="86" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="95" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="104" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="113" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="122" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="131" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="140" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="149" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="158" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="167" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="176" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="185" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="194" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="203" width="7" height="7"/>
+  <rect data-item class="test-acc" x="8" y="212" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="86" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="95" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="104" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="113" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="122" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="131" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="140" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="149" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="158" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="167" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="176" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="185" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="194" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="203" width="7" height="7"/>
+  <rect data-item class="test-acc" x="17" y="212" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="86" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="95" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="104" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="113" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="122" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="131" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="140" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="149" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="158" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="167" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="176" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="185" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="194" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="203" width="7" height="7"/>
+  <rect data-item class="test-acc" x="26" y="212" width="7" height="7"/>
+  </g>
+  <g data-count="398">
+  <rect data-item class="test-on" x="49" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="49" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="58" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="67" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="76" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="85" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="94" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="103" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="112" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="121" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="130" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="139" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="148" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="157" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="166" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="175" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="184" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="193" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="202" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="211" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="220" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="229" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="238" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="247" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="256" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="265" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="149" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="158" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="167" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="176" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="185" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="194" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="203" width="7" height="7"/>
+  <rect data-item class="test-on" x="274" y="212" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="86" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="95" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="104" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="113" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="122" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="131" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="140" width="7" height="7"/>
+  <rect data-item class="test-on" x="283" y="149" width="7" height="7"/>
+  </g>
+  <text class="fig-text" x="8" y="241">ill among positives: 45/443</text>
 </svg>
 ```
