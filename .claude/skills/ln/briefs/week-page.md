@@ -29,6 +29,8 @@ week, `working_folder/topic-map.md`, `file-comparison.md` if there is one, and `
 4. Run `python3 -I .claude/skills/ln/scripts/write-posts.py JOB` (600000 ms timeout), check the
    draft against your facts, correct only what is wrong, and put it at `index.md`. Look at it with
    `node .claude/skills/ln/scripts/look.cjs ADDRESS OUTDIR` (375 and 320, light and dark).
+   Then turn every post that this week's posts name without a link (it did not exist yet when they
+   were written) into a link, and do the same in earlier weeks for posts of this week.
 5. Take `[Draft] ` off the title of every post in the week.
 6. `sources/library/ai-ml-course/terms.md`: the week's terms in its format, pointing at the posts.
 7. Run together: `.claude/skills/ln/scripts/test.sh` and
