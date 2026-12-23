@@ -34,3 +34,11 @@ weeks 1 to 4, 5 to 6 and 7 to 8; ISM at weeks 1 to 5 and 6 to 8. Never two agent
 
 **Temporary files** go in `temp/` here (not in git), one folder per job. Page pictures of the
 professor's files are in `temp/pages/`.
+
+## Notes for posts and pages still to come
+
+- ML week 8, gain ratio: on the 14-day table the Day column still has the highest gain ratio (0.247, Outlook 0.156). The ratio weakens the pull; the fix is to leave such columns out. `week-07/04` says so.
+- ISM week 2 page: the check "a sample has less variability than a population" is in post 02 now; the old page's post numbers are out of date.
+- DNN week 6 row in `terms.md`: a deep network has more than one hidden layer (week 1), not "one or more".
+- Revision pages: the method is `.claude/skills/ln/briefs/revision.md`. MFML and DNN are counted and being written; ISM and ML come next, COUNT first.
+- DNN (exam 27 December) goes before ML week 5 post 07 and ML weeks 3, 4, 6, 8.
