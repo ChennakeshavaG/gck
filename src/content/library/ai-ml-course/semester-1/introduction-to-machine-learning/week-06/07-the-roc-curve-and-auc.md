@@ -236,7 +236,7 @@ If a model gives only labels and no score, you have a single point, joined to th
 
 Regression does not apply. A regression model's output is a number to predict, and the rows have no positive and negative class.
 
-Three or more classes: one curve for each class against the rest (a later post of this week).
+Three or more classes: one curve for each class against the rest ([a later post of this week](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/08-more-than-two-classes/)).
 
 Which rows to use: [test or validation rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), not training rows. On training rows the curve comes out too good, as a rule. A curve that passes through (0, 1) on test rows means perfect separation. That is the ideal, and it is rare in real data: check that no test row was used in training and that no feature gives the answer away.
 
