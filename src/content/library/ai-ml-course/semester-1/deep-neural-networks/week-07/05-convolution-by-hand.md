@@ -1,69 +1,121 @@
 ---
-title: "[Draft] Convolution by hand: a kernel, its feature map, and why it needs so few weights"
+title: "Convolution by hand: a kernel, its feature map, and why it needs so few weights"
 date: 2026-12-13
-description: "A convolution slides one small grid of weights over an image and adds up products at every position. Working one by hand shows how it finds edges, how big its output is, and why a layer of 64 such grids needs 1,792 parameters where a fully connected layer needs 150 million."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "The arithmetic of convolution on a 5 by 5 image, the size of the feature map, and how local connectivity and parameter sharing cut hundreds of weights to a handful."
 ---
 
-A fully connected layer gives every pixel its own weight into every neuron, and it treats two neighbouring pixels as unrelated inputs ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)). Convolution answers both problems with one small grid of weights that looks at a few neighbouring pixels at a time and is used again at every position. A worked example on a 5 by 5 image shows what that grid computes, and counting its weights shows where the saving comes from.
+A [fully connected layer on an image](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/) gives every pixel its own weight into every neuron, and treats neighbouring pixels as unrelated inputs. Convolution answers both problems: one small grid of weights reads a few neighbouring pixels at a time, and the same grid is used again at every position in the image.
 
-## A kernel slides over the image
+This post works through the arithmetic in full on a 5 by 5 image, then counts the weights.
 
-A kernel, also called a filter, is a small grid of weights that moves over the image by a fixed step, the stride, and at each position multiplies each weight by the pixel under it (element-wise multiplication) and adds the products into one number. These numbers form a new grid, the feature map, and the sliding and summing is convolution, as in [A tour of the networks this course covers](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/); here the arithmetic is done in full.
+A quick reminder of the terms from [the tour of network types](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/02-a-tour-of-the-networks-in-this-course/). A **kernel**, also called a **filter**, is a small grid of weights. The **stride** is the fixed step by which it moves across the image. At each position, each weight is multiplied by the pixel under it (**element-wise multiplication**), and the products are added into one number. The **feature map** is the grid of these numbers, laid out in the same order as the positions. The whole operation, the sliding, multiplying and adding, is called **convolution**.
 
-## A 1 by 3 kernel on a 5 by 5 image, worked
+## A 1 by 3 kernel on a 5 by 5 image
 
-The image is 5 by 5 pixels of one channel. A pixel's number is its intensity, how bright it is ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)): here 10 is bright and 0 is dark. Every row holds 10, 10, 10, 0, 0, so the left three columns are bright and the right two dark. The kernel is one row of three weights, $[0, 1, -1]$, and it moves one pixel at a time (stride 1).
+The image is 5 by 5, one channel. Each number is an [intensity](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), how bright that pixel is. Here 10 means bright and 0 means dark. Every row of the image is the same: 10, 10, 10, 0, 0. The left three columns are bright and the right two are dark.
 
-On a window of three pixels $a, b, c$ the kernel computes
+The kernel is a single row of three weights: $[0, 1, -1]$. The stride is 1. Pixels and rows are counted from 1 throughout this post; code, and [the later post that works a 3 by 3 kernel](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), count them from 0.
+
+When the kernel sits on a window of three pixels $a, b, c$, it computes:
 
 $$
-0 \cdot a + 1 \cdot b + (-1) \cdot c = b - c
+\begin{aligned}
+&0 \cdot a + 1 \cdot b \\
+&\quad + (-1) \cdot c \\
+&= b - c
+\end{aligned}
 $$
 
-so each output is the middle pixel of the window minus the pixel to its right. Before looking at the panels, work out what the kernel gives on the first window of row 1, then one pixel further right.
+The output is the middle pixel minus the pixel to its right.
+
+Before looking at the figure below, try these two: what does the kernel give on the first window of row 1, pixels 1 to 3? And what does it give one pixel further right, on pixels 2 to 4?
 
 ```figure
 steps
-The kernel slides along row 1 one pixel at a time. Each window gives one number, and the three windows give the first row of the feature map: 0, 10, 0.
+The kernel slides along row 1 in three positions, one pixel further right each time, filling the first row of the feature map to 0, 10, 0.
 ```
 
-A row of five pixels has room for three windows of three, so each row gives three numbers. Every row of this image is the same, so every row gives 0, 10, 0, and the 5 by 5 image becomes a 5 by 3 feature map.
+Row 1 in full:
+
+| Window | Pixels | Output |
+|--------|--------|--------|
+| 1 to 3 | 10, 10, 10 | $10 - 10 = 0$ |
+| 2 to 4 | 10, 10, 0 | $10 - 0 = 10$ |
+| 3 to 5 | 10, 0, 0 | $0 - 0 = 0$ |
+
+Written out with every weight visible: $0 \times 10 + 1 \times 10 - 1 \times 10 = 0$. Then $0 \times 10 + 1 \times 10 - 1 \times 0 = 10$. Then $0 \times 10 + 1 \times 0 - 1 \times 0 = 0$.
+
+A row of five pixels has room for three windows of width three. The kernel is one row tall, so it also visits each of the five rows. All rows of the image are alike, so every row gives 0, 10, 0. The result is a 5 by 3 feature map (5 rows, 3 columns).
 
 ```figure
 edge
-The whole feature map, each value drawn under the middle of the window that made it. The column of 10s sits beside the line where the bright pixels meet the dark ones.
+The image with its bright-dark boundary marked, and the full 5 by 3 feature map below it. The column of 10s sits under the last bright column, right at the edge.
 ```
 
-The map is 0 wherever the window lies on pixels that are all the same, because $b - c = 0$ there. It is 10 only where the middle pixel is bright and the one to its right is dark, which is the boundary between the two regions. A boundary between bright and dark is called an **edge**, and this one runs from top to bottom, so $[0, 1, -1]$ is a **vertical edge detector**: its feature map is zero except along vertical edges. An edge the other way round, dark on the left and bright on the right, gives $-10$, so the sign of the output also says which side is bright. A kernel of the same idea turned on its side, one column of three weights, would find horizontal edges.
+### What the numbers mean
 
-> **What deep learning calls convolution.** In mathematics and signal processing, convolution flips the kernel before sliding it; sliding it unflipped is called cross-correlation. Deep learning uses the unflipped version and still calls it convolution. Since a network learns its kernels, the difference changes nothing: a learned kernel simply comes out flipped.
+Where the middle pixel and its right neighbour have equal brightness, $b - c = 0$: the kernel produces zero in flat areas. The value 10 appears only where the middle pixel is bright and the one to its right is dark, right at the boundary.
+
+An **edge**, in image processing, is a boundary between bright and dark. This one runs from top to bottom, so $[0, 1, -1]$ acts as a **vertical edge detector**. On an image of flat areas its feature map is zero everywhere except where brightness changes from left to right.
+
+A reversed edge, dark on the left and bright on the right, gives $0 - 10 = -10$. The sign says which side is bright.
+
+The same three weights arranged as one column, 3 by 1 instead of 1 by 3, would find horizontal edges.
+
+### What deep learning calls convolution
+
+In mathematics and signal processing, convolution flips the kernel before sliding it. The unflipped version is called **cross-correlation**. Deep learning does not flip, but still calls the operation convolution. Nothing is lost, because the kernel is learned: the learned kernel simply comes out flipped compared with the one that true convolution would have learned.
 
 ## How big the feature map is
 
-```figure
-size
-A kernel 3 pixels wide on a row of 8. At stride 1 it fits at 6 positions. At stride 2 it fits at 3, and the last pixel is never covered.
-```
+Along one direction, if the image is $n$ pixels wide, the kernel is $k$ wide, the stride is 1, and the kernel stays wholly inside the image (no padding), the number of positions is:
 
-Along one direction, an image $n$ pixels wide and a kernel $k$ pixels wide leave room for $n - k + 1$ positions at stride 1, because the kernel's left edge can start at pixel 1 and at every pixel up to $n - k + 1$, where its right edge reaches the last pixel. The rule applies to the width and the height separately. For the worked example that gives $5 - 3 + 1 = 3$ columns and $5 - 1 + 1 = 5$ rows, the 5 by 3 map. A 3 by 3 kernel on a 224 by 224 image gives a 222 by 222 map.
+$$
+n - k + 1
+$$
 
-With a stride of $s$, the kernel jumps $s$ pixels at a time, and the number of positions is
+The kernel's left edge can start at pixel 1, pixel 2, and so on up to pixel $n - k + 1$, where its right edge lands on the last pixel.
+
+Width and height are counted separately. In the worked example: $5 - 3 + 1 = 3$ columns and $5 - 1 + 1 = 5$ rows. A 3 by 3 kernel on a 224 by 224 image gives $224 - 3 + 1 = 222$, so 222 by 222.
+
+With stride $s$, the kernel jumps $s$ pixels at a time. The number of positions becomes:
 
 $$
 \left\lfloor \frac{n - k}{s} \right\rfloor + 1
 $$
 
-where $\lfloor \cdot \rfloor$ means round down to a whole number. In the figure, $n = 8$, $k = 3$ and $s = 2$:
+The symbol $\lfloor \cdot \rfloor$ is the floor: round down to a whole number. Take $n = 8$, $k = 3$, $s = 2$:
 
 $$
-\left\lfloor \frac{8 - 3}{2} \right\rfloor + 1 = 2 + 1 = 3
+\left\lfloor \frac{8 - 3}{2} \right\rfloor + 1
+= 2 + 1 = 3
 $$
 
-The rounding down drops the fourth position, which would start at pixel 7 and run past the edge. With $s = 1$ the formula is $n - k + 1$ again.
+A fourth position would start at pixel 7 and run past the edge, which is why the formula rounds down.
 
-Both formulas assume the kernel stays inside the image. Padding adds a border of zeros around the image so that the kernel can also sit over the edges and the map can keep the image's size. Stride and padding are worked in full, with one formula for both, in [Stride, padding and the output-size formula](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/).
+Setting $s = 1$ gives $\lfloor (n - k)/1 \rfloor + 1 = n - k + 1$, the same as before.
 
-The demo below runs the same arithmetic on two images and three kernels. Step through the worked example first and check each number against the panels. Then switch to the 8 by 8 image, whose edge runs diagonally, and try each kernel: the vertical edge kernels mark the diagonal, and the horizontal one marks it too, with negative numbers, because a diagonal edge is partly both. On the 5 by 5 image the horizontal edge kernel gives zeros everywhere, since nothing changes from one row to the next.
+Both formulas assume the kernel is no larger than the image, stays inside it, and no padding is used.
+
+```figure
+size
+A row of 8 pixels with a kernel 3 wide. At stride 1 the kernel fits in 6 positions. At stride 2 it fits in 3, starting at pixels 1, 3 and 5. Pixel 8 is never covered.
+```
+
+**Padding** adds a border of zeros around the image. The kernel can then sit partly over the edges, and the feature map can keep the image's size. A later post works through stride and padding together, with [one formula for both](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/03-stride-padding-and-output-size/).
+
+### Try the demo
+
+The demo below shows a small image at the top with the feature map under it, each map value drawn under the middle of the window that made it. A line at the bottom spells out the multiply-and-add for the current position.
+
+It offers the 5 by 5 image from above and an 8 by 8 image with a diagonal edge, bright at the lower left. For kernels it offers $[0, 1, -1]$, a 3 by 3 vertical edge kernel (every row $1, 0, -1$), and a 3 by 3 horizontal edge kernel (rows $1, 1, 1$ / $0, 0, 0$ / $-1, -1, -1$, top row minus bottom row). Buttons let you pick an image and a kernel, step forward or back, or show all values at once. You can also tap a pixel or a map cell to jump there, or drag the outlined window.
+
+Before trying it, think about these:
+
+- Step through the worked example and compare with the three panels above.
+- With the 5 by 5 image and the horizontal kernel, what will the feature map hold?
+- On the 8 by 8 image, try each kernel in turn: which of them mark the diagonal?
 
 ```js canvas title="Slide a kernel over an image" size=340x596 hide-code
 // A kernel sliding over a small image. The image is drawn on top and
@@ -276,142 +328,207 @@ addListener(canvas, 'touchcancel', cancel);
 draw();
 ```
 
-The map sizes in the demo follow the rule: on the 8 by 8 image the 1 by 3 kernel gives $8 - 1 + 1 = 8$ rows and $8 - 3 + 1 = 6$ columns, and a 3 by 3 kernel gives 6 by 6.
+A few things to notice. With the 5 by 5 image and the horizontal edge kernel the map is all zeros, because nothing changes from one row to the next. On the 8 by 8 image, both the 1 by 3 kernel and the 3 by 3 vertical edge kernel mark the diagonal with positive values. The horizontal edge kernel marks it too, but with negative values: in a window on the diagonal, the lower row holds more bright pixels than the upper row. A diagonal edge is partly vertical and partly horizontal, so all three kernels respond to it.
+
+For the sizes on the 8 by 8 image: the 1 by 3 kernel gives $8 - 1 + 1 = 8$ rows and $8 - 3 + 1 = 6$ columns. The 3 by 3 kernel gives 6 by 6.
+
+For [a 3 by 3 kernel worked in full](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/01-convolution-relu-and-pooling-step-by-step/), value by value, with ReLU and pooling, see the later post.
 
 ## Where the saving in weights comes from
 
-A common way to put it is that the kernel saves weights by squeezing the image: three pixels go in and one number comes out, and the 5 by 5 image becomes a 5 by 3 map. The map is smaller, but that is not where the saving comes from. Compare the weights each layer needs to turn one row of five pixels into three outputs.
+A common explanation is that the kernel saves weights by squeezing the image: three pixels in, one number out, 5 by 5 to 5 by 3. The map is indeed smaller, but the saving in this layer's own weights does not come from that.
+
+Compare: one row of five pixels turned into three outputs, two ways.
 
 ```figure
 share
-The same five pixels and three outputs, joined two ways. Fully connected, each of the 15 lines has its own weight. In the convolution, each output reads only the three pixels above it, and all three outputs use the same three weights.
+Fully connected, 15 lines, each with its own weight. Convolution, each output joined only to the three pixels above it, with all outputs sharing the same three weights.
 ```
 
-Two separate ideas cut the count:
+Two ideas work together.
 
-- **Local connectivity**: each output is connected only to a small patch of neighbouring pixels, here three, and not to the whole image. It rests on locality, the idea that neighbouring pixels belong together ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)).
-- **Parameter sharing**: every output uses the same weights, the kernel's. The kernel that finds an edge in the top left corner finds it anywhere else too, so there is no need to learn it again for each position.
+**Local connectivity**: each output is connected only to a small patch of neighbouring pixels, here three. This rests on the idea of [locality](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), that neighbouring pixels belong together.
 
-For the whole 5 by 5 image and its 15 outputs the three counts are:
+**Parameter sharing**: every output uses the same weights, the kernel's. A kernel that finds an edge at the top left finds it anywhere else in the image. There is no need to learn the same pattern again for each position.
+
+On the whole 5 by 5 image, with 15 outputs, counting weights only:
 
 | Layer | Weights |
-| --- | --- |
-| Fully connected, 25 pixels to 15 outputs | $25 \times 15 = 375$ |
-| Local connectivity only, 3 pixels per output | $15 \times 3 = 45$ |
-| Local connectivity and parameter sharing | 3 |
+|-------|---------|
+| Fully connected | $25 \times 15 = 375$ |
+| Local only | $15 \times 3 = 45$ |
+| Local and shared | 3 |
 
-Add one bias for the kernel and the convolution has 4 parameters. Each idea cuts the count by a large factor, local connectivity by about 8 here and sharing by 15 more, and sharing is what makes the count the same for an image of any size. None of the saving depends on the map being smaller: with padding, the map would be 5 by 5, the same size as the image, and the layer would still have 3 weights. In code terms, a fully connected layer is a separate function, with its own constants, for every output, and a convolution is one small function called on every window.
+With one bias for the kernel, the convolution layer has 4 parameters in total. Local connectivity divides the count by about 8 ($375 / 45 = 8.3$), and sharing divides it by another 15.
 
-The smaller map does help later. A CNN ends with fully connected layers ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)), and the fewer numbers reach them, the fewer weights those layers need. That is a second, smaller effect, and most of it comes from pooling, a step that shrinks each map by keeping one number per small block ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)), not from the convolution.
+Sharing makes the parameter count independent of the image's height and width. With the same kernel size, the same number of channels, and the same number of kernels, a bigger image adds no weights.
+
+Here is the proof that the smaller feature map is not the reason for the saving: pad the image with one column of zeros on the left and one on the right. The map is now 5 by 5, the same size as the image, and the layer still has only 3 weights.
+
+In code, a fully connected layer is like writing a separate function with its own constants for every output. Convolution is one small function called on every window.
+
+The smaller map does help later, as a second and smaller effect. A CNN usually ends with [fully connected layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/), and fewer numbers reaching them means fewer weights there. Most of that shrinking usually comes from **pooling**, a step that keeps one number per small block of the map ([same post](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)), not from the convolution itself.
 
 ## Who chooses the kernel
 
-The values $[0, 1, -1]$ were chosen by hand, which raises the question of who decides the filter in a real network. The person building the network decides its shape: the kernel size, how many kernels a layer has, and the stride. These are hyperparameters, settings fixed before training ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). There are rules of thumb for them, such as small kernels in the early layers ([How a CNN is built](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/)).
+The kernel $[0, 1, -1]$ was chosen by hand for this post. In a real network, who decides the filter?
 
-The values inside the kernel are weights, and training learns them like any other weights: backpropagation computes how the loss changes with each of them, and gradient descent adjusts them ([Backpropagation by hand: errors, gradients and one update](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/)). Nobody tells a network to look for vertical edges. Networks trained on photos do end up with many first-layer kernels that respond to edges, as $[0, 1, -1]$ does, because edges help with almost every task on images. How a kernel's values are learned, step by step, is in [How a CNN learns its kernels: backpropagation through convolution and pooling](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/).
+The shape is chosen by the person building the network: kernel size, the number of kernels in a layer, and the stride. These are [hyperparameters](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), settings fixed before training. Rules of thumb exist, such as using [small kernels in the early layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/06-how-a-cnn-is-built/).
+
+The values inside the kernel are weights, learned in training like any other. [Backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network/) computes how the loss changes with each weight, and gradient descent adjusts them.
+
+Nobody tells a network to look for vertical edges. Networks trained on photos usually end up with many first-layer kernels that respond to edges, as $[0, 1, -1]$ does, because edges help with most tasks on photos.
+
+For a step-by-step account, see [how a CNN learns its kernels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/07-how-a-cnn-learns-its-kernels/).
 
 ## Kernels as patterns: finding a face
 
-A kernel gives a large output where the patch under it looks like the kernel's own pattern. A face has such patterns in fixed places: the eyes are darker than the cheeks below them, and darker than the bridge of the nose between them.
+A kernel gives a large output where the patch of the image under it looks like the kernel's own pattern: bright where its weights are positive, dark where they are negative. This holds when the patches compared have similar brightness and contrast. (If the weights do not add to zero, a brighter patch alone also changes the output, even without a matching pattern.)
+
+A face has patterns in fixed places. The eyes are darker than the cheeks below them, and darker than the bridge of the nose between them. Filters made of dark and light rectangles can pick these up. The dark part has weights $-1$, so the pixels under it are subtracted. The light part has weights $+1$, so they are added. The output is large where the area under the light part is brighter than the area under the dark part.
 
 ```figure
 faces
-Filters made of dark and light rectangles. The pixels under the dark part are subtracted and those under the light part added. Laid across the eyes, the 2 by 1 filter gives a large output, because its dark half sits on the darker eyes and its light half on the brighter cheeks.
+Left, a face in a bounding box with a 2 by 1 filter over the eyes and cheeks. Right, three filters of dark and light rectangles for different facial patterns.
 ```
 
-Each filter in the figure is a pattern of dark and light rectangles, and as weights the dark part is $-1$ and the light part $+1$. The filter subtracts the pixels under its dark part and adds the pixels under its light part, so its output is large where the area under the light part is brighter than the area under the dark part. The first is a 2 by 1 filter, $-1$ over $+1$: on the eyes over the cheeks it gives a large output, and on a patch that is evenly bright the two parts cancel and it gives about 0. Each filter covers a different part of the face, and a face is found where many of them give a large output together. The detector then draws a bounding box, the rectangle around the found object ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)).
+The 2 by 1 filter, $-1$ over $+1$, gives a large output across the eyes: its dark half sits on the darker eyes, its light half on the brighter cheeks. On an evenly bright patch the two halves cancel and the output is about zero.
 
-These rectangles are the **Haar-like features** of the Viola-Jones face detector of 2001, an early detector fast enough to find faces in live video. With weights of $+1$ and $-1$, each is a kernel of the same kind as $[0, 1, -1]$: it compares the brightness of neighbouring areas. The difference from a CNN is who designs the filters: the Haar-like features were designed by hand, and a CNN learns its own.
+The 1 by 3 filter, $-1, +1, -1$, has two dark parts and one light part. With equal widths, an evenly bright patch gives a negative value, not zero. But the output is still largest where the middle is bright and the sides are dark, matching the nose bridge between the eyes.
 
-A phone's face lock goes one step past finding a face, to **face recognition**: telling whose face it is, by comparing it with the face stored for the owner. The object recognition of [Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/) only says what kind of object each box holds, such as "person", and not which person.
+Each filter covers a different part of the face. A face is found where many of them respond together. The detector then draws a [bounding box](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), the rectangle around the detected object.
+
+These rectangle filters are called **Haar-like features**, from the Viola-Jones face detector of 2001, an early detector fast enough to find faces in live video. They are the same kind of kernel as $[0, 1, -1]$: each one compares the brightness of neighbouring areas. The difference from a CNN is that Haar-like features are designed by hand, while a CNN learns its own.
+
+**Face recognition** goes one step further. It identifies whose face it is, by comparing it with stored faces. A phone's face lock compares it with the stored face of the owner, which is why it rejects another person's face. This is not the same as [object recognition](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/): that says what kind of object is in each box, such as "person", not which person.
 
 ## Colour images and many kernels
 
-A colour image has three channels, red, green and blue, each a grid of the same size ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)). A kernel on a colour image covers all three.
+A colour image has three [channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), red, green and blue, each a grid of the same size. A kernel on a colour image covers all three channels: a 3 by 3 filter is really $3 \times 3 \times 3$, with $27$ weights, nine per channel.
+
+At each position, the 27 products are added together, plus the filter's one bias, to give a single number. So one filter gives one feature map, however many channels the input has.
 
 ```figure
 filters
-A 3 by 3 filter on a colour image is 3 by 3 by 3. Its 27 products and one bias add up to one number, so one filter gives one feature map. 64 filters give 64 maps.
+A 3 by 3 by 3 filter reaching through the R, G, B grids, summed to one value of one feature map. Below, 64 filters give 64 feature maps, with 1,792 parameters in total.
 ```
 
-A 3 by 3 filter on three channels has $3 \times 3 \times 3 = 27$ weights, nine for each channel. At each position it multiplies all 27 by the pixels under them, adds the 27 products and its bias, and gives one number. So one filter gives one feature map, however many channels the image has.
-
-A layer with 64 such filters has
+A layer of 64 such filters has:
 
 $$
-(3 \times 3 \times 3 + 1) \times 64 = 28 \times 64 = 1{,}792
+\begin{aligned}
+&(3 \times 3 \times 3 + 1) \\
+&\quad \times 64 \\
+&= 28 \times 64 = 1{,}792
+\end{aligned}
 $$
 
-parameters. Here 3 by 3 is the kernel size, the third 3 is the number of channels, the 1 is each filter's bias, and 64 is the number of filters. One fully connected layer of 1,000 neurons on a 224 by 224 colour image has 150,529,000 ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)), about 84,000 times as many. The 1,792 does not depend on the size of the image at all.
+The first $3 \times 3$ is the kernel size. The third 3 is the number of channels. The 1 is each filter's bias. And 64 is the number of filters.
 
-This raises the question of what 64 filters are for, if one filter already slides over the whole image. Each of the 64 filters slides over the whole image, not over a part of it, and each has its own 27 weights, so each learns to respond to a different pattern: one to vertical edges, another to horizontal ones, another to a patch of a certain colour. Each gives its own map, so the layer's output is 64 feature maps, one per filter. On a 224 by 224 by 3 image at stride 1 with no padding, that output is $222 \times 222 \times 64$. A GPU can compute the 64 maps at the same time, which makes the layer fast, but that is a bonus: the reason for 64 filters is 64 patterns. The next convolution layer reads those 64 maps as 64 channels, so each of its 3 by 3 filters has $3 \times 3 \times 64$ weights. Filters across channels, and stacks of maps, are worked in full in [Convolution across colour channels, and stacks of feature maps](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/).
+One fully connected layer of 1,000 neurons on a 224 by 224 colour image would need [150,529,000 parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/), about 84,000 times as many. And 1,792 does not depend on the image's height and width.
+
+A natural question: one filter already slides over the whole image, so what are 64 for? Each of the 64 slides over the whole image, not over a part of it. Each has its own 27 weights and bias, so each can learn a different pattern: vertical edges, horizontal edges, a patch of a certain colour. Each gives its own feature map, so the layer produces 64 feature maps.
+
+On a $224 \times 224 \times 3$ input with stride 1 and no padding, the output is $222 \times 222 \times 64$. A GPU can compute the 64 maps at the same time, which is a bonus for speed, but speed is not the reason for having 64 filters. The reason is 64 patterns.
+
+The next convolution layer reads those 64 maps as 64 channels. Each of its 3 by 3 filters has $3 \times 3 \times 64 = 576$ weights. For the full arithmetic, see [convolution across channels](/library/ai-ml-course/semester-1/deep-neural-networks/week-08/02-convolution-across-channels/).
 
 ## Neighbours in other kinds of data
 
-Convolution works on images because neighbouring pixels are related. The same need arises wherever data has neighbours. A text example shows where it fits and where it does not.
+Convolution works on images because neighbouring pixels are related. Does it suit other kinds of data, such as text?
 
-A collection of documents can be written as a **document-word matrix**: one row per document, one column per word, and a 1 where the word appears. With five documents and four words (which words D3 to D5 hold is chosen for illustration):
+A **document-word matrix** has one row per document and one column per word, with a 1 where the word appears. Five documents and four words, made up for illustration:
 
-| Document | cricket | film | movie | soccer |
-| --- | --- | --- | --- | --- |
-| D1 | 1 | 0 | 0 | 0 |
-| D2 | 0 | 0 | 0 | 0 |
-| D3 | 0 | 1 | 1 | 1 |
-| D4 | 0 | 0 | 0 | 1 |
-| D5 | 0 | 1 | 1 | 0 |
+```text
+     cricket film movie soccer
+D1      1      0     0     0
+D2      0      0     0     0
+D3      0      1     1     1
+D4      0      0     0     1
+D5      0      1     1     0
+```
 
-A real collection has tens of thousands of words and each document uses only a few, so almost every cell is 0: the matrix is sparse ([What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/)) and has to be made smaller. (A common variant, **TF-IDF**, term frequency and inverse document frequency, puts in weights instead of 1s, high for a word frequent in one document and rare in the others.)
+Real collections have tens of thousands of words, and each document uses only a few. Almost every cell is zero: [sparse](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) data, which usually has to be made smaller.
 
-Convolution is the wrong tool for this matrix. Two pixels side by side are related; two columns side by side are not, because the columns could be sorted in any order and the data would say the same. A kernel sliding along them would add up words that only happen to sit together. Making a sparse matrix smaller is a different problem, reducing the number of dimensions.
+**TF-IDF** (term frequency and inverse document frequency) is a common variant that puts weights in place of the 1s. A word gets a high weight when it is frequent in one document and rare in the others.
 
-Words do have relations, and natural language processing (NLP) captures them with **embeddings**: each word becomes a list of numbers, a vector, so that related words get similar vectors. The idea behind them is the **distributional hypothesis**: words that appear in similar contexts tend to have similar meanings, so "film" and "movie" get close vectors, and "see" and "watch" likewise. Closeness can be measured with cosine similarity ([Angles between vectors, and orthogonality](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/)); embeddings come in the NLP subject next semester. Once each word is a vector, a sentence has neighbours in a fixed order, and convolution fits.
+Convolution is the wrong tool for this matrix. The columns side by side are not related; they could be sorted in any order and the data would say the same thing. A kernel sliding along the columns would add up words that only happen to sit together in the alphabet or by accident. Reducing the size of this matrix is a different problem: reducing the number of dimensions.
+
+An **embedding** turns each word into a list of numbers, a vector. Related words get similar vectors. This is how natural language processing (NLP) captures relations between words. The idea behind embeddings is the **distributional hypothesis**: words that appear in similar contexts tend to have similar meanings. "Film" and "movie" get close vectors; "see" and "watch" do too. Closeness is often measured with [cosine similarity](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-03/04-angles-and-orthogonality/). Embeddings are taught later, in the NLP subject.
+
+Once each word is a vector, a sentence has neighbours in a fixed order, and convolution fits.
 
 ```figure
 sentence
-A sentence as a row of word vectors. A kernel three words wide slides along it, and each position gives one number, here for "not very good".
+The sentence "the film was not very good" as six word vectors, with a kernel three words wide covering "not very good" and producing one of four outputs.
 ```
 
-A kernel three words wide reads "not very good" together, and can learn to respond to a negation followed by praise, which no single word shows. Sound works the same way: a recording is a row of measurements over time, and a kernel slides along it. Convolution suits any data in which neighbours, in an order that means something, belong together.
+The sentence "the film was not very good" has six words, each represented by a column of four numbers (its vector). A kernel three words wide slides over the sentence. It spans all four numbers of each word, so it reads the full vectors of three consecutive words at a time. The kernel fits in $6 - 3 + 1 = 4$ places, giving 4 outputs.
+
+A kernel three words wide can learn to respond to a negation followed by praise, a pattern that no single word shows.
+
+Sound works the same way: a recording is a row of measurements over time, and a kernel slides along it.
+
+The condition is general. Convolution suits data where neighbours, in an order that means something, belong together. It does not suit columns without a meaningful order.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|--------|----------------------------------|
+| $a, b, c$ | "a, b, c": the three pixels under the kernel, left to right |
+| $n$ | "n": the image's size in pixels along one direction |
+| $k$ | "k": the kernel's size along the same direction |
+| $s$ | "s": the stride, how many pixels the kernel moves each time |
+| $\lfloor x \rfloor$ | "floor of x": $x$ rounded down to a whole number |
 
 ## What to remember
 
-- A kernel (filter) is a small grid of weights. At each position it multiplies each weight by the pixel under it and adds the products; the grid of results is the feature map.
-- The kernel $[0, 1, -1]$ computes the middle pixel minus its right neighbour, so its map is 0 on flat areas and large at a vertical edge. The sign says which side is bright.
-- At stride 1 with no padding the map has $n - k + 1$ positions along each direction; with stride $s$, $\lfloor (n - k)/s \rfloor + 1$.
-- The saving in weights comes from local connectivity (each output reads a small patch) and parameter sharing (every output uses the same kernel), not from the map being smaller.
-- The designer chooses the kernel size, the number of kernels and the stride. Training learns the values in the kernels.
-- On a colour image a 3 by 3 filter is 3 by 3 by 3 and gives one map. A layer of 64 filters has $(27 + 1) \times 64 = 1{,}792$ parameters and gives 64 maps, one pattern each.
-- Convolution fits data whose neighbours, in a meaningful order, belong together: images, sentences as word vectors, sound. It does not fit columns that have no order.
+- A kernel (filter) is a small grid of weights. At each position, multiply by the pixels under it and add. The grid of results is the feature map.
+- $[0, 1, -1]$ computes the middle pixel minus its right neighbour. Zero on flat areas, large at a vertical edge. The sign says which side is bright.
+- With no padding: $n - k + 1$ positions per direction at stride 1, $\lfloor (n - k)/s \rfloor + 1$ at stride $s$.
+- The saving in weights comes from local connectivity (a small patch per output) and parameter sharing (the same kernel at every position), not from the smaller map.
+- The designer chooses kernel size, number of kernels, and stride. Training learns the values inside.
+- A colour image has three channels. A 3 by 3 filter is $3 \times 3 \times 3$, one map per filter. 64 filters: $(27 + 1) \times 64 = 1{,}792$ parameters, 64 maps, each filter free to learn its own pattern.
+- Convolution fits data whose neighbours, in a meaningful order, belong together: images, sentences as word vectors, sound. Not columns without an order.
 
 ## Test yourself
 
-1. Apply the kernel $[0, 1, -1]$ at stride 1 to the row 0, 0, 10, 10, 10. Write the three outputs, and say what the sign of the non-zero one tells you.
-2. A 28 by 28 grayscale image goes through a 5 by 5 kernel at stride 1 with no padding. How big is the feature map? How big is it for a 3 by 3 kernel at stride 2 on a 9 by 9 image?
-3. Count the parameters of a convolution layer with 32 filters of 5 by 5 on a colour image. Then count them for a layer with 128 filters of 3 by 3 that reads the 64 maps made by the 1,792-parameter layer above.
-4. Which of these suit convolution, and why: (a) a year of hourly temperature readings; (b) a table of customers with columns age, income and city; (c) a document-word matrix?
-5. "A layer has 64 filters so that each filter can cover one sixty-fourth of the image, which makes it 64 times faster." Say what is wrong with this sentence.
-6. Draw from memory the two ways of joining five pixels to three outputs, fully connected and by convolution. Count the weights of each, and mark which lines share a weight.
-7. The 6 by 6 image of [Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/) goes through a 3 by 3 kernel at stride 1. How big is the feature map? How many weights does the layer need with local connectivity only, and how many with parameter sharing as well? Compare both with the 576 weights of the fully connected layer there.
+1. Kernel $[0, 1, -1]$, stride 1, on the row 0, 0, 10, 10, 10. What are the three outputs? What does the sign of the non-zero one say?
+
+2. A 28 by 28 grayscale image, 5 by 5 kernel, stride 1, no padding: what is the size of the feature map? Then: a 9 by 9 image, 3 by 3 kernel, stride 2, no padding?
+
+3. Count the parameters, biases included: 32 filters of 5 by 5 on a colour image? Then: 128 filters of 3 by 3 reading the 64 feature maps of the 1,792-parameter layer?
+
+4. Which of these suit convolution, and why? (a) A year of hourly temperatures. (b) A table of customers with columns for age, income, and city. (c) A document-word matrix.
+
+5. What is wrong with this statement? "A layer has 64 filters so that each filter can cover one sixty-fourth of the image, which makes it 64 times faster."
+
+6. Draw from memory the two ways of joining five pixels to three outputs: fully connected and by convolution. Count the weights and mark which lines share a weight.
+
+7. The [6 by 6 image](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/) from the images-as-numbers post, 3 by 3 kernel, stride 1, no padding. What is the size of the feature map? How many weights with local connectivity only? With sharing as well? Compare with the 576 weights of the fully connected layer there.
 
 > **Answers.**
 >
-> 1. The windows are 0, 0, 10, then 0, 10, 10, then 10, 10, 10, and the outputs are $0 - 10 = -10$, $10 - 10 = 0$ and $10 - 10 = 0$. The $-10$ marks an edge with the dark side on the left and the bright side on the right; the worked example's edge, bright on the left, gave $+10$.
-> 2. $28 - 5 + 1 = 24$, so 24 by 24. For the second,
+> 1. Windows: 0, 0, 10 / 0, 10, 10 / 10, 10, 10. Outputs: $0 - 10 = -10$, $10 - 10 = 0$, $10 - 10 = 0$. The $-10$ means dark on the left, bright on the right. The worked example, bright on the left, gave $+10$.
 >
->    $$
->    \left\lfloor \frac{9 - 3}{2} \right\rfloor + 1 = 3 + 1 = 4
->    $$
+> 2. $28 - 5 + 1 = 24$, so 24 by 24. For the second:
 >
->    so 4 by 4.
-> 3. Each filter has $5 \times 5 \times 3 = 75$ weights and a bias, so $(75 + 1) \times 32 = 2{,}432$. In the second layer each filter spans all 64 maps, so it has $577$ parameters, and
+> $$
+> \left\lfloor \frac{9 - 3}{2} \right\rfloor + 1
+> = 3 + 1 = 4
+> $$
 >
->    $$
->    (3 \times 3 \times 64 + 1) \times 128 = 577 \times 128 = 73{,}856
->    $$
-> 4. (a) suits it: neighbouring hours are related, in a fixed order, so a kernel can slide along time. (b) does not: the columns have no order and are not neighbours of each other, and each row is one customer, not a sequence. (c) does not: its columns can be put in any order, so a kernel along them would add up unrelated words. Its problem is sparseness, which needs fewer dimensions, not convolution.
-> 5. Every filter slides over the whole image, not over a part of it. Each has its own weights and learns a different pattern, and each gives its own feature map, so 64 filters give 64 maps. A GPU can compute the filters at the same time, but speed is not the reason for having 64.
-> 6. Fully connected: every output joined to every pixel, 15 lines and 15 weights. Convolution: each output joined to the three pixels above it, 9 lines but only 3 weights, since the left line of every output shares one weight, the middle lines another and the right lines a third.
-> 7. $6 - 3 + 1 = 4$, so the map is 4 by 4, 16 outputs. Local connectivity only: each output has its own 9 weights, $16 \times 9 = 144$. With sharing: 9 weights, plus 1 bias. Fully connected needs $16 \times 36 = 576$, so local connectivity cuts the count by 4 and sharing by 16 more.
+> So 4 by 4.
+>
+> 3. Each 5 by 5 filter on a colour (3-channel) image: $5 \times 5 \times 3 = 75$ weights plus 1 bias. Total: $(75 + 1) \times 32 = 2{,}432$. Each 3 by 3 filter reads all 64 maps: $3 \times 3 \times 64 + 1 = 577$ parameters. Total: $577 \times 128 = 73{,}856$.
+>
+> 4. (a) Yes: neighbouring hours are related, in a fixed order, and the kernel slides along time. (b) No: the columns have no meaningful order, and each row is one customer, not a sequence. (c) No: the columns can be in any order, and a kernel would add up unrelated words. The problem there is sparseness, which calls for fewer dimensions, not convolution.
+>
+> 5. Every filter slides over the whole image, not over one sixty-fourth of it. Each has its own weights and can learn a different pattern. Each gives its own feature map, so there are 64 maps. A GPU can compute them at the same time, but speed is not the reason for having 64 filters.
+>
+> 6. Fully connected: 15 lines, 15 weights, all different. Convolution: 9 lines, 3 weights. The left line of every output shares one weight, the middle lines share another, and the right lines share a third.
+>
+> 7. $6 - 3 + 1 = 4$, so 4 by 4, 16 outputs. Local connectivity only: 9 weights per output, $16 \times 9 = 144$. With sharing: 9 weights plus 1 bias. The fully connected layer: $16 \times 36 = 576$. Local connectivity divides the count by 4, and sharing by another 16.
 
 ## Figures
 
