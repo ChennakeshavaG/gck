@@ -294,7 +294,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 ## 7. The rest
 
 - [ ] ML assignment 1 pages
-- [ ] deep-neural-networks/week-02/06-building-a-network-by-hand (new, asked in 5 of 7 past mid-sems)
+- [ ] deep-neural-networks/week-02/06-building-a-network-by-hand
 - [ ] mid-sem revision, rebuilt from nothing
 
 ## After the last post
