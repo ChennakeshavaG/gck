@@ -178,7 +178,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] introduction-to-machine-learning/week-01/05-supervised-learning
 - [x] introduction-to-machine-learning/week-01/06-unsupervised-learning
 - [ ] introduction-to-machine-learning/week-01: week page and link check
-- [ ] introduction-to-machine-learning/week-02/01-choosing-a-clustering
+- [x] introduction-to-machine-learning/week-02/01-choosing-a-clustering
 - [x] introduction-to-machine-learning/week-02/02-reinforcement-learning
 - [x] introduction-to-machine-learning/week-02/03-semi-supervised-learning
 - [x] introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning

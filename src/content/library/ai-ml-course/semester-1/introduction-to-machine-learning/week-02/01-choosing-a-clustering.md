@@ -1,152 +1,235 @@
 ---
-title: "[Draft] Choosing a clustering, and the rest of unsupervised learning"
+title: "Choosing a clustering, and the rest of unsupervised learning"
 date: 2026-10-31
-description: "How many clusters to make, and whether a row may belong to more than one, are chosen by a person from the question asked of the data. Clusters can then place a new row by its nearest centroid, and data with thousands of columns can first be cut down to a few."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Hard and soft clusters, choosing K, placing new rows, spam with and without labels, and cutting columns with dimensionality reduction."
 ---
 
-Clustering sorts rows that have no label into groups of similar rows, called clusters, as [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) shows. The algorithm that does the sorting leaves four decisions to a person.
+[Clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) is sorting rows that have no label into groups of similar rows, called clusters. The algorithm does the sorting. A person makes four decisions around it: three before it runs, one after.
+
+Before it runs, a person chooses:
+
+1. Which **features** describe each row. These become the columns that the algorithm sees.
+2. The **number of clusters**, $K$.
+3. Whether the result is **[hard or soft](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)**.
+
+After it runs, a person [reads the clusters and names them](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/).
 
 ```figure
 choices
-Four decisions around one clustering. Three are made before the algorithm runs, each with an arrow to the step it sets; the fourth comes after, when a person reads the clusters and names them.
+The four decisions around a clustering. Features set the rows. The number K and hard or soft set the algorithm. Then a person reads and names the clusters.
 ```
 
-Each decision depends on the question asked of the data, so the same data can be clustered in several ways, each right for its own question. Once clusters exist, they can also place new rows, as a trained model does, and rows with too many columns to cluster or to look at can first be cut down to a few columns.
+Each decision depends on the question asked of the data. One data set can have several clusterings, each right for its own question. This post works through each of those decisions, then looks at two more things: using clusters to place new rows, and cutting a table with too many columns down to a few.
 
-## Hard and soft clustering, written as numbers
+## Hard and soft, written as numbers
 
-In hard clustering each row belongs to exactly one cluster; in soft clustering each row has a share in every cluster. Number the clusters from 1 to $K$, where $K$ is the number of clusters. A hard clustering gives row $i$ one cluster number $c_i$, one of the numbers 1 to $K$, and a soft clustering gives it a share $r_{ik}$ in each cluster $k$. Row D below has the soft shares 0.05, 0.35 and 0.6. Before looking at the hard result, say which cluster D goes to if it must go to one, and what that loses.
+A quick reminder: in a [hard clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) each row belongs to exactly one cluster. In a [soft clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) each row has a [share](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) in every cluster. What is new here is the notation, once there are more than two clusters.
+
+Let $K$ be the number of clusters, numbered 1 to $K$.
+
+**Hard.** Row $i$ gets one cluster number $c_i$, which is one of 1, 2, ..., $K$.
+
+**Soft.** Row $i$ gets a share $r_{ik}$ in each cluster $k$. Two rules govern the shares:
+
+$$
+\begin{aligned}
+0 \le r_{ik} &\le 1 \\
+\sum_{k=1}^{K} r_{ik} &= 1
+\end{aligned}
+$$
+
+Each share is between 0 and 1, and the shares of one row add up to 1 over all $K$ clusters. The symbol $\sum$ means "add up": here, add $r_{ik}$ for $k$ from 1 to $K$.
+
+Hard clustering is the special case of soft in which every share is 0 or 1. For example, $c_i = 2$ with $K = 3$ can be written as the shares 0, 1, 0.
+
+Before looking at the figure, consider this: row D has soft shares 0.05, 0.35, 0.6 in clusters 1, 2, 3. If D must go to exactly one cluster, which one? And what information is lost?
 
 ```figure
 shares
-Four rows A to D, with K = 3. The hard result gives each row a share of 1 in its own cluster and 0 in the others. In every row the largest soft share, drawn dark, is in the cluster the hard result picks.
+Four rows with K = 3. Hard clustering above, soft below. Bar length is the share. The largest soft share of each row is drawn dark.
 ```
 
-The shares follow two rules:
+In all four rows, the largest soft share falls in the same cluster that the hard result picks. The usual rule for turning soft into hard is to assign each row to the cluster with the [largest share](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). Row D goes to cluster 3. What is lost: its share of 0.35 in cluster 2, which says D sits between the two clusters.
 
-$$
-0 \le r_{ik} \le 1 \qquad \text{and} \qquad \sum_{k=1}^{K} r_{ik} = 1
-$$
+When two or more clusters tie for the largest share, a fixed rule is needed, such as picking the first of the tied clusters.
 
-Each share lies between 0 and 1, and the shares of one row add up to 1 over all $K$ clusters. The sign $\sum$ means "add up", here for $k$ from 1 to $K$. Hard clustering is the special case in which every share is 0 or 1, so a hard result can also be written as one value per cluster.
+Another rule uses a limit instead of the largest share: a person sets a [cut-off](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), and a row joins every cluster where its share reaches that cut-off. With a cut-off of 0.7, D joins no cluster at all. With a cut-off of 0.3, D joins clusters 2 and 3. So a cut-off does not always give a hard clustering: it can leave a row in no cluster, or in more than one. More than one is possible only when the cut-off is 0.5 or less, because the shares add up to 1.
 
-A soft result is made hard by putting each row in the cluster where its share is largest. D then goes to cluster 3, and its share of 0.35 in cluster 2, which says that D lies between the two clusters, is lost. When two shares tie for largest, a tie rule decides, such as taking the first of them. A cut-off a person sets works another way: a row joins every cluster where its share reaches the cut-off, so with 0.7 row D joins none, and with 0.3 it joins clusters 2 and 3. A Gaussian mixture model is the usual way to get a soft clustering, and in it $r_{ik}$ is the probability that row $i$ belongs to cluster $k$.
+The **Gaussian mixture model** is the usual way to get a soft clustering. In it, $r_{ik}$ is the probability, under the fitted model, that row $i$ belongs to cluster $k$.
 
 ## How many clusters
 
-Whether a clustering is hard or soft does not decide whether $K$ must be chosen first. The algorithm decides that.
+A common wrong idea: hard clustering fixes the number of clusters, and soft leaves it open. That is not right. It is the algorithm that decides whether $K$ must be chosen first, not the choice of hard or soft.
 
 ```figure
 setk
-Four algorithms, sorted by the kind of result and by whether they need K. The left column holds a hard and a soft algorithm: a Gaussian mixture model gives shares and still needs K before it starts.
+Four algorithms sorted by kind of result, hard or soft, and by whether K is needed before they start.
 ```
 
-k-means, whose "k" is this number, needs $K$ before it starts, and so does spectral clustering, another common algorithm. Choosing $K$ is one of the hardest parts of clustering. For k-means, the elbow in the sum of squared errors (SSE) gives a hint. The SSE adds up each row's squared distance to the centroid of its own cluster, as [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) teaches, and the elbow is the number of clusters after which one more cluster lowers it only a little. A person reading the clusters still decides. A classifier never faces this choice, because its classes are the values in the label column: a spam filter has its two classes, spam and not spam, before training starts. Without a label column, the number has to come from the problem being solved.
+[K-means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) is hard and needs $K$ first (the "k" in its name is this number). The Gaussian mixture model is soft and also needs $K$ first. Spectral clustering, another common algorithm, needs $K$ too.
 
-The right number depends on the level of detail wanted, and a wrong number usually shows up only when a person reads the result. Brain scans can be clustered into regions, with one row for each small piece of the brain and the measurements taken there as its features. The coarse map of the brain in [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) has five regions, and finer maps have many more. Suppose the scans are clustered into six and read against the coarse map.
+A [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) has no such choice to make. Its [classes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) are the values in the [label](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) column. A spam filter has two, spam and not spam, known before [training](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). With no label column, the number of clusters has to come from the problem being solved, from the level of detail wanted.
+
+Choosing $K$ is one of the hardest parts of clustering. For [k-means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), one hint is the [elbow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) in the [sum of squared errors (SSE)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/). SSE is each row's squared [distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) to the [centroid](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) of its own cluster, all added up. The elbow is the number of clusters after which one more lowers the SSE only a little. It is a hint only: a person reading the clusters still decides.
+
+A wrong number of clusters usually shows only when a person reads the result. Take brain scans [clustered into regions](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), where one row is one small piece of the brain and the features are the measurements taken there. The [coarse map](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) has five regions, and finer maps have many more. Suppose the algorithm was given $K = 6$.
 
 ```figure
 regions
-Six clusters read against the five regions, with a line from each cluster to the region it matches. Four match one region each. Clusters 4 and 5 are two parts of the occipital lobe, a level further down the brain's map than the other four, so a person merges them and keeps five.
+Six clusters from brain scans, read against the five brain regions. Clusters 1, 2, 3 and 6 each match one region. Clusters 4 and 5 are both parts of the occipital lobe and are marked for merging.
 ```
 
-The algorithm made the six groups as tight as it could. Only a person who knows the brain can see that one split is at a different level from the rest.
+Clusters 1, 2, 3 and 6 each match one region: frontal, parietal, temporal and cerebellum. Clusters 4 and 5 are both parts of the occipital lobe. They split that lobe one level further down the brain's map than the other four clusters go. The algorithm looked only for tight groups in the numbers. Only someone who knows the brain sees that one of the splits is at a different level. A person merges clusters 4 and 5 and keeps five. Five is right here because the question is about the main regions. A study of the finer parts of the brain would want more clusters.
 
-Two common algorithms do without $K$, though each leaves a choice to a person in another form. Both give hard clusters.
+### Algorithms that work without K
+
+Two common algorithms do not need $K$ before they start. Each leaves a different choice to a person. Both produce hard clusterings.
+
+**[Hierarchical clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)** builds groups inside groups. Picking the level afterwards picks $K$.
+
+Consider a news site such as Google News. Articles from many sources about the same event are grouped into one story. Stories are grouped under broader topics. This is clustering, because new events happen every day and there are no labels to learn them from. A few broad topics or many single stories: that is the choice of level.
+
+**DBSCAN** makes a cluster out of each dense region of rows. As many clusters form as there are dense regions. A row that sits in a sparse place joins no cluster at all. A person sets two things: how close rows must be (a distance) for them to count as neighbours, and how many rows must be that close for a place to count as dense. Different settings can give a different number of clusters.
 
 ```figure
 nok
-Left: the same twelve rows twice. Hierarchical clustering gives groups inside groups, and picking the level picks K. Right: DBSCAN makes a cluster of each dense region, as many as there are, and a row in a sparse place joins none. The dashed circle shows how close rows must be to count as dense, a distance a person sets.
+Left, hierarchical clustering: the same twelve rows grouped into 2 topics or 5 stories, by picking the level. Right, DBSCAN: two dense groups become clusters, two rows in sparse places join none, and a dashed circle shows the distance a person sets.
 ```
-
-A news site such as Google News has the shape on the left. It groups articles from many sources that report the same event into a story, and arranges stories under broader topics. This is clustering, because new events happen every day and there are no labels to learn them from. Showing a few broad topics or many single stories is the choice of level.
 
 ## The same data, two questions
 
-Hard clustering gives each row one definite cluster, so it can look like the right choice for any problem that ends in a decision. It is the question asked of the data that decides between hard and soft, and the same data can call for either.
+Another wrong idea: hard clustering gives one definite cluster per row, so it suits every problem that ends in a decision. In fact, the question asked of the data decides both the grouping and the kind of clustering. The same data can call for either.
+
+Imagine seven areas of the brain, measured in the same patients. In each half of the brain there is one area for touch, one for hearing and one for sight. A seventh area, in the left half, serves two senses: sight and hearing.
 
 ```figure
 brain
-The same seven areas of the brain, measured in the same patients, grouped for two questions. By half, each area is in one cluster. By sense, each cluster runs across both halves, and the area that serves two senses sits in two clusters at once.
+Seven brain areas grouped two ways. By half: 2 hard clusters, every area in exactly one half. By sense: 3 clusters running across both halves, with the area that serves two senses sitting in the overlap of the hearing and sight clusters.
 ```
 
-Every area lies in exactly one half, and the border between the halves is clean, so "which half?" gives a hard clustering. Each sense has areas in both halves, and an area that responds to two senses, such as sight and hearing, belongs partly to two clusters, so a soft clustering answers "which sense?" better. Only the question changed, and the grouping and the kind of clustering changed with it: a clustering can be judged right or wrong only against the question it was made for.
+"Which half of the brain?" Every area belongs to exactly one half, with a clean border between them. Hard clustering with 2 clusters works.
+
+"Which sense?" Three clusters, one each for touch, hearing and sight, running across both halves. The seventh area belongs partly to two of them. Soft clustering suits this question better.
+
+The data did not change. The question changed, and with it the grouping and the kind of clustering. A clustering can be judged right or wrong only against the question it was made for.
 
 ## Spam, with labels and without
 
-Spam filtering is listed among the uses of both supervised and unsupervised learning, though "spam" or "not spam" is exactly the answer a label holds. What decides the kind of learning is whether the mail at hand comes with that answer attached. Both versions start with feature extraction ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)), which turns each mail into a row of numbers, its features. Here are a few rows, with made-up features:
+Spam filtering appears as a use of both supervised and unsupervised learning. The puzzle: "spam or not spam" is exactly what a label holds. What decides which approach is used is whether the mail at hand comes with that answer attached.
 
-| Mail | Links | Words such as "free" or "winner" | Sender in contacts | Label |
-| --- | --- | --- | --- | --- |
-| 1 | 0 | 0 | yes | not spam |
-| 2 | 7 | 5 | no | spam |
-| 3 | 1 | 0 | yes | not spam |
-| 4 | 4 | 3 | no | spam |
+Both start with [feature extraction](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/): each mail is turned into a row of numbers. The features here are made up: the number of links, the number of words such as "free" or "winner", and whether the sender is known, meaning in the contacts.
+
+| Mail | Links, words, known | Label |
+| --- | --- | --- |
+| 1 | 0, 0, yes | not spam |
+| 2 | 7, 5, no | spam |
+| 3 | 1, 0, yes | not spam |
+| 4 | 4, 3, no | spam |
+
+(The "yes" and "no" become 1 and 0 before a method uses them.)
 
 ```figure
 spam
-The same table used two ways. With labels marked by a person, a classifier learns which features go with each label and sorts every new mail. Without the label column, 50 mails are clustered into 30 and 20, and a person reads a sample of each and names it afterwards.
+Two paths. With labels: a table with features and a label column trains a classifier, which sorts new mail into the inbox or the spam folder. Without labels: the same features with no label column go into clustering, which makes two groups of 30 and 20. A person reads samples and names them afterwards.
 ```
 
-A classifier is the kind of model that gives each row a category, and most spam filters work this way. The clustering uses no label at any point. The names come afterwards, from a person who reads the mails: most of the 20 in one cluster are spam, so that cluster is named the spam cluster.
+**With labels:** people have already marked the mails. A [classifier](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) learns which features go with each label, then [predicts](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) whether each new mail is spam. Most spam filters work this way.
 
-Clustering groups the mails by the strongest pattern in their features, and nothing makes that pattern the difference between spam and the rest. The two clusters could just as well split work mail from personal mail, or newsletters from everything else, and only reading them shows which split was found. A label column shows a classifier exactly which difference to learn, so spam is filtered with labels wherever they can be had, and clustering is the fallback when none exist.
+**Without labels:** suppose none of the 50 mails have been sorted. Clustering produces two groups of 30 and 20. A person reads a sample from each. Most of the ones read in the group of 20 are spam, so that group is named the spam cluster. Most in the group of 30 are not, so it is named the not-spam cluster. The names come after. No label was used at any point.
 
-The two kinds can be combined. Clustering a large pile of unlabelled mail and reading a few mails from each cluster labels many mails at once, and those labels can then train a classifier. Learning from a few labelled rows and many unlabelled ones is the subject of [Semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/). A/B testing is a different thing: it compares two live versions of a system, such as two filters, by giving each to a different group of users and measuring which does better, so that a change is tested before everyone gets it. It does not move a filter onto unlabelled mail, and it turns no unlabelled mail into training data.
+There is a limit. Clustering groups by the strongest pattern in the features. Nothing forces that pattern to be spam against the rest. It could be work mail against personal mail, or newsletters against everything else. Only reading the mails shows which pattern the clusters found.
+
+A label column shows a classifier exactly which difference to learn. So labels are used wherever they can be had, and clustering when none exist.
+
+The two can be combined: cluster a large pile of unlabelled mail, read a few from each cluster, give the cluster's mails that label, then train a classifier on them. Many labels for little reading. This works only when each cluster is nearly all one kind of mail; otherwise many labels are wrong. This is one form of [semi-supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/03-semi-supervised-learning/), learning from a few labelled rows and many unlabelled ones.
+
+**A/B testing** is a different thing entirely. It runs two live versions of a system, such as two filters, each given to a different group of users, to measure which does better before everyone gets it. It does not turn unlabelled mail into training data.
 
 ## Why spam filters fall behind
 
-The people who send spam keep changing their methods. Before looking at the figure, say when a filter can first catch mail that uses a new trick.
+Spammers keep changing their methods. When can a filter first catch mail that uses a trick it has never seen before?
+
+A filter is [trained again in a loop](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/) as people mark new mail. It can learn a new trick only after some mail using that trick has been marked and the filter has been retrained on it. Until then, such a mail is caught only if something else in it already looks like spam.
 
 ```figure
 lag
-Mail that uses one new trick, a dot per mail in the order it arrives: hollow dots got through, filled dots were caught. The counts are made up. With batch retraining, the filter misses every such mail until the next retraining. Updated online, it misses only the first ones.
+Eighteen mails using one new trick, in order of arrival. With batch retraining, the first eleven get through. With online learning, only the first two do. Hollow dots are missed, filled dots are caught. Counts are made up, for a trick that hides every known sign of spam.
 ```
 
-A filter is retrained in a loop as people mark new mail ([Where machine learning is used](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/02-where-machine-learning-is-used/)), so it cannot catch a new trick until mail that uses the trick has been marked and the filter trained on it. The same limit holds for every learning method: no model learns a pattern before it has seen examples of it. Online learning, which updates a model with each new record as it arrives, shortens the wait, but each update still comes from a mail that has already arrived. [Batch, mini-batch and online learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/) explains how often a model can be updated, and gives the name for a change in the patterns behind the data: concept drift.
+The same limit holds for every learning method: no model learns a pattern before it has seen examples of it.
 
-## The unsupervised workflow
+**Online learning** means updating the model with each new record as it arrives, instead of waiting for the next scheduled retraining. This shortens the wait. Each update still comes from a mail that has already arrived and, in this case, needs someone to mark it. For more on [how often a model is updated, and concept drift](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/04-batch-mini-batch-and-online-learning/) (the name for a change in the patterns behind the data), see the later post.
 
-Unsupervised learning follows [the same steps as supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), except that it starts from data with no labels. Pictures of cats and dogs, with nothing written on them, show the steps.
+## The steps of unsupervised learning
+
+Unsupervised learning follows the same steps as [supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/), but starts from data with no labels. Take a pile of pictures of cats and dogs, with nothing written on them.
 
 ```figure
 workflow
-Training, steps 1 to 3, finds the clusters and a person names them; the test, step 4, places each new picture. The arrows across carry what training found: the centroids of the clusters, and their names.
+Training, steps 1 to 3: pictures become features, features are clustered, a person names the clusters. Test, step 4: a new picture, the same features, nearest centroid, placed in the cat cluster. Arrows carry the centroids and names from training to test.
 ```
 
-1. Extract features. A picture cannot be used as it is, so each one becomes a row of numbers, such as its colour, the size of the face, the shape of the ears, the length of the snout, its height and its weight. Someone who knows animals well could suggest better ones.
-2. Cluster. This is the training phase: the two clusters are learned from the data at hand.
-3. Name the clusters. A person looks at the pictures: one cluster holds only cats, and most of the pictures in the other are dogs.
-4. Place new pictures. This is the test phase, and a new cat should land in the cat cluster.
+1. **Extract features.** A picture cannot be used as it is. Each becomes a row of numbers: colour, size of the face, shape of the ears, length of the snout, length of the tail, height, weight. Someone who knows animals could suggest better ones.
+2. **Cluster.** Two clusters are learned from the data at hand. This is the training phase.
+3. **Name.** A person looks at the results: one cluster holds only cats, most pictures in the other are dogs.
+4. **Place new pictures**, with the same features measured the same way. This is the test phase. A new cat should land in the cat cluster.
 
-So unsupervised learning can have a test phase, and often does. It means using the clusters on new rows; nothing is scored, because there are no labels to compare with. The usual way uses each cluster's centroid, its centre: the average of its rows, feature by feature. A new row goes to the cluster whose centroid is nearest.
+So unsupervised learning can have a test phase. It means using the clusters on new rows. There is no score to report: there are no labels to compare with.
+
+The usual way to place a new row, for clusters with centroids such as those from k-means: the new row goes to the cluster whose centroid is nearest. A **centroid** (reminder) is the centre of a [cluster](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/), the average of its rows, feature by feature.
 
 ## Placing a new picture
 
-Six pictures have been clustered using two features, weight in kilograms and the length of the snout in centimetres: the cats are at (3, 2), (5, 3) and (4, 4), and the dogs at (18, 9), (22, 8) and (20, 10). Each centroid is the average weight and the average snout length of its cluster:
+Two features: weight in kg and snout length in cm. The cats are at (3, 2), (5, 3) and (4, 4). The dogs are at (18, 9), (22, 8) and (20, 10). Each centroid is the average of its cluster's rows in each feature:
 
 $$
 \begin{aligned}
-\text{cat centroid} &= \left( \frac{3 + 5 + 4}{3}, \frac{2 + 3 + 4}{3} \right) = (4, 3) \\
-\text{dog centroid} &= \left( \frac{18 + 22 + 20}{3}, \frac{9 + 8 + 10}{3} \right) = (20, 9)
+&\text{cat centroid} \\
+&= \left( \frac{3 + 5 + 4}{3}, \frac{2 + 3 + 4}{3} \right) \\
+&= (4, 3) \\[6pt]
+&\text{dog centroid} \\
+&= \left( \frac{18 + 22 + 20}{3}, \frac{9 + 8 + 10}{3} \right) \\
+&= (20, 9)
 \end{aligned}
 $$
 
-A new picture comes in at (6, 4). Its distance to each centroid is the straight-line (Euclidean) distance: square the difference in each feature, add the squares, and take the square root. Here $d(a, b)$ is the distance between the points $a$ and $b$.
+A new picture has weight 6 kg and snout 4 cm: the point (6, 4). To decide which cluster it joins, compute the straight-line (Euclidean) [distance](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) to each centroid. The formula: square the gap in each feature, add the squares, take the square root. $d(a, b)$ is the distance between points $a$ and $b$.
 
 $$
 \begin{aligned}
-d(\text{new}, \text{cat centroid}) &= \sqrt{(6 - 4)^2 + (4 - 3)^2} = \sqrt{4 + 1} = \sqrt{5} \approx 2.24 \\
-d(\text{new}, \text{dog centroid}) &= \sqrt{(6 - 20)^2 + (4 - 9)^2} = \sqrt{196 + 25} = \sqrt{221} \approx 14.87
+&d(\text{new}, \text{cat}) \\
+&= \sqrt{
+  (6 - 4)^2 + (4 - 3)^2
+} \\
+&= \sqrt{4 + 1}
+ = \sqrt{5}
+ \approx 2.24
 \end{aligned}
 $$
+
+$$
+\begin{aligned}
+&d(\text{new}, \text{dog}) \\
+&= \sqrt{
+  (6 - 20)^2 + (4 - 9)^2
+} \\
+&= \sqrt{196 + 25}
+ = \sqrt{221} \\
+&\approx 14.87
+\end{aligned}
+$$
+
+2.24 is smaller, so the new picture goes to the cat cluster.
 
 ```figure
 centroids
-The six pictures, the two centroids as crosses, and the new picture at (6, 4). Each line with end ticks is a distance: the new picture is far nearer the cat centroid, so it goes in the cat cluster.
+Six pictures and two centroids as crosses, with the new picture at (6, 4). Lines with end ticks show each distance: 2.24 to the cat centroid, 14.87 to the dog centroid.
 ```
 
-In code, the test phase is a loop over the centroids that keeps the nearest one. It uses the `distance` method from [Unsupervised learning: clustering](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/):
+The features here are left in kg and cm to keep the numbers small. Because weight spreads over a much wider range than snout length, it counts for more in the distance. In practice, features are usually put on [comparable scales](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) first, and the new row is scaled exactly as the training rows were.
+
+Here is the test phase in Java, using the [`distance` method](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) from the earlier post:
 
 ```java
 // Test phase: put a new row in the cluster whose centroid is nearest.
@@ -166,9 +249,17 @@ static int nearestCluster(double[] row, double[][] centroids) {
 }
 ```
 
-The answer can be wrong, and nothing shows it. A small dog with a short snout, at (7, 4), is about 3.16 from the cat centroid and 13.93 from the dog centroid, so it is put with the cats. The dog cluster was learned from large dogs, and in weight and snout length this dog looks like a cat. Telling them apart needs a feature that differs between cats and dogs of every size, and since the new picture has no label to compare with, the mistake goes unnoticed unless a person looks. The clusters can only be as good as the features chosen in step 1.
+### When placement goes wrong
 
-Before tapping the plot below to place new pictures, guess the lightest whole weight at which a picture with a 6 cm snout joins the dog cluster.
+This method can be wrong, and nothing shows it. Consider a small dog with a short snout at (7, 4). The distance to the cat centroid is $\sqrt{10} \approx 3.16$, and to the dog centroid $\sqrt{194} \approx 13.93$. It is placed with the cats.
+
+Why? The dog cluster was learned from large dogs. In weight and snout length, this small dog looks like a cat. The fix would be a feature that differs between cats and dogs of every size. And because there is no label on the new picture, the mistake goes unnoticed unless a person looks. Clusters are only as good as the features chosen in step 1.
+
+### Try it
+
+With a snout of 6 cm, what is the lightest whole weight in kg that puts a new picture in the dog cluster?
+
+The demo below lets you tap the plot to place a new picture at any whole-kg, whole-cm point. It shows both distances, draws the nearer centroid's line in blue, and names the cluster.
 
 ```js canvas title="Place a new picture" size=340x270 hide-code
 // Tap the plot to place a new picture. The demo measures the straight-line
@@ -305,54 +396,97 @@ function draw() {
 draw();
 ```
 
-At 12 kg the two distances are equal, both $\sqrt{73} \approx 8.54$. `nearestCluster` keeps the first centroid it finds and replaces it only with a nearer one, and the cat centroid comes first, so a picture at (12, 6) goes with the cats. From 13 kg it joins the dogs.
+The answer is 13 kg. At (12, 6), both distances are $\sqrt{73} \approx 8.54$, a tie. The `nearestCluster` method keeps the first centroid it found and replaces it only with a strictly nearer one. The cat centroid comes first, so the tie goes to cats. At (13, 6), the distance to the cat centroid is $\sqrt{90} \approx 9.49$ and to the dog centroid $\sqrt{58} \approx 7.62$, so the picture joins the dogs.
 
 ## Dimensionality reduction: fewer columns
 
-Some data has far more columns than anyone can look at, or than most algorithms can use well. A laboratory test can measure how active each of the roughly 20,000 human genes is in a sample of tissue, so a study of 500 people gives a table of 500 rows and 20,000 columns.
+Sometimes the problem is not grouping rows but having too many columns. A laboratory test might measure how active each gene is in a tissue sample. Humans have roughly 20,000 genes that carry instructions for proteins. Test 500 people and you get a table with 500 rows and 20,000 columns.
 
 ```figure
 genes
-The gene table drawn to scale, with 40 times as many columns as rows. Cut down to two columns, the 500 people can be drawn as points, and groups among them can be seen.
+The gene table drawn to scale: 40 times as many columns as rows. Below, after dimensionality reduction to two columns, 21 of the 500 people are drawn as dots and three groups appear. The picture is made up; real data need not show groups.
 ```
 
-Each column is one axis of the space in which the rows sit as points and distances are measured, so the number of columns is called the **dimensionality** of the data. **Dimensionality reduction** turns a table with many columns into one with fewer, keeping as much as possible of the information the columns held. It uses no label, only the columns, so it is unsupervised, and it is often run before clustering. Two columns can be drawn and looked at during exploratory data analysis, the close look at the data before training ([When the training data is wrong](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/)). Fewer columns also cost less to work with and leave fewer chances for patterns that hold only by chance, the small $n$, large $p$ problem of [What real data looks like](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/).
+Each column is one axis of the space where rows are points and [distances](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/) are measured. **Dimensionality** is the number of columns. **Dimensionality reduction** turns a table with many columns into one with fewer, keeping as much as possible of the information they held.
 
-Columns cannot be dropped at random, because the genes that tell the most could be among them. A reduction is chosen in one of two ways.
+The methods described here use no label, only the columns, so they are unsupervised. They are often run before clustering.
+
+Why reduce?
+
+- Two columns can be drawn and looked at, in [exploratory data analysis (EDA)](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/03-when-the-data-is-wrong/), the close look at the data before training.
+- Fewer columns cost less to store and work with.
+- [Redundant](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/) columns are removed.
+- Fewer columns mean fewer chances for patterns that hold only by chance. This matters most when columns far outnumber rows, the [small $n$, large $p$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/09-what-real-data-looks-like/) situation ($n$ = rows, $p$ = columns).
+
+You cannot just drop columns at random: the columns that tell the most could be among those dropped. There are two disciplined approaches.
 
 ```figure
 twoways
-Two ways to cut columns, with the same scale on both axes. Left: gene B can be worked out from gene A, so B is dropped and nothing is lost. Right: B follows A only roughly, so one new column along the line replaces both and loses only the small spread across it.
+Two ways to reduce columns. Left: gene B is exactly twice gene A, so B can be dropped with nothing lost. Right: B is only about twice A, and one new column along the line keeps most of both. Lost: the small distance of each dot from the line.
 ```
 
-A column that can be worked out from others, like gene B on the left, is a redundant feature ([Supervised learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/)); [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) shows two genes, one about twice the other in every patient. The new column on the right is a weighted sum of A and B. **Principal component analysis** (PCA) builds each new column as a weighted sum of all the original columns, and orders the new columns by how much of the spread of the data (how much the rows differ from one another) each captures, so keeping the first few keeps most of the information. t-SNE, named in week 1, draws rows with many columns as points on a flat picture, and drawing the reduced data this way is how a person judges whether a reduction kept what was wanted. This subject names these methods and does not teach how they work.
+**Drop a column.** On the left, gene B is exactly twice gene A in every patient, so B can be worked out from A. It is a [redundant feature](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/05-supervised-learning/). Drop it, and nothing is lost.
+
+**Build a new column.** On the right, B is only about twice A. Neither can be worked out exactly from the other. One new column, running along the line through the dots, replaces both. What is lost is the small distance of each dot from that line.
+
+A real case like the one on the right: [two genes, one about twice the other in every patient](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/). The new column in the figure is a weighted sum of A and B.
+
+**Principal component analysis (PCA)** builds new columns, each a weighted sum of all the original columns. The new columns are ordered by how much of the spread of the data each one captures, where spread means how much the rows differ from one another. Keeping the first few new columns keeps most of the spread when the original columns rise and fall together, as genes A and B do. When the original columns are unrelated, a few new columns keep much less. The deeper assumption is that large spread means useful information. That is usually reasonable, but not guaranteed. For [a little more on PCA](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/), see the later post.
+
+**t-SNE** (met in the [unsupervised learning post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-01/06-unsupervised-learning/)) draws rows with many columns as points on a flat picture, so a person can see whether groups are there. Gaps between groups in that picture are not reliable distances.
+
+Drawing the reduced data is one way for a person to judge whether the reduction kept what was wanted.
+
+This post names these methods and what they do; it does not teach how they work internally.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $K$ | "capital K": the number of clusters |
+| $k$ | "k": one cluster, any of 1 to $K$ |
+| $c_i$ | "c i": the cluster number of row $i$ in a hard clustering |
+| $r_{ik}$ | "r i k": the share of row $i$ in cluster $k$ in a soft clustering |
+| $\sum$ | "sum": add up the term after it |
+| $d(a, b)$ | "d of a, b": the straight-line distance between $a$ and $b$ |
 
 ## What to remember
 
-- Hard clustering gives each row one cluster number $c_i$; soft clustering gives it a share $r_{ik}$ in every cluster, from 0 to 1, adding up to 1. The largest share turns soft into hard.
-- The algorithm, not hard or soft, decides whether $K$ comes first. Hierarchical clustering and DBSCAN leave a level, or how close counts as dense, to a person.
-- The question decides the grouping and whether hard or soft fits. A person reads and names the clusters, and merges those that are parts of one group.
-- Spam filtering is supervised with labels and unsupervised without; without labels, the clusters may not split spam from the rest at all. No model learns a pattern before it has seen examples of it.
-- A new row goes to the cluster with the nearest centroid. The clusters are only as good as the features.
-- Dimensionality reduction cuts columns without using a label: redundant columns go, or new columns are built as weighted sums, as in PCA.
+- **Hard:** one cluster number $c_i$ per row. **Soft:** a share $r_{ik}$ in every cluster, between 0 and 1, adding up to 1. The largest share turns soft into hard.
+- The algorithm, not hard or soft, decides whether $K$ comes first. Hierarchical clustering leaves a level to a person. DBSCAN leaves what counts as dense.
+- The question decides the grouping and whether hard or soft fits. A person reads and names the clusters, and may merge parts of one group.
+- Spam: supervised with labels, unsupervised without. Without labels the clusters may not split spam from the rest at all.
+- No model learns a pattern before it has seen examples of it.
+- A new row goes to the cluster with the nearest centroid. Clusters are only as good as the features.
+- Dimensionality reduction: fewer columns, no label used. Drop redundant columns, or build new ones as weighted sums, as PCA does.
 
 ## Test yourself
 
-1. A soft clustering gives a row the shares 0.2, 0.5 and 0.3 in clusters 1, 2 and 3. What is $c_i$ if the result is made hard? Could another row have the shares 0.6, 0.5 and 0.1?
-2. Someone says that soft clustering does not need the number of clusters to be chosen, because each row can belong to several clusters. Is that right? Say which of k-means, a Gaussian mixture model, hierarchical clustering and DBSCAN take $K$ before they start.
-3. A company has 2,000 support requests, none of them sorted, and wants to find the ones about billing. How could clustering help, and what must a person still do?
-4. With the cat centroid at (4, 3) and the dog centroid at (20, 9), which cluster does a new picture at (15, 6) go to?
-5. A table has 300 rows and 5,000 columns. Give two reasons to reduce its columns, and say why the columns should not be dropped at random.
-6. Draw from memory the brain areas grouped by half and by sense, and mark the area that serves two senses.
+1. A row has soft shares 0.2, 0.5, 0.3 in clusters 1, 2, 3. What is $c_i$ if made hard by the largest share? Could another row have shares 0.6, 0.5, 0.1?
+
+2. Someone says soft clustering does not need the number of clusters chosen, because a row can belong to several clusters. Is that right? Which of k-means, Gaussian mixture model, hierarchical clustering and DBSCAN take $K$ before they start?
+
+3. A company has 2,000 support requests, none sorted, and wants the ones about billing. How could clustering help, and what must a person still do?
+
+4. Cat centroid (4, 3), dog centroid (20, 9). A new picture is at (15, 6). Which cluster?
+
+5. A table has 300 rows and 5,000 columns. Give two reasons to reduce the number of columns. Why not drop columns at random?
+
+6. Draw from memory the seven brain areas grouped by half and by sense, and mark the area that serves two senses. Then compare with the figure.
 
 > **Answers.**
 >
-> 1. $c_i = 2$, because 0.5 is the largest share. No: the shares 0.6, 0.5 and 0.1 add up to 1.2, and the shares of one row must add up to 1.
-> 2. No. Whether the result is hard or soft does not decide how $K$ is set; the algorithm does. k-means and the Gaussian mixture model, which gives a soft clustering, both take $K$ before they start. Hierarchical clustering and DBSCAN do not.
-> 3. Extract features from each request, such as the words it uses, cluster the requests, and read a sample from each cluster. A person names the clusters, and a cluster that is mostly about billing holds the requests wanted. The person must also check that the clusters split the requests by topic at all, and may need to try another number of clusters.
-> 4. The gaps to the cat centroid are 11 and 3, so the distance is $\sqrt{130} \approx 11.40$. The gaps to the dog centroid are 5 and 3, so the distance is $\sqrt{34} \approx 5.83$. The picture goes to the dog cluster.
-> 5. Any two of these: to draw the data and see it, to remove redundant columns, to save work, and to avoid patterns that hold only by chance when the columns far outnumber the rows. Dropping columns at random could throw away the ones that carry the most information.
-> 6. Compare your drawing with the figure under "The same data, two questions": two rings, one per half, then three rings across both halves, with the rings for hearing and sight overlapping at the area that serves both.
+> 1. $c_i = 2$, because 0.5 is the largest share. No: 0.6 + 0.5 + 0.1 = 1.2, but the shares must add up to 1.
+>
+> 2. No. The algorithm decides whether $K$ is needed, not whether the result is hard or soft. K-means (hard) and the Gaussian mixture model (soft) both take $K$ first. Hierarchical clustering and DBSCAN do not.
+>
+> 3. Extract features from each request (such as its words). Cluster them. Read a sample from each cluster and name it. A cluster that is mostly about billing holds many of the requests wanted. A person must check that the clusters split by topic at all, and may need a different number of clusters or different features.
+>
+> 4. Dog cluster. Gaps to the cat centroid: 11 and 3. Distance $\sqrt{11^2 + 3^2} = \sqrt{130} \approx 11.40$. Gaps to the dog centroid: 5 and 3. Distance $\sqrt{5^2 + 3^2} = \sqrt{34} \approx 5.83$. 5.83 is smaller.
+>
+> 5. Any two of: to draw and see the data (EDA), to remove redundant columns, to save computation, to avoid patterns that hold only by chance when columns far outnumber rows. Dropping at random could lose the columns that carry the most information.
+>
+> 6. Compare with the figure of the brain areas. Two rings, one per half. Then three rings across both halves for touch, hearing and sight, with the hearing and sight rings overlapping at the area that serves both senses.
 
 ## Figures
 
