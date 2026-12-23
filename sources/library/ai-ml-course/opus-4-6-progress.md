@@ -207,7 +207,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch
 - [ ] introduction-to-machine-learning/week-04/07-scoring-a-regression-model
 - [ ] introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions
-- [ ] introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting
+- [x] introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting
 - [ ] introduction-to-machine-learning/week-04/10-l1-and-l2-norms-in-depth
 - [ ] introduction-to-machine-learning/week-04/11-the-closed-form-derived-in-full
 - [ ] introduction-to-machine-learning/week-04/12-gradient-descent-derived-in-full

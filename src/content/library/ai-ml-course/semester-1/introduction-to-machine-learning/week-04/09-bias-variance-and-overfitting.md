@@ -1,110 +1,192 @@
 ---
-title: "[Draft] Fitting too little and too much: bias, variance and overfitting"
+title: "Fitting too little and too much: bias, variance and overfitting"
 date: 2026-11-21
-description: "A model that is too simple misses the pattern in its data, and one that is too flexible copies the noise. The error on the training rows, set beside the error on new rows, tells the two apart and says what to change."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How to tell whether a model is too simple or too complex, using training error and validation error, and what to change in each case."
 ---
 
-A polynomial of a higher degree can bend more, so it can follow data that a straight line cannot ([When a line does not fit](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/)). The degree then has to be chosen, and it can be wrong in two directions. Too low, and the model cannot take the shape of the pattern. Too high, and the model follows the random part of its training rows as well as the pattern.
+A [polynomial of degree $M$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/08-polynomial-regression-and-basis-functions/) can bend where a straight line cannot: the higher the degree, the more bends it can have. But the degree has to be chosen, and it can be wrong in two directions. Too low, and the model cannot take the shape of the pattern in the data. Too high, and it follows the random part of the training rows too, the part that will not repeat in new data. By the end of this post you will be able to look at two numbers, the training error and the validation error, name what is wrong with a model, and decide what to change.
 
-The example on this page is six houses: the size $x$, in thousands of square feet, and the price $y$, in lakhs.
+## Six houses
+
+Here are six houses, with size $x$ in thousands of square feet and price $y$ in lakhs.
+
+| Size $x$ | Price $y$ |
+|---|---|
+| 1 | 22 |
+| 2 | 46 |
+| 3 | 59 |
+| 4 | 62 |
+| 5 | 75 |
+| 6 | 78 |
+
+The price rises fast for small houses and levels off for large ones.
 
 ```figure
 data
-Six houses. The price rises quickly for the small houses and levels off for the large ones.
+Six houses: price rises fast at first and levels off.
 ```
 
-Every error below is a root mean squared error (RMSE), the size of a typical miss in lakhs ([Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/)).
+All the errors reported for this data are [RMSE](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/), the size of a typical miss, in lakhs. As a baseline, always predicting the mean price misses by 18.9 on the training rows.
 
 ## Three fits of the same data
 
-Three polynomials are fitted to the six houses by least squares. Before reading on, pick the one you would use to price a seventh house.
-
-```figure
-fits
-The same six houses and three fitted curves. The training error falls as the degree rises, and reaches 0 at degree 5.
-```
-
-The degree is the highest power of $x$ in the hypothesis. For degrees 1, 2 and 5 the hypothesis is:
+We fit three least-squares polynomials to these six houses: degree 1, degree 2 and degree 5.
 
 $$
 \begin{aligned}
 h_\theta(x) &= \theta_0 + \theta_1 x \\
-h_\theta(x) &= \theta_0 + \theta_1 x + \theta_2 x^2 \\
-h_\theta(x) &= \theta_0 + \theta_1 x + \dots + \theta_5 x^5
+h_\theta(x) &= \theta_0 + \theta_1 x
+  + \theta_2 x^2 \\
+h_\theta(x) &= \theta_0 + \theta_1 x
+  + \dots + \theta_5 x^5
 \end{aligned}
 $$
 
-Here $h_\theta(x)$ is the predicted price and each $\theta$ is a parameter that training chooses. The degree 5 model has six parameters for six rows, which is enough to pass through every dot, so its cost $J(\theta)$ on the training rows is 0. Judged by training error alone, degree 5 is the best of the three.
+Here $h_\theta(x)$ is the predicted price, each $\theta_j$ is a parameter chosen by training, and the degree is the highest power of $x$.
 
-Five more houses, drawn as hollow dots, took no part in the fitting and give a different answer. They are a [validation set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): rows held back to choose a setting, here the degree. A test set is kept apart from every choice and scored once, at the end.
+Their training errors are 5.5, 3.0 and 0.
+
+Before you look at the figure below, ask yourself: which of the three would you use to price a seventh house?
+
+```figure
+fits
+Three polynomials fitted to the six houses, with training errors 5.5, 3.0 and 0.
+```
+
+The degree 5 polynomial has six parameters and six training rows of different sizes, enough to pass through every dot. Its [cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) $J(\theta)$ on the training rows is 0. By training error alone, it looks like the best of the three.
+
+Now bring in five more houses that had no part in the fitting: (1.5, 32), (2.5, 46), (3.5, 66), (4.5, 72) and (5.5, 70). These are a [validation set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): rows held back to choose a setting, here the degree. (A test set is kept apart from every choice and scored once at the end.)
+
+The validation errors are 6.0, 3.7 and 7.6. The degree 5 curve predicts 82.2 for the house of size 5.5, whose actual price is 70: 12 lakhs off.
 
 ```figure
 new
-The same three curves, scored on five new houses. The degree 5 curve is exact on its own six houses and misses a new one by 12 lakhs.
+The same three curves scored on five new houses (hollow dots). Degree 5 misses the house at size 5.5 by 12 lakhs.
 ```
 
-The fit to aim for is the middle one. Each of the other two fails in its own way:
+The fit to aim for is the middle one: degree 2.
 
-- **Underfitting** is when a model is too simple to take the shape of the pattern. The line cannot bend, so it misses the training houses and the new ones alike: 5.5 and 6.0.
-- Overfitting is when a model follows its training rows so closely that it fits their noise, and does worse on new rows ([Instance-based and model-based learning](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)). The degree 5 curve scores 0 on its own houses and 7.6 on the new ones.
+**Underfitting** means the model is too simple to take the shape of the pattern. The straight line scores 5.5 on training and 6.0 on validation: bad on old and new data alike.
 
-An overfitted model is also sensitive to its data. If one more house is added to the six, the exact curve no longer passes through every dot, and the whole model has to be trained again to a quite different curve. The aim of training is a low cost that holds on new rows, and a cost of exactly 0 on the training rows is not it.
+**Overfitting** (you may have [first met it with two classes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/)) means the model follows its training rows so closely that it fits their noise, and does worse on new rows. The degree 5 polynomial: 0 on training, 7.6 on validation.
 
-Choosing the degree is one more case of the rule met with the learning rate (Gradient descent): neither too little nor too much. In software terms, the degree 5 curve behaves like a lookup table of the six training rows. It is exact for the keys it holds and unreliable for any other.
+An overfitted model is sensitive to its data. Add one more house at size 5.5, price 70, and the old curve misses it by 12. Train the degree 5 again on the original six plus that house, and its prediction at 5.5 changes from 82.2 to 73.5. The same rule as for the [learning rate](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/): neither too little nor too much.
 
-## Bias and variance, in plain words
+In software terms, the degree 5 curve acts like a lookup table of six rows. It is exact for the keys it holds, but unreliable for any other key.
 
-The two failures have names, and both show when the same kind of model is trained on several training sets. The prices on this page are made up: each is a point on the curve $74 - 2(x - 6)^2$, the pattern, moved up or down by 1.5 to 4.5 lakhs at random, the noise. So any number of training sets of six houses can be made from the same pattern.
+| Errors | Problem | Change |
+|---|---|---|
+| Both high, close | Underfit: high bias | More features, higher degree, smaller $\lambda$ |
+| Low on training, much higher on new rows | Overfit: high variance | More rows, simpler model, larger $\lambda$, early stopping |
+| Both low, close | About right | Keep it |
+
+The penalty strength $\lambda$ ("lambda") is a setting that controls [regularization](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/), covered later in this post.
+
+## A training cost of zero
+
+What does $J = 0$ on the training rows mean for a least-squares model?
+
+**Every training prediction equals its actual value.** True. $J$ is a mean of squared errors (or half of it), each zero or more, so the mean is zero only when every one of them is zero.
+
+**New rows are predicted without error.** False. $J$ looks at training rows only. The degree 5 model has $J = 0$ and misses a new house by 12 lakhs.
+
+**All the parameters $\theta$ must be zero.** False. If every $\theta$ were zero, every prediction would be zero, and the houses are not free.
+
+The aim of training is a low cost that holds on new rows. A cost of zero is not always overfitting: data with no noise, matched by a model of the right shape, can reach zero fairly. On noisy data, though, a zero cost means the noise was fitted. (The [same statements can be checked for logistic regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/07-the-boundary-and-the-cost-of-logistic-regression/), where the reasoning goes statement by statement.)
+
+## Bias and variance
+
+Both of these show up when the same kind of model is trained on several different training sets. The house prices here are made up: each price sits on the curve $74 - 2(x - 6)^2$ (the pattern), then moved up or down by 1.5 to 4.5 lakhs at random (the noise). Because the rule is known, any number of training sets of six houses can be generated.
+
+The figure below shows three such training sets. In the top panel, three straight lines are fitted, one per set. In the bottom panel, three degree 5 polynomials. The houses themselves are not drawn, only the fitted curves and the dashed pattern.
 
 ```figure
 resample
-One kind of model, trained three times on three sets of six houses (the houses are not drawn). The lines agree with each other and all miss the bend. The degree 5 curves each pass through their own houses and disagree with each other.
+Three training sets, three lines on top (nearly identical), three degree 5 curves below (widely spread). The dashed line is the true pattern.
 ```
 
-**Bias** is how far a model's predictions are from the pattern, on average over many training sets. The line has high bias: on average it prices a house of size 3.5 about 6 lakhs too low (the three lines drawn, about 5), because no straight line has the bend. More training sets do not remove that miss.
+The three lines almost coincide, and all miss the bend. The three degree 5 curves each pass through their own six houses and disagree.
 
-**Variance** is how much a model's predictions change from one training set to another. The degree 5 model has high variance: for a house of size 5.5, its three predictions are 16 lakhs apart, where the three lines are 3 apart. Averaged over many training sets its wiggles cancel, so its bias is low, but only one training set is ever available, and a single degree 5 curve can be far out.
+**Bias** is defined as follows: take the average of a kind of model's predictions over many training sets. Bias is how far that average prediction is from the pattern. A straight line has high bias. For a house of size 3.5 (pattern price 61.5), the average line is about 6 lakhs too low. The three lines drawn are about 5 too low. No straight line can capture the bend, and more training sets will not remove the error.
 
-Two words here already have other uses. This bias is not the intercept $\theta_0$, which is also called the bias of a linear model. This variance is the statistic of [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/), the average squared distance from the mean, applied to the predictions that many trained models give for one house.
+**Variance** is how much the predictions change from one training set to another. A degree 5 polynomial has high variance. For a house of size 5.5, its three predictions are 16 lakhs apart; the three straight lines are only 3 apart. The degree 5 model's bias is low, because averaged over many training sets the wiggles cancel out. But only one training set is ever available, and a single curve can be far from the truth.
+
+Two words to keep separate from their other uses. This bias is not the intercept $\theta_0$, also called the [bias term of a linear model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/05-instance-based-and-model-based-learning/). And this variance is the [statistic](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) (average squared distance from the mean), applied to the predictions of many trained models for one input.
 
 ```figure
 darts
-Bias and variance as darts. The centre of a board is the true price of one house, and each cross is the prediction of a model trained on a different training set.
+Four dart boards. The centre is the true price of one house. Each cross is the prediction of a model trained on a different training set. Low bias and low variance: tight on the centre. High bias and low variance (underfit): tight but off to one side. Low bias and high variance (overfit): scattered around the centre. High bias and high variance: scattered and off to one side.
 ```
 
-An underfitted model has high bias and low variance: its predictions agree and are wrong together. An overfitted model has low bias and high variance: its predictions are right on average and scattered.
+An underfitted model has high bias and low variance: its predictions agree with each other, but they are wrong together. An overfitted model has low bias and high variance: right on average, but scattered.
 
-## Training error and validation error as the model grows
+**Bias-variance trade-off.** A more flexible model usually has less bias and more variance; a simpler one, the reverse. The aim is the lowest error on new rows, the point where bias squared and variance together are smallest.
 
-**Model complexity** is how freely a model can bend to its training rows. For a polynomial it is the degree, which is the number of parameters less one. The table gives both errors of the house model at each degree from 1 to 5.
+<details class="answers">
+<summary>Deeper: the formula for expected error</summary>
 
-| Degree | Training error | Validation error |
-| --- | --- | --- |
+For squared error, the expected squared error on a new row can be decomposed:
+
+$$
+\begin{aligned}
+\text{miss}^2
+  &= \text{bias}^2 \\
+  &\quad + \text{variance} \\
+  &\quad + \text{noise}^2
+\end{aligned}
+$$
+
+The last term, $\text{noise}^2$, is the mean squared noise. The condition is that the noise averages to zero and the noise on the new row has nothing to do with the training rows. Here miss is the typical miss on a new row: its square is the expected squared error, so it is the square root of that sum.
+
+Computed for these houses (six training rows at sizes 1 to 6, bias and spread as typical sizes over the whole range from 1 to 6, noise 3.1):
+
+| Degree | 1 | 2 | 5 |
+|---|---|---|---|
+| Bias | 4.1 | 0 | 0 |
+| Spread | 1.7 | 2.0 | 3.5 |
+| Miss | 5.4 | 3.7 | 4.7 |
+
+"Spread" is the square root of the variance. "Miss" is the typical miss on new rows: the square root of bias squared plus variance plus noise squared.
+
+Check for degree 1:
+
+$$
+\begin{aligned}
+&4.08^2 + 1.67^2 + 3.12^2 \\
+&\quad \approx 29.2 \\
+&\sqrt{29.2} \approx 5.4
+\end{aligned}
+$$
+
+Bias is exactly 0 for degree 2 and degree 5, because the pattern itself is a degree 2 polynomial and both can represent it. The numbers are averages over all possible training sets. The particular set on this page is less lucky for degree 5, scoring 7.6. No model beats the noise (about 3.1) on average on new rows.
+
+</details>
+
+## As the model grows
+
+**Model complexity** is how freely a model can bend to fit its training rows. For a polynomial it is the degree (one less than the number of parameters). More features also raise complexity. For a [decision tree](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees/) it is the number of questions, or the depth.
+
+| Degree | Training | Validation |
+|---|---|---|
 | 1 | 5.5 | 6.0 |
 | 2 | 3.0 | 3.7 |
 | 3 | 2.2 | 4.4 |
 | 4 | 1.5 | 6.0 |
 | 5 | 0 | 7.6 |
 
+The training error never rises with the degree, for least squares on the same training rows with no penalty. The reason is that degree 3 with $\theta_3 = 0$ is degree 2. Every lower degree is among the candidates of a higher one, and least squares picks the one with the lowest training error. So the training error can stay the same or fall, but never rise.
+
+The validation error has the usual shape: it falls while the added complexity captures the pattern, then rises once the extra flexibility starts fitting noise. Choose the degree with the lowest validation error: degree 2.
+
+Five validation houses are few. Which degree wins can be luck when two scores are close. A steadier estimate comes from [cross-validation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/).
+
 ```figure
 curves
-The two errors against the degree. The training error only falls. The validation error falls, turns at degree 2 and rises.
+Training error and validation error plotted against the degree. Training falls all the way. Validation dips at degree 2, then rises. The gap is widest at degree 5.
 ```
 
-The training error never goes up as the degree rises. A polynomial of degree 3 with $\theta_3 = 0$ is a polynomial of degree 2, so every lower degree is among the candidates of a higher one, and least squares picks the candidate with the lowest training error.
-
-The validation error falls while the added complexity is spent on the pattern, and rises once it is spent on the noise. The complexity to choose is the one with the lowest validation error: degree 2 here.
-
-The two errors together also diagnose a model whose fit cannot be drawn:
-
-| Training error | Validation error | The model is |
-| --- | --- | --- |
-| high | high, close to it | underfitted: high bias, low variance |
-| low | much higher | overfitted: low bias, high variance |
-
-The sign of overfitting is the gap between the two errors. A low training error does not show it, and neither does a high validation error, which an underfitted model has too.
-
-The demo below fits each degree to the six houses (filled dots) and scores it on the five new ones (rings). Before moving the slider, say which degree has the longest dotted misses. Then drag along the track, or tap "less" and "more".
+Which degree has the longest dotted misses on the new houses? Try it in the demo below. Use the slider to change the degree from 1 to 5, or tap "less", "more" and "reset". Filled dots are the training houses, hollow rings are the new houses. Dotted lines show each miss on the new ones, and the chart tracks both errors.
 
 ```js canvas title="One slider for the degree, two errors" size=340x400 hide-code
 // Six training houses (filled dots) and five new ones (rings, the
@@ -257,6 +339,7 @@ addListener(canvas, 'mousemove', move);
 addListener(canvas, 'touchmove', move);
 addListener(window, 'mouseup', release);
 addListener(canvas, 'touchend', release);
+addListener(canvas, 'touchcancel', release);
 
 function draw() {
   var m = models[degree];
@@ -416,83 +499,243 @@ function draw() {
 draw();
 ```
 
-From degree 3 up, the curve bends towards single houses. Each added degree brings it closer to the dots and takes it further from the rings.
+From degree 3 upward the curve bends towards single houses. Each step closer to the training dots, further from the rings. The answer: degree 5, at size 5.5. (The same choice of degree can be made [in Python](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04-webinar/04-polynomial-regression-in-python/).)
+
+## Reading the two errors
+
+This is the main skill of the post. Three steps, every time:
+
+1. Write down the training error, the validation error, and the gap between them.
+2. Name the problem: underfitting, overfitting, or about right.
+3. Choose a change that suits that side.
+
+The sign of overfitting is the gap. A low training error alone does not prove it. A high validation error alone does not either: an underfitted model can have a high validation error too.
+
+What counts as "high" depends on the task. Compare with the error the job can tolerate, with the size of the noise if known, and with the error of [always predicting the mean](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/). For the houses, predicting the mean misses by 18.9 on training. The line's 5.5 is far below that and still high: the noise is about 3, and degree 2 reaches 3.0.
+
+Both problems can appear at once: a model with a high training error and a wide gap has high bias and high variance. That is the fourth board in the dart figure above.
+
+For scores where higher is better (accuracy, R-squared), turn the reading around. Both low: underfitting. Training high, validation much lower: overfitting. Log loss is an error, so lower is better, and the same reading as RMSE applies.
+
+One last note: validation error may come out a little below training error. That is luck of the rows, not a fault.
+
+### Worked example: four models for one task
+
+Monthly electricity use of flats, in units. RMSE. Always predicting the mean misses by 60. The job needs about 20. (These numbers are made up.)
+
+| Model | Train | Validation |
+|---|---|---|
+| A: line, 2 features | 48 | 51 |
+| B: degree 6, 12 features | 4 | 57 |
+| C: B with moderate penalty | 15 | 19 |
+| D: B with strong penalty | 44 | 46 |
+
+Before reading on: what is wrong with model A and model B?
+
+**Model A.** Training 48, validation 51, gap 3. Both high. High bias, low variance: underfitted. To improve it: more features or a higher degree. More training rows would not help.
+
+**Model B.** Training 4, validation 57, gap 53. Low bias, high variance: overfitted. To improve it: more rows, fewer features or a lower degree, a penalty, or early stopping.
+
+**Model C.** Training 15, validation 19, gap 4. This is the one to use: the lowest validation error of the four.
+
+**Model D.** Training 44, validation 46, gap 2. High bias again, even though the degree is high: the penalty has flattened the model. The fix is a smaller $\lambda$. A larger $\lambda$ would make it worse. Choose $\lambda$ on validation rows or by [cross-validation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/).
+
+Notice that model B has the lowest training error and the highest validation error of the four.
+
+### Worked example: a classifier
+
+Accuracy: model E scores 0.97 on training rows, 0.74 on validation rows. Model F scores 0.71 and 0.69. The job needs about 0.85.
+
+**Model E.** Gap 0.23. Training high, validation much lower: overfitted, high variance. Other signs for E: log loss 0.09 on training, 0.80 on validation; some weights are very large; the weights change a lot when a few rows are changed. Remedies: a penalty, fewer features, more rows, or early stopping.
+
+Why do weights grow large in logistic regression? When a boundary separates the training classes perfectly, scaling all the weights up by the same factor always lowers the training log loss, and nothing in the [cost](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/07-the-boundary-and-the-cost-of-logistic-regression/) holds them back without a penalty.
+
+**Model F.** Gap 0.02, both low. Underfitted, high bias. The fix: a more complex model, such as a higher degree or more features.
+
+### Worked example: "always take the higher degree"
+
+Someone says: always take the higher degree, because its training error is lower. Degree 2 and degree 9 on the same 60 rows: training RMSE 6.1 and 2.4, validation RMSE 6.8 and 11.9.
+
+The statement about training error is correct (for least squares on the same rows with no penalty, it can never be higher at a higher degree). The advice is wrong. The gaps are 0.7 and 9.5. Degree 9 has fitted noise and would do worse on new rows. Choose degree 2, on validation error.
+
+Ways to keep degree 9 and still generalize better: a penalty ([ridge](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) or [lasso](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/)), more rows from the same source, or early stopping.
+
+[Cross-validation](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-06/04-validation-and-cross-validation/) measures the problem and helps choose. It does not change a model by itself.
 
 ## Handling overfitting: more data
 
-The first way to handle overfitting is a larger training set, with the model left as it is.
+The most direct remedy is a larger training set, keeping the same model.
 
 ```figure
 more
-A degree 5 polynomial fitted to 6, 15 and 100 houses from the same pattern (dashed). With more houses, the curve settles on the pattern: its typical distance from it falls from 4.3 lakhs to 0.8.
+Degree 5 fitted to 6, 15 and 100 houses from the same pattern. The curve drifts from the pattern by 4.3, 2.5 and 0.7 lakhs.
 ```
 
-With six houses, six parameters can absorb every bit of noise. With 100 houses they cannot: houses of nearly the same size have noise in both directions, a curve of degree 5 cannot pass through all of them, and the least squares fit runs between them, which is close to the pattern. So a high order model needs a large training set.
+Why does this work? Six parameters can absorb all the noise of six houses. With 100 houses, houses of nearly the same size have noise in both directions. The curve cannot pass through all of them, so least squares runs between them, close to the pattern. A high degree needs a large training set.
 
-How much data a model needs shows when both errors are plotted against the number of training rows. The curves below are computed by simulation: averages over many training sets of each size drawn from the pattern with its noise, scored on a large validation set drawn the same way.
+<details class="answers">
+<summary>Deeper: a noisy wave with degree 15</summary>
+
+Another case: a single noisy wave, noise 0.25, polynomial of degree 15, no penalty.
+
+| Rows | Training | New rows |
+|---|---|---|
+| 20 | 0.17 | 0.99 |
+| 30 | 0.18 | 0.30 |
+| 40 | 0.20 | 0.28 |
+| 60 | 0.20 | 0.25 |
+
+At 60 rows the error on new rows is down to the size of the noise: enough here. How many rows are enough depends on the model and the noise.
+
+</details>
+
+### Learning curves
+
+A **learning curve** plots both errors against the number of training rows, with the model kept the same. (The name is also used for the cost against [iterations](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/): read the axis.)
 
 ```figure
 learning
-Error against the size of the training set, for a lower order and a higher order model on the house pattern. Solid is the validation error, dashed the training error.
+Learning curves for degree 1 and degree 5 on the house pattern. Degree 1: the two errors meet early and stay high. Degree 5: they start far apart and close slowly, ending lower than degree 1.
 ```
 
-For the lower order model the two errors come close by about 30 rows and stay high, near 4.8 and 4.9. It is underfitted, and more rows do not help it. The higher order model has a training error of 0 up to six houses and a validation error far off the chart. Its gap closes as rows are added, and both errors end near 3, below anything the line reaches. With few rows the lower order model is the safer choice. With many rows the higher order model can be afforded.
+These curves were computed by simulation on the house pattern, averaged over many training sets of each size, and scored on a large validation set drawn the same way.
+
+As the number of rows grows (all from the same source), the training error tends to rise (more rows are harder to fit), the validation error tends to fall, and the gap closes. Variance falls. Bias stays about the same.
+
+**Degree 1.** The two curves come close by about 30 rows and stay high: 4.8 and 4.9 at 80 rows. Underfitted. More rows do not help.
+
+**Degree 5.** Training error is 0 up to six rows, and the validation error is off the chart below 15 rows. The gap closes; both end near 3 (3.0 and 3.2 at 80 rows). That is about the size of the noise, and lower than what the line reaches at 80 rows.
+
+With few rows, the simpler model is the safer choice. With many rows, the higher degree can be afforded.
+
+How to tell from the chart whether more rows would help: if the gap is still wide and closing, yes. If the two curves have already come together and both are high, no.
+
+### When more data did not help
+
+A team doubles its training set from 400 to 800 rows. Training RMSE goes from 9 to 7. Validation RMSE stays at 30.
+
+Name it: 7 against 30, gap 23. Low bias, high variance: still overfitted. "So more data never helps" does not follow. More rows from the same source reduce variance on average. Possible reasons it did not work here:
+
+- The new rows come from another source than the rows to be predicted.
+- The new rows are noisier, or have wrong labels.
+- The new rows are copies of old ones, adding nothing new.
+- The model is still too flexible for 800 rows.
+
+Shown on the houses with degree 5: enter the six houses twice (12 rows, same curve). Training error 0, validation error 7.6, the same as before. Or add six more houses of the same sizes from a town where each is 20 lakhs cheaper. Training error 10.0, validation error 10.6, worse than the original 7.6.
+
+What to do: check where the new rows came from and their quality. Then try a lower degree, fewer features, or a penalty.
+
+The other case: both errors high and close. Then rows were never the problem. The model has high bias.
 
 ## A simpler model
 
-The second way is to reduce the complexity of the model: fit a polynomial of a lower order. In the three fits above, the pattern is quadratic, and degree 2 matches it. The effect grows with the degree: a polynomial of degree 300 fitted to quadratic data zigzags between the dots and shoots off at both ends.
+Use a lower degree, or fewer features. The pattern of the houses is quadratic, so degree 2 matches it. A polynomial of degree 300 fitted to quadratic data zigzags between the dots and shoots off at both ends.
 
-A higher order never gives a higher training error, and the advice is to come down a few orders in spite of that. The order should not go below what the pattern needs. For a quadratic pattern, a line is too low.
+Come down in degree, even though a higher degree never gives a higher training error. But do not go below what the pattern needs: a straight line is too low for a quadratic pattern, and $x^2$ is too low for a cubic one.
 
 ## Early stopping
 
-The third way leaves the model and the data alone and ends training sooner. Gradient descent on the cost $J(\theta)$ of [The cost function](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) starts here from parameters of zero, a flat and simple model, and each iteration moves the curve closer to the training rows. So a model in training grows more complex as it goes. The chart follows the degree 5 model through 2,000 iterations, with the sizes rescaled to run from $-1$ to 1, a learning rate of 0.3, and the five new houses as the validation set.
+Same model, same data, but end training sooner. This applies to models trained step by step, such as [gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/03-gradient-descent/). It does not apply to the closed-form solution, which has no steps.
+
+Start from parameters of zero: a flat, simple model. Each iteration moves the curve closer to the training rows, so a model in training acts more complex as it goes.
+
+The run: degree 5 on the six houses, 2,000 iterations, sizes [rescaled](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) to run from $-1$ to 1, learning rate 0.3, [cost $J(\theta)$](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/10-the-cost-function/) with $1/2n$, the five new houses as the validation set.
 
 ```figure
 stop
-Both errors fall fast at first. After about iteration 200 the training error keeps falling, and the validation error turns and rises.
+Training and validation error over 2,000 iterations. Validation reaches its lowest (5.4) around iteration 200, then rises. Training keeps falling.
 ```
 
-**Early stopping** is ending training at the iteration where the validation error is lowest, and keeping the parameters of that iteration. Here that is iteration 194, with a validation error of 5.4. It is the point where both errors are moderate and the gap between them has not yet widened. The same is done with epochs, full passes over the training rows (Batch, stochastic and mini-batch), on the horizontal axis.
+Both errors fall fast at first. After about iteration 200 the training error keeps falling, but the validation error turns and rises.
 
-Left to run for 100,000 iterations, the same model reaches the exact fit of the earlier figures: a training error of 0 and an error of 7.6 on the new houses. Stopping early helps, 5.4 against 7.6, though on this data it helps less than choosing degree 2, which scores 3.7.
+**Early stopping** means ending training where the validation error is lowest and keeping the parameters of that iteration. Here that is iteration 194: validation 5.4, training 1.6. At iteration 2,000: validation 6.0, training 1.3. After 100,000 iterations the model converges to the exact fit: 0 and 7.6.
+
+The turn is seen only after it has passed. In practice, keep a copy of the best parameters so far and stop when no better score comes for a set number of checks (this is called [patience](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/06-depth-width-and-training-in-practice/)). With [epochs](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/) on the horizontal axis, the idea is the same. (The name "early stopping" is also used for [stopping a tree from growing](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees/).)
+
+Early stopping helps here: 5.4 against the full run's 7.6. On this data it is still not as good as degree 2, which scores 3.7.
+
+Why does it help? The parameters have had less time to grow into the shape of the noise. For linear and logistic regression started at zero, they stay smaller, an effect much like a penalty.
 
 ## Handling underfitting
 
-An underfitted model is too simple, so the remedy is the opposite one: make it more complex. A linear model becomes a quadratic one, or the degree goes up by one more. For the houses, going from degree 1 to degree 2 cuts the validation error from 6.0 to 3.7. More data does not cure underfitting, as the lower order chart showed.
+If the model is too simple, make it more complex. Add features. Raise the degree. Use a smaller $\lambda$ if there is a penalty. Run more iterations if gradient descent was stopped too soon.
 
-| Problem | Sign | Remedy |
-| --- | --- | --- |
-| Underfitting | both errors high | more complexity |
-| Overfitting | wide gap | more data, less complexity, or early stopping |
+For the houses, going from degree 1 to degree 2 cuts the validation error from 6.0 to 3.7. If the kind of model must stay a straight line, give it more useful features: for example, 15 in place of 2.
 
-## What comes next: regularization
+More rows do not cure underfitting (the degree 1 learning curve shows this). Neither does a stronger penalty: it makes things worse.
 
-A fourth way to handle overfitting is **regularization**. It keeps the high degree and adds a penalty for large parameters to the cost, so that training itself prefers a smoother curve. [Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) teaches it.
+## Regularization
+
+A fourth way to handle overfitting: **regularization**. It keeps the high degree but adds a penalty for large parameters to the cost, so training itself prefers a smoother curve. The strength $\lambda$ controls how strong the penalty is. Larger $\lambda$: simpler. Smaller $\lambda$: more flexible. The two main forms are [ridge](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) and [lasso](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/02-lasso-elastic-net-and-choosing/) (which can set weights to exactly zero). Both are covered in their own posts.
+
+## Which way each change pushes
+
+| Change | Training error | Bias and variance |
+|---|---|---|
+| Higher degree or more features | Falls or stays | Bias falls, variance rises |
+| More rows, same source | Tends to rise | Bias about the same, variance falls |
+| Larger $\lambda$ | Rises or stays | Bias rises, variance falls |
+| More steps, from zero | Falls | Bias falls, variance rises |
+
+These are the usual directions for linear and polynomial regression. The last row is about more iterations of gradient descent, and assumes a learning rate small enough to converge.
+
+For rows 1, 3 and 4 the validation error usually falls and then rises, so there is a best point. For row 2 (more training rows) it tends to fall toward a level.
+
+How a line, logistic regression and a decision tree react to columns of random numbers and to outliers is covered in the [trees post](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-08/02-overfitting-in-decision-trees/).
+
+## Symbols
+
+| Symbol | How to say it |
+|---|---|
+| $h_\theta(x)$ | "h theta of x": the predicted price |
+| $\theta_j$ | "theta j": the parameter of $x^j$; $\theta_0$ is the intercept |
+| $J(\theta)$ | "J of theta": the cost on the training rows |
+| $\lambda$ | "lambda": strength of the penalty |
 
 ## What to remember
 
-- An underfitted model is too simple for the pattern: both errors are high. An overfitted model has fitted the noise: the training error is low and the validation error much higher.
-- Bias is the average miss of a kind of model over many training sets. Variance is how much its predictions change from one training set to another. Underfitting is high bias, and overfitting is high variance.
-- As complexity grows, the training error never goes up, and the validation error falls and then rises. The complexity to choose has the lowest validation error.- Overfitting is handled with more data, a simpler model, early stopping or regularization. Underfitting is handled with a more complex model.
+- Underfitted: too simple, both errors high. Overfitted: noise fitted, training error low, validation error much higher. Write both numbers and the gap.
+- Bias: how far the average prediction over many training sets is from the pattern. Variance: how much predictions change from one training set to another. Underfitting is high bias; overfitting is high variance.
+- As complexity grows: training error never rises (least squares, same rows, no penalty). Validation error usually falls, then rises. Choose the lowest validation error.
+- As rows grow: the gap closes. Helps high variance, not high bias.
+- Overfitting: more data, simpler model, early stopping, regularization. Underfitting: more features or a higher degree, smaller penalty.
+- A training cost of 0 says nothing about new rows.
 
 ## Test yourself
 
-1. A model has a training RMSE of 0.4 and a validation RMSE of 6.1. A second has 5.8 and 6.0. Name the problem of each, in terms of bias and variance, and one remedy for each.
-2. From the table of this page, which degree would the training error choose, which would the validation error choose, and why can the training error never rise with the degree?
-3. A team doubles its training set, and both errors of its model stay near 4.8. What is wrong with the model, and what should the team change?
-4. A validation error reads 9, 6, 5.2, 5.6 and 6.3 at iterations 100, 200, 300, 400 and 500. Where does early stopping end training, and which parameters are kept?
-5. For the degree 2 model, the predictions for the five new houses are 33.8, 50.0, 62.5, 71.2 and 76.1, and the actual prices are 32, 46, 66, 72 and 70. Work out the RMSE with the formula of [Scoring a regression model](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/07-scoring-a-regression-model/).
-6. Draw from memory the two error curves against model complexity. Mark the underfitted end, the overfitted end, the complexity to choose and the gap.
+1. One model has training RMSE 0.4 and validation RMSE 6.1. Another has 5.8 and 6.0. What is wrong with each in terms of bias and variance, and how would you fix each one?
+
+2. From the degree table: which degree would the training error choose, which would the validation error choose, and why can the training error never rise with the degree?
+
+3. A team doubles its training set. Both errors stay near 4.8. What is wrong, and what should they change?
+
+4. Validation error is 9, 6, 5.2, 5.6, 6.3 at iterations 100, 200, 300, 400 and 500. Where does early stopping end up, and which parameters are kept?
+
+5. Degree 2 predictions for the five new houses: 33.8, 50.0, 62.5, 71.2, 76.1. Actual prices: 32, 46, 66, 72, 70. What is the RMSE?
+
+6. Ridge regression gives training RMSE 31, validation RMSE 32. The job needs 12. Bias or variance? Raise or lower $\lambda$? Would twice as many rows help?
+
+7. Two learning curves, RMSE at 20, 60 and 200 rows. Model P: training 14, 16, 17; validation 21, 18, 17.5. Model Q: training 2, 5, 8; validation 40, 19, 12. Which is simpler, which gains most from still more rows, and which would you use at 20 rows?
+
+8. Draw from memory: two error curves against model complexity. Mark the underfitted end, the overfitted end, the complexity to choose, and the gap.
 
 > **Answers.**
 >
-> 1. The first is overfitted: low bias, high variance. More data, a lower degree, early stopping or regularization would help. The second is underfitted: high bias, low variance. It needs a more complex model, such as a higher degree.
-> 2. The training error chooses degree 5, where it is 0. The validation error chooses degree 2, where it is 3.7. A higher degree includes every lower one as the case where the extra parameters are 0, so least squares can always do at least as well on the training rows.
-> 3. The model is underfitted. Both errors are high and close, and more rows did not move them. The team should make the model more complex.
-> 4. At iteration 300, where the validation error is lowest, 5.2. The parameters of iteration 300 are kept.
-> 5. The residuals are $-1.8$, $-4.0$, 3.5, 0.8 and $-6.1$. Their squares add to about 69.3, the mean is 13.9, and the root is about 3.7 lakhs.
-> 6. The training curve falls all the way. The validation curve falls, turns and rises. Underfitting is at the low complexity end, where both are high. Overfitting is at the high end, where the gap is widest. The complexity to choose is at the lowest point of the validation curve.
+> 1. First model: gap 5.7, overfitted, low bias, high variance. Remedies: more data, lower degree, early stopping or regularization. Second model: gap 0.2, both high, underfitted, high bias, low variance. Remedy: a more complex model, such as a higher degree or more features.
+>
+> 2. Training error chooses degree 5 (error 0). Validation error chooses degree 2 (error 3.7). Training error can never rise because a higher degree includes every lower degree as the case where the extra parameters are zero, so least squares does at least as well on the same training rows.
+>
+> 3. Underfitted. Both errors high, close together, and more rows did not move them. They should use more features or a higher degree.
+>
+> 4. The lowest validation error checked is 5.2 at iteration 300. Keep the parameters of iteration 300. The rise at 400 and 500 is the sign that the model passed the best point.
+>
+> 5. Actual minus predicted: $-1.8$, $-4.0$, 3.5, 0.8, $-6.1$. Squares: 3.24, 16, 12.25, 0.64, 37.21. Sum 69.3, mean 13.9, square root about 3.7 lakhs.
+>
+> 6. Gap 1, both high: high bias. Lower $\lambda$. If that is not enough, add features. More rows would not help.
+>
+> 7. P is the simpler model: its errors are close together early and both stay high. Q gains most from more rows: gap still 4 at 200 rows and closing. At 20 rows use P (validation 21 against 40). At 200 rows use Q (validation 12 against 17.5).
+>
+> 8. The training curve falls all the way from left to right. The validation curve falls, turns, and rises. Underfitting is at the low-complexity end (both curves high). Overfitting is at the high-complexity end (gap widest). Choose the lowest point of the validation curve.
 
 ## Figures
 
@@ -747,7 +990,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
 ```
 
 ```html figure=more
-<svg viewBox="0 0 300 322" role="img" aria-label="A polynomial of degree 5 fitted to 6, 15 and 100 houses drawn from the same dashed pattern. With 6 houses the curve wiggles through every dot and is off the pattern by 4.3 lakhs on average. With 15 it is off by 2.5. With 100 it lies almost on the pattern, off by 0.8.">
+<svg viewBox="0 0 300 322" role="img" aria-label="A polynomial of degree 5 fitted to 6, 15 and 100 houses drawn from the same dashed pattern. With 6 houses the curve wiggles through every dot and is off the pattern by 4.3 lakhs on average. With 15 it is off by 2.5. With 100 it lies almost on the pattern, off by 0.7.">
   <style>.more-dot { fill: var(--fg); } .more-true { stroke-dasharray: 5 4; }</style>
   <path class="fig-line" d="M12 98 H188 M12 98 V10"/>
   <path class="fig-line more-true" d="M19.3 88.2 L22 86.1 L24.7 84.1 L27.4 82.1 L30.1 80.1 L32.8 78.1 L35.5 76.2 L38.2 74.3 L40.8 72.5 L43.5 70.7 L46.2 68.9 L48.9 67.2 L51.6 65.5 L54.3 63.8 L57 62.2 L59.7 60.6 L62.4 59.1 L65 57.6 L67.7 56.1 L70.4 54.7 L73.1 53.3 L75.8 51.9 L78.5 50.6 L81.2 49.3 L83.9 48.1 L86.6 46.9 L89.2 45.7 L91.9 44.5 L94.6 43.4 L97.3 42.4 L100 41.3 L102.7 40.4 L105.4 39.4 L108.1 38.5 L110.8 37.6 L113.4 36.8 L116.1 36 L118.8 35.2 L121.5 34.5 L124.2 33.8 L126.9 33.1 L129.6 32.5 L132.3 31.9 L135 31.4 L137.6 30.9 L140.3 30.4 L143 29.9 L145.7 29.6 L148.4 29.2 L151.1 28.9 L153.8 28.6 L156.5 28.3 L159.2 28.1 L161.8 27.9 L164.5 27.8 L167.2 27.7 L169.9 27.6 L172.6 27.6 L175.3 27.6 L178 27.7 L180.7 27.7"/>
@@ -893,7 +1136,7 @@ A fourth way to handle overfitting is **regularization**. It keeps the high degr
   </g>
   <text class="fig-text" x="200" y="240">100 houses</text>
   <text class="fig-note" x="200" y="262">off the pattern</text>
-  <text class="fig-note" x="200" y="278">by 0.8</text>
+  <text class="fig-note" x="200" y="278">by 0.7</text>
 </svg>
 ```
 
