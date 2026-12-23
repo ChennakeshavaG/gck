@@ -1,48 +1,445 @@
 ---
-title: "[Draft] One step of mini-batch SGD, by hand"
+title: "One step of mini-batch SGD, by hand"
 date: 2026-11-29
-description: "How one step of training a multi-class model changes every weight, worked with every number, and why the gradient of the loss has no log in it."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Walking through one weight update of mini-batch gradient descent on a three-class softmax model, with every matrix written out."
 ---
 
-Training a multi-class model repeats one iteration many times: take a small batch of examples, predict a probability for every class, compare the predictions with the labels, and move every weight a little way downhill. The pieces were built one at a time in this week's earlier posts: the weight matrix in [From two classes to many: the multi-class model](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/), softmax in [Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), and the loss in [Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/). The loop itself is the one [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) ran for one sigmoid neuron, and [One step of gradient descent, by hand](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/) worked a single step for linear regression. Worked once by hand, the iteration shows what each matrix in the update rule holds, why every shape fits, and whether the step made the model better.
+Over the last three posts we built the pieces of a multi-class model one at a time: a [weight matrix that turns inputs into logits](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/), [softmax that turns logits into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/), and [categorical cross-entropy that scores how wrong those probabilities are](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/). Training is the loop that connects them: take a small batch of examples, push them forward through the model, compare the output with the labels, and move every weight a little downhill. This post works through that loop once, by hand, so you can see what each matrix holds, why every shape fits, and whether the step actually helped.
 
-## One iteration in one picture
+The same loop appeared twice before in simpler models: [one step of gradient descent for linear regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/05-one-step-by-hand/) and [one step for a single sigmoid neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/). The structure here is the same, with more outputs.
+
+## The iteration at a glance
+
+One iteration of training has four stages.
+
+1. **Forward pass.** Multiply the batch by the weights to get logits (one score per class). Apply softmax to each row to get probabilities.
+2. **Error.** Subtract the one-hot labels from the probabilities, entry by entry.
+3. **Gradient.** Multiply the transposed batch by the error and average over the batch. The result, $\nabla J$, holds one slope per weight.
+4. **Update.** Move each weight against its slope, scaled by the learning rate $\eta$. The new $W$ becomes the $W$ of the next iteration.
 
 ```figure
 graph
-One iteration. The solid arrows run forward from the weights and the batch to the error and the loss. The dashed arrows run backward: X_B transpose times the error, divided by B, gives the gradient, and minus eta times the gradient is added to W.
+One iteration as a computational graph, forward on the left and backward on the right.
 ```
 
-The iteration has four stages:
-
-1. **Forward pass.** Multiply the batch by the weights to get the logits (one score per class, as in [From two classes to many](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/01-from-two-classes-to-many/)), and apply softmax to each row to get probabilities.
-2. **Error.** Subtract the one-hot labels from the probabilities.
-3. **Gradient.** Multiply the transposed batch by the error and average: $\nabla J$, the gradient, holds one slope for every weight.
-4. **Update.** Move each weight against its slope, scaled by the learning rate $\eta$. The new $W$ is the $W$ of the next iteration.
-
-The figure is a computational graph, the chain of values that [All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/#fig-graph) introduced for linear regression. The backward path starts at the error $E$ and not at the loss $J$, because the slope of each example's loss with respect to its logits turns out to be exactly its row of $E$. The section "Why no log appears" derives this.
+The computational graph is a chain of values, the same idea first drawn for [linear regression](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/). Solid arrows run forward from the inputs to the loss. Dashed arrows run backward from the error to the new weights; there, "eta" is $\eta$ and "grad" is the gradient. Notice that the backward path starts at the error $E$, not at the loss $J$: the slope of each example's loss with respect to its logits turns out to be exactly its row of $E$. We will derive that later in this post.
 
 ## Mini-batch, iterations and epochs
 
-Mini-batch gradient descent updates the weights after each batch of $B$ examples, from the average gradient of those examples. Batch gradient descent is the case $B = N$, all the examples at once, and stochastic gradient descent (SGD) is $B = 1$ ([Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/) compares the three; so does [Closed form or gradient descent, and three ways to descend](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/)). Mini-batch with a small batch is often also called SGD, which is why the method has the name "mini-batch SGD".
+[Mini-batch gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/) updates the weights once after each batch of $B$ examples, using the average gradient of that batch. When $B = N$ (every example at once) it is batch gradient descent. When $B = 1$ it is stochastic gradient descent, SGD. Mini-batch with a small $B$ is often called SGD too, which is why the title of this post says "mini-batch SGD."
 
-Two words count the work. An **iteration** is one update of the weights, made from one mini-batch. An epoch is one pass over all $N$ examples ([Logic gates, and how a perceptron learns its weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/)). With $N$ examples cut into batches of $B$, one epoch takes
-
-$$
-\text{iterations per epoch} = \left\lceil \frac{N}{B} \right\rceil
-$$
-
-The brackets round up to the next whole number, because a last batch that is not full still gets its own update. With $N = 60{,}000$ images and $B = 128$, $60000 / 128 = 468.75$, so one epoch is 469 iterations: 468 full batches and a last batch of $60000 - 468 \times 128 = 96$ images. Ten epochs are 4,690 updates. The worked example below has $N = 4$ and $B = 2$, so one epoch is 2 iterations.
-
-The update for one mini-batch, written in full, is
+An **iteration** is one update of the weights, from one mini-batch. An [epoch](/library/ai-ml-course/semester-1/deep-neural-networks/week-02/03-how-a-perceptron-learns/) is one pass over all $N$ examples:
 
 $$
-W^{(t+1)} = W^{(t)} - \frac{\eta}{B} \, X_B^T \left( \hat{Y}_B - Y_B \right)
+\text{iterations per epoch}
+= \left\lceil \frac{N}{B} \right\rceil
 $$
 
-Here $t$ counts iterations, so $W^{(t)}$ is the weight matrix before iteration $t$ and $W^{(0)}$ the starting one. $\eta$ (eta) is the learning rate. $X_B$ holds the batch's inputs, one row per example with a 1 in front, so it is $B \times (d+1)$ for $d$ features. $\hat{Y}_B$ holds the predicted probabilities and $Y_B$ the one-hot labels, both $B \times K$ for $K$ classes. The weights $W$ are $(d+1) \times K$, one column per class.
+The brackets mean round up to the next whole number. If the last batch is not full, it still gets its own update. (Some programs drop that smaller batch instead, in which case you round down.)
 
-As a training loop in Java, with a small matrix library assumed:
+A concrete count: with $N = 60{,}000$ images and $B = 128$, one epoch takes $\lceil 60000 / 128 \rceil = 469$ iterations. Of those, 468 batches are full and the last holds $60000 - 468 \times 128 = 96$ images. Ten epochs of training: 4,690 weight updates.
+
+The update rule for one mini-batch is:
+
+$$
+\begin{aligned}
+W^{(t+1)} = W^{(t)}
+&- \frac{\eta}{B} \, X_B^T \\
+&\quad \left( \hat{Y}_B - Y_B \right)
+\end{aligned}
+$$
+
+Here $t$ counts iterations starting from 0, so $W^{(0)}$ is the starting weights and $W^{(t)}$ is what the weights look like before iteration $t$. $\eta$ (eta) is the learning rate. $X_B$ is the batch's input matrix, $B \times (d{+}1)$, with a leading 1 in each row for the bias. $\hat{Y}_B$ is the predicted probabilities and $Y_B$ the one-hot labels, both $B \times K$. $W$ is $(d{+}1) \times K$, one column per class.
+
+Only one batch is in memory at a time, so a data set larger than memory can still be trained on (batches are read from disk), as long as $B$ is smaller than $N$.
+
+### Batch size in practice
+
+Batch size is a choice. The table gives the usual pattern, as a rule of thumb; nothing in it is computed in this post, and a given model may behave differently.
+
+| Batch size | Gains | Costs |
+| --- | --- | --- |
+| Small, 32 to 64 | Fast iterations, many updates per epoch, often does well on new data | Noisy gradients, graphics card partly idle |
+| Medium, 128 to 256 | A balance; the usual starting point | May need tuning |
+| Large, 512 to 1024 | Steady gradients, graphics card fully used, fast epochs | More memory, fewer updates per epoch, often needs more epochs, may do worse on new data |
+
+## The setup: four points, three classes
+
+We will work with four tiny examples, three classes, and two features. That gives us $K = 3$, $d = 2$, $N = 4$. The learning rate is $\eta = 0.1$ and the batch size is $B = 2$, so there are 2 iterations per epoch.
+
+| Example | $x_1$ | $x_2$ | Class |
+| --- | --- | --- | --- |
+| 1 | 1 | 2 | 1 |
+| 2 | 2 | 1 | 2 |
+| 3 | 2 | 3 | 1 |
+| 4 | 3 | 2 | 3 |
+
+The class of an example is its label: the answer the model must learn to give.
+
+As matrices, with the [design matrix](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/) $X$ carrying a constant 1 in front for the bias, and the one-hot matrix $Y$ carrying a single 1 per row in the column of the true class:
+
+$$
+X = \begin{bmatrix}
+1 & 1 & 2 \\
+1 & 2 & 1 \\
+1 & 2 & 3 \\
+1 & 3 & 2
+\end{bmatrix}
+$$
+
+$$
+Y = \begin{bmatrix}
+1 & 0 & 0 \\
+0 & 1 & 0 \\
+1 & 0 & 0 \\
+0 & 0 & 1
+\end{bmatrix}
+$$
+
+Both are $4 \times 3$, but for different reasons: $X$ has three columns because there is a bias plus two features; $Y$ has three columns because there are three classes.
+
+The starting weights:
+
+$$
+W^{(0)} = \begin{bmatrix}
+0.1 & -0.1 & 0.2 \\
+0.2 & 0.1 & -0.1 \\
+-0.1 & 0.2 & 0.1
+\end{bmatrix}
+$$
+
+The rows correspond to the bias, $x_1$ and $x_2$. The columns correspond to classes 1, 2 and 3.
+
+```figure
+setup
+The network with inputs 1, x1 and x2 connected to logits z1, z2 and z3, and the starting weight matrix with column 1 highlighted.
+```
+
+Why is $W$ a $3 \times 3$ matrix? Two separate reasons. It has three rows because each class's output neuron needs a bias and one weight per feature ($1 + d$). It has three columns because there are three classes, each with its own logit. If there were four features instead of two, $W$ would be $5 \times 3$.
+
+Must starting weights lie between 0 and 1? No. They are small random numbers of either sign, for example drawn from a normal distribution with mean 0 and standard deviation 0.01, [as in the Iris code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) later this week. The reason they should be small is that large weights produce large logits (unless the inputs are tiny), and softmax then puts nearly all probability on one class picked by chance. That is a confidently wrong start, and the first iterations are spent undoing it.
+
+Starting at exactly zero works for this model, which has no hidden layer, [just as it did for the single neuron in week 4](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/). It fails once there are hidden layers, because [neurons in the same layer all stay alike](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#starting-weights).
+
+For the first mini-batch we take examples 1 and 2. In practice, the rows are shuffled at the start of each epoch, so which two come first is random. Here we use the original order so the numbers are easy to follow.
+
+$$
+X_B = \begin{bmatrix}
+1 & 1 & 2 \\
+1 & 2 & 1
+\end{bmatrix}
+$$
+
+$$
+Y_B = \begin{bmatrix}
+1 & 0 & 0 \\
+0 & 1 & 0
+\end{bmatrix}
+$$
+
+## Step 1: the logits
+
+The logits are $Z_B = X_B W^{(0)}$. Each entry is the dot product of one row of $X_B$ with one column of $W^{(0)}$: multiply pair by pair and add.
+
+```figure
+logits
+The product of X_B and W(0) giving Z_B, with row 2 of X_B, column 2 of W(0) and the resulting entry 0.3 highlighted.
+```
+
+Example 1 has the input row $(1, 1, 2)$:
+
+$$
+\begin{aligned}
+z_1 &= 0.1 + 0.2 - 0.2 \\
+    &= 0.1 \\
+z_2 &= -0.1 + 0.1 + 0.4 \\
+    &= 0.4 \\
+z_3 &= 0.2 - 0.1 + 0.2 \\
+    &= 0.3
+\end{aligned}
+$$
+
+Example 2 has the input row $(1, 2, 1)$:
+
+$$
+\begin{aligned}
+z_1 &= 0.1 + 0.4 - 0.1 \\
+    &= 0.4 \\
+z_2 &= -0.1 + 0.2 + 0.2 \\
+    &= 0.3 \\
+z_3 &= 0.2 - 0.2 + 0.1 \\
+    &= 0.1
+\end{aligned}
+$$
+
+$$
+Z_B = \begin{bmatrix}
+0.1 & 0.4 & 0.3 \\
+0.4 & 0.3 & 0.1
+\end{bmatrix}
+$$
+
+The first term of every sum is the bias, the top row of $W^{(0)}$, multiplied by the leading 1 in the input. So there is no separate "$+ b$": the column of ones in $X_B$ already brings the bias in.
+
+Check the sizes: $2 \times 3$ times $3 \times 3$ gives $2 \times 3$. One row per example, one column per class.
+
+Example 1's largest logit is in class 2, but its true class is 1. Example 2's largest logit is in class 1, but its true class is 2. The untrained model is wrong on both.
+
+## Step 2: softmax on each row
+
+Each row gets [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) on its own: one row is one example, and it needs its own three probabilities adding to 1.
+
+Example 1, with logits $(0.1, 0.4, 0.3)$:
+
+$$
+\begin{aligned}
+e^{0.1} &= 1.105 \\
+e^{0.4} &= 1.492 \\
+e^{0.3} &= 1.350 \\
+\text{sum} &= 3.947
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\hat{y}^{(1)} &= \left(
+  \tfrac{1.105}{3.947},\;
+  \tfrac{1.492}{3.947},\;
+  \tfrac{1.350}{3.947}
+\right) \\
+&= (0.280,\; 0.378,\; 0.342)
+\end{aligned}
+$$
+
+The superscript in brackets on $\hat{y}$ means which example. On $W$, the superscript means which iteration.
+
+Example 2 has the same three logits in a different order, $(0.4, 0.3, 0.1)$, so it gets the same three probabilities rearranged: $(0.378, 0.342, 0.280)$.
+
+$$
+\hat{Y}_B = \begin{bmatrix}
+0.280 & 0.378 & 0.342 \\
+0.378 & 0.342 & 0.280
+\end{bmatrix}
+$$
+
+Rows are examples, columns are classes. That holds for $Z_B$, $\hat{Y}_B$, $Y_B$ and the error in step 3. In $X_B$ the rows are examples too, but the columns are the inputs.
+
+What would change if we used all four rows at once instead of two? The matrices would have $B = 4$ rows instead of 2, but every formula stays the same with $B$ in place of 2. That is how one update rule covers [all three kinds of gradient descent](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/06-batch-stochastic-and-mini-batch/): batch ($B = N$), stochastic ($B = 1$) and mini-batch (anything in between).
+
+Now we can compute the [loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) on this batch. The categorical cross-entropy for each example is minus the log of the probability assigned to the true class. Here $\log$ means the natural logarithm.
+
+$$
+\begin{aligned}
+J &= \tfrac{1}{2}(-\log 0.280
+  - \log 0.342) \\
+&= \tfrac{1}{2}(1.273 + 1.073) \\
+&= 1.173
+\end{aligned}
+$$
+
+For comparison, a blind guess that assigns $\frac{1}{3}$ to every class would give $\log 3 = 1.099$. So the untrained model is doing a little worse than guessing.
+
+## Step 3: the error and the gradient
+
+The error is predictions minus labels, entry by entry:
+
+$$
+\begin{aligned}
+E &= \hat{Y}_B - Y_B \\
+&= \begin{bmatrix}
+-0.720 & 0.378 & 0.342 \\
+0.378 & -0.658 & 0.280
+\end{bmatrix}
+\end{aligned}
+$$
+
+In each row, the 1 from the one-hot label is subtracted in the column of the true class: $0.280 - 1 = -0.720$ for example 1, $0.342 - 1 = -0.658$ for example 2. That entry is negative (this class's probability should go up) and the others are positive (those should go down). Every row adds to 0, because both $\hat{y}$ and the one-hot $y$ add to 1.
+
+The error $E$ is not the loss. It is the slope of the loss with respect to the logits, as we will show below.
+
+The transpose of $X_B$ swaps rows and columns, so its rows are the inputs (bias, $x_1$, $x_2$) and its columns are the two examples:
+
+$$
+X_B^T = \begin{bmatrix}
+1 & 1 \\
+1 & 2 \\
+2 & 1
+\end{bmatrix}
+$$
+
+The gradient is $X_B^T E$ divided by $B = 2$:
+
+$$
+\begin{aligned}
+&\nabla J \\
+&= \tfrac{1}{2} \begin{bmatrix}
+-0.342 & -0.280 & 0.622 \\
+0.036 & -0.938 & 0.902 \\
+-1.062 & 0.098 & 0.964
+\end{bmatrix} \\[4pt]
+&= \begin{bmatrix}
+-0.171 & -0.140 & 0.311 \\
+0.018 & -0.469 & 0.451 \\
+-0.531 & 0.049 & 0.482
+\end{bmatrix}
+\end{aligned}
+$$
+
+The gradient has the same layout as $W$: rows for bias, $x_1$, $x_2$, and columns for classes 1, 2, 3. The entry for input $j$ and class $k$ is the slope of the batch loss with respect to that weight: the average, over the batch, of input $j$ times class $k$'s error.
+
+```figure
+gradient
+Half of X_B transpose times E, with the x1 row of X_B transpose, column 1 of E and the resulting gradient entry 0.018 highlighted.
+```
+
+That highlighted entry, 0.018, comes from: example 1 has $x_1 = 1$ and class 1 error $-0.720$; example 2 has $x_1 = 2$ and class 1 error $0.378$:
+
+$$
+\begin{aligned}
+&\tfrac{1}{2}(1 \cdot (-0.720)
+  + 2 \cdot 0.378) \\
+&= \tfrac{1}{2}(0.036) = 0.018
+\end{aligned}
+$$
+
+Check the sizes: $3 \times 2$ times $2 \times 3$ gives $3 \times 3$, the shape of $W$. It must, because the gradient is subtracted from $W$ entry by entry. The inner dimension, 2, is the number of examples: the matrix product adds over it. So $X_B^T E$ sums over the batch, and dividing by $B$ makes it an average.
+
+Is $\nabla$ the same as delta? No. $\nabla J$, read "nabla J," is the gradient of $J$: all its slopes together, one per weight. $\Delta$ (capital delta) means a change in a quantity, as in $\Delta W = W^{(1)} - W^{(0)}$. The two meet in the update: $\Delta W = -\eta \nabla J$.
+
+## Step 4: the update
+
+$$
+\begin{aligned}
+&W^{(1)} = W^{(0)} - 0.1 \, \nabla J \\
+&= \begin{bmatrix}
+0.117 & -0.086 & 0.169 \\
+0.198 & 0.147 & -0.145 \\
+-0.047 & 0.195 & 0.052
+\end{bmatrix}
+\end{aligned}
+$$
+
+One entry in full: the bias of class 1 was $0.1$, its gradient is $-0.171$, so $0.1 - 0.1 \times (-0.171) = 0.117$. Each weight moves against its slope, by a tenth of it. A negative slope raises the weight; a positive slope lowers it.
+
+```figure
+update
+The new weights W(1), each cell showing its change from W(0) and an arrow for the direction, with the class 1 column highlighted.
+```
+
+Look at the class 1 column: the bias goes up by 0.017, the $x_1$ weight drops by 0.002, the $x_2$ weight goes up by 0.053. Example 1, whose true class is 1, has inputs $x_1 = 1$ and $x_2 = 2$. Its class 1 logit rises by (using the changes to four decimals):
+
+$$
+\begin{aligned}
+&0.0171 - 0.0018 \\
+&+ 2 \times 0.0531 = 0.1215
+\end{aligned}
+$$
+
+That takes the class 1 logit from 0.1 to 0.222.
+
+Meanwhile, in the class 2 column, the $x_1$ weight goes up by 0.047. Example 2, whose true class is 2, has $x_1 = 2$, so it benefits twice over.
+
+In general, each example adds to column $k$'s change its input row times $(y_k - \hat{y}_k)$: the update pushes the weights of class $k$ towards the examples of class $k$ and away from the others.
+
+## Checking the step
+
+Before looking at the numbers, try to predict: should the loss on these two examples fall after the update? Should the model now classify them correctly?
+
+```figure
+helped
+The probability given to each example's true class, before and after the step, with the batch loss falling from 1.173 to 1.071. The dashed line is a blind guess, one third.
+```
+
+Recomputing with $W^{(1)}$ on the same two examples (the last column holds the probabilities):
+
+| Example | Logits | Softmax |
+| --- | --- | --- |
+| 1 | 0.222, 0.451, 0.127 | 0.316, 0.397, 0.287 |
+| 2 | 0.467, 0.403, $-0.070$ | 0.396, 0.372, 0.232 |
+
+$$
+\begin{aligned}
+J &= \tfrac{1}{2}(
+  -\log 0.3156 \\
+  &\quad - \log 0.3718) \\
+&= \tfrac{1}{2}(1.153 + 0.989) \\
+&= 1.071
+\end{aligned}
+$$
+
+The loss fell, from 1.173 to 1.071. But no predicted class changed: example 1 still has its largest probability at class 2, and example 2 still at class 1. Both are still near $\frac{1}{3}$. One small step moves the weights only a little. The loss on all four examples together went from 1.272 to 1.263.
+
+A step lowers the loss on its own batch when $\eta$ is small enough. The loss on the other examples may go either way.
+
+## Why no log appears in the gradient
+
+The loss involves a logarithm, but step 3 had none. Was [categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) really used? Yes, through its gradient, which is all gradient descent needs. The log is there in the numbers 1.173 and 1.071. It cancels when the loss is differentiated.
+
+Here is why. For one example whose true class is $t$ (here $t$ names a class; it does not count iterations), the loss is $\ell = -\log \hat{y}_t$. Writing the softmax out, and using the fact that the log of a fraction is the log of the top minus the log of the bottom, with $\log e^{z_t} = z_t$:
+
+$$
+\begin{aligned}
+\ell &= -\log \frac{e^{z_t}}
+  {\sum_c e^{z_c}} \\
+&= -z_t + \log \sum_{c=1}^{K} e^{z_c}
+\end{aligned}
+$$
+
+Now take the [partial derivative](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/) with respect to one logit $z_k$, holding the others fixed:
+
+- The first term, $-z_t$, has slope $-1$ when $k = t$ and 0 otherwise. That is $-y_k$ for the one-hot label.
+- The second term is $\log u$ where $u = \sum_c e^{z_c}$. The slope of $\log u$ in $u$ is $1/u$. By the [chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/), multiply by the slope of $u$ in $z_k$. Only one term of the sum contains $z_k$, so that slope is $e^{z_k}$.
+
+Putting both pieces together:
+
+$$
+\begin{aligned}
+\frac{\partial \ell}{\partial z_k}
+&= -y_k + \frac{e^{z_k}}
+  {\sum_c e^{z_c}} \\
+&= \hat{y}_k - y_k
+\end{aligned}
+$$
+
+The fraction is [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) again. The log is gone; prediction minus label is all that remains.
+
+For example 1: $(0.280 - 1,\; 0.378,\; 0.342)$ $= (-0.720,\; 0.378,\; 0.342)$, which is row 1 of $E$.
+
+The last link, from logit to weight. Each logit is a linear function of the weights:
+
+$$
+\begin{aligned}
+z_k = w_{0,k} &+ w_{1,k} x_1 \\
+               &+ w_{2,k} x_2
+\end{aligned}
+$$
+
+Only $z_k$ contains $w_{j,k}$. The slope of $z_k$ with respect to $w_{j,k}$ is $x_j$ (with $x_0 = 1$ for the bias). By the chain rule:
+
+$$
+\frac{\partial \ell}{\partial w_{j,k}}
+= x_j \, (\hat{y}_k - y_k)
+$$
+
+The batch loss is the average of the individual losses, so its slope is the average of their slopes. The product $X_B^T E$ sums $x_j (\hat{y}_k - y_k)$ over the examples. Dividing by $B$ gives step 3's formula:
+
+$$
+\nabla J = \frac{1}{B} \,
+X_B^T (\hat{Y}_B - Y_B)
+$$
+
+This "error times input" form appears in three models:
+
+- Linear output with [squared error](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/) (which uses the half in front; there the error is $y - \hat{y}$, with a plus in the update, the same step).
+- Sigmoid with [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/).
+- Softmax with categorical cross-entropy.
+
+The reason is the same in the last two cases: the slope of the output function (sigmoid or softmax) cancels against the slope of the log in the loss. For a linear output, that slope is 1, so there is nothing to cancel. This cancellation depends on the pairing. Squared error on a sigmoid output, for instance, keeps an extra factor of $\hat{y}(1 - \hat{y})$.
+
+## The training loop in Java
+
+Here is the full loop. It assumes a small matrix library for multiply, transpose and so on.
 
 ```java
 double[][] W = randomNormal(d + 1, K, 0.0, 0.01);   // small random start
@@ -59,254 +456,219 @@ for (int epoch = 0; epoch < epochs; epoch++) {
 }
 ```
 
-Dividing by `b.size()` and not by a fixed `B` keeps the last, smaller batch an average too. The loss itself never appears in the loop: only its gradient is needed to update the weights, and the loss is computed separately when someone wants to watch it fall.
+The division is by `b.size()`, not a fixed `B`, so that the last (possibly smaller) batch is still an average. The loss itself is not needed inside the loop: the update uses only the gradient. The loss is computed separately to watch it fall.
 
-The batch size is a trade between steadiness and speed:
+## The whole run in NumPy
 
-| Batch size | Gains | Costs |
-| --- | --- | --- |
-| Small, 32 to 64 | Fast iterations, many updates per epoch, often generalises well (does well on new data) | Noisy gradients, a graphics card left partly idle |
-| Medium, 128 to 256 | A balance; the usual place to start | May need tuning |
-| Large, 512 to 1024 | Steady gradients, a graphics card used fully, each epoch finishes sooner | More memory, fewer updates per epoch, slower to converge, may generalise worse |
+The same four steps, the same four points and the same $W^{(0)}$, with the first batch matching the hand calculation above.
 
-Whatever the size, only one batch has to be in memory at a time, so a data set larger than memory can still be trained on.
+```python
+import numpy as np
 
-## The setup: four points, three classes
+def softmax(Z):
+    Z = Z - np.max(Z, axis=1, keepdims=True)      # largest logit of each row
+    exps = np.exp(Z)
+    return exps / np.sum(exps, axis=1, keepdims=True)   # each row adds to 1
 
-The data set has four examples, each with two features and one of three classes:
+def loss(X, Y, W):
+    Y_hat = softmax(X @ W)
+    return -np.mean(np.sum(Y * np.log(Y_hat), axis=1))
 
-| Example | $x_1$ | $x_2$ | Class |
-| --- | --- | --- | --- |
-| 1 | 1 | 2 | 1 |
-| 2 | 2 | 1 | 2 |
-| 3 | 2 | 3 | 1 |
-| 4 | 3 | 2 | 3 |
+X = np.array([[1, 1, 2], [1, 2, 1], [1, 2, 3], [1, 3, 2]])
+labels = np.array([1, 2, 1, 3])
+K = 3
+Y = np.eye(K)[labels - 1]                         # one-hot rows, (N, K)
+W = np.array([[0.1, -0.1, 0.2],
+              [0.2, 0.1, -0.1],
+              [-0.1, 0.2, 0.1]])                  # (d+1, K)
+eta, B, epochs = 0.1, 2, 100
 
-So $K = 3$ classes, $d = 2$ features and $N = 4$ examples. The learning rate is $\eta = 0.1$ and the batch size is $B = 2$. The class of each example is its label, the answer the model must learn to give. Written as one-hot rows, those labels form $Y$:
+for epoch in range(epochs):
+    for start in range(0, len(X), B):
+        X_B = X[start:start + B]
+        Y_B = Y[start:start + B]
+        before = loss(X_B, Y_B, W)
+        Y_hat = softmax(X_B @ W)                  # (B, K)
+        grad = X_B.T @ (Y_hat - Y_B) / len(X_B)   # (d+1, K), same as W
+        W = W - eta * grad
+        if epoch == 0:
+            print(f"batch loss {before:.4f} -> {loss(X_B, Y_B, W):.4f}")
+            print(np.round(W, 3))
 
-$$
-X = \begin{bmatrix} 1 & 1 & 2 \\ 1 & 2 & 1 \\ 1 & 2 & 3 \\ 1 & 3 & 2 \end{bmatrix}, \qquad Y = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}
-$$
-
-$X$ is the design matrix: each row is one example, with the constant 1 in front for the bias. $Y$ has a single 1 in each row, in the column of that example's class: example 1 is class 1, example 2 class 2, example 3 class 1 again, example 4 class 3. Both are $4 \times 3$, but for different reasons: $X$ has bias plus two features, $Y$ has three classes.
-
-```figure
-setup
-The model and its starting weights. Each column of W(0) belongs to one class: column 1 holds the weights on the three connections into z1. Softmax then turns z1, z2 and z3 into three probabilities.
+print(f"after {epochs} epochs, J on all: {loss(X, Y, W):.4f}")
+pred = np.argmax(softmax(X @ W), axis=1) + 1      # classes count from 1
+print("predicted:", pred, "true:", labels)
 ```
 
-$W^{(0)}$ is $3 \times 3$ for two separate reasons. It has three rows because each class's neuron learns three numbers: a bias and one weight per feature. It has three columns because there are three classes, one column of weights per logit $z_1$, $z_2$, $z_3$. With four features and three classes it would be $5 \times 3$.
+It prints:
 
-The starting weights are small random numbers of either sign, not limited to the range 0 to 1, for example drawn from a normal distribution with mean 0 and standard deviation 0.01, as the Iris model in [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) does. Large weights give large logits, and softmax then puts nearly all the probability on one class picked by chance, so the model starts confidently wrong and the first iterations are spent undoing it. For this model, with no hidden layer, starting at zero works too, as week 4's single neuron did; zeros fail only once there are hidden layers ([Starting weights](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#starting-weights)).
-
-The first mini-batch is examples 1 and 2. In practice the rows are shuffled at the start of each epoch, so which two come first is random; here they are taken in order to make the numbers easy to follow.
-
-$$
-X_B = \begin{bmatrix} 1 & 1 & 2 \\ 1 & 2 & 1 \end{bmatrix}, \qquad Y_B = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}
-$$
-
-## Step 1: the logits
-
-```figure
-logits
-X_B times W(0). Each row of X_B meets each column of W(0) and gives one logit. Row 2, example 2, times column 2, class 2, gives 0.3.
+```text
+batch loss 1.1729 -> 1.0712
+[[ 0.117 -0.086  0.169]
+ [ 0.198  0.147 -0.145]
+ [-0.047  0.195  0.052]]
+batch loss 1.4539 -> 1.0895
+[[ 0.132 -0.131  0.199]
+ [ 0.209  0.034 -0.044]
+ [ 0.018  0.081  0.101]]
+after 100 epochs, J on all: 0.3014
+predicted: [1 2 1 3] true: [1 2 1 3]
 ```
 
-Each entry of $Z_B$ is one row of $X_B$ times one column of $W^{(0)}$, multiplied pair by pair and added. All six:
+The first line of output is 1.1729 and 1.0712, our hand-computed 1.173 and 1.071 with one more decimal. The first matrix printed is $W^{(1)}$. The second pair of lines comes from the batch of examples 3 and 4, starting from $W^{(1)}$.
 
-$$
-\begin{aligned}
-z^{(1)} &= (0.1 + 0.2 - 0.2,\; -0.1 + 0.1 + 0.4,\; 0.2 - 0.1 + 0.2) = (0.1,\; 0.4,\; 0.3) \\
-z^{(2)} &= (0.1 + 0.4 - 0.1,\; -0.1 + 0.2 + 0.2,\; 0.2 - 0.2 + 0.1) = (0.4,\; 0.3,\; 0.1)
-\end{aligned}
-$$
+After 100 epochs (200 updates), all four training points are classified correctly and the loss is 0.3014, down from 1.272. That says nothing about new points; [generalising is a separate question](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/). After just the first epoch, all four points are called class 1, only 2 of 4 correct, with a loss of 1.138 on all four.
 
-The superscript in brackets numbers the example, and the three entries are the logits of classes 1, 2 and 3. The first term of every sum is the bias, from the top row of $W^{(0)}$ (row 0), multiplied by the 1 at the front of each row of $X_B$. That column of ones is why no separate "$+ b$" is needed: $Z_B = X_B W^{(0)}$ already includes the biases.
+Here is a line-by-line map from the steps to the code.
 
-The sizes check out: $X_B$ is $2 \times 3$ and $W^{(0)}$ is $3 \times 3$, so $Z_B$ is $2 \times 3$, one row per example and one column per class. Example 1's largest logit is class 2's, and example 2's is class 1's, so before any training the model would get both examples wrong.
+| Step | Code |
+| --- | --- |
+| Logits, softmax | `softmax(X_B @ W)` |
+| Error | `Y_hat - Y_B` |
+| Gradient | `X_B.T @ (...) / len(X_B)` |
+| Update | `W = W - eta * grad` |
+| Predicted class | `np.argmax(..., axis=1) + 1` |
 
-## Step 2: softmax on each row
+A few details worth noting:
 
-Softmax is applied to each row of $Z_B$ on its own, because each row is one example and each example needs its own three probabilities that add to 1 ([the batch figure in Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#fig-batch) draws this). For example 1:
+- `@` is the matrix product. `*` is entry-by-entry multiplication.
+- `np.eye(K)[labels - 1]` picks rows of the identity matrix by class number, giving one-hot rows. The $-1$ is because Python counts from 0.
+- `axis=1` means "along each row, across the classes." `keepdims=True` keeps the row sums as a column ($B \times 1$), so each row is divided by its own sum.
+- Subtracting the [largest logit first](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) leaves the output unchanged but prevents overflow.
+- In the loss, `Y * np.log(Y_hat)` keeps one entry per row (the rest are multiplied by 0). Sum over classes, mean over examples, minus sign.
+- There is [no clip before the log](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) here because probabilities never come near 0 with these small weights. A general program clips, or works directly from the logits.
+- `len(X_B)`, not `B`, so the code is correct for a smaller last batch too.
+- Rows are taken in order here so the numbers match the hand work. Real training shuffles each epoch: `order = rng.permutation(len(X))`, then batches cut from `order`, with `rng = np.random.default_rng(0)`.
 
-$$
-\begin{aligned}
-e^{0.1} &= 1.105, \quad e^{0.4} = 1.492, \quad e^{0.3} = 1.350, \quad \text{sum} = 3.947 \\
-\hat{y}^{(1)} &= \left( \tfrac{1.105}{3.947},\; \tfrac{1.492}{3.947},\; \tfrac{1.350}{3.947} \right) = (0.280,\; 0.378,\; 0.342)
-\end{aligned}
-$$
+### Slips and what each one does
 
-Example 2's logits are the same three numbers in a different order, so its probabilities are too: $\hat{y}^{(2)}$ is $(0.378, 0.342, 0.280)$. Stacked as rows, one per example:
+Each of these was tried on the program above.
 
-$$
-\hat{Y}_B = \begin{bmatrix} 0.280 & 0.378 & 0.342 \\ 0.378 & 0.342 & 0.280 \end{bmatrix}
-$$
+| Slip | What happens |
+| --- | --- |
+| `argmin` for `argmax` | Training is the same, but the least likely class is picked: 0 of 4 right |
+| `W + eta * grad` | Climbs: batch loss 1.1729 to 1.2888 |
+| `Y_B - Y_hat` with the minus kept | The same climb |
+| No minus in the loss | Prints $-1.1729$; the weights are still right |
+| `axis=0` in the softmax sum | Columns add to 1, not rows; first loss printed 0.7994 |
+| Transpose missing from $X_B$ | Error: sizes $2 \times 3$ and $2 \times 3$ do not fit |
+| `keepdims=True` left out | Error: sizes (2, 3) and (2,) do not fit |
+| No division by `len(X_B)` | A step $B$ times too large |
 
-"The batch" here means these two rows. Batch gradient descent would put all four examples through the same steps, so $Z$ and $\hat{Y}$ would have four rows. SGD would take one example, and they would have one row. Every later step keeps the same shapes with $B$ rows in place of 2, which is why one formula covers all three kinds.
-
-The loss on this batch is 1.173, worked in [Categorical cross-entropy: the loss for K classes](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/): each example's loss is minus the log of the chance its true class got, $-\log 0.280 = 1.273$ for example 1 and $-\log 0.342 = 1.073$ for example 2, and $J$ is their mean.
-
-## Step 3: the error and the gradient
-
-The error is the predictions minus the labels, entry by entry:
-
-$$
-E = \hat{Y}_B - Y_B = \begin{bmatrix} 0.280 - 1 & 0.378 & 0.342 \\ 0.378 & 0.342 - 1 & 0.280 \end{bmatrix} = \begin{bmatrix} -0.720 & 0.378 & 0.342 \\ 0.378 & -0.658 & 0.280 \end{bmatrix}
-$$
-
-The one-hot label subtracts 1 in exactly one place per row, the true class, so that entry is negative and the others are positive. A negative entry says "this class's probability should go up"; a positive one says "this one should go down". Each row adds to 0, because both $\hat{y}$ and the one-hot $y$ add to 1.
-
-The gradient multiplies the transpose of $X_B$ by $E$ and divides by $B = 2$. The transpose $X_B^T$ has the columns of $X_B$ as its rows, so its rows are inputs (bias, $x_1$, $x_2$) and its columns are the two examples:
-
-$$
-X_B^T = \begin{bmatrix} 1 & 1 \\ 1 & 2 \\ 2 & 1 \end{bmatrix}
-$$
-
-```figure
-gradient
-Half of X_B transpose times E. Each entry pairs one input across the two examples with one class's errors. The highlighted entry, the slope for the weight from x1 into class 1, is 0.018.
-```
-
-$$
-\nabla J = \frac{1}{2} \begin{bmatrix} -0.342 & -0.280 & 0.622 \\ 0.036 & -0.938 & 0.902 \\ -1.062 & 0.098 & 0.964 \end{bmatrix} = \begin{bmatrix} -0.171 & -0.140 & 0.311 \\ 0.018 & -0.469 & 0.451 \\ -0.531 & 0.049 & 0.482 \end{bmatrix}
-$$
-
-The rows are bias, $x_1$ and $x_2$, and the columns are classes 1, 2 and 3, exactly like $W$. Entry $(j, k)$ is the slope of the batch loss for the weight from input $j$ into class $k$: the average over the batch of input $j$ times class $k$'s error. For the highlighted entry, example 1 has $x_1 = 1$ and a class 1 error of $-0.720$, example 2 has $x_1 = 2$ and a class 1 error of $0.378$, so
-
-$$
-\tfrac{1}{2}\left(1 \cdot (-0.720) + 2 \cdot 0.378\right) = \tfrac{1}{2}(0.036) = 0.018
-$$
-
-The sizes check: $X_B^T$ is $3 \times 2$ and $E$ is $2 \times 3$, so the product is $3 \times 3$, the same shape as $W$. That has to hold, since the update subtracts the gradient from $W$ entry by entry, one slope per weight. The inner size, 2, is the number of examples, and the product adds over it, so $X_B^T E$ sums each slope over the batch and $\frac{1}{B}$ turns the sum into an average.
-
-As in week 3 ([All examples at once: the design matrix and the gradient in matrix form](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/03-the-matrix-form/#the-gradient-for-every-weight-at-once)), $\nabla J$, read nabla J, is the gradient of $J$: the collection of all its slopes, one for each weight. The symbol $\nabla$ is an upside-down capital delta. The upright $\Delta$ (delta) means something different, a change in a quantity, as in $\Delta W = W^{(1)} - W^{(0)}$. The two meet in the update: $\Delta W = -\eta \nabla J$.
-
-## Step 4: the update
-
-$$
-W^{(1)} = W^{(0)} - 0.1 \, \nabla J = \begin{bmatrix} 0.117 & -0.086 & 0.169 \\ 0.198 & 0.147 & -0.145 \\ -0.047 & 0.195 & 0.052 \end{bmatrix}
-$$
-
-Each weight moves against its slope by a tenth of it. A negative slope raises the weight and a positive one lowers it.
-
-```figure
-update
-The new weights, with each weight's change from W(0) underneath. Class 1's column, highlighted, rises most in its x2 weight.
-```
-
-Reading class 1's column shows what the step did. Its bias rose by 0.017, its $x_1$ weight fell by 0.002 and its $x_2$ weight rose by 0.053. Example 1, whose true class is 1, has $x_2 = 2$, so its class 1 logit rises by
-
-$$
-0.0171 - 0.0018 + 2 \times 0.0531 = 0.1215
-$$
-
-(using the changes before rounding), from 0.1 to 0.222. Class 2's column does the same for example 2: its $x_1$ weight rises by 0.047, and example 2, of class 2, has $x_1 = 2$. Each class's weights move towards the examples of that class and away from the examples of other classes.
-
-## Checking the step: the loss before and after
-
-One step cannot say how far training has to go, but it can say whether this step helped. Before looking at the figure, decide: should the loss on these two examples fall, and should the model now get them right?
-
-```figure
-helped
-The chance the model gives each example's true class, before and after the step. Both rise, and the batch loss falls from 1.173 to 1.071. Both are still close to a blind guess of one third.
-```
-
-With $W^{(1)}$, the same two examples get the logits $(0.222, 0.451, 0.127)$ and $(0.467, 0.403, -0.070)$, and softmax gives $(0.316, 0.397, 0.287)$ and $(0.396, 0.372, 0.232)$. Example 1's true class rose from 0.280 to 0.316, and example 2's from 0.342 to 0.372. The batch loss is
-
-$$
-J = \tfrac{1}{2} \left( -\log 0.3156 - \log 0.3718 \right) = \tfrac{1}{2}(1.153 + 0.989) = 1.071
-$$
-
-down from 1.173. The step lowered the loss on the examples it used. It did not yet change any answer: example 1 still has class 2 as its largest probability, and example 2 still has class 1. One small step at $\eta = 0.1$ moves the weights only a little, and the full loss on all four examples moves from 1.272 to 1.263.
-
-## Why no log appears
-
-The loss has a log in it, and the gradient in step 3 has none. The log disappears when the loss is differentiated: the gradient of categorical cross-entropy through softmax, with respect to the logits, is simply $\hat{y} - y$. So the update above does use categorical cross-entropy. It uses the loss through its gradient, which is all that gradient descent needs, and the log was there all along in the 1.173 and the 1.071.
-
-For one example with true class $t$, the loss is $\ell = -\log \hat{y}_t$, and softmax gives $\hat{y}_t$ as $e^{z_t}$ divided by the sum of $e^{z_c}$ over all classes $c$. The log of a fraction is the log of the top minus the log of the bottom, and $\log e^{z_t} = z_t$, so
-
-$$
-\ell = -\log \frac{e^{z_t}}{\sum_c e^{z_c}} = -z_t + \log \sum_{c=1}^{K} e^{z_c}
-$$
-
-Now take the slope with respect to one logit $z_k$, holding the others fixed (a partial derivative, refreshed in [Why deep learning, and how a deep network trains](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/05-why-deep-learning-and-how-a-network-trains/)). The first term, $-z_t$, has slope $-1$ if $k = t$ and 0 otherwise, which is $-y_k$ for the one-hot label. The second term is the log of a sum $u = \sum_c e^{z_c}$. The slope of $\log u$ is $1/u$, and by the chain rule it is multiplied by the slope of $u$ with respect to $z_k$, which is $e^{z_k}$, since only one term of the sum contains $z_k$. Together:
-
-$$
-\frac{\partial \ell}{\partial z_k} = -y_k + \frac{e^{z_k}}{\sum_c e^{z_c}} = \hat{y}_k - y_k
-$$
-
-The fraction is softmax again, so the log has gone and only the prediction minus the label is left. For example 1 this is $(0.280 - 1, 0.378, 0.342)$, which is $(-0.720, 0.378, 0.342)$, row 1 of $E$.
-
-The last link goes from a logit to a weight. The logit
-
-$$
-z_k = w_{0,k} + w_{1,k} x_1 + w_{2,k} x_2
-$$
-
-is the only one that contains $w_{j,k}$, and its slope with respect to $w_{j,k}$ is $x_j$ (with $x_0 = 1$ for the bias). By the chain rule:
-
-$$
-\frac{\partial \ell}{\partial w_{j,k}} = x_j \, (\hat{y}_k - y_k)
-$$
-
-Input $j$ times class $k$'s error is entry $(j, k)$ of the column $x$ times the row $(\hat{y} - y)^T$. The batch loss is the average of the examples' losses, so its slope is the average of their slopes, and $X_B^T E$ adds these products over the examples, which gives back the gradient of step 3:
-
-$$
-\nabla J = \frac{1}{B} X_B^T (\hat{Y}_B - Y_B)
-$$
-
-This is the same form as before. Squared error with a linear output, in [Gradient descent for one neuron, derived with the chain rule](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/02-the-update-rule-by-the-chain-rule/), and binary cross-entropy with the sigmoid, in [Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/#fig-chain), both gave error times input (week 3 wrote the error the other way round, $y - \hat{y}$, with a plus in the update). Each loss is paired with the output function whose slope cancels it, and the error, prediction minus label, is what is left. The losses differ in how they score a wrong answer; the gradient has the same shape in all three.
+Note that `Y_B - Y_hat` is correct only if you also flip the minus sign in the update to a plus. And leaving out `keepdims` when $B$ happens to equal $K$: no error is raised, but the numbers are wrong, because the shapes happen to fit.
 
 ## What happens next, and when to stop
 
-The second iteration takes the next mini-batch, examples 3 and 4, with $W^{(1)}$, and repeats the four steps. Nothing is set up again: $W^{(1)}$ is the starting point. That ends the first epoch. The next epoch shuffles the four rows and cuts them into two new batches, so the pairs differ from epoch to epoch. Test yourself question 6 works the second iteration.
+The second iteration takes the next mini-batch (examples 3 and 4) with $W^{(1)}$ and runs the same four steps. Nothing needs to be set up again. That finishes the first epoch.
 
-Training goes on for many epochs. The step itself never says when to stop, so a stopping rule is chosen in advance:
+At the start of the next epoch, the rows are shuffled and cut into two new batches. The pairs differ from epoch to epoch.
 
-- a fixed number of epochs;
-- stop when the loss falls by less than a small amount from one epoch to the next;
-- early stopping: hold back a validation set, rows not used for training ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)), measure the loss on it after each epoch, and stop when it starts to rise, keeping the weights from the best epoch.
+A step serves its own batch. After the second iteration, the loss on examples 1 and 2 is 1.186 (up from 1.071), while the loss on all four went from 1.263 to 1.138.
 
-[Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#when-to-stop) goes through these rules for one neuron. They carry over unchanged.
+When does it stop? The step itself never says. You choose a rule in advance:
 
-[Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) uses the trained weights on a new example.
+- A fixed number of epochs.
+- Stop when the loss falls by less than a small amount from one epoch to the next.
+- Early stopping: hold back a [validation set](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/), rows not used for training. Compute the loss on it after each epoch. Stop when it starts to rise (in practice, when it has not improved for a few epochs). Keep the weights from the best epoch.
 
-Each post of this week takes one piece of the method on its own; [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) joins the pieces into one picture.
+These are the [same rules as for one neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#when-to-stop).
+
+A [later post](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) uses the trained weights on a new example. The [last post of this week](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/) joins all the pieces and builds the Iris model in TensorFlow.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+| --- | --- |
+| $N$, $B$ | "capital N," "capital B": examples in the data set, examples in one mini-batch |
+| $K$, $d$ | "capital K," "d": number of classes, number of features |
+| $\lceil N/B \rceil$ | "the ceiling of N over B": round up |
+| $\eta$ | "eta": the learning rate |
+| $W^{(t)}$ | "W at t": the weights after $t$ iterations, $(d{+}1) \times K$ |
+| $X_B$ | "X B": the batch's inputs, $B \times (d{+}1)$ |
+| $Z_B$ | "Z B": the batch's logits, $B \times K$ |
+| $Y_B$, $\hat{Y}_B$ | "Y B," "Y hat B": one-hot labels, predicted probabilities, $B \times K$ |
+| $E$ | "capital E": the error, $\hat{Y}_B - Y_B$ |
+| $X_B^T$ | "X B transpose": rows and columns swapped |
+| $J$, $\ell$ | "J," "ell": average loss of the batch, loss of one example |
+| $\nabla J$ | "nabla J": the gradient, one slope per weight, the shape of $W$ |
+| $\Delta W$ | "delta W": the change in $W$ |
+| $\hat{y}^{(i)}$ | "y hat of example i": its row of probabilities |
+| $w_{j,k}$ | "w j k": weight of input $j$ for class $k$ |
+| $z_k$, $z_t$ | "z k," "z t": logit of class $k$, of the true class |
+| $\frac{\partial \ell}{\partial z_k}$ | "the partial derivative of ell with respect to z k": slope of the loss in one logit |
 
 ## What to remember
 
-- One iteration of mini-batch SGD: logits $Z_B = X_B W$; softmax on each row; error $E = \hat{Y}_B - Y_B$; gradient $\frac{1}{B} X_B^T E$; update: the new $W$ is $W - \eta \nabla J$.
-- An iteration is one update from one mini-batch; an epoch is one pass over all the data, $\lceil N/B \rceil$ iterations.
-- Shapes: $X_B$ is $B \times (d+1)$, $Z_B$, $\hat{Y}_B$ and $E$ are $B \times K$, and $\nabla J$ is $(d+1) \times K$, the shape of $W$.
-- Rows of $Z_B$, $\hat{Y}_B$ and $E$ are examples; columns are classes. Softmax works on each row.
-- The slope of categorical cross-entropy through softmax with respect to the logits is $\hat{y} - y$, so the log disappears from the gradient. The loss is still the one being minimised.
-- Start from small random weights of either sign. Check the step by computing the loss before and after.
+- One iteration: $Z_B = X_B W$; softmax on each row; $E = \hat{Y}_B - Y_B$; $\nabla J = \frac{1}{B} X_B^T E$; new $W$ is $W - \eta \nabla J$.
+- Iteration = one update from one mini-batch. Epoch = one pass over the data = $\lceil N/B \rceil$ iterations.
+- Shapes: $X_B$ is $B \times (d{+}1)$. $Z_B$, $\hat{Y}_B$, $E$ are $B \times K$. $\nabla J$ is $(d{+}1) \times K$, the shape of $W$.
+- Rows are examples, columns are classes.
+- Slope of the loss through softmax, in the logits: $\hat{y} - y$. No log left. The loss is still the thing made smaller.
+- Start with small random weights of either sign. Check a step: loss before and after.
+- Code: `axis=1` with `keepdims=True`, minus in the update, `argmax` for the predicted class.
 
 ## Test yourself
 
-1. A data set has $N = 1000$ examples and the batch size is $B = 32$. How many iterations make one epoch, and how many examples are in the last batch?
-2. From the numbers in step 3, compute the gradient entry for the weight from $x_2$ into class 3. Check it against the matrix.
-3. Add up each row of $\nabla J$. What do you get, and why must it come out that way?
-4. Give the shapes of $X_B$, $E$ and $\nabla J$ for this data set with SGD ($B = 1$), and with batch gradient descent ($B = 4$). Which one stays the same, and why?
-5. For one sigmoid neuron with binary cross-entropy, the slope for weight $w_j$ is $(\hat{y} - y) x_j$ ([Binary cross-entropy: the loss for one neuron that says yes or no](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)). Which entry of the multi-class gradient plays the same part, and what has changed?
-6. Work the second iteration: examples 3 and 4 with $W^{(1)}$. Find the logits, then the new weights $W^{(2)}$.
-7. Draw the computational graph of one iteration from memory, with the forward and the backward arrows, and write what each box holds.
+1. $N = 1000$, $B = 32$. How many iterations per epoch? How many examples in the last batch?
+
+2. From step 3's numbers: what is the gradient entry for the weight from $x_2$ into class 3?
+
+3. Add up each row of $\nabla J$. What do you get, and why?
+
+4. What are the shapes of $X_B$, $E$ and $\nabla J$ in this example with SGD ($B = 1$), and with batch gradient descent ($B = 4$)? Which matrix keeps the same shape, and why?
+
+5. For one sigmoid neuron with [binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/), the slope for weight $w_j$ is $(\hat{y} - y) x_j$. Which multi-class entry plays the same part, and what has changed?
+
+6. Carry out the second iteration: examples 3 and 4 with $W^{(1)}$. What are the logits? What is $W^{(2)}$?
+
+7. Fill in the three blanks, and say what breaks if the first one is 0:
+
+```python
+S = np.sum(exps, axis=___, keepdims=True)
+grad = X_B.T @ (______) / len(X_B)
+pred = np.______(Y_hat, axis=1)
+```
+
+8. Draw the computational graph of one iteration from memory, with forward and backward arrows and what each box holds. Then compare with the first figure.
 
 > **Answers.**
 >
-> 1. $1000 / 32 = 31.25$, so $\lceil 31.25 \rceil = 32$ iterations: 31 full batches of 32 hold 992 examples, and the last batch holds 8.
-> 2. Example 1 has $x_2 = 2$ and a class 3 error of 0.342; example 2 has $x_2 = 1$ and 0.280. So
+> 1. $1000 / 32 = 31.25$, so 32 iterations. The first 31 batches hold $31 \times 32 = 992$ examples; the last batch holds 8.
 >
->    $$
->    \tfrac{1}{2}(2 \times 0.342 + 1 \times 0.280) = \tfrac{1}{2}(0.964) = 0.482
->    $$
+> 2. Example 1 has $x_2 = 2$ and class 3 error 0.342. Example 2 has $x_2 = 1$ and class 3 error 0.280. The bottom-right entry of $\nabla J$:
 >
->    which is the bottom right entry.
-> 3. Each row adds to 0 (bias row: $-0.171 - 0.140 + 0.311 = 0$). Each row of $E$ adds to 0, because $\hat{y}$ and the one-hot $y$ both add to 1, and each entry of row $j$ of the gradient is input $j$ times one class's errors, averaged over the same examples. So the sum across classes is input $j$ times a sum of zeros. The update therefore never moves all three logits up or down together, a move that softmax would ignore anyway ([Softmax: turning K scores into probabilities](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) shows the shift property); it only shifts the classes against each other.
-> 4. SGD: $X_B$ is $1 \times 3$, $E$ is $1 \times 3$, $\nabla J$ is $3 \times 3$. Batch: $X_B$ is $4 \times 3$, $E$ is $4 \times 3$, $\nabla J$ is $3 \times 3$. The gradient keeps the shape of $W$ whatever $B$ is, because the product $X_B^T E$ adds over the examples, the inner size.
-> 5. Entry $(j, k)$ of the gradient, $x_j(\hat{y}_k - y_k)$ averaged over the batch, has the same form. What changed is that there are $K$ outputs, so each input has $K$ weights and $K$ errors, and the error comes from softmax instead of the sigmoid.
-> 6. Logits with $W^{(1)}$: example 3 gets $(0.373, 0.793, 0.034)$ and example 4 gets $(0.618, 0.745, -0.163)$. $W^{(2)}$ has rows $(0.132, -0.131, 0.199)$, $(0.210, 0.034, -0.044)$, $(0.018, 0.081, 0.101)$. The loss on examples 3 and 4 falls from 1.454 to 1.089. On all four examples the loss goes 1.272, 1.263, 1.138 over the epoch's two iterations.
-> 7. Forward, solid: $W$ and $X_B$ give $Z_B = X_B W$; softmax gives $\hat{Y}_B$; $\hat{Y}_B$ with $Y_B$ gives both the error $E = \hat{Y}_B - Y_B$ and the loss $J$. Backward, dashed: $E$ times $X_B^T$, divided by $B$, gives the gradient; minus $\eta$ times the gradient is added to $W$ to give the new $W$. Compare with the first figure.
+> $$
+> \begin{aligned}
+> &\tfrac{1}{2}(2 \times 0.342
+>   + 1 \times 0.280) \\
+> &= \tfrac{1}{2}(0.964) = 0.482
+> \end{aligned}
+> $$
+>
+> 3. Each row adds to 0. The bias row: $-0.171 - 0.140 + 0.311 = 0$. This follows from each row of $E$ adding to 0. Entry $(j, k)$ of the gradient is the average of input $j$ times class $k$'s error, so the sum across classes is the average of input $j$ times 0. The update therefore never moves all three logits up or down together, which [softmax would ignore anyway](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/). It shifts the classes against each other.
+>
+> 4. SGD ($B = 1$): $X_B$ is $1 \times 3$, $E$ is $1 \times 3$, $\nabla J$ is $3 \times 3$. Batch ($B = 4$): $X_B$ is $4 \times 3$, $E$ is $4 \times 3$, $\nabla J$ is $3 \times 3$. The gradient always has the shape of $W$: the matrix product sums over the examples (the inner dimension), leaving $(d{+}1) \times K$.
+>
+> 5. Entry $(j, k)$ of the gradient: $x_j(\hat{y}_k - y_k)$, averaged over the batch. The difference: $K$ outputs instead of one, so each input has $K$ weights and $K$ errors, and the error comes from softmax instead of the sigmoid.
+>
+> 6. Example 3 logits (with $W^{(1)}$): $(0.373, 0.793, 0.034)$. Example 4 logits: $(0.618, 0.745, -0.163)$. Probabilities: $(0.309, 0.471, 0.220)$ and $(0.386, 0.438, 0.177)$.
+>
+> $$
+> \begin{aligned}
+> &W^{(2)} = \\
+> &\begin{bmatrix}
+> 0.132 & -0.131 & 0.199 \\
+> 0.209 & 0.034 & -0.044 \\
+> 0.018 & 0.081 & 0.101
+> \end{bmatrix}
+> \end{aligned}
+> $$
+>
+> Loss on examples 3 and 4: 1.454 to 1.089. Loss on all four over the epoch: 1.272, 1.263, 1.138.
+>
+> 7. `1`, `Y_hat - Y_B`, `argmax`. With `axis=0`, each column adds to 1 instead of each row, so an example's three numbers are no longer probabilities. (`exps` holds the exponentials inside the softmax function.)
+>
+> 8. Forward, solid arrows: $W$ and $X_B$ give $Z_B = X_B W$; softmax gives $\hat{Y}_B$; with $Y_B$ it gives the error $E = \hat{Y}_B - Y_B$ and the loss $J$. Backward, dashed arrows: $X_B^T E / B$ = gradient; times $-\eta$, added to $W$ = new $W$.
 
 ## Figures
 
