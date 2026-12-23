@@ -92,7 +92,7 @@ piles
 Histograms of the population and the sample means on the same axis.
 ```
 
-In both histograms the height of a bar is the share of the group in that interval, the ring marks the mean, and the line reaches one SD to each side. The population histogram is flat, with a gap and no clear shape. The histogram of the means has a single peak in the middle and falls off on both sides. It already looks a little like the bell of the [normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/), and this is only $n = 2$. Whether it gets closer to normal as $n$ grows is the subject of the next post, on the central limit theorem.
+In both histograms the height of a bar is the share of the group in that interval, the ring marks the mean, and the line reaches one SD to each side. The population histogram is flat, with a gap and no clear shape. The histogram of the means has a single peak in the middle and falls off on both sides. It already looks a little like the bell of the [normal distribution](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-07/02-the-normal-distribution/), and this is only $n = 2$. Whether it gets closer to normal as $n$ grows is the subject of the next post, on [the central limit theorem](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-08/02-the-central-limit-theorem/).
 
 The distribution is not exactly normal: there are only 25 distinct mean values, and the counts are not symmetric (11 and 11 on either side of the peak, but then 6 and 9, and 4 and 6 at the ends).
 
