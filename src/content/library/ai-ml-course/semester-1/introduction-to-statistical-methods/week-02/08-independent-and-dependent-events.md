@@ -1,39 +1,52 @@
 ---
-title: "[Draft] Independent events, and how they differ from mutually exclusive ones"
+title: "Independent events, and how they differ from mutually exclusive ones"
 date: 2026-10-31
-description: "Two events are independent when learning that one happened leaves the chance of the other as it was. The test is whether the chance of both equals the product of their chances. Worked on one die and on two dice, with the reason mutually exclusive events are dependent."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "Two events are independent when one happening leaves the chance of the other as it was. The product test for it, worked on one die and on two dice, why it works, and why mutually exclusive events with nonzero probabilities are always dependent."
 ---
 
-Many machine learning methods assume that the rows of a data set are independent: knowing the values in one row does not change the chances for any other. [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) used the idea informally, with the product rule on two dice (the chance that both happen is the product of their chances), to explain IID, short for independent and identically distributed. Here independence is defined properly, with the test that decides it, worked on one die and on two dice, and set beside mutually exclusive events, the idea it is most often mixed up with.
+Many machine learning methods assume that the rows of a data set are independent: knowing the values in one row does not change the chances for any other row. It is the first half of IID, short for independent and identically distributed. We [used the idea informally](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/), with two dice, when we looked at how the rows of a table are drawn. This post gives the exact definition, the formula that decides it, and then clears up the idea it is most often mixed up with: mutually exclusive events.
 
-The words come from [Random experiments, sample spaces and events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/): the sample space $S$ is the set of all possible outcomes, an event is a subset of $S$, the union $A \cup B$ holds the outcomes in at least one of them, the intersection $A \cap B$ holds the outcomes that are in both $A$ and $B$, and two events are mutually exclusive when they have no outcome in common. The probabilities follow [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/): when every outcome is equally likely, $P(A)$ is the number of outcomes in $A$ divided by the number in $S$, so on one die $P(\{4, 5, 6\}) = \frac{3}{6}$.
+A few reminders before we start. The [sample space](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/) $S$ is the set of all possible outcomes. An event is a subset of $S$. The union $A \cup B$ is the set of outcomes in at least one of the two events. The intersection $A \cap B$ is the set of outcomes in both. Two events are mutually exclusive when they have no outcome in common. When all outcomes are [equally likely](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/), the probability of an event $A$ is the number of outcomes in $A$ divided by the number of outcomes in $S$. A fair die has six equally likely faces, so $P(\{4, 5, 6\}) = \frac{3}{6}$. Every die in this post is fair unless stated otherwise.
 
 ## What independent means
 
-On one die, let $A = \{1, 2, 3, 4\}$. A die is rolled, and the only news is that $A$ happened. Before looking at the figure, decide for each of two events whether the news makes it more likely, less likely, or leaves it as it was: $B = \{1, 2, 5\}$, and $B = \{4, 5, 6\}$.
+Take a fair die with $A = \{1, 2, 3, 4\}$. You roll it, and the only news you get is that $A$ happened. The roll landed on one of those four faces, but you do not know which one.
+
+Does this news make $B$ more likely, less likely, or leave it unchanged? Think about it for two choices of $B$: first $B = \{1, 2, 5\}$, then $B = \{4, 5, 6\}$.
 
 ```figure
 share
-One die drawn twice, with A in the loop and B filled. Top: B holds half the faces of S and half the faces of A, so the news that A happened leaves its chance at 1/2. Bottom: B holds half of S but only a quarter of A, so the same news lowers its chance from 1/2 to 1/4.
+One die drawn twice, with A looped and B filled. Top: B is 1, 2, 5, sharing half of S and half of A. Bottom: B is 4, 5, 6, sharing half of S but only a quarter of A.
 ```
 
-Once $A$ is known to have happened, the possible outcomes are the four faces in $A$, each still equally likely, so the chance of $B$ becomes the share of those four faces that are in $B$.
+Once you know $A$ happened, only its four faces are still possible, and they remain equally likely. The chance of $B$ becomes the share of those four faces that belong to $B$.
 
-Two events are **independent** when the occurrence of one has no effect on the chance of the other: learning that one happened leaves the chance of the other as it was. They are **dependent** when the occurrence of one gives information about the other, by raising or lowering its chance. The top pair is independent and the bottom pair is dependent. A fair coin tossed many times is the usual example of independence: each toss is independent of the others, so after five heads in a row the chance of heads on the sixth toss is still $\frac{1}{2}$.
+In the top panel, $B = \{1, 2, 5\}$ covers 3 of the 6 faces of $S$, a chance of $\frac{1}{2}$. Inside $A$ it covers 2 of 4 faces, still $\frac{1}{2}$. The news changed nothing. These two events are **independent**: one happening has no effect on the chance of the other.
 
-It is a third meaning of the word, after the independent variable of [Linear regression: the setup](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/), a column a prediction is made from, and the [linear independence](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/) of vectors, and a separate idea from both.
+In the bottom panel, $B = \{4, 5, 6\}$ also covers 3 of 6 faces, a chance of $\frac{1}{2}$. But inside $A$ it covers only 1 of 4 faces, dropping the chance to $\frac{1}{4}$. The news lowered it. These two events are **dependent**: one happening gives information about the other, raising or lowering its chance.
+
+A fair coin tossed many times is the usual example of independence. After five heads in a row, the chance of heads on the sixth toss is still $\frac{1}{2}$. Each toss is independent of the others.
+
+A word on the word itself. "Independent" has at least three meanings across the course, each separate from the others. The [independent variable of regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/09-linear-regression-the-setup/) is a column a prediction is made from. [Linear independence of vectors](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-02/04-linear-independence/) means no vector in the set can be written as a combination of the others. Here, independence is about probabilities: one event happening leaves the chance of another as it was.
 
 ## The test: the chance of both against the product
 
-Reasoning about whether one event affects another is easy to get wrong, and with many events it is not workable, so independence is decided by a formula. $A$ and $B$ are independent if and only if
+Reasoning about whether one event affects another easily goes wrong, and the reasoning does not scale to many events. We need a formula.
+
+Two events $A$ and $B$ are independent if and only if
 
 $$
 P(A \cap B) = P(A)\,P(B)
 $$
 
-$P(A \cap B)$ is the chance that both events happen, and the right side is the product of their two chances. "If and only if" works both ways: when the two sides are equal the events are independent, and when the events are independent the two sides are equal. When the sides differ, the events are dependent.
+The left side is the chance that both happen. The right side is the product of the two individual chances. "If and only if" means both directions hold: when the two sides are equal the events are independent, and when the events are independent the two sides are equal. When the sides differ, the events are dependent.
 
-The formula is the picture above written as an equation. After the news that $A$ happened, the chance of $B$ is the share of $A$ that is also in $B$, which is $P(A \cap B)$ divided by $P(A)$; on a fair die it is the number of faces in both over the number in $A$, the 2 of 4 in the top panel. This ratio is the **conditional probability** of $B$ given $A$. Independence asks for it to equal the chance of $B$ before the news:
+### Where it comes from
+
+Suppose $P(A) > 0$. The chance of $B$ after the news that $A$ happened is the share of $A$'s probability that also belongs to $B$. With equally likely outcomes it is the number of outcomes in both divided by the number of outcomes in $A$. On the fair die in the top panel of the figure above, that is 2 of 4. In general the ratio is $P(A \cap B)$ divided by $P(A)$. This ratio is the [**conditional probability** of $B$ given $A$](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/01-conditional-probability/), covered in full, with its notation, in week 3.
+
+Independence says this ratio equals the chance of $B$ before the news. Multiply both sides by $P(A)$ to clear the denominator:
 
 $$
 \begin{aligned}
@@ -42,45 +55,52 @@ P(A \cap B) &= P(A)\,P(B)
 \end{aligned}
 $$
 
-The second line multiplies both sides by $P(A)$. The product form is the test because it still makes sense when $P(A) = 0$, where the ratio would divide by zero, and because it reads the same with $A$ and $B$ swapped: when the news of $A$ says nothing about $B$, the news of $B$ says nothing about $A$. In the top panel $A$ holds 2 of the 3 faces of $B$, and $\frac{2}{3} = \frac{4}{6} = P(A)$.
+The product form is the standard test for two reasons. First, it still makes sense when $P(A) = 0$, where the ratio would divide by zero. Second, it reads the same with $A$ and $B$ swapped: when both probabilities are above zero, the news of $A$ says nothing about $B$ exactly when the news of $B$ says nothing about $A$. You can check this in the top panel of the figure: $A$ holds 2 of the 3 faces of $B$, which is $\frac{2}{3}$, and that equals $\frac{4}{6} = P(A)$.
 
-For the top pair of the figure, $A = \{1, 2, 3, 4\}$ and $B = \{1, 2, 5\}$, the test gives
+### The test on the independent pair
+
+Take the top pair from the figure: $A = \{1, 2, 3, 4\}$ and $B = \{1, 2, 5\}$.
 
 $$
 \begin{aligned}
-P(A)\,P(B) &= \tfrac{4}{6} \times \tfrac{3}{6} = \tfrac{1}{3} \\
+P(A)\,P(B) &= \tfrac{4}{6}
+  \times \tfrac{3}{6} = \tfrac{1}{3} \\
 P(A \cap B) &= P(\{1, 2\}) \\
 &= \tfrac{2}{6} = \tfrac{1}{3}
 \end{aligned}
 $$
 
-The two sides are equal, so the pair is independent, and the two events can still happen together, when the roll is a 1 or a 2.
+The two sides are equal, so $A$ and $B$ are independent. Notice that the two events can still happen together: they share faces 1 and 2.
 
 ## Two dependent pairs on one die
 
-Take $A = \{1, 2, 3, 4, 5\}$ and $B = \{4, 5, 6\}$. Work out the product $P(A)\,P(B)$ and the chance of both, and decide, before reading the figure.
+Now try $A = \{1, 2, 3, 4, 5\}$ and $B = \{4, 5, 6\}$. Before looking at the figure, work out the product $P(A)\,P(B)$ and the chance of both, and decide: independent or dependent?
 
 ```figure
 first
-The test in four steps. The product of the two chances, 5/6 times 1/2, is 5/12, and the chance of both is 4/12, one twelfth less, so A and B are dependent.
+Four steps on one die showing A is faces 1 to 5 and B is faces 4, 5, 6. The product is 5/12 and the chance of both is 4/12. On a number line they sit one twelfth apart, so A and B are dependent.
 ```
 
-Writing both numbers over 12 makes them easy to compare. The news that $A$ happened lowers the chance of $B$: of the five faces in $A$ only 4 and 5 are in $B$, so the chance becomes $\frac{2}{5}$, against $\frac{1}{2}$ before.
+Step by step: $P(A) = \frac{5}{6}$, $P(B) = \frac{3}{6} = \frac{1}{2}$. The faces in both $A$ and $B$ are 4 and 5, so $P(A \cap B) = \frac{2}{6} = \frac{4}{12}$. The product is $\frac{5}{6} \times \frac{1}{2} = \frac{5}{12}$. Writing both over 12 makes the gap clear: $\frac{4}{12}$ against $\frac{5}{12}$, one twelfth apart. The sides are not equal, so $A$ and $B$ are dependent.
 
-Taking the 5 out of $A$ gives $A = \{1, 2, 3, 4\}$ with the same $B$, the bottom panel of the figure under What independent means:
+In shares: of the five faces of $A$, only 4 and 5 belong to $B$, so the chance of $B$ drops from $\frac{1}{2}$ to $\frac{2}{5}$.
+
+Now take the 5 out of $A$ to get $A = \{1, 2, 3, 4\}$, keeping $B = \{4, 5, 6\}$. This is the bottom panel of the first figure.
 
 $$
 \begin{aligned}
-P(A)\,P(B) &= \tfrac{4}{6} \times \tfrac{3}{6} = \tfrac{12}{36} = \tfrac{1}{3} \\
+P(A)\,P(B) &= \tfrac{4}{6}
+  \times \tfrac{3}{6} \\
+&= \tfrac{12}{36} = \tfrac{1}{3} \\
 P(A \cap B) &= P(\{4\}) = \tfrac{1}{6}
 \end{aligned}
 $$
 
-Since $\frac{1}{6} \ne \frac{1}{3}$, this pair is dependent too. It has the same $A$, the same $P(B)$ and the same product as the independent pair of the previous section. Only the faces of $B$ differ: two inside $A$ there, one here.
+$\frac{1}{6} \ne \frac{1}{3}$, so this pair is dependent too. Compare it with the independent pair from the section above: the same $A$, the same $P(B)$, the same product. Only the faces of $B$ differ. In the independent pair, two of them fell inside $A$; here, only one does.
 
 ## Two dice
 
-When a pair of dice is thrown, $S$ holds 36 equally likely pairs (first die, second die), drawn as a grid in [Five probability problems, worked](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/). Take
+Two fair dice, neither throw affecting the other, give [36 equally likely pairs](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/07-probability-worked-examples/) (first die, second die). Define:
 
 $$
 \begin{aligned}
@@ -91,80 +111,113 @@ B &= \{(2, 2), (2, 3), (2, 4), \\
 \end{aligned}
 $$
 
-$A$ holds the pairs whose larger number is 2, and $B$ the pairs whose smaller number is 2. So $P(A) = \frac{3}{36}$ and $P(B) = \frac{9}{36}$. Finish the test before reading on: find $A \cap B$ and compare its chance with the product.
+In words: $A$ is the event that the larger of the two numbers is 2, and $B$ is the event that the smaller of the two numbers is 2. So $P(A) = \frac{3}{36}$ and $P(B) = \frac{9}{36}$.
+
+Find $A \cap B$ yourself, then compare its probability with the product. Are these events independent?
 
 ```figure
 dice7
-A is outlined and B filled. They share one pair, (2, 2), so 1 of the 3 cells of A is in B, a third, against 9 of the 36 cells, a quarter, for B over the whole grid.
+The 36 pairs of two dice in a grid. A, the 3 pairs whose larger number is 2, is outlined. B, the 9 pairs whose smaller number is 2, is filled. The only shared cell is (2, 2).
 ```
+
+The only pair in both $A$ and $B$ is $(2, 2)$.
 
 $$
 \begin{aligned}
-P(A)\,P(B) &= \tfrac{3}{36} \times \tfrac{9}{36} \\
+P(A)\,P(B) &= \tfrac{3}{36}
+  \times \tfrac{9}{36} \\
 &= \tfrac{27}{1296} = \tfrac{1}{48} \\
-P(A \cap B) &= P(\{(2, 2)\}) = \tfrac{1}{36}
+P(A \cap B) &= P(\{(2, 2)\}) \\
+&= \tfrac{1}{36}
 \end{aligned}
 $$
 
-The chance of both, $\frac{1}{36}$, is larger than the product, $\frac{1}{48}$, so $A$ and $B$ are dependent. The news that the larger number is 2 leaves three pairs, $(1, 2)$, $(2, 1)$ and $(2, 2)$: both dice show 1 or 2, and at least one shows 2. The smaller number is 2 only for $(2, 2)$, a chance of 1 in 3, up from 1 in 4.
+$\frac{1}{36}$ is larger than $\frac{1}{48}$, so $A$ and $B$ are dependent. In shares: the news that the larger number is 2 leaves three pairs, $(1, 2)$, $(2, 1)$, and $(2, 2)$. Both dice show 1 or 2, and at least one shows 2. The smaller number is 2 only for $(2, 2)$: 1 chance in 3, up from $\frac{9}{36}$, which is 1 in 4. Here the news raised the chance. On the one-die pairs earlier it lowered it.
 
-Events about different dice behave differently. An event about the first die alone is a set of columns of the grid, and an event about the second die alone is a set of rows. With $a$ columns and $b$ rows the overlap is $a \times b$ cells, so
+### Events about different dice
+
+Consider an event that mentions only the first die: a set of columns in the grid, $a$ of them. And an event that mentions only the second die: a set of rows, $b$ of them. The number of faces $a$ and $b$ each range from 0 to 6. The overlap is a rectangle of $a \times b$ cells, so:
 
 $$
 \begin{aligned}
-P(A \cap B) &= \frac{ab}{36} = \frac{a}{6} \times \frac{b}{6} \\
+P(A \cap B) &= \frac{ab}{36}
+  = \frac{a}{6} \times \frac{b}{6} \\
 &= P(A)\,P(B)
 \end{aligned}
 $$
 
-whatever the columns and rows are, with $a$ and $b$ counts of faces from 0 to 6. This rests on the 36 pairs being equally likely, which is what two fair dice give when neither throw affects the other: the grid builds the independence of the two throws in. The two sixes of [Data, and what IID means](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) are one column and one row: $\frac{1}{6} \times \frac{1}{6} = \frac{1}{36}$. Two coin tosses work the same way: heads twice is one of the four outcomes HH, HT, TH and TT, and $\frac{1}{4} = \frac{1}{2} \times \frac{1}{2}$. IID asks this of the rows of a table: each row drawn separately, like a separate throw, so the chance of the whole table is the product of the chances of its rows.
+The product test passes, whichever columns and rows you pick. This rests on the 36 pairs being equally likely, which is true of two fair dice when neither throw affects the other. The grid has the independence of the throws built into it, so this calculation is a consequence of that assumption, not a proof that dice are independent.
+
+For example, [two sixes](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/07-data-and-iid/) is one column and one row: $\frac{1}{6} \times \frac{1}{6} = \frac{1}{36}$. Two tosses of a fair coin give four equally likely outcomes (HH, HT, TH, TT), and heads both times has probability $\frac{1}{4} = \frac{1}{2} \times \frac{1}{2}$.
+
+IID asks the same thing of the rows of a data table: each row is drawn separately, like a separate throw. The probability of the whole table is then the product of the individual rows' probabilities. When there are [three or more events](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/02-the-multiplication-rule/), every group of them must pass a product test; each pair passing is not enough.
 
 ## Mutually exclusive events are not independent
 
-The two ideas are easy to mix up: events with no outcome in common can seem to have nothing to do with each other, and so to be independent. Before looking at the figure, decide whether odd, $\{1, 3, 5\}$, and even, $\{2, 4, 6\}$, are independent on one die.
+Events with no outcome in common can seem to have nothing to do with each other. That intuition is wrong.
+
+On one die, let $A$ be the odd faces $\{1, 3, 5\}$ and $B$ the even faces $\{2, 4, 6\}$. These are mutually exclusive: they share no face. Are they independent?
 
 ```figure
 compare
-Left: odd and even share no face, so the chance of both is 0, while the product of their chances is 1/4, and they are dependent. Right: an independent pair overlaps, and the overlap, faces 1 and 2, holds exactly the product's share of S.
+Two Venn diagrams. Left: odd and even faces sit in separate circles, chance of both is 0 but the product is 1/4, so they are dependent. Right: faces 1, 2, 3, 4 and faces 1, 2, 5 overlap in 1 and 2, the chance of both equals the product at 1/3, so they are independent.
 ```
 
-Odd and even are mutually exclusive and dependent: the news that the roll was odd lowers the chance of even from $\frac{1}{2}$ to 0, the lowest it can go. The same holds for any two mutually exclusive events whose chances are both above 0. They share no outcome, so $A \cap B = \varnothing$, the null event with no outcomes, and $P(A \cap B) = 0$, while $P(A)\,P(B)$ is above 0, and the test fails. Mutually exclusive events can be independent only when the product is 0 as well, which needs one of them to have probability 0, such as the null event $\varnothing$.
+Odd and even are mutually exclusive and dependent. The news that the roll is odd drops the chance of even from $\frac{1}{2}$ to 0, the lowest it can go.
 
-Turned round, the same fact says that independent events whose chances are both above 0 must overlap: $P(A \cap B) = P(A)\,P(B)$ is above 0, so they can happen together. So an independent pair is not mutually exclusive unless one of its events has probability 0.
+This holds in general. Take any two mutually exclusive events whose probabilities are both above zero. Because $A \cap B = \varnothing$ (the [null event](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/05-experiments-sample-spaces-and-events/), the event with no outcomes), $P(A \cap B) = 0$. But $P(A)\,P(B)$ is a product of two positive numbers, so it is above zero. The two sides of the product test are not equal, and the events are dependent.
 
-So the two ideas are linked, and still different. Mutually exclusive is a fact about the sets: list the outcomes of each event and see whether any is shared. Independent is a fact about the probabilities: whether the overlap has the size the product says. On a loaded die, whose faces have different chances, the same two sets can pass the test or fail it. A Venn diagram shows the first fact and not the second: the circles of an independent pair overlap, but so do those of the dependent pair $\{1, 2, 3, 4\}$ and $\{4, 5, 6\}$, and a Venn diagram is not usually drawn to scale, so the size of the overlap cannot be read from it.
+Can two events be mutually exclusive and independent at the same time? Only when the product is also zero, which requires at least one of the two probabilities to be zero. For instance, $\varnothing$ and any event $B$: both sides of the test are zero. But if both probabilities are above zero, the events cannot be mutually exclusive and independent together.
+
+The same fact turned round: if $A$ and $B$ are independent and both probabilities are above zero, the events must overlap. The product $P(A)\,P(B)$ is above zero, so $P(A \cap B)$ is above zero, meaning $A$ and $B$ can happen together.
+
+Here is another independent pair on one die that is not mutually exclusive: $A = \{2, 4, 6\}$ and $B = \{1, 2\}$. The product is $\frac{1}{2} \times \frac{1}{3} = \frac{1}{6}$, and $A \cap B = \{2\}$, with $P(\{2\}) = \frac{1}{6}$. Equal, so independent.
+
+For one more example, pick a card at random from a shuffled deck of 52. Let $A$ be "a heart" and $B$ be "an ace." The product is $\frac{1}{4} \times \frac{1}{13} = \frac{1}{52}$. Both happen on exactly one card, the ace of hearts: $\frac{1}{52}$. Equal, so independent, and plainly not mutually exclusive.
+
+The two ideas are linked but different:
+
+- **Mutually exclusive** is a fact about the sets. List the outcomes and see whether any outcome is shared.
+- **Independent** is a fact about the probabilities. Does the overlap have exactly the size the product predicts?
+
+The same two sets can give a different verdict under different probabilities. Consider a loaded die where the face 6 has probability 0.5 and each other face has probability 0.1. Take $A = \{1, 2, 3, 4\}$ and $B = \{1, 2, 5\}$, the same sets that were independent on the fair die. Now: $P(A) = 0.4$, $P(B) = 0.3$, product $= 0.12$. But $P(A \cap B) = P(\{1, 2\}) = 0.2$. The product test fails, so these events are dependent on the loaded die, though they were independent on the fair one.
+
+A Venn diagram shows whether two events are mutually exclusive (circles apart or overlapping), but it does not show whether they are independent. An independent pair with both probabilities above zero has overlapping circles, and so does the dependent pair $\{1, 2, 3, 4\}$ and $\{4, 5, 6\}$. Venn diagrams are usually not drawn to scale, so the size of the overlap cannot be read off.
 
 | Mutually exclusive | Independent |
-| --- | --- |
-| No outcome in common, so they cannot happen together | One happening leaves the chance of the other as it was |
-| If $A$ happens, $B$ does not | If $A$ happens, the chance of $B$ is unchanged |
-| The chance of both is 0 | The chance of both is the product of the two chances |
-| In a Venn diagram, the circles are apart | In a Venn diagram, the circles overlap (when both chances are above 0) |
-| A fact about the sets | A fact about the chances |
-| On one die: odd, $\{1, 3, 5\}$, and even, $\{2, 4, 6\}$ | On one die: $\{1, 2, 3, 4\}$ and $\{1, 2, 5\}$ |
+|---|---|
+| no outcome in common, so they cannot happen together | one happening leaves the chance of the other unchanged |
+| if $A$ happens, $B$ does not | if $A$ happens, chance of $B$ unchanged |
+| chance of both is 0 | chance of both is the product |
+| Venn: circles apart | Venn: circles overlap (both chances above 0) |
+| about the sets | about the chances |
+| fair die: $\{1, 3, 5\}$ and $\{2, 4, 6\}$ | fair die: $\{1, 2, 3, 4\}$ and $\{1, 2, 5\}$ |
 
 ## Try it on one die
 
-On one die, independence can be checked by counting faces: when $A$ holds at least one face, $A$ and $B$ are independent when $B$'s share of all six faces equals $B$'s share of the faces in $A$.
+On a fair die, let $A$ have at least one face. The events $A$ and $B$ are independent exactly when $B$'s share of all six faces equals $B$'s share of the faces in $A$. Counting is enough.
 
 ```figure
 start
-B, the faces 4, 5 and 6, is filled; A is the loop. The same three faces of B are counted against the whole die and then against the five faces of A.
+One die with B as 4, 5, 6 filled and A as 1 to 5 looped. Before any news B is 3 of 6, chance 1/2. Told A happened, B is 2 of 5, chance 2/5. The chance changed, so A and B are dependent.
 ```
 
-Take the first pair of [Two dependent pairs on one die](#two-dependent-pairs-on-one-die) again, $A = \{1, 2, 3, 4, 5\}$ and $B = \{4, 5, 6\}$. Before any news, $B$ holds 3 of the 6 faces, a chance of $\frac{1}{2}$. Told that $A$ happened, only the five faces of $A$ are left, and $B$ holds two of them, a chance of $\frac{2}{5}$. The news changed the chance of $B$, so the pair is dependent. The product test gives the same verdict:
+This is the same pair as in the dependent example earlier: $A = \{1, 2, 3, 4, 5\}$, $B = \{4, 5, 6\}$. Before any news, $B$ covers 3 of 6 faces, a chance of $\frac{1}{2}$. After being told $A$ happened, $B$ covers 2 of the 5 faces in $A$, a chance of $\frac{2}{5}$. The chance changed, so the pair is dependent. The product test over 36 (because the demo below writes every pair that way):
 
 $$
 \begin{aligned}
-P(A)\,P(B) &= \tfrac{5}{6} \times \tfrac{3}{6} = \tfrac{15}{36} \\
+P(A)\,P(B) &= \tfrac{5}{6}
+  \times \tfrac{3}{6} = \tfrac{15}{36} \\
 P(A \cap B) &= P(\{4, 5\}) \\
 &= \tfrac{2}{6} = \tfrac{12}{36}
 \end{aligned}
 $$
 
-These are the $\frac{5}{12}$ and $\frac{4}{12}$ of that section with top and bottom multiplied by 3: the demo below writes every pair over 36, which is $6 \times 6$, so the same comparison is shown here in that form.
+These are the $\frac{5}{12}$ and $\frac{4}{12}$ from before, with top and bottom multiplied by 3.
 
-The demo starts on this pair, with row A in blue and row B in orange. Tap a face in row A or row B to put it in or take it out; the lines underneath give both shares, then the product test. With no face in $A$ there is no share of $A$ to take, so only the product test can decide.
+The demo below lets you build any pair of events on one die. Row A (blue) and row B (orange) each show the six faces; tap a face to put it in or take it out. A third row shows the faces in both. Below the faces, the demo displays both shares, then the product against the chance of both, and the verdict. It says "mutually exclusive" when no face is in both. When $A$ has no faces, there is no share to compare, and only the product test decides.
+
+Before trying it, see if you can find an independent pair where neither event is empty and neither is the whole die.
 
 ```js canvas title="Independent or not, on one die" size=340x330 hide-code
 // One die. Tap a face in row A or row B to put it in that event or take
@@ -292,46 +345,65 @@ addListener(canvas, 'touchstart', press);
 draw();
 ```
 
-First, find an independent pair in which neither event is empty or the whole die.
+> **Answers.** $A = \{1, 2, 3, 4\}$ and $B = \{1, 2, 5\}$. In $S$, $B$ covers 3 of 6 faces; in $A$, it covers 2 of 4 faces; $\frac{1}{2}$ both ways. Product: $\frac{4}{6} \times \frac{3}{6} = \frac{12}{36}$. Chance of both: $\frac{2}{6} = \frac{12}{36}$. Equal. A smaller pair: $A = \{1, 2, 3\}$ and $B = \{3, 4\}$. In $S$, $B$ covers 2 of 6 faces; in $A$, it covers 1 of 3 faces; $\frac{1}{3}$ both ways.
 
-> **Answers.**
->
-> $A = \{1, 2, 3, 4\}$ and $B = \{1, 2, 5\}$: $B$ holds 3 of the 6 faces and 2 of the 4 faces of $A$, $\frac{1}{2}$ both ways. The product, $\frac{4}{6} \times \frac{3}{6} = \frac{12}{36}$, equals both, $\frac{2}{6} = \frac{12}{36}$. A smaller pair is $A = \{1, 2, 3\}$ and $B = \{3, 4\}$: $B$ holds 2 of the 6 faces and 1 of the 3 faces of $A$, $\frac{1}{3}$ both ways.
+Now try to make $A$ and $B$ independent and mutually exclusive at the same time, with at least one face in each.
 
-Counting gives a shortcut: $A$ and $B$ are independent when the number of faces in $A$ times the number in $B$ equals 6 times the number in both. With $a$ faces in $A$, $b$ in $B$ and $c$ in both, the test is $\frac{a}{6} \times \frac{b}{6} = \frac{c}{6}$, and multiplying both sides by 36 gives $ab = 6c$. For $\{1, 2, 3, 4\}$ and $\{1, 2, 5\}$, $4 \times 3 = 6 \times 2$.
+> **Answers.** It cannot be done. With no face in both, the chance of both is 0. The product of two probabilities that are each above zero is above zero. In words: once $A$ happens, $B$ cannot, so its chance drops to 0, which is a change. The two together are possible only with an empty event: take every face out of $A$, so there is no share to compare and the product test gives 0 against 0.
 
-Then try to make $A$ and $B$ independent and mutually exclusive at once, with at least one face in each.
+There is a counting shortcut that works on a fair die. Let $a$ be the number of faces in $A$, $b$ the number in $B$, and $c$ the number in both. The product test $\frac{a}{6} \times \frac{b}{6} = \frac{c}{6}$ simplifies, after multiplying both sides by 36, to $ab = 6c$. For $A = \{1, 2, 3, 4\}$ and $B = \{1, 2, 5\}$: $4 \times 3 = 12 = 6 \times 2$.
 
-> **Answers.**
->
-> It cannot be done. With no face in both, the chance of both is 0, while the product of two chances above 0 is above 0. In words: once $A$ has happened, $B$ cannot happen, so its chance drops to 0, which is a change. A pair can be both only when one event is empty, as the demo shows when every face is taken out of $A$: there is then no share of $A$ to compare, and the product test decides, 0 against 0. [Mutually exclusive events are not independent](#mutually-exclusive-events-are-not-independent) gives the reason in general.
+## What comes next
+
+Independent events with more than one stage, including bags of cards and picks with and without putting back, are covered in [the worked examples post](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-03/06-independent-events-worked-examples/).
+
+## Symbols
+
+| Symbol | How to read it |
+|---|---|
+| $S$ | "the sample space": all possible outcomes |
+| $P(A)$ | "P of A": the probability of $A$ |
+| $A \cap B$ | "A intersection B" or "A and B": both happen |
+| $A \cup B$ | "A union B" or "A or B": at least one happens |
+| $\varnothing$ | "the empty set": the null event, no outcomes |
+| $a$, $b$, $c$ | counts of faces in $A$, in $B$, and in both; with two dice, $a$ columns and $b$ rows |
 
 ## What to remember
 
-- Two events are independent when learning that one happened leaves the chance of the other as it was, and dependent when it changes it.
-- The test: $A$ and $B$ are independent if and only if $P(A \cap B) = P(A)\,P(B)$. Decide with the formula, not by reasoning about the events.
-- When $P(A)$ is above 0, the test compares the share of $A$ that is in $B$ with the share of $S$ that is in $B$.
-- Events about separate throws that do not affect each other, such as two fair dice or separate tosses of a coin, are independent. IID asks the same of the rows of a table.
-- Mutually exclusive events whose chances are both above 0 are dependent, since one rules the other out. Independent events whose chances are both above 0 overlap.
-- Mutually exclusive is about the sets; independent is about the probabilities, so an ordinary Venn diagram does not show it.
+- **Independent** means one event happening leaves the chance of the other as it was. **Dependent** means it changes it.
+- The test is $P(A \cap B) = P(A)\,P(B)$, and it works in both directions. Decide with the formula, not by reasoning about the events.
+- When $P(A) > 0$, the test compares the share of $A$ that is in $B$ with the share of $S$ that is in $B$. With equally likely outcomes these shares can be found by counting.
+- Separate throws that do not affect each other (two dice, separate coin tosses) give independent events. IID asks the same of the rows of a data table.
+- Mutually exclusive events with both probabilities above zero are always dependent: one rules the other out. Independent events with both probabilities above zero always overlap.
+- Mutually exclusive is about sets; independent is about probabilities. An ordinary Venn diagram does not show independence.
 
 ## Test yourself
 
-1. On one die, $A = \{1, 2\}$ and $B = \{2, 3, 4\}$. Are $A$ and $B$ independent?
-2. Two dice are thrown. $A$ is "the first die shows 6" and $B$ is "the sum is 7". Are they independent? Then answer again with $B$ as "the sum is 12".
+1. One die, $A = \{1, 2\}$, $B = \{2, 3, 4\}$. Independent?
+
+2. Two dice. $A$ is "first die shows 6" and $B$ is "sum is 7." Independent? Then change $B$ to "sum is 12." Independent?
+
 3. Find the error: "$A$ and $B$ have no outcome in common, so they have nothing to do with each other, so they are independent."
-4. On one die, take $A = S$, the whole sample space, and then $A = \varnothing$, the null event. Is each of them independent of every $B$? Which of the two is also mutually exclusive with a $B$ that holds at least one face?
-5. $A$ and $B$ are independent, with $P(A) = 0.5$ and $P(B) = 0.4$. Find $P(A \cup B)$ with the addition rule of [Three definitions of probability](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
-6. Draw the six faces of a die and put a loop round $A = \{1, 2, 3\}$. Fill a $B$ of two faces that makes $A$ and $B$ independent, and write the test beside it.
+
+4. One die. First let $A = S$, then let $A = \varnothing$. Is each independent of every $B$? Which is also mutually exclusive with a $B$ that has at least one face?
+
+5. $A$ and $B$ are independent, $P(A) = 0.5$, $P(B) = 0.4$. Find $P(A \cup B)$ using the [addition rule](/library/ai-ml-course/semester-1/introduction-to-statistical-methods/week-02/06-three-definitions-of-probability/).
+
+6. Draw the six faces and loop $A = \{1, 2, 3\}$. Fill in a $B$ of two faces that makes the pair independent, and write the product test beside it.
 
 > **Answers.**
 >
-> 1. $P(A)\,P(B) = \frac{2}{6} \times \frac{3}{6} = \frac{1}{6}$, and $A \cap B = \{2\}$, so $P(A \cap B) = \frac{1}{6}$. The two sides are equal: independent.
-> 2. $B$ holds the six pairs $(1, 6), (2, 5), \ldots, (6, 1)$, so $P(B) = \frac{6}{36} = \frac{1}{6}$, and $A \cap B = \{(6, 1)\}$, so $P(A \cap B) = \frac{1}{36} = \frac{1}{6} \times \frac{1}{6}$: independent. With "the sum is 12", $B = \{(6, 6)\}$ and $A \cap B = \{(6, 6)\}$, so $P(A \cap B) = \frac{1}{36}$ while $P(A)\,P(B) = \frac{1}{6} \times \frac{1}{36} = \frac{1}{216}$: dependent. A sum of 12 needs a 6 on the first die, so the news of $A$ raises its chance from $\frac{1}{36}$ to $\frac{1}{6}$.
-> 3. Having no outcome in common makes the events mutually exclusive, and then the chance of both is 0. Unless one of them has probability 0, the product of their chances is above 0, so they are dependent: if one happens, the other does not.
-> 4. With $A = S$, the chance of both is $P(B)$ and the product is $1 \times P(B)$, so $S$ is independent of every $B$: the news that the roll landed in $S$ tells nothing. With $A = \varnothing$, there is no share of $A$ to take, and both sides of the product test are 0, so the null event is independent of every $B$ too. Only $\varnothing$ is also mutually exclusive with a $B$ that holds a face, since it holds no face at all; $S$ shares every face of $B$.
-> 5. Independence gives $P(A \cap B) = 0.5 \times 0.4 = 0.2$, so $P(A \cup B) = 0.5 + 0.4 - 0.2 = 0.7$.
-> 6. $B$ needs one face inside $A$ and one outside, such as $\{1, 4\}$: $P(A)\,P(B) = \frac{3}{6} \times \frac{2}{6} = \frac{1}{6}$, and $P(A \cap B) = P(\{1\}) = \frac{1}{6}$.
+> 1. $\frac{2}{6} \times \frac{3}{6} = \frac{1}{6}$. $A \cap B = \{2\}$, $P(\{2\}) = \frac{1}{6}$. Equal, so independent.
+>
+> 2. Sum is 7: six pairs, $(1, 6)$ through $(6, 1)$, so $P(B) = \frac{6}{36} = \frac{1}{6}$. Both: only $(6, 1)$, $P = \frac{1}{36} = \frac{1}{6} \times \frac{1}{6}$. Independent. Sum is 12: only $(6, 6)$, which is also the only pair in both. $P(A \cap B) = \frac{1}{36}$, but $P(A)\,P(B) = \frac{1}{6} \times \frac{1}{36} = \frac{1}{216}$. Dependent. A sum of 12 needs a 6 on the first die, so the news of $A$ raises its chance from $\frac{1}{36}$ to $\frac{1}{6}$.
+>
+> 3. No common outcome means mutually exclusive, so the chance of both is 0. Unless one event has probability 0, the product of the two probabilities is above 0, so the test fails: the events are dependent. If one happens, the other cannot.
+>
+> 4. $A = S$: $P(A \cap B) = P(B)$ and $P(A)\,P(B) = 1 \times P(B)$. Independent of every $B$; the news that the roll landed in $S$ tells you nothing. $A = \varnothing$: no share to compare; the product test gives $0$ against $0$. Independent of every $B$. Only $\varnothing$ is mutually exclusive with a $B$ that has at least one face, because $S$ shares every face of $B$.
+>
+> 5. $P(A \cap B) = 0.5 \times 0.4 = 0.2$. By the addition rule, $P(A \cup B) = 0.5 + 0.4 - 0.2$, which is $0.7$.
+>
+> 6. One face inside $A$ and one outside, such as $B = \{1, 4\}$. $P(A)\,P(B) = \frac{3}{6} \times \frac{2}{6} = \frac{1}{6}$. $P(A \cap B) = P(\{1\}) = \frac{1}{6}$. Equal, so independent.
 
 ## Figures
 
