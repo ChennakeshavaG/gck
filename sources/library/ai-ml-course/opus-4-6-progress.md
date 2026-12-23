@@ -240,7 +240,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [ ] introduction-to-machine-learning/week-06: week page and link check
 - [ ] introduction-to-machine-learning/week-07/01-what-a-decision-tree-is
 - [x] introduction-to-machine-learning/week-07/02-entropy
-- [ ] introduction-to-machine-learning/week-07/03-choosing-the-root-by-weighted-entropy
+- [x] introduction-to-machine-learning/week-07/03-choosing-the-root-by-weighted-entropy
 - [ ] introduction-to-machine-learning/week-07/04-information-gain
 - [ ] introduction-to-machine-learning/week-07/05-growing-the-whole-tree-with-id3
 - [ ] introduction-to-machine-learning/week-07/06-using-and-judging-a-decision-tree
