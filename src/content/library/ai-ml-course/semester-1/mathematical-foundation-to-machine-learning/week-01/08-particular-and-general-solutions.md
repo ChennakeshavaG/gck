@@ -1,88 +1,117 @@
 ---
 title: "[Draft] Infinitely many solutions: particular and general solutions"
 date: 2026-10-25
-description: "How to write down every solution of a system that has infinitely many: one particular solution, plus any sum of multiples of a few fixed directions, one for each free unknown."
+description: "When a system has infinitely many solutions, all of them can be written at once: one particular solution, plus any sum of multiples of a few fixed directions, one for each free unknown."
 ---
 
-When a system of linear equations has infinitely many solutions, all of them can still be written down at once. They always have the same shape: one solution, plus any sum of multiples of a few fixed directions, one for each unknown that is free. Machine learning meets this case when a model has more weights than the data can pin down: many settings of the weights then fit the training rows exactly (the case with exactly one answer is in [The closed form solution: the best line from one formula](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/)).
+When a system of equations has infinitely many solutions, you cannot list them one by one. But you can write them all at once, in a single expression: one fixed solution, plus any combination of a few fixed directions, one direction for each free unknown. This post works through that expression step by step.
 
-## The rank test, recalled
+In machine learning, a model with more weights than the data can pin down hits this case. If some setting of the weights fits every training row exactly, infinitely many settings do. [The closed-form solution](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/02-the-closed-form-solution/) is the case with exactly one answer. Here we look at what happens when there are more.
 
-The rank of a matrix $A$, written $\rho(A)$ and said "rho of A", is the number of pivots in an echelon form of $A$ ([Rank, and telling how many solutions a system has](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/)). For a system $AX = b$ with $n$ unknowns, two ranks and $n$ decide the case:
+## The rank test, one more time
+
+The [rank](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) $\rho(A)$ of a matrix is the number of pivots in an echelon form of $A$, which is also the number of non-zero rows in that echelon form. For the system $Ax = b$ with $n$ unknowns (the same system as $AX = b$ in earlier posts, with the same list of unknowns, now written as a small $x$):
 
 | Ranks | Case |
-| --- | --- |
+|---|---|
 | $\rho(A) \neq \rho(A \mid b)$ | no solution |
 | $\rho(A) = \rho(A \mid b) = n$ | exactly one |
 | $\rho(A) = \rho(A \mid b) < n$ | infinitely many |
 
-$\rho(A)$ is never more than $n$, so when the two ranks are equal, "not equal to $n$", as the test is often written, means less than $n$. In post 07 the system $x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $x_2 + x_3 = 2$ reached an echelon form with a pivot in every column. Both ranks were 3, equal to the number of unknowns, and back substitution gave the one solution $(1, 1, 1)$.
+Since $\rho(A)$ is never more than $n$ (its number of columns), the phrase "equal ranks, not equal to $n$" just means "less than $n$."
 
-## A system already in reduced echelon form
+As a reminder: the system from the [rank post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/) was $x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $x_2 + x_3 = 2$. That system had a pivot in every column of $A$, both ranks equal to 3, which is the number of unknowns, and one solution $(1, 1, 1)$ found by back substitution. This post is about the third case in the table: equal ranks, but fewer than $n$.
 
-Here is a system of two equations in four unknowns, as a matrix and written out with each unknown in its own column:
+## The main example
+
+Here is a system with two equations and four unknowns. In matrix form:
 
 $$
-\begin{bmatrix} 1 & 0 & 8 & -4 \\ 0 & 1 & 2 & 12 \end{bmatrix}
-\begin{bmatrix} x_1 \\ x_2 \\ x_3 \\ x_4 \end{bmatrix}
-=
-\begin{bmatrix} 42 \\ 8 \end{bmatrix}
+\begin{aligned}
+&\begin{bmatrix}
+1 & 0 & 8 & -4 \\
+0 & 1 & 2 & 12
+\end{bmatrix}
+\begin{bmatrix}
+x_1 \\ x_2 \\ x_3 \\ x_4
+\end{bmatrix} \\
+&= \begin{bmatrix} 42 \\ 8 \end{bmatrix}
+\end{aligned}
 $$
+
+Written as equations:
 
 $$
 \begin{alignedat}{5}
-x_1 & & &{}+{}& 8x_3 &{}-{}& 4x_4 &{}={}& 42 \\
-& & x_2 &{}+{}& 2x_3 &{}+{}& 12x_4 &{}={}& 8
+x_1 & &
+&{}+{}& 8x_3
+&{}-{}& 4x_4
+&{}={}& 42 \\
+& & x_2
+&{}+{}& 2x_3
+&{}+{}& 12x_4
+&{}={}& 8
 \end{alignedat}
 $$
 
-Two equations cannot fix four unknowns, so a system like this has either no solution or infinitely many. Before reading on, decide which unknowns have a pivot in their column, and which can take any value.
+Two linear equations can never fix four unknowns. The rank is at most 2, which is less than 4, so the system has either no solution or infinitely many, but never exactly one.
 
-The augmented matrix $[A \mid b]$ needs no row operations: it is already in reduced row echelon form. Each leading entry is 1, each is the only non-zero entry in its column, and the second sits one step to the right of the first ([Echelon form, reduced echelon form, pivots and free variables](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/)).
+Before reading on, look at the [augmented matrix](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/) $[A \mid b]$ and ask yourself: which unknowns have a [pivot](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) in their column? Which can take any value?
 
 ```figure
 rref
-The two pivots sit in the columns of x1 and x2. The columns of x3 and x4 have no pivot, so x3 and x4 are free.
+The augmented matrix in reduced echelon form, with the two pivots circled and the free columns marked.
 ```
 
-A **free variable** is an unknown whose column has no pivot. No row fixes its value, so it can be any number; once the free values are chosen, each row fixes the one unknown that has its pivot. Here $x_1$ and $x_2$ are the basic variables and $x_3$ and $x_4$ are free.
+This augmented matrix needs no [row operations](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/): it is already in [reduced echelon form](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/). Each leading entry is 1, each is the only non-zero entry in its column, and the second is to the right of the first. For any other system you would reduce first; row operations keep the solutions.
 
-## Naming the free variables
+A [free variable](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/06-echelon-forms-pivots-and-free-variables/) is an unknown whose column of $A$ has no pivot. A basic variable is an unknown whose column has one. Here $x_1$ and $x_2$ are basic; $x_3$ and $x_4$ are free.
 
-A free unknown can be 0, 1, $-1$, 1.5 or any other real number, and the answer has to hold for every one of them. So each free unknown gets a letter that stands for "any number": $x_3 = \lambda$ and $x_4 = \mu$, where $\lambda$ is the Greek letter lambda and $\mu$ is mu. Each row then gives its basic unknown in terms of $\lambda$ and $\mu$.
+When the system has a solution, the free unknowns can take any real numbers you like. Each non-zero row then fixes the one basic unknown that has its pivot there.
 
-```figure
-back
-Each row, read as an equation, fixes one basic unknown once λ and μ are chosen. Row 2 gives x2 and row 1 gives x1.
-```
+## What the ranks tell us
 
-So $x_1$ and $x_2$ are written in terms of the chosen numbers, and they change when $\lambda$ or $\mu$ changes.
-
-One question on step 2: row 2 gives $x_2$ at once, without knowing $x_1$ first. Why?
-
-> **Answers.**
->
-> Row 2 has 0 in the column of $x_1$. In reduced echelon form each pivot column has zeros everywhere except at its pivot, so each row holds exactly one basic unknown and can be solved on its own.
-
-## The ranks: 2 and 2, against 4 unknowns
-
-$A$ has two pivots (and two non-zero rows, the other way to count). The column $b$ adds no pivot, so $[A \mid b]$ has rank 2 as well:
+The matrix $A$ has two pivots and two non-zero rows. The column $b$ adds no new pivot, so the augmented matrix $[A \mid b]$ also has rank 2. (A row of $[A \mid b]$ counts as non-zero if any entry is non-zero, including the one in $b$.)
 
 $$
 \rho(A) = \rho(A \mid b) = 2 < 4 = n
 $$
 
-The ranks are equal, so the system is consistent: it has at least one solution. They are less than the number of unknowns, so it has infinitely many. The gap, $4 - 2 = 2$, is the number of free unknowns, because each unknown either has a pivot or is free.
+Equal ranks mean the system is [consistent](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/): at least one solution exists. Less than $n$ means infinitely many.
 
-## Splitting the solution into parts
+The gap $4 - 2 = 2$ is the number of free unknowns. Each unknown either has a pivot or is free, so the count of free unknowns is always $n - \rho(A)$.
 
-Collecting the four values gives the solution as one vector $x$, the column of unknowns $X$ written out:
+The ranks already tell us "infinitely many" before any solving. The general form below is needed to describe the solutions, not to know there are infinitely many.
+
+## Naming the free unknowns
+
+A free unknown can be 0, 1, $-1$, 1.5, or any other real number. Because the answer must hold for every possible value, we give each free unknown a letter that stands for "any number." Set $x_3 = \lambda$ and $x_4 = \mu$ (Greek letters, said "lambda" and "mu").
+
+Now solve for the basic unknowns. Row 2 gives $x_2 + 2\lambda + 12\mu = 8$, so $x_2 = 8 - 2\lambda - 12\mu$. Row 1 gives $x_1 + 8\lambda - 4\mu = 42$, so $x_1 = 42 - 8\lambda + 4\mu$. The basic unknowns are written in terms of the chosen numbers, and they change whenever $\lambda$ or $\mu$ changes.
+
+```figure
+back
+Name the free unknowns, then solve row 2 for x2, then solve row 1 for x1.
+```
+
+Notice that row 1 could be solved without knowing $x_2$, and row 2 without knowing $x_1$. Why is that?
+
+> **Answers.** Because the matrix is in reduced echelon form: each pivot column has zeros everywhere except at its pivot. Row 2 has a 0 in the $x_1$ column, and row 1 has a 0 in the $x_2$ column. So each non-zero row holds exactly one basic unknown and can be solved on its own. In an echelon form that is not reduced, a row can hold several basic unknowns, so you need back substitution from the bottom row up. That works on the echelon form, not on the original equations.
+
+## Splitting the solution into pieces
+
+Write the four values as one [vector](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) (a list of numbers, [added entry by entry](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)):
 
 $$
-x = \begin{bmatrix} 42 - 8\lambda + 4\mu \\ 8 - 2\lambda - 12\mu \\ \lambda \\ \mu \end{bmatrix}
+x = \begin{bmatrix}
+42 - 8\lambda + 4\mu \\
+8 - 2\lambda - 12\mu \\
+\lambda \\
+\mu
+\end{bmatrix}
 $$
 
-A vector whose entries are sums can be split into a sum of vectors, because vectors are added entry by entry ([What a vector is](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/)). A two-entry example:
+A vector of sums splits into a sum of vectors, because vectors are added entry by entry. A small example shows the idea:
 
 $$
 \begin{bmatrix} a - b \\ a + b \end{bmatrix}
@@ -92,25 +121,25 @@ $$
 \begin{bmatrix} -b \\ b \end{bmatrix}
 $$
 
-The same split on the solution separates the plain numbers, the $\lambda$ terms and the $\mu$ terms.
+Do the same with the solution: group the plain numbers, the $\lambda$ terms, and the $\mu$ terms. Where a kind of term is missing, write 0. The three groups are $(42, 8, 0, 0)$, $(-8\lambda, -2\lambda, \lambda, 0)$, and $(4\mu, -12\mu, 0, \mu)$.
 
 ```figure
 split
-Step 1 writes each entry with its plain number, λ term and μ term in their own columns. Step 2 pulls the columns apart into three vectors, with 0 wherever a kind of term is missing.
+Collect terms by kind, then pull apart into three separate vectors.
 ```
 
-Each of the last two vectors now has one letter in every entry, so that letter can be taken out as a factor.
+The last two vectors each have one letter in every non-zero entry, so the letter can come out as a factor. Reading [scaling](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/03-what-a-vector-is/) backwards: $-\lambda$ times $(8, 2, -1, 0)$ gives $(-8\lambda, -2\lambda, \lambda, 0)$, and $\mu$ times $(4, -12, 0, 1)$ gives $(4\mu, -12\mu, 0, \mu)$.
+
+Rename $-\lambda$ as $\lambda_1$ (said "lambda one"). This is allowed because $\lambda$ is any number, so $-\lambda$ is any number too. The purpose is just to remove the minus sign out front. With this name, $x_3 = -\lambda_1$.
 
 ```figure
 factor
-The same frame as before. Step 3 takes out −λ and μ, which leaves two vectors of plain numbers. Step 4 only renames −λ as λ1.
+Factor the letter out of each direction vector, then rename to remove the minus sign.
 ```
-
-Step 3 is scaling a vector read backwards: $-\lambda$ times $(8, 2, -1, 0)$ is $(-8\lambda, -2\lambda, \lambda, 0)$. Step 4 is allowed because $\lambda$ can be any number, so $-\lambda$ can be any number too, and calling it $\lambda_1$ (said "lambda one") removes the minus sign.
 
 ## The solution set
 
-Every solution of the system is one vector of this form, and every vector of this form is a solution:
+Putting the pieces together:
 
 $$
 \begin{aligned}
@@ -121,22 +150,32 @@ x &= \begin{bmatrix} 42 \\ 8 \\ 0 \\ 0 \end{bmatrix}
 \end{aligned}
 $$
 
-$\mathbb{R}$ is the set of real numbers, and $\lambda_1, \mu \in \mathbb{R}$ says that $\lambda_1$ and $\mu$ can each be any real number, in any combination. As a set this is written $\{x \in \mathbb{R}^4 \mid x = \dots\}$, where $\mathbb{R}^4$ is all lists of four real numbers and the bar reads "such that".
+Every solution of the system has this form, and every vector of this form is a solution. Here $\mathbb{R}$ means the real numbers, and $\lambda_1, \mu \in \mathbb{R}$ says that each can be any real number, in any combination.
 
-Each choice of $\lambda_1$ and $\mu$ gives one solution. Before looking at the figure, work out the solutions for $\lambda_1 = 0, \mu = -1$ and for $\lambda_1 = -1, \mu = 2$, and put each into both equations.
+As a [set](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/): $\{x \in \mathbb{R}^4 \mid x = \dots\}$, where $\mathbb{R}^4$ is all lists of four real numbers and the bar means "such that."
+
+## Checking two solutions
+
+Before looking at the figure, try these yourself: pick $\lambda_1 = 0, \mu = -1$ and $\lambda_1 = -1, \mu = 2$. Compute $x$ for each choice, then put each into both original equations.
+
+For the first choice, $\lambda_1 = 0, \mu = -1$: the solution is $(38, 20, 0, -1)$. Check row 1: $38 + 8 \cdot 0 - 4(-1) = 42$. Check row 2: $20 + 2 \cdot 0 + 12(-1) = 8$. Both hold.
+
+For the second, $\lambda_1 = -1, \mu = 2$: the solution is $(42, -18, 1, 2)$. Row 1: $42 + 8 \cdot 1 - 4 \cdot 2 = 42$. Row 2: $-18 + 2 \cdot 1 + 12 \cdot 2 = 8$. Both hold again.
 
 ```figure
 samples
-Two choices, each turned into one solution and checked in both rows. Row 1 is x1 + 8x3 − 4x4 and row 2 is x2 + 2x3 + 12x4.
+Both choices worked out and checked in both rows.
 ```
 
-Fixing $\lambda_1$ and $\mu$ gives one solution, so to give all of them the answer keeps $\lambda_1$ and $\mu$ as letters. The rank test already says "infinitely many" before any solving; this form is what lists them.
+Why not fix $\lambda_1$ and $\mu$ early and save some steps? Because fixing them gives one solution only, and another person might fix different values. To describe all solutions, keep the letters.
 
-Infinitely many solutions does not mean that any four numbers will do. Change one entry of a solution, for example $(38, 20, 0, -1)$ to $(39, 20, 0, -1)$, and row 1 gives 43, not 42.
+And "infinitely many" does not mean any four numbers work. Change $(38, 20, 0, -1)$ to $(39, 20, 0, -1)$: row 1 gives 43, not 42. The solutions are a specific, structured set, not "anything goes."
 
-## What the set looks like
+## What the solution set looks like
 
-With one free unknown the solution set is a line; with two it is a flat sheet, a plane. Post 07 ends with the system $x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $2x_1 + 3x_3 = 5$. Its reduced echelon form is
+A consistent system with one free unknown has a solution set that forms a line. Two free unknowns give a flat sheet (a plane). The two directions are not multiples of each other, so they span a sheet and not just a line.
+
+Start with one free unknown. Take the system from the [rank post](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/07-rank-and-how-many-solutions/): $x_1 + x_2 + x_3 = 3$, $x_1 - x_2 + 2x_3 = 2$, $2x_1 + 3x_3 = 5$. Its reduced echelon form is:
 
 $$
 \left[\begin{array}{ccc|c}
@@ -146,20 +185,29 @@ $$
 \end{array}\right]
 $$
 
-Both ranks are 2 and there are 3 unknowns, so one unknown is free. Name it, write the other two in terms of it, and split the solution into a constant vector and one direction, as above.
+Both ranks are 2 and there are three unknowns, so one unknown is free. Try it yourself: name the free unknown, write the other two in terms of it, and split into a constant vector plus one direction.
 
-> **Answers.**
->
-> $x_3$ is free; call it $t$. Row 2 gives $x_2 - \tfrac12 t = \tfrac12$, so $x_2 = \tfrac12 + \tfrac12 t$. Row 1 gives $x_1 + \tfrac32 t = \tfrac52$, so $x_1 = \tfrac52 - \tfrac32 t$. The solution is $x = (\tfrac52, \tfrac12, 0) + t(-\tfrac32, \tfrac12, 1)$ for any real $t$. Check in the third original equation: $2(\tfrac52 - \tfrac32 t) + 3t = 5$.
+> **Answers.** $x_3$ is free; call it $t$. Row 2: $x_2 - \tfrac12 t = \tfrac12$, so $x_2 = \tfrac12 + \tfrac12 t$. Row 1: $x_1 + \tfrac32 t = \tfrac52$, so $x_1 = \tfrac52 - \tfrac32 t$. Check in the third original equation: $2(\tfrac52 - \tfrac32 t) + 3t = 5$ for every $t$.
+
+The result, for any real $t$:
+
+$$
+x = \begin{bmatrix}
+\tfrac52 \\ \tfrac12 \\ 0
+\end{bmatrix}
++ t \begin{bmatrix}
+-\tfrac32 \\ \tfrac12 \\ 1
+\end{bmatrix}
+$$
+
+At $t = 1$, one step from $(\tfrac52, \tfrac12, 0)$, the solution is $(1, 1, 1)$: the unique solution of the three-pivot system in the reminder above. That system shares the first two equations, and every solution of those two equations lies on this line, so the unique solution of the stricter system is on it too.
 
 ```figure
 shapes
-One free unknown gives a line: start at one solution and move any distance along one direction. Two free unknowns give a flat sheet through one solution, with one direction for each free unknown; the second panel is a sketch, since four dimensions cannot be drawn.
+A line through one point in three dimensions, and a sheet through one point with two directions and two sample solutions marked. The sheet is only a sketch, since four dimensions cannot be drawn.
 ```
 
-Moving one step along the line from $(\tfrac52, \tfrac12, 0)$ reaches $(1, 1, 1)$, the solution of post 07's first system. That system shares the first two equations, so its one solution lies on this line too.
-
-In the demo, the sliders choose $\lambda_1$ and $\mu$; the ring moves over the sheet and both rows are worked with the numbers of $x$. Find a choice that makes $x_2 = 0$.
+The slider demo below lets you move around the sheet of the main example. Two sliders choose $\lambda_1$ and $\mu$, each from $-3$ to 3 in steps of 0.5. A dot marks the particular solution $(42, 8, 0, 0)$, and a ring marks the solution for the chosen $\lambda_1$ and $\mu$. The full $x$ is written out, and both rows are checked with its numbers: they always give 42 and 8.
 
 ```js canvas title="Choose the free values" size=340x470 hide-code
 // Every solution of the system is
@@ -323,13 +371,47 @@ addListener(canvas, 'touchend', release);
 draw();
 ```
 
-## Particular and general solution
+Something to try: find a choice of $\lambda_1$ and $\mu$ where $x_2 = 0$. For example, $\lambda_1 = -1, \mu = 0.5$ gives $(36, 0, 1, 0.5)$, and $\lambda_1 = 2, \mu = 1$ gives $(62, 0, -2, 1)$. The reason: $x_2 = 8 + 2\lambda_1 - 12\mu$, which is zero when $\lambda_1 = 6\mu - 4$.
 
-The vector $(42, 8, 0, 0)$, which the choice $\lambda_1 = \mu = 0$ gives, is a **particular solution**: one solution of $AX = b$. The two direction vectors solve a different system, $Ax = 0$: the same left sides with every right-hand side 0. A system like that is called homogeneous ([Homogeneous systems: Ax = 0](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/)). The **general solution** is the whole set: a particular solution plus every sum of multiples of solutions of $Ax = 0$.
+## Particular solution, general solution
 
-> **Two uses of the words.** The class notes call only the direction terms "the general solutions", and the constant vector the particular solution. This page follows slide 37 and the textbook, where the general solution is the whole set.
+The vector $(42, 8, 0, 0)$ is a **particular solution**: any one solution of $Ax = b$. It comes from setting $\lambda_1 = \mu = 0$.
 
-The same answer can be reached from the columns of $A$. Multiplying $A$ by $x$ takes $x_1$ of the first column, $x_2$ of the second, and so on, and adds them:
+The two direction vectors, $(8, 2, -1, 0)$ and $(4, -12, 0, 1)$, are not solutions of $Ax = b$. They solve a different system: $Ax = 0$, the same left sides with every right-hand side set to zero. A system where every right-hand side is zero is called [homogeneous](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/10-homogeneous-systems/).
+
+The **general solution** is the whole set: one particular solution plus every solution of $Ax = 0$, meaning every sum of multiples of the direction vectors. This requires $Ax = b$ to have at least one solution.
+
+> **A note on words.** Some notes call only the direction terms "the general solutions." Here, as in many textbooks, the general solution means the entire set: the particular solution together with every combination of the directions.
+
+## Why particular plus directions gives everything
+
+Let $p$ be a particular solution, and let $v$ be any solution of $Ax = 0$. Then $p + v$ is a solution of $Ax = b$, because $A$ distributes over addition:
+
+$$
+\begin{aligned}
+A(p + v) &= Ap + Av \\
+&= b + 0 = b
+\end{aligned}
+$$
+
+The same works for any multiple of $v$: $A$ times $\lambda v$ is $\lambda$ times $Av$, which is $\lambda$ times 0, still 0.
+
+Now the other direction: suppose $x$ and $p$ both solve $Ax = b$. Then:
+
+$$
+\begin{aligned}
+A(x - p) &= Ax - Ap \\
+&= b - b = 0
+\end{aligned}
+$$
+
+So $x - p$ solves $Ax = 0$, which means $x = p + (x - p)$ is $p$ plus a solution of $Ax = 0$. No solution is missed.
+
+For the main example, all solutions of $Ax = 0$ come from the same reduction with 0 on the right: $x_1 = -8x_3 + 4x_4$, $x_2 = -2x_3 - 12x_4$. They are exactly the sums of multiples of the two direction vectors, nothing else.
+
+## The same answer from the columns
+
+There is another way to see the same structure. The product $Ax$ equals $x_1$ times column 1 of $A$, plus $x_2$ times column 2, and so on. This gives the same numbers as [row times column](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/05-matrices-and-row-operations/), just grouped by column:
 
 $$
 \begin{aligned}
@@ -341,34 +423,18 @@ $$
 \end{aligned}
 $$
 
-Call the columns $c_1$ to $c_4$. Since $c_1 = (1, 0)$ and $c_2 = (0, 1)$, taking 42 of $c_1$ and 8 of $c_2$ gives $(42, 8)$ at once. That is the particular solution $(42, 8, 0, 0)$, found by looking.
+Name the columns $c_1$ to $c_4$. Here $c_1 = (1, 0)$ and $c_2 = (0, 1)$, so 42 of $c_1$ and 8 of $c_2$ give $(42, 8)$ at once. That is the particular solution $(42, 8, 0, 0)$, found just by looking. It is easy because the pivot columns happen to be $(1, 0)$ and $(0, 1)$.
 
-Other solutions come from adding a vector that $A$ turns into 0: a sum of multiples of the columns that adds up to nothing. Since $a$ of $c_1$ plus $b$ of $c_2$ is $(a, b)$, those two columns make any two-entry vector, so $c_3$ and $c_4$ can each be built from them.
+What about other solutions? You need to add a vector that $A$ turns into 0: a combination of the columns that adds up to nothing. Since $a$ of $c_1$ plus $b$ of $c_2$ gives $(a, b)$ for plain numbers $a$ and $b$, these two columns can make any two-entry vector, $c_3$ and $c_4$ included.
+
+Column $c_3$ equals $8c_1 + 2c_2$, so $8c_1 + 2c_2 - c_3 = 0$. That means $A$ times $(8, 2, -1, 0)$ is 0. Column $c_4$ equals $-4c_1 + 12c_2$, so $-4c_1 + 12c_2 - c_4 = 0$, meaning $A$ times $(-4, 12, 0, -1)$ is 0.
 
 ```figure
 columns
-Two walks that start and end at 0. Eight of c1 and two of c2 reach the tip of c3, so taking c3 away returns to 0. The second walk does the same with c4.
+Two walks from the origin back to the origin: one through c1, c2 and c3, one through c1, c2 and c4.
 ```
 
-The first walk says $8c_1 + 2c_2 - c_3 = 0$, so $A$ times $(8, 2, -1, 0)$ is 0. The second says $-4c_1 + 12c_2 - c_4 = 0$, so $A$ times $(-4, 12, 0, -1)$ is 0. Adding either vector, or any multiple of it, to a solution gives another solution, because multiplying by $A$ works term by term:
-
-$$
-\begin{aligned}
-A(p + v) &= Ap + Av \\
-&= b + 0 = b
-\end{aligned}
-$$
-
-Here $p$ is a particular solution and $v$ is any solution of $Ax = 0$. The reverse also holds: if $x$ and $p$ both solve $AX = b$, then
-
-$$
-\begin{aligned}
-A(x - p) &= Ax - Ap \\
-&= b - b = 0
-\end{aligned}
-$$
-
-so every solution is $p$ plus a solution of $Ax = 0$. Putting the pieces together gives the general solution
+Putting it together, with any real $\lambda_1$ and $\lambda_2$:
 
 $$
 \begin{aligned}
@@ -378,64 +444,79 @@ x &= \begin{bmatrix} 42 \\ 8 \\ 0 \\ 0 \end{bmatrix}
 \end{aligned}
 $$
 
-for any real $\lambda_1$ and $\lambda_2$. The last vector is $-1$ times the $(4, -12, 0, 1)$ found by back substitution, and $\lambda_2 = -\mu$, so the two forms describe the same set.
+The last direction vector is $-1$ times $(4, -12, 0, 1)$ from the first method, with $\lambda_2 = -\mu$. Same set, different names.
 
-Neither the particular solution nor the direction vectors are unique. Starting from $(38, 20, 0, -1)$ instead of $(42, 8, 0, 0)$: does the set change?
+## Not unique
 
-> **Answers.**
->
-> No. $(38, 20, 0, -1)$ is itself a solution ($\lambda_1 = 0, \mu = -1$), and any one solution can serve as the particular solution. In the same way, any non-zero multiple of a direction gives the same set of points, as $(4, -12, 0, 1)$ and $(-4, 12, 0, -1)$ show.
+When there is at least one free unknown, neither the particular solution nor the directions are unique. The solution set is what stays the same.
 
-## Contrast with one solution
+Does the set change if you start from $(38, 20, 0, -1)$ in place of $(42, 8, 0, 0)$?
+
+> **Answers.** No. The vector $(38, 20, 0, -1)$ is itself a solution (with $\lambda_1 = 0$, $\mu = -1$), and any single solution can serve as the particular one. Likewise, any non-zero multiple of a direction does the same job: $(4, -12, 0, 1)$ and $(-4, 12, 0, -1)$ both work.
+
+## Contrast: when every column has a pivot
+
+In a consistent system where every column of $A$ is a pivot column, nothing is free. The only solution of $Ax = 0$ is $x = 0$. The general solution equals the particular solution alone: one point.
+
+Each column of $A$ that lacks a pivot adds one free unknown and one direction to the solution set.
 
 ```figure
 contrast
-With a pivot in every column nothing is free, and the general solution is one point. With two free columns there is one direction for each.
+The reminder system with three pivots and one solution, above the main example with two pivots and two free columns.
 ```
-
-When every column is a pivot column, $Ax = 0$ has only the solution $x = 0$, and the general solution is the particular solution alone. Each column without a pivot adds one free unknown and one direction. For the rank, a row is non-zero if any entry, $b$ included, is non-zero; and back substitution works on the echelon form, not on the original equations.
 
 ## Symbols
 
-| Symbol | Said | Means |
-| --- | --- | --- |
-| $\rho(A)$ | "rho of A" | the rank: the number of pivots |
-| $n$ | "n" | the number of unknowns |
-| $\lambda$, $\mu$ | "lambda", "mu" | any values of the free $x_3$, $x_4$ |
-| $\lambda_1$, $\lambda_2$ | "lambda one", "lambda two" | the free values after renaming |
-| $\mathbb{R}$, $\mathbb{R}^4$ | "R", "R four" | real numbers; lists of four of them |
-| $\in$ | "is in" | belongs to a set |
-| $c_1 \dots c_4$ | "c one" | the columns of $A$ |
-| $p$, $v$ | "p", "v" | a particular solution; a solution of $Ax = 0$ |
-| $t$ | "t" | any value of the one free unknown |
+| Symbol | How to say it, what it means |
+|---|---|
+| $\rho(A)$ | "rho of A": the rank, number of pivots |
+| $n$ | "n": number of unknowns |
+| $\lambda$, $\mu$ | "lambda", "mu": any values of the free $x_3$, $x_4$ |
+| $\lambda_1$ | "lambda one": new name for $-\lambda$ |
+| $\lambda_2$ | "lambda two": new name for $-\mu$ |
+| $\mathbb{R}$, $\mathbb{R}^4$ | "R", "R four": real numbers; lists of four of them |
+| $\in$ | "is in": belongs to a set |
+| $c_1$ to $c_4$ | "c one" to "c four": columns of $A$ |
+| $p$, $v$ | "p", "v": a particular solution; a solution of $Ax = 0$ |
+| $t$ | "t": any value of the one free unknown |
 
 ## What to remember
 
-- A free variable is an unknown whose column has no pivot; it can take any value, and each row then fixes one basic unknown.
-- The number of free unknowns is $n - \rho(A)$, the number of unknowns minus the rank.
-- Give each free unknown a letter, solve for the basic unknowns, then split the solution into a constant vector and one vector for each letter.
-- The constant vector is a particular solution. The other vectors solve $Ax = 0$.
-- The general solution is the whole set: a particular solution plus every sum of multiples of solutions of $Ax = 0$. One free unknown gives a line of solutions, two give a plane.
-- Neither the particular solution nor the directions are unique; different choices describe the same set.
-- With a pivot in every column there is nothing free, and the one solution is the particular solution.
+- A free variable is an unknown whose column of $A$ has no pivot. When the system has a solution, free unknowns take any value, and the non-zero rows fix the basic unknowns.
+- The number of free unknowns is $n - \rho(A)$.
+- Method, from the reduced echelon form of a consistent system: assign a letter to each free unknown, solve for the basic ones, then split the result into a constant vector and one direction vector per letter.
+- The constant vector is a particular solution. The direction vectors solve $Ax = 0$.
+- The general solution is the whole set: the particular solution plus every sum of multiples of the directions. One free unknown gives a line. Two give a plane.
+- When something is free, neither the particular solution nor the directions are unique. Different choices describe the same set.
+- A consistent system with a pivot in every column of $A$ has nothing free, one solution, which is the particular solution by itself.
 
 ## Test yourself
 
-1. A system in three unknowns has a reduced echelon form with rows $[1\ 0\ 3 \mid 2]$ and $[0\ 1\ {-1} \mid 4]$. Which unknown is free? Write the general solution.
-2. In the four-unknown system above, which values of $\lambda_1$ and $\mu$ give the solution $(50, 10, -1, 0)$? Check it in both rows.
+1. Three unknowns. The reduced echelon form has rows $1, 0, 3 \mid 2$ and $0, 1, -1 \mid 4$. Which unknown is free? Write the general solution.
+
+2. In the main example, which $\lambda_1$ and $\mu$ give the solution $(50, 10, -1, 0)$? Check it in both equations.
+
 3. Find the error: "$x_3$ and $x_4$ are free, so I set both to 0. The solution of the system is $(42, 8, 0, 0)$."
-4. Why can $(0, 0, 0, 0)$ never be the particular solution of this system, while it is always a solution of $Ax = 0$?
-5. Sketch, from memory, the solution set of a system in three unknowns with one free unknown. Label a particular solution and the direction.
-6. From post 04: $x + 2y = 4$ and $2x + 4y = 8$ draw one line. Write its points in the same form: a particular solution plus a multiple of one direction.
+
+4. Why can $(0, 0, 0, 0)$ never be the particular solution of the main example, yet it always solves $Ax = 0$?
+
+5. Sketch from memory the solution set of a consistent system in three unknowns with one free unknown. Label a particular solution and the direction.
+
+6. The equations $x + 2y = 4$ and $2x + 4y = 8$ [draw one line](/library/ai-ml-course/semester-1/mathematical-foundation-to-machine-learning/week-01/04-systems-of-equations-and-their-solutions/). Write all points on that line as a particular solution plus a multiple of one direction.
 
 > **Answers.**
 >
-> 1. $x_3$ is free; call it $t$. Row 1 gives $x_1 = 2 - 3t$ and row 2 gives $x_2 = 4 + t$. The general solution is $x = (2, 4, 0) + t(-3, 1, 1)$ for any real $t$.
-> 2. $x_3 = -\lambda_1 = -1$ gives $\lambda_1 = 1$, and $x_4 = \mu = 0$. Then $x_1 = 42 + 8 = 50$ and $x_2 = 8 + 2 = 10$. Row 1: $50 + 8(-1) - 0 = 42$. Row 2: $10 + 2(-1) + 0 = 8$.
-> 3. Setting the free values to 0 gives one particular solution, not the solution of the system. The system has infinitely many solutions, and the answer must keep the free values as letters: $(42, 8, 0, 0)$ $+ \lambda_1(8, 2, -1, 0)$ $+ \mu(4, -12, 0, 1)$.
-> 4. $A$ times the zero vector is $(0, 0)$, which is not the right-hand side $(42, 8)$. A particular solution must solve $AX = b$. For $Ax = 0$ the right-hand side is zero, so the zero vector always solves it.
-> 5. A straight line in three dimensions through one marked point, with an arrow along the line from that point: the point is the particular solution and the arrow the direction, as in the first panel of the figure on what the set looks like.
-> 6. The reduced form has rows $[1\ 2 \mid 4]$ and $[0\ 0 \mid 0]$, so $y$ is free; call it $t$. Then $x = 4 - 2t$, and the points are $(4, 0) + t(-2, 1)$ for any real $t$.
+> 1. $x_3$ is free; call it $t$. Row 1: $x_1 = 2 - 3t$. Row 2: $x_2 = 4 + t$. General solution: $x = (2, 4, 0) + t(-3, 1, 1)$, any real $t$.
+>
+> 2. $x_3 = -\lambda_1 = -1$, so $\lambda_1 = 1$. $x_4 = \mu = 0$. Then $x_1 = 42 + 8 = 50$ and $x_2 = 8 + 2 = 10$. Row 1: $50 + 8(-1) - 0 = 42$. Row 2: $10 + 2(-1) + 0 = 8$.
+>
+> 3. That is one particular solution, not "the solution." Infinitely many exist. The answer keeps the letters: $(42, 8, 0, 0)$ $+ \lambda_1(8, 2, -1, 0)$ $+ \mu(4, -12, 0, 1)$.
+>
+> 4. $A$ times the zero vector is $(0, 0)$, not $(42, 8)$. A particular solution must solve $Ax = b$. For $Ax = 0$ the right-hand side is zero, so the zero vector fits.
+>
+> 5. A straight line in three dimensions, through one marked point, with an arrow along the line from that point. The point is the particular solution; the arrow is the direction. This matches the first panel of the figure with the line and the sheet.
+>
+> 6. The reduced form has rows $1, 2 \mid 4$ and $0, 0 \mid 0$. So $y$ is free; call it $t$. Then $x = 4 - 2t$. All points: $(4, 0) + t(-2, 1)$, any real $t$.
 
 ## Figures
 
@@ -601,4 +682,3 @@ When every column is a pivot column, $Ax = 0$ has only the solution $x = 0$, and
 <text class="fig-text" xml:space="preserve"><tspan x="8" y="188">2  two pivots</tspan></text><rect class="contrast-box" x="59" y="198" width="34" height="90" rx="4" pointer-events="none"/><rect class="contrast-box" x="99" y="198" width="34" height="90" rx="4" pointer-events="none"/><text class="fig-note" xml:space="preserve"><tspan x="69.4" y="214">x</tspan><tspan x="76" y="217">1</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="109.4" y="214">x</tspan><tspan x="116" y="217">2</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="149.4" y="214">x</tspan><tspan x="156" y="217">3</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="189.4" y="214">x</tspan><tspan x="196" y="217">4</tspan></text><text class="fig-text" xml:space="preserve"><tspan x="72.7" y="236">1</tspan></text><circle class="contrast-ring" cx="76" cy="232" r="10"/><text class="fig-note" xml:space="preserve"><tspan x="112.7" y="236">0</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="152.7" y="236">8</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="189.4" y="236">−4</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="243.4" y="236">42</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="72.7" y="258">0</tspan></text><text class="fig-text" xml:space="preserve"><tspan x="112.7" y="258">1</tspan></text><circle class="contrast-ring" cx="116" cy="254" r="10"/><text class="fig-note" xml:space="preserve"><tspan x="152.7" y="258">2</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="189.4" y="258">12</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="246.7" y="258">8</tspan></text><path class="fig-line" d="M61 220 H56 V266 H61 M265 220 H270 V266 H265"/><path class="fig-line" d="M220 222 V264"/><text class="fig-text" xml:space="preserve"><tspan x="59.5" y="284">pivot</tspan></text><text class="fig-text" xml:space="preserve"><tspan x="99.5" y="284">pivot</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="142.8" y="284">free</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="182.8" y="284">free</tspan></text><text class="fig-note" xml:space="preserve"><tspan x="8" y="306">two free: infinitely many</tspan></text>
 </svg>
 ```
-
