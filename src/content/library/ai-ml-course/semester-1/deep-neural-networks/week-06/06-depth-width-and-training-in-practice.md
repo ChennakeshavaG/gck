@@ -1,223 +1,353 @@
 ---
-title: "[Draft] Depth, width and designing a network that trains well"
+title: "Depth, width and designing a network that trains well"
 date: 2026-12-06
-description: "How deep and how wide a network should be depends on the data: depth builds features on features, width adds features at one level, and too much of either overfits. Training then goes well when the weights start random, the features are scaled, and the validation loss says when to stop."
+ai: "Generated with Opus 4.6. Knowledge sourced from lecture materials."
+description: "How to choose the shape, starting weights, and training settings of a deep network, and how to tell from the loss curves whether it is working."
 ---
 
-The earlier posts of this week trained a network whose shape was given: two inputs, hidden layers of three and two neurons, one output ([A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/)). For a new problem nobody gives the shape. Someone has to choose how many hidden layers, how many neurons in each, which output layer and loss, how to start the weights and which settings to train with, and then watch the training to see whether it is working. Few of these choices have a formula. They come from a handful of rules of thumb, a few limits that can be worked out, and the shape of two loss curves.
+The [2-3-2-1 network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) from earlier this week had its shape given: 2 inputs, hidden layers of 3 and 2, one output. A new problem comes with no shape. Someone has to choose how many hidden layers, how many neurons in each, the output layer and loss, the starting weights, and the training settings. Then they watch training to see if it works.
+
+Few of these choices have a formula. What helps: some rules of thumb, a few limits that can be worked out, and the shape of two loss curves.
 
 ## Depth and width
 
+A quick reminder: the **depth** of a network is the number of layers that compute, meaning the [hidden layers plus the output layer](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/). The input layer is not counted because it only holds the raw values. In speech, people often count only the hidden layers, which is one less. A network is called **deep** when it has more than one hidden layer. One hidden layer makes it shallow. The **width** of a layer is how many neurons it has.
+
 ```figure
 dw
-Three networks with the same 2 inputs and 1 output, on one scale. Depth makes a network longer, width makes it taller, and both add parameters.
+Three networks drawn to one scale, all with 2 inputs and 1 output: shallow (one hidden layer of 3, 13 parameters), deep (three hidden layers of 3, 37 parameters), and wide (one hidden layer of 8, 33 parameters).
 ```
 
-The **depth** of a network is the number of layers that compute, the hidden layers and the output layer, as in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/); the three networks above have depths 2, 4 and 2. In speech, depth often counts only the hidden layers. Either way, a deeper network has more hidden layers. The **width** of a layer is how many neurons it has. A network can grow in either direction, and each adds parameters, the weights and biases training must set: the three networks above have 13, 37 and 33.
+The shallow network has depth 2 (one hidden layer plus the output). The deep one has depth 4. The wide one also has depth 2, so it is shallow, but with 33 parameters it is close to the deep network's 37. Parameters are the weights and biases that training sets; growing a network in either direction adds more of them.
 
-Both give the network more **capacity**, which is the range of functions it can fit. They add it in different ways. Width sets how many features a layer computes side by side, at the same level. Depth lets each layer compute its features from the features of the layer below, so later layers hold more complex ones.
+The range of functions a network can fit is called its **capacity**. Both depth and width add to it, but in different ways. Width sets how many features a layer computes side by side, at the same level. Depth lets each layer compute its features from those of the layer before, so later layers can hold more complex ones.
 
-| | Deeper (more layers) | Wider (more neurons per layer) |
-| --- | --- | --- |
-| Learns | features built step by step: edges, then shapes, then objects | more features at the same level |
-| Strength | uses its parameters efficiently, generalises better | high capacity |
-| Risk | vanishing or exploding gradients, harder to train | overfitting, many parameters, needs more data |
+| Deeper | Wider |
+|---|---|
+| **Learns:** features step by step: edges, shapes, objects | **Learns:** more features at one level |
+| **Strength:** often fewer parameters, often generalises better | **Strength:** high capacity |
+| **Risk:** vanishing or exploding gradients, harder to train | **Risk:** overfitting, many parameters, needs more data |
 
-The risks in the first column come from passing the error back through many layers, which [Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/) explains.
+The gradient risks come from passing the error back through many layers, as covered in [the previous post on activation functions and the vanishing gradient](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/). The word "often" in the table reflects what is seen in practice on data such as images, not a law that holds for every data set.
 
 ## What depth buys: features built on features
 
+Consider a network shown photos, whose job is to say whether there is a dog in each one.
+
 ```figure
 levels
-A network that recognises a dog. Each layer builds its features from those of the layer below, from edges up to the whole animal.
+Four layers of a network, from low-level features up: layer 1 finds edges, corners and colour patches; layer 2 combines those into textures and simple shapes; layer 3 combines shapes into parts like an eye, ear and tail; layer 4 combines parts into the whole dog.
 ```
 
-Take a network that is shown photos and must say whether there is a dog in them. The first hidden layer can only combine pixels, so it finds small local patterns: edges, corners, patches of colour. The second combines those into textures and simple shapes. The third combines shapes into parts, such as an eye, an ear or a tail, and the fourth combines parts into the whole dog. The lowest layers hold **low-level features** (edges, corners, colour), the middle layers **mid-level features** (textures, simple shapes and parts), and the top layers **high-level features** (whole objects). This layering is called a **hierarchical representation**, and it is the same picture as the faces in [What deep learning is](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/#fig-features).
+Layer 1 has only pixels to combine, so it can find small local patterns: edges at different angles, corners, patches of colour. These are **low-level features**. Layer 2 combines those into textures and simple shapes: **mid-level features**. Layer 3 combines shapes into parts (an eye, an ear, a tail), still mid-level. Layer 4 combines parts into the whole dog: a **high-level feature**.
 
-Because depth stacks the levels, a feature found once can be reused by everything above it: one "eye" detector serves the dog, the cat and the face.
+This layering is called a **hierarchical representation**. It is the same idea as the [faces example from week 1](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/01-what-deep-learning-is/#fig-features), where simple features built up to complex ones layer by layer. This is a simplified picture: real layers are not this tidy. Nobody assigns the levels; training finds them. But the principle holds, and it comes with a bonus: a feature found once serves everything after it. One "eye" detector can help recognise a dog, a cat, and a face.
 
 ## A network too big for its data overfits
 
-A first layer with a great many neurons can learn so many small details of the training pictures that it nearly stores them, and then it fails on a new picture that differs a little. A deep network trained on a simple data set does the same: it has room to memorise its training rows instead of learning the pattern. This is overfitting, the memorising child of [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/).
+A very wide first layer can learn so many small details of the training pictures that it nearly stores them. Then it fails on a new picture that differs even a little. A deep network on a simple data set does the same: it has room to memorise individual rows instead of finding the pattern. This is [overfitting, the memorising child](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/).
 
-Every layer also adds many parameters, each one given a gradient by backpropagation and updated at every step. The network for MNIST, a set of 28 × 28 pictures of handwritten digits, is $784 \to 256 \to 128 \to 10$ and has 235,146 parameters ([A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) counts them). One more hidden layer of 256 after the first adds $256 \times 256 + 256 = 65{,}792$, for 300,938 in all, and training costs grow with them. So the size of a network is chosen from how complex the data is, not by habit, and a later section works out rough limits.
+There is a cost, too. Every added layer brings parameters, and each parameter needs a gradient from [backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/) and an update at every step.
+
+Take a network for MNIST, a set of $28 \times 28$ pictures of handwritten digits. The shape $[784, 256, 128, 10]$ has 235,146 parameters ([counted as before](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/)). Add one more hidden layer of 256 after the first, and that layer alone brings $256 \times 256 + 256 = 65{,}792$ more, for a total of 300,938.
+
+So: a network's size should follow from how complex the data is and how much of it there is, not from habit. The rough limits worked out below help with a first guess.
 
 ## One hidden layer is enough, in principle
 
+The **universal approximation theorem** (Cybenko, 1989; Hornik and others, 1989) says: a feedforward network with one hidden layer can approximate any continuous function as closely as wanted. The conditions, all of which are needed:
+
+- Enough neurons in the hidden layer.
+- A suitable activation function, such as the sigmoid. With no activation the theorem fails, because the layers collapse into one linear function.
+- The function to be approximated is continuous: its curve has no jumps.
+- The inputs lie in a bounded range, ends included (for example, 0 to 1).
+
+To see why this is believable, think about a single input $x$.
+
 ```figure
 uat
-How one hidden layer can follow any smooth curve. Each steep sigmoid neuron makes one step, the output adds the steps, and more neurons give smaller steps.
+Three panels showing how sigmoid neurons can approximate a target curve. Top: one neuron with a large weight produces one sharp step. Middle: 4 neurons produce a coarse staircase that roughly follows a dashed target curve. Bottom: 20 neurons follow the target closely.
 ```
 
-The **universal approximation theorem** (Cybenko, 1989; Hornik and others, 1989) says that a feedforward network with a single hidden layer, with enough neurons and a suitable activation such as the sigmoid, can approximate any continuous function on a bounded range of inputs as closely as wanted. A continuous function is one whose curve has no jumps. A bounded range is one with limits, such as inputs between 0 and 1.
+A sigmoid neuron with a large weight turns from 0 to 1 almost at once, like a step. The step sits where $wx + b = 0$, that is, at $x = -b/w$ (with $w$ not zero). How high the step reaches is set by the weight from this neuron to the output. The output neuron has no activation, so it simply adds the steps, plus its own bias. With 4 hidden neurons you get a coarse staircase. With 20 the staircase follows the dashed target curve closely. More neurons mean smaller steps and a closer fit.
 
-The figure shows why this is plausible for one input. A sigmoid neuron with a large weight turns from 0 to 1 almost at once, so it makes a step. Its weight $w$ and bias $b$ place the step where $wx + b = 0$, at $x = -b/w$, and the weight from this neuron to the output sets how high the step is. The output neuron, with no activation, adds up the steps. Four neurons give a coarse staircase; twenty give one that follows the dashed target closely, and more neurons follow it as closely as wanted.
+The catch: the theorem says that enough neurons exist, but not how many, and not that training will find their weights.
 
-The theorem has a catch. It says that enough neurons exist; it does not say how many, or that training will find their weights. In the step picture, say ten steps cover one input (a round number between the figure's 4 and 20), but covering every combination of two inputs at the same spacing takes about $10 \times 10 = 100$ patches, and $d$ inputs about $10^d$. For some functions one hidden layer really does need exponentially many neurons, while a deep network builds the same function with few, because each layer reuses the features of the one below. In practice deep networks reach the same accuracy with far fewer parameters and generalise better to new data. That lesson comes from practice and from later results; the theorem itself is only about one hidden layer.
+How many can be a problem. In the step picture, suppose 10 steps for one input (a round number, between the figure's 4 and 20). Every combination of two inputs at that spacing is about $10 \times 10 = 100$ patches. With $d$ inputs, it is roughly $10^d$. This is only a rough picture of this one construction, not a proof that every function needs that many. But for some functions one hidden layer does need exponentially many neurons, while a deep network can get by with few, because each layer reuses the features of the one before.
 
-## The decisions, and the output layer
+In practice, deep networks often reach the same accuracy with far fewer parameters, and often generalise better. This comes from practice and from later theoretical results. The theorem itself says nothing about deep networks; it is only about one hidden layer.
 
-A network design comes down to five decisions:
+## The five decisions, and the output layer
 
-1. how many layers: the depth;
-2. how many neurons in each: the widths $n_1, n_2, \dots$;
-3. which activation in each layer;
-4. the output layer, which follows from the task;
-5. how to keep the network from overfitting: regularization.
+When you design a network, there are five decisions:
 
-None has a universal answer; each depends on the problem, the data and the computing power available. The output layer is the one with a fixed rule:
+1. How many layers: depth.
+2. How many neurons in each hidden layer: widths $n_1, n_2, \dots$
+3. Which activation function in each layer.
+4. The output layer: follows from the task.
+5. How to keep from overfitting: regularization.
 
-| Task | Output neurons | Output activation | Loss |
-| --- | --- | --- | --- |
-| Regression | one per value predicted | identity (none) | MSE |
-| Binary classification | 1 | sigmoid | BCE ([Binary cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/)) |
-| Multi-class, $C$ classes | $C$ | softmax ([Softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/)) | CCE ([Categorical cross-entropy](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/)) |
+None of these has a universal answer. It depends on the problem, the data, and the computing power available. The output layer is the one with a fixed rule:
 
-A multi-class output uses softmax, not a sigmoid on each neuron. Separate sigmoids would answer $C$ separate yes or no questions, which suits multi-label tasks where several labels can be true at once ([Data, features and labels](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/)); softmax makes the outputs add up to 1, one probability per class. For the hidden layers ReLU is the usual default ([Choosing activation functions](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)).
+| Task | Output layer | Loss |
+|---|---|---|
+| Regression | one neuron per value, identity (none) | MSE |
+| Two classes | 1 neuron, sigmoid | [BCE](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/04-binary-cross-entropy/) |
+| $C$ classes, one correct | $C$ neurons, [softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/) | [CCE](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/03-categorical-cross-entropy/) |
 
-For depth and width, start simple: 2 or 3 hidden layers of 10 to 100 neurons each, and make the network bigger only if it underfits. More data can support a bigger network; with less data, keep it small.
+MSE is mean squared error. For $C$ classes where exactly one is correct, use softmax, not a sigmoid on each neuron. Separate sigmoids answer $C$ separate yes-or-no questions, which is right for [multi-label tasks](/library/ai-ml-course/semester-1/deep-neural-networks/week-01/03-data-features-and-labels/) where several labels can be true at once. Softmax makes the outputs add up to 1, giving one probability per class, which is right when exactly one class is correct.
+
+For hidden layers, [ReLU is the usual default](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/).
+
+For depth and width: start simple. Two or three hidden layers, 10 to 100 neurons each. Go bigger only if it underfits. More data can support a bigger network; less data means keeping it small. This is a starting point, not a law.
+
+### Three common shapes
 
 ```figure
 shapes
-Three common shapes, each bar one hidden layer, its height the layer's width.
+Three shapes of hidden layers, drawn as bars whose heights show each layer's width. Funnel: narrows layer by layer. Constant width: all bars the same. Hourglass: wide, narrow in the middle, wide again.
 ```
 
-Three shapes are common. A **funnel** narrows layer by layer, $n_1 > n_2 > \dots$, compressing the input into fewer and fewer features. **Constant width** keeps every hidden layer the same size. An **hourglass** narrows and then widens again; its narrow middle can hold only a few numbers, so it is forced to learn a compressed description of the input.
+A **funnel** narrows layer by layer, with $n_1 > n_2 > \dots$, squeezing the input into fewer and fewer features. A **constant width** network gives every hidden layer the same size. An **hourglass** narrows and then widens again. The narrow middle holds only a few numbers, so whatever passes through it is a compressed description of the input. If the middle is too narrow, it loses what the task needs.
 
-## Sizing a network to its data: three examples
+## Sizing a network to its data
 
-Two rules of thumb give a first guess at the size:
+Two rules of thumb give a first guess at how large a network should be.
 
-$$
-D \le \log_2\!\left(\frac{N}{d \times C}\right) + 1 \qquad\qquad P \le \frac{N}{5}
-$$
-
-Here $N$ is the number of training examples, $d$ the number of features, $C$ the number of classes and $P$ the number of parameters. $D$ is the depth: it counts the layers that have weights, the hidden layers and the output, so $D = 2$ means one hidden layer. The first rule allows one more layer each time the number of examples per feature and class doubles. The second asks for at least five training examples per parameter. Both are rough guides, not laws, and the third example shows where they stop working.
-
-A network is written as a list of layer widths, input first: $[20, 40, 3]$ has 20 inputs, one hidden layer of 40 and 3 outputs. Its parameters are counted layer by layer as (inputs × neurons) weights plus one bias per neuron, as in [A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/).
-
-**Example 1: a small table.** Customer data with $d = 20$ features, $N = 800$ rows and $C = 3$ customer segments. The two rules give:
+The depth rule:
 
 $$
 \begin{aligned}
-D &\le \log_2(800 / 60) + 1 = \log_2(13.33) + 1 = 3.74 + 1 = 4.74 \\
+D &\le \log_2\!\left(
+  \frac{N}{d \times C}
+\right) + 1
+\end{aligned}
+$$
+
+The parameter rule:
+
+$$
+P \le \frac{N}{5}
+$$
+
+Here $N$ is the number of training examples, $d$ is the number of features, $C$ is the number of classes, $P$ is the total number of parameters, and $D$ is the depth (layers with weights: hidden plus output). So $D = 2$ means one hidden layer. $D$ is a whole number, so round the limit down. $\log_2$ is the power 2 must be raised to: $\log_2 8 = 3$.
+
+A note on the letter $d$: in this section it means the number of features. Later in this post, $d_o$ is the error term of the output neuron. The subscript always names the neuron.
+
+The depth rule says: allow one more layer each time the examples per feature and class double. The parameter rule says: have at least five training examples per parameter. Both are rough guides, not laws, and they come with no proof. Example 3 below shows where they stop working.
+
+A network can be written as a list of widths, input first: $[20, 40, 3]$ means 20 inputs, one hidden layer of 40, and 3 outputs. To [count the parameters](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/): for each layer, the number of inputs to it times its number of neurons gives the weights, plus one bias per neuron.
+
+### Example 1: a small table
+
+Customer data with $d = 20$ features, $N = 800$ rows, and $C = 3$ customer segments.
+
+$$
+\begin{aligned}
+D &\le \log_2(800 / 60) + 1 \\
+  &= \log_2(13.33) + 1 \\
+  &= 3.74 + 1 = 4.74 \\
 P &\le 800 / 5 = 160
 \end{aligned}
 $$
 
-So $D \le 4$, at most three hidden layers, and at most 160 parameters. A first try, $[20, 40, 3]$, has
+So $D \le 4$: at most three hidden layers. At most 160 parameters. With little data, start with one hidden layer. First try $[20, 40, 3]$:
 
 $$
-20 \times 40 + 40 + 40 \times 3 + 3 = 963
+\begin{aligned}
+&20 \times 40 + 40 \\
+&\quad + 40 \times 3 + 3 = 963
+\end{aligned}
 $$
 
-parameters, six times the limit, so the hidden layer is made narrower until it fits:
+That is six times the limit. The depth is allowed, but the parameter count is not. The hidden layer needs to be narrowed until the network fits.
 
 ```figure
 budget
-Narrowing the hidden layer until the network fits the limit of 160 parameters. Only the hidden layer of 6 neurons fits.
+Parameter counts of four candidate networks as bars, with the limit of 160 marked. The networks [20, 40, 3] (963 parameters), [20, 20, 3] (483) and [20, 10, 3] (243) all exceed the limit. Only [20, 6, 3] (147 parameters) fits.
 ```
 
-$[20, 6, 3]$ has $120 + 6 + 18 + 3 = 147$ parameters and is the widest single hidden layer that fits ($[20, 7, 3]$ has 171). With so few parameters to spare, it would be trained with regularization.
+The network $[20, 6, 3]$ gives $120 + 6 + 18 + 3 = 147$ parameters. The widest single hidden layer that fits is 6, because $[20, 7, 3]$ has 171.
 
-**Example 2: small images.** Handwritten digits of $28 \times 28$ pixels, so $d = 784$, with $N = 5{,}000$ images and $C = 10$ digits. The depth rule gives
+There is a quicker way. With $h$ hidden neurons the total is $20h + h + 3h + 3 = 24h + 3$. Setting $24h + 3 \le 160$ gives $h \le 6.54$, so $h = 6$.
 
-$$
-D \le \log_2(5000 / 7840) + 1 = \log_2(0.638) + 1 = -0.65 + 1 = 0.35
-$$
+At 147 parameters for 800 rows, the network is near the limit. Train it with [regularization](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/).
 
-which is less than one layer with weights. The parameter limit is $5000 / 5 = 1{,}000$, and even the output layer alone, $[784, 10]$, has 7,850 parameters:
+### Example 2: small images
 
-| Network | Parameters | At most 1,000? |
-| --- | --- | --- |
-| $[784, 2352, 784, 10]$ | 3,698,922 | no |
-| $[784, 128, 64, 10]$ | 109,386 | no |
-| $[784, 64, 32, 10]$ | 52,650 | no |
-| $[784, 32, 10]$ | 25,450 | no |
-| $[784, 16, 10]$ | 12,730 | no |
-| $[784, 10]$, no hidden layer | 7,850 | no |
-
-No useful network meets the rules here. The way out is to pick a modest network, such as $[784, 32, 10]$, and lean on regularization, such as dropout and weight decay, to keep it from overfitting. Networks built for images, which share their weights across the picture, are the better answer ([Images as numbers, and why a fully connected network fails on them](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/)).
-
-**Example 3: a large text set.** Documents described by $d = 1{,}000$ word scores, $N = 50{,}000$ of them and $C = 5$ sentiment classes. The depth rule gives
+Handwritten digits, $28 \times 28$ pixels, so $d = 784$. The set has $N = 5{,}000$ images and $C = 10$ classes.
 
 $$
-D \le \log_2(50000 / 5000) + 1 = \log_2(10) + 1 = 3.32 + 1 = 4.32
+\begin{aligned}
+D &\le \log_2(5000 / 7840) + 1 \\
+  &= \log_2(0.638) + 1 \\
+  &= -0.65 + 1 = 0.35 \\
+P &\le 5000 / 5 = 1{,}000
+\end{aligned}
 $$
 
-so $D \le 4$, and the parameter limit is $50000 / 5 = 10{,}000$. A first try with the four layers the depth rule allows, $[1000, 5000, 2000, 1000, 5]$, has 17,013,005 parameters. A more reasonable $[1000, 512, 256, 128, 5]$ has 677,381, still 68 times the limit, or about 13.5 parameters per training example; keeping to the limit would allow one hidden layer of at most 9 neurons ($[1000, 9, 5]$ has 9,059).
+The depth rule gives less than one layer with weights: it allows no network at all. Even the output layer alone, $[784, 10]$, has 7,850 parameters.
 
-The usual choice is still $[1000, 512, 256, 128, 5]$, with batch normalization and dropout: networks in use often have more parameters than training examples and still generalise when they are regularized and stopped early. So the parameter rule is a cautious first guess, and the validation loss, met below, is the real test.
+| Network | Parameter count |
+|---|---|
+| $[784, 2352, 784, 10]$ | 3,698,922 |
+| $[784, 128, 64, 10]$ | 109,386 |
+| $[784, 64, 32, 10]$ | 52,650 |
+| $[784, 32, 10]$ | 25,450 |
+| $[784, 16, 10]$ | 12,730 |
+| $[784, 10]$, no hidden layer | 7,850 |
+
+Every one is over 1,000. No useful network meets the parameter limit. (A hidden layer of one neuron fits: $[784, 1, 10]$ has 805 parameters, but it squeezes the whole picture into a single number.)
+
+The way out is a modest network, such as $[784, 32, 10]$, with strong regularization like dropout and weight decay. A better answer for images comes later in the course: [networks that share their weights across the picture](/library/ai-ml-course/semester-1/deep-neural-networks/week-07/04-why-images-need-a-different-network/).
+
+### Example 3: a large text set
+
+Documents, each described by $d = 1{,}000$ word scores. $N = 50{,}000$ training examples and $C = 5$ sentiment classes.
+
+$$
+\begin{aligned}
+D &\le \log_2(50000 / 5000) + 1 \\
+  &= \log_2(10) + 1 \\
+  &= 3.32 + 1 = 4.32 \\
+P &\le 50000 / 5 = 10{,}000
+\end{aligned}
+$$
+
+So $D \le 4$: at most three hidden layers. At most 10,000 parameters.
+
+A first try with four layers, $[1000, 5000, 2000, 1000, 5]$, gives 17,013,005 parameters. A more reasonable shape, $[1000, 512, 256, 128, 5]$, gives 677,381, still 68 times the limit and about 13.5 parameters per training example.
+
+Keeping strictly to the limit: one hidden layer of at most 9 neurons. $[1000, 9, 5]$ has 9,059 parameters and $[1000, 10, 5]$ has 10,065.
+
+The usual choice all the same is something like $[1000, 512, 256, 128, 5]$, with batch normalization and dropout. Why can it work? Networks in use often have more parameters than training examples, and still generalise when they are regularized and [stopped early](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/). They can, not must: you check it.
+
+So the parameter rule is a cautious first guess. The real test is the validation loss, which is the subject of a later section.
 
 ## Starting weights: random, never all zero
 
-Before the first forward pass every weight needs a value. The rule is short: start the weights at small random values; the biases may start at 0. [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) noted that zeros work for one linear neuron and fail with hidden layers. Working the 2-3-2-1 network from a zero start shows why.
+Before the first forward pass, every weight needs a value. The rule is: small random weights. Biases may start at 0.
 
-Take the 2-3-2-1 sigmoid network with the same input $(0.5, 0.8)$, target 0.9 and learning rate $\eta = 0.5$, but with every weight and bias at 0, and train it with the three rules of [Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
+Starting all weights at zero works for [one linear neuron](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/), but it fails with hidden layers. To see why, take the [2-3-2-1 network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/) and start every weight and bias at 0.
+
+The set-up: every neuron uses the sigmoid. Input $(0.5, 0.8)$, target $0.9$, learning rate $\eta = 0.5$, loss $\tfrac{1}{2}(o - t)^2$. Names as before: layer A is layer $[1]$ with neurons $a_1, a_2, a_3$. Layer B is layer $[2]$ with $b_1, b_2$. The output is $o$ in layer $[3]$. $W^{[l]}_{kj}$ is the weight into neuron $k$ of layer $l$, from neuron $j$ of the layer before. The error term of a neuron tells how much the loss changes when that neuron's weighted sum $z$ changes: $d_o$ for the output, $d_{b_1}$ for $b_1$, and so on. Training uses the [three rules of backpropagation](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
+
+Before reading on, try to predict: which of the 20 parameters change after step 1?
+
+**Step 1, forward pass.** Every weighted sum is $z = 0$, so every neuron outputs $\sigma(0) = 0.5$, including $o$.
+
+**Step 1, backward pass.** Rule 1 gives the output error term (output minus target, times the sigmoid slope):
+
+$$
+\begin{aligned}
+d_o &= (0.5 - 0.9)
+       \times 0.5 \times 0.5 \\
+    &= -0.1
+\end{aligned}
+$$
+
+Rule 2 says a hidden error term is a sum over outgoing weights times the next layer's error terms, multiplied by the neuron's own slope. All those weights are 0, so every hidden error term is 0.
+
+Rule 3 says each gradient is the error term times the output coming in. For the two output weights, the gradient is $-0.1 \times 0.5 = -0.05$. The update:
+
+$$
+\begin{aligned}
+W^{[3]}_{11} = W^{[3]}_{12}
+  &= 0 - 0.5 \times (-0.05) \\
+  &= 0.025
+\end{aligned}
+$$
+
+The output bias becomes $0 - 0.5 \times (-0.1) = 0.05$. The other 17 parameters stay at 0.
 
 ```figure
 zeros
-The 2-3-2-1 network started at all zeros. The change reaches one layer further back at each step, and within a layer every weight gets the same value. After 1,000 steps the output fits, but the neurons of each layer are still copies of one another.
+The 2-3-2-1 network started with every weight and bias at 0. After step 1 only the two output weights have moved, both to 0.025. After step 2 the layer B weights have also moved, all to 0.000149, and the output weights to 0.0488. After 1,000 steps the output is 0.9000, but neurons of each hidden layer are still copies of one another.
 ```
 
-In step 1 every pre-activation is 0, so every neuron outputs $\sigma(0) = 0.5$ and the output is 0.5. Rule 1 gives the output's error term
+**Step 2.** The output weights are no longer 0, so the error reaches layer B. The output is $o = 0.518741$ and $d_o = -0.095181$. The sigmoid slope at an output of 0.5 is 0.25. So each B neuron's error term is:
 
 $$
-d_o = (0.5 - 0.9) \times 0.5 \times (1 - 0.5) = -0.1
+\begin{aligned}
+d_{b_1} = d_{b_2}
+  &= -0.095181 \times 0.025 \\
+  &\quad \times 0.25 \\
+  &= -0.000595
+\end{aligned}
 $$
 
-Rule 2 multiplies by the outgoing weights, which are all 0, so every hidden error term is 0. Rule 3 then gives each output weight the gradient $-0.1 \times 0.5 = -0.05$, and both move to $0 - 0.5 \times (-0.05) = 0.025$. The output bias moves to 0.05, and every other parameter stays at 0.
+All six weights into layer B get the same gradient, $-0.000595 \times 0.5$, and move to 0.000149. The two output weights both move to 0.0488.
 
-In step 2 the output weights are no longer 0, so each layer B neuron gets an error term, the same for both: the output's new error term, times the weight 0.025, times the sigmoid's slope 0.25 at an output of 0.5.
+**Step 3.** Layer A starts to move, but only by a few hundred-millionths. And all three neurons $a_1, a_2, a_3$ get the same changes as one another. (Within one neuron the weight from $x_1$ and the one from $x_2$ do differ, because the inputs differ.)
 
-$$
-d_B = -0.095181 \times 0.025 \times 0.25 = -0.000595
-$$
+**After 1,000 steps.** The output is $o = 0.9000$ and the loss is near 0. But $a_1, a_2, a_3$ all output 0.5009, and $b_1, b_2$ both output 0.5532. The 2-3-2-1 network can do no more than a 2-1-1-1 network. It fits this one example, but a pattern that needs different neurons within a layer is out of reach.
 
-All six weights into layer B move by the same amount, to 0.000149, and the output weights move again, both to 0.0488. In step 3 layer A starts to move, by a few hundred-millionths, the same for all three neurons.
+Why does no step ever separate them? Neurons of a layer start with the same weights and bias. They see the same inputs, so they produce the same output. They have the same outgoing weights, so they get the same error term. The same error term and same inputs give the same update. So they are equal again for the next step, and the cycle repeats for ever.
 
-The neurons of a layer start with the same weights, see the same inputs, and so compute the same output, get the same error term and receive the same update. Nothing in training can ever make them differ. After 1,000 steps the output is 0.9000, so the loss is near 0, but the three neurons of layer A all output 0.5009 and both neurons of layer B output 0.5532. The 2-3-2-1 network has trained as a 2-1-1-1 network. Any start in which the weights of a layer are all equal fails the same way; zero is just the common case.
+The condition is that, in every layer, all the weights are equal to one another, and so are all the biases. Zero is the common case, but setting every weight to 0.1 fails the same way.
 
-Random starting weights make the neurons of a layer differ from the first step, so they get different gradients and learn different features. This is called **symmetry breaking**. The biases can start at 0 because the random weights already break the tie. How wide the random values should be depends on the layer's size: **Xavier** (or Glorot) initialisation, for sigmoid and tanh layers, and **He** initialisation, for ReLU layers, set the spread from the number of inputs to each neuron (and, for Xavier, the number of outputs too), so that signals neither shrink nor grow from layer to layer. Both are covered later in the subject.
+With ReLU or tanh hidden layers, a zero start is worse. Both give a hidden output of 0 when $z = 0$, so all weights stay at 0 and only the output bias ever learns.
+
+Random starting weights solve the problem: neurons of a layer differ from the first step, get different gradients, and can learn different features. This is called **symmetry breaking**.
+
+Biases can start at 0 because the random weights already break the tie.
+
+How wide the random values should spread depends on the layer's size. The aim is that signals neither shrink nor grow from layer to layer.
+
+- **Xavier** (or Glorot) initialisation: for sigmoid and tanh layers. The spread comes from the number of inputs and outputs of the layer.
+- **He** initialisation: for ReLU layers. The spread comes from the number of inputs to each neuron.
+
+Both are named here only; the full formulas come later in the subject.
 
 ## Regularization, named
 
-Regularization is any change to training that keeps a network from fitting its training rows too closely. Four methods are used with networks: weight decay (the ridge penalty on the weights, [Regularization, and ridge regression](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/)), dropout, early stopping and batch normalization. [Using the trained model, and learning that generalises](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/) says in one line what each does. They are taught in full later in the subject; early stopping is the one used below.
+**Regularization** is any change to training that keeps a network from fitting its training rows too closely. The methods used with networks include [weight decay](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-05/01-regularization-and-ridge-regression/) (the ridge penalty applied to the weights), dropout, [early stopping](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/), and batch normalization (mainly for faster, steadier training, with a mild regularizing effect). Each was introduced in [one line earlier](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/05-inference-and-generalising/). They are covered in full later in the subject. Early stopping is used below.
 
 ## The settings to tune
 
 | Setting | Where to start | What it trades |
-| --- | --- | --- |
-| Learning rate $\eta$ | 0.001, 0.01 or 0.1; Adam usually 0.001 | too large and the loss jumps or turns NaN (not a number); too small and it crawls |
-| Batch size $m$ | 32, 64, 128 or 256, as the GPU's memory allows | larger is faster per epoch but may generalise worse; smaller is slower and often generalises better |
-| Epochs | 50 to 200 for a moderate data set | too few underfits, too many overfits, so stop on the validation loss |
+|---|---|---|
+| Learning rate $\eta$ | 0.001, 0.01, 0.1 | too large: loss jumps or NaN; too small: crawls |
+| Batch size $m$ | 32, 64, 128, 256 | larger: faster epochs, may generalise worse; smaller: slower, often generalises better |
+| Epochs | 50 to 200 | too few underfits; too many overfits |
 
-The settings table for one-layer classifiers in [Regression, binary and multi-class side by side, and in code](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#tips-and-a-checklist-for-classifiers) starts higher and shorter; deep networks start lower and train longer. Choosing a learning rate by trying values a power of ten apart and watching the loss is in [The loss bowl, the learning rate, and one step by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/), and batch sizes in [Batch, stochastic and mini-batch, and SGD worked by hand](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/).
+NaN stands for "not a number": what a computer gives for a result it cannot work out.
 
-Two refinements change the learning rate during training. A **learning-rate schedule** starts with a large rate, to make fast progress while far from a minimum, and lowers it later so the last steps do not overshoot; halving the rate every 50 epochs is one example. **Adaptive learning-rate** methods, such as AdaGrad, RMSProp and Adam, give every parameter its own step size, worked out from that parameter's past gradients: a parameter whose gradients have been large gets smaller steps, and one whose gradients have been small gets larger ones. The step is set per parameter, not one rate per layer. These optimisers come later in the subject.
+The optimiser Adam (named below) usually starts with a learning rate of 0.001. Batch size can go as large as the GPU's memory allows. The epoch range of 50 to 200 is for a moderate data set; you stop on the validation loss.
+
+[One-layer classifiers](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#settings-and-a-checklist-for-classifiers) started with higher rates and fewer epochs. Deep networks start lower and train longer. For the learning rate, [try values a power of ten apart and watch the loss](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/04-the-loss-bowl-and-the-learning-rate/). For [batch sizes](/library/ai-ml-course/semester-1/deep-neural-networks/week-04/05-stochastic-gradient-descent-by-hand/), smaller batches are slower but often generalise better.
+
+A **learning-rate schedule** starts with a large rate for fast progress while the network is far from a minimum, then lowers it so the last steps do not overshoot. For example: halve it every 50 epochs.
+
+An **adaptive learning rate** goes further. Methods such as AdaGrad, RMSProp, and Adam give every parameter its own step size, computed from that parameter's own past gradients. A parameter with large past gradients takes smaller steps; one with small past gradients takes larger steps. This is per parameter, not one rate per layer. These are covered in full later in the subject.
 
 ## Preparing the features
 
-| Step | What to do | Where it is taught |
-| --- | --- | --- |
-| Scale | standardise (the usual choice) or min-max scale; learn the numbers on the training rows and apply the same ones to validation and test rows | [Feature scaling](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/) |
-| Fill missing values | the mean, median or mode; the previous value for rows in time order; or add a 0 or 1 column that marks where a value was missing | [Cleaning data, and missing values](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/) |
-| Encode categories | one-hot for categories with no order, ordinal numbers for ordered ones; class labels of the target are often stored as integers (label encoding) | [Feature engineering: binning and encoding](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/) |
+- **Scale:** standardise (the usual choice) or min-max. Learn the numbers (the mean and spread, or the min and max) on the training rows only. Apply the same numbers to validation and test rows. ([Feature scaling.](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/))
+- **Missing values:** fill with the mean, median, or mode. Or the previous value, for rows in time order. Or add a 0/1 column that marks where a value was missing. ([Missing values.](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/03-cleaning-data-and-missing-values/))
+- **Categories:** one-hot when they have no order. Ordinal numbers when they do. Class labels of the target are often stored as integers, which is label encoding. ([Encoding categories.](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/07-feature-engineering-binning-and-encoding/))
 
-Scaling helps a network for the same reasons as one neuron: a rounder loss bowl, and no large inputs to saturate a sigmoid or tanh neuron ([Regression, binary and multi-class side by side](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#tips-and-a-checklist-for-classifiers)).
+Why scaling helps a network: a rounder loss bowl, and no large inputs to push a sigmoid or tanh neuron [onto its flat ends](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#settings-and-a-checklist-for-classifiers) where the gradient almost vanishes.
 
 ## Watching training, and stopping early
 
+During training, track four things:
+
+- **Training loss:** should fall steadily.
+- **Validation loss:** should fall, then level off or rise.
+- **Accuracy on both sets**, for a classifier.
+- **Size of the gradients:** shows vanishing or exploding early.
+
 ```figure
 curves
-Made-up curves over a planned 200 epochs. The training loss keeps falling. The validation loss falls until epoch 100 and then rises: from there the network is fitting noise in its training rows.
+Made-up curves of loss against epoch, for a planned 200 epochs. The training loss falls the whole way. The validation loss falls to its lowest point at epoch 100, then rises. The region after epoch 100 is marked as overfitting.
 ```
 
-During training four things are worth tracking: the training loss, which should fall steadily; the validation loss, which should fall and then level off or rise; the accuracy on both sets, for a classifier; and the size of the gradients, which shows vanishing or exploding gradients early.
+Can training too long overfit a deep network? Yes, and the rising validation curve is how it shows. From epoch 100 onward the network is fitting noise in its training rows, not learning the pattern. The validation loss says when to stop. It is lowest at epoch 100, so keep the weights of epoch 100. This is [early stopping](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/).
 
-The validation loss is the one that says when to stop. Suppose training is planned for 200 epochs and the validation loss reaches its lowest at epoch 100 and rises after it, as in the figure. Training stops there, and the network keeps the weights it had at epoch 100. This is early stopping ([Fitting too little and too much](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-04/09-bias-variance-and-overfitting/)). It also answers whether training longer can overfit a deep network: it can, and the rising curve is how it shows.
+The validation loss is noisy: one bad epoch proves nothing. The usual rule is to wait a set number of epochs with no new lowest value, such as 3 or 4, then stop. That number is called the **patience**. So the stop comes a little after the best epoch. If the best is at epoch 100 and patience is 4, and nothing lower appears in epochs 101 through 104, training ends after epoch 104 and goes back to the weights of epoch 100.
 
-The validation loss is noisy, so one bad epoch is not proof. The usual rule waits a set number of epochs without a new lowest value, such as 3 or 4, before stopping; that number is called the **patience**.
+Here is a sketch in code. The functions `train_one_epoch`, `validation_loss`, `copy_weights` and `restore_weights` stand for your own.
 
 ```python
 patience = 4                          # epochs to wait for a new lowest value
@@ -235,69 +365,146 @@ for epoch in range(200):
 restore_weights(model, saved)
 ```
 
-This needs three separate sets of rows: a training set to learn the weights, a validation set to decide when to stop and which settings to use, and a test set scored once at the very end ([Judging a model, and the machine learning workflow](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/)). A split into 80 training rows and 20 test rows has no validation set; stopping on the test rows would choose the epoch that happens to suit them, and their score would no longer be a fair estimate.
+The function `copy_weights` must make a real copy: a reference would change as training goes on. The call to `restore_weights` runs either way, also when all 200 epochs are used.
+
+This relies on [three separate sets of rows](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/): a training set that learns the weights, a validation set that decides when to stop and which settings to use, and a test set that is scored once at the very end. If 100 rows are split into 80 training and 20 test with no validation set, stopping on the test rows picks the epoch that happens to suit them, so their score is no longer a fair estimate.
 
 ## Diagnosing training
 
-When training goes wrong, what the loss and the gradients do usually points at the cause:
+What the loss and gradients do usually points at the cause.
 
-| What you see | Likely cause | What to do |
-| --- | --- | --- |
-| Loss becomes NaN or infinite | numbers overflow | lower $\eta$, check the gradients, scale the inputs |
-| Loss does not fall | $\eta$ too small, or a bug | raise $\eta$, check the gradient code |
-| Loss jumps up and down | $\eta$ too large | lower $\eta$, use a schedule, or use mini-batches instead of single examples |
-| Training loss falls, validation loss rises | overfitting | regularization, dropout, more data |
-| Both losses stay high | underfitting | a wider or deeper network, or train longer |
-| Loss falls very slowly | poor starting weights or features | Xavier or He initialisation, scale the features |
-| Gradients near 0 in early layers | vanishing gradients | ReLU, better initialisation, batch normalization |
-| Gradients huge | exploding gradients | gradient clipping, lower $\eta$ |
+| What you see | Likely cause, and what to do |
+|---|---|
+| Loss NaN or infinite | **overflow:** lower $\eta$, check gradients, scale inputs |
+| Loss does not fall | **$\eta$ too small, or a bug:** raise $\eta$, check gradient code |
+| Loss jumps up and down | **$\eta$ too large:** lower $\eta$, a schedule, mini-batches instead of single examples |
+| Training loss down, validation up | **overfitting:** regularization, dropout, more data |
+| Both losses stay high | **underfitting:** wider or deeper, train longer |
+| Loss falls very slowly | **poor starting weights or features:** Xavier or He, scale features |
+| Gradients near 0 in early layers | **vanishing gradients:** ReLU, better start, batch normalization |
+| Gradients huge | **exploding gradients:** [clipping](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/), lower $\eta$ |
 
-Underfitting is not cured by more data: the network is too small or has not trained long enough, so it needs more capacity or more epochs. Gradient clipping caps the size of the gradient at a set threshold before each update. An overflow gives infinity, a step such as infinity minus infinity then gives NaN, and NaN spreads to every value computed from it; a calculation that breaks down like this is called **numerically unstable**. [Scoring a regression network](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) had a shorter table for one neuron; the new rows here are the ones that need hidden layers: vanishing and exploding gradients, and overfitting by a large network.
+Underfitting is not cured by more data. The network is too small or has not trained long enough, so it needs more capacity or more epochs.
 
-A checklist catches most bugs before they cost a long run:
+Gradient clipping caps the length of the gradient at a set limit before each update ([covered in the previous post](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient/)).
 
-- Before training: the features are scaled; the data is split into training, validation and test; the output layer and the loss match the task; the weights are random, not all zero.
-- During training: the training loss falls; the validation loss is tracked separately; the gradients neither vanish nor explode; no NaN or infinity appears; the training accuracy improves.
-- Sanity checks: check that each weight matrix has the shape it should ([A network with two hidden layers](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/)); test the forward pass on its own before adding backpropagation, and check the gradients by nudging ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/)); and train on a tiny batch, say 10 examples, until it overfits ([the same check for one-layer models](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#tips-and-a-checklist-for-classifiers)).
+How NaN comes about: overflow gives infinity. Then a step such as infinity minus infinity gives NaN. NaN spreads to every value computed from it. A calculation that breaks down like this is called **numerically unstable**.
 
-The last check works because a network with thousands of parameters can memorise 10 examples, driving their loss to almost 0. If it cannot, something is broken in the loss, the gradients or the data, and training on the full set would only hide it.
+An [earlier post](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/) had a shorter debugging table, for one neuron. New here, needing hidden layers, are vanishing and exploding gradients, and overfitting by a large network.
+
+### A checklist
+
+**Before training:**
+
+- Features [scaled](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-03/06-feature-scaling/).
+- Data split into [training, validation, and test](/library/ai-ml-course/semester-1/introduction-to-machine-learning/week-02/06-judging-a-model-and-the-workflow/).
+- Output layer and loss match the task.
+- Weights random, not all zero.
+
+**During training:**
+
+- Training loss falls.
+- Validation loss tracked separately.
+- Gradients neither vanish nor explode.
+- No NaN or infinity.
+- Training accuracy improves (for a classifier).
+
+**Sanity checks:**
+
+- Every weight matrix has the shape it should: [neurons of the layer by neurons of the layer before](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/03-a-2-3-2-1-network-forward/).
+- Forward pass tested alone, before backpropagation is added. Then gradients [checked by nudging](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/).
+- Train on a tiny batch, say 10 examples, until it overfits. ([One-layer version.](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/07-the-module-side-by-side-and-in-code/#settings-and-a-checklist-for-classifiers))
+
+Why the last one works: a network with thousands of parameters can memorise 10 examples and push the loss almost to 0. If it cannot, something is broken in the loss, the gradients, the data, or the settings. Training on the full set would only hide the problem. Two conditions: regularization must be switched off for the check, and no two of the examples should have the same inputs with different labels.
 
 ## The whole method on one page
 
 ```figure
 loop
-The four components of training a deep feedforward network, run in a loop until early stopping ends it.
+Four boxes in a loop. Data: scaled batches of rows. Model: stacked layers with activations. Objective: the loss (MSE, BCE, or CCE). Learning: backpropagation followed by an SGD update. Arrows connect them clockwise, and the loop repeats until early stopping ends it.
 ```
 
-This is the loop of [Scoring a regression network, and making training work](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#fig-loop) with two changes: the model is a stack of hidden layers with non-linear activations, ReLU by default ([What a hidden layer adds](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/)), and learning finds every gradient in one backward pass by backpropagation before the gradient descent update ([Backpropagation through the network](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/)). Random starting weights, scaled inputs and regularization make the loop converge on a network that generalises.
+This is the [loop from week 3](/library/ai-ml-course/semester-1/deep-neural-networks/week-03/06-scoring-the-model-and-practical-tips/#fig-loop) with two changes. The model is now a stack of [hidden layers with non-linear activations](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/01-what-a-hidden-layer-adds/), ReLU by default. The learning step now gets every gradient from one [backward pass](/library/ai-ml-course/semester-1/deep-neural-networks/week-06/04-backpropagation-by-three-rules/), then applies the update. SGD stands for stochastic gradient descent.
 
-Four habits help when this is written as code. Work on a whole batch with matrix operations, never a loop over examples, which also lets a GPU do the work. Keep the forward pass, the loss and the backward pass in separate functions and test each on its own. Use the numerically stable forms of the formulas, such as the [stable softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#computing-it-safely), and clip gradients if they grow too large. Set the random seeds and save the settings of every run, so a result can be repeated. Libraries such as PyTorch, TensorFlow and JAX do backpropagation automatically; knowing what they compute is what makes their failures possible to debug.
+Random starting weights, scaled inputs, and regularization each make it more likely that the loop ends at a network that generalises. There is no guarantee.
+
+Habits for the code:
+
+- Process a whole batch at once, with matrix operations, never a loop over examples. This lets a GPU do the work.
+- Keep the forward pass, loss, and backward pass in separate functions, each tested alone.
+- Use numerically stable forms, such as the [stable softmax](/library/ai-ml-course/semester-1/deep-neural-networks/week-05/02-softmax/#computing-it-safely). Clip gradients that grow too large.
+- Set the random seeds and save the settings of every run, so a result can be repeated.
+
+Libraries like PyTorch, TensorFlow, and JAX do backpropagation automatically. Knowing what they compute makes failures possible to debug.
+
+## Symbols
+
+| Symbol | How to say it, and what it means |
+|---|---|
+| $N$ | "N": number of training examples |
+| $d$ | "d": number of features |
+| $C$ | "C": number of classes |
+| $D$ | "capital D": depth, layers with weights (hidden and output) |
+| $P$ | "P": number of parameters |
+| $n_1, n_2$ | "n 1, n 2": widths of the hidden layers |
+| $[20, 6, 3]$ | "20, 6, 3": a network as its layer widths, input first |
+| $\log_2$ | "log base 2": the power 2 must be raised to |
+| $W^{[3]}_{12}$ | "W 1 2 of layer 3": weight into neuron 1 of layer 3, from neuron 2 of the layer before |
+| $d_o$, $d_{b_1}$ | "d of o", "d of b 1": error term of a neuron |
+| $o$, $t$ | "o", "t": the output, the target |
+| $\sigma$ | "sigma": the sigmoid |
+| $\eta$ | "eta": learning rate |
+| $m$ | "m": batch size |
 
 ## What to remember
 
-- Depth is the number of layers that compute (the hidden layers and the output), so a deeper network has more hidden layers; width is the number of neurons in a layer. Depth builds features on features (edges, parts, objects); width adds features at one level. Too much of either for the data overfits.
-- One hidden layer with enough neurons can approximate any continuous function on a bounded range, but it may need exponentially many; deep networks reach the same with far fewer parameters.
-- The output layer follows the task: identity with MSE, sigmoid with BCE, softmax with CCE.
-- Start with 2 or 3 hidden layers of 10 to 100 neurons. The rules $D \le \log_2(N / (d C)) + 1$ and $P \le N/5$ give a cautious first size.
-- Start the weights random, never all equal: equal weights keep the neurons of a layer identical for ever. Biases may start at 0.
-- Scale the features, keep training, validation and test sets separate, and stop when the validation loss stops improving for a set patience.
-- Both losses high means underfitting: a bigger network or longer training. Training loss down and validation loss up means overfitting: regularize.
+- Depth is the number of layers that compute (hidden and output). Deep means more than one hidden layer. Width is the number of neurons in a layer.
+- Depth builds features on features (edges, parts, objects). Width adds features at one level. Too much of either for the data risks overfitting.
+- One hidden layer with enough neurons and a suitable activation can approximate any continuous function on a bounded range, but may need exponentially many neurons. Deep networks often need far fewer parameters.
+- Output layer by the task: identity with MSE, sigmoid with BCE, softmax with CCE.
+- Start with 2 or 3 hidden layers of 10 to 100 neurons. Two rules for a cautious first size:
+
+$$
+\begin{aligned}
+D &\le \log_2\!\left(
+  \frac{N}{d \times C}
+\right) + 1
+\end{aligned}
+$$
+
+and $P \le N/5$.
+
+- Starting weights must be random, never all equal: equal ones keep the neurons of a layer identical for ever. Biases may be 0.
+- Scale the features. Keep training, validation, and test separate. Stop when the validation loss has not improved for a set patience, and go back to the best weights.
+- Both losses high: underfitting (bigger network or longer training). Training loss down, validation loss up: overfitting (regularize).
 
 ## Test yourself
 
-1. Choose the output layer (neurons and activation) and the loss for each: (a) tomorrow's highest temperature; (b) whether an email is spam; (c) which of 10 digits a handwritten mark is.
-2. A network's training loss falls from 1.0 to 0.05 over 120 epochs. Its validation loss falls to 0.30 at epoch 40 and then rises to 0.60. What is happening, which epoch's weights should be kept, and with a patience of 5, at which epoch does training stop?
-3. Say in one sentence why starting every weight at 0 fails in a network with hidden layers. Would starting every weight at 0.1 fix it?
-4. A binary task has $d = 10$ features and $N = 2{,}000$ training rows, with one sigmoid output. Use $C = 2$ in the depth rule. What is the largest $D$ the depth rule allows, what is the parameter limit, and what is the widest single hidden layer that keeps to it?
-5. Which fits each case, underfitting or overfitting, and what would you change? (a) Training loss 0.02, validation loss 0.9. (b) Training loss 0.8, validation loss 0.85, both flat.
+1. What output layer (number of neurons, activation) and loss would you use for: (a) predicting tomorrow's highest temperature, (b) classifying an email as spam or not, (c) recognising which of 10 digits a handwritten mark is?
+
+2. Training loss falls from 1.0 to 0.05 over 120 epochs. Validation loss falls to 0.30 at epoch 40, then rises steadily to 0.60. What is happening? Which epoch's weights would you keep? With patience 5, when does training stop?
+
+3. In one sentence: why does starting every weight at 0 fail with hidden layers? Would setting every weight to 0.1 (biases 0) fix it?
+
+4. Two-class task, $d = 10$ features, $N = 2{,}000$ training rows, one sigmoid output. Use $C = 2$ in the depth rule. What is the largest $D$? The parameter limit? The widest single hidden layer within it?
+
+5. Underfitting or overfitting, and what would you change? (a) Training loss 0.02, validation loss 0.9. (b) Training loss 0.8, validation loss 0.85, both flat.
+
+6. Network $[50, 64, 32, 1]$: what is the depth? Deep or shallow? Which of the three common shapes? How many parameters?
 
 > **Answers.**
 >
-> 1. (a) One neuron, identity activation, MSE. (b) One neuron, sigmoid, BCE. (c) Ten neurons, softmax, CCE.
-> 2. The network overfits from epoch 40: it keeps fitting its training rows while doing worse on new ones. Keep the weights of epoch 40. With a patience of 5, epochs 41 to 45 bring no new lowest value, so training stops after epoch 45 and restores the weights of epoch 40.
-> 3. The neurons of each layer then compute the same output, get the same error term and receive the same update, so they stay identical and the layer acts as one neuron. Starting at 0.1 does not fix it: the weights are still all equal, so the symmetry remains. The weights must be random.
-> 4. The depth rule gives $\log_2(100) + 1 = 7.64$, since $2000 / 20 = 100$, so $D \le 7$. The parameter limit is $2000 / 5 = 400$. One hidden layer of $h$ neurons has $10h + h + h + 1 = 12h + 1$ parameters; $12h + 1 \le 400$ gives $h \le 33.25$, so 33 neurons, $[10, 33, 1]$, with 397 parameters ($[10, 34, 1]$ has 409).
-> 5. (a) Overfitting: add regularization or dropout, get more data, or stop earlier. (b) Underfitting: use a wider or deeper network, or train longer. More data would not help (b).
+> 1. (a) One neuron, identity (no activation), MSE. (b) One neuron, sigmoid, BCE. (c) Ten neurons, softmax, CCE.
+>
+> 2. The network overfits from epoch 40 onward: it fits its training rows better and better but does worse on new ones. Keep the weights of epoch 40. Epochs 41 through 45 bring no new lowest validation loss, so with patience 5 training stops after epoch 45 and restores epoch 40.
+>
+> 3. Neurons of a layer compute the same output, get the same error term, and receive the same update, so they stay identical and the layer acts as one neuron. Setting every weight to 0.1 does not fix it: they are still all equal, so the same problem applies. The weights must be random.
+>
+> 4. $2000 / 20 = 100$. $\log_2(100) + 1 = 7.64$, so $D \le 7$. Parameter limit: $2000 / 5 = 400$. With $h$ hidden neurons: $10h + h + h + 1 = 12h + 1$. Setting $12h + 1 \le 400$ gives $h \le 33.25$, so 33. $[10, 33, 1]$: 397 parameters. $[10, 34, 1]$: 409.
+>
+> 5. (a) Overfitting: add regularization or dropout, get more data, stop earlier. (b) Underfitting (both losses are high for this task): go wider or deeper, train longer. More data would not help in case (b).
+>
+> 6. Depth 3: two hidden layers and the output. Deep, because there is more than one hidden layer. Funnel shape: the hidden layers narrow, $64 > 32$. Parameters: $50 \times 64 + 64 = 3{,}264$, then $64 \times 32 + 32 = 2{,}080$, then $32 \times 1 + 1 = 33$. Total: 5,377.
 
 ## Figures
 

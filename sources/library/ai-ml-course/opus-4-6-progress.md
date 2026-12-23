@@ -106,7 +106,7 @@ The owner's choice (2026-12-23): every MFML and DNN post, weeks 1 to 8, written 
 - [x] deep-neural-networks/week-06/03-a-2-3-2-1-network-forward
 - [x] deep-neural-networks/week-06/04-backpropagation-by-three-rules
 - [x] deep-neural-networks/week-06/05-activation-functions-and-the-vanishing-gradient
-- [ ] deep-neural-networks/week-06/06-depth-width-and-training-in-practice
+- [x] deep-neural-networks/week-06/06-depth-width-and-training-in-practice
 - [ ] deep-neural-networks/week-06: week page and link check
 - [x] deep-neural-networks/week-07/01-a-2-3-2-network-forward-pass-and-loss
 - [x] deep-neural-networks/week-07/02-backpropagation-through-the-2-3-2-network
